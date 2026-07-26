@@ -235,6 +235,16 @@ Hugging Face is implemented in `packages/core/src/sync/providers/huggingface.ts`
 - Models absent from the API or explicitly lacking tool/text support are removed. Empty, malformed and duplicate-ID inventories fail before writes. Internal/frontier namespaces, deployment-qualified IDs and uppercase namespaces are excluded; exact wire IDs are preserved on case-insensitive filesystems.
 - Cache prices are omitted when unavailable, including removal of stale cache rates. Unpublished input-token limits are omitted; generic `file` input does not imply PDF support. Reasoning options use the published per-model `reasoning_effort` values, including `none` when advertised.
 
+## PrivateMind Notes
+
+PrivateMind is implemented in `packages/core/src/sync/providers/privatemind.ts`.
+
+- Run it with `bun models:sync privatemind`. The source is public; no API key or workflow secret is needed.
+- Source: `https://api.privatemind.com/v1/models` for context windows, capabilities, supported parameters and reasoning levels, and the same path in its Messages API format (https://docs.privatemind.com/models.html) for each model's output cap (`max_tokens`).
+- The sync owns `limit`, the input formats, the reasoning controls and their default, `structured_output`, `tools.supported` and the sampling flags of files already in `providers/privatemind/models`, written only where they differ from the lab entry. `base_model`, cost and cache stay hand-authored, because the public listing carries no price.
+- Input formats are the lab entry's minus what the host refuses: images only with `capabilities.image_input`, never HEIC or HEIF, and video only for ids in `VIDEO_PROBED`. The listing's `off` level is written as `none`, which the host also accepts.
+- New models are not created (`skipCreates`) and are listed in the notices. A model that leaves the listing is kept and reported. A listed model with no `context_length` or an unknown reasoning level is skipped with its reason and keeps its file.
+
 ## EmpirioLabs Notes
 
 EmpirioLabs is implemented in `packages/core/src/sync/providers/empiriolabs.ts`.
