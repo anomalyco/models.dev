@@ -9,6 +9,7 @@
 # Release: https://openai.com/index/introducing-gpt-oss-safeguard/
 # License: Apache-2.0 (Hugging Face model card: https://huggingface.co/openai/gpt-oss-safeguard-20b, checked 2026-12-19).
 schema = 2
+type = "moderation"
 name = "GPT OSS Safeguard 20B"
 description = "Safety model for policy screening, moderation, and risk-aware routing workflows"
 family = "gpt-oss-safeguard"
