@@ -1,4 +1,4 @@
-# Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), read 2026-11-18; the default provider's list price, USD per 1M tokens (or per stated unit).
+# Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
 # chat-latest tracks the current ChatGPT Instant snapshot; base_model, name and knowledge follow providers/openai/models/chat-latest.toml.
 # Served by OpenAI through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
 # Reasoning: no caller control; no effort levels listed for this model by its lab or hosts.

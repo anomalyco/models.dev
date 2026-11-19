@@ -464,6 +464,15 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 - A live model with no lab entry is not created either, and opens a missing-model issue. `openai/privacy-filter` is skipped silently because the token-cost schema cannot describe it.
 - Absence removes a model, so the fetch refuses a response carrying fewer than twenty models: a truncated list that still parses would otherwise be indistinguishable from a mass retirement. A local entry the catalog cannot price is republished unchanged rather than dropped, because dropping it would delete a route that is still served.
 
+## Ironlane Notes
+
+- Ironlane is implemented in `packages/core/src/sync/providers/ironlane.ts`. Run it with `bun models:sync ironlane`.
+- Source: the public `https://app-api.ironlane.ai/api/models` (no key), paginated by `X-Next-Cursor` and checked against `X-Total-Count`, then `/api/models/<slug>` per model for its default provider (`isPreferred`) and price entries. A listing shorter than 100 models, or one that disagrees with `X-Total-Count`, fails before any write.
+- The catalog owns the model set, prices and limits. Prices are the default provider's: token and character prices per 1M, audio per minute, images per image (or per 1M image tokens where the catalog lists them so). Chat limits only go down: the lower of the file's resolved limit and the catalog's, since a file can carry a smaller cap from the serving host's own entry.
+- Reasoning, cache, input modalities and the header notes depend on the provider that serves the model and on how Ironlane's gateway calls it, which the catalog doesn't describe; they are hand-authored. `providers/ironlane/curation.toml` records the route (`routes`) each file was written for. A model whose default provider changed, whose priced fields changed (a cached-input price appearing, a new modality, a unit change), or that shows a 0 price without the catalog's free flags keeps its file unchanged, with a notice, until it is re-authored.
+- A file with `capabilities.cache = false` (Claude on Anthropic's API, where Ironlane adds no `cache_control`) publishes no cached-input price, whatever the catalog lists.
+- New catalog ids are not created (`skipCreates`) and open no issues (`trackMissingModels: false`): a file needs its route and reasoning controls, which no issue fixer can learn. They are listed in the report; ids left out on purpose are in `curation.toml`'s `skip`. Models absent from the catalog are removed.
+
 ## Obscurify.ai Notes
 
 - Obscurify.ai is implemented in `packages/core/src/sync/providers/obscurify.ts`.

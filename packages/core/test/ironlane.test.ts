@@ -1,0 +1,253 @@
+import { expect, test } from "bun:test";
+
+import type { ExistingModel } from "../src/sync/index.js";
+import { groups, providers } from "../src/sync/index.js";
+import {
+  catalogPrices,
+  fetchIronlaneModels,
+  type IronlaneCuration,
+  type IronlaneModel,
+  translateIronlaneModel,
+} from "../src/sync/providers/ironlane.js";
+
+const ID = "example/chat-model";
+
+const routes: IronlaneCuration = {
+  routes: { [ID]: "DigitalOcean" },
+  skip: { "example/alias": "same lab model as example/chat-model" },
+};
+
+function catalogModel(overrides: Partial<IronlaneModel> = {}): IronlaneModel {
+  return {
+    apiModelId: ID,
+    slug: "example-chat-model",
+    contextWindow: 131_072,
+    maxOutputTokens: 32_768,
+    isFree: false,
+    providers: [
+      {
+        name: "DigitalOcean",
+        isPreferred: true,
+        isFree: false,
+        prices: [
+          price("input", "text", "prompt", 50_000_000),
+          price("input", "text", "cached_prompt", 15_000_000),
+          price("output", "text", "completion", 160_000_000),
+        ],
+      },
+      { name: "GMI", isPreferred: false, isFree: false, prices: [] },
+    ],
+    ...overrides,
+  };
+}
+
+function price(scope: string, modality: string, type: string, priceMicroCents: number, unit = "token", unitScale = 1_000_000) {
+  return { scope, modality, type, unit, unitScale, priceMicroCents, conditions: null };
+}
+
+// A standalone file (no base_model), so these assert the module's decisions rather than how
+// factorBaseModel diffs against a lab file.
+function authored(overrides: Record<string, unknown> = {}): ExistingModel {
+  return {
+    name: "Example Chat",
+    reasoning: true,
+    reasoning_options: [],
+    tool_call: true,
+    open_weights: true,
+    release_date: "2026-01-01",
+    last_updated: "2026-01-01",
+    modalities: { input: ["text"], output: ["text"] },
+    cost: { input: 0.5, output: 1.6, cache_read: 0.15 },
+    limit: { context: 131_072, output: 32_768 },
+    ...overrides,
+  } as ExistingModel;
+}
+
+function v2Doc(overrides: Record<string, unknown> = {}) {
+  return {
+    schema: 2,
+    capabilities: { reasoning: { supported: true }, cache: { implicit: true } },
+    cost: { text: { input: { price: 0.5, cache: { read: 0.15 } }, output: { price: 1.6 } } },
+    ...overrides,
+  };
+}
+
+function context(model: ExistingModel | undefined, doc: Record<string, unknown> | undefined) {
+  return {
+    existing: (id: string) => (id === ID ? model : undefined),
+    authored: (id: string) => (id === ID ? model : undefined),
+    v2: (id: string) => (id === ID ? doc : undefined),
+  };
+}
+
+function translated(model: IronlaneModel, existing = authored(), doc: Record<string, unknown> = v2Doc()) {
+  const result = translateIronlaneModel(model, context(existing, doc), routes);
+  if (result === undefined || !("model" in result)) throw new Error("expected a translated model");
+  return result as { id: string; model: Record<string, unknown>; v2Set?: Record<string, unknown>; notices?: string[] };
+}
+
+test("is registered in the aggregators group", () => {
+  expect(providers.ironlane).toBeDefined();
+  expect(groups.aggregators).toContain("ironlane");
+});
+
+test("takes the default provider's prices, per 1M tokens", () => {
+  const result = translated(catalogModel({
+    providers: [{
+      name: "DigitalOcean",
+      isPreferred: true,
+      prices: [
+        price("input", "text", "prompt", 60_000_000),
+        price("input", "text", "cached_prompt", 20_000_000),
+        price("output", "text", "completion", 180_000_000),
+      ],
+    }],
+  }));
+
+  expect(result.model.cost).toMatchObject({ input: 0.6, output: 1.8, cache_read: 0.2 });
+  expect(result.v2Set).toEqual({
+    "cost.text.input.price": 0.6,
+    "cost.text.input.cache.read": 0.2,
+    "cost.text.output.price": 1.8,
+  });
+  expect(result.notices).toBeUndefined();
+});
+
+test("keeps hand-authored capabilities and reasoning controls", () => {
+  const result = translated(catalogModel());
+
+  expect(result.model).toMatchObject({ reasoning: true, reasoning_options: [], tool_call: true, modalities: { input: ["text"], output: ["text"] } });
+});
+
+test("a model whose default provider changed keeps its file unchanged, with a notice", () => {
+  const existing = authored();
+  const result = translated(catalogModel({
+    providers: [
+      { name: "DigitalOcean", isPreferred: false, prices: [] },
+      { name: "GMI", isPreferred: true, prices: [price("input", "text", "prompt", 1), price("output", "text", "completion", 1)] },
+    ],
+  }), existing);
+
+  expect(result.model).toBe(existing);
+  expect(result.v2Set).toBeUndefined();
+  expect(result.notices?.[0]).toContain("default provider changed from DigitalOcean to GMI");
+});
+
+test("a model with no curated route keeps its file unchanged, with a notice", () => {
+  const existing = authored();
+  const result = translateIronlaneModel(catalogModel(), context(existing, v2Doc()), { routes: {}, skip: {} });
+
+  expect(result).toMatchObject({ model: existing, notices: [expect.stringContaining("no serving route")] });
+});
+
+test("a cached-input price appearing on a file with no cache keeps the file, with a notice", () => {
+  const existing = authored({ cost: { input: 0.5, output: 1.6 } });
+  const result = translated(
+    catalogModel(),
+    existing,
+    v2Doc({ capabilities: { reasoning: { supported: true } }, cost: { text: { input: { price: 0.5 }, output: { price: 1.6 } } } }),
+  );
+
+  expect(result.model).toBe(existing);
+  expect(result.notices?.[0]).toContain("priced fields changed");
+});
+
+test("a file that says cache = false publishes no cached-input price, whatever the catalog lists", () => {
+  const result = translated(
+    catalogModel(),
+    authored({ cost: { input: 0.5, output: 1.6 } }),
+    v2Doc({ capabilities: { reasoning: { supported: true }, cache: false }, cost: { text: { input: { price: 0.5 }, output: { price: 1.6 } } } }),
+  );
+
+  expect(result.notices).toBeUndefined();
+  expect(result.v2Set).toEqual({ "cost.text.input.price": 0.5, "cost.text.output.price": 1.6 });
+  expect((result.model.cost as Record<string, unknown>).cache_read).toBeUndefined();
+});
+
+test("a zero price without the catalog's free flags keeps the file", () => {
+  const existing = authored();
+  const result = translated(catalogModel({
+    providers: [{
+      name: "DigitalOcean",
+      isPreferred: true,
+      prices: [price("input", "text", "prompt", 0), price("input", "text", "cached_prompt", 0), price("output", "text", "completion", 0)],
+    }],
+  }), existing);
+
+  expect(result.model).toBe(existing);
+  expect(result.notices?.[0]).toContain("without marking it free");
+});
+
+test("a zero price with the free flags is published", () => {
+  const result = translated(catalogModel({
+    isFree: true,
+    providers: [{
+      name: "DigitalOcean",
+      isPreferred: true,
+      isFree: true,
+      prices: [price("input", "text", "prompt", 0), price("input", "text", "cached_prompt", 0), price("output", "text", "completion", 0)],
+    }],
+  }));
+
+  expect(result.model.cost).toMatchObject({ input: 0, output: 0, cache_read: 0 });
+});
+
+test("limits only go down: a lower catalog value applies, a higher one doesn't", () => {
+  const lower = translated(catalogModel({ contextWindow: 65_536, maxOutputTokens: 8_192 }));
+  const higher = translated(catalogModel({ contextWindow: 1_000_000, maxOutputTokens: 1_000_000 }));
+
+  expect(lower.model.limit).toEqual({ context: 65_536, output: 8_192 });
+  expect(higher.model.limit).toEqual({ context: 131_072, output: 32_768 });
+});
+
+test("media prices with no v1 form are set on the v2 file", () => {
+  const existing = authored({ cost: undefined, limit: undefined });
+  const result = translated(
+    catalogModel({ providers: [{ name: "DigitalOcean", isPreferred: true, prices: [price("input", "audio", "prompt", 1_000_000, "second", 60)] }] }),
+    existing,
+    { schema: 2, v2_only: true, cost: { audio: { input: { unit: "minute", price: 0.006 } } } },
+  );
+
+  expect(result.model).toBe(existing);
+  expect(result.v2Set).toEqual({ "cost.audio.input.price": 0.01 });
+});
+
+test("a skipped or unknown id is not translated, so the runner reports it", () => {
+  expect(translateIronlaneModel(catalogModel({ apiModelId: "example/alias" }), context(undefined, undefined), routes)).toBeUndefined();
+  expect(translateIronlaneModel(catalogModel({ apiModelId: "example/new" }), context(undefined, undefined), routes)).toBeUndefined();
+});
+
+test("an unmapped or conditional catalog price is refused", () => {
+  expect(catalogPrices([price("input", "video", "prompt", 1, "second", 1)])).toContain("unmapped");
+  expect(catalogPrices([{ ...price("input", "text", "prompt", 1), conditions: { tier: "batch" } }])).toContain("conditional");
+});
+
+function fakeCatalog(pages: { slug: string }[][], total: number) {
+  return (async (input: string | URL | Request) => {
+    const url = new URL(String(input));
+    if (url.pathname === "/api/models") {
+      const index = Number(url.searchParams.get("cursor") ?? "0");
+      const headers = new Headers({ "x-total-count": String(total) });
+      if (index + 1 < pages.length) headers.set("x-next-cursor", String(index + 1));
+      return new Response(JSON.stringify(pages[index]), { headers });
+    }
+    return new Response(JSON.stringify({ slug: url.pathname.split("/").pop() }));
+  }) as typeof fetch;
+}
+
+const slugs = (count: number, from = 0) => Array.from({ length: count }, (_, i) => ({ slug: `m-${from + i}` }));
+
+test("fetches every page and each model's own page", async () => {
+  const models = await fetchIronlaneModels(fakeCatalog([slugs(100), slugs(50, 100)], 150));
+
+  expect(models).toHaveLength(150);
+  expect(models[149]).toEqual({ slug: "m-149" });
+});
+
+test("a listing that disagrees with X-Total-Count fails before any write", async () => {
+  await expect(fetchIronlaneModels(fakeCatalog([slugs(100)], 150))).rejects.toThrow("X-Total-Count");
+});
+
+test("a listing too short to tell from a truncated response fails before any write", async () => {
+  await expect(fetchIronlaneModels(fakeCatalog([slugs(20)], 20))).rejects.toThrow("truncated");
+});
