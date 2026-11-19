@@ -3,8 +3,8 @@ import path from "node:path";
 
 import { z } from "zod";
 
-import type { ExistingModel, SyncedFullModel, SyncedModel, SyncProvider } from "../index.js";
-import { factorBaseModel } from "./openrouter.js";
+import type { ExistingModel, SyncedModel, SyncProvider } from "../index.js";
+import { modelMetadata } from "./openrouter.js";
 
 // Ironlane is an OpenAI-compatible relay. Its public catalog lists every model it serves
 // with the default provider's list prices and serving limits. The catalog owns the model
@@ -268,23 +268,49 @@ export function translateIronlaneModel(model: IronlaneModel, context: IronlaneCo
     output_audio: existing.cost.output_audio === undefined ? undefined : priceAt("cost.audio.output"),
   };
 
-  // Limits are the lowest of the lab's, the catalog's and the serving host's own entry, so the
-  // catalog only ever lowers them here.
+  // Only cost and limits are written; every other field is the file's own, as authored. (Re-
+  // deriving the whole file against its lab would drop overrides the v1 view can't tell apart
+  // from the lab, such as an exact list of image types where the lab says `image`.)
   const chat = (existing.type ?? "chat") === "chat" && doc.v2_only !== true;
-  const limit = chat && existing.limit !== undefined
-    ? {
-        ...existing.limit,
-        context: atMost(existing.limit.context, positive(model.contextWindow)),
-        output: atMost(existing.limit.output, positive(model.maxOutputTokens)),
-      }
-    : existing.limit;
-
-  const { base_model: baseModel, base_model_omit: baseModelOmit, ...current } = existing;
-  const values = { ...current, cost, limit } as SyncedFullModel;
+  const limits = chat ? syncedLimits(model, existing, authored) : { limit: authored.limit, omit: authored.base_model_omit };
   return {
     id,
-    model: baseModel === undefined ? values : factorBaseModel(baseModel, values, limit, baseModelOmit),
+    model: {
+      ...authored,
+      cost,
+      limit: limits.limit,
+      base_model_omit: limits.omit,
+    } as SyncedModel,
     v2Set,
+  };
+}
+
+/**
+ * A chat file's limits after the catalog: the lowest of the lab's, the catalog's and the
+ * serving host's own entry, so the catalog only ever lowers them. A base_model file writes a
+ * limit only where it differs from the lab's, and omits a lab `input` limit above its context.
+ */
+function syncedLimits(model: IronlaneModel, existing: ExistingModel, authored: ExistingModel) {
+  const context = atMost(existing.limit?.context, positive(model.contextWindow));
+  const output = atMost(existing.limit?.output, positive(model.maxOutputTokens));
+  if (authored.base_model === undefined) {
+    return { limit: { ...existing.limit, context, output } as ExistingModel["limit"], omit: authored.base_model_omit };
+  }
+  const lab = (modelMetadata(authored.base_model).limit ?? {}) as { context?: number; output?: number; input?: number };
+  const written = Object.fromEntries(
+    Object.entries({
+      ...authored.limit,
+      context: context !== lab.context ? context : undefined,
+      output: output !== lab.output ? output : undefined,
+    }).filter(([, value]) => value !== undefined),
+  );
+  let omit = authored.base_model_omit;
+  if (lab.input !== undefined && context !== undefined && lab.input > context && !(omit ?? []).includes("limit.input")) {
+    omit = [...(omit ?? []), "limit.input"];
+  }
+  return {
+    limit: (Object.keys(written).length > 0 ? written : undefined) as ExistingModel["limit"],
+    omit,
   };
 }
 

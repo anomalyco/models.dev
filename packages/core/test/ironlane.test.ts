@@ -9,6 +9,7 @@ import {
   type IronlaneModel,
   translateIronlaneModel,
 } from "../src/sync/providers/ironlane.js";
+import { modelMetadata } from "../src/sync/providers/openrouter.js";
 
 const ID = "example/chat-model";
 
@@ -198,6 +199,47 @@ test("limits only go down: a lower catalog value applies, a higher one doesn't",
 
   expect(lower.model.limit).toEqual({ context: 65_536, output: 8_192 });
   expect(higher.model.limit).toEqual({ context: 131_072, output: 32_768 });
+});
+
+// A base_model file whose exact input list (the serving host's) reads as the lab's in the v1
+// view: only cost and limits may be written, so the list must survive as authored.
+test("a base_model file keeps its authored overrides; only cost and limits are written", () => {
+  const base = "alibaba/qwen3.5-9b";
+  const lab = modelMetadata(base).limit as { context: number; output: number };
+  const own = {
+    base_model: base,
+    modalities: { input: ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "video/mp4"], output: ["text"] },
+    reasoning: true,
+    cost: { input: 0.5, output: 1.6, cache_read: 0.15 },
+  } as unknown as ExistingModel;
+  const resolved = { ...own, limit: { ...lab } } as unknown as ExistingModel;
+  const result = translateIronlaneModel(
+    catalogModel({ contextWindow: lab.context * 2, maxOutputTokens: lab.output * 2 }),
+    {
+      existing: () => resolved,
+      authored: () => own,
+      v2: () => v2Doc(),
+    },
+    routes,
+  ) as { model: Record<string, unknown> };
+
+  expect(result.model.modalities).toEqual(own.modalities);
+  expect(result.model.base_model).toBe(base);
+  expect(result.model.limit).toBeUndefined();
+});
+
+test("a base_model file writes a lowered limit against the lab's", () => {
+  const base = "alibaba/qwen3.5-9b";
+  const lab = modelMetadata(base).limit as { context: number; output: number };
+  const own = { base_model: base, reasoning: true, cost: { input: 0.5, output: 1.6, cache_read: 0.15 } } as unknown as ExistingModel;
+  const result = translateIronlaneModel(
+    catalogModel({ contextWindow: 32_768, maxOutputTokens: lab.output * 2 }),
+    { existing: () => ({ ...own, limit: { ...lab } }) as unknown as ExistingModel, authored: () => own, v2: () => v2Doc() },
+    routes,
+  ) as { model: Record<string, unknown> };
+
+  // Output equals the lab's, so it is inherited; the runner caps it at the context.
+  expect(result.model.limit).toEqual({ context: 32_768 });
 });
 
 test("media prices with no v1 form are set on the v2 file", () => {
