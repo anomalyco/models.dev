@@ -76,6 +76,7 @@ import { prime } from "./providers/prime.js";
 import { respan } from "./providers/respan.js";
 import { requesty } from "./providers/requesty.js";
 import { sambaNova } from "./providers/sambanova.js";
+import { straitly } from "./providers/straitly.js";
 import { morph } from "./providers/morph.js";
 import { moonshotai } from "./providers/moonshotai.js";
 import { thinkingmachines } from "./providers/thinkingmachines.js";
@@ -279,6 +280,7 @@ export const providers: {
   requesty: SyncProvider<any>;
   sambanova: SyncProvider<any>;
   saygm: SyncProvider<any>;
+  straitly: SyncProvider<any>;
   morph: SyncProvider<any>;
   moonshotai: SyncProvider<any>;
   thinkingmachines: SyncProvider<any>;
@@ -346,6 +348,7 @@ export const providers: {
   requesty,
   sambanova: sambaNova,
   saygm,
+  straitly,
   morph,
   moonshotai,
   thinkingmachines,
@@ -382,6 +385,7 @@ export const groups = {
     "openrouter",
     "prime",
     "respan",
+    "straitly",
     "vercel",
   ],
   cloudflare: ["cloudflare-ai-gateway", "cloudflare-workers-ai"],
