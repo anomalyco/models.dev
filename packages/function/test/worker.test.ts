@@ -1,4 +1,5 @@
 import { describe, expect, spyOn, test } from "bun:test";
+import { PREBUILT_TYPE_SETS, typeSetSuffix } from "@models.dev/core/src/filter.js";
 
 import worker, { type Env } from "../src/worker.js";
 
@@ -126,6 +127,62 @@ describe("catalog API model type filtering", () => {
 
     expect(response.headers.get("etag")).toBe('"v2-decision"');
     expect(Object.keys(body.example.models)).toEqual(["decision"]);
+  });
+
+  test("serves the type combinations clients request from their prebuilt files", async () => {
+    // In any order, repeated params, HEAD, and for each set of opt-in providers.
+    const response = await request("/experimental/v2.0/api.json?type=image,chat,decision");
+    const repeated = await request(
+      "/experimental/v2.0/api.json?type=image&type=chat&type=decision",
+    );
+    const included = await request(
+      "/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription&include=openai-codex",
+    );
+    const head = await request(
+      "/experimental/v2.0/api.json?type=image,chat,decision",
+      undefined,
+      undefined,
+      { method: "HEAD" },
+    );
+
+    expect(response.headers.get("etag")).toBe('"v2-chat-decision-image"');
+    expect(await response.json()).toEqual({ prebuilt: "-chat-decision-image" });
+    expect(repeated.headers.get("etag")).toBe('"v2-chat-decision-image"');
+    expect(await repeated.json()).toEqual({ prebuilt: "-chat-decision-image" });
+    expect(included.headers.get("etag")).toBe(
+      '"v2-openai-codex-chat-decision-embedding-image-realtime-transcription-video"',
+    );
+    expect(head.status).toBe(200);
+    expect(head.headers.get("etag")).toBe('"v2-chat-decision-image"');
+    expect(await head.text()).toBe("");
+
+    // A client holding the old dynamically-filtered ETag receives the new file, then revalidates.
+    const stale = await request("/experimental/v2.0/api.json?type=chat,decision,image", {
+      "user-agent": "test",
+      "if-none-match": '"v2-all;type=chat,decision,image"',
+    });
+    expect(stale.status).toBe(200);
+    expect(stale.headers.get("etag")).toBe('"v2-chat-decision-image"');
+
+    const again = await request("/experimental/v2.0/api.json?type=chat,decision,image", {
+      "user-agent": "test",
+      "if-none-match": '"v2-chat-decision-image"',
+    });
+    expect(again.status).toBe(304);
+  });
+
+  test("filters other experimental v2.0 type combinations from the complete file", async () => {
+    const response = await request("/experimental/v2.0/api.json?type=chat,decision");
+    const body = (await response.json()) as { example: { models: Record<string, unknown> } };
+
+    expect(response.headers.get("etag")).toBe('"v2-all;type=chat,decision"');
+    expect(Object.keys(body.example.models)).toEqual(["text", "decision"]);
+  });
+
+  test("does not look for prebuilt combinations on the v1 endpoints", async () => {
+    const response = await request("/models.json?type=chat,decision,image");
+
+    expect(response.headers.get("etag")).toBe('W/"all;type=chat,decision,image"');
   });
 });
 
@@ -371,6 +428,8 @@ async function request(
   );
 }
 
+const prebuiltSuffixes = new Set(PREBUILT_TYPE_SETS.map(typeSetSuffix));
+
 function asset(input: Request) {
   const pathname = new URL(input.url).pathname;
   if (pathname.startsWith("/_experimental_v2.0_api")) {
@@ -379,6 +438,9 @@ function asset(input: Request) {
       .replace("/_experimental_v2.0_api", "")
       .replace(/-include(-openai-(chatgpt|codex))+/, "")
       .replace(".json", "");
+    if (type.lastIndexOf("-") > 0 && !prebuiltSuffixes.has(type)) {
+      return new Response(null, { status: 404 });
+    }
     const source = withOptIn(view);
     const value = type === "-decision"
       ? { example: { ...providers.example, models: { decision: decisionModel } } }
@@ -392,6 +454,7 @@ function asset(input: Request) {
     if (input.headers.get("if-none-match")?.includes(etag)) {
       return new Response(null, { status: 304, headers });
     }
+    if (prebuiltSuffixes.has(type)) return Response.json({ prebuilt: type }, { headers });
     return Response.json(value, { headers });
   }
   if (pathname === "/_api.json") {
