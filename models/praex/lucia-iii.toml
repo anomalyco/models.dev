@@ -1,13 +1,18 @@
 # Sources (accessed 2026-11-28):
 # - Model card: https://huggingface.co/praex/Lucia-III (base zai-org/GLM-5.3, base_model_relation finetune, license
 #   "other" under the GLM-5.3 licence; post-trained for coding and terminal agents; served in the card's example with
-#   --max-model-len 262144). Repo created 2026-10-29 (https://huggingface.co/api/models/praex/Lucia-III).
+#   --max-model-len 262144, a serving cap). Repo created 2026-10-29 (https://huggingface.co/api/models/praex/Lucia-III).
+# - Context limit: the published config, https://huggingface.co/praex/Lucia-III/blob/main/config.json,
+#   max_position_embeddings 1048576 (the same architecture as GLM-5.3).
 # - Output room and capabilities follow its base model, GLM-5.3 (models/zhipuai/glm-5.3.toml), whose chat template it keeps.
+# - Sampling: https://praex.ai/console/docs lists temperature, top_p and top_k for /v1/chat/completions, and
+#   GET https://api.praex.ai/v1/pricing lists them under supported_sampling_parameters for lucia-iii.
 # No provider file: Praex serves Lucia III to its app plans, and API keys cannot call it while its box is not serving
 # (GET https://api.praex.ai/v1/pricing lists lucia-iii with is_ready false).
 schema = 2
 name = "Lucia III"
 description = "Open-weight agent model from Praex, post-trained from GLM-5.3 for coding and terminal agents"
+family = "lucia"
 open_weights = true
 release_date = "2026-10-29"
 license = "other"
@@ -24,7 +29,7 @@ top_p = true
 top_k = true
 
 [limit]
-context = 262_144
+context = 1_048_576
 output = 131_072
 
 [[weights]]
