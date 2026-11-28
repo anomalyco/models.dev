@@ -1,0 +1,27 @@
+# Source: https://assetfeed.com/models
+# Text in, one vector per input: 1024 dimensions by default, 512 or 256 on request (`dimensions`).
+# 1 to 64 inputs per request. Inputs are truncated at 1024 tokens (documents) and 512 tokens (queries).
+# Embeddings are not generated tokens (limit.output = 0).
+schema = 2
+v2_only = true
+type = "embedding"
+name = "AssetFeed Embed v1"
+description = "Text embedding model with 1024-dimension vectors, reducible to 512 or 256"
+family = "assetfeed-embed"
+open_weights = false
+release_date = "2026-11-27"
+
+[modalities]
+input = ["text"]
+output = ["embedding"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 1_024
+output = 0

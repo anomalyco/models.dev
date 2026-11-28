@@ -1,0 +1,7 @@
+# Served: GET https://api.assetfeed.com/api/v1/models/models lists assetfeed/assetfeed-ocr-v1.
+# API: OpenAI-compatible POST https://api.assetfeed.com/api/v1/models/chat/completions (non-streaming);
+#   docs: https://assetfeed.com/models
+# v2_only: new provider, kept out of the v1 API (v1:check stays byte-identical).
+schema = 2
+v2_only = true
+base_model = "assetfeed/assetfeed-ocr-v1"

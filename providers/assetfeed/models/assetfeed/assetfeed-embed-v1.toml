@@ -1,0 +1,9 @@
+# Served: GET https://api.assetfeed.com/api/v1/models/models lists assetfeed/assetfeed-embed-v1.
+# API: OpenAI-compatible POST https://api.assetfeed.com/api/v1/models/embeddings ({model, input, dimensions?,
+#   encoding_format?}); docs: https://assetfeed.com/models
+schema = 2
+v2_only = true
+base_model = "assetfeed/assetfeed-embed-v1"
+
+[api.embeddings]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/embeddings" }
