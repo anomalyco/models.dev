@@ -1,5 +1,5 @@
 # Pricing and endpoint (Gemini generateContent): https://opencode.ai/v2/docs/console/go/.
-# Go uses the full list prices ($4/$20/$0.20) without an introductory discount multiplier.
+# Operator direction (2026-11-28): publish full list prices ($4/$20/$0.20) with no introductory discount multiplier on Go.
 # Effort: generationConfig.thinkingConfig.thinkingLevel = low|medium|high (https://ai.google.dev/gemini-api/docs/models/gemini-4-carbon).
 # Cache: implicit only (explicit caching is not supported).
 # Mid-conversation flags (system_updates, effort_updates, tools.updates) follow providers/google/models/gemini-4-carbon.toml (Go is a passthrough: opencode.ai/inference/go/... proxies the same upstreams, https://opencode.ai/v2/docs/console/go/).
