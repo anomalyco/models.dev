@@ -1,7 +1,8 @@
 # Based on perplexity-ai/pplx-embed-v2-late-0.6b, served as a text-only reranker.
 # Served: GET https://api.assetfeed.com/api/v1/models/models lists assetfeed/assetfeed-rerank-v1.
 # API: POST https://api.assetfeed.com/api/v1/models/rerank, Cohere-style body {model, query, documents, top_n?}
-#   returning {results: [{index, relevance_score}]} without `meta`, which @ai-sdk/cohere rejects, so no AI SDK package.
+#   returning {results: [{index, relevance_score}]} without `meta`. @ai-sdk/cohere accepts that since 4.0.78
+#   ("stop requiring `meta` in reranking responses", 84e83a0); earlier versions reject it.
 #   Up to 100 documents per request; each document is truncated at 4,096 tokens (the base model's document
 #   length, so limit.context is inherited). Docs: https://assetfeed.com/models
 # Family left out: the base family is an embedding line, this host serves the model as a reranker.
@@ -19,4 +20,4 @@ output = ["reranking"]
 
 [api.rerank]
 base_url = "https://api.assetfeed.com/api/v1/models"
-sdk = { aisdk = "none", opencodeai = "none" }
+sdk = { aisdk = "@ai-sdk/cohere", opencodeai = "none" }
