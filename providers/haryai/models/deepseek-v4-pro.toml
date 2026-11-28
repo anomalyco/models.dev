@@ -11,10 +11,6 @@ base_model = "deepseek/deepseek-v4-pro-0813"
 reasoning = { supported = true }
 cache = { implicit = true }
 
-[modalities]
-input = ["text"]
-output = ["text"]
-
 [limit]
 context = 1_048_576
 output = 393_216
