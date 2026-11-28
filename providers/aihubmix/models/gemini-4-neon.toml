@@ -2,6 +2,7 @@
 # Pricing is rebuilt from the gateway's billing_config projection and rendered
 # only when its billable unit is USD per million tokens.
 # billing_config token costs (USD/MTok): input=3.3, output=16.5, cache_read=0.165, input_audio=3.3, input_video=3.3
+# (catalog row pricing_source = "billing_config"; its pricing and pricing_lines both carry these values, re-fetched 2026-11-28, after AIHubMix raised them from 3/15/0.15)
 # Catalog: https://aihubmix.com/api/v1/models?type=llm&sort_by=order
 # Canon export SHA: 1d98490e8d9c3a420b44277dba1c03f4fa492c55
 # Cache: https://docs.aihubmix.com/cn/practices/prompt-caching.md (Gemini: implicit caching only)
