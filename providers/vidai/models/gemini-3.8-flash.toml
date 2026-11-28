@@ -1,0 +1,32 @@
+# Served on Gemini generateContent at /v1beta, which Vidai forwards to Gemini as sent:
+# generationConfig.thinkingConfig reaches Google unchanged.
+# Effort: generationConfig.thinkingConfig.thinkingLevel = low|medium|high (Google's levels).
+# https://docs.vidaicontrol.com/integrations/gemini-api/generate-content/
+# Cache: Google's implicit prefix caching, and explicit context caches through /v1beta/cachedContents,
+# which Vidai forwards to Google.
+# Cost: Google's list price. Vidai adds no per-token charge; the organization pays its
+# provider directly. https://ai.google.dev/gemini-api/docs/pricing
+schema = 2
+base_model = "google/gemini-3.8-flash"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["low", "medium", "high"] }
+structured_output = true
+cache = { implicit = { min_tokens = 4_096 }, explicit = true }
+
+[api.generate-content]
+base_url = "${VIDAI_GATEWAY_URL}/v1beta"
+sdk = { aisdk = "@ai-sdk/google", opencodeai = "@opencode/ai/providers/google" }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.75
+cache = { read = 0.075, storage = 0.5 }
+
+[cost.text.output]
+price = 3.75
+
+[[cost.multipliers]]
+when = { date = { gte = "2027-01-01" } }
+factor = { text = 2 }

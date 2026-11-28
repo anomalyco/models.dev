@@ -1,0 +1,19 @@
+# Vidai Control Room is a governance gateway that each organization runs inside its own network,
+# so the host is per installation: VIDAI_GATEWAY_URL is the gateway's address without a path
+# (https://<your-gateway>), shown on its Keys page under "Connect your app". Keys start with vk_.
+# One key serves OpenAI Chat Completions and Responses at /v1, Anthropic Messages at /v1/messages
+# (x-api-key) and Gemini generateContent at /v1beta (x-goog-api-key).
+# https://docs.vidaicontrol.com/integrations/openai-api/responses/
+# https://docs.vidaicontrol.com/developers/any-sdk-any-provider/
+# A call in a provider's own format to that provider (Responses to OpenAI, Messages to Claude,
+# generateContent to Gemini) is forwarded as sent: reasoning settings and prompt-caching fields
+# reach the provider unchanged, and Vidai keeps no cache of its own. Vidai has no per-token fees
+# (https://vidaicontrol.com/editions/); each organization pays its providers directly.
+# GET /v1/models with a key lists the models that key may call. Each organization chooses which
+# models it offers; a discovered model keeps the provider's own id.
+name = "Vidai"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "${VIDAI_GATEWAY_URL}/v1"
+env = ["VIDAI_GATEWAY_URL", "VIDAI_API_KEY"]
+doc = "https://docs.vidaicontrol.com/integrations/coding/opencode/"
