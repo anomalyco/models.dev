@@ -1,14 +1,14 @@
-# Sources:
-# - https://iranrouter.net/docs
-# - https://iranrouter.net/models
-# - GET https://iranrouter.net/api/v1/models (pricing_per_million + per-model context_length)
+# Synced from IranRouter's public catalog by the iranrouter sync module.
+# Docs: https://iranrouter.net/docs
+# Models: https://iranrouter.net/models
+# Catalog: GET https://iranrouter.net/api/v1/models (pricing_per_million is USD/MTok)
 # IranRouter is an OpenAI-compatible multi-model relay; reasoning controls follow lab / same-surface peers.
-# Host dump 2026-11-10 GET /api/v1/models id=`grok-4.5`: context_length=500_000; pricing_per_million prompt=2 completion=6 (USD/MTok).
+# Effort: reasoning_effort (OpenAI-compatible chat-completions; same levels as the lab peer)
 schema = 2
 base_model = "xai/grok-4.5"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
 structured_output = true
 
 [cost.text.input]
