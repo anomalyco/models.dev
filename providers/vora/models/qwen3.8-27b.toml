@@ -1,0 +1,50 @@
+# Sources (accessed 2026-11-28):
+# https://api.voracompute.com/v1/models (public, no key): deployment "live", type
+# "chat", context_window 262144, max_output_tokens 32768, modalities text + image,
+# capabilities tools + json, quantization FP8, region EU.
+# https://inference.voracompute.com/docs/models (Models, Limits, Supported, Thinking
+# modes, Qwen context and concurrency, Image input, Not supported).
+# Quantization FP8, hosted in the EU. Context 262,144 and max output 32,768
+# (reasoning plus answer) match the lab file, so they are inherited. Output defaults
+# to 8,192 when no cap is sent; max_tokens and max_completion_tokens are both
+# accepted.
+# Effort: reasoning_effort = none|low|medium|high (default medium). none turns
+# reasoning off, so no toggle; minimal is accepted as low and xhigh or max as high
+# (aliases, not separate levels). Reasoning budgets and chat-template switches such
+# as enable_thinking are not passed through, so no budget.
+# Reasoning comes back in reasoning_content (delta.reasoning_content when
+# streaming); the docs ask clients to keep it in assistant history across turns.
+# Input: text and images. Images are base64 data URLs (JPEG, PNG or WebP; remote
+# URLs are not fetched), at most 8 images and 10 MiB of decoded image data per
+# request, history included. Video and audio return 400. The whole JSON request
+# must fit in 15 MiB.
+# JSON mode: response_format {"type": "json_object"} (docs, Supported). json_schema
+# is not documented, so structured_output is left unset.
+# stream_usage: stream_options.include_usage returns token counts in the last chunk.
+# Cache: conversation prefixes may be reused within the same account (automatic, no
+# cache_control markers, no separate price).
+# Price: included in the flat plan described in provider.toml; no per-token charge.
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["none", "low", "medium", "high"] }
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+request_bytes = 15_728_640
+image = { max_per_request = 8 }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
