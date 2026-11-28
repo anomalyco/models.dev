@@ -1,8 +1,8 @@
-# Sources (accessed 2026-11-09):
+# Sources (accessed 2026-11-09; prices and output cap re-checked 2026-11-28):
 # - https://api.abliteratedllm.dev/v1/models (fields: https://abliteratedllm.dev/docs/models) for this ID:
-#   context_length 1048576, max_output_tokens 1048576 (larger output budgets are lowered to it),
+#   context_length 1048576, max_output_tokens 131072 (larger output budgets are lowered to it),
 #   input_modalities text|image (text only on 2026-11-09; re-checked 2026-11-14, and a PNG image request returned 200 with
-#   the right answer), USD per 1M tokens input 2.16 / cached input 0.0432 / output 8.64.
+#   the right answer), USD per 1M tokens input 1.08 / cached input 0.0216 / output 4.32 (accessed 2026-11-28).
 #   No priority tier (pricing.priority is null). No charge for cache writes.
 # - https://abliteratedllm.dev/docs/chat-completions: reasoning_effort and unlisted fields are passed through unchanged;
 #   reasoning arrives in reasoning_content; JPEG, PNG, GIF and WebP images work; audio and file/PDF parts, and image or video
@@ -29,7 +29,7 @@ cache = { implicit = true }
 
 [limit]
 context = 1_048_576
-output = 1_048_576
+output = 131_072
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
@@ -41,8 +41,8 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 2.16
-cache = { read = 0.0432 }
+price = 1.08
+cache = { read = 0.0216 }
 
 [cost.text.output]
-price = 8.64
+price = 4.32
