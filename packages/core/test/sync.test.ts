@@ -3936,11 +3936,12 @@ test("DeepInfra matches its own spellings to lab files only when one matches exa
     ["mistralai/Mistral-Nemo-Instruct-2407", "mistral/mistral-nemo"],
     // Seed 1.8 is seed-1-8
     ["ByteDance/Seed-1.8", "bytedance-seed/seed-1-8"],
+    ["Qwen/Qwen3-14B", "alibaba/qwen3-14b"],
   ] as const) {
     expect(resolveDeepInfraBaseModel(id)).toBe(base);
   }
   // No lab file matches exactly, so nothing is guessed.
-  expect(resolveDeepInfraBaseModel("Qwen/Qwen3-14B")).toBeUndefined();
+  expect(resolveDeepInfraBaseModel("Qwen/Qwen3-9999B")).toBeUndefined();
 });
 
 test("DeepInfra matches an ID to the lab file listing that Hugging Face repo as its weights", () => {
