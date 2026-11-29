@@ -1,0 +1,25 @@
+# Same build as deepseek-v4.1-flash-uncensored with reasoning always off; reasoning_effort and
+# thinking are removed from the request.
+# Prices, limits and caching: https://lunomi.io/docs (accessed 2026-11-29)
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+base_model_omit = ["weights", "benchmarks"]
+name = "DeepSeek V4.1 Flash 1017 Uncensored (No Thinking)"
+description = "DeepSeek V4.1 Flash 1017 with its refusal training removed and reasoning off, served by Lunomi"
+open_weights = false
+
+[capabilities]
+reasoning = { supported = false }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.18
+cache = { read = 0.035 }
+
+[cost.text.output]
+price = 0.75
+
+[limit]
+context = 1_048_576
+output = 32_768
