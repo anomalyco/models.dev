@@ -1,0 +1,25 @@
+# Sources (accessed 2026-11-29):
+# - Pricing: https://cursor.com/docs/models-and-pricing
+# - Context/capabilities: https://cursor.com/docs
+# - Live AvailableModels + pricing/context/image maps: cursor-opencode-provider
+#   (src/pricing-data.ts, src/image-input-data.ts, ~/.cache/opencode/cursor-models.json)
+# Host: multi-model relay (Cursor agent protocol via npm cursor-opencode-provider).
+# No [api.*]: Cursor speaks Connect-RPC, not chat-completions/messages.
+# Reasoning always-on on this host (AvailableModels lists no thinking/effort params).
+# limit.output clamped to host context (262_000); lab output 262_144 exceeds Cursor window.
+schema = 2
+base_model = "moonshotai/kimi-k2.7-code"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 262_000
+output = 262_000
+
+[cost.text.input]
+price = 0.95
+cache = { read = 0.19 }
+
+[cost.text.output]
+price = 4

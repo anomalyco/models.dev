@@ -1,0 +1,33 @@
+# Sources (accessed 2026-11-29):
+# - Pricing: https://cursor.com/docs/models-and-pricing
+# - Context/capabilities: https://cursor.com/docs
+# - Live AvailableModels + pricing/context/image maps: cursor-opencode-provider
+#   (src/pricing-data.ts, src/image-input-data.ts, ~/.cache/opencode/cursor-models.json)
+# Host: multi-model relay (Cursor agent protocol via npm cursor-opencode-provider).
+# No [api.*]: Cursor speaks Connect-RPC, not chat-completions/messages.
+# Toggle: requested_model.parameters thinking = true|false
+# Cache write TTL not published by Cursor; authored as 5m so v1 gets the rate (USD/MTok from Cursor pricing).
+schema = 2
+base_model = "anthropic/claude-sonnet-4-0"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+
+[limit]
+context = 1_000_000
+
+[cost.text.input]
+price = 3
+cache = { read = 0.3, write = { "5m" = 3.75 } }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 200_000 } }
+price = 6
+cache = { read = 0.6, write = { "5m" = 7.5 } }
+
+[cost.text.output]
+price = 15
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 200_000 } }
+price = 22.5

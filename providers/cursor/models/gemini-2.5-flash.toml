@@ -1,0 +1,23 @@
+# Sources (accessed 2026-11-29):
+# - Pricing: https://cursor.com/docs/models-and-pricing
+# - Context/capabilities: https://cursor.com/docs
+# - Live AvailableModels + pricing/context/image maps: cursor-opencode-provider
+#   (src/pricing-data.ts, src/image-input-data.ts, ~/.cache/opencode/cursor-models.json)
+# Host: multi-model relay (Cursor agent protocol via npm cursor-opencode-provider).
+# No [api.*]: Cursor speaks Connect-RPC, not chat-completions/messages.
+# Reasoning always-on on this host (AvailableModels lists no thinking/effort params).
+schema = 2
+base_model = "google/gemini-2.5-flash"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 1_000_000
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 2.5

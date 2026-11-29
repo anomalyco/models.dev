@@ -1,0 +1,23 @@
+# Sources (accessed 2026-11-29):
+# - Pricing: https://cursor.com/docs/models-and-pricing
+# - Context/capabilities: https://cursor.com/docs
+# - Live AvailableModels + pricing/context/image maps: cursor-opencode-provider
+#   (src/pricing-data.ts, src/image-input-data.ts, ~/.cache/opencode/cursor-models.json)
+# Host: multi-model relay (Cursor agent protocol via npm cursor-opencode-provider).
+# No [api.*]: Cursor speaks Connect-RPC, not chat-completions/messages.
+# Effort: requested_model.parameters effort = low|medium|high|xhigh|max
+# Fast variant (requested_model.parameters fast=true): input=16 output=80 — not a separate catalog id; encoded only as a note (Cursor variant param).
+# Cache write TTL not published by Cursor; authored as 5m so v1 gets the rate (USD/MTok from Cursor pricing).
+# Fast: requested_model.parameters fast = true|false (variant); see Fast pricing note above when present.
+schema = 2
+base_model = "anthropic/claude-fable-5-2"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+
+[cost.text.input]
+price = 8
+cache = { read = 0.2, write = { "5m" = 10 } }
+
+[cost.text.output]
+price = 40

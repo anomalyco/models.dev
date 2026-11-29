@@ -1,0 +1,35 @@
+# Sources (accessed 2026-11-29):
+# - Pricing: https://cursor.com/docs/models-and-pricing
+# - Context/capabilities: https://cursor.com/docs
+# - Live AvailableModels + pricing/context/image maps: cursor-opencode-provider
+#   (src/pricing-data.ts, src/image-input-data.ts, ~/.cache/opencode/cursor-models.json)
+# Host: multi-model relay (Cursor agent protocol via npm cursor-opencode-provider).
+# No [api.*]: Cursor speaks Connect-RPC, not chat-completions/messages.
+# Effort wire: requested_model.parameters reasoning; Cursor sends extra-high (catalog: xhigh)
+# Effort: none|low|medium|high|xhigh
+# Fast variant (requested_model.parameters fast=true): input=5 output=30 — not a separate catalog id; encoded only as a note (Cursor variant param).
+# Fast: requested_model.parameters fast = true|false (variant); see Fast pricing note above when present.
+schema = 2
+base_model = "openai/gpt-5.4"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
+
+[limit]
+context = 1_000_000
+
+[cost.text.input]
+price = 2.5
+cache = { read = 0.25 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 5
+cache = { read = 0.25 }
+
+[cost.text.output]
+price = 15
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 22.5

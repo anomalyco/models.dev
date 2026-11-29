@@ -1,0 +1,27 @@
+# Sources (accessed 2026-11-29):
+# - Pricing: https://cursor.com/docs/models-and-pricing
+# - Context/capabilities: https://cursor.com/docs
+# - Live AvailableModels + pricing/context/image maps: cursor-opencode-provider
+#   (src/pricing-data.ts, src/image-input-data.ts, ~/.cache/opencode/cursor-models.json)
+# Host: multi-model relay (Cursor agent protocol via npm cursor-opencode-provider).
+# No [api.*]: Cursor speaks Connect-RPC, not chat-completions/messages.
+# Effort: requested_model.parameters effort = low|medium|high
+# Fast variant (requested_model.parameters fast=true): input=4 output=18 — not a separate catalog id; encoded only as a note (Cursor variant param).
+# Fast: requested_model.parameters fast = true|false (variant); see Fast pricing note above when present.
+# limit.output clamped to host context (256_000); lab output 500_000 exceeds Cursor window.
+schema = 2
+base_model = "xai/grok-4.5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+
+[limit]
+context = 256_000
+output = 256_000
+
+[cost.text.input]
+price = 2
+cache = { read = 0.5 }
+
+[cost.text.output]
+price = 6
