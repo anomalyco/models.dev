@@ -1,8 +1,8 @@
 # Source: https://routellm.abacus.ai/v1/models
 # RouteLLM input_modalities: ['text', 'image']
 # RouteLLM output_modalities: ['text']
-# RouteLLM context_length: 262144
-# RouteLLM max_completion_tokens: 131072
+# RouteLLM context_length: 65536 (accessed 2026-11-29)
+# RouteLLM max_completion_tokens: 32768 (accessed 2026-11-29)
 # RouteLLM input_token_rate: 0.00000374
 # RouteLLM output_token_rate: 0.00000936
 # RouteLLM cached_input_token_rate: 0.000000748
