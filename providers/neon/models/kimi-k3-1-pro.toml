@@ -11,7 +11,7 @@
 # from K3. Catalog: https://neon.com/models and
 # https://neon.com/docs/ai-gateway/models/kimi-k3-1-pro
 schema = 2
-base_model = "moonshotai/kimi-k3-1-pro"
+base_model = "moonshotai/kimi-k3.1-pro"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
