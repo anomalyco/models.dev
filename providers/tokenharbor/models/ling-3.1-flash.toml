@@ -1,0 +1,23 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/ling-3.1-flash (accessed 2026-11-28)
+# The catalog reports no reasoning controls for this id (efforts and can_disable
+# both null), so no caller-side toggle or effort level is claimed.
+# Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
+# price on the model page); no per-host minimum or TTL is published, so none is
+# claimed.
+schema = 2
+base_model = "inclusionai/ling-3.1-flash"
+
+[capabilities]
+reasoning = { supported = true }
+cache = { implicit = true }
+
+[limit]
+output = 128_000
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.06 }
+
+[cost.text.output]
+price = 0.9

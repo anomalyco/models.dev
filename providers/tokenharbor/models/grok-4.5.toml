@@ -1,0 +1,25 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/grok-4.5 (accessed 2026-11-28)
+# Effort: reasoning_effort = low|medium|high|xhigh; the catalog reports no effort
+# levels for this id, so the levels follow the first-party xAI host entry
+# (providers/xai/models/grok-4.5.toml); the lab file carries only
+# reasoning = { supported = true }.
+# Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
+# price on the model page); no per-host minimum or TTL is published, so none is
+# claimed.
+schema = 2
+base_model = "xai/grok-4.5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+cache = { implicit = true }
+
+[limit]
+output = 128_000
+
+[cost.text.input]
+price = 2
+cache = { read = 0.3 }
+
+[cost.text.output]
+price = 6

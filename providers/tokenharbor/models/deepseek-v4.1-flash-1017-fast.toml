@@ -1,0 +1,27 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/deepseek-v4.1-flash-1017-fast (accessed 2026-11-28)
+# Toggle: thinking.type = enabled|disabled
+# The catalog reports this id can disable reasoning but lists no graded effort
+# levels, which overrides the graded-effort relay peers that model DeepSeek V4.1
+# Flash as low/high/max.
+# Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
+# price on the model page); no per-host minimum or TTL is published, so none is
+# claimed.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+name = "DeepSeek V4.1 Flash 1017 Fast"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 128_000
+
+[cost.text.input]
+price = 0.6
+cache = { read = 0.014 }
+
+[cost.text.output]
+price = 2.4

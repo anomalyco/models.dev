@@ -1,0 +1,32 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/glm-5.2 (accessed 2026-11-28)
+# Effort: reasoning_effort = none|high|max, "none" skips thinking; the catalog
+# reports no effort levels for this id, so the levels follow the first-party Z.ai
+# host entry (providers/zhipuai/models/glm-5.2.toml, thinking guide); the lab file
+# carries only reasoning = { supported = true }.
+# Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
+# price on the model page); no per-host minimum or TTL is published, so none is
+# claimed.
+# Modalities: https://tokenharbor.ai/models/glm-5.2 lists text and vision and
+# Multimodal (accessed 2026-11-29), while the lab entry is text-only; the image
+# MIME types are the GLM peers with vision (models/zhipuai/glm-5.3-flash.toml).
+schema = 2
+base_model = "zhipuai/glm-5.2"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "high", "max"] }
+cache = { implicit = true }
+
+[limit]
+output = 128_000
+
+[cost.text.input]
+price = 1.4
+cache = { read = 0.28, write = 0 }
+
+[cost.text.output]
+price = 4.4

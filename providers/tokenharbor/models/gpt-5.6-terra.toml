@@ -1,0 +1,25 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/gpt-5.6-terra (accessed 2026-11-28)
+# Freeform: checked the Token Harbor docs (https://tokenharbor.ai/docs, accessed
+# 2026-11-28); they give no evidence that custom (free-form text, lark or regex)
+# tools are accepted, so freeform is intentionally omitted.
+# Effort: reasoning_effort = none|low|medium|high|xhigh|max; the catalog reports no
+# effort levels for this id, so the levels follow the first-party OpenAI host entry
+# (providers/openai/models/gpt-5.6-terra.toml); the lab file carries only
+# reasoning = { supported = true }.
+# Cache: automatic prefix caching, 1,024-token minimum (catalog
+# supports_prompt_cache and a cache-read price; the minimum follows the
+# underlying model's OpenAI host entry, providers/openai/models).
+schema = 2
+base_model = "openai/gpt-5.6-terra"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = { min_tokens = 1_024 } }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.2, write = 2.5 }
+
+[cost.text.output]
+price = 12

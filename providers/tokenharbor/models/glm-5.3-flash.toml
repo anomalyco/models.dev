@@ -1,0 +1,29 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/glm-5.3-flash (accessed 2026-11-28)
+# Effort: reasoning_effort = low|xhigh (authenticated Token Harbor catalog, 2026-11-28).
+# Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
+# price on the model page); no per-host minimum or TTL is published, so none is
+# claimed.
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+name = "GLM 5.3 Flash"
+# Token Harbor lists text and image input (model page, 2026-11-28), so the lab's
+# video and PDF modalities are dropped here.
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "xhigh"] }
+cache = { implicit = true }
+
+[limit]
+output = 128_000
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.03, write = 0 }
+
+[cost.text.output]
+price = 0.5

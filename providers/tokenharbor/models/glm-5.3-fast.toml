@@ -1,0 +1,26 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/glm-5.3-fast (accessed 2026-11-28)
+# Effort: reasoning_effort = low|high|max; follows the same host entry for glm-5.3
+# and the first-party Z.ai peer (providers/zhipuai/models/glm-5.3.toml); the
+# catalog reports no effort levels for this id.
+# Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
+# price on the model page); no per-host minimum or TTL is published, so none is
+# claimed.
+schema = 2
+base_model = "zhipuai/glm-5.3"
+name = "GLM 5.3 Fast"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 128_000
+
+[cost.text.input]
+price = 2.1
+cache = { read = 0.21 }
+
+[cost.text.output]
+price = 6.6

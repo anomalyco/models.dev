@@ -1,0 +1,29 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/qwen3.8-27b (accessed 2026-11-28)
+# Effort: reasoning_effort = low|medium|xhigh
+# The catalog reports no effort levels for this id, so the levels follow the
+# Qwen thinking guide
+# (https://docs.qwencloud.com/developer-guides/text-generation/thinking, accessed
+# 2026-11-28), which lists low/medium/xhigh for the Qwen3.8 series. "none" is not a
+# reasoning_effort level there: thinking is switched off with enable_thinking.
+# The lab file carries only reasoning = { supported = true }.
+# Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
+# price on the model page); no per-host minimum or TTL is published, so none is
+# claimed.
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "xhigh"] }
+cache = { implicit = true }
+
+[limit]
+context = 1000000
+output = 128_000
+
+[cost.text.input]
+price = 0.35
+cache = { read = 0.1, write = 0.4375 }
+
+[cost.text.output]
+price = 2.1

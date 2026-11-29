@@ -1,0 +1,37 @@
+# Pricing, context, output, cache and off-peak band:
+# https://tokenharbor.ai/models/deepseek-v4.1-flash-1017 (accessed 2026-11-28)
+# Family page: https://tokenharbor.ai/providers/deepseek (accessed 2026-11-28)
+# Rate note: $0.15 in / $0.60 out / $0.003 cache read is the currently charged
+# peak/promotional rate. The page also shows a standard rate of $0.30 in /
+# $1.20 out / $0.006 cache read, which applies if the promotion ends. Neither the
+# page nor the catalog publishes an end date, so the promotion is treated as
+# open-ended (prices are served as-is on 2026-11-28).
+# Toggle: thinking.type = enabled|disabled (DeepSeek's thinking-mode guide,
+# https://api-docs.deepseek.com/guides/thinking_mode). Token Harbor's public
+# model pages do not enumerate per-model effort levels, so only the toggle is
+# modeled; it follows the hybrid-reasoning lab entry
+# (models/deepseek/deepseek-v4.1-flash-1017.toml) and relay peers such as
+# providers/above (toggle plus graded effort on DeepSeek's API).
+# Peak prices; the 14:00-00:00 UTC off-peak window halves input, output and
+# cache-read prices ($0.075 / $0.30 / $0.0015).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 128_000
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.6
+
+[[cost.multipliers]]
+when = { utc_hours = { gte = "14:00" } }
+factor = { text = 0.5 }

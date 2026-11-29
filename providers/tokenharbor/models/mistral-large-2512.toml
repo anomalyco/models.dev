@@ -1,0 +1,29 @@
+# Pricing, context, output, reasoning and modalities:
+# https://tokenharbor.ai/models/mistral-large-2512 (accessed 2026-11-28): the page
+# lists "Reasoning" under Capabilities and text-only modalities.
+# Cache: not supported on this id (page "Cache hit: Not supported"; catalog
+# supports_prompt_cache = false).
+# Lab conflict: models/mistral/mistral-large-2512.toml carries
+# reasoning = { supported = false } and image input, and the host page contradicts
+# both, so the page wins here; the conflict is recorded for review.
+schema = 2
+base_model = "mistral/mistral-large-2512"
+name = "Mistral Large 2512"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+cache = false
+
+[limit]
+context = 524288
+output = 128_000
+
+[cost.text.input]
+price = 0.5
+
+[cost.text.output]
+price = 1.5

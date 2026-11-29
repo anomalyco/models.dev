@@ -1,0 +1,24 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/glm-5.3 (accessed 2026-11-28)
+# Effort: reasoning_effort = low|high|max; the first-party Z.ai host entry
+# (providers/zhipuai/models/glm-5.3.toml) documents these levels and notes that
+# thinking.type only accepts enabled, so there is no off switch. Token Harbor's
+# public model pages do not enumerate per-model effort levels, and the lab file
+# carries only reasoning = { supported = true }.
+schema = 2
+base_model = "zhipuai/glm-5.3"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[limit]
+context = 200_000
+output = 128_000
+
+[cost.text.input]
+price = 1.4
+cache = { read = 0.283 }
+
+[cost.text.output]
+price = 4.4

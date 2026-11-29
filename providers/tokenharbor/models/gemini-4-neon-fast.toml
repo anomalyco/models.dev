@@ -1,0 +1,31 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/gemini-4-neon-fast (accessed 2026-11-28)
+# Effort: reasoning_effort = low|medium|high|xhigh; follows the same host entry for
+# gemini-4-neon (the catalog reports no effort levels for this id).
+# Cache: automatic prefix caching, 4,096-token minimum (catalog
+# supports_prompt_cache and a cache-read price; the minimum follows the
+# underlying model's Google host entry, providers/google/models).
+schema = 2
+base_model = "google/gemini-4-neon"
+name = "Gemini 4 Neon Fast"
+# Token Harbor lists text, image and file input only (model page, 2026-11-28), so
+# the lab's audio and video modalities are dropped here.
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+cache = { implicit = { min_tokens = 4_096 } }
+
+[limit]
+context = 1000000
+output = 128_000
+
+[cost.text.input]
+price = 5.4
+cache = { read = 0.27 }
+
+[cost.text.output]
+price = 27

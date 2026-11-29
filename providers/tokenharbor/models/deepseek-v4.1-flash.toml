@@ -1,0 +1,33 @@
+# Pricing, context, output, cache and off-peak band:
+# https://tokenharbor.ai/models/deepseek-v4.1-flash (accessed 2026-11-28)
+# Family page: https://tokenharbor.ai/providers/deepseek (accessed 2026-11-28)
+# Toggle: thinking.type = enabled|disabled (DeepSeek's thinking-mode guide,
+# https://api-docs.deepseek.com/guides/thinking_mode). Token Harbor's public
+# model pages do not enumerate per-model effort levels, so only the toggle is
+# modeled; it follows the hybrid-reasoning lab entry
+# (models/deepseek/deepseek-v4.1-flash.toml) and relay peers such as
+# providers/above (toggle plus graded effort on DeepSeek's API).
+# Peak prices; off-peak is outside Mon-Fri 01:00-04:00 and 06:00-10:00 UTC
+# (https://tokenharbor.ai/models/deepseek-v4.1-flash, accessed 2026-11-29),
+# which halves input, output and cache-read prices to $0.15 / $0.60 / $0.00075.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 128_000
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.0015 }
+
+[cost.text.output]
+price = 1.2
+
+[[cost.multipliers]]
+when = { not = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, any = [{ all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }, { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }] } }
+factor = { text = 0.5 }

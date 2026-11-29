@@ -1,0 +1,27 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/deepseek-v4.1-flash-1017-ultrafast (accessed 2026-11-28)
+# Toggle: thinking.type = enabled|disabled
+# Follows the same host entry for deepseek-v4.1-flash-1017: toggle only, no graded
+# effort levels (the catalog reports no efforts for this id and its can_disable
+# is null; only the -1017 and -1017-fast siblings report can_disable: true).
+# Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
+# price on the model page); no per-host minimum or TTL is published, so none is
+# claimed.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+name = "DeepSeek V4.1 Flash 1017 Ultrafast"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 128_000
+
+[cost.text.input]
+price = 2.4
+cache = { read = 0.048 }
+
+[cost.text.output]
+price = 9.6

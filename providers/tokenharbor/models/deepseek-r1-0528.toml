@@ -1,0 +1,21 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/deepseek-r1-0528 (accessed 2026-11-28)
+# Family page: https://tokenharbor.ai/providers/deepseek (accessed 2026-11-28)
+# R1 always reasons; there is no caller-side toggle or effort control.
+schema = 2
+base_model = "deepseek/deepseek-r1-0528"
+
+[capabilities]
+reasoning = { supported = true }
+cache = { implicit = true }
+
+[limit]
+context = 128_000
+output = 128_000
+
+[cost.text.input]
+price = 1.35
+cache = { read = 0.405 }
+
+[cost.text.output]
+price = 5.4
