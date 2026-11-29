@@ -352,6 +352,7 @@ export type ModelFamily =
   | "mixtral"
   | "mm-poly"
   | "model-router"
+  | "moondream"
   | "morph-fast"
   | "morph-large"
   | "morph-reflex"
