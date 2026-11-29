@@ -7,6 +7,10 @@
 # high -> xhigh and minimal -> low). Default: thinking off. The adapter was trained and evaluated with thinking off, so when
 # a request sets neither reasoning_effort nor chat_template_kwargs.enable_thinking, the gateway sends enable_thinking =
 # false; a request that sets either one (e.g. reasoning_effort = "xhigh" or enable_thinking = true) gets thinking.
+# No reasoning budget on this host: /v1/models supported_parameters lists only `reasoning` (no budget field), api.html
+# documents only reasoning_effort and enable_thinking, and the base model's chat template (Qwen/Qwen3.8-27B-FP8
+# chat_template.jinja) reads enable_thinking and reasoning_effort only. Alibaba's thinking_budget is a field of its own
+# API, not of the template, and our gateway doesn't take it (checked 2026-11-28). So no budget = {}.
 # Tools and structured output (response_format json_schema): /v1/models supported_parameters and api.html.
 # Cache: automatic vLLM prefix caching, no cache_control; cached input tokens are billed at the cache read price.
 # Sources: https://api.tokenwatt.io/v1/models, https://www.tokenwatt.io/api.html and
