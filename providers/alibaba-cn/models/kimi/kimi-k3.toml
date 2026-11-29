@@ -1,0 +1,36 @@
+# Chat API stream usage: https://docs.bailian.console.aliyun.com/en/model-studio/qwen-api-via-openai-chat-completions (stream_options.include_usage).
+# The deployment guide lists tool_choice auto|none|required for these IDs; named-tool choice is not listed.
+# Deployment guide: https://docs.bailian.console.aliyun.com/en/model-studio/kimi-api-by-moonshot-ai (accessed 2026-11-29).
+# Effort: reasoning_effort = max. The deployment guide’s Parameter defaults section says the three K3 IDs support reasoning_effort with max as the only value; they are thinking-only.
+# Live Beijing Chat Completions (2026-11-29): invalid reasoning_effort accepted; response contained reasoning_content. Effort behavior was not further tested.
+# Live Beijing Chat Completions (2026-11-30): max_tokens=16 and max_completion_tokens=16 each returned 16 completion tokens and finish_reason=length. Use max_tokens per the Chat API reference for third-party-direct models.
+# enable_thinking=false returned "invalid temperature: only 0.6 is allowed" with omitted temperature, temperature=0.6 and temperature=1.0 (live Beijing Chat Completions 2026-11-29).
+# Input formats: BMP, HEIC, HEIF and MP4 follow the related kimi/kimi-k3.1-pro deployment; BMP and MP4 were verified there, and HEIC was accepted (2026-11-30).
+# Model page: https://docs.bailian.console.aliyun.com/en/model-studio/kimi-k3-by-moonshot
+# Beijing catalog API: /api/v1/models (accessed 2026-11-29).
+# Inference provider: moonshot-ai. Prices are CNY per million tokens.
+# The model page lists 1,048,576 context and output; the catalog API lists 1,000,000 context.
+# CNY→USD rate: 6.679299, 2026-11-24, https://open.er-api.com/v6/latest/USD
+schema = 2
+base_model = "moonshotai/kimi-k3"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif", "video/mp4"]
+output = ["text"]
+
+[capabilities]
+stream_usage = true
+tools = { supported = true, choice = ["auto", "none", "required"] }
+reasoning = { supported = true }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 2.994326
+cache = { read = 0.299433 }
+
+[cost.text.output]
+price = 14.971631

@@ -5,7 +5,8 @@
 # - API guide: https://help.aliyun.com/zh/model-studio/glm-zhipu (OpenAI Chat Completions; always thinks, thinking.type /
 #   enable_thinking only accept enabled/true; reasoning_effort = low|high|max, default max; implicit cache with a 512-token
 #   minimum; temperature and top_p settable, top_k not supported).
-# - Chat API: https://help.aliyun.com/zh/model-studio/qwen-api-via-openai-chat-completions (Zhipu-direct GLM takes max_completion_tokens).
+# - Chat API: https://help.aliyun.com/zh/model-studio/qwen-api-via-openai-chat-completions (documents max_completion_tokens for Zhipu-direct GLM).
+# Live Beijing Chat Completions (2026-11-30): max_completion_tokens=1 returned 252 completion tokens and finish_reason=stop; use max_tokens, which worked on the related GLM-5.3 and GLM-5.3-FlashX deployments.
 # - Price list: https://help.aliyun.com/zh/model-studio/model-pricing (list prices, accessed 2026-11-29).
 # - Release: https://help.aliyun.com/zh/model-studio/newly-released-models (2026-08-31).
 # Context: 1,048,576 on Model Studio vs the lab's 1,000,000.
@@ -14,7 +15,7 @@
 # CNY→USD rate: 6.674992, 2026-11-29, source: https://open.er-api.com/v6/latest/USD
 # Base URL: the docs show the workspace domain https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com; the existing
 #   https://dashscope.aliyuncs.com domain still works (https://help.aliyun.com/zh/model-studio/glm-zhipu), so the provider default is kept.
-# Not probed live (the available key is international-only), so system_updates and effort_updates are left unset.
+# system_updates and effort_updates are left unset; they were not probed live.
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 
@@ -30,7 +31,7 @@ cache = { implicit = { min_tokens = 512 } }
 context = 1_048_576
 
 [api.chat-completions]
-compatibility = { reasoning_field = "reasoning_content" }
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
 
 [cost.text.input]
 price = 0.11985

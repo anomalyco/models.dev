@@ -10,7 +10,7 @@
 # - Chat API: https://help.aliyun.com/zh/model-studio/qwen-api-via-openai-chat-completions (reasoning_effort:
 #   "kimi/kimi-k3、kimi/kimi-k3.1-pro、kimi/kimi-k3.1-pro-highspeed（月之暗面直供） （默认值为 max ，仅支持 max ）", default max, max only).
 # - Release: https://help.aliyun.com/zh/model-studio/newly-released-models (2026-10-24).
-# Input: the model page lists text and image only, so video from the lab file is left out.
+# Input: BMP, HEIC, HEIF and MP4 follow the related kimi/kimi-k3.1-pro deployment; BMP and MP4 were verified there, and HEIC was accepted (2026-11-30). The model page lists text and image only.
 # CNY→USD rate: 6.674992, 2026-11-29, source: https://open.er-api.com/v6/latest/USD
 # Base URL: the docs show the workspace domain https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com; the existing
 #   https://dashscope.aliyuncs.com domain still works (https://help.aliyun.com/zh/model-studio/glm-zhipu), so the provider default is kept.
@@ -21,7 +21,7 @@ schema = 2
 base_model = "moonshotai/kimi-k3.1-pro-highspeed"
 
 [modalities]
-input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif", "image/bmp", "image/heic", "image/heif", "video/mp4"]
 output = ["text"]
 
 [capabilities]
