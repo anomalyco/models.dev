@@ -1,24 +1,22 @@
-# This entry is for Kimi K3.1 Pro, not Kimi K3. Do not copy K3's
-# base_model ("moonshotai/kimi-k3"), effort list, or 3/15 pricing onto this id.
-# Model id: kimi-k3-1-pro.
-# Effort: Neon lists low / high / max for K3.1 Pro. The six-level K3 list
-# ("none", "minimal", "low", "medium", "high", "max") is not carried over.
-# Cost: Neon lists $2 input / $10 output per 1M tokens, cache_read $0.20.
-# Highspeed output is listed separately at $20; not used here.
-# Context: 1M tokens.
-# Output limit, structured_output, temperature, toggle, and cache mode were
-# not confirmed from the Neon catalog for this id; omitted rather than copied
-# from K3. Catalog: https://neon.com/models and
+# Model: Kimi K3.1 Pro (id kimi-k3-1-pro).
+# Effort: chat completions reasoning_effort. low|high|max, per the Moonshot
+# K3.1 Pro baseline (AGENTS.md -> Reasoning controls).
+# Cache: implicit, same host and first-party entry both declare it; Neon
+# publishes a cache_read price for this id.
+# structured_output: true, matching same-host kimi-k3 and the first-party
+# moonshotai/kimi-k3.1-pro entry.
+# Pricing: $2 input / $10 output, cache read $0.20 per 1M tokens.
+# Context: 1M. Output: Neon publishes no output cap; set to the context
+# ceiling to satisfy output <= context after base_model merge.
+# Catalog: https://neon.com/models and
 # https://neon.com/docs/ai-gateway/models/kimi-k3-1-pro
-# Output limit: Neon publishes a 1M context window for this id but no output
-# cap. The lab entry's 1,048,576 output is inherited and exceeds the 1M
-# context, so it is overridden to the context ceiling. Not a documented
-# Neon value.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
 
 [limit]
 context = 1_000_000
