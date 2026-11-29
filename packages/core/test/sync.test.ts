@@ -7462,8 +7462,23 @@ test("Vercel media prices map to CostV2 units with conditional overrides", () =>
   // Speech: per character, or text in and audio out per token.
   expect(cost("speech", { input: "0.000015", speech_input_character_cost: "0.000015" }))
     .toEqual({ cost: { text: { input: { unit: "character", price: 15 } } } });
-  expect(cost("speech", { input: "0.0000005", output: "0.000006", audio_output_token_cost: "0.000006" })).toEqual({
-    cost: { text: { input: { price: 0.5 }, output: { price: 6 } }, audio: { output: { price: 6 } } },
+  // Catalog row for google/gemini-3.8-flash-lite-tts: `output` repeats the audio output price, so no text output price.
+  expect(vercelMediaCost(vercelMedia({
+    id: "google/gemini-3.8-flash-lite-tts",
+    type: "speech",
+    modalities: { input: ["text"], output: ["audio"] },
+    pricing: { input: "0.0000005", output: "0.000006", audio_output_token_cost: "0.000006" },
+  }), "speech")).toEqual({
+    cost: { text: { input: { price: 0.5 } }, audio: { output: { price: 6 } } },
+  });
+  // Catalog row for google/gemini-3.8-live: text output stays priced next to audio output.
+  expect(vercelMediaCost(vercelMedia({
+    id: "google/gemini-3.8-live",
+    type: "realtime",
+    modalities: { input: ["text", "audio"], output: ["text", "audio"] },
+    pricing: { input: "0.00000075", output: "0.0000045", audio_input_token_cost: "0.000003", audio_output_token_cost: "0.000012" },
+  }), "realtime")).toEqual({
+    cost: { text: { input: { price: 0.75 }, output: { price: 4.5 } }, audio: { input: { price: 3 }, output: { price: 12 } } },
   });
 
   // Transcription: per second; `input` next to it is a nominal placeholder.
