@@ -2,9 +2,12 @@
 # BR-SP is a separate model ID for the same model with inference and processing 100% in Brazil,
 # priced at the base model's prices + 30%. The pricing page lists the API names
 # `S5-br-sp`, `sabia-4-thinking-br-sp`, `sabia-4-br-sp`, `sabiazinho-4-br-sp`: https://docs.maritaca.ai/pt/precos
-# Chat Completions: tools with tool_choice none|auto|required (no named form documented), `max_tokens`
-# (`max_completion_tokens` is not documented), stream_options.include_usage, `response_format`:
-# https://docs.maritaca.ai/api/pt/completion, https://docs.maritaca.ai/pt/structured-outputs
+# Chat Completions request body (https://docs.maritaca.ai/api/pt/completion): tools with tool_choice
+# none|auto|required (no named form documented), `max_tokens` (`max_completion_tokens` is not listed),
+# stream_options.include_usage, temperature (default 0.7) and top_p (default 0.95). `top_k` is not a
+# parameter: it is absent from that reference and from the Responses and OpenAI-compatibility pages.
+# Structured output: the Responses-vs-Chat table lists `response_format` for Chat Completions
+# (https://docs.maritaca.ai/pt/responses-api); schema support: https://docs.maritaca.ai/pt/structured-outputs
 # Cache: automatic, no parameters needed: https://docs.maritaca.ai/pt/cache-de-prompt
 # Flex: `service_tier = "flex"`, 50% off uncached input and output: https://docs.maritaca.ai/pt/flex-tier
 # Night (22:00-06:00 BRT = 01:00-09:00 UTC): 30% off uncached input and output. Night, Flex and Batch

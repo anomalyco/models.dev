@@ -2,6 +2,8 @@
 # Technical report: https://arxiv.org/abs/2603.10213
 # Limits (128K context, 32K output): https://docs.maritaca.ai/pt/modelos (accessed 2026-11-29)
 # Text-only: no image input is documented.
+# Sampling: Maritaca's API (the only host) takes temperature and top_p but has no top_k parameter:
+# https://docs.maritaca.ai/api/pt/completion (accessed 2026-11-29)
 schema = 2
 name = "Sabiá 4"
 description = "Generalist model focused on agentic capability and the Brazilian context, balancing precision and cost-efficiency."
