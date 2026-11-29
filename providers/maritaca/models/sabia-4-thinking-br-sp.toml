@@ -4,6 +4,9 @@
 # `S5-br-sp`, `sabia-4-thinking-br-sp`, `sabia-4-br-sp`, `sabiazinho-4-br-sp`: https://docs.maritaca.ai/pt/precos
 # Dedicated reasoning model ID. The reasoning controls (https://docs.maritaca.ai/pt/raciocinio) cover
 # S5 models only, so this one is always-on with no caller control.
+# Reasoning tokens: no model-specific statement. The pricing page bills only input and output tokens and
+# lists no reasoning price for this model (https://docs.maritaca.ai/pt/precos), so they bill at the output
+# rate, as Maritaca states for S5 (https://www.maritaca.ai/en/blog/S5/).
 # Chat Completions request body (https://docs.maritaca.ai/api/pt/completion): tools with tool_choice
 # none|auto|required (no named form documented), `max_tokens` (`max_completion_tokens` is not listed),
 # stream_options.include_usage, temperature (default 0.7) and top_p (default 0.95). `top_k` is not a
@@ -47,11 +50,12 @@ cache = { read = 0.2941 }
 
 [cost.text.output]
 price = 9.381
+reasoning = 9.381
 
 [[cost.multipliers]]
 when = { service_tier = { equals = "flex" } }
-factor = { text = { input = { price = 0.5 }, output = { price = 0.5 } } }
+factor = { text = { input = { price = 0.5 }, output = { price = 0.5, reasoning = 0.5 } } }
 
 [[cost.multipliers]]
 when = { all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "09:00" } }], not = { service_tier = { equals = "flex" } } }
-factor = { text = { input = { price = 0.7 }, output = { price = 0.7 } } }
+factor = { text = { input = { price = 0.7 }, output = { price = 0.7, reasoning = 0.7 } } }
