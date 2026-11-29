@@ -18,7 +18,6 @@ output = ["text"]
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 cache = { implicit = true }
-tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 
 [api.chat-completions]
 
