@@ -1,0 +1,34 @@
+# ParamHub serves moonshotai/kimi-k3.1-pro under the id `kimi-k3.1-pro`.
+# Prices (USD per 1M tokens, read 2026-11-29): https://paramhub.com/en/pricing
+#   input 1.70, cached input 0.17, output 8.50. No charge for cache writes; reasoning tokens bill as output.
+# APIs: Chat Completions and Anthropic Messages on the same base URL (https://paramhub.com/en/docs).
+#   Tested end to end with OpenCode (Chat Completions) and Claude Code (Messages):
+#   https://paramhub.com/en/guides/opencode, https://paramhub.com/en/guides/claude-code
+# Reasoning controls follow the lab's entry (providers/moonshotai/models/kimi-k3.1-pro.toml); the gateway forwards
+#   reasoning_effort unchanged. The model always thinks; there is no off toggle.
+# Effort: reasoning_effort = low|high|max
+# Output limit: 131,072 is what ParamHub's setup tool (`npx paramhub setup`) writes for this model and what the
+#   setup guides were tested with; larger budgets are not tested on this host.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1.7
+cache = { read = 0.17 }
+
+[cost.text.output]
+price = 8.5

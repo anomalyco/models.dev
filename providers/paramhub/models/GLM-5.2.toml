@@ -1,0 +1,30 @@
+# ParamHub serves zhipuai/glm-5.2 under the id `GLM-5.2` (model ids are case-sensitive in some clients).
+# Prices (USD per 1M tokens, read 2026-11-29): https://paramhub.com/en/pricing
+#   input 0.84, cached input 0.16, output 2.64. No charge for cache writes; reasoning tokens bill as output.
+# APIs: Chat Completions and Anthropic Messages on the same base URL (https://paramhub.com/en/docs).
+#   Tested end to end with OpenCode (Chat Completions) and Claude Code (Messages):
+#   https://paramhub.com/en/guides/opencode, https://paramhub.com/en/guides/claude-code
+# Reasoning controls follow the lab's entry (providers/zai/models/glm-5.2.toml); the gateway forwards
+#   thinking and reasoning_effort unchanged.
+# Toggle: thinking.type = enabled|disabled (default enabled)
+# Effort: reasoning_effort = high|max
+schema = 2
+base_model = "zhipuai/glm-5.2"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.84
+cache = { read = 0.16 }
+
+[cost.text.output]
+price = 2.64
