@@ -9,6 +9,9 @@
 # Effort: requested_model.parameters reasoning = none|low|medium|high|xhigh (Cursor wire value extra-high → catalog xhigh)
 # Fast: requested_model.parameters fast = true|false (Cursor agent protocol variant param).
 # Fast pricing: mode-local cost from CURSOR_MODEL_COSTS gpt-5.4-fast (non-uniform and/or tiered).
+# Long-context (>272k): Cursor docs say input ×2 and output ×1.5 only — cache read stays $0.25
+#   (https://cursor.com/docs/models/gpt-5-4; pricing-data.ts encodes cache_read unchanged in the tier).
+#   OpenAI first-party doubles cache read to $0.50 above 272k; Cursor's published prose does not.
 schema = 2
 base_model = "openai/gpt-5.4"
 

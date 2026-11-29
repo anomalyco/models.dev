@@ -9,6 +9,8 @@
 # Effort: requested_model.parameters effort = low|medium|high
 # Fast: requested_model.parameters fast = true|false (Cursor agent protocol variant param).
 # Fast pricing: mode-local cost from CURSOR_MODEL_COSTS grok-4.5-fast (non-uniform and/or tiered).
+# Long-context: Cursor publishes flat $2/$6 (and Fast $4/$18) with no ≥200k row — https://cursor.com/docs/models/grok-4-5
+#   (xAI first-party / Copilot peers double at 200k; Cursor host list does not). Context is 256k so the band is reachable.
 # limit.output clamped to host context (256_000); lab output 500_000 exceeds Cursor window.
 schema = 2
 base_model = "xai/grok-4.5"
