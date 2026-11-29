@@ -11,21 +11,32 @@
 # Public gateway QA: inline PNG and JPEG returned HTTP 200 and image-based
 # answers. The prepaid gateway validator accepts only
 # inline JPEG and PNG attachments. Both modality keys are required by the schema.
+# No base_model: the hosted model page above is titled "GLM 5.3 Flash Abliterated API &
+# pricing" and lists GLM 5.3 Flash only as its base model (checked 2026-11-28); an
+# abliterated variant has different weights from the lab's model, so this is a standalone
+# definition and publishes no canonical_model_id.
 schema = 2
-base_model = "zhipuai/glm-5.3-flash"
 name = "GLM 5.3 Flash Abliterated"
 description = "GLM 5.3 Flash Abliterated served by UncensuredAI over Chat Completions."
+family = "glm-flash"
+open_weights = true
+release_date = "2026-08-26"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png"]
 output = ["text"]
 
 [capabilities]
+tools = { supported = true }
 reasoning = { supported = true, effort = ["low", "high", "max"], default = { type = "effort", value = "low" } }
+temperature = true
+top_p = true
+top_k = true
 cache = { implicit = true }
 
 [limit]
 context = 1_048_576
+output = 131_072
 
 [cost.text.input]
 price = 0.22

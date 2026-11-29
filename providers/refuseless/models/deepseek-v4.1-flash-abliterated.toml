@@ -6,17 +6,27 @@
 # Wire: reasoning_effort (Chat) / reasoning.effort (Responses) = none|low|high|max; default low. Medium is rejected.
 # Effort validation: https://docs.refuseless.com/guides/reasoning explicitly rejects minimal, medium and xhigh with HTTP 400.
 # Off uses the documented effort=none alias, so the catalog has no separate toggle (AGENTS.md none-in-effort rule).
+# No base_model: Refuseless's catalog marks this id "abliterated": true (GET https://api.refuseless.com/v1/models,
+# checked 2026-11-28), an abliterated variant with different weights rather than the lab's DeepSeek V4.1 Flash 1017,
+# so this is a standalone definition and publishes no canonical_model_id.
 schema = 2
-base_model = "deepseek/deepseek-v4.1-flash-1017"
 name = "DeepSeek V4.1 Flash 1017 Abliterated"
 description = "Abliterated variant of DeepSeek V4.1 Flash 1017 hosted by Refuseless."
+family = "deepseek-flash"
+open_weights = true
+knowledge = "2025-05"
+release_date = "2026-10-17"
 
 [modalities]
 input = ["text"]
 output = ["text"]
 
 [capabilities]
+tools = { supported = true }
 reasoning = { supported = true, effort = ["none", "low", "high", "max"], default = { type = "effort", value = "low" } }
+temperature = true
+top_p = true
+top_k = true
 cache = { implicit = true }
 stream_usage = true
 

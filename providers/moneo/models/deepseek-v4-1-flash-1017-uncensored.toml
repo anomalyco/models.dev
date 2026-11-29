@@ -6,12 +6,31 @@
 # Live Chat Completions probe (2026-11-11): false changed reasoning_tokens from 31 to 0; true restored 31;
 # low/high/max produced 61/66/91 reasoning tokens on the same task. Reasoning text remains hidden.
 # Gateway evidence: request allowlist https://github.com/kutsaev/MoneoApp/blob/2d6aa67/moneo/supabase/functions/cig-inference/index.ts#L96-L147 ; response stripping https://github.com/kutsaev/MoneoApp/blob/2d6aa67/moneo/supabase/functions/cig-inference/index.ts#L430-L439
+# No base_model: the id and name say Uncensored, a variant with different weights rather than the lab's DeepSeek V4.1
+# Flash 1017, so this is a standalone definition and publishes no canonical_model_id. Family, dates, modalities,
+# sampling flags and limits are the values this entry resolved to before.
 schema = 2
-base_model = "deepseek/deepseek-v4.1-flash-1017"
 name = "DeepSeek V4.1 Flash 1017 Uncensored"
+description = "Uncensored variant of DeepSeek V4.1 Flash 1017"
+family = "deepseek-flash"
+open_weights = true
+knowledge = "2025-05"
+release_date = "2026-10-17"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
 
 [capabilities]
+tools = { supported = true }
 reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 1_000_000
+output = 384_000
 
 [cost.text.input]
 price = 0.33
