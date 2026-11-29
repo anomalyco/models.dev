@@ -7,6 +7,9 @@
 # Reasoning controls follow the lab's entry (providers/moonshotai/models/kimi-k3.1-pro.toml); the gateway forwards
 #   reasoning_effort unchanged. The model always thinks; there is no off toggle.
 # Effort: reasoning_effort = low|high|max
+# Output limit: 943,718 is the cap this host enforces. Tested 2026-11-29 on Chat Completions: max_tokens = 943718
+#   returns 200; 943719 returns 400 "`max_tokens` is 943719, above the 943718-token output limit of 'kimi-k3.1-pro'."
+#   (code max_tokens_exceeded). max_completion_tokens is checked against the same limit.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
@@ -14,6 +17,9 @@ base_model = "moonshotai/kimi-k3.1-pro"
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
+
+[limit]
+output = 943_718
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

@@ -8,6 +8,10 @@
 #   thinking and reasoning_effort unchanged.
 # Toggle: thinking.type = enabled|disabled (default enabled)
 # Effort: reasoning_effort = high|max
+# Output cap and sampling fields, tested 2026-11-29 on Chat Completions:
+#   max_completion_tokens = 16 and max_tokens = 16 each stop at 16 completion tokens (finish_reason "length",
+#   reasoning tokens counted), so the default max_completion_tokens field is kept.
+#   A request with top_k = 5 returns 200.
 schema = 2
 base_model = "zhipuai/glm-5.2"
 

@@ -7,6 +7,11 @@
 # Reasoning controls follow the lab's entry (providers/zai/models/glm-5.3.toml); the gateway forwards
 #   reasoning_effort unchanged. Thinking cannot be switched off on this model.
 # Effort: reasoning_effort = low|high|max
+# Output cap and sampling fields, tested 2026-11-29 on Chat Completions:
+#   max_completion_tokens = 16 stops at 16 completion tokens (finish_reason "length", reasoning tokens counted),
+#   so the default max_completion_tokens field is kept. The older max_tokens is also accepted but caps only the
+#   visible text: max_tokens = 16 returned 1,157 completion tokens, 1,141 of them reasoning (finish_reason "length").
+#   A request with top_k = 5 returns 200.
 schema = 2
 base_model = "zhipuai/glm-5.3"
 
