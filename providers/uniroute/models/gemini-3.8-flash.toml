@@ -1,10 +1,11 @@
 # Pricing: UniRoute discounted channel (default price-first routing channel per https://uniroute.app/docs/channel-management; USD/MTok) from https://api.uniroute.app/api/v1/models/public-prices?category=text&scope=all_text (accessed 2026-11-29; snapshot sha256:542c9a1c1abc3bf4cbb7c58ab45c7a1ecc0df97fbe1c41e118504007d0c3ffae).
 # Standard channel rate on the same feed: $0.75 input / $3.75 output per MTok.
+# Structured output: false on /v1/chat/completions (UniRoute's Chat Completions compat bridge for Gemini does not forward response_format).
 schema = 2
 base_model = "google/gemini-3.8-flash"
 
 [capabilities]
-structured_output = true
+structured_output = false
 reasoning = { supported = true, effort = ["low", "medium", "high"], default = { type = "effort", value = "medium" } }
 cache = { implicit = { min_tokens = 4_096 } }
 
