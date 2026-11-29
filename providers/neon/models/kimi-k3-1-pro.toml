@@ -1,0 +1,27 @@
+# This entry is for Kimi K3.1 Pro, not Kimi K3. Do not copy K3's
+# base_model ("moonshotai/kimi-k3"), effort list, or 3/15 pricing onto this id.
+# Model id: kimi-k3-1-pro.
+# Effort: Neon lists low / high / max for K3.1 Pro. The six-level K3 list
+# ("none", "minimal", "low", "medium", "high", "max") is not carried over.
+# Cost: Neon lists $2 input / $10 output per 1M tokens, cache_read $0.20.
+# Highspeed output is listed separately at $20; not used here.
+# Context: 1M tokens.
+# Output limit, structured_output, temperature, toggle, and cache mode were
+# not confirmed from the Neon catalog for this id; omitted rather than copied
+# from K3. Catalog: https://neon.com/models and
+# https://neon.com/docs/ai-gateway/models/kimi-k3-1-pro
+schema = 2
+base_model = "moonshotai/kimi-k3-1-pro"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+
+[limit]
+context = 1_000_000
+
+[cost.text.input]
+price = 2
+cache = { read = 0.2 }
+
+[cost.text.output]
+price = 10
