@@ -2,17 +2,20 @@
 # - Pricing: https://cursor.com/docs/models-and-pricing
 # - Context/capabilities: https://cursor.com/docs
 # - Live AvailableModels + pricing/context/image maps: cursor-opencode-provider
-#   (src/pricing-data.ts, src/image-input-data.ts, ~/.cache/opencode/cursor-models.json)
+#   (src/pricing-data.ts, src/image-input-data.ts, AvailableModels cache)
 # Host: multi-model relay (Cursor agent protocol via npm cursor-opencode-provider).
 # No [api.*]: Cursor speaks Connect-RPC, not chat-completions/messages.
+# Cache: Cursor publishes cache-read/write token prices but no cache_control/TTL docs; authored as implicit.
 # Effort: requested_model.parameters reasoning_effort = low|medium|high|xhigh
-# Fast variant (requested_model.parameters fast=true): input=4 output=12 — not a separate catalog id; encoded only as a note (Cursor variant param).
-# Fast: requested_model.parameters fast = true|false (variant); see Fast pricing note above when present.
+# Fast: requested_model.parameters fast = true|false (Cursor agent protocol variant param).
+# Fast pricing: mode-local cost from CURSOR_MODEL_COSTS grok-4.7-fast (non-uniform and/or tiered).
 schema = 2
 base_model = "xai/grok-4.7"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+cache = { implicit = true }
+service_tier = ["fast"]
 
 [cost.text.input]
 price = 2
@@ -29,3 +32,22 @@ price = 6
 [[cost.text.output.overrides]]
 when = { context = { gt = 256_000 } }
 price = 12
+
+[experimental.modes.fast]
+# Wire: requested_model.parameters fast = true (not an HTTP body field on this host)
+
+[experimental.modes.fast.cost.text.input]
+price = 4
+cache = { read = 1 }
+
+[[experimental.modes.fast.cost.text.input.overrides]]
+when = { context = { gt = 256_000 } }
+price = 6
+cache = { read = 1.5 }
+
+[experimental.modes.fast.cost.text.output]
+price = 12
+
+[[experimental.modes.fast.cost.text.output.overrides]]
+when = { context = { gt = 256_000 } }
+price = 18

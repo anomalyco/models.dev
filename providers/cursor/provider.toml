@@ -8,6 +8,9 @@
 # Auth: CURSOR_API_KEY (API key from https://cursor.com/settings) or browser OAuth via the plugin.
 # opencodeai = "none": Cursor speaks its Connect-RPC agent protocol via the custom
 # npm package; there is no @opencode/ai/providers/cursor entry point.
+# Sync: deferred. AvailableModels needs Cursor auth (Connect-RPC), and reasoning /
+# Fast / cache fields are hand-authored from variant params + pricing-data; a sync
+# module would need preserve rules for those before it can safely delete IDs.
 name = "Cursor"
 npm = "cursor-opencode-provider"
 opencodeai = "none"
