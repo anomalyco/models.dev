@@ -1,4 +1,4 @@
-# Sources: Morse model catalog (https://api.trymorse.ai/v1/catalog) and https://trymorse.ai/inference/models, accessed 2026-11-23.
+# Sources: Morse model catalog (https://api.trymorse.ai/v1/catalog) and https://trymorse.ai/inference/models, accessed 2026-11-29.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
@@ -9,6 +9,7 @@ output = ["text"]
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+top_k = true
 cache = { implicit = true }
 
 [api.chat-completions]
