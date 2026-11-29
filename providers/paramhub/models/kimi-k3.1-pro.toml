@@ -7,8 +7,6 @@
 # Reasoning controls follow the lab's entry (providers/moonshotai/models/kimi-k3.1-pro.toml); the gateway forwards
 #   reasoning_effort unchanged. The model always thinks; there is no off toggle.
 # Effort: reasoning_effort = low|high|max
-# Output limit: 131,072 is what ParamHub's setup tool (`npx paramhub setup`) writes for this model and what the
-#   setup guides were tested with; larger budgets are not tested on this host.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
@@ -16,9 +14,6 @@ base_model = "moonshotai/kimi-k3.1-pro"
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
-
-[limit]
-output = 131_072
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
