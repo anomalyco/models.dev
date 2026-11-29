@@ -164,6 +164,13 @@ test("only live, public, tool-capable chat routes with a price, a context window
   expect(synced).not.toHaveProperty("reasoning");
   expect(synced).not.toHaveProperty("name");
 
+  // A served non-chat route keeps its hand-authored file; a chat route that
+  // stops being public or tool-capable does not.
+  expect(sovereigneg.missingModelID(source({ id: "qwen3-embedding-8b", modality: "embed" }))).toBe("qwen3-embedding-8b");
+  expect(sovereigneg.missingModelID(source({ modality: "image" }))).toBe("claude-sonnet-5.5");
+  expect(sovereigneg.missingModelID(source({ visibility: "private" }))).toBeUndefined();
+  expect(sovereigneg.missingModelID(source({ supported_parameters: ["max_tokens"] }))).toBeUndefined();
+
   // Skipped chat routes are reported; routes of other kinds are not.
   expect(sovereigneg.sourceID(source({ id: "no-such-model-anywhere" }))).toBe("no-such-model-anywhere");
   expect(sovereigneg.sourceID(source({ modality: "embed" }))).toBeUndefined();

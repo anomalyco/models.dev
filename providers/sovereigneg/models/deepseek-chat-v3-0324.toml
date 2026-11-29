@@ -8,13 +8,8 @@ base_model = "deepseek/deepseek-chat-v3-0324"
 [capabilities]
 structured_output = true
 
-[limit]
-context = 128_000
-output = 115_200
-
 [cost.text.input]
-price = 0.32
-cache = { read = 0.121 }
+price = 0.273
 
 [cost.text.output]
-price = 1.26
+price = 1.09
