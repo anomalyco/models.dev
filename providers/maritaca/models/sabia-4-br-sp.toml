@@ -15,12 +15,14 @@
 # Prices: Maritaca lists BRL per 1M tokens: input BRL 6,50, output BRL 26,00, cached input BRL 1,63.
 # USD = BRL / 5.5430, the Banco Central do Brasil PTAX selling rate for 2026-11-27 (closing bulletin):
 # https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoDolarDia(dataCotacao=@dataCotacao)?@dataCotacao='11-27-2026'&$format=json
-# Responses API: POST https://chat.maritaca.ai/api/v1/responses, the recommended interface. No model
+# Responses API: POST https://chat.maritaca.ai/api/v1/responses. The guide says it replaces Chat
+# Completions as the recommended interface for new projects, hence recommended_api. No model
 # restriction is documented (examples use sabia-4, S5 and S5-nano):
 # https://docs.maritaca.ai/api/pt/responses-api and https://docs.maritaca.ai/pt/responses-api
 schema = 2
 base_model = "maritaca/sabia-4"
 name = "Sabiá 4 BR-SP"
+recommended_api = "responses"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required"] }
