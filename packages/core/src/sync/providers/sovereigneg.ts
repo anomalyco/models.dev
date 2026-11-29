@@ -112,8 +112,13 @@ export const sovereigneg = {
   sourceID(model) {
     return publicChatRoute(model) ? model.id : undefined;
   },
+  // Preserves the local file of a route the sync does not translate but the
+  // catalog still serves: a non-chat route (embedding, image, rerank,
+  // decision), whose file can only be hand-authored, or a chat route awaiting
+  // a lab base. Only chat routes that stop being live, public or tool-capable,
+  // and routes absent from the catalog, are removed.
   missingModelID(model) {
-    return publicChatRoute(model) ? model.id : undefined;
+    return model.modality !== "chat" || publicChatRoute(model) ? model.id : undefined;
   },
   skippedNotice(ids) {
     return ids.length === 0 ? [] : [

@@ -11,11 +11,10 @@ structured_output = true
 temperature = true
 
 [limit]
-output = 235_929
+output = 131_072
 
 [cost.text.input]
-price = 0.551
-cache = { read = 0.165 }
+price = 0.656
 
 [cost.text.output]
-price = 2.76
+price = 3.28
