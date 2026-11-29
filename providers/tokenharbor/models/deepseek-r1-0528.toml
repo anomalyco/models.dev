@@ -2,6 +2,10 @@
 # https://tokenharbor.ai/models/deepseek-r1-0528 (accessed 2026-11-28)
 # Family page: https://tokenharbor.ai/providers/deepseek (accessed 2026-11-28)
 # R1 always reasons; there is no caller-side toggle or effort control.
+# Output: capped at the lab's 32,768 (models/deepseek/deepseek-r1-0528.toml). The
+# host page prints 128,000 for every id, the same number on all 91 pages and equal
+# to this id's whole context window, so it is a host-wide request cap rather than
+# per-model data; the lab's documented maximum wins.
 schema = 2
 base_model = "deepseek/deepseek-r1-0528"
 
@@ -11,7 +15,7 @@ cache = { implicit = true }
 
 [limit]
 context = 128_000
-output = 128_000
+output = 32_768
 
 [cost.text.input]
 price = 1.35

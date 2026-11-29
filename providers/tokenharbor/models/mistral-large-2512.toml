@@ -1,11 +1,19 @@
 # Pricing, context, output, reasoning and modalities:
-# https://tokenharbor.ai/models/mistral-large-2512 (accessed 2026-11-28): the page
+# https://tokenharbor.ai/models/mistral-large-2512 (accessed 2026-11-29): the page
 # lists "Reasoning" under Capabilities and text-only modalities.
+# Reasoning: inherited from the lab as supported = false. The page's "Reasoning"
+# badge is not substantive evidence: the authenticated catalog's efforts,
+# default_effort and can_disable are all null, and no host doc or response reasoning
+# content supports it, so the badge conflict is recorded instead of flipping the lab
+# fact.
+# Context: kept at the lab's 262,144 (models/mistral/mistral-large-2512.toml). The
+# host page and catalog both print 524,288, double the lab window and above the
+# other hosts' 256K-class entries, with no substantive source for a larger
+# deployment, so the conflict is recorded and the lab limit is inherited. Output
+# stays at the host's documented 128,000.
 # Cache: not supported on this id (page "Cache hit: Not supported"; catalog
 # supports_prompt_cache = false).
-# Lab conflict: models/mistral/mistral-large-2512.toml carries
-# reasoning = { supported = false } and image input, and the host page contradicts
-# both, so the page wins here; the conflict is recorded for review.
+# Modalities: text-only per the host page, so the lab's image input is dropped.
 schema = 2
 base_model = "mistral/mistral-large-2512"
 name = "Mistral Large 2512"
@@ -15,11 +23,9 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true }
 cache = false
 
 [limit]
-context = 524288
 output = 128_000
 
 [cost.text.input]

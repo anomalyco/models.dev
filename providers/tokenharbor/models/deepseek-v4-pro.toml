@@ -1,20 +1,23 @@
 # Pricing, context, output, cache and off-peak band:
-# https://tokenharbor.ai/models/deepseek-v4-pro (accessed 2026-11-28)
+# https://tokenharbor.ai/models/deepseek-v4-pro (accessed 2026-11-29)
 # Family page: https://tokenharbor.ai/providers/deepseek (accessed 2026-11-28)
-# Reasoning: reasoning_effort = none|low|high|max, "none" disables thinking.
-# Token Harbor's public model pages do not enumerate per-model effort levels, so
-# the levels follow the first-party DeepSeek host entry and its thinking_mode
-# guide (providers/deepseek/models/deepseek-v4-pro.toml,
-# https://api-docs.deepseek.com/guides/thinking_mode); the lab file carries only
-# reasoning = { supported = true }, and relay peers such as providers/above list
-# the same low|high|max levels (with "none" disabling thinking).
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|high|max
+# The catalog's reasoning fields are null for this id, which is unknown rather than
+# "unsupported"; the controls follow the first-party DeepSeek host entry
+# (providers/deepseek/models/deepseek-v4-pro.toml) and its thinking_mode guide
+# (https://api-docs.deepseek.com/guides/thinking_mode): thinking.type toggles,
+# reasoning_effort is low|high|max, and there is no separate "none" effort level
+# (the toggle is the off switch). Same-surface relays model the same pair.
 # Peak prices; the 14:00-00:00 UTC off-peak window halves input, output and
-# cache-read prices to $0.66 / $1.98 / $0.066 (catalog off-peak band).
+# cache-read prices to $0.66 / $1.98 / $0.066. The page and catalog agree on this
+# band; the v4.1-flash id publishes a weekday peak window instead, so Token
+# Harbor's off-peak schedules are per-id.
 schema = 2
 base_model = "deepseek/deepseek-v4-pro"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 cache = { implicit = true }
 
 [limit]

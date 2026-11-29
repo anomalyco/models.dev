@@ -7,7 +7,9 @@
 # price on the model page); no per-host minimum or TTL is published, so none is
 # claimed.
 # Modalities: https://tokenharbor.ai/models/kimi-k3-fast lists text, image and
-# file (accessed 2026-11-29), so the lab's video types are dropped.
+# file (accessed 2026-11-29), so the lab's video types are dropped and
+# application/pdf is added. The kimi-k3 page does not enumerate formats, so that
+# sibling keeps the lab list; the difference follows the two pages.
 schema = 2
 base_model = "moonshotai/kimi-k3"
 name = "Kimi K3 Fast"

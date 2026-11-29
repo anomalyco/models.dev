@@ -7,6 +7,11 @@
 # Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
 # price on the model page); no per-host minimum or TTL is published, so none is
 # claimed.
+# Modalities: https://tokenharbor.ai/models/kimi-k3 does not enumerate input
+# formats (the page shows only the "Multimodal" capability), so the lab's image
+# and video list stands. The kimi-k3-fast sibling page does enumerate text, image
+# and file, which is why that id drops video and adds application/pdf; the two
+# pages differ, so the entries differ as published.
 schema = 2
 base_model = "moonshotai/kimi-k3"
 

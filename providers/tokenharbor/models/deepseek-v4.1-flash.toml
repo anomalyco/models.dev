@@ -1,20 +1,26 @@
 # Pricing, context, output, cache and off-peak band:
-# https://tokenharbor.ai/models/deepseek-v4.1-flash (accessed 2026-11-28)
+# https://tokenharbor.ai/models/deepseek-v4.1-flash (accessed 2026-11-29)
 # Family page: https://tokenharbor.ai/providers/deepseek (accessed 2026-11-28)
-# Toggle: thinking.type = enabled|disabled (DeepSeek's thinking-mode guide,
-# https://api-docs.deepseek.com/guides/thinking_mode). Token Harbor's public
-# model pages do not enumerate per-model effort levels, so only the toggle is
-# modeled; it follows the hybrid-reasoning lab entry
-# (models/deepseek/deepseek-v4.1-flash.toml) and relay peers such as
-# providers/above (toggle plus graded effort on DeepSeek's API).
-# Peak prices; off-peak is outside Mon-Fri 01:00-04:00 and 06:00-10:00 UTC
-# (https://tokenharbor.ai/models/deepseek-v4.1-flash, accessed 2026-11-29),
-# which halves input, output and cache-read prices to $0.15 / $0.60 / $0.00075.
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|high|max
+# The catalog reports can_disable = true and efforts = null (unknown, not
+# "unsupported"), so the graded levels follow the first-party DeepSeek entry that
+# serves this model (providers/deepseek/models/deepseek-v4-flash.toml) and the
+# thinking_mode guide (https://api-docs.deepseek.com/guides/thinking_mode); the
+# toggle is the off switch and there is no separate "none" level.
+# Peak prices; the page publishes off-peak as everything outside Mon-Fri
+# 01:00-04:00 and 06:00-10:00 UTC
+# (https://tokenharbor.ai/models/deepseek-v4.1-flash, accessed 2026-11-29), which
+# halves input, output and cache-read prices to $0.15 / $0.60 / $0.00075. The
+# authenticated catalog still lists a 14:00-00:00 UTC window; the newer per-model
+# page is the host's published schedule, so the weekday peak condition below
+# follows it. The v4-flash, v4-pro and 1017 ids publish the 14:00-00:00 band
+# instead, so Token Harbor's schedules are per-id.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 
 [capabilities]
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 cache = { implicit = true }
 
 [limit]

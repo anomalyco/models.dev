@@ -8,6 +8,10 @@
 # Token Harbor advertises text, image and file input only, so the lab's audio
 # and video modalities are dropped here; image/gif is not in the lab's Google
 # input list, so it is dropped as well. Prompt caching is automatic.
+# Output: capped at the lab's 65,536 (models/google/gemini-4-neon.toml). The host
+# page prints 128,000 for every id, the same number on all 91 pages including
+# DeepSeek R1-0528 (whole context 128K), so it is a host-wide request cap rather
+# than per-model data; the lab's documented maximum wins.
 schema = 2
 base_model = "google/gemini-4-neon"
 
@@ -21,7 +25,7 @@ cache = { implicit = { min_tokens = 4_096 } }
 
 [limit]
 context = 1_000_000
-output = 128_000
+output = 65_536
 
 [cost.text.input]
 price = 3

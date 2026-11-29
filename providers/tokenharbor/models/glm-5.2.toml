@@ -1,9 +1,12 @@
 # Pricing, context, output and cache:
 # https://tokenharbor.ai/models/glm-5.2 (accessed 2026-11-28)
-# Effort: reasoning_effort = none|high|max, "none" skips thinking; the catalog
-# reports no effort levels for this id, so the levels follow the first-party Z.ai
-# host entry (providers/zhipuai/models/glm-5.2.toml, thinking guide); the lab file
-# carries only reasoning = { supported = true }.
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = high|max
+# The catalog's reasoning fields are null for this id, which is unknown rather
+# than "unsupported"; the controls follow the first-party Z.ai host entry
+# (providers/zhipuai/models/glm-5.2.toml): thinking.type toggles, reasoning_effort
+# is high|max, and the toggle is the off switch. "none" is not a graded level in
+# that entry, so it is not claimed here.
 # Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
 # price on the model page); no per-host minimum or TTL is published, so none is
 # claimed.
@@ -18,7 +21,7 @@ input = ["text", "image/jpeg", "image/png"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "high", "max"] }
+reasoning = { supported = true, toggle = true, effort = ["high", "max"] }
 cache = { implicit = true }
 
 [limit]

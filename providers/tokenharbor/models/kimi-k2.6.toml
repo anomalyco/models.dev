@@ -1,9 +1,12 @@
 # Pricing, context, output and cache:
 # https://tokenharbor.ai/models/kimi-k2.6 (accessed 2026-11-28)
-# Reasoning: the catalog reports no toggle and no graded effort levels for this id
-# (can_disable and efforts both null), so no caller-side control is claimed. The
-# first-party Moonshot entry (providers/moonshotai/models/kimi-k2.6.toml) models it
-# as a thinking toggle, but Token Harbor documents no such path for this host.
+# Toggle: thinking.type = enabled|disabled
+# The catalog's efforts and can_disable are null for this id, which Token Harbor
+# documents as unknown, not "unsupported" (https://tokenharbor.ai/docs/api/models),
+# so absent data is not evidence of no control. The first-party Moonshot entry
+# (providers/moonshotai/models/kimi-k2.6.toml) models a thinking.type on/off
+# toggle with no graded levels, and same-surface relays expose the same on/off
+# control; that binary toggle and wire path are copied here.
 # Token Harbor lists text and vision input (model page, 2026-11-28), so the lab's
 # video modalities are dropped here.
 # Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
@@ -17,7 +20,7 @@ input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bm
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, toggle = true }
 cache = { implicit = true }
 
 [limit]

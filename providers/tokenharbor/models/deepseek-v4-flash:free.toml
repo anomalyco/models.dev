@@ -1,9 +1,11 @@
 # Pricing, context, output and cache:
 # https://tokenharbor.ai/models/deepseek-v4-flash:free (accessed 2026-11-28)
-# Effort: reasoning_effort = none|low|high|max, "none" disables thinking; follows
-# the same host entry for deepseek-v4-flash (the catalog reports no effort levels
-# for this id), citing the first-party DeepSeek host entry
-# (providers/deepseek/models/deepseek-v4-flash.toml).
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|high|max
+# The catalog's reasoning fields are null for this id (unknown, not
+# "unsupported"); the controls follow the paid sibling and the first-party
+# DeepSeek host entry (providers/deepseek/models/deepseek-v4-flash.toml), which
+# models thinking.type plus low|high|max with the toggle as the off switch.
 # Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
 # price on the model page); no per-host minimum or TTL is published, so none is
 # claimed.
@@ -13,7 +15,7 @@ base_model = "deepseek/deepseek-v4-flash"
 name = "DeepSeek V4 Flash (Free)"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 cache = { implicit = true }
 
 [limit]
