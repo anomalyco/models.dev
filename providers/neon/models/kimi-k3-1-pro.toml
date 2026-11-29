@@ -10,6 +10,10 @@
 # not confirmed from the Neon catalog for this id; omitted rather than copied
 # from K3. Catalog: https://neon.com/models and
 # https://neon.com/docs/ai-gateway/models/kimi-k3-1-pro
+# Output limit: Neon publishes a 1M context window for this id but no output
+# cap. The lab entry's 1,048,576 output is inherited and exceeds the 1M
+# context, so it is overridden to the context ceiling. Not a documented
+# Neon value.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
@@ -18,6 +22,7 @@ reasoning = { supported = true, effort = ["low", "high", "max"] }
 
 [limit]
 context = 1_000_000
+output = 1_000_000
 
 [cost.text.input]
 price = 2
