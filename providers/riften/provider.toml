@@ -1,0 +1,9 @@
+# Riften inference API: OpenAI Chat Completions at POST https://api.riften.ai/v1/chat/completions,
+# model catalog with prices at GET https://api.riften.ai/v1/models (no auth). Prompts are not logged.
+# Reasoning: `reasoning_effort` = none|minimal|low|medium|high|xhigh is passed through. (accessed 2026-11-29)
+name = "Riften"
+env = ["RIFTEN_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.riften.ai/v1"
+doc = "https://api.riften.ai"
