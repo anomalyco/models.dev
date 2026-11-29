@@ -5,7 +5,9 @@
 # Reasoning: Chat Completions `reasoning_effort` = none|low|medium|xhigh (minimal maps to low,
 # high to xhigh); default xhigh when omitted. https://docs.maritaca.ai/pt/raciocinio
 # Reasoning tokens are billed at the output rate: https://www.maritaca.ai/en/blog/S5/
-# Reasoning text is always encrypted (Responses `encrypted_content`), so no reasoning_field is set.
+# Reasoning never comes as text: on Responses only as `encrypted_content` (https://docs.maritaca.ai/pt/raciocinio),
+# and the Chat Completions response schema has no reasoning field (message = role, content, finish_reason:
+# https://docs.maritaca.ai/api/pt/completion-response), so no reasoning_field is set.
 # Chat Completions request body (https://docs.maritaca.ai/api/pt/completion): tools with tool_choice
 # none|auto|required (no named form documented), `max_tokens` (`max_completion_tokens` is not listed),
 # stream_options.include_usage, temperature (default 0.7) and top_p (default 0.95). `top_k` is not a
@@ -19,6 +21,9 @@
 # Prices: Maritaca lists BRL per 1M tokens: input BRL 0,65, output BRL 3,25, cached input BRL 0,065.
 # USD = BRL / 5.5430, the Banco Central do Brasil PTAX selling rate for 2026-11-27 (closing bulletin):
 # https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoDolarDia(dataCotacao=@dataCotacao)?@dataCotacao='11-27-2026'&$format=json
+# Responses API: POST https://chat.maritaca.ai/api/v1/responses, the recommended interface. No model
+# restriction is documented (examples use sabia-4, S5 and S5-nano):
+# https://docs.maritaca.ai/api/pt/responses-api and https://docs.maritaca.ai/pt/responses-api
 schema = 2
 base_model = "maritaca/s5"
 name = "S5 BR-SP"
@@ -33,6 +38,10 @@ cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { max_tokens_field = "max_tokens" }
+
+[api.responses]
+base_url = "https://chat.maritaca.ai/api/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
 price = 0.1173
