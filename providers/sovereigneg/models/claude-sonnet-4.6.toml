@@ -9,9 +9,6 @@ base_model = "anthropic/claude-sonnet-4-6"
 reasoning = { supported = true, effort = ["low", "medium", "high", "max"] }
 structured_output = true
 
-[limit]
-output = 128_000
-
 [cost.text.input]
 price = 3.31
 cache = { read = 0.331, write = 4.14 }
