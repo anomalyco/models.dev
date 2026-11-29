@@ -1,6 +1,10 @@
 # Sources (accessed 2026-11-27):
 # - API: POST https://api.levanto.ai/v1/systemone with the System One {model, state, questions} body
-#   (https://docs.levanto.ai/systemone.md); model levanto-sage-2 or sage-latest.
+#   (https://docs.levanto.ai/systemone.md); model levanto-sage-2 or sage-latest. api.levanto.ai serves
+#   Sage with the same lv_live_ key as the LLMs (checked live 2026-11-29); sage.levanto.ai is Sage's own host.
+# - AI SDK: @levanto/ai-sdk-provider (https://www.npmjs.com/package/@levanto/ai-sdk-provider, source
+#   https://github.com/levantolabs/ai-sdk-provider), whose decision model calls {baseURL}/v1/systemone
+#   (https://docs.levanto.ai/integrations/vercel-ai-sdk).
 # - Price: https://docs.levanto.ai/pricing and https://api-dashboard.levanto.ai/v1/public/plans. Rates depend
 #   on the plan (input 0.038 to 0.05 USD per 1M); this lists the Free and Developer rate. Output is
 #   extraction, streaming and reasoning tokens; a decision's answer is free.

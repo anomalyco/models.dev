@@ -9,14 +9,14 @@
 #   (https://docs.levanto.ai/llms/advanced#conversations).
 # - Live check 2026-11-27: Chat Completions answered with this ID; reasoning comes back in
 #   message.reasoning_content.
-# Effort: reasoning_effort = none|low|high|xhigh|max, passed through to the model; none turns reasoning
+# Effort: reasoning_effort = none|low|high|max, passed through to the model; none turns reasoning
 #   off (checked live). Levels as other hosts of this model list them.
 # Image input checked live (PNG).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "high", "xhigh", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
 

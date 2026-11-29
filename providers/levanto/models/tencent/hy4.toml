@@ -1,4 +1,4 @@
-# Sources (accessed 2026-11-27):
+# Sources (accessed 2026-11-29):
 # - Model ID, price and context: GET https://api.levanto.ai/v1/models (needs a key; the
 #   `levanto.ai` block of each entry has `pricing` in USD per 1M tokens and `context_tokens`).
 #   The same prices are on the Models page of https://platform.levanto.ai.
@@ -9,13 +9,13 @@
 #   (https://docs.levanto.ai/llms/advanced#conversations).
 # - Live check 2026-11-27: Chat Completions answered with this ID; reasoning comes back in
 #   message.reasoning_content.
-# Effort: reasoning_effort = none|high; none turns reasoning off (checked live).
+# Effort: reasoning_effort = none|low|high; none turns reasoning off (all three checked live 2026-11-29).
 # Image input checked live (PNG).
 schema = 2
 base_model = "tencent/hy4"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "high"] }
+reasoning = { supported = true, effort = ["none", "low", "high"] }
 structured_output = true
 cache = { implicit = true }
 
@@ -23,8 +23,8 @@ cache = { implicit = true }
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 0.85068
-cache = { read = 0.04284 }
+price = 1.0008
+cache = { read = 0.0504 }
 
 [cost.text.output]
-price = 2.55102
+price = 3.0012
