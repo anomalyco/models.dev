@@ -375,6 +375,27 @@ export function buildVercelModel(
     ? context - output
     : undefined;
   const cost = buildCost(model.pricing, existing?.cost);
+  const modalities: NonNullable<SyncedFullModel["modalities"]> = {
+    input: model.type === "transcription"
+      ? ["audio"]
+      : model.type === "realtime"
+      ? ["text", "audio"]
+      : ["text", tags.has("vision") ? "image" : undefined, tags.has("file-input") ? "pdf" : undefined]
+        .filter((value): value is "text" | "image" | "pdf" => value !== undefined),
+    output: model.type === "speech"
+      ? ["audio"]
+      : model.type === "realtime"
+      ? ["text", "audio"]
+      : model.type === "image"
+      ? ["image"]
+      : model.type === "video"
+      ? ["video"]
+      : tags.has("video-generation")
+      ? ["video"]
+      : tags.has("image-generation")
+      ? ["text", "image"]
+      : ["text"],
+  };
 
   // Self-heal bogus `family = "o"` stamps left by the old substring matcher
   // (e.g. cohere rerank, fish-audio, alibaba wan). Same precedent as OpenRouter.
@@ -400,32 +421,14 @@ export function buildVercelModel(
       structured_output: existing?.structured_output,
       open_weights: existing?.open_weights ?? false,
       limit: { context, input, output },
-      modalities: {
-        input: model.type === "transcription"
-          ? ["audio"]
-          : model.type === "realtime"
-          ? ["text", "audio"]
-          : ["text", tags.has("vision") ? "image" : undefined, tags.has("file-input") ? "pdf" : undefined]
-            .filter((value): value is "text" | "image" | "pdf" => value !== undefined),
-        output: model.type === "speech"
-          ? ["audio"]
-          : model.type === "realtime"
-          ? ["text", "audio"]
-          : model.type === "image"
-          ? ["image"]
-          : model.type === "video"
-          ? ["video"]
-          : tags.has("video-generation")
-          ? ["video"]
-          : tags.has("image-generation")
-          ? ["text", "image"]
-          : ["text"],
-      },
+      modalities,
     }),
     family,
     release_date: releaseDate,
     last_updated: existing?.last_updated ?? releaseDate,
-    attachment: existing?.attachment ?? (tags.has("vision") || tags.has("file-input")),
+    // Follows the synced input modalities, so a model that gains image or PDF input
+    // doesn't keep a stale text-only attachment flag the v2 file can't express.
+    attachment: modalities.input.some((value) => value !== "text"),
     reasoning,
     reasoning_options: reasoning ? vercelReasoningOptions(model, existing, base) : undefined,
     temperature: existing?.temperature,
@@ -441,27 +444,7 @@ export function buildVercelModel(
     provider: model.type === "evaluation" ? DECISION_V1_PROVIDER : existing?.provider,
     cost,
     limit: { context, input, output },
-    modalities: {
-      input: model.type === "transcription"
-        ? ["audio"]
-        : model.type === "realtime"
-        ? ["text", "audio"]
-        : ["text", tags.has("vision") ? "image" : undefined, tags.has("file-input") ? "pdf" : undefined]
-          .filter((value): value is "text" | "image" | "pdf" => value !== undefined),
-      output: model.type === "speech"
-        ? ["audio"]
-        : model.type === "realtime"
-        ? ["text", "audio"]
-        : model.type === "image"
-        ? ["image"]
-        : model.type === "video"
-        ? ["video"]
-        : tags.has("video-generation")
-        ? ["video"]
-        : tags.has("image-generation")
-        ? ["text", "image"]
-        : ["text"],
-    },
+    modalities,
   };
 
   const baseModel = existing?.base_model ?? resolveVercelBaseModel(model.id);
@@ -1161,14 +1144,15 @@ export function vercelMediaCost(model: VercelModel, type: MediaType): { cost?: D
   const unknown = fields.filter((key) => !PRICE_FIELDS.has(key));
   if (unknown.length > 0) return { issue: `no CostV2 field for ${unknown.join(", ")}` };
   try {
-    return { cost: mediaCost(pricing, type) };
+    const outputs = (model as { modalities?: { output?: string[] } }).modalities?.output;
+    return { cost: mediaCost(pricing, type, outputs?.includes("text") ?? true) };
   } catch (error) {
     if (error instanceof Unrepresentable) return { issue: error.message };
     throw error;
   }
 }
 
-function mediaCost(pricing: Record<string, unknown>, type: MediaType): Doc | undefined {
+function mediaCost(pricing: Record<string, unknown>, type: MediaType, textOutput: boolean): Doc | undefined {
   const value = (key: string) => amount(pricing[key], key);
   const perMillion = (number: number) => Math.round(number * 1_000_000_000_000) / 1_000_000;
   const cost: Doc = {};
@@ -1212,7 +1196,9 @@ function mediaCost(pricing: Record<string, unknown>, type: MediaType): Doc | und
   const images = imagePrices(pricing);
   // With no separate per-image price, an image model's output tokens are image tokens,
   // not a second text price. Keep only genuine text prices for v1; image prices stay in v2.
-  if (output !== undefined && (type !== "image" || images !== undefined)) {
+  // Without text output, `output` repeats the audio output token price; it isn't a text price.
+  const audioOnly = !textOutput && pricing.audio_output_token_cost !== undefined;
+  if (output !== undefined && (type !== "image" || images !== undefined) && !audioOnly) {
     set("text", "output", { price: perMillion(output) });
   }
   if (images !== undefined) {

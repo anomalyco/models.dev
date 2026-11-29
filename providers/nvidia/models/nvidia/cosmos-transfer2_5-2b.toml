@@ -2,12 +2,16 @@
 # Description from the catalog entry (https://build.nvidia.com/models.md, accessed 2026-10-21).
 # Formats: control video mp4 in, mp4 out (https://build.nvidia.com/nvidia/cosmos-transfer2_5-2b.md); the card
 # lists no image format, so image stays generic.
+# Deprecated: no longer in the build.nvidia.com catalog (https://build.nvidia.com/models.md, accessed 2026-11-29),
+# its API reference returns "Not Found" (https://build.nvidia.com/qc69jvmznzxy/cosmos-transfer2_5-2b/apireference.md),
+# and POST https://ai.api.nvidia.com/v1/cosmos/nvidia/cosmos-transfer2_5-2b returns 404 "page not found" (probed 2026-11-29).
 schema = 2
 type = "video"
 name = "cosmos-transfer2.5-2b"
 description = "Generates physics-aware video world states from text and spatial control videos"
 open_weights = true
 release_date = "2026-02-26"
+status = "deprecated"
 
 [modalities]
 input = ["text", "image", "video/mp4"]
