@@ -3,27 +3,14 @@
 # Not probed live (the available key is international-only), so system_updates and effort_updates are left unset where the docs are silent.
 # max_tokens_field: Model Studio's Chat API lists this model outside max_completion_tokens support (https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions, accessed 2026-10-24)
 # Tools: tool_choice auto|none on every API; no strict tool mode (sources in provider.toml).
+# Keep reasoning declared here so V1 emits reasoning_options=[] after base metadata merge; this host documents no toggle, effort or budget control.
 schema = 2
-name = "MiniMax-M2.7"
-description = "MiniMax model for chat, coding, office work, and agentic tasks"
-family = "minimax-m"
-open_weights = true
-release_date = "2026-03-18"
-
-[modalities]
-input = ["text"]
-output = ["text"]
+base_model = "minimax/MiniMax-M2.7"
 
 [capabilities]
-tools = { supported = true, choice = ["auto", "none"] }
 reasoning = { supported = true }
-temperature = true
-top_k = false
+tools = { supported = true, choice = ["auto", "none"] }
 stream_usage = true
-
-[limit]
-context = 204_800
-output = 131_072
 
 [api.chat-completions]
 compatibility = { max_tokens_field = "max_tokens" }
