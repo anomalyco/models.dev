@@ -18,8 +18,8 @@ output = ["text"]
 reasoning = { supported = true }
 
 [limit]
-context = 262_144
-output = 131_072
+context = 65_536
+output = 32_768
 
 [cost.text.input]
 price = 3.74
