@@ -4,7 +4,6 @@ base_model = "deepseek/deepseek-r1-distill-qwen-1.5b"
 
 [capabilities]
 reasoning = { supported = true }
-tools = { supported = false }
 top_k = false
 stream_usage = true
 cache = false
