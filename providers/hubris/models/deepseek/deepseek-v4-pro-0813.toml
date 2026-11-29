@@ -1,5 +1,5 @@
-# FX: Hubris bills in RUB. USD/MTok below = public RUB price (https://hubris.pro/models; read 2026-11-21 at the then-current address https://hubris.pw/models) / Bank of Russia official rate 82.1911 RUB/USD (2026-11-21), rounded to 4 decimals.
-# RUB/MTok: input 166.63, output 499.9, cache read 5.55.
+# FX: Hubris bills in RUB. USD/MTok below = public RUB price (https://hubris.pro/models, read 2026-11-30) / Bank of Russia official rate 82.2732 RUB/USD (2026-11-28), rounded to 4 decimals.
+# RUB/MTok: input 12.61, output 631.18, cache read 12.61.
 # Reasoning controls: as providers/openrouter/models/deepseek/deepseek-v4-pro-0813.toml where it exists; Hubris takes the OpenRouter-style reasoning object and normalises reasoning_effort (https://hubris.pro/docs/features/reasoning).
 # Reasoning side channel: message.reasoning / delta.reasoning. reasoning_field is left out on purpose: v2 allows "reasoning" but v1 interleaved.field does not.
 # Cache: automatic, no cache_control markers (https://hubris.pro/docs/features/prompt-caching).
@@ -12,8 +12,8 @@ structured_output = true
 cache = { implicit = true }
 
 [cost.text.input]
-price = 2.0273
-cache = { read = 0.0675 }
+price = 0.1533
+cache = { read = 0.1533 }
 
 [cost.text.output]
-price = 6.0822
+price = 7.6718
