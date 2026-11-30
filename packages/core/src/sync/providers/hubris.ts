@@ -1,8 +1,29 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { z } from "zod";
 
 import { ReasoningOption } from "../../schema.js";
 import type { SyncProvider } from "../index.js";
+import { exactInput } from "./keln.js";
 import { factorBaseModel, modelMetadata, resolveModelMetadataBaseModel } from "./openrouter.js";
+
+const MODELS_DIR = path.join(import.meta.dirname, "..", "..", "..", "..", "..", "models");
+
+/** The lab file's v2 input list (MIME types), or undefined when it has none. */
+function labInputModalities(modelID: string): string[] | undefined {
+  try {
+    const lab = Bun.TOML.parse(readFileSync(path.join(MODELS_DIR, `${modelID}.toml`), "utf8")) as { modalities?: { input?: unknown } };
+    const input = lab.modalities?.input;
+    return Array.isArray(input) && input.every((item) => typeof item === "string") ? input : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Hubris' kinds as the lab's exact MIME types; PDF is always `application/pdf`. */
+function exactHubrisInput(kinds: string[], lab: string[]): string[] {
+  return exactInput(kinds, lab).map((item) => (item === "pdf" ? "application/pdf" : item));
+}
 
 // Hubris publishes its catalogue at its OpenAI-compatible models endpoint. Prices are rubles per
 // million tokens; the same response carries the Bank of Russia rate Hubris publishes (`fx`), and every
@@ -212,7 +233,12 @@ export const hubris = {
     const cacheKind = baseModel.startsWith("anthropic/") && cacheWrite !== undefined
       ? { explicit: { ttl: explicitTtl } }
       : p.input_cache_read_rub_per_million !== undefined ? { implicit: true } : undefined;
+    const labInput = labInputModalities(baseModel);
     const v2Set: Record<string, unknown> = {
+      // Input that differs from the lab: the lab's exact MIME types for each kind Hubris lists.
+      ...(translated.modalities?.input !== undefined && labInput !== undefined && {
+        "modalities.input": exactHubrisInput(input, labInput),
+      }),
       // An existing file keeps its declared cache kind (hand-verified breakpoints, markers).
       "capabilities.cache": (current: unknown) => current ?? cacheKind,
       ...(cacheWrite !== undefined && cacheWrite1h !== undefined && {

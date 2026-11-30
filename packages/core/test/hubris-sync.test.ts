@@ -274,3 +274,13 @@ test("a model with no output limit anywhere takes its context as output, as the 
   })) as unknown as { model: { limit?: { output?: number } } };
   expect(out.model.limit?.output).toBe(1_000_000);
 });
+
+test("input that differs from the lab is written as the lab's exact MIME types, PDF as application/pdf", () => {
+  const out = translate(model({
+    id: "openai/gpt-5.4-pro",
+    owned_by: "openai",
+    input_modalities: ["text", "image", "file"],
+    reasoning: { mandatory: true, supported_efforts: ["medium", "high", "xhigh"] },
+  })) as unknown as { v2Set: Record<string, unknown> };
+  expect(out.v2Set["modalities.input"]).toEqual(["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]);
+});
