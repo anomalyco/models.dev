@@ -6,9 +6,10 @@
 #   served as the FP8 build https://huggingface.co/cxmplex/Qwen3.8-27B-Uncensored-FP8. Dates are the lab file's.
 # Input MIME types: the image list of this host's Qwen/Qwen3.8-27B-TEE; the catalog reports image input without formats.
 # Toggle: chat_template_kwargs.enable_thinking = true|false
-# Effort: chat_template_kwargs.reasoning_effort = low|medium|xhigh (default xhigh)
 #   From the served template https://huggingface.co/cxmplex/Qwen3.8-27B-Uncensored-FP8/blob/main/chat_template.jinja
 #   (same switches as Qwen/Qwen3.8-27B's). The toggle matches this host's live-verified Qwen3.5-27B-TEE and Qwen3.6-27B-TEE.
+#   The template also reads reasoning_effort (low|medium|xhigh), but only through chat_template_kwargs (no standard
+#   reasoning_effort field) and unverified here, so no effort list.
 #   Chutes forwards chat_template_kwargs to the model's chat template (providers/chutes/provider.toml). Not verified live on
 #   this checkpoint: no Chutes key here.
 schema = 2
@@ -20,7 +21,7 @@ input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/we
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"] }
+reasoning = { supported = true, toggle = true }
 structured_output = true
 
 [limit]

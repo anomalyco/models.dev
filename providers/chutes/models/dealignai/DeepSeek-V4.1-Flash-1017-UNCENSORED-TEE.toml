@@ -4,10 +4,10 @@
 # Weights: https://huggingface.co/dealignai/DeepSeek-V4.1-Flash-1017-UNCENSORED-FP8, a fine-tune of
 #   deepseek-ai/DeepSeek-V4.1-Flash-1017 (MIT). Dates are the lab file's: the sync keeps lab facts out of base_model files.
 # Toggle: chat_template_kwargs.thinking = true|false
-# Effort: chat_template_kwargs.reasoning_effort = low|high|max
 #   The weights repo ships no chat template of its own; the base model's template
 #   (https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/blob/main/chat_template.jinja) takes thinking (alias of
-#   thinking_mode) and reasoning_effort low|high|max. The toggle matches this host's live-verified DeepSeek-V4-Flash-0731-TEE.
+#   thinking_mode). The toggle matches this host's live-verified DeepSeek-V4-Flash-0731-TEE. The template also reads
+#   reasoning_effort, but only through chat_template_kwargs (no standard reasoning_effort field) and unverified here, so no effort list.
 #   Chutes forwards chat_template_kwargs to the model's chat template (providers/chutes/provider.toml). Not verified live on
 #   this checkpoint: no Chutes key here.
 schema = 2
@@ -19,7 +19,7 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, toggle = true }
 structured_output = true
 
 [limit]
