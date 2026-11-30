@@ -1,10 +1,14 @@
 # Deprecated: OpenAI shuts this model down on 2027-02-10 (https://developers.openai.com/api/docs/deprecations, accessed 2026-11-23).
 # Pricing (accessed 2026-11-12): https://developers.openai.com/api/docs/pricing (Images, standard tier)
 # Image tokens: input $8 (cached $2), output $30 per 1M. Text output is unpriced.
+# Batch: the Batch API (v1/batch, Supported on the model page) bills every text and image token price at 50%: Batch pricing on https://developers.openai.com/api/docs/pricing (accessed 2026-11-30). The factor names text and image, so both are halved.
 schema = 2
 base_model = "openai/gpt-image-2"
 name = "gpt-image-2"
 status = "deprecated"
+
+[capabilities]
+batch = true
 
 [limit]
 input = 0
@@ -22,3 +26,7 @@ cache = { read = 2 }
 
 [cost.image.output]
 price = 30
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5, image = 0.5 }
