@@ -1,0 +1,9 @@
+# Live pricing synced from https://www.666gogogo.com/catalog/shelf.json (USD per 1M tokens)
+schema = 2
+base_model = "openai/gpt-6-luna"
+
+[cost.text.input]
+price = 0.135
+
+[cost.text.output]
+price = 0.675
