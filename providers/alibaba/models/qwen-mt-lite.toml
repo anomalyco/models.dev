@@ -5,6 +5,7 @@
 # - Release: 2025-11-19 in Singapore (https://www.alibabacloud.com/help/en/model-studio/newly-released-models).
 # Live on dashscope-intl.aliyuncs.com (2026-11-30): a system message is rejected (400 "Role must be in [user, assistant]"), as on
 #   qwen-mt-plus; max_completion_tokens = 5 stopped at 5 tokens (finish_reason length), so no max_tokens_field override.
+# family: left out; only qwen-mt-plus and qwen-mt-turbo are registered families.
 schema = 2
 name = "Qwen-MT Lite"
 description = "Lightweight translation model across 32 languages for real-time, low-cost use"

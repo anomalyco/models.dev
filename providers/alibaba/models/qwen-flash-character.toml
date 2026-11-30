@@ -4,7 +4,10 @@
 # Limits: the catalog API lists smaller limits than the model page; the model page's are used, and live on dashscope-intl.aliyuncs.com
 #   (2026-11-30) max_tokens 32,768 was accepted and 40,000 rejected ("Range of max_tokens should be [1, 32768]").
 # Tools: Function Calling is listed as unsupported for role-playing models (https://www.alibabacloud.com/help/en/model-studio/text-generation-model),
-#   as on qwen-plus-character-ja, though a live request with one tool (2026-11-30) did return a tool call.
+#   as on qwen-plus-character-ja. A live request with one tool (2026-11-30) did return a tool call, but tool use is undocumented for
+#   this route and the catalog lists no function-calling feature, so clients shouldn't rely on it.
+# system_updates: live (2026-11-30, ~8.9k-token prompt), a system message after the first exchange was accepted in place and kept the
+#   implicit cache (8,848 and 8,880 cached tokens vs 8,864 for the control); the model followed it in one of two runs.
 # max_tokens_field: live on dashscope-intl.aliyuncs.com (2026-11-30), max_completion_tokens = 5 was ignored (finish_reason stop) while
 #   max_tokens = 5 stopped at 5 tokens.
 # Cache read: implicit cache hits $0.01 per 1M (catalog API, input_token_cache).
@@ -27,6 +30,7 @@ reasoning = { supported = false }
 temperature = true
 top_p = true
 top_k = true
+system_updates = true
 stream_usage = true
 cache = { implicit = { min_tokens = 1_024 } }
 
