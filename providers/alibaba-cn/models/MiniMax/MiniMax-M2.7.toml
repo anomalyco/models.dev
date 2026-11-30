@@ -3,6 +3,9 @@
 # Not probed live (the available key is international-only), so system_updates and effort_updates are left unset where the docs are silent.
 # max_tokens_field: Model Studio's Chat API lists this model outside max_completion_tokens support (https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions, accessed 2026-10-24)
 # Tools: tool_choice auto|none on every API; no strict tool mode (sources in provider.toml).
+# Sampling: temperature 1.0 and top_p 0.9 are fixed. The MiniMax-direct guide's parameter-defaults table
+#   (https://help.aliyun.com/zh/model-studio/minimax-api-by-minimax, accessed 2026-11-30) says "当前不支持修改以下参数"
+#   (these parameters can't currently be changed) and lists MiniMax/MiniMax-M2.7 at temperature 1.0, top_p 0.9, alongside M3 and M3.1-Flash.
 schema = 2
 name = "MiniMax-M2.7"
 description = "MiniMax model for chat, coding, office work, and agentic tasks"
@@ -17,7 +20,8 @@ output = ["text"]
 [capabilities]
 tools = { supported = true, choice = ["auto", "none"] }
 reasoning = { supported = true }
-temperature = true
+temperature = false
+top_p = false
 top_k = false
 stream_usage = true
 
