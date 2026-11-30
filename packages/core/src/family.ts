@@ -227,6 +227,7 @@ export const ModelFamilyValues = [
   "minimax-h-image",
   "minimax-image",
   "minimax-speech",
+  "minimax-asr",
   "hailuo",
 
   // Hunyuan

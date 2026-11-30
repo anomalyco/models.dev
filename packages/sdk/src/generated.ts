@@ -330,6 +330,7 @@ export type ModelFamily =
   | "minicpm-v"
   | "minilm"
   | "minimax"
+  | "minimax-asr"
   | "minimax-h"
   | "minimax-h-image"
   | "minimax-h-lite"
