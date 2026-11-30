@@ -1,4 +1,4 @@
-# Effort: reasoning_effort = none|minimal|low|medium|high|xhigh|max (minimal runs as low, medium as high)
+# Effort: reasoning_effort = none|low|high|max (Lunomi also accepts minimal and medium as aliases of low and high)
 # Prices, limits, reasoning and caching: https://lunomi.io/docs (accessed 2026-11-29)
 # Lunomi's own build of DeepSeek V4.1 Flash 1017 with its refusal training removed. The weights
 # are not published and the lab's benchmarks were measured on the original model, so both are omitted.
@@ -10,7 +10,7 @@ description = "DeepSeek V4.1 Flash 1017 with its refusal training removed, serve
 open_weights = false
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
 
