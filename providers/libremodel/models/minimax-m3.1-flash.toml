@@ -1,0 +1,39 @@
+# Libremodel: MiniMax M3.1 Flash (https://libremodel.net/en/models/minimax-m3.1-flash)
+# Prices (USD per 1M tokens) and max output: https://libremodel.net/llms.txt (checked 2026-11-29).
+# Cache: automatic prefix cache on every model and API format, billed at the cached input rate
+#   (https://libremodel.net/docs/en/prompt-caching).
+# Effort: reasoning_effort = low|high|max, default high; always thinks, no off switch
+#   (https://libremodel.net/docs/en/reasoning). Responses: reasoning.effort; Messages: output_config.effort.
+# Tools: tool_choice none|auto|required|function
+#   (https://libremodel.net/docs/en/anthropic-and-responses).
+# Input: text and images only (base64 data URLs); video is not accepted.
+schema = 2
+base_model = "minimax/MiniMax-M3.1-Flash"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["low", "high", "max"], default = { type = "effort", value = "high" } }
+cache = { implicit = true }
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[limit]
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.05
+cache = { read = 0.005 }
+
+[cost.text.output]
+price = 0.2
