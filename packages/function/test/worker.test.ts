@@ -1,6 +1,6 @@
 import { describe, expect, spyOn, test } from "bun:test";
 
-import worker, { type Env } from "../src/worker.js";
+import worker, { fetchAsset, type Env } from "../src/worker.js";
 
 const textModel = {
   id: "text-model",
@@ -248,6 +248,71 @@ describe("logos", () => {
       expect(await response.text()).toBe("<svg>default</svg>");
     }
     expect(assetBodies).toEqual([]);
+  });
+});
+
+describe("assets that do not answer", () => {
+  const catalog = new Request("https://models.dev/_api.json");
+
+  test("gives up on an asset that has not started answering by the deadline", async () => {
+    let aborted = false;
+    const assets = {
+      fetch: (input: Request) =>
+        new Promise<Response>((_, reject) => {
+          input.signal.addEventListener("abort", () => {
+            aborted = true;
+            reject(input.signal.reason);
+          });
+        }),
+    };
+    const response = await fetchAsset(assets, catalog, 10);
+
+    expect(response.status).toBe(503);
+    expect(response.headers.get("retry-after")).toBe("60");
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(aborted).toBe(true);
+  });
+
+  test("does not cut off a body that is still streaming after the deadline", async () => {
+    const assets = {
+      fetch: async () =>
+        new Response(
+          new ReadableStream({
+            async start(controller) {
+              controller.enqueue(new TextEncoder().encode("first,"));
+              await new Promise((resolve) => setTimeout(resolve, 40));
+              controller.enqueue(new TextEncoder().encode("second"));
+              controller.close();
+            },
+          }),
+        ),
+    };
+    const response = await fetchAsset(assets, catalog, 10);
+
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe("first,second");
+  });
+
+  test("answers an asset failure with 503 and a time to come back", async () => {
+    const assets = { fetch: async () => new Response("internal", { status: 500 }) };
+    const response = await fetchAsset(assets, catalog);
+
+    expect(response.status).toBe(503);
+    expect(response.headers.get("retry-after")).toBe("60");
+    expect(await response.text()).toBe("");
+  });
+
+  test("still throws a failure that is not the deadline", async () => {
+    const assets = { fetch: () => Promise.reject(new Error("binding broke")) };
+
+    expect(fetchAsset(assets, catalog)).rejects.toThrow("binding broke");
+  });
+
+  test("passes 304 and 404 through", async () => {
+    for (const status of [304, 404]) {
+      const assets = { fetch: async () => new Response(null, { status }) };
+      expect((await fetchAsset(assets, catalog)).status).toBe(status);
+    }
   });
 });
 
