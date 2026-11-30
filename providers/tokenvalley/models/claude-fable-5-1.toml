@@ -6,6 +6,8 @@
 # Effort: output_config.effort = low|medium|high|xhigh|max; no toggle or token budget.
 # Baseline: providers/anthropic/models/claude-fable-5-1.toml and providers/xxapi/models/claude-fable-5-1.toml.
 # Native Messages uses explicit cache_control; the catalog publishes only one cache-write rate.
+# Live 2026-11-30: POST /v1/messages with x-api-key and output_config.effort=low
+# returned HTTP 200 and a text answer. Other effort levels and caching remain source-based.
 schema = 2
 base_model = "anthropic/claude-fable-5-1"
 

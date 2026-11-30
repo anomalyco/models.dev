@@ -5,7 +5,8 @@
 # Reasoning baseline: providers/anthropic/models/claude-sonnet-5-5.toml and the Messages API
 # in providers/apiko/models/claude-sonnet-5-5.toml; https://platform.claude.com/docs/en/build-with-claude/effort
 # Explicit cache_control follows the native Messages protocol; both write TTLs have public prices.
-# Capabilities use the native/peer baseline, not a live TokenValley inference test.
+# Live 2026-11-30: POST /v1/messages with x-api-key and output_config.effort=low
+# returned HTTP 200 and a text answer. Other effort levels and caching remain source-based.
 schema = 2
 base_model = "anthropic/claude-sonnet-5-5"
 
