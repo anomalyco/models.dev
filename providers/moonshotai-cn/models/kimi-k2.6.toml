@@ -20,6 +20,7 @@
 # Deprecated: Moonshot's China pricing page (https://platform.kimi.com/docs/pricing/chat, accessed 2026-11-25) says
 #   "尊敬的 Kimi 用户，K2 系列模型将于 2026 年 10 月 31 日起停止向新注册用户开放，已注册用户不受影响；我们计划在 12 月底下线所有 K2 系列模型，请提前做好迁移准备。"
 #   (K2 series closed to new users from 2026-10-31; all K2 series models to be retired at the end of December 2026.)
+# Batch: the Batch API (/v1/batches, Chat Completions only) bills kimi-k2.6 at 60% of standard input, output and cache hit: https://platform.kimi.com/docs/pricing/batch (accessed 2026-11-30). Cache hits in batch are best-effort.
 schema = 2
 base_model = "moonshotai/kimi-k2.6"
 status = "deprecated"
@@ -35,6 +36,7 @@ top_k = false
 stream_usage = true
 prompt_cache_key = true
 cache = { implicit = true }
+batch = true
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
@@ -53,3 +55,7 @@ cache = { read = 0.1643 }
 
 [cost.text.output]
 price = 4.0337
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.6 }

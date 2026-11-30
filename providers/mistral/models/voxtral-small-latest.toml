@@ -23,6 +23,7 @@
 #   list none). Mistral's chat API rejects other files with "Failed to load audio file. Verify that the given file is
 #   valid mp3 or wav." (live 2026-10-19 on voxtral-small-2507: WAV and MP3 transcribed, OGG and WEBM rejected, FLAC
 #   also decoded but is not in that list).
+# Batch: Batching on https://docs.mistral.ai/models/voxtral-small-25-07; the Batch API bills 50% of every text token and per-minute audio price, cached input included: https://docs.mistral.ai/inference/batch-processing (FAQ) and the Batch tab on https://docs.mistral.ai/inference/pricing (accessed 2026-11-30).
 schema = 2
 name = "Voxtral Small (latest)"
 description = "Instruct model with native audio input for speech understanding and tool use"
@@ -45,6 +46,7 @@ system_updates = true
 stream_usage = true
 prompt_cache_key = true
 cache = { implicit = { min_tokens = 64 } }
+batch = true
 
 [limit]
 context = 32_768
@@ -60,3 +62,7 @@ price = 0.3
 unit = "minute"
 price = 0.004
 cache = { read = 0.0004 }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5, audio = 0.5 }

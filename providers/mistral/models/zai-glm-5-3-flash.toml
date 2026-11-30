@@ -13,6 +13,7 @@
 # Modalities: Mistral's page lists text and image input plus Document QnA (PDF), and /v1/models reports vision true; the
 #   lab's video input isn't offered here (https://docs.mistral.ai/models/zai-glm-5-3-flash,
 #   https://docs.mistral.ai/studio/conversations/vision for PNG, JPEG, WEBP, non-animated GIF).
+# Batch: Batching on https://docs.mistral.ai/models/zai-glm-5-3-flash; the Batch API bills 50% of every token price, cached input included: https://docs.mistral.ai/inference/batch-processing (FAQ) and the Batch tab on https://docs.mistral.ai/inference/pricing (accessed 2026-11-30).
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 
@@ -28,6 +29,7 @@ system_updates = true
 stream_usage = true
 prompt_cache_key = true
 cache = { implicit = { min_tokens = 64 } }
+batch = true
 
 [limit]
 context = 1_048_576
@@ -38,3 +40,7 @@ cache = { read = 0.03 }
 
 [cost.text.output]
 price = 0.5
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

@@ -4,6 +4,7 @@
 # Web search: $0.573411 per 1,000 calls in China (Beijing) (agent policy, also the Responses and Anthropic web_search tool rate): https://www.alibabacloud.com/help/en/model-studio/web-search (accessed 2026-10-23).
 # max_tokens_field: Model Studio's Chat API lists this model outside max_completion_tokens support (https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions, accessed 2026-10-24)
 # Tools: tool_choice auto|none|named on every API; required (Messages `any`) is accepted but ignored (live 2026-10-26); no strict tool mode (sources in provider.toml).
+# Batch: Bailian batch inference (Beijing) serves it and bills input and output at 50%: https://help.aliyun.com/zh/model-studio/batch-inference and the Batch File prices on https://www.qianwenai.com/models/qwen-max (accessed 2026-11-30). The Chinese batch page leaves it out of the Beijing list; the English page and its model page include it. Token-only factor, so cost.web_search is unscaled.
 schema = 2
 name = "Qwen Max"
 description = "Flagship Qwen model for complex reasoning, coding, and agentic workflows"
@@ -26,6 +27,7 @@ top_p = true
 top_k = true
 stream_usage = true
 cache = { implicit = { min_tokens = 1_024 } }
+batch = true
 
 [limit]
 context = 131_072
@@ -46,3 +48,7 @@ price = 1.377
 
 [cost.web_search]
 price = 0.573411
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }
