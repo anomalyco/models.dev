@@ -1,0 +1,27 @@
+schema = 2
+name = "gemma 4 31B it heretic TEE"
+description = "Open Gemma instruction model for efficient chat and self-hosted deployments"
+family = "gemma"
+open_weights = true
+release_date = "2026-11-30"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+structured_output = true
+temperature = true
+
+[limit]
+context = 131_072
+output = 65_536
+
+[cost.text.input]
+price = 0.12
+cache = { read = 0.012 }
+
+[cost.text.output]
+price = 0.37
