@@ -10,8 +10,8 @@
 # - Pricing: no per-token charge. Each AMD AI Developer Program key comes with 10 usage points, and
 #   requests deduct points based on the model and how much it is used (details:
 #   https://notebooks.amd.com/tokenlab), so every price is 0.
-# Reasoning controls follow the same models on providers/amd (AMD Token Factory), whose API applies
-# the same reasoning_effort validation.
+# Reasoning effort: reasoning_effort = high returns 400 "Supported types are xhigh (default), medium, and
+#   low." none turns reasoning off (0 reasoning tokens); low, medium and xhigh all return reasoning.
 schema = 2
 base_model = "alibaba/qwen3.8-27b"
 
@@ -20,7 +20,7 @@ input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/we
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium"] }
+reasoning = { supported = true, default = { type = "effort", value = "xhigh" }, effort = ["none", "low", "medium", "xhigh"] }
 structured_output = true
 top_k = false
 
