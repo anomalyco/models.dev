@@ -1,0 +1,215 @@
+import { z } from "zod";
+
+import { ReasoningOption } from "../../schema.js";
+import type { SyncProvider } from "../index.js";
+import { factorBaseModel, modelMetadata, resolveModelMetadataBaseModel } from "./openrouter.js";
+
+// Hubris publishes its catalogue at its OpenAI-compatible models endpoint. Prices are rubles per
+// million tokens; the same response carries the Bank of Russia rate Hubris publishes (`fx`), and every
+// USD price here is the ruble price divided by that rate. The rate only moves when the Bank of Russia
+// rate moves by more than 2 %, so a rate change rewrites every file at most a few times a year.
+const API_ENDPOINT = "https://api.hubris.pro/v1/models";
+const REASONING_DOCS = "https://hubris.pro/docs/features/reasoning";
+// Fewer rows than this is a broken response, not a smaller catalogue: refuse to sync rather than delete.
+export const MIN_LIVE_MODELS = 30;
+// Facts Hubris states outside its catalogue row (live probes), keyed by Hubris model id.
+export const MODEL_NOTES: Record<string, string> = {};
+
+const Price = z.number().nonnegative();
+
+export const Fx = z.object({
+  usd_rub: z.number().positive(),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  source: z.string(),
+});
+
+export const HubrisModel = z.object({
+  id: z.string().min(1),
+  owned_by: z.string(),
+  context_length: z.number().int().positive(),
+  input_modalities: z.array(z.string()),
+  output_modalities: z.array(z.string()),
+  supported_parameters: z.array(z.string()),
+  max_completion_tokens: z.number().int().positive().nullable(),
+  reasoning: z.object({ mandatory: z.boolean(), supported_efforts: z.array(z.string()) }).optional(),
+  pricing: z.object({
+    unit: z.string(),
+    input_rub_per_million: Price,
+    output_rub_per_million: Price,
+    currency: z.literal("RUB"),
+    is_free: z.boolean(),
+    input_cache_read_rub_per_million: Price.optional(),
+    input_cache_write_rub_per_million: Price.optional(),
+    input_cache_write_1h_rub_per_million: Price.optional(),
+    web_search_rub_per_request: Price.optional(),
+  }).passthrough(),
+}).passthrough();
+
+export const HubrisResponse = z.object({
+  object: z.literal("list"),
+  data: z.array(HubrisModel).min(MIN_LIVE_MODELS, `Hubris returned fewer than ${MIN_LIVE_MODELS} models; refusing to sync`),
+  fx: Fx,
+}).passthrough().refine(
+  (response) => new Set(response.data.map((model) => model.id)).size === response.data.length,
+  "Hubris returned duplicate model IDs",
+);
+
+export type HubrisModel = z.infer<typeof HubrisModel>;
+export type HubrisFx = z.infer<typeof Fx>;
+/** A catalogue row joined with the rate the response published. */
+export type HubrisRow = HubrisModel & { fx: HubrisFx };
+
+const MODALITY: Record<string, "text" | "image" | "audio" | "video" | "pdf"> = {
+  text: "text",
+  image: "image",
+  audio: "audio",
+  video: "video",
+  file: "pdf",
+};
+
+/** Rubles per million tokens -> USD at the published rate, 4 decimals; a paid price never rounds to 0. */
+export function rubToUsd(rub: number, rate: number): number {
+  if (rub <= 0) return 0;
+  const usd = Math.round((rub / rate) * 10_000) / 10_000;
+  return usd === 0 ? 0.0001 : usd;
+}
+
+const rub = (value: number) => String(value);
+
+function reasoningControls(reasoning: HubrisModel["reasoning"]) {
+  if (reasoning === undefined) return undefined;
+  const efforts = reasoning.supported_efforts;
+  if (efforts.length === 0) {
+    return reasoning.mandatory
+      ? { options: [], header: "# Always reasons; no request field switches it off.\n" }
+      : { options: [{ type: "toggle" as const }], header: `# Toggle: reasoning_effort = "none" turns thinking off (${REASONING_DOCS}).\n` };
+  }
+  const effort = ReasoningOption.safeParse({ type: "effort", values: efforts });
+  if (!effort.success) return undefined;
+  const levels = `# Effort: top-level reasoning_effort or reasoning.effort = ${efforts.join("|")} (${REASONING_DOCS})`;
+  if (reasoning.mandatory) return { options: [effort.data], header: `${levels}; always reasons, no off switch.\n` };
+  if (!efforts.includes("none")) {
+    return { options: [{ type: "toggle" as const }, effort.data], header: `${levels}; reasoning_effort = "none" turns thinking off.\n` };
+  }
+  return { options: [effort.data], header: `${levels}.\n` };
+}
+
+/** Deterministic leading comment: it is compared on every run, so it may only change with the data. */
+export function hubrisHeader(model: HubrisModel, fx: HubrisFx): string {
+  const p = model.pricing;
+  const parts = [`input ${rub(p.input_rub_per_million)}`, `output ${rub(p.output_rub_per_million)}`];
+  if (p.input_cache_read_rub_per_million !== undefined) parts.push(`cache read ${rub(p.input_cache_read_rub_per_million)}`);
+  if (p.input_cache_write_rub_per_million !== undefined) {
+    parts.push(p.input_cache_write_1h_rub_per_million === undefined
+      ? `cache write ${rub(p.input_cache_write_rub_per_million)}`
+      : `cache write ${rub(p.input_cache_write_rub_per_million)} (5m) / ${rub(p.input_cache_write_1h_rub_per_million)} (1h)`);
+  }
+  return `# Generated by bun models:sync hubris from ${API_ENDPOINT}.\n`
+    + `# FX: Hubris bills in RUB. USD/MTok below = RUB price / Bank of Russia official rate ${fx.usd_rub} RUB/USD (${fx.date}), `
+    + "published as `fx` in that response, rounded to 4 decimals.\n"
+    + `# RUB/MTok: ${parts.join(", ")}.\n`
+    + (p.web_search_rub_per_request === undefined ? "" : `# Web search: ${rub(p.web_search_rub_per_request)} RUB per request.\n`)
+    + (reasoningControls(model.reasoning)?.header ?? "")
+    + (MODEL_NOTES[model.id] ?? "");
+}
+
+function skipped(model: HubrisModel): boolean {
+  return model.id.startsWith("~")
+    || model.id.startsWith("hubris/")
+    || model.id.startsWith("route/")
+    || model.id.endsWith(":free")
+    || model.pricing.is_free
+    || model.pricing.unit !== "token"
+    || !model.output_modalities.includes("text");
+}
+
+export const hubris = {
+  id: "hubris",
+  name: "Hubris",
+  modelsDir: "providers/hubris/models",
+  preserveBaseModels: false,
+  preserveDescriptions: false,
+  authoritativeHeaders: true,
+  // Rows without a lab base keep their files and open no issues; aliases and free rows are skipped silently.
+  trackMissingModels: false,
+  fetchModels: fetchHubrisModels,
+  parseModels(raw) {
+    const response = HubrisResponse.parse(raw);
+    return response.data.map((model) => ({ ...model, fx: response.fx }));
+  },
+  sourceID(model) {
+    return skipped(model) ? undefined : model.id;
+  },
+  missingModelID(model) {
+    return skipped(model) ? undefined : model.id;
+  },
+  skippedNotice(ids) {
+    return ids.length === 0 ? [] : [`Hubris models without a lab base or published reasoning controls: ${ids.join(", ")}`];
+  },
+  translateModel(model, context) {
+    if (skipped(model)) return undefined;
+    const authored = context.authored(model.id);
+    const baseModel = authored?.base_model ?? resolveModelMetadataBaseModel(model.id);
+    if (baseModel === undefined) return undefined;
+    const base = modelMetadata(baseModel);
+    const controls = reasoningControls(model.reasoning);
+    if ((model.reasoning !== undefined && controls === undefined) || (model.reasoning === undefined && base.reasoning === true)) {
+      return undefined;
+    }
+
+    const input = [...new Set(model.input_modalities.flatMap((value) => MODALITY[value] ?? []))];
+    if (!input.includes("text")) return undefined;
+    const params = new Set(model.supported_parameters);
+    const rate = model.fx.usd_rub;
+    const p = model.pricing;
+    const limit = {
+      context: model.context_length,
+      ...(model.max_completion_tokens === null ? {} : { output: model.max_completion_tokens }),
+    };
+    const cacheWrite = p.input_cache_write_rub_per_million;
+    const cacheWrite1h = p.input_cache_write_1h_rub_per_million;
+
+    const translated = factorBaseModel(baseModel, {
+      attachment: input.some((value) => value !== "text"),
+      // Reasoning on an existing file stays as authored: a reasoning change blocks auto-merge of the whole sync.
+      reasoning: authored ? authored.reasoning : model.reasoning !== undefined,
+      reasoning_options: authored ? authored.reasoning_options : controls?.options,
+      ...(params.size > 0 && { tool_call: params.has("tools") }),
+      ...(params.has("structured_outputs") && { structured_output: true }),
+      ...(params.size > 0 && !params.has("temperature") && { temperature: false }),
+      ...(authored && { provider: authored.provider, interleaved: authored.interleaved }),
+      cost: {
+        input: rubToUsd(p.input_rub_per_million, rate),
+        output: rubToUsd(p.output_rub_per_million, rate),
+        cache_read: p.input_cache_read_rub_per_million === undefined ? undefined : rubToUsd(p.input_cache_read_rub_per_million, rate),
+        cache_write: cacheWrite === undefined ? undefined : rubToUsd(cacheWrite, rate),
+      },
+      modalities: { input, output: ["text"] },
+    }, limit);
+
+    const explicitTtl = cacheWrite1h === undefined ? ["5m"] : ["5m", "1h"];
+    const cacheKind = baseModel.startsWith("anthropic/") && cacheWrite !== undefined
+      ? { explicit: { ttl: explicitTtl } }
+      : p.input_cache_read_rub_per_million !== undefined ? { implicit: true } : undefined;
+    const v2Set: Record<string, unknown> = {
+      // An existing file keeps its declared cache kind (hand-verified breakpoints, markers).
+      "capabilities.cache": (current: unknown) => current ?? cacheKind,
+      ...(cacheWrite !== undefined && cacheWrite1h !== undefined && {
+        "cost.text.input.cache.write": { "5m": rubToUsd(cacheWrite, rate), "1h": rubToUsd(cacheWrite1h, rate) },
+      }),
+      ...(p.web_search_rub_per_request !== undefined && {
+        "cost.web_search.price": Math.round((p.web_search_rub_per_request * 1000 / rate) * 100) / 100,
+      }),
+    };
+
+    return { id: model.id, model: translated, header: hubrisHeader(model, model.fx), v2Set };
+  },
+} satisfies SyncProvider<HubrisRow>;
+
+export async function fetchHubrisModels(fetcher: typeof fetch = fetch) {
+  const response = await fetcher(API_ENDPOINT, { signal: AbortSignal.timeout(30_000) });
+  if (!response.ok) {
+    throw new Error(`Hubris catalog request failed: ${response.status} ${response.statusText}`);
+  }
+  return HubrisResponse.parse(await response.json());
+}
