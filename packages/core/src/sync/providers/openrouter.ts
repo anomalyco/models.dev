@@ -193,6 +193,8 @@ export const OpenRouterModel = z.object({
     max_completion_tokens: z.number().nullable(),
   }),
   supported_parameters: z.array(z.string()),
+  // The date OpenRouter retires the route. A dated route is deprecated; a hand-set status stays when the date goes away.
+  expiration_date: z.string().nullable().optional(),
   // Images API endpoint records, attached by fetchModels for image models.
   image_endpoints: z.array(OpenRouterImageEndpoint).optional(),
   // Set by fetchModels when the model's endpoints page answers 404.
@@ -294,7 +296,7 @@ export const openrouter = {
       return {
         id: model.id,
         v2: buildOpenRouterMediaModel(model, type, current),
-        header: MEDIA_HEADERS[type],
+        header: deprecationHeader(model) + MEDIA_HEADERS[type],
       };
     }
     // OpenRouter serves deprecated/unavailable routes as degraded stubs:
@@ -349,9 +351,9 @@ export const openrouter = {
     return {
       id: model.id,
       model: translated,
-      header: translated.reasoning_options?.some((option) => option.type === "toggle")
+      header: (translated.reasoning_options?.some((option) => option.type === "toggle")
         ? "# Toggle: reasoning.enabled = true|false\n# https://openrouter.ai/docs/guides/best-practices/reasoning-tokens\n"
-        : undefined,
+        : "") + deprecationHeader(model) || undefined,
       v2Set,
       notices: catalog?.notices,
     };
@@ -387,6 +389,14 @@ function isUnavailable(model: OpenRouterModel) {
     Number(model.pricing.prompt) < 0 ||
     Number(model.pricing.completion) < 0
   );
+}
+
+function openRouterStatus<T extends string>(model: OpenRouterModel, current: T | undefined) {
+  return model.expiration_date ? "deprecated" : current;
+}
+
+function deprecationHeader(model: OpenRouterModel) {
+  return model.expiration_date ? `# Deprecated: GET /api/v1/models lists expiration_date ${model.expiration_date}\n` : "";
 }
 
 function isDecisionModel(model: OpenRouterModel) {
@@ -882,7 +892,8 @@ export function buildOpenRouterMediaModel(
     ) {
       doc.name = name;
     }
-    if (current?.status !== undefined) doc.status = current.status;
+    const status = openRouterStatus(model, current?.status as string | undefined);
+    if (status !== undefined) doc.status = status;
     // TTS output is always mp3 or pcm on OpenRouter; other types keep the lab's inputs.
     const routeModalities = route?.modalities ?? (type === "speech" ? modalities : type === "video" ? mp4Only(lab.modalities) : undefined);
     if (routeModalities !== undefined && !sameInheritedValue(routeModalities, lab.modalities)) {
@@ -919,7 +930,8 @@ export function buildOpenRouterMediaModel(
     doc.open_weights = Boolean(model.hugging_face_id);
     // Only for models with no lab file yet; linked files take the lab's date.
     doc.release_date = dateFromTimestamp(model.created);
-    if (current?.status !== undefined) doc.status = current.status;
+    const status = openRouterStatus(model, current?.status as string | undefined);
+    if (status !== undefined) doc.status = status;
     doc.modalities = modalities;
     doc.capabilities = {
       tools: { supported: false },
@@ -1629,7 +1641,7 @@ export function buildOpenRouterModel(
         temperature: decision ? undefined : params.has("temperature"),
         tool_call: toolCall,
         structured_output: decision ? undefined : structuredOutput,
-        status: existing?.status,
+        status: openRouterStatus(model, existing?.status),
         interleaved: existing?.interleaved,
         limit,
         modalities: { input, output },
@@ -1665,7 +1677,7 @@ export function buildOpenRouterModel(
     structured_output: structuredOutput,
     knowledge,
     open_weights: openWeights,
-    status: existing?.status,
+    status: openRouterStatus(model, existing?.status),
     interleaved: existing?.interleaved,
     cost,
     limit,

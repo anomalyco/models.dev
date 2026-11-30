@@ -4912,6 +4912,39 @@ test("OpenRouter's 90%-of-context max_completion_tokens is a placeholder", () =>
   }
 });
 
+test("OpenRouter marks routes with an expiration_date deprecated and keeps a hand-set status", () => {
+  // openai/gpt-5 on https://openrouter.ai/api/v1/models (2026-11-30).
+  const row = {
+    id: "openai/gpt-5",
+    name: "OpenAI: GPT-5",
+    created: 1754587413,
+    hugging_face_id: "",
+    knowledge_cutoff: "2024-09-30",
+    context_length: 400000,
+    architecture: { modality: "text+image+file->text", input_modalities: ["text", "image", "file"], output_modalities: ["text"], tokenizer: "GPT", instruct_type: null },
+    pricing: { prompt: "0.00000125", completion: "0.00001", web_search: "0.01", input_cache_read: "0.000000125" },
+    top_provider: { context_length: 400000, max_completion_tokens: 128000, is_moderated: true },
+    supported_parameters: ["include_reasoning", "max_completion_tokens", "max_tokens", "reasoning", "reasoning_effort", "response_format", "seed", "structured_outputs", "tool_choice", "tools", "verbosity"],
+    expiration_date: "2026-12-11",
+    reasoning: { mandatory: true, supported_efforts: ["high", "medium", "low", "minimal"], default_effort: "medium" },
+  };
+  const [dated] = openrouter.parseModels({ data: [row] });
+  const [undated] = openrouter.parseModels({ data: [{ ...row, expiration_date: null }] });
+
+  expect(buildOpenRouterModel(dated!, undefined).status).toBe("deprecated");
+  expect(buildOpenRouterModel(dated!, { status: "beta" }).status).toBe("deprecated");
+  expect((openrouter.translateModel(dated!, translateContext) as { header?: string }).header)
+    .toBe("# Deprecated: GET /api/v1/models lists expiration_date 2026-12-11\n");
+  // A date that goes away doesn't clear a status set by hand.
+  expect(buildOpenRouterModel(undated!, { status: "deprecated" }).status).toBe("deprecated");
+  expect(buildOpenRouterModel(undated!, undefined).status).toBeUndefined();
+  expect((openrouter.translateModel(undated!, translateContext) as { header?: string }).header).toBeUndefined();
+
+  const media = openRouterMediaModel({ expiration_date: "2026-12-11" });
+  expect(buildOpenRouterMediaModel(media, "speech").status).toBe("deprecated");
+  expect(buildOpenRouterMediaModel(openRouterMediaModel(), "speech", { status: "deprecated" }).status).toBe("deprecated");
+});
+
 test("OpenRouter takes the lab's output limit when the catalog's is a placeholder", () => {
   const placeholder = buildOpenRouterModel(openRouterModel({
     id: "openai/gpt-4.1-nano",
