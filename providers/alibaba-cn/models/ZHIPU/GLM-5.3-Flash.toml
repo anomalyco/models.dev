@@ -6,7 +6,7 @@
 #   enable_thinking only accept enabled/true; reasoning_effort = low|high|max, default max; implicit cache with a 512-token
 #   minimum; temperature and top_p settable, top_k not supported).
 # - Chat API: https://help.aliyun.com/zh/model-studio/qwen-api-via-openai-chat-completions (Zhipu-direct GLM takes max_completion_tokens).
-#   https://help.aliyun.com/zh/model-studio/model-pricing (list prices, accessed 2026-11-29).
+# - Price list: https://help.aliyun.com/zh/model-studio/model-pricing (list prices, accessed 2026-11-29).
 # - Release: https://help.aliyun.com/zh/model-studio/newly-released-models (2026-08-31).
 # Context: 1,048,576 on Model Studio vs the lab's 1,000,000.
 # Effort: reasoning_effort = low|high|max (default max), thinking cannot be turned off.

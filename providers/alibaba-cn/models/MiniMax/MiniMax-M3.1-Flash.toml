@@ -5,7 +5,7 @@
 # - API guide: https://help.aliyun.com/zh/model-studio/minimax-api-by-minimax (OpenAI Chat Completions; reasoning_effort =
 #   low|medium|high|xhigh|max, default max, none returns 400; reasoning always in reasoning_content; no structured output;
 #   implicit cache, hits billed at 10% of input; temperature 1.0 and top_p 0.95 fixed; n only 1).
-#   https://help.aliyun.com/zh/model-studio/model-pricing (list prices, accessed 2026-11-29).
+# - Price list: https://help.aliyun.com/zh/model-studio/model-pricing (list prices, accessed 2026-11-29).
 # - Release: https://help.aliyun.com/zh/model-studio/newly-released-models (2026-10-21).
 # Effort: reasoning_effort = low|medium|high|xhigh|max (default max); thinking cannot be turned off.
 # CNY→USD rate: 6.674992, 2026-11-29, source: https://open.er-api.com/v6/latest/USD

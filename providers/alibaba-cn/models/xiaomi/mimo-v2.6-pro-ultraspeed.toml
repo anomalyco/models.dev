@@ -5,9 +5,10 @@
 # - API guide: https://help.aliyun.com/zh/model-studio/mimo (OpenAI Chat Completions; the MiMo series offers thinking and
 #   non-thinking modes, enable_thinking defaults to true; tool_choice auto only; implicit cache; response_format has no
 #   json_schema; temperature 1.0 and top_p 0.95 fixed on this model; reasoning_content must be kept in history).
-#   https://help.aliyun.com/zh/model-studio/model-pricing (list prices, accessed 2026-11-29).
+# - Price list: https://help.aliyun.com/zh/model-studio/model-pricing (list prices, accessed 2026-11-29).
 # - Release: https://help.aliyun.com/zh/model-studio/newly-released-models (2026-10-19).
-# Toggle: enable_thinking true|false (default true).
+# Toggle: enable_thinking true|false (default true). Live Beijing check by stevenlele (2026-11-29,
+#   https://github.com/anomalyco/models.dev/pull/14966): false returned content; true returned reasoning_content.
 # structured_output is left out: json_object only, not JSON Schema.
 # CNY→USD rate: 6.674992, 2026-11-29, source: https://open.er-api.com/v6/latest/USD
 # Base URL: the docs show the workspace domain https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com; the existing

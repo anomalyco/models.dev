@@ -8,7 +8,8 @@
 #   adaptive|disabled, default adaptive, no reasoning_effort; tool_choice none|auto; implicit cache, hits billed at 20% of input
 #   (¥0.42 / ¥0.84 per band), 512-token minimum; temperature 1.0 and top_p 0.95 fixed; n only 1).
 # - Release: https://help.aliyun.com/zh/model-studio/newly-released-models (2026-06-01).
-# Toggle: thinking.type = adaptive|disabled (default adaptive = on).
+# Toggle: thinking.type = adaptive|disabled (default adaptive = on). Live Beijing check by stevenlele (2026-11-29,
+#   https://github.com/anomalyco/models.dev/pull/14966): disabled returned content without reasoning_content; adaptive returned it.
 # CNY→USD rate: 6.674992, 2026-11-29, source: https://open.er-api.com/v6/latest/USD
 # Base URL: the docs show the workspace domain https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com; the existing
 #   https://dashscope.aliyuncs.com domain still works (https://help.aliyun.com/zh/model-studio/glm-zhipu), so the provider default is kept.

@@ -4,7 +4,7 @@
 # - API guide: https://help.aliyun.com/zh/model-studio/stepfun (OpenAI Chat Completions; thinking always on, optional
 #   reasoning_effort = low|medium|high; tool_choice, top_k and thinking_budget not supported; response_format has no
 #   json_schema; implicit cache; stream_options.include_usage forced true).
-#   https://help.aliyun.com/zh/model-studio/model-pricing (list prices, accessed 2026-11-29).
+# - Price list: https://help.aliyun.com/zh/model-studio/model-pricing (list prices, accessed 2026-11-29).
 # - Release: https://help.aliyun.com/zh/model-studio/newly-released-models (2026-05-25).
 # Limits: 262,144 on Model Studio vs the lab's 256,000.
 # Effort: reasoning_effort = low|medium|high; thinking cannot be turned off.

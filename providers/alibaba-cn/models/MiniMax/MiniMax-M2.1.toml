@@ -2,7 +2,7 @@
 # - Model page: https://help.aliyun.com/zh/model-studio/minimax-m2-1-by-minimax (text in/out; function calling, context cache,
 #   no structured output; 204,800 context and input, 131,072 output, matching the lab file; ¥2.1 input, ¥8.4 output,
 #   ¥0.21 cache hit per 1M).
-#   https://help.aliyun.com/zh/model-studio/model-pricing (thinking only; list prices, accessed 2026-11-29).
+# - Price list: https://help.aliyun.com/zh/model-studio/model-pricing (thinking only; list prices, accessed 2026-11-29).
 # - Chat API: https://help.aliyun.com/zh/model-studio/qwen-api-via-openai-chat-completions (OpenAI Chat Completions; the
 #   MiniMax series does not support top_k).
 # Layout follows providers/alibaba-cn/models/MiniMax/MiniMax-M2.7.toml: thinking only with no caller control, tool_choice
