@@ -1,15 +1,15 @@
+schema = 2
 base_model = "moonshotai/kimi-k2.6"
 name = "Kimi K2.6 (EU)"
 
-[[reasoning_options]]
-type = "effort"
-values = ["none", "low", "medium", "high", "max"]
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"] }
+structured_output = true
+system_updates = true
 
-[cost]
-input = 0.95
-output = 4
-cache_read = 0.95
+[cost.text.input]
+price = 0.8
+cache = { read = 0.2 }
 
-[limit]
-context = 256_000
-output = 128_000
+[cost.text.output]
+price = 3.5

@@ -1,7 +1,9 @@
 import { z } from "zod";
 
 import type { ExistingModel, SyncProvider, SyncedFullModel, SyncedModel } from "../index.js";
-import { factorBaseModel, resolveCanonicalBaseModel } from "./openrouter.js";
+import { MissingReasoningOptionsError } from "../missing-reasoning-options.js";
+import { weightsIndex, weightsMatch } from "../weights.js";
+import { factorBaseModel, modelMetadata, resolveCanonicalBaseModel, resolveModelMetadataBaseModel } from "./openrouter.js";
 
 // Public DeepInfra deploy catalog. Richer than the OpenAI-compatible
 // `/v1/openai/models` endpoint: it exposes capability tags (tools,
@@ -20,8 +22,19 @@ export const DeepInfraModel = z.object({
     // Cache rates are multipliers applied to the input price, not absolute prices.
     rate_per_input_token_cached: z.number().nullish(),
     rate_per_input_token_cache_write: z.number().nullish(),
+    // Prompt cache retention (`prompt_cache_options.ttl`): write rate per TTL,
+    // as a multiplier on the input price, and the block size cached prefixes
+    // are rounded down to.
+    rate_per_explicit_cache_write_token: z.record(z.number()).nullish(),
+    explicit_cache_granularity_tokens: z.number().int().positive().nullish(),
+    // `service_tier` request field: price multipliers for the priority and flex tiers.
+    rate_per_service_tier_priority: z.number().nullish(),
+    rate_per_service_tier_flex: z.number().nullish(),
     // Free-text breakdown of context-based pricing tiers, when the model has them.
     full: z.string().nullish(),
+    // A promotion as a fraction off every price above (0.25 = 25% off), and when it ends.
+    discount: z.number().nullish(),
+    discount_ends_at: z.union([z.number(), z.string()]).nullish(),
   }).passthrough().nullish(),
   // DeepInfra's `max_tokens` is the served context window, not a completion cap.
   max_tokens: z.number().int().positive().nullish(),
@@ -50,15 +63,15 @@ export const deepinfra = {
   // DeepInfra rotates served models frequently; never delete local TOMLs
   // automatically — surface them for manual lifecycle review instead.
   deleteMissing: false,
+  // Deprecated models are skipped on purpose, so only real gaps are reported.
   sourceID(model) {
-    return model.model_name;
+    return isDeprecated(model) ? undefined : model.model_name;
   },
   skippedNotice(ids) {
     if (ids.length === 0) return [];
     return [
-      `${ids.length} Deep Infra models were not created because they lacked provider-agnostic metadata to inherit (no \`models/\` entry) and the API does not supply the required curated fields, or because they are already deprecated.`,
-      `Skipped remote IDs: ${ids.map((id) => `\`${id}\``).join(", ")}`,
-      "Add a `models/<provider>/<model>.toml` entry (or a full provider TOML) to include them in the next sync.",
+      `${ids.length} Deep Infra models were not created:`,
+      ...ids.map((id) => `\`${id}\`: ${skipReasons.get(id) ?? "skipped"}`),
     ];
   },
   missingNotice(paths) {
@@ -73,13 +86,22 @@ export const deepinfra = {
   },
   parseModels(raw) {
     return DeepInfraResponse.parse(raw).filter((model) =>
-      model.type === "text-generation"
+      (model.type === "text-generation" || model.type === "embeddings")
       && !model.private
       && !isExcluded(model.model_name),
     );
   },
   translateModel(model, context) {
     const id = model.model_name;
+    // Embedding models are hand-authored v2 files: keep them as written, and
+    // report models without a file as skipped instead of retained-but-missing.
+    if (model.type === "embeddings") {
+      const v2 = context.v2?.(id);
+      if (v2 === undefined) return isDeprecated(model) ? undefined : skip(id, "no hand-authored embedding file");
+      const { status, ...rest } = v2;
+      if (isDeprecated(model)) return { id, v2: { ...rest, status: "deprecated" } };
+      return { id, v2: status === "deprecated" ? rest : v2 };
+    }
     const existing = context.existing(id);
     const baseModel = existing === undefined
       ? resolveDeepInfraBaseModel(id)
@@ -88,22 +110,122 @@ export const deepinfra = {
     const inputCost = perMillion(model.pricing?.cents_per_input_token);
     const outputCost = perMillion(model.pricing?.cents_per_output_token);
 
+    // Don't introduce brand-new entries for models that are already deprecated
+    // or scheduled to be; existing entries are kept and marked instead.
+    if (existing === undefined && isDeprecated(model)) return undefined;
     // A brand-new model we can neither inherit nor price has nothing to author.
-    if (existing === undefined && baseModel === undefined) return undefined;
+    if (existing === undefined && baseModel === undefined) {
+      return skip(id, "no `models/` lab file matches this ID; add one, or a full provider TOML");
+    }
     if (
       existing === undefined
       && (inputCost === undefined || outputCost === undefined)
-    ) return undefined;
-    // Don't introduce brand-new entries for models that are already deprecated;
-    // existing entries are kept and marked instead.
-    if (existing === undefined && isDeprecated(model)) return undefined;
+    ) return skip(id, "the catalog lists no token price");
 
+    // The catalog has no reasoning_effort levels. A new reasoning model takes the
+    // controls of the same model already served here under another ID (a
+    // `-Turbo` or `-Ultra` deployment); otherwise they need researching first.
+    let peer: { id: string; reasoning_options: NonNullable<ExistingModel["reasoning_options"]> } | undefined;
+    if (existing === undefined && deepInfraReasons(model, baseModel)) {
+      peer = reasoningPeer(id, baseModel, context.existing);
+      if (peer === undefined) {
+        throw new MissingReasoningOptionsError(id, "Deep Infra lists no reasoning controls and no peer on this host has them; author them before creating this model");
+      }
+    }
+
+    const built = buildDeepInfraModel(
+      model,
+      existing ?? (peer === undefined ? undefined : { reasoning_options: peer.reasoning_options }),
+      baseModel,
+      context.authored(id),
+    );
     return {
       id,
-      model: buildDeepInfraModel(model, existing, baseModel),
+      model: built,
+      header: peer === undefined ? undefined : peerHeader(peer),
+      v2Set: deepInfraV2Set(model, built.cost, context.v2?.(id)),
     };
   },
 } satisfies SyncProvider<DeepInfraModel>;
+
+// v2 data the catalog states that v1 fields can't carry: service tiers and
+// their price multipliers, prompt caching, and the per-TTL write prices of
+// prompt cache retention. A path is only set when the catalog has a value or
+// the file already has one to clear, so models without them stay untouched.
+export function deepInfraV2Set(
+  model: DeepInfraModel,
+  cost: { input?: number; cache_read?: number; tiers?: unknown[] } | undefined,
+  current: Record<string, unknown> | undefined,
+) {
+  const pricing = model.pricing;
+  const tiers = (
+    [
+      ["priority", pricing?.rate_per_service_tier_priority],
+      ["flex", pricing?.rate_per_service_tier_flex],
+    ] as const
+  ).filter((entry): entry is readonly ["priority" | "flex", number] => typeof entry[1] === "number" && entry[1] > 0);
+
+  const retention = Object.entries(pricing?.rate_per_explicit_cache_write_token ?? {})
+    .filter(([ttl, rate]) => /^\d+(ms|s|m|h|d)$/.test(ttl) && Number.isFinite(rate) && rate >= 0);
+  if (retention.length > 0 && (cost?.tiers?.length ?? 0) > 0) {
+    // Retention write prices are a multiple of the input price; with context
+    // tiers they would differ per tier, which the catalog doesn't spell out.
+    console.warn(`Deep Infra: ${model.model_name} has context tiers and cache retention; retention prices not written`);
+  }
+  const retentionPrices = retention.length > 0 && cost?.input !== undefined && (cost.tiers?.length ?? 0) === 0
+    ? Object.fromEntries(retention.map(([ttl, rate]) => [ttl, round(cost.input! * rate)]))
+    : undefined;
+
+  const cached = cost?.cache_read !== undefined;
+  const cache = cached
+    ? {
+        implicit: true,
+        ...(retention.length > 0
+          ? {
+              explicit: {
+                ttl: retention.map(([ttl]) => ttl),
+                ...(pricing?.explicit_cache_granularity_tokens == null
+                  ? {}
+                  : { min_tokens: pricing.explicit_cache_granularity_tokens }),
+              },
+            }
+          : {}),
+      }
+    : undefined;
+
+  const values: Record<string, unknown> = {
+    "capabilities.cache": cache,
+    "capabilities.prompt_cache_key": cached ? true : undefined,
+    "capabilities.service_tier": tiers.length > 0
+      ? tiers.map(([tier]) => tier).sort()
+      : undefined,
+  };
+  if (cost !== undefined) {
+    values["cost.multipliers"] = tiers.length > 0
+      ? tiers.map(([tier, factor]) => ({ when: { service_tier: { equals: tier } }, factor }))
+      : undefined;
+  }
+  if (cached) {
+    values["cost.text.input.cache.explicit"] = retentionPrices === undefined ? undefined : { write: retentionPrices };
+  }
+
+  const set = Object.fromEntries(
+    Object.entries(values).filter(([path, value]) => value !== undefined || valueAt(current, path) !== undefined),
+  );
+  // With only retention prices, v1's cache_write is the first of them; the patch would otherwise also write it as a
+  // separate plain write price.
+  if (cached && retentionPrices !== undefined && pricing?.rate_per_input_token_cache_write == null) {
+    set["cost.text.input.cache.write"] = undefined;
+  }
+  return Object.keys(set).length > 0 ? set : undefined;
+}
+
+function valueAt(doc: Record<string, unknown> | undefined, path: string) {
+  return path.split(".").reduce<unknown>(
+    (node, part) => (node !== null && typeof node === "object" ? (node as Record<string, unknown>)[part] : undefined),
+    doc,
+  );
+}
 
 export async function fetchDeepInfraModels(
   key: string | undefined,
@@ -118,15 +240,58 @@ export async function fetchDeepInfraModels(
   return DeepInfraResponse.parse(await response.json());
 }
 
+function deepInfraReasons(model: DeepInfraModel, baseModel: string | undefined) {
+  const tags = new Set(model.tags ?? []);
+  if (tags.has("non-reasoning")) return false;
+  if (tags.has("reasoning") || tags.has("can-disable-reasoning")) return true;
+  return baseModel !== undefined && modelMetadata(baseModel).reasoning === true;
+}
+
+// Numeric values are unix (seconds) timestamps, past or scheduled. A scheduled
+// model is still served until then, but marked so clients can move off it.
 function isDeprecated(model: DeepInfraModel) {
   const deprecated = model.deprecated;
   if (deprecated === undefined || deprecated === null || deprecated === false) {
     return false;
   }
-  // Numeric values are unix (seconds) timestamps. A future timestamp is a
-  // scheduled deprecation — the model is still served until then.
-  if (typeof deprecated === "number") return deprecated * 1000 <= Date.now();
   return Boolean(deprecated);
+}
+
+const skipReasons = new Map<string, string>();
+
+function skip(id: string, reason: string) {
+  skipReasons.set(id, reason);
+  console.warn(`Deep Infra: skipped ${id}: ${reason}`);
+  return undefined;
+}
+
+// The same lab model served under the plain ID, when this one is a speed or
+// quantization variant of it.
+function reasoningPeer(
+  id: string,
+  baseModel: string | undefined,
+  existing: (id: string) => ExistingModel | undefined,
+) {
+  const peerID = id.replace(/-(turbo|ultra)$/i, "");
+  if (peerID === id || baseModel === undefined) return undefined;
+  const peer = existing(peerID);
+  if (peer?.base_model !== baseModel || peer.reasoning_options === undefined || peer.reasoning_options.length === 0) {
+    return undefined;
+  }
+  return { id: peerID, reasoning_options: peer.reasoning_options };
+}
+
+function peerHeader(peer: { id: string; reasoning_options: NonNullable<ExistingModel["reasoning_options"]> }) {
+  const lines = [`# Reasoning controls copied from ${peer.id}, the same model on Deep Infra.`];
+  for (const option of peer.reasoning_options) {
+    if (option.type === "toggle") {
+      lines.push(`# Toggle: reasoning.enabled = true|false (reasoning_effort = "none" also disables); https://docs.deepinfra.com/chat/reasoning`);
+    }
+    if (option.type === "effort") {
+      lines.push(`# Effort: reasoning_effort = ${option.values.join("|")}; https://docs.deepinfra.com/chat/reasoning`);
+    }
+  }
+  return lines.join("\n");
 }
 
 // DeepInfra prices in cents per token; the catalog uses USD per million tokens.
@@ -148,12 +313,28 @@ function cacheCost(inputCost: number, rate: number | null | undefined) {
   return rate == null ? undefined : round(inputCost * rate);
 }
 
+function firstRetentionRate(model: DeepInfraModel) {
+  return Object.entries(model.pricing?.rate_per_explicit_cache_write_token ?? {})
+    .find(([ttl, rate]) => /^\d+(ms|s|m|h|d)$/.test(ttl) && Number.isFinite(rate) && rate >= 0)?.[1];
+}
+
+// The catalog lists regular prices next to a discount. A discount with no end
+// date is the price people pay, so it's recorded; a dated promotion isn't.
+function discountFactor(model: DeepInfraModel) {
+  const discount = model.pricing?.discount;
+  if (discount == null || !(discount > 0 && discount < 1) || model.pricing?.discount_ends_at != null) return 1;
+  return 1 - discount;
+}
+
 function buildCost(
   model: DeepInfraModel,
   existing: ExistingModel | undefined,
 ): SyncedFullModel["cost"] | undefined {
-  const inputCost = perMillion(model.pricing?.cents_per_input_token);
-  const outputCost = perMillion(model.pricing?.cents_per_output_token);
+  const factor = discountFactor(model);
+  const listInput = perMillion(model.pricing?.cents_per_input_token);
+  const listOutput = perMillion(model.pricing?.cents_per_output_token);
+  const inputCost = listInput === undefined ? undefined : round(listInput * factor);
+  const outputCost = listOutput === undefined ? undefined : round(listOutput * factor);
   // No usable API price — leave the curated cost untouched.
   if (inputCost === undefined || outputCost === undefined) return existing?.cost;
 
@@ -163,16 +344,16 @@ function buildCost(
   if (tiered !== undefined) {
     const base = tiered.base;
     return {
-      input: round(base.input),
-      output: round(base.output),
+      input: round(base.input * factor),
+      output: round(base.output * factor),
       reasoning: existing?.cost?.reasoning,
-      cache_read: base.cache_read === undefined ? undefined : round(base.cache_read),
-      cache_write: cacheWriteRate == null ? undefined : round(base.input * cacheWriteRate),
+      cache_read: base.cache_read === undefined ? undefined : round(base.cache_read * factor),
+      cache_write: cacheWriteRate == null ? undefined : round(base.input * factor * cacheWriteRate),
       tiers: tiered.tiers.map((tier) => ({
         tier: { type: "context" as const, size: tier.size },
-        input: round(tier.input),
-        output: round(tier.output),
-        cache_read: tier.cache_read === undefined ? undefined : round(tier.cache_read),
+        input: round(tier.input * factor),
+        output: round(tier.output * factor),
+        cache_read: tier.cache_read === undefined ? undefined : round(tier.cache_read * factor),
       })),
     };
   }
@@ -182,7 +363,8 @@ function buildCost(
     output: outputCost,
     reasoning: existing?.cost?.reasoning,
     cache_read: cacheCost(inputCost, model.pricing?.rate_per_input_token_cached),
-    cache_write: cacheCost(inputCost, cacheWriteRate),
+    // v1 reads the first retention's write price, so a model priced only by retention reports that one.
+    cache_write: cacheCost(inputCost, cacheWriteRate) ?? cacheCost(inputCost, firstRetentionRate(model)),
     // API pricing is flat (or its tier string was unparseable): clear any stale
     // curated tiers rather than leaving obsolete thresholds active.
     tiers: undefined,
@@ -254,6 +436,7 @@ export function buildDeepInfraModel(
   model: DeepInfraModel,
   existing: ExistingModel | undefined,
   baseModel = existing === undefined ? resolveDeepInfraBaseModel(model.model_name) : existing.base_model,
+  authored?: ExistingModel,
 ): SyncedModel {
   const tags = new Set(model.tags ?? []);
 
@@ -317,14 +500,18 @@ export function buildDeepInfraModel(
       ? undefined
       : existing?.status;
 
+  // Model facts (family, dates, knowledge, open weights) belong to the lab file
+  // that a base_model entry inherits; only standalone definitions carry them.
+  const facts = baseModel === undefined ? existing : undefined;
   const values: Partial<SyncedFullModel> = {
-    // For base_model entries the display name is inherited from `models/`;
-    // deriveName is only a fallback for standalone full definitions.
+    // For base_model entries the display name is inherited from `models/`
+    // unless the file names the model differently; deriveName is only a
+    // fallback for standalone full definitions.
     name: existing?.name ?? (baseModel !== undefined ? undefined : deriveName(model.model_name)),
     description: existing?.description,
-    family: existing?.family,
-    release_date: existing?.release_date,
-    last_updated: existing?.last_updated,
+    family: facts?.family,
+    release_date: facts?.release_date,
+    last_updated: facts?.last_updated,
     attachment,
     reasoning,
     reasoning_options: reasoningOptions,
@@ -332,11 +519,13 @@ export function buildDeepInfraModel(
     temperature: existing?.temperature,
     tool_call: toolCall,
     structured_output: structuredOutput,
-    knowledge: existing?.knowledge,
+    // A base_model file may keep its own knowledge cutoff (e.g. an unsourced
+    // host value where the lab states none); the sync never adds one.
+    knowledge: baseModel === undefined ? existing?.knowledge : authored?.knowledge,
     // open_weights is a model-intrinsic fact: always inherit it from `models/`
     // for base_model entries (so proprietary passthrough models like Claude keep
     // open_weights=false), and only carry it on standalone full definitions.
-    open_weights: baseModel !== undefined ? undefined : existing?.open_weights,
+    open_weights: facts?.open_weights,
     status,
     interleaved: existing?.interleaved,
     cost,
@@ -350,7 +539,14 @@ export function buildDeepInfraModel(
     }
     // Everything except context / cost / capability flags is inherited from the
     // `models/` metadata.
-    return factorBaseModel(baseModel, values, limit, existing?.base_model_omit);
+    const factored = factorBaseModel(baseModel, values, limit, existing?.base_model_omit);
+    // A file that authors its own modalities (a narrower MIME list than the lab
+    // file, e.g. Deep Infra's jpg/png/webp) keeps them even when their generic
+    // kinds match the lab file; otherwise the patch drops the override.
+    if (authored?.modalities !== undefined && modalities !== undefined && factored.modalities === undefined) {
+      return { ...factored, modalities };
+    }
+    return factored;
   }
 
   const required = z.object({
@@ -374,7 +570,10 @@ export function buildDeepInfraModel(
 const DEEPINFRA_PREFIXES: Record<string, string> = {
   ByteDance: "bytedance-seed",
   "deepseek-ai": "deepseek",
+  "ibm-granite": "ibm",
+  inclusionAI: "inclusionai",
   "meta-llama": "meta",
+  "meta-models": "meta",
   google: "google",
   microsoft: "microsoft",
   MiniMaxAI: "minimax",
@@ -383,16 +582,75 @@ const DEEPINFRA_PREFIXES: Record<string, string> = {
   nvidia: "nvidia",
   openai: "openai",
   Qwen: "qwen",
+  Sao10K: "sao10k",
   XiaomiMiMo: "xiaomi",
   "zai-org": "zai",
 };
 
-export function resolveDeepInfraBaseModel(id: string) {
+// Deep Infra spellings that differ from the lab file's name. They are tried
+// alone and then together, and a candidate counts only when a lab file matches
+// it exactly.
+const NAME_VARIANTS: Array<(name: string) => string> = [
+  // nvidia/NVIDIA-Nemotron-3-Super-120B-A12B -> nemotron-3-super-120b-a12b
+  (name) => name.replace(/^NVIDIA-/i, ""),
+  // meta-llama/Meta-Llama-3.1-8B-Instruct -> llama-3.1-8b-instruct
+  (name) => name.replace(/^Meta-(?=Llama-)/i, ""),
+  // Speed and quantization deployments of the same model.
+  (name) => name.replace(/-(turbo|ultra)$/i, ""),
+  // YYMM release suffixes: Mistral-Small-3.2-24B-Instruct-2506 -> mistral-small-3.2-24b-instruct
+  (name) => name.replace(/-Instruct-2[3-9](?:0[1-9]|1[0-2])$/i, "-Instruct"),
+  // Mistral-Nemo-Instruct-2407 -> mistral-nemo
+  (name) => name.replace(/-Instruct-2[3-9](?:0[1-9]|1[0-2])$/i, ""),
+  // ByteDance/Seed-1.8 -> seed-1-8
+  (name) => name.replace(/^Seed-(\d+)\.(\d+)$/i, "Seed-$1-$2"),
+];
+
+function nameCandidates(name: string) {
+  const candidates = [name];
+  for (let size = 1; size <= NAME_VARIANTS.length; size++) {
+    for (const variants of combinations(NAME_VARIANTS, size)) {
+      candidates.push(variants.reduce((value, variant) => variant(value), name));
+    }
+  }
+  return [...new Set(candidates)];
+}
+
+function combinations<T>(items: T[], size: number): T[][] {
+  if (size === 0) return [[]];
+  return items.flatMap((item, index) =>
+    combinations(items.slice(index + 1), size - 1).map((rest) => [item, ...rest]));
+}
+
+// Deep Infra IDs that neither a lab file name nor its weights repo matches.
+const BASE_MODEL_ALIASES: Record<string, string> = {
+  // Deep Infra drops the size from the repo name: its model page describes the
+  // 120B MoE with 12B active (https://api.deepinfra.com/models/nvidia/NVIDIA-Nemotron-3.5-Super-VL).
+  "nvidia/NVIDIA-Nemotron-3.5-Super-VL": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+};
+
+export function resolveDeepInfraBaseModel(id: string, weights = weightsIndex()) {
+  const alias = BASE_MODEL_ALIASES[id];
+  if (alias !== undefined) return alias;
   const [prefix, ...parts] = id.split("/");
   if (prefix === undefined || parts.length === 0) return undefined;
   const canonicalPrefix = DEEPINFRA_PREFIXES[prefix];
-  if (canonicalPrefix === undefined) return resolveCanonicalBaseModel(id);
-  return resolveCanonicalBaseModel(`${canonicalPrefix}/${parts.join("/").toLowerCase()}`);
+  const candidates = nameCandidates(parts.join("/"));
+  if (canonicalPrefix === undefined) {
+    const match = resolveCanonicalBaseModel(id);
+    if (match !== undefined) return match;
+  } else {
+    for (const name of candidates) {
+      const match = resolveModelMetadataBaseModel(`${canonicalPrefix}/${name.toLowerCase()}`);
+      if (match !== undefined) return match;
+    }
+  }
+  // Deep Infra IDs are Hugging Face repos, so a lab file listing that repo as its
+  // weights is the model (Sao10K/L3.1-70B-Euryale-v2.2 -> sao10k/l3.1-euryale-70b).
+  for (const name of candidates) {
+    const match = weightsMatch(`${prefix}/${name}`, weights);
+    if (match !== undefined) return match;
+  }
+  return undefined;
 }
 
 function deriveName(id: string) {
@@ -404,8 +662,9 @@ type Modality = "text" | "audio" | "image" | "video" | "pdf";
 
 const ALLOWED_MODALITIES = new Set<Modality>(["text", "audio", "image", "video", "pdf"]);
 
-// DeepInfra currently applies `input-audio` to the whole Gemma 4 family, but
-// its model page limits audio input to the E2B and E4B variants.
+// DeepInfra tags google/gemma-4-31B-it `input-audio`, but its model page limits
+// audio input to the E2B and E4B variants. The -turbo and -Ultra deployments
+// aren't tagged (checked 2026-11-24).
 const UNSUPPORTED_MODALITIES: Record<string, Set<Modality>> = {
   "google/gemma-4-31B-it": new Set(["audio"]),
 };

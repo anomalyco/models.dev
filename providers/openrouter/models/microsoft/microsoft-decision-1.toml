@@ -1,23 +1,15 @@
-type = "decision"
-name = "Microsoft-Decision-1"
+schema = 2
+base_model = "microsoft/microsoft-decision-1"
 description = "Decision model for typed evaluation of shared state"
-release_date = "2026-10-09"
-last_updated = "2026-10-09"
-attachment = false
-reasoning = false
-temperature = false
-tool_call = false
+
+[capabilities]
 structured_output = false
-open_weights = false
 
-[cost]
-input = 0.042
-output = 0
+[api.systemone]
+sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/openrouter/decisions" }
 
-[limit]
-context = 32_768
-output = 0
+[cost.text.input]
+price = 0.042
 
-[modalities]
-input = ["text"]
-output = ["text"]
+[cost.text.output]
+price = 0

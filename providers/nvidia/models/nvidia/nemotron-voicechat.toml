@@ -1,21 +1,13 @@
-name = "nemotron-voicechat"
+# Deprecated: no longer in the build.nvidia.com catalog (https://build.nvidia.com/models.md, accessed 2026-11-25),
+# and NVIDIA API: HTTP 404 "page not found" on POST https://integrate.api.nvidia.com/v1/chat/completions (probed
+# 2026-11-25). The card (https://build.nvidia.com/nvidia/nemotron-voicechat) still loads and calls it early access.
+schema = 2
 base_model = "nvidia/nemotron-voicechat"
-release_date = "2026-03-16"
-last_updated = "2026-03-16"
-attachment = true
-reasoning = false
-temperature = true
-tool_call = true
-open_weights = true
+status = "deprecated"
+name = "nemotron-voicechat"
 
-[cost]
-input = 0.0
-output = 0.0
+[cost.text.input]
+price = 0
 
-[limit]
-context = 128_000
-output = 8_192
-
-[modalities]
-input = ["text", "audio"]
-output = ["text"]
+[cost.text.output]
+price = 0

@@ -2,7 +2,7 @@ import { z } from "zod";
 import { describeModel } from "../../describe.js";
 import { inferKimiFamily, ModelFamilyValues } from "../../family.js";
 import type { ExistingModel, SyncProvider, SyncedFullModel, SyncedModel } from "../index.js";
-import { factorBaseModel, resolveCanonicalBaseModel } from "./openrouter.js";
+import { factorBaseModel, resolveCanonicalBaseModel, webSearchPrice, freeFamily } from "./openrouter.js";
 
 const API_ENDPOINT = "https://api.kilo.ai/api/gateway/models";
 
@@ -26,6 +26,8 @@ export const KiloModel = z.object({
     internal_reasoning: z.string().optional(),
     input_cache_read: z.string().optional(),
     input_cache_write: z.string().optional(),
+    // USD per web search.
+    web_search: z.string().optional(),
   }),
   top_provider: z.object({
     context_length: z.number().nullable(),
@@ -86,10 +88,23 @@ export const kilo = {
     }
     return {
       id: model.id,
-      model: buildKiloModel(model, context.existing(model.id)),
+      model: buildKiloModel(model, context.existing(model.id), undefined, context.authored(model.id)),
+      v2Set: kiloV2Set(model),
     };
   },
 } satisfies SyncProvider<KiloModel>;
+
+// v2 values the v1 patch can't write: the web search price, and the reasoning
+// price of a model without reasoning (which v1 leaves out). Reasoning tokens are
+// billed whenever the model reasons.
+function kiloV2Set(model: KiloModel) {
+  if (price(model.pricing.prompt) === undefined || price(model.pricing.completion) === undefined) return undefined;
+  const webSearch = webSearchPrice(model.pricing.web_search, true);
+  return {
+    "cost.text.output.reasoning": price(model.pricing.internal_reasoning),
+    "cost.web_search": webSearch === undefined ? undefined : { price: webSearch },
+  };
+}
 
 function isUnavailable(model: KiloModel) {
   return (
@@ -112,6 +127,7 @@ function price(value: string | undefined) {
 }
 
 type Modality = "text" | "audio" | "image" | "video" | "pdf";
+type EffortLevel = Extract<NonNullable<SyncedFullModel["reasoning_options"]>[number], { type: "effort" }>["values"][number];
 
 function modalities(values: string[], fallback: Modality[]): Modality[] {
   const allowed = new Set<Modality>(["text", "audio", "image", "video", "pdf"]);
@@ -134,7 +150,7 @@ function inferFamily(model: KiloModel, name: string) {
       if (family === "o") {
         return new RegExp(`(^|[^a-z0-9])${value}(?=\\d|$|[^a-z0-9])`).test(target);
       }
-      return new RegExp(`(^|[^a-z0-9])${value}(?=$|[^a-z0-9])`).test(target);
+      return new RegExp(`(^|[^a-z0-9])${value}(?=$|[^a-z0-9.]|\\.(?!\\d))`).test(target);
     });
 }
 
@@ -142,6 +158,7 @@ export function buildKiloModel(
   model: KiloModel,
   existing: ExistingModel | undefined,
   baseModel?: string,
+  authored?: ExistingModel,
 ): SyncedModel {
   const params = new Set(model.supported_parameters);
   const name = model.name;
@@ -186,7 +203,15 @@ export function buildKiloModel(
     return factorBaseModel(
       canonical,
       {
-        name: baseModel !== undefined || model.id.endsWith(":free") ? name : undefined,
+        // Kilo's catalog name is the display name on linked files, except on files
+        // that already inherit the lab's name.
+        name: baseModel !== undefined
+          || model.id.endsWith(":free")
+          || authored === undefined
+          || authored.name !== undefined
+          ? name
+          : undefined,
+        family: freeFamily(canonical, existing?.family),
         description: existing?.description ?? apiDescription ?? describeModel({
           id: model.id,
           name,
@@ -280,7 +305,8 @@ function KiloReasoningOptions(opencode: KiloModel["opencode"]): SyncedFullModel[
     });
     options.push({
       type: "effort",
-      values: orderedEfforts as Array<string | null>,
+      // Unknown levels stay and fail validation rather than being dropped silently.
+      values: orderedEfforts as EffortLevel[],
     });
   }
 

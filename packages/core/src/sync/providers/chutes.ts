@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { describeModel } from "../../describe.js";
 import { inferKimiFamily, ModelFamilyValues } from "../../family.js";
+import { roundPrice } from "../../translate.js";
 import type { ExistingModel, SyncProvider, SyncedFullModel, SyncedModel } from "../index.js";
 import { factorBaseModel } from "./openrouter.js";
 
@@ -26,6 +27,9 @@ const BASE_MODEL_ALIASES: Record<string, string | undefined> = {
   // "unsloth" re-hosts models from many providers, so it has no org mapping; alias the
   // ones whose canonical metadata lives under the original provider's namespace.
   "unsloth/Mistral-Nemo-Instruct-2407-TEE": "mistral/mistral-nemo",
+  // Alibaba's hosted Max models: without a link they'd be written as standalone open-weight files.
+  "Qwen/Qwen4-Max": "alibaba/qwen4-max",
+  "Qwen/Qwen3.8-Max-0902": "alibaba/qwen3.8-max-0902",
 };
 
 const Pricing = z.object({
@@ -97,7 +101,9 @@ export function buildChutesModel(
   const temperature = samplingParams.size > 0 ? samplingParams.has("temperature") : true;
 
   const name = existing?.name ?? humanizeModelName(model.id);
-  const baseModel = resolveBaseModel(model.id);
+  // Fine-tunes served under their own org (e.g. dealignai/...) resolve to no lab file; keep the
+  // base_model a hand-authored file names instead of rewriting it as a standalone model.
+  const baseModel = resolveBaseModel(model.id) ?? existing?.base_model;
 
   const apiContext = model.context_length ?? model.max_model_len ?? 0;
   const context = apiContext > 0 ? apiContext : existing?.limit?.context ?? 0;
@@ -110,9 +116,9 @@ export function buildChutesModel(
 
   const cost = model.pricing?.prompt !== undefined && model.pricing?.completion !== undefined
     ? {
-        input: model.pricing.prompt,
-        output: model.pricing.completion,
-        cache_read: model.pricing.input_cache_read,
+        input: roundPrice(model.pricing.prompt),
+        output: roundPrice(model.pricing.completion),
+        cache_read: model.pricing.input_cache_read === undefined ? undefined : roundPrice(model.pricing.input_cache_read),
       }
     : existing?.cost;
 
@@ -151,9 +157,10 @@ export function buildChutesModel(
     modalities: { input, output },
   };
 
-  return baseModel == null
-    ? values
-    : factorBaseModel(baseModel, values, limit, existing?.base_model_omit);
+  if (baseModel == null) return values;
+  // Model facts belong to the lab file; a base_model file only carries host fields.
+  const { family: _family, release_date: _release, last_updated: _updated, knowledge: _knowledge, open_weights: _open, ...host } = values;
+  return factorBaseModel(baseModel, host, limit, existing?.base_model_omit);
 }
 
 function resolveBaseModel(modelId: string): string | undefined {
@@ -228,6 +235,6 @@ function inferFamily(id: string, name: string) {
     .find((family) => {
       const value = family.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       if (family === "o") return new RegExp(`(^|[^a-z0-9])${value}(?=\\d|$|[^a-z0-9])`).test(target);
-      return new RegExp(`(^|[^a-z0-9])${value}(?=$|[^a-z0-9])`).test(target);
+      return new RegExp(`(^|[^a-z0-9])${value}(?=$|[^a-z0-9.]|\\.(?!\\d))`).test(target);
     });
 }

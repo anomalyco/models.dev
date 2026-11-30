@@ -1,11 +1,18 @@
+schema = 2
 base_model = "inclusionai/ling-3.1-flash"
 name = "Ling 3.1 Flash (NovitaAI)"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
 structured_output = false
 
-[[reasoning_options]]
-type = "effort"
-values = ["none", "low", "medium", "high"]
+[limit]
+context = 1_000_000
+output = 262_144
 
-[cost]
-input = 0
-output = 0
+[cost.text.input]
+price = 0.3
+cache = { read = 0.06 }
+
+[cost.text.output]
+price = 0.9

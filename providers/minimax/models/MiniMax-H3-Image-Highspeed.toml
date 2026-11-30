@@ -1,0 +1,27 @@
+# Sources (accessed 2026-11-30):
+# - API: POST https://api.minimax.io/v1/images/generations and POST https://api.minimax.io/v1/images/edits
+#   (https://platform.minimax.io/docs/guides/image-generation)
+# - Pricing: https://platform.minimax.io/docs/pricing/overview#models/image, USD per 1M tokens:
+#   text input $2.30, image input $3.00, image output $7.60 (Highspeed tier)
+# 4K offer (no end date listed, checked 2026-11-30): 50% off the whole request when the delivered image has at least
+#   16,600,000 pixels (width x height), so the multiplier below records the discounted price. Regular prices are the ones above.
+schema = 2
+v2_only = true
+base_model = "minimax/MiniMax-H3-Image-Highspeed"
+
+[api.images]
+base_url = "https://api.minimax.io/v1"
+sdk = { aisdk = "none", opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+
+[cost.text.input]
+price = 2.3
+
+[cost.image.input]
+price = 3
+
+[cost.image.output]
+price = 7.6
+
+[[cost.multipliers]]
+when = { megapixels = { gte = 16.6 } }
+factor = 0.5

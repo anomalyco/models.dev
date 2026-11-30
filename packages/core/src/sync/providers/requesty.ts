@@ -4,9 +4,10 @@ import path from "node:path";
 import { z } from "zod";
 
 import { inferKimiFamily, ModelFamilyValues } from "../../family.js";
-import type { SyncProvider, SyncedFullModel, SyncedModel } from "../index.js";
+import type { ExistingModel, SyncProvider, SyncedFullModel, SyncedModel } from "../index.js";
 import {
     factorBaseModel,
+    modelMetadata,
     resolveModelMetadataBaseModel,
 } from "./openrouter.js";
 
@@ -62,6 +63,7 @@ export const RequestyModel = z
         supports_reasoning: z.boolean().default(false),
         supports_tool_calling: z.boolean().default(false),
         supports_output_json_schema: z.boolean().default(false),
+        supports_system_mid_conversation: z.boolean().nullish(),
     })
     .passthrough();
 
@@ -78,7 +80,13 @@ export type RequestyModel = z.infer<typeof RequestyModel>;
 // Util functions
 // ========================================
 
-export function buildRequestyModel(model: RequestyModel): SyncedModel {
+// A file linked to its lab by hand keeps that base_model when the resolver has
+// no match for the catalog ID. A curated status is kept: the catalog's
+// `retires` date is not synced.
+export function buildRequestyModel(
+    model: RequestyModel,
+    existing?: Pick<ExistingModel, "base_model" | "status" | "name" | "family">,
+): SyncedModel {
     const toolCall = model.supports_tool_calling;
     const structuredOutput = model.supports_output_json_schema;
     const context = model.context_window;
@@ -90,20 +98,37 @@ export function buildRequestyModel(model: RequestyModel): SyncedModel {
     const cost = buildCost(model);
     const reasoning = model.supports_reasoning;
 
-    const canonical = resolveRequestyBaseModel(model.id);
+    const resolved = resolveRequestyBaseModel(model.id);
+    const canonical = resolved ?? existing?.base_model;
     if (canonical !== undefined) {
+        // A catalog output limit of 0 means unknown: inherit the lab's output
+        // instead of the context-window fallback, unless the lab's exceeds the
+        // context this route serves.
+        const labOutput = (modelMetadata(canonical).limit as { output?: number } | undefined)?.output;
+        const labReasons = (modelMetadata(canonical) as { reasoning?: boolean }).reasoning === true;
+        const factoredLimit = model.max_output_tokens <= 0 && labOutput !== undefined && labOutput <= context
+            ? { context }
+            : limit;
         return factorBaseModel(
             canonical,
             {
-                name: regionVariantName(model.id, canonical),
-                reasoning,
-                reasoning_options: reasoningOptions(reasoning),
+                // A hand-linked route keeps its curated display name (e.g. a
+                // context-limited variant); factorBaseModel drops it when it
+                // equals the lab's.
+                name: regionVariantName(model.id, canonical)
+                    ?? (resolved === undefined ? existing?.name : undefined),
+                // supports_reasoning says whether this route takes
+                // reasoning_effort, not whether the model thinks: a lab
+                // model that reasons keeps reasoning, with no caller control.
+                reasoning: reasoning || labReasons,
+                reasoning_options: !reasoning && labReasons ? [] : reasoningOptions(reasoning),
                 tool_call: toolCall,
                 structured_output: structuredOutput,
+                status: existing?.status,
                 cost,
-                limit,
+                limit: factoredLimit,
             },
-            limit,
+            factoredLimit,
         );
     }
 
@@ -115,7 +140,7 @@ export function buildRequestyModel(model: RequestyModel): SyncedModel {
     return {
         name: model.id,
         description: model.description,
-        family: inferFamily(model.id, model.id),
+        family: existing?.family ?? inferFamily(model.id, model.id),
         release_date: releaseDate,
         last_updated: releaseDate,
         attachment: input.some((value) => value !== "text"),
@@ -124,6 +149,7 @@ export function buildRequestyModel(model: RequestyModel): SyncedModel {
         tool_call: toolCall,
         structured_output: structuredOutput,
         open_weights: false,
+        status: existing?.status,
         cost,
         limit,
         modalities: { input, output },
@@ -237,7 +263,7 @@ function inferFamily(id: string, name: string) {
                     `(^|[^a-z0-9])${value}(?=\\d|$|[^a-z0-9])`,
                 ).test(target);
             }
-            return new RegExp(`(^|[^a-z0-9])${value}(?=$|[^a-z0-9])`).test(
+            return new RegExp(`(^|[^a-z0-9])${value}(?=$|[^a-z0-9.]|\\.(?!\\d))`).test(
                 target,
             );
         });
@@ -265,10 +291,21 @@ export const requesty = {
     parseModels(raw) {
         return RequestyResponse.parse(raw).data;
     },
-    translateModel(model) {
+    translateModel(model, context) {
+        const systemUpdates = model.supports_system_mid_conversation;
         return {
             id: model.id,
-            model: buildRequestyModel(model),
+            model: buildRequestyModel(model, context.existing(model.id)),
+            // The catalog owns system_updates: true is written, false removes
+            // it, and a row without the field leaves the file's value.
+            v2Set: systemUpdates == null
+                ? undefined
+                : { "capabilities.system_updates": systemUpdates ? true : undefined },
+            // A route can sit on another backend than its predecessor (Qwen4
+            // Max is served via Fireworks), so a stated false isn't inherited.
+            unsupported: systemUpdates === false
+                ? ["capabilities.system_updates"]
+                : undefined,
         };
     },
 } satisfies SyncProvider<RequestyModel>;

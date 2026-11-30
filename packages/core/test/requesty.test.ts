@@ -1,6 +1,10 @@
 import { expect, test } from "bun:test";
+import { mkdir, mkdtemp, readFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
 
-import { buildRequestyModel, RequestyModel, resolveRequestyBaseModel } from "../src/sync/providers/requesty.js";
+import { syncProvider } from "../src/sync/index.js";
+import { buildRequestyModel, requesty, RequestyModel, resolveRequestyBaseModel } from "../src/sync/providers/requesty.js";
 
 test.each([
   ["claude-fable-5.1", "anthropic/claude-fable-5-1"],
@@ -12,6 +16,23 @@ test.each([
   ["qwen3.8-2.4T-A95B@eu", "alibaba/qwen3.8-2.4t-a95b"],
 ])("resolves Requesty %s to %s", (id, expected) => {
   expect(resolveRequestyBaseModel(id)).toBe(expected);
+});
+
+test("keeps a standalone file's family instead of guessing one from the id", () => {
+  const model = buildRequestyModel(RequestyModel.parse({
+    id: "example/qwen3.8-max-custom",
+    created: Date.parse("2026-09-01") / 1_000,
+    description: "Requesty description",
+    context_window: 128_000,
+    max_output_tokens: 16_000,
+    supports_vision: false,
+    supports_reasoning: false,
+    supports_tool_calling: true,
+    supports_output_json_schema: false,
+    input_price: 0.000001,
+    output_price: 0.000002,
+  }), { family: "qwen" });
+  expect(model).toMatchObject({ family: "qwen" });
 });
 
 test("does not invent a base model for unknown Claude releases", () => {
@@ -69,6 +90,24 @@ test.each([
   expect(model.reasoning_options).toEqual([
     { type: "effort", values: ["none", "low", "medium", "high", "max"] },
   ]);
+});
+
+test("keeps a reasoning lab model reasoning, without controls, where the route takes no reasoning_effort", () => {
+  const model = buildRequestyModel(RequestyModel.parse({
+    id: "fugu-ultra",
+    created: Date.parse("2026-06-15") / 1_000,
+    description: "Fugu Ultra",
+    context_window: 1_048_576,
+    max_output_tokens: 131_072,
+    supports_reasoning: false,
+    supports_tool_calling: true,
+    input_price: 0.000005,
+    output_price: 0.00003,
+  }));
+
+  expect(model).toMatchObject({ base_model: "sakana/fugu-ultra" });
+  expect(model.reasoning).not.toBe(false);
+  expect(model.reasoning_options).toEqual([]);
 });
 
 test("does not advertise controls for non-reasoning models", () => {
@@ -159,4 +198,143 @@ test("uses Requesty pricing bands when top-level prices are null", () => {
       output: 50,
     }],
   });
+});
+
+test("keeps a hand-linked base_model and curated status", () => {
+  const model = buildRequestyModel(RequestyModel.parse({
+    id: "nvidia-nemotron-3-super-120b-a12b",
+    created: Date.parse("2026-03-11") / 1_000,
+    description: "Requesty description",
+    context_window: 262_144,
+    max_output_tokens: 262_144,
+    supports_reasoning: true,
+    supports_tool_calling: true,
+    input_price: 0.0000001,
+    output_price: 0.0000005,
+  }), { base_model: "nvidia/nemotron-3-super-120b-a12b", status: "deprecated" });
+
+  expect(resolveRequestyBaseModel("nvidia-nemotron-3-super-120b-a12b")).toBeUndefined();
+  expect(JSON.parse(JSON.stringify(model))).toEqual({
+    base_model: "nvidia/nemotron-3-super-120b-a12b",
+    structured_output: false,
+    status: "deprecated",
+    reasoning_options: [
+      { type: "effort", values: ["none", "low", "medium", "high", "max"] },
+    ],
+    cost: { input: 0.1, output: 0.5 },
+  });
+});
+
+test("routes without a catalog output limit inherit the lab's", () => {
+  const resolved = buildRequestyModel(RequestyModel.parse({
+    id: "qwen3.5-27b",
+    created: Date.parse("2026-02-24") / 1_000,
+    description: "Requesty description",
+    context_window: 262_144,
+    max_output_tokens: 0,
+    input_price: 0.0000003,
+    output_price: 0.0000024,
+  }));
+  expect(resolveRequestyBaseModel("qwen3.5-27b")).toBe("alibaba/qwen3.5-27b");
+  expect(resolved).not.toHaveProperty("limit");
+
+  // The lab's output exceeds the served context: keep the context as the cap.
+  const capped = buildRequestyModel(RequestyModel.parse({
+    id: "mistral-medium-latest",
+    created: Date.parse("2026-01-01") / 1_000,
+    description: "Requesty description",
+    context_window: 131_072,
+    max_output_tokens: 0,
+    input_price: 0.0000004,
+    output_price: 0.000002,
+  }));
+  expect(capped).toMatchObject({ limit: { context: 131_072, output: 131_072 } });
+
+  const model = buildRequestyModel(RequestyModel.parse({
+    id: "seed-1.8",
+    created: Date.parse("2026-05-27") / 1_000,
+    description: "Requesty description",
+    context_window: 256_000,
+    max_output_tokens: 0,
+    supports_vision: true,
+    supports_reasoning: true,
+    supports_tool_calling: true,
+    input_price: 0.00000025,
+    output_price: 0.000002,
+  }), { base_model: "bytedance-seed/seed-1-8" });
+
+  expect(resolveRequestyBaseModel("seed-1.8")).toBeUndefined();
+  expect(model).not.toHaveProperty("limit");
+});
+
+test("hand-linked routes keep a curated display name", () => {
+  const model = buildRequestyModel(RequestyModel.parse({
+    id: "inkling-256k",
+    created: Date.parse("2026-07-16") / 1_000,
+    description: "Requesty description",
+    context_window: 262_144,
+    max_output_tokens: 32_768,
+    supports_vision: true,
+    input_price: 0.00000187,
+    output_price: 0.00000468,
+  }), { base_model: "thinkingmachines/inkling", name: "Inkling 256K" });
+
+  expect(resolveRequestyBaseModel("inkling-256k")).toBeUndefined();
+  expect(model).toMatchObject({ base_model: "thinkingmachines/inkling", name: "Inkling 256K" });
+});
+
+test("a route that states no mid-conversation system messages doesn't inherit them", () => {
+  const route = (supports: boolean) => requesty.translateModel(RequestyModel.parse({
+    id: "qwen4-max",
+    created: Date.parse("2026-11-16") / 1_000,
+    description: "Requesty description",
+    context_window: 262_144,
+    max_output_tokens: 0,
+    supports_system_mid_conversation: supports,
+    input_price: 0.0000015,
+    output_price: 0.0000045,
+  }), { existing: () => undefined, authored: () => undefined });
+
+  expect(route(false)).toMatchObject({ unsupported: ["capabilities.system_updates"] });
+  expect(route(true)).not.toHaveProperty("unsupported", expect.anything());
+});
+
+test.each([
+  [true, false, true],
+  [false, true, false],
+  [undefined, true, true],
+  [undefined, false, false],
+])("catalog system_updates %p on a file with it %p leaves it %p", async (catalog, before, after) => {
+  const root = await mkdtemp(path.join(tmpdir(), "models-dev-requesty-"));
+  const modelsDir = path.join(root, "providers", "requesty", "models");
+  await mkdir(modelsDir, { recursive: true });
+  const sync = (supports?: boolean) => syncProvider(
+    {
+      ...requesty,
+      modelsDir,
+      fetchModels: async () => ({
+        object: "list",
+        data: [{
+          id: "example-standalone-route",
+          created: Date.parse("2026-11-16") / 1_000,
+          description: "Requesty description",
+          context_window: 128_000,
+          max_output_tokens: 16_000,
+          supports_tool_calling: true,
+          ...(supports === undefined ? {} : { supports_system_mid_conversation: supports }),
+          input_price: 0.000001,
+          output_price: 0.000002,
+        }],
+      }),
+    },
+    { openIssues: false },
+  );
+  const systemUpdates = async () => (Bun.TOML.parse(
+    await readFile(path.join(modelsDir, "example-standalone-route.toml"), "utf8"),
+  ) as { capabilities: Record<string, unknown> }).capabilities.system_updates;
+
+  await sync(before);
+  expect(await systemUpdates()).toBe(before ? true : undefined);
+  await sync(catalog);
+  expect(await systemUpdates()).toBe(after ? true : undefined);
 });
