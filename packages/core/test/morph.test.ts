@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 
 import type { ExistingModel } from "../src/sync/index.js";
-import { buildMorphModel, fetchMorphModels, morph, type MorphModel } from "../src/sync/providers/morph.js";
+import { buildMorphModel, fetchMorphModels, morph, MorphResponse, type MorphModel } from "../src/sync/providers/morph.js";
 
 function context(entries: Record<string, ExistingModel>) {
   return { existing: (id: string) => entries[id], authored: (id: string) => entries[id] };
@@ -116,6 +116,36 @@ test("reads the list-price feed, not the OpenRouter feed", async () => {
   const response = await fetchMorphModels(fetcher);
   expect(urls).toEqual(["https://www.morphllm.com/api/models/json?prices=list"]);
   expect(response.data.map((model) => model.id)).toEqual(["morph-dsv4flash"]);
+});
+
+// morph-transcribe as served on 2026-11-30: an audio input states a duration
+// and size limit, not a context length.
+const transcribe = {
+  schema_version: "2.4",
+  id: "morph-transcribe",
+  name: "Morph: Nemotron 3.5 Transcribe",
+  input_modalities: [{
+    type: "audio",
+    supported_inputs: {
+      sources: { type: "enum", values: ["url", "base64"] },
+      formats: { type: "enum", values: ["audio/wav", "audio/mpeg"] },
+      max_duration_seconds: { value: 3600, unit: "second" },
+      max_content_size_bytes: { value: 188743680, unit: "byte" },
+    },
+    pricing: [{ type: "prompt", unit: "token", cost_usd: "0.00005" }],
+  }],
+  output_modalities: [{ type: "transcription", streaming: true }],
+  is_ready: true,
+};
+
+test("parses an audio input without a context length", () => {
+  const parsed = MorphResponse.parse({ data: [morphModel(), transcribe] });
+  expect(parsed.data.map((model) => model.id)).toEqual(["morph-dsv4flash", "morph-transcribe"]);
+});
+
+test("still requires a context length on text inputs that state supported_inputs", () => {
+  const model = { ...morphModel(), input_modalities: [{ type: "text", supported_inputs: {}, pricing: [] }] };
+  expect(() => MorphResponse.parse({ data: [model] })).toThrow();
 });
 
 test("keeps the hand-authored MIME list that the v1 view would collapse", () => {

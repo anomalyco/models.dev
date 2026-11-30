@@ -55,6 +55,9 @@ skip = [
   # Kling v3 (video) has two lab files, kuaishou/kling-v3.0-std and kling-v3.0-pro, and the catalog row doesn't
   # say which mode it is (https://developers.cloudflare.com/ai/models/klingai/kling-v3/), so it stays skipped.
   "klingai/kling-v3",
+  # Kling v3 Motion Control spans the same two lab files (720p and 1080p in one row) and doesn't say which mode it is
+  # (https://developers.cloudflare.com/ai/models/klingai/kling-v3-motion-control/), so it stays skipped too.
+  "klingai/kling-v3-motion-control",
   "lightricks/ltx-2-3-fast",
   "lightricks/ltx-2-3-pro",
   "openai/decisions",
@@ -76,6 +79,13 @@ skip = [
   "topaz/starlight-precise-2-6",
   "vidu/q3-pro",
   "vidu/q3-turbo",
+  # No public Cloudflare model page or price (https://developers.cloudflare.com/ai/llms.txt doesn't list them) and no lab file.
+  "black-forest-labs/flux-1.1-pro",
+  "black-forest-labs/flux-fill-pro",
+  # Image and video utilities, not generative models: https://developers.cloudflare.com/ai/models/<id>/
+  "bria/rmbg-3.0", # background removal
+  "recraft/vectorize", # raster-to-SVG conversion
+  "topaz/proteus-4", # video upscaling and enhancement, no new detail generated
 ]
 
 # Leading comment lines for every model whose id starts with the key, written before the
@@ -101,6 +111,10 @@ skip = [
 "deepseek/" = [
   "Route: REST API POST /ai/v1/chat/completions (https://developers.cloudflare.com/ai-gateway/usage/rest-api/): no per-turn effort or tool-change mechanism.",
   "system_updates unset: every request returned 500 (code 2002) on 2026-10-19, so it could not be checked live.",
+]
+"deepseek-ai/" = [
+  "Route: REST API POST /ai/v1/chat/completions (https://developers.cloudflare.com/ai-gateway/usage/rest-api/): no per-turn effort or tool-change mechanism.",
+  "Mid-conversation flags not checked.",
 ]
 "fireworks/" = [
   "Route: REST API POST /ai/v1/chat/completions (https://developers.cloudflare.com/ai-gateway/usage/rest-api/): no per-turn effort or tool-change mechanism.",
@@ -748,6 +762,9 @@ base_model = "bytedance-seed/seedream-5.0-lite"
 [models."bytedance/seedream-5-pro"]
 base_model = "bytedance-seed/seedream-5.0-pro"
 
+[models."bytedance/seedream-5.5"]
+base_model = "bytedance-seed/seedream-5.5"
+
 [models."black-forest-labs/flux-1-kontext-pro"]
 base_model = "black-forest-labs/flux-kontext-pro"
 
@@ -843,6 +860,24 @@ note = [
 ]
 reasoning_options = [{ type = "effort", values = ["none", "low", "high", "max"] }]
 
+# DeepSeek V4.1 Flash (catalog id deepseek-ai/deepseek-v4.1-flash-1017; the lab is deepseek). Cloudflare's page lists
+# Chat Completions and Responses, $0.30 input / $0.007 cached / $1.20 output per 1M, served by Workers AI and Subconscious
+# (https://developers.cloudflare.com/ai/models/deepseek-ai/deepseek-v4.1-flash-1017/); prices come from the catalog.
+# Effort is none|low|high|max, as on this host's DeepSeek V4 Pro and on Workers AI's page for the same model
+# (https://developers.cloudflare.com/workers-ai/models/deepseek-v4.1-flash-1017/: none, low, high (default), max).
+# Not checked live; structured_output is left out.
+[models."deepseek-ai/deepseek-v4.1-flash-1017"]
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+note = [
+  "Off: reasoning_effort = none; effort: low|high|max (default high; not checked live).",
+  "Sources: https://developers.cloudflare.com/ai/models/deepseek-ai/deepseek-v4.1-flash-1017/ ; https://developers.cloudflare.com/workers-ai/models/deepseek-v4.1-flash-1017/ ; providers/cloudflare-ai-gateway/models/deepseek/deepseek-v4-pro.toml",
+]
+reasoning_options = [{ type = "effort", values = ["none", "low", "high", "max"] }]
+
+# z-ai/glm-5.3 (lab file models/zhipuai/glm-5.3.toml) is held until its gateway price is confirmed: it has no gateway docs
+# page, and a mapped row without catalog provider_details pricing or a curated cost fails every cloudflare-ai-gateway sync
+# (see catalogCost). Map it to zhipuai/glm-5.3 with effort low|high|max once the catalog price is confirmed.
+
 # Video and image ids whose lab file has another name (v2-only files on POST /ai/run). Each catalog page's
 # name and description match the lab model: https://developers.cloudflare.com/ai/models/<id>/
 [models."bytedance/seedance-1-pro"]
@@ -860,6 +895,13 @@ base_model = "bytedance-seed/seedance-2.0-mini"
 [models."kwaivgi/kling-v2.6"]
 base_model = "kuaishou/kling-v2.6"
 
+# Motion control is a Kling 2.6 capability (https://kling.ai/document-api/guides/capability-map/video), covered by the lab file.
+# Modalities: the schema's media fields are image_url (JPG or PNG) and video_url (MP4 or MOV), which the sync doesn't read
+# (https://developers.cloudflare.com/ai/models/klingai/kling-v2-6-motion-control/schema-input.json); same list as models/kuaishou/kling-v2.6.toml.
+[models."klingai/kling-v2-6-motion-control"]
+base_model = "kuaishou/kling-v2.6"
+modalities = { input = ["text", "image/jpeg", "image/png", "video/mp4", "video/quicktime"], output = ["video/mp4"] }
+
 # Kling ids as Kling's API names them (kling-v3-omni, kling-v4, ...): https://kling.ai/document-api/guides/capability-map/video
 [models."klingai/kling-v3-omni"]
 base_model = "kuaishou/kling-v3.0-omni"
@@ -872,6 +914,13 @@ base_model = "kuaishou/kling-v4.0-flash"
 
 [models."klingai/kling-v3-image"]
 base_model = "kuaishou/kling-image-v3.0"
+
+[models."klingai/kling-v4-image"]
+base_model = "kuaishou/kling-image-v4.0"
+
+# Pruna serves Tongyi-MAI's open-weights Z-Image-Turbo: https://docs.api.pruna.ai/guides/models/z-image-turbo
+[models."pruna/z-image-turbo"]
+base_model = "alibaba/z-image-turbo"
 
 [models."minimax/h3-image"]
 base_model = "minimax/MiniMax-H3-Image"
