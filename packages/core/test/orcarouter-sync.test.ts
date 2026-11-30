@@ -150,3 +150,18 @@ test("an existing file keeps its curated fields, reasoning controls and service-
   const stalePeak = { when: { all: [{ utc_hours: { gte: "01:00" } }, { utc_hours: { lt: "04:00" } }] }, factor: 2 };
   expect(multipliers([priority, stalePeak])).toEqual([priority]);
 });
+
+test("a listed context below the host's own price tiers is not written", () => {
+  const translated = orcarouter.translateModel(model({
+    id: "qwen/qwen3-max-preview",
+    context_length: 32_768,
+    pricing: {
+      prompt: "0.0000008610",
+      completion: "0.0000034410",
+      overrides: [{ min_prompt_tokens: 128_000, prompt: "0.0000021510", completion: "0.0000086020" }],
+    },
+  }), none);
+  if (translated === undefined || !("model" in translated)) throw new Error("expected a synced model");
+  expect((translated.model as { limit?: unknown }).limit).toBeUndefined();
+  expect(translated.notices?.[0]).toContain("below its own price tiers");
+});

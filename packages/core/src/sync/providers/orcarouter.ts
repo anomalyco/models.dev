@@ -228,7 +228,12 @@ export const orcarouter = {
     const cost = existing?.cost;
     // Only the context is synced. Output caps stay as authored: the host's max_completion_tokens is
     // often a rounded share of the context rather than a cap it enforces.
-    const contextLimit = smallerLimit(model.context_length, lab.limit?.context);
+    // A context below the host's own price tiers can't be the served window (a 32,768 context with a
+    // band above 128,000); the lab's is kept and the mismatch reported.
+    const tiers = contextTiers(model);
+    const listedContext = smallerLimit(model.context_length, lab.limit?.context);
+    const unreachable = listedContext !== undefined && (tiers ?? []).some((tier) => tier.tier.size >= listedContext);
+    const contextLimit = unreachable ? undefined : listedContext;
     const outputLimit = existing?.limit?.output;
     const limit = contextLimit === undefined && outputLimit === undefined
       ? undefined
@@ -250,7 +255,7 @@ export const orcarouter = {
         input_audio: cost?.input_audio,
         output_audio: cost?.output_audio,
         // A catalog without tiers leaves the file's.
-        tiers: withAuthoredTierCache(contextTiers(model), cost?.tiers) ?? cost?.tiers,
+        tiers: withAuthoredTierCache(tiers, cost?.tiers) ?? cost?.tiers,
       },
       ...(limit === undefined ? {} : { limit }),
     }, contextLimit === undefined ? undefined : { context: contextLimit });
@@ -269,6 +274,9 @@ export const orcarouter = {
       // A model the catalog keeps out of v1 is kept out on this host too.
       if (rawLabModel(baseModel)?.v2_only === true) v2Set.v2_only = true;
     }
-    return { id: model.id, model: built, header, v2Set };
+    const notices = unreachable
+      ? [`${model.id}: context_length ${model.context_length} is below its own price tiers; kept the lab's context`]
+      : undefined;
+    return { id: model.id, model: built, header, v2Set, notices };
   },
 } satisfies SyncProvider<OrcaRouterModel>;
