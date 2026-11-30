@@ -12,11 +12,9 @@
 # thinking.type only accepts enabled, so there is no off switch. Token Harbor's
 # public model pages do not enumerate per-model effort levels, and the lab file
 # carries only reasoning = { supported = true }.
-# top_k: false. Token Harbor's Chat Completions surface documents and validates only
-# temperature and top_p (https://tokenharbor.ai/docs/api/rate-limits), and Z.ai's Chat API takes
-# no top_k; the first-party Moonshot peer records top_k as ignored and sets false
-# (providers/moonshotai/models/kimi-k2.6.toml), as does the Token Harbor sibling
-# providers/tokenharbor/models/glm-5.3-flashx.toml.
+# top_k: false follows Z.ai's Chat API, which takes no top_k
+# (providers/zhipuai/models/glm-5.3.toml); Token Harbor's rate-limit docs are silent
+# on top_k, so this is a model-level choice.
 schema = 2
 base_model = "zhipuai/glm-5.3"
 

@@ -17,11 +17,11 @@
 # Peak prices; the 14:00-00:00 UTC off-peak window halves input, output and
 # cache-read prices ($0.075 / $0.30 / $0.0015). The page and catalog agree on this
 # band; the non-1017 v4.1-flash id publishes a weekday peak window instead.
-# top_k: false. top_k is not documented or validated on Token Harbor's chat-completions
-# surface, which checks only temperature and top_p
-# (https://tokenharbor.ai/docs/api/rate-limits); the first-party DeepSeek baseline
-# documents no top_k and sets top_k = false
-# (providers/deepseek/models/deepseek-v4-flash.toml:16,52).
+# top_k: false follows the first-party DeepSeek Chat Completions provider baseline,
+# which documents no top_k and sets top_k = false
+# (providers/deepseek/models/deepseek-v4-flash.toml:16,52); the lab model keeps
+# top_k = true and this host overrides it. Token Harbor's rate-limit docs are silent
+# on top_k, so this is a model-level choice, not a host-wide restriction.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 
