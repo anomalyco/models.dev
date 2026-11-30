@@ -143,24 +143,6 @@ export function contextTiers(model: CatalogModel) {
   return tiers.length > 0 ? tiers : undefined;
 }
 
-/**
- * Catalog tiers carry no cache write, and none at all on models whose cache prices are hand-authored
- * from the lab's list; those come from the file's tier at the same threshold.
- */
-function withAuthoredTierCache(
-  tiers: ReturnType<typeof contextTiers>,
-  authored: Array<{ tier?: { size?: number }; cache_read?: number; cache_write?: number }> | undefined,
-) {
-  return tiers?.map((tier) => {
-    const match = authored?.find((item) => item.tier?.size === tier.tier.size);
-    return {
-      ...tier,
-      ...(tier.cache_read === undefined && match?.cache_read !== undefined ? { cache_read: match.cache_read } : {}),
-      ...(match?.cache_write === undefined ? {} : { cache_write: match.cache_write }),
-    };
-  });
-}
-
 /** Peak-hour windows as one v2 multiplier per factor. Every day: the host states no weekday condition. */
 export function peakMultipliers(ratios: PricingModel | undefined) {
   const windows = ratios?.timed_pricing?.windows;
@@ -300,14 +282,15 @@ export const orcarouter = {
       cost: {
         input,
         output: perMillion(model.pricing.completion)!,
-        cache_read: perMillion(model.pricing.input_cache_read) ?? cost?.cache_read,
-        // The catalog lists no write price; /api/pricing gives it as a ratio of the input price.
-        cache_write: ratio === undefined ? cost?.cache_write : round(input * ratio),
+        cache_read: perMillion(model.pricing.input_cache_read),
+        // Prices follow the host's lists exactly: a price they don't list is removed. The catalog has no
+        // write price; /api/pricing gives it as a ratio of the input price.
+        cache_write: ratio === undefined ? undefined : round(input * ratio),
         // Audio prices aren't in the catalog.
         input_audio: cost?.input_audio,
         output_audio: cost?.output_audio,
         // A catalog without tiers leaves the file's.
-        tiers: withAuthoredTierCache(tiers, cost?.tiers) ?? cost?.tiers,
+        tiers,
       },
       ...(limit === undefined ? {} : { limit }),
     }, contextLimit === undefined ? undefined : { context: contextLimit });

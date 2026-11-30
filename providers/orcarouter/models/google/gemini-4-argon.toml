@@ -1,3 +1,4 @@
+# Cache write: https://api.orcarouter.ai/api/pricing lists no create_cache_ratio for this model (accessed 2026-11-30), so no write price is authored.
 # Prices: https://api.orcarouter.ai/api/pricing and https://api.orcarouter.ai/api/v1/models (accessed 2026-11-30).
 schema = 2
 base_model = "google/gemini-4-argon"
@@ -8,7 +9,7 @@ structured_output = true
 
 [cost.text.input]
 price = 2
-cache = { read = 0.1, write = 0.1875 }
+cache = { read = 0.1 }
 
 [cost.text.output]
 price = 10

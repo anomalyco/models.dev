@@ -169,7 +169,7 @@ test("a new reasoning model with stated controls is created with them", () => {
   expect((withField.model as { interleaved?: unknown }).interleaved).toEqual({ field: "reasoning_content" });
 });
 
-test("an existing file keeps its curated fields, reasoning controls and service-tier multipliers", () => {
+test("an existing file keeps its curated fields and service-tier multipliers; its prices follow the host", () => {
   const existing = {
     base_model: "openai/gpt-6.2-sol",
     status: "deprecated" as const,
@@ -184,8 +184,10 @@ test("an existing file keeps its curated fields, reasoning controls and service-
   expect(translated.model).toMatchObject({
     status: "deprecated",
     experimental: existing.experimental,
-    cost: { input: 2, output: 10, cache_write: 2.5 },
+    cost: { input: 2, output: 10 },
   });
+  // The host lists no cache write ratio for this route, so the file's old write price goes.
+  expect((translated.model as { cost?: { cache_write?: number } }).cost?.cache_write).toBeUndefined();
   const multipliers = translated.v2Set?.["cost.multipliers"] as (current: unknown) => unknown;
   const priority = { when: { service_tier: { equals: "priority" } }, factor: 2 };
   const stalePeak = { when: { all: [{ utc_hours: { gte: "01:00" } }, { utc_hours: { lt: "04:00" } }] }, factor: 2 };
