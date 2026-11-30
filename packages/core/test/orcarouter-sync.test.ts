@@ -9,6 +9,7 @@ import {
   isChatModel,
   orcaRouterBaseModel,
   orcarouter,
+  orcaRouterReasoning,
   peakMultipliers,
   type OrcaRouterModel,
 } from "../src/sync/providers/orcarouter.js";
@@ -123,9 +124,49 @@ test("a new model is priced from the catalog, with cache write from the pricing 
   });
 });
 
-test("a new reasoning model waits for researched controls instead of guessed ones", () => {
+test("a new reasoning model without stated controls waits for researched ones", () => {
   expect(() => orcarouter.translateModel(model({ id: "openai/gpt-6.2-sol" }), none))
     .toThrow(MissingReasoningOptionsError);
+  // A switchable model that names no way to switch it off isn't enough either.
+  expect(() => orcarouter.translateModel(model({
+    id: "openai/gpt-6.2-sol",
+    reasoning: { mandatory: false, supported_efforts: ["low", "high"] },
+  }), none)).toThrow(MissingReasoningOptionsError);
+});
+
+test("the host's reasoning object becomes the catalog's controls", () => {
+  expect(orcaRouterReasoning({ mandatory: false, supported_efforts: ["high", "none", "low"] })?.options)
+    .toEqual([{ type: "effort", values: ["none", "low", "high"] }]);
+  const toggled = orcaRouterReasoning({ mandatory: false, supported_efforts: ["low", "high", "max"], toggle_field: "thinking.type" });
+  expect(toggled?.options).toEqual([{ type: "toggle" }, { type: "effort", values: ["low", "high", "max"] }]);
+  expect(toggled?.header).toContain("# Toggle: thinking.type");
+  expect(orcaRouterReasoning({ mandatory: false, supported_efforts: [], toggle_field: "thinking.type" })?.options)
+    .toEqual([{ type: "toggle" }]);
+  expect(orcaRouterReasoning({ mandatory: true, supported_efforts: ["low", "high"] })?.options)
+    .toEqual([{ type: "effort", values: ["low", "high"] }]);
+  expect(orcaRouterReasoning({ mandatory: true })?.options).toEqual([]);
+  expect(orcaRouterReasoning({ mandatory: true, supported_efforts: ["none", "high"] })).toBeUndefined();
+  expect(orcaRouterReasoning(undefined)).toBeUndefined();
+});
+
+test("a new reasoning model with stated controls is created with them", () => {
+  const created = orcarouter.translateModel(model({
+    id: "openai/gpt-6.2-sol",
+    pricing: { prompt: "0.000002", completion: "0.00001" },
+    reasoning: { mandatory: false, supported_efforts: ["none", "low", "medium", "high"] },
+  }), none);
+  if (created === undefined || !("model" in created)) throw new Error("expected a created model");
+  expect((created.model as { reasoning_options?: unknown }).reasoning_options)
+    .toEqual([{ type: "effort", values: ["none", "low", "medium", "high"] }]);
+  expect(created.header).toContain("reasoning_effort = none|low|medium|high");
+
+  const withField = orcarouter.translateModel(model({
+    id: "kimi/kimi-k3.1-pro",
+    pricing: { prompt: "0.000002", completion: "0.00001" },
+    reasoning: { mandatory: true, supported_efforts: ["low", "high", "max"], reasoning_field: "reasoning_content" },
+  }), none);
+  if (withField === undefined || !("model" in withField)) throw new Error("expected a created model");
+  expect((withField.model as { interleaved?: unknown }).interleaved).toEqual({ field: "reasoning_content" });
 });
 
 test("an existing file keeps its curated fields, reasoning controls and service-tier multipliers", () => {
