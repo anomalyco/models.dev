@@ -9,6 +9,7 @@ schema = 2
 v2_only = true
 type = "video"
 name = "WAND Vega Video 1.0 Lite"
+family = "wand-vega-video-lite"
 description = "Tencent Cloud WAND video model for text-to-video, first-and-last-frame generation and multimodal reference generation, producing clips from 4 to 15 seconds."
 open_weights = false
 release_date = "2026-09"

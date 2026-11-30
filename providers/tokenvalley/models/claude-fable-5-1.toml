@@ -1,11 +1,14 @@
-# Availability and USD/1M-token prices: https://tokenvalley.ai/api/model_directory (2026-11-30).
-# Prices use public group k01/claude (multiplier 1), as displayed on /pricing.
-# Other key groups or failover routes can have different prices.
+# BEGIN TOKENVALLEY PRICING
+# Source: https://tokenvalley.ai/api/model_directory; USD per million text tokens or per video second.
+# Public group: "k01/claude"; multiplier: 1.
+# The website's lowest selectable channel is used; other groups/failover routes can cost more.
+# Legacy ratios: {"model":5,"completion":5,"cache_read":0.025,"cache_write":1.25}; input USD/MTok = model_ratio * 2 * group multiplier.
+# This source expression bills flat token rates, with no peak/off-peak multiplier.
+# END TOKENVALLEY PRICING
 # API: https://docs.tokenvalley.ai/01-Getting-Started-and-API-Reference.html#_3-1-endpoints
-# Legacy pricing: input = 2 * model_ratio; output/cache rates multiply that input price.
 # Effort: output_config.effort = low|medium|high|xhigh|max; no toggle or token budget.
 # Baseline: providers/anthropic/models/claude-fable-5-1.toml and providers/xxapi/models/claude-fable-5-1.toml.
-# Native Messages uses explicit cache_control; the catalog publishes only one cache-write rate.
+# Native Messages uses explicit cache_control.
 # Live 2026-11-30: POST /v1/messages with x-api-key and output_config.effort=low
 # returned HTTP 200 and a text answer. Other effort levels and caching remain source-based.
 schema = 2
@@ -20,7 +23,7 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthro
 
 [cost.text.input]
 price = 10
-cache = { read = 0.250, write = 12.50 }
+cache = { read = 0.25, write = 12.5 }
 
 [cost.text.output]
 price = 50

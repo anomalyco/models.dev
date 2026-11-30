@@ -1,6 +1,10 @@
-# Availability and USD/1M-token prices: https://tokenvalley.ai/api/model_directory (2026-11-30).
-# Prices use public group tencent/tokenhub/DeepSeek-V4-Pro (multiplier 0.88), as displayed on /pricing.
-# Other key groups or failover routes can have different prices.
+# BEGIN TOKENVALLEY PRICING
+# Source: https://tokenvalley.ai/api/model_directory; USD per million text tokens or per video second.
+# Public group: "tencent/tokenhub/DeepSeek-V4-Pro"; multiplier: 0.88.
+# The website's lowest selectable channel is used; other groups/failover routes can cost more.
+# Billing expression: tier("base", p * 0.66 + c * 1.98 + cr * 0.022)
+# This source expression bills flat token rates, with no peak/off-peak multiplier.
+# END TOKENVALLEY PRICING
 # API: https://docs.tokenvalley.ai/01-Getting-Started-and-API-Reference.html#_3-1-endpoints
 # Toggle: thinking.type = enabled|disabled. Effort: reasoning_effort = low|high|max.
 # Controls/cache baseline: providers/deepseek/models/deepseek-v4-pro.toml and providers/novita-ai/models/deepseek/deepseek-v4-pro.toml.
