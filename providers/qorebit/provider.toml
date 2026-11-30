@@ -1,0 +1,6 @@
+name = "Qorebit"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["QOREBIT_API_KEY"]
+api = "https://api.qorebit.ai/v1"
+doc = "https://qorebit.ai/docs"
