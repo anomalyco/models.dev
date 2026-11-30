@@ -111,13 +111,13 @@ export const anthropic = {
     const existing = context.existing(model.id);
     if (existing !== undefined) {
       const baseModel = context.authored(model.id)?.base_model;
-      return withToggleHeader(model, { id: model.id, model: buildAnthropicModel(model, existing, baseModel) });
+      return withBatchSupport(model, withToggleHeader(model, { id: model.id, model: buildAnthropicModel(model, existing, baseModel) }));
     }
 
     const baseModel = `anthropic/${model.id}`;
     if (!existsSync(path.join(METADATA_DIR, `${model.id}.toml`))) return undefined;
     const canonical = model.canonical_id === undefined ? undefined : context.existing(model.canonical_id);
-    return withToggleHeader(model, { id: model.id, model: buildAnthropicModel(model, canonical, baseModel) });
+    return withBatchSupport(model, withToggleHeader(model, { id: model.id, model: buildAnthropicModel(model, canonical, baseModel) }));
   },
 } satisfies SyncProvider<AnthropicSourceModel>;
 
@@ -136,6 +136,11 @@ function withToggleHeader(
 ): { id: string; model: SyncedModel; header?: string } {
   const toggle = translated.model.reasoning_options?.some((option) => option.type === "toggle");
   return toggle ? { ...translated, header: toggleHeader(model) } : translated;
+}
+
+// A new file inherits batch support from its predecessor unless the Models API says the model has none.
+function withBatchSupport<T extends object>(model: AnthropicModel, translated: T): T & { unsupported?: string[] } {
+  return model.capabilities.batch?.supported === false ? { ...translated, unsupported: ["capabilities.batch"] } : translated;
 }
 
 async function fetchAllModels(key: string) {
@@ -438,6 +443,5 @@ export function buildAnthropicModel(
     cost,
     limit: { context, input: existing.limit?.input, output },
     modalities,
-    ...(model.capabilities.batch?.supported === false ? { unsupported: ["capabilities.batch"] } : {}),
   };
 }
