@@ -7,7 +7,7 @@
 # Cache: automatic prefix caching, 1,024-token minimum (catalog
 # supports_prompt_cache and a cache-read price; the minimum follows the
 # underlying model's OpenAI host entry, providers/openai/models).
-# Over 272K tokens: $8 in / $30 out; cache read/write scale with the input rate (2x).
+# Over 272K tokens (exclusive boundary, gt = 272_000): $8 in / $30 out; cache read/write scale with the input rate (2x).
 schema = 2
 base_model = "openai/gpt-6-sol"
 name = "GPT-6 Sol Fast"
@@ -21,7 +21,7 @@ price = 4
 cache = { read = 0.4, write = 5 }
 
 [[cost.text.input.overrides]]
-when = { context = { gte = 272_000 } }
+when = { context = { gt = 272_000 } }
 price = 8
 cache = { read = 0.8, write = 10 }
 
@@ -29,5 +29,5 @@ cache = { read = 0.8, write = 10 }
 price = 20
 
 [[cost.text.output.overrides]]
-when = { context = { gte = 272_000 } }
+when = { context = { gt = 272_000 } }
 price = 30

@@ -8,7 +8,8 @@
 # first-party OpenAI host entry (providers/openai/models/gpt-6.2-astra.toml); the
 # lab file carries only reasoning = { supported = true }.
 # Prompt caching is automatic (min 1,024 tokens); Token Harbor lists a
-# cache-write price without a TTL, so the implicit shape is kept. 272K+ tokens:
+# cache-write price without a TTL, so the implicit shape is kept. Over 272K
+# tokens (exclusive boundary, gt = 272_000):
 # $16 in / $60 out, with cache read/write scaled to 0.8 / 20 per the lab and
 # relay peer schedule.
 schema = 2
@@ -23,7 +24,7 @@ price = 8
 cache = { read = 0.4, write = 10 }
 
 [[cost.text.input.overrides]]
-when = { context = { gte = 272_000 } }
+when = { context = { gt = 272_000 } }
 price = 16
 cache = { read = 0.8, write = 20 }
 
@@ -31,5 +32,5 @@ cache = { read = 0.8, write = 20 }
 price = 40
 
 [[cost.text.output.overrides]]
-when = { context = { gte = 272_000 } }
+when = { context = { gt = 272_000 } }
 price = 60

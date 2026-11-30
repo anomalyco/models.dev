@@ -13,7 +13,11 @@
 # none|low|medium|high|xhigh|max); "none" is this host's off switch.
 # Token Harbor auto-marks prefixes over ~1,200 tokens, while client
 # cache_control works from the model's 512-token minimum. Marked entries live
-# 5 minutes with at most four marks.
+# 5 minutes with at most four marks. Implicit cache: Token Harbor adds a mark of
+# its own when the request carries no client cache_control, on both
+# /v1/chat/completions and /v1/messages, when the request has tools or is at
+# least three messages deep and the reusable prefix is over about 1,200 tokens
+# (https://tokenharbor.ai/docs/api/prompt-caching).
 # Over 100K tokens: the catalog lists $0.50 in / $2.50 out for that band, with
 # cache read 0.05 and 5m cache write 0.625.
 schema = 2
@@ -21,7 +25,7 @@ base_model = "anthropic/claude-haiku-5-5"
 
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
-cache = { explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
+cache = { implicit = { min_tokens = 1_200 }, explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
 
 [cost.text.input]
 price = 0.1

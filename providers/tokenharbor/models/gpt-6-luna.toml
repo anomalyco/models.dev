@@ -8,7 +8,7 @@
 # Cache: automatic prefix caching, 1,024-token minimum (catalog
 # supports_prompt_cache and a cache-read price; the minimum follows the
 # underlying model's OpenAI host entry, providers/openai/models).
-# Over 272K tokens: $0.2 in / $0.75 out; cache read/write scale with the input rate (2x).
+# Over 272K tokens (exclusive boundary, gt = 272_000): $0.2 in / $0.75 out; cache read/write scale with the input rate (2x).
 schema = 2
 base_model = "openai/gpt-6-luna"
 
@@ -21,7 +21,7 @@ price = 0.1
 cache = { read = 0.01, write = 0.125 }
 
 [[cost.text.input.overrides]]
-when = { context = { gte = 272_000 } }
+when = { context = { gt = 272_000 } }
 price = 0.2
 cache = { read = 0.02, write = 0.25 }
 
@@ -29,5 +29,5 @@ cache = { read = 0.02, write = 0.25 }
 price = 0.5
 
 [[cost.text.output.overrides]]
-when = { context = { gte = 272_000 } }
+when = { context = { gt = 272_000 } }
 price = 0.75

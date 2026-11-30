@@ -9,7 +9,7 @@
 # Cache: automatic prefix caching, 1,024-token minimum (catalog
 # supports_prompt_cache and a cache-read price; the minimum follows the
 # underlying model's OpenAI host entry, providers/openai/models).
-# Over 272K tokens: $40 in / $150 out; cache read/write scale with the input rate (2x).
+# Over 272K tokens (exclusive boundary, gt = 272_000): $40 in / $150 out; cache read/write scale with the input rate (2x).
 schema = 2
 base_model = "openai/gpt-6-astra-fast"
 name = "GPT-6 Astra Fast"
@@ -23,7 +23,7 @@ price = 20
 cache = { read = 2, write = 25 }
 
 [[cost.text.input.overrides]]
-when = { context = { gte = 272_000 } }
+when = { context = { gt = 272_000 } }
 price = 40
 cache = { read = 4, write = 50 }
 
@@ -31,5 +31,5 @@ cache = { read = 4, write = 50 }
 price = 100
 
 [[cost.text.output.overrides]]
-when = { context = { gte = 272_000 } }
+when = { context = { gt = 272_000 } }
 price = 150
