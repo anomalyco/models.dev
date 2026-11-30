@@ -990,7 +990,7 @@ export const AuthoredModelV2 = z
 export type AuthoredModelV2 = z.infer<typeof AuthoredModelV2>;
 
 /** Whether a price condition names `batch`, at any depth of `all`, `any` and `not`. */
-function namesBatch(when: CostWhenV2): boolean {
+export function namesBatch(when: CostWhenV2): boolean {
   return (
     when.batch !== undefined ||
     (when.all ?? []).some(namesBatch) ||

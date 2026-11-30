@@ -30,6 +30,7 @@ const AnthropicModel = z.object({
       xhigh: CapabilitySupport.optional(),
       max: CapabilitySupport.optional(),
     }).passthrough().optional(),
+    batch: CapabilitySupport.optional(),
     image_input: CapabilitySupport.optional(),
     pdf_input: CapabilitySupport.optional(),
     structured_outputs: CapabilitySupport.optional(),
@@ -437,5 +438,6 @@ export function buildAnthropicModel(
     cost,
     limit: { context, input: existing.limit?.input, output },
     modalities,
+    ...(model.capabilities.batch?.supported === false ? { unsupported: ["capabilities.batch"] } : {}),
   };
 }
