@@ -411,7 +411,7 @@ export type ModelFamily =
   | "o-deep-research-mini"
   | "o-mini"
   | "o-pro"
-  | "olala"
+  | "olala-mini"
   | "olmocr"
   | "omni-moderation"
   | "omnivoice"

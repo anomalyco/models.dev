@@ -577,7 +577,7 @@ export const ModelFamilyValues = [
   "groundhog",
 
   // OVH
-  "olala",
+  "olala-mini",
 
   // RadixArk
   "daisyrose",
