@@ -81,6 +81,11 @@ export const morph = {
     return MorphResponse.parse(raw).data;
   },
   translateModel(model, context) {
+    if (model.output_modalities.some((modality) => modality.type === "transcription")) {
+      const current = context.v2?.(model.id);
+      if (current === undefined || model.is_ready === false) return undefined;
+      return { id: model.id, v2: buildMorphTranscription(model, current) };
+    }
     const existing = context.existing(model.id);
     if (existing === undefined || ALIASES.has(model.id) || model.is_ready === false) return undefined;
     // The v1 view reduces MIME types to generic kinds, which can factor a
@@ -131,6 +136,28 @@ export function buildMorphModel(model: MorphModel, existing: ExistingModel): Syn
   return baseModel === undefined
     ? values
     : factorBaseModel(baseModel, values, limit, baseModelOmit);
+}
+
+// Transcription models (morph-transcribe) bill audio only. As in OpenRouter's
+// speech-to-text feed, a prompt price without a completion price is per second
+// of audio (https://openrouter.ai/docs/guides/overview/multimodal/stt): Morph's
+// $0.00005 is its documented $0.18 per audio hour. The feed states only that
+// price; the rest of the v2 file is hand-authored and kept.
+export function buildMorphTranscription(model: MorphModel, current: Record<string, unknown>) {
+  const audio = model.input_modalities.find((modality) => modality.type === "audio");
+  const value = audio?.pricing?.find((price) => price.type === "prompt")?.cost_usd;
+  const completion = model.output_modalities.some((modality) => modality.pricing?.some((price) => price.type === "completion"));
+  if (value === undefined || completion) {
+    throw new Error(`Morph transcription model ${model.id} needs exactly an audio prompt price in the feed`);
+  }
+  const cost = (current.cost ?? {}) as Record<string, Record<string, unknown> | undefined>;
+  return {
+    ...current,
+    cost: {
+      ...cost,
+      audio: { ...cost.audio, input: { ...(cost.audio?.input as object | undefined), unit: "second", price: Math.round(Number(value) * 1e15) / 1e15 } },
+    },
+  };
 }
 
 // cost_usd is an exact per-token decimal; the catalog stores USD per 1M tokens.
