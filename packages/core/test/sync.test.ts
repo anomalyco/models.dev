@@ -4420,6 +4420,38 @@ test("Chutes links Alibaba's hosted Max models to their lab files instead of wri
   }
 });
 
+test("Chutes keeps a hand-authored base_model for a fine-tune whose ID resolves to no lab file", () => {
+  const id = "dealignai/DeepSeek-V4.1-Flash-1017-UNCENSORED-TEE";
+  const remote = {
+    id,
+    created: 0,
+    pricing: { prompt: 0.3, completion: 1.2, input_cache_read: 0.03 },
+    context_length: 1_048_576,
+    max_output_length: 262_144,
+    input_modalities: ["text"],
+    supported_features: ["tools", "reasoning", "structured_outputs"],
+  };
+  expect(buildChutesModel(remote, undefined)).not.toHaveProperty("base_model");
+
+  const model = buildChutesModel(remote, {
+    base_model: "deepseek/deepseek-v4.1-flash-1017",
+    name: "DeepSeek V4.1 Flash 1017 UNCENSORED TEE",
+    structured_output: true,
+    cost: { input: 0.25, output: 1.07, cache_read: 0.025 },
+    limit: { context: 1_048_576, output: 393_216 },
+    modalities: { input: ["text"], output: ["text"] },
+  });
+  expect(model).toMatchObject({
+    base_model: "deepseek/deepseek-v4.1-flash-1017",
+    name: "DeepSeek V4.1 Flash 1017 UNCENSORED TEE",
+    cost: { input: 0.3, output: 1.2, cache_read: 0.03 },
+    limit: { context: 1_048_576, output: 262_144 },
+  });
+  for (const key of ["family", "release_date", "last_updated", "knowledge", "open_weights", "temperature"]) {
+    expect(model).not.toHaveProperty(key);
+  }
+});
+
 test("Chutes rounds float noise out of prices without losing small prices", () => {
   const model = buildChutesModel({
     id: "Qwen/Qwen3.8-27B-TEE",
