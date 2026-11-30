@@ -45,18 +45,9 @@ const CatalogModel = z.object({
   top_provider: z.object({
     max_completion_tokens: z.number().int().positive().nullish(),
   }).passthrough().nullish(),
-  // OrcaRouter's own statement of what its Chat Completions endpoint does with reasoning, in
-  // OpenRouter's shape plus `toggle_field`. Absent on models the host hasn't described yet.
-  reasoning: z.object({
-    // No request field turns thinking off.
-    mandatory: z.boolean(),
-    // reasoning_effort values that change something on this host; "none" turns thinking off.
-    supported_efforts: z.array(z.enum(EFFORTS)).nullish(),
-    // The request field that turns thinking on and off when "none" doesn't (e.g. `thinking.type`).
-    toggle_field: z.string().min(1).nullish(),
-    // The response field Chat Completions returns reasoning text in (e.g. `reasoning_content`).
-    reasoning_field: z.enum(["reasoning_content", "reasoning_details"]).nullish(),
-  }).passthrough().nullish(),
+  // OrcaRouter's own statement of what its Chat Completions endpoint does with reasoning (see
+  // HostReasoning). Checked per model, so one malformed object only skips that model.
+  reasoning: z.unknown().optional(),
 }).passthrough();
 
 export const CatalogResponse = z.object({
@@ -84,6 +75,21 @@ const PricingModel = z.object({
 
 export const PricingResponse = z.object({
   data: z.array(PricingModel).min(20, "OrcaRouter returned a truncated pricing list"),
+}).passthrough();
+
+/**
+ * The per-model `reasoning` object, in OpenRouter's shape plus `toggle_field` and `reasoning_field`.
+ * Absent on models the host hasn't described.
+ */
+const HostReasoning = z.object({
+  // No request field turns thinking off.
+  mandatory: z.boolean(),
+  // reasoning_effort values that change something on this host; "none" turns thinking off.
+  supported_efforts: z.array(z.enum(EFFORTS)).nullish(),
+  // The request field that turns thinking on and off when "none" doesn't (e.g. `thinking.type`).
+  toggle_field: z.string().min(1).nullish(),
+  // The response field Chat Completions returns reasoning text in (e.g. `reasoning_content`).
+  reasoning_field: z.enum(["reasoning_content", "reasoning_details"]).nullish(),
 }).passthrough();
 
 type CatalogModel = z.infer<typeof CatalogModel>;
@@ -211,8 +217,12 @@ export async function fetchOrcaRouterModels(fetcher: typeof fetch = fetch) {
  * - only a `toggle_field`: toggle alone.
  * - `mandatory`: the levels (if any) and no toggle; always on with none.
  */
-export function orcaRouterReasoning(reasoning: CatalogModel["reasoning"]) {
-  if (reasoning == null) return undefined;
+export function orcaRouterReasoning(raw: unknown) {
+  // A missing, partial or differently shaped object leaves the model to the missing-model path.
+  const parsed = HostReasoning.safeParse(raw);
+  if (!parsed.success) return undefined;
+  const reasoning = parsed.data;
+  const reasoningField = reasoning.reasoning_field ?? undefined;
   const efforts = [...new Set(reasoning.supported_efforts ?? [])]
     .sort((a, b) => EFFORTS.indexOf(a) - EFFORTS.indexOf(b));
   const effort = efforts.length > 0 ? [{ type: "effort" as const, values: efforts }] : [];
@@ -220,13 +230,14 @@ export function orcaRouterReasoning(reasoning: CatalogModel["reasoning"]) {
   const source = "# Reasoning controls: https://api.orcarouter.ai/api/v1/models (reasoning).\n";
   if (reasoning.mandatory) {
     if (efforts.includes("none")) return undefined;
-    return { options: effort, header: `${source}${levels}# Always on: no request field turns thinking off.\n` };
+    return { options: effort, header: `${source}${levels}# Always on: no request field turns thinking off.\n`, reasoningField };
   }
-  if (efforts.includes("none")) return { options: effort, header: source + levels };
+  if (efforts.includes("none")) return { options: effort, header: source + levels, reasoningField };
   if (reasoning.toggle_field == null) return undefined;
   return {
     options: [{ type: "toggle" as const }, ...effort],
     header: `${source}# Toggle: ${reasoning.toggle_field}.\n${levels}`,
+    reasoningField,
   };
 }
 
@@ -316,7 +327,7 @@ export const orcarouter = {
         }
         (built as { reasoning_options?: unknown }).reasoning_options = controls.options;
         header += controls.header;
-        const field = model.reasoning?.reasoning_field;
+        const field = controls.reasoningField;
         // v1's `interleaved`, which the runner writes as `[api.chat-completions] compatibility.reasoning_field`.
         if (field != null) (built as { interleaved?: unknown }).interleaved = { field };
       }

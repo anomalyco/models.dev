@@ -206,3 +206,14 @@ test("a listed context below the host's own price tiers is not written", () => {
   expect((translated.model as { limit?: unknown }).limit).toBeUndefined();
   expect(translated.notices?.[0]).toContain("below its own price tiers");
 });
+
+test("a malformed reasoning object only sends that model to the missing-model path", () => {
+  expect(orcaRouterReasoning({ supported_efforts: ["low", "high"] })).toBeUndefined();
+  expect(orcaRouterReasoning({ mandatory: true, supported_efforts: ["turbo"] })).toBeUndefined();
+  expect(orcaRouterReasoning("yes")).toBeUndefined();
+  const many = Array.from({ length: 20 }, (_, index) => model({ id: `qwen/model-${index}` }));
+  const parsed = CatalogResponse.parse({ data: [...many, model({ id: "qwen/odd", reasoning: { supported_efforts: ["turbo"] } })] });
+  expect(parsed.data).toHaveLength(21);
+  expect(() => orcarouter.translateModel(model({ id: "openai/gpt-6.2-sol", reasoning: { mandatory: "no" } }), none))
+    .toThrow(MissingReasoningOptionsError);
+});

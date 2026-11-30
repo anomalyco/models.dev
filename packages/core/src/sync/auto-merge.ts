@@ -18,7 +18,6 @@ const REVIEWED_REASONING_PROVIDERS = new Set([
   "merge-gateway",
   "nano-gpt",
   "openrouter",
-  "orcarouter",
   "venice",
   "vercel",
 ]);
