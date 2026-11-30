@@ -2,9 +2,11 @@
 # Section "Public Free Model APIs"; pricing note "Free to use. Points show relative usage, not a charge.", so every price is 0.
 # Text-to-speech on POST /v1/audio/speech with preset, described or cloned voices; "Metered per input character".
 # Weights are CC-BY-NC (non-commercial use only).
+# Deprecated: AMD Token Factory is being replaced by AMD Token Lab (providers/amd-tokenlab).
 schema = 2
 v2_only = true
 base_model = "k2-fsa/omnivoice"
+status = "deprecated"
 
 [api.speech]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/protocols/openai-speech" }
