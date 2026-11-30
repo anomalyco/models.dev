@@ -1,4 +1,9 @@
 import { expect, test } from "bun:test";
+import { copyFile, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+import { syncProvider, syncProviderMatrix } from "../src/sync/index.js";
 
 import {
   fetchHubrisModels,
@@ -134,4 +139,117 @@ test("the header is deterministic, carries the rate and never names a supplier",
   expect(a).toContain("82.2732 RUB/USD (2026-11-28)");
   expect(a).toContain("# RUB/MTok: input 252.47, output 1262.36, cache read 12.62, cache write 315.59 (5m) / 504.95 (1h).");
   expect(a.toLowerCase()).not.toContain("openrouter");
+});
+
+const REPO = path.join(import.meta.dirname, "../../..");
+// The hand-written gpt-6-luna file of PR #14176, trimmed to the facts a sync must keep.
+const LUNA_HAND = `# Cache: automatic, plus OpenAI explicit breakpoints on /v1/responses (live 2026-11-30).
+schema = 2
+base_model = "openai/gpt-6-luna"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true, explicit = { ttl = ["30m"] } }
+temperature = false
+top_p = false
+
+[cost.text.input]
+price = 0.1535
+cache = { read = 0.0153, write = 0.1920 }
+
+[cost.text.output]
+price = 0.7680
+
+[cost.web_search]
+price = 15.33
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+capabilities = { tools = { freeform = ["text", "lark", "regex"] } }
+`;
+
+const luna = () => model({
+  id: "openai/gpt-6-luna",
+  owned_by: "openai",
+  supported_parameters: ["tools", "tool_choice", "reasoning", "reasoning_effort", "structured_outputs", "max_tokens"],
+  reasoning: { mandatory: false, supported_efforts: ["none", "low", "medium", "high", "xhigh", "max"] },
+  pricing: {
+    input_rub_per_million: 12.62, output_rub_per_million: 63.12, input_cache_read_rub_per_million: 1.26,
+    input_cache_write_rub_per_million: 15.78, input_cache_write_1h_rub_per_million: undefined, web_search_rub_per_request: 1.26,
+  },
+});
+const deepseek = () => model({
+  id: "deepseek/deepseek-v4-pro",
+  owned_by: "deepseek",
+  input_modalities: ["text"],
+  reasoning: { mandatory: false, supported_efforts: ["none", "high", "xhigh"] },
+  pricing: {
+    input_rub_per_million: 112.12, output_rub_per_million: 190.23, input_cache_read_rub_per_million: 25.25,
+    input_cache_write_rub_per_million: undefined, input_cache_write_1h_rub_per_million: undefined, web_search_rub_per_request: undefined,
+  },
+});
+
+test("Hubris is registered for scheduled sync", () => {
+  expect(syncProviderMatrix().include.some((entry) => entry.provider === hubris.id)).toBe(true);
+});
+
+test("sync keeps hand-verified facts, updates prices, keeps skipped rows and removes absent models", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "models-dev-hubris-sync-"));
+  const modelsDir = path.join(root, "providers/hubris/models");
+  for (const dir of ["openai", "anthropic"]) await mkdir(path.join(modelsDir, dir), { recursive: true });
+  await writeFile(path.join(modelsDir, "openai/gpt-6-luna.toml"), LUNA_HAND);
+  await copyFile(
+    path.join(REPO, "providers/hubris/models/anthropic/claude-sonnet-5.5.toml"),
+    path.join(modelsDir, "anthropic/claude-sonnet-5.5.toml"),
+  );
+  await copyFile(path.join(REPO, "providers/hubris/provider.toml"), path.join(root, "providers/hubris/provider.toml"));
+  for (const lab of ["anthropic/claude-sonnet-5-5", "openai/gpt-6-luna", "deepseek/deepseek-v4-pro"]) {
+    await mkdir(path.join(root, "models", path.dirname(lab)), { recursive: true });
+    await copyFile(path.join(REPO, `models/${lab}.toml`), path.join(root, `models/${lab}.toml`));
+  }
+  let data: HubrisModel[] = [luna(), model(), deepseek()];
+  const provider = { ...hubris, modelsDir, fetchModels: async () => response(data) };
+  const lunaFile = Bun.file(path.join(modelsDir, "openai/gpt-6-luna.toml"));
+  const sonnetFile = Bun.file(path.join(modelsDir, "anthropic/claude-sonnet-5.5.toml"));
+  const deepseekFile = Bun.file(path.join(modelsDir, "deepseek/deepseek-v4-pro.toml"));
+  try {
+    const first = await syncProvider(provider, { openIssues: false });
+    expect(first.created).toBe(1);
+
+    const lunaDoc = Bun.TOML.parse(await lunaFile.text()) as any;
+    expect(lunaDoc.capabilities.cache).toEqual({ implicit: true, explicit: { ttl: ["30m"] } });
+    expect(lunaDoc.capabilities.reasoning).toEqual({ supported: true, effort: ["none", "low", "medium", "high", "xhigh", "max"] });
+    expect(lunaDoc.capabilities.temperature).toBe(false);
+    expect(lunaDoc.capabilities.top_p).toBe(false);
+    expect(lunaDoc.api.responses.capabilities.tools.freeform).toEqual(["text", "lark", "regex"]);
+    expect(lunaDoc.cost.text.input.price).toBe(rubToUsd(12.62, FX.usd_rub));
+    expect(lunaDoc.cost.web_search.price).toBe(Math.round((1.26 * 1000 / FX.usd_rub) * 100) / 100);
+    expect(await lunaFile.text()).toStartWith("# Generated by bun models:sync hubris");
+
+    const sonnetDoc = Bun.TOML.parse(await sonnetFile.text()) as any;
+    expect(sonnetDoc.capabilities.cache).toEqual({ explicit: { ttl: ["5m", "1h"] } });
+    expect(sonnetDoc.cost.text.input.cache.write).toEqual({ "5m": rubToUsd(315.59, FX.usd_rub), "1h": rubToUsd(504.95, FX.usd_rub) });
+
+    const deepseekDoc = Bun.TOML.parse(await deepseekFile.text()) as any;
+    expect(deepseekDoc.capabilities.cache).toEqual({ implicit: true });
+
+    const second = await syncProvider(provider, { openIssues: false });
+    expect(second).toMatchObject({ created: 0, updated: 0, deleted: 0 });
+
+    // Present but skipped (reasoning controls the module cannot publish): the file stays.
+    const before = await lunaFile.text();
+    data = [{ ...luna(), reasoning: { mandatory: false, supported_efforts: ["bogus"] } }, model(), deepseek()];
+    expect((await syncProvider(provider, { openIssues: false })).deleted).toBe(0);
+    expect(await lunaFile.text()).toBe(before);
+
+    // Absent from the response: the file goes.
+    data = [luna(), model()];
+    expect((await syncProvider(provider, { openIssues: false })).deleted).toBe(1);
+    expect(await deepseekFile.exists()).toBe(false);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });
