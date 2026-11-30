@@ -7,4 +7,4 @@ opencodeai = "@opencode/ai/providers/openai-compatible"
 # reasoning-token budget field; it directs users to request unlisted fields.
 # https://docs.inference.net/api/api-quickstart
 api = "https://api.inference.net/v1"
-doc = "https://inference.net/models"
+doc = "https://inference.net/models/"
