@@ -3,7 +3,7 @@
 # offrec caches repeated prefixes itself; callers send no cache_control, so `implicit`.
 # Effort: reasoning_effort = low|medium|high|xhigh|max (or Anthropic's output_config.effort);
 #   default medium. https://docs.offrec.ai/compliant-llm, "Effort and thinking on Claude"
-#   and `reasoning_levels` in /v1/llm/pricing. `none` turns up-front thinking off, so no toggle.
+#   and `reasoning_levels` in /v1/llm/pricing. Thinking is always on: no `none`, no toggle.
 schema = 2
 base_model = "anthropic/claude-opus-5-5"
 
