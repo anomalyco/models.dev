@@ -1,10 +1,10 @@
 # Lab identity: https://huggingface.co/deepseek-ai/DeepSeek-R1-0528
-# Output: 32,768 is a historical Novita cap for this host, taken from
-# https://api.novita.ai/openai/v1/models when it was checked 2026-10-20 (it then
-# listed max_output_tokens 32,768). Re-checked 2026-11-30, the endpoint returns 45
-# models and no longer lists deepseek-r1-0528, so that cap can no longer be
-# confirmed there; this host keeps the conservative 32,768 pending a current
-# source. The lab entry states 65,536 (models/deepseek/deepseek-r1-0528.toml).
+# Output: inherits the lab's 65,536 (models/deepseek/deepseek-r1-0528.toml, sourced to
+# DeepSeek's reasoning-model guide and the R1-0528 model card). The earlier 32,768
+# override was dropped: it came from a Novita reading on 2026-10-20
+# (https://api.novita.ai/openai/v1/models), that endpoint no longer lists
+# deepseek-r1-0528 (re-checked 2026-11-30), and the current HF-router providers
+# document no such cap.
 # knowledge: kept from the earlier Hugging Face file; unsourced (no cutoff in the model card or lab docs, checked 2026-10-20).
 # max_tokens_field: the router's Chat Completion API documents max_tokens and not max_completion_tokens (https://huggingface.co/docs/inference-providers/tasks/chat-completion, accessed 2026-10-24)
 # Price and context: synced from https://router.huggingface.co/v1/models (cheapest live provider's price, largest live context).
@@ -17,9 +17,6 @@ knowledge = "2025-05"
 [capabilities]
 tools = { supported = true }
 reasoning = { supported = true }
-
-[limit]
-output = 32_768
 
 [api.chat-completions]
 compatibility = { max_tokens_field = "max_tokens" }
