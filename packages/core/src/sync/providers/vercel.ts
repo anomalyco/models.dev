@@ -409,7 +409,12 @@ export function buildVercelModel(
   const family = existing?.family === "o" && inferredFamily !== "o"
     ? inferredFamily
     : (existing?.family ?? inferredFamily);
-  const reasoning = catalogFlag(existing?.reasoning, tags.has("reasoning"));
+  // A stored false only turns true when the catalog also lists reasoning controls, so a
+  // tagged model with none keeps its false until someone researches its controls.
+  const reasoning = catalogFlag(
+    existing?.reasoning,
+    tags.has("reasoning") && (existing?.reasoning !== false || (model.reasoning_options?.length ?? 0) > 0),
+  );
 
   const synced: SyncedFullModel = {
     type: model.type === "evaluation" ? "decision" : existing?.type,

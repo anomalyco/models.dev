@@ -7250,6 +7250,9 @@ test("Vercel catalog tags turn a file's stale tools and reasoning false into tru
   // Without the tags, the file's false holds and its true is kept (inherited from the lab's true).
   const untagged = { ...model!, tags: ["implicit-caching", "vision"] };
   expect(buildVercelModel(untagged, stale)).toMatchObject({ tool_call: false, reasoning: false });
+  // Tagged reasoning without catalog controls (as on Gemma 4 31B IT) keeps a stored false.
+  expect(buildVercelModel({ ...model!, reasoning_options: undefined }, stale)).toMatchObject({ reasoning: false });
+
   const kept = buildVercelModel(untagged, { ...stale, tool_call: true, reasoning: true });
   expect(kept.tool_call).toBeUndefined();
   expect(kept.reasoning).toBeUndefined();
