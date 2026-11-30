@@ -167,7 +167,7 @@ describe("v2 catalog generation", () => {
     expect(gemini?.recommended_api).toBe("interactions");
     expect(Object.keys(gemini?.api ?? {})).toEqual(["generate-content", "chat-completions", "interactions"]);
     expect(
-      providersV2["google-vertex"]?.models["gemini-2.5-pro"]?.api[
+      providersV2["google-vertex"]?.models["gemini-3.8-flash"]?.api[
         "generate-content"
       ]?.base_url,
     ).toBe(
