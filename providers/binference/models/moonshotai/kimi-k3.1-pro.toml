@@ -1,0 +1,28 @@
+# Served from the maker's own API. bInference takes the relay request shape
+# (reasoning.effort on Chat Completions and Responses, output_config.effort on Messages)
+# and maps it onto the model's depths: always thinks, low | high | max, default max.
+# Limits and prices: GET https://binference.io/api/v1/models (2026-11-30).
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+
+[limit]
+context = 1_048_576
+output = 131_072
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1.6
+
+[cost.text.output]
+price = 8

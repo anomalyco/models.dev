@@ -1,0 +1,34 @@
+# bInference forwards each request unchanged to the host serving this model id, so tools,
+# reasoning controls, APIs and cache follow that model's relay entries.
+# Prices: GET https://binference.io/api/v1/models (2026-11-30), 80% of the upstream price.
+schema = 2
+base_model = "google/gemini-4-neon"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+temperature = true
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 2.4
+cache = { read = 0.12, write = 0.066666 }
+
+[cost.text.output]
+price = 12
+reasoning = 15
+
+[cost.audio.input]
+price = 2.4
+cache = { read = 0.12 }
+
+[cost.image.input]
+price = 2.4
