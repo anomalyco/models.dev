@@ -6,14 +6,15 @@
 # Canon export SHA: ac27edad066da809395ffa045560961a513aadb3
 # Effort: $.generationConfig.thinkingConfig.thinkingLevel = low|medium|high.
 # Prices, limits and input modalities: AIHubMix catalog GET https://aihubmix.com/api/v1/models (2026-10-21).
-# Cache: https://docs.aihubmix.com/cn/practices/prompt-caching.md
+# Cache: https://docs.aihubmix.com/cn/practices/prompt-caching.md (Gemini: implicit caching only)
+# Implicit only: AIHubMix routes gemini* to the native Gemini API, and "Explicit caching is not supported for Gemini 4 models" (https://ai.google.dev/gemini-api/docs/generate-content/caching); see providers/google/models/gemini-4-argon.toml.
 schema = 2
 base_model = "google/gemini-4-argon"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
 structured_output = true
-cache = { implicit = true, explicit = true }
+cache = { implicit = true }
 
 [cost.text.input]
 price = 2

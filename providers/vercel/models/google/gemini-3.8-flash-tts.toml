@@ -15,8 +15,5 @@ sdk = { opencodeai = "none" }
 [cost.text.input]
 price = 0.5
 
-[cost.text.output]
-price = 9
-
 [cost.audio.output]
 price = 9

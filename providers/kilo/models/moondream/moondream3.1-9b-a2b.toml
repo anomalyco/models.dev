@@ -4,6 +4,7 @@
 schema = 2
 name = "Moondream: Moondream 3.1"
 description = "Moondream 3.1 is a vision-language model from Moondream, the successor to Moondream 3 Preview, with 9B total parameters and 2B active (mixture-of-experts). It handles visual question answering, captioning, OCR, and..."
+family = "moondream"
 open_weights = false
 release_date = "2026-10-15"
 
