@@ -3964,6 +3964,42 @@ test("DeepInfra matches an ID to the lab file listing that Hugging Face repo as 
   expect(resolveDeepInfraBaseModel("acme/widget-7b-Turbo", index)).toBe("acme/widget-7b");
 });
 
+test("DeepInfra records an open-ended discount and keeps the regular price for a dated one", () => {
+  // zai-org/GLM-5.2 in GET https://api.deepinfra.com/models/list (2026-11-30): 25% off with no end date.
+  const row: DeepInfraModel = {
+    model_name: "zai-org/GLM-5.2",
+    type: "text-generation",
+    tags: ["openai", "tools", "json", "structured-output", "reasoning", "can-disable-reasoning", "priority", "flex", "cc-native", "disable-penalty", "featured"],
+    pricing: {
+      discount: 0.25,
+      discount_ends_at: null,
+      short: null,
+      full: null,
+      table: null,
+      type: "tokens",
+      cents_per_input_token: 0.000075,
+      cents_per_output_token: 0.00024,
+      rate_per_input_token_cached: 0.18666667,
+      rate_per_input_token_cache_write: null,
+      rate_per_service_tier_priority: 1.5,
+      rate_per_service_tier_flex: 0.8,
+      service_tier_flex_prices: null,
+      rate_per_explicit_cache_write_token: { "5m": 1.25, "1h": 2 },
+      explicit_cache_granularity_tokens: 1024,
+    },
+    max_tokens: 1_048_576,
+  };
+  const existing = { base_model: "zhipuai/glm-5.2" };
+  const cost = buildDeepInfraModel(row, existing).cost;
+  // Regular $0.75 / $2.40 / $0.14 cached, 5m write $0.9375, 1h write $1.50.
+  expect(cost).toMatchObject({ input: 0.5625, output: 1.8, cache_read: 0.105, cache_write: 0.703125 });
+  expect(deepInfraV2Set(row, cost, undefined)?.["cost.text.input.cache.explicit"])
+    .toEqual({ write: { "5m": 0.703125, "1h": 1.125 } });
+
+  const dated = { ...row, pricing: { ...row.pricing, discount_ends_at: 1_798_761_600 } };
+  expect(buildDeepInfraModel(dated, existing).cost).toMatchObject({ input: 0.75, output: 2.4, cache_read: 0.14, cache_write: 0.9375 });
+});
+
 test("DeepInfra marks models with a scheduled deprecation and doesn't create them", () => {
   const scheduled: DeepInfraModel = {
     ...deepInfraModel("tencent/Hy4-preview", []),
@@ -4417,6 +4453,38 @@ test("Chutes links Alibaba's hosted Max models to their lab files instead of wri
     expect(model).toMatchObject({ base_model: base });
     expect(model).not.toHaveProperty("open_weights");
     expect(model).not.toHaveProperty("family");
+  }
+});
+
+test("Chutes keeps a hand-authored base_model for a fine-tune whose ID resolves to no lab file", () => {
+  const id = "dealignai/DeepSeek-V4.1-Flash-1017-UNCENSORED-TEE";
+  const remote = {
+    id,
+    created: 0,
+    pricing: { prompt: 0.3, completion: 1.2, input_cache_read: 0.03 },
+    context_length: 1_048_576,
+    max_output_length: 262_144,
+    input_modalities: ["text"],
+    supported_features: ["tools", "reasoning", "structured_outputs"],
+  };
+  expect(buildChutesModel(remote, undefined)).not.toHaveProperty("base_model");
+
+  const model = buildChutesModel(remote, {
+    base_model: "deepseek/deepseek-v4.1-flash-1017",
+    name: "DeepSeek V4.1 Flash 1017 UNCENSORED TEE",
+    structured_output: true,
+    cost: { input: 0.25, output: 1.07, cache_read: 0.025 },
+    limit: { context: 1_048_576, output: 393_216 },
+    modalities: { input: ["text"], output: ["text"] },
+  });
+  expect(model).toMatchObject({
+    base_model: "deepseek/deepseek-v4.1-flash-1017",
+    name: "DeepSeek V4.1 Flash 1017 UNCENSORED TEE",
+    cost: { input: 0.3, output: 1.2, cache_read: 0.03 },
+    limit: { context: 1_048_576, output: 262_144 },
+  });
+  for (const key of ["family", "release_date", "last_updated", "knowledge", "open_weights", "temperature"]) {
+    expect(model).not.toHaveProperty(key);
   }
 });
 
@@ -8172,6 +8240,41 @@ test("prices OpenRouter image models per image with resolution and quality overr
   ], { id: "bytedance-seed/seedream-5-0-pro" }), "image")).toEqual({
     image: {
       output: { unit: "image", price: 0.045, overrides: [{ when: { resolution: { equals: "2K" } }, price: 0.09 }] },
+    },
+  });
+});
+
+test("prices OpenRouter image models without their opt-in surcharge variants", () => {
+  // krea/krea-2-medium endpoint pricing (/api/v1/images/models/krea/krea-2-medium/endpoints, 2026-11-30).
+  expect(mediaCost(openRouterImageModel([
+    { billable: "output_image", unit: "image", cost_usd: 0.03 },
+    { billable: "output_image", unit: "image", cost_usd: 0.035, variant: "style_references" },
+    { billable: "output_image", unit: "image", cost_usd: 0.04, variant: "moodboards" },
+  ], { id: "krea/krea-2-medium" }), "image")).toEqual({
+    image: { output: { unit: "image", price: 0.03 } },
+  });
+  // krea/k3-edit: resolution tiers stay overrides; the per-request high-thinking fee is left out.
+  expect(mediaCost(openRouterImageModel([
+    { billable: "output_image", unit: "image", cost_usd: 0.03 },
+    { billable: "output_image", unit: "image", cost_usd: 0.06, variant: "2k" },
+    { billable: "input_image", unit: "image", cost_usd: 0.02 },
+    { billable: "input_image", unit: "image", cost_usd: 0.07, variant: "2k" },
+    { billable: "output_image", unit: "request", cost_usd: 0.02, variant: "high_thinking_surcharge" },
+  ], { id: "krea/k3-edit" }), "image")).toEqual({
+    image: {
+      input: { unit: "image", price: 0.02, overrides: [{ when: { resolution: { equals: "2K" } }, price: 0.07 }] },
+      output: { unit: "image", price: 0.03, overrides: [{ when: { resolution: { equals: "2K" } }, price: 0.06 }] },
+    },
+  });
+  // bytedance-seed/seedream-5-5: high_resolution is the 2K tier (billed live 2026-11-30).
+  expect(mediaCost(openRouterImageModel([
+    { billable: "output_image", unit: "image", cost_usd: 0.02 },
+    { billable: "output_image", unit: "image", cost_usd: 0.035, variant: "high_resolution" },
+    { billable: "input_image", unit: "image", cost_usd: 0.008 },
+  ], { id: "bytedance-seed/seedream-5-5" }), "image")).toEqual({
+    image: {
+      input: { unit: "image", price: 0.008 },
+      output: { unit: "image", price: 0.02, overrides: [{ when: { resolution: { equals: "2K" } }, price: 0.035 }] },
     },
   });
 });

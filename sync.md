@@ -12,6 +12,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync abacus` syncs only Abacus.
 - `bun models:sync aiand` syncs only ai&.
 - `bun models:sync openrouter` syncs only OpenRouter.
+- `bun models:sync orcarouter` syncs only OrcaRouter.
 - `bun models:sync cloudflare-workers-ai` syncs only Cloudflare Workers AI.
 - `bun models:sync cloudflare-ai-gateway` syncs only Cloudflare AI Gateway's proxied catalog.
 - `bun models:sync cloudflare` syncs the Cloudflare sync group.
@@ -237,6 +238,21 @@ EmpirioLabs is implemented in `packages/core/src/sync/providers/empiriolabs.ts`.
 - Reasoning options come from the published `reasoning` object: `supported_efforts` becomes an effort option (with `none` when thinking can be switched off), an on/off-only model gets a toggle, and an always-on model with no published levels gets `[]`. Each file's header names the wire field.
 - Only rows whose `output_modalities` include `text` sync. Keln also lists decision-output models (e.g. `cloudflare/clef`); they cannot serve chat, so they are filtered out at parse time and their files are removed like retired models.
 - Rows without a lab base or published controls are reported and keep their files; models absent from the API are removed. Empty, malformed and duplicate-ID inventories fail before writes.
+
+## OrcaRouter Notes
+
+OrcaRouter is implemented in `packages/core/src/sync/providers/orcarouter.ts`.
+
+- Run it with `bun models:sync orcarouter`. Both sources are public; no API key or workflow secret is needed.
+- Sources: `https://api.orcarouter.ai/api/v1/models` (the served catalog in OpenRouter's shape: USD per token, context tiers as `pricing.overrides`) and `https://api.orcarouter.ai/api/pricing` (`create_cache_ratio`, the cache write price as a ratio of input, and `timed_pricing` peak windows in UTC).
+- Only priced rows with text output sync. OrcaRouter's own routers (`orcarouter/*`) list a price of `-1` and image or video generators are skipped; their files stay hand-authored.
+- Host namespaces map to labs (`grok/` to `xai`, `kimi/` to `moonshotai`, the rest as published) and resolve through the metadata resolver; rows without a lab file are listed in the notices.
+- The sync owns every token price the host lists, exactly as listed: input, output and cache read prices, the cache write price from `/api/pricing`'s ratio, and context tiers (`min_prompt_tokens` is "strictly greater than", written as `gt`). A price or tier the host no longer lists is removed, since the host may change any model's pricing. It also owns time-of-day multipliers and the context when it is more than 5% below the lab's (so 1,000,000 against 1,048,576 stays inherited) and not below the model's own price tiers (a listed 32,768 with a band above 128,000 is reported and the lab's context kept). Per-token prices are rounded to 6 decimals, as the host's strings carry float noise.
+- Kept from the file: reasoning controls, `structured_output`, API tables, name, family, `status`, `experimental` modes, service-tier multipliers, audio prices, and output caps (the host's `max_completion_tokens` is often a rounded share of the context).
+- A new non-reasoning model is created as a `base_model` overlay (with `v2_only` when its lab file has it).
+- A new reasoning model is created from the catalog's per-model `reasoning` object, OrcaRouter's statement of what its Chat Completions endpoint does: `mandatory` (nothing turns thinking off), `supported_efforts` (`reasoning_effort` values that change something; `none` turns thinking off), `toggle_field` (the request field that turns thinking on and off when `none` doesn't; written to the header as the toggle's wire path) and `reasoning_field` (`reasoning_content` or `reasoning_details`). A switchable model with neither `none` nor a `toggle_field`, or a model without the object, is not created and opens a missing-model issue for researched controls: `supported_parameters` lists `reasoning_effort` on every reasoner, and the host's earlier model in a family often takes other levels. Existing files keep their authored controls.
+- The object is checked per model: a missing, partial or differently shaped object (an unknown effort value, no `mandatory`) leaves that model to the missing-model path and never fails the run. `orcarouter` is not in the reasoning auto-merge allowlist, so a sync PR that creates reasoning models waits for review.
+- Models absent from the public list are kept (`deleteMissing: false`): it omits some served models, including the routers. Truncated (fewer than 20 rows), duplicate and malformed lists fail before writing.
 
 ## OpenRouter Notes
 
@@ -493,7 +509,7 @@ Chutes is implemented in `packages/core/src/sync/providers/chutes.ts`.
 - Model IDs map directly to TOML paths under `providers/chutes/models`.
 - `reasoning`, `tool_call`, and `structured_output` come from `supported_features`; `temperature` comes from `supported_sampling_parameters`.
 - Reasoning controls (`capabilities.reasoning`) are hand-authored, not derived: the API advertises a `reasoning` capability but no toggle or effort parameter, while the models accept a `chat_template_kwargs` thinking switch (`enable_thinking` for Qwen/Gemma, `thinking` for Kimi/GLM/DeepSeek). The sync leaves the field unset so authored options survive; new reasoners without an entry still default to an empty array.
-- TEE model IDs emit `base_model` references to matching `models/` metadata; checkpoints without a canonical entry (e.g. `Qwen3-235B-A22B-Thinking-2507`, `DeepSeek-V3.2`) are written inline.
+- TEE model IDs emit `base_model` references to matching `models/` metadata; checkpoints without a canonical entry (e.g. `Qwen3-235B-A22B-Thinking-2507`, `DeepSeek-V3.2`) are written inline, unless the existing file hand-authors a `base_model`: then that `base_model` is kept and the file stays factored (host fields only). ID-based resolution still wins when it matches, so this only covers fine-tunes served under their own org, such as `dealignai/...`.
 - `attachment` is derived from non-text `input_modalities`, and all models are `open_weights`.
 - `release_date`/`last_updated` default to the API `created` timestamp but preserve existing hand-authored dates; `knowledge`, `family`, `status`, `interleaved`, and `limit.input` are preserved when present.
 

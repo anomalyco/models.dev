@@ -533,8 +533,9 @@ const MEDIA_HEADERS: Record<MediaType, string> = {
     "# Synced from https://openrouter.ai/api/v1/models?output_modalities=image. Prices are the Images API",
     "# endpoint pricing lines (/api/v1/images/models/{id}/endpoints): per image, per megapixel or per token.",
     "# Resolution and quality tiers are overrides on the first line; a request that omits them is billed at",
-    "# the provider's default tier. No [cost] when a price has no CostV2 form (per-request or font fees,",
-    "# unlisted or per-job pricing).",
+    "# the provider's default tier. Opt-in surcharge lines (style references, moodboards, high thinking) are",
+    "# left out: the plain line prices a request without them. No [cost] when a price has no CostV2 form",
+    "# (per-request or font fees, unlisted or per-job pricing).",
     "# https://openrouter.ai/docs/guides/overview/multimodal/image-generation",
   ].join("\n"),  video: [
     "# Synced from https://openrouter.ai/api/v1/models?output_modalities=video. Prices are the pricing_skus of",
@@ -639,9 +640,18 @@ const PER_JOB_IMAGE_PRICING = new Set(["sourceful"]);
 
 // Pricing variants that aren't a resolution or quality tier. Seedream 5.0 Pro lists a plain line and
 // `high_resolution`: a 1K request was billed the plain $0.045 and a 2K request $0.09 (2026-10-20).
+// Seedream 5.5 lists the same pair: 1K and 1.5K requests were billed the plain $0.02 and a 2K request
+// $0.035 (2026-11-30).
 const IMAGE_VARIANT_CONDITIONS: Record<string, Record<string, Record<string, unknown>>> = {
   "bytedance-seed/seedream-5-0-pro": { high_resolution: { resolution: { equals: "2K" } } },
+  "bytedance-seed/seedream-5-5": { high_resolution: { resolution: { equals: "2K" } } },
 };
+
+// Variants that price an opt-in request option on top of the plain line: Krea's style references and
+// moodboards (passthrough `image_style_references` / `moodboards`) and K3 Edit's high-thinking fee.
+// They have no CostV2 condition, so they are left out and the plain line stays the price of a request
+// without them. https://openrouter.ai/krea/krea-2-medium, https://openrouter.ai/krea/k3-edit
+const IMAGE_SURCHARGE_VARIANTS = new Set(["style_references", "moodboards", "high_thinking_surcharge"]);
 
 const IMAGE_BILLABLES: Record<string, ["text" | "image", "input" | "output"]> = {
   input_text: ["text", "input"],
@@ -693,7 +703,10 @@ export function imageCost(model: OpenRouterModel) {
   if (endpoints.some((endpoint) => JSON.stringify(endpoint.pricing) !== JSON.stringify(lines))) return undefined;
 
   const groups = new Map<string, typeof lines>();
-  for (const line of lines) groups.set(line.billable, [...(groups.get(line.billable) ?? []), line]);
+  for (const line of lines) {
+    if (line.variant !== undefined && IMAGE_SURCHARGE_VARIANTS.has(line.variant)) continue;
+    groups.set(line.billable, [...(groups.get(line.billable) ?? []), line]);
+  }
   const cost: Record<string, Record<string, unknown>> = {};
   for (const billable of Object.keys(IMAGE_BILLABLES)) {
     const group = groups.get(billable);

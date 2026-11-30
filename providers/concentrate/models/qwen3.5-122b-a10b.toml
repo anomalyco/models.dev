@@ -11,10 +11,10 @@ structured_output = true
 reasoning = { supported = true, toggle = true }
 
 [cost.text.input]
-price = 0.4
+price = 0.29
 
 [cost.text.output]
-price = 3.2
+price = 2.4
 
 [cost.web_search]
 price = 0.573411
