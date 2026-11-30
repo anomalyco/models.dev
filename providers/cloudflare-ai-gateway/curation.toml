@@ -31,6 +31,12 @@
 # Proxied catalog ids with no lab file under models/, not reachable via unified billing
 # (BYOK-only), or failing on every request.
 skip = [
+  # Grok 4.20 Multi-Agent has a lab file now (https://github.com/anomalyco/models.dev/pull/14290), but Cloudflare lists
+  # Responses as its only request format (https://developers.cloudflare.com/ai/models/xai/grok-4.20-multi-agent-0309/)
+  # and xAI rejects Chat Completions for multi-agent models. gatewayApis always puts a default [api.chat-completions]
+  # table first for non-native models, so a synced file would default to a route the model refuses. Kept skipped until
+  # the sync can list a Responses-only model with [api.responses] first.
+  "xai/grok-4.20-multi-agent-0309",
   # Inkling has a lab file, but both ids are BYOK-only: unified billing returns code 2047
   # on /ai/v1/chat/completions and /ai/v1/messages (verified live 2026-10-16).
   "thinkingmachines/inkling-256k",
@@ -491,21 +497,6 @@ reasoning_options = [{ type = "effort", values = ["low", "medium", "high"] }]
 structured_output = true
 note = ["Always reasons; no caller control: reasoning_effort low|high is rejected by xAI on POST /ai/v1/chat/completions (live 2026-10-19)."]
 reasoning_options = []
-
-# Grok 4.20 Multi-Agent was skipped for lack of a lab file; models/xai/grok-4.20-multi-agent-0309.toml was added in
-# https://github.com/anomalyco/models.dev/pull/14290. Cloudflare's page lists Responses as its only request format and
-# $2 input / $6 output / $0.20 cached per 1M (https://developers.cloudflare.com/ai/models/xai/grok-4.20-multi-agent-0309/);
-# prices come from the catalog. Effort and structured_output follow xAI's own API
-# (providers/xai/models/grok-4.20-multi-agent-0309.toml: reasoning.effort low|medium|high|xhigh). Not checked live
-# (no working gateway credentials).
-[models."xai/grok-4.20-multi-agent-0309"]
-structured_output = true
-note = [
-  "Route: REST API POST /ai/v1/responses only (Cloudflare lists Responses as the request format; xAI rejects Chat Completions for multi-agent models).",
-  "Effort: reasoning.effort = low|medium|high|xhigh, as on xAI's own API; not checked live.",
-  "Sources: https://developers.cloudflare.com/ai/models/xai/grok-4.20-multi-agent-0309/ ; https://docs.x.ai/developers/models/grok-4.20-multi-agent-0309",
-]
-reasoning_options = [{ type = "effort", values = ["low", "medium", "high", "xhigh"] }]
 
 # Kimi K3 on the REST chat-completions route. Live 2026-10-19: reasoning_effort = none (and
 # thinking.type = disabled) returns no reasoning (76 completion tokens vs 457 by default), and

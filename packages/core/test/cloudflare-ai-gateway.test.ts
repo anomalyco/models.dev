@@ -859,7 +859,7 @@ test("opens missing-model issues for unmapped catalog models but not curated ski
       { model_id: "openai/gpt-4.1", task: "Text Generation", provider_details: providerDetails({ input_tokens: 2, output_tokens: 8 }) },
       { model_id: "example/unmapped-chat", task: "Text Generation", provider_details: providerDetails({ input_tokens: 1, output_tokens: 2 }) },
       { model_id: "example/unmapped-voice", task: "Text-to-Speech", provider_details: providerDetails({ input_characters: 0.0001 }) },
-      { model_id: "thinkingmachines/inkling", task: "Text Generation", provider_details: providerDetails({ input_tokens: 2, output_tokens: 6 }) },
+      { model_id: "xai/grok-4.20-multi-agent-0309", task: "Text Generation", provider_details: providerDetails({ input_tokens: 2, output_tokens: 6 }) },
     ])));
   };
   const dir = await mkdtemp(path.join(import.meta.dirname, "../../../providers/.gateway-missing-"));
