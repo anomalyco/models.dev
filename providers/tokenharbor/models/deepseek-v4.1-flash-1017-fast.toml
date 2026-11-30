@@ -10,12 +10,18 @@
 # Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
 # price on the model page); no per-host minimum or TTL is published, so none is
 # claimed.
+# top_k: false. top_k is not documented or validated on Token Harbor's chat-completions
+# surface, which checks only temperature and top_p
+# (https://tokenharbor.ai/docs/api/rate-limits); the first-party DeepSeek baseline
+# documents no top_k and sets top_k = false
+# (providers/deepseek/models/deepseek-v4-flash.toml:16,52).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 name = "DeepSeek V4.1 Flash 1017 Fast"
 
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+top_k = false
 cache = { implicit = true }
 
 [limit]

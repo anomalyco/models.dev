@@ -14,11 +14,17 @@
 # The host page prints 128,000 for every id, the same number on all 91 pages and
 # equal to this id's whole context window, so it is a host-wide request cap rather
 # than per-model data; the documented 64K maximum wins.
+# top_k: false. top_k is not documented or validated on Token Harbor's chat-completions
+# surface, which checks only temperature and top_p
+# (https://tokenharbor.ai/docs/api/rate-limits); the first-party DeepSeek baseline
+# documents no top_k and sets top_k = false
+# (providers/deepseek/models/deepseek-v4-flash.toml:16,52).
 schema = 2
 base_model = "deepseek/deepseek-r1-0528"
 
 [capabilities]
 reasoning = { supported = true }
+top_k = false
 cache = { implicit = true }
 
 [limit]

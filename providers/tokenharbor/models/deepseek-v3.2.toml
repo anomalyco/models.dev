@@ -13,11 +13,17 @@
 # Output: the host page prints 128,000, above the lab maximum for this model, so no
 # override is set and the cap resolves from the lab entry
 # (models/deepseek/deepseek-v3.2.toml: 64,000).
+# top_k: false. top_k is not documented or validated on Token Harbor's chat-completions
+# surface, which checks only temperature and top_p
+# (https://tokenharbor.ai/docs/api/rate-limits); the first-party DeepSeek baseline
+# documents no top_k and sets top_k = false
+# (providers/deepseek/models/deepseek-v4-flash.toml:16,52).
 schema = 2
 base_model = "deepseek/deepseek-v3.2"
 
 [capabilities]
 reasoning = { supported = true, toggle = true }
+top_k = false
 cache = false
 
 [cost.text.input]
