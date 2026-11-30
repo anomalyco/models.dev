@@ -19,6 +19,11 @@
 # Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
 # price on the model page); no per-host minimum or TTL is published, so none is
 # claimed.
+# top_k: false. Token Harbor's Chat Completions surface documents and validates only
+# temperature and top_p (https://tokenharbor.ai/docs/api/rate-limits); the first-party Moonshot
+# entry for this model records top_k as ignored and sets false
+# (providers/moonshotai/models/kimi-k2.6.toml), as does the Token Harbor sibling
+# providers/tokenharbor/models/glm-5.3-flashx.toml.
 schema = 2
 base_model = "moonshotai/kimi-k2.6"
 
@@ -28,6 +33,7 @@ output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, toggle = true }
+top_k = false
 cache = { implicit = true }
 
 [limit]
