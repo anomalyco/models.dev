@@ -9,6 +9,8 @@
 # control; that binary toggle and wire path are copied here.
 # Token Harbor lists text and vision input (model page, 2026-11-28), so the lab's
 # video modalities are dropped here.
+# Context: the Token Harbor page prints 262,000 (likely a rounded 262,144); the
+# lab and sibling host value 262,144 is used.
 # Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
 # price on the model page); no per-host minimum or TTL is published, so none is
 # claimed.
@@ -24,7 +26,6 @@ reasoning = { supported = true, toggle = true }
 cache = { implicit = true }
 
 [limit]
-context = 262000
 output = 128_000
 
 [cost.text.input]

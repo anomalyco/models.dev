@@ -6,11 +6,12 @@
 # default_effort and can_disable are all null, and no host doc or response reasoning
 # content supports it, so the badge conflict is recorded instead of flipping the lab
 # fact.
-# Context: kept at the lab's 262,144 (models/mistral/mistral-large-2512.toml). The
-# host page and catalog both print 524,288, double the lab window and above the
-# other hosts' 256K-class entries, with no substantive source for a larger
-# deployment, so the conflict is recorded and the lab limit is inherited. Output
-# stays at the host's documented 128,000.
+# Context: kept at the lab's 262,144 (models/mistral/mistral-large-2512.toml).
+# The host page and catalog both print 524,288, but official Mistral docs
+# (https://docs.mistral.ai/models/mistral-large-3-25-12) and the first-party
+# 256K-class entry (providers/mistral/models/mistral-large-2512.toml) support
+# 262,144, so the larger figure is a host overstatement; the lab limit is
+# inherited. Output stays at the host's documented 128,000.
 # Cache: not supported on this id (page "Cache hit: Not supported"; catalog
 # supports_prompt_cache = false).
 # Modalities: text-only per the host page, so the lab's image input is dropped.

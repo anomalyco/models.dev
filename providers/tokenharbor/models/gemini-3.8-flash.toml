@@ -26,7 +26,6 @@ cache = { implicit = { min_tokens = 4_096 } }
 
 [limit]
 context = 1000000
-output = 65_536
 
 [cost.text.input]
 price = 0.75

@@ -1,6 +1,8 @@
 # Pricing, context, output and cache:
 # https://tokenharbor.ai/models/ling-3.1-flash-1019 (accessed 2026-11-28)
 # Toggle: reasoning.enabled = true|false
+# Wire path caveat: reasoning.enabled follows OpenRouter/Vercel peer conventions;
+# Token Harbor's own request docs do not document it.
 # The catalog's efforts and can_disable are null for this id, which Token Harbor
 # documents as unknown, not "unsupported" (https://tokenharbor.ai/docs/api/models).
 # The Ling-3.1-flash-1019 model card documents reasoning on/off

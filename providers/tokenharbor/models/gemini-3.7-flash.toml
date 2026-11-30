@@ -24,9 +24,6 @@ output = ["text"]
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
 cache = { implicit = { min_tokens = 4_096 } }
 
-[limit]
-output = 65_536
-
 [cost.text.input]
 price = 0.75
 cache = { read = 0.075 }
