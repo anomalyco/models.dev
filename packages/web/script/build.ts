@@ -8,7 +8,9 @@ import {
   MODEL_TYPES,
   optInSets,
   optInSuffix,
+  PREBUILT_TYPE_SETS,
   providerView,
+  typeSetSuffix,
   type ModelTypeFilter,
 } from "@models.dev/core";
 import fs from "fs/promises";
@@ -110,6 +112,17 @@ for (const [suffix, filter] of variants) {
           filter === "default" ? "all" : filter,
         ),
       ),
+    );
+  }
+}
+
+// Stopgap prebuilt v2 files for the multi-type queries opencode clients send.
+for (const types of PREBUILT_TYPE_SETS) {
+  const filtered = filterProvidersByModelType(providersV2, [...types]);
+  for (const included of optInSets()) {
+    await Bun.write(
+      `./dist/_experimental_v2.0_api${optInSuffix(included)}${typeSetSuffix(types)}.json`,
+      JSON.stringify(providerView(filtered, included)),
     );
   }
 }
