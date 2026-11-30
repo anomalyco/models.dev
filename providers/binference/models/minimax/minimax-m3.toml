@@ -11,9 +11,6 @@ base_model = "minimax/MiniMax-M3"
 [capabilities]
 reasoning = { supported = true, toggle = true }
 
-[limit]
-output = 512_000
-
 [api.chat-completions]
 
 [api.responses]

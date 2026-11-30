@@ -12,6 +12,7 @@ output = ["text"]
 
 [capabilities]
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 output = 209_715

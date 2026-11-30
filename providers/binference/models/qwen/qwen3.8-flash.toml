@@ -12,6 +12,7 @@ base_model = "alibaba/qwen3.8-flash"
 [capabilities]
 reasoning = { supported = true, toggle = true, budget = {} }
 structured_output = true
+cache = { implicit = true }
 
 [api.chat-completions]
 capabilities = { system_updates = true }
