@@ -409,11 +409,11 @@ export function buildVercelModel(
   const family = existing?.family === "o" && inferredFamily !== "o"
     ? inferredFamily
     : (existing?.family ?? inferredFamily);
-  // A stored false only turns true when the catalog also lists reasoning controls, so a
-  // tagged model with none keeps its false until someone researches its controls.
+  // A stored false only turns true when the catalog also lists reasoning controls we can
+  // publish, so a tagged model without them keeps its false until someone researches its controls.
   const reasoning = catalogFlag(
     existing?.reasoning,
-    tags.has("reasoning") && (existing?.reasoning !== false || (model.reasoning_options?.length ?? 0) > 0),
+    tags.has("reasoning") && (existing?.reasoning !== false || catalogReasoningOptions(model) !== undefined),
   );
 
   const synced: SyncedFullModel = {
@@ -507,13 +507,19 @@ function vercelReasoningOptions(
   if (model.reasoning_options === undefined) return authored;
   if (model.reasoning_options.length === 0) return [];
 
-  const parsed = model.reasoning_options.map((option) => ReasoningOption.safeParse(option));
-  if (parsed.some((result) => !result.success)) return authored;
-  const options = parsed.flatMap((result) => result.success ? [result.data] : []);
+  const options = catalogReasoningOptions(model);
+  if (options === undefined) return authored;
   // An effort of "none" already disables reasoning; don't duplicate the off
   // control with the catalog's separate toggle.
   const effortHasNone = options.some((option) => option.type === "effort" && option.values.includes("none"));
   return effortHasNone ? options.filter((option) => option.type !== "toggle") : options;
+}
+
+// The catalog's reasoning controls, when it lists some and every one fits the schema.
+function catalogReasoningOptions(model: VercelModel) {
+  const parsed = (model.reasoning_options ?? []).map((option) => ReasoningOption.safeParse(option));
+  if (parsed.length === 0 || parsed.some((result) => !result.success)) return undefined;
+  return parsed.flatMap((result) => result.success ? [result.data] : []);
 }
 
 function resolveVercelBaseModel(modelID: string) {

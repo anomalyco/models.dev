@@ -7252,6 +7252,8 @@ test("Vercel catalog tags turn a file's stale tools and reasoning false into tru
   expect(buildVercelModel(untagged, stale)).toMatchObject({ tool_call: false, reasoning: false });
   // Tagged reasoning without catalog controls (as on Gemma 4 31B IT) keeps a stored false.
   expect(buildVercelModel({ ...model!, reasoning_options: undefined }, stale)).toMatchObject({ reasoning: false });
+  // So do controls the schema can't take (Mercury 3's "instant" effort).
+  expect(buildVercelModel({ ...model!, reasoning_options: [{ type: "effort", values: ["instant", "low"] }] }, stale)).toMatchObject({ reasoning: false });
 
   const kept = buildVercelModel(untagged, { ...stale, tool_call: true, reasoning: true });
   expect(kept.tool_call).toBeUndefined();
