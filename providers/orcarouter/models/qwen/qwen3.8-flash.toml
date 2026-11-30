@@ -1,6 +1,6 @@
 # Toggle: enable_thinking; effort: reasoning_effort; budget: thinking_budget
 # Controls follow Alibaba's API for this model and the host's qwen3.8-max entry.
-# Prices: https://api.orcarouter.ai/api/pricing and https://api.orcarouter.ai/v1/models (accessed 2026-11-30).
+# Prices: https://api.orcarouter.ai/api/pricing and https://api.orcarouter.ai/api/v1/models (accessed 2026-11-30).
 schema = 2
 base_model = "alibaba/qwen3.8-flash"
 
