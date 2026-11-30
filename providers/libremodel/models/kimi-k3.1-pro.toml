@@ -4,9 +4,11 @@
 #   (https://libremodel.net/docs/en/prompt-caching).
 # Effort: reasoning_effort = low|high|max, default high; always thinks, no off switch
 #   (https://libremodel.net/docs/en/reasoning). Responses: reasoning.effort; Messages: output_config.effort.
-# Tools: tool_choice none|auto|required|function
-#   (https://libremodel.net/docs/en/anthropic-and-responses).
-# Input: text and images only (base64 data URLs); video is not accepted.
+# Verified on this host on 2026-11-30 with live requests, with thinking on:
+# - tool_choice: auto, none, required and a named tool are all honored on Chat Completions,
+#   Responses and Messages (none suppresses the call; required and a named tool force it).
+# - Images (base64 data URLs): JPEG, PNG, GIF and WebP are read. BMP, HEIC and HEIF are accepted
+#   but not decoded (the model reports it can't see them), so they are left out. No video input.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
