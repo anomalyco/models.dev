@@ -4,6 +4,7 @@
 # that Cloudflare AI Gateway (no-markup passthrough of the xAI catalog where it carries the model), OpenRouter and Vercel publish for this model.
 # Input image (image-to-video) fee: as published by OpenRouter for this model (xAI's pricing page does not list it).
 # GET https://api.x.ai/v1/video-generation-models (queried 2026-11-12) returns no pricing fields, so the passthrough sourcing above stands.
+# Input video (video editing/extension) fee: $0.01 / sec, https://docs.x.ai/developers/pricing (Image & Video API, accessed 2026-11-29).
 schema = 2
 type = "video"
 name = "Grok Imagine Video"
@@ -37,6 +38,10 @@ price = 0.05
 [[cost.video.output.overrides]]
 when = { resolution = { equals = "720p" } }
 price = 0.07
+
+[cost.video.input]
+unit = "second"
+price = 0.01
 
 [cost.image.input]
 unit = "image"

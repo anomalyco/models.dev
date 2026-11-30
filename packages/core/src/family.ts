@@ -417,7 +417,10 @@ export const ModelFamilyValues = [
   "seedance-mini",
   "seedance-flash",
   "seed-oss",
+  "ui-tars",
   "seed-pro",
+  "seed-translation",
+  "seed-embedding",
 
   // Ray
   "ray",
@@ -513,6 +516,7 @@ export const ModelFamilyValues = [
 
   // TNG Tech
   "tngtech",
+  "chimera",
 
   // TopazLabs
   "topazlabs",
@@ -744,6 +748,7 @@ export const ModelFamilyValues = [
   "minilm",
   "mistral-moderation",
   "mistral-ocr",
+  "moondream",
   "morph-fast",
   "morph-large",
   "morph-reflex",

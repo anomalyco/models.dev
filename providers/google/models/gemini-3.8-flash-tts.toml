@@ -4,6 +4,7 @@
 # - https://ai.google.dev/gemini-api/docs/flex-inference
 # - Text input $0.50 and audio output $9 through 2026-12-31, doubling from 2027-01-01.
 # - Priority is 1.8x and Flex 0.5x Standard.
+# - No text output price: the model outputs audio only and the pricing page lists audio output only (accessed 2026-11-29).
 # Interactions API: https://ai.google.dev/gemini-api/docs/interactions-overview (confirmed live 2026-10-22). OpenCode's google/interactions reads text output only.
 schema = 2
 v2_only = true
@@ -22,9 +23,6 @@ sdk = { opencodeai = "none" }
 
 [cost.text.input]
 price = 0.5
-
-[cost.text.output]
-price = 9
 
 [cost.audio.output]
 price = 9
