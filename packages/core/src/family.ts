@@ -576,6 +576,12 @@ export const ModelFamilyValues = [
   "bison",
   "groundhog",
 
+  // OVH
+  "olala",
+
+  // RadixArk
+  "daisyrose",
+
   // Free variants: the base family plus "-free"
   "beam-free",
   "deepseek-flash-free",
