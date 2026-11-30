@@ -1,0 +1,25 @@
+# Sources (accessed 2026-11-30):
+# - Model card, limits (1M context, 999,990 max output), GLM-5.3 base: https://docs.abliteration.ai/models
+# - Launch announcement: https://abliteration.ai/blog/introducing-abliterated-model-large-v2
+# - Sampling: temperature, top_p and top_k are listed in the maker's model list supported parameters.
+schema = 2
+name = "Abliterated Model Large V2"
+description = "GLM-5.3 model abliterated and finetuned for cyber, ML red teaming, and agent testing"
+open_weights = false
+release_date = "2026-08-29"
+last_updated = "2026-08-31"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 1_000_000
+output = 999_990

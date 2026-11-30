@@ -1,16 +1,16 @@
-# bInference forwards each request unchanged to the host serving this model id, so tools,
-# reasoning controls, APIs and cache follow that model's relay entries.
-# Prices: GET https://binference.io/api/v1/models (2026-11-30), 80% of the upstream price.
-# Toggle: reasoning.enabled = true|false
+# bInference relays this model: each request is forwarded as sent to the host serving it.
+# Reasoning levels: reasoning.effort, as GET https://binference.io/api/v1/models lists them
+# (reasoning.supported_efforts, 2026-11-30). Off is effort=none, so there is no toggle.
+# Chat Completions returns reasoning in message.reasoning and honors max_completion_tokens
+# (checked live 2026-11-30), so no compatibility fields are set.
+# Limits and prices: GET https://binference.io/api/v1/models (2026-11-30). Cache prices are what bInference
+# bills for cached tokens on this model.
 schema = 2
 base_model = "anthropic/claude-haiku-5-5"
 
 [capabilities]
-tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
 structured_output = true
-system_updates = true
-effort_updates = true
 cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, min_tokens = 512 } }
 
 [api.chat-completions]
@@ -20,7 +20,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
-capabilities = { tools = { updates = ["remove"] } }
+capabilities = { system_updates = true, effort_updates = true, tools = { updates = ["add", "remove", "replace"] } }
 
 [cost.text.input]
 price = 0.08

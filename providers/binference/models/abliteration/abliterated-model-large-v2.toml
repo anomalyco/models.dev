@@ -1,28 +1,18 @@
-# Served from the maker's own API (https://docs.abliteration.ai/models). No lab file exists for
-# this model; other hosts (abliteration-ai, venice) define it in full the same way.
-# Always reasons: reasoning.effort = low | high | max, default max (https://docs.abliteration.ai/capabilities/thinking).
-# Output is capped at 131,072 tokens when the request sets none.
-# Limits and prices: GET https://binference.io/api/v1/models (2026-11-30).
+# Served from the maker's own API (https://docs.abliteration.ai/models). Always reasons:
+# reasoning.effort = low | high | max, default max (https://docs.abliteration.ai/capabilities/thinking;
+# "none" runs at low, so there is no toggle). Output is capped at 131,072 tokens when the request
+# sets none. Chat Completions returns reasoning in message.reasoning (checked live 2026-11-30).
+# Prices: GET https://binference.io/api/v1/models (2026-11-30); the cache read price is the maker's at
+# the same rate as input.
 schema = 2
-name = "Abliterated Model Large V2"
-description = "GLM-5.3 model abliterated and finetuned for cyber, ML red teaming, and agent testing"
-open_weights = false
-release_date = "2026-08-29"
-last_updated = "2026-08-31"
-
-[modalities]
-input = ["text"]
-output = ["text"]
+base_model = "abliteration-ai/abliterated-model-large-v2"
 
 [capabilities]
-tools = { supported = true }
 reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
-temperature = true
-top_p = true
-top_k = false
+structured_output = true
+cache = { implicit = true }
 
 [limit]
-context = 1_000_000
 output = 131_072
 
 [api.chat-completions]
@@ -35,6 +25,7 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthro
 
 [cost.text.input]
 price = 2.4
+cache = { read = 0.24 }
 
 [cost.text.output]
 price = 4
