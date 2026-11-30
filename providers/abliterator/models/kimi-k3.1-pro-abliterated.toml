@@ -18,9 +18,8 @@
 # - A named function in tool_choice needs reasoning_effort = none: https://abliterator.ai/docs/tool-calling
 # - Caching is automatic, with no cache-write charge: https://abliterator.ai/docs/prompt-caching
 # - Streams end with a usage chunk: https://abliterator.ai/docs/streaming
-# - structured_output is not set. Abliterator forwards response_format, but the Logits API it
-#   runs on lists response_format as passed through, not qualified, for this model
-#   (https://logits.com/docs), as in providers/logits/models/moonshotai/kimi-k3.1-pro.toml.
+# - structured_output is not set. Abliterator forwards response_format, but schema adherence
+#   has not been tested on this model yet, so the capability is left out.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 name = "Kimi K3.1 Pro Abliterated"

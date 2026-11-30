@@ -13,11 +13,10 @@
 #   output_config.effort on /v1/messages. none turns reasoning off, minimal is the same as low,
 #   xhigh is the same as high. Default high. Reasoning is returned in reasoning_content.
 #   medium is its own level on this host (the docs list it as "Medium"), unlike DeepSeek's
-#   own API. Abliterator runs on the Logits API, whose engine sends medium as effort 60 and
-#   high as 75 (see providers/logits/models/deepseek/deepseek-v4.1-flash.toml).
+#   own API.
 # - Caching is automatic, with no cache-write charge: https://abliterator.ai/docs/prompt-caching
-# - response_format json_object and json_schema: https://abliterator.ai/docs/structured-outputs;
-#   https://logits.com/docs lists strict json_schema as supported for this model.
+# - response_format json_object and json_schema, constrained by the serving engine:
+#   https://abliterator.ai/docs/structured-outputs
 # - Streams end with a usage chunk: https://abliterator.ai/docs/streaming
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
