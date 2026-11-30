@@ -1,0 +1,19 @@
+# Pricing: https://www.modellix.ai/portal/v1/llm-model-pricing
+# Latest alias of anthropic/claude-sonnet-5.5.
+schema = 2
+base_model = "anthropic/claude-sonnet-5-5"
+name = "Claude Sonnet Latest"
+
+[capabilities]
+cache = { explicit = true }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.8
+cache = { read = 0.09, write = 2.25 }
+
+[cost.text.output]
+price = 9

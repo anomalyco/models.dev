@@ -1,0 +1,20 @@
+# Pricing: https://www.modellix.ai/portal/v1/llm-model-pricing
+# Toggle: enable_thinking = true|false
+# Budget: thinking_budget (min 0, max 262144); do not send with reasoning_effort
+# https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions
+schema = 2
+base_model = "alibaba/qwen3.8-max"
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"], budget = { min = 0, max = 262144 } }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.25, write = 2.5 }
+
+[cost.text.output]
+price = 6

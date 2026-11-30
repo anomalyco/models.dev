@@ -1,0 +1,18 @@
+# Pricing: https://www.modellix.ai/portal/v1/llm-model-pricing
+# At high effort, Modellix Chat Completions returned a nonempty string in choices[0].message.reasoning_content (2026-11-30).
+schema = 2
+base_model = "google/gemini-4-carbon"
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.1, write = 0 }
+
+[cost.text.output]
+price = 10

@@ -1,0 +1,24 @@
+# Pricing: https://www.modellix.ai/portal/v1/llm-model-pricing
+# The display name follows the Modellix catalog. The lab reference follows DeepSeek's own entry for its legacy Vision Exp ID.
+# https://github.com/anomalyco/models.dev/blob/dev/providers/deepseek/models/deepseek-v4-flash-vision-exp.toml
+# Effort: reasoning_effort = none|low|high|max (default high).
+# On Modellix Chat Completions (2026-11-27), thinking.type="disabled" still returned 18 reasoning tokens.
+# The same prompt with reasoning_effort="none" returned zero reasoning tokens and no reasoning content.
+# https://api-docs.deepseek.com/guides/thinking_mode/
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+name = "Deepseek V4 Flash Vision"
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"], default = { type = "effort", value = "high" } }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.44
+cache = { read = 0.014, write = 0 }
+
+[cost.text.output]
+price = 1.32

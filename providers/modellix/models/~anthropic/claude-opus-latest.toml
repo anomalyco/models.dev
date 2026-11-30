@@ -1,0 +1,20 @@
+# Pricing: https://www.modellix.ai/portal/v1/llm-model-pricing
+# The current Opus 5.5 target lists cached_write.price = 22500, or $2.25 per million cache-write tokens.
+# Latest alias of anthropic/claude-opus-5.5.
+schema = 2
+base_model = "anthropic/claude-opus-5-5"
+name = "Claude Opus Latest"
+
+[capabilities]
+cache = { explicit = true }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 3.6
+cache = { read = 0.18, write = 2.25 }
+
+[cost.text.output]
+price = 18
