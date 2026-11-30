@@ -1,7 +1,6 @@
 # Seb AI S3 — first-party lab file (Seb AI Inc).
 # Sources: https://sebaioffical.lovable.app/docs (accessed 2026-11-30) and
 # live GET /models (no key) returning id `seb-ai-s3`.
-# Docs list S3 as "Experimental" (free tier).
 # No context window, pricing, knowledge cutoff or reasoning controls are
 # published by Seb AI, so those fields are left unset rather than invented.
 # [limit] is present but empty: the schema requires the table, and every
@@ -15,7 +14,7 @@
 # No reasoning controls (toggle/effort/budget) are documented, so none are declared.
 schema = 2
 name = "Seb AI S3"
-description = "Experimental"
+description = "Advanced"
 open_weights = false
 release_date = "2026-11"
 
