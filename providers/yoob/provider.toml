@@ -1,0 +1,9 @@
+# OpenAI-compatible speech transcription API: POST https://tts-api.yoob.com/v1/audio/transcriptions
+# Sources:
+# - Documentation and pricing: https://app.yoob.com/public/docs/speech-to-text
+name = "Yoob"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["YOOB_API_KEY"]
+api = "https://tts-api.yoob.com/v1"
+doc = "https://app.yoob.com/public/docs/speech-to-text"

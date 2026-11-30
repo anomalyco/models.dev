@@ -847,6 +847,7 @@ export const ModelFamilyValues = [
   "voyage-rerank-lite",
   "weaver",
   "wizardlm",
+  "yoob-asr",
 ] as const;
 
 export const ModelFamily = z.enum(ModelFamilyValues);

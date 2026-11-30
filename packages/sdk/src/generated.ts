@@ -603,5 +603,6 @@ export type ModelFamily =
   | "whisper"
   | "wizardlm"
   | "yi"
+  | "yoob-asr"
   | "z-image-turbo"
   | "zephyr"
