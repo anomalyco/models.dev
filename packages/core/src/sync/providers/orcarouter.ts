@@ -289,7 +289,7 @@ export const orcarouter = {
         // Audio prices aren't in the catalog.
         input_audio: cost?.input_audio,
         output_audio: cost?.output_audio,
-        // A catalog without tiers leaves the file's.
+        // Context tiers as the catalog lists them; a tier it no longer lists is removed.
         tiers,
       },
       ...(limit === undefined ? {} : { limit }),
