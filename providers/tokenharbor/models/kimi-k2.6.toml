@@ -1,5 +1,5 @@
 # Pricing, context, output and cache:
-# https://tokenharbor.ai/models/kimi-k2.6 (accessed 2026-11-28)
+# https://tokenharbor.ai/models/kimi-k2.6 (accessed 2026-11-28; re-checked 2026-11-30)
 # Toggle: thinking.type = enabled|disabled
 # The catalog's efforts and can_disable are null for this id, which Token Harbor
 # documents as unknown, not "unsupported" (https://tokenharbor.ai/docs/api/models),
@@ -7,11 +7,13 @@
 # (providers/moonshotai/models/kimi-k2.6.toml) models a thinking.type on/off
 # toggle with no graded levels, and same-surface relays expose the same on/off
 # control; that binary toggle and wire path are copied here.
-# Modalities: the host page enumerates "text, vision" as its whole input list
-# (https://tokenharbor.ai/models/kimi-k2.6, accessed 2026-11-30). Against the lab
-# entry (models/moonshotai/kimi-k2.6.toml) this override keeps text plus the jpeg,
-# png, gif, webp and bmp images, and drops image/heic and image/heif as well as all
-# nine video MIME types (video/mp4, mpeg, mov, avi, x-flv, mpg, webm, wmv, 3gpp).
+# Modalities: the host page labels modalities only "text, vision"; that label is
+# image-only and offers no video (https://tokenharbor.ai/models/kimi-k2.6, accessed
+# 2026-11-30), and it does not enumerate image formats, so the lab's full image list
+# (models/moonshotai/kimi-k2.6.toml: jpeg, png, gif, webp, bmp, heic, heif) is
+# retained and only the lab's nine video MIME types are dropped (video/mp4, mpeg,
+# mov, avi, x-flv, mpg, webm, wmv, 3gpp). kimi-k3-fast follows the same rule: its page
+# does not enumerate formats either, so it keeps the lab image list.
 # Context: the Token Harbor page prints 262,000 (likely a rounded 262,144); the
 # lab and sibling host value 262,144 is used.
 # Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
@@ -21,7 +23,7 @@ schema = 2
 base_model = "moonshotai/kimi-k2.6"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp"]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
 output = ["text"]
 
 [capabilities]
