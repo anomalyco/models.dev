@@ -8,15 +8,18 @@
 # none|low|medium|high|xhigh|max). "none" is left out: the catalog reports no
 # disable support for this id.
 # Cache: explicit cache_control (catalog supports_prompt_cache; the model page
-# lists cache-hit and cache-write prices). The 512-token minimum, 5-minute TTL and
-# four-breakpoint limit follow the underlying model's Anthropic host entry
-# (providers/anthropic/models), not a Token Harbor doc.
+# lists cache-hit and cache-write prices). The 1,024-token minimum, 5-minute TTL
+# and four-breakpoint limit follow the underlying model's Anthropic host entry
+# (providers/anthropic/models/claude-opus-4-8.toml) and the same-surface peer
+# (providers/openrouter/models/anthropic/claude-opus-4.8.toml). Token Harbor's
+# ~1,200-token auto-mark is a gateway heuristic, not this minimum
+# (https://tokenharbor.ai/docs/api/prompt-caching).
 schema = 2
 base_model = "anthropic/claude-opus-4-8"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
-cache = { explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
+cache = { explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 1_024 } }
 
 [cost.text.input]
 price = 5

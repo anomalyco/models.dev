@@ -13,6 +13,9 @@
 # host page prints 128,000 for every id, the same number on all 91 pages including
 # DeepSeek R1-0528 (whole context 128K), so it is a host-wide request cap rather
 # than per-model data; the lab's documented maximum wins.
+# Context: the model page lists 1,048,576 tokens, matching the lab entry, so no
+# [limit] override is set (https://tokenharbor.ai/models/gemini-3.7-flash,
+# accessed 2026-11-30).
 schema = 2
 base_model = "google/gemini-3.7-flash"
 
