@@ -7987,6 +7987,41 @@ test("prices OpenRouter image models per image with resolution and quality overr
   });
 });
 
+test("prices OpenRouter image models without their opt-in surcharge variants", () => {
+  // krea/krea-2-medium endpoint pricing (/api/v1/images/models/krea/krea-2-medium/endpoints, 2026-11-30).
+  expect(mediaCost(openRouterImageModel([
+    { billable: "output_image", unit: "image", cost_usd: 0.03 },
+    { billable: "output_image", unit: "image", cost_usd: 0.035, variant: "style_references" },
+    { billable: "output_image", unit: "image", cost_usd: 0.04, variant: "moodboards" },
+  ], { id: "krea/krea-2-medium" }), "image")).toEqual({
+    image: { output: { unit: "image", price: 0.03 } },
+  });
+  // krea/k3-edit: resolution tiers stay overrides; the per-request high-thinking fee is left out.
+  expect(mediaCost(openRouterImageModel([
+    { billable: "output_image", unit: "image", cost_usd: 0.03 },
+    { billable: "output_image", unit: "image", cost_usd: 0.06, variant: "2k" },
+    { billable: "input_image", unit: "image", cost_usd: 0.02 },
+    { billable: "input_image", unit: "image", cost_usd: 0.07, variant: "2k" },
+    { billable: "output_image", unit: "request", cost_usd: 0.02, variant: "high_thinking_surcharge" },
+  ], { id: "krea/k3-edit" }), "image")).toEqual({
+    image: {
+      input: { unit: "image", price: 0.02, overrides: [{ when: { resolution: { equals: "2K" } }, price: 0.07 }] },
+      output: { unit: "image", price: 0.03, overrides: [{ when: { resolution: { equals: "2K" } }, price: 0.06 }] },
+    },
+  });
+  // bytedance-seed/seedream-5-5: high_resolution is the 2K tier (billed live 2026-11-30).
+  expect(mediaCost(openRouterImageModel([
+    { billable: "output_image", unit: "image", cost_usd: 0.02 },
+    { billable: "output_image", unit: "image", cost_usd: 0.035, variant: "high_resolution" },
+    { billable: "input_image", unit: "image", cost_usd: 0.008 },
+  ], { id: "bytedance-seed/seedream-5-5" }), "image")).toEqual({
+    image: {
+      input: { unit: "image", price: 0.008 },
+      output: { unit: "image", price: 0.02, overrides: [{ when: { resolution: { equals: "2K" } }, price: 0.035 }] },
+    },
+  });
+});
+
 test("prices OpenRouter image models per megapixel and per token", () => {
   expect(mediaCost(openRouterImageModel([
     { billable: "input_image", unit: "megapixel", cost_usd: 0.06 },
