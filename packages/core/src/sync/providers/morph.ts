@@ -21,16 +21,26 @@ const Price = z.object({
   cost_usd: z.string(),
 }).passthrough();
 
+const TextInput = z.object({
+  type: z.literal("text"),
+  supported_inputs: z.object({
+    max_context_length: z.object({ value: z.number().int().positive() }).passthrough(),
+  }).passthrough().optional(),
+  pricing: z.array(Price).optional(),
+}).passthrough();
+
+// Context length is a text limit: audio inputs (morph-transcribe) state
+// max_duration_seconds and max_content_size_bytes instead.
+const MediaInput = z.object({
+  type: z.string().refine((type) => type !== "text"),
+  supported_inputs: z.record(z.unknown()).optional(),
+  pricing: z.array(Price).optional(),
+}).passthrough();
+
 export const MorphModel = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
-  input_modalities: z.array(z.object({
-    type: z.string(),
-    supported_inputs: z.object({
-      max_context_length: z.object({ value: z.number().int().positive() }).passthrough(),
-    }).passthrough().optional(),
-    pricing: z.array(Price).optional(),
-  }).passthrough()),
+  input_modalities: z.array(z.union([TextInput, MediaInput])),
   output_modalities: z.array(z.object({
     type: z.string(),
     max_length: z.object({ value: z.number().int().positive() }).passthrough().optional(),
@@ -97,7 +107,7 @@ export async function fetchMorphModels(fetcher: typeof fetch = fetch) {
 // (reflex) outputs `decisions` with no completion price or output limit: it
 // generates nothing, so output stays free and its limit stays as authored.
 export function buildMorphModel(model: MorphModel, existing: ExistingModel): SyncedModel {
-  const text = model.input_modalities.find((modality) => modality.type === "text");
+  const text = model.input_modalities.find((modality): modality is z.infer<typeof TextInput> => modality.type === "text");
   const decisions = model.output_modalities.some((modality) => modality.type === "decisions");
   const output = model.output_modalities.find((modality) => modality.type === "text");
   const input = perMillion(text?.pricing, "prompt");
