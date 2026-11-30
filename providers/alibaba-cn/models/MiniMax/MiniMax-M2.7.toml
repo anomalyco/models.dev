@@ -6,6 +6,8 @@
 # - API guide: https://help.aliyun.com/zh/model-studio/minimax-api-by-minimax (implicit cache, automatic; hits billed at 20% of
 #   input; 512-token minimum for M3, M2.7 and M2.5).
 # Reasoning: thinking only with no caller control (price list: 仅思考模式; the guide documents thinking.type and reasoning_effort only for M3.1-Flash and M3).
+# reasoning_field: the guide's quick-start calls MiniMax/MiniMax-M2.7 and its sample response returns thinking in
+#   reasoning_content ("reasoning_content": "用户用中文问…"; usage.completion_tokens_details.reasoning_tokens).
 # Sampling: temperature 1.0 and top_p 0.9 are fixed. The guide's parameter-defaults table says "当前不支持修改以下参数"
 #   (these parameters can't currently be changed) and lists MiniMax/MiniMax-M2.7 at temperature 1.0, top_p 0.9.
 # Cache write: none. The model page lists only input, output and cache-hit prices, and the guide documents implicit caching only.
@@ -27,7 +29,7 @@ stream_usage = true
 cache = { implicit = { min_tokens = 512 } }
 
 [api.chat-completions]
-compatibility = { max_tokens_field = "max_tokens" }
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
 
 [cost.text.input]
 price = 0.31513
