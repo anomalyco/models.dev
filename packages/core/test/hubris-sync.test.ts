@@ -264,7 +264,7 @@ test("sync keeps hand-verified facts, updates prices, keeps skipped rows and rem
   }
 });
 
-test("a model with no output limit anywhere takes its context as output, as the OpenRouter sync does", () => {
+test("a model with no output limit anywhere takes its context as output, as other aggregator syncs do", () => {
   const out = translate(model({
     id: "sakana/fugu-ultra",
     owned_by: "sakana",
@@ -300,5 +300,47 @@ test("image and audio output models keep the lab's exact MIME types on both side
       const output = (out!.v2Set["modalities.output"] ?? (out!.model.modalities as { output?: string[] }).output ?? []) as string[];
       expect(output.some((v) => v !== "text")).toBe(true);
     }
+  }
+});
+
+async function sonnetCatalog() {
+  const root = await mkdtemp(path.join(tmpdir(), "models-dev-hubris-sync-"));
+  const modelsDir = path.join(root, "providers/hubris/models");
+  await mkdir(path.join(modelsDir, "anthropic"), { recursive: true });
+  await copyFile(
+    path.join(REPO, "providers/hubris/models/anthropic/claude-sonnet-5.5.toml"),
+    path.join(modelsDir, "anthropic/claude-sonnet-5.5.toml"),
+  );
+  await copyFile(path.join(REPO, "providers/hubris/provider.toml"), path.join(root, "providers/hubris/provider.toml"));
+  await mkdir(path.join(root, "models/anthropic"), { recursive: true });
+  await copyFile(path.join(REPO, "models/anthropic/claude-sonnet-5-5.toml"), path.join(root, "models/anthropic/claude-sonnet-5-5.toml"));
+  return { root, modelsDir, file: Bun.file(path.join(modelsDir, "anthropic/claude-sonnet-5.5.toml")) };
+}
+
+test("an existing file stays when its row turns free or stops being priced per token", async () => {
+  const { root, modelsDir, file } = await sonnetCatalog();
+  try {
+    for (const row of [model({ pricing: { unit: "unit" } }), model({ pricing: { is_free: true } })]) {
+      const before = await file.text();
+      const provider = { ...hubris, modelsDir, fetchModels: async () => response([row]) };
+      expect((await syncProvider(provider, { openIssues: false })).deleted).toBe(0);
+      expect(await file.text()).toBe(before);
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("an existing file still gets new prices when its row has no reasoning object", async () => {
+  const { root, modelsDir, file } = await sonnetCatalog();
+  try {
+    const row = { ...model({ pricing: { input_rub_per_million: 260 } }), reasoning: undefined };
+    const provider = { ...hubris, modelsDir, fetchModels: async () => response([row]) };
+    expect((await syncProvider(provider, { openIssues: false })).updated).toBe(1);
+    const doc = Bun.TOML.parse(await file.text()) as any;
+    expect(doc.cost.text.input.price).toBe(rubToUsd(260, FX.usd_rub));
+    expect(doc.capabilities.reasoning).toEqual({ supported: true, effort: ["low", "medium", "high", "xhigh", "max"] });
+  } finally {
+    await rm(root, { recursive: true, force: true });
   }
 });

@@ -157,10 +157,13 @@ export function hubrisHeader(model: HubrisModel, fx: HubrisFx, carried?: string)
     + (note === "" || carried?.includes(note) ? "" : note);
 }
 
+/** Entries that are never a file here: floating aliases and Hubris' own routes. */
+function neverListed(model: HubrisModel): boolean {
+  return model.id.startsWith("~") || model.id.startsWith("hubris/") || model.id.startsWith("route/");
+}
+
 function skipped(model: HubrisModel): boolean {
-  return model.id.startsWith("~")
-    || model.id.startsWith("hubris/")
-    || model.id.startsWith("route/")
+  return neverListed(model)
     || model.id.endsWith(":free")
     || model.pricing.is_free
     || model.pricing.unit !== "token"
@@ -174,7 +177,8 @@ export const hubris = {
   preserveBaseModels: false,
   preserveDescriptions: false,
   authoritativeHeaders: true,
-  // Rows without a lab base keep their files and open no issues; aliases and free rows are skipped silently.
+  // A row that is present but skipped (no lab base, turned free, not priced per token) keeps its file
+  // and opens no issue; only a model absent from the response loses its file.
   trackMissingModels: false,
   fetchModels: fetchHubrisModels,
   parseModels(raw) {
@@ -185,7 +189,7 @@ export const hubris = {
     return skipped(model) ? undefined : model.id;
   },
   missingModelID(model) {
-    return skipped(model) ? undefined : model.id;
+    return neverListed(model) ? undefined : model.id;
   },
   skippedNotice(ids) {
     return ids.length === 0 ? [] : [`Hubris models without a lab base or published reasoning controls: ${ids.join(", ")}`];
@@ -197,7 +201,8 @@ export const hubris = {
     if (baseModel === undefined) return undefined;
     const base = modelMetadata(baseModel);
     const controls = reasoningControls(model.reasoning);
-    if ((model.reasoning !== undefined && controls === undefined) || (model.reasoning === undefined && base.reasoning === true)) {
+    // A new file needs controls it can publish; an existing file keeps its own, so its prices still update.
+    if (!authored && ((model.reasoning !== undefined && controls === undefined) || (model.reasoning === undefined && base.reasoning === true))) {
       return undefined;
     }
 
@@ -211,7 +216,7 @@ export const hubris = {
     const params = new Set(model.supported_parameters);
     const rate = model.fx.usd_rub;
     const p = model.pricing;
-    // Output limit: the catalogue's, else the lab's (inherited), else the context, as the OpenRouter sync does.
+    // Output limit: the catalogue's, else the lab's (inherited), else the context, as other aggregator syncs do.
     const labOutput = (base.limit as { output?: unknown } | undefined)?.output;
     const output = model.max_completion_tokens ?? (typeof labOutput === "number" ? undefined : model.context_length);
     const limit = { context: model.context_length, ...(output === undefined ? {} : { output }) };
