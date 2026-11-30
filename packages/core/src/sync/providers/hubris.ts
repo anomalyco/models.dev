@@ -50,11 +50,12 @@ export const Fx = z.object({
 export const HubrisModel = z.object({
   id: z.string().min(1),
   owned_by: z.string(),
-  context_length: z.number().int().positive(),
+  // A zero limit in one row skips that row (translateModel) instead of failing the whole run.
+  context_length: z.number().int().nonnegative(),
   input_modalities: z.array(z.string()),
   output_modalities: z.array(z.string()),
   supported_parameters: z.array(z.string()),
-  max_completion_tokens: z.number().int().positive().nullable(),
+  max_completion_tokens: z.number().int().nonnegative().nullable(),
   reasoning: z.object({ mandatory: z.boolean(), supported_efforts: z.array(z.string()) }).optional(),
   pricing: z.object({
     unit: z.string(),
@@ -195,7 +196,7 @@ export const hubris = {
     return ids.length === 0 ? [] : [`Hubris models without a lab base or published reasoning controls: ${ids.join(", ")}`];
   },
   translateModel(model, context) {
-    if (skipped(model)) return undefined;
+    if (skipped(model) || model.context_length === 0) return undefined;
     const authored = context.authored(model.id);
     const baseModel = authored?.base_model ?? resolveModelMetadataBaseModel(model.id);
     if (baseModel === undefined) return undefined;
@@ -218,7 +219,8 @@ export const hubris = {
     const p = model.pricing;
     // Output limit: the catalogue's, else the lab's (inherited), else the context, as other aggregator syncs do.
     const labOutput = (base.limit as { output?: unknown } | undefined)?.output;
-    const output = model.max_completion_tokens ?? (typeof labOutput === "number" ? undefined : model.context_length);
+    const servedOutput = model.max_completion_tokens || undefined;
+    const output = servedOutput ?? (typeof labOutput === "number" ? undefined : model.context_length);
     const limit = { context: model.context_length, ...(output === undefined ? {} : { output }) };
     const cacheWrite = p.input_cache_write_rub_per_million;
     const cacheWrite1h = p.input_cache_write_1h_rub_per_million;
@@ -256,9 +258,10 @@ export const hubris = {
       ...(cacheWrite !== undefined && cacheWrite1h !== undefined && {
         "cost.text.input.cache.write": { "5m": rubToUsd(cacheWrite, rate), "1h": rubToUsd(cacheWrite1h, rate) },
       }),
-      ...(p.web_search_rub_per_request !== undefined && {
-        "cost.web_search.price": Math.round((p.web_search_rub_per_request * 1000 / rate) * 100) / 100,
-      }),
+      // Always set: a price the catalogue stops listing is removed, not left stale.
+      "cost.web_search": (current: Record<string, unknown> | undefined) => p.web_search_rub_per_request === undefined
+        ? undefined
+        : { ...current, price: Math.round((p.web_search_rub_per_request * 1000 / rate) * 100) / 100 },
     };
 
     const carried = authored ? carriedLines(context.header?.(model.id) ?? "") : undefined;

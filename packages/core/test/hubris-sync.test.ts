@@ -92,7 +92,8 @@ test("prices, cache writes and web search come from the catalogue row", () => {
     cache_write: rubToUsd(315.59, 82.2732),
   });
   expect(synced.v2Set["cost.text.input.cache.write"]).toEqual({ "5m": rubToUsd(315.59, 82.2732), "1h": rubToUsd(504.95, 82.2732) });
-  expect(synced.v2Set["cost.web_search.price"]).toBe(Math.round((1.26 * 1000 / 82.2732) * 100) / 100);
+  const webSearch = (synced.v2Set["cost.web_search"] as (current: unknown) => { price: number } | undefined)(undefined);
+  expect(webSearch?.price).toBe(Math.round((1.26 * 1000 / 82.2732) * 100) / 100);
 });
 
 test("aliases, own routes, free and non-token rows and models without a lab are skipped", () => {
@@ -343,4 +344,46 @@ test("an existing file still gets new prices when its row has no reasoning objec
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+});
+
+test("a web search price the catalogue no longer lists is removed from an existing file", async () => {
+  const { root, modelsDir, file } = await sonnetCatalog();
+  try {
+    const provider = { ...hubris, modelsDir, fetchModels: async () => response([model()]) };
+    await syncProvider(provider, { openIssues: false });
+    expect((Bun.TOML.parse(await file.text()) as any).cost.web_search?.price).toBeDefined();
+    const withoutSearch = { ...hubris, modelsDir, fetchModels: async () => response([model({ pricing: { web_search_rub_per_request: undefined } })]) };
+    await syncProvider(withoutSearch, { openIssues: false });
+    expect((Bun.TOML.parse(await file.text()) as any).cost.web_search).toBeUndefined();
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("a broken response changes and deletes nothing, and the sonnet file keeps its reasoning", async () => {
+  const { root, modelsDir, file } = await sonnetCatalog();
+  try {
+    await syncProvider({ ...hubris, modelsDir, fetchModels: async () => response([model()]) }, { openIssues: false });
+    const before = await file.text();
+    expect((Bun.TOML.parse(before) as any).capabilities.reasoning).toEqual({ supported: true, effort: ["low", "medium", "high", "xhigh", "max"] });
+    const { fx: _fx, ...noFx } = response([model()]);
+    expect(syncProvider({ ...hubris, modelsDir, fetchModels: async () => noFx }, { openIssues: false })).rejects.toThrow();
+    expect(syncProvider({ ...hubris, modelsDir, fetchModels: async () => ({ object: "list", data: [model()], fx: FX }) }, { openIssues: false })).rejects.toThrow();
+    expect(await file.text()).toBe(before);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("one row with a zero limit is skipped instead of failing the whole run", () => {
+  const rows = hubris.parseModels(response([
+    model(),
+    model({ id: "openai/gpt-6-luna", owned_by: "openai", context_length: 0 }),
+    model({ id: "deepseek/deepseek-v4-pro", owned_by: "deepseek", max_completion_tokens: 0 }),
+  ]));
+  const zeroContext = rows.find((r) => r.id === "openai/gpt-6-luna")!;
+  expect(hubris.translateModel(zeroContext, context as never)).toBeUndefined();
+  const zeroOutput = rows.find((r) => r.id === "deepseek/deepseek-v4-pro")!;
+  const out = hubris.translateModel(zeroOutput, context as never) as unknown as { model: { limit?: { output?: number } } };
+  expect(out.model.limit?.output).not.toBe(0);
 });
