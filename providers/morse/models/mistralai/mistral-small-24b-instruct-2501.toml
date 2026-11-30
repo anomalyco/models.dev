@@ -2,8 +2,6 @@
 schema = 2
 base_model = "mistral/mistral-small-24b-instruct-2501"
 
-[capabilities]
-
 [limit]
 output = 8_192
 
