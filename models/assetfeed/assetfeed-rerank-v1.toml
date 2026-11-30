@@ -1,0 +1,26 @@
+# Source: https://assetfeed.com/models
+# Text reranker: scores up to 100 documents against a query; each document is truncated at 4,096 tokens.
+# release_date: assumed to match assetfeed-embed-v1; confirm before merge.
+schema = 2
+v2_only = true
+type = "reranking"
+name = "AssetFeed Rerank v1"
+description = "Text reranker that scores up to 100 documents against a query"
+family = "assetfeed-rerank"
+open_weights = false
+release_date = "2026-11-27"
+
+[modalities]
+input = ["text"]
+output = ["reranking"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 4_096
+output = 0
