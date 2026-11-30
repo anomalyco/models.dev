@@ -284,3 +284,21 @@ test("input that differs from the lab is written as the lab's exact MIME types, 
   })) as unknown as { v2Set: Record<string, unknown> };
   expect(out.v2Set["modalities.input"]).toEqual(["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]);
 });
+
+test("image and audio output models keep the lab's exact MIME types on both sides", () => {
+  for (const m of [
+    model({ id: "openai/gpt-audio", owned_by: "openai", input_modalities: ["text", "audio"], output_modalities: ["text", "audio"], reasoning: undefined, pricing: { input_cache_write_rub_per_million: undefined, input_cache_write_1h_rub_per_million: undefined } }),
+    model({ id: "google/gemini-2.5-flash-image", owned_by: "google", input_modalities: ["image", "text"], output_modalities: ["image", "text"], reasoning: undefined, pricing: { input_cache_write_rub_per_million: undefined, input_cache_write_1h_rub_per_million: undefined } }),
+  ]) {
+    const out = translate(m) as unknown as { model: { modalities?: unknown }; v2Set: Record<string, unknown> } | undefined;
+    expect(out).toBeDefined();
+    const written = [out!.v2Set["modalities.input"], out!.v2Set["modalities.output"], (out!.model.modalities as { input?: unknown; output?: unknown } | undefined)?.output]
+      .filter((v): v is string[] => Array.isArray(v)).flat();
+    if (out!.model.modalities !== undefined) {
+      expect(written.filter((v) => v === "audio" || v === "image" || v === "pdf")).toEqual([]);
+      // The output keeps the non-text kind the model produces.
+      const output = (out!.v2Set["modalities.output"] ?? (out!.model.modalities as { output?: string[] }).output ?? []) as string[];
+      expect(output.some((v) => v !== "text")).toBe(true);
+    }
+  }
+});

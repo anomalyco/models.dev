@@ -9,14 +9,17 @@ import { factorBaseModel, modelMetadata, resolveModelMetadataBaseModel } from ".
 
 const MODELS_DIR = path.join(import.meta.dirname, "..", "..", "..", "..", "..", "models");
 
-/** The lab file's v2 input list (MIME types), or undefined when it has none. */
-function labInputModalities(modelID: string): string[] | undefined {
+/** The lab file's v2 input and output lists (MIME types); a side is undefined when the lab has none. */
+function labModalities(modelID: string): { input?: string[]; output?: string[] } {
+  const list = (value: unknown) =>
+    Array.isArray(value) && value.every((item) => typeof item === "string") ? (value as string[]) : undefined;
   try {
-    const lab = Bun.TOML.parse(readFileSync(path.join(MODELS_DIR, `${modelID}.toml`), "utf8")) as { modalities?: { input?: unknown } };
-    const input = lab.modalities?.input;
-    return Array.isArray(input) && input.every((item) => typeof item === "string") ? input : undefined;
+    const lab = Bun.TOML.parse(readFileSync(path.join(MODELS_DIR, `${modelID}.toml`), "utf8")) as {
+      modalities?: { input?: unknown; output?: unknown };
+    };
+    return { input: list(lab.modalities?.input), output: list(lab.modalities?.output) };
   } catch {
-    return undefined;
+    return {};
   }
 }
 
@@ -200,6 +203,11 @@ export const hubris = {
 
     const input = [...new Set(model.input_modalities.flatMap((value) => MODALITY[value] ?? []))];
     if (!input.includes("text")) return undefined;
+    // Text first, then whatever else the model returns (image and audio output models).
+    const outputKinds = ["text" as const, ...new Set(model.output_modalities.flatMap((value) => {
+      const kind = MODALITY[value];
+      return kind === undefined || kind === "text" || kind === "pdf" ? [] : [kind];
+    }))];
     const params = new Set(model.supported_parameters);
     const rate = model.fx.usd_rub;
     const p = model.pricing;
@@ -226,19 +234,18 @@ export const hubris = {
         cache_write: cacheWrite === undefined ? undefined : rubToUsd(cacheWrite, rate),
       },
       limit,
-      modalities: { input, output: ["text"] },
+      modalities: { input, output: outputKinds },
     }, limit);
 
     const explicitTtl = cacheWrite1h === undefined ? ["5m"] : ["5m", "1h"];
     const cacheKind = baseModel.startsWith("anthropic/") && cacheWrite !== undefined
       ? { explicit: { ttl: explicitTtl } }
       : p.input_cache_read_rub_per_million !== undefined ? { implicit: true } : undefined;
-    const labInput = labInputModalities(baseModel);
+    const lab = labModalities(baseModel);
     const v2Set: Record<string, unknown> = {
-      // Input that differs from the lab: the lab's exact MIME types for each kind Hubris lists.
-      ...(translated.modalities?.input !== undefined && labInput !== undefined && {
-        "modalities.input": exactHubrisInput(input, labInput),
-      }),
+      // Modalities that differ from the lab: the lab's exact MIME types for each kind Hubris lists.
+      ...(translated.modalities !== undefined && lab.input !== undefined && { "modalities.input": exactHubrisInput(input, lab.input) }),
+      ...(translated.modalities !== undefined && lab.output !== undefined && { "modalities.output": exactHubrisInput(outputKinds, lab.output) }),
       // An existing file keeps its declared cache kind (hand-verified breakpoints, markers).
       "capabilities.cache": (current: unknown) => current ?? cacheKind,
       ...(cacheWrite !== undefined && cacheWrite1h !== undefined && {
