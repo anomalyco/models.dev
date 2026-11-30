@@ -6,9 +6,11 @@
 # - Public availability and current limits/prices: https://oathbreaker.ai/llms.txt
 # Oathbreaker serves an abliterated variant of Kimi K3.1 Pro through its own gateway; it
 # does not train the underlying Moonshot model. The exact served derivative is not published
-# as downloadable Oathbreaker weights, so open_weights is false. Lab weights and benchmarks
-# are never inherited by provider entries; the canonical model link identifies the Kimi
-# K3.1 Pro lineage, not equivalent results.
+# as downloadable Oathbreaker weights, so open_weights is false.
+# No base_model: Oathbreaker lists this id as "Oathbreaker Kimi — K3.1 Pro Abliterated"
+# (https://oathbreaker.ai/llms.txt, checked 2026-11-28), an abliterated variant with
+# different weights rather than the lab's Kimi K3.1 Pro, so this is a standalone definition
+# and publishes no canonical_model_id. Lab weights and benchmarks are not claimed for it.
 # release_date is when this alias went public on Oathbreaker (2026-11-17), not the base
 # model launch.
 # Limits: the same byte-based admission as Oathbreaker's DeepSeek aliases. A request is
@@ -33,9 +35,9 @@
 # and the whole conversation) and Messages translates Anthropic-format requests. They are
 # left out of the API list on purpose.
 schema = 2
-base_model = "moonshotai/kimi-k3.1-pro"
 name = "Oathbreaker Kimi K3.1 Pro Abliterated"
 description = "Kimi K3.1 Pro Abliterated served through Oathbreaker's text-only OpenAI-compatible Chat Completions API"
+family = "kimi-pro"
 open_weights = false
 release_date = "2026-11-17"
 
@@ -47,6 +49,9 @@ output = ["text"]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["low", "high", "max"], default = { type = "effort", value = "low" } }
 structured_output = false
+temperature = false
+top_p = false
+top_k = false
 cache = { implicit = true }
 stream_usage = true
 

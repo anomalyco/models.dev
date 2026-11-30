@@ -8,13 +8,27 @@
 # Public gateway QA: low, high, and max produced reasoning.
 # Chat Completions QA (2026-11-13): reasoning_content and reasoning were both
 # present in the JSON message and in streamed deltas. Use reasoning_content for replay.
+# No base_model: the hosted model page above is titled "GLM 5.3 Abliterated API & pricing"
+# and lists GLM 5.3 only as its base model (checked 2026-11-28); an abliterated variant has
+# different weights from the lab's model, so this is a standalone definition and publishes
+# no canonical_model_id.
 schema = 2
-base_model = "zhipuai/glm-5.3"
 name = "GLM 5.3 Abliterated"
 description = "GLM 5.3 Abliterated served by UncensuredAI over Chat Completions."
+family = "glm"
+open_weights = true
+release_date = "2026-08-14"
+
+[modalities]
+input = ["text"]
+output = ["text"]
 
 [capabilities]
+tools = { supported = true }
 reasoning = { supported = true, effort = ["low", "high", "max"] }
+temperature = true
+top_p = true
+top_k = true
 cache = { implicit = true }
 
 [api.chat-completions]
@@ -22,6 +36,7 @@ compatibility = { reasoning_field = "reasoning_content" }
 
 [limit]
 context = 1_048_576
+output = 131_072
 
 [cost.text.input]
 price = 0.39

@@ -7,8 +7,11 @@
 # Oathbreaker serves the abliterated variant through primary and approved backup
 # inference; it does not train the underlying Z.ai model.
 # The exact served derivative is not published as downloadable Oathbreaker weights.
-# Lab weights and benchmarks are never inherited by provider entries; the canonical
-# model link identifies the GLM-5.3-Flash lineage, not equivalent benchmark results.
+# No base_model: Oathbreaker lists this id as "Oathbreaker Flash — GLM-5.3 Flash
+# Abliterated" (https://oathbreaker.ai/llms.txt, checked 2026-11-28), an abliterated variant
+# with different weights rather than the lab's GLM-5.3-Flash, so this is a standalone
+# definition and publishes no canonical_model_id. Lab weights and benchmarks are not claimed
+# for it.
 # release_date is the Oathbreaker alias's public launch, not the base model launch.
 # Context is shared by input, safety headroom and requested output.
 # Effort: reasoning_effort = low|high|max (default low); no off toggle or reasoning budget.
@@ -21,9 +24,9 @@
 # and the whole conversation) and Messages translates Anthropic-format requests. They are
 # left out of the API list on purpose.
 schema = 2
-base_model = "zhipuai/glm-5.3-flash"
 name = "Oathbreaker GLM-5.3 Flash Abliterated"
 description = "GLM-5.3 Flash Abliterated served through Oathbreaker's text-only OpenAI-compatible Chat Completions API"
+family = "glm-flash"
 open_weights = false
 release_date = "2026-11-12"
 
@@ -35,6 +38,8 @@ output = ["text"]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["low", "high", "max"], default = { type = "effort", value = "low" } }
 structured_output = false
+temperature = true
+top_p = true
 top_k = false
 cache = { implicit = true }
 stream_usage = true

@@ -22,19 +22,33 @@
 #   own vLLM setup; on this host it arrives in reasoning_content.
 # Effort: reasoning_effort = low|high
 # Also live 2026-11-19: a forced tool_choice and a strict json_schema response_format returned 200; Responses worked.
+# No base_model: the catalog above lists this id with "variant": "abliterated" (checked 2026-11-28) and the checkpoint
+# named above has different weights from the lab's GLM-5.3, so this is a standalone definition and publishes no
+# canonical_model_id.
 schema = 2
-base_model = "zhipuai/glm-5.3"
 name = "GLM-5.3 Cyber Abliterated"
 description = "Abliterated GLM-5.3 (open weights: dealignai/GLM-5.3-CYBERSECURITY-FP8) whose refusal removal targets cybersecurity work, served in FP8 by AbliteratedLLM"
+family = "glm"
+open_weights = true
+release_date = "2026-08-14"
+
+[modalities]
+input = ["text"]
+output = ["text"]
 
 [capabilities]
+tools = { supported = true }
 reasoning = { supported = true, effort = ["low", "high"] }
+temperature = true
+top_p = true
+top_k = true
 structured_output = true
 stream_usage = true
 cache = { implicit = true }
 
 [limit]
 context = 1_048_576
+output = 131_072
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

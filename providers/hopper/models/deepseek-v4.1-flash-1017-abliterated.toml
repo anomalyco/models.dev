@@ -24,6 +24,10 @@
 #   Output records the accepted request cap and shares context with the prompt;
 #   no separate lower output cap observed. Full-length output generation not tested.
 # Hopper hosts an abliterated variant of the shared DeepSeek base model.
+# No base_model: https://withhopper.com/cyber says "Abliterated by dealignai,
+# from DeepSeek V4.1 Flash 1017" (checked 2026-11-28). That is different weights
+# from the lab's model, so this is a standalone definition and publishes no
+# canonical_model_id.
 # Chat Completions toggle: chat_template_kwargs.thinking = true|false.
 # Effort: reasoning_effort = low|high|max, matching Hopper's shared DeepSeek API;
 # all three verified live on this variant; an unknown value returns HTTP 400.
@@ -39,18 +43,28 @@
 # reasoning_content, plus reasoning_details. These are per-model wire differences.
 # As with Nebius, leave reasoning_field unset: v1 only accepts
 # reasoning_content|reasoning_details. No hard budget or mid-conversation flags.
-# top_k is omitted by Hopper's Messages adapter, so disable the inherited flag.
+# top_k is omitted by Hopper's Messages adapter, so the flag is off.
 # Keep Chat Completions first for v1 compatibility; both APIs share /v1.
 schema = 2
-base_model = "deepseek/deepseek-v4.1-flash-1017"
 name = "DeepSeek V4.1 Flash 1017 Abliterated"
 description = "Abliterated variant of DeepSeek V4.1 Flash 1017 hosted by Hopper."
+family = "deepseek-flash"
+open_weights = true
+knowledge = "2025-05"
+release_date = "2026-10-17"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
 
 [capabilities]
+tools = { supported = true }
 reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 cache = { implicit = true }
 stream_usage = true
 structured_output = true
+temperature = true
+top_p = true
 top_k = false
 
 [limit]

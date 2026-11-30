@@ -6,8 +6,11 @@
 # Oathbreaker serves an abliterated variant of DeepSeek V4.1 Flash 1017 through its
 # own gateway; it does not train the underlying DeepSeek model.
 # The exact served derivative is not published as downloadable Oathbreaker weights.
-# Lab weights and benchmarks are never inherited by provider entries; the canonical
-# model link identifies the DeepSeek V4.1 Flash 1017 lineage, not equivalent results.
+# No base_model: Oathbreaker lists this id as "Oathbreaker DeepSeek — V4.1 Flash 1017
+# Abliterated" (https://oathbreaker.ai/llms.txt, checked 2026-11-28), an abliterated variant
+# with different weights rather than the lab's DeepSeek V4.1 Flash 1017, so this is a
+# standalone definition and publishes no canonical_model_id. Lab weights and benchmarks are
+# not claimed for it.
 # release_date is when this alias first appeared in Oathbreaker's public llms.txt
 # (observed 2026-11-16), not the base model launch.
 # Limits: a request is admitted when UTF-8 input bytes, message and tool framing and
@@ -28,10 +31,11 @@
 # and the whole conversation) and Messages translates Anthropic-format requests. They are
 # left out of the API list on purpose.
 schema = 2
-base_model = "deepseek/deepseek-v4.1-flash-1017"
 name = "Oathbreaker DeepSeek V4.1 Flash Abliterated"
 description = "DeepSeek V4.1 Flash 1017 Abliterated served through Oathbreaker's text-only OpenAI-compatible Chat Completions API"
+family = "deepseek-flash"
 open_weights = false
+knowledge = "2025-05"
 release_date = "2026-11-16"
 
 [modalities]
@@ -42,6 +46,8 @@ output = ["text"]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = false
+temperature = true
+top_p = true
 top_k = false
 cache = { implicit = true }
 stream_usage = true

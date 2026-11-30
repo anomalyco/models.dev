@@ -6,8 +6,11 @@
 # Oathbreaker serves glm-5.3-abliterated, based on Z.ai GLM-5.3, through primary
 # and approved backup inference; it does not train the underlying model.
 # The served derivative has no published checkpoint identified in those sources,
-# so open_weights is false. Lab weights and benchmarks are never inherited by
-# provider entries; the canonical model link still identifies the GLM-5.3 lineage.
+# so open_weights is false.
+# No base_model: Oathbreaker lists this id as "Oathbreaker — GLM-5.3 Abliterated"
+# (https://oathbreaker.ai/llms.txt, checked 2026-11-28), an abliterated variant with
+# different weights rather than the lab's GLM-5.3, so this is a standalone definition and
+# publishes no canonical_model_id. Lab weights and benchmarks are not claimed for it.
 # release_date is this Oathbreaker alias's initial release in the provider's
 # release history; it is not the base model or upstream variant launch date.
 # Context is 131,072 GLM tokens shared by input, safety headroom and requested output.
@@ -21,16 +24,22 @@
 # and the whole conversation) and Messages translates Anthropic-format requests. They are
 # left out of the API list on purpose.
 schema = 2
-base_model = "zhipuai/glm-5.3"
 name = "Oathbreaker GLM-5.3 Abliterated"
 description = "GLM-5.3 Abliterated served through Oathbreaker's OpenAI-compatible Chat Completions API"
+family = "glm"
 open_weights = false
 release_date = "2026-11-09"
+
+[modalities]
+input = ["text"]
+output = ["text"]
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["low", "high", "max"], default = { type = "effort", value = "low" } }
 structured_output = false
+temperature = true
+top_p = true
 top_k = false
 cache = { implicit = true }
 stream_usage = true

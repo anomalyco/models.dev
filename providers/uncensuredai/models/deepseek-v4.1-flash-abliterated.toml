@@ -13,20 +13,32 @@
 # Public gateway QA: Chat Completions rejected inline PNG with HTTP 400
 # (invalid_prepaid_media). The prepaid gateway media validator blocks file input
 # for this model. Both modality keys are required by the schema.
+# No base_model: the hosted model page above is titled "DeepSeek V4.1 Flash Abliterated API
+# & pricing" and lists DeepSeek V4.1 Flash 1017 only as its base model (checked 2026-11-28);
+# an abliterated variant has different weights from the lab's model, so this is a standalone
+# definition and publishes no canonical_model_id.
 schema = 2
-base_model = "deepseek/deepseek-v4.1-flash-1017"
 name = "DeepSeek V4.1 Flash Abliterated"
 description = "DeepSeek V4.1 Flash Abliterated served by UncensuredAI over Chat Completions."
+family = "deepseek-flash"
+open_weights = true
+knowledge = "2025-05"
+release_date = "2026-10-17"
 
 [modalities]
 input = ["text"]
 output = ["text"]
 
 [capabilities]
+tools = { supported = true }
 reasoning = { supported = true, effort = ["none", "low", "high", "max"], default = { type = "effort", value = "low" } }
+temperature = true
+top_p = true
+top_k = true
 cache = { implicit = true }
 
 [limit]
+context = 1_000_000
 output = 131_072
 
 [cost.text.input]
