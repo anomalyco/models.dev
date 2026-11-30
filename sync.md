@@ -11,6 +11,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync aggregators` syncs every provider in the `aggregators` group.
 - `bun models:sync aiand` syncs only ai&.
 - `bun models:sync openrouter` syncs only OpenRouter.
+- `bun models:sync orcarouter` syncs only OrcaRouter.
 - `bun models:sync cloudflare-workers-ai` syncs only Cloudflare Workers AI.
 - `bun models:sync cloudflare-ai-gateway` syncs only Cloudflare AI Gateway's proxied catalog.
 - `bun models:sync cloudflare` syncs the Cloudflare sync group.
@@ -236,6 +237,19 @@ EmpirioLabs is implemented in `packages/core/src/sync/providers/empiriolabs.ts`.
 - Reasoning options come from the published `reasoning` object: `supported_efforts` becomes an effort option (with `none` when thinking can be switched off), an on/off-only model gets a toggle, and an always-on model with no published levels gets `[]`. Each file's header names the wire field.
 - Only rows whose `output_modalities` include `text` sync. Keln also lists decision-output models (e.g. `cloudflare/clef`); they cannot serve chat, so they are filtered out at parse time and their files are removed like retired models.
 - Rows without a lab base or published controls are reported and keep their files; models absent from the API are removed. Empty, malformed and duplicate-ID inventories fail before writes.
+
+## OrcaRouter Notes
+
+OrcaRouter is implemented in `packages/core/src/sync/providers/orcarouter.ts`.
+
+- Run it with `bun models:sync orcarouter`. Both sources are public; no API key or workflow secret is needed.
+- Sources: `https://api.orcarouter.ai/api/v1/models` (the served catalog in OpenRouter's shape: USD per token, context tiers as `pricing.overrides`) and `https://api.orcarouter.ai/api/pricing` (`create_cache_ratio`, the cache write price as a ratio of input, and `timed_pricing` peak windows in UTC).
+- Only priced rows with text output sync. OrcaRouter's own routers (`orcarouter/*`) list a price of `-1` and image or video generators are skipped; their files stay hand-authored.
+- Host namespaces map to labs (`grok/` to `xai`, `kimi/` to `moonshotai`, the rest as published) and resolve through the metadata resolver; rows without a lab file are listed in the notices.
+- The sync owns input, output and cache read prices, cache write when `/api/pricing` gives a ratio, context tiers when the catalog lists any (`min_prompt_tokens` is "strictly greater than", written as `gt`), time-of-day multipliers, and the context when it is more than 5% below the lab's (so 1,000,000 against 1,048,576 stays inherited). Per-token prices are rounded to 6 decimals, as the host's strings carry float noise.
+- Kept from the file: reasoning controls, `structured_output`, API tables, name, family, `status`, `experimental` modes, service-tier multipliers, audio prices, output caps (the host's `max_completion_tokens` is often a rounded share of the context), and cache prices and tiers the catalog doesn't list.
+- A new non-reasoning model is created as a `base_model` overlay (with `v2_only` when its lab file has it). A new reasoning model is not created: neither endpoint states its controls, and the host's earlier model in the family often takes other levels, so it opens a missing-model issue for researched controls.
+- Models absent from the public list are kept (`deleteMissing: false`): it omits some served models, including the routers. Truncated (fewer than 20 rows), duplicate and malformed lists fail before writing.
 
 ## OpenRouter Notes
 

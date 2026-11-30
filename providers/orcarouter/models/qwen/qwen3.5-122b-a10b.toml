@@ -7,6 +7,10 @@ base_model = "alibaba/qwen3.5-122b-a10b"
 reasoning = { supported = true, toggle = true, budget = {} }
 structured_output = true
 
+[limit]
+context = 32_768
+output = 32_768
+
 [cost.text.input]
 price = 0.115
 

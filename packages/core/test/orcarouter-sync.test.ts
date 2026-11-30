@@ -1,0 +1,152 @@
+import { expect, test } from "bun:test";
+
+import { syncProviderMatrix } from "../src/sync/index.js";
+import { MissingReasoningOptionsError } from "../src/sync/missing-reasoning-options.js";
+import {
+  CatalogResponse,
+  contextTiers,
+  fetchOrcaRouterModels,
+  isChatModel,
+  orcaRouterBaseModel,
+  orcarouter,
+  peakMultipliers,
+  type OrcaRouterModel,
+} from "../src/sync/providers/orcarouter.js";
+
+function model(overrides: Partial<OrcaRouterModel> = {}): OrcaRouterModel {
+  return {
+    id: "qwen/qwen3-max-preview",
+    context_length: 262_144,
+    architecture: { input_modalities: ["text"], output_modalities: ["text"] },
+    pricing: { prompt: "0.0000008610", completion: "0.0000034410" },
+    top_provider: { max_completion_tokens: 65_536 },
+    ...overrides,
+  } as OrcaRouterModel;
+}
+
+const none = { existing: () => undefined, authored: () => undefined };
+
+test("OrcaRouter is registered for scheduled sync and reads both public endpoints without credentials", async () => {
+  expect(syncProviderMatrix().include.some((entry) => entry.provider === orcarouter.id)).toBe(true);
+  const requests: Request[] = [];
+  const fetcher = (async (input: string | URL | Request, init?: RequestInit) => {
+    requests.push(new Request(input.toString(), init));
+    return Response.json({ data: [] });
+  }) as unknown as typeof fetch;
+  await fetchOrcaRouterModels(fetcher);
+  expect(requests.map((request) => request.url).sort()).toEqual([
+    "https://api.orcarouter.ai/api/pricing",
+    "https://api.orcarouter.ai/api/v1/models",
+  ]);
+  expect(requests.every((request) => request.headers.get("authorization") === null)).toBe(true);
+
+  const unavailable = (async () => new Response("Unavailable", { status: 503 })) as unknown as typeof fetch;
+  expect(fetchOrcaRouterModels(unavailable)).rejects.toThrow("503");
+});
+
+test("truncated, duplicate and malformed catalogs fail before any writes", () => {
+  const many = Array.from({ length: 20 }, (_, index) => model({ id: `qwen/model-${index}` }));
+  expect(() => CatalogResponse.parse({ data: many.slice(0, 5) })).toThrow("truncated catalog");
+  expect(() => CatalogResponse.parse({ data: [...many, many[0]] })).toThrow("duplicate model IDs");
+  expect(() => CatalogResponse.parse({ data: [...many.slice(1), model({ pricing: { prompt: "1e-7", completion: "0" } })] }))
+    .toThrow();
+  expect(CatalogResponse.parse({ data: many }).data).toHaveLength(20);
+});
+
+test("only priced text-output rows sync; routers and media generators are left alone", () => {
+  expect(isChatModel(model())).toBe(true);
+  expect(isChatModel(model({ id: "orcarouter/auto", pricing: { prompt: "-1", completion: "-1" } }))).toBe(false);
+  expect(isChatModel(model({ architecture: { input_modalities: ["text", "image"], output_modalities: ["image", "text"] } })))
+    .toBe(false);
+  expect(orcarouter.sourceID!(model({ id: "orcarouter/fusion" }))).toBeUndefined();
+});
+
+test("host namespaces resolve to lab files", () => {
+  expect(orcaRouterBaseModel("grok/grok-4.7")).toBe("xai/grok-4.7");
+  expect(orcaRouterBaseModel("kimi/kimi-k3.1-pro")).toBe("moonshotai/kimi-k3.1-pro");
+  expect(orcaRouterBaseModel("anthropic/claude-opus-5.5")).toBe("anthropic/claude-opus-5-5");
+  expect(orcaRouterBaseModel("orcarouter/auto")).toBeUndefined();
+});
+
+test("context tiers start above min_prompt_tokens and skip bands priced like the one before", () => {
+  const tiered = model({
+    pricing: {
+      prompt: "0.0000008610",
+      completion: "0.0000034410",
+      overrides: [
+        { min_prompt_tokens: 128_000, prompt: "0.0000021510", completion: "0.0000086020" },
+        { min_prompt_tokens: 32_000, prompt: "0.0000014340", completion: "0.0000057350" },
+        { min_prompt_tokens: 256_000, prompt: "0.0000021510", completion: "0.0000086020" },
+      ],
+    },
+  });
+  expect(contextTiers(tiered)).toEqual([
+    { tier: { type: "context", size: 32_000 }, input: 1.434, output: 5.735 },
+    { tier: { type: "context", size: 128_000 }, input: 2.151, output: 8.602 },
+  ]);
+  expect(contextTiers(model())).toBeUndefined();
+});
+
+test("peak windows become one UTC multiplier per factor", () => {
+  const ratios = {
+    model_name: "deepseek/deepseek-v4.1-flash",
+    model_ratio: 0.075,
+    timed_pricing: {
+      timezone: "UTC" as const,
+      windows: [{ start: "01:00", end: "04:00", multiplier: 2 }, { start: "06:00", end: "10:00", multiplier: 2 }],
+    },
+  };
+  expect(peakMultipliers(ratios)).toEqual([{
+    when: {
+      any: [
+        { all: [{ utc_hours: { gte: "01:00" } }, { utc_hours: { lt: "04:00" } }] },
+        { all: [{ utc_hours: { gte: "06:00" } }, { utc_hours: { lt: "10:00" } }] },
+      ],
+    },
+    factor: 2,
+  }]);
+  expect(peakMultipliers(undefined)).toBeUndefined();
+});
+
+test("a new model is priced from the catalog, with cache write from the pricing ratio and float noise rounded", () => {
+  const translated = orcarouter.translateModel(model({
+    id: "qwen/qwen3-vl-8b-instruct",
+    context_length: 131_072,
+    architecture: { input_modalities: ["text", "image"], output_modalities: ["text"] },
+    pricing: { prompt: "0.00000018", completion: "0.0000006999999996", input_cache_read: "0.000000018" },
+    ratios: { model_name: "qwen/qwen3-vl-8b-instruct", model_ratio: 0.09, create_cache_ratio: 1.25 },
+  }), none);
+  expect(translated && "model" in translated ? translated.model : undefined).toMatchObject({
+    base_model: "alibaba/qwen3-vl-8b-instruct",
+    cost: { input: 0.18, output: 0.7, cache_read: 0.018, cache_write: 0.225 },
+    limit: { context: 131_072 },
+  });
+});
+
+test("a new reasoning model waits for researched controls instead of guessed ones", () => {
+  expect(() => orcarouter.translateModel(model({ id: "openai/gpt-6.2-sol" }), none))
+    .toThrow(MissingReasoningOptionsError);
+});
+
+test("an existing file keeps its curated fields, reasoning controls and service-tier multipliers", () => {
+  const existing = {
+    base_model: "openai/gpt-6.2-sol",
+    status: "deprecated" as const,
+    experimental: { modes: { fast: { provider: { body: { service_tier: "priority" } } } } },
+    cost: { input: 1, output: 2, cache_write: 2.5 },
+  };
+  const translated = orcarouter.translateModel(
+    model({ id: "openai/gpt-6.2-sol", pricing: { prompt: "0.000002", completion: "0.00001" } }),
+    { existing: () => existing as never, authored: () => existing as never },
+  );
+  if (translated === undefined || !("model" in translated)) throw new Error("expected a synced model");
+  expect(translated.model).toMatchObject({
+    status: "deprecated",
+    experimental: existing.experimental,
+    cost: { input: 2, output: 10, cache_write: 2.5 },
+  });
+  const multipliers = translated.v2Set?.["cost.multipliers"] as (current: unknown) => unknown;
+  const priority = { when: { service_tier: { equals: "priority" } }, factor: 2 };
+  const stalePeak = { when: { all: [{ utc_hours: { gte: "01:00" } }, { utc_hours: { lt: "04:00" } }] }, factor: 2 };
+  expect(multipliers([priority, stalePeak])).toEqual([priority]);
+});
