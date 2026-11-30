@@ -7,4 +7,4 @@ env = ["RUNINFRA_GATEWAY_KEY"]
 npm = "@ai-sdk/openai-compatible"
 opencodeai = "@opencode/ai/providers/openai-compatible"
 api = "https://api.runinfra.ai/v1"
-doc = "https://runinfra.ai/docs"
+doc = "https://www.rightnowai.co/docs/open-models"

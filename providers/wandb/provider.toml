@@ -9,4 +9,4 @@ env = ["WANDB_API_KEY"]
 npm = "@ai-sdk/openai-compatible"
 opencodeai = "@opencode/ai/providers/openai-compatible"
 api = "https://api.inference.wandb.ai/v1"
-doc = "https://docs.wandb.ai/inference"
+doc = "https://docs.coreweave.com/products/inference/serverless"

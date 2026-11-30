@@ -14,4 +14,4 @@ api = "https://api.routing.run/v1"
 # reasoning-capable models. The request body exposes no reasoning toggle,
 # effort, or token-budget control, so `reasoning_options = []`.
 # Source: https://docs.routing.run/api-reference/openai
-doc = "https://docs.routing.run/api-reference/models"
+doc = "https://app.routing.run/docs"
