@@ -10,6 +10,10 @@
 # routed model unchanged. Live 2026-11-26 on model "auto": low / medium / high accepted on every route
 # (reasoning tokens 6 / 100 / 186 on a reasoning prompt); `none` is rejected where reasoning is mandatory and
 # `max` is not in every routed upstream's set, so only the levels every route accepts are listed.
+# Sampling: the gateway's chat request has typed `temperature` and `top_p` fields that are forwarded to the routed
+# model (phase-router internal/openai/types.go, ChatCompletionRequest); live 2026-11-30 on "auto" with temperature 0.2
+# and top_p 0.9: HTTP 200. `top_k` is not a typed field: it is passed through as an unknown field and only takes effect
+# where the routed upstream accepts it (the OpenAI routes do not), so it is not claimed.
 # release_date: the auto class was first served by the Phase gateway on 2026-09-07 (gateway source history).
 schema = 2
 name = "Auto"
@@ -27,6 +31,8 @@ tools = { supported = true }
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
 structured_output = true
 temperature = true
+top_p = true
+top_k = false
 
 [limit]
 context = 262_144
