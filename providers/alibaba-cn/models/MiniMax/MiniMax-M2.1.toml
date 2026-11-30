@@ -7,6 +7,10 @@
 #   MiniMax series does not support top_k).
 # Layout follows providers/alibaba-cn/models/MiniMax/MiniMax-M2.7.toml: thinking only with no caller control, tool_choice
 #   auto|none. Cache: implicit, hits at 10% of input per the model page.
+# Sampling: temperature and top_p stay inherited. The MiniMax-direct guide's fixed-parameter table
+#   (https://help.aliyun.com/zh/model-studio/minimax-api-by-minimax, "当前不支持修改以下参数") lists only M3.1-Flash, M3, M2.7 and
+#   M2.5, and the Chat API reference's "固定使用 … 不支持自定义" notes name only M3.1-Flash and M3; for M2.1 it gives defaults only
+#   (temperature 1.0, top_p 0.9).
 # CNY→USD rate: 6.674992, 2026-11-29, source: https://open.er-api.com/v6/latest/USD
 # Base URL: the docs show the workspace domain https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com; the existing
 #   https://dashscope.aliyuncs.com domain still works (https://help.aliyun.com/zh/model-studio/glm-zhipu), so the provider default is kept.
