@@ -4,7 +4,8 @@
 # this id, so the levels follow the first-party Z.ai host entry
 # (providers/zhipuai/models/glm-5.3-flash.toml).
 # base_model: there is no FlashX lab file, so this points at the GLM-5.3-Flash lab
-# file and overrides the name and prices.
+# file and overrides the FlashX identity (name, description, release_date) plus host-specific prices, modalities, limits and controls.
+# Description and release_date: providers/zhipuai/models/glm-5.3-flashx.toml.
 # Token Harbor lists text and image input (model page, 2026-11-28).
 # Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
 # price on the model page); no per-host minimum or TTL is published, so none is
@@ -12,6 +13,8 @@
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 name = "GLM 5.3 FlashX"
+description = "High-speed GLM-5.3-Flash serving option for coding and agent workflows"
+release_date = "2026-09-18"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png"]
