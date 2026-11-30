@@ -263,3 +263,14 @@ test("sync keeps hand-verified facts, updates prices, keeps skipped rows and rem
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test("a model with no output limit anywhere takes its context as output, as the OpenRouter sync does", () => {
+  const out = translate(model({
+    id: "sakana/fugu-ultra",
+    owned_by: "sakana",
+    max_completion_tokens: null,
+    context_length: 1_000_000,
+    reasoning: { mandatory: true, supported_efforts: ["low", "medium", "high"] },
+  })) as unknown as { model: { limit?: { output?: number } } };
+  expect(out.model.limit?.output).toBe(1_000_000);
+});

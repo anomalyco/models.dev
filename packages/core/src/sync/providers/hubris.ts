@@ -182,10 +182,10 @@ export const hubris = {
     const params = new Set(model.supported_parameters);
     const rate = model.fx.usd_rub;
     const p = model.pricing;
-    const limit = {
-      context: model.context_length,
-      ...(model.max_completion_tokens === null ? {} : { output: model.max_completion_tokens }),
-    };
+    // Output limit: the catalogue's, else the lab's (inherited), else the context, as the OpenRouter sync does.
+    const labOutput = (base.limit as { output?: unknown } | undefined)?.output;
+    const output = model.max_completion_tokens ?? (typeof labOutput === "number" ? undefined : model.context_length);
+    const limit = { context: model.context_length, ...(output === undefined ? {} : { output }) };
     const cacheWrite = p.input_cache_write_rub_per_million;
     const cacheWrite1h = p.input_cache_write_1h_rub_per_million;
 
@@ -204,6 +204,7 @@ export const hubris = {
         cache_read: p.input_cache_read_rub_per_million === undefined ? undefined : rubToUsd(p.input_cache_read_rub_per_million, rate),
         cache_write: cacheWrite === undefined ? undefined : rubToUsd(cacheWrite, rate),
       },
+      limit,
       modalities: { input, output: ["text"] },
     }, limit);
 
