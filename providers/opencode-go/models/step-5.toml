@@ -1,0 +1,34 @@
+# Pricing and endpoint (Chat Completions): https://opencode.ai/v2/docs/console/go/.
+# Customer prices match step-5-preview: $1 input, $2.70 output, $0.10 cache read per 1M tokens; no cache-write price.
+# Modalities, limits and reasoning follow the existing opencode-go/hungerg-free entry for the same upstream.
+# Reasoning is returned at choices[].message.reasoning_content, as on step-5-preview.
+schema = 2
+family = "step"
+name = "Step 5"
+description = "StepFun's flagship model for coding and professional knowledge work, with native text, image, and video input and a 1M-token context window"
+open_weights = false
+release_date = "2026-11-30"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "video/mp4", "video/quicktime", "video/x-matroska"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+
+[limit]
+context = 1_000_000
+input = 1_000_000
+output = 65_536
+
+[api.chat-completions]
+base_url = "https://opencode.ai/inference/go/openai/v1"
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1
+cache = { read = 0.1 }
+
+[cost.text.output]
+price = 2.7
