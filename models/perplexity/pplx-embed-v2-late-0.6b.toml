@@ -1,0 +1,35 @@
+# Model card: https://huggingface.co/perplexity-ai/pplx-embed-v2-late-0.6b (MIT; late-interaction (ColBERT) retriever for
+#   text, images and visual documents, one 128-dimension vector per token, scored with MaxSim).
+# Released 2026-10-07: https://www.perplexity.ai/hub/blog/multimodal-embeddings-beyond-a-single-vector (linked from the card).
+# Context: sentence_bert_config.json in the repo sets document_length = 4096 and query_length = 1024.
+# `image` stays generic: the card names no image formats.
+# Embeddings are not generated tokens (limit.output = 0).
+schema = 2
+v2_only = true
+type = "embedding"
+name = "pplx-embed-v2-late-0.6b"
+family = "pplx-embed-late"
+description = "Open multimodal late-interaction embedding model with one 128-dimension vector per token"
+open_weights = true
+release_date = "2026-10-07"
+license = "MIT"
+
+[modalities]
+input = ["text", "image"]
+output = ["embedding"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 4_096
+output = 0
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/perplexity-ai/pplx-embed-v2-late-0.6b"
+format = "safetensors"
