@@ -5,11 +5,11 @@
 # Default: effort=none; Verda documents reasoning off when reasoning_effort is omitted or set to none.
 # Verda ignores DeepSeek's native thinking parameter; use reasoning_effort instead.
 # Verda documents discounted cached input but no explicit cache-control mechanism.
-# Pricing and prompt-caching support: https://verda.com/models/deepseek-v4-1-flash (accessed 2026-11-28).
+# Pricing and prompt-caching support: https://verda.com/models/deepseek-v4-1-flash (accessed 2026-11-30).
 # Page identifies model ID deepseek-4-1-flash-1017.
-# USD per million tokens, usual prices: input 0.30, cached input 0.012, output 1.20.
-# The page currently shows a -50% promo (0.15 / 0.006 / 0.60) next to these usual prices; no end date is
-# published there or in https://verda.com/blog/deepseek-v4-1-flash ("Prices subject to change").
+# USD per million tokens: input 0.15, cached input 0.006, output 0.60. These include a -50% promo with
+# no published end date (not on the page or in https://verda.com/blog/deepseek-v4-1-flash, "Prices subject
+# to change"); usual prices: input 0.30, cached input 0.012, output 1.20.
 # Maximum output: Verda Console model page, accessed 2026-11-16: "Max output tokens: 393,216".
 
 schema = 2
@@ -27,8 +27,8 @@ output = 393_216
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 0.30
-cache = { read = 0.012 }
+price = 0.15
+cache = { read = 0.006 }
 
 [cost.text.output]
-price = 1.20
+price = 0.60
