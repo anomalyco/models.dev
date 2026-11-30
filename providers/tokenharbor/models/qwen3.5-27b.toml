@@ -4,6 +4,9 @@
 # https://docs.qwencloud.com/developer-guides/text-generation/thinking,
 # accessed 2026-11-28)
 # The catalog reports no graded effort levels for this id.
+# Budget: thinking_budget (integer reasoning tokens); the first-party Alibaba
+# entry (providers/alibaba/models/qwen3.5-27b.toml) accepts it with a bare
+# budget = {}.
 # Cache: the catalog reports supports_prompt_cache = true, but the model page says
 # "Cache hit: Not supported" and the catalog lists no cache prices, so cache = false
 # follows the host page (recorded catalog conflict).
@@ -15,7 +18,7 @@ base_model = "alibaba/qwen3.5-27b"
 name = "Qwen3.5 27b"
 
 [capabilities]
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true, toggle = true, budget = {} }
 cache = false
 
 [cost.text.input]

@@ -10,6 +10,9 @@
 # which the first-party Alibaba entry (providers/alibaba/models/qwen3.8-max.toml)
 # models as toggle = true alongside the same graded effort set.
 # The lab file carries only reasoning = { supported = true }.
+# Budget: thinking_budget (0..262144) cannot be combined with reasoning_effort;
+# the first-party Alibaba entry (providers/alibaba/models/qwen3.8-max.toml) also
+# accepts it.
 # Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
 # price on the model page); no per-host minimum or TTL is published, so none is
 # claimed.
@@ -23,7 +26,7 @@ input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/we
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"], budget = { min = 0, max = 262_144 } }
 cache = { implicit = true }
 
 [limit]

@@ -12,14 +12,17 @@
 # and four-breakpoint limit follow the underlying model's Anthropic host entry
 # (providers/anthropic/models/claude-sonnet-5.toml) and the same-surface peer
 # (providers/openrouter/models/anthropic/claude-sonnet-5.toml). Token Harbor's
-# ~1,200-token auto-mark is a gateway heuristic, not this minimum
-# (https://tokenharbor.ai/docs/api/prompt-caching).
+# ~1,200-token auto-mark is a gateway heuristic, separate from this minimum, and
+# is recorded as implicit below; it applies when the request carries no client
+# cache_control, on both /v1/chat/completions and /v1/messages, when the request
+# has tools or is at least three messages deep and the prefix is over about 1,200
+# tokens (https://tokenharbor.ai/docs/api/prompt-caching).
 schema = 2
 base_model = "anthropic/claude-sonnet-5"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
-cache = { explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 1_024 } }
+cache = { implicit = { min_tokens = 1_200 }, explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 1_024 } }
 
 [cost.text.input]
 price = 2

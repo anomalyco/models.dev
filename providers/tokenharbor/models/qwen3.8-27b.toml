@@ -10,14 +10,26 @@
 # which the first-party Alibaba entry (providers/alibaba/models/qwen3.8-27b.toml)
 # models as toggle = true alongside the same graded effort set.
 # The lab file carries only reasoning = { supported = true }.
+# Budget: thinking_budget 0-262144, not combinable with reasoning_effort; the
+# first-party Alibaba entry (providers/alibaba/models/qwen3.8-27b.toml) also
+# accepts it.
 # Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
 # price on the model page); no per-host minimum or TTL is published, so none is
 # claimed.
+# Limits: the overrides below follow the host page, which prints a 1,000,000
+# context and a 128,000 output (https://tokenharbor.ai/models/qwen3.8-27b,
+# accessed 2026-11-30). They conflict with the lab file, which carries the open
+# weights' native 262,144 context and 32,768 output
+# (models/alibaba/qwen3.8-27b.toml). The context matches the first-party Alibaba
+# entry, which records Model Studio's served 1,000,000 context for the same id
+# (providers/alibaba/models/qwen3.8-27b.toml, citing
+# https://www.alibabacloud.com/help/en/model-studio/qwen3-8-27b). The output
+# override is this host's lower printed cap, 128,000, not Alibaba's 131,072.
 schema = 2
 base_model = "alibaba/qwen3.8-27b"
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"], budget = { min = 0, max = 262_144 } }
 cache = { implicit = true }
 
 [limit]

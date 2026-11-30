@@ -3,6 +3,11 @@
 # Effort: reasoning_effort = low|xhigh (authenticated Token Harbor catalog,
 # 2026-11-28); the Qwen thinking guide documents the qwen4-max hybrid mode and its
 # low/high/xhigh mapping.
+# Budget: thinking_budget 1..262144 (positive integer, not 0) cannot be combined
+# with reasoning_effort; the first-party Alibaba entry
+# (providers/alibaba/models/qwen4-max.toml) also accepts it. Off is not exposed on
+# this host: the first-party Alibaba entry documents none as an effort level, but
+# Token Harbor does not publish it here, so there is no separate toggle.
 # Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
 # price on the model page); no per-host minimum or TTL is published, so none is
 # claimed.
@@ -16,7 +21,7 @@ input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/we
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "xhigh"] }
+reasoning = { supported = true, effort = ["low", "xhigh"], budget = { min = 1, max = 262_144 } }
 cache = { implicit = true }
 
 [limit]
