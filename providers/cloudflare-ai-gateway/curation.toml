@@ -31,7 +31,6 @@
 # Proxied catalog ids with no lab file under models/, not reachable via unified billing
 # (BYOK-only), or failing on every request.
 skip = [
-  "xai/grok-4.20-multi-agent-0309",
   # Inkling has a lab file, but both ids are BYOK-only: unified billing returns code 2047
   # on /ai/v1/chat/completions and /ai/v1/messages (verified live 2026-10-16).
   "thinkingmachines/inkling-256k",
@@ -493,6 +492,21 @@ structured_output = true
 note = ["Always reasons; no caller control: reasoning_effort low|high is rejected by xAI on POST /ai/v1/chat/completions (live 2026-10-19)."]
 reasoning_options = []
 
+# Grok 4.20 Multi-Agent was skipped for lack of a lab file; models/xai/grok-4.20-multi-agent-0309.toml was added in
+# https://github.com/anomalyco/models.dev/pull/14290. Cloudflare's page lists Responses as its only request format and
+# $2 input / $6 output / $0.20 cached per 1M (https://developers.cloudflare.com/ai/models/xai/grok-4.20-multi-agent-0309/);
+# prices come from the catalog. Effort and structured_output follow xAI's own API
+# (providers/xai/models/grok-4.20-multi-agent-0309.toml: reasoning.effort low|medium|high|xhigh). Not checked live
+# (no working gateway credentials).
+[models."xai/grok-4.20-multi-agent-0309"]
+structured_output = true
+note = [
+  "Route: REST API POST /ai/v1/responses only (Cloudflare lists Responses as the request format; xAI rejects Chat Completions for multi-agent models).",
+  "Effort: reasoning.effort = low|medium|high|xhigh, as on xAI's own API; not checked live.",
+  "Sources: https://developers.cloudflare.com/ai/models/xai/grok-4.20-multi-agent-0309/ ; https://docs.x.ai/developers/models/grok-4.20-multi-agent-0309",
+]
+reasoning_options = [{ type = "effort", values = ["low", "medium", "high", "xhigh"] }]
+
 # Kimi K3 on the REST chat-completions route. Live 2026-10-19: reasoning_effort = none (and
 # thinking.type = disabled) returns no reasoning (76 completion tokens vs 457 by default), and
 # low 85 / high 166 / max 738 reasoning tokens, so off is the effort value none (no separate toggle).
@@ -785,9 +799,11 @@ note = ["provider_details lists only input_tokens, input_cached_tokens and outpu
 # comes from those sources. The gateway balance ran out before low and max could be timed.
 # Prices: provider_details[0] (moonshot), the one the model page shows.
 [models."moonshotai/kimi-k3.1-pro"]
+structured_output = true
 note = [
   "Always reasons; effort: reasoning_effort = low|high|max (POST /ai/v1/chat/completions; default max; no off value).",
   "Sources: https://developers.cloudflare.com/ai/models/moonshotai/kimi-k3.1-pro/ ; https://platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart",
+  "Flags follow Moonshot's own API for K3.1 Pro (providers/moonshotai/models/kimi-k3.1-pro.toml: structured_output, system_updates, tools.updates add on Chat Completions, implicit cache) and this host's kimi-k3 (live 2026-10-19, moonshotai/ notes above); not re-checked live on K3.1.",
 ]
 reasoning_options = [{ type = "effort", values = ["low", "high", "max"] }]
 
@@ -842,9 +858,11 @@ reasoning_options = [{ type = "toggle" }]
 # Effort matches Moonshot's own API for it (low|high|max, default max, no off value); the request schema leaves
 # reasoning_effort an open string. Not checked live.
 [models."moonshotai/kimi-k3.1-pro-highspeed"]
+structured_output = true
 note = [
   "Always reasons; effort: reasoning_effort = low|high|max (POST /ai/v1/chat/completions; default max; no off value; not checked live).",
   "Sources: https://developers.cloudflare.com/ai/models/moonshotai/kimi-k3.1-pro-highspeed/ ; https://platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart",
+  "Flags follow Moonshot's own API for K3.1 Pro Highspeed (providers/moonshotai/models/kimi-k3.1-pro-highspeed.toml: structured_output, system_updates, tools.updates add on Chat Completions, implicit cache) and this host's kimi-k3 (live 2026-10-19, moonshotai/ notes above); not re-checked live on K3.1.",
 ]
 reasoning_options = [{ type = "effort", values = ["low", "high", "max"] }]
 
