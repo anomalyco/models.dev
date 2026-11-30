@@ -1,0 +1,26 @@
+# Availability and USD/1M-token prices: https://tokenvalley.ai/api/model_directory (2026-11-30).
+# Prices use public group ksyun/starflow/GLM-5.3-Flash (multiplier 0.506), as displayed on /pricing.
+# Other key groups or failover routes can have different prices.
+# API: https://docs.tokenvalley.ai/01-Getting-Started-and-API-Reference.html#_3-1-endpoints
+# Effort: reasoning_effort = low|high|max; thinking is always enabled (no toggle or token budget).
+# Controls/cache baseline: providers/zhipuai/models/glm-5.3-flash.toml and providers/zai/models/glm-5.3-flash.toml.
+# The quoted route is Ksyun; Tencent fallback has multiplier 0.605 instead of 0.506.
+# Live 2026-11-30: Chat Completions accepted reasoning_effort=low and returned reasoning_content and a text answer.
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+top_k = false
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.07590
+cache = { read = 0.01518 }
+
+[cost.text.output]
+price = 0.2530

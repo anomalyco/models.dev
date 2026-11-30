@@ -1,0 +1,25 @@
+# Availability and USD/1M-token prices: https://tokenvalley.ai/api/model_directory (2026-11-30).
+# Prices use public group tencent/tokenhub/GLM-5.3 (multiplier 0.605), as displayed on /pricing.
+# Other key groups or failover routes can have different prices.
+# API: https://docs.tokenvalley.ai/01-Getting-Started-and-API-Reference.html#_3-1-endpoints
+# Effort: reasoning_effort = low|high|max; thinking is always enabled (no toggle or token budget).
+# Controls/cache baseline: providers/zhipuai/models/glm-5.3.toml and providers/zai/models/glm-5.3.toml.
+# Live 2026-11-30: Chat Completions accepted reasoning_effort=low and returned a text answer.
+schema = 2
+base_model = "zhipuai/glm-5.3"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+top_k = false
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.8470
+cache = { read = 0.15730 }
+
+[cost.text.output]
+price = 2.6620

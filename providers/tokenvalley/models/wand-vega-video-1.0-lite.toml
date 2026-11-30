@@ -1,0 +1,59 @@
+# Availability, usage schema and USD prices: https://tokenvalley.ai/api/model_directory (2026-11-30).
+# Prices use the lowest publicly selectable group, tencent/tokenhub/WAND-Vega-Video-1.0-Lite
+# (multiplier 0.77). Other API-key groups can have different actual charges.
+# billing_expr charges reference-video input and generated output separately per second.
+# Base price is the 480P tier; resolution overrides cover every other listed tier.
+# Additional reference images beyond the first five cost USD 0.0231 each in this group.
+# That marginal image charge is not represented by cost.image: a per-request free
+# allowance cannot be expressed by the current schema without charging all images.
+# API: the site's public task-plugin frontend declares POST /v1/videos and GET /v1/videos/{task_id}.
+# Authenticated invalid-only probe (2026-11-30): this model at POST /v1/videos rejects
+# seconds="not-a-duration" with "seconds must be an integer between 4 and 15".
+# No video generation task was created; generation and SDK compatibility were not tested.
+# The upstream native /v1/wand/vega-videos/tasks path returns 404 on this gateway.
+schema = 2
+v2_only = true
+base_model = "tencent/wand-vega-video-1.0-lite"
+
+[api.videos]
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.video.input]
+unit = "second"
+price = 0.035189
+
+[[cost.video.input.overrides]]
+when = { resolution = { equals = "768P" } }
+price = 0.044429
+
+[[cost.video.input.overrides]]
+when = { resolution = { equals = "1080P" } }
+price = 0.059213
+
+[[cost.video.input.overrides]]
+when = { resolution = { equals = "2K" } }
+price = 0.074074
+
+[[cost.video.input.overrides]]
+when = { resolution = { equals = "4K" } }
+price = 0.088858
+
+[cost.video.output]
+unit = "second"
+price = 0.035189
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "768P" } }
+price = 0.044429
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "1080P" } }
+price = 0.059213
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "2K" } }
+price = 0.074074
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "4K" } }
+price = 0.088858

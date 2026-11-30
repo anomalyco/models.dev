@@ -1,0 +1,24 @@
+# Availability and USD/1M-token prices: https://tokenvalley.ai/api/model_directory (2026-11-30).
+# Prices use public group k01/claude (multiplier 1), as displayed on /pricing.
+# Other key groups or failover routes can have different prices.
+# API: https://docs.tokenvalley.ai/01-Getting-Started-and-API-Reference.html#_3-1-endpoints
+# Legacy pricing: input = 2 * model_ratio; output/cache rates multiply that input price.
+# Effort: output_config.effort = low|medium|high|xhigh|max; no toggle or token budget.
+# Baseline: providers/anthropic/models/claude-fable-5-1.toml and providers/xxapi/models/claude-fable-5-1.toml.
+# Native Messages uses explicit cache_control; the catalog publishes only one cache-write rate.
+schema = 2
+base_model = "anthropic/claude-fable-5-1"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { explicit = true }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 10
+cache = { read = 0.250, write = 12.50 }
+
+[cost.text.output]
+price = 50
