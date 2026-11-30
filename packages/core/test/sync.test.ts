@@ -7206,8 +7206,10 @@ test("Vercel tool_choice sets every documented tool choice for tool-calling mode
   expect(toolsSet(["tool-use"], ["tools", "tool_choice"])(undefined)).toEqual({ supported: true, choice });
   expect(toolsSet(["tool-use"], ["tools", "tool_choice"])({ supported: true, updates: ["add", "remove", "replace"] })).toEqual({ supported: true, updates: ["add", "remove", "replace"], choice });
   expect(toolsSet(["tool-use"], ["tools"])({ supported: true, choice })).toEqual({ supported: true });
-  // The file's tool_call wins over the catalog tag, as in the v1 fields.
-  expect(toolsSet(["tool-use"], ["tools", "tool_choice"], { tool_call: false })({ supported: false })).toEqual({ supported: false });
+  // A file's tool_call = false gives way once the catalog tags the model tool-use, and holds while it doesn't.
+  expect(toolsSet(["tool-use"], ["tools", "tool_choice"], { tool_call: false })({ supported: false })).toEqual({ supported: true, choice });
+  expect(toolsSet([], [], { tool_call: false })({ supported: false })).toEqual({ supported: false });
+  expect(toolsSet([], [], { tool_call: true })({ supported: true })).toEqual({ supported: true });
   expect(toolsSet([], [])(undefined)).toBeUndefined();
   // A stale `supported = false` in the file doesn't survive tool support.
   expect(toolsSet(["tool-use"], ["tools", "tool_choice"])({ supported: false })).toEqual({ supported: true, choice });
@@ -7215,6 +7217,42 @@ test("Vercel tool_choice sets every documented tool choice for tool-calling mode
   const opus = { base_model: "anthropic/claude-opus-5-5" };
   expect(toolsSet(["tool-use"], ["tools", "tool_choice"], opus)(undefined)).toBeUndefined();
   expect(toolsSet(["tool-use"], ["tools", "tool_choice"], opus)({ supported: true, choice })).toEqual({ supported: true });
+});
+
+test("Vercel catalog tags turn a file's stale tools and reasoning false into true", () => {
+  // Catalog row for Step 5 Preview, https://ai-gateway.vercel.sh/v1/models (2026-11-30). The file said
+  // tools and reasoning were unsupported from before the catalog tagged them.
+  const [model] = vercel.parseModels({
+    data: [{
+      id: "stepfun/step-5-preview",
+      object: "model",
+      created: 1_755_815_280,
+      released: 1_789_862_400,
+      owned_by: "stepfun",
+      name: "Step 5 Preview",
+      context_window: 1_000_000,
+      max_tokens: 1_000_000,
+      type: "language",
+      tags: ["implicit-caching", "vision", "structured-output", "open-weights", "reasoning", "tool-use"],
+      supported_parameters: ["max_tokens", "temperature", "stop", "tools", "tool_choice", "reasoning", "include_reasoning", "response_format", "structured_outputs"],
+      reasoning_options: [{ type: "effort", values: ["low", "medium", "high"] }],
+      pricing: { input: "0.000001", output: "0.0000027", input_cache_read: "0.0000001" },
+    }],
+  });
+  const stale = { base_model: "stepfun/step-5-preview", tool_call: false, reasoning: false };
+
+  // Both now match the lab file (true), so they're inherited rather than restated.
+  const synced = buildVercelModel(model!, stale);
+  expect(synced.tool_call).toBeUndefined();
+  expect(synced.reasoning).toBeUndefined();
+  expect(synced.reasoning_options).toEqual([{ type: "effort", values: ["low", "medium", "high"] }]);
+
+  // Without the tags, the file's false holds and its true is kept (inherited from the lab's true).
+  const untagged = { ...model!, tags: ["implicit-caching", "vision"] };
+  expect(buildVercelModel(untagged, stale)).toMatchObject({ tool_call: false, reasoning: false });
+  const kept = buildVercelModel(untagged, { ...stale, tool_call: true, reasoning: true });
+  expect(kept.tool_call).toBeUndefined();
+  expect(kept.reasoning).toBeUndefined();
 });
 
 test("Vercel sync takes catalog reasoning controls over stale authored controls", () => {
