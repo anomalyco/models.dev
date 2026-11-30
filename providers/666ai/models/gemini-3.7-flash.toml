@@ -1,0 +1,9 @@
+# Live pricing synced from https://www.666gogogo.com/catalog/shelf.json (USD per 1M tokens)
+schema = 2
+base_model = "google/gemini-3.7-flash"
+
+[cost.text.input]
+price = 0.9113
+
+[cost.text.output]
+price = 4.5563
