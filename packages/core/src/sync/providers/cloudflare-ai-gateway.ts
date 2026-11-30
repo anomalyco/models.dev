@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { AuthoredModelShape, ReasoningOption } from "../../schema.js";
 import type { CostV2, CostWhenV2 } from "../../schema-v2.js";
-import { readLabModel } from "../../translate.js";
+import { readLabModel, toV1Modalities } from "../../translate.js";
 import type { ExistingModel, SyncProvider, SyncedBaseModel } from "../index.js";
 import { MissingReasoningOptionsError } from "../missing-reasoning-options.js";
 import { schemaToolChoice, toolsWith } from "./cloudflare-workers-ai.js";
@@ -113,7 +113,10 @@ const CatalogEntry = z.object({
 const CatalogModel = CatalogEntry.extend({
   task: z.literal(TEXT_GENERATION),
   context_length: z.number().int().positive().nullish(),
-  provider_details: z.array(ProviderDetail).length(1).nullish(),
+  // A model can have several upstreams (moonshotai/kimi-k3.1-pro: moonshot, then primalabs). The first is the
+  // price Cloudflare publishes on the model's page (https://developers.cloudflare.com/ai/models/moonshotai/kimi-k3.1-pro/),
+  // so that's the one read (provider_details[0]).
+  provider_details: z.array(ProviderDetail).min(1).nullish(),
 });
 
 export type MediaType = "speech" | "transcription" | "image" | "video";
@@ -141,7 +144,10 @@ const UNSYNCED_TASKS = new Set([
 const MediaCatalogModel = CatalogEntry.extend({
   task: z.string().refine((task) => MEDIA_TASKS[task] !== undefined, "task must be a synced media task"),
   name: z.string().min(1).optional(),
-  provider_details: z.array(ProviderDetail).length(1).nullish(),
+  // A model can have several upstreams (moonshotai/kimi-k3.1-pro: moonshot, then primalabs). The first is the
+  // price Cloudflare publishes on the model's page (https://developers.cloudflare.com/ai/models/moonshotai/kimi-k3.1-pro/),
+  // so that's the one read (provider_details[0]).
+  provider_details: z.array(ProviderDetail).min(1).nullish(),
 });
 
 const FlatPricing = z.object({
@@ -215,7 +221,7 @@ const CuratedModel = z.object({
     z.literal(true),
     z.object({ field: z.enum(["reasoning_content", "reasoning_details"]) }).strict(),
   ]).optional(),
-  // Media models only: what the /ai/run route accepts and returns, when its request
+  // Media and decision models only: what the /ai/run route accepts and returns, when its request
   // schema doesn't list it (e.g. a TTS model with no output format field).
   modalities: z.object({
     input: z.array(z.string().min(1)).min(1),
@@ -252,6 +258,11 @@ export const cloudflareAiGateway = {
   authoritativeHeaders: true,
   sourceID(source) {
     return source.catalog.model_id;
+  },
+  // Curation skips are filtered out in fetchModels, so every skip that reaches here
+  // is an unmapped model that needs a lab file or a curated base_model.
+  missingModelID(source) {
+    return sourceBase(source) === undefined ? source.catalog.model_id : undefined;
   },
   skippedNotice(ids) {
     if (ids.length === 0) return [];
@@ -310,9 +321,9 @@ export const cloudflareAiGateway = {
     const id = source.catalog.model_id;
     const curated = curation.models[id] ?? {};
     const isText = source.catalog.task === TEXT_GENERATION;
-    // A new model with no lab file is reported in the PR instead of failing
+    // A new model with no lab file opens a missing-model issue instead of failing
     // the whole sync; an existing file still fails loudly if its lab is gone.
-    const base = curated.base_model ?? (isText ? resolveBaseModel(id) : resolveMediaBaseModel(id));
+    const base = sourceBase(source);
     if (base === undefined && context.authored(id) === undefined) return undefined;
     if (!isText) {
       const catalog = source.catalog as MediaCatalogModel;
@@ -355,6 +366,12 @@ export const cloudflareAiGateway = {
     };
   },
 } satisfies SyncProvider<SourceModel>;
+
+function sourceBase(source: SourceModel) {
+  const id = source.catalog.model_id;
+  return curation.models[id]?.base_model
+    ?? (source.catalog.task === TEXT_GENERATION ? resolveBaseModel(id) : resolveMediaBaseModel(id));
+}
 
 export function buildCloudflareAiGatewayModel(
   catalog: CatalogModel,
@@ -400,6 +417,14 @@ export function buildCloudflareAiGatewayModel(
 
   const native = NATIVE_API[id.split("/")[0]!];
   if (native !== undefined) model.provider = { npm: native.npm, api: native.api };
+  // v1 publishes a decision model's /ai/run base URL as provider.api (see DECISION_RUN_API).
+  if (labType(baseModel) === "decision") model.provider = { api: RUN_BASE_URL };
+  if (curated.modalities !== undefined && labType(baseModel) === "decision") {
+    model.modalities = {
+      input: toV1Modalities(curated.modalities.input) as NonNullable<SyncedBaseModel["modalities"]>["input"],
+      output: toV1Modalities(curated.modalities.output) as NonNullable<SyncedBaseModel["modalities"]>["input"],
+    };
+  }
   return model;
 }
 
@@ -452,6 +477,7 @@ const IMAGE_FORMATS: Record<string, string> = {
   jpg: "image/jpeg",
   png: "image/png",
   webp: "image/webp",
+  gif: "image/gif",
   svg: "image/svg+xml",
 };
 const VIDEO_FORMATS: Record<string, string> = {
@@ -557,7 +583,8 @@ export function routeModalities(
     const input = [
       ...(fields.some((field) => TEXT_FIELD.test(field)) ? ["text"] : []),
       ...kinds.flatMap(([kind, pattern]) => {
-        if (!fields.some((field) => pattern.test(field))) return [];
+        // A fixed enum is a setting (Kling Motion Control's audio: original|off), not a media input.
+        if (!fields.some((field) => pattern.test(field) && enumValues(properties[field]) === undefined)) return [];
         const mimes = labInput.filter((mime) => mime.startsWith(`${kind}/`));
         if (mimes.length === 0) throw new Error(`the route takes ${kind} input but the lab lists no ${kind} MIME types; curate modalities`);
         return mimes;
@@ -1107,7 +1134,7 @@ function waitForRetry(delay: number, signal: AbortSignal | null | undefined) {
     if (signal?.aborted) return reject(signal.reason);
     const onAbort = () => {
       clearTimeout(timer);
-      reject(signal.reason);
+      reject(signal?.reason);
     };
     const timer = setTimeout(() => {
       signal?.removeEventListener("abort", onAbort);
