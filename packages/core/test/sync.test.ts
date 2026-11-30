@@ -3964,6 +3964,42 @@ test("DeepInfra matches an ID to the lab file listing that Hugging Face repo as 
   expect(resolveDeepInfraBaseModel("acme/widget-7b-Turbo", index)).toBe("acme/widget-7b");
 });
 
+test("DeepInfra records an open-ended discount and keeps the regular price for a dated one", () => {
+  // zai-org/GLM-5.2 in GET https://api.deepinfra.com/models/list (2026-11-30): 25% off with no end date.
+  const row: DeepInfraModel = {
+    model_name: "zai-org/GLM-5.2",
+    type: "text-generation",
+    tags: ["openai", "tools", "json", "structured-output", "reasoning", "can-disable-reasoning", "priority", "flex", "cc-native", "disable-penalty", "featured"],
+    pricing: {
+      discount: 0.25,
+      discount_ends_at: null,
+      short: null,
+      full: null,
+      table: null,
+      type: "tokens",
+      cents_per_input_token: 0.000075,
+      cents_per_output_token: 0.00024,
+      rate_per_input_token_cached: 0.18666667,
+      rate_per_input_token_cache_write: null,
+      rate_per_service_tier_priority: 1.5,
+      rate_per_service_tier_flex: 0.8,
+      service_tier_flex_prices: null,
+      rate_per_explicit_cache_write_token: { "5m": 1.25, "1h": 2 },
+      explicit_cache_granularity_tokens: 1024,
+    },
+    max_tokens: 1_048_576,
+  };
+  const existing = { base_model: "zhipuai/glm-5.2" };
+  const cost = buildDeepInfraModel(row, existing).cost;
+  // Regular $0.75 / $2.40 / $0.14 cached, 5m write $0.9375, 1h write $1.50.
+  expect(cost).toMatchObject({ input: 0.5625, output: 1.8, cache_read: 0.105, cache_write: 0.703125 });
+  expect(deepInfraV2Set(row, cost, undefined)?.["cost.text.input.cache.explicit"])
+    .toEqual({ write: { "5m": 0.703125, "1h": 1.125 } });
+
+  const dated = { ...row, pricing: { ...row.pricing, discount_ends_at: 1_798_761_600 } };
+  expect(buildDeepInfraModel(dated, existing).cost).toMatchObject({ input: 0.75, output: 2.4, cache_read: 0.14, cache_write: 0.9375 });
+});
+
 test("DeepInfra marks models with a scheduled deprecation and doesn't create them", () => {
   const scheduled: DeepInfraModel = {
     ...deepInfraModel("tencent/Hy4-preview", []),
