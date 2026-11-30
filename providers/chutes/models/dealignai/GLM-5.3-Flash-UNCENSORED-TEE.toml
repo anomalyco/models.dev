@@ -4,7 +4,11 @@
 # Weights: https://huggingface.co/dealignai/GLM-5.3-Flash-UNCENSORED-FP8, built on zai-org/GLM-5.3-Flash (MIT).
 #   Dates are the lab file's.
 # Input: text only on this host (the lab model also takes images, video and PDF).
-# Reasoning: no controls, like this host's zai-org/GLM-5.3.
+# Effort: chat_template_kwargs.reasoning_effort = low|high|max (anything else runs as max)
+#   From the served template https://huggingface.co/dealignai/GLM-5.3-Flash-UNCENSORED-FP8/blob/main/chat_template.jinja,
+#   which has no thinking on/off switch (no toggle), like Zhipu's own API for GLM-5.3-Flash.
+#   Chutes forwards chat_template_kwargs to the model's chat template (providers/chutes/provider.toml). Not verified live on
+#   this checkpoint: no Chutes key here.
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 name = "GLM 5.3 Flash UNCENSORED TEE"
@@ -14,7 +18,7 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
 
 [limit]

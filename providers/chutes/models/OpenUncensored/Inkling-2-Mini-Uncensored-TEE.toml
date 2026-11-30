@@ -4,13 +4,17 @@
 #   structured_outputs, reasoning.
 # Weights: https://huggingface.co/OpenUncensored/Inkling-2-Mini-Uncensored, a fine-tune of thinkingmachines/Inkling-2-Mini
 #   (Apache-2.0). Dates are the lab file's.
-# Reasoning: no controls; this host serves no other Inkling model to follow.
+# Effort: chat_template_kwargs.reasoning_effort = none|minimal|low|medium|high|xhigh|max (or a number 0.0-0.99; default 0.9)
+#   From the served template https://huggingface.co/OpenUncensored/Inkling-2-Mini-Uncensored/blob/main/chat_template.jinja,
+#   which maps none to effort 0 and has no separate on/off switch (effort none, no toggle).
+#   Chutes forwards chat_template_kwargs to the model's chat template (providers/chutes/provider.toml). Not verified live on
+#   this checkpoint: no Chutes key here.
 schema = 2
 base_model = "thinkingmachines/inkling-2-mini"
 name = "Inkling 2 Mini Uncensored TEE"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 
 [limit]

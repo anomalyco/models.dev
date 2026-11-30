@@ -5,7 +5,12 @@
 # Weights: https://huggingface.co/orcarouter/Qwen3.8-27B-Uncensored, a fine-tune of Qwen/Qwen3.8-27B (Apache-2.0),
 #   served as the FP8 build https://huggingface.co/cxmplex/Qwen3.8-27B-Uncensored-FP8. Dates are the lab file's.
 # Input MIME types: the image list of this host's Qwen/Qwen3.8-27B-TEE; the catalog reports image input without formats.
-# Reasoning: no controls, like this host's Qwen/Qwen3.8-27B-TEE.
+# Toggle: chat_template_kwargs.enable_thinking = true|false
+# Effort: chat_template_kwargs.reasoning_effort = low|medium|xhigh (default xhigh)
+#   From the served template https://huggingface.co/cxmplex/Qwen3.8-27B-Uncensored-FP8/blob/main/chat_template.jinja
+#   (same switches as Qwen/Qwen3.8-27B's). The toggle matches this host's live-verified Qwen3.5-27B-TEE and Qwen3.6-27B-TEE.
+#   Chutes forwards chat_template_kwargs to the model's chat template (providers/chutes/provider.toml). Not verified live on
+#   this checkpoint: no Chutes key here.
 schema = 2
 base_model = "alibaba/qwen3.8-27b"
 name = "Qwen3.8 27B Uncensored TEE"
@@ -15,7 +20,7 @@ input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/we
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"] }
 structured_output = true
 
 [limit]
