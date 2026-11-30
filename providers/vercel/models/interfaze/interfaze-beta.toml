@@ -12,7 +12,7 @@ input = ["text", "image", "application/pdf"]
 output = ["text"]
 
 [capabilities]
-tools = { supported = false }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
 temperature = true
 
