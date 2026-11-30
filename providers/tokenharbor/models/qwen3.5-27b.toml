@@ -7,6 +7,9 @@
 # Cache: the catalog reports supports_prompt_cache = true, but the model page says
 # "Cache hit: Not supported" and the catalog lists no cache prices, so cache = false
 # follows the host page (recorded catalog conflict).
+# Output: the host page prints 128,000, above the lab maximum for this model, so no
+# override is set and the cap resolves from the lab entry
+# (models/alibaba/qwen3.5-27b.toml: 65,536).
 schema = 2
 base_model = "alibaba/qwen3.5-27b"
 name = "Qwen3.5 27b"
@@ -14,9 +17,6 @@ name = "Qwen3.5 27b"
 [capabilities]
 reasoning = { supported = true, toggle = true }
 cache = false
-
-[limit]
-output = 128_000
 
 [cost.text.input]
 price = 0.3

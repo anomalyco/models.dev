@@ -6,6 +6,11 @@
 # Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
 # price on the model page); no per-host minimum or TTL is published, so none is
 # claimed.
+# Context: the host page prints 1,048,576, above the lab's rounded 1,000,000
+# (models/zhipuai/glm-5.3.toml). Z.ai documents a 1M-token context window
+# (https://docs.z.ai/guides/llm/glm-5.3), and Alibaba Cloud Model Studio's
+# ZHIPU/GLM-5.3 context-limits table gives the exact 1,048,576 max input length,
+# so the precise served window is kept here.
 schema = 2
 base_model = "zhipuai/glm-5.3"
 name = "GLM 5.3 Fast"

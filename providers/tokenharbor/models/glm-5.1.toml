@@ -6,6 +6,10 @@
 # Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
 # price on the model page); no per-host minimum or TTL is published, so none is
 # claimed.
+# Context: the host page prints 202,745, which no source supports. Z.ai's model
+# guide gives a 200K context window (https://docs.z.ai/guides/llm/glm-5.1) and the
+# lab entry records 200,000, so the host's number is left out and the lab window
+# resolves (recorded page/lab conflict, 2026-11-30).
 schema = 2
 base_model = "zhipuai/glm-5.1"
 name = "GLM 5.1"
@@ -15,7 +19,6 @@ reasoning = { supported = true, toggle = true }
 cache = { implicit = true }
 
 [limit]
-context = 202745
 output = 128_000
 
 [cost.text.input]

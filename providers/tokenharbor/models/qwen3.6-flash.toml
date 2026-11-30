@@ -7,15 +7,15 @@
 # Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
 # price on the model page); no per-host minimum or TTL is published, so none is
 # claimed.
+# Output: the host page prints 128,000, above the lab maximum for this model, so no
+# override is set and the cap resolves from the lab entry
+# (models/alibaba/qwen3.6-flash.toml: 65,536).
 schema = 2
 base_model = "alibaba/qwen3.6-flash"
 
 [capabilities]
 reasoning = { supported = true, toggle = true }
 cache = { implicit = true }
-
-[limit]
-output = 128_000
 
 [cost.text.input]
 price = 0.25
