@@ -1,9 +1,12 @@
+# Deprecated: Tencent retires Hy4 preview on 2026-12-07 (https://cloud.tencent.com/document/product/1823/130051),
+#   matching providers/tencent-tokenhub/models/hy4-preview.toml; the host still lists it as of 2026-11-30.
 # Effort: reasoning_effort = none|high (none turns thinking off), as on the native Tencent
 # hosts and the other relays of this model.
 # The host caps output at 64,000 tokens (max_completion_tokens in both endpoints).
 # Prices: https://api.orcarouter.ai/api/pricing and https://api.orcarouter.ai/v1/models (accessed 2026-11-30).
 schema = 2
 base_model = "tencent/hy4-preview"
+status = "deprecated"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "high"] }
