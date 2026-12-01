@@ -1,0 +1,18 @@
+# Pricing: https://powertokens.ai/pricing (USD per 1M tokens, checked 2026-12-01)
+# Request fields: https://docs.powertokens.ai/en/zmodelChat/minimax/miniMax-M2.7.md
+# Always reasons; no caller control (same as providers/minimax)
+schema = 2
+base_model = "minimax/MiniMax-M2.7"
+
+[capabilities]
+reasoning = { supported = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.06, write = 0.375 }
+
+[cost.text.output]
+price = 1.2

@@ -1,0 +1,10 @@
+# OpenAI-compatible gateway: POST https://api.powertokens.ai/v1/chat/completions
+# (also /v1/messages and /v1/responses for some models).
+# Model IDs: GET https://api.powertokens.ai/v1/models (checked 2026-12-01)
+# Endpoint matrix: https://docs.powertokens.ai/en/ecosystem-tools/text-model-protocols.md
+name = "PowerTokens"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["POWERTOKENS_API_KEY"]
+api = "https://api.powertokens.ai/v1"
+doc = "https://docs.powertokens.ai/en/ecosystem-tools/opencode"
