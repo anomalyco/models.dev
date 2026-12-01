@@ -3,9 +3,11 @@
 #   prompt sent to interactions:createPerUserQuota was answered. Other model IDs are rejected on the per-user
 #   quota endpoint.
 # API: Interactions only, at the per-user quota path (see provider.toml).
-# Reasoning: the thinking levels and default Google documents for this model on the Gemini API, as `google` lists them
-#   (https://ai.google.dev/gemini-api/docs/thinking); this route serves the same Interactions format.
-# Everything else (tools, limits, modalities): inherited from the base model; nothing else was checked on this route.
+# Capabilities: reasoning controls, tools.strict/choice, structured_output, temperature and implicit cache as
+#   providers/google/models/gemini-3.5-flash-lite.toml lists them for the same model on the same Interactions format and base URL
+#   (sources there); limits and modalities come from the base model.
+# Left out: explicit caching (cachedContents), batch and flex/priority service tiers are separate endpoints/tiers not
+#   offered through interactions:createPerUserQuota; not verified on this route.
 # Cost: 0, as the other subscription providers publish it: usage counts against the Google AI Ultra plan, with no
 #   per-token price.
 schema = 2
@@ -13,7 +15,10 @@ v2_only = true
 base_model = "google/gemini-3.5-flash-lite"
 
 [capabilities]
+tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, default = { type = "effort", value = "minimal" }, effort = ["minimal", "low", "medium", "high"] }
+structured_output = true
+cache = { implicit = true }
 
 [api.interactions]
 base_url = "https://generativelanguage.googleapis.com/v1beta"
