@@ -11,7 +11,10 @@
 # Raw Chat: $.reasoning_effort = "low"|"medium"|"high"; responses carry message.reasoning_content.
 # Model files list the levels the lab's own API also takes (DeepSeek V4: low|high; GLM-5.2: high).
 # https://cysuo.com/docs/api-reference/chat/openai/chatcompletions (accessed 2026-11-23)
-# Models and prices: GET https://cysuo.com/kog/v1/te/market/model/list and the /model-market/<id> pages.
+# Models and prices: the /model-market/<id>?region=guangzhou pages, which read the web console's
+# GET https://cysuo.com/kog/v1/te/market/model/list and /model/detail. Those are undocumented website
+# endpoints (not in the API reference) whose maxOutput mirrors the context window on some models, so no
+# sync module is added; prices are hand-authored and dated in each model file.
 name = "Cysuo (China)"
 env = ["CYSUO_CN_API_KEY"]
 npm = "@ai-sdk/openai-compatible"
