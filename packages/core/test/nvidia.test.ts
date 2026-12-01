@@ -63,12 +63,12 @@ test("reports only remote-only models the catalog lists, without creating or del
 test("leaves shipped NVIDIA files byte-identical and creates nothing", async () => {
   const dir = await mkdtemp(path.join(tmpdir(), "nvidia-sync-"));
   const modelsDir = path.join(dir, "providers/nvidia/models");
-  const ids = ["moonshotai/kimi-k3", "z-ai/glm-5.3"];
+  const ids = ["poolside/laguna-xs-2.1", "z-ai/glm-5.3-flash"];
   for (const id of ids) {
     await mkdir(path.dirname(path.join(modelsDir, id)), { recursive: true });
     await Bun.write(path.join(modelsDir, `${id}.toml`), Bun.file(path.join(REPO, "providers/nvidia/models", `${id}.toml`)));
   }
-  for (const lab of ["moonshotai/kimi-k3", "zhipuai/glm-5.3"]) {
+  for (const lab of ["poolside/laguna-xs-2.1", "zhipuai/glm-5.3-flash"]) {
     await mkdir(path.dirname(path.join(dir, "models", lab)), { recursive: true });
     await Bun.write(path.join(dir, "models", `${lab}.toml`), Bun.file(path.join(REPO, "models", `${lab}.toml`)));
   }
@@ -79,8 +79,8 @@ test("leaves shipped NVIDIA files byte-identical and creates nothing", async () 
       ...nvidia,
       modelsDir,
       async fetchModels() {
-        // kimi-k3 is still returned, glm-5.3 is not, and two IDs have no local file.
-        return { models: list("moonshotai/kimi-k3", "moonshotai/kimi-k3.1-pro", "nvidia/retired-model"), catalog };
+        // laguna-xs-2.1 is still returned, glm-5.3-flash is not, and two IDs have no local file.
+        return { models: list("poolside/laguna-xs-2.1", "moonshotai/kimi-k3.1-pro", "nvidia/retired-model"), catalog };
       },
     });
     expect(result.created).toBe(0);
