@@ -147,6 +147,19 @@ describe("Concentrate sync", () => {
     expect(v2(model("deepseek-v3-1", "deepseek", { deepinfra: route() })).capabilities.reasoning).toMatchObject({ toggle: true });
   });
 
+  test("takes a retired model's controls from the host it's routed to when the lab's own file is gone", () => {
+    // Anthropic retired Claude Sonnet 4.5 (no providers/anthropic file); Concentrate still serves it on Bedrock, which lists
+    // it under the dated snapshot in the catalog's aliases.
+    const sonnet = { ...model("claude-sonnet-4-5", "anthropic", { bedrock: route({ effort: {} }) }), aliases: ["claude-sonnet-4-5-20250929"] };
+    expect(v2(sonnet).capabilities.reasoning).toEqual({ supported: true, toggle: true, budget: { min: 1_024 } });
+    const cached = { ...sonnet, providers: { bedrock: route({ effort: {}, pricing: [{ tokens: { ...tokens(3, 15), cache: { read: usd(0.3), write: { ephemeral_5m_input_tokens: usd(3.75) } } } }] }) } };
+    expect(v2(cached).capabilities.cache.explicit).toMatchObject({ targets: ["tools", "system", "messages"] });
+    // A route with no file of its own falls back to the peers (OpenRouter's toggle).
+    expect(v2(model("claude-sonnet-4-5", "anthropic", { elsewhere: route({ effort: {} }) })).capabilities.reasoning).toEqual({ supported: true, toggle: true });
+    // Other labs keep the peers' baseline: Baseten's own levels for DeepSeek (xhigh) aren't the lab's.
+    expect(v2(model("deepseek-v4-1-fast", "deepseek", { baseten: route() })).capabilities.reasoning).toEqual({ supported: true, effort: ["none", "low", "high", "max"] });
+  });
+
   test("refuses an empty or truncated catalog instead of deleting every file", () => {
     expect(() => concentrate.parseModels({ data: [], has_more: false })).toThrow("fewer than 20");
   });

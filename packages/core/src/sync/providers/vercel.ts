@@ -319,12 +319,18 @@ function tierRule(rule: Doc) {
 // https://vercel.com/docs/ai-gateway/sdks-and-apis/openai-chat-completions/tool-calling
 function toolChoice(model: VercelModel, existing: ExistingModel | undefined, labChoice: unknown[] | undefined, current: unknown) {
   const { choice: _choice, ...rest } = (current ?? {}) as Doc;
-  const tools = existing?.tool_call ?? model.tags.includes("tool-use");
+  const tools = catalogFlag(existing?.tool_call, model.tags.includes("tool-use"));
   const choice = ["auto", "none", "required", "tool"].filter((value) => labChoice?.includes(value) ?? true);
   if (!tools || !model.supported_parameters.includes("tool_choice") || sameChoice(choice, labChoice)) {
     return Object.keys(rest).length > 0 ? rest : undefined;
   }
   return { ...rest, supported: true, choice };
+}
+
+// A file's true is kept, and its false only while the catalog doesn't tag the model,
+// so a tag the catalog adds later (Step 5 Preview gained tool-use and reasoning) turns it on.
+function catalogFlag(stored: boolean | undefined, tagged: boolean) {
+  return stored === true || tagged;
 }
 
 function sameChoice(choice: string[], labChoice: unknown[] | undefined) {
@@ -403,7 +409,12 @@ export function buildVercelModel(
   const family = existing?.family === "o" && inferredFamily !== "o"
     ? inferredFamily
     : (existing?.family ?? inferredFamily);
-  const reasoning = existing?.reasoning ?? tags.has("reasoning");
+  // A stored false only turns true when the catalog also lists reasoning controls we can
+  // publish, so a tagged model without them keeps its false until someone researches its controls.
+  const reasoning = catalogFlag(
+    existing?.reasoning,
+    tags.has("reasoning") && (existing?.reasoning !== false || catalogReasoningOptions(model) !== undefined),
+  );
 
   const synced: SyncedFullModel = {
     type: model.type === "evaluation" ? "decision" : existing?.type,
@@ -416,7 +427,7 @@ export function buildVercelModel(
       family,
       reasoning,
       tool_call: model.type === "language"
-        ? existing?.tool_call ?? tags.has("tool-use")
+        ? catalogFlag(existing?.tool_call, tags.has("tool-use"))
         : tags.has("tool-use"),
       structured_output: existing?.structured_output,
       open_weights: existing?.open_weights ?? false,
@@ -433,7 +444,7 @@ export function buildVercelModel(
     reasoning_options: reasoning ? vercelReasoningOptions(model, existing, base) : undefined,
     temperature: existing?.temperature,
     tool_call: model.type === "language"
-      ? existing?.tool_call ?? tags.has("tool-use")
+      ? catalogFlag(existing?.tool_call, tags.has("tool-use"))
       : tags.has("tool-use"),
     structured_output: existing?.structured_output,
     knowledge: existing?.knowledge,
@@ -496,13 +507,19 @@ function vercelReasoningOptions(
   if (model.reasoning_options === undefined) return authored;
   if (model.reasoning_options.length === 0) return [];
 
-  const parsed = model.reasoning_options.map((option) => ReasoningOption.safeParse(option));
-  if (parsed.some((result) => !result.success)) return authored;
-  const options = parsed.flatMap((result) => result.success ? [result.data] : []);
+  const options = catalogReasoningOptions(model);
+  if (options === undefined) return authored;
   // An effort of "none" already disables reasoning; don't duplicate the off
   // control with the catalog's separate toggle.
   const effortHasNone = options.some((option) => option.type === "effort" && option.values.includes("none"));
   return effortHasNone ? options.filter((option) => option.type !== "toggle") : options;
+}
+
+// The catalog's reasoning controls, when it lists some and every one fits the schema.
+function catalogReasoningOptions(model: VercelModel) {
+  const parsed = (model.reasoning_options ?? []).map((option) => ReasoningOption.safeParse(option));
+  if (parsed.length === 0 || parsed.some((result) => !result.success)) return undefined;
+  return parsed.flatMap((result) => result.success ? [result.data] : []);
 }
 
 function resolveVercelBaseModel(modelID: string) {
@@ -1144,14 +1161,15 @@ export function vercelMediaCost(model: VercelModel, type: MediaType): { cost?: D
   const unknown = fields.filter((key) => !PRICE_FIELDS.has(key));
   if (unknown.length > 0) return { issue: `no CostV2 field for ${unknown.join(", ")}` };
   try {
-    return { cost: mediaCost(pricing, type) };
+    const outputs = (model as { modalities?: { output?: string[] } }).modalities?.output;
+    return { cost: mediaCost(pricing, type, outputs?.includes("text") ?? true) };
   } catch (error) {
     if (error instanceof Unrepresentable) return { issue: error.message };
     throw error;
   }
 }
 
-function mediaCost(pricing: Record<string, unknown>, type: MediaType): Doc | undefined {
+function mediaCost(pricing: Record<string, unknown>, type: MediaType, textOutput: boolean): Doc | undefined {
   const value = (key: string) => amount(pricing[key], key);
   const perMillion = (number: number) => Math.round(number * 1_000_000_000_000) / 1_000_000;
   const cost: Doc = {};
@@ -1195,7 +1213,9 @@ function mediaCost(pricing: Record<string, unknown>, type: MediaType): Doc | und
   const images = imagePrices(pricing);
   // With no separate per-image price, an image model's output tokens are image tokens,
   // not a second text price. Keep only genuine text prices for v1; image prices stay in v2.
-  if (output !== undefined && (type !== "image" || images !== undefined)) {
+  // Without text output, `output` repeats the audio output token price; it isn't a text price.
+  const audioOnly = !textOutput && pricing.audio_output_token_cost !== undefined;
+  if (output !== undefined && (type !== "image" || images !== undefined) && !audioOnly) {
     set("text", "output", { price: perMillion(output) });
   }
   if (images !== undefined) {

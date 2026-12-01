@@ -6,6 +6,9 @@
 # - https://huggingface.co/thinkingmachines/Inkling-2-Small (weights uploaded 2026-11-12)
 # Weights were closed at release on 2026-11-05 and published on 2026-11-12 under Apache-2.0.
 # Sampling: open weights, so temperature, top_p and top_k are runtime sampler settings on any host.
+# Output: the model card names no output cap. 262,144 is the largest real cap a host publishes (Vercel's catalog max_tokens,
+#   https://ai-gateway.vercel.sh/v1/models, 2026-11-30), as on inkling-2-mini. OpenRouter's 943,718 on most endpoints
+#   (https://openrouter.ai/api/v1/models/thinkingmachines/inkling-2-small/endpoints, 2026-11-30) is 90% of the 1M context, not a cap.
 # Input: the model card lists "any pixel-based image input" without naming formats, so the generic image modality is used.
 schema = 2
 name = "Inkling 2 Small"
@@ -29,7 +32,7 @@ top_k = true
 
 [limit]
 context = 1_048_576
-output = 131_072
+output = 262_144
 
 [[weights]]
 label = "Hugging Face (NVFP4)"

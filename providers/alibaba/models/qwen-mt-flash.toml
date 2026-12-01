@@ -1,0 +1,36 @@
+# Sources (accessed 2026-11-30):
+# - Model page: https://www.alibabacloud.com/help/en/model-studio/machine-translation (92 languages; translation_options for source and target language).
+# - Prices: https://www.alibabacloud.com/help/en/model-studio/model-pricing (International, $0.16 input / $0.49 output per 1M) and the Model Studio catalog API (GET https://dashscope-intl.aliyuncs.com/api/v1/models, read 2026-11-30)
+#   (context 16,384, max input 8,192, max output 8,192).
+# - Release: 2025-11-11 in Singapore (https://www.alibabacloud.com/help/en/model-studio/newly-released-models).
+# Live on dashscope-intl.aliyuncs.com (2026-11-30): a system message is rejected (400 "Role must be in [user, assistant]"), as on
+#   qwen-mt-plus; max_completion_tokens = 5 stopped at 5 tokens (finish_reason length), so no max_tokens_field override.
+# family: left out; only qwen-mt-plus and qwen-mt-turbo are registered families.
+schema = 2
+name = "Qwen-MT Flash"
+description = "Fast, low-cost translation model across 92 languages with terminology and format control"
+open_weights = false
+release_date = "2025-11-11"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+stream_usage = true
+cache = false
+
+[limit]
+context = 16_384
+output = 8_192
+
+[cost.text.input]
+price = 0.16
+
+[cost.text.output]
+price = 0.49

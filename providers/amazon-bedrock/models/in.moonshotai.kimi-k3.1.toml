@@ -1,6 +1,6 @@
 # Sources: https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-moonshot-ai-kimi-k3-1-highspeed.html (accessed 2026-11-09)
 # https://aws.amazon.com/about-aws/whats-new/2026/11/moonshot-ai-kimi-k3-1-pro-on-amazon-bedrock/
-# Bedrock serves Kimi K3.1 Pro as "Kimi K3.1 Pro - Highspeed" (moonshotai.kimi-k3.1), like the Moonshot provider's kimi-k3.1-pro-highspeed.
+# Bedrock serves Kimi K3.1 Pro as "Kimi K3.1 Pro - Highspeed" (moonshotai.kimi-k3.1), so it uses the moonshotai/kimi-k3.1-pro-highspeed lab file.
 # India geo profile in.moonshotai.kimi-k3.1 (Mumbai/Hyderabad) per the model card; Converse from ap-south-1 answered live 2026-11-25.
 # Pricing: IN CRIS row of the model card pricing table ($4.40 input, $22 output, $0.22 cache read, $5.50 30-minute cache write). The AmazonBedrock price list has no Kimi K3.1 SKUs.
 # Service tiers: flex and priority answered from ap-south-1 on Converse (serviceTier echoed back) live 2026-11-25; the card's 1.75x/0.5x multipliers apply to the Standard rate.
@@ -15,7 +15,7 @@
 # Modalities: Converse image blocks are png|jpeg|gif|webp (https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_ImageBlock.html); the model card lists text and image input only (no video).
 # Structured outputs: Converse outputConfig.textFormat json_schema and toolSpec.strict both worked live 2026-11-09 (https://docs.aws.amazon.com/bedrock/latest/userguide/structured-output.html).
 schema = 2
-base_model = "moonshotai/kimi-k3.1-pro"
+base_model = "moonshotai/kimi-k3.1-pro-highspeed"
 name = "Kimi K3.1 Pro Highspeed (India)"
 
 [modalities]
