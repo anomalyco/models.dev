@@ -259,7 +259,7 @@ description = "One or two sentences on what the lab builds."
 - Cache writes with several TTLs: `write = { "5m" = 6.25, "1h" = 10 }`. v1 only gets the first TTL listed.
 - **Context-based pricing → overrides** keyed on `context`. The threshold is where that band starts; no duplicate thresholds.
 - Service tiers, regions, and time-of-day pricing → `[[cost.multipliers]]`.
-- Batch API prices → `capabilities.batch = true` plus a `[[cost.multipliers]]` with `when = { batch = { equals = true } }`, as a factor naming the modalities it discounts (`factor = { text = 0.5 }`, plus `image = 0.5` on image models), so `cost.web_search` keeps its price unless the host discounts it too. Set it only where the host's batch API serves the model (its model page or Models API says so) and publishes the batch price; a batch price without `capabilities.batch` fails `bun validate`. Which batch API to call follows from the provider, so nothing else describes it.
+- Batch API prices → `capabilities.batch = true` plus a `[[cost.multipliers]]` with `when = { batch = { equals = true } }`, as a factor naming the modalities it discounts (`factor = { text = 0.5 }`, plus `image = 0.5` on image models), so `cost.web_search` keeps its price unless the host discounts it too. Set it only where the host's batch API serves the model (its model page or Models API says so) and publishes the batch price; a batch price without `capabilities.batch` fails `bun validate`. Which batch API to call follows from the provider, so nothing else describes it. The OpenRouter and Vercel syncs write both from the catalogs' batch variants (`sync.md`, Batch Variant Notes); don't hand-edit them there.
 
 ```toml
 [cost.text.input]
