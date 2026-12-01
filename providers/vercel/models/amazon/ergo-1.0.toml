@@ -1,21 +1,14 @@
+# Catalog: https://ai-gateway.vercel.sh/v1/models (amazon/ergo-1.0, accessed 2026-12-01): Bedrock Global cross-Region
+# inference by default, reasoning_options effort low through max, implicit and explicit caching, temperature true; default (Global) prices.
 schema = 2
-name = "Ergo 1.0"
+base_model = "amazon/ergo-1.0"
 description = "Reasoning model for deliberate analysis, multi-step problem solving, and tool use"
-open_weights = false
-release_date = "2026-12-01"
-
-[modalities]
-input = ["text"]
-output = ["text"]
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
-reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 cache = { implicit = true, explicit = true }
-
-[limit]
-context = 1_048_576
-output = 131_072
+temperature = true
 
 [api.chat-completions]
 
