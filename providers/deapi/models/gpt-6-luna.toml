@@ -1,0 +1,40 @@
+# Sources (accessed 2026-12-01):
+# - https://docs.deapi.ai/openai-compatibility#chat-completions-llms (Available LLMs: context, max output, input,
+#   prices per 1M tokens, json_schema and stop support; Request fields: reasoning_effort values; Tool calling;
+#   Image input; Reasoning; Usage and cost)
+# - GET https://oai.deapi.ai/v1/models (authenticated: context_length, top_provider.max_completion_tokens,
+#   architecture.input_modalities, supported_parameters, pricing per token; same values as the docs table)
+# - Live requests on 2026-12-01: every reasoning_effort value, tool_choice auto / required / named function,
+#   json_schema, stop and image input.
+# Chat Completions only (POST /v1/responses answers 404); reasoning comes back in reasoning_content.
+# Effort: reasoning_effort = none|low|medium|high|xhigh|max; OpenAI's levels, every value deAPI accepts on this model (minimal
+#   answers 400); none turns thinking off.
+# Tools: tool_choice auto, none, required and a named function all work.
+# Modalities: input is text + image (image_url parts only), so input is narrowed to text plus the lab
+#   entry's image types.
+# stop is rejected on this model (not in supported_parameters). Cache writes are billed at 0.13125 USD per
+#   1M tokens (pricing.input_cache_write; the notes under Available LLMs).
+# Limits: context 1,050,000 and max output 128,000, as the lab.
+# Cache: automatic; usage.prompt_tokens_details.cached_tokens is billed at the cached-input price.
+schema = 2
+base_model = "openai/gpt-6-luna"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.105
+cache = { read = 0.0105, write = 0.13125 }
+
+[cost.text.output]
+price = 0.525
