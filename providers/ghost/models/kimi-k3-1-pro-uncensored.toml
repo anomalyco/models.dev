@@ -1,0 +1,41 @@
+# Sources (accessed 2026-12-01):
+# - Model id, context and pricing (USD per 1M tokens): https://thesapientdirective.com/ghost/api/index.md
+#   https://thesapientdirective.com/ghost/api/docs/models/
+# - Context window, tool support, image input and reasoning behavior: Ghost gateway
+#   model catalog (max_model_len, native_tools, image_input, reasoning settings).
+# - Output limit: Ghost documents no separate output cap. The gateway clamps
+#   max_tokens to whatever the context window leaves after the prompt, so the
+#   output limit is set to the context window.
+# - release_date is the date Ghost began serving this id.
+# - Ghost serves a 262,144-token window (the gateway's max_model_len), smaller than the base model's 1M.
+# Reasoning is always on with no caller control; it is returned in
+# delta.reasoning_content.
+schema = 2
+name = "Kimi K3.1 Pro Uncensored"
+description = "Kimi K3.1 Pro with refusals removed, for reasoning, code and long agent tasks"
+open_weights = false
+release_date = "2026-11-30"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = false
+top_k = false
+
+[limit]
+context = 262_144
+output = 262_144
+
+[cost.text.input]
+price = 7.5
+
+[cost.text.output]
+price = 22.5
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

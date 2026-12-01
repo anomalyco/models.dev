@@ -1,0 +1,37 @@
+# Sources (accessed 2026-12-01):
+# - Model id, context and pricing (USD per 1M tokens): https://thesapientdirective.com/ghost/api/index.md
+#   https://thesapientdirective.com/ghost/api/docs/models/
+# - Weights: https://huggingface.co/TrevorJS/gemma-4-26B-A4B-it-uncensored
+# - Context window, tool support, image input and reasoning behavior: Ghost gateway
+#   model catalog (max_model_len, native_tools, image_input, reasoning settings).
+# - Output limit: Ghost documents no separate output cap. The gateway clamps
+#   max_tokens to whatever the context window leaves after the prompt, so the
+#   output limit is set to the context window.
+# - release_date is the date Ghost began serving this id.
+# - Image types accepted by the gateway: PNG, JPEG, WebP, GIF. Chat only, no tool calls.
+schema = 2
+name = "Gemma 4 Uncensored"
+description = "Uncensored Gemma 4 26B-A4B for everyday chat with image input"
+open_weights = true
+release_date = "2026-11-11"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = false
+top_k = false
+
+[limit]
+context = 32_768
+output = 32_768
+
+[cost.text.input]
+price = 0.6
+
+[cost.text.output]
+price = 1.25
