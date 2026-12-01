@@ -563,6 +563,8 @@ export type ModelFamily =
   | "tngtech"
   | "toast"
   | "tongyi"
+  | "tongyi-embedding-vision"
+  | "tongyi-embedding-vision-flash"
   | "topazlabs"
   | "trinity"
   | "trinity-large"

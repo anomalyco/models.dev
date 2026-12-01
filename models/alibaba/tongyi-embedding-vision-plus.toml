@@ -9,6 +9,7 @@ v2_only = true
 type = "embedding"
 name = "Tongyi Embedding-Vision-Plus"
 description = "Vision-centric multimodal embedding model for text, image and video retrieval, with 64 to 1,152 dimensions"
+family = "tongyi-embedding-vision"
 open_weights = false
 release_date = "2025-10-31"
 

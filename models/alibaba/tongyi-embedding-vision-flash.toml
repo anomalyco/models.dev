@@ -9,6 +9,7 @@ v2_only = true
 type = "embedding"
 name = "Tongyi Embedding-Vision-Flash"
 description = "Lower-cost vision-centric multimodal embedding model for text, image and video retrieval, with 64 to 768 dimensions"
+family = "tongyi-embedding-vision-flash"
 open_weights = false
 release_date = "2025-10-31"
 
