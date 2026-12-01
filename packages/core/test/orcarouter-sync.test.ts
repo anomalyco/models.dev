@@ -196,7 +196,7 @@ test("an existing file keeps its curated fields and service-tier multipliers; it
 
 test("a listed context below the host's own price tiers is not written", () => {
   const translated = orcarouter.translateModel(model({
-    id: "qwen/qwen3-max-preview",
+    id: "qwen/qwen3-max",
     context_length: 32_768,
     pricing: {
       prompt: "0.0000008610",
@@ -218,4 +218,19 @@ test("a malformed reasoning object only sends that model to the missing-model pa
   expect(parsed.data).toHaveLength(21);
   expect(() => orcarouter.translateModel(model({ id: "openai/gpt-6.2-sol", reasoning: { mandatory: "no" } }), none))
     .toThrow(MissingReasoningOptionsError);
+});
+
+test("a preview ID is never created; an existing preview file still syncs", () => {
+  expect(orcarouter.translateModel(model({ id: "tencent/hy4-preview" }), none)).toBeUndefined();
+  expect(orcarouter.translateModel(model({ id: "qwen/qwen3-max-preview" }), none)).toBeUndefined();
+  const existing = { base_model: "google/gemini-3.1-pro-preview" };
+  const translated = orcarouter.translateModel(model({
+    id: "google/gemini-3.1-pro-preview",
+    context_length: 1_048_576,
+    pricing: { prompt: "0.000002", completion: "0.000012" },
+  }), { existing: () => existing, authored: () => existing } as never);
+  expect(translated && "model" in translated ? translated.model : undefined).toMatchObject({
+    base_model: "google/gemini-3.1-pro-preview",
+    cost: { input: 2, output: 12 },
+  });
 });
