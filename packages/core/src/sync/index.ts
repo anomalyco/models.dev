@@ -198,6 +198,8 @@ export interface SyncedV2Model {
   id: string;
   v2: Record<string, unknown>;
   header?: string;
+  /** Capability paths the source states are unsupported, as on `SyncedModel`. A new file doesn't inherit them. */
+  unsupported?: string[];
 }
 
 export interface SyncResult {
@@ -398,7 +400,7 @@ export async function syncProvider<SourceModel>(
     v2Set?: Record<string, unknown>;
     unsupported?: string[];
   }>();
-  const desiredV2 = new Map<string, { content: string }>();
+  const desiredV2 = new Map<string, { content: string; unsupported?: string[] }>();
   const caseNormalizedDesiredPaths = new Map<string, string>();
   const skippedRemote: string[] = [];
   const missingRemote = new Set<string>();
@@ -480,7 +482,7 @@ export async function syncProvider<SourceModel>(
       const header = provider.authoritativeHeaders
         ? keepInheritedNote(existing.get(relativePath)?.header, translatedHeader)
         : existing.get(relativePath)?.header || translatedHeader;
-      desiredV2.set(relativePath, { content: header + formatModelV2(translated.v2) });
+      desiredV2.set(relativePath, { content: header + formatModelV2(translated.v2), unsupported: translated.unsupported });
       continue;
     }
 
@@ -647,7 +649,7 @@ export async function syncProvider<SourceModel>(
       modelMetadata ??= await readModelMetadata(provider.modelsDir);
       const { type } = Bun.TOML.parse(content) as { type?: string };
       const protocol = await newModelProtocol(provider.modelsDir, { type } as z.infer<typeof SyncedAuthoredModel>);
-      content = withPredecessorCapabilities(content, [...existing].map(([path, entry]) => [path, entry.v2]), modelMetadata, protocol);
+      content = withPredecessorCapabilities(content, [...existing].map(([path, entry]) => [path, entry.v2]), modelMetadata, protocol, file.unsupported);
     }
     files.push({ status: current === undefined ? "created" : "updated", path: filePath });
     if (options.dryRun) {

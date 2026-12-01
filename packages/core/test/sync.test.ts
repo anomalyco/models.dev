@@ -7940,6 +7940,7 @@ test("syncs OpenRouter media models with no supported parameters and skips negat
   expect(translated).toEqual({
     id: "examplelab/voice-1",
     header: expect.stringContaining("output_modalities=speech"),
+    unsupported: ["capabilities.batch"],
     v2: {
       schema: 2,
       v2_only: true,
