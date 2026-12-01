@@ -1,5 +1,7 @@
 # Price: input and output are synced from https://api.respan.ai/api/v1/models (bun models:sync respan), the
-# price Respan bills. Cache prices, tiers and multipliers are the lab's, https://openai.com/api/pricing/.
+# price Respan bills. Cache prices, tiers and multipliers, where listed, are the lab's
+# (https://openai.com/api/pricing/) and hold while Respan bills the lab's list price; the sync drops them when
+# the price changes.
 # Only the 30m cache TTL is offered: the 12h TTL is Responses-only and Respan serves
 # /chat/completions.
 # freeform: custom tools with text, lark and regex grammars work on /chat/completions
@@ -18,16 +20,6 @@ tools = { supported = true, freeform = ["text", "lark", "regex"] }
 
 [cost.text.input]
 price = 1.6
-cache = { read = 0.1, write = 2.5 }
-
-[[cost.text.input.overrides]]
-when = { context = { gt = 272_000 } }
-price = 4
-cache = { read = 0.2, write = 5 }
 
 [cost.text.output]
 price = 8
-
-[[cost.text.output.overrides]]
-when = { context = { gt = 272_000 } }
-price = 15

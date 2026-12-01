@@ -1,6 +1,7 @@
 # Price: input and output are synced from https://api.respan.ai/api/v1/models (bun models:sync respan), the
-# price Respan bills. Cache prices, tiers and multipliers are the lab's,
-# https://docs.z.ai/guides/overview/pricing.
+# price Respan bills. Cache prices, tiers and multipliers, where listed, are the lab's
+# (https://docs.z.ai/guides/overview/pricing) and hold while Respan bills the lab's list price; the sync drops
+# them when the price changes.
 # Always thinks. Effort: reasoning_effort = low|high|max (none is rejected upstream,
 # live 2026-11-23).
 # Reasoning text comes back in message.reasoning_content (live 2026-11-24).
@@ -17,7 +18,6 @@ compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0.0356
-cache = { read = 0.03 }
 
 [cost.text.output]
 price = 0.0815

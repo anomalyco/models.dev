@@ -1,9 +1,12 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { z } from "zod";
 
 import type { ExistingModel, SyncProvider, SyncedModel } from "../index.js";
-import { rawLabModel, resolveModelMetadataBaseModel } from "./openrouter.js";
+import { resolveModelMetadataBaseModel } from "./openrouter.js";
 
 const API_ENDPOINT = "https://api.respan.ai/api/v1/models";
+const MODELS_DIR = path.join(import.meta.dir, "..", "..", "..", "..", "..", "models");
 
 // Prices are USD per million units of `*_price_unit`.
 const Pricing = z.object({
@@ -26,11 +29,21 @@ export const RespanResponse = z.object({
 
 export type RespanModel = z.infer<typeof RespanModel>;
 
+// Price parts the public list doesn't carry. They come from the lab's list, so
+// they no longer hold once Respan bills a model at another price.
+const LAB_PRICE_PATHS = [
+  "cost.text.input.cache",
+  "cost.text.input.overrides",
+  "cost.text.output.reasoning",
+  "cost.text.output.overrides",
+  "cost.multipliers",
+];
+
 /**
  * The public list carries only the billed input and output price per model, so
  * this sync keeps those two prices current on the files already in the catalog
- * and preserves everything else as hand-authored: `base_model`, capabilities,
- * cache prices and context tiers. New models are reported, not created.
+ * and preserves everything else as hand-authored. New models are reported, not
+ * created.
  */
 export const respan = {
   id: "respan",
@@ -65,12 +78,12 @@ export const respan = {
     const prices = tokenPrices(model);
     const authored = context.authored(model.id);
     if (prices === undefined || authored === undefined) return undefined;
-    // Reasoning tokens bill as output tokens, so a separate reasoning price
-    // left from an earlier output price would contradict the synced one.
+    const synced = buildRespanModel(prices, authored);
+    if (synced.cost === authored.cost) return { id: model.id, model: synced };
     return {
       id: model.id,
-      model: buildRespanModel(prices, authored),
-      v2Set: { "cost.text.output.reasoning": () => undefined },
+      model: synced,
+      v2Set: Object.fromEntries(LAB_PRICE_PATHS.map((key) => [key, () => undefined])),
     };
   },
 } satisfies SyncProvider<RespanModel>;
@@ -81,28 +94,38 @@ export function tokenPrices(model: RespanModel) {
   const input = pricing.input_cost;
   const output = pricing.output_cost;
   if (input == null || output == null || input <= 0 || output <= 0) return undefined;
-  return { input, output };
+  return { input: round(input), output: round(output) };
 }
 
 function labChatModel(id: string) {
   const base = resolveModelMetadataBaseModel(id);
-  const lab = base === undefined ? undefined : rawLabModel(base) as {
+  if (base === undefined) return false;
+  let lab: {
     status?: string;
     modalities?: { output?: string[] };
     capabilities?: { tools?: { supported?: boolean } };
-  } | undefined;
-  return lab !== undefined
-    && lab.status !== "deprecated"
+  };
+  try {
+    lab = Bun.TOML.parse(readFileSync(path.join(MODELS_DIR, `${base}.toml`), "utf8")) as typeof lab;
+  } catch {
+    return false;
+  }
+  return lab.status !== "deprecated"
     && lab.modalities?.output?.length === 1
     && lab.modalities.output[0] === "text"
     && lab.capabilities?.tools?.supported === true;
 }
 
+/**
+ * A changed price replaces the whole cost: cache prices, tiers, a reasoning
+ * price and multipliers came from the lab's list and are dropped with it.
+ */
 export function buildRespanModel(prices: { input: number; output: number }, authored: ExistingModel): SyncedModel {
   const { id: _id, ...preserved } = authored;
+  const unchanged = authored.cost?.input === prices.input && authored.cost?.output === prices.output;
   return {
     ...preserved,
-    cost: { ...authored.cost, input: round(prices.input), output: round(prices.output), reasoning: undefined },
+    cost: unchanged ? authored.cost : { input: prices.input, output: prices.output },
   } as SyncedModel;
 }
 

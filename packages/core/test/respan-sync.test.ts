@@ -18,14 +18,16 @@ test.each([
   expect(tokenPrices(model(pricing))).toBeUndefined();
 });
 
-test("updates input and output, keeps cache and drops a stale reasoning price", () => {
+test("a changed price drops the lab's cache, tier and reasoning prices", () => {
   const synced = buildRespanModel({ input: 0.06, output: 0.24 }, {
     base_model: "deepseek/deepseek-v4.1-flash",
     cost: { input: 0.15, output: 0.6, reasoning: 0.6, cache_read: 0.003 },
   });
-  expect(synced).toMatchObject({
-    base_model: "deepseek/deepseek-v4.1-flash",
-    cost: { input: 0.06, output: 0.24, cache_read: 0.003 },
-  });
-  expect((synced.cost as { reasoning?: number }).reasoning).toBeUndefined();
+  expect(synced).toMatchObject({ base_model: "deepseek/deepseek-v4.1-flash" });
+  expect(synced.cost).toEqual({ input: 0.06, output: 0.24 });
+});
+
+test("an unchanged price keeps the authored cost", () => {
+  const cost = { input: 2, output: 10, cache_read: 0.2 };
+  expect(buildRespanModel({ input: 2, output: 10 }, { base_model: "anthropic/claude-sonnet-5", cost }).cost).toBe(cost);
 });
