@@ -1,0 +1,52 @@
+# Sources (accessed 2026-11-30):
+# - https://huggingface.co/RadixArk/DaisyRose-27B (model card: Apache-2.0; input text and images, output text;
+#   262,144-token context; thinking model with tool calling via --tool-call-parser qwen3_coder;
+#   recommended sampling temperature 1.0, top_p 0.95, top_k 20; card tag "daisyrose")
+# - https://huggingface.co/RadixArk/DaisyRose-27B/raw/main/config.json (max_position_embeddings 262144)
+# - https://www.radixark.com/blog/daisyrose-27b (published 2026-11-18; Hub createdAt 2026-11-18)
+# Output: the card sets no output cap ("no max_tokens cap within the 256K context", "leave max_tokens unset"),
+# so output = context.
+# Image input stays generic: neither the card nor preprocessor_config.json lists accepted image formats.
+# Knowledge cutoff: not stated on the card.
+schema = 2
+name = "DaisyRose-27B"
+description = "Open-weight multimodal reasoning model based on Qwen3.8-27B, post-trained with RL on long-horizon agent tasks"
+family = "daisyrose"
+open_weights = true
+release_date = "2026-11-18"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 262_144
+output = 262_144
+
+[[weights]]
+label = "Hugging Face (BF16)"
+url = "https://huggingface.co/RadixArk/DaisyRose-27B"
+
+[[weights]]
+label = "Hugging Face (FP8)"
+url = "https://huggingface.co/RadixArk/DaisyRose-27B-FP8"
+
+[[weights]]
+label = "Hugging Face (NVFP4)"
+url = "https://huggingface.co/RadixArk/DaisyRose-27B-NVFP4"
+
+[[links]]
+url = "https://www.radixark.com/blog/daisyrose-27b"
+type = "announcement"
+
+[[links]]
+url = "https://huggingface.co/RadixArk/DaisyRose-27B"
+type = "weights"

@@ -5,13 +5,13 @@ v2_only = true
 base_model = "baseten/bison-1"
 
 [limit]
-context = 32_768
+context = 135_168
 
 [api.systemone]
 sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/baseten/decisions" }
 
 [cost.text.input]
-price = 0.1
+price = 0
 
 [cost.text.output]
 price = 0

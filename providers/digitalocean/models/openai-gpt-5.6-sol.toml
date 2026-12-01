@@ -30,13 +30,13 @@ capabilities = { tools = { freeform = ["text", "lark", "regex"] } }
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 4
-cache = { read = 0.4, write = 5 }
+price = 5
+cache = { read = 0.5, write = 5 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 272_000 } }
-price = 8
-cache = { read = 0.8, write = 10 }
+price = 10
+cache = { read = 1, write = 10 }
 
 [[cost.text.input.overrides]]
 when = { service_tier = { equals = "priority" } }
@@ -59,11 +59,11 @@ price = 4
 cache = { read = 0.4 }
 
 [cost.text.output]
-price = 20
+price = 30
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 272_000 } }
-price = 30
+price = 45
 
 [[cost.text.output.overrides]]
 when = { service_tier = { equals = "priority" } }

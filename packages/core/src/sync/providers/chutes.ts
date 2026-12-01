@@ -101,7 +101,9 @@ export function buildChutesModel(
   const temperature = samplingParams.size > 0 ? samplingParams.has("temperature") : true;
 
   const name = existing?.name ?? humanizeModelName(model.id);
-  const baseModel = resolveBaseModel(model.id);
+  // Fine-tunes served under their own org (e.g. dealignai/...) resolve to no lab file; keep the
+  // base_model a hand-authored file names instead of rewriting it as a standalone model.
+  const baseModel = resolveBaseModel(model.id) ?? existing?.base_model;
 
   const apiContext = model.context_length ?? model.max_model_len ?? 0;
   const context = apiContext > 0 ? apiContext : existing?.limit?.context ?? 0;
