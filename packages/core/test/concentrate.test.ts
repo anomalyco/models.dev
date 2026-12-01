@@ -156,6 +156,8 @@ describe("Concentrate sync", () => {
     expect(v2(cached).capabilities.cache.explicit).toMatchObject({ targets: ["tools", "system", "messages"] });
     // A route with no file of its own falls back to the peers (OpenRouter's toggle).
     expect(v2(model("claude-sonnet-4-5", "anthropic", { elsewhere: route({ effort: {} }) })).capabilities.reasoning).toEqual({ supported: true, toggle: true });
+    // Other labs keep the peers' baseline: Baseten's own levels for DeepSeek (xhigh) aren't the lab's.
+    expect(v2(model("deepseek-v4-1-fast", "deepseek", { baseten: route() })).capabilities.reasoning).toEqual({ supported: true, effort: ["none", "low", "high", "max"] });
   });
 
   test("refuses an empty or truncated catalog instead of deleting every file", () => {
