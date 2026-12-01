@@ -37,6 +37,7 @@ const LAB_PRICE_PATHS = [
   "cost.text.output.reasoning",
   "cost.text.output.overrides",
   "cost.multipliers",
+  "cost.audio",
 ];
 
 /**
@@ -95,8 +96,15 @@ export function tokenPrices(model: RespanModel) {
   return { input: round(input), output: round(output) };
 }
 
+// Respan serves Claude under Anthropic's dotted names (claude-sonnet-5.5); the
+// anthropic/ form maps them onto the lab's dashed files.
+export function respanBaseModel(id: string) {
+  return resolveModelMetadataBaseModel(id)
+    ?? (id.startsWith("claude-") ? resolveModelMetadataBaseModel(`anthropic/${id}`) : undefined);
+}
+
 function labChatModel(id: string) {
-  const base = resolveModelMetadataBaseModel(id);
+  const base = respanBaseModel(id);
   if (base === undefined) return false;
   let lab: {
     status?: string;
@@ -116,7 +124,8 @@ function labChatModel(id: string) {
 
 /**
  * A changed price replaces the whole cost: cache prices, tiers, a reasoning
- * price and multipliers came from the lab's list and are dropped with it.
+ * price, audio prices and multipliers came from the lab's list and are dropped
+ * with it.
  */
 export function buildRespanModel(prices: { input: number; output: number }, authored: ExistingModel): SyncedModel {
   const { id: _id, ...preserved } = authored;

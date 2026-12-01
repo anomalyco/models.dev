@@ -473,7 +473,7 @@ Respan is implemented in `packages/core/src/sync/providers/respan.ts`.
 
 - Run it with `bun models:sync respan`. The source is public; no API key or workflow secret is needed.
 - Source: `https://api.respan.ai/api/v1/models`, which lists each model's billed input and output price (USD per million units of `*_price_unit`) and nothing else that is reliable per route. Only rows priced per token sync.
-- The sync owns the input and output price of files already in `providers/respan/models`. Everything else stays hand-authored: `base_model`, reasoning controls and cache kinds. Cache prices, context tiers, a reasoning price and multipliers come from the lab's list, so when the billed price changes the sync drops them rather than publish lab values next to Respan's price.
+- The sync owns the input and output price of files already in `providers/respan/models`. Everything else stays hand-authored: `base_model`, reasoning controls and cache kinds. Cache prices, context tiers, a reasoning price, audio prices and multipliers come from the lab's list, so when the billed price changes the sync drops them rather than publish lab values next to Respan's price.
 - New models are not created (`skipCreates`); chat models whose lab file exists are listed in the notices. Files the list no longer prices are kept and reported.
 
 ## Meta Notes

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { buildRespanModel, RespanModel, tokenPrices } from "../src/sync/providers/respan.js";
+import { buildRespanModel, respanBaseModel, RespanModel, tokenPrices } from "../src/sync/providers/respan.js";
 
 const model = (pricing: Record<string, unknown>) =>
   RespanModel.parse({ id: "claude-sonnet-5.5", owned_by: "anthropic", context_length: 1_000_000, pricing });
@@ -30,4 +30,13 @@ test("a changed price drops the lab's cache, tier and reasoning prices", () => {
 test("an unchanged price keeps the authored cost", () => {
   const cost = { input: 2, output: 10, cache_read: 0.2 };
   expect(buildRespanModel({ input: 2, output: 10 }, { base_model: "anthropic/claude-sonnet-5", cost }).cost).toBe(cost);
+});
+
+test.each([
+  ["claude-sonnet-5.5", "anthropic/claude-sonnet-5-5"],
+  ["claude-opus-5", "anthropic/claude-opus-5"],
+  ["gpt-6.2-sol", "openai/gpt-6.2-sol"],
+  ["kimi-k3", "moonshotai/kimi-k3"],
+])("resolves %s to %s", (id, expected) => {
+  expect(respanBaseModel(id)).toBe(expected);
 });
