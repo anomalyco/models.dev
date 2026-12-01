@@ -4,8 +4,9 @@
 # Probed with an API key (2026-11-12): image input (image_url), tool calling, json_object and
 #   strict json_schema response formats, reasoning output and reasoning_effort all accepted.
 #   Only PNG input was tested; JPEG and PNG are listed as in the base model.
-# Pricing (2026-11-30): official Hetzner USD list prices per 1M tokens, excl. VAT
-#   (EUR list prices input / output / cached input: 0.10 / 0.40 / 0.025).
+# Pricing (2026-12-01): official Hetzner list prices per 1M tokens, excl. VAT, from
+#   https://www.hetzner.com/ai/inference-api/ (USD via the currency selector on that page)
+#   (EUR list prices input / output / cached input: 0.10 / 0.40 / 0.025). 
 # Reasoning (2026-11-13): responses carry it in `reasoning`; prior turns' `reasoning_content` (and `reasoning`) are read back
 #   from the message history (prompt_tokens 30 -> 611 with a ~580-token reasoning text).
 schema = 2
@@ -18,6 +19,7 @@ output = ["text"]
 [capabilities]
 structured_output = true
 reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
 
 [limit]
 context = 1_048_576
