@@ -1,0 +1,51 @@
+# Sources (accessed 2026-11-30):
+# - Model page: https://www.alibabacloud.com/help/en/model-studio/role-play (Singapore table: context 131,072, max output 32,768 (4,096 by default), $0.5 input and $1.4 output per 1M; session cache billed as implicit cache).
+# - Prices: https://www.alibabacloud.com/help/en/model-studio/model-pricing (International) and the Model Studio catalog API (GET https://dashscope-intl.aliyuncs.com/api/v1/models, read 2026-11-30).
+# Limits: the catalog API lists smaller limits than the model page; the model page's are used, and live on dashscope-intl.aliyuncs.com
+#   (2026-11-30) max_tokens 32,768 was accepted and 40,000 rejected ("Range of max_tokens should be [1, 32768]").
+# Tools: Function Calling is listed as unsupported for role-playing models (https://www.alibabacloud.com/help/en/model-studio/text-generation-model),
+#   as on qwen-plus-character-ja. A live request with one tool (2026-11-30) did return a tool call, but tool use is undocumented for
+#   this route and the catalog lists no function-calling feature, so clients shouldn't rely on it.
+# system_updates: live (2026-11-30, ~9.3k-token prompt), a system message after the first exchange was accepted and followed
+#   (answers in French, twice) and kept the implicit cache in place (8,000 cached tokens, same as the control).
+# max_tokens_field: live on dashscope-intl.aliyuncs.com (2026-11-30), max_completion_tokens = 5 was ignored (finish_reason stop) while
+#   max_tokens = 5 stopped at 5 tokens.
+# Cache read: implicit cache hits $0.1 per 1M (catalog API, input_token_cache).
+# Live (2026-11-30): a 52,901-token prompt was accepted. structured_output: the catalog lists structured-outputs, and a json_schema
+#   response_format was followed in a live request.
+# Release: 2026-01-30 in Singapore (https://www.alibabacloud.com/help/en/model-studio/newly-released-models).
+schema = 2
+name = "Qwen Plus Character"
+description = "Qwen role-playing model for character chat with consistent personas and empathetic dialogue"
+family = "qwen-plus"
+open_weights = false
+release_date = "2026-01-30"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+structured_output = true
+system_updates = true
+stream_usage = true
+cache = { implicit = { min_tokens = 1_024 } }
+
+[limit]
+context = 131_072
+output = 32_768
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 0.5
+cache = { read = 0.1 }
+
+[cost.text.output]
+price = 1.4

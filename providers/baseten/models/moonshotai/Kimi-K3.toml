@@ -36,8 +36,8 @@ capabilities = { system_updates = true }
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 3
-cache = { read = 0.3 }
+price = 0
+cache = { read = 0 }
 
 [cost.text.output]
-price = 15
+price = 0

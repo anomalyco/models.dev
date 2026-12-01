@@ -6,6 +6,9 @@ name = "DeepSeek V4 Flash (Consensus Protocol)"
 reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
 structured_output = false
 
+[limit]
+output = 393_216
+
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
 

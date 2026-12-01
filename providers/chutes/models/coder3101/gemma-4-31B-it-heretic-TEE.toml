@@ -1,0 +1,27 @@
+# Chutes catalog (accessed 2026-11-30): https://llm.chutes.ai/v1/models, id coder3101/gemma-4-31B-it-heretic-TEE,
+#   root cxmplex/gemma-4-31B-it-heretic-NVFP4: USD per 1M tokens input 0.12 / cached input 0.012 / output 0.37,
+#   context_length 131072, max_output_length 65536, input_modalities text and image, features json_mode, tools,
+#   structured_outputs, reasoning.
+# Weights: https://huggingface.co/coder3101/gemma-4-31B-it-heretic, a fine-tune of google/gemma-4-31B-it (Apache-2.0),
+#   served as the NVFP4 build https://huggingface.co/cxmplex/gemma-4-31B-it-heretic-NVFP4. Dates are the lab file's.
+# Toggle: chat_template_kwargs.enable_thinking = true|false, following this host's google/gemma-4-31B-turbo-TEE (same base
+#   model). The served template https://huggingface.co/cxmplex/gemma-4-31B-it-heretic-NVFP4/blob/main/chat_template.jinja
+#   reads enable_thinking (default false). Template-derived, not live-probed on Chutes (no key here).
+schema = 2
+base_model = "google/gemma-4-31b-it"
+name = "Gemma 4 31B IT Heretic TEE"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+
+[limit]
+context = 131_072
+output = 65_536
+
+[cost.text.input]
+price = 0.12
+cache = { read = 0.012 }
+
+[cost.text.output]
+price = 0.37

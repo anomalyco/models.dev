@@ -6,6 +6,7 @@
 # tools.updates = false: Chat Completions rejects tool_addition/tool_removal for non-Claude-4.8+ models (live 400)
 schema = 2
 base_model = "openai/o3-pro"
+status = "deprecated"
 
 [modalities]
 input = ["text", "application/pdf", "image/jpeg", "image/png", "image/gif", "image/webp"]

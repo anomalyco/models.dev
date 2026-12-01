@@ -1,0 +1,21 @@
+schema = 2
+base_model = "anthropic/claude-opus-4-1"
+name = "Claude 4.1 Opus"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = false }
+structured_output = true
+
+[limit]
+input = 200_000
+
+[cost.text.input]
+price = 15
+cache = { read = 1.5, write = 18.75 }
+
+[cost.text.output]
+price = 75

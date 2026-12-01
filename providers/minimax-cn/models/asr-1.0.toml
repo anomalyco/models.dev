@@ -1,0 +1,19 @@
+# Sources (accessed 2026-11-30):
+# - API: POST https://api.minimax.cn/v1/speech_to_text (https://platform.minimaxi.com/docs/api-reference/speech-to-text)
+# - Pricing (CNY): https://platform.minimaxi.com/docs/pricing/overview#models/speech (¥2.50 per hour of audio = $0.375155/hour
+#   = $0.0062526/minute; billed on the input audio duration)
+# CNY→USD rate: 6.663913, 2026-11-30, source: https://open.er-api.com/v6/latest/USD
+# SDK: none. The body is multipart (model, file, response_format, stream) like OpenAI's transcriptions, but the path differs and
+#   the language hint is a `language` request header, not a form field, so the OpenAI transcription protocol doesn't fit.
+schema = 2
+v2_only = true
+base_model = "minimax/asr-1.0"
+
+[api.transcriptions]
+base_url = "https://api.minimax.cn/v1"
+path = "/speech_to_text"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.audio.input]
+unit = "minute"
+price = 0.0062526
