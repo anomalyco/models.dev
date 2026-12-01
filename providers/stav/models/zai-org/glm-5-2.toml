@@ -1,0 +1,24 @@
+# Source (2026-12-01): https://api.stav.ai/v1/public/models/zai-org/glm-5-2 (public, no key).
+# Prices: Stav's catalogue price for this model, 0.6945 EUR input / 2.2224 EUR output per 1M tokens,
+#   converted at the ECB rate 1 EUR = 1.0907 USD (2026-12-01). Stav bills in the workspace's currency (EUR, USD, NOK, SEK, DKK);
+#   the catalogue price is the lowest of the model's Provider Endpoints. A workspace policy that keeps requests in the EU
+#   or EEA can route to a dearer endpoint.
+# Limits: context_window 1,048,576 and max_output_tokens 131072 in the same response (the largest any endpoint serves; Stav lowers max_tokens to the serving endpoint's cap).
+# structured_output: capabilities.structured_output = true in the same response (Stav's own capability probe).
+# Reasoning: Stav takes reasoning_effort none|minimal|low|medium|high|xhigh|max and translates it to what the serving
+#   Provider Endpoint accepts, naming the level sent in X-Stav-Reasoning-Effort. https://stav.ai/docs/concepts/reasoning
+schema = 2
+base_model = "zhipuai/glm-5.2"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 0.7575
+
+[cost.text.output]
+price = 2.424
