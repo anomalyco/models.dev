@@ -18,6 +18,7 @@ output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+cache = { implicit = true }
 
 [limit]
 context = 1_048_576

@@ -14,6 +14,7 @@ base_model = "zhipuai/glm-5.2"
 
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["high", "max"] }
+cache = { implicit = true }
 
 [limit]
 context = 1_048_576

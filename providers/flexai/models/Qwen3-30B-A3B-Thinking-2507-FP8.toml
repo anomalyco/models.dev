@@ -7,6 +7,7 @@ base_model = "alibaba/qwen3-30b-a3b-thinking-2507"
 
 [capabilities]
 reasoning = { supported = true }
+cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

@@ -4,6 +4,9 @@
 schema = 2
 base_model = "mistral/mistral-nemo"
 
+[capabilities]
+cache = { implicit = true }
+
 [limit]
 context = 131_072
 

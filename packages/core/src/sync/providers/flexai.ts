@@ -22,7 +22,8 @@ const BaseModels: Record<string, string> = {
   "Llama-Guard-4-12B": "meta/llama-guard-4-12b",
   "Llama-3.3-70B-Instruct-FP8": "meta/llama-3.3-70b-instruct",
   "Meta-Llama-3.1-8B-Instruct-FP8": "meta/llama-3.1-8b-instruct",
-  "MiMo-V2.6-Flash-RL": "xiaomi/mimo-v2.6-flash",
+  // FlexAI serves the MOPD weights under the RL id (serving config hf-repo).
+  "MiMo-V2.6-Flash-RL": "xiaomi/mimo-v2.6-flash-mopd",
   "MiniMax-H3": "minimax/MiniMax-H3",
   "MiniMax-M3.1-Flash": "minimax/MiniMax-M3.1-Flash",
   "Mistral-Nemo-Instruct-2407-FP8": "mistral/mistral-nemo",
@@ -54,6 +55,14 @@ const ToggleWire: Record<string, string> = {
   "Qwen3.8-Flash-Next": "chat_template_kwargs.enable_thinking = true | false",
 };
 const DEFAULT_TOGGLE_WIRE = 'thinking.type = "enabled" | "disabled"';
+
+// Effort wire per model where it is not top-level reasoning_effort. On MiMo the
+// chat-template kwarg is the ordered lever; top-level reasoning_effort is
+// accepted but not ordered (measured 2026-11-11).
+const EffortWire: Record<string, string> = {
+  "MiMo-V2.6-Flash-RL": "chat_template_kwargs.reasoning_effort = <one of the values below>",
+};
+const DEFAULT_EFFORT_WIRE = "reasoning_effort = <one of the values below>";
 
 const FlexAIPricing = z
   .object({
@@ -170,7 +179,7 @@ function reasoningHeader(id: string, model: SyncedModel): string | undefined {
     lines.push(`# Toggle: ${ToggleWire[id] ?? DEFAULT_TOGGLE_WIRE}`);
   }
   if (options.some((option) => option.type === "effort")) {
-    lines.push("# Effort: reasoning_effort = <one of the values below>");
+    lines.push(`# Effort: ${EffortWire[id] ?? DEFAULT_EFFORT_WIRE}`);
   }
   if (lines.length === 0) return undefined;
   lines.push("# https://docs.flex.ai/inference-api/agents/langchain");

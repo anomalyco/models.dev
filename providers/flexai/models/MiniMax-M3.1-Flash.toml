@@ -22,6 +22,7 @@ base_model = "minimax/MiniMax-M3.1-Flash"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "max"] }
+cache = { implicit = true }
 
 [limit]
 context = 1_048_576
