@@ -1,4 +1,5 @@
 # Sources: Morse model catalog (https://api.trymorse.ai/v1/catalog) and https://trymorse.ai/inference/models, accessed 2026-11-29.
+# Output: the catalog lists 943,718 max output tokens for this id, so that is set here; context keeps the lab's documented 1,000,000 window (the catalog lists 1,048,576).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 
@@ -6,6 +7,9 @@ base_model = "deepseek/deepseek-v4.1-flash-1017"
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 cache = { implicit = true }
+
+[limit]
+output = 943_718
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
