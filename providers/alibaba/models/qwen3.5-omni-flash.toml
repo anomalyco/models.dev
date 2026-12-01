@@ -10,7 +10,7 @@
 # Cache: not in the context-cache model lists (https://www.alibabacloud.com/help/en/model-studio/context-cache) and no cache price.
 # Live on dashscope-intl.aliyuncs.com 2026-12-01: Chat Completions text replies streaming and non-streaming, stream_options.include_usage
 #   returns usage, max_completion_tokens caps output, and a one-tool request returned a tool call.
-# system_updates on [api.chat-completions]: follows qwen3-omni-flash on this host and API (live-checked 2026-10-23). Re-checked live 2026-12-01
+# system_updates (top level: Chat Completions is the only API): follows qwen3-omni-flash on this host and API (live-checked 2026-10-23). Re-checked live 2026-12-01
 #   (~14.7k-token first user message, then an assistant turn and a late system message "reply only in French, start with BONJOUR"):
 #   accepted in place (200) and followed in 2 of 2 runs. No cache to lose (cache = false). Responses and Messages aren't offered.
 schema = 2
@@ -18,11 +18,9 @@ base_model = "alibaba/qwen3.5-omni-flash"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none"] }
+system_updates = true
 stream_usage = true
 cache = false
-
-[api.chat-completions]
-capabilities = { system_updates = true }
 
 [cost.text.input]
 price = 0.4
