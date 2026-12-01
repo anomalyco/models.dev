@@ -3,9 +3,13 @@
 #   USE1-TitanEmbeddingsG1-Image-input-image $0.00006 per image)
 # API: InvokeModel (POST /model/{modelId}/invoke, the model's own JSON body): https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_InvokeModel.html
 #   @ai-sdk/amazon-bedrock's embedding model calls InvokeModel for Titan, Cohere and Nova embeddings; @opencode/ai's Bedrock provider only routes Converse.
+# Batch: https://docs.aws.amazon.com/bedrock/latest/userguide/batch-inference-supported.html lists amazon.titan-embed-image-v1 for single-Region batch in us-east-1; USE1-TitanEmbeddingsG1-Image-input-tokens-batch = $0.4 per MTok, 50% of on-demand $0.8 (https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json), accessed 2026-12-01. Images: USE1-TitanEmbeddingsG1-Image-input-image-batch $0.00003, 50% of $0.00006.
 schema = 2
 v2_only = true
 base_model = "amazon/titan-embed-image-v1"
+
+[capabilities]
+batch = true
 
 [api.invoke-model]
 sdk = { opencodeai = "none" }
@@ -16,3 +20,7 @@ price = 0.8
 [cost.image.input]
 unit = "image"
 price = 0.00006
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5, image = 0.5 }

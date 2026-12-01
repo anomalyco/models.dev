@@ -3,6 +3,7 @@
 # structured output https://www.alibabacloud.com/help/en/model-studio/json-mode; context cache https://www.alibabacloud.com/help/en/model-studio/context-cache (Beijing model lists, 1,024-token minimum, explicit: cache_control ephemeral, 5-minute TTL, up to 4 markers; tool definitions count as part of the system message, so changing tools changes the prefix).
 # Not probed live (the available key is international-only), so system_updates and effort_updates are left unset where the docs are silent.
 # max_tokens_field: Model Studio's Chat API lists this model outside max_completion_tokens support (https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions, accessed 2026-10-24)
+# Batch: Bailian batch inference (Beijing) serves it and bills input and output at 50%: https://help.aliyun.com/zh/model-studio/batch-inference and the Batch File prices on https://www.qianwenai.com/models/qwen-long (accessed 2026-11-30).
 schema = 2
 name = "Qwen Long"
 description = "Qwen instruction model for multilingual chat, reasoning, and tool use"
@@ -24,6 +25,7 @@ top_p = true
 top_k = true
 stream_usage = true
 cache = false
+batch = true
 
 [limit]
 context = 10_000_000
@@ -37,3 +39,7 @@ price = 0.072
 
 [cost.text.output]
 price = 0.287
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

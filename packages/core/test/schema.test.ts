@@ -221,7 +221,7 @@ describe("v2 batch pricing", () => {
 
   test("a batch price needs capabilities.batch, at any depth of the condition", () => {
     expect(issues({ cost: batchPrice })).toEqual([
-      "capabilities.batch: A batch price (a multiplier on `batch`) needs capabilities.batch = true",
+      "capabilities.batch: A batch price (a multiplier or override on `batch`) needs capabilities.batch = true",
     ]);
     expect(
       issues({
@@ -229,7 +229,15 @@ describe("v2 batch pricing", () => {
           multipliers: [{ when: { all: [{ region: { equals: "us" } }, { batch: { equals: true } }] }, factor: 0.5 }],
         },
       }),
-    ).toEqual(["capabilities.batch: A batch price (a multiplier on `batch`) needs capabilities.batch = true"]);
+    ).toEqual(["capabilities.batch: A batch price (a multiplier or override on `batch`) needs capabilities.batch = true"]);
+  });
+
+  test("a batch price override needs capabilities.batch too", () => {
+    const override = { text: { input: { price: 1, cache: { read: 0.1 }, overrides: [{ when: { batch: { equals: true } }, cache: { read: 1 } }] } } };
+    expect(issues({ cost: override })).toEqual([
+      "capabilities.batch: A batch price (a multiplier or override on `batch`) needs capabilities.batch = true",
+    ]);
+    expect(issues({ capabilities: { batch: true }, cost: override })).toEqual([]);
   });
 
   test("the batch condition only takes a boolean", () => {

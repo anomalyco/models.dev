@@ -7,10 +7,14 @@
 # - API: POST .../publishers/google/models/text-multilingual-embedding-002:predict (same route @ai-sdk/google-vertex
 #   uses for gemini-embedding-001). Confirmed live via express-mode :predict on 2026-11-08.
 # Deprecated: retirement 2027-04-01: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-versions
+# Batch: Vertex batch inference serves the legacy text embedding models (https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/batch-inference) and bills input at $0.00002 per 1,000 characters against $0.000025 online, an 80% factor: https://cloud.google.com/model-garden/pricing (accessed 2026-12-01).
 schema = 2
 v2_only = true
 base_model = "google/text-multilingual-embedding-002"
 status = "deprecated"
+
+[capabilities]
+batch = true
 
 [api.predict]
 sdk = { opencodeai = "@opencode/ai/providers/google-vertex/embeddings" }
@@ -21,3 +25,7 @@ price = 0.025
 
 [cost.text.output]
 price = 0
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.8 }

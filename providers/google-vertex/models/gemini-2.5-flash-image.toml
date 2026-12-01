@@ -7,6 +7,7 @@
 # The documented text/plain document type is covered by `text`.
 # Output keeps the base model's image/png and image/jpeg (a [modalities] override needs both arrays); Vertex documents no other format.
 # Deprecated: retirement 2027-03-15, replacement gemini-3.1-flash-lite-image: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-versions
+# Batch: Vertex batch inference serves this model (https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/batch-inference) and the Flex/Batch table bills input, text output and image output at 50%: https://cloud.google.com/model-garden/pricing (accessed 2026-12-01). Batch image output is limited to 1K resolution.
 schema = 2
 base_model = "google/gemini-2.5-flash-image"
 status = "deprecated"
@@ -17,6 +18,7 @@ output = ["text", "image/png", "image/jpeg"]
 
 [capabilities]
 cache = false
+batch = true
 
 [api.images]
 sdk = { opencodeai = "@opencode/ai/providers/google-vertex/images" }
@@ -31,3 +33,7 @@ price = 2.5
 
 [cost.image.output]
 price = 30
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5, image = 0.5 }
