@@ -1,0 +1,21 @@
+# Source: https://logfare.ai/docs (accessed 2026-11-30)
+# OpenAI-compatible free inference API.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 1_048_576
+output = 1_048_576
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

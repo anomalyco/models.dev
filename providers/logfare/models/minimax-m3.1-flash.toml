@@ -1,14 +1,18 @@
 # Source: https://logfare.ai/docs (accessed 2026-11-30)
 # OpenAI-compatible free inference API. Example model: kimi-k2.5.
 schema = 2
-base_model = "moonshotai/kimi-k2.5"
+base_model = "minimax/MiniMax-M3.1-Flash"
 
 [capabilities]
-structured_output = true
-reasoning = { supported = true, toggle = true }
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = false
 
 [limit]
-output = 65_536
+context = 1_000_000
+output = 512_000
 
 [cost.text.input]
 price = 0
