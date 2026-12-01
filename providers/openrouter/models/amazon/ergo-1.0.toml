@@ -1,22 +1,14 @@
+# Catalog: https://openrouter.ai/api/v1/models (amazon/ergo-1.0, accessed 2026-12-01): reasoning is mandatory, with
+# reasoning.effort low|medium|high|xhigh|max; web search $0.01 per request.
 schema = 2
-name = "Ergo 1.0"
+base_model = "amazon/ergo-1.0"
 description = "Reasoning model for deliberate analysis, multi-step problem solving, and tool use"
-open_weights = true
-release_date = "2026-12-01"
-
-[modalities]
-input = ["text"]
-output = ["text"]
 
 [capabilities]
-tools = { supported = false }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
-structured_output = false
-temperature = false
-
-[limit]
-context = 1_048_568
-output = 131_072
+structured_output = true
+temperature = true
 
 [api.chat-completions]
 
