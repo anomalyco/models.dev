@@ -1,0 +1,26 @@
+# The Google model (base_model) on a Google AI Ultra plan. Only what differs or is route-specific is set here.
+# Availability: confirmed live 2026-12-01 on a Google AI Ultra account through OpenCode's Sign in with Google: a short
+#   prompt sent to interactions:createPerUserQuota was answered. Other model IDs are rejected on the per-user
+#   quota endpoint.
+# API: Interactions only, at the per-user quota path (see provider.toml).
+# Reasoning: the thinking levels and default Google documents for this model on the Gemini API, as `google` lists them
+#   (https://ai.google.dev/gemini-api/docs/thinking); this route serves the same Interactions format.
+# Everything else (tools, limits, modalities): inherited from the base model; nothing else was checked on this route.
+# Cost: 0, as the other subscription providers publish it: usage counts against the Google AI Ultra plan, with no
+#   per-token price.
+schema = 2
+v2_only = true
+base_model = "google/gemini-4-hydrogen"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "medium", "high", "xhigh"] }
+
+[api.interactions]
+base_url = "https://generativelanguage.googleapis.com/v1beta"
+path = "/interactions:createPerUserQuota"
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

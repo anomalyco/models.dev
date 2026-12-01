@@ -92,6 +92,7 @@ describe("v2 provider shards", () => {
       openai: fixtureProvider("openai", { gpt: fixtureModel("gpt") }),
       "openai-codex": fixtureProvider("openai-codex", { codex: fixtureModel("codex") }),
       "openai-chatgpt": fixtureProvider("openai-chatgpt", { chatgpt: fixtureModel("chatgpt") }),
+      "google-ai-plan": fixtureProvider("google-ai-plan", { gemini: fixtureModel("gemini") }),
     });
 
     const defaults = buildCatalogIndexV2(providerView(shards, []));
@@ -101,8 +102,11 @@ describe("v2 provider shards", () => {
     const codex = buildCatalogIndexV2(providerView(shards, ["openai-codex"]));
     expect(Object.keys(codex.providers)).toEqual(["openai", "openai-codex"]);
 
-    const both = buildCatalogIndexV2(providerView(shards, OPT_IN_PROVIDERS));
-    expect(Object.keys(both.providers)).toEqual(["openai", "openai-chatgpt", "openai-codex"]);
+    const google = buildCatalogIndexV2(providerView(shards, ["google-ai-plan"]));
+    expect(Object.keys(google.providers)).toEqual(["google-ai-plan", "openai"]);
+
+    const all = buildCatalogIndexV2(providerView(shards, OPT_IN_PROVIDERS));
+    expect(Object.keys(all.providers)).toEqual(["google-ai-plan", "openai", "openai-chatgpt", "openai-codex"]);
   });
 
   test("validates shards and index built from the real catalog", async () => {

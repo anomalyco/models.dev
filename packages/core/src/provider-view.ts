@@ -7,9 +7,9 @@ export function includedProviders(params: URLSearchParams) {
   );
 }
 
-// These providers need client-managed ChatGPT sign-in, so they are left out unless a request names them.
+// These providers need client-managed sign-in (ChatGPT or Google), so they are left out unless a request names them.
 // Existing providers stay public.
-export const OPT_IN_PROVIDERS = ["openai-chatgpt", "openai-codex"];
+export const OPT_IN_PROVIDERS = ["google-ai-plan", "openai-chatgpt", "openai-codex"];
 
 // The opt-in providers a request names, in OPT_IN_PROVIDERS order.
 export function includedOptIn(params: URLSearchParams) {

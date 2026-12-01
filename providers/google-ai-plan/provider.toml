@@ -1,0 +1,16 @@
+# Google AI Ultra plan: the Gemini models a Google AI Ultra subscriber can use after signing in with their Google
+# account (OAuth, scope https://www.googleapis.com/auth/generative-language.peruserquota), counted against the plan
+# instead of billed per token (https://one.google.com/ai).
+# Endpoint: POST https://generativelanguage.googleapis.com/v1beta/interactions:createPerUserQuota (the Gemini API
+# Interactions format) with the OAuth access token as a Bearer token, DPoP-bound; not an API key.
+# Not the Gemini API with an API key: that is `google`. The per-user quota endpoint serves a smaller model list.
+# env: there is no API key; the client holds the Google OAuth token. The name below is a placeholder because a
+# provider needs at least one entry.
+# Each model's [api.interactions] sets the base URL and path (`api` isn't allowed with @ai-sdk/google).
+# opencodeai: the Gemini Interactions entry point, as `google` uses for its Interactions API. Signing in, sending the
+# OAuth token and the DPoP proof is the client's job.
+name = "Google AI Ultra plan"
+env = ["GOOGLE_AI_PLAN_ACCESS_TOKEN"]
+npm = "@ai-sdk/google"
+opencodeai = "@opencode/ai/providers/google/interactions"
+doc = "https://one.google.com/ai"
