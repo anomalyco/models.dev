@@ -993,6 +993,35 @@ export const ProviderV2 = z
 
 export type ProviderV2 = z.infer<typeof ProviderV2>;
 
+export const ProviderIndexEntryV2 = z
+  .object({
+    id: z.string(),
+    name: z.string().min(1, "Provider name cannot be empty"),
+    doc: z
+      .string()
+      .min(
+        1,
+        "Please provide a link to the provider documentation where models are listed",
+      ),
+    env: z.array(z.string()),
+    hash: z.string().regex(/^[0-9a-f]{16}$/, "Must be a 16-character lowercase hex SHA-256 prefix"),
+    bytes: z.number().int().min(0),
+    model_count: z.number().int().min(1),
+    types: z.array(ModelTypeV2),
+  })
+  .strict();
+
+export type ProviderIndexEntryV2 = z.infer<typeof ProviderIndexEntryV2>;
+
+export const CatalogIndexV2 = z
+  .object({
+    version: z.literal(1),
+    providers: z.record(ProviderIndexEntryV2),
+  })
+  .strict();
+
+export type CatalogIndexV2 = z.infer<typeof CatalogIndexV2>;
+
 // The schemas above are closed so `bun validate` catches typos. The API itself
 // keeps growing (new keys, new values in these lists), so clients should read it
 // as `PublishedProviderV2`: every list is open and every object may have more keys.

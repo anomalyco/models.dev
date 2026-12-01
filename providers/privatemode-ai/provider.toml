@@ -7,6 +7,6 @@ opencodeai = "@opencode/ai/providers/openai-compatible"
 # OpenAI-style request parameters are passed through according to the active
 # model server's capabilities; Privatemode defines no provider-wide reasoning
 # enum or bounds. Thus gpt-oss `reasoning_effort` is model-server behavior.
-# https://docs.privatemode.ai/api/chat-completions/#request-body
+# https://docs.privatemode.ai/reference/chat-completions/#request-body (moved from /api/chat-completions/)
 api = "http://localhost:8080/v1"
-doc= "https://docs.privatemode.ai/api/overview"
+doc = "https://docs.privatemode.ai/models/overview/"

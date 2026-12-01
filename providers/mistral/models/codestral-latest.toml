@@ -1,3 +1,4 @@
+# Lifecycle: deprecated 2026-11-30, retires 2026-12-31 (https://docs.mistral.ai/models/codestral-25-08).
 # codestral-latest is Mistral's alias for Codestral 25.08 (https://docs.mistral.ai/models/codestral-25-08;
 # /v1/models: codestral-latest -> codestral-2508).
 # Mistral API (api.mistral.ai), docs and live checks 2026-10-19:
@@ -25,6 +26,7 @@ open_weights = true
 knowledge = "2024-10"
 release_date = "2024-05-29"
 last_updated = "2025-01-04"
+status = "deprecated"
 
 [modalities]
 input = ["text", "application/pdf"]

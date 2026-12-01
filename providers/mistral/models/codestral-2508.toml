@@ -1,3 +1,4 @@
+# Lifecycle: deprecated 2026-11-30, retires 2026-12-31 (https://docs.mistral.ai/models/codestral-25-08).
 # Model: https://docs.mistral.ai/models/codestral-25-08 (API IDs codestral-2508, codestral-latest; $0.3 / $0.9).
 # /v1/models reports max_context_length 256000 for codestral-2508 (docs say 128k).
 # Mistral API (api.mistral.ai), docs and live checks 2026-10-19:
@@ -19,6 +20,7 @@
 # Tools: FIM takes no tools, so strict and choice sit on [api.chat-completions] only.
 schema = 2
 base_model = "mistral/codestral-2508"
+status = "deprecated"
 
 [modalities]
 input = ["text", "application/pdf"]
