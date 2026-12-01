@@ -244,13 +244,16 @@ export const orcarouter = {
     return model.id.startsWith("orcarouter/") ? undefined : model.id;
   },
   skippedNotice(ids) {
-    return ids.length === 0 ? [] : [`OrcaRouter models without a lab file to base on: ${ids.join(", ")}`];
+    return ids.length === 0 ? [] : [`OrcaRouter models not created (no lab file to base on, or a preview ID): ${ids.join(", ")}`];
   },
   missingNotice(paths) {
     return paths.length === 0 ? [] : [`Kept, though absent from OrcaRouter's public list: ${paths.join(", ")}`];
   },
   translateModel(model, context) {
     const existing = context.authored(model.id);
+    // OrcaRouter sync doesn't create new preview IDs on this host, as asked in the #15001 review. Preview
+    // files already authored for OrcaRouter keep their price updates.
+    if (existing === undefined && model.id.endsWith("-preview")) return undefined;
     const baseModel = existing?.base_model ?? orcaRouterBaseModel(model.id);
     if (baseModel === undefined) return undefined;
     const lab = modelMetadata(baseModel) as { type?: string; reasoning?: boolean; limit?: { context?: number; output?: number } };
