@@ -8,6 +8,11 @@
 # Rates: https://azure.microsoft.com/en-us/pricing/details/cognitive-services/openai-service/
 # Global Standard meters (Azure Retail Prices API, "5.6 sol ShortCo/LongCo ... Std Gl", effective 2026-09-01):
 # 4 / 20 / cached 0.4 / cache write 5; above 272K: 8 / 30 / 0.8 / 10.
+# These are Azure's open-ended Sol promo (Sept 1 "through at least November 30, 2026"), still billed on 2026-12-01: the Retail Prices API
+# still lists only the 2026-09-01 meters above (https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure OpenAI GPT5', accessed 2026-12-01).
+# Regular Global Standard price per Azure's blog (short context, 30m cache write): $5 input / $0.50 cached / $6.25 cache write / $30 output.
+# Azure doesn't publish regular prices for the >272K band or the 12h cache writes (the blog lists short context only; the pricing page shows only the current meters).
+# https://azure.microsoft.com/en-us/blog/gpt-5-6-now-available-in-microsoft-foundry/
 # Mid-conversation (live, aiden-azury-group, 2026-10-19; probe in notes/azure-mid-conversation-probe.ts): Azure OpenAI Responses and Chat Completions accept
 # system/developer messages in place; Responses accepts `additional_tools` items (https://developers.openai.com/api/docs/guides/tools-tool-search#add-tools-at-a-specific-point-in-the-input);
 # `configuration_update` returns 400 "not supported with this model" except on GPT-6 (accepted on gpt-6-luna; https://developers.openai.com/api/docs/guides/reasoning).
