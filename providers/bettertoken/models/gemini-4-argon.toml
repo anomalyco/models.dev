@@ -1,4 +1,4 @@
-# Prices from https://bettertoken.ai/api/pricing, checked 2026-11-28. USD per 1M tokens.
+# Prices from https://bettertoken.ai/api/pricing, checked 2026-12-01. USD per 1M tokens.
 # OpenAI-compatible Chat Completions: POST https://bettertoken.ai/v1/chat/completions
 # Reasoning and structured output follow providers/google/models/gemini-4-argon.toml.
 schema = 2
@@ -10,8 +10,8 @@ structured_output = true
 cache = { implicit = true }
 
 [cost.text.input]
-price = 1.36
-cache = { read = 0.068 }
+price = 2.72
+cache = { read = 0.136 }
 
 [cost.text.output]
-price = 6.8
+price = 13.6

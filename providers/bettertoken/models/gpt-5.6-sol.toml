@@ -1,4 +1,4 @@
-# Prices from https://bettertoken.ai/api/pricing, checked 2026-11-28. USD per 1M tokens.
+# Prices from https://bettertoken.ai/api/pricing, checked 2026-12-01. USD per 1M tokens.
 # OpenAI-compatible Chat Completions: POST https://bettertoken.ai/v1/chat/completions
 # Reasoning and structured output follow providers/openai/models/gpt-5.6-sol.toml.
 # Custom tool formats are unverified on BetterToken Chat Completions.
@@ -11,17 +11,17 @@ structured_output = true
 cache = { implicit = true }
 
 [cost.text.input]
-price = 2.72
-cache = { read = 0.272 }
+price = 3.4
+cache = { read = 0.34 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 272_000 } }
-price = 5.44
-cache = { read = 0.544 }
+price = 6.8
+cache = { read = 0.68 }
 
 [cost.text.output]
-price = 13.6
+price = 20.4
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 272_000 } }
-price = 20.4
+price = 30.6
