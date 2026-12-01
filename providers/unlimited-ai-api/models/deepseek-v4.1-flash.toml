@@ -3,6 +3,7 @@
 # Context: 1,000,000 tokens (native spec, see models/deepseek/deepseek-v4.1-flash.toml).
 # Toggle: thinking.type = enabled|disabled
 # Effort: reasoning_effort = low|high|max
+# Messages API: the provider's docs at https://robotic.neonode.cloud/llms-full.txt document an Anthropic-compatible endpoint on this same base URL (POST /v1/messages); verified live on 2026-12-01 — requests with thinking enabled returned thinking content blocks for this model.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 
