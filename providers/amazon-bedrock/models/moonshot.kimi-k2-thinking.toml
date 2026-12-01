@@ -7,6 +7,7 @@
 # Mid-conversation (Converse): AWS documents system-role messages and tool changes for Claude only (https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-mid-conversation-system.html); live 2026-10-19 this model rejects them ("This model doesn't support system messages"). No per-turn effort on Converse.
 # Status: Legacy 2026-09-30, EOL 2027-03-30 per https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle.html.
 # tools.strict: Converse toolSpec.strict (structured outputs: https://docs.aws.amazon.com/bedrock/latest/userguide/structured-output.html); the model card lists Structured outputs on bedrock-runtime: https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-moonshot-ai-kimi-k2-thinking.html
+# Batch: https://docs.aws.amazon.com/bedrock/latest/userguide/batch-inference-supported.html lists moonshot.kimi-k2-thinking for single-Region batch in us-east-1; USE1-Kimi-K2-Thinking-input-tokens-batch and USE1-Kimi-K2-Thinking-output-tokens-batch = $0.3/$1.25 per MTok, 50% of on-demand $0.6/$2.5 (https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json), accessed 2026-12-01.
 schema = 2
 base_model = "moonshotai/kimi-k2-thinking"
 last_updated = "2025-12-02"
@@ -17,6 +18,7 @@ tools = { supported = true, strict = true }
 reasoning = { supported = true }
 structured_output = true
 service_tier = ["flex", "priority"]
+batch = true
 
 [limit]
 output = 16_000
@@ -41,3 +43,7 @@ price = 4.38
 [[cost.multipliers]]
 when = { service_tier = { equals = "flex" } }
 factor = 0.5
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

@@ -13,6 +13,7 @@
 # tools.strict/choice: functionCallingConfig modes AUTO, ANY, NONE and VALIDATED (constrained decoding of function calls, which strict tools map to); ANY with one allowedFunctionNames entry forces that tool: https://ai.google.dev/api/caching#FunctionCallingConfig, https://ai.google.dev/gemini-api/docs/function-calling#function_calling_modes (Interactions tool_choice has the same modes). Chat Completions accepted tool_choice required/named and strict tools live on Gemini 3.8 Flash 2026-10-24.
 # tools: ANY with allowedFunctionNames, VALIDATED and NONE also verified live on this model 2026-10-24.
 # recommended_api: Google recommends Interactions for all new projects (https://ai.google.dev/gemini-api/docs/interactions-overview); Interactions answered this model live 2026-11-18.
+# Batch: https://ai.google.dev/gemini-api/docs/pricing#gemini-robotics-er-2 (Batch tab), https://ai.google.dev/gemini-api/docs/models/gemini-robotics-er-2-preview (Batch API: Supported), accessed 2026-12-01: input, output and cache reads are halved; cache storage and Grounding with Google Search keep their price.
 schema = 2
 recommended_api = "interactions"
 v2_only = true
@@ -23,6 +24,7 @@ tools = { supported = true, strict = true, choice = ["auto", "none", "required",
 reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["minimal", "low", "medium", "high"] }
 structured_output = true
 cache = { implicit = true, explicit = true }
+batch = true
 
 [api.generate-content]
 
@@ -50,3 +52,7 @@ price = 14
 [[cost.multipliers]]
 when = { date = { gte = "2027-01-01" } }
 factor = { text = 2, audio = 2 }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = { price = 0.5, cache = { read = 0.5 } }, output = 0.5 }, audio = { input = { price = 0.5, cache = { read = 0.5 } } } }

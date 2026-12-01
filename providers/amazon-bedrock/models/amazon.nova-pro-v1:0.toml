@@ -7,6 +7,7 @@
 # documents PDF, CSV, TXT, HTML, Markdown (https://docs.aws.amazon.com/nova/latest/userguide/modalities-document.html). DOC/DOCX/XLS/XLSX are also supported but have no v1 modality, so they are left out.
 # v2 cache: implicit for all text prompts; explicit cachePoint in system/messages, 5m TTL, 4 checkpoints per https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html.
 # tools.choice: Converse toolChoice auto/any/tool (no none on Converse): https://docs.aws.amazon.com/nova/latest/userguide/tool-choice.html
+# Batch: https://docs.aws.amazon.com/bedrock/latest/userguide/batch-inference-supported.html lists amazon.nova-pro-v1:0 for single-Region batch in us-east-1; USE1-NovaPro-input-tokens-batch and USE1-NovaPro-output-tokens-batch = $0.4/$1.6 per MTok, 50% of on-demand $0.8/$3.2 (https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json), accessed 2026-12-01. Prompt caching "is not supported with the batch inference API" (https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html), so the halved cache prices never bill.
 schema = 2
 base_model = "amazon/nova-pro"
 
@@ -17,6 +18,7 @@ output = ["text"]
 [capabilities]
 tools = { supported = true, choice = ["auto", "required", "tool"] }
 cache = { implicit = true, explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["system", "messages"] } }
+batch = true
 
 [cost.text.input]
 price = 0.8
@@ -24,3 +26,7 @@ cache = { read = 0.2, write = 0 }
 
 [cost.text.output]
 price = 3.2
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

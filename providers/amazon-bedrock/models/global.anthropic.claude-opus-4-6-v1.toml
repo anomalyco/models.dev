@@ -9,6 +9,7 @@
 # tools.strict: Converse toolSpec.strict (structured outputs: https://docs.aws.amazon.com/bedrock/latest/userguide/structured-output.html); the model card lists Structured outputs on bedrock-runtime: https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-opus-4-6.html
 # tools.choice: Converse toolChoice auto/any/tool, no none (https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_ToolChoice.html); Claude takes any and tool: https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-tool-use.html
 # tools.search: left out. Bedrock offers the tool search tool through InvokeModel only, not Converse: https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-tool-use.html#model-parameters-anthropic-claude-tool-search-tool
+# Batch: https://docs.aws.amazon.com/bedrock/latest/userguide/batch-inference-supported.html lists anthropic.claude-opus-4-6-v1 for cross-Region inference profiles, and global profiles support batch (https://docs.aws.amazon.com/bedrock/latest/userguide/global-cross-region-inference.html); from us-east-1, USE1-MP:USE1_InputTokenCount_Global_Batch-Units and USE1-MP:USE1_OutputTokenCount_Global_Batch-Units = $2.5/$12.5 per MTok, 50% of on-demand $5/$25 (https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/us-east-1/index.json), accessed 2026-12-01. Prompt caching "is not supported with the batch inference API" (https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html), so the halved cache prices never bill.
 schema = 2
 base_model = "anthropic/claude-opus-4-6"
 name = "Claude Opus 4.6 (Global)"
@@ -18,6 +19,7 @@ tools = { supported = true, strict = true, choice = ["auto", "required", "tool"]
 reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "max"], budget = { min = 1_024 } }
 structured_output = true
 cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 4_096 } }
+batch = true
 
 [cost.text.input]
 price = 5
@@ -25,3 +27,7 @@ cache = { read = 0.5, write = { "5m" = 6.25, "1h" = 10 } }
 
 [cost.text.output]
 price = 25
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

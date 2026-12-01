@@ -14,6 +14,7 @@
 # tools.choice: Messages tool_choice auto/any/tool/none; Opus 5.5, Sonnet 5.5 and Fable 5.1 reject any/tool: https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use
 # tools.search: left out. Claude on Google Cloud supports client tools, not server tools (https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude), and the tool search tool isn't documented here.
 # tools.updates (live 2026-11-17 on Vertex rawPredict, tool_addition / tool_removal blocks with inline-tools-2026-09-15, claude-opus-5-5, opus-5, opus-4-8): add, a redefinition (the call uses the new schema) and a removal all work, 3/3 each. Other Claude models follow Anthropic's own API, where they pass the same checks.
+# Batch: Vertex batch prediction serves this model (https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/batch) and bills batch input, output, cache writes and cache hits at 50%: https://cloud.google.com/model-garden/partner-models/pricing (accessed 2026-12-01). Batch doesn't run on the global endpoint for partner models, so the regional rows (10% over global) are what's billed. Token-only factor, so cost.web_search is unscaled.
 schema = 2
 base_model = "anthropic/claude-fable-5"
 
@@ -23,6 +24,7 @@ reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max
 structured_output = true
 system_updates = true
 cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
+batch = true
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/google-vertex/anthropic", opencodeai = "@opencode/ai/providers/google-vertex/messages" }
@@ -40,3 +42,7 @@ price = 10
 [[cost.multipliers]]
 when = { not = { region = { equals = "global" } } }
 factor = { text = 1.1 }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }
