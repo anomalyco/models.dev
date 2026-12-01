@@ -89,6 +89,7 @@ import { munito, munitoEu } from "./providers/munito.js";
 import { thinkingmachines } from "./providers/thinkingmachines.js";
 import { tinfoil } from "./providers/tinfoil.js";
 import { togetherai } from "./providers/togetherai.js";
+import { tokenrouter } from "./providers/tokenrouter.js";
 import { trustedrouter } from "./providers/trustedrouter.js";
 import { unrestricted } from "./providers/unrestricted.js";
 import { vercel } from "./providers/vercel.js";
@@ -313,6 +314,7 @@ export const providers: {
   thinkingmachines: SyncProvider<any>;
   tinfoil: SyncProvider<any>;
   togetherai: SyncProvider<any>;
+  tokenrouter: SyncProvider<any>;
   trustedrouter: SyncProvider<any>;
   unrestricted: SyncProvider<any>;
   vercel: SyncProvider<any>;
@@ -393,6 +395,7 @@ export const providers: {
   thinkingmachines,
   tinfoil,
   togetherai,
+  tokenrouter,
   trustedrouter,
   unrestricted,
   vercel,
@@ -426,6 +429,7 @@ export const groups = {
     "nano-gpt",
     "novita-ai",
     "ofox",
+    "tokenrouter",
     "requesty",
     "orcarouter",
     "openrouter",

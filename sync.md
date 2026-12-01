@@ -34,6 +34,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync groq` syncs Groq prices and limits for existing text models.
 - `bun models:sync github-copilot` syncs GitHub Copilot pricing and removes models GitHub has retired.
 - `bun models:sync tinfoil` syncs only Tinfoil.
+- `bun models:sync tokenrouter` syncs TokenRouter prices for existing models.
 - `bun models:sync togetherai` syncs only Together AI.
 - `bun models:sync trustedrouter` syncs only TrustedRouter.
 - `bun models:sync morph` syncs only Morph.
@@ -784,3 +785,9 @@ Wafer is implemented in `packages/core/src/sync/providers/wafer.ai.ts`.
 - Everything else is hand-authored and preserved: capabilities, reasoning controls, input formats, cache kinds, API tables, descriptions and headers. The list's `reasoning_effort` values are not copied: the reviewed controls differ from the list where Wafer's docs or the model's chat template say so (GLM-5.3 leaves out `none`, Qwen3.8-27B takes `xhigh` for the list's `high` and `max`), and the list names a level the schema has no value for (`xlow`).
 - Models missing from the list are retained and reported for manual review (`deleteMissing: false`): the list is about fifteen rows, so a response cut short must not delete files. An empty or duplicate list, or a model listed at $0 for both input and output, fails before any writes: no listed model is free, so that row is a promotion or a bad response and must not replace a paid price.
 - `skipCreates` and `trackMissingModels` are set: new remote IDs open deduped `[missing-model]` issues for a human to author their controls.
+
+## TokenRouter Notes
+
+- Source endpoint: `https://tokenrouter-backend-api.tokenrouter.com/backend-api/api/pricing`; no authentication required. It backs TokenRouter's public models page and lists the same IDs as `GET https://api.tokenrouter.com/v1/models`, which has no prices. It is a console endpoint without a stability promise, so a failed request, a changed shape, a default group ratio other than 1 or fewer than 50 models fails the sync before any file is touched.
+- Update-only for text token prices: input is `model_ratio` x 2 USD per million tokens, output and cache scale off input, and `tiered_pricing` gives the context tiers. Limits, capabilities and reasoning controls stay hand-authored, and new remote IDs are listed in the report.
+- Per-request models (`quota_type` 1), free tiers (`model_ratio` 0), embeddings and audio prices are left alone. Nothing is deleted when a model drops out of the list; the report names it for review.
