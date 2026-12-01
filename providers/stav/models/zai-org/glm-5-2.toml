@@ -7,11 +7,12 @@
 # structured_output: capabilities.structured_output = true in the same response (Stav's own capability probe).
 # Reasoning: Stav takes reasoning_effort none|minimal|low|medium|high|xhigh|max and translates it to what the serving
 #   Provider Endpoint accepts, naming the level sent in X-Stav-Reasoning-Effort. https://stav.ai/docs/concepts/reasoning
+#   Listed: the model's distinct levels (minimal maps to none, low/medium to high, xhigh to max).
 schema = 2
 base_model = "zhipuai/glm-5.2"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, effort = ["none", "high", "max"] }
 structured_output = true
 
 [limit]
