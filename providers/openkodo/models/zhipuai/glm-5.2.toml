@@ -1,12 +1,12 @@
 # Sources (accessed 2026-12-01): https://api.openkodo.dev/api/public/models
-# (limits, prices, capabilities) and https://openkodo.dev/docs/api
-# (thinking.type toggle; reasoning_effort = low|medium|high).
+# (limits, prices, capabilities) and https://openkodo.dev/docs/api.
 # Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = high|max (low|medium map to high upstream)
 schema = 2
 base_model = "zhipuai/glm-5.2"
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high"] }
+reasoning = { supported = true, toggle = true, effort = ["high", "max"] }
 structured_output = true
 top_k = false
 cache = { implicit = true }
