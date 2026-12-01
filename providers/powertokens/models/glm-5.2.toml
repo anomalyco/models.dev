@@ -3,10 +3,12 @@
 # Toggle: thinking.type = enabled|disabled
 # Effort: reasoning_effort; none|minimal skip thinking, low|medium map to high,
 # xhigh maps to max, so effective levels are high|max (same as providers/zhipuai)
+# Caching: automatic (relayed to Z.ai; same as providers/zhipuai); cache reads are billed on the pricing page.
 schema = 2
 base_model = "zhipuai/glm-5.2"
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, toggle = true, effort = ["high", "max"] }
 
 [api.chat-completions]

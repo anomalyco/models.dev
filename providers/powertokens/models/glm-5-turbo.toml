@@ -1,10 +1,12 @@
 # Pricing: https://powertokens.ai/pricing (USD per 1M tokens, checked 2026-12-01)
 # Request fields: https://docs.powertokens.ai/en/zmodelChat/zhipu/glm-5-turbo.md
 # Toggle: thinking.type = enabled|disabled
+# Caching: automatic (relayed to Z.ai; same as providers/zhipuai); cache reads are billed on the pricing page.
 schema = 2
 base_model = "zhipuai/glm-5-turbo"
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, toggle = true }
 
 [api.chat-completions]

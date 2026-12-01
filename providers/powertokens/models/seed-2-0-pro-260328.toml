@@ -3,11 +3,18 @@
 # Request fields: https://docs.powertokens.ai/en/zmodelChat/byteplus/seed-2-0-pro-260328.md
 # Served via BytePlus ModelArk.
 # Toggle: thinking.type = enabled|disabled
-# Effort: reasoning_effort = minimal|low|medium|high (the only values in this host's documented enum)
+# PowerTokens documents its own request schema for this model (not the BytePlus one):
+#   ThinkingConfig.type enum = enabled|disabled ("`enabled` forces thinking, `disabled` answers directly")
+#   reasoning_effort enum = minimal|low|medium|high ("`minimal` is fastest, `high` is deepest")
+#   none, xhigh and max are not in this host's enum, so they are left out.
+# The model page playground (https://powertokens.ai/models/seed-2-0-pro-260328) exposes the same
+# two controls: Thinking enabled|disabled and Reasoning Effort minimal..high.
+# Caching: implicit (relayed to BytePlus ModelArk; same as providers/volcengine); the pricing page bills implicit cache hits.
 schema = 2
 base_model = "bytedance-seed/seed-2.0-pro"
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, toggle = true, effort = ["minimal", "low", "medium", "high"] }
 
 [api.chat-completions]
