@@ -11,6 +11,7 @@ description = "Fast DeepSeek model for efficient chat, coding help, and agent lo
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
+batch = true
 
 [limit]
 context = 1_048_576
@@ -29,3 +30,7 @@ cache = { read = 0.018 }
 
 [cost.text.output]
 price = 0.567
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = { price = 0.9804, cache = { read = 0.2222 } }, output = 0.26455 } }

@@ -10,6 +10,7 @@ status = "deprecated"
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["none", "high"] }
 structured_output = true
+batch = true
 
 [limit]
 output = 209_715
@@ -27,3 +28,7 @@ price = 1.5
 
 [cost.text.output]
 price = 7.5
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }
