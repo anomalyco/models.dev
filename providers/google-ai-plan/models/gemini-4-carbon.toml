@@ -5,7 +5,9 @@
 # API: Interactions only, at the per-user quota path (see provider.toml).
 # Capabilities: reasoning controls, tools.strict/choice, structured_output, temperature and implicit cache as
 #   providers/google/models/gemini-4-carbon.toml lists them for the same model on the same Interactions format and base URL
-#   (sources there); limits and modalities come from the base model.
+#   (sources there); modalities come from the base model.
+# limit.output: 32,768, as `google` sets it from /v1beta/models (outputTokenLimit per synchronous request on the same
+#   base URL); not probed on the per-user quota route.
 # Left out: explicit caching (cachedContents), batch and flex/priority service tiers are separate endpoints/tiers not
 #   offered through interactions:createPerUserQuota; not verified on this route.
 # Cost: 0, as the other subscription providers publish it: usage counts against the Google AI Ultra plan, with no
@@ -20,6 +22,9 @@ reasoning = { supported = true, default = { type = "effort", value = "medium" },
 structured_output = true
 cache = { implicit = { min_tokens = 4_096 } }
 temperature = true
+
+[limit]
+output = 32_768
 
 [api.interactions]
 base_url = "https://generativelanguage.googleapis.com/v1beta"
