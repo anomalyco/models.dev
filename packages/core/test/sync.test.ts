@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -6007,13 +6007,18 @@ test("syncs the last LLM Gateway case variant without mixing source records", as
     await syncProvider({ ...provider, fetchModels: async () => ({ data: [first] }) });
     const result = await syncProvider(provider);
     expect(result).toMatchObject({ created: 1, updated: 0, deleted: 1 });
-    expect(await Bun.file(path.join(modelsDir, `${first.id}.toml`)).exists()).toBe(false);
-    const written = Bun.TOML.parse(await readFile(path.join(modelsDir, `${last.id}.toml`), "utf8"));
+    // A directory listing, not an exists() check, so case-insensitive filesystems (macOS) are tested too.
+    expect(await readdir(modelsDir)).toEqual([`${last.id}.toml`]);
+    const written = Bun.TOML.parse(await readFile(path.join(modelsDir, `${last.id}.toml`), "utf8")) as {
+      cost: { text: { input: object } };
+    };
     expect(written).toMatchObject({
-      cost: { input: 0.41, output: 2.5 },
+      schema: 2,
+      cost: { text: { input: { price: 0.41 }, output: { price: 2.5 } } },
       limit: { context: 32_768 },
     });
-    expect(written.cost).not.toHaveProperty("cache_write");
+    // The first record's cache prices aren't mixed into the last one's.
+    expect(written.cost.text.input).not.toHaveProperty("cache");
     expect(await syncProvider(provider)).toMatchObject({ created: 0, updated: 0, deleted: 0, unchanged: 1 });
   } finally {
     await rm(root, { recursive: true, force: true });

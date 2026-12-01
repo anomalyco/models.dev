@@ -1,5 +1,5 @@
 import path from "node:path";
-import { lstat, mkdir, readdir, rm } from "node:fs/promises";
+import { lstat, mkdir, readdir, rename, rm } from "node:fs/promises";
 import { existsSync, readFileSync } from "node:fs";
 import { mergeDeep } from "remeda";
 import { z } from "zod";
@@ -695,6 +695,15 @@ export async function syncProvider<SourceModel>(
     files.push({ status: "deleted", path: filePath });
     if (options.dryRun) {
       console.log(`Would remove ${relativePath}`);
+      continue;
+    }
+    // On a case-insensitive filesystem an ID that only changed case was just written over this file: rename it to the
+    // new spelling instead of removing the model.
+    const renamed = [...desired.keys(), ...desiredV2.keys()]
+      .find((other) => other !== relativePath && other.toLowerCase() === relativePath.toLowerCase());
+    const renamedPath = renamed === undefined ? undefined : await safeWritePath(provider.modelsDir, renamed, true);
+    if (renamedPath !== undefined && await sameFile(filePath, renamedPath)) {
+      await rename(filePath, renamedPath);
     } else {
       await rm(filePath, { force: true });
     }
@@ -1035,6 +1044,12 @@ async function readExisting(modelsDir: string, npm?: string) {
   }
 
   return { models: existing, brokenSymlinks, modelMetadata };
+}
+
+async function sameFile(a: string, b: string) {
+  if (!existsSync(a) || !existsSync(b)) return false;
+  const [first, second] = await Promise.all([lstat(a), lstat(b)]);
+  return first.dev === second.dev && first.ino === second.ino;
 }
 
 async function isSymlink(filePath: string) {
