@@ -11,8 +11,8 @@
 #   not followed, so they are left out.
 # - Structured output: response_format json_schema is always followed.
 # - Images (base64 data URLs): JPEG, PNG, GIF and WebP are read, as the base model lists. http(s)
-#   image URLs are downloaded by this host and sent the same way; BMP is converted to PNG; HEIC, HEIF
-#   and other formats return 400.
+#   image URLs are downloaded by this host and sent the same way; HEIC, HEIF, AVIF and SVG return
+#   400.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 
