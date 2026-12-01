@@ -6,9 +6,17 @@
 # have the same price for each token type (checked 2026-12-01).
 # The bare model ID was rejected; an inference profile is required (no in-Region inference).
 # Limit: maxTokens 131072 accepted, 131073 rejected ("exceeds the model limit of 131072") (live 2026-12-01).
-# Reasoning is always on (Converse returns redactedContent). No Converse effort control is documented or verified:
-# live 2026-12-01, reasoning_effort, reasoning.effort, reasoningConfig and thinking were all accepted, including
-# "none" and "bogus", with no verified effect.
+# Reasoning is always on (Converse returns redactedContent).
+# Effort: additionalModelRequestFields.reasoning_config = low|medium|high|xhigh|max (Converse), default medium, per the
+# Converse additionalRequestFieldsSchema that GetFoundationModel returns for amazon.ergo-1.0 ({"reasoning_config":
+# {"type":"enum","default":"medium","enum":["low","medium","high","xhigh","max"]}}), and the same five levels on the
+# Chat Completions/Responses APIs per the card's coding-tools page ("none" returns 400):
+# https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0-coding-tools.html
+# Live Converse 2026-12-01 (us.amazon.ergo-1.0, us-east-1): low, medium, high, xhigh and max returned 200; "bogus", "none"
+# and "minimal" were rejected ("The model returned the following errors: The provided request is not valid"), so the field
+# is validated. Other field names (reasoning_effort, reasoning.effort, reasoningConfig, thinking) are ignored, even with
+# invalid values. Reasoning-token counts on short math prompts varied as much between runs as between low and max, on
+# Converse and on Chat Completions alike, so the per-level effect is unmeasured.
 # Tools: Converse toolChoice auto, any and a named tool each produced the expected call, and toolSpec.strict was
 # accepted (live 2026-12-01).
 # Structured output: Converse outputConfig json_schema returned schema-valid JSON (live 2026-12-01).
@@ -26,7 +34,7 @@ name = "Ergo 1.0 (US)"
 
 [capabilities]
 tools = { supported = true, strict = true, choice = ["auto", "required", "tool"] }
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
 structured_output = true
 cache = { implicit = true, explicit = { ttl = ["30m"], targets = ["system", "messages"] } }
 service_tier = ["flex"]
