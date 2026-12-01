@@ -1,0 +1,19 @@
+# Toggle: thinking omitted = on (AtmoRouter's default), thinking.type = disabled = off. Live 2026-12-01: omitted returned
+#   47-56 reasoning tokens; disabled, adaptive and enabled all returned 0, so only omitting the field turns thinking on.
+# Catalog: GET https://atmorouter.dev/v1/models (accessed 2026-12-01). Lists context 1,000,000, output 48,000, input text+image+video.
+# Reasoning is in message.reasoning_content.
+# Structured output: not set; a strict json_schema response_format returned prose live 2026-12-01. Tool calls worked.
+# max_tokens: max_completion_tokens was ignored, max_tokens was honoured, live 2026-12-01.
+# Cost omitted: billed at the price tier of the offer that serves each request (see provider.toml).
+schema = 2
+base_model = "minimax/MiniMax-M3"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, default = { type = "toggle", value = true } }
+
+[limit]
+context = 1_000_000
+output = 48_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }

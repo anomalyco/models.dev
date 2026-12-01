@@ -1,0 +1,15 @@
+# Catalog: GET https://atmorouter.dev/v1/models (accessed 2026-12-01). Lists context 1,050,000, output 128,000, input text+image (lab values kept).
+# Input: the lab's image MIME types; AtmoRouter lists no PDF/file input, so application/pdf is dropped.
+# Effort: reasoning_effort = low|medium|high|xhigh|max, the lab's and OpenRouter's set; low and max returned 200 live 2026-12-01.
+# Structured output: strict json_schema response_format returned schema-valid JSON live 2026-12-01; tool calls worked.
+# Cost omitted: billed at the price tier of the offer that serves each request (see provider.toml).
+schema = 2
+base_model = "openai/gpt-6.2-sol"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
