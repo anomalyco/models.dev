@@ -1,0 +1,106 @@
+import { expect, test } from "bun:test";
+
+import type { ExistingModel } from "../src/sync/index.js";
+import {
+  buildTokenRouterModel,
+  parseTokenRouterModels,
+  tokenrouter,
+  tokenRouterCost,
+  type TokenRouterModel,
+} from "../src/sync/providers/tokenrouter.js";
+
+function source(overrides: Partial<TokenRouterModel> = {}): TokenRouterModel {
+  return {
+    model_name: "anthropic/claude-sonnet-5.5",
+    quota_type: 0,
+    model_ratio: 1,
+    completion_ratio: 5,
+    cache_ratio: 0.05,
+    create_cache_ratio: 1.25,
+    ...overrides,
+  };
+}
+
+const tiers = {
+  input: [{ minTokens: 0, pricePerUnit: 2.5 }, { minTokens: 272_000, pricePerUnit: 5 }],
+  output: [{ minTokens: 0, pricePerUnit: 15 }, { minTokens: 272_000, pricePerUnit: 22.5 }],
+  cache_read: [{ minTokens: 0, pricePerUnit: 0.25 }, { minTokens: 272_000, pricePerUnit: 0.5 }],
+};
+
+const authored = {
+  base_model: "anthropic/claude-sonnet-5-5",
+  reasoning_options: [{ type: "effort", values: ["low", "high"] }],
+  cost: { input: 9, output: 9, cache_read: 9, cache_write: 9, input_audio: 3 },
+} as ExistingModel;
+
+function response(overrides: Record<string, unknown> = {}) {
+  return {
+    success: true,
+    data: Array.from({ length: 60 }, (_, index) => source({ model_name: `lab/model-${index}` })),
+    group_ratio: { default: 1 },
+    tiered_pricing: {},
+    ...overrides,
+  };
+}
+
+test("derives flat prices from ratios", () => {
+  expect(tokenRouterCost(source())).toEqual({ input: 2, output: 10, cache_read: 0.1, cache_write: 2.5, tiers: undefined });
+});
+
+test("leaves cache prices out when the source has no ratio", () => {
+  expect(tokenRouterCost(source({ cache_ratio: null, create_cache_ratio: undefined }))).toMatchObject({
+    cache_read: undefined,
+    cache_write: undefined,
+  });
+});
+
+test("maps tiered prices to context tiers", () => {
+  expect(tokenRouterCost(source({ model_ratio: 1.25, create_cache_ratio: null, tiers }))).toEqual({
+    input: 2.5,
+    output: 15,
+    cache_read: 0.25,
+    cache_write: undefined,
+    tiers: [{ tier: { type: "context", size: 272_000 }, input: 5, output: 22.5, cache_read: 0.5, cache_write: undefined }],
+  });
+});
+
+test("ignores flat cache ratios when the tier base price disagrees", () => {
+  expect(tokenRouterCost(source({ model_ratio: 5, tiers })).cache_write).toBeUndefined();
+});
+
+test("rejects tiers without a matching output price", () => {
+  expect(() => tokenRouterCost(source({ tiers: { ...tiers, output: [tiers.output[0]!] } }))).toThrow("no output price");
+});
+
+test("updates prices only and keeps authored fields", () => {
+  expect(buildTokenRouterModel(source(), authored)).toMatchObject({
+    base_model: "anthropic/claude-sonnet-5-5",
+    reasoning_options: [{ type: "effort", values: ["low", "high"] }],
+    cost: { input: 2, output: 10, cache_read: 0.1, cache_write: 2.5, input_audio: 3 },
+  });
+});
+
+test("keeps the authored price of free, per-request and unpriced models", () => {
+  expect(buildTokenRouterModel(source({ model_ratio: 0 }), authored).cost).toEqual(authored.cost);
+  expect(buildTokenRouterModel(source({ quota_type: 1 }), authored).cost).toEqual(authored.cost);
+  expect(buildTokenRouterModel(source(), { base_model: "a/b" } as ExistingModel).cost).toBeUndefined();
+});
+
+test("reports only token-priced models as missing", () => {
+  expect(tokenrouter.sourceID(source())).toBe("anthropic/claude-sonnet-5.5");
+  expect(tokenrouter.sourceID(source({ model_ratio: 0 }))).toBeUndefined();
+  expect(tokenrouter.sourceID(source({ quota_type: 1 }))).toBeUndefined();
+  expect(tokenrouter.sourceID(source({ model_name: "stealth/union-alpha" }))).toBeUndefined();
+});
+
+test("never creates or deletes files", () => {
+  expect(tokenrouter).toMatchObject({ skipCreates: true, deleteMissing: false });
+});
+
+test("fails on a short, unsuccessful, re-based or malformed response", () => {
+  expect(parseTokenRouterModels(response())).toHaveLength(60);
+  expect(() => parseTokenRouterModels(response({ data: [source()] }))).toThrow();
+  expect(() => parseTokenRouterModels(response({ success: false }))).toThrow();
+  expect(() => parseTokenRouterModels(response({ group_ratio: { default: 0.9 } }))).toThrow();
+  expect(() => parseTokenRouterModels(response({ tiered_pricing: { "lab/model-0": { input: [] } } }))).toThrow();
+});
