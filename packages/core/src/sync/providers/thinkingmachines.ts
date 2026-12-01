@@ -12,6 +12,8 @@ export const SERVERLESS_ENDPOINT = "https://tinker-docs.thinkingmachines.ai/tink
 
 const Price = z.string().regex(/^\$\d+(\.\d+)?$/);
 const Context = z.string().regex(/^\d+[KM]$/);
+// The day Tinker retires the model; a model with one is deprecated until it leaves the table.
+const RetirementDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional();
 
 const TrainingRow = z.object({
   name: z.string().min(1),
@@ -20,8 +22,7 @@ const TrainingRow = z.object({
   prefill: Price,
   cached_prefill: Price,
   sample: Price,
-  // The day Tinker retires the model; a model with one is deprecated until it leaves the table.
-  retirement_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  retirement_date: RetirementDate,
 }).passthrough();
 
 const ServerlessRow = z.object({
@@ -31,6 +32,7 @@ const ServerlessRow = z.object({
   input: Price,
   cached_input: Price,
   output: Price,
+  retirement_date: RetirementDate,
 }).passthrough();
 
 export interface TinkerModel {
@@ -120,6 +122,7 @@ export function parseTinkerModels(raw: unknown): TinkerModel[] {
       input: dollars(row.input),
       cacheRead: dollars(row.cached_input),
       output: dollars(row.output),
+      retirementDate: row.retirement_date,
     })),
   ];
   const seen = new Set<string>();

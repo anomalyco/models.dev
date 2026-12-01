@@ -95,6 +95,9 @@ test("marks a model with a retirement date deprecated and keeps a hand-set statu
   // A date that goes away doesn't clear a status set by hand.
   expect(buildTinkerModel(listed!, authored({ status: "deprecated" })).status).toBe("deprecated");
   expect(() => parseTinkerModels({ models: [trainingRow({ retirement_date: "Dec 14" })], serverless: [] })).toThrow();
+
+  const [, serverless] = parseTinkerModels({ models: [trainingRow()], serverless: [serverlessRow({ retirement_date: "2026-12-14" })] });
+  expect(buildTinkerModel(serverless!, authored()).status).toBe("deprecated");
 });
 
 test("reports IDs without a hand-authored file instead of creating one", () => {
