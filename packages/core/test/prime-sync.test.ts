@@ -69,7 +69,7 @@ test("zero token limits parse as unpublished, so they neither fail the sync nor 
   )).toBeUndefined();
 });
 
-test("output limits never go above the lab's, and 90%-of-context placeholders keep the last real output", () => {
+test("placeholder outputs (90% of context, or the context above the lab's) keep the last real output, real ones stay", () => {
   const translate = (context: number, output: number, previous?: number) => prime.translateModel(
     model({ context_window: context, max_output_tokens: output }),
     {
@@ -79,11 +79,14 @@ test("output limits never go above the lab's, and 90%-of-context placeholders ke
   )?.model.limit;
   // GPT-5.4 caps output at 128,000; an output equal to the lab's is inherited.
   expect(translate(1_048_576, 943_718)).toEqual({ context: 1_048_576 });
-  expect(translate(400_000, 200_000)).toEqual({ context: 400_000 });
-  expect(translate(400_000, 64_000)).toEqual({ context: 400_000, output: 64_000 });
+  expect(translate(1_048_576, 1_048_576)).toEqual({ context: 1_048_576 });
   expect(translate(100_000, 90_000)).toEqual({ context: 100_000, output: 100_000 });
+  expect(translate(100_000, 100_000)).toEqual({ context: 100_000, output: 100_000 });
+  expect(translate(400_000, 200_000)).toEqual({ context: 400_000, output: 200_000 });
+  expect(translate(400_000, 64_000)).toEqual({ context: 400_000, output: 64_000 });
   expect(translate(131_072, 117_964, 16_384)).toEqual({ context: 131_072, output: 16_384 });
   expect(translate(131_072, 117_964, 117_964)).toEqual({ context: 131_072 });
+  expect(translate(1_048_576, 1_048_576, 200_000)).toEqual({ context: 1_048_576, output: 200_000 });
   expect(translate(131_072, 16_384, 117_964)).toEqual({ context: 131_072, output: 16_384 });
 });
 

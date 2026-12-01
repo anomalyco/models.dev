@@ -10,6 +10,9 @@ base_model = "alibaba/qwen3.8-27b"
 reasoning = { supported = true, effort = ["low", "medium", "xhigh"] }
 structured_output = true
 
+[limit]
+output = 65_536
+
 [cost.text.input]
 price = 0.24
 cache = { read = 0.05 }

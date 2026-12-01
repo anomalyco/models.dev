@@ -11,6 +11,9 @@ name = "Qwen3.8 27B (fast)"
 reasoning = { supported = true, effort = ["low", "medium", "xhigh"] }
 structured_output = true
 
+[limit]
+output = 65_536
+
 [cost.text.input]
 price = 0.45
 cache = { read = 0.05 }

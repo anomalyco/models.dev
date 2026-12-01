@@ -172,16 +172,18 @@ const MID_CONVERSATION_LINES = [
 const MIME_LINE = "# Input MIME types: the lab's entries for each kind Prime lists (Prime documents no formats).";
 
 // Prime fills max_output_tokens with 90% of the context when a route publishes no output
-// cap (943,718 of GLM-5.3's 1,048,576, where Z.ai caps output at 131,072), and some routes
-// alternate between that and a real cap (Gemma 3 27B: 117,964 and 16,384). A placeholder
-// keeps the file's last real output, else takes the lab's; no output goes above the lab's.
+// cap (943,718 of GLM-5.3's 1,048,576, where Z.ai caps output at 131,072), or with the
+// context itself (Inkling 2 Small: 1,048,576, where the lab caps output at 131,072), and some
+// routes alternate between a placeholder and a real cap (Gemma 3 27B: 117,964 and 16,384).
+// A placeholder keeps the file's last real output, else takes the lab's. Real caps are kept
+// as Prime reports them, even above the lab's.
 export function primeOutputLimit(context: number, output: number, baseModel: string, previous: number | undefined) {
-  const placeholder = (value: number) => value === Math.floor((context * 9) / 10);
   const lab = labOutputLimit(baseModel, context);
-  const cap = (value: number) => lab !== undefined && value > lab ? lab : value;
-  if (!placeholder(output)) return cap(output);
+  const placeholder = (value: number) =>
+    value === Math.floor((context * 9) / 10) || (value === context && lab !== undefined && lab < context);
+  if (!placeholder(output)) return output;
   return previous !== undefined && previous > 0 && !placeholder(previous) && previous <= context
-    ? cap(previous)
+    ? previous
     : lab ?? output;
 }
 
