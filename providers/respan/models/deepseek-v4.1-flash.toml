@@ -1,6 +1,6 @@
-# Price: DeepSeek's off-peak list price for V4.1 Flash, doubled at peak (01:00-04:00 and
-# 06:00-10:00 UTC, Mon-Fri), as https://api-docs.deepseek.com/quick_start/pricing; Respan bills
-# the upstream list price.
+# Price: input and output are synced from https://api.respan.ai/api/v1/models (bun models:sync respan), the
+# price Respan bills. Cache prices, tiers and multipliers are the lab's,
+# https://api-docs.deepseek.com/quick_start/pricing.
 # Off is reasoning_effort=none; graded levels low|high|max. thinking.type is not
 # forwarded on this route (live 2026-11-23).
 # This route returns no reasoning text: usage counts reasoning_tokens but the message has no
@@ -14,12 +14,11 @@ structured_output = true
 cache = { implicit = true }
 
 [cost.text.input]
-price = 0.15
+price = 0.06
 cache = { read = 0.003 }
 
 [cost.text.output]
-price = 0.6
-reasoning = 0.6
+price = 0.24
 
 [[cost.multipliers]]
 when = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, not = { holiday = { equals = "CN" } }, any = [{ all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }, { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }] }

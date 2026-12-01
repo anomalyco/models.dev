@@ -1,5 +1,6 @@
-# Price: Anthropic's list price, https://docs.anthropic.com/en/docs/about-claude/pricing; Respan bills the
-# upstream list price.
+# Price: input and output are synced from https://api.respan.ai/api/v1/models (bun models:sync respan), the
+# price Respan bills. Cache prices, tiers and multipliers are the lab's,
+# https://docs.anthropic.com/en/docs/about-claude/pricing.
 schema = 2
 base_model = "anthropic/claude-opus-5-5"
 

@@ -1,5 +1,6 @@
-# Price: Z.ai's USD list price, https://docs.z.ai/guides/overview/pricing (cache reads automatic,
-# no write price: https://docs.z.ai/guides/capabilities/cache); Respan bills the upstream list price.
+# Price: input and output are synced from https://api.respan.ai/api/v1/models (bun models:sync respan), the
+# price Respan bills. Cache prices, tiers and multipliers are the lab's,
+# https://docs.z.ai/guides/overview/pricing.
 # Always thinks. Effort: reasoning_effort = low|high|max (none is rejected upstream,
 # live 2026-11-23).
 # Reasoning text comes back in message.reasoning_content (live 2026-11-24).
@@ -11,12 +12,12 @@ reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
 
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
 [cost.text.input]
-price = 1.4
+price = 0.0699
 cache = { read = 0.26 }
 
 [cost.text.output]
-price = 4.4
-
-[api.chat-completions]
-compatibility = { reasoning_field = "reasoning_content" }
+price = 1.4
