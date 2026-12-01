@@ -1,0 +1,13 @@
+# Catalog: https://build.nvidia.com/nvidia/ising-calibration-1.5-31b (in https://build.nvidia.com/models.md, accessed 2026-12-01).
+# API: POST https://integrate.api.nvidia.com/v1/chat/completions, model "nvidia/ising-calibration-1.5-31b", images as
+#   image_url content parts (https://build.nvidia.com/nvidia/ising-calibration-1.5-31b/apireference). Live 2026-12-01: 200.
+# No reasoning controls: the card lists Reasoning as Not supported.
+# Price: 0, NVIDIA's hosted API is a free trial with no per-token rate (see provider.toml).
+schema = 2
+base_model = "nvidia/ising-calibration-1.5-31b"
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
