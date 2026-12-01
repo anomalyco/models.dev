@@ -20,6 +20,8 @@ const TrainingRow = z.object({
   prefill: Price,
   cached_prefill: Price,
   sample: Price,
+  // The day Tinker retires the model; a model with one is deprecated until it leaves the table.
+  retirement_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
 }).passthrough();
 
 const ServerlessRow = z.object({
@@ -38,6 +40,7 @@ export interface TinkerModel {
   input: number;
   cacheRead: number;
   output: number;
+  retirementDate?: string;
 }
 
 export const thinkingmachines = {
@@ -109,6 +112,7 @@ export function parseTinkerModels(raw: unknown): TinkerModel[] {
       input: dollars(row.prefill),
       cacheRead: dollars(row.cached_prefill),
       output: dollars(row.sample),
+      retirementDate: row.retirement_date,
     })),
     ...source.serverless.map((row) => ({
       id: row.tinker_id,
@@ -143,13 +147,15 @@ function dollars(value: string) {
   return Number(value.slice(1));
 }
 
-// The tables state list prices and the sampling context; everything else in
-// the file is hand-authored and kept. An authored output limit above the new
+// The tables state list prices, the sampling context and retirement dates; everything else in
+// the file is hand-authored and kept. A retirement date sets `deprecated`; a status set by hand stays
+// when the date goes away. An authored output limit above the new
 // context is capped by the sync runner.
 export function buildTinkerModel(model: TinkerModel, existing: ExistingModel): SyncedModel {
   const { base_model: baseModel, base_model_omit: baseModelOmit, ...current } = existing;
   const cost = { ...existing.cost, input: model.input, output: model.output, cache_read: model.cacheRead };
   const limit = { ...existing.limit, context: model.context };
-  const values = { ...current, cost, limit } as SyncedFullModel;
+  const status = model.retirementDate === undefined ? {} : { status: "deprecated" };
+  const values = { ...current, cost, limit, ...status } as SyncedFullModel;
   return baseModel === undefined ? values : factorBaseModel(baseModel, values, limit, baseModelOmit);
 }
