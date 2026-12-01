@@ -1,8 +1,8 @@
 # Price: lowest of 10 supplier resource(s) on https://cysuo.com/model-market/glm-5.3?region=guangzhou
-# (accessed 2026-11-23); the API key's resource configuration picks the supplier. Cheapest: supplier 1039.
-# CNY per 1M tokens: input 3.44, output 12.04, cache read 0.86.
+# (accessed 2026-12-01); the API key's resource configuration picks the supplier. Cheapest: supplier 1073.
+# CNY per 1M tokens: input 2.96, output 10.36, cache read 0.74.
 # CNY→USD rate: 6.681345, 2026-11-23, source: https://open.er-api.com/v6/latest/USD
-# Limit: max output 1,000,000 tokens on the model page (the lab lists 131,072); Cysuo's value is used.
+# Limit: the model page's max output (1,000,000) equals the context window, so the lab's 131,072 cap is kept.
 # Reasoning: reasoning_effort, the host's documented levels (low|medium|high) that the lab's own API also takes; see provider.toml.
 # Structured output: the model page's structured-output capability tag, and response_format in https://cysuo.com/docs/api-reference/chat/openai/chatcompletions
 schema = 2
@@ -13,15 +13,12 @@ reasoning = { supported = true, effort = ["low", "high"] }
 structured_output = true
 cache = { implicit = true }
 
-[limit]
-output = 1_000_000
-
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 0.514866
-cache = { read = 0.128717 }
+price = 0.443025
+cache = { read = 0.110756 }
 
 [cost.text.output]
-price = 1.802032
+price = 1.550586

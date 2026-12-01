@@ -1,8 +1,9 @@
 # Price: lowest of 10 supplier resource(s) on https://cysuo.com/model-market/deepseek-v4.1-flash-1017?region=guangzhou
-# (accessed 2026-11-23); the API key's resource configuration picks the supplier. Cheapest: supplier 1060.
+# (accessed 2026-12-01); the API key's resource configuration picks the supplier. Cheapest: supplier 1060.
 # CNY per 1M tokens: input 0.68, output 2.72, cache read 0.0136.
 # CNY→USD rate: 6.681345, 2026-11-23, source: https://open.er-api.com/v6/latest/USD
-# Limit: the model page lists max output 1,048,576, above its 1M context; capped at the context (1,000,000).
+# Limit: max output 393,216 tokens, DeepSeek's own API cap (GET /models max_output_tokens, see
+# providers/deepseek/models/deepseek-v4-flash.toml); the model page's 1,048,576 is the context window, not an output cap.
 # Reasoning: reasoning_effort, the host's documented levels (low|medium|high) that the lab's own API also takes; see provider.toml.
 # Structured output: the model page's structured-output capability tag, and response_format in https://cysuo.com/docs/api-reference/chat/openai/chatcompletions
 schema = 2
@@ -14,7 +15,7 @@ structured_output = true
 cache = { implicit = true }
 
 [limit]
-output = 1_000_000
+output = 393_216
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
