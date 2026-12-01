@@ -4,6 +4,7 @@
 schema = 2
 base_model = "sao10k/l3-lunaris-8b"
 description = "Open Llama instruction model for multilingual chat, reasoning, and coding"
+status = "deprecated"
 
 [capabilities]
 tools = { supported = false }

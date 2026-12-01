@@ -5,6 +5,7 @@
 schema = 2
 v2_only = true
 base_model = "fish-audio/s1"
+status = "deprecated"
 
 [modalities]
 input = ["text"]

@@ -1,28 +1,24 @@
 # Toggle: reasoning.enabled = true|false
 # https://openrouter.ai/docs/guides/best-practices/reasoning-tokens
-# Modalities (OpenRouter's documented formats, narrowed to the lab's list where it has one): image: https://openrouter.ai/docs/guides/overview/multimodal/image-understanding
-# Mid-conversation (Chat Completions, probed 2026-10-19): system_updates unset: live probes showed no cache signal, so placement is unknown
-# effort_updates = false: no per-turn effort control
 schema = 2
-name = "Moondream 3 Preview"
+name = "Ling 3.2 Air"
 description = "Multimodal reasoning model for visual analysis, planning, and tool use"
-family = "moondream"
 open_weights = true
-release_date = "2026-10-15"
+release_date = "2026-11-25"
 
 [modalities]
-input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
+input = ["text", "image"]
 output = ["text"]
 
 [capabilities]
-tools = { supported = false }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, toggle = true }
 structured_output = false
 temperature = true
 
 [limit]
-context = 32_000
-output = 4_096
+context = 262_144
+output = 32_768
 
 [api.chat-completions]
 
@@ -33,7 +29,8 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.3
+price = 0.5
+cache = { read = 0.05 }
 
 [cost.text.output]
-price = 2.5
+price = 1
