@@ -1,0 +1,29 @@
+schema = 2
+name = "Amazon: Ergo 1.0"
+description = "Ergo 1.0 is an open-weight agentic reasoning model from Amazon, built for enterprise agent and software development work. It is a mixture-of-experts transformer with 1.1T total and 55B active parameters...."
+open_weights = false
+release_date = "2026-12-01"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = false
+temperature = false
+
+[limit]
+context = 1_048_568
+output = 131_072
+
+[cost.text.input]
+price = 1
+cache = { read = 0.03, write = 1.25 }
+
+[cost.text.output]
+price = 3
+
+[cost.web_search]
+price = 10
