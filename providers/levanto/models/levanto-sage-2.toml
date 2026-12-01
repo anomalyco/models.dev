@@ -12,7 +12,7 @@
 #   live 2026-11-29 with @ai-sdk/openai and LiteLLM. No @opencode/ai entry point for an OpenAI Decisions host
 #   other than OpenAI, so opencodeai is "none" (as for Tinfoil).
 # - Price: https://docs.levanto.ai/pricing and https://api-dashboard.levanto.ai/v1/public/plans. Rates depend
-#   on the plan (input 0.038 to 0.05 USD per 1M); this lists the Free and Developer rate. Output is
+#   on the plan (input 0.038 to 0.05 USD per 1M); this lists the standard rate. Output is
 #   extraction, streaming and reasoning tokens; a decision's answer is free.
 # - Reasoning: provider.options.levanto.reasoning = off|auto|on (https://docs.levanto.ai/decision-model/reasoning.md).
 # Text only: /v1/decisions also takes one image per request (a data: URI, png, jpeg or webp), and so does
