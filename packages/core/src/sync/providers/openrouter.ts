@@ -1104,7 +1104,7 @@ export function rawLabModel(modelID: string) {
 }
 
 // The lab's output limit, capped at the context this host serves.
-function labOutputLimit(modelID: string | undefined, context: number) {
+export function labOutputLimit(modelID: string | undefined, context: number) {
   const output = modelID === undefined ? undefined : (rawLabModel(modelID)?.limit as { output?: unknown } | undefined)?.output;
   return typeof output === "number" && output > 0 ? Math.min(output, context) : undefined;
 }
