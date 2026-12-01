@@ -251,8 +251,8 @@ export const orcarouter = {
   },
   translateModel(model, context) {
     const existing = context.authored(model.id);
-    // The catalog doesn't add preview IDs, so sync never creates one. Preview files already in the
-    // catalog keep their price updates.
+    // OrcaRouter sync doesn't create new preview IDs on this host, as asked in the #15001 review. Preview
+    // files already authored for OrcaRouter keep their price updates.
     if (existing === undefined && model.id.endsWith("-preview")) return undefined;
     const baseModel = existing?.base_model ?? orcaRouterBaseModel(model.id);
     if (baseModel === undefined) return undefined;
