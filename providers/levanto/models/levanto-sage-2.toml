@@ -2,6 +2,8 @@
 # - API: POST https://api.levanto.ai/v1/systemone with the System One {model, state, questions} body
 #   (https://docs.levanto.ai/systemone.md); model levanto-sage-2 or sage-latest. api.levanto.ai serves
 #   Sage with the same lv_live_ key as the LLMs (checked live 2026-11-29); sage.levanto.ai is Sage's own host.
+# - Model ID: levanto-sage-2, as GET /v1/models lists it. Checked live 2026-12-01: levanto-sage-2 answers on
+#   /v1/systemone and /v1/decisions (200); levanto/levanto-sage-2 is rejected on both (422 and 404).
 # - AI SDK: @levanto/ai-sdk-provider (https://www.npmjs.com/package/@levanto/ai-sdk-provider, source
 #   https://github.com/levantolabs/ai-sdk-provider), whose decision model calls {baseURL}/v1/systemone
 #   (https://docs.levanto.ai/integrations/vercel-ai-sdk).

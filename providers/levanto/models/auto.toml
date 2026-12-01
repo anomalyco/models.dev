@@ -6,6 +6,7 @@
 # window among those four, output the smallest output cap (gpt-oss-120b, 131,072), and effort the levels
 # all four accept (https://docs.levanto.ai/llms/advanced). Images are routed to a model that takes them
 # (checked live 2026-11-29). Accessed 2026-11-29.
+# Live check 2026-12-01: Responses and Anthropic Messages also answered with this ID.
 schema = 2
 name = "Auto"
 description = "Router that picks an open-weight model per request"
@@ -32,3 +33,9 @@ output = 131_072
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }

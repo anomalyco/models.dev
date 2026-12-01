@@ -13,6 +13,7 @@
 # Input: text and images (checked live with PNG). Requests with images go only to models
 #   that take them (https://docs.levanto.ai/llms/advanced#images); video is not offered here.
 #   JPEG and WebP are the formats other hosts of this model list.
+# Live check 2026-12-01: Responses and Anthropic Messages also answered with this ID.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
@@ -27,6 +28,12 @@ cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
 price = 2.4

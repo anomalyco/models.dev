@@ -10,6 +10,7 @@
 # - Live check 2026-11-27: Chat Completions answered with this ID; reasoning comes back in
 #   message.reasoning_content.
 # Always-on reasoning; effort via reasoning_effort = low|high|max, as other hosts of this model list them.
+# Live check 2026-12-01: Responses and Anthropic Messages also answered with this ID.
 schema = 2
 base_model = "zhipuai/glm-5.3"
 
@@ -23,6 +24,12 @@ context = 1_048_576
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
 price = 0.675

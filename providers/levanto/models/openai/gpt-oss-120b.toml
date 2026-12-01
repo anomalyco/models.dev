@@ -12,6 +12,7 @@
 # Effort: reasoning_effort = low|medium|high, the gpt-oss levels.
 # Cache: Levanto bills cached input at the input price for this model (the API lists the same
 #   price for input and cache_read).
+# Live check 2026-12-01: Responses and Anthropic Messages also answered with this ID.
 schema = 2
 base_model = "openai/gpt-oss-120b"
 
@@ -22,6 +23,12 @@ cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
 price = 0.0444

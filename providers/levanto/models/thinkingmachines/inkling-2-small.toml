@@ -12,6 +12,7 @@
 # Effort: reasoning_effort = none|minimal|low|medium|high|max, as other hosts of this model list them; none turns
 #   reasoning off (checked live).
 # Image input checked live (PNG).
+# Live check 2026-12-01: Responses and Anthropic Messages also answered with this ID.
 schema = 2
 base_model = "thinkingmachines/inkling-2-small"
 
@@ -22,6 +23,12 @@ cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
 price = 0.36
