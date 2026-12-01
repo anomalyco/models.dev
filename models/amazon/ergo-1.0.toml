@@ -1,5 +1,6 @@
 # Sources:
 # - Model card: https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html
+#   ("Knowledge cutoff: May 2026", "Max output tokens: 128K tokens (131,072)", launch date December 1, 2026)
 # - Announcement: https://www.aboutamazon.com/amazon-ergo
 # - Weights: https://huggingface.co/Amazon-FMR/Ergo (config.json max_position_embeddings = 1048576,
 #   the 1M context on the model card; license "amazon-ergo-open-weight-license")

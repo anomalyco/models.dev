@@ -5,8 +5,7 @@
 # Limit: maxTokens 131072 accepted, 131073 rejected ("exceeds the model limit of 131072") (live 2026-12-01).
 # Reasoning is always on (Converse returns redactedContent). No Converse effort control is documented or verified:
 # live 2026-12-01, reasoning_effort, reasoning.effort, reasoningConfig and thinking were all accepted, including
-# "none" and "bogus", with no verified effect. Chat Completions and InvokeModel do validate reasoning_effort
-# (low|medium|high|xhigh|max; "none" is rejected).
+# "none" and "bogus", with no verified effect.
 # Tools: Converse toolChoice auto, any and a named tool each produced the expected call, and toolSpec.strict was
 # accepted (live 2026-12-01).
 # Structured output: Converse outputConfig json_schema returned schema-valid JSON (live 2026-12-01).
@@ -14,7 +13,10 @@
 # and in messages each wrote and then read the prefix; one in tools was rejected ("This model doesn't support the
 # cachePoint field"), and ttl "1h" was rejected ("Extended TTL prompt caching is only supported for Anthropic models").
 # Service tiers: flex accepted, priority rejected ("The provided service tier is not supported for this model").
-# Web search is on the Responses API (bedrock-runtime /openai/v1) only, not on Converse.
+# APIs: Converse only, like the first-party Nova files. Ergo's other APIs (Chat Completions and Responses) are served on
+# bedrock-runtime /openai/v1, not on Mantle (a Mantle Chat Completions request returned 404 "does not exist"), and no
+# Bedrock file or SDK entry point here covers that endpoint yet, so they are not published. Their effort control and web
+# search are therefore not part of this entry.
 schema = 2
 base_model = "amazon/ergo-1.0"
 name = "Ergo 1.0 (US)"
