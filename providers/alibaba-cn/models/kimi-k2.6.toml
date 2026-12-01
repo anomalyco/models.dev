@@ -11,6 +11,7 @@ base_model = "moonshotai/kimi-k2.6"
 
 [modalities]
 input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic", "video/mp4", "video/x-msvideo", "video/x-matroska", "video/quicktime", "video/x-flv", "video/x-ms-wmv"]
+output = ["text"]
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none"] }
