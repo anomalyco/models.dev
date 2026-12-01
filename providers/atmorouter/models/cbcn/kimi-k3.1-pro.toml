@@ -4,6 +4,7 @@
 #   tokens). reasoning_effort = none still reasoned (28 tokens), so none is not listed. Reasoning is in message.reasoning_content.
 # Structured output: not set; a strict json_schema response_format returned prose live 2026-12-01. Tool calls worked.
 # max_tokens: max_completion_tokens was ignored, max_tokens was honoured, live 2026-12-01.
+# Cache: the catalog reports supports_cache = true (no cache price is published per tier).
 # Cost omitted: billed at the price tier of the offer that serves each request (see provider.toml).
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
@@ -14,6 +15,7 @@ output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
 
 [limit]
 context = 1_000_000

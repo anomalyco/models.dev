@@ -3,6 +3,7 @@
 #   Reasoning is in message.reasoning_content.
 # Structured output: not set; a strict json_schema response_format returned HTTP 422 live 2026-12-01. Tool calls worked.
 # max_tokens: max_completion_tokens was ignored, max_tokens was honoured, live 2026-12-01.
+# Cache: the catalog reports supports_cache = true (no cache price is published per tier).
 # Cost omitted: billed at the price tier of the offer that serves each request (see provider.toml).
 schema = 2
 base_model = "xai/grok-4.7"
@@ -13,6 +14,7 @@ output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
