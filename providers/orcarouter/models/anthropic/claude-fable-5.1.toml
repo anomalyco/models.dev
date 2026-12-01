@@ -1,0 +1,16 @@
+# Effort follows the host's previous Claude entries (low|medium|high on reasoning_effort, per
+# https://docs.orcarouter.ai/advanced/reasoning).
+# Prices: https://api.orcarouter.ai/api/pricing and https://api.orcarouter.ai/api/v1/models (accessed 2026-11-30).
+schema = 2
+base_model = "anthropic/claude-fable-5-1"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
+
+[cost.text.input]
+price = 10
+cache = { read = 0.25, write = 12.5 }
+
+[cost.text.output]
+price = 50

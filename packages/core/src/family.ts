@@ -227,6 +227,7 @@ export const ModelFamilyValues = [
   "minimax-h-image",
   "minimax-image",
   "minimax-speech",
+  "minimax-asr",
   "hailuo",
 
   // Hunyuan
@@ -574,6 +575,12 @@ export const ModelFamilyValues = [
   "joey",
   "bison",
   "groundhog",
+
+  // OVH
+  "olala-mini",
+
+  // RadixArk
+  "daisyrose",
 
   // Free variants: the base family plus "-free"
   "beam-free",

@@ -1,3 +1,6 @@
+# Model card: https://github.com/meta-llama/llama-models/blob/main/models/llama3_3/MODEL_CARD.md (128k context; no output cap)
+# Output: Meta publishes no separate output cap, so output = context, as in models/meta/llama-3.2-3b-instruct.toml.
+#   Hosts with lower caps set their own (e.g. Bedrock 4K, Groq 32,768).
 schema = 2
 name = "Llama-3.3-70B-Instruct"
 description = "Popular open Llama workhorse for multilingual chat, coding, and self-hosting"
@@ -19,7 +22,7 @@ top_k = true
 
 [limit]
 context = 128_000
-output = 4_096
+output = 128_000
 
 [[weights]]
 label = "Hugging Face"

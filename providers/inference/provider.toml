@@ -6,5 +6,5 @@ opencodeai = "@opencode/ai/providers/openai-compatible"
 # provider's supported-parameter table documents no toggle, effort, or numeric
 # reasoning-token budget field; it directs users to request unlisted fields.
 # https://docs.inference.net/api/api-quickstart
-api = "https://inference.net/v1"
-doc = "https://inference.net/models"
+api = "https://api.inference.net/v1"
+doc = "https://inference.net/models/"

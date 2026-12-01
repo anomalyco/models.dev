@@ -193,6 +193,8 @@ export const OpenRouterModel = z.object({
     max_completion_tokens: z.number().nullable(),
   }),
   supported_parameters: z.array(z.string()),
+  // The date OpenRouter retires the route. A dated route is deprecated; a hand-set status stays when the date goes away.
+  expiration_date: z.string().nullable().optional(),
   // Images API endpoint records, attached by fetchModels for image models.
   image_endpoints: z.array(OpenRouterImageEndpoint).optional(),
   // Set by fetchModels when the model's endpoints page answers 404.
@@ -294,7 +296,7 @@ export const openrouter = {
       return {
         id: model.id,
         v2: buildOpenRouterMediaModel(model, type, current),
-        header: MEDIA_HEADERS[type],
+        header: deprecationHeader(model) + MEDIA_HEADERS[type],
       };
     }
     // OpenRouter serves deprecated/unavailable routes as degraded stubs:
@@ -349,9 +351,9 @@ export const openrouter = {
     return {
       id: model.id,
       model: translated,
-      header: translated.reasoning_options?.some((option) => option.type === "toggle")
+      header: (translated.reasoning_options?.some((option) => option.type === "toggle")
         ? "# Toggle: reasoning.enabled = true|false\n# https://openrouter.ai/docs/guides/best-practices/reasoning-tokens\n"
-        : undefined,
+        : "") + deprecationHeader(model) || undefined,
       v2Set,
       notices: catalog?.notices,
     };
@@ -387,6 +389,14 @@ function isUnavailable(model: OpenRouterModel) {
     Number(model.pricing.prompt) < 0 ||
     Number(model.pricing.completion) < 0
   );
+}
+
+function openRouterStatus<T extends string>(model: OpenRouterModel, current: T | undefined) {
+  return model.expiration_date ? "deprecated" : current;
+}
+
+function deprecationHeader(model: OpenRouterModel) {
+  return model.expiration_date ? `# Deprecated: GET /api/v1/models lists expiration_date ${model.expiration_date}\n` : "";
 }
 
 function isDecisionModel(model: OpenRouterModel) {
@@ -533,8 +543,9 @@ const MEDIA_HEADERS: Record<MediaType, string> = {
     "# Synced from https://openrouter.ai/api/v1/models?output_modalities=image. Prices are the Images API",
     "# endpoint pricing lines (/api/v1/images/models/{id}/endpoints): per image, per megapixel or per token.",
     "# Resolution and quality tiers are overrides on the first line; a request that omits them is billed at",
-    "# the provider's default tier. No [cost] when a price has no CostV2 form (per-request or font fees,",
-    "# unlisted or per-job pricing).",
+    "# the provider's default tier. Opt-in surcharge lines (style references, moodboards, high thinking) are",
+    "# left out: the plain line prices a request without them. No [cost] when a price has no CostV2 form",
+    "# (per-request or font fees, unlisted or per-job pricing).",
     "# https://openrouter.ai/docs/guides/overview/multimodal/image-generation",
   ].join("\n"),  video: [
     "# Synced from https://openrouter.ai/api/v1/models?output_modalities=video. Prices are the pricing_skus of",
@@ -639,9 +650,18 @@ const PER_JOB_IMAGE_PRICING = new Set(["sourceful"]);
 
 // Pricing variants that aren't a resolution or quality tier. Seedream 5.0 Pro lists a plain line and
 // `high_resolution`: a 1K request was billed the plain $0.045 and a 2K request $0.09 (2026-10-20).
+// Seedream 5.5 lists the same pair: 1K and 1.5K requests were billed the plain $0.02 and a 2K request
+// $0.035 (2026-11-30).
 const IMAGE_VARIANT_CONDITIONS: Record<string, Record<string, Record<string, unknown>>> = {
   "bytedance-seed/seedream-5-0-pro": { high_resolution: { resolution: { equals: "2K" } } },
+  "bytedance-seed/seedream-5-5": { high_resolution: { resolution: { equals: "2K" } } },
 };
+
+// Variants that price an opt-in request option on top of the plain line: Krea's style references and
+// moodboards (passthrough `image_style_references` / `moodboards`) and K3 Edit's high-thinking fee.
+// They have no CostV2 condition, so they are left out and the plain line stays the price of a request
+// without them. https://openrouter.ai/krea/krea-2-medium, https://openrouter.ai/krea/k3-edit
+const IMAGE_SURCHARGE_VARIANTS = new Set(["style_references", "moodboards", "high_thinking_surcharge"]);
 
 const IMAGE_BILLABLES: Record<string, ["text" | "image", "input" | "output"]> = {
   input_text: ["text", "input"],
@@ -693,7 +713,10 @@ export function imageCost(model: OpenRouterModel) {
   if (endpoints.some((endpoint) => JSON.stringify(endpoint.pricing) !== JSON.stringify(lines))) return undefined;
 
   const groups = new Map<string, typeof lines>();
-  for (const line of lines) groups.set(line.billable, [...(groups.get(line.billable) ?? []), line]);
+  for (const line of lines) {
+    if (line.variant !== undefined && IMAGE_SURCHARGE_VARIANTS.has(line.variant)) continue;
+    groups.set(line.billable, [...(groups.get(line.billable) ?? []), line]);
+  }
   const cost: Record<string, Record<string, unknown>> = {};
   for (const billable of Object.keys(IMAGE_BILLABLES)) {
     const group = groups.get(billable);
@@ -869,7 +892,8 @@ export function buildOpenRouterMediaModel(
     ) {
       doc.name = name;
     }
-    if (current?.status !== undefined) doc.status = current.status;
+    const status = openRouterStatus(model, current?.status as string | undefined);
+    if (status !== undefined) doc.status = status;
     // TTS output is always mp3 or pcm on OpenRouter; other types keep the lab's inputs.
     const routeModalities = route?.modalities ?? (type === "speech" ? modalities : type === "video" ? mp4Only(lab.modalities) : undefined);
     if (routeModalities !== undefined && !sameInheritedValue(routeModalities, lab.modalities)) {
@@ -906,7 +930,8 @@ export function buildOpenRouterMediaModel(
     doc.open_weights = Boolean(model.hugging_face_id);
     // Only for models with no lab file yet; linked files take the lab's date.
     doc.release_date = dateFromTimestamp(model.created);
-    if (current?.status !== undefined) doc.status = current.status;
+    const status = openRouterStatus(model, current?.status as string | undefined);
+    if (status !== undefined) doc.status = status;
     doc.modalities = modalities;
     doc.capabilities = {
       tools: { supported: false },
@@ -1079,7 +1104,7 @@ export function rawLabModel(modelID: string) {
 }
 
 // The lab's output limit, capped at the context this host serves.
-function labOutputLimit(modelID: string | undefined, context: number) {
+export function labOutputLimit(modelID: string | undefined, context: number) {
   const output = modelID === undefined ? undefined : (rawLabModel(modelID)?.limit as { output?: unknown } | undefined)?.output;
   return typeof output === "number" && output > 0 ? Math.min(output, context) : undefined;
 }
@@ -1616,7 +1641,7 @@ export function buildOpenRouterModel(
         temperature: decision ? undefined : params.has("temperature"),
         tool_call: toolCall,
         structured_output: decision ? undefined : structuredOutput,
-        status: existing?.status,
+        status: openRouterStatus(model, existing?.status),
         interleaved: existing?.interleaved,
         limit,
         modalities: { input, output },
@@ -1652,7 +1677,7 @@ export function buildOpenRouterModel(
     structured_output: structuredOutput,
     knowledge,
     open_weights: openWeights,
-    status: existing?.status,
+    status: openRouterStatus(model, existing?.status),
     interleaved: existing?.interleaved,
     cost,
     limit,
@@ -1814,11 +1839,28 @@ export function factorBaseModel(
   limit?: Partial<SyncedFullModel["limit"]>,
   existingOmit?: string[],
 ): SyncedModel {
+  const fitted = fitInputToContext(modelID, limit);
+  const omit = existingOmit ?? baseModelOmit(modelID, fitted);
   return {
     base_model: modelID,
-    base_model_omit: existingOmit ?? baseModelOmit(modelID, limit),
-    ...baseModelOverrides(modelID, values),
+    base_model_omit: fitted !== limit && fitted?.input === undefined && !omit?.includes("limit.input")
+      ? [...(omit ?? []), "limit.input"]
+      : omit,
+    ...baseModelOverrides(modelID, values.limit === limit ? { ...values, limit: fitted } : values),
   };
+}
+
+// Syncs carry the resolved input limit, which a base_model file inherits from the lab.
+// When the host serves a smaller context than that input, the lab's input is dropped
+// (omitted, as on new files) and a host-set input is capped at the context.
+function fitInputToContext(
+  modelID: string,
+  limit: Partial<SyncedFullModel["limit"]> | undefined,
+) {
+  if (limit?.input === undefined || limit.context === undefined || limit.input <= limit.context) return limit;
+  const baseLimit = modelMetadata(modelID).limit;
+  const inherited = isPlainObject(baseLimit) && baseLimit.input === limit.input;
+  return { ...limit, input: inherited ? undefined : limit.context };
 }
 
 function baseModelOmit(

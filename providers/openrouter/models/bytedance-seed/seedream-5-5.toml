@@ -11,3 +11,15 @@ base_model = "bytedance-seed/seedream-5.5"
 [api.images]
 base_url = "https://openrouter.ai/api/v1"
 sdk = { aisdk = "@openrouter/ai-sdk-provider", opencodeai = "@opencode/ai/providers/openrouter/images" }
+
+[cost.image.input]
+unit = "image"
+price = 0.008
+
+[cost.image.output]
+unit = "image"
+price = 0.02
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "2K" } }
+price = 0.035
