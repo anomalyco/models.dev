@@ -1,0 +1,37 @@
+# GLM-5.3-FlashX is GLM-5.3-Flash served faster (Z.ai documents 200 tok/s), so it links to the Flash lab file:
+# https://docs.z.ai/guides/llm/glm-5.3-flash
+# Sources (accessed 2026-12-01): https://api.openkodo.dev/api/public/models
+# (limits, prices, capabilities) and https://openkodo.dev/docs/api
+# (reasoning_effort = low|medium|high).
+# Toggle: thinking.type = enabled|disabled (OpenKodo documents GLM thinking as switchable).
+# Prices are the USD values OpenKodo's catalog publishes (upstream_currency is CNY; no conversion applied here).
+# OpenKodo serves this ID with text input only, so the Flash lab file's multimodal input is overridden off.
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+name = "GLM-5.3-FlashX"
+description = "High-speed GLM-5.3-Flash serving option for coding and agent workflows"
+release_date = "2026-09-18"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high"] }
+structured_output = true
+top_k = false
+cache = { implicit = true }
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[limit]
+context = 131_072
+output = 98_304
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 0.394366
+cache = { read = 0.112394 }
+
+[cost.text.output]
+price = 1.380282

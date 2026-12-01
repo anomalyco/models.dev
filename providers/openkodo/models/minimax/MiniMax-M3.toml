@@ -1,0 +1,27 @@
+# Sources (accessed 2026-12-01): https://api.openkodo.dev/api/public/models
+# OpenKodo lists no reasoning controls for this ID; the lab's reasoning support is inherited with no caller control.
+# OpenKodo serves text input only, so the lab model's image/video input is overridden off.
+schema = 2
+base_model = "minimax/MiniMax-M3"
+
+[capabilities]
+reasoning = { supported = true }
+cache = { implicit = true }
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[limit]
+context = 1_000_000
+output = 131_072
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 0.6
+cache = { read = 0.12 }
+
+[cost.text.output]
+price = 2.4

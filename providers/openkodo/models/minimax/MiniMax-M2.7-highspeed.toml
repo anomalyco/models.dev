@@ -1,0 +1,21 @@
+# Sources (accessed 2026-12-01): https://api.openkodo.dev/api/public/models
+# OpenKodo lists no reasoning controls for this ID; the lab's reasoning support is inherited with no caller control.
+schema = 2
+base_model = "minimax/MiniMax-M2.7-highspeed"
+
+[capabilities]
+reasoning = { supported = true }
+cache = { implicit = true }
+
+[limit]
+context = 1_000_000
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 0.6
+cache = { read = 0.06 }
+
+[cost.text.output]
+price = 2.4
