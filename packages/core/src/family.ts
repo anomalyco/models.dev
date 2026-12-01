@@ -196,6 +196,9 @@ export const ModelFamilyValues = [
   "gemma-embedding",
   "gemma-diffusion",
 
+  // Amazon Ergo
+  "ergo",
+
   // AWS Nova
   "nova",
   "nova-pro",
