@@ -3,6 +3,7 @@
 # Scaleway pricing: https://www.scaleway.com/en/pricing/model-as-a-service/ (accessed 2026-10-14)
 # Billed in EUR: €1.80 input / €5.50 output per 1M tokens. Batch API: €0.90 / €2.75.
 # Converted at 1 EUR = 1.1188 USD on 2026-10-13 (models.dev publishes USD).
+# Batch: Scaleway's Batches API (chat, responses, embeddings and transcriptions: https://www.scaleway.com/en/developers/api/generative-apis/batch) bills -50%; https://www.scaleway.com/en/pricing/model-as-a-service/ (accessed 2026-11-30) lists this model's batch price as €0.90 input / €2.75 output per 1M tokens.
 schema = 2
 base_model = "zhipuai/glm-5.3"
 status = "beta"
@@ -10,6 +11,7 @@ status = "beta"
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
+batch = true
 
 [limit]
 context = 256_000
@@ -20,3 +22,7 @@ price = 2.01
 
 [cost.text.output]
 price = 6.15
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

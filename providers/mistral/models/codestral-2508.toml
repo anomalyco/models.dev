@@ -18,6 +18,7 @@
 # APIs: the /v1/models capabilities (completion_fim: POST /v1/fim/completions; moderation: /v1/moderations; ocr: /v1/ocr), https://docs.mistral.ai/api. No AI SDK or OpenCode package calls them.
 # Per-API flags: system_updates sits on [api.chat-completions] only. FIM takes a prompt and suffix, not messages, so there is no system message to send.
 # Tools: FIM takes no tools, so strict and choice sit on [api.chat-completions] only.
+# Batch: Batching on https://docs.mistral.ai/models/codestral-25-08; the Batch API bills 50% of every token price, cached input included: https://docs.mistral.ai/inference/batch-processing (FAQ) and the Batch tab on https://docs.mistral.ai/inference/pricing (accessed 2026-11-30).
 schema = 2
 base_model = "mistral/codestral-2508"
 status = "deprecated"
@@ -32,6 +33,7 @@ structured_output = true
 stream_usage = true
 prompt_cache_key = true
 cache = { implicit = { min_tokens = 64 } }
+batch = true
 
 [limit]
 context = 256_000
@@ -48,3 +50,7 @@ cache = { read = 0.03 }
 
 [cost.text.output]
 price = 0.9
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

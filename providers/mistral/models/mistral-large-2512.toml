@@ -17,6 +17,7 @@
 #   drops the cache after the system prompt (live 2026-10-22).
 # Release 2025-12-02: https://docs.mistral.ai/getting-started/changelog (December 2, 2025) and the model page.
 # Lab facts (name, dates, knowledge, limits) come from models/mistral/mistral-large-2512.toml.
+# Batch: Batching on https://docs.mistral.ai/models/mistral-large-3-25-12; the Batch API bills 50% of every token price, cached input included: https://docs.mistral.ai/inference/batch-processing (FAQ) and the Batch tab on https://docs.mistral.ai/inference/pricing (accessed 2026-11-30).
 schema = 2
 base_model = "mistral/mistral-large-2512"
 status = "deprecated"
@@ -33,6 +34,7 @@ system_updates = true
 stream_usage = true
 prompt_cache_key = true
 cache = { implicit = { min_tokens = 64 } }
+batch = true
 
 [cost.text.input]
 price = 0.5
@@ -40,3 +42,7 @@ cache = { read = 0.05 }
 
 [cost.text.output]
 price = 1.5
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }
