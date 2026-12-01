@@ -11,7 +11,7 @@ context = 16_384
 sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/baseten/decisions" }
 
 [cost.text.input]
-price = 0
+price = 0.035
 
 [cost.text.output]
 price = 0
