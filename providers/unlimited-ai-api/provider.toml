@@ -1,0 +1,9 @@
+# Unlimited AI API is an OpenAI-compatible relay for GLM and DeepSeek models.
+# Pricing is flat-rate, not per-token: users buy a pass at https://robotic.neonode.cloud/ ($0.99/day or $12.49/30 days, unlimited tokens) and receive an API key (sk-res-...). There is no per-token charge, no rate limit and no concurrency cap, so all per-token prices in this provider's model files are 0.
+# Docs / model list: https://robotic.neonode.cloud/llms-full.txt
+name = "Unlimited AI API"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["UNLIMITED_AI_API_KEY"]
+api = "https://reseller.neonode.cloud/v1"
+doc = "https://robotic.neonode.cloud/llms-full.txt"
