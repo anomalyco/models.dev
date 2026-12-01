@@ -1,0 +1,17 @@
+schema = 2
+base_model = "alibaba/qwen3.5-omni-plus"
+base_model_omit = ["limit.input"]
+
+[capabilities]
+structured_output = true
+
+[limit]
+context = 196_608
+output = 32_768
+
+[cost.text.input]
+price = 2.8
+cache = { read = 2.8 }
+
+[cost.text.output]
+price = 16.6
