@@ -55,8 +55,8 @@
 # Release date: the model was first listed as Cyber v1 on nodecode.ai/pricing on 2026-10-19.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
-name = "Cyber v1"
-description = "Abliterated DeepSeek V4.1 Flash 1017 for authorized security testing and pentest agents"
+name = "Cyber v1 (DeepSeek V4.1 Flash 1017 Abliterated)"
+description = "Uncensored, abliterated DeepSeek V4.1 Flash 1017 operated by Foresight Labs (Netherlands, EU GDPR): no-KYC, RAM-only zero data retention (ZDR), 1M context, and image input"
 release_date = "2026-10-19"
 
 [capabilities]
