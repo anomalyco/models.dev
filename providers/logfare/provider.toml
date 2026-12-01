@@ -6,6 +6,6 @@
 name = "Logfare"
 npm = "@ai-sdk/openai-compatible"
 opencodeai = "@opencode/ai/providers/openai-compatible"
-env = ["LOGFARRE_API_KEY"]
+env = ["LOGFARE_API_KEY"]
 api = "https://logfare.ai/v1"
 doc = "https://logfare.ai/docs"
