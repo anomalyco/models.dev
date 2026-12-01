@@ -1,6 +1,8 @@
 # Release: 2026-01-27 (International) on https://www.alibabacloud.com/help/en/model-studio/newly-released-models.
 # Limits: https://www.alibabacloud.com/help/en/model-studio/text-rerank-api (Singapore: up to 500 documents, 4,000 tokens per query or
-#   document, 120,000 tokens per request; 100+ languages). The catalog API lists context_window 32,768; the documented per-request limit is used.
+#   document, 120,000 tokens per request; 100+ languages). Context 32,768 is the model's window from the catalog API
+#   (GET https://dashscope-intl.aliyuncs.com/api/v1/models, context_window), matching the open Qwen3-Reranker models; the
+#   4,000-token item and 120,000-token request caps are DashScope endpoint limits, not the model's window.
 # "Performance is aligned with the open-source Qwen3-Rerank series" (catalog and release notes); a hosted API model, so open_weights false.
 schema = 2
 v2_only = true
@@ -23,5 +25,5 @@ top_p = false
 top_k = false
 
 [limit]
-context = 120_000
+context = 32_768
 output = 0
