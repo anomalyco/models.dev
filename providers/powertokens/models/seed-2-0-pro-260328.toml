@@ -10,12 +10,14 @@
 # The model page playground (https://powertokens.ai/models/seed-2-0-pro-260328) exposes the same
 # two controls: Thinking enabled|disabled and Reasoning Effort minimal..high.
 # Caching: implicit (relayed to BytePlus ModelArk; same as providers/volcengine); the pricing page bills implicit cache hits.
+# structured_output: the PowerTokens request schema lists response_format.type = text|json_object|json_schema.
 schema = 2
 base_model = "bytedance-seed/seed-2.0-pro"
 
 [capabilities]
 cache = { implicit = true }
 reasoning = { supported = true, toggle = true, effort = ["minimal", "low", "medium", "high"] }
+structured_output = true
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

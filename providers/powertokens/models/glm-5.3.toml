@@ -2,6 +2,7 @@
 # Request fields: https://docs.powertokens.ai/en/zmodelChat/zhipu/glm-5.3.md
 # Effort: reasoning_effort = low|high|max (same as providers/zhipuai)
 # Caching: automatic (relayed to Z.ai; same as providers/zhipuai); cache reads are billed on the pricing page.
+# structured_output: left out; the PowerTokens request schema for this model lists no response_format.
 schema = 2
 base_model = "zhipuai/glm-5.3"
 
