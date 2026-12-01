@@ -3,6 +3,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
+import { formatModelV2 } from "../src/model-file-v2.js";
 import { AuthoredModelV2 } from "../src/schema-v2.js";
 import { batchFactor } from "../src/sync/batch.js";
 import { syncProvider, type SyncedModel, type SyncProvider } from "../src/sync/index.js";
@@ -314,4 +315,85 @@ test("a model whose batch variant disappears loses its batch support and multipl
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+});
+
+test("a new v2-only file the catalog prices no batch for doesn't inherit its predecessor's batch price", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "models-dev-batch-v2-"));
+  const modelsDir = path.join(root, "providers", "example", "models");
+  await mkdir(path.join(root, "models", "lab"), { recursive: true });
+  await mkdir(path.join(modelsDir, "lab"), { recursive: true });
+  const lab = (name: string, date: string) => [
+    "schema = 2",
+    'type = "embedding"',
+    `name = "${name}"`,
+    'description = "Example embedding model"',
+    'family = "text-embedding"',
+    "open_weights = false",
+    `release_date = "${date}"`,
+    "",
+    "[modalities]",
+    'input = ["text"]',
+    'output = ["embedding"]',
+    "",
+    "[capabilities]",
+    "tools = { supported = false }",
+    "reasoning = { supported = false }",
+    "temperature = false",
+    "top_p = false",
+    "top_k = false",
+    "",
+    "[limit]",
+    "context = 8_192",
+    "output = 0",
+    "",
+  ].join("\n");
+  await writeFile(path.join(root, "models", "lab", "embed-1.toml"), lab("Embed 1", "2026-01-01"));
+  await writeFile(path.join(root, "models", "lab", "embed-2.toml"), lab("Embed 2", "2026-06-01"));
+  const doc = (id: string, batched: boolean) => ({
+    base_model: `lab/${id}`,
+    ...(batched ? { capabilities: { batch: true } } : {}),
+    api: { embeddings: {} },
+    cost: {
+      text: { input: { price: 0.1 } },
+      ...(batched ? { multipliers: [batchRule({ text: 0.5 })] } : {}),
+    },
+  });
+  await writeFile(path.join(modelsDir, "lab", "embed-1.toml"), "schema = 2\n" + formatModelV2(doc("embed-1", true)));
+  const provider = (unsupported?: string[]): SyncProvider<string> => ({
+    id: "embedding-batch-test",
+    name: "Embedding batch test",
+    modelsDir,
+    async fetchModels() {
+      return ["lab/embed-1", "lab/embed-2"];
+    },
+    parseModels(raw) {
+      return raw as string[];
+    },
+    translateModel(id) {
+      return id === "lab/embed-1"
+        ? { id, v2: { schema: 2, ...doc("embed-1", true) } }
+        : { id, v2: { schema: 2, ...doc("embed-2", false) }, unsupported };
+    },
+  });
+  const created = path.join(modelsDir, "lab", "embed-2.toml");
+
+  try {
+    expect(await syncProvider(provider(["capabilities.batch"]))).toMatchObject({ created: 1 });
+    const next = Bun.TOML.parse(await readFile(created, "utf8")) as Record<string, any>;
+    expect(next.capabilities?.batch).toBeUndefined();
+    expect(next.cost.multipliers).toBeUndefined();
+
+    // Without the marker, the predecessor copy would publish a batch price the catalog never stated.
+    await rm(created);
+    await syncProvider(provider());
+    expect((Bun.TOML.parse(await readFile(created, "utf8")) as Record<string, any>).capabilities?.batch).toBe(true);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("an OpenRouter embedding without a batch variant is marked so a new file doesn't inherit batch", () => {
+  const embedding = openRouterModel({ id: "lab/embed-2", architecture: { ...openRouterModel().architecture, output_modalities: ["embeddings"] } });
+  const translated = translateOpenRouter([embedding]);
+  expect(translated).toMatchObject({ unsupported: ["capabilities.batch"] });
 });

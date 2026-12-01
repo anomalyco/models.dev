@@ -310,10 +310,13 @@ export const openrouter = {
       if (isUnavailableMedia(model)) {
         return current === undefined ? undefined : { id: model.id, v2: current };
       }
+      const v2 = withMediaBatch(model, type, buildOpenRouterMediaModel(model, type, current), current);
       return {
         id: model.id,
-        v2: withMediaBatch(model, type, buildOpenRouterMediaModel(model, type, current), current),
+        v2,
         header: deprecationHeader(model) + MEDIA_HEADERS[type],
+        // The sync writes batch support from the catalog's batch variant, so a new file without one inherits none.
+        unsupported: isPlainObject(v2.capabilities) && v2.capabilities.batch === true ? undefined : ["capabilities.batch"],
       };
     }
     // OpenRouter serves deprecated/unavailable routes as degraded stubs:
