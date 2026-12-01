@@ -13,6 +13,10 @@ status = "beta"
 reasoning = { supported = true, effort = ["none", "low", "medium", "xhigh"] }
 structured_output = true
 
+[limit]
+context = 262_144
+output = 32_768
+
 [cost.text.input]
 price = 0.684
 cache = { read = 0.137 }
