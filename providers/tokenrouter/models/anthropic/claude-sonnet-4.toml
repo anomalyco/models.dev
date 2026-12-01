@@ -2,12 +2,13 @@
 #   input = model_ratio x 2; output and cache scale off input; context tiers from tiered_pricing
 # Budget left out: thinking.type = enabled with budget_tokens = 1024 on claude-haiku-4.5 returned 200 with
 #   0 reasoning tokens on TokenRouter chat-completions (probed 2026-12-01).
+# Effort: copied from the same-surface peer providers/requesty/models/claude-sonnet-4-5.toml; not probed on this host.
 schema = 2
 v2_only = true
 base_model = "anthropic/claude-sonnet-4-20250514"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"] }
 
 [cost.text.input]
 price = 3

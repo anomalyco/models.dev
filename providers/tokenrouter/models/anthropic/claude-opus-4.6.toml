@@ -2,7 +2,7 @@
 #   input = model_ratio x 2; output and cache scale off input
 # Budget left out: thinking.type = enabled with budget_tokens = 1024 on claude-haiku-4.5 returned 200 with
 #   0 reasoning tokens on TokenRouter chat-completions (probed 2026-12-01).
-# Effort: reasoning_effort, as on the same-surface peer providers/requesty/models/claude-*.toml; not probed on this host.
+# Effort: lab levels from providers/anthropic/models/claude-opus-4-6.toml; not probed on this host.
 schema = 2
 v2_only = true
 base_model = "anthropic/claude-opus-4-6"

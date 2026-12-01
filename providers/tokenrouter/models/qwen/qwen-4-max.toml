@@ -1,12 +1,12 @@
 # Pricing (USD/MTok): https://tokenrouter-backend-api.tokenrouter.com/backend-api/api/pricing, accessed 2026-12-01
 #   input = model_ratio x 2; output and cache scale off input
-# Controls: providers/alibaba/models/qwen4-max.toml (budget left out: it can't be combined with effort)
+# Controls: providers/alibaba/models/qwen4-max.toml; thinking_budget and effort are separate per request
 schema = 2
 v2_only = true
 base_model = "alibaba/qwen4-max"
 
 [capabilities]
-reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "xhigh"] }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "xhigh"], budget = { min = 1, max = 262_144 } }
 structured_output = true
 
 [api.chat-completions]
