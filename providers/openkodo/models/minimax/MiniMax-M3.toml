@@ -1,5 +1,5 @@
 # Sources (accessed 2026-12-01): https://api.openkodo.dev/api/public/models
-# Toggle: thinking.type = adaptive|disabled (default adaptive), matching providers/minimax/models/MiniMax-M3.toml and the Tencent relays.
+# Toggle: thinking.type = adaptive|disabled (Tencent relays default adaptive; the first-party MiniMax provider defaults off on its Anthropic API).
 # OpenKodo serves text input only, so the lab model's image/video input is overridden off.
 schema = 2
 base_model = "minimax/MiniMax-M3"

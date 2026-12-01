@@ -1,6 +1,6 @@
 # Sources (accessed 2026-12-01): https://api.openkodo.dev/api/public/models
 # (limits, prices, capabilities) and https://openkodo.dev/docs/api
-# (reasoning_effort = low|high|max).
+# Effort: reasoning_effort = low|high|max, matching providers/zhipuai (the gateway passes it through).
 # No toggle: OpenKodo passes thinking through to the upstream API, which only accepts enabled (providers/zhipuai).
 # OpenKodo lists text input only, so the lab model's image/video/PDF input is overridden off.
 schema = 2
