@@ -20,7 +20,9 @@ context = 1_048_576
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
 
-[cost]
-input = 0.74
-output = 2.97
-cache_read = 0.186
+[cost.text.input]
+price = 0.74
+cache = { read = 0.186 }
+
+[cost.text.output]
+price = 2.97

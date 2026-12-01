@@ -19,7 +19,9 @@ reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
 context = 262_144
 output = 262_144
 
-[cost]
-input = 0.08
-output = 0.33
-cache_read = 0.021
+[cost.text.input]
+price = 0.08
+cache = { read = 0.021 }
+
+[cost.text.output]
+price = 0.33
