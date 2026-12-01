@@ -6,6 +6,7 @@
 schema = 2
 name = "Moondream 3.1"
 description = "Multimodal reasoning model for visual analysis, planning, and tool use"
+family = "moondream"
 open_weights = true
 release_date = "2026-10-15"
 

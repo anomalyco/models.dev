@@ -6,7 +6,11 @@ import {
   filterProvidersByModelType,
   generateV2,
   MODEL_TYPES,
+  optInSets,
+  optInSuffix,
+  PREBUILT_TYPE_SETS,
   providerView,
+  typeSetSuffix,
   type ModelTypeFilter,
 } from "@models.dev/core";
 import fs from "fs/promises";
@@ -99,15 +103,26 @@ for (const [suffix, filter] of variants) {
   await Bun.write(`./dist/_models${suffix}.json`, JSON.stringify(filtered.models));
   await Bun.write(`./dist/_catalog${suffix}.json`, JSON.stringify(filtered));
   // v2 returns every model by default.
-  for (const expanded of [false, true]) {
+  for (const included of optInSets()) {
     await Bun.write(
-      `./dist/_experimental_v2.0_api${expanded ? "-optin" : ""}${suffix}.json`,
+      `./dist/_experimental_v2.0_api${optInSuffix(included)}${suffix}.json`,
       JSON.stringify(
         filterProvidersByModelType(
-          providerView(providersV2, expanded),
+          providerView(providersV2, included),
           filter === "default" ? "all" : filter,
         ),
       ),
+    );
+  }
+}
+
+// Stopgap prebuilt v2 files for the multi-type queries opencode clients send.
+for (const types of PREBUILT_TYPE_SETS) {
+  const filtered = filterProvidersByModelType(providersV2, [...types]);
+  for (const included of optInSets()) {
+    await Bun.write(
+      `./dist/_experimental_v2.0_api${optInSuffix(included)}${typeSetSuffix(types)}.json`,
+      JSON.stringify(providerView(filtered, included)),
     );
   }
 }

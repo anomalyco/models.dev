@@ -1,0 +1,27 @@
+# Model: https://platform.minimax.io/docs/guides/speech-to-text ("The current public model is asr-1.0")
+# Input formats wav, aiff, flac, alac (m4a), mp3, aac, opus, ogg; up to 500 seconds and 50 MB per request; raw PCM not supported.
+# Release date: no announcement found; earliest public record is MiniMax's own CLI adding `mmx speech transcribe` for asr-1.0
+#   on 2026-09-19 (https://github.com/MiniMax-AI/cli/pull/262).
+schema = 2
+v2_only = true
+type = "transcription"
+name = "ASR 1.0"
+description = "Multilingual speech-to-text model with streaming, speaker diarization and subtitle export"
+family = "minimax-asr"
+open_weights = false
+release_date = "2026-09-19"
+
+[modalities]
+input = ["audio/wav", "audio/aiff", "audio/flac", "audio/mp4", "audio/mpeg", "audio/aac", "audio/opus", "audio/ogg"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0
