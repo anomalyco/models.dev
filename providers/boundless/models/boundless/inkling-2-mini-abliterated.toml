@@ -4,7 +4,7 @@
 # Values are the ones Boundless's gateway accepts for this model, from its deployed configuration (2026-12-01);
 # any other value gets a 400 `invalid_reasoning_effort` whose message lists the accepted set.
 # Boundless hosts the weights and maps each value onto the model's own levels in the gateway: minimal, low, medium, high, xhigh and max are passed to the chat template as they are.
-# The model always reasons, so the gateway runs `none` as `low`; it is listed because the request succeeds, as on Thinking Machines' own API.
+# The model always reasons: the gateway accepts `none` but runs it as `low`, so `none` is not listed as an off level (as on z-ai/glm-5.3-flash).
 # Same serving configuration as thinkingmachines/inkling-2-mini on this host, where this was checked live.
 # Input: text only on this host. The catalog row's `supports` is ["text", "reasoning", "tool-use", "abliterated"] (2026-11-28), without the
 # `image input` and `vision` labels the catalog gives the host's image models (z-ai/glm-5.3-flash, xiaomi/mimo-v2.6-flash), so the lab's image input is not carried over.
@@ -18,7 +18,7 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 
 [cost.text.input]

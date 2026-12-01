@@ -71,8 +71,8 @@ export function buildBoundlessModel(
   const status = model.retiresAt === undefined ? authored.status : "deprecated";
   const ownInput = authored.limit?.input;
   const window = model.contextTokens;
-  // A stale window the lab file now gives is dropped; one that already resolves to the catalog's stays as written.
-  const context = lab.context === window && authored.limit?.context !== window
+  // A window the lab file already gives is never restated; otherwise one that already resolves to the catalog's stays as written.
+  const context = lab.context === window
     ? undefined
     : resolvedContext === window ? authored.limit?.context : window;
   const limit = {

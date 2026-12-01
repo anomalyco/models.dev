@@ -33,6 +33,12 @@ test("Boundless does not restate a context window the base model already gives",
   expect(built.limit).toBeUndefined();
 });
 
+test("Boundless drops a context window the file restates from its base model", () => {
+  const restated = { base_model: "moonshotai/kimi-k3.1-pro", cost: { input: 3, output: 12 }, limit: { context: 1_048_576 } } as unknown as ExistingModel;
+  const built = buildBoundlessModel(row(), restated, 1_048_576, { context: 1_048_576 }) as unknown as ExistingModel;
+  expect(built.limit).toBeUndefined();
+});
+
 test("Boundless keeps the authored cache price when the catalog has none", () => {
   const built = buildBoundlessModel(row({ cachedInputPerMillionTokens: null }), authored) as unknown as ExistingModel;
   expect(built.cost).toEqual({ input: 0.24, output: 0.96, cache_read: 0.01 });
