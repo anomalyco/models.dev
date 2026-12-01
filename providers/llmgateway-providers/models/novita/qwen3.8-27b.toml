@@ -12,6 +12,7 @@ structured_output = false
 
 [limit]
 context = 1_000_000
+
 [cost.text.input]
 price = 0.42
 cache = { read = 0.085 }

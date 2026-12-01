@@ -35,6 +35,7 @@ capabilities = { tools = { choice = ["auto", "none", "required", "tool"] } }
 [limit]
 context = 1_000_000
 input = 991_808
+
 [cost.text.input]
 price = 0.5
 cache = { read = 0.1, explicit = { read = 0.05, write = 0.625 } }
