@@ -17,6 +17,7 @@
 # APIs: generateContent, the OpenAI-compatible Chat Completions endpoint (https://ai.google.dev/gemini-api/docs/openai) and Interactions (https://ai.google.dev/gemini-api/docs/interactions-overview); Chat Completions and Interactions confirmed live 2026-10-22.
 # tools.strict/choice: functionCallingConfig modes AUTO, ANY, NONE and VALIDATED (constrained decoding of function calls, which strict tools map to); ANY with one allowedFunctionNames entry forces that tool: https://ai.google.dev/api/caching#FunctionCallingConfig, https://ai.google.dev/gemini-api/docs/function-calling#function_calling_modes (Interactions tool_choice has the same modes). Chat Completions accepted tool_choice required/named and strict tools live on Gemini 3.8 Flash 2026-10-24.
 # recommended_api: Google recommends Interactions for all new projects and lists this model as supported: https://ai.google.dev/gemini-api/docs/interactions-overview#supported-models-agents
+# Batch: https://ai.google.dev/gemini-api/docs/pricing#gemini-3.1-flash-lite (Batch tab), https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-lite (Batch API: Supported), accessed 2026-12-01: input, output, cache reads and cache storage (text and audio) are halved; Grounding with Google Search keeps its price.
 schema = 2
 name = "Gemini 3.1 Flash Lite"
 description = "Low-latency Gemini model for high-volume multimodal and agent workloads"
@@ -40,6 +41,7 @@ top_p = true
 top_k = true
 cache = { implicit = true, explicit = true }
 service_tier = ["flex", "priority"]
+batch = true
 
 [limit]
 context = 1_048_576
@@ -74,4 +76,8 @@ factor = { text = 1.8, audio = 1.8 }
 
 [[cost.multipliers]]
 when = { service_tier = { equals = "flex" } }
+factor = { text = 0.5, audio = 0.5 }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
 factor = { text = 0.5, audio = 0.5 }

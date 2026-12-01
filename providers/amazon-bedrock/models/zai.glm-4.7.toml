@@ -12,6 +12,7 @@
 # tools.strict: Converse toolSpec.strict (structured outputs: https://docs.aws.amazon.com/bedrock/latest/userguide/structured-output.html); the model card lists Structured outputs on bedrock-runtime: https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-zai-glm-4-7.html
 #   Mantle Chat Completions has no documented strict tool use: the structured outputs page lists Converse, InvokeModel and Mantle's Anthropic Messages
 #   as supported APIs, not Mantle Chat Completions, so strict sits on [api.converse] only.
+# Batch: https://docs.aws.amazon.com/bedrock/latest/userguide/batch-inference-supported.html lists zai.glm-4.7 for single-Region batch in us-east-1; USE1-zai.glm-4.7-input-tokens-batch and USE1-zai.glm-4.7-output-tokens-batch = $0.3/$1.1 per MTok, 50% of on-demand $0.6/$2.2 (https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json), accessed 2026-12-01.
 schema = 2
 base_model = "zhipuai/glm-4.7"
 status = "deprecated"
@@ -21,6 +22,7 @@ tools = { supported = true }
 reasoning = { supported = true, toggle = true }
 structured_output = true
 service_tier = ["flex", "priority"]
+batch = true
 
 [limit]
 context = 202_752
@@ -46,3 +48,7 @@ factor = 1.75
 [[cost.multipliers]]
 when = { service_tier = { equals = "flex" } }
 factor = 0.5
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

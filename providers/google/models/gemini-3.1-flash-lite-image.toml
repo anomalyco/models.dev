@@ -4,6 +4,7 @@
 # - https://ai.google.dev/gemini-api/docs/thinking
 # - https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-1-flash-lite-image
 # Interactions API: https://ai.google.dev/gemini-api/docs/interactions-overview (confirmed live 2026-10-22). OpenCode's google/interactions reads text output only.
+# Batch: https://ai.google.dev/gemini-api/docs/pricing#gemini-3.1-flash-lite-image (Batch tab), https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-lite-image (Batch API: Supported), accessed 2026-12-01: input, text and thinking output and image output are halved.
 schema = 2
 base_model = "google/gemini-3.1-flash-lite-image"
 
@@ -11,6 +12,7 @@ base_model = "google/gemini-3.1-flash-lite-image"
 reasoning = { supported = true, default = { type = "effort", value = "minimal" }, effort = ["minimal", "high"] }
 structured_output = false
 cache = false
+batch = true
 
 [api.images]
 sdk = { opencodeai = "@opencode/ai/providers/google/images" }
@@ -28,3 +30,7 @@ price = 1.5
 
 [cost.image.output]
 price = 30
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5, image = 0.5 }

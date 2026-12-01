@@ -1,12 +1,13 @@
 import { formatModelV2 } from "../model-file-v2.js";
-import { namesBatch, type CostWhenV2 } from "../schema-v2.js";
+import { costConditions, namesBatch, type CostV2, type CostWhenV2 } from "../schema-v2.js";
 
 type Doc = Record<string, unknown>;
 type Lab = Record<string, unknown>;
 
 // Hand-set capabilities a catalog API rarely states. A model the sync creates starts with none of them, so it would
 // publish less than its predecessor on the same host. Reasoning controls, limits and prices are model-specific and
-// never copied; batch support comes with the predecessor's batch multiplier, a factor on the new model's own prices.
+// never copied; batch support comes with the predecessor's batch multiplier, a factor on the new model's own prices,
+// but not from a predecessor whose batch price also overrides prices, which are its own.
 const CAPABILITY_KEYS = ["system_updates", "effort_updates", "structured_output", "cache", "prompt_cache_key", "store", "stream_usage"];
 const TOOL_KEYS = ["updates", "strict", "choice", "search", "freeform"];
 
@@ -81,6 +82,7 @@ export function inheritCapabilities(
   const ownRules = Array.isArray(cost.multipliers) ? cost.multipliers : [];
   if (
     from.batch === true && to.batch === undefined && batchRules.length > 0 && !unsupported.includes("capabilities.batch")
+    && costConditions(predecessor.cost as CostV2).filter(namesBatch).length === batchRules.length
     && !ownRules.some((rule) => isRecord(rule) && isRecord(rule.when) && namesBatch(rule.when as CostWhenV2))
   ) {
     to.batch = true;
