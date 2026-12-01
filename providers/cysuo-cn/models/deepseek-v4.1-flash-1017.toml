@@ -3,7 +3,9 @@
 # CNY per 1M tokens: input 0.68, output 2.72, cache read 0.0136.
 # CNY→USD rate: 6.681345, 2026-11-23, source: https://open.er-api.com/v6/latest/USD
 # Limit: max output 393,216 tokens, DeepSeek's own API cap (GET /models max_output_tokens, see
-# providers/deepseek/models/deepseek-v4-flash.toml); the model page's 1,048,576 is the context window, not an output cap.
+# providers/deepseek/models/deepseek-v4-flash.toml). The model page lists context "1M" (contextLengthTokens = 1000K),
+# matching the inherited 1,000,000, so context is not overridden; its max output of 1,048,576 is DeepSeek's
+# context_window figure, not an output cap, so it is not used.
 # Reasoning: reasoning_effort, the host's documented levels (low|medium|high) that the lab's own API also takes; see provider.toml.
 # Structured output: the model page's structured-output capability tag, and response_format in https://cysuo.com/docs/api-reference/chat/openai/chatcompletions
 schema = 2
