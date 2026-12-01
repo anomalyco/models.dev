@@ -9350,6 +9350,41 @@ test("Kilo sync keeps the catalog display name on linked files", () => {
   expect(buildKiloModel(model!, unnamed, undefined, unnamed)).not.toHaveProperty("name");
 });
 
+test("OpenRouter and Kilo syncs drop the lab's input when the served context is smaller", () => {
+  // models/stepfun/step-5-preview.toml has context and input 1_000_000; the resolved
+  // file inherits both, and both gateways now serve 262_144.
+  const existing = {
+    base_model: "stepfun/step-5-preview",
+    limit: { context: 1_000_000, input: 1_000_000, output: 64_000 },
+  } as ExistingModel;
+  const wire = {
+    id: "stepfun/step-5-preview",
+    name: "StepFun: Step 5 Preview",
+    created: 1_789_564_127,
+    context_length: 262_144,
+    architecture: { input_modalities: ["text", "image"], output_modalities: ["text"] },
+    pricing: { prompt: "0.000001", completion: "0.0000027" },
+    top_provider: { context_length: 262_144, max_completion_tokens: 32_768 },
+    supported_parameters: ["reasoning", "tools"],
+  };
+  const [kiloWire] = kilo.parseModels({ data: [wire] });
+  for (const model of [
+    buildOpenRouterModel(openRouterModel(wire as Partial<OpenRouterModel>), existing),
+    buildKiloModel(kiloWire!, existing, undefined, { base_model: "stepfun/step-5-preview" } as ExistingModel),
+  ]) {
+    expect(model).toMatchObject({ base_model_omit: ["limit.input"], limit: { context: 262_144 } });
+    expect((model as { limit?: { input?: number } }).limit?.input).toBeUndefined();
+  }
+
+  // A host-set input above the served context is capped at it.
+  const own = buildOpenRouterModel(
+    openRouterModel(wire as Partial<OpenRouterModel>),
+    { ...existing, limit: { ...existing.limit!, input: 900_000 } } as ExistingModel,
+  );
+  expect(own).toMatchObject({ limit: { context: 262_144, input: 262_144 } });
+  expect((own as { base_model_omit?: string[] }).base_model_omit).toBeUndefined();
+});
+
 test("Ofox sync takes context tiers and audio prices from the catalog and keeps v2-only data", () => {
   const [model] = ofox.parseModels({
     data: [{

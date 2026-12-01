@@ -1839,11 +1839,28 @@ export function factorBaseModel(
   limit?: Partial<SyncedFullModel["limit"]>,
   existingOmit?: string[],
 ): SyncedModel {
+  const fitted = fitInputToContext(modelID, limit);
+  const omit = existingOmit ?? baseModelOmit(modelID, fitted);
   return {
     base_model: modelID,
-    base_model_omit: existingOmit ?? baseModelOmit(modelID, limit),
-    ...baseModelOverrides(modelID, values),
+    base_model_omit: fitted !== limit && fitted?.input === undefined && !omit?.includes("limit.input")
+      ? [...(omit ?? []), "limit.input"]
+      : omit,
+    ...baseModelOverrides(modelID, values.limit === limit ? { ...values, limit: fitted } : values),
   };
+}
+
+// Syncs carry the resolved input limit, which a base_model file inherits from the lab.
+// When the host serves a smaller context than that input, the lab's input is dropped
+// (omitted, as on new files) and a host-set input is capped at the context.
+function fitInputToContext(
+  modelID: string,
+  limit: Partial<SyncedFullModel["limit"]> | undefined,
+) {
+  if (limit?.input === undefined || limit.context === undefined || limit.input <= limit.context) return limit;
+  const baseLimit = modelMetadata(modelID).limit;
+  const inherited = isPlainObject(baseLimit) && baseLimit.input === limit.input;
+  return { ...limit, input: inherited ? undefined : limit.context };
 }
 
 function baseModelOmit(
