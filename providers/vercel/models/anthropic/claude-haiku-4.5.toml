@@ -8,6 +8,7 @@ name = "Claude Haiku 4.5"
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, toggle = true, budget = { min = 1_024 } }
 cache = { explicit = true }
+batch = true
 
 [api.chat-completions]
 legacy_interleaved = true
@@ -30,3 +31,7 @@ price = 5
 
 [cost.web_search]
 price = 10
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }
