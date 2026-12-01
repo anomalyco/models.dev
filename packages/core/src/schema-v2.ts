@@ -969,11 +969,11 @@ export const AuthoredModelV2 = z
   })
   .strict()
   .superRefine((model, ctx) => {
-    if (model.capabilities?.batch !== true && (model.cost?.multipliers ?? []).some((rule) => namesBatch(rule.when)))
+    if (model.capabilities?.batch !== true && costConditions(model.cost).some(namesBatch))
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["capabilities", "batch"],
-        message: "A batch price (a multiplier on `batch`) needs capabilities.batch = true",
+        message: "A batch price (a multiplier or override on `batch`) needs capabilities.batch = true",
       });
     if (model.recommended_api === undefined || model.api?.[model.recommended_api] !== undefined) return;
     const tables = Object.keys(model.api ?? {});
@@ -988,6 +988,16 @@ export const AuthoredModelV2 = z
   });
 
 export type AuthoredModelV2 = z.infer<typeof AuthoredModelV2>;
+
+/** Every condition in a cost: its multipliers' and every price override's. */
+export function costConditions(cost: CostV2 | undefined): CostWhenV2[] {
+  if (cost === undefined) return [];
+  const sides = [cost.text, cost.image, cost.audio, cost.video].flatMap((modality) => [modality?.input, modality?.output]);
+  return [
+    ...(cost.multipliers ?? []).map((rule) => rule.when),
+    ...[...sides, cost.web_search].flatMap((prices) => (prices?.overrides ?? []).map((override) => override.when)),
+  ];
+}
 
 /** Whether a price condition names `batch`, at any depth of `all`, `any` and `not`. */
 export function namesBatch(when: CostWhenV2): boolean {
