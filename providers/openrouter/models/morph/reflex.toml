@@ -1,10 +1,7 @@
 schema = 2
+base_model = "morph/reflex"
 type = "decision"
-name = "Reflex"
 description = "Decision model for typed evaluation of shared state"
-family = "morph-reflex"
-open_weights = false
-release_date = "2026-11-03"
 
 [modalities]
 input = ["text", "image"]
@@ -14,11 +11,6 @@ output = ["text"]
 tools = { supported = false }
 reasoning = { supported = false }
 structured_output = false
-temperature = false
-
-[limit]
-context = 65_536
-output = 0
 
 [api.systemone]
 sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/openrouter/decisions" }

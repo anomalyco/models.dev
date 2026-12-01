@@ -31,6 +31,11 @@
 # Proxied catalog ids with no lab file under models/, not reachable via unified billing
 # (BYOK-only), or failing on every request.
 skip = [
+  # Grok 4.20 Multi-Agent has a lab file now (https://github.com/anomalyco/models.dev/pull/14290), but Cloudflare lists
+  # Responses as its only request format (https://developers.cloudflare.com/ai/models/xai/grok-4.20-multi-agent-0309/)
+  # and xAI rejects Chat Completions for multi-agent models. gatewayApis always puts a default [api.chat-completions]
+  # table first for non-native models, so a synced file would default to a route the model refuses. Kept skipped until
+  # the sync can list a Responses-only model with [api.responses] first.
   "xai/grok-4.20-multi-agent-0309",
   # Inkling has a lab file, but both ids are BYOK-only: unified billing returns code 2047
   # on /ai/v1/chat/completions and /ai/v1/messages (verified live 2026-10-16).
@@ -785,9 +790,11 @@ note = ["provider_details lists only input_tokens, input_cached_tokens and outpu
 # comes from those sources. The gateway balance ran out before low and max could be timed.
 # Prices: provider_details[0] (moonshot), the one the model page shows.
 [models."moonshotai/kimi-k3.1-pro"]
+structured_output = true
 note = [
   "Always reasons; effort: reasoning_effort = low|high|max (POST /ai/v1/chat/completions; default max; no off value).",
   "Sources: https://developers.cloudflare.com/ai/models/moonshotai/kimi-k3.1-pro/ ; https://platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart",
+  "Flags follow Moonshot's own API for K3.1 Pro (providers/moonshotai/models/kimi-k3.1-pro.toml: structured_output, system_updates, tools.updates add on Chat Completions, implicit cache) and this host's kimi-k3 (live 2026-10-19, moonshotai/ notes above); not re-checked live on K3.1.",
 ]
 reasoning_options = [{ type = "effort", values = ["low", "high", "max"] }]
 
@@ -842,9 +849,11 @@ reasoning_options = [{ type = "toggle" }]
 # Effort matches Moonshot's own API for it (low|high|max, default max, no off value); the request schema leaves
 # reasoning_effort an open string. Not checked live.
 [models."moonshotai/kimi-k3.1-pro-highspeed"]
+structured_output = true
 note = [
   "Always reasons; effort: reasoning_effort = low|high|max (POST /ai/v1/chat/completions; default max; no off value; not checked live).",
   "Sources: https://developers.cloudflare.com/ai/models/moonshotai/kimi-k3.1-pro-highspeed/ ; https://platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart",
+  "Flags follow Moonshot's own API for K3.1 Pro Highspeed (providers/moonshotai/models/kimi-k3.1-pro-highspeed.toml: structured_output, system_updates, tools.updates add on Chat Completions, implicit cache) and this host's kimi-k3 (live 2026-10-19, moonshotai/ notes above); not re-checked live on K3.1.",
 ]
 reasoning_options = [{ type = "effort", values = ["low", "high", "max"] }]
 

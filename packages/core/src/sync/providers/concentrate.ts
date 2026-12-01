@@ -37,6 +37,7 @@ const Supported = z.object({ supported: z.boolean() }).passthrough();
 export const ConcentrateModel = z.object({
   id: z.string(),
   name: z.string().optional(),
+  aliases: z.array(z.string()).optional(),
   author: z.object({ slug: z.string() }),
   max_input_tokens: z.number().int().positive(),
   max_tokens: z.number().int().positive(),
@@ -158,7 +159,7 @@ export function buildConcentrateModel(model: ConcentrateModel): SyncedV2Model | 
   const labFile = readToml(path.join(ROOT, "models", `${base}.toml`));
   // A relay serves no more than the model takes; the catalog can over-report a route's limit.
   const limit = { context: capped(model.max_input_tokens, labFile?.limit?.context), output: capped(model.max_tokens, labFile?.limit?.output) };
-  const firstParty = labCapabilities(base);
+  const firstParty = labCapabilities(base, lab === "anthropic" ? routes.map(([slug]) => slug) : [], model.aliases ?? []);
   const thresholds = [...new Set(routes.flatMap(([, route]) => tiers(route).map((tier) => Number(tier.condition!.input_gte))))];
   const price = chosen && cost(chosen, thresholds.filter((size) => size < limit.context).sort((a, b) => a - b).map((size) => [size, top(size)!] as const), firstParty?.cache?.explicit?.ttl ?? firstParty?.cache?.implicit?.ttl);
 
@@ -278,10 +279,22 @@ function reasoning(lab: Record<string, any> | undefined, efforts: string[], clau
   });
 }
 
+// Concentrate's Claude route slugs, as models.dev provider directories.
+const CLAUDE_ROUTE_PROVIDERS: Record<string, string> = {
+  anthropic: "anthropic",
+  azure: "azure",
+  bedrock: "amazon-bedrock",
+  vertex: "google-vertex-anthropic",
+};
+
 // Capabilities (reasoning, cache, tools) from the lab's own provider file, else OpenRouter's, else another peer's.
+// Claude's toggle, budget and cache are copied as they are, so when Anthropic's file is gone (a retired model still served
+// on a cloud) they come from a cloud Concentrate routes it to, which serves Anthropic's own fields, under the lab ID or
+// one of the catalog's aliases (Bedrock lists Claude by dated snapshot).
+let peerFiles: { file: string; toml: Record<string, any> }[] | undefined;
 let peerCapabilities: Map<string, Record<string, any>> | undefined;
-function labCapabilities(base: string) {
-  if (peerCapabilities === undefined) {
+function labCapabilities(base: string, claudeRoutes: string[], aliases: string[]) {
+  if (peerCapabilities === undefined || peerFiles === undefined) {
     peerCapabilities = new Map();
     const dir = path.join(ROOT, "providers");
     const files = (readdirSync(dir, { recursive: true }) as string[]).filter((file) => file.endsWith(".toml") && file.includes("/models/") && !file.startsWith("concentrate/"));
@@ -301,9 +314,15 @@ function labCapabilities(base: string) {
       || votes.get(key(b.toml!))! - votes.get(key(a.toml!))!
       || a.file.localeCompare(b.file));
     for (const { toml } of peers) if (!peerCapabilities.has(toml!.base_model)) peerCapabilities.set(toml!.base_model, capabilitiesOf(toml));
+    peerFiles = peers as { file: string; toml: Record<string, any> }[];
   }
   const [lab, ...rest] = base.split("/");
-  return capabilitiesOf(readToml(path.join(ROOT, "providers", lab!, "models", `${rest.join("/")}.toml`))) ?? peerCapabilities.get(base);
+  const own = capabilitiesOf(readToml(path.join(ROOT, "providers", lab!, "models", `${rest.join("/")}.toml`)));
+  if (own !== undefined) return own;
+  const hosts = claudeRoutes.flatMap((slug) => (CLAUDE_ROUTE_PROVIDERS[slug] ? [`${CLAUDE_ROUTE_PROVIDERS[slug]}/`] : []));
+  const ids = new Set([base, ...aliases.map((alias) => `${lab}/${alias}`)]);
+  const routed = peerFiles.find(({ file, toml }) => hosts.some((host) => file.startsWith(host)) && ids.has(toml.base_model));
+  return routed ? capabilitiesOf(routed.toml) : peerCapabilities.get(base);
 }
 const hasControls = (toml: Record<string, any>) => {
   const reasoning = toml.capabilities?.reasoning ?? {};
