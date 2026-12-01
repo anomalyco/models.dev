@@ -1,9 +1,7 @@
 # Served limits and prices (USD per token): https://api.neshatech.com/api/v1/models
 # USD per million tokens: https://api.neshatech.com/#models
 # Image formats and API capabilities: https://api.neshatech.com/docs/openapi.yaml
-# NēshaTech pins enable_thinking=false for this llama.cpp profile.
-# The POST /api/v1/chat/completions schema above allows only reasoning_effort="none".
-# Live requests with reasoning_effort="low", enable_thinking=true, or thinking_budget return HTTP 400.
+# Effort: reasoning_effort = none|low|medium|high (default none)
 schema = 2
 base_model = "alibaba/qwen3.8-27b"
 description = "Dense 27B vision-language model for coding, agent tasks, and image understanding"
@@ -14,7 +12,7 @@ output = ["text"]
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none"] }
-reasoning = { supported = false }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"], default = { type = "effort", value = "none" } }
 temperature = false
 top_p = false
 top_k = false
@@ -29,3 +27,6 @@ price = 0.12
 
 [cost.text.output]
 price = 1.20
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
