@@ -4207,6 +4207,8 @@ test("DeepInfra price updates keep v2 data and restore the synced v2 values", as
     await mkdir(path.dirname(path.join(root, "models", `${base}.toml`)), { recursive: true });
     await copyFile(path.join(repo, "models", `${base}.toml`), path.join(root, "models", `${base}.toml`));
     const shipped = await readFile(path.join(repo, "providers", "deepinfra", "models", `${id}.toml`), "utf8");
+    // The catalog row carries the shipped prices, so a later price sync doesn't make this test stale.
+    const { cost } = Bun.TOML.parse(shipped) as { cost: { text: { input: { price: number }; output: { price: number } } } };
     // A stale price and a lost multiplier are both restored from the catalog.
     const stale = shipped
       .replace(/\[cost\.text\.input\]\nprice = [\d.]+/, "[cost.text.input]\nprice = 9")
@@ -4220,8 +4222,8 @@ test("DeepInfra price updates keep v2 data and restore the synced v2 values", as
       tags: ["openai", "tools", "json", "structured-output", "reasoning", "can-disable-reasoning", "priority", "flex"],
       pricing: {
         type: "tokens",
-        cents_per_input_token: 0.000075,
-        cents_per_output_token: 0.00024,
+        cents_per_input_token: cost.text.input.price / 10_000,
+        cents_per_output_token: cost.text.output.price / 10_000,
         rate_per_input_token_cached: 0.18666667,
         rate_per_input_token_cache_write: null,
         rate_per_service_tier_priority: 1.5,
@@ -9503,7 +9505,9 @@ test("Hugging Face maps router orgs to lab directories", () => {
     .toBe("cognitivecomputations/dolphin-mistral-24b-venice-edition");
   // Matches the OpenRouter table already made still win.
   expect(resolveHuggingFaceBaseModel("Qwen/Qwen3-Next-80B-A3B-Instruct")).toBe("alibaba/qwen3-next-80b-a3b-instruct");
-  expect(resolveHuggingFaceBaseModel("RadixArk/DaisyRose-27B")).toBeUndefined();
+  expect(resolveHuggingFaceBaseModel("RadixArk/DaisyRose-27B")).toBe("radixark/daisyrose-27b");
+  // An org with no lab directory maps to nothing.
+  expect(resolveHuggingFaceBaseModel("NoSuchLab/Unknown-27B")).toBeUndefined();
 });
 
 test("Hugging Face strips precision and MoE parameter suffixes only when a lab file then matches", () => {
@@ -9537,8 +9541,8 @@ test("Hugging Face falls back to the lab file whose weights url is the router ID
   expect(resolveHuggingFaceBaseModel("XiaomiMiMo/MiMo-V2.6-Pro-RL")).toBe("xiaomi/mimo-v2.6-pro");
   // Name matching still wins over the weights url.
   expect(resolveHuggingFaceBaseModel("deepseek-ai/DeepSeek-V4-Pro")).toBe("deepseek/deepseek-v4-pro");
-  // The repo must equal the ID; no lab lists RadixArk's weights.
-  expect(resolveHuggingFaceBaseModel("RadixArk/DaisyRose-27B")).toBeUndefined();
+  // The repo must equal the ID: a variant of a listed repo doesn't match.
+  expect(resolveHuggingFaceBaseModel("RekaAI/reka-edge-2603-preview")).toBeUndefined();
 });
 
 test("Hugging Face weights matching is exact and refuses repos two unrelated lab files list", () => {
