@@ -1,0 +1,33 @@
+# ModelScope API inference.
+# Sources (live-checked 2026-12-01 on https://api-inference.modelscope.cn/v1):
+# - Toggle: enable_thinking true|false (checked live; the lab model thinks by default)
+# - Effort and budget per the Qwen3.8 family on this gateway (see Qwen/Qwen3.8-27B)
+# - Reasoning streams as `reasoning_content`; replay it on multi-turn requests
+# - tool_choice auto|none|named and response_format json_schema/json_object honoured.
+# Gateway quirk: images shorter than 10 px on any edge are rejected
+# ("height:1 or width:1 must be larger than 10"); base64 data URLs accepted
+# (checked live 2026-12-01).
+# Cost is free-tier quota (no public USD per-token rate).
+schema = 2
+base_model = "alibaba/qwen3.8-flash-next"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "tool"] }
+reasoning = { supported = true, toggle = true, effort = ["none", "low", "medium", "xhigh"], budget = { max = 262_144 } }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+# The OpenAI Responses API is also served (checked live 2026-12-01:
+# POST /v1/responses with input, max_output_tokens, reasoning_text blocks).
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+
+[cost.text.input]
+price = 0
+cache = { read = 0, write = 0 }
+
+[cost.text.output]
+price = 0

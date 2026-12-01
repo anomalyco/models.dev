@@ -1,0 +1,40 @@
+# ModelScope API inference.
+# Sources (live-checked 2026-12-01 on https://api-inference.modelscope.cn/v1):
+# - Toggle: enable_thinking true|false (default on; off stops reasoning)
+# - Effort: reasoning_effort = low|high honoured (checked live); "none" disables
+#   thinking (checked live); max per DeepSeek's
+#   native levels (https://api-docs.deepseek.com/guides/thinking_mode)
+# - DeepSeek's native thinking.type does not route through this gateway; the
+#   Qwen-style enable_thinking does
+# - Image input accepted (URL test)
+# - Reasoning streams as `reasoning_content`; replay it on multi-turn requests
+# - response_format json_object honoured (checked live); tool_choice and
+#   stream_options.include_usage per the gateway family tests (Qwen/Qwen3.8-27B)
+# Gateway quirk: images shorter than 10 px on any edge are rejected
+# ("height:1 or width:1 must be larger than 10"); base64 data URLs accepted
+# (checked live 2026-12-01).
+# Cost is free-tier quota (no public USD per-token rate).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+description = "Fast DeepSeek model for efficient chat, coding help, and agent loops"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "tool"] }
+reasoning = { supported = true, toggle = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+# The OpenAI Responses API is also served (checked live 2026-12-01:
+# POST /v1/responses with input, max_output_tokens, reasoning_text blocks).
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+
+[cost.text.input]
+price = 0
+cache = { read = 0, write = 0 }
+
+[cost.text.output]
+price = 0

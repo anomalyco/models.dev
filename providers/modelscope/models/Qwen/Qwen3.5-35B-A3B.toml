@@ -1,0 +1,35 @@
+# ModelScope API inference.
+# Sources (live-checked 2026-12-01 on https://api-inference.modelscope.cn/v1, on Qwen/Qwen3.5-27B):
+# - Toggle: enable_thinking true|false (default on)
+# - Budget: thinking_budget honoured (256 capped reasoning, checked live)
+# - Reasoning streams as `reasoning_content`; replay it on multi-turn requests
+# - reasoning_effort is accepted but showed no effect (low ran no shorter than
+#   default), so no effort levels are declared; same shape as the alibaba
+#   provider's entries for these models
+# - tool_choice, response_format json_object and stream_options.include_usage per the
+#   gateway family tests (see Qwen/Qwen3.8-27B)
+# - reasoning_effort: "none" disables thinking (checked live 2026-12-01, single-field probe)
+# Cost is free-tier quota (no public USD per-token rate).
+schema = 2
+base_model = "alibaba/qwen3.5-35b-a3b"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "tool"] }
+reasoning = { supported = true, toggle = true, budget = {}, effort = ["none"] }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+# The OpenAI Responses API is also served (checked live 2026-12-01:
+# POST /v1/responses with input, max_output_tokens, reasoning_text blocks).
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+
+[cost.text.input]
+price = 0
+cache = { read = 0, write = 0 }
+
+[cost.text.output]
+price = 0
