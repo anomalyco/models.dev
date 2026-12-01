@@ -1,6 +1,5 @@
-# Pricing (USD/MTok, TokenRouter console pricing API, accessed 2026-11-12):
-# sell price 2/10, cache read 0.2 (input = model_ratio x 2; output/cache scale off input)
-
+# Pricing (USD/MTok): https://tokenrouter-backend-api.tokenrouter.com/backend-api/api/pricing, accessed 2026-12-01
+#   input = model_ratio x 2; output and cache scale off input
 schema = 2
 v2_only = true
 base_model = "moonshotai/kimi-k3.1-pro"
@@ -13,8 +12,8 @@ structured_output = true
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 2
-cache = { read = 0.2 }
+price = 0.6
+cache = { read = 0.06 }
 
 [cost.text.output]
-price = 10
+price = 3

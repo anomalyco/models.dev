@@ -1,6 +1,5 @@
-# Pricing (USD/MTok, TokenRouter console pricing API, accessed 2026-11-12):
-# sell price 2/6, cache read 0.5 (input = model_ratio x 2; output/cache scale off input)
-
+# Pricing (USD/MTok): https://tokenrouter-backend-api.tokenrouter.com/backend-api/api/pricing, accessed 2026-12-01
+#   input = model_ratio x 2; output and cache scale off input; context tiers from tiered_pricing
 schema = 2
 v2_only = true
 base_model = "xai/grok-4.6"
@@ -13,5 +12,14 @@ structured_output = true
 price = 2
 cache = { read = 0.5 }
 
+[[cost.text.input.overrides]]
+when = { context = { gt = 200_000 } }
+price = 4
+cache = { read = 1 }
+
 [cost.text.output]
 price = 6
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 200_000 } }
+price = 12

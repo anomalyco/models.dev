@@ -1,6 +1,7 @@
-# Pricing (USD/MTok, TokenRouter console pricing API, accessed 2026-11-12):
-# sell price 0.171/1.029, cache read 0.017, cache write 0.214 (input = model_ratio x 2; output/cache scale off input)
-
+# Pricing (USD/MTok): https://tokenrouter-backend-api.tokenrouter.com/backend-api/api/pricing, accessed 2026-12-01
+#   input = model_ratio x 2; output and cache scale off input; context tiers from tiered_pricing
+# Toggle: enable_thinking = true|false
+# Budget: thinking_budget (integer reasoning tokens)
 schema = 2
 v2_only = true
 base_model = "alibaba/qwen3.6-flash"
@@ -10,8 +11,17 @@ reasoning = { supported = true, default = { type = "toggle", value = true }, tog
 structured_output = true
 
 [cost.text.input]
-price = 0.171
-cache = { read = 0.017, write = 0.214 }
+price = 0.1714
+cache = { read = 0.0171, write = 0.2143 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 256_000 } }
+price = 0.6857
+cache = { read = 0.0686, write = 0.8571 }
 
 [cost.text.output]
-price = 1.029
+price = 1.0286
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 256_000 } }
+price = 4.1143

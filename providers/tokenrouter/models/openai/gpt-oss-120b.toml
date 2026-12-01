@@ -1,12 +1,11 @@
-# Pricing (USD/MTok, TokenRouter console pricing API, accessed 2026-11-12):
-# sell price 0.039/0.18 (input = model_ratio x 2; output/cache scale off input)
-
+# Pricing (USD/MTok): https://tokenrouter-backend-api.tokenrouter.com/backend-api/api/pricing, accessed 2026-12-01
+#   input = model_ratio x 2; output and cache scale off input
 schema = 2
 v2_only = true
 base_model = "openai/gpt-oss-120b"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
 
 [cost.text.input]
 price = 0.039

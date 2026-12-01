@@ -1,12 +1,13 @@
-# Pricing (USD/MTok, TokenRouter console pricing API, accessed 2026-11-12):
-# sell price 0.5/2.5, cache read 0.05, cache write 0.625 (input = model_ratio x 2; output/cache scale off input)
-
+# Pricing (USD/MTok): https://tokenrouter-backend-api.tokenrouter.com/backend-api/api/pricing, accessed 2026-12-01
+#   input = model_ratio x 2; output and cache scale off input
+# Toggle left out: thinking.type is an Anthropic Messages field and TokenRouter lists only chat-completions.
+# Effort: reasoning_effort, as on the same-surface peer providers/requesty/models/claude-*.toml; not probed on this host.
 schema = 2
 v2_only = true
 base_model = "anthropic/claude-haiku-5-5"
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 
 [cost.text.input]

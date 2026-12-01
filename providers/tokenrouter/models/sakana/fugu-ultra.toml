@@ -1,6 +1,7 @@
-# Pricing (USD/MTok, TokenRouter console pricing API, accessed 2026-11-12):
-# sell price 5/30, cache read 0.5 (input = model_ratio x 2; output/cache scale off input)
-
+# Pricing (USD/MTok): https://tokenrouter-backend-api.tokenrouter.com/backend-api/api/pricing, accessed 2026-12-01
+#   input = model_ratio x 2; output and cache scale off input; context tiers from tiered_pricing
+# Output limit: the lab file has none. 128k as on kilo, openrouter, aimlapi and merge-gateway
+#   (sakana first-party, vercel and llmgateway list 1M).
 schema = 2
 v2_only = true
 base_model = "sakana/fugu-ultra"
@@ -16,5 +17,14 @@ structured_output = true
 price = 5
 cache = { read = 0.5 }
 
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 10
+cache = { read = 1 }
+
 [cost.text.output]
 price = 30
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 45

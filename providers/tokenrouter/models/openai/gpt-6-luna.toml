@@ -1,6 +1,5 @@
-# Pricing (USD/MTok, TokenRouter console pricing API, accessed 2026-11-12):
-# sell price 0.1/0.5, cache read 0.01, cache write 0.125 (input = model_ratio x 2; output/cache scale off input)
-
+# Pricing (USD/MTok): https://tokenrouter-backend-api.tokenrouter.com/backend-api/api/pricing, accessed 2026-12-01
+#   input = model_ratio x 2; output and cache scale off input; context tiers from tiered_pricing
 schema = 2
 v2_only = true
 base_model = "openai/gpt-6-luna"
@@ -13,5 +12,14 @@ structured_output = true
 price = 0.1
 cache = { read = 0.01, write = 0.125 }
 
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 0.2
+cache = { read = 0.02, write = 0.25 }
+
 [cost.text.output]
 price = 0.5
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 0.75

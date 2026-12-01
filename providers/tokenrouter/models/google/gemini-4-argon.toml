@@ -1,6 +1,5 @@
-# Pricing (USD/MTok, TokenRouter console pricing API, accessed 2026-11-12):
-# sell price 2/10, cache read 0.1 (input = model_ratio x 2; output/cache scale off input)
-
+# Pricing (USD/MTok): https://tokenrouter-backend-api.tokenrouter.com/backend-api/api/pricing, accessed 2026-12-01
+#   input = model_ratio x 2; output and cache scale off input
 schema = 2
 v2_only = true
 base_model = "google/gemini-4-argon"
@@ -10,8 +9,8 @@ reasoning = { supported = true, default = { type = "effort", value = "medium" },
 structured_output = true
 
 [cost.text.input]
-price = 2
-cache = { read = 0.1 }
+price = 4
+cache = { read = 0.2 }
 
 [cost.text.output]
-price = 10
+price = 20

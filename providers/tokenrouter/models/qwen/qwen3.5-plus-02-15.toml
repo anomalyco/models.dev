@@ -1,6 +1,8 @@
-# Pricing (USD/MTok, TokenRouter console pricing API, accessed 2026-11-12):
-# sell price 0.26/1.56 (input = model_ratio x 2; output/cache scale off input)
-
+# Pricing (USD/MTok): https://tokenrouter-backend-api.tokenrouter.com/backend-api/api/pricing, accessed 2026-12-01
+#   input = model_ratio x 2; output and cache scale off input; context tiers from tiered_pricing
+# TokenRouter id is the 2026-02-15 dated snapshot of qwen3.5-plus
+# Toggle: enable_thinking = true|false
+# Budget: thinking_budget (integer reasoning tokens)
 schema = 2
 v2_only = true
 base_model = "alibaba/qwen3.5-plus"
@@ -12,7 +14,13 @@ structured_output = true
 [cost.text.input]
 price = 0.26
 
+[[cost.text.input.overrides]]
+when = { context = { gt = 256_000 } }
+price = 0.325
+
 [cost.text.output]
 price = 1.56
 
-# TokenRouter id is the 2026-02-15 dated snapshot of qwen3.5-plus
+[[cost.text.output.overrides]]
+when = { context = { gt = 256_000 } }
+price = 1.95
