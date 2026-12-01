@@ -1,0 +1,13 @@
+# Sources (accessed 2026-12-01):
+# - https://docs.deapi.ai/openai-compatibility (POST /v1/embeddings; per-model limits and rejected fields)
+# - GET https://oai.deapi.ai/v1/models (lists this ID) and GET https://api.deapi.ai/api/v2/models (display name)
+# 1024-dimensional vectors; `dimensions` is accepted and ignored (Embeddings section).
+# Cost: not represented. deAPI prices media per request from its parameters (resolution and steps, clip length,
+#   audio or input length) and quotes it on the native /price endpoints; https://docs.deapi.ai/pricing gives only
+#   example rates.
+schema = 2
+v2_only = true
+base_model = "baai/bge-m3"
+
+[api.embeddings]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/embeddings" }

@@ -1,0 +1,16 @@
+# Sources (accessed 2026-12-01):
+# - https://docs.deapi.ai/openai-compatibility (POST /v1/audio/transcriptions; per-model limits and rejected fields)
+# - GET https://oai.deapi.ai/v1/models (lists this ID) and GET https://api.deapi.ai/api/v2/models (display name)
+# response_format json, text, verbose_json or diarized_json; native word timestamps and diarization (Transcription
+#   section). Audio files up to 20 MB. CTranslate2 (faster-whisper) build of Whisper large-v3 with forced alignment and
+#   diarization: https://huggingface.co/deAPI-ai/whisper-large-v3-ct2
+# Cost: not represented. deAPI prices media per request from its parameters (resolution and steps, clip length,
+#   audio or input length) and quotes it on the native /price endpoints; https://docs.deapi.ai/pricing gives only
+#   example rates.
+schema = 2
+v2_only = true
+base_model = "openai/whisper-large-v3"
+name = "Whisper Large V3 CT2"
+
+[api.transcriptions]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/protocols/openai-transcription" }

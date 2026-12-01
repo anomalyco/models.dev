@@ -1,0 +1,22 @@
+# Sources (accessed 2026-12-01):
+# - https://docs.deapi.ai/openai-compatibility (POST /v1/videos (then GET /v1/videos/{id} and /v1/videos/{id}/content); per-model limits and rejected fields)
+# - GET https://oai.deapi.ai/v1/models (lists this ID) and GET https://api.deapi.ai/api/v2/models (display name)
+# Output: an MP4 file from /v1/videos/{id}/content. Input: the prompt plus an optional input_reference image (URL or
+#   data URL); this API takes no audio input.
+# 3-10 s at 24 fps, 768x768 to 1024x1024 (Video section). INT8 weights.
+# Input images: JPG, PNG, GIF, BMP or WebP, up to 10 MB each
+#   (https://docs.deapi.ai/limits-and-quotas#file-uploads, which the OpenAI compatibility page links for image limits).
+# Cost: not represented. deAPI prices media per request from its parameters (resolution and steps, clip length,
+#   audio or input length) and quotes it on the native /price endpoints; https://docs.deapi.ai/pricing gives only
+#   example rates.
+schema = 2
+v2_only = true
+base_model = "lightricks/ltx-2.3-22b-distilled"
+name = "LTX-2.3 22B Distilled INT8"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/bmp", "image/webp"]
+output = ["video/mp4"]
+
+[api.videos]
+sdk = { aisdk = "none", opencodeai = "none" }
