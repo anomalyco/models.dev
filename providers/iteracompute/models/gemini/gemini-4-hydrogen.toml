@@ -1,7 +1,13 @@
-# The host's configured parameter list has no effort selector; its request contract limits clients to model-specific gateway fields and excludes native generationConfig.
+# Host capability recheck (2026-12-01), exact record id = "gemini/gemini-4-hydrogen":
+# /v1/models sets data[id].reasoning = null, model_disclosure.parameter_state = "configured",
+# model_parameters.reasoning = null, and model_parameters.parameters = ["tools", "stream",
+# "max_tokens", "response_format", "max_output_tokens", "max_completion_tokens"] (no reasoning or
+# reasoning_effort selector). The configured parameter table at
+# https://iteracompute.com/models/gemini-4-hydrogen/#parameters lists the same six parameters, and
+# request_contract restricts callers to model-specific documented gateway fields (excluding native generationConfig).
 # Chat Completions, Responses and Messages are listed on https://iteracompute.com/models/gemini-4-hydrogen/#interface-contract
 # https://iteracompute.com/models/gemini-4-hydrogen/
-# https://api.iteracompute.com/v1/models (verified 2026-11-22).
+# https://api.iteracompute.com/v1/models (verified 2026-12-01).
 schema = 2
 base_model = "google/gemini-4-hydrogen"
 
