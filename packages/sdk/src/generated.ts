@@ -103,6 +103,7 @@ export type ModelFamily =
   | "elevenlabs-multilingual"
   | "elevenlabs-turbo"
   | "ember"
+  | "ergo"
   | "ernie"
   | "ernie-free"
   | "euryale"
