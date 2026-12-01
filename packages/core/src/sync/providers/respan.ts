@@ -55,11 +55,9 @@ export const respan = {
   sourceID(model) {
     return tokenPrices(model) === undefined ? undefined : model.id;
   },
-  missingModelID(model) {
-    return tokenPrices(model) !== undefined && labChatModel(model.id) ? model.id : undefined;
-  },
   skippedNotice(ids) {
-    return ids.length === 0 ? [] : [`Respan chat models not in the catalog yet: ${ids.join(", ")}`];
+    const chat = ids.filter(labChatModel);
+    return chat.length === 0 ? [] : [`Respan chat models not in the catalog yet: ${chat.join(", ")}`];
   },
   missingNotice(paths) {
     return paths.map((file) => `Respan's public model list no longer prices ${file}; review it by hand.`);
