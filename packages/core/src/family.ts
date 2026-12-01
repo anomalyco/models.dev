@@ -772,6 +772,7 @@ export const ModelFamilyValues = [
   "mxbai-embed",
   "mythomax",
   "nemotron-asr",
+  "nemotron-bolt",
   "nemotron-cascade",
   "nemotron-embed",
   "nemotron-lightning",

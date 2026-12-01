@@ -377,6 +377,7 @@ export type ModelFamily =
   | "nemoretriever"
   | "nemotron"
   | "nemotron-asr"
+  | "nemotron-bolt"
   | "nemotron-cascade"
   | "nemotron-embed"
   | "nemotron-embed-free"

@@ -10,7 +10,7 @@
 schema = 2
 name = "Nemotron 3.5 Bolt E4B"
 description = "Compact NVIDIA text model post-trained from Gemma 4 E4B for reasoning, tool calling and agentic chat"
-family = "nemotron"
+family = "nemotron-bolt"
 open_weights = true
 release_date = "2026-10-23"
 license = "OpenMDW-1.1"
