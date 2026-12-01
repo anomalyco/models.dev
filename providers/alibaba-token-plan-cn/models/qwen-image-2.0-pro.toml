@@ -10,7 +10,7 @@ open_weights = false
 release_date = "2026-03-03"
 
 [modalities]
-input = ["text"]
+input = ["text", "image/bmp", "image/gif", "image/jpeg", "image/png", "image/tiff", "image/webp"]
 output = ["image/png"]
 
 [capabilities]

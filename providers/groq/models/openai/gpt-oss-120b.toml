@@ -32,11 +32,11 @@ base_url = "https://api.groq.com/openai/v1"
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
-price = 0.15
-cache = { read = 0.075 }
+price = 0.33
+cache = { read = 0.17 }
 
 [cost.text.output]
-price = 0.6
+price = 0.71
 
 [cost.web_search]
 price = 5

@@ -77,7 +77,9 @@ export const ModelFamilyValues = [
   "glmv",
   "glm-air",
   "glm-flash",
+  "glm-flash-legal",
   "cogvideox",
+  "cogview",
   "glmv-flash",
   "autoglm",
   "glm-asr",
@@ -118,6 +120,7 @@ export const ModelFamilyValues = [
   "qwen-asr",
   "qwen-tts-plus",
   "qwen-image-turbo",
+  "z-image-turbo",
   "qwen-vl-max",
   "qwen-mt-plus",
   "qwen-turbo",
@@ -225,6 +228,7 @@ export const ModelFamilyValues = [
   "minimax-h-image",
   "minimax-image",
   "minimax-speech",
+  "minimax-asr",
   "hailuo",
 
   // Hunyuan
@@ -260,6 +264,8 @@ export const ModelFamilyValues = [
   // Step (StepFun)
   "step",
   "step-flash",
+  "step-vision",
+  "step-audio",
   "step-tts",
   "step-asr",
 
@@ -368,6 +374,7 @@ export const ModelFamilyValues = [
 
   // Sarvam
   "sarvam",
+  "sarvam-prism",
 
   // Falcon
   "falcon",
@@ -412,7 +419,10 @@ export const ModelFamilyValues = [
   "seedance-mini",
   "seedance-flash",
   "seed-oss",
+  "ui-tars",
   "seed-pro",
+  "seed-translation",
+  "seed-embedding",
 
   // Ray
   "ray",
@@ -423,13 +433,18 @@ export const ModelFamilyValues = [
   // RNJ
   "rnj",
 
+  // Elorian
+  "glimpse",
+
   // Tecent Hy
 
   // Ling & Ring (InclusionAI)
   "ling-flash",
   "inkling",
   "inkling-small",
+  "inkling-mini",
   "ling-tiny",
+  "lingsante",
   "ming-image",
   "ring",
 
@@ -503,6 +518,7 @@ export const ModelFamilyValues = [
 
   // TNG Tech
   "tngtech",
+  "chimera",
 
   // TopazLabs
   "topazlabs",
@@ -532,6 +548,10 @@ export const ModelFamilyValues = [
 
   // Writer
   "palmyra",
+  "palmyra-vision",
+
+  // Paper Instruments
+  "ultramarine",
 
   // ALLaM
   "allam",
@@ -551,6 +571,17 @@ export const ModelFamilyValues = [
 
   // Elephant
   "elephant",
+
+  // Base Labs decision models
+  "joey",
+  "bison",
+  "groundhog",
+
+  // OVH
+  "olala-mini",
+
+  // RadixArk
+  "daisyrose",
 
   // Free variants: the base family plus "-free"
   "beam-free",
@@ -725,6 +756,7 @@ export const ModelFamilyValues = [
   "minilm",
   "mistral-moderation",
   "mistral-ocr",
+  "moondream",
   "morph-fast",
   "morph-large",
   "morph-reflex",
@@ -767,6 +799,7 @@ export const ModelFamilyValues = [
   "perceptron-mk",
   "phi-mini",
   "phocinae-largha",
+  "phonellm-mini",
   "pixtral-large",
   "plamo-embedding",
   "pplx-decider",

@@ -12,9 +12,11 @@
 # - cost: pricing.prompt x1e6 -> 0.7576, completion -> 3.7879, input_cache_read -> 0.0758
 #   USD/MTok (source is USD per token, no FX conversion)
 # - modalities: architecture.input_modalities lists no pdf -> pdf dropped from input
+# Status: https://poe.com/Gemini-3.6-Flash is titled "Gemini-3.6-Flash_DEPRECATED" (2026-11-30).
 schema = 2
 base_model = "google/gemini-3.6-flash"
 name = "Gemini-3.6-Flash"
+status = "deprecated"
 
 [modalities]
 input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "video/mp4", "video/mpeg", "video/mov", "video/avi", "video/x-flv", "video/mpg", "video/webm", "video/wmv", "video/3gpp", "audio/wav", "audio/mp3", "audio/aiff", "audio/aac", "audio/ogg", "audio/flac", "audio/mpeg", "audio/m4a", "audio/l16", "audio/opus", "audio/alaw", "audio/mulaw", "audio/webm"]

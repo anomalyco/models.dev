@@ -1,0 +1,29 @@
+# Router catalog https://router.huggingface.co/v1/models (accessed 2026-11-28): one live provider, Liquid
+#   (context_length 128000, $0.05 in / $0.70 out, supports_tools true, supports_structured_output true).
+#   Output is capped at the served context.
+# Reasoning: always on. The model card calls it "a pure reasoning model that always thinks"
+#   (https://huggingface.co/LiquidAI/LFM2.5-24B-A2B), so no controls are authored (no caller control).
+# max_tokens_field: the router's Chat Completion API documents max_tokens and not max_completion_tokens (https://huggingface.co/docs/inference-providers/tasks/chat-completion, accessed 2026-10-24)
+# Price and context: synced from https://router.huggingface.co/v1/models (cheapest live provider's price, largest live context).
+schema = 2
+base_model = "liquid/lfm2.5-24b-a2b"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+context = 128_000
+output = 128_000
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.05
+
+[cost.text.output]
+price = 0.7

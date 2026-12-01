@@ -839,7 +839,51 @@ test("skips a new catalog model with no lab file instead of failing the sync", (
     catalog: { model_id, task: "Text Generation" as const, provider_details: providerDetails({ input_tokens: 1, output_tokens: 2 }) },
   }, { authored: () => authored as never, existing: () => undefined });
   expect(translate("example/unknown-model")).toBeUndefined();
+  const source = (model_id: string) => ({
+    catalog: { model_id, task: "Text Generation" as const, provider_details: providerDetails({ input_tokens: 1, output_tokens: 2 }) },
+  });
+  expect(cloudflareAiGateway.missingModelID(source("example/unknown-model"))).toBe("example/unknown-model");
+  expect(cloudflareAiGateway.missingModelID(source("openai/gpt-4.1"))).toBeUndefined();
   expect(() => translate("example/unknown-model", { base_model: "example/gone" })).toThrow("no lab file and no curated base_model");
+});
+
+test("opens missing-model issues for unmapped catalog models but not curated skips", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalToken = process.env.CLOUDFLARE_API_TOKEN;
+  const originalAccount = process.env.CLOUDFLARE_ACCOUNT_ID;
+  process.env.CLOUDFLARE_API_TOKEN = "test";
+  process.env.CLOUDFLARE_ACCOUNT_ID = "test";
+  globalThis.fetch = async (input) => {
+    if (String(input).endsWith("/schema")) return new Response(null, { status: 404 });
+    return new Response(JSON.stringify(catalogPage([
+      { model_id: "openai/gpt-4.1", task: "Text Generation", provider_details: providerDetails({ input_tokens: 2, output_tokens: 8 }) },
+      { model_id: "example/unmapped-chat", task: "Text Generation", provider_details: providerDetails({ input_tokens: 1, output_tokens: 2 }) },
+      { model_id: "example/unmapped-voice", task: "Text-to-Speech", provider_details: providerDetails({ input_characters: 0.0001 }) },
+      { model_id: "xai/grok-4.20-multi-agent-0309", task: "Text Generation", provider_details: providerDetails({ input_tokens: 2, output_tokens: 6 }) },
+    ])));
+  };
+  const dir = await mkdtemp(path.join(import.meta.dirname, "../../../providers/.gateway-missing-"));
+  const modelsDir = path.join(dir, "models");
+  await mkdir(modelsDir, { recursive: true });
+  await writeFile(path.join(dir, "provider.toml"), 'name = "Test"\nnpm = "ai-gateway-provider"\nenv = []\n');
+  const issues = spyOn(missingIssues, "openMissingModelIssues").mockResolvedValue([]);
+  const warn = spyOn(console, "warn").mockImplementation(() => {});
+  try {
+    const result = await syncProvider({ ...cloudflareAiGateway, modelsDir }, { openIssues: true });
+    expect(result).toMatchObject({ created: 1, updated: 0, deleted: 0 });
+    expect(await Bun.file(path.join(modelsDir, "openai/gpt-4.1.toml")).exists()).toBe(true);
+    expect(await Bun.file(path.join(modelsDir, "example/unmapped-chat.toml")).exists()).toBe(false);
+    expect(issues).toHaveBeenCalledTimes(1);
+    expect(issues.mock.calls[0]?.[1]).toEqual(["example/unmapped-chat", "example/unmapped-voice"]);
+    expect(result.notices).toContain("Skipped catalog IDs: `example/unmapped-chat`, `example/unmapped-voice`");
+  } finally {
+    issues.mockRestore();
+    warn.mockRestore();
+    globalThis.fetch = originalFetch;
+    restoreEnv("CLOUDFLARE_API_TOKEN", originalToken);
+    restoreEnv("CLOUDFLARE_ACCOUNT_ID", originalAccount);
+    await rm(dir, { recursive: true, force: true });
+  }
 });
 
 test("reads route modalities from the media request schema", () => {
@@ -1068,6 +1112,29 @@ test("reads image and video route modalities from the request schema", () => {
     .toThrow("the route takes video input but the lab lists no video MIME types");
   // Inputs carried in a content-parts array aren't read; the lab's modalities apply.
   expect(routeModalities("video", { properties: { content: {}, duration: {} } }, lab)).toBeUndefined();
+});
+
+test("doesn't read an enum field named like a media input as one", () => {
+  const lab = { modalities: { input: ["text", "image/jpeg", "image/png", "video/mp4", "video/quicktime"], output: ["video/mp4"] } };
+  // klingai/kling-v2-6-motion-control: https://developers.cloudflare.com/ai/models/klingai/kling-v2-6-motion-control/schema-input.json
+  const schema = {
+    type: "object",
+    properties: {
+      prompt: { description: "Optional prompt for scene and background details", type: "string", maxLength: 2500 },
+      image_url: { type: "string", format: "uri", description: "Public URL of the character image (JPG or PNG)" },
+      video_url: { type: "string", format: "uri", description: "Public URL of the motion reference video (MP4 or MOV)" },
+      character_orientation: { default: "video", description: "Match character orientation to the reference video or image", type: "string", enum: ["video", "image"] },
+      audio: { default: "original", description: "Keep the reference video audio or omit audio", type: "string", enum: ["original", "off"] },
+      resolution: { default: "720p", description: "Generated video resolution", type: "string", enum: ["720p", "1080p"] },
+    },
+  };
+  // No throw; image_url and video_url aren't read as media fields, so only the prompt counts.
+  expect(routeModalities("video", schema, lab)).toEqual({ input: ["text"], output: ["video/mp4"] });
+  // google/gemini-omni-flash's audio field is a real reference input: still needs curated modalities.
+  // https://developers.cloudflare.com/ai/models/google/gemini-omni-flash/schema-input.json
+  expect(() => routeModalities("video", {
+    properties: { text: { type: "string" }, video: { type: "string" }, audio: { description: "Reference audio input", type: "string" } },
+  }, lab)).toThrow("the route takes audio input but the lab lists no audio MIME types");
 });
 
 test("reads image output formats including gif", () => {

@@ -2,6 +2,7 @@ schema = 2
 type = "decision"
 name = "Bison 1"
 description = "Decision model for typed evaluation of shared state"
+family = "bison"
 open_weights = true
 release_date = "2026-11-20"
 
@@ -16,7 +17,7 @@ structured_output = false
 temperature = false
 
 [limit]
-context = 32_768
+context = 135_168
 output = 0
 
 [api.systemone]

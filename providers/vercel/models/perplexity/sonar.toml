@@ -15,7 +15,7 @@ output = ["text"]
 
 [capabilities]
 tools = { supported = true }
-reasoning = { supported = false }
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh"] }
 temperature = true
 
 [limit]
@@ -38,4 +38,7 @@ price = 0.25
 cache = { write = 0.0625 }
 
 [cost.text.output]
+price = 2.5
+
+[cost.web_search]
 price = 2.5
