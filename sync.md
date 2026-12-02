@@ -236,7 +236,7 @@ Hugging Face is implemented in `packages/core/src/sync/providers/huggingface.ts`
 - Implemented in `packages/core/src/sync/providers/selectel.ts`; runs with `bun models:sync selectel` on the existing six-hour schedule.
 - Authenticated source: `GET https://api.selectel.ru/aig/v1/models` (`SELECTEL_API_KEY`). It reports Selectel's RUB-per-token prices, context and output limits; prices are converted to USD per million tokens using the dated USD rate from the Bank of Russia XML feed.
 - Only `deepseek/deepseek-v4.1-flash-1017` is synced, per the provider catalog scope. Other Selectel models are deliberately ignored. The sync updates its prices, context and output limits, keeps authored reasoning/API compatibility, and never creates or deletes provider models.
-- The workflow reads `models.dev/release/SELECTEL_API_KEY` from AWS Secrets Manager. This secret must be provisioned for scheduled syncs to update the catalog.
+- The workflow reads the `SELECTEL_API_KEY` GitHub Actions repository secret. A repository administrator must provision it for scheduled syncs to update the catalog.
 
 ## EmpirioLabs Notes
 
