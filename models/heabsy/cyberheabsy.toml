@@ -7,6 +7,7 @@
 # - Weights are not published (closed model served by Heabsy and its resellers).
 # - Sampling: Heabsy's API is OpenAI-compatible (temperature, top_p); top_k is not an OpenAI parameter.
 schema = 2
+v2_only = true
 name = "CyberHeabsy"
 description = "Low-refusal model for authorized security research, with tool calling and optional reasoning"
 open_weights = false

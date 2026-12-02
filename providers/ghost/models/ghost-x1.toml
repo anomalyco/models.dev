@@ -15,6 +15,7 @@
 #   interleaved.field only allows reasoning_content|reasoning_details, so none is set rather than a wrong one.
 # Toggle: thinking = true|false (top-level request field, default false)
 schema = 2
+v2_only = true
 base_model = "alibaba/qwen3.8-flash-next"
 name = "Ghost X1"
 description = "Fast uncensored model for code and everyday chat"

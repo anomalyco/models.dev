@@ -13,6 +13,7 @@
 # - Images: image_input: true passes OpenAI image_url parts through unchanged (live 2026-11-12: a solid red and a solid
 #   blue PNG were named correctly). Types listed are the lab's that the relay accepted in Ghost's tests.
 schema = 2
+v2_only = true
 base_model = "alibaba/qwen3-vl-32b-instruct"
 name = "Qwen 3 VL Abliterated"
 description = "Abliterated Qwen 3 VL 32B that reads images and screenshots"

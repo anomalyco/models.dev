@@ -15,6 +15,7 @@
 #   thinking switch to this row (no hosted_reasoning). Live 2026-12-01: answered in 2 completion tokens with no reasoning,
 #   both without reasoning_effort and with reasoning_effort "low".
 schema = 2
+v2_only = true
 base_model = "google/gemma-4-26b-a4b-it"
 name = "Gemma 4 Uncensored"
 description = "Uncensored Gemma 4 26B-A4B for everyday chat with image input"

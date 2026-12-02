@@ -13,6 +13,7 @@
 #   Live 2026-12-01: reasoned before the answer both without reasoning_effort and with reasoning_effort "low".
 # - Reasoning arrives in delta.reasoning_content (same probe).
 schema = 2
+v2_only = true
 base_model = "zhipuai/glm-5.3"
 name = "GLM 5.3 Uncensored"
 description = "GLM 5.3 with refusals removed, for deep reasoning, code and long-context agents"

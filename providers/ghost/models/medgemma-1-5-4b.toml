@@ -16,6 +16,7 @@
 #   block, which the gateway moves to delta.reasoning_content (strip_thought: gemma). Live 2026-12-01: 849 reasoning
 #   characters before the answer; reasoning_effort is not forwarded (see above).
 schema = 2
+v2_only = true
 base_model = "google/medgemma-1.5-4b-it"
 name = "MedGemma 1.5"
 

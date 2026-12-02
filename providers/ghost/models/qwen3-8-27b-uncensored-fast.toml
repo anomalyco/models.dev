@@ -15,6 +15,7 @@
 #   (https://heabsy.com/models), but only when the caller asks for it, which Ghost does not pass on. Live 2026-12-01:
 #   answered in 3 completion tokens with no reasoning, both without reasoning_effort and with reasoning_effort "low".
 schema = 2
+v2_only = true
 base_model = "alibaba/qwen3.8-27b"
 name = "Qwen 3.8 27B Uncensored Fast"
 description = "Low-latency serving of Qwen 3.8 27B Uncensored by Heabsy"

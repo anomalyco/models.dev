@@ -17,6 +17,7 @@
 #   (https://heabsy.com/models), but only when the caller asks for it, which Ghost does not pass on. Live 2026-12-01:
 #   answered in 2 completion tokens with no reasoning, both without reasoning_effort and with reasoning_effort "low".
 schema = 2
+v2_only = true
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 name = "DeepSeek V4.1 Flash Uncensored"
 description = "DeepSeek V4.1 Flash (1017) with refusals removed, for code and tool use, served with reasoning off"

@@ -15,6 +15,7 @@
 #   Live 2026-12-01: reasoned before the answer both without reasoning_effort and with reasoning_effort "low".
 # - Reasoning arrives in delta.reasoning_content (same probe).
 schema = 2
+v2_only = true
 base_model = "moonshotai/kimi-k3.1-pro"
 name = "Kimi K3.1 Pro Uncensored"
 description = "Kimi K3.1 Pro with refusals removed, for reasoning, code and long agent tasks"

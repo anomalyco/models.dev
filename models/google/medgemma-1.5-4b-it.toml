@@ -2,10 +2,12 @@
 #   accessed 2026-12-01): Gemma 3 variant trained for medical text and image comprehension; "Input modalities: Text,
 #   vision (multimodal)", images normalized to 896 x 896; "Total input length of 128K tokens"; "Total output length of
 #   8192 tokens"; release notes "Jan 13, 2026: Updated to version 1.5". License: Health AI Developer Foundations terms.
-# Image types: the card names none, so input uses the generic image modality.
+# Image types: the card names none. MedGemma is a Gemma 3 variant (card, Description), so the types follow the repo's
+#   Gemma 3 convention (models/google/gemma-3-4b-it.toml: the Gemini API image formats png, jpeg, webp, heic, heif).
 # Tools and reasoning: the card documents neither function calling nor a thinking mode.
 # Sampling: open weights, so temperature/top_p/top_k are runtime features of the host.
 schema = 2
+v2_only = true
 name = "MedGemma 1.5 4B IT"
 description = "Small open Gemma 3 based model for medical text and medical image understanding"
 family = "gemma"
@@ -13,7 +15,7 @@ open_weights = true
 release_date = "2026-01-13"
 
 [modalities]
-input = ["text", "image"]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif"]
 output = ["text"]
 
 [capabilities]

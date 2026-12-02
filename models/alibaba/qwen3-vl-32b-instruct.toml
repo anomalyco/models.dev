@@ -7,6 +7,7 @@
 #   (Image limits, Video limits; video lists extensions, registered MIME types used).
 # Sampling: open weights, so temperature/top_p/top_k are runtime features of the host.
 schema = 2
+v2_only = true
 name = "Qwen3 VL 32B Instruct"
 description = "Dense open vision-language model for image and video understanding, documents, and visual agents"
 family = "qwen-vl"
