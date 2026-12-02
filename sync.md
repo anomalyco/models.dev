@@ -212,7 +212,8 @@ Hugging Face is implemented in `packages/core/src/sync/providers/huggingface.ts`
 - Lifecycle, prices, limits (capped at lab maxima), tool/reasoning support and image input kinds come from the feed. Output limits are not expanded above a lab maximum. A billed cached-input price denotes implicit caching; no cache-kind evidence beyond that is claimed.
 - Every served model resolves through an explicit `base_model` map. Unknown rows are surfaced for manual metadata. Feed absence and new IDs never delete or automatically create a catalog entry.
 - Chat Completions checks on 2026-11-25 covered `reasoning_effort` (Gemma toggle `reasoning_effort = "none"`) plus MiniMax's `thinking.type = "disabled"`. Side channels (`reasoning_content`/`reasoning_tokens`) distinguish enabled from disabled. Retired aliases retain inherited controls without invented off defaults; three now serve replacement aliases.
-- DeepSeek and GLM inherit same-surface `top_k = false`; tools/update semantics and cache TTL remain unasserted. Billed cache reads use `implicit = true`.
+- GLM rows set `top_k = false` because Z.ai's Chat Completions API takes no top_k (https://docs.z.ai/api-reference/llm/chat-completion); every other row inherits `top_k` from its lab file. Tools/update semantics and cache TTL remain unasserted. Billed cache reads use `implicit = true`.
+- Deprecated rows get the feed's deprecation time, shutdown time and replacement in their header.
 - The checked-in fixture proves clean generation, idempotence, malformed/truncated-feed rejection and preservation of authored status/protocol/cost details. Unexpected reasoner mappings fail closed rather than publishing no-control.
 
 ## Prime Inference Notes

@@ -21,6 +21,7 @@ const ModelPrice = z.object({
   outputPriceUsd: Price,
   cachedInputPriceUsd: Price.optional(),
   status: z.enum(["MODEL_STATUS_ACTIVE", "MODEL_STATUS_DEPRECATED"]),
+  deprecatedTime: z.string().datetime().nullable().optional(),
   sunsetTime: z.string().datetime().nullable(),
   replacementModel: z.string(),
 });
@@ -64,6 +65,26 @@ export function toggleWirePath(controls: ReasoningControl): string {
   if (controls.toggle !== true) throw new Error("Wire path may only document an enabled reasoning toggle");
   if (!controls.toggle_wire) throw new Error("Reasoning toggle requires a wire-path comment");
   return controls.toggle_wire;
+}
+
+// Z.ai's Chat Completions API takes temperature and top_p but no top_k.
+const Z_AI_CHAT_DOCS = "https://docs.z.ai/api-reference/llm/chat-completion";
+function noTopK(baseModel: string) {
+  return baseModel.startsWith("zhipuai/");
+}
+
+function utc(time: string | null | undefined) {
+  return time ? `${time.slice(0, 10)} ${time.slice(11, 16)} UTC` : undefined;
+}
+
+export function deprecationHeader(model: KimchiModel) {
+  if (model.status !== "MODEL_STATUS_DEPRECATED") return "";
+  const parts = [
+    utc(model.deprecatedTime) && `deprecated ${utc(model.deprecatedTime)}`,
+    utc(model.sunsetTime) && `shutdown ${utc(model.sunsetTime)}`,
+    model.replacementModel && `replacement ${model.replacementModel}`,
+  ].filter(Boolean);
+  return `# Status: deprecated in the feed above${parts.length ? ` (${parts.join("; ")})` : ""}.\n`;
 }
 
 function labDocument(baseModel: string, root: string) {
@@ -136,7 +157,7 @@ export const kimchi = {
           : model.cachedInputPriceUsd == null
             ? undefined
             : previous.capabilities?.cache ?? { implicit: true },
-        ...(["deepseek/", "zhipuai/"].some((lab) => base_model.startsWith(lab)) ? { top_k: false } : {}),
+        top_k: noTopK(base_model) ? false : lab.capabilities?.top_k,
       },
       limit: { ...previous.limit, context: contextWindow, output },
       cost: {
@@ -181,7 +202,7 @@ export const kimchi = {
     return {
       id: model.model,
       v2,
-      header: `# Sync: ${KIMCHI_ENDPOINT}; prices are USD per million tokens.\n# Feed owns roster, cap bounds, tool/reasoning support and image input kinds.\n${reasoning.effort ? `# Effort: top-level reasoning_effort=${reasoning.effort.join("|")}; side channel: reasoning_content.\n` : ""}${reasoning.toggle ? `# Toggle: ${toggle_wire}.\n` : ""}# Model-specific controls verified 2026-11-25.\n`,
+      header: `# Sync: ${KIMCHI_ENDPOINT}; prices are USD per million tokens.\n# Feed owns roster, cap bounds, tool/reasoning support and image input kinds.\n${reasoning.effort ? `# Effort: top-level reasoning_effort=${reasoning.effort.join("|")}; side channel: reasoning_content.\n` : ""}${reasoning.toggle ? `# Toggle: ${toggle_wire}.\n` : ""}${noTopK(base_model) ? `# top_k = false: Z.ai's Chat Completions API takes no top_k (${Z_AI_CHAT_DOCS}).\n` : ""}${deprecationHeader(model)}# Model-specific controls verified 2026-11-25.\n`,
     };
   },
 } satisfies SyncProvider<KimchiModel>;

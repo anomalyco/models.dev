@@ -8,7 +8,6 @@ name = "DeepSeek-V4.1-Flash-1017"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
-top_k = false
 cache = { implicit = true }
 
 [api.chat-completions]

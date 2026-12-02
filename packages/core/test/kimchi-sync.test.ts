@@ -159,3 +159,35 @@ test("live-style Kimchi fixture produces all eleven entries and an idempotent se
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test("deprecated rows carry the feed's deprecation and shutdown dates in the header", () => {
+  const result = kimchi.translateModel(model({
+    model: "kimi-k3",
+    status: "MODEL_STATUS_DEPRECATED",
+    deprecatedTime: "2026-11-17T14:00:00Z",
+    sunsetTime: "2026-12-17T14:00:00Z",
+    replacementModel: "kimi-k3.1-pro",
+  }), { existing: () => undefined, authored: () => undefined });
+  if (!result || !("v2" in result)) throw new Error("missing result");
+  expect(result.v2.status).toBe("deprecated");
+  expect(result.header).toContain(
+    "# Status: deprecated in the feed above (deprecated 2026-11-17 14:00 UTC; shutdown 2026-12-17 14:00 UTC; replacement kimi-k3.1-pro).",
+  );
+  const active = kimchi.translateModel(model(), { existing: () => undefined, authored: () => undefined });
+  expect(active && "header" in active ? active.header : "").not.toContain("Status:");
+});
+
+test("top_k = false is set for GLM only; DeepSeek drops a stale override and inherits its lab", () => {
+  const glm = kimchi.translateModel(model({ model: "glm-5.3", inputModalities: ["text"] }), { existing: () => undefined, authored: () => undefined });
+  if (!glm || !("v2" in glm)) throw new Error("missing result");
+  expect(glm.v2.capabilities.top_k).toBe(false);
+  expect(glm.header).toContain("https://docs.z.ai/api-reference/llm/chat-completion");
+  const deepseek = kimchi.translateModel(model({ model: "deepseek-v4-flash-0731", inputModalities: ["text"] }), {
+    existing: () => undefined,
+    authored: () => undefined,
+    v2: () => ({ schema: 2, capabilities: { top_k: false } }),
+  });
+  if (!deepseek || !("v2" in deepseek)) throw new Error("missing result");
+  expect("top_k" in deepseek.v2.capabilities).toBe(false);
+  expect(deepseek.header).not.toContain("top_k");
+});

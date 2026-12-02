@@ -1,6 +1,7 @@
 # Sync: https://api.cast.ai/ai-optimizer/v1beta/model-prices; prices are USD per million tokens.
 # Feed owns roster, cap bounds, tool/reasoning support and image input kinds.
 # Effort: top-level reasoning_effort=low|high|max; side channel: reasoning_content.
+# Status: deprecated in the feed above (deprecated 2026-11-17 14:00 UTC; shutdown 2026-12-17 14:00 UTC; replacement kimi-k3.1-pro).
 # Model-specific controls verified 2026-11-25.
 schema = 2
 base_model = "moonshotai/kimi-k3"
