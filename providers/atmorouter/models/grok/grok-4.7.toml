@@ -1,4 +1,5 @@
-# Catalog: GET https://atmorouter.dev/v1/models (accessed 2026-12-01). Lists context 500,000 (same as lab) and input text only.
+# Catalog: GET https://atmorouter.dev/v1/models (accessed 2026-12-02). Lists context 500,000 (same as lab) and input text only;
+#   it lists no output cap for this model (max_output_tokens = 0), so the lab limit is kept.
 # Effort: reasoning_effort = low|medium|high|xhigh, xAI's and OpenRouter's set; low and xhigh returned 200 live 2026-12-01.
 #   Reasoning is in message.reasoning_content.
 # Structured output: not set; a strict json_schema response_format returned HTTP 422 live 2026-12-01. Tool calls worked.
