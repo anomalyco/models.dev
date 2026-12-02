@@ -1,8 +1,12 @@
+# Host capability recheck (2026-12-02), exact record id = "openai/gpt-6.2-sol":
+# /v1/models sets data[id].reasoning = null, model_disclosure.parameter_state = "configured",
+# model_parameters.reasoning = null, and model_parameters.parameters = ["tools", "stream", "max_tokens",
+# "response_format", "max_output_tokens", "max_completion_tokens"] (no reasoning or reasoning_effort selector).
+# https://iteracompute.com/models/gpt-6-2-sol/#parameters lists the same six parameters with Reasoning: Supported and no effort selector.
 # The model page identifies 922,000 as the input budget of the 1,050,000-token context, with 128,000 output.
 # Chat Completions, Responses and Messages are listed on https://iteracompute.com/models/gpt-6-2-sol/#interface-contract
 # https://iteracompute.com/models/gpt-6-2-sol/
-# https://api.iteracompute.com/v1/models (verified 2026-11-22).
-# Reasoning levels follow the native model and same-host GPT Chat surface. The public host contract documents JSON tools only.
+# https://api.iteracompute.com/v1/models (verified 2026-12-02).
 schema = 2
 base_model = "openai/gpt-6.2-sol"
 
@@ -11,7 +15,7 @@ input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+reasoning = { supported = true }
 structured_output = true
 
 [api.chat-completions]
