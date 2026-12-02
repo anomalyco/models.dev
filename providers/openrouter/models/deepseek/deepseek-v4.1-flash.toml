@@ -29,8 +29,8 @@ price = 0.051
 cache = { read = 0.018 }
 
 [cost.text.output]
-price = 0.567
+price = 0.48
 
 [[cost.multipliers]]
 when = { batch = { equals = true } }
-factor = { text = { input = { price = 0.9804, cache = { read = 0.2222 } }, output = 0.26455 } }
+factor = { text = { input = { price = 0.9804, cache = { read = 0.2222 } }, output = 0.3125 } }
