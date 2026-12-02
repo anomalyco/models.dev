@@ -1037,6 +1037,11 @@ export function peakMultiplier(
   const { weekdays, windows, calendar } = peak.when;
   if (calendar != null || !weekdays?.length || !windows?.length) throw new Error(`schedule rule ${peak.id} is not a weekday time window`);
   const days = weekdays.map((day) => UtcDayV2.parse(day.toLowerCase()));
+  for (const window of windows) {
+    if (!/^\d{2}:\d{2}$/.test(window.start) || !/^\d{2}:\d{2}$/.test(window.end) || window.start >= window.end) {
+      throw new Error(`unsupported schedule window ${window.start}-${window.end}`);
+    }
+  }
 
   const holidays = schedule.rules.filter((rule) => rule !== peak).map((rule) => {
     const code = /(?:^|-)([a-z]{2})-public-holidays$/.exec(rule.when.calendar?.id ?? "")?.[1]?.toUpperCase();

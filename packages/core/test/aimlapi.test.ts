@@ -465,6 +465,11 @@ test("the catalog's peak schedule becomes a time-of-day multiplier", () => {
   expect(peakMultiplier(undefined)).toBeUndefined();
   expect(() => peakMultiplier(deepseekSchedule({ provided: 1.32, cached: 0.022, generated: 3.96 }))).toThrow("one factor");
   expect(() => peakMultiplier({ ...deepseekSchedule({ provided: 1.32, cached: 0.044, generated: 3.96 }), timezone: "Asia/Shanghai" })).toThrow("not UTC");
+  for (const window of [{ start: "22:00", end: "02:00" }, { start: "9:00", end: "10:00" }]) {
+    const schedule = deepseekSchedule(peak());
+    schedule.rules[1]!.when.windows = [window];
+    expect(() => peakMultiplier(schedule)).toThrow("unsupported schedule window");
+  }
 });
 
 test("a scheduled row writes the regular price and the peak multiplier, whatever time the catalog was fetched", async () => {
