@@ -1,7 +1,9 @@
 # The API specifies deployment_limits.max_input_tokens=983616, model_specification.context_tokens=1000000, max_output_tokens=262144 and reasoning.default_effort=high.
+# The public request_contract excludes exact thinking budgets ("Messages uses thinking and output_config.effort; exact thinking budgets are unavailable"),
+# and https://iteracompute.com/models/qwen4-max/#parameters omits thinking_budget.
 # Chat Completions, Responses and Messages are listed on https://iteracompute.com/models/qwen4-max/#interface-contract
 # https://iteracompute.com/models/qwen4-max/
-# https://api.iteracompute.com/v1/models (verified 2026-11-22).
+# https://api.iteracompute.com/v1/models (verified 2026-12-02).
 # Chat reasoning_effort accepts none, low, high and xhigh.
 schema = 2
 base_model = "alibaba/qwen4-max"

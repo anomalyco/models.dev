@@ -1,5 +1,9 @@
+# Host capability recheck (2026-12-02), exact record id = "qwen/qwen-audio-3.1-realtime-plus":
+# /v1/models sets model_disclosure.parameter_state = "configured", model_parameters.features.tools = false,
+# and model_parameters.parameters = ["voice", "modalities", "instructions", "turn_detection", "input_audio_format", "output_audio_format"] (no tools or tool_choice).
+# https://iteracompute.com/models/qwen-audio-3-1-realtime-plus/#parameters lists Tool calling: Unsupported and the same six WebSocket session parameters.
 # https://iteracompute.com/models/qwen-audio-3-1-realtime-plus/
-# https://api.iteracompute.com/v1/models (verified 2026-11-22).
+# https://api.iteracompute.com/v1/models (verified 2026-12-02).
 # With audio output, the accompanying transcript has no additional text output charge.
 schema = 2
 v2_only = true
