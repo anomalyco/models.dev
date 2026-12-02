@@ -4,9 +4,11 @@ base_model = "meta/llama-3.3-70b-instruct"
 name = "Llama 3.3 70B Instruct"
 description = "Open Llama instruction model for multilingual chat, reasoning, and coding"
 
+[capabilities]
+cache = false
+
 [cost.text.input]
-price = 0.5466
-cache = { read = 0.2733 }
+price = 0.4786
 
 [cost.text.output]
-price = 1.0226
+price = 1.0946

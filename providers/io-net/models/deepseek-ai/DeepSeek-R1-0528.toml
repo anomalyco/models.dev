@@ -11,6 +11,7 @@ knowledge = "2024-07"
 
 [capabilities]
 reasoning = { supported = true }
+cache = false
 
 [limit]
 context = 128_000
@@ -21,7 +22,6 @@ compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0.523667
-cache = { read = 0.261834 }
 
 [cost.text.output]
 price = 2.205333

@@ -6,13 +6,15 @@ base_model = "alibaba/qwen3-next-80b-a3b-instruct"
 name = "Qwen 3 Next 80B Instruct"
 knowledge = "2024-12"
 
+[capabilities]
+cache = false
+
 [limit]
 context = 131_072
 output = 4_096
 
 [cost.text.input]
-price = 0.11875
-cache = { read = 0.059375 }
+price = 0.09925
 
 [cost.text.output]
-price = 1.2625
+price = 1.1825

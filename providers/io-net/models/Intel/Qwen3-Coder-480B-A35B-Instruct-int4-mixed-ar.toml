@@ -6,13 +6,15 @@ name = "Qwen 3 Coder 480B"
 description = "Qwen coding model for software agents, repository edits, and code reasoning"
 knowledge = "2024-12"
 
+[capabilities]
+cache = false
+
 [limit]
 context = 106_000
 output = 4_096
 
 [cost.text.input]
-price = 0.46125
-cache = { read = 0.230625 }
+price = 0.325
 
 [cost.text.output]
-price = 2.29375
+price = 1.25

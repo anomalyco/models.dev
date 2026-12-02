@@ -6,12 +6,16 @@ name = "Mistral Nemo Instruct 2407"
 description = "Mistral model for multilingual chat, reasoning, and tool-assisted workflows"
 knowledge = "2024-05"
 
+[capabilities]
+cache = { implicit = true }
+
 [limit]
+context = 131_072
 output = 4_096
 
 [cost.text.input]
-price = 0.0514
-cache = { read = 0.0257 }
+price = 0.05675
+cache = { read = 0.028375 }
 
 [cost.text.output]
-price = 0.082
+price = 0.06

@@ -11,6 +11,7 @@ knowledge = "2024-10"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
+cache = { implicit = true }
 
 [limit]
 output = 4_096
@@ -19,8 +20,8 @@ output = 4_096
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 0.188
-cache = { read = 0.094 }
+price = 0.168
+cache = { read = 0.084 }
 
 [cost.text.output]
-price = 0.7
+price = 0.63

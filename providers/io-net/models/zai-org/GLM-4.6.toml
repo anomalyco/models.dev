@@ -11,17 +11,18 @@ knowledge = "2024-10"
 
 [capabilities]
 reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true }
+cache = { implicit = true }
 
 [limit]
-context = 200_000
+context = 131_072
 output = 4_096
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 0.52
-cache = { read = 0.26 }
+price = 0.496
+cache = { read = 0.248 }
 
 [cost.text.output]
-price = 2.0375
+price = 1.95

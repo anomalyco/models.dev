@@ -8,9 +8,9 @@ description = "Kimi reasoning model for long-horizon research, planning, and too
 
 [capabilities]
 reasoning = { supported = true }
+cache = { implicit = true }
 
 [limit]
-context = 32_768
 output = 4_096
 
 [api.chat-completions]

@@ -9,15 +9,12 @@ base_model = "zhipuai/glm-4.7"
 reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true }
 cache = { implicit = true }
 
-[limit]
-context = 202_752
-
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 0.512
-cache = { read = 0.256 }
+price = 0.48408
+cache = { read = 0.24204 }
 
 [cost.text.output]
-price = 1.966
+price = 1.95584

@@ -6,8 +6,10 @@ name = "Kimi K2 Instruct"
 description = "Kimi model for long-context chat, coding, and agentic reasoning"
 knowledge = "2024-08"
 
+[capabilities]
+cache = { implicit = true }
+
 [limit]
-context = 32_768
 output = 4_096
 
 [cost.text.input]

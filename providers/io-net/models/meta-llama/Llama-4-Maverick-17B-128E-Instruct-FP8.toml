@@ -7,13 +7,16 @@ name = "Llama 4 Maverick 17B 128E Instruct"
 description = "Open multimodal Llama model for strong reasoning and fast responses"
 knowledge = "2024-12"
 
+[capabilities]
+tools = { supported = false }
+cache = false
+
 [limit]
 context = 131_072
 output = 4_096
 
 [cost.text.input]
-price = 0.26875
-cache = { read = 0.134375 }
+price = 0.35
 
 [cost.text.output]
-price = 0.82625
+price = 1.075
