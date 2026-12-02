@@ -2,6 +2,7 @@
 #   input = model_ratio x 2; output and cache scale off input; context tiers from tiered_pricing
 # Output limit: the lab file has none. 128k as on kilo, openrouter, aimlapi and merge-gateway
 #   (sakana first-party, vercel and llmgateway list 1M).
+# Reasoning controls: copied from providers/sakana/models/fugu-ultra-20260615.toml; not probed on this host.
 schema = 2
 v2_only = true
 base_model = "sakana/fugu-ultra"

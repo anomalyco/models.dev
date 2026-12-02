@@ -3,6 +3,7 @@
 # TokenRouter id is the 2026-02-15 dated snapshot of qwen3.5-plus
 # Toggle: enable_thinking = true|false
 # Budget: thinking_budget (integer reasoning tokens)
+# Reasoning controls: copied from providers/alibaba/models/qwen3.5-plus.toml; not probed on this host.
 schema = 2
 v2_only = true
 base_model = "alibaba/qwen3.5-plus"
