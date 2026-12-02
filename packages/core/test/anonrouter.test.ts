@@ -80,6 +80,9 @@ test("public discovery filters non-callable entries and includes the separate ro
   expect(rows.map((model) => model.id)).toEqual(["example/available", "anonrouter/cheap"]);
   expect(anonrouter.sourceNotices(rows).join(" ")).toContain("discovery-only");
   expect(anonrouter.sourceNotices(rows).join(" ")).toContain("stale");
+  expect(parseAnonRouterModels({ source: "public", payload: {
+    models: [{ id: "example/available", callable: true }],
+  } }).map((model) => model.id)).toEqual(["example/available"]);
   expect(() => parseAnonRouterModels({ ...source, payload: { models: [], routers: [] } })).toThrow("empty public catalog");
   expect(() => parseAnonRouterModels({ ...source, payload: { models: [{ id: "x", callable: false }], routers: [] } })).toThrow("no callable models");
   expect(() => parseAnonRouterModels({ ...source, payload: { models: [{ id: "x", callable: true }], routers: [{ id: "x" }] } })).toThrow("duplicate");
@@ -246,6 +249,11 @@ test("normal sync updates an existing card, remains idempotent, and retains miss
     expect(first).toMatchObject({ created: 0, updated: 1, deleted: 0 });
     expect((await readFile(file, "utf8")).startsWith(header)).toBe(true);
     expect(await syncProvider(provider, { openIssues: false })).toMatchObject({ created: 0, updated: 0, deleted: 0 });
+    // A new context override alongside an existing output cap must settle in one write.
+    await writeFile(file, header + formatModelV2({ ...modelFile(), limit: { output: 8192 } }));
+    data = [row({ context_window: 64_000, max_output_tokens: 8192 })];
+    expect(await syncProvider(provider, { openIssues: false })).toMatchObject({ updated: 1 });
+    expect(await syncProvider(provider, { openIssues: false })).toMatchObject({ updated: 0 });
     const publicProvider = { ...provider, fetchModels: async () => ({ source: "public", payload: {
       models: [{ id: row().id, callable: true, inputPriceUsdPerMillion: 999 }], routers: [], stale: true,
     } }) };

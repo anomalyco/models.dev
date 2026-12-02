@@ -3,7 +3,7 @@
 # Live tickets (2026-11-17) rejected reasoning_effort=low with HTTP 400 (reasoning_effort_not_configurable).
 # Live tickets (2026-11-17) rejected reasoning_effort=none with HTTP 400 (reasoning_not_disableable).
 # Host catalog capabilities.tools (2026-11-17): cheaperinference/step-5-preview=false.
-# Catalog: https://api.anonrouter.ai/v1/models (2026-11-17).
+# Catalog: https://api.anonrouter.ai/v1/models (2026-12-01).
 # Route-dependent prices and limits are the default plaintext route snapshot.
 # Routing requirements may select another route: https://docs.anonrouter.ai/provider-routing.
 # Chat Completions accepts text/image_url input and function tools: https://docs.anonrouter.ai/compatibility.
@@ -26,7 +26,7 @@ output = 64_000
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 1.55
+price = 1.4
 
 [cost.text.output]
-price = 4.15
+price = 3.75

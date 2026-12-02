@@ -1,4 +1,6 @@
-# Catalog: https://api.anonrouter.ai/v1/models (2026-11-17).
+# Reasoning baseline: https://github.com/anomalyco/models.dev/blob/7ed01e363/providers/venice/models/claude-opus-4-6.toml
+# Host controls checked against this ID's callable plaintext provider_routes on 2026-12-01.
+# Catalog: https://api.anonrouter.ai/v1/models (2026-12-01).
 # Route-dependent prices and limits are the default plaintext route snapshot.
 # Routing requirements may select another route: https://docs.anonrouter.ai/provider-routing.
 # Effort: top-level reasoning_effort = low|medium|high|max.

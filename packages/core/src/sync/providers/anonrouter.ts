@@ -59,7 +59,7 @@ export const AnonRouterResponse = z.object({
 const PublicModel = z.object({ id: ModelID, callable: z.boolean() }).passthrough();
 export const AnonRouterPublicResponse = z.object({
   models: z.array(PublicModel).min(1, "AnonRouter returned an empty public catalog"),
-  routers: z.array(z.object({ id: ModelID }).passthrough()),
+  routers: z.array(z.object({ id: ModelID }).passthrough()).default([]),
   stale: z.boolean().optional(),
 }).passthrough();
 
@@ -68,7 +68,11 @@ export type AnonRouterSourceModel =
   | { id: string; source: "authenticated"; row: AuthenticatedModel }
   | { id: string; source: "public"; stale: boolean };
 
-const ModelFile = AuthoredModelV2.omit({ id: true }).extend({ schema: z.literal(2) });
+// Validate through the full authored schema, including its cross-field refinements.
+const ModelFile = z.object({ schema: z.literal(2) }).passthrough().transform(({ schema, ...fields }) => {
+  const { id: _id, ...model } = AuthoredModelV2.parse({ ...fields, id: "anonrouter-sync" });
+  return { schema, ...model };
+});
 
 export const anonrouter = {
   id: "anonrouter",
@@ -241,7 +245,8 @@ export function updateAnonRouterModel(model: AuthenticatedModel, current: Record
     }
   }
   if (next.cost !== undefined && Object.keys(next.cost).length === 0) delete next.cost;
-  return next;
+  // A newly inserted limit must use the same key order on the first and subsequent runs.
+  return ModelFile.parse(next);
 }
 
 function isContextTier(when: CostWhenV2) {

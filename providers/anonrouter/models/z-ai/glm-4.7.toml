@@ -1,4 +1,6 @@
-# Catalog: https://api.anonrouter.ai/v1/models (2026-11-17).
+# Reasoning baseline: https://github.com/anomalyco/models.dev/blob/7ed01e363/providers/vercel/models/zai/glm-4.7.toml
+# Host controls checked against this ID's callable plaintext provider_routes on 2026-12-01.
+# Catalog: https://api.anonrouter.ai/v1/models (2026-12-01).
 # Route-dependent prices and limits are the default plaintext route snapshot.
 # Routing requirements may select another route: https://docs.anonrouter.ai/provider-routing.
 # Effort: top-level reasoning_effort = none|low|medium|high.
@@ -12,7 +14,6 @@ name = "GLM 4.7"
 reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
 
 [limit]
-context = 202_752
 output = 16_384
 
 [api.chat-completions]

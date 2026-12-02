@@ -1,4 +1,4 @@
-# Catalog: https://api.anonrouter.ai/v1/models (2026-11-17).
+# Catalog: https://api.anonrouter.ai/v1/models (2026-12-01).
 # Route-dependent prices and limits are the default plaintext route snapshot.
 # Routing requirements may select another route: https://docs.anonrouter.ai/provider-routing.
 # Chat Completions accepts text/image_url input and function tools: https://docs.anonrouter.ai/compatibility.
@@ -8,11 +8,12 @@ name = "Qwen 3 Coder 480B"
 
 [limit]
 context = 256_000
+output = 16_000
 
 [api.chat-completions]
 
 [cost.text.input]
-price = 0.42
+price = 0.52
 
 [cost.text.output]
-price = 1.4
+price = 2.1

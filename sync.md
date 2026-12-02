@@ -251,7 +251,7 @@ EmpirioLabs is implemented in `packages/core/src/sync/providers/empiriolabs.ts`.
 - Context pricing tiers are written only when `in_effect` is true, using a strict `context > above_input_tokens` condition. Inactive context tiers are removed while other price conditions are retained.
 - The sync creates and deletes no model files. New IDs are reported for manual metadata and API verification without opening research issues. Missing local IDs are reported and retained. Empty, malformed and duplicate-ID inventories fail before writes, including case-insensitive duplicates and invalid paths. A stale public feed is reported and remains discovery-only.
 - `tencent/hy4-uncensored` is intentionally unlisted pending upstream lifecycle confirmation and excluded from discovery.
-- Registration enables public discovery. Automated price updates need a follow-up that configures `ANONROUTER_API_KEY` in the upstream secret store and adds its AWS secret mapping and environment forwarding to the sync workflow. This catalog contribution leaves that workflow unchanged.
+- The six-hour workflow forwards the optional `ANONROUTER_API_KEY` Actions secret. A maintainer must configure that secret (repository or release environment) to enable authenticated price updates. No mandatory AWS secret lookup is added, so an absent AnonRouter key cannot prevent the other providers from syncing. Without the key, this provider reports discovery notices and preserves the reviewed catalog; that mode does not update prices.
 
 ## Keln Notes
 
