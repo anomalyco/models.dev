@@ -649,10 +649,11 @@ function cost(model: DigitalOceanSourceModel, existing: ExistingModel | undefine
   if (input === undefined || output === undefined) return existing?.cost;
 
   const existingTiers = existing?.cost?.tiers ?? [];
-  const longContext = existingTiers.find((tier) =>
-    (tier.tier.type === undefined || tier.tier.type === "context") && tier.tier.size >= 200_000
-  );
   const extended = model.pricing?.extended;
+  const contextTiers = existingTiers.filter((tier) => tier.tier.type === undefined || tier.tier.type === "context");
+  // The catalog's band replaces the one at its own threshold, else a 200K+ band whose threshold moved.
+  const longContext = contextTiers.find((tier) => tier.tier.size === extended?.context)
+    ?? contextTiers.find((tier) => tier.tier.size >= 200_000);
   const hasLongContextPricing = extended?.input !== undefined && extended.output !== undefined;
   const tiers = hasLongContextPricing
     ? [
