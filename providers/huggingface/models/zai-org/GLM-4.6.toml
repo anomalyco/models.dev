@@ -7,9 +7,6 @@ base_model = "zhipuai/glm-4.6"
 tools = { supported = true }
 reasoning = { supported = true }
 
-[limit]
-context = 202_752
-
 [api.chat-completions]
 compatibility = { max_tokens_field = "max_tokens" }
 
