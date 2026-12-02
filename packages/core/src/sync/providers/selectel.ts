@@ -30,7 +30,7 @@ export function parseUsdRubRate(xml: string) {
   if (date === null || usd === null) throw new Error("Bank of Russia response did not contain the dated USD rate");
   const rate = Number(usd[1]!.replace(",", "."));
   if (!Number.isFinite(rate) || rate <= 0) throw new Error("Bank of Russia returned an invalid USD rate");
-  return { date: date[3] + "-" + date[2] + "-" + date[1], rate };
+  return { date: `${date[3]}-${date[2]}-${date[1]}`, rate };
 }
 
 export function rubPerTokenToUsdPerMillion(price: string, usdRub: number) {
@@ -41,13 +41,13 @@ export async function fetchSelectelModels(fetcher: typeof fetch = fetch, apiKey 
   if (!apiKey) throw new Error("Selectel sync requires SELECTEL_API_KEY");
   const [catalogResponse, rateResponse] = await Promise.all([
     fetcher(MODELS_ENDPOINT, {
-      headers: { Authorization: "Bearer " + apiKey, Accept: "application/json" },
+      headers: { Authorization: `Bearer ${apiKey}`, Accept: "application/json" },
       signal: AbortSignal.timeout(30_000),
     }),
     fetcher(USD_RUB_ENDPOINT, { signal: AbortSignal.timeout(30_000) }),
   ]);
-  if (!catalogResponse.ok) throw new Error("Selectel catalog request failed: " + catalogResponse.status + " " + catalogResponse.statusText);
-  if (!rateResponse.ok) throw new Error("Bank of Russia USD rate request failed: " + rateResponse.status + " " + rateResponse.statusText);
+  if (!catalogResponse.ok) throw new Error(`Selectel catalog request failed: ${catalogResponse.status} ${catalogResponse.statusText}`);
+  if (!rateResponse.ok) throw new Error(`Bank of Russia USD rate request failed: ${rateResponse.status} ${rateResponse.statusText}`);
   return { catalog: await catalogResponse.json(), rate: parseUsdRubRate(await rateResponse.text()) };
 }
 
@@ -66,7 +66,7 @@ export const selectel = {
     const { catalog: rawCatalog, rate } = raw as { catalog: unknown; rate: ReturnType<typeof parseUsdRubRate> };
     const catalog = Catalog.parse(rawCatalog);
     const row = catalog.data.find((model) => model.id === MODEL_ID);
-    if (row === undefined) throw new Error("Selectel no longer lists " + MODEL_ID + "; retaining its authored catalog entry");
+    if (row === undefined) throw new Error(`Selectel no longer lists ${MODEL_ID}; retaining its authored catalog entry`);
     return [{ ...SelectelModel.parse(row), rate }];
   },
   translateModel({ rate, ...model }, context): { id: string; model: SyncedModel; header: string } | undefined {
@@ -99,7 +99,7 @@ export const selectel = {
       header: [
         "# Prices and limits are refreshed from Selectel's authenticated /aig/v1/models catalog.",
         "# Selectel prices are RUB per token; this sync converts them to USD per million tokens using the dated CBR USD rate.",
-        "# CBR rate: " + rate.date + ", 1 USD = " + rate.rate + " RUB. Only " + MODEL_ID + " is synced from Selectel's catalog.",
+        `# CBR rate: ${rate.date}, 1 USD = ${rate.rate} RUB. Only ${MODEL_ID} is synced from Selectel's catalog.`,
         "# Reasoning controls and response compatibility are documented in the Selectel AI Router quick start and release notes.",
         "# https://docs.selectel.ru/ai-router/quickstart/",
         "# https://docs.selectel.ru/ai-router/release-notes/",

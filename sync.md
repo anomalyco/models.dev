@@ -231,6 +231,13 @@ Hugging Face is implemented in `packages/core/src/sync/providers/huggingface.ts`
 - Models absent from the API or explicitly lacking tool/text support are removed. Empty, malformed and duplicate-ID inventories fail before writes. Internal/frontier namespaces, deployment-qualified IDs and uppercase namespaces are excluded; exact wire IDs are preserved on case-insensitive filesystems.
 - Cache prices are omitted when unavailable, including removal of stale cache rates. Unpublished input-token limits are omitted; generic `file` input does not imply PDF support. Reasoning options use the published per-model `reasoning_effort` values, including `none` when advertised.
 
+## Selectel AI Router Notes
+
+- Implemented in `packages/core/src/sync/providers/selectel.ts`; runs with `bun models:sync selectel` on the existing six-hour schedule.
+- Authenticated source: `GET https://api.selectel.ru/aig/v1/models` (`SELECTEL_API_KEY`). It reports Selectel's RUB-per-token prices, context and output limits; prices are converted to USD per million tokens using the dated USD rate from the Bank of Russia XML feed.
+- Only `deepseek/deepseek-v4.1-flash-1017` is synced, per the provider catalog scope. Other Selectel models are deliberately ignored. The sync updates its prices, context and output limits, keeps authored reasoning/API compatibility, and never creates or deletes provider models.
+- The workflow reads `models.dev/release/SELECTEL_API_KEY` from AWS Secrets Manager. This secret must be provisioned for scheduled syncs to update the catalog.
+
 ## EmpirioLabs Notes
 
 EmpirioLabs is implemented in `packages/core/src/sync/providers/empiriolabs.ts`.

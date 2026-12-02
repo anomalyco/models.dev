@@ -1,11 +1,11 @@
-# Selectel's authenticated GET /aig/v1/models confirmed this model ID, capabilities, limits and current RUB token rates (accessed 2026-12-02).
-# API prices: 2.671 RUB/M input, 26.706 RUB/M output, 0.134 RUB/M cache read.
-# Converted at 1 USD = 83.0415 RUB on 2026-12-02 (Bank of Russia); Selectel says prices update hourly.
-# Quick start documents chat completions and reasoning.effort; release notes list the model and reasoning_effort=off.
-# https://docs.selectel.ru/ai-router/quickstart/ (accessed 2026-12-02)
-# https://docs.selectel.ru/ai-router/release-notes/ (accessed 2026-12-02)
-# https://docs.selectel.ru/ai-router/about/payment/ (accessed 2026-12-02)
-# https://www.cbr.ru/eng/currency_base/daily/?UniDbQuery.Posted=True&UniDbQuery.To=02.12.2026
+# Prices and limits are refreshed from Selectel's authenticated /aig/v1/models catalog.
+# Selectel prices are RUB per token; this sync converts them to USD per million tokens using the dated CBR USD rate.
+# CBR rate: 2026-12-02, 1 USD = 83.0415 RUB. Only deepseek/deepseek-v4.1-flash-1017 is synced from Selectel's catalog.
+# Reasoning controls and response compatibility are documented in the Selectel AI Router quick start and release notes.
+# https://docs.selectel.ru/ai-router/quickstart/
+# https://docs.selectel.ru/ai-router/release-notes/
+# https://docs.selectel.ru/ai-router/about/payment/
+# https://www.cbr.ru/scripts/XML_daily.asp
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 
@@ -18,12 +18,12 @@ structured_output = true
 [limit]
 context = 1_048_576
 
-[cost.text.input]
-price = 0.032165
-cache = { read = 0.001614 }
-
-[cost.text.output]
-price = 0.321598
-
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.0321646405713
+cache = { read = 0.00161365100582 }
+
+[cost.text.output]
+price = 0.321598237026
