@@ -1,13 +1,15 @@
 # Price: APIMart default (Gold) tier, USD per 1M tokens, from https://apimart.ai/model/llm/claude-opus-5-5
 #   (Input $3.2 / Cached input $0.16 / Output $16), accessed 2026-11-30. No cache-write price published -> omitted.
-# Controls copied from relay peer aimlapi/anthropic/claude-opus-5.5. Explicit cache TTLs not documented by APIMart -> omitted.
-# TODO: confirm reasoning effort values in APIMart docs.
+# Cache: cache_control {type: ephemeral} on a system block is honored (repeat request returned
+#   prompt_tokens_details.cached_tokens = 10214), ttl "1h" accepted; no implicit caching observed (live-tested on APIMart POST /v1/chat/completions, 2026-12-01).
+#   Targets copied from providers/anthropic. No cache-write price is published by APIMart.
+# Reasoning effort copied from relay peer aimlapi/anthropic/claude-opus-5.5.
 schema = 2
 base_model = "anthropic/claude-opus-5-5"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
-tools = { supported = true }
+cache = { explicit = { ttl = ["5m", "1h"], targets = ["tools", "system", "messages"] } }
 
 [cost.text.input]
 price = 3.2

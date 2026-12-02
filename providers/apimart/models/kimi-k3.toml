@@ -1,12 +1,15 @@
 # Price: APIMart default (Gold) tier, USD per 1M tokens, from https://apimart.ai/model/llm/kimi-k3
 #   (Input $2.4 / Cached input $0.24 / Output $12), accessed 2026-12-01.
 #   APIMart bills in credits (10 credits = 1 USD); higher membership tiers get up to 10% off.
-# Controls copied from relay peer aihubmix/models/kimi-k3.toml (same chat-completions surface). TODO: confirm in APIMart docs.
+# No toggle: disabling thinking (reasoning_effort = none or thinking.type = disabled) returns HTTP 400 on APIMart,
+#   even with temperature = 0.6 (live-tested on APIMart POST /v1/chat/completions, 2026-12-01).
+# Effort: reasoning_effort = low|high|max (low and max returned 200; set copied from relay peer aihubmix/models/kimi-k3.toml).
+# Cache: implicit, copied from the same peer.
 schema = 2
 base_model = "moonshotai/kimi-k3"
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
 

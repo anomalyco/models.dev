@@ -1,13 +1,16 @@
 # Price: APIMart default (Gold) tier, USD per 1M tokens, from https://apimart.ai/model/llm/deepseek-v4-pro
 #   (Input $1.0286 / Cached input $0.1029 / Output $3.0857), accessed 2026-11-30.
-# Controls + reasoning_field copied from relay peer aimlapi/deepseek/deepseek-v4-pro. TODO: confirm in APIMart docs.
+# Toggle: thinking.type = enabled|disabled (enable_thinking = false also disables) (live-tested on APIMart POST /v1/chat/completions, 2026-12-01).
+# Effort: reasoning_effort = low|high|max. APIMart accepts low|medium|high|xhigh|max and rejects 'none' (HTTP 400);
+#   DeepSeek maps medium/xhigh to high (providers/deepseek/models/deepseek-v4-pro.toml), so the native set is published.
+# Cache: implicit; a repeated 6.6k-token prompt returned cached_tokens = 6400 (live-tested on APIMart POST /v1/chat/completions, 2026-12-01).
 schema = 2
 base_model = "deepseek/deepseek-v4-pro"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "high"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 structured_output = true
-tools = { supported = true }
+cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

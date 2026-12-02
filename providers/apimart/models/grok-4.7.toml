@@ -1,7 +1,7 @@
 # Price: APIMart default (Gold) tier, USD per 1M tokens, from https://apimart.ai/model/llm/grok-4.7
 #   (Input $1.6 / Cached input $0.4 / Output $4.8), accessed 2026-12-01.
 #   APIMart bills in credits (10 credits = 1 USD); higher membership tiers get up to 10% off.
-# Controls copied from relay peer aihubmix/models/grok-4.7.toml (same chat-completions surface). TODO: confirm in APIMart docs.
+# Controls copied from relay peer aihubmix/models/grok-4.7.toml (same chat-completions surface).
 schema = 2
 base_model = "xai/grok-4.7"
 
