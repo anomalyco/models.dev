@@ -334,7 +334,7 @@ export const cloudflareAiGateway = {
         id,
         v2: doc,
         header: noteHeader([
-          ...MEDIA_NOTES[type],
+          ...mediaNotes(type, curated.note),
           ...(unpriced === undefined ? [] : [`No [cost]: catalog pricing keys ${unpriced.join(", ")} have no cost unit or condition to express them.`]),
           ...curated.note ?? [],
         ]),
@@ -471,6 +471,12 @@ const MEDIA_NOTES: Record<MediaType, string[]> = {
     "Modalities: the schema's prompt/image/video/audio fields (the lab's MIME types) and output_format enum, else the lab's video outputs. Prices: catalog provider_details per second of output video, USD, passed through with no markup (https://developers.cloudflare.com/ai-gateway/features/unified-billing/).",
   ],
 };
+
+// A curated `Prices:` note replaces the default price sentence (e.g. a catalog discount).
+export function mediaNotes(type: MediaType, note: string[] | undefined) {
+  if (!note?.some((line) => line.startsWith("Prices:"))) return MEDIA_NOTES[type];
+  return MEDIA_NOTES[type].map((line) => line.replace(/ Prices: .*$/, ""));
+}
 
 const IMAGE_FORMATS: Record<string, string> = {
   jpeg: "image/jpeg",

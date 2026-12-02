@@ -763,6 +763,7 @@ base_model = "bytedance-seed/seedream-5.0-pro"
 
 [models."bytedance/seedream-5.5"]
 base_model = "bytedance-seed/seedream-5.5"
+note = ["Prices: catalog provider_details, USD, with a 20% catalog discount and no end date. BytePlus ModelArk's regular prices are $0.008 per input image and $0.035 per output image ($0.020 at 1K) (https://ai.byteplus.com/ark/region:ap-southeast-1/docs/model-pricing)."]
 
 [models."black-forest-labs/flux-1-kontext-pro"]
 base_model = "black-forest-labs/flux-kontext-pro"

@@ -13,6 +13,7 @@ import {
   gatewayApis,
   gatewayTools,
   mediaCost,
+  mediaNotes,
   routeModalities,
   splitLabTools,
 } from "../src/sync/providers/cloudflare-ai-gateway.js";
@@ -265,6 +266,21 @@ test("writes family prefix notes before a model's own note", () => {
   );
   expect(header("meta/muse-spark-open")).toStartWith(lines(curation.prefix_notes["meta/muse-spark-open"]!));
   expect(header("xai/grok-4.20-0309-non-reasoning")).toBe(lines(curation.prefix_notes["xai/"]!));
+});
+
+test("a curated Prices: note replaces the media header's default price sentence", () => {
+  expect(mediaNotes("image", undefined).join(" ")).toContain("passed through with no markup");
+  expect(mediaNotes("image", ["Route note."]).join(" ")).toContain("passed through with no markup");
+  const notes = mediaNotes("image", ["Prices: discounted."]);
+  expect(notes.join(" ")).not.toContain("Prices:");
+  expect(notes[1]).toEndWith("else the lab's outputs.");
+
+  const curation = Bun.TOML.parse(
+    readFileSync(path.join(import.meta.dirname, "../../../providers/cloudflare-ai-gateway/curation.toml"), "utf8"),
+  ) as { models: Record<string, { note?: string[] }> };
+  const note = curation.models["bytedance/seedream-5.5"]!.note!;
+  const file = readFileSync(path.join(import.meta.dirname, "../../../providers/cloudflare-ai-gateway/models/bytedance/seedream-5.5.toml"), "utf8");
+  expect(file).toStartWith([...mediaNotes("image", note), ...note].map((line) => `# ${line}\n`).join(""));
 });
 
 test("ignores advertised reasoning controls for non-reasoning base models", () => {
