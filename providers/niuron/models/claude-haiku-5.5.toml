@@ -1,12 +1,16 @@
-# Messages (default): POST https://api.niuron.ai/v1/messages forwards thinking and
-# output_config.effort to Anthropic unchanged, so the effort levels are Anthropic's.
-# Chat Completions does not forward reasoning_effort to Claude; there the model runs
-# with Anthropic's default thinking.
+# Messages (default): POST https://api.niuron.ai/v1/messages (https://niuron.ai/docs#messages) forwards
+#   thinking and output_config.effort to Anthropic unchanged, so the controls are Anthropic's.
+#   Chat Completions does not forward reasoning controls to Claude.
+# Toggle: thinking.type = enabled|disabled on Messages (disabled is accepted at high effort or below).
+# Long prompts: over 100,000 input tokens (cache reads and writes included) bill at the higher tier.
+# Cache writes bill at the 5-minute rate.
+# Prices: Niuron's billing rates (https://api.niuron.ai/v1/pricing lists input/output; cache and long-prompt
+#   rates provided by Niuron, 2026-12-02). Niuron bills each request at the lab's list price.
 schema = 2
 base_model = "anthropic/claude-haiku-5-5"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 
 [api.messages]
 base_url = "https://api.niuron.ai/v1"
@@ -16,6 +20,16 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthro
 
 [cost.text.input]
 price = 0.1
+cache = { read = 0.01, write = 0.125 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 100_000 } }
+price = 0.5
+cache = { read = 0.05, write = 0.625 }
 
 [cost.text.output]
 price = 0.5
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 100_000 } }
+price = 2.5

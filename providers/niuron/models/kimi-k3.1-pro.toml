@@ -1,3 +1,8 @@
+# Reasoning: Niuron's Chat Completions forwards reasoning_effort unchanged and does not forward
+#   provider-specific thinking fields (provider-authored, checked against the gateway 2026-12-02).
+# Effort: reasoning_effort = low|high|max, forwarded to Moonshot.
+# Prices: Niuron's billing rates (https://api.niuron.ai/v1/pricing lists input/output; cache and long-prompt
+#   rates provided by Niuron, 2026-12-02). Niuron bills each request at the lab's list price.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
@@ -6,6 +11,7 @@ reasoning = { supported = true, effort = ["low", "high", "max"] }
 
 [cost.text.input]
 price = 2
+cache = { read = 0.2, write = 2 }
 
 [cost.text.output]
 price = 10

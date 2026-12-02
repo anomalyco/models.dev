@@ -1,8 +1,11 @@
+# Prices: Niuron's billing rates (https://api.niuron.ai/v1/pricing lists input/output; cache and long-prompt
+#   rates provided by Niuron, 2026-12-02). Niuron bills each request at the lab's list price.
 schema = 2
 base_model = "mistral/codestral-2508"
 
 [cost.text.input]
 price = 0.3
+cache = { read = 0.03 }
 
 [cost.text.output]
 price = 0.9

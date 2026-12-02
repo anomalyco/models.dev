@@ -1,3 +1,9 @@
+# Reasoning: Niuron's Chat Completions forwards reasoning_effort unchanged and does not forward
+#   provider-specific thinking fields (provider-authored, checked against the gateway 2026-12-02).
+# Effort: reasoning_effort = low|medium|xhigh, forwarded to Alibaba. enable_thinking and
+#   thinking_budget are not forwarded, so there is no toggle or budget on Niuron.
+# Prices: Niuron's billing rates (https://api.niuron.ai/v1/pricing lists input/output; cache and long-prompt
+#   rates provided by Niuron, 2026-12-02). Niuron bills each request at the lab's list price.
 schema = 2
 base_model = "alibaba/qwen3.8-max"
 

@@ -1,5 +1,7 @@
-# Reasoning: Niuron calls Gemini through Google's native API and does not forward
-# reasoning_effort, so the model thinks at Google's default level; no caller control.
+# Reasoning: Niuron calls Gemini through Google's native API and does not forward reasoning_effort,
+#   so the model thinks at Google's default level; no caller control (provider-authored, 2026-12-02).
+# Prices: Niuron's billing rates (https://api.niuron.ai/v1/pricing lists input/output; cache and long-prompt
+#   rates provided by Niuron, 2026-12-02). Niuron bills each request at the lab's list price.
 schema = 2
 base_model = "google/gemini-4-argon"
 
@@ -8,6 +10,7 @@ reasoning = { supported = true }
 
 [cost.text.input]
 price = 4
+cache = { read = 0.2 }
 
 [cost.text.output]
 price = 20
