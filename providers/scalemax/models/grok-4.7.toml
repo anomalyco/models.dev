@@ -2,17 +2,25 @@
 # and $4.8 / $14.4 when the prompt is above 200,000 tokens (long_context_threshold, strictly greater than).
 # Human-readable page: https://scalemax.pro/models/grok-4.7
 # Limits: the catalog reports 65,500 max output tokens for this ID, smaller than the lab entry.
-# Effort: reasoning_effort = low|medium|high. A reasoning summary is returned in reasoning_content.
+# Effort: reasoning_effort = low|medium|high|xhigh (the lab's levels). The value is forwarded unchanged; on a
+# fallback route whose highest level is high, xhigh is served as high. "none" is not offered.
+# Default: when the caller sends no effort the gateway sends low, or medium when the request carries tools, so no
+# single default is declared. A reasoning summary is returned in reasoning_content.
+# APIs: Chat Completions at https://api.scalemax.pro/v1 and Anthropic Messages at https://api.scalemax.pro/v1/messages.
+# The catalog does not advertise Responses for this ID, so it is not declared.
 # Cache: no cache-read price is published, so none is declared.
-# Source for the reasoning lines: gateway behaviour as deployed on 2026-12-02 (I run ScaleMax).
+# Source for the reasoning, API and tool lines: gateway behaviour as deployed on 2026-12-02 (I run ScaleMax).
 schema = 2
 base_model = "xai/grok-4.7"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [limit]
 output = 65_500
