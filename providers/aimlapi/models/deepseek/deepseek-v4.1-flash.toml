@@ -2,7 +2,7 @@ schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "high"] }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
 tools = { supported = true }
 
@@ -10,8 +10,8 @@ tools = { supported = true }
 context = 1_048_576
 
 [cost.text.input]
-price = 0.3
-cache = { read = 0.006 }
+price = 0.0675
+cache = { read = 0.00135 }
 
 [cost.text.output]
-price = 1.2
+price = 0.27
