@@ -4,8 +4,10 @@
 # Effort: reasoning_effort = low|high|max. APIMart accepts low|medium|high|xhigh|max and rejects 'none' (HTTP 400);
 #   DeepSeek maps medium/xhigh to high (providers/deepseek/models/deepseek-v4-pro.toml), so the native set is published.
 # Cache: implicit; a repeated 6.6k-token prompt returned cached_tokens = 6400 (live-tested on APIMart POST /v1/chat/completions, 2026-12-01).
+# Snapshot: APIMart relays the undated lab ID (response model = "deepseek-v4-pro", 2026-12-02), which DeepSeek serves as
+#   DeepSeek-V4-Pro-0813, so base_model matches providers/deepseek/models/deepseek-v4-pro.toml.
 schema = 2
-base_model = "deepseek/deepseek-v4-pro"
+base_model = "deepseek/deepseek-v4-pro-0813"
 
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
