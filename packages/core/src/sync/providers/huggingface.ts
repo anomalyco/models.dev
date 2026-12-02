@@ -156,7 +156,7 @@ export const huggingface = {
         v2Set: {
           api: (current: unknown) => chatApis(current),
           // A billed cache read means the provider caches; authored cache details are kept.
-          ...(routerCache ? { "capabilities.cache": (current: unknown) => current ?? { implicit: true } } : {}),
+          ...(routerCache ? { "capabilities.cache": (current: unknown) => isRecord(current) ? current : { implicit: true } } : {}),
           // The v1 view reduces MIME types to generic kinds, which can factor a
           // hand-authored format list away against the lab file; keep it verbatim.
           ...(modalities === undefined ? {} : { modalities }),

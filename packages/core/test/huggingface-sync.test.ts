@@ -219,6 +219,7 @@ test("the router's cache read price replaces the file's cache prices and its hea
   const setCache = (translated as { v2Set?: Record<string, (current: unknown) => unknown> } | undefined)?.v2Set?.["capabilities.cache"];
   expect(setCache?.(undefined)).toEqual({ implicit: true });
   expect(setCache?.({ explicit: true })).toEqual({ explicit: true });
+  expect(setCache?.(false)).toEqual({ implicit: true });
 });
 
 test("a new file with a router cache read price is marked as caching", () => {
