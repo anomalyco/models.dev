@@ -31,6 +31,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync togetherai` syncs only Together AI.
 - `bun models:sync morph` syncs only Morph.
 - `bun models:sync nearai` syncs only NEAR AI Cloud.
+- `bun models:sync io-net` syncs only IO.NET.
 - `bun models:sync obscurify` syncs only Obscurify.ai.
 - `bun models:sync aggregators --dry-run` prints changes without writing model files.
 - `bun models:sync aggregators --new-only` creates new model files but skips updates and removals.
@@ -442,6 +443,18 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 - Existing Morph models are updated from the feed's input, cached-input and output prices and its context and output limits.
 - Reasoning controls, input MIME types, standby tiers, Messages API support and mid-conversation flags stay hand-authored from live probes.
 - New models are not created automatically (`skipCreates`); each missing ID opens a deduped GitHub issue. OpenRouter alias IDs (`morph-dsv4flash-0731`) and entries with `is_ready: false` are skipped silently. Files absent from the feed, such as `auto`, are kept.
+
+## IO.NET Notes
+
+- IO.NET (IO Intelligence) is implemented in `packages/core/src/sync/providers/io-net.ts`. Run it with `bun models:sync io-net` or `bun io-net:sync`; the source is public, so no API key or workflow secret is needed.
+- Source: the public `https://api.intelligence.io.solutions/api/v1/models`. Prices are USD per token, scaled to per-1M prices and rounded to 6 decimals to drop float noise. The API reference describes per-million string prices and a paginated list, but the endpoint serves per-token numbers and every model in one response; a price above $1,000 per million tokens or a response announcing a next page fails the run.
+- Only text-to-text rows sync. Model IDs are Hugging Face repo names and resolve like the Hugging Face router's (org prefixes such as `zai-org/` to `zhipuai`, then lab directories, then `[[weights]]` URLs). A file's own `base_model` wins, so hand-picked bases such as a dated snapshot are kept. Rows with no lab file are reported and open a missing-model issue.
+- The sync owns input and output prices, the cache read price, `context_window`, `max_tokens`, input modalities (with the lab's exact MIME types), tool calling and prompt caching. Name, description, knowledge, reasoning controls and API tables stay hand-authored. Display names are not synced: some rows carry another model's name (`MiniMaxAI/MiniMax-M2.7` is listed as "DeepSeek: DeepSeek V4 Flash 0731").
+- `max_tokens` is null on many rows. The output limit is then kept from the file or inherited from the lab, capped at the context. Where it is published it is the only statement of the served output limit, since the endpoint accepts any `max_tokens` up to the context window.
+- Two rows list a larger window than the endpoint serves: `Qwen/Qwen3-Next-80B-A3B-Instruct` and `meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8` reject requests above 131,072 tokens, measured 2026-10-13. `CONTEXT_CAPS` keeps those caps.
+- `supports_prompt_cache = false` writes `cache = false` and drops the cache read price, even when the row lists one. A cached deployment keeps the file's cache kinds and otherwise gets `{ implicit = true }`: io.net caches prefixes with no request markers.
+- `supports_reasoning` says nothing about controls, and they differ per deployment: `reasoning.enabled` and the effort levels are honoured on some models and ignored or rejected on others (see `providers/io-net/provider.toml`). A new reasoning row is not created, and an existing file whose row newly reports reasoning is left unchanged; both open a missing-model issue asking for researched controls. `io-net` is not in the reasoning auto-merge allowlist.
+- Models absent from the API are removed. Fewer than 20 rows, duplicate IDs and malformed rows fail before writes.
 
 ## NEAR AI Cloud Notes
 
