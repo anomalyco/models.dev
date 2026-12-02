@@ -1,6 +1,6 @@
-# PPIO publishes each model's request ID, token limits, prices and supported APIs at
-# https://api.ppio.com/openai/v1/models. Reasoning controls for Chat Completions
-# are documented at https://ppio.com/docs/model/llm-thinking-mode.
+# bun models:sync ppio tracks available IDs and token limits from https://api.ppio.com/openai/v1/models.
+# Prices in USD, API mappings and reasoning controls are curated per route.
+# Chat Completions reasoning controls: https://ppio.com/docs/model/llm-thinking-mode
 name = "PPIO"
 env = ["PPIO_API_KEY"]
 npm = "@ai-sdk/openai-compatible"

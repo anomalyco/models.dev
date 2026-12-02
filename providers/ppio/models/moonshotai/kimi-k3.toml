@@ -3,7 +3,7 @@
 # Toggle: thinking.type = enabled|disabled
 # Effort: reasoning_effort = low|high|max
 # PPIO Chat Completions returned plain text with thinking disabled and reasoning_content at low effort.
-# PPIO reports both context_size and max_output_tokens as 1048576, matching the lab limits.
+# Token limits: https://api.ppio.com/openai/v1/models/moonshotai/kimi-k3
 schema = 2
 base_model = "moonshotai/kimi-k3"
 

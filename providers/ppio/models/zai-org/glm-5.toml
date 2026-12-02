@@ -1,7 +1,7 @@
 # PPIO prices in CNY per million tokens: https://ppio.com/pricing
 # Converted at 6.677358 CNY per USD on 2026-12-02 (https://open.er-api.com/v6/latest/USD).
 # Toggle: thinking.type = enabled|disabled
-# PPIO reports context_size = 202800 and max_output_tokens = 131072 for this ID.
+# Token limits: https://api.ppio.com/openai/v1/models/zai-org/glm-5
 schema = 2
 base_model = "zhipuai/glm-5"
 

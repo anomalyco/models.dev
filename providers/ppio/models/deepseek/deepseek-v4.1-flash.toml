@@ -1,14 +1,14 @@
 # PPIO prices in CNY per million tokens: https://ppio.com/pricing
 # Converted at 6.677358 CNY per USD on 2026-12-02 (https://open.er-api.com/v6/latest/USD).
 # Toggle: thinking.type = enabled|disabled
-# Effort: reasoning_effort = high|max
-# PPIO accepts low on this ID. Its documented three-level mapping names the dated snapshots.
+# Effort: reasoning_effort = low|high|max
+# PPIO Chat Completions returned reasoning_content for this ID at low effort.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 status = "beta"
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["high", "max"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
 
