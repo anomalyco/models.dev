@@ -1,1 +1,18 @@
-schema = 2`nbase_model = "zhipuai/glm-5.2"`nname = "GLM-5.2 (Web)"`n`n[capabilities]`nreasoning = { supported = false }`n`n[limit]`ncontext = 200_000`n`n[cost.text.input]`nprice = 1.25`n`n[cost.text.output]`nprice = 4.40`n
+# Moneo catalog row: GET https://api.moneo.one/v1/models (context_tokens=200000,
+# input=$1.25/M, output=$4.40/M, has_reasoning=false), retrieved 2026-12-03.
+# Moneo's hosted web route reports reasoning disabled; this is a host-specific override.
+schema = 2
+base_model = "zhipuai/glm-5.2"
+name = "GLM-5.2 (Web)"
+
+[capabilities]
+reasoning = { supported = false }
+
+[limit]
+context = 200_000
+
+[cost.text.input]
+price = 1.25
+
+[cost.text.output]
+price = 4.40

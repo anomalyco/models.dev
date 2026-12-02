@@ -1,1 +1,20 @@
-schema = 2`nbase_model = "bytedance-seed/seed-2.0-code"`nname = "Seed 2.0 Code (Moneo)"`n`n[modalities]`ninput = ["text"]`n`n[capabilities]`nreasoning = { supported = false }`n`n[limit]`ncontext = 128_000`n`n[cost.text.input]`nprice = 1.42`n`n[cost.text.output]`nprice = 2.83`n
+# Moneo catalog row: GET https://api.moneo.one/v1/models (context_tokens=128000,
+# input=$1.42/M, output=$2.83/M, has_tools=true, has_reasoning=false),
+# retrieved 2026-12-03.
+# Moneo's hosted route reports reasoning disabled; the lab modalities are inherited.
+schema = 2
+base_model = "bytedance-seed/seed-2.0-code"
+name = "Seed 2.0 Code (Moneo)"
+
+[capabilities]
+reasoning = { supported = false }
+
+[limit]
+context = 128_000
+output = 128_000
+
+[cost.text.input]
+price = 1.42
+
+[cost.text.output]
+price = 2.83

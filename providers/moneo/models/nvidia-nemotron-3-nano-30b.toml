@@ -1,1 +1,21 @@
-schema = 2`nbase_model = "nvidia/nemotron-3-nano-30b-a3b"`nname = "NVIDIA Nemotron 3 Nano 30B (Moneo)"`n`n[modalities]`ninput = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]`n`n[capabilities]`nreasoning = { supported = false }`n`n[limit]`ncontext = 128_000`n`n[cost.text.input]`nprice = 0.075`n`n[cost.text.output]`nprice = 0.30`n
+# Moneo catalog row: GET https://api.moneo.one/v1/models (context_tokens=128000,
+# input=$0.075/M, output=$0.30/M, has_vision=true, has_tools=true,
+# has_reasoning=false), retrieved 2026-12-03.
+# Moneo's hosted route reports reasoning disabled; its published vision flag does
+# not document an accepted MIME list, so the text-only lab modalities are inherited.
+schema = 2
+base_model = "nvidia/nemotron-3-nano-30b-a3b"
+name = "NVIDIA Nemotron 3 Nano 30B (Moneo)"
+
+[capabilities]
+reasoning = { supported = false }
+
+[limit]
+context = 128_000
+output = 128_000
+
+[cost.text.input]
+price = 0.075
+
+[cost.text.output]
+price = 0.30
