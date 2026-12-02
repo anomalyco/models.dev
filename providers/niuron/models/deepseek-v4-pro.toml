@@ -4,12 +4,13 @@
 #   thinking.type is not forwarded, so there is no separate toggle.
 # Prices follow DeepSeek's schedule: off-peak below, doubled at peak (01:00-04:00 and 06:00-10:00 UTC on
 #   weekdays; Chinese public holidays are off-peak all day).
-# Prices: Niuron's billing rates (https://api.niuron.ai/v1/pricing lists input/output; cache and long-prompt
-#   rates provided by Niuron, 2026-12-02). Niuron bills each request at the lab's list price.
+# Prices: https://api.niuron.ai/v1/pricing (input, output, cache, long_context and off_peak rates per model,
+#   accessed 2026-12-02). Niuron bills each request at the lab's list price.
 schema = 2
 base_model = "deepseek/deepseek-v4-pro-0813"
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 
 [cost.text.input]

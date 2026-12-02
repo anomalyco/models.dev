@@ -3,12 +3,13 @@
 # Custom (freeform) tools: Niuron accepts only function tools (and web_search); other tool types
 #   return 400 "unsupported tool type", so freeform is not set.
 # Long prompts: over 272,000 input tokens bill at the higher tier.
-# Prices: Niuron's billing rates (https://api.niuron.ai/v1/pricing lists input/output; cache and long-prompt
-#   rates provided by Niuron, 2026-12-02). Niuron bills each request at the lab's list price.
+# Prices: https://api.niuron.ai/v1/pricing (input, output, cache, long_context and off_peak rates per model,
+#   accessed 2026-12-02). Niuron bills each request at the lab's list price.
 schema = 2
 base_model = "openai/gpt-6.1-terra"
 
 [capabilities]
+cache = { implicit = { min_tokens = 1_024 } }
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
 
 [cost.text.input]
@@ -18,7 +19,7 @@ cache = { read = 0.05, write = 1.25 }
 [[cost.text.input.overrides]]
 when = { context = { gt = 272_000 } }
 price = 2
-cache = { read = 0.1, write = 2 }
+cache = { read = 0.1, write = 2.5 }
 
 [cost.text.output]
 price = 5
