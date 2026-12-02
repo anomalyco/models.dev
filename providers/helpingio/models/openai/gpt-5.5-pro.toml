@@ -15,12 +15,12 @@ cache = false
 price = 30
 
 [[cost.text.input.overrides]]
-when = { context = { gt = 272000 } }
+when = { context = { gt = 272_000 } }
 price = 60
 
 [cost.text.output]
 price = 180
 
 [[cost.text.output.overrides]]
-when = { context = { gt = 272000 } }
+when = { context = { gt = 272_000 } }
 price = 270
