@@ -5,7 +5,7 @@ name = "Gemma 4 26B A4B"
 description = "Gemma 4 26B A4B is a multimodal MoE model with LoRA support and function calling for agentic workflows."
 
 [modalities]
-input = ["text", "image", "video"]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "video"]
 output = ["text"]
 
 [capabilities]
