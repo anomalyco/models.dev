@@ -1,0 +1,20 @@
+# Price: APIMart default (Gold) tier, USD per 1M tokens, from https://apimart.ai/model/llm/deepseek-v4-pro
+#   (Input $1.0286 / Cached input $0.1029 / Output $3.0857), accessed 2026-11-30.
+# Controls + reasoning_field copied from relay peer aimlapi/deepseek/deepseek-v4-pro. TODO: confirm in APIMart docs.
+schema = 2
+base_model = "deepseek/deepseek-v4-pro"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high"] }
+structured_output = true
+tools = { supported = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.0286
+cache = { read = 0.1029 }
+
+[cost.text.output]
+price = 3.0857

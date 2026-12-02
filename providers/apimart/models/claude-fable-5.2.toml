@@ -1,0 +1,22 @@
+# Price: APIMart default (Gold) tier, USD per 1M tokens, from https://apimart.ai/model/llm/claude-fable-5.2
+#   (Input $6.4 / Cached input $0.16 / Output $32), accessed 2026-12-01.
+#   Cache read is 1/40 of input, same ratio as providers/anthropic/models/claude-fable-5-2.toml ($8 / $0.2); APIMart = 80% of list.
+#   APIMart bills in credits (10 credits = 1 USD); higher membership tiers get up to 10% off.
+# Controls copied from relay peer aihubmix/models/claude-fable-5-2.toml (same chat-completions surface). TODO: confirm in APIMart docs.
+schema = 2
+base_model = "anthropic/claude-fable-5-2"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { explicit = { ttl = ["5m", "1h"], targets = ["tools", "system", "messages"], min_tokens = 512 } }
+
+[api.chat-completions]
+legacy_interleaved = true
+
+[cost.text.input]
+price = 6.4
+cache = { read = 0.16 }
+
+[cost.text.output]
+price = 32

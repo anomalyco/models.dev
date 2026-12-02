@@ -1,0 +1,21 @@
+# Price: APIMart default (Gold) tier, USD per 1M tokens, from https://apimart.ai/model/llm/glm-5.3
+#   (Input $1.12 / Cached input $0.208 / Output $3.52), accessed 2026-12-01.
+#   APIMart bills in credits (10 credits = 1 USD); higher membership tiers get up to 10% off.
+# Controls copied from relay peer aihubmix/models/glm-5.3.toml (same chat-completions surface). TODO: confirm in APIMart docs.
+schema = 2
+base_model = "zhipuai/glm-5.3"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.12
+cache = { read = 0.208 }
+
+[cost.text.output]
+price = 3.52

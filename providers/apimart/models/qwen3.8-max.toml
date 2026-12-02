@@ -1,0 +1,19 @@
+# Price: APIMart default (Gold) tier, USD per 1M tokens, from https://apimart.ai/model/llm/qwen3.8-max
+#   (Input $1.3714 / Cached input $0.1714 / Output $4.1143), accessed 2026-12-01.
+#   APIMart bills in credits (10 credits = 1 USD); higher membership tiers get up to 10% off.
+# Controls copied from relay peers 302ai/models/qwen3.8-max.toml + aihubmix (identical controls) (same chat-completions surface). TODO: confirm in APIMart docs.
+schema = 2
+base_model = "alibaba/qwen3.8-max"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"], budget = {} }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.3714
+cache = { read = 0.1714 }
+
+[cost.text.output]
+price = 4.1143

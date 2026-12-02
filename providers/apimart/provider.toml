@@ -1,0 +1,10 @@
+# APIMart: multi-model relay / OpenAI-compatible gateway (APIMART PTE. LTD., Singapore).
+# Endpoint + auth: POST https://api.apimart.ai/v1/chat/completions, Authorization: Bearer <key>
+#   https://docs.apimart.ai/en/quickstart (accessed 2026-11-30)
+# Model list: https://apimart.ai/llms.txt "Language models" (accessed 2026-11-30)
+name = "APIMart"
+env = ["APIMART_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.apimart.ai/v1"
+doc = "https://docs.apimart.ai/en"

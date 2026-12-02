@@ -1,0 +1,19 @@
+# Price: APIMart default (Gold) tier, USD per 1M tokens, from https://apimart.ai/model/llm/gpt-6.2-sol
+#   (Input $1.6 / Cached input $0.08 / Output $8), accessed 2026-12-01.
+#   APIMart bills in credits (10 credits = 1 USD); higher membership tiers get up to 10% off.
+# Controls copied from relay peer aihubmix/models/gpt-6.2-sol.toml (same chat-completions surface). TODO: confirm in APIMart docs.
+schema = 2
+base_model = "openai/gpt-6.2-sol"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+tools = { supported = true, freeform = ["text", "lark", "regex"] }
+structured_output = true
+cache = { implicit = { min_tokens = 1_024 } }
+
+[cost.text.input]
+price = 1.6
+cache = { read = 0.08 }
+
+[cost.text.output]
+price = 8

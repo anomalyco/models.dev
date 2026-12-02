@@ -1,0 +1,18 @@
+# Price: APIMart default (Gold) tier, USD per 1M tokens, from https://apimart.ai/model/llm/gemini-4-hydrogen
+#   (Input $1.2 / Cached input $0.06 / Output $6), accessed 2026-12-01.
+#   APIMart bills in credits (10 credits = 1 USD); higher membership tiers get up to 10% off.
+# Controls copied from relay peer aihubmix/models/gemini-4-hydrogen.toml (same chat-completions surface). TODO: confirm in APIMart docs.
+schema = 2
+base_model = "google/gemini-4-hydrogen"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 1.2
+cache = { read = 0.06 }
+
+[cost.text.output]
+price = 6
