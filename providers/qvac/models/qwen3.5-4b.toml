@@ -1,5 +1,7 @@
 # Identity: @qvac/ai-sdk-provider 0.10.0 (dist/models/catalog.js, checked 2026-10-21) maps qwen3.5-4b to a Q4_K_M GGUF of
-# Qwen/Qwen3.5-4B, so the file links to that lab. Context, output and reasoning stay the host's values.
+# Qwen/Qwen3.5-4B, so the file links to that lab. Context and output stay the host's values.
+# Reasoning: the same reasoning_budget on/off control as qwen3.5-9b; a live `qvac serve` 0.21.0 run of qwen3.5-4b returned
+# reasoning_content with the budget on.
 schema = 2
 base_model = "alibaba/qwen3.5-4b"
 description = "Qwen instruction model for multilingual chat and tool use"
@@ -9,7 +11,7 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = false }
+reasoning = { supported = true, effort = ["none", "max"] }
 
 [limit]
 context = 32_768

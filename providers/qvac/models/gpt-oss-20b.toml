@@ -1,9 +1,15 @@
+# Host values: `qvac serve` runs a model at the context its config sets, and the QVAC agent plugins and setup docs
+# use 32,768 (https://docs.qvac.tether.io/cli/http-server/connection).
 schema = 2
 base_model = "openai/gpt-oss-20b"
 
 [capabilities]
 reasoning = { supported = true }
 structured_output = true
+
+[limit]
+context = 32_768
+output = 8_192
 
 [cost.text.input]
 price = 0
