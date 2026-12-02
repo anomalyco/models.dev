@@ -1,0 +1,23 @@
+# Deep Infra catalog (accessed 2026-12-02): https://api.deepinfra.com/models/list (type "decision") and
+#   https://api.deepinfra.com/models/nace-ai/drex-v2.0
+# Decision API: POST https://api.deepinfra.com/v1/decisions with System One's {model, state, questions} body (the
+#   model page's curl example). The request schema has only model, state and questions: no sampling fields and no
+#   documented image field.
+# Price: $0.06 per 1M input tokens. Output tokens are not billed.
+schema = 2
+v2_only = true
+base_model = "nace-ai/drex-v2.0"
+
+[capabilities]
+structured_output = true
+
+[api.systemone]
+base_url = "https://api.deepinfra.com/v1"
+path = "/decisions"
+sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/typesafe-ai/decisions" }
+
+[cost.text.input]
+price = 0.06
+
+[cost.text.output]
+price = 0
