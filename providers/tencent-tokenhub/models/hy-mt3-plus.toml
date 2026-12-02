@@ -1,0 +1,16 @@
+# Tencent id hy-mt3-plus; the older id hy-mt2-plus is an alias for the same model (one row on the model and price
+#   lists; Hy-MT2 was upgraded and renamed Hy-MT3 on 2026-11-25, https://cloud.tencent.com/document/product/1823/130675).
+#   Only hy-mt3-plus is listed here.
+# Pricing (USD per million tokens, intl list price, Singapore, accessed 2026-12-02):
+#   https://intl.cloud.tencent.com/document/product/1300/78937 (input 0.074, output 0.295; no cache price).
+#   China list: CNY 0.5 / 2, https://cloud.tencent.com/document/product/1823/130055 (updated 2026-12-02)
+# APIs: Chat Completions only, no Responses or Anthropic Messages (https://cloud.tencent.com/document/product/1823/130079).
+# Usage: https://cloud.tencent.com/document/product/1823/132252 (translation models section).
+schema = 2
+base_model = "tencent/hy-mt3-plus"
+
+[cost.text.input]
+price = 0.074
+
+[cost.text.output]
+price = 0.295

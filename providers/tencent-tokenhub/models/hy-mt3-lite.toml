@@ -1,0 +1,16 @@
+# Tencent id hy-mt3-lite; the older id hy-mt2-lite is an alias for the same model (one row on the model and price
+#   lists; Hy-MT2 was upgraded and renamed Hy-MT3 on 2026-11-25, https://cloud.tencent.com/document/product/1823/130675).
+#   Only hy-mt3-lite is listed here.
+# Pricing (USD per million tokens, intl list price, Singapore, accessed 2026-12-02):
+#   https://intl.cloud.tencent.com/document/product/1300/78937 (input 0.044, output 0.177; no cache price).
+#   China list: CNY 0.3 / 1.2, https://cloud.tencent.com/document/product/1823/130055 (updated 2026-12-02)
+# APIs: Chat Completions only, no Responses or Anthropic Messages (https://cloud.tencent.com/document/product/1823/130079).
+# Usage: https://cloud.tencent.com/document/product/1823/132252 (translation models section).
+schema = 2
+base_model = "tencent/hy-mt3-lite"
+
+[cost.text.input]
+price = 0.044
+
+[cost.text.output]
+price = 0.177

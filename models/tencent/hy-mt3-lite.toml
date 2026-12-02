@@ -1,0 +1,44 @@
+# Hy-MT3-Lite is Tencent's hosted translation tier on TokenHub (model hy-mt3-lite, alias hy-mt2-lite).
+# Release: TokenHub product updates, 2026-11-25: the Hy-MT2 series' underlying model was upgraded and renamed Hy-MT3;
+#   the old hy-mt2-* model ids still work and hy-mt3-* ids were added (https://cloud.tencent.com/document/product/1823/130675).
+# Size and description: Hunyuan guide, translation models (https://cloud.tencent.com/document/product/1823/132252,
+#   updated 2026-11-25): "混元翻译轻量级模型，参数量1.8B。适合对耗时有高要求的场景。支持102个语种互译。"
+# Limits: 8K context, 4K max input, 4K max output (same guide, and https://cloud.tencent.com/document/product/1823/130051).
+# Open weights: the guide gives this tier 1.8B parameters from the Hy-MT3 family (1.8B, 7B, 30B-A3B), whose
+#   Hy-MT3-1.8B checkpoint is public under Apache-2.0 (https://huggingface.co/tencent/Hy-MT3-1.8B, card metadata; family
+#   open-sourced 2026-11-24). Tencent doesn't say the hosted tier is byte-identical to the public checkpoint.
+# Tools/reasoning: translation-only prompt templates, non-thinking ("快思考") models; no function calling listed.
+# Sampling: TokenHub's Chat Completions guide documents temperature and top_p; the open checkpoints' cards also
+#   recommend top_k (https://huggingface.co/tencent/Hy-MT3-1.8B).
+schema = 2
+name = "Hy-MT3-Lite"
+description = "Tencent Hy third-generation lightweight 1.8B translation model for latency-sensitive use, covering 102 languages"
+family = "hy-mt"
+open_weights = true
+release_date = "2026-11-25"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 8_192
+input = 4_096
+output = 4_096
+
+[[links]]
+label = "GitHub"
+url = "https://github.com/Tencent-Hunyuan/Hy-MT3"
+type = "docs"
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/tencent/Hy-MT3-1.8B"
