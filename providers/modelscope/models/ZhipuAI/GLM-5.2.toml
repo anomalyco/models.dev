@@ -3,16 +3,17 @@
 # - Toggle: enable_thinking true|false (default on; off stops reasoning)
 # - Reasoning streams as `reasoning_content`; replay it on multi-turn requests
 # - Only the "none" (off) reasoning_effort value works; no gradations observed
-# - response_format json_object honoured (checked live); tool_choice and
-#   stream_options.include_usage per the gateway family tests (Qwen/Qwen3.8-27B)
+# - tool_choice auto|none|named, response_format json_object and
+#   stream_options.include_usage usage chunk (checked live on this model)
 # Cost is free-tier quota (no public USD per-token rate).
 schema = 2
 base_model = "zhipuai/glm-5.2"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "tool"] }
-reasoning = { supported = true, toggle = true, effort = ["none"] }
+reasoning = { supported = true, toggle = true }
 structured_output = true
+stream_usage = true
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
@@ -25,7 +26,6 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 
 [cost.text.input]
 price = 0
-cache = { read = 0, write = 0 }
 
 [cost.text.output]
 price = 0

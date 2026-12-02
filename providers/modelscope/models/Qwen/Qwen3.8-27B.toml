@@ -16,8 +16,9 @@ base_model = "alibaba/qwen3.8-27b"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "tool"] }
-reasoning = { supported = true, toggle = true, effort = ["none", "low", "medium", "xhigh"], budget = { max = 262_144 } }
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"], budget = { max = 262_144 } }
 structured_output = true
+stream_usage = true
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
@@ -30,7 +31,6 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 
 [cost.text.input]
 price = 0
-cache = { read = 0, write = 0 }
 
 [cost.text.output]
 price = 0
