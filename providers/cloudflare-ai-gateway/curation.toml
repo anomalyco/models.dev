@@ -57,9 +57,6 @@ skip = [
   "alibaba/wan-3.0-prime",
   "bytedance/seedream-4.0",
   "lightricks/ltx-2-5-fast",
-  # Kling v3 (video) has two lab files, kuaishou/kling-v3.0-std and kling-v3.0-pro, and the catalog row doesn't
-  # say which mode it is (https://developers.cloudflare.com/ai/models/klingai/kling-v3/), so it stays skipped.
-  "klingai/kling-v3",
   "lightricks/ltx-2-3-fast",
   "lightricks/ltx-2-3-pro",
   "openai/decisions",
@@ -933,6 +930,13 @@ modalities = { input = ["text", "image/jpeg", "image/png", "video/mp4", "video/q
 [models."klingai/kling-v3-motion-control"]
 base_model = "kuaishou/kling-v3.0-pro"
 modalities = { input = ["text", "image/jpeg", "image/png", "video/mp4", "video/quicktime"], output = ["video/mp4"] }
+
+# Kling v3 (text-to-video): same Standard/Pro mapping as kling-3.0 on Kling's own API. The row has no resolution field and
+# bills $0.112/s silent and $0.168/s with sound (https://developers.cloudflare.com/ai/models/klingai/kling-v3/), which are
+# the 1080p (Pro) rates in providers/klingai/models/kling-3.0.toml. Its schema's sound field defaults to on
+# (https://developers.cloudflare.com/ai/models/klingai/kling-v3/schema-input.json), so the sync makes the sound rate the base price.
+[models."klingai/kling-v3"]
+base_model = "kuaishou/kling-v3.0-pro"
 
 [models."klingai/kling-v3-omni"]
 base_model = "kuaishou/kling-v3.0-omni"
