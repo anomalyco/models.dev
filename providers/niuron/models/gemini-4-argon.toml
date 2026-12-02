@@ -1,0 +1,13 @@
+# Reasoning: Niuron calls Gemini through Google's native API and does not forward
+# reasoning_effort, so the model thinks at Google's default level; no caller control.
+schema = 2
+base_model = "google/gemini-4-argon"
+
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 4
+
+[cost.text.output]
+price = 20

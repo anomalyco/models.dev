@@ -1,0 +1,18 @@
+# Prices follow DeepSeek's schedule: off-peak below, doubled at peak (01:00-04:00 and
+# 06:00-10:00 UTC on weekdays; Chinese public holidays are off-peak all day).
+# Effort: reasoning_effort = low|high|max, forwarded to DeepSeek unchanged.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+
+[cost.text.input]
+price = 0.15
+
+[cost.text.output]
+price = 0.6
+
+[[cost.multipliers]]
+when = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, not = { holiday = { equals = "CN" } }, any = [{ all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }, { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }] }
+factor = 2

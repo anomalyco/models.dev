@@ -1,0 +1,8 @@
+schema = 2
+base_model = "mistral/codestral-2508"
+
+[cost.text.input]
+price = 0.3
+
+[cost.text.output]
+price = 0.9

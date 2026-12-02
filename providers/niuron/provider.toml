@@ -1,0 +1,14 @@
+# Niuron is an OpenAI-compatible router: one API key for models from many labs,
+# billed at each lab's list price from prepaid credit (a 5% fee applies when
+# credit is bought, not per token).
+# Chat Completions: POST https://api.niuron.ai/v1/chat/completions (Authorization: Bearer)
+# Prices: https://api.niuron.ai/v1/pricing (USD per 1M tokens, accessed 2026-12-02)
+# Reasoning: `reasoning_effort` is forwarded unchanged to OpenAI, DeepSeek, Alibaba,
+# Moonshot and xAI models. Gemini and Claude models run with their default
+# thinking on Chat Completions; `reasoning_effort` is not forwarded to them.
+name = "Niuron"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["NIURON_API_KEY"]
+api = "https://api.niuron.ai/v1"
+doc = "https://niuron.ai/docs"
