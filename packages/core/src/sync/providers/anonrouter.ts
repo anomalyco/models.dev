@@ -181,7 +181,7 @@ export function createAnonRouterModel(model: AuthenticatedModel, catalogRoot = "
     const off = caps.some((cap) => cap.reasoning.supported && cap.reasoning.can_disable);
     if (efforts.some((effort) => !native.effort?.includes(effort))) return undefined;
     if (off && native.toggle !== true && !native.effort?.includes("none")) return undefined;
-    if (efforts.length > 0) reasoning.effort = Effort.options.filter((effort) => efforts.includes(effort) || (off && effort === "none"));
+    if (efforts.length > 0) reasoning.effort = Effort.options.filter((effort) => (off && effort === "none") || efforts.some((value) => value === effort));
     else if (native.effort?.length || (native.toggle && !off)) return undefined;
     else if (off) reasoning.toggle = true;
   }
@@ -199,6 +199,7 @@ export function createAnonRouterModel(model: AuthenticatedModel, catalogRoot = "
   return {
     id: model.id,
     v2: updateAnonRouterModel(model, doc),
+    notices: undefined,
     header: `# Catalog: https://api.anonrouter.ai/v1/models, id=${model.id}.\n`
       + `# Exact canonical identity: ${baseID}; controls checked against its first-party provider entry.\n`
       + "# Effort is a preference; provider.require_parameters=true requires support. Disabling is strict.\n"
