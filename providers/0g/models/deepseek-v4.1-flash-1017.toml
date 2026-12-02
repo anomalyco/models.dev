@@ -12,7 +12,7 @@ base_model = "deepseek/deepseek-v4.1-flash-1017"
 reasoning = { supported = true, toggle = true }
 
 [cost.text.input]
-price = 0.416667
+price = 0.3
 
 [cost.text.output]
-price = 1.66667
+price = 1.2

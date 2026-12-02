@@ -11,8 +11,8 @@ base_model = "anthropic/claude-sonnet-5"
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 
 [cost.text.input]
-price = 2
-cache = { write = 2.5 }
+price = 3
+cache = { write = 3.75 }
 
 [cost.text.output]
-price = 10
+price = 15

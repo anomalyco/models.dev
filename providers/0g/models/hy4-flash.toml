@@ -12,7 +12,7 @@ base_model = "tencent/hy4-flash"
 reasoning = { supported = true, effort = ["none", "high"] }
 
 [cost.text.input]
-price = 0.0525
+price = 0.077
 
 [cost.text.output]
-price = 0.21075
+price = 0.3091
