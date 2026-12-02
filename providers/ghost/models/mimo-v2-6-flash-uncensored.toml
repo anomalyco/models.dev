@@ -1,32 +1,34 @@
 # Sources (accessed 2026-12-01):
-# - Model id, context and pricing (USD per 1M tokens): https://thesapientdirective.com/ghost/api/index.md
-#   https://thesapientdirective.com/ghost/api/docs/models/
-# - Context window, tool support, image input and reasoning behavior: Ghost gateway
-#   model catalog (max_model_len, native_tools, image_input, reasoning settings).
-# - Output limit: Ghost documents no separate output cap. The gateway clamps
-#   max_tokens to whatever the context window leaves after the prompt, so the
-#   output limit is set to the context window.
-# - release_date is the date Ghost began serving this id.
+# - Ghost id, context window and USD prices per 1M tokens: https://thesapientdirective.com/ghost/api/index.md
+#   and https://thesapientdirective.com/ghost/api/docs/models/
+# - Ghost gateway catalog (models.yaml) row `mimo-v2-6-flash-uncensored`: provider_name: heabsy, upstream_model "xiaomi/mimo-v2.6-flash-uncensored", native_tools: true,
+#   no image_input, max_model_len 262144
+# - Request fields: the gateway rebuilds every upstream chat-completions body from a fixed list (model, messages,
+#   max_tokens, temperature, tools, tool_choice, plus its own thinking switch), so a caller's reasoning_effort,
+#   chat_template_kwargs, top_p and top_k never reach the model.
+# - Modified weights: Heabsy's xiaomi/mimo-v2.6-flash-uncensored, a refusal-removed XiaomiMiMo/MiMo-V2.6-Flash-RL (the build NanoGPT
+#   relays as providers/nano-gpt/models/xiaomi/mimo-v2.6-flash-uncensored.toml). Heabsy does not name the weights repo.
+#   Images are stripped before forwarding (no image_input), so input is text only.
+# - Reasoning: off through Ghost. The row has no hosted_reasoning or reasoning_parser, so the gateway sends no thinking
+#   switch, and reasoning_effort is not forwarded (see above). Heabsy's own catalog lists this build with Reasoning
+#   (https://heabsy.com/models), but only when the caller asks for it, which Ghost does not pass on. Live 2026-12-01:
+#   answered in 3 completion tokens with no reasoning, both without reasoning_effort and with reasoning_effort "low".
 schema = 2
+base_model = "xiaomi/mimo-v2.6-flash"
 name = "MiMo V2.6 Flash Uncensored"
-description = "Xiaomi MiMo V2.6 Flash with refusals removed, quick reasoning with a long context"
-open_weights = false
-release_date = "2026-11-21"
+description = "Xiaomi MiMo V2.6 Flash with refusals removed, fast answers with a long context and reasoning off"
 
 [modalities]
 input = ["text"]
 output = ["text"]
 
 [capabilities]
-tools = { supported = true }
 reasoning = { supported = false }
-temperature = true
 top_p = false
 top_k = false
 
 [limit]
 context = 262_144
-output = 262_144
 
 [cost.text.input]
 price = 0.7

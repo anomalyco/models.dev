@@ -1,41 +1,40 @@
 # Sources (accessed 2026-12-01):
-# - Model id, context and pricing (USD per 1M tokens): https://thesapientdirective.com/ghost/api/index.md
-#   https://thesapientdirective.com/ghost/api/docs/models/
-# - Context window, tool support, image input and reasoning behavior: Ghost gateway
-#   model catalog (max_model_len, native_tools, image_input, reasoning settings).
-# - Output limit: Ghost documents no separate output cap. The gateway clamps
-#   max_tokens to whatever the context window leaves after the prompt, so the
-#   output limit is set to the context window.
-# - release_date is the date Ghost began serving this id.
-# - Ghost serves a 262,144-token window (the gateway's max_model_len), smaller than the base model's 1M.
-# Reasoning is always on with no caller control; it is returned in
-# delta.reasoning_content.
+# - Ghost id, context window and USD prices per 1M tokens: https://thesapientdirective.com/ghost/api/index.md
+#   and https://thesapientdirective.com/ghost/api/docs/models/
+# - Ghost gateway catalog (models.yaml) row `kimi-k3-1-pro-uncensored`: provider_name: silk, upstream_model "kimi-k3.1-pro-uncensored", hosted_reasoning: always,
+#   native_tools: true, no image_input, max_model_len 262144 (provider window 1048576)
+# - Request fields: the gateway rebuilds every upstream chat-completions body from a fixed list (model, messages,
+#   max_tokens, temperature, tools, tool_choice, plus its own thinking switch), so a caller's reasoning_effort,
+#   chat_template_kwargs, top_p and top_k never reach the model.
+# - Modified weights: Silk Compute's kimi-k3.1-pro-uncensored, a refusal-removed moonshotai/Kimi-K3.1-Pro. Silk does not
+#   name the weights repo. Images are stripped before forwarding (no image_input), so input is text only.
+# - Limits: Ghost caps the window at 262,144 tokens (max_model_len); output is set to the same cap because the lab's
+#   1,048,576 output would exceed it.
+# - Reasoning: always on with no caller control. The row's `hosted_reasoning: always` means the gateway cannot turn it
+#   off, and reasoning_effort is not forwarded (see above), so the lab's low|high|max ladder is not available here.
+#   Live 2026-12-01: reasoned before the answer both without reasoning_effort and with reasoning_effort "low".
+# - Reasoning arrives in delta.reasoning_content (same probe).
 schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
 name = "Kimi K3.1 Pro Uncensored"
 description = "Kimi K3.1 Pro with refusals removed, for reasoning, code and long agent tasks"
-open_weights = false
-release_date = "2026-11-30"
 
 [modalities]
 input = ["text"]
 output = ["text"]
 
 [capabilities]
-tools = { supported = true }
 reasoning = { supported = true }
-temperature = true
-top_p = false
-top_k = false
 
 [limit]
 context = 262_144
 output = 262_144
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 7.5
 
 [cost.text.output]
 price = 22.5
-
-[api.chat-completions]
-compatibility = { reasoning_field = "reasoning_content" }

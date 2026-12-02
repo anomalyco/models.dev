@@ -1,32 +1,31 @@
 # Sources (accessed 2026-12-01):
-# - Model id, context and pricing (USD per 1M tokens): https://thesapientdirective.com/ghost/api/index.md
-#   https://thesapientdirective.com/ghost/api/docs/models/
-# - Context window, tool support, image input and reasoning behavior: Ghost gateway
-#   model catalog (max_model_len, native_tools, image_input, reasoning settings).
-# - Output limit: Ghost documents no separate output cap. The gateway clamps
-#   max_tokens to whatever the context window leaves after the prompt, so the
-#   output limit is set to the context window.
-# - release_date is the date Ghost began serving this id.
+# - Ghost id, context window and USD prices per 1M tokens: https://thesapientdirective.com/ghost/api/index.md
+#   and https://thesapientdirective.com/ghost/api/docs/models/
+# - Ghost gateway catalog (models.yaml) row `glm-5-3-flash-uncensored`: provider_name: arnict, upstream_model "zai/glm-5.3-flash-uncensored", native_tools: true,
+#   no image_input, max_model_len 1000000
+# - Request fields: the gateway rebuilds every upstream chat-completions body from a fixed list (model, messages,
+#   max_tokens, temperature, tools, tool_choice, plus its own thinking switch), so a caller's reasoning_effort,
+#   chat_template_kwargs, top_p and top_k never reach the model.
+# - Modified weights: Arnict's zai/glm-5.3-flash-uncensored, a refusal-removed zai-org/GLM-5.3-Flash. Arnict does not
+#   name the weights repo (public builds of the same edit include https://huggingface.co/dealignai/GLM-5.3-Flash-UNCENSORED-FP8).
+#   Images are stripped before forwarding (no image_input), so input is text only.
+# - Reasoning: always on with no caller control; reasoning_effort is not forwarded (see above). Live 2026-12-01: reasoned
+#   before the answer both without reasoning_effort and with reasoning_effort "low".
+# - Reasoning arrives in delta.reasoning (same probe). reasoning_field = "reasoning" is valid in v2, but v1's
+#   interleaved.field only allows reasoning_content|reasoning_details, so none is set rather than a wrong one.
 schema = 2
+base_model = "zhipuai/glm-5.3-flash"
 name = "GLM 5.3 Flash Uncensored"
 description = "GLM 5.3 Flash with refusals removed, fast and low cost with a 1M context"
-open_weights = false
-release_date = "2026-11-21"
 
 [modalities]
 input = ["text"]
 output = ["text"]
 
 [capabilities]
-tools = { supported = true }
-reasoning = { supported = false }
-temperature = true
+reasoning = { supported = true }
 top_p = false
 top_k = false
-
-[limit]
-context = 1_000_000
-output = 1_000_000
 
 [cost.text.input]
 price = 0.2
