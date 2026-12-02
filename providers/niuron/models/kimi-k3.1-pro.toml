@@ -3,11 +3,14 @@
 # Effort: reasoning_effort = low|high|max, forwarded to Moonshot.
 # Prices: https://api.niuron.ai/v1/pricing (input, output, cache, long_context and off_peak rates per model,
 #   accessed 2026-12-02). Niuron bills each request at the lab's list price.
+# Cache: Niuron forwards no cache controls to Moonshot (no prompt_cache_key, no cache_control) and publishes a single
+#   cache write rate, Moonshot's 5-minute price, so only the 5m TTL is listed (provider-authored, checked against the
+#   gateway 2026-12-02).
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
 [capabilities]
-cache = { implicit = { ttl = ["5m", "1h"] } }
+cache = { implicit = { ttl = ["5m"] } }
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 
 [cost.text.input]
