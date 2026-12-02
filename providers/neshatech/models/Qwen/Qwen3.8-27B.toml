@@ -1,7 +1,9 @@
 # Served limits and prices (USD per token): https://api.neshatech.com/api/v1/models
 # USD per million tokens: https://api.neshatech.com/#models
 # Image formats and API capabilities: https://api.neshatech.com/docs/openapi.yaml
-# Effort: reasoning_effort = none|low|medium|high (default none)
+# The production router upgrade enabled opt-in reasoning on POST /api/v1/chat/completions.
+# See components.schemas.ChatCompletionRequest.properties.reasoning_effort in the OpenAPI above.
+# Effort: reasoning_effort = none|low|medium|high (default none). The router maps high to Qwen's xhigh.
 schema = 2
 base_model = "alibaba/qwen3.8-27b"
 description = "Dense 27B vision-language model for coding, agent tasks, and image understanding"

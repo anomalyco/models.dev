@@ -1,6 +1,7 @@
 # IBM model card: https://huggingface.co/ibm-granite/granite-4.1-3b
 # Context: https://huggingface.co/ibm-granite/granite-4.1-3b/blob/main/config.json
 # IBM documents a 131,072-token sequence length and no separate output cap.
+# Use the sequence length as the catalog output fallback, as for Granite 4.0 H Small.
 schema = 2
 name = "Granite 4.1 3B"
 description = "Small instruction-tuned Granite model for text generation, coding, and function calling"
@@ -22,6 +23,7 @@ top_k = true
 
 [limit]
 context = 131_072
+output = 131_072
 
 [[weights]]
 label = "Hugging Face"
