@@ -67,10 +67,13 @@ export function toggleWirePath(controls: ReasoningControl): string {
   return controls.toggle_wire;
 }
 
-// Z.ai's Chat Completions API takes temperature and top_p but no top_k.
-const Z_AI_CHAT_DOCS = "https://docs.z.ai/api-reference/llm/chat-completion";
+// The labs' own Chat Completions APIs take temperature and top_p but no top_k.
+const NO_TOP_K_DOCS: Record<string, string> = {
+  "deepseek/": "DeepSeek's Chat Completions API takes no top_k (https://api-docs.deepseek.com/api/create-chat-completion)",
+  "zhipuai/": "Z.ai's Chat Completions API takes no top_k (https://docs.z.ai/api-reference/llm/chat-completion)",
+};
 function noTopK(baseModel: string) {
-  return baseModel.startsWith("zhipuai/");
+  return Object.entries(NO_TOP_K_DOCS).find(([prefix]) => baseModel.startsWith(prefix))?.[1];
 }
 
 function utc(time: string | null | undefined) {
@@ -202,7 +205,7 @@ export const kimchi = {
     return {
       id: model.model,
       v2,
-      header: `# Sync: ${KIMCHI_ENDPOINT}; prices are USD per million tokens.\n# Feed owns roster, cap bounds, tool/reasoning support and image input kinds.\n${reasoning.effort ? `# Effort: top-level reasoning_effort=${reasoning.effort.join("|")}; side channel: reasoning_content.\n` : ""}${reasoning.toggle ? `# Toggle: ${toggle_wire}.\n` : ""}${noTopK(base_model) ? `# top_k = false: Z.ai's Chat Completions API takes no top_k (${Z_AI_CHAT_DOCS}).\n` : ""}${deprecationHeader(model)}# Model-specific controls verified 2026-11-25.\n`,
+      header: `# Sync: ${KIMCHI_ENDPOINT}; prices are USD per million tokens.\n# Feed owns roster, cap bounds, tool/reasoning support and image input kinds.\n${reasoning.effort ? `# Effort: top-level reasoning_effort=${reasoning.effort.join("|")}; side channel: reasoning_content.\n` : ""}${reasoning.toggle ? `# Toggle: ${toggle_wire}.\n` : ""}${noTopK(base_model) ? `# top_k = false: ${noTopK(base_model)}.\n` : ""}${deprecationHeader(model)}# Model-specific controls verified 2026-11-25.\n`,
     };
   },
 } satisfies SyncProvider<KimchiModel>;
