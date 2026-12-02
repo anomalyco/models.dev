@@ -1,0 +1,19 @@
+# Price: https://api.scalemax.pro/v1/models (public, fetched 2026-12-02) lists $0.3 input / $1.2 output per 1M tokens,
+# one flat rate at every context length (long_context = null).
+# Human-readable page: https://scalemax.pro/models/deepseek-v4.1-flash
+# Reasoning: the model reasons with no knob on this host and the text is returned in reasoning_content.
+# The catalog reports reasoning_effort = false for this ID: the effort field is not forwarded, so no
+# effort list or toggle is declared.
+# Cache: no cache-read price is published, so none is declared.
+# Source for the reasoning lines: gateway behaviour as deployed on 2026-12-02 (I run ScaleMax).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.3
+
+[cost.text.output]
+price = 1.2

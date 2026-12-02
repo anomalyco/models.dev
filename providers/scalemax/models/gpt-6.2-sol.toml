@@ -1,0 +1,32 @@
+# Price: https://api.scalemax.pro/v1/models (public, fetched 2026-12-02) lists $2 input / $10 output per 1M tokens,
+# and $4 / $15 when the prompt is above 272,000 tokens (long_context_threshold, strictly greater than).
+# Human-readable page: https://scalemax.pro/models/gpt-6.2-sol
+# Cache: the catalog reports prompt_caching = true. Cache reads can bill below the input rate, but no fixed
+# cache-read price is published, so none is declared.
+# Effort: reasoning_effort = low|medium|high|xhigh|max (the model's own levels, passed through).
+# Reasoning summaries are returned in reasoning_content when reasoning_effort is sent.
+# APIs: also served on Responses at the same base URL; only the provider default (Chat Completions) is declared here.
+# Source for the reasoning and cache lines: gateway behaviour as deployed on 2026-12-02 (I run ScaleMax).
+schema = 2
+base_model = "openai/gpt-6.2-sol"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 2
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 4
+
+[cost.text.output]
+price = 10
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 15

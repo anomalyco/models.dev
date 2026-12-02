@@ -1,0 +1,23 @@
+# Price: https://api.scalemax.pro/v1/models (public, fetched 2026-12-02) lists $0.2 input / $0.6 output per 1M tokens,
+# one flat rate at every context length (long_context = null).
+# Human-readable page: https://scalemax.pro/models/kimi-k3
+# Limits: the catalog serves a 200K context and 131,072 max output for this ID, smaller than the lab entry.
+# Reasoning: the model reasons with no knob on this host and the text is returned in reasoning_content.
+# No effort list is declared because the host does not offer a dependable effort control for this ID.
+# Cache: no cache-read price is published, so none is declared.
+# Source for the reasoning lines: gateway behaviour as deployed on 2026-12-02 (I run ScaleMax).
+schema = 2
+base_model = "moonshotai/kimi-k3"
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[limit]
+context = 200_000
+output = 131_072
+
+[cost.text.input]
+price = 0.2
+
+[cost.text.output]
+price = 0.6

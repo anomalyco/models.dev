@@ -1,0 +1,21 @@
+# Price: https://api.scalemax.pro/v1/models (public, fetched 2026-12-02) lists $0.1875 input / $0.625 output per 1M tokens,
+# one flat rate at every context length (long_context = null).
+# Human-readable page: https://scalemax.pro/models/glm-5.3-flash
+# Effort: reasoning_effort = low|medium|high. The model always reasons on this host (no "none"); the text is
+# returned in reasoning_content.
+# Cache: no cache-read price is published, so none is declared.
+# Source for the reasoning lines: gateway behaviour as deployed on 2026-12-02 (I run ScaleMax).
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.1875
+
+[cost.text.output]
+price = 0.625
