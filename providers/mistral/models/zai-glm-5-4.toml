@@ -1,0 +1,49 @@
+# Source: https://docs.mistral.ai/models/zai-glm-5-4 (accessed 2026-12-02; GA, released 2026-12-02; API ID zai-glm-5-4;
+# $1.4 input / $0.14 cached input / $4.4 output; 1M context, 128,000 max output). /v1/models lists
+# max_context_length 1,048,576.
+# Inputs: text only. The docs page lists text as the only input, although its description says GLM 5.4 takes images and
+# /v1/models sets vision: true. A live request with a solid red 32x32 PNG (2026-12-02) was accepted but the model
+# answered "black", so image input isn't shown to work on this host. The Mistral sync keeps it text-only (TEXT_ONLY_IDS).
+# Effort: reasoning_effort = low|high|max (https://docs.mistral.ai/studio/conversations/reasoning: "Supported values
+# are low, high, and max"). The API accepts other values without an error (minimal, none and medium all returned 200
+# live), so the levels come from the docs. It reasons when reasoning_effort is omitted (live).
+# Mistral API (api.mistral.ai), as on zai-glm-5-3:
+# - Prompt caching: https://docs.mistral.ai/studio/conversations/advanced/prompt-caching (automatic prefix
+#   cache in 64-token blocks, no write price, optional prompt_cache_key).
+# - Tools: https://docs.mistral.ai/api/endpoint/chat (tool_choice auto|none|any|required or a named
+#   function; function.strict).
+# - Mid-conversation (live 2026-12-02): a system message after the first assistant turn was accepted in place and
+#   the 4,608-token cached prefix before it was kept.
+# Batch: Batching on the model page; the Batch tab on https://docs.mistral.ai/inference/pricing applies a 0.5
+# multiplier to every listed price ("High-volume processing, at half price"), cached input included (accessed 2026-12-02).
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+system_updates = true
+stream_usage = true
+prompt_cache_key = true
+cache = { implicit = { min_tokens = 64 } }
+batch = true
+
+[limit]
+context = 1_048_576
+output = 128_000
+
+[cost.text.input]
+price = 1.4
+cache = { read = 0.14 }
+
+[cost.text.output]
+price = 4.4
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }
