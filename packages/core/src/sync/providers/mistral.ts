@@ -28,6 +28,13 @@ const DEPRECATED_IDS = new Set([
   "codestral-2508",
   "codestral-latest",
 ]);
+// /v1/models sets vision: true on these rows, but the model docs list text as the
+// only input and a live image request came back wrong, so the sync keeps image
+// input off for them.
+const TEXT_ONLY_IDS = new Set([
+  // GLM-5.4 (https://docs.mistral.ai/models/zai-glm-5-4): docs inputs ["text"]; a solid red PNG was described as black (2026-12-02).
+  "zai-glm-5-4",
+]);
 
 const MistralCapabilities = z.object({
   completion_chat: z.boolean(),
@@ -220,7 +227,7 @@ function authoredEfforts(existing: ExistingModel): string[] {
 
 function inputModalities(model: MistralModel, existing: ExistingModel): Modality[] {
   const flags: Array<[Modality, boolean]> = [
-    ["image", model.capabilities.vision],
+    ["image", model.capabilities.vision && !TEXT_ONLY_IDS.has(model.id)],
     ["audio", model.capabilities.audio],
   ];
   const input = new Set<Modality>(existing.modalities?.input ?? ["text"]);
