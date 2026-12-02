@@ -7,6 +7,7 @@ import path from "node:path";
 import { syncProvider, type ExistingModel } from "../src/sync/index.js";
 import {
   aggregateProviders,
+  buildHuggingFaceModel,
   huggingface,
   refreshHuggingFaceModel,
   syncedHeader,
@@ -215,6 +216,18 @@ test("the router's cache read price replaces the file's cache prices and its hea
   const cost = (translated as { model?: { cost?: { cache_read?: number; cache_write?: number } } } | undefined)?.model?.cost;
   expect(cost).toMatchObject({ input: 0.3, output: 2, cache_read: 0.06 });
   expect(cost?.cache_write).toBeUndefined();
+  const setCache = (translated as { v2Set?: Record<string, (current: unknown) => unknown> } | undefined)?.v2Set?.["capabilities.cache"];
+  expect(setCache?.(undefined)).toEqual({ implicit: true });
+  expect(setCache?.({ explicit: true })).toEqual({ explicit: true });
+});
+
+test("a new file with a router cache read price is marked as caching", () => {
+  const doc = buildHuggingFaceModel(
+    routerModel([provider({ pricing: { input: 0.3, output: 2, input_cache_read: 0.03 } })]),
+    "alibaba/qwen3.5-122b-a10b",
+  );
+  expect(doc.capabilities).toMatchObject({ cache: { implicit: true } });
+  expect(doc.cost).toMatchObject({ text: { input: { price: 0.3, cache: { read: 0.03 } } } });
 });
 
 test("a dropped cache price is reported and its header line removed", () => {
