@@ -1,0 +1,1 @@
+schema = 2`nbase_model = "cognitivecomputations/dolphin-mistral-24b-venice-edition"`nname = "Venice Uncensored"`n`n[capabilities]`nreasoning = { supported = false }`n`n[limit]`ncontext = 32_000`n`n[cost.text.input]`nprice = 0.20`n`n[cost.text.output]`nprice = 0.90`n

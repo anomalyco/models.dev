@@ -1,0 +1,1 @@
+schema = 2`nbase_model = "zhipuai/glm-5.2"`nname = "GLM-5.2 (Web)"`n`n[capabilities]`nreasoning = { supported = false }`n`n[limit]`ncontext = 200_000`n`n[cost.text.input]`nprice = 1.25`n`n[cost.text.output]`nprice = 4.40`n

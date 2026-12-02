@@ -1,0 +1,1 @@
+schema = 2`nbase_model = "bytedance-seed/seed-2.0-code"`nname = "Seed 2.0 Code (Moneo)"`n`n[modalities]`ninput = ["text"]`n`n[capabilities]`nreasoning = { supported = false }`n`n[limit]`ncontext = 128_000`n`n[cost.text.input]`nprice = 1.42`n`n[cost.text.output]`nprice = 2.83`n

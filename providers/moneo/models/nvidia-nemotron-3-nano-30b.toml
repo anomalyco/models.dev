@@ -1,0 +1,1 @@
+schema = 2`nbase_model = "nvidia/nemotron-3-nano-30b-a3b"`nname = "NVIDIA Nemotron 3 Nano 30B (Moneo)"`n`n[modalities]`ninput = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]`n`n[capabilities]`nreasoning = { supported = false }`n`n[limit]`ncontext = 128_000`n`n[cost.text.input]`nprice = 0.075`n`n[cost.text.output]`nprice = 0.30`n
