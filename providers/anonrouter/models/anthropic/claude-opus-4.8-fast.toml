@@ -3,7 +3,7 @@
 # Live tickets rejected reasoning_effort=low with HTTP 400 reasoning_not_supported (2026-11-17).
 # AnonRouter rejected a forced-function request with HTTP 400 tools_not_supported (live 2026-11-17).
 # Host catalog capabilities.tools (2026-11-17): cheaperinference/claude-opus-4-8-fast=false.
-# Catalog: https://api.anonrouter.ai/v1/models (2026-11-17).
+# Catalog: https://api.anonrouter.ai/v1/models (2026-12-01).
 # Route-dependent prices and limits are the default plaintext route snapshot.
 # Routing requirements may select another route: https://docs.anonrouter.ai/provider-routing.
 # Chat Completions accepts text/image_url input and function tools: https://docs.anonrouter.ai/compatibility.
