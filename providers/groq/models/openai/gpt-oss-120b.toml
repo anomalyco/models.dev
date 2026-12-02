@@ -13,6 +13,7 @@
 # Responses: POST https://api.groq.com/openai/v1/responses ("all models support the Responses API", stateless; https://console.groq.com/docs/responses-api); returned 200 live (2026-10-22).
 # Web search: built-in browser_search, Basic Search $5 per 1,000 requests (Visit Website $1 per 1,000 is not expressible) on the last published price list
 #   (https://web.archive.org/web/20260804151728/https://groq.com/pricing, "Built-In Tools (GPT-OSS)"); supported models: https://console.groq.com/docs/browser-search.
+# Batch: the Batch API serves it at 50% off, and the discount doesn't stack with prompt caching ("All batch tokens are billed at the 50% batch rate regardless of cache status"), so the batch override prices cache reads at the input price, which the multiplier halves; sync keeps it at the input price: https://console.groq.com/docs/batch (accessed 2026-12-01). Token-only factor, so cost.web_search is unscaled.
 schema = 2
 base_model = "openai/gpt-oss-120b"
 
@@ -21,6 +22,7 @@ reasoning = { supported = true, effort = ["low", "medium", "high"] }
 structured_output = true
 cache = { implicit = { ttl = ["2h"] } }
 service_tier = ["flex"]
+batch = true
 
 [limit]
 output = 65_536
@@ -35,8 +37,16 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 price = 0.33
 cache = { read = 0.17 }
 
+[[cost.text.input.overrides]]
+when = { batch = { equals = true } }
+cache = { read = 0.33 }
+
 [cost.text.output]
 price = 0.71
 
 [cost.web_search]
 price = 5
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

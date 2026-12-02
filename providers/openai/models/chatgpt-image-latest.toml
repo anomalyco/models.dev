@@ -1,6 +1,7 @@
 # Pricing (accessed 2026-11-12): https://developers.openai.com/api/docs/pricing (Images, standard tier)
 # Status: deprecated, shutdown 2026-12-01: https://developers.openai.com/api/docs/deprecations
 # Image output MIME types: https://developers.openai.com/api/docs/guides/image-generation#output-format (output_format: png, jpeg, webp)
+# Batch: the Batch API (v1/batch, Supported on the model page) bills every text and image token price at 50%: Batch pricing on https://developers.openai.com/api/docs/pricing (accessed 2026-11-30). The factor names text and image, so both are halved.
 schema = 2
 type = "image"
 name = "chatgpt-image-latest"
@@ -18,6 +19,7 @@ output = ["text", "image/png", "image/jpeg", "image/webp"]
 tools = { supported = false }
 reasoning = { supported = false }
 temperature = false
+batch = true
 
 [limit]
 context = 0
@@ -40,3 +42,7 @@ cache = { read = 2 }
 
 [cost.image.output]
 price = 32
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5, image = 0.5 }

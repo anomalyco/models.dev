@@ -5,9 +5,13 @@
 # Pricing: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json (on-demand, us-east-1): text $0.000135 per 1K tokens,
 #   standard image $0.00006, video $0.0007 per second, audio $0.00014 per second. Document images are $0.0006 each,
 #   which no cost condition can tell apart from standard images, so only the standard image price is listed.
+# Batch: https://docs.aws.amazon.com/bedrock/latest/userguide/batch-inference-supported.html lists amazon.nova-2-multimodal-embeddings-v1:0 for single-Region batch in us-east-1; USE1-NovaMultiModalEmbeddings-input-tokens-batch = $0.0675 per MTok, 50% of on-demand $0.135 (https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json), accessed 2026-12-01. Images: input-standard-image-batch $0.00003 (50% of $0.00006); video and audio seconds are 80% ($0.00056 of $0.0007, $0.000112 of $0.00014).
 schema = 2
 v2_only = true
 base_model = "amazon/nova-2-multimodal-embeddings"
+
+[capabilities]
+batch = true
 
 [api.invoke-model]
 sdk = { opencodeai = "none" }
@@ -29,3 +33,7 @@ price = 0.0007
 [cost.audio.input]
 unit = "second"
 price = 0.00014
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5, image = 0.5, video = 0.8, audio = 0.8 }

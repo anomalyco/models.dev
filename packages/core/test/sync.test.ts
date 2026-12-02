@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -114,7 +114,7 @@ import { buildKiloModel, kilo } from "../src/sync/providers/kilo.js";
 import { formatModelV2, patchModelV2, sameV1Model } from "../src/model-file-v2.js";
 import { modelV2ToV1 } from "../src/translate.js";
 import { generate } from "../src/generate.js";
-import { buildWandbModel, mergeReasoningOptions, type WandbModel } from "../src/sync/providers/wandb.js";
+import { buildWandbModel, labMimeModalities, mergeReasoningOptions, type WandbModel } from "../src/sync/providers/wandb.js";
 import { buildChutesModel } from "../src/sync/providers/chutes.js";
 import { buildXAIModel, xai } from "../src/sync/providers/xai.js";
 
@@ -4207,6 +4207,8 @@ test("DeepInfra price updates keep v2 data and restore the synced v2 values", as
     await mkdir(path.dirname(path.join(root, "models", `${base}.toml`)), { recursive: true });
     await copyFile(path.join(repo, "models", `${base}.toml`), path.join(root, "models", `${base}.toml`));
     const shipped = await readFile(path.join(repo, "providers", "deepinfra", "models", `${id}.toml`), "utf8");
+    // The catalog row carries the shipped prices, so a later price sync doesn't make this test stale.
+    const { cost } = Bun.TOML.parse(shipped) as { cost: { text: { input: { price: number }; output: { price: number } } } };
     // A stale price and a lost multiplier are both restored from the catalog.
     const stale = shipped
       .replace(/\[cost\.text\.input\]\nprice = [\d.]+/, "[cost.text.input]\nprice = 9")
@@ -4220,8 +4222,8 @@ test("DeepInfra price updates keep v2 data and restore the synced v2 values", as
       tags: ["openai", "tools", "json", "structured-output", "reasoning", "can-disable-reasoning", "priority", "flex"],
       pricing: {
         type: "tokens",
-        cents_per_input_token: 0.000075,
-        cents_per_output_token: 0.00024,
+        cents_per_input_token: cost.text.input.price / 10_000,
+        cents_per_output_token: cost.text.output.price / 10_000,
         rate_per_input_token_cached: 0.18666667,
         rate_per_input_token_cache_write: null,
         rate_per_service_tier_priority: 1.5,
@@ -4423,6 +4425,15 @@ test("W&B takes on/off from the endpoint and effort from the authored file", () 
   expect(mergeReasoningOptions([{ type: "toggle" }], [{ type: "toggle" }])).toEqual([{ type: "toggle" }]);
   expect(mergeReasoningOptions([], [{ type: "budget_tokens" }])).toEqual([]);
   expect(mergeReasoningOptions([], undefined)).toEqual([]);
+});
+
+test("W&B modality kinds take the lab's MIME types of that kind, else the generic kind", () => {
+  const lab = { input: ["text", "image/jpeg", "image/png", "video/mp4", "application/pdf"], output: ["text"] };
+  expect(labMimeModalities({ input: ["text", "image", "video", "audio"] }, lab)).toEqual({
+    "modalities.input": ["text", "image/jpeg", "image/png", "video/mp4", "audio"],
+  });
+  expect(labMimeModalities({ input: ["text", "image"] }, {})).toEqual({ "modalities.input": ["text", "image"] });
+  expect(labMimeModalities(undefined, lab)).toBeUndefined();
 });
 
 test("base_model files from W&B, Hyper and Chutes leave model facts to the lab", () => {
@@ -6005,13 +6016,18 @@ test("syncs the last LLM Gateway case variant without mixing source records", as
     await syncProvider({ ...provider, fetchModels: async () => ({ data: [first] }) });
     const result = await syncProvider(provider);
     expect(result).toMatchObject({ created: 1, updated: 0, deleted: 1 });
-    expect(await Bun.file(path.join(modelsDir, `${first.id}.toml`)).exists()).toBe(false);
-    const written = Bun.TOML.parse(await readFile(path.join(modelsDir, `${last.id}.toml`), "utf8"));
+    // A directory listing, not an exists() check, so case-insensitive filesystems (macOS) are tested too.
+    expect(await readdir(modelsDir)).toEqual([`${last.id}.toml`]);
+    const written = Bun.TOML.parse(await readFile(path.join(modelsDir, `${last.id}.toml`), "utf8")) as {
+      cost: { text: { input: object } };
+    };
     expect(written).toMatchObject({
-      cost: { input: 0.41, output: 2.5 },
+      schema: 2,
+      cost: { text: { input: { price: 0.41 }, output: { price: 2.5 } } },
       limit: { context: 32_768 },
     });
-    expect(written.cost).not.toHaveProperty("cache_write");
+    // The first record's cache prices aren't mixed into the last one's.
+    expect(written.cost.text.input).not.toHaveProperty("cache");
     expect(await syncProvider(provider)).toMatchObject({ created: 0, updated: 0, deleted: 0, unchanged: 1 });
   } finally {
     await rm(root, { recursive: true, force: true });
@@ -7940,6 +7956,7 @@ test("syncs OpenRouter media models with no supported parameters and skips negat
   expect(translated).toEqual({
     id: "examplelab/voice-1",
     header: expect.stringContaining("output_modalities=speech"),
+    unsupported: ["capabilities.batch"],
     v2: {
       schema: 2,
       v2_only: true,
@@ -9502,7 +9519,9 @@ test("Hugging Face maps router orgs to lab directories", () => {
     .toBe("cognitivecomputations/dolphin-mistral-24b-venice-edition");
   // Matches the OpenRouter table already made still win.
   expect(resolveHuggingFaceBaseModel("Qwen/Qwen3-Next-80B-A3B-Instruct")).toBe("alibaba/qwen3-next-80b-a3b-instruct");
-  expect(resolveHuggingFaceBaseModel("RadixArk/DaisyRose-27B")).toBeUndefined();
+  expect(resolveHuggingFaceBaseModel("RadixArk/DaisyRose-27B")).toBe("radixark/daisyrose-27b");
+  // An org with no lab directory maps to nothing.
+  expect(resolveHuggingFaceBaseModel("NoSuchLab/Unknown-27B")).toBeUndefined();
 });
 
 test("Hugging Face strips precision and MoE parameter suffixes only when a lab file then matches", () => {
@@ -9536,8 +9555,8 @@ test("Hugging Face falls back to the lab file whose weights url is the router ID
   expect(resolveHuggingFaceBaseModel("XiaomiMiMo/MiMo-V2.6-Pro-RL")).toBe("xiaomi/mimo-v2.6-pro");
   // Name matching still wins over the weights url.
   expect(resolveHuggingFaceBaseModel("deepseek-ai/DeepSeek-V4-Pro")).toBe("deepseek/deepseek-v4-pro");
-  // The repo must equal the ID; no lab lists RadixArk's weights.
-  expect(resolveHuggingFaceBaseModel("RadixArk/DaisyRose-27B")).toBeUndefined();
+  // The repo must equal the ID: a variant of a listed repo doesn't match.
+  expect(resolveHuggingFaceBaseModel("RekaAI/reka-edge-2603-preview")).toBeUndefined();
 });
 
 test("Hugging Face weights matching is exact and refuses repos two unrelated lab files list", () => {

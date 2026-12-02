@@ -8,6 +8,7 @@ import { providerModelToV2 } from "../../model-file-v2.js";
 import { ReasoningOption } from "../../schema.js";
 import { ServiceTierV2Values } from "../../schema-v2.js";
 import { roundPrice } from "../../translate.js";
+import { batchFactor, batchV2Set, withBatchV2Set, withBatchVariants } from "../batch.js";
 import type { ExistingModel, SyncProvider, SyncedFullModel, SyncedModel } from "../index.js";
 import { factorBaseModel, freeFamily, resolveCanonicalBaseModel } from "./openrouter.js";
 
@@ -72,7 +73,7 @@ const Pricing = z.object({
   service_tiers: z.unknown().optional(),
 }).passthrough();
 
-export const VercelModel = z.object({
+const VercelModelFields = z.object({
   id: z.string(),
   name: z.string(),
   description: z.string().optional(),
@@ -95,6 +96,13 @@ export const VercelModel = z.object({
   deprecated_at: z.number().optional(),
 }).passthrough();
 
+export const VercelModel = VercelModelFields.extend({
+  // The model's `<id>-batch` variant, attached by parseModels.
+  batch_variant: VercelModelFields.optional(),
+  // Set by parseModels on a `-batch` variant whose base model the catalog doesn't list.
+  batch_without_base: z.boolean().optional(),
+});
+
 const VercelResponse = z.object({
   data: z.array(VercelModel),
 }).passthrough();
@@ -114,10 +122,20 @@ export const vercel = {
     return response.json();
   },
   parseModels(raw) {
-    // Temporarily skip batch routes (`*-batch`) — they are not catalog targets.
-    return VercelResponse.parse(raw).data.filter((model) => !model.id.endsWith("-batch") && !RETIRED_MODELS.has(model.id));
+    return withBatchVariants(VercelResponse.parse(raw).data.filter((model) => !RETIRED_MODELS.has(model.id)), "-batch");
+  },
+  sourceNotices(models) {
+    return [
+      ...models
+        .filter((model) => model.batch_without_base)
+        .map((model) => `${model.id}: batch variant without its base model in the catalog, so no batch price`),
+      ...models
+        .filter((model) => model.batch_variant !== undefined && MEDIA_TYPES[model.type] !== undefined)
+        .map((model) => `${model.batch_variant!.id}: batch prices of ${model.type} models aren't synced`),
+    ];
   },
   translateModel(model, context) {
+    if (model.batch_without_base) return undefined;
     const mediaType = MEDIA_TYPES[model.type];
     if (mediaType !== undefined) {
       const current = context.v2?.(model.id);
@@ -143,7 +161,9 @@ export const vercel = {
     );
     const cache = vercelCache(model);
     const type = existing?.type ?? (baseModel === undefined ? undefined : labDoc(baseModel)?.type);
-    const v2Set = {
+    // Without a catalog price there is nothing to scale, so the file's batch support is kept too.
+    const batch = translated.cost === undefined ? undefined : vercelBatch(model);
+    const v2Set = withBatchV2Set({
       ...(model.type === "evaluation" ? { api: structuredClone(DECISION_APIS) } : {}),
       ...(model.type === "language" && (type ?? "chat") === "chat"
         ? {
@@ -156,7 +176,7 @@ export const vercel = {
       ...languageImageCost(model, type),
       ...webSearchSet(model),
       ...tierMultipliers(model),
-    };
+    }, batch?.v2Set ?? {});
     return {
       id: model.id,
       model: translated,
@@ -164,9 +184,55 @@ export const vercel = {
         ? "# Toggle: reasoning.enabled = true|false\n# https://vercel.com/docs/ai-gateway/sdks-and-apis/openai-chat-completions/reasoning\n"
         : undefined,
       ...(Object.keys(v2Set).length > 0 ? { v2Set } : {}),
+      // A new file doesn't inherit batch support the catalog doesn't list.
+      unsupported: batch !== undefined && batch.factor === undefined ? ["capabilities.batch"] : undefined,
+      notices: batch?.notices,
     };
   },
 } satisfies SyncProvider<VercelModel>;
+
+// The catalog lists each model the batch API serves again as `<id>-batch`, priced at its batch rates ("50% for most
+// models"). parseModels attaches each variant to its base model, whose file gets the batch prices as a multiplier:
+// removed when the catalog lists no variant, kept with a notice when the variant's prices aren't one factor of the base's.
+// https://vercel.com/docs/ai-gateway/models-and-providers/batch-processing
+function vercelBatch(model: VercelModel) {
+  const variant = model.batch_variant;
+  if (variant === undefined) return { v2Set: batchV2Set(undefined), factor: undefined };
+  const result = vercelBatchFactor(model, variant);
+  if ("reason" in result) {
+    return { v2Set: {}, factor: undefined, notices: [`${variant.id}: batch price not synced: ${result.reason}`] };
+  }
+  return { v2Set: batchV2Set(result.factor), factor: result.factor };
+}
+
+// The token prices buildCost syncs, with their context tiers.
+const BATCH_PRICES = [
+  ["input", "input_tiers", ["text", "input", "price"]],
+  ["output", "output_tiers", ["text", "output", "price"]],
+  ["input_cache_read", "input_cache_read_tiers", ["text", "input", "cache", "read"]],
+  ["input_cache_write", "input_cache_write_tiers", ["text", "input", "cache", "write"]],
+] as const;
+
+/** The batch multiplier's factor from a model's prices and its `-batch` variant's, or why there is none. */
+export function vercelBatchFactor(model: Pick<VercelModel, "pricing">, variant: Pick<VercelModel, "pricing">) {
+  const base = model.pricing ?? {};
+  const batch = variant.pricing ?? {};
+  // The factor doesn't scale web search. Batch variants list no web search price, so the base's stands.
+  if (base.web_search !== undefined && batch.web_search !== undefined && Number(base.web_search) !== Number(batch.web_search)) {
+    return { reason: "web_search differs in batch" };
+  }
+  return batchFactor(BATCH_PRICES.flatMap(([key, tiers, path]) => {
+    const from = tieredPrice(base[key], base[tiers]);
+    const to = tieredPrice(batch[key], batch[tiers]);
+    const sizes = [...new Set([0, ...from.thresholds, ...to.thresholds])].sort((a, b) => a - b);
+    return sizes.map((size) => ({
+      path: [...path],
+      when: size === 0 ? "" : `context >= ${size}`,
+      base: size === 0 ? from.base : from.at(size),
+      batch: size === 0 ? to.base : to.at(size),
+    }));
+  }));
+}
 
 // Chat-style image models (Gemini image) list token prices plus per-image prices;
 // the per-image prices are the image output cost.

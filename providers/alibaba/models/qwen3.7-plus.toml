@@ -16,12 +16,12 @@
 # Cache prices (all input bands, same ratios per https://www.alibabacloud.com/help/en/model-studio/context-cache): implicit read 20%, explicit creation 125%, explicit read 10% of input (https://www.qwencloud.com/models/qwen3.7-plus, accessed 2026-10-23).
 # Per-API flags: system_updates sits on [api.chat-completions] only. The late system message was only checked on Chat Completions (2026-10-23 audit); the Responses and Anthropic-compatible Messages endpoints have no documented or tested in-place system message.
 # Tools: tool_choice auto|none|named on every API, plus required (`any`) on Anthropic Messages; no strict tool mode (sources in provider.toml).
+# Batch: Model Studio batch inference (Singapore) serves it and bills input and output at 50% of the list price (not the limited-time 20%-off price): https://www.alibabacloud.com/help/en/model-studio/batch-inference and the Batch File prices on https://www.qwencloud.com/models/qwen3.7-plus (accessed 2026-11-30). Batch requests cap at 256K context. Batch doesn't use the context cache, so the halved cache prices never apply. Token-only factor, so cost.web_search is unscaled.
 schema = 2
 name = "Qwen3.7 Plus"
 description = "Multimodal Qwen workhorse for long-context agents, visual inputs, and coding"
 family = "qwen-plus"
 open_weights = false
-knowledge = "2025-04"
 release_date = "2026-06-02"
 last_updated = "2026-06-04"
 
@@ -38,6 +38,7 @@ top_p = true
 top_k = true
 stream_usage = true
 cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["system", "messages"], min_tokens = 1_024 } }
+batch = true
 
 [limit]
 context = 1_000_000
@@ -73,3 +74,7 @@ price = 4.8
 
 [cost.web_search]
 price = 10
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

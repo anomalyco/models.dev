@@ -12,6 +12,7 @@
 # - Mid-conversation (live): a system message after the first assistant turn is accepted in place,
 #   keeps the cached prefix and is obeyed. Adding or removing tools between requests
 #   drops the cache after the system prompt (live 2026-10-22). Switching reasoning_effort between turns drops it (cached_tokens 0 after each switch).
+# Batch: Batching on https://docs.mistral.ai/models/zai-glm-5-3; the Batch API bills 50% of every token price, cached input included: https://docs.mistral.ai/inference/batch-processing (FAQ) and the Batch tab on https://docs.mistral.ai/inference/pricing (accessed 2026-11-30).
 schema = 2
 base_model = "zhipuai/glm-5.3"
 
@@ -23,6 +24,7 @@ system_updates = true
 stream_usage = true
 prompt_cache_key = true
 cache = { implicit = { min_tokens = 64 } }
+batch = true
 
 [limit]
 context = 1_048_576
@@ -33,3 +35,7 @@ cache = { read = 0.14 }
 
 [cost.text.output]
 price = 4.4
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }
