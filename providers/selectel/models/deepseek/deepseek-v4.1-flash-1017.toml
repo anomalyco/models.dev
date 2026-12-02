@@ -12,6 +12,7 @@ base_model = "deepseek/deepseek-v4.1-flash-1017"
 
 [modalities]
 input = ["text", "image"]
+output = ["text"]
 
 [capabilities]
 tools = { supported = true }
