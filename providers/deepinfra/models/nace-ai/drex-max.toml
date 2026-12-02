@@ -5,7 +5,8 @@
 #   documented image field, so input is text only here.
 # Price: $0.12 per 1M input tokens list, with an open-ended 50% discount (pricing.discount = 0.5,
 #   discount_ends_at null), so the discounted $0.06 is recorded. Output tokens are not billed.
-# Cache read: rate_per_input_token_cached = 1 (same as input).
+# Cache read: rate_per_input_token_cached = 1 (same as input); marked as implicit caching, as the Deep Infra sync does for a
+#   billed cache rate.
 schema = 2
 v2_only = true
 base_model = "nace-ai/drex-max"
@@ -16,6 +17,7 @@ output = ["decision"]
 
 [capabilities]
 structured_output = true
+cache = { implicit = true }
 
 [api.systemone]
 base_url = "https://api.deepinfra.com/v1"
