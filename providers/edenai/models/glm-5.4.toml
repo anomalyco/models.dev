@@ -2,7 +2,7 @@ schema = 2
 base_model = "zhipuai/glm-5.4"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png"]
+input = ["text", "image/jpeg", "image/png", "video"]
 output = ["text"]
 
 [capabilities]
