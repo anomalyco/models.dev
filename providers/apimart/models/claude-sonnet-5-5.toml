@@ -3,14 +3,14 @@
 #   APIMart bills in credits (10 credits = 1 USD); higher membership tiers get up to 10% off.
 # Cache: cache_control {type: ephemeral} on a system block is honored (repeat request returned
 #   prompt_tokens_details.cached_tokens = 10214), ttl "1h" accepted; no implicit caching observed (live-tested on APIMart POST /v1/chat/completions, 2026-12-01).
-#   Targets copied from providers/anthropic. No cache-write price is published by APIMart.
+#   Targets and minimum copied from providers/anthropic. No cache-write price is published by APIMart.
 # Reasoning effort copied from relay peer aihubmix/models/claude-sonnet-5-5.toml.
 schema = 2
 base_model = "anthropic/claude-sonnet-5-5"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
-cache = { explicit = { ttl = ["5m", "1h"], targets = ["tools", "system", "messages"] } }
+cache = { explicit = { ttl = ["5m", "1h"], targets = ["tools", "system", "messages"], min_tokens = 512 } }
 
 [cost.text.input]
 price = 1.6
