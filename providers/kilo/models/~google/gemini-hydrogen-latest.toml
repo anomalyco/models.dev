@@ -1,0 +1,31 @@
+schema = 2
+name = "Google: Gemini Hydrogen Latest"
+description = "This model always redirects to the latest model in the Gemini Hydrogen family. This alias currently points to Google: Gemini 4 Hydrogen (`google/gemini-4-hydrogen`)."
+family = "gemini"
+open_weights = false
+release_date = "2026-11-30"
+
+[modalities]
+input = ["audio", "application/pdf", "image", "text", "video"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+temperature = true
+
+[limit]
+context = 1_048_576
+output = 943_718
+
+[cost.text.input]
+price = 1.5
+cache = { read = 0.075, write = 0.041667 }
+
+[cost.text.output]
+price = 7.5
+reasoning = 3.75
+
+[cost.web_search]
+price = 14
