@@ -1,0 +1,24 @@
+# Toggle: reasoning.effort = "none" switches thinking off; reasoning.enabled = false is ignored by this deployment (the trace is still generated and ends up in content)
+# Live check 2026-10-13: thinking on 286-491 reasoning tokens, reasoning.effort = "none" gives 0; effort levels did not change the trace.
+# Prices, limits, input modalities, tools and cache are synced by bun models:sync io-net from GET https://api.intelligence.io.solutions/api/v1/models.
+# Reasoning controls were verified live against POST /chat/completions on 2026-10-13; provider.toml describes the method.
+schema = 2
+base_model = "xiaomi/mimo-v2.5"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true }
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.4
+cache = { read = 0.2 }
+
+[cost.text.output]
+price = 2

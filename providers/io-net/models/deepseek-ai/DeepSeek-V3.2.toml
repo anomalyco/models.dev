@@ -1,0 +1,23 @@
+# Toggle: reasoning.enabled = true|false (reasoning.effort = "none" also switches thinking off)
+# Live check 2026-10-13: effort levels are accepted but did not change the trace (reasoning_tokens low 1510-2158, high 1539-1960, max 1577-2497); off gives 0.
+# Prices, limits, input modalities, tools and cache are synced by bun models:sync io-net from GET https://api.intelligence.io.solutions/api/v1/models.
+# Reasoning controls were verified live against POST /chat/completions on 2026-10-13; provider.toml describes the method.
+schema = 2
+base_model = "deepseek/deepseek-v3.2"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true }
+cache = { implicit = true }
+
+[limit]
+context = 163_840
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.95376
+cache = { read = 0.47688 }
+
+[cost.text.output]
+price = 1.42992

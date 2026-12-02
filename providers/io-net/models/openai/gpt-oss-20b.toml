@@ -1,6 +1,7 @@
-# Prices: GET https://api.intelligence.io.solutions/api/v1/models input/output/cache_read_token_price (USD per token, 2026-10-21); io.net documents this endpoint as the pricing source and lists no cache-write price.
-# Effort: reasoning.effort = none|low|medium|high (none disables); GET /api/v1/models lists supports_reasoning = true (2026-10-21). https://io.net/docs/guides/intelligence/reasoning-for-chat-completions
-# gpt-oss always reasons, so none is not listed.
+# Effort: reasoning.effort = low|medium|high
+# Live check 2026-10-13: reasoning.effort = "none" and reasoning.enabled = false are rejected with HTTP 400; reasoning_tokens low 206-327, medium 480-617, high 725-1702.
+# Prices, limits, input modalities, tools and cache are synced by bun models:sync io-net from GET https://api.intelligence.io.solutions/api/v1/models.
+# Reasoning controls were verified live against POST /chat/completions on 2026-10-13; provider.toml describes the method.
 # knowledge: unsourced host value kept from the v1 file so v1 doesn't change.
 schema = 2
 base_model = "openai/gpt-oss-20b"
@@ -14,6 +15,9 @@ reasoning = { supported = true, effort = ["low", "medium", "high"] }
 [limit]
 context = 64_000
 output = 4_096
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0.055

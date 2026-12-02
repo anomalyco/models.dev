@@ -1,5 +1,7 @@
-# Prices: GET https://api.intelligence.io.solutions/api/v1/models input/output/cache_read_token_price (USD per token, 2026-10-21); io.net documents this endpoint as the pricing source and lists no cache-write price.
-# Effort: reasoning.effort = none|low|medium|high (none disables); GET /api/v1/models lists supports_reasoning = true (2026-10-21). https://io.net/docs/guides/intelligence/reasoning-for-chat-completions
+# Toggle: reasoning.enabled = true|false (reasoning.effort = "none" also switches thinking off)
+# Live check 2026-10-13: effort levels are accepted but did not change the trace (reasoning_tokens low 462-856, high 711-3331, max 528-661); off gives 0.
+# Prices, limits, input modalities, tools and cache are synced by bun models:sync io-net from GET https://api.intelligence.io.solutions/api/v1/models.
+# Reasoning controls were verified live against POST /chat/completions on 2026-10-13; provider.toml describes the method.
 # knowledge: unsourced host value kept from the v1 file so v1 doesn't change.
 schema = 2
 base_model = "zhipuai/glm-4.6"
@@ -8,11 +10,14 @@ description = "Flagship GLM model for hybrid reasoning, coding, and agentic engi
 knowledge = "2024-10"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true }
 
 [limit]
 context = 200_000
 output = 4_096
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0.52

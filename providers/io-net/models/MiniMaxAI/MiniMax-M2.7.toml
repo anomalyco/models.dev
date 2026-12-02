@@ -1,0 +1,23 @@
+# Always reasons; no caller control.
+# Requires IO Intelligence tier 3 (HTTP 402 below it), so it could not be exercised; the lab entry has no caller control and the io.net reasoning guide documents effort "none" as a no-op for this model.
+# Prices, limits, input modalities, tools and cache are synced by bun models:sync io-net from GET https://api.intelligence.io.solutions/api/v1/models.
+schema = 2
+base_model = "minimax/MiniMax-M2.7"
+
+[capabilities]
+reasoning = { supported = true }
+cache = { implicit = true }
+
+[limit]
+context = 262_100
+output = 65_536
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.402
+cache = { read = 0.201 }
+
+[cost.text.output]
+price = 1.488

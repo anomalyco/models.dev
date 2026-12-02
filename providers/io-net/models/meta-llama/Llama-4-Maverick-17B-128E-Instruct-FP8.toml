@@ -1,4 +1,5 @@
-# Prices: GET https://api.intelligence.io.solutions/api/v1/models input/output/cache_read_token_price (USD per token, 2026-10-21); io.net documents this endpoint as the pricing source and lists no cache-write price.
+# /models advertises a 430,000-token window but the endpoint rejects requests above 131,072 tokens, so the smaller value is used.
+# Prices, limits, input modalities, tools and cache are synced by bun models:sync io-net from GET https://api.intelligence.io.solutions/api/v1/models.
 # knowledge: unsourced host value kept from the v1 file so v1 doesn't change.
 schema = 2
 base_model = "meta/llama-4-maverick-17b-instruct"
@@ -7,7 +8,7 @@ description = "Open multimodal Llama model for strong reasoning and fast respons
 knowledge = "2024-12"
 
 [limit]
-context = 430_000
+context = 131_072
 output = 4_096
 
 [cost.text.input]

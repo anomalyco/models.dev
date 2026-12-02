@@ -1,0 +1,25 @@
+# Toggle: reasoning.enabled = true|false (reasoning.effort = "none" also switches thinking off)
+# Effort: reasoning.effort = low|medium
+# Live check 2026-10-13, reasoning_tokens per level (three samples each): low 501-510, medium 603-733; high returned the medium trace and xhigh/max fell back to the default, so only the two distinct levels are listed. Off gives 0.
+# Prices, limits, input modalities, tools and cache are synced by bun models:sync io-net from GET https://api.intelligence.io.solutions/api/v1/models.
+# Reasoning controls were verified live against POST /chat/completions on 2026-10-13; provider.toml describes the method.
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true, effort = ["low", "medium"] }
+cache = { implicit = true }
+
+[limit]
+context = 65_536
+output = 65_536
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.456
+cache = { read = 0.228 }
+
+[cost.text.output]
+price = 2.478
