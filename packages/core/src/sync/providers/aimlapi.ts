@@ -1037,11 +1037,6 @@ export function peakMultiplier(
   const { weekdays, windows, calendar } = peak.when;
   if (calendar != null || !weekdays?.length || !windows?.length) throw new Error(`schedule rule ${peak.id} is not a weekday time window`);
   const days = weekdays.map((day) => UtcDayV2.parse(day.toLowerCase()));
-  for (const window of windows) {
-    if (!/^\d{2}:\d{2}$/.test(window.start) || !/^\d{2}:\d{2}$/.test(window.end) || window.start >= window.end) {
-      throw new Error(`unsupported schedule window ${window.start}-${window.end}`);
-    }
-  }
 
   const holidays = schedule.rules.filter((rule) => rule !== peak).map((rule) => {
     const code = /(?:^|-)([a-z]{2})-public-holidays$/.exec(rule.when.calendar?.id ?? "")?.[1]?.toUpperCase();
@@ -1070,6 +1065,22 @@ function scheduleFactor(base: readonly z.infer<typeof PricingUnit>[], units: rea
   }));
   if (factors.size !== 1 || units.length !== regular.size) throw new Error("schedule rule does not scale every price by one factor");
   return [...factors][0]!;
+}
+
+// `utc_hours` compares HH:MM strings, so an overnight or unpadded window would
+// write a peak that never applies. That fails the whole run rather than
+// skipping the model.
+function assertScheduleWindows(models: readonly AimlapiModel[]) {
+  for (const model of models) {
+    if (candidateID(model) === undefined) continue;
+    for (const rule of model.pricing?.schedule?.rules ?? []) {
+      for (const window of rule.when.windows ?? []) {
+        if (!/^\d{2}:\d{2}$/.test(window.start) || !/^\d{2}:\d{2}$/.test(window.end) || window.start >= window.end) {
+          throw new Error(`${model.id}: pricing schedule rule ${rule.id} has window ${window.start}-${window.end}, not a same-day HH:MM range`);
+        }
+      }
+    }
+  }
 }
 
 function isTimeOfDay(multiplier: unknown) {
@@ -1324,6 +1335,7 @@ function activeModels(raw: unknown) {
   });
   indexMediaOutputs(models);
   indexAliasDuplicates(models);
+  assertScheduleWindows(models);
   return models;
 }
 

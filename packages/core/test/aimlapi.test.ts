@@ -465,11 +465,6 @@ test("the catalog's peak schedule becomes a time-of-day multiplier", () => {
   expect(peakMultiplier(undefined)).toBeUndefined();
   expect(() => peakMultiplier(deepseekSchedule({ provided: 1.32, cached: 0.022, generated: 3.96 }))).toThrow("one factor");
   expect(() => peakMultiplier({ ...deepseekSchedule({ provided: 1.32, cached: 0.044, generated: 3.96 }), timezone: "Asia/Shanghai" })).toThrow("not UTC");
-  for (const window of [{ start: "22:00", end: "02:00" }, { start: "9:00", end: "10:00" }]) {
-    const schedule = deepseekSchedule(peak());
-    schedule.rules[1]!.when.windows = [window];
-    expect(() => peakMultiplier(schedule)).toThrow("unsupported schedule window");
-  }
 });
 
 test("a scheduled row writes the regular price and the peak multiplier, whatever time the catalog was fetched", async () => {
@@ -530,6 +525,17 @@ test("a scheduled row writes the regular price and the peak multiplier, whatever
     expect((await run(false)).files).toEqual([]);
   } finally {
     await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("a peak window that isn't a same-day HH:MM range fails the sync run", async () => {
+  for (const window of [{ start: "22:00", end: "02:00" }, { start: "9:00", end: "10:00" }]) {
+    const schedule = deepseekSchedule(peak());
+    schedule.rules[1]!.when.windows = [window];
+    const row = { ...catalogRow("deepseek/deepseek-v4-pro", "DeepSeek V4 Pro", peak(), ["none", "low", "high"]), pricing: { units: units(peak()), schedule } };
+    const message = `deepseek/deepseek-v4-pro: pricing schedule rule weekday-peak has window ${window.start}-${window.end}, not a same-day HH:MM range`;
+    expect(() => aimlapi.parseModels({ data: [row] })).toThrow(message);
+    await expect(syncProvider({ ...aimlapi, async fetchModels() { return { data: [row] }; } }, { dryRun: true })).rejects.toThrow(message);
   }
 });
 
