@@ -15,11 +15,14 @@
 # Cache: implicit by default (default breakpoints plus provider automatic caching); prompt_cache_options.mode = "explicit"
 #   caches only input_text parts marked with prompt_cache_breakpoint, up to 4 per request; prompt_cache_key routes for
 #   cache affinity (https://docs.perplexity.ai/docs/agent-api/prompt-caching.md, accessed 2026-12-01).
+# Structured output: response_format json_schema (https://docs.perplexity.ai/api-reference/agent-post.md); live 2026-12-01, a
+#   strict schema with made-up enum keys came back as matching JSON.
 schema = 2
 base_model = "anthropic/claude-opus-4-8"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
 cache = { implicit = true, explicit = { max_breakpoints = 4 } }
 prompt_cache_key = true
 
