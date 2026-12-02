@@ -1,5 +1,5 @@
 # Pricing, context, output and cache:
-# https://tokenharbor.ai/models/deepseek-v4.1-flash-1017-ultrafast (accessed 2026-11-28)
+# https://tokenharbor.ai/models/deepseek-v4.1-flash-1017-ultrafast (accessed 2026-11-28; prices re-checked 2026-12-02)
 # Toggle: thinking.type = enabled|disabled
 # Effort: reasoning_effort = low|high|max
 # The catalog reports efforts = null and can_disable = null for this id, which is
@@ -29,8 +29,8 @@ context = 1_048_576
 output = 128_000
 
 [cost.text.input]
-price = 2.4
-cache = { read = 0.048 }
+price = 1.2
+cache = { read = 0.024 }
 
 [cost.text.output]
-price = 9.6
+price = 4.8

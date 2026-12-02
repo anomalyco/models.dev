@@ -1,12 +1,8 @@
-# open_weights: true. The MIT-licensed checkpoint is ungated and public: cardData.license = "mit",
-# gated = false and 54 model-*.safetensors shards
-# (https://api.huggingface.co/api/models/inclusionAI/Ling-3.1-flash-1019), matching the lab entry
-# models/inclusionai/ling-3.1-flash-1019.toml. Was false in the previous revision.
 schema = 2
 name = "inclusionAI: Ling 3.1 Flash 1019"
 description = "Ling 3.1 Flash 1019 is InclusionAI's updated hybrid reasoning language model for coding, multi-step analysis, and tool-using agents. Its mixture-of-experts architecture has 560B total parameters with 25B active per token, and its 1M-token context window supports long-document analysis and extended agentic workflows."
 family = "ling-flash"
-open_weights = true
+open_weights = false
 release_date = "2026-10-30"
 
 [modalities]

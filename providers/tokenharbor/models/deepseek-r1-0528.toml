@@ -6,14 +6,10 @@
 # reasoning_options for a base lab model whose reasoning has no controls; without
 # it the merged v1 model fails validation ("Must set reasoning_options when
 # reasoning is true").
-# Output: no override is set, so the 65,536 cap resolves from the lab entry
-# (models/deepseek/deepseek-r1-0528.toml), which cites DeepSeek's reasoning-model
-# docs (max_tokens max 64K = 65,536, https://api-docs.deepseek.com/guides/reasoning_model)
-# and the DeepSeek-R1-0528 model card (64K maximum generation length,
-# https://huggingface.co/deepseek-ai/DeepSeek-R1-0528).
-# The host page prints 128,000 for every id, the same number on all 91 pages and
-# equal to this id's whole context window, so it is a host-wide request cap rather
-# than per-model data; the documented 64K maximum wins.
+# Output: no override is set, so the output cap resolves from the lab entry
+# (models/deepseek/deepseek-r1-0528.toml). The host page prints 128,000 for every
+# id, the same number on all 91 pages and equal to this id's whole context window,
+# so it is a host-wide request cap rather than per-model data.
 # top_k: false follows the first-party DeepSeek Chat Completions provider baseline,
 # which documents no top_k and sets top_k = false
 # (providers/deepseek/models/deepseek-v4-flash.toml:16,52); the lab model keeps

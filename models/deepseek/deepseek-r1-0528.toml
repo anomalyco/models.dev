@@ -1,9 +1,4 @@
 # https://huggingface.co/deepseek-ai/DeepSeek-R1-0528
-# Output 64K: DeepSeek's reasoning-model guide gives max_tokens a 32K default and a
-# 64K maximum (https://api-docs.deepseek.com/guides/reasoning_model), and the
-# DeepSeek-R1-0528 model card states a 64K maximum generation length.
-# 64K is binary here, as in the rest of this repo (first-party DeepSeek renders
-# 384K as 393,216), so the cap is 65,536.
 schema = 2
 name = "DeepSeek R1 0528"
 description = "May 2025 DeepSeek R1 update with improved mathematics, coding, and reasoning"
@@ -25,7 +20,7 @@ top_k = true
 
 [limit]
 context = 163_840
-output = 65_536
+output = 32_768
 
 [[weights]]
 label = "Hugging Face"

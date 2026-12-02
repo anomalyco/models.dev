@@ -1,10 +1,5 @@
 # Lab identity: https://huggingface.co/deepseek-ai/DeepSeek-R1-0528
-# Output: inherits the lab's 65,536 (models/deepseek/deepseek-r1-0528.toml, sourced to
-# DeepSeek's reasoning-model guide and the R1-0528 model card). The earlier 32,768
-# override was dropped: it came from a Novita reading on 2026-10-20
-# (https://api.novita.ai/openai/v1/models), that endpoint no longer lists
-# deepseek-r1-0528 (re-checked 2026-11-30), and the current HF-router providers
-# document no such cap.
+# Output: inherits the lab's 32,768. Novita, an upstream, caps max_output_tokens at 32,768 (https://api.novita.ai/openai/v1/models, 2026-10-20).
 # knowledge: kept from the earlier Hugging Face file; unsourced (no cutoff in the model card or lab docs, checked 2026-10-20).
 # max_tokens_field: the router's Chat Completion API documents max_tokens and not max_completion_tokens (https://huggingface.co/docs/inference-providers/tasks/chat-completion, accessed 2026-10-24)
 # Price and context: synced from https://router.huggingface.co/v1/models (cheapest live provider's price, largest live context).
