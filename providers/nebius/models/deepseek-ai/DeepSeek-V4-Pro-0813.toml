@@ -7,7 +7,8 @@
 # DeepSeek-V4-Pro): the generic schema accepts none/minimal/low/medium/high/xhigh/max,
 # but the mid tiers collapse (minimal=low=medium, high=xhigh) and none disables
 # thinking, leaving none/low/high/max as the distinct levels.
-# Context: models_info max_model_len = 979_000 for this snapshot (now listed as 1,048,576; not changed here).
+# Context (2026-12-02): https://tokenfactory.nebius.com/api/public/models_info lists max_model_len = 1,048,576 (it was
+#   979,000 when this entry was added).
 # Output limit (2026-12-02): models_info's max_model_len is the shared context window, not an output cap: the catalog has
 #   no output-cap field, and the chat API docs say only that the prompt plus max_tokens can't exceed the model's context
 #   (max_tokens defaults to 8192): https://docs.tokenfactory.nebius.com/api-reference/inference/create-chat-completion.
@@ -29,7 +30,7 @@ reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 
 [limit]
-context = 979_000
+context = 1_048_576
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
