@@ -1,0 +1,10 @@
+name = "Orrevan"
+npm = "@ai-sdk/openai-compatible"
+api = "https://orrevan.com/api/v1"
+env = ["ORREVAN_API_KEY"]
+doc = "https://orrevan.com/developers"
+
+
+
+
+
