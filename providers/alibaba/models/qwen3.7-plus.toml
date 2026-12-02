@@ -22,7 +22,6 @@ name = "Qwen3.7 Plus"
 description = "Multimodal Qwen workhorse for long-context agents, visual inputs, and coding"
 family = "qwen-plus"
 open_weights = false
-knowledge = "2025-04"
 release_date = "2026-06-02"
 last_updated = "2026-06-04"
 
