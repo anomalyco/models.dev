@@ -91,7 +91,6 @@ jobs:
           GROQ_API_KEY: ${{ env.GROQ_API_KEY }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           OPENROUTER_API_KEY: ${{ env.OPENROUTER_API_KEY }}
-          SELECTEL_API_KEY: ${{ secrets.SELECTEL_API_KEY }}
           OPENAI_API_KEY: ${{ env.OPENAI_API_KEY }}
           VENICE_API_KEY: ${{ secrets.VENICE_API_KEY }}
           LLMGATEWAY_API_KEY: ${{ secrets.LLMGATEWAY_API_KEY }}

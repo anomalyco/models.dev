@@ -1,6 +1,7 @@
-# Prices and limits are refreshed from Selectel's authenticated /aig/v1/models catalog.
-# Selectel prices are RUB per token; this sync converts them to USD per million tokens using the dated CBR USD rate.
-# CBR rate: 2026-12-02, 1 USD = 83.0415 RUB. Only deepseek/deepseek-v4.1-flash-1017 is synced from Selectel's catalog.
+# TODO: Add a Selectel catalog sync after the upstream repository provisions SELECTEL_API_KEY.
+# Prices and limits below are a snapshot from Selectel's authenticated /aig/v1/models catalog.
+# Selectel prices are RUB per token; these values were converted to USD per million tokens using the dated CBR USD rate.
+# CBR rate: 2026-12-02, 1 USD = 83.0415 RUB. This entry covers only deepseek/deepseek-v4.1-flash-1017.
 # Reasoning controls and response compatibility are documented in the Selectel AI Router quick start and release notes.
 # https://docs.selectel.ru/ai-router/quickstart/
 # https://docs.selectel.ru/ai-router/release-notes/
