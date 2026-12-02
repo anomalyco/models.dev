@@ -3,6 +3,7 @@ base_model = "alibaba/qwen3.5-9b"
 
 [modalities]
 input = ["text"]
+output = ["text"]
 
 [cost.text.input]
 price = 0.04
