@@ -1,10 +1,16 @@
-# Catalog: https://api.anonrouter.ai/v1/models (2026-12-01).
-# Route-dependent prices and limits are the default plaintext route snapshot.
-# Routing requirements may select another route: https://docs.anonrouter.ai/provider-routing.
-# Chat Completions accepts text/image_url input and function tools: https://docs.anonrouter.ai/compatibility.
+# Catalog: https://api.anonrouter.ai/v1/models, id=mistralai/ministral-3-3b-instruct (2026-12-01).
+# Source fields: provider_routes[].capabilities.reasoning and callable plaintext routes.
+# Catalog route controls: amazon-bedrock: supported=false; efforts=none; can_disable=false; surplusintelligence: supported=false; efforts=none; can_disable=false
+# Reasoning effort is a preference; provider.require_parameters=true requires a capable route.
+# Disabling reasoning is strict. https://docs.anonrouter.ai/reasoning.
+# Prices and reviewed limits describe the default callable plaintext route; explicit routing can differ.
+# Chat input is text/image_url (PNG/JPEG/WebP/GIF); tools are functions. https://docs.anonrouter.ai/compatibility.
 schema = 2
 base_model = "mistral/ministral-3-3b-instruct-2512"
 name = "Ministral 3 3B Instruct"
+
+[capabilities]
+reasoning = { supported = false }
 
 [limit]
 context = 128_000

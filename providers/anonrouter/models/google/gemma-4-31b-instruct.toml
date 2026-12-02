@@ -1,11 +1,12 @@
-# Reasoning baseline: https://github.com/anomalyco/models.dev/blob/7ed01e363/providers/openrouter/models/google/gemma-4-31b-it.toml
-# Host controls checked against this ID's callable plaintext provider_routes on 2026-12-01.
-# Toggle: top-level reasoning_effort = none (off) | low (on).
-# Live 2026-11-17 via Tinfoil: none returned zero reasoning tokens; low returned reasoning_content.
-# Catalog: https://api.anonrouter.ai/v1/models (2026-12-01).
-# Route-dependent prices and limits are the default plaintext route snapshot.
-# Routing requirements may select another route: https://docs.anonrouter.ai/provider-routing.
-# Chat Completions accepts text/image_url input and function tools: https://docs.anonrouter.ai/compatibility.
+# Catalog: https://api.anonrouter.ai/v1/models, id=google/gemma-4-31b-instruct (2026-12-01).
+# Source fields: provider_routes[].capabilities.reasoning and callable plaintext routes.
+# Catalog route controls: tinfoil: supported=true; efforts=minimal|low|medium|high|xhigh|max; can_disable=true; venice: supported=true; efforts=low|medium|high; can_disable=true; deepinfra: supported=true; efforts=low|medium|high; can_disable=true; sail: supported=false; efforts=none; can_disable=false; surplusintelligence: supported=false; efforts=none; can_disable=false; cheaperinference: supported=true; efforts=none; can_disable=false
+# Reasoning effort is a preference; provider.require_parameters=true requires a capable route.
+# Disabling reasoning is strict. https://docs.anonrouter.ai/reasoning.
+# Prices and reviewed limits describe the default callable plaintext route; explicit routing can differ.
+# Chat input is text/image_url (PNG/JPEG/WebP/GIF); tools are functions. https://docs.anonrouter.ai/compatibility.
+# Toggle wire: reasoning_effort=none (off); reasoning_effort=low (on, provider.require_parameters=true).
+# Native control reference: https://github.com/anomalyco/models.dev/blob/dc581adb5/providers/google/models/gemma-4-31b-it.toml.
 schema = 2
 base_model = "google/gemma-4-31b-it"
 name = "Gemma 4 31B"

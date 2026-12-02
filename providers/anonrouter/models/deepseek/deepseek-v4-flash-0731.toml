@@ -1,19 +1,16 @@
-# Reasoning baseline: https://github.com/anomalyco/models.dev/blob/7ed01e363/providers/venice/models/deepseek-v4-flash-0731-fast.toml
-# Host controls checked against this ID's callable plaintext provider_routes on 2026-12-01.
-# Effort: top-level reasoning_effort = none|low|high|max.
-# Uses the checkpoint's distinct levels; accepted medium/xhigh aliases are omitted.
-# Limits retain the documented checkpoint caps; larger catalog claims are not qualified here.
-# Live 2026-11-17: reasoning_effort = "medium" returned HTTP 200 and reasoning_content via deepinfra/deepseek-ai-deepseek-v4-flash-0731.
-# Catalog: https://api.anonrouter.ai/v1/models (2026-12-01).
-# Route-dependent prices and limits are the default plaintext route snapshot.
-# Routing requirements may select another route: https://docs.anonrouter.ai/provider-routing.
-# Controls are accepted across eligible routes: https://docs.anonrouter.ai/reasoning.
-# Chat Completions accepts text/image_url input and function tools: https://docs.anonrouter.ai/compatibility.
+# Catalog: https://api.anonrouter.ai/v1/models, id=deepseek/deepseek-v4-flash-0731 (2026-12-01).
+# Source fields: provider_routes[].capabilities.reasoning and callable plaintext routes.
+# Catalog route controls: phala-ai: supported=true; efforts=none; can_disable=true; relace: supported=true; efforts=none; can_disable=false; deepinfra: supported=true; efforts=low|medium|high; can_disable=true; sail: supported=false; efforts=none; can_disable=false; munito: supported=true; efforts=low|medium|high; can_disable=true; venice: supported=true; efforts=low|high|max; can_disable=true; baseten: supported=true; efforts=none; can_disable=false
+# Reasoning effort is a preference; provider.require_parameters=true requires a capable route.
+# Disabling reasoning is strict. https://docs.anonrouter.ai/reasoning.
+# Prices and reviewed limits describe the default callable plaintext route; explicit routing can differ.
+# Chat input is text/image_url (PNG/JPEG/WebP/GIF); tools are functions. https://docs.anonrouter.ai/compatibility.
+# Effort wire: reasoning_effort=none|low|medium|high|max.
 schema = 2
 base_model = "deepseek/deepseek-v4-flash-0731"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"] }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

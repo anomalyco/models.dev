@@ -9,10 +9,18 @@ import { modelMetadata } from "../src/sync/providers/openrouter.js";
 import {
   anonrouter,
   AnonRouterModel,
+  createAnonRouterModel,
   fetchAnonRouterModels,
   parseAnonRouterModels,
   updateAnonRouterModel,
 } from "../src/sync/providers/anonrouter.js";
+
+function capabilities(reasoning: boolean, efforts: string[] = []) {
+  return { tools: true, vision: false, reasoning: {
+    supported: reasoning, effort_configurable: efforts.length > 0,
+    supported_efforts: efforts, can_disable: false,
+  } };
+}
 
 function row(overrides: Record<string, unknown> = {}) {
   return AnonRouterModel.parse({
@@ -57,6 +65,51 @@ test("registered sync uses an authenticated catalog only when a key is provided"
   await expect(fetchAnonRouterModels(unavailable, "")).rejects.toThrow("503");
 });
 
+test("automatic additions require exact canonical identity and complete host capabilities", () => {
+  const source = row({ capabilities: capabilities(false), context_window: 10_000 });
+  const created = createAnonRouterModel(source)!;
+  expect(created.v2).toMatchObject({ base_model: "deepseek/deepseek-v3",
+    capabilities: { reasoning: { supported: false } }, limit: { context: 10_000 } });
+  expect(created.header).toContain(source.id);
+  expect(createAnonRouterModel(row())).toBeUndefined();
+  expect(createAnonRouterModel(row({ ...source, id: "deepseek/unknown-checkpoint" }))).toBeUndefined();
+  expect(createAnonRouterModel(row({ ...source, id: "deepseek/DeepSeek-V3" }))).toBeUndefined();
+  expect(createAnonRouterModel(row({ ...source, id: "~deepseek/latest" }))).toBeUndefined();
+  expect(createAnonRouterModel(row({ ...source, id: "anonrouter/cheap" }))).toBeUndefined();
+  expect(createAnonRouterModel(row({ ...source, capabilities: capabilities(true, ["low"]) }))).toBeUndefined();
+});
+
+test("automatic reasoners must agree with the existing first-party control surface", () => {
+  const source = row({ id: "openai/gpt-6.2-sol", capabilities: capabilities(true, ["low", "high"]) });
+  expect(createAnonRouterModel(source)!.v2).toMatchObject({ base_model: source.id,
+    capabilities: { reasoning: { supported: true, effort: ["low", "high"] } } });
+  expect(createAnonRouterModel(row({ ...source, capabilities: capabilities(true, ["minimal"]) }))).toBeUndefined();
+  expect(createAnonRouterModel(row({ ...source, capabilities: capabilities(true) }))).toBeUndefined();
+  const e2ee = { callable: true, privacy_class: "e2ee", context_window: 1000, max_output_tokens: 100,
+    pricing: source.pricing, capabilities: source.capabilities };
+  expect(createAnonRouterModel(row({ ...source, provider_routes: [e2ee] }))).toBeUndefined();
+});
+
+test("new authenticated canonical entries are created once; public unknowns do not open issues", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "models-dev-anonrouter-create-"));
+  const repo = path.join(import.meta.dirname, "../../..");
+  const modelsDir = path.join(root, "providers/anonrouter/models");
+  try {
+    await mkdir(modelsDir, { recursive: true });
+    await mkdir(path.join(root, "models/deepseek"), { recursive: true });
+    await copyFile(path.join(repo, "models/deepseek/deepseek-v3.toml"), path.join(root, "models/deepseek/deepseek-v3.toml"));
+    await copyFile(path.join(repo, "providers/anonrouter/provider.toml"), path.join(root, "providers/anonrouter/provider.toml"));
+    const provider = { ...anonrouter, modelsDir,
+      fetchModels: async () => authenticated([row({ capabilities: capabilities(false) })]) };
+    expect(await syncProvider(provider, { dir: root, openIssues: false })).toMatchObject({ created: 1, updated: 0, deleted: 0 });
+    expect(await syncProvider(provider, { dir: root, openIssues: false })).toMatchObject({ created: 0, updated: 0, deleted: 0 });
+    const unknown = parseAnonRouterModels({ source: "public", payload: {
+      models: [{ id: "unknown/model", callable: true }], stale: true,
+    } })[0]!;
+    expect(anonrouter.missingModelID(unknown)).toBeUndefined();
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
 test("empty, duplicate, unsafe and malformed catalogs fail before writes", () => {
   expect(() => parseAnonRouterModels(authenticated([]))).toThrow("empty catalog");
   expect(() => parseAnonRouterModels(authenticated([row(), row()]))).toThrow("duplicate model IDs");
@@ -88,15 +141,12 @@ test("public discovery filters non-callable entries and includes the separate ro
   expect(() => parseAnonRouterModels({ ...source, payload: { models: [{ id: "x", callable: true }], routers: [{ id: "x" }] } })).toThrow("duplicate");
 });
 
-test("Hy4 Uncensored stays excluded from both inventories pending lifecycle confirmation", () => {
-  const excluded = row({ id: "tencent/hy4-uncensored" });
-  expect(parseAnonRouterModels(authenticated([row(), excluded])).map((model) => model.id)).toEqual([row().id]);
-  expect(() => parseAnonRouterModels(authenticated([excluded]))).toThrow("no callable models");
-  const publicCatalog = (ids: string[]) => ({ source: "public", payload: {
-    models: ids.map((id) => ({ id, callable: true })), routers: [],
-  } });
-  expect(parseAnonRouterModels(publicCatalog([row().id, excluded.id])).map((model) => model.id)).toEqual([row().id]);
-  expect(() => parseAnonRouterModels(publicCatalog([excluded.id]))).toThrow("no callable models");
+test("currently listed models are not hidden by a historical lifecycle exclusion", () => {
+  const restored = row({ id: "tencent/hy4-uncensored" });
+  expect(parseAnonRouterModels(authenticated([restored])).map((model) => model.id)).toEqual([restored.id]);
+  expect(parseAnonRouterModels({ source: "public", payload: {
+    models: [{ id: restored.id, callable: true }], routers: [],
+  } }).map((model) => model.id)).toEqual([restored.id]);
 });
 
 test("public preferred-route prices and reasoning never replace the authored API definition", () => {

@@ -1,0 +1,46 @@
+# Catalog: https://api.anonrouter.ai/v1/models, id=z-ai/glm-5.3-flash-uncensored (2026-12-01).
+# Source fields: provider_routes[].capabilities.reasoning and callable plaintext routes.
+# Catalog route controls: openscale: supported=true; efforts=low|high|max; can_disable=false; refuseless: supported=true; efforts=none; can_disable=false; arnict: supported=true; efforts=low|medium|high; can_disable=false; venice: supported=true; efforts=low|high|max; can_disable=false; silk: supported=true; efforts=low|medium|high; can_disable=false
+# Reasoning effort is a preference; provider.require_parameters=true requires a capable route.
+# Disabling reasoning is strict. https://docs.anonrouter.ai/reasoning.
+# Prices and reviewed limits describe the default callable plaintext route; explicit routing can differ.
+# Chat input is text/image_url (PNG/JPEG/WebP/GIF); tools are functions. https://docs.anonrouter.ai/compatibility.
+# Effort wire: reasoning_effort=low|high|max.
+# Native control reference: https://github.com/anomalyco/models.dev/blob/dc581adb5/providers/zhipuai/models/glm-5.3-flash.toml.
+# Host-specific routed fine-tune alias, not the unmodified parent checkpoint.
+# Constituent routes do not publish one common, versioned downloadable artifact for this AnonRouter ID.
+# open_weights=false describes this unpinned alias; constituent models may have public weights.
+# Identity source: per-model provider_routes above and https://docs.anonrouter.ai/models.
+# Metadata: https://github.com/anomalyco/models.dev/blob/dev/providers/venice/models/glm-5-3-flash-uncensored.toml.
+# Live 2026-12-01: strict low/high requests both completed; this tests the control contract, not statistical depth.
+schema = 2
+name = "GLM 5.3 Flash Uncensored"
+description = "GLM vision model for visual reasoning, documents, and multimodal agents"
+family = "anonrouter-glm-flash-uncensored"
+open_weights = false
+release_date = "2026-11-13"
+last_updated = "2026-11-16"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 1_048_576
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.132
+
+[cost.text.output]
+price = 0.55

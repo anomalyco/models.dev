@@ -1,3 +1,5 @@
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import path from "node:path";
 import { z } from "zod";
 
 import { AuthoredModelV2, type CostWhenV2 } from "../../schema-v2.js";
@@ -6,8 +8,6 @@ import { modelMetadata } from "./openrouter.js";
 
 const API_ENDPOINT = "https://api.anonrouter.ai/v1/models";
 const PUBLIC_ENDPOINT = "https://control.anonrouter.ai/v1/catalog/models";
-// Intentionally unlisted pending upstream lifecycle confirmation.
-const EXCLUDED_MODEL_IDS = new Set(["tencent/hy4-uncensored"]);
 const Price = z.number().finite().nonnegative().nullable();
 const ModelID = z.string().min(1).refine(
   (id) => /^[A-Za-z0-9~][A-Za-z0-9_.:~/-]*$/.test(id)
@@ -34,6 +34,18 @@ const Pricing = z.object({
   const active = (pricing.long_context_tiers ?? []).filter((tier) => tier.in_effect);
   return new Set(active.map((tier) => tier.above_input_tokens)).size === active.length;
 }, "AnonRouter returned duplicate active context thresholds");
+
+const Effort = z.enum(["none", "minimal", "low", "medium", "high", "xhigh", "max", "default"]);
+const SourceCapabilities = z.object({
+  tools: z.boolean(),
+  vision: z.boolean(),
+  reasoning: z.object({
+    supported: z.boolean(),
+    effort_configurable: z.boolean(),
+    supported_efforts: z.array(Effort),
+    can_disable: z.boolean(),
+  }).passthrough(),
+}).passthrough();
 
 export const AnonRouterModel = z.object({
   id: ModelID,
@@ -78,8 +90,8 @@ export const anonrouter = {
   id: "anonrouter",
   name: "AnonRouter",
   modelsDir: "providers/anonrouter/models",
-  skipCreates: true,
-  trackMissingModels: false,
+  trackMissingModels: true,
+  inheritPredecessorCapabilities: false,
   deleteMissing: false,
   fetchModels: fetchAnonRouterModels,
   parseModels: parseAnonRouterModels,
@@ -87,7 +99,8 @@ export const anonrouter = {
     return model.id;
   },
   missingModelID(model) {
-    return model.id;
+    // The public fallback can be stale and cannot establish identity or prices.
+    return model.source === "authenticated" ? model.id : undefined;
   },
   sourceNotices(models) {
     if (models[0]?.source !== "public") return [];
@@ -108,7 +121,10 @@ export const anonrouter = {
   },
   translateModel(model, context) {
     const current = context.v2?.(model.id);
-    if (current === undefined) return undefined;
+    if (current === undefined) {
+      if (model.source !== "authenticated") return undefined;
+      return createAnonRouterModel(model.row, context.catalogRoot);
+    }
     if (model.source === "authenticated" && model.id.startsWith("~")) {
       const target = model.row.canonical_slug;
       const reviewedTarget = target === undefined ? undefined : context.v2?.(target);
@@ -129,6 +145,83 @@ export const anonrouter = {
     };
   },
 } satisfies SyncProvider<AnonRouterSourceModel>;
+
+/** Only exact canonical IDs (and explicit lab-prefix aliases) may create files. */
+export function createAnonRouterModel(model: AuthenticatedModel, catalogRoot = ".") {
+  if (model.model_type !== "text" || model.id.startsWith("~") || model.id.startsWith("anonrouter/")) return undefined;
+  const [lab, ...parts] = model.id.split("/");
+  const canonicalLab = ({ "mistralai": "mistral", "z-ai": "zhipuai", "x-ai": "xai",
+    "qwen": "alibaba", "thinking-machines": "thinkingmachines" } as Record<string, string>)[lab!] ?? lab!;
+  const baseID = `${canonicalLab}/${parts.join("/")}`;
+  const file = path.join(catalogRoot, "models", `${baseID}.toml`);
+  if (parts.length === 0 || !exactFile(path.join(catalogRoot, "models"), [canonicalLab, ...parts.slice(0, -1), `${parts.at(-1)}.toml`])) return undefined;
+  const base = Bun.TOML.parse(readFileSync(file, "utf8")) as {
+    type?: string; capabilities: { reasoning: { supported: boolean }; tools: { supported: boolean } };
+    modalities: { input: string[]; output: string[] };
+  };
+  if (base.type !== undefined && base.type !== "chat") return undefined;
+  const routes = model.provider_routes?.filter((route) => route.callable && route.privacy_class !== "e2ee");
+  if (routes?.length === 0) return undefined;
+  const records = (routes ?? [model]).map((route) => SourceCapabilities.safeParse(route.capabilities));
+  if (records.some((record) => !record.success)) return undefined;
+  const caps = records.flatMap((record) => record.success ? [record.data] : []);
+  const supported = caps.some((cap) => cap.reasoning.supported);
+  // Conflicting lab/host support claims need authored evidence, not an automatic override.
+  if (supported !== base.capabilities.reasoning.supported) return undefined;
+  const reasoning: Record<string, unknown> = { supported };
+  if (supported) {
+    const nativeFile = path.join(catalogRoot, "providers", canonicalLab, "models", `${parts.join("/")}.toml`);
+    if (!existsSync(nativeFile)) return undefined;
+    const native = (Bun.TOML.parse(readFileSync(nativeFile, "utf8")) as {
+      capabilities?: { reasoning?: { supported?: boolean; effort?: string[]; toggle?: boolean; budget?: unknown } };
+    }).capabilities?.reasoning;
+    if (native?.supported !== true || native.budget !== undefined) return undefined;
+    const efforts = [...new Set(caps.flatMap((cap) => cap.reasoning.supported && cap.reasoning.effort_configurable
+      ? cap.reasoning.supported_efforts.filter((effort) => effort !== "none") : []))];
+    const off = caps.some((cap) => cap.reasoning.supported && cap.reasoning.can_disable);
+    if (efforts.some((effort) => !native.effort?.includes(effort))) return undefined;
+    if (off && native.toggle !== true && !native.effort?.includes("none")) return undefined;
+    if (efforts.length > 0) reasoning.effort = Effort.options.filter((effort) => efforts.includes(effort) || (off && effort === "none"));
+    else if (native.effort?.length || (native.toggle && !off)) return undefined;
+    else if (off) reasoning.toggle = true;
+  }
+  const tools = caps.some((cap) => cap.tools);
+  const vision = caps.some((cap) => cap.vision);
+  const modalities = { input: base.modalities.input.filter((mime) => mime === "text"
+    || (vision && ["image/png", "image/jpeg", "image/webp", "image/gif"].includes(mime))), output: ["text"] };
+  if (!modalities.input.includes("text") || !base.modalities.output.includes("text")) return undefined;
+  const doc: Record<string, unknown> = {
+    schema: 2, base_model: baseID,
+    capabilities: { reasoning, ...(tools !== base.capabilities.tools.supported ? { tools: { supported: tools } } : {}) },
+    api: { "chat-completions": supported ? { compatibility: { reasoning_field: "reasoning_content" } } : {} },
+    ...(!sameModalities(modalities, base.modalities) ? { modalities } : {}),
+  };
+  return {
+    id: model.id,
+    v2: updateAnonRouterModel(model, doc),
+    header: `# Catalog: https://api.anonrouter.ai/v1/models, id=${model.id}.\n`
+      + `# Exact canonical identity: ${baseID}; controls checked against its first-party provider entry.\n`
+      + "# Effort is a preference; provider.require_parameters=true requires support. Disabling is strict.\n"
+      + "# https://docs.anonrouter.ai/reasoning; https://docs.anonrouter.ai/compatibility.\n"
+      + (reasoning.toggle ? "# Toggle wire: reasoning_effort=none (off), omit it for the native thinking default.\n" : ""),
+  };
+}
+
+function sameModalities(left: { input: string[]; output: string[] }, right: { input: string[]; output: string[] }) {
+  return ["input", "output"].every((key) => {
+    const side = key as "input" | "output";
+    return left[side].length === right[side].length && left[side].every((mime) => right[side].includes(mime));
+  });
+}
+
+function exactFile(root: string, parts: string[]) {
+  let current = root;
+  for (const part of parts) {
+    if (!existsSync(current) || !readdirSync(current).includes(part)) return false;
+    current = path.join(current, part);
+  }
+  return true;
+}
 
 export async function fetchAnonRouterModels(fetcher: typeof fetch = fetch, apiKey = process.env.ANONROUTER_API_KEY) {
   const authenticated = Boolean(apiKey?.trim());
@@ -152,7 +245,6 @@ export function parseAnonRouterModels(raw: unknown): AnonRouterSourceModel[] {
       .map((row) => ({ id: row.id, source: "public", stale: catalog.stale === true }));
   }
   assertUniqueIDs(rows);
-  rows = rows.filter((model) => !EXCLUDED_MODEL_IDS.has(model.id));
   if (rows.length === 0) throw new Error("AnonRouter returned no callable models");
   return rows;
 }

@@ -1,0 +1,24 @@
+# Catalog: https://api.anonrouter.ai/v1/models, id=~qwen/qwen-coder-latest (2026-12-01).
+# Source fields: provider_routes[].capabilities.reasoning and callable plaintext routes.
+# Catalog route controls: deepinfra: supported=false; efforts=none; can_disable=false; venice: supported=false; efforts=none; can_disable=false; surplusintelligence: supported=false; efforts=none; can_disable=false
+# Reasoning effort is a preference; provider.require_parameters=true requires a capable route.
+# Disabling reasoning is strict. https://docs.anonrouter.ai/reasoning.
+# Prices and reviewed limits describe the default callable plaintext route; explicit routing can differ.
+# Chat input is text/image_url (PNG/JPEG/WebP/GIF); tools are functions. https://docs.anonrouter.ai/compatibility.
+schema = 2
+base_model = "alibaba/qwen3-coder-480b-a35b-instruct"
+name = "Qwen Coder Latest"
+
+[capabilities]
+reasoning = { supported = false }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.35
+
+[cost.text.output]
+price = 1.15
+
+[metadata]
+anonrouter = { alias_target = "qwen/qwen-3-coder-480b-turbo", alias_revision = 1 }
