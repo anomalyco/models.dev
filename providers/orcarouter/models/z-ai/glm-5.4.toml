@@ -3,9 +3,14 @@
 # Reasoning: the catalog has no `reasoning` object for this model; its description says thinking is always on
 #   (thinking disabled fails the request) and reasoning_effort takes low / high / max (default max), as on the lab
 #   (https://docs.z.ai/guides/llm/glm-5.4) and this host's z-ai/glm-5.3 entry.
-# Modalities: inherited from the lab, as on this host's z-ai/glm-5.3-flash (the catalog lists text, image and video in).
+# Modalities: the catalog lists input_modalities text, image and video (no file/PDF), so input is text plus the lab's
+#   image (jpeg, png) and video (mp4, mkv, mov) MIME types, without the lab's application/pdf.
 schema = 2
 base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "video/mp4", "video/x-matroska", "video/quicktime"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
