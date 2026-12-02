@@ -6,7 +6,13 @@
 # OpenAI hosted tools (tool search among them) are dropped, and mid-conversation tool or effort updates are not
 # guaranteed, so those flags are left out.
 # Chat Completions is also served.
-# Prompt caching is automatic (OpenAI's own), and cache writes are billed at the listed write price (30-minute TTL).
+# Prompt caching is OpenAI's own: automatic caching, and prompt_cache_retention / cache breakpoints in the Responses body
+# are forwarded unchanged. Cache writes are billed as the upstream reports them: the 30-minute TTL at the 30m price,
+# the 12-hour TTL (cache_write_tokens_details.ttl_12h_tokens, or prompt_cache_retention) at the 12h price.
+# Custom tools (free-form text, lark and regex grammars) are forwarded unchanged on both APIs: the gateway keeps
+# function and custom tools and drops only OpenAI hosted tools; on Chat Completions a GPT-6.x request with tools is
+# sent to the upstream's Responses API with each custom tool and its format as given. Checked in the RouteAPI gateway
+# source (2026-12-03), not by a live probe through RouteAPI.
 # Effort: reasoning.effort / reasoning_effort = low|medium|high|xhigh|max (forwarded unchanged)
 schema = 2
 base_model = "openai/gpt-6-astra"
@@ -14,7 +20,8 @@ base_model = "openai/gpt-6-astra"
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = true
-cache = { implicit = true }
+tools = { supported = true, freeform = ["text", "lark", "regex"] }
+cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["30m", "12h"], max_breakpoints = 4, min_tokens = 1_024 } }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
@@ -23,12 +30,12 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 
 [cost.text.input]
 price = 16.457
-cache = { read = 1.6457, write = 20.5712 }
+cache = { read = 1.6457, write = { "30m" = 20.5712, "12h" = 41.1424 } }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 272_000 } }
 price = 32.9139
-cache = { read = 3.2914, write = 41.1424 }
+cache = { read = 3.2914, write = { "30m" = 41.1424, "12h" = 82.2848 } }
 
 [cost.text.output]
 price = 82.2848

@@ -7,6 +7,9 @@
 # guaranteed, so those flags are left out.
 # Chat Completions is also served.
 # Prompt caching is automatic (OpenAI's own); this model bills no cache writes.
+# Custom tools (free-form text, lark and regex grammars) are forwarded unchanged on both APIs: the gateway keeps
+# function and custom tools and drops only OpenAI hosted tools; on Chat Completions the request goes to OpenAI's
+# Chat Completions as is. Checked in the RouteAPI gateway source (2026-12-03), not by a live probe through RouteAPI.
 # Effort: reasoning.effort / reasoning_effort = none|low|medium|high|xhigh (forwarded unchanged)
 schema = 2
 base_model = "openai/gpt-5.5"
@@ -14,6 +17,7 @@ base_model = "openai/gpt-5.5"
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
 structured_output = true
+tools = { supported = true, freeform = ["text", "lark", "regex"] }
 cache = { implicit = true }
 
 [api.responses]
