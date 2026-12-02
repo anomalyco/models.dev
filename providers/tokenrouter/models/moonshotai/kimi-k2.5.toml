@@ -2,12 +2,16 @@
 #   input = model_ratio x 2; output and cache scale off input
 # Toggle: thinking.type = enabled|disabled
 # Reasoning controls: copied from providers/openrouter/models/moonshotai/kimi-k2.5.toml; not probed on this host.
+# Reasoning field: reasoning (live chat-completions response on this host, 2026-12-02).
 schema = 2
 v2_only = true
 base_model = "moonshotai/kimi-k2.5"
 
 [capabilities]
 reasoning = { supported = true, toggle = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning" }
 
 [cost.text.input]
 price = 0.6

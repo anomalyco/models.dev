@@ -3,6 +3,7 @@
 # Toggle: enable_thinking = true|false
 # Budget: thinking_budget (integer reasoning tokens)
 # Reasoning controls: copied from providers/alibaba/models/qwen3.5-122b-a10b.toml; not probed on this host.
+# Reasoning field: reasoning (live chat-completions response on this host, 2026-12-02).
 schema = 2
 v2_only = true
 base_model = "alibaba/qwen3.5-122b-a10b"
@@ -10,6 +11,9 @@ base_model = "alibaba/qwen3.5-122b-a10b"
 [capabilities]
 reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true, budget = {  } }
 structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning" }
 
 [cost.text.input]
 price = 0.26

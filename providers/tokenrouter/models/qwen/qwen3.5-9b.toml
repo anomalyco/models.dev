@@ -2,12 +2,16 @@
 #   input = model_ratio x 2; output and cache scale off input
 # Toggle: enable_thinking = true|false
 # Reasoning controls: copied from providers/openrouter/models/qwen/qwen3.5-9b.toml; not probed on this host.
+# Reasoning field: reasoning (live chat-completions response on this host, 2026-12-02).
 schema = 2
 v2_only = true
 base_model = "alibaba/qwen3.5-9b"
 
 [capabilities]
 reasoning = { supported = true, toggle = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning" }
 
 [cost.text.input]
 price = 0.1
