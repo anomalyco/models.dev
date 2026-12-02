@@ -1,7 +1,10 @@
-# Prices: GET https://api.offrec.ai/v1/llm/pricing, read 2026-11-30 (micro-USD per 1M / 1e6).
+# Prices: GET https://api.offrec.ai/v1/llm/pricing, read 2026-12-02 (micro-USD per 1M / 1e6).
 # Cache: https://docs.offrec.ai/compliant-llm, "Prompt caching on Claude and Gemini".
-# offrec caches repeated prefixes itself; callers send no cache_control, so `implicit`.
-#   Google caches with no write premium, so only a read price.
+#   Opt-in per call: `"prompt_cache": true` puts the leading system messages and tools in a cache
+#   of the caller's own for 5 minutes from its creation; a prefix under 4,096 tokens is not cached.
+#   A call that doesn't ask is not cached (`opt_in: true` in /v1/llm/pricing; Google's own cache is
+#   switched off for the project that serves Gemini), so `explicit` only. The write is billed as
+#   one price: input + hit + 5 minutes of Google's storage (`cache_write_micro_usd_per_1m`).
 # Reasoning: on, no caller control. offrec's Gemini request carries only model, messages,
 #   max_tokens, temperature, tools and tool_choice; reasoning_effort, top_p and top_k are not
 #   sent (offrec's backend). No `reasoning_levels` in /v1/llm/pricing for this model.
@@ -16,13 +19,13 @@ output = ["text"]
 
 [capabilities]
 reasoning = { supported = true }
-cache = { implicit = true }
+cache = { explicit = { ttl = ["5m"], min_tokens = 4_096 } }
 top_p = false
 top_k = false
 
 [cost.text.input]
 price = 0.3
-cache = { read = 0.03 }
+cache = { read = 0.03, write = 0.413334 }
 
 [cost.text.output]
 price = 2.5

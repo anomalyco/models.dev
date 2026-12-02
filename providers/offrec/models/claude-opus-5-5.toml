@@ -1,6 +1,9 @@
-# Prices: GET https://api.offrec.ai/v1/llm/pricing, read 2026-11-30 (micro-USD per 1M / 1e6).
+# Prices: GET https://api.offrec.ai/v1/llm/pricing, read 2026-12-02 (micro-USD per 1M / 1e6).
 # Cache: https://docs.offrec.ai/compliant-llm, "Prompt caching on Claude and Gemini".
-# offrec caches repeated prefixes itself; callers send no cache_control, so `implicit`.
+#   Opt-in per call: `"prompt_cache": true`, or Anthropic `cache_control` marks (ephemeral, 5m only,
+#   at most 4, on system, user or assistant content parts). A call that asks for neither is not
+#   cached (`opt_in: true` in /v1/llm/pricing), so `explicit`. The 5 minutes restart on every hit.
+#   Minimum: 512 tokens on the 5.5 family (offrec's docs).
 # Effort: reasoning_effort = low|medium|high|xhigh|max (or Anthropic's output_config.effort);
 #   default medium. https://docs.offrec.ai/compliant-llm, "Effort and thinking on Claude"
 #   and `reasoning_levels` in /v1/llm/pricing. Thinking is always on: no `none`, no toggle.
@@ -9,7 +12,7 @@ base_model = "anthropic/claude-opus-5-5"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
-cache = { implicit = true }
+cache = { explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["system", "messages"], min_tokens = 512 } }
 
 [cost.text.input]
 price = 4
