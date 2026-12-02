@@ -4,7 +4,6 @@
 # Cache: our API caches prompts itself, and a caller sends no cache markers.
 # Reasoning: reasoning_effort is the only reasoning control this endpoint takes, and it accepts exactly the efforts GET /models lists for this model (none alone is no caller control); by default any other effort is refused with a 400, and a thinking field or a reasoning budget always is.
 # Custom tools: refused, this endpoint takes function tools only, and a request that offers a custom (freeform) tool is a 400.
-# From 2026-12-01 every price is multiplied by 2, as GET /models publishes.
 schema = 2
 base_model = "google/gemini-4-argon"
 
@@ -18,12 +17,8 @@ structured_output = true
 cache = { implicit = true }
 
 [cost.text.input]
-price = 2
-cache = { read = 0.1 }
+price = 4
+cache = { read = 0.2 }
 
 [cost.text.output]
-price = 10
-
-[[cost.multipliers]]
-when = { date = { gte = "2026-12-01" } }
-factor = 2
+price = 20
