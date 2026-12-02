@@ -5,12 +5,14 @@
 # Disabling reasoning is strict. https://docs.anonrouter.ai/reasoning.
 # Prices and reviewed limits describe the default callable plaintext route; explicit routing can differ.
 # Chat input is text/image_url (PNG/JPEG/WebP/GIF); tools are functions. https://docs.anonrouter.ai/compatibility.
-# Effort wire: reasoning_effort=low|medium|high.
+# R1-0528 is always-on; this route has no checkpoint-specific effort mapping.
+# Baseline: providers/deepinfra/models/deepseek-ai/DeepSeek-R1-0528.toml.
+# Generic catalog effort strings are not evidence of caller control for this checkpoint.
 schema = 2
 base_model = "deepseek/deepseek-r1-0528"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high"] }
+reasoning = { supported = true }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

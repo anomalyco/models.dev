@@ -2,7 +2,7 @@
 # https://github.com/QwenLM/Qwen3-VL (News, 2025.10.4).
 # Context from text_config.max_position_embeddings; output cap is host-specific.
 schema = 2
-family = "qwen"
+family = "qwen-vl"
 open_weights = true
 name = "Qwen3 VL 30B A3B Thinking"
 description = "Open vision-language mixture-of-experts model with explicit reasoning for image and video tasks"

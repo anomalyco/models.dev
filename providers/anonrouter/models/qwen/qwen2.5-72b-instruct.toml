@@ -8,9 +8,6 @@
 schema = 2
 base_model = "alibaba/qwen2.5-72b-instruct"
 
-[capabilities]
-reasoning = { supported = false }
-
 [limit]
 context = 32_768
 

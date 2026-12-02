@@ -3,6 +3,7 @@
 # Shared model metadata extracted from providers/openrouter/models/aion-labs/aion-3.5-mini.toml.
 # API controls, cache and prices are defined by each host.
 schema = 2
+family = "aion-mini"
 name = "Aion 3.5 Mini"
 description = "Efficient model for low-latency assistance, extraction, and routine automation"
 open_weights = false

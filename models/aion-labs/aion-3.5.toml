@@ -3,6 +3,7 @@
 # Shared model metadata extracted from providers/openrouter/models/aion-labs/aion-3.5.toml.
 # API controls, cache and prices are defined by each host.
 schema = 2
+family = "aion"
 name = "Aion 3.5"
 description = "Reasoning model for deliberate analysis, multi-step problem solving, and tool use"
 open_weights = false
