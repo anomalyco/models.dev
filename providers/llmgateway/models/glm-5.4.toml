@@ -1,0 +1,14 @@
+# Capabilities the catalog doesn't state (capabilities.structured_output) come from glm-5.3, this host's previous model in the family.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+
+[cost.text.input]
+price = 1.4
+cache = { read = 0.26 }
+
+[cost.text.output]
+price = 4.4
