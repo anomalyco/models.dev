@@ -2,7 +2,10 @@
 # official USD list price x Bank of Russia USD rate of the day x 1.645695 (x1.5 markup, x1.035 conversion, x1.06 tax),
 # per the public offer section 5.2 (https://app.routeapi.ru/offer). USD prices here = list price x 1.645695.
 # A prompt over 272,000 tokens (cached tokens included) is billed entirely at the higher tier, as at OpenAI.
-# Responses API (POST https://api.routeapi.ru/v1/responses) is a passthrough to OpenAI; Chat Completions is also served.
+# Responses API (POST https://api.routeapi.ru/v1/responses) forwards the request body to OpenAI (structured outputs included);
+# OpenAI hosted tools (tool search among them) are dropped, and mid-conversation tool or effort updates are not
+# guaranteed, so those flags are left out.
+# Chat Completions is also served.
 # Prompt caching is automatic (OpenAI's own), and cache writes are billed at the listed write price (30-minute TTL).
 # Effort: reasoning.effort / reasoning_effort = low|medium|high|xhigh|max (forwarded unchanged)
 schema = 2
@@ -10,6 +13,7 @@ base_model = "openai/gpt-6-astra"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
 cache = { implicit = true }
 
 [api.responses]
