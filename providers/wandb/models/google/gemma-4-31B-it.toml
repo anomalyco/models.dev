@@ -5,7 +5,7 @@ name = "Gemma 4 31B"
 description = "Gemma 4 31B Dense is designed for advanced reasoning, agentic workflows, and longer context and is natively trained on 140+ languages."
 
 [modalities]
-input = ["text", "image", "video"]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "video"]
 output = ["text"]
 
 [capabilities]

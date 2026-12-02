@@ -114,7 +114,7 @@ import { buildKiloModel, kilo } from "../src/sync/providers/kilo.js";
 import { formatModelV2, patchModelV2, sameV1Model } from "../src/model-file-v2.js";
 import { modelV2ToV1 } from "../src/translate.js";
 import { generate } from "../src/generate.js";
-import { buildWandbModel, mergeReasoningOptions, type WandbModel } from "../src/sync/providers/wandb.js";
+import { buildWandbModel, labMimeModalities, mergeReasoningOptions, type WandbModel } from "../src/sync/providers/wandb.js";
 import { buildChutesModel } from "../src/sync/providers/chutes.js";
 import { buildXAIModel, xai } from "../src/sync/providers/xai.js";
 
@@ -4425,6 +4425,15 @@ test("W&B takes on/off from the endpoint and effort from the authored file", () 
   expect(mergeReasoningOptions([{ type: "toggle" }], [{ type: "toggle" }])).toEqual([{ type: "toggle" }]);
   expect(mergeReasoningOptions([], [{ type: "budget_tokens" }])).toEqual([]);
   expect(mergeReasoningOptions([], undefined)).toEqual([]);
+});
+
+test("W&B modality kinds take the lab's MIME types of that kind, else the generic kind", () => {
+  const lab = { input: ["text", "image/jpeg", "image/png", "video/mp4", "application/pdf"], output: ["text"] };
+  expect(labMimeModalities({ input: ["text", "image", "video", "audio"] }, lab)).toEqual({
+    "modalities.input": ["text", "image/jpeg", "image/png", "video/mp4", "audio"],
+  });
+  expect(labMimeModalities({ input: ["text", "image"] }, {})).toEqual({ "modalities.input": ["text", "image"] });
+  expect(labMimeModalities(undefined, lab)).toBeUndefined();
 });
 
 test("base_model files from W&B, Hyper and Chutes leave model facts to the lab", () => {
