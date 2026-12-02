@@ -561,6 +561,8 @@ export type ModelFamily =
   | "step-free"
   | "step-tts"
   | "step-vision"
+  | "subq-savant"
+  | "subq-snap"
   | "tako"
   | "text-embedding"
   | "text2vec"
