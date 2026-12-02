@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 
+import type { ExistingModel } from "../src/sync/index.js";
 import { exactInputTypes } from "../src/sync/mime.js";
 import { friendli, FriendliModel } from "../src/sync/providers/friendli.js";
 
@@ -70,7 +71,7 @@ test("keeps a hand-authored effort the catalog doesn't list, next to the catalog
   const created = friendli.translateModel(glm, { existing: () => undefined, authored: () => undefined });
   expect(created?.model.reasoning_options).toEqual([{ type: "budget_tokens" }]);
 
-  const existing = {
+  const existing: ExistingModel = {
     base_model: "zhipuai/glm-5.4",
     reasoning_options: [{ type: "effort", values: ["low", "high", "max"] }, { type: "budget_tokens" }],
   };
