@@ -10,12 +10,12 @@ sdk = { opencodeai = "none" }
 
 [cost.image.input]
 unit = "image"
-price = 0.008
+price = 0.0064
 
 [cost.image.output]
 unit = "image"
-price = 0.035
+price = 0.028
 
 [[cost.image.output.overrides]]
 when = { resolution = { equals = "1k" } }
-price = 0.02
+price = 0.016
