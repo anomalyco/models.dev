@@ -1,8 +1,10 @@
 # Pricing (USD/MTok): https://tokenrouter-backend-api.tokenrouter.com/backend-api/api/pricing, accessed 2026-12-01
 #   input = model_ratio x 2; output and cache scale off input
-# Toggle: enable_thinking = true|false
-# Budget: thinking_budget (integer reasoning tokens)
-# Reasoning controls: copied from providers/alibaba/models/qwen3.5-35b-a3b.toml; not probed on this host.
+# Toggle: reasoning.enabled = true|false; enable_thinking is ignored (probed 2026-12-02 on qwen3.5-9b and
+#   qwen3.5-122b-a10b: false gave 0 reasoning tokens, enable_thinking = false still reasoned).
+# Budget: reasoning.max_tokens; 50 capped reasoning at 50 tokens on qwen3.5-122b-a10b, and thinking_budget
+#   was ignored (probed 2026-12-02).
+# Reasoning controls: shape copied from providers/alibaba/models/qwen3.5-35b-a3b.toml; wire fields probed on this host as above.
 # Reasoning field unset: this model returns message.reasoning (live chat-completions response on this host,
 #   2026-12-02). The v2 enum allows "reasoning", but validate also builds v1, whose interleaved.field takes only
 #   reasoning_content | reasoning_details, so the value fails CI even on a v2_only file (run on 3e726746).
