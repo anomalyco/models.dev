@@ -9,6 +9,7 @@ schema = 2
 v2_only = true
 type = "video"
 name = "LTX-2.3 Pro"
+family = "ltx"
 description = "Lightricks video model with synchronized audio, up to 4K, for text, image and audio to video and video retakes"
 open_weights = true
 release_date = "2026-03-05"

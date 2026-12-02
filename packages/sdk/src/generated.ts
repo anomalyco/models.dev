@@ -289,6 +289,7 @@ export type ModelFamily =
   | "llava"
   | "longcat"
   | "longcat-free"
+  | "ltx"
   | "lucid"
   | "lunaris"
   | "lyria"

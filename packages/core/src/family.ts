@@ -737,6 +737,7 @@ export const ModelFamilyValues = [
   "liquid-decision",
   "llama-guard",
   "llama-prompt-guard",
+  "ltx",
   "lunaris",
   "macaron-tall",
   "macaron-venti",
