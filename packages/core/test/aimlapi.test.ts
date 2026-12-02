@@ -492,12 +492,13 @@ test("a scheduled row writes the regular price and the peak multiplier, whatever
       "price = 3.96",
       "",
     ].join("\n"));
-    const run = () => syncProvider({
+    const run = (scheduled = true) => syncProvider({
       ...aimlapi,
       modelsDir,
       async fetchModels() {
+        const row = catalogRow("deepseek/deepseek-v4-pro", "DeepSeek V4 Pro", scheduled ? peak() : regular(), ["none", "low", "high"]);
         // Fetched during the peak: the live units carry the peak prices.
-        return { data: [{ ...catalogRow("deepseek/deepseek-v4-pro", "DeepSeek V4 Pro", peak(), ["none", "low", "high"]), pricing: { units: units(peak()), schedule: deepseekSchedule(peak()) } }] };
+        return { data: [scheduled ? { ...row, pricing: { units: units(peak()), schedule: deepseekSchedule(peak()) } } : row] };
       },
     }, {});
 
@@ -509,10 +510,27 @@ test("a scheduled row writes the regular price and the peak multiplier, whatever
     expect(doc.cost.multipliers).toEqual([peakMultiplier(deepseekSchedule(peak()))]);
     expect(text).toContain("# Prices: the catalog's regular rate. Its pricing schedule charges 2x on weekdays 01:00-04:00 and 06:00-10:00 UTC, except Chinese public holidays");
     expect((await run()).files).toEqual([]);
+
+    // The schedule goes away: the peak multiplier and its header line go with
+    // it, and a multiplier that isn't time-of-day stays.
+    const flex = 'when = { service_tier = { equals = "flex" } }';
+    await writeFile(file, `${await readFile(file, "utf8")}\n[[cost.multipliers]]\n${flex}\nfactor = 0.5\n`);
+    await run(false);
+    const after = await readFile(file, "utf8");
+    expect((Bun.TOML.parse(after) as Record<string, any>).cost.multipliers).toEqual([
+      { when: { service_tier: { equals: "flex" } }, factor: 0.5 },
+    ]);
+    expect(after).not.toContain("# Prices:");
+    expect(after).not.toContain("utc_hours");
+    expect((await run(false)).files).toEqual([]);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
 });
+
+function regular() {
+  return { provided: 0.66, cached: 0.022, generated: 1.98 };
+}
 
 function peak() {
   return { provided: 1.32, cached: 0.044, generated: 3.96 };
