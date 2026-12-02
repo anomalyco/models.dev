@@ -12,8 +12,11 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = false, toggle = false }
+reasoning = { supported = false }
 tools = { supported = true, choice = ["auto", "none", "tool"] }
+temperature = true
+top_p = true
+top_k = true
 
 [limit]
 context = 32_768
