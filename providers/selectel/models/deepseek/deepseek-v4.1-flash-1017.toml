@@ -10,18 +10,13 @@ schema = 2
 v2_only = true
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 
-[modalities]
-input = ["text", "image"]
-output = ["text"]
-
 [capabilities]
-tools = { supported = true }
+cache = { implicit = true }
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 
 [limit]
 context = 1_048_576
-output = 384_000
 
 [cost.text.input]
 price = 0.032165
