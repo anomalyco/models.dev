@@ -4,6 +4,7 @@
 # Release date is the original Gradium voice service launch; default is a moving model alias.
 # Limits that the lab does not publish are left to each serving host.
 schema = 2
+family = "gradium-tts"
 v2_only = true
 type = "speech"
 name = "Gradium TTS"

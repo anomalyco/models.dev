@@ -4,6 +4,7 @@
 # The model creator is coyotte; Civitai version2808677 publishedAt records the April13 2026 release.
 # Limits that the lab does not publish are left to each serving host.
 schema = 2
+family = "lustify"
 v2_only = true
 type = "image"
 name = "Lustify v8 APEX"

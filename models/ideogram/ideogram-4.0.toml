@@ -4,6 +4,7 @@
 # Ideogram news and the model card record the June 3, 2026 release.
 # Limits that the lab does not publish are left to each serving host.
 schema = 2
+family = "ideogram"
 v2_only = true
 type = "image"
 name = "Ideogram 4.0"

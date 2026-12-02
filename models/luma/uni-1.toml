@@ -4,6 +4,7 @@
 # Luma records March 23, 2026 as the Uni-1 placement date, and May 11 for the Uni-1.1 update served under the same ID.
 # Limits that the lab does not publish are left to each serving host.
 schema = 2
+family = "luma-uni"
 v2_only = true
 type = "image"
 name = "Uni-1"

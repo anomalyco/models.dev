@@ -3,6 +3,7 @@
 # Model card News records the Instruct release on January 26, 2026.
 # Limits that the lab does not publish are left to each serving host.
 schema = 2
+family = "hunyuan-image"
 v2_only = true
 type = "image"
 name = "HunyuanImage 3.0 Instruct"

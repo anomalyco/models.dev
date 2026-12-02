@@ -3,6 +3,7 @@
 # Repository created 2024-10-22 (Hugging Face API createdAt).
 # Limits that the lab does not publish are left to each serving host.
 schema = 2
+family = "stable-diffusion"
 v2_only = true
 type = "image"
 name = "Stable Diffusion 3.5 Large"

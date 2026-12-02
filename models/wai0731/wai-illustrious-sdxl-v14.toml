@@ -4,6 +4,7 @@
 # AnonRouter links exactversion1761560; Civitai records v14.0 published on May8 2025.
 # Limits that the lab does not publish are left to each serving host.
 schema = 2
+family = "wai-illustrious"
 v2_only = true
 type = "image"
 name = "WAI Illustrious SDXL v14"

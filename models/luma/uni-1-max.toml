@@ -3,6 +3,7 @@
 # Luma records May 21, 2026 as the Uni-1 Max placement date.
 # Limits that the lab does not publish are left to each serving host.
 schema = 2
+family = "luma-uni"
 v2_only = true
 type = "image"
 name = "Uni-1 Max"

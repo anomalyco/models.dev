@@ -856,6 +856,13 @@ export const ModelFamilyValues = [
   "voyage-rerank",
   "voyage-rerank-lite",
   "weaver",
+  "chroma-hd",
+  "gradium-tts",
+  "hunyuan-image",
+  "luma-uni",
+  "lustify",
+  "wai-illustrious",
+  "wan-image",
   "wizardlm",
 ] as const;
 

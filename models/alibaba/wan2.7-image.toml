@@ -2,6 +2,7 @@
 # Shared model metadata extracted from providers/alibaba/models/wan2.7-image.toml.
 # API controls, cache and prices are defined by each host.
 schema = 2
+family = "wan-image"
 v2_only = true
 type = "image"
 name = "Wan2.7 Image"
