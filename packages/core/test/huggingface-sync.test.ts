@@ -192,6 +192,31 @@ test("a cache price stays only when its header names the provider the price now 
     .toMatchObject({ input: 9, cache_read: 0.1 });
 });
 
+test("the cache read price is the cheapest provider's, unless it's above its input price", () => {
+  expect(aggregateProviders(routerModel([
+    provider({ provider: "cheap", pricing: { input: 0.3, output: 2, input_cache_read: 0.03 } }),
+    provider({ provider: "fast", pricing: { input: 0.4, output: 3, input_cache_read: 0.01 } }),
+  ])).cost).toEqual({ input: 0.3, output: 2, cache_read: 0.03 });
+  expect(aggregateProviders(routerModel([provider({ pricing: { input: 0.07, output: 1.3, input_cache_read: 0.13 } })])).cost)
+    .toEqual({ input: 0.07, output: 1.3 });
+  expect(aggregateProviders(routerModel([provider({ pricing: { input: 0.3, output: 2, input_cache_read: null } })])).cost)
+    .toEqual({ input: 0.3, output: 2 });
+});
+
+test("the router's cache read price replaces the file's cache prices and its header line", () => {
+  const existing = { base_model: "alibaba/qwen3.5-122b-a10b", cost: { input: 9, output: 9, cache_read: 0.1, cache_write: 1 }, limit: { context: 262_144 } } as ExistingModel;
+  const translated = huggingface.translateModel(routerModel([provider({ provider: "fast", pricing: { input: 0.3, output: 2, input_cache_read: 0.06 } })]), {
+    existing: () => existing,
+    authored: () => existing,
+    header: () => "# Cache read: cheap's rate.\n# Lab identity: x\n",
+  });
+  expect(translated).not.toHaveProperty("notices");
+  expect(translated).toMatchObject({ header: `# Lab identity: x\n${SYNCED}\n` });
+  const cost = (translated as { model?: { cost?: { cache_read?: number; cache_write?: number } } } | undefined)?.model?.cost;
+  expect(cost).toMatchObject({ input: 0.3, output: 2, cache_read: 0.06 });
+  expect(cost?.cache_write).toBeUndefined();
+});
+
 test("a dropped cache price is reported and its header line removed", () => {
   const existing = { base_model: "alibaba/qwen3.5-122b-a10b", cost: { input: 9, output: 9, cache_read: 0.1 }, limit: { context: 262_144 } } as ExistingModel;
   const translated = huggingface.translateModel(routerModel([provider({ provider: "cheap", pricing: { input: 0.3, output: 2 } })]), {
