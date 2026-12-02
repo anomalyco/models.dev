@@ -3,8 +3,11 @@ schema = 2
 base_model = "zhipuai/glm-5.4"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
 structured_output = true
+
+[limit]
+context = 1_048_576
 
 [cost.text.input]
 price = 1.4
