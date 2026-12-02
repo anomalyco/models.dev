@@ -1,5 +1,7 @@
-# Selectel documents this OpenAI-compatible chat-completions API and its
-# reasoning_effort=off option. Model ID supplied in the integration request.
+# Selectel's quick start documents OpenAI-compatible chat completions and reasoning.effort.
+# Its release notes list DeepSeek V4.1 Flash and document reasoning_effort=off.
+# The requested model ID is available in Selectel's authenticated AI Router catalog;
+# public docs do not expose exact model IDs and GET /models requires an API key.
 # https://docs.selectel.ru/ai-router/quickstart/ (accessed 2026-12-02)
 # https://docs.selectel.ru/ai-router/release-notes/ (accessed 2026-12-02)
 schema = 2
@@ -7,7 +9,4 @@ v2_only = true
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
-
-[api.chat-completions]
-legacy_interleaved = true
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
