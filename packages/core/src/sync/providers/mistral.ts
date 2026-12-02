@@ -32,7 +32,8 @@ const DEPRECATED_IDS = new Set([
 // only input and a live image request came back wrong, so the sync keeps image
 // input off for them.
 const TEXT_ONLY_IDS = new Set([
-  // GLM-5.4 (https://docs.mistral.ai/models/zai-glm-5-4): docs inputs ["text"]; a solid red PNG was described as black (2026-12-02).
+  // GLM-5.4: https://docs.mistral.ai/models/zai-glm-5-4 lists text as the only input. Live test 2026-12-02:
+  // a solid red PNG was accepted but described as black.
   "zai-glm-5-4",
 ]);
 
