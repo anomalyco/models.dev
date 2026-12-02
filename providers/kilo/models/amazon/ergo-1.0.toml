@@ -13,8 +13,8 @@ temperature = true
 context = 1_048_568
 
 [cost.text.input]
-price = 1
-cache = { read = 0.03 }
+price = 0.9
+cache = { read = 0.027 }
 
 [cost.text.output]
-price = 3
+price = 2.7
