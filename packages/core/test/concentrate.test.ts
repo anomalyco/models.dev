@@ -22,6 +22,7 @@ describe("Concentrate sync", () => {
     expect(resolve("kimi-k2-6", "moonshot")).toBe("moonshotai/kimi-k2.6");
     expect(resolve("gemma-3-12b", "google")).toBe("google/gemma-3-12b-it");
     expect(resolve("deepseek-v4-1-flash-fast", "deepseek")).toBe("deepseek/deepseek-v4.1-flash");
+    expect(resolve("kimi-k3-1-pro-highspeed", "moonshot")).toBe("moonshotai/kimi-k3.1-pro-highspeed");
     expect(resolve("not-a-real-model", "nobody")).toBeUndefined();
   });
 
