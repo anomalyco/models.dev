@@ -7,11 +7,11 @@
 # https://docs.selectel.ru/ai-router/about/payment/ (accessed 2026-12-02)
 # https://www.cbr.ru/eng/currency_base/daily/?UniDbQuery.Posted=True&UniDbQuery.To=02.12.2026
 schema = 2
-v2_only = true
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 
 [capabilities]
 cache = { implicit = true }
+top_k = false
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 
@@ -24,3 +24,6 @@ cache = { read = 0.001614 }
 
 [cost.text.output]
 price = 0.321598
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
