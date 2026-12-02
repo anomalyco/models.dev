@@ -66,15 +66,12 @@ skip = [
   "pixverse/v5.6",
   "pixverse/v6",
   "pruna/p-image",
-  "pruna/p-image-edit",
-  "pruna/p-image-edit-lora",
   "pruna/p-image-try-on",
   "pruna/p-image-upscale",
   "pruna/p-video",
   "pruna/p-video-animate",
   "pruna/p-video-avatar",
   "pruna/p-video-replace",
-  "recraft-ai/recraft-creative-upscale",
   "topaz/starlight-fast-2",
   "topaz/starlight-precise-2-6",
   "vidu/q3-pro",
@@ -85,7 +82,6 @@ skip = [
   # Image and video utilities, not generative models: https://developers.cloudflare.com/ai/models/<id>/
   "bria/rmbg-3.0", # background removal
   "recraft/vectorize", # raster-to-SVG conversion
-  "recraft-ai/recraft-crisp-upscale", # upscaling that keeps the content the same, no new detail generated
   "topaz/proteus-4", # video upscaling and enhancement, no new detail generated
 ]
 
@@ -756,6 +752,13 @@ base_model = "runway/aleph-2"
 
 [models."runwayml/gen-4.5"]
 base_model = "runway/gen-4.5"
+
+# Recraft's upscale tools (https://www.recraft.ai/docs/api-reference/tools/upscale), filed by Cloudflare under recraft-ai/.
+[models."recraft-ai/recraft-creative-upscale"]
+base_model = "recraft/recraft-creative-upscale"
+
+[models."recraft-ai/recraft-crisp-upscale"]
+base_model = "recraft/recraft-crisp-upscale"
 
 # Cloudflare files Recraft V3's SVG model (recraftv3_vector: https://www.recraft.ai/docs/api-reference/models/recraft-v3)
 # under recraft-ai/ as recraft-v3-svg.
