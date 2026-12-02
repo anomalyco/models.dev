@@ -1,0 +1,39 @@
+# P-Image-Edit with a LoRA from Hugging Face trained with p-image-edit-trainer, $0.01 per image:
+#   https://docs.api.pruna.ai/guides/models/p-image-edit-lora
+# Released 2026-02-12: Pruna's own P-Image-Edit LoRAs were published on Hugging Face that day
+#   (https://huggingface.co/PrunaAI/p-image-edit-photo-to-anime-lora and the rest of
+#   https://huggingface.co/collections/PrunaAI/p-image-edit-loras), and the first version on Pruna's Replicate account is
+#   dated 2026-02-12 (https://replicate.com/prunaai/p-image-edit-lora). Pruna's docs give no date.
+# Formats (not tested live through Cloudflare: no unified-billing credits on our accounts, 2026-12-01). Pruna's docs list
+#   no image formats. Inputs: PNG and JPEG in Pruna's own examples (docs upload file.jpg as image/jpeg,
+#   https://docs.api.pruna.ai/guides/models/p-image-edit; PNG and JPG inputs on Pruna's Replicate account,
+#   https://replicate.com/prunaai/p-image-edit/llms.txt and
+#   https://replicate.com/prunaai/p-image-edit-lora/llms.txt); WebP only from third parties
+#   (https://lumenfall.ai/models/prunaai/p-image-edit, https://nano-gpt.com/models/image/pruna-ai/p-image/edit).
+# Output: JPEG. Cloudflare's catalog lists "Output Formats: jpg" (https://developers.cloudflare.com/ai/models/pruna/p-image-edit/)
+#   and every example output on Pruna's Replicate account is .jpeg; the API has no output format field. Runware offers PNG and
+#   WebP through its own outputFormat parameter (https://runware.ai/docs/models/prunaai-p-image-edit), not Pruna's API.
+# API-only: no weights published, so no license. OpenRouter doesn't list it (https://openrouter.ai/api/v1/models, 2026-12-01).
+schema = 2
+v2_only = true
+type = "image"
+name = "P-Image-Edit-LoRA"
+description = "P-Image-Edit with custom LoRA weights from Hugging Face for learned styles and edits"
+family = "p-image-edit"
+open_weights = false
+release_date = "2026-02-12"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["image/jpeg"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

@@ -1,6 +1,7 @@
 schema = 2
 base_model = "moonshotai/kimi-k2-0905"
 description = "Kimi model for long-context chat, coding, and agentic reasoning"
+status = "deprecated"
 
 [capabilities]
 structured_output = true

@@ -1,15 +1,13 @@
-# Status: deprecated, shutdown 2026-12-01 (API requests route to gemini-3.8-flash at its rates from then): https://ai.google.dev/gemini-api/docs/deprecations
-# From 2026-12-01 requests are "billed at Gemini 3.8 Flash rates" (https://ai.google.dev/gemini-api/docs/deprecations#gemini-2.5-pro-models,
-#   https://ai.google.dev/gemini-api/docs/pricing#gemini-3.8-flash): $0.75 input, $0.075 cache read, $0.50 cache storage, $3.75 output,
+# Status: deprecated, shutdown 2026-12-01: API requests now route to gemini-3.8-flash and are "billed at Gemini 3.8 Flash rates" (https://ai.google.dev/gemini-api/docs/deprecations#gemini-2.5-pro-models,
+#   https://ai.google.dev/gemini-api/docs/pricing#gemini-3.8-flash, accessed 2026-12-01). Prices are 3.8 Flash's: $0.75 input, $0.075 cache read, $0.50 cache storage, $3.75 output,
 #   no >200k tier, 3.8 Flash's Priority/Flex factors (1.8x / 0.5x on input, cache read and output) and its 2x from 2027-01-01.
-#   Grounding stays at $35 per 1,000 prompts: the notice names token rates only.
+#   The pricing page's Gemini 2.5 Pro table still shows the old $1.25 / $10 rates under the routing notice. Grounding stays at $35 per 1,000 prompts: the notice names token rates only.
 # v2 capabilities and prices:
 # - https://ai.google.dev/gemini-api/docs/models/gemini-2.5-pro
 # - https://ai.google.dev/gemini-api/docs/pricing
 # - https://ai.google.dev/gemini-api/docs/generate-content/caching
 # - https://ai.google.dev/gemini-api/docs/flex-inference
 # - https://ai.google.dev/gemini-api/docs/priority-inference
-# Flex halves input/output only; cache reads and storage stay at Standard rates.
 # Mid-conversation updates: https://ai.google.dev/api/caching#Content (role is "user" or "model");
 # systemInstruction, thinking config and tools are request-level in generateContent and Interactions.
 # Grounding with Google Search: $35 per 1,000 grounded prompts (one charge per prompt, however many queries it runs). Price: https://ai.google.dev/gemini-api/docs/pricing#gemini-2.5-pro; support ("Search grounding: Supported"): https://ai.google.dev/gemini-api/docs/models/gemini-2.5-pro
@@ -38,47 +36,21 @@ sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/provider
 sdk = { opencodeai = "@opencode/ai/providers/google/interactions" }
 
 [cost.text.input]
-price = 1.25
-cache = { read = 0.125, storage = 4.5 }
-
-[[cost.text.input.overrides]]
-when = { context = { gt = 200_000 } }
-price = 2.5
-cache = { read = 0.25 }
-
-[[cost.text.input.overrides]]
-when = { date = { gte = "2026-12-01" } }
 price = 0.75
 cache = { read = 0.075, storage = 0.5 }
 
 [cost.text.output]
-price = 10
-
-[[cost.text.output.overrides]]
-when = { context = { gt = 200_000 } }
-price = 15
-
-[[cost.text.output.overrides]]
-when = { date = { gte = "2026-12-01" } }
 price = 3.75
 
 [cost.web_search]
 price = 35
 
 [[cost.multipliers]]
-when = { service_tier = { equals = "priority" }, date = { lt = "2026-12-01" } }
-factor = { text = 1.8 }
-
-[[cost.multipliers]]
-when = { service_tier = { equals = "flex" }, date = { lt = "2026-12-01" } }
-factor = { text = { input = { price = 0.5 }, output = { price = 0.5 } } }
-
-[[cost.multipliers]]
-when = { service_tier = { equals = "priority" }, date = { gte = "2026-12-01" } }
+when = { service_tier = { equals = "priority" } }
 factor = { text = { input = { price = 1.8, cache = { read = 1.8 } }, output = 1.8 } }
 
 [[cost.multipliers]]
-when = { service_tier = { equals = "flex" }, date = { gte = "2026-12-01" } }
+when = { service_tier = { equals = "flex" } }
 factor = { text = { input = { price = 0.5, cache = { read = 0.5 } }, output = 0.5 } }
 
 [[cost.multipliers]]

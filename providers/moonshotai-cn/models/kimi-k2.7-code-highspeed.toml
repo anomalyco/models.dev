@@ -19,7 +19,7 @@
 #   "尊敬的 Kimi 用户，K2 系列模型将于 2026 年 10 月 31 日起停止向新注册用户开放，已注册用户不受影响；我们计划在 12 月底下线所有 K2 系列模型，请提前做好迁移准备。"
 #   (K2 series closed to new users from 2026-10-31; all K2 series models to be retired at the end of December 2026.)
 schema = 2
-base_model = "moonshotai/kimi-k2.7-code"
+base_model = "moonshotai/kimi-k2.7-code-highspeed"
 status = "deprecated"
 name = "Kimi K2.7 Code HighSpeed"
 

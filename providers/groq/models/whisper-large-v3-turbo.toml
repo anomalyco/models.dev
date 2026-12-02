@@ -5,9 +5,13 @@
 # Stored per minute, rounded to 8 decimal places: $0.04 / 60 = $0.000666... -> 0.00066667 (v2 has no hour unit).
 # Limits: context_window and max_completion_tokens 448 in GET /openai/v1/models, same as the lab.
 # API: POST https://api.groq.com/openai/v1/audio/transcriptions (https://console.groq.com/docs/speech-to-text).
+# Batch: the Batch API serves it for transcriptions at 50% off synchronous pricing: https://console.groq.com/docs/batch (accessed 2026-12-01). Groq publishes no separate audio batch price; the 50% sits under the table that includes transcriptions.
 schema = 2
 base_model = "openai/whisper-large-v3-turbo"
 name = "Whisper Large V3 Turbo"
+
+[capabilities]
+batch = true
 
 [api.transcriptions]
 sdk = { opencodeai = "@opencode/ai/protocols/openai-transcription" }
@@ -15,3 +19,7 @@ sdk = { opencodeai = "@opencode/ai/protocols/openai-transcription" }
 [cost.audio.input]
 unit = "minute"
 price = 0.00066667
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { audio = 0.5 }

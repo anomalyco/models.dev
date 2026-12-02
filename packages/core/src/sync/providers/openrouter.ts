@@ -5,6 +5,8 @@ import path from "node:path";
 import { describeModel } from "../../describe.js";
 import { inferKimiFamily, type ModelFamily, ModelFamilyValues } from "../../family.js";
 import { readLabModel } from "../../translate.js";
+import { namesBatch, type CostWhenV2 } from "../../schema-v2.js";
+import { batchFactor, batchV2Set, withBatchMultiplier, withBatchVariants, type BatchPrice } from "../batch.js";
 import type { ExistingModel, SyncProvider, SyncedFullModel, SyncedModel } from "../index.js";
 
 // The bare endpoint lists text-output models only; decision models (output
@@ -150,7 +152,7 @@ export const OpenRouterVideoModels = z.object({
   data: z.array(z.object({ id: z.string(), pricing_skus: z.record(z.string()).nullable().optional() }).passthrough()),
 });
 
-export const OpenRouterModel = z.object({
+const OpenRouterModelFields = z.object({
   id: z.string(),
   name: z.string(),
   created: z.number(),
@@ -214,6 +216,13 @@ export const OpenRouterModel = z.object({
     .optional(),
 });
 
+export const OpenRouterModel = OpenRouterModelFields.extend({
+  // The model's `<id>:batch` variant, attached by parseModels.
+  batch_variant: OpenRouterModelFields.optional(),
+  // Set by parseModels on a `:batch` variant whose base model the catalog doesn't list.
+  batch_without_base: z.boolean().optional(),
+});
+
 export const OpenRouterResponse = z.object({
   data: z.array(OpenRouterModel),
 }).passthrough();
@@ -270,14 +279,21 @@ export const openrouter = {
     return { data: [...text.data, ...extra] };
   },
   parseModels(raw) {
-    // Temporarily skip batch routes (`*:batch`) — they are not catalog targets.
-    return OpenRouterResponse.parse(raw).data
-      .filter((model) => !model.id.endsWith(":batch"))
-      .map(withStableBasePrice);
+    return withBatchVariants(OpenRouterResponse.parse(raw).data.map(withStableBasePrice), ":batch");
   },
   sourceNotices(models) {
     const ids = new Set(models.map((model) => model.id));
     return [
+      ...models
+        .filter((model) => model.batch_without_base)
+        .map((model) => `${model.id}: batch variant without its base model in the catalog, so no batch price`),
+      // Media models' batch notices; translateModel can't return notices for v2 files.
+      ...models.flatMap((model) => {
+        const type = mediaType(model);
+        if (type === undefined || model.batch_variant === undefined || isUnavailableMedia(model)) return [];
+        if (type !== "embedding") return [`${model.batch_variant.id}: batch prices of ${type} models aren't synced`];
+        return openRouterBatch(model).notices ?? [];
+      }),
       ...[...TIME_BILLED_AUDIO]
         .filter((id) => !ids.has(id))
         .map((id) => `${id}: listed in TIME_BILLED_AUDIO but no longer in the OpenRouter catalog`),
@@ -287,16 +303,20 @@ export const openrouter = {
     ];
   },
   translateModel(model, context) {
+    if (model.batch_without_base) return undefined;
     const type = mediaType(model);
     if (type !== undefined) {
       const current = context.v2?.(model.id);
       if (isUnavailableMedia(model)) {
         return current === undefined ? undefined : { id: model.id, v2: current };
       }
+      const v2 = withMediaBatch(model, type, buildOpenRouterMediaModel(model, type, current), current);
       return {
         id: model.id,
-        v2: buildOpenRouterMediaModel(model, type, current),
+        v2,
         header: deprecationHeader(model) + MEDIA_HEADERS[type],
+        // The sync writes batch support from the catalog's batch variant, so a new file without one inherits none.
+        unsupported: isPlainObject(v2.capabilities) && v2.capabilities.batch === true ? undefined : ["capabilities.batch"],
       };
     }
     // OpenRouter serves deprecated/unavailable routes as degraded stubs:
@@ -342,11 +362,14 @@ export const openrouter = {
         : isTextOnly(model)
           ? withTextApis
           : undefined;
+    // Without a catalog price there is nothing to scale, so the file's batch support is kept too.
+    const batch = catalog === undefined ? undefined : openRouterBatch(model, context.v2?.(model.id));
     const v2Set = {
       ...catalog?.v2Set,
       ...(api === undefined ? {} : { api }),
       "capabilities.tools": (current: unknown) =>
         toolChoice(model.supported_parameters.includes("tool_choice"), "base_model" in built ? labToolChoice(built.base_model) : undefined, current),
+      ...batch?.v2Set,
     };
     return {
       id: model.id,
@@ -355,7 +378,9 @@ export const openrouter = {
         ? "# Toggle: reasoning.enabled = true|false\n# https://openrouter.ai/docs/guides/best-practices/reasoning-tokens\n"
         : "") + deprecationHeader(model) || undefined,
       v2Set,
-      notices: catalog?.notices,
+      // A new file doesn't inherit batch support the catalog doesn't list.
+      unsupported: batch !== undefined && batch.factor === undefined ? ["capabilities.batch"] : undefined,
+      notices: catalog === undefined ? undefined : [...catalog.notices, ...batch?.notices ?? []],
     };
   },
 } satisfies SyncProvider<OpenRouterModel>;
@@ -1475,6 +1500,108 @@ function catalogV2Set(model: OpenRouterModel, current: Record<string, unknown> |
       ...(model.video_pricing_skus === undefined ? {} : { "cost.video": videoCost(model.video_pricing_skus)?.video }),
     },
   };
+}
+
+// ---------------------------------------------------------------------------
+// Batch prices
+// ---------------------------------------------------------------------------
+
+// The catalog lists each model the Batch API serves again as `<id>:batch`, priced at its batch rates ("Typically 50%
+// of the sync per-token price"). parseModels attaches each variant to its base model, whose file gets the batch prices
+// as a multiplier.
+// https://openrouter.ai/docs/guides/features/batch-api
+//
+// The model's batch v2 values: its batch multiplier, removal when the catalog lists no batch variant, or nothing (the
+// file's are kept) with a notice when the variant's prices aren't one factor of the base's.
+function openRouterBatch(model: OpenRouterModel, current?: Record<string, unknown>) {
+  const variant = model.batch_variant;
+  if (variant === undefined) return { v2Set: batchV2Set(undefined), factor: undefined };
+  const unavailable = [variant.pricing.prompt, variant.pricing.completion].some((value) => Number(value) < 0);
+  const result = unavailable ? { reason: "the batch variant is unavailable" } : openRouterBatchFactor(model, variant, current);
+  if ("reason" in result) {
+    return { v2Set: {}, factor: undefined, notices: [`${variant.id}: batch price not synced: ${result.reason}`] };
+  }
+  return { v2Set: batchV2Set(result.factor), factor: result.factor };
+}
+
+/** The batch multiplier's factor from a model's prices and its `:batch` variant's, or why there is none. */
+export function openRouterBatchFactor(model: OpenRouterModel, variant: OpenRouterModel, current?: Record<string, unknown>) {
+  // Prices the factor can't scale (web search, per-request fees) must be the same in batch.
+  const other = Object.keys({ ...model.pricing, ...variant.pricing }).find((key) => {
+    const base = (model.pricing as Record<string, unknown>)[key];
+    const batch = (variant.pricing as Record<string, unknown>)[key];
+    return key !== "overrides" && PRICE_TARGETS[key] === undefined
+      && typeof base === "string" && typeof batch === "string" && Number(base) !== Number(batch);
+  });
+  if (other !== undefined) return { reason: `${other} differs in batch` };
+  const has1h = [model, variant].some((source) =>
+    [source.pricing, ...(source.pricing.overrides ?? [])].some((prices) => (prices as Record<string, unknown>).input_cache_write_1h !== undefined)
+  );
+  const defaultTtl = has1h ? writeTtls(current) : undefined;
+  const base = conditionPrices(model);
+  const batch = conditionPrices(variant);
+  const prices = [...new Set([...base.keys(), ...batch.keys()])].flatMap((when) => {
+    const from = base.get(when) ?? {};
+    const to = batch.get(when) ?? {};
+    return [...new Set([...Object.keys(from), ...Object.keys(to)])].flatMap((key): BatchPrice[] => {
+      const path = batchPricePath(key, defaultTtl);
+      return path === undefined ? [] : [{ path, when, base: price(from[key]), batch: price(to[key]) }];
+    });
+  });
+  return batchFactor(prices);
+}
+
+// Token prices by condition: the top-level ones under "", and each override's (with the top-level prices it leaves
+// out) under its `when`, as catalogCost reads them.
+function conditionPrices(model: OpenRouterModel) {
+  const tokens = (source: Record<string, unknown>) =>
+    Object.fromEntries(Object.entries(source).filter(([key, value]) => PRICE_TARGETS[key] !== undefined && typeof value === "string")) as Record<string, string>;
+  const top = tokens(model.pricing);
+  const conditions = new Map<string, Record<string, string>>([["", top]]);
+  for (const override of model.pricing.overrides ?? []) {
+    if (Object.keys(override).some((key) => !CONDITION_KEYS.has(key) && !isPriceKey(key))) continue;
+    const when = overrideWhen(override);
+    if (typeof when === "string") continue;
+    conditions.set(JSON.stringify(when), { ...top, ...tokens(override) });
+  }
+  return conditions;
+}
+
+// Where a catalog price sits in a v2 cost, as a factor path. A 1h cache write price is synced only when the file
+// lists its default and 1h TTLs (catalogCost), so it's left out otherwise.
+function batchPricePath(key: string, defaultTtl: string | undefined) {
+  const target = PRICE_TARGETS[key];
+  if (target === undefined) return undefined;
+  if (target.field === "price" || target.field === "reasoning") return [target.section, target.entry, target.field];
+  if (target.field === "read") return [target.section, target.entry, "cache", "read"];
+  if (defaultTtl !== undefined) return [target.section, target.entry, "cache", "write", target.ttl ?? defaultTtl];
+  return target.ttl === undefined ? [target.section, target.entry, "cache", "write"] : undefined;
+}
+
+// Embedding prices are the catalog's token prices, so their batch variants fold in as chat models' do. The file is
+// rebuilt from the catalog without multipliers, so when the variant can't be folded the current batch rules carry over.
+function withMediaBatch(model: OpenRouterModel, type: MediaType, doc: Record<string, unknown>, current?: Record<string, unknown>) {
+  if (type !== "embedding" || !isPlainObject(doc.cost)) return doc;
+  const batch = openRouterBatch(model);
+  const capabilities = { ...(isPlainObject(doc.capabilities) ? doc.capabilities : {}) };
+  if (batch.factor !== undefined) capabilities.batch = true;
+  else if (batch.notices === undefined) delete capabilities.batch;
+  const { multipliers: own, ...cost } = doc.cost;
+  const multipliers = batch.notices === undefined
+    ? withBatchMultiplier(own, batch.factor) ?? []
+    : [...(Array.isArray(own) ? own : []), ...batchRules(current)];
+  const { capabilities: _capabilities, cost: _cost, ...rest } = doc;
+  return {
+    ...rest,
+    ...(Object.keys(capabilities).length > 0 ? { capabilities } : {}),
+    cost: multipliers.length > 0 ? { ...cost, multipliers } : cost,
+  };
+}
+
+function batchRules(doc: Record<string, unknown> | undefined) {
+  const cost = isPlainObject(doc?.cost) ? doc.cost : {};
+  return (Array.isArray(cost.multipliers) ? cost.multipliers : [])
+    .filter((rule) => isPlainObject(rule) && isPlainObject(rule.when) && namesBatch(rule.when as CostWhenV2));
 }
 
 function usesCondition(when: unknown, keys: string[]): boolean {

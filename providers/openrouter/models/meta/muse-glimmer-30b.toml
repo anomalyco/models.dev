@@ -13,9 +13,7 @@ base_model = "meta/muse-glimmer-30b"
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 structured_output = true
-
-[limit]
-output = 16_384
+batch = true
 
 [api.chat-completions]
 
@@ -26,8 +24,12 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.3
-cache = { read = 0.04 }
+price = 0.25
+cache = { read = 0.03 }
 
 [cost.text.output]
-price = 1.2
+price = 1.1
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.8 }

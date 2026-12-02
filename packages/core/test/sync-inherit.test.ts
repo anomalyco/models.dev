@@ -102,3 +102,27 @@ test("a file without API tables matches a predecessor whose only table is the pr
   ]);
   expect(doc.api).toEqual({ "chat-completions": { compatibility: { reasoning_field: "reasoning_content" } } });
 });
+
+test("batch support comes with the predecessor's batch multiplier, unless the catalog states it unsupported", () => {
+  const batch = { when: { batch: { equals: true } }, factor: { text: 0.5 } };
+  const flex = { when: { service_tier: { equals: "flex" } }, factor: { text: 0.5 } };
+  const batched = { ...previous, capabilities: { ...previous.capabilities, batch: true }, cost: { multipliers: [flex, batch] } };
+  const doc = { base_model: "openai/gpt-6.2-sol", api: structuredClone(api), cost: { text: { input: { price: 2 } } } } as Record<string, any>;
+  expect(inheritCapabilities(doc, batched)).toContain("capabilities.batch");
+  expect(doc.capabilities.batch).toBe(true);
+  expect(doc.cost).toEqual({ text: { input: { price: 2 } }, multipliers: [batch] });
+
+  const refused = { base_model: "openai/gpt-6.2-sol", api: structuredClone(api) } as Record<string, any>;
+  expect(inheritCapabilities(refused, batched, undefined, false, ["capabilities.batch"])).not.toContain("capabilities.batch");
+  expect(refused.capabilities.batch).toBeUndefined();
+  expect(refused.cost).toBeUndefined();
+
+  const overridden = { base_model: "openai/gpt-6.2-sol", api: structuredClone(api) } as Record<string, any>;
+  const withOverride = { ...batched, cost: { text: { input: { price: 1, cache: { read: 0.1 }, overrides: [{ when: { batch: { equals: true } }, cache: { read: 1 } }] } }, multipliers: [batch] } };
+  inheritCapabilities(overridden, withOverride);
+  expect(overridden.capabilities.batch).toBeUndefined();
+
+  const unpriced = { base_model: "openai/gpt-6.2-sol", api: structuredClone(api) } as Record<string, any>;
+  inheritCapabilities(unpriced, { ...batched, cost: { multipliers: [flex] } });
+  expect(unpriced.capabilities.batch).toBeUndefined();
+});

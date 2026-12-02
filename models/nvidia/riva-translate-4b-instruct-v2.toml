@@ -1,0 +1,33 @@
+# Card: https://build.nvidia.com/nvidia/riva-translate-4b-instruct-v2 and
+#   https://huggingface.co/nvidia/Riva-Translate-4B-Instruct-v2 (accessed 2026-12-01).
+#   Translation model for English and 36 other languages, a 4B model pruned and distilled from
+#   Mistral-NeMo-Minitron-8B-Base. Release: Build.nvidia.com 07/27/2026. License: NVIDIA Open Model License.
+#   Text in, text out; "The model supports a context length of 8K tokens" (max_position_embeddings 8,192).
+#   Function Calling: Not supported.
+#   Output: NVIDIA's API caps max_tokens at 4,096 (https://build.nvidia.com/nvidia/riva-translate-4b-instruct-v2/apireference).
+# Sampling: open weights, so temperature/top_p/top_k are runtime features of the host.
+schema = 2
+name = "Riva Translate 4B Instruct v2"
+description = "Translation model for English and 36 other languages with few-shot example prompts"
+open_weights = true
+release_date = "2026-07-27"
+license = "nvidia-open-model-license"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 8_192
+output = 4_096
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/nvidia/Riva-Translate-4B-Instruct-v2"
