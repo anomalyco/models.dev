@@ -228,7 +228,7 @@ export const volcengine = {
     const tools = model.tools ? true : resolvedPeer.tool_call;
     // Same-canonical dated versions are not selected by the shared predecessor
     // finder. Use our explicitly audited peer with the shared capability merge;
-    // source-declared values win, and prices/limits are never inherited here.
+    // source-declared values win, and price rates/limits are never inherited here.
     const inherited: Record<string, unknown> = {
       capabilities: {
         ...(model.structured ? { structured_output: true } : {}),
@@ -243,6 +243,9 @@ export const volcengine = {
       ["api", inherited.api],
       ["recommended_api", peerV2?.api === undefined ? undefined : peerV2.recommended_api],
       ["capabilities.reasoning", peerCapabilities?.reasoning],
+      // The shared helper pairs inherited batch support with its relative
+      // discount. Keep that multiplier, never the peer's token price rates.
+      ["cost.multipliers", (inherited.cost as Record<string, unknown> | undefined)?.multipliers],
       ...copied.map((key) => [key, key.split(".").reduce<unknown>((value, part) => (value as Record<string, unknown> | undefined)?.[part], inherited)]),
       ...(copied.some((key) => key.startsWith("capabilities.tools.")) && tools !== undefined ? [["capabilities.tools.supported", tools]] : []),
       ...["temperature", "top_p", "top_k"].map((key) => [`capabilities.${key}`, peerCapabilities?.[key]]),
@@ -252,7 +255,7 @@ export const volcengine = {
       `# Host reasoning controls and API compatibility: curated ${peerID}.`,
       ...(controls.some((option) => option.type === "toggle") ? ["# Toggle: thinking.type = enabled|disabled"] : []),
       ...(effort === undefined ? [] : [`# Effort: reasoning_effort = ${effort.values.join("|")}`]),
-      "# Pricing is not provided by the model list and is intentionally omitted.",
+      "# Token price rates are not provided by the model list and are intentionally omitted.",
       ...(copied.length === 0 ? [] : [`# Hand-set capabilities (${copied.join(", ")}) come from curated ${peerID}, this host/family/API peer.`]),
     ].join("\n");
     return {

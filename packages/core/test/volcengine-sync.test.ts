@@ -99,8 +99,64 @@ test("creates a known-family version without copying prices or inventing zero pr
     expect(baseLimits[key]).not.toBe(value);
   }
   expect(translated.model.reasoning_options).toEqual(controls);
-  expect(translated.header).toContain("Pricing is not provided");
+  expect(translated.header).toContain("Token price rates are not provided");
   expect(authored.cost?.input).toBe(9);
+});
+
+test("runner inherits reviewed batch discounts without copying token prices or batch price overrides", async () => {
+  for (const batchPriceOverride of [false, true]) {
+    const root = await mkdtemp(path.join(tmpdir(), "models-dev-volcengine-batch-"));
+    const modelsDir = path.join(root, "providers", "volcengine", "models");
+    try {
+      const canonical = await canonicalText("bytedance-seed/seed-2.1-pro");
+      const lab = Bun.TOML.parse(canonical) as Record<string, any>;
+      await Bun.write(path.join(root, "models", "bytedance-seed", "seed-2.1-pro.toml"), canonical);
+      await Bun.write(path.join(path.dirname(modelsDir), "provider.toml"), `name = "Volcengine Ark"
+npm = "@ai-sdk/openai-compatible"
+api = "https://ark.cn-beijing.volces.com/api/v3"
+env = ["ARK_API_KEY"]
+doc = "https://ark.volcengine.com/region:cn-beijing/docs/model-list"
+`);
+      const peer = `schema = 2
+base_model = "bytedance-seed/seed-2.1-pro"
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+batch = true
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+[cost.text.input]
+price = 9
+cache = { read = 0.4 }
+${batchPriceOverride ? '[[cost.text.input.overrides]]\nwhen = { batch = { equals = true } }\ncache = { read = 1 }' : ""}
+[cost.text.output]
+price = 30
+[[cost.multipliers]]
+when = { service_tier = { equals = "flex" } }
+factor = { text = 0.75 }
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }
+`;
+      const peerPath = path.join(modelsDir, `${peerID}.toml`);
+      await Bun.write(peerPath, peer);
+      const row = modelRow(newID, "", [String(lab.limit.context), String(lab.limit.context), String(lab.limit.output)]);
+      const provider = { ...volcengine, modelsDir, fetchModels: async () => ({ models: modelDocs([row]) }) };
+      expect(await syncProvider(provider, { openIssues: false })).toMatchObject({ created: 1, updated: 0, deleted: 0 });
+      const created = Bun.TOML.parse(await Bun.file(path.join(modelsDir, `${newID}.toml`)).text()) as Record<string, any>;
+      if (batchPriceOverride) {
+        expect(created.capabilities.batch).toBeUndefined();
+        expect(created.cost).toBeUndefined();
+      } else {
+        expect(created.capabilities.batch).toBe(true);
+        expect(created.cost).toEqual({ multipliers: [{ when: { batch: { equals: true } }, factor: { text: 0.5 } }] });
+      }
+      expect(modelV2ToV1({ ...lab, ...created, capabilities: { ...lab.capabilities, ...created.capabilities }, id: newID }).cost).toBeUndefined();
+      expect(await Bun.file(peerPath).text()).toBe(peer);
+      expect(await syncProvider(provider, { openIssues: false })).toMatchObject({ created: 0, updated: 0, deleted: 0, unchanged: 2 });
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  }
 });
 
 test("new versions resolve a missing input cap only from an identical verified context display", () => {
