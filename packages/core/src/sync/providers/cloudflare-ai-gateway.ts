@@ -721,10 +721,13 @@ export function mediaCost(
     } else if (key === "input_megapixel") {
       set(side("image", "input"), "megapixel", value, key);
     } else if (type === "video" && key === "default" && pricing.default_audio !== undefined) {
-      // Same as a clip's silent/sound pair: sound is often on by default, so the sound price is
-      // the base and the silent price applies only when audio is turned off.
-      set(side("video", "output"), "second", pricing.default_audio, "default_audio");
-      videoOverrides.push({ when: [{ generate_audio: { equals: false } }], price: value, key });
+      // The base is what a request that leaves audio unset is billed: the sound price when the
+      // schema's sound field defaults to on, else the silent one.
+      const soundOn = soundDefaultOn(schemaInput);
+      set(side("video", "output"), "second", soundOn ? pricing.default_audio : value, soundOn ? "default_audio" : key);
+      videoOverrides.push(soundOn
+        ? { when: [{ generate_audio: { equals: false } }], price: value, key }
+        : { when: [{ generate_audio: { equals: true } }], price: pricing.default_audio, key: "default_audio" });
     } else if (type === "video" && key === "default") {
       set(side("video", "output"), "second", value, key);
     } else if (type === "video" && key === "default_audio" && pricing.default !== undefined) {
@@ -860,6 +863,11 @@ export function mediaCost(
     }
   }
   return { cost: cost as CostV2 };
+}
+
+function soundDefaultOn(schemaInput: unknown) {
+  const { sound, generate_audio } = schemaProperties(schemaInput) as Record<string, { default?: unknown } | undefined>;
+  return sound?.default === "on" || generate_audio?.default === true;
 }
 
 // The request's own spelling of a catalog pricing label (720p → "720P"), from the

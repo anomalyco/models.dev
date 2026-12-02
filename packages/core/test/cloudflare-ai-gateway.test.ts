@@ -1086,8 +1086,25 @@ test("maps video pricing patterns to per-second costs with overrides", () => {
     { when: { all: [{ resolution: { equals: "720p" } }, { generate_audio: { equals: false } }] }, price: 0.2 },
   ]);
   expect(mediaCost({ default: 0.05, "480p": 0.05 }, "video")).toEqual({ cost: { video: { output: { unit: "second", price: 0.05 } } } });
-  // A default sound price is the base; the silent default applies only with audio off.
+  // A default sound price is the base when the schema's sound field defaults to on; the silent
+  // default applies only with audio off. Otherwise sound is the override.
   expect(mediaCost({ default: 0.112, default_audio: 0.168 }, "video")).toEqual({
+    cost: {
+      video: {
+        output: {
+          unit: "second",
+          price: 0.112,
+          overrides: [{ when: { generate_audio: { equals: true } }, price: 0.168 }],
+        },
+      },
+    },
+  });
+  expect(mediaCost(
+    { default: 0.112, default_audio: 0.168 },
+    "video",
+    undefined,
+    { properties: { sound: { default: "on", type: "string", enum: ["on", "off"] } } },
+  )).toEqual({
     cost: {
       video: {
         output: {
