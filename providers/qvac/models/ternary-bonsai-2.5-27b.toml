@@ -1,0 +1,23 @@
+# Host values: `qvac serve` runs a model at the context its config sets, and the QVAC agent plugins and setup docs
+# use 32,768 (https://docs.qvac.tether.io/cli/http-server/connection). Chat input is text unless the user adds a
+# projection model, and video is never accepted, so the lab's other inputs are not inherited.
+schema = 2
+base_model = "prism-ml/ternary-bonsai-2.5-27b"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+context = 32_768
+output = 8_192
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
