@@ -528,12 +528,21 @@ test("a scheduled row writes the regular price and the peak multiplier, whatever
   }
 });
 
-test("a peak window that isn't a same-day HH:MM range fails the sync run", async () => {
-  for (const window of [{ start: "22:00", end: "02:00" }, { start: "9:00", end: "10:00" }]) {
+test("an unexpected pricing schedule fails the sync run instead of skipping the model", async () => {
+  const withWindow = (window: { start: string; end: string }) => {
     const schedule = deepseekSchedule(peak());
     schedule.rules[1]!.when.windows = [window];
+    return schedule;
+  };
+  const cases: Array<[ReturnType<typeof deepseekSchedule>, string]> = [
+    [withWindow({ start: "22:00", end: "02:00" }), "pricing schedule rule weekday-peak has window 22:00-02:00, not a same-day HH:MM range"],
+    [withWindow({ start: "9:00", end: "10:00" }), "pricing schedule rule weekday-peak has window 9:00-10:00, not a same-day HH:MM range"],
+    [{ ...deepseekSchedule(peak()), timezone: "Asia/Shanghai" }, "pricing schedule in Asia/Shanghai, not UTC"],
+    [deepseekSchedule({ provided: 1.32, cached: 0.022, generated: 3.96 }), "schedule rule does not scale every price by one factor"],
+  ];
+  for (const [schedule, error] of cases) {
     const row = { ...catalogRow("deepseek/deepseek-v4-pro", "DeepSeek V4 Pro", peak(), ["none", "low", "high"]), pricing: { units: units(peak()), schedule } };
-    const message = `deepseek/deepseek-v4-pro: pricing schedule rule weekday-peak has window ${window.start}-${window.end}, not a same-day HH:MM range`;
+    const message = `deepseek/deepseek-v4-pro: ${error}`;
     expect(() => aimlapi.parseModels({ data: [row] })).toThrow(message);
     await expect(syncProvider({ ...aimlapi, async fetchModels() { return { data: [row] }; } }, { dryRun: true })).rejects.toThrow(message);
   }
