@@ -1086,6 +1086,19 @@ test("maps video pricing patterns to per-second costs with overrides", () => {
     { when: { all: [{ resolution: { equals: "720p" } }, { generate_audio: { equals: false } }] }, price: 0.2 },
   ]);
   expect(mediaCost({ default: 0.05, "480p": 0.05 }, "video")).toEqual({ cost: { video: { output: { unit: "second", price: 0.05 } } } });
+  // A default sound price is the base; the silent default applies only with audio off.
+  expect(mediaCost({ default: 0.112, default_audio: 0.168 }, "video")).toEqual({
+    cost: {
+      video: {
+        output: {
+          unit: "second",
+          price: 0.168,
+          overrides: [{ when: { generate_audio: { equals: false } }, price: 0.112 }],
+        },
+      },
+    },
+  });
+  expect(mediaCost({ default_audio: 0.168 }, "video")).toEqual({ unpriced: ["default_audio"] });
   // Without a per-second base, or with keys of unknown unit, there's no cost.
   expect(mediaCost({ hd: 0.17, fhd: 0.29 }, "video")).toEqual({ unpriced: ["hd", "fhd"] });
   expect(mediaCost({ "720p": 0.1 }, "video")).toEqual({ unpriced: ["720p"] });

@@ -720,8 +720,15 @@ export function mediaCost(
       megapixels[key] = value;
     } else if (key === "input_megapixel") {
       set(side("image", "input"), "megapixel", value, key);
+    } else if (type === "video" && key === "default" && pricing.default_audio !== undefined) {
+      // Same as a clip's silent/sound pair: sound is often on by default, so the sound price is
+      // the base and the silent price applies only when audio is turned off.
+      set(side("video", "output"), "second", pricing.default_audio, "default_audio");
+      videoOverrides.push({ when: [{ generate_audio: { equals: false } }], price: value, key });
     } else if (type === "video" && key === "default") {
       set(side("video", "output"), "second", value, key);
+    } else if (type === "video" && key === "default_audio" && pricing.default !== undefined) {
+      continue;
     } else if (clip !== null) {
       const [, res, seconds, flag] = clip;
       const when: CostWhenV2[] = [{ resolution: { equals: resolution(res!) } }];
