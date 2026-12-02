@@ -1,6 +1,6 @@
 # HappyHorse 1.1 text-to-video. Served on the ASYNC video-synthesis endpoint,
 # not the OpenAI-compatible /models list, so it does not appear in a /models
-# listing: POST https://token-plan.ap-southeast-1.maas.aliyuncs.com/api/v1/services/aigc/video-generation/video-synthesis
+# listing: POST https://token-plan.maas.qwencloudapi.com/api/v1/services/aigc/video-generation/video-synthesis
 # with header `X-DashScope-Async: enable`, then poll GET /api/v1/tasks/{task_id}.
 # Entitlement confirmed live 2026-07-24 on both Token Plan tiers (Personal and
 # Team keys each accepted a t2v job: task_id + PENDING->RUNNING, no error).
@@ -33,7 +33,7 @@ context = 0
 output = 0
 
 [api.videos]
-base_url = "https://token-plan.ap-southeast-1.maas.aliyuncs.com"
+base_url = "https://token-plan.maas.qwencloudapi.com"
 sdk = { aisdk = "@ai-sdk/alibaba", opencodeai = "none" }
 
 [cost.text.input]
