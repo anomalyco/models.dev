@@ -8,9 +8,6 @@ description = "Qwen vision-language model for visual reasoning, documents, and a
 tools = { supported = true }
 structured_output = true
 
-[limit]
-context = 262_144
-
 [api.chat-completions]
 compatibility = { max_tokens_field = "max_tokens" }
 
@@ -18,7 +15,7 @@ compatibility = { max_tokens_field = "max_tokens" }
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
-price = 0.2
+price = 0.21
 
 [cost.text.output]
-price = 0.88
+price = 1.9
