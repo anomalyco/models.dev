@@ -1,11 +1,15 @@
 # Moneo catalog row: GET https://api.moneo.one/v1/models (context_tokens=128000,
 # input=$0.075/M, output=$0.30/M, has_vision=true, has_tools=true,
 # has_reasoning=false), retrieved 2026-12-03.
-# Moneo's hosted route reports reasoning disabled; its published vision flag does
-# not document an accepted MIME list, so the text-only lab modalities are inherited.
+# The Moneo ID serves the vision-capable Nemotron Omni family; the canonical
+# lab entry is models/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning.toml.
 schema = 2
-base_model = "nvidia/nemotron-3-nano-30b-a3b"
+base_model = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
 name = "NVIDIA Nemotron 3 Nano 30B (Moneo)"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = false }
