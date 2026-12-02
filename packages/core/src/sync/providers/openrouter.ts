@@ -18,6 +18,8 @@ const API_ENDPOINT = "https://openrouter.ai/api/v1/models?output_modalities=text
 // endpoints, video prices from the video models list.
 // https://openrouter.ai/docs/api/api-reference/models/list-all-models-and-their-properties
 const MEDIA_API_ENDPOINT = "https://openrouter.ai/api/v1/models?output_modalities=speech,transcription,embeddings,rerank,image,video";
+// https://openrouter.ai/docs/api/api-reference/endpoints/list-all-endpoints-for-a-model
+const MODEL_ENDPOINTS_URL = (id: string) => `https://openrouter.ai/api/v1/models/${id}/endpoints`;
 // https://openrouter.ai/docs/guides/overview/multimodal/image-generation#per-endpoint-records
 const IMAGE_ENDPOINTS_URL = (id: string) => `https://openrouter.ai/api/v1/images/models/${id}/endpoints`;
 // https://openrouter.ai/docs/guides/overview/multimodal/video-generation#via-the-video-models-api
@@ -148,6 +150,10 @@ export const OpenRouterImageEndpoints = z.object({
   endpoints: z.array(OpenRouterImageEndpoint),
 });
 
+export const OpenRouterModelEndpoints = z.object({
+  data: z.object({ endpoints: z.array(z.unknown()) }),
+});
+
 export const OpenRouterVideoModels = z.object({
   data: z.array(z.object({ id: z.string(), pricing_skus: z.record(z.string()).nullable().optional() }).passthrough()),
 });
@@ -201,6 +207,8 @@ const OpenRouterModelFields = z.object({
   image_endpoints: z.array(OpenRouterImageEndpoint).optional(),
   // Set by fetchModels when the model's endpoints page answers 404.
   image_endpoints_missing: z.boolean().optional(),
+  // Set by fetchModels when no shared endpoint serves the model (BYOK-only or retired).
+  no_endpoints: z.boolean().optional(),
   // Video SKU prices from the video models list, attached by fetchModels for video models.
   video_pricing_skus: z.record(z.string()).optional(),
   reasoning: z
@@ -233,12 +241,12 @@ export const openrouter = {
   id: "openrouter",
   name: "OpenRouter",
   modelsDir: "providers/openrouter/models",
+  // Every request is sent without an API key: with one, OpenRouter applies the account's provider
+  // and data-policy settings and leaves models out of the lists (2026-12-02: 689 of 728 models,
+  // missing the MiniMax media models and most `:batch` variants). None of these endpoints needs one.
   async fetchModels() {
-    const headers = process.env.OPENROUTER_API_KEY
-      ? { Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}` }
-      : undefined;
     const get = async (url: string) => {
-      const response = await fetch(url, { headers });
+      const response = await fetch(url);
       if (!response.ok) {
         throw new Error(`OpenRouter request failed: ${response.status} ${response.statusText}`);
       }
@@ -260,10 +268,31 @@ export const openrouter = {
     for (const model of text.data) {
       if (model.architecture.output_modalities.includes("video")) model.video_pricing_skus = skus.get(model.id);
     }
+    // The public list also shows models no shared endpoint serves: BYOK-only routes
+    // (openai/gpt-5.2-chat answers "the Azure endpoint is BYOK-only") and retired ones
+    // (google/gemini-2.5-pro-preview: "no provider serves this model anymore"). Their endpoints
+    // page lists none. Rolling aliases (`~`) and routers (OpenRouter's own `openrouter/*`, and
+    // others priced -1) have no endpoints of their own.
+    const routed = text.data.filter((model) =>
+      !model.id.startsWith("~") && !model.id.startsWith("openrouter/") && !model.id.endsWith(":batch") && !isUnavailable(model)
+    );
+    let next = 0;
+    await Promise.all(Array.from({ length: 16 }, async () => {
+      while (next < routed.length) {
+        const model = routed[next++]!;
+        const { data } = OpenRouterModelEndpoints.parse(await get(MODEL_ENDPOINTS_URL(model.id)));
+        if (data.endpoints.length === 0) model.no_endpoints = true;
+      }
+    }));
+    const unserved = routed.filter((model) => model.no_endpoints).length;
+    // A few are BYOK-only or retired; most of them means the endpoints API changed.
+    if (unserved >= 5 && unserved * 2 >= routed.length) {
+      throw new Error(`OpenRouter listed no endpoints for ${unserved} of ${routed.length} models`);
+    }
     const images = extra.filter((model) => mediaType(model) === "image");
     await Promise.all(images.map(async (model) => {
       // Some listed image models (openrouter/auto, a few :free variants) have no endpoints page and answer 404.
-      const response = await fetch(IMAGE_ENDPOINTS_URL(model.id), { headers });
+      const response = await fetch(IMAGE_ENDPOINTS_URL(model.id));
       if (response.status === 404) {
         model.image_endpoints_missing = true;
         return;
@@ -298,12 +327,15 @@ export const openrouter = {
         .filter((id) => !ids.has(id))
         .map((id) => `${id}: listed in TIME_BILLED_AUDIO but no longer in the OpenRouter catalog`),
       ...models
+        .filter((model) => model.no_endpoints)
+        .map((model) => `${model.id}: no endpoint serves it (BYOK-only or retired), so it's skipped`),
+      ...models
         .filter((model) => model.image_endpoints_missing)
         .map((model) => `${model.id}: no Images API endpoints page (404), so no image price`),
     ];
   },
   translateModel(model, context) {
-    if (model.batch_without_base) return undefined;
+    if (model.batch_without_base || model.no_endpoints) return undefined;
     const type = mediaType(model);
     if (type !== undefined) {
       const current = context.v2?.(model.id);

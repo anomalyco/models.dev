@@ -272,7 +272,8 @@ OrcaRouter is implemented in `packages/core/src/sync/providers/orcarouter.ts`.
 OpenRouter is implemented in `packages/core/src/sync/providers/openrouter.ts`.
 
 - Source endpoint: `https://openrouter.ai/api/v1/models`.
-- Optional auth: `OPENROUTER_API_KEY`.
+- No auth: the model lists, video models list and endpoints pages are public, and an API key would filter them by the account's provider and data-policy settings.
+- A chat model whose endpoints page (`/api/v1/models/<id>/endpoints`) lists none is skipped and reported: the public list also shows BYOK-only and retired routes. Rolling aliases (`~`), `openrouter/*` routers and routes priced -1 are not checked.
 - Model IDs map directly to TOML paths under `providers/openrouter/models`.
 - API prices are per-token strings and are converted to per-1M-token numbers.
 - `structured_output` comes from `supported_parameters.includes("structured_outputs")` only.
