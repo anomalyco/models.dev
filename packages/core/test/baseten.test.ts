@@ -13,6 +13,7 @@ import {
   buildBasetenModel,
   chatApis,
   resolveBasetenBaseModel,
+  withHandAddedKinds,
   type BasetenModel,
 } from "../src/sync/providers/baseten.js";
 
@@ -307,4 +308,59 @@ test("Baseten writes the lab's exact input types, less the ones its decoder reje
     .toEqual(["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp"]);
   // Exact types already in the file are kept.
   expect(basetenInputTypes("zhipuai/glm-5.4")(["text", "image/png", "image/gif"])).toEqual(["text", "image/png", "image/gif"]);
+});
+
+test("Baseten keeps input kinds a file adds by hand and always writes the catalog's", async () => {
+  expect(withHandAddedKinds(["text", "image"], { modalities: { input: ["text", "image/png", "video/mp4", "video/quicktime"] } }))
+    .toEqual(["text", "image", "video"]);
+  // A kind the catalog lists is written even when the file lacks it.
+  expect(withHandAddedKinds(["text", "image"], { modalities: { input: ["text"] } })).toEqual(["text", "image"]);
+  expect(withHandAddedKinds(["text"], undefined)).toEqual(["text"]);
+
+  const root = await mkdtemp(path.join(tmpdir(), "sync-baseten-kinds-"));
+  const modelsDir = path.join(root, "providers", "baseten", "models");
+  const file = path.join(modelsDir, "zai-org", "GLM-5.4.toml");
+  const hand = [
+    "schema = 2",
+    'base_model = "zhipuai/glm-5.4"',
+    'name = "GLM 5.4"',
+    "",
+    "[modalities]",
+    'input = ["text", "image/png", "image/jpeg", "video/mp4", "video/x-matroska", "video/quicktime"]',
+    'output = ["text"]',
+    "",
+    "[capabilities]",
+    'reasoning = { supported = true, effort = ["low", "high", "max"] }',
+    "structured_output = true",
+    "cache = { implicit = true }",
+    "",
+    "[limit]",
+    "context = 1_048_576",
+    "output = 262_144",
+    "",
+    "[api.chat-completions]",
+    "",
+    "[api.messages]",
+    'sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }',
+    "",
+    "[cost.text.input]",
+    "price = 1.4",
+    "cache = { read = 0.14 }",
+    "",
+    "[cost.text.output]",
+    "price = 4.4",
+    "",
+  ].join("\n");
+  try {
+    await mkdir(path.dirname(file), { recursive: true });
+    await mkdir(path.join(root, "models", "zhipuai"), { recursive: true });
+    const repo = path.join(import.meta.dirname, "..", "..", "..");
+    await copyFile(path.join(repo, "models", "zhipuai", "glm-5.4.toml"), path.join(root, "models", "zhipuai", "glm-5.4.toml"));
+    await writeFile(file, hand);
+    const provider = { ...baseten, modelsDir, fetchModels: async () => ({ data: [glm54] }) };
+    await syncProvider(provider);
+    expect(await readFile(file, "utf8")).toBe(hand);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });

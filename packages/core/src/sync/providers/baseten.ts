@@ -10,7 +10,7 @@ import type {
   SyncedFullModel,
   SyncedModel,
 } from "../index.js";
-import { exactInputTypes } from "../mime.js";
+import { exactInputTypes, mimeKind } from "../mime.js";
 import { MissingReasoningOptionsError } from "../missing-reasoning-options.js";
 import { factorBaseModel, resolveCanonicalBaseModel } from "./openrouter.js";
 
@@ -100,7 +100,12 @@ export const baseten = {
       && (price(model.pricing.prompt) === undefined || price(model.pricing.completion) === undefined)
     ) return undefined;
 
-    const built = buildBasetenModel(model, existing, baseModel, authored);
+    const built = buildBasetenModel(
+      { ...model, input_modalities: withHandAddedKinds(model.input_modalities, context.v2?.(model.id)) },
+      existing,
+      baseModel,
+      authored,
+    );
     // The catalog states no reasoning controls, and without them a new file would say callers can't control
     // reasoning. Baseten's controls differ by model (https://docs.baseten.co/inference/model-apis/reasoning).
     if (existing === undefined && reasons(built, baseModel) && built.reasoning_options === undefined) {
@@ -196,6 +201,19 @@ const UNDECODABLE = new Set(["image/heic", "image/heif"]);
 export function basetenInputTypes(baseModel: string | undefined) {
   const exact = exactInputTypes(baseModel);
   return (values: string[] | undefined) => exact(values)?.filter((value) => !UNDECODABLE.has(value));
+}
+
+// The catalog under-lists some inputs (GLM-5.4 lists text and image, while Baseten's vision docs and a live MP4
+// request show video works), so a kind a file adds by hand is kept. The catalog's kinds are always written.
+export function withHandAddedKinds(listed: string[], current: Record<string, unknown> | undefined) {
+  const input = (current?.modalities as { input?: unknown } | undefined)?.input;
+  if (!Array.isArray(input)) return listed;
+  const kinds = new Set(listed.map((value) => value.toLowerCase()));
+  const added = input
+    .filter((value): value is string => typeof value === "string")
+    .map(mimeKind)
+    .filter((kind) => !kinds.has(kind));
+  return [...listed, ...new Set(added)];
 }
 
 function reasons(model: SyncedModel, baseModel: string | undefined) {
