@@ -1123,6 +1123,39 @@ test("maps video pricing patterns to per-second costs with overrides", () => {
   expect(mediaCost({ precise: 0.07, creative: 0.1 }, "video")).toEqual({ unpriced: ["precise", "creative"] });
 });
 
+test("matches resolution labels to WIDTHxHEIGHT request sizes by short side", () => {
+  // lightricks/audio-to-video: https://developers.cloudflare.com/ai/models/lightricks/audio-to-video/schema-input.json
+  const schema = {
+    properties: {
+      resolution: {
+        type: "string",
+        enum: ["1280x720", "720x1280", "1920x1080", "1080x1920", "2560x1440", "1440x2560", "3840x2160", "2160x3840"],
+      },
+    },
+  };
+  expect(mediaCost({ default: 0.06, "720p": 0.06, "1080p": 0.1, "2k": 0.18, "4k": 0.34 }, "video", undefined, schema)).toEqual({
+    cost: {
+      video: {
+        output: {
+          unit: "second",
+          price: 0.06,
+          overrides: [
+            { when: { resolution: { in: ["1920x1080", "1080x1920"] } }, price: 0.1 },
+            { when: { resolution: { in: ["2560x1440", "1440x2560"] } }, price: 0.18 },
+            { when: { resolution: { in: ["3840x2160", "2160x3840"] } }, price: 0.34 },
+          ],
+        },
+      },
+    },
+  });
+  // One size with that short side is an equals; no size keeps the label.
+  expect(mediaCost({ default: 0.1, "1080p": 0.2, "8k": 0.5 }, "video", undefined, { properties: { resolution: { enum: ["1920x1080"] } } })
+    .cost?.video?.output?.overrides).toEqual([
+    { when: { resolution: { equals: "1920x1080" } }, price: 0.2 },
+    { when: { resolution: { equals: "8k" } }, price: 0.5 },
+  ]);
+});
+
 test("reads image and video route modalities from the request schema", () => {
   const lab = {
     modalities: {
@@ -1138,6 +1171,10 @@ test("reads image and video route modalities from the request schema", () => {
   expect(routeModalities("video", {
     properties: { prompt: {}, reference_video: {}, reference_audio: {}, output_format: { enum: ["mp4", "mov"] } },
   }, lab)).toEqual({ input: ["text", "video/mp4", "audio/wav"], output: ["video/mp4", "video/quicktime"] });
+  // lightricks/audio-to-video takes its media as *_uri fields.
+  expect(routeModalities("video", { properties: { prompt: {}, image_uri: {}, audio_uri: {} } }, {
+    modalities: { input: lab.modalities.input, output: ["video/mp4"] },
+  })).toEqual({ input: ["text", "image/jpeg", "image/png", "audio/wav"], output: ["video/mp4"] });
   expect(() => routeModalities("video", { properties: { prompt: {}, video: {} } }, { modalities: { input: ["text"], output: ["video/mp4"] } }))
     .toThrow("the route takes video input but the lab lists no video MIME types");
   // Inputs carried in a content-parts array aren't read; the lab's modalities apply.

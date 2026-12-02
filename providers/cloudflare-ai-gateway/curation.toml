@@ -58,7 +58,6 @@ skip = [
   "bytedance/seedream-4.0",
   "lightricks/ltx-2-5-fast",
   "lightricks/ltx-2-3-fast",
-  "lightricks/ltx-2-3-pro",
   "openai/decisions",
   "topaz/gigapixel-high-fidelity-3",
   "topaz/gigapixel-standard-2",
@@ -68,12 +67,14 @@ skip = [
   "pixverse/v6",
   "pruna/p-image",
   "pruna/p-image-edit",
+  "pruna/p-image-edit-lora",
   "pruna/p-image-try-on",
   "pruna/p-image-upscale",
   "pruna/p-video",
   "pruna/p-video-animate",
   "pruna/p-video-avatar",
   "pruna/p-video-replace",
+  "recraft-ai/recraft-creative-upscale",
   "topaz/starlight-fast-2",
   "topaz/starlight-precise-2-6",
   "vidu/q3-pro",
@@ -84,6 +85,7 @@ skip = [
   # Image and video utilities, not generative models: https://developers.cloudflare.com/ai/models/<id>/
   "bria/rmbg-3.0", # background removal
   "recraft/vectorize", # raster-to-SVG conversion
+  "recraft-ai/recraft-crisp-upscale", # upscaling that keeps the content the same, no new detail generated
   "topaz/proteus-4", # video upscaling and enhancement, no new detail generated
 ]
 
@@ -754,6 +756,26 @@ base_model = "runway/aleph-2"
 
 [models."runwayml/gen-4.5"]
 base_model = "runway/gen-4.5"
+
+# Cloudflare files Recraft V3's SVG model (recraftv3_vector: https://www.recraft.ai/docs/api-reference/models/recraft-v3)
+# under recraft-ai/ as recraft-v3-svg.
+[models."recraft-ai/recraft-v3-svg"]
+base_model = "recraft/recraft-v3-vector"
+
+# LTX-2.3 Pro endpoints (https://docs.ltx.io/changelog/2026/3/5). Audio-to-video bills per second of input audio and
+# retake per second of input video (https://docs.ltx.io/pricing); both outputs are as long as that input (the audio sets
+# the video's length; retake keeps the rest of the clip), so these are per second of output video.
+[models."lightricks/audio-to-video"]
+base_model = "lightricks/ltx-2.3-pro"
+note = [
+  "Billed per second of input audio, which sets the output video's length (https://docs.ltx.io/pricing). The catalog's default price is the 720p rate; LTX defaults an unset resolution to 1080p (https://docs.ltx.io/api-documentation/api-reference/async-video-generation/submit-audio-to-video).",
+]
+
+[models."lightricks/ltx-2-retake"]
+base_model = "lightricks/ltx-2.3-pro"
+note = [
+  "Billed per second of input video; the output keeps the clip's full length, only the chosen section is regenerated (https://docs.ltx.io/pricing).",
+]
 
 [models."bytedance/seedream-5-lite"]
 base_model = "bytedance-seed/seedream-5.0-lite"
