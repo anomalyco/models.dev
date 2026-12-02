@@ -207,7 +207,9 @@ const OpenRouterModelFields = z.object({
   image_endpoints: z.array(OpenRouterImageEndpoint).optional(),
   // Set by fetchModels when the model's endpoints page answers 404.
   image_endpoints_missing: z.boolean().optional(),
-  // Set by fetchModels when no shared endpoint serves the model (BYOK-only or retired).
+  // Set by fetchModels on rows only the list fetched without the API key has.
+  public_only: z.boolean().optional(),
+  // Set by fetchModels on a public-only chat model no shared endpoint serves (BYOK-only).
   no_endpoints: z.boolean().optional(),
   // Video SKU prices from the video models list, attached by fetchModels for video models.
   video_pricing_skus: z.record(z.string()).optional(),
@@ -241,20 +243,32 @@ export const openrouter = {
   id: "openrouter",
   name: "OpenRouter",
   modelsDir: "providers/openrouter/models",
-  // Every request is sent without an API key: with one, OpenRouter applies the account's provider
-  // and data-policy settings and leaves models out of the lists (2026-12-02: 689 of 728 models,
-  // missing the MiniMax media models and most `:batch` variants). None of these endpoints needs one.
   async fetchModels() {
-    const get = async (url: string) => {
-      const response = await fetch(url);
+    const headers = process.env.OPENROUTER_API_KEY
+      ? { Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}` }
+      : undefined;
+    const get = async (url: string, auth = true) => {
+      const response = await fetch(url, auth ? { headers } : undefined);
       if (!response.ok) {
         throw new Error(`OpenRouter request failed: ${response.status} ${response.statusText}`);
       }
       return response.json();
     };
+    // With a key, OpenRouter applies the account's provider and data-policy settings and leaves
+    // models out of the lists (2026-12-02: 689 of 728, missing the MiniMax media models and most
+    // `:batch` variants). Rows the keyed list has are used as they are; the rest come from the
+    // list fetched without the key.
+    const list = async (url: string) => {
+      const keyed = OpenRouterResponse.parse(await get(url));
+      if (headers === undefined) return keyed;
+      const ids = new Set(keyed.data.map((model) => model.id));
+      const hidden = OpenRouterResponse.parse(await get(url, false)).data.filter((model) => !ids.has(model.id));
+      for (const model of hidden) model.public_only = true;
+      return { ...keyed, data: [...keyed.data, ...hidden] };
+    };
     const [text, media, videos] = await Promise.all([
-      get(API_ENDPOINT).then((raw) => OpenRouterResponse.parse(raw)),
-      get(MEDIA_API_ENDPOINT).then((raw) => OpenRouterResponse.parse(raw)),
+      list(API_ENDPOINT),
+      list(MEDIA_API_ENDPOINT),
       get(VIDEO_MODELS_ENDPOINT).then((raw) => OpenRouterVideoModels.parse(raw)),
     ]);
     const ids = new Set(text.data.map((model) => model.id));
@@ -268,31 +282,27 @@ export const openrouter = {
     for (const model of text.data) {
       if (model.architecture.output_modalities.includes("video")) model.video_pricing_skus = skus.get(model.id);
     }
-    // The public list also shows models no shared endpoint serves: BYOK-only routes
-    // (openai/gpt-5.2-chat answers "the Azure endpoint is BYOK-only") and retired ones
-    // (google/gemini-2.5-pro-preview: "no provider serves this model anymore"). Their endpoints
-    // page lists none. Rolling aliases (`~`) and routers (OpenRouter's own `openrouter/*`, and
-    // others priced -1) have no endpoints of their own.
-    const routed = text.data.filter((model) =>
-      !model.id.startsWith("~") && !model.id.startsWith("openrouter/") && !model.id.endsWith(":batch") && !isUnavailable(model)
+    // The list without a key also shows chat models no shared endpoint serves, such as BYOK-only
+    // routes (openai/gpt-5.2-chat: "the Azure endpoint is BYOK-only"). Their endpoints page lists
+    // none. Rolling aliases (`~`) and routers (`openrouter/*`, and others priced -1) have no
+    // endpoints of their own.
+    const unchecked = text.data.filter((model) =>
+      model.public_only
+      && !model.id.startsWith("~") && !model.id.startsWith("openrouter/") && !model.id.endsWith(":batch") && !isUnavailable(model)
     );
-    let next = 0;
-    await Promise.all(Array.from({ length: 16 }, async () => {
-      while (next < routed.length) {
-        const model = routed[next++]!;
-        const { data } = OpenRouterModelEndpoints.parse(await get(MODEL_ENDPOINTS_URL(model.id)));
-        if (data.endpoints.length === 0) model.no_endpoints = true;
-      }
+    await Promise.all(unchecked.map(async (model) => {
+      const { data } = OpenRouterModelEndpoints.parse(await get(MODEL_ENDPOINTS_URL(model.id), false));
+      if (data.endpoints.length === 0) model.no_endpoints = true;
     }));
-    const unserved = routed.filter((model) => model.no_endpoints).length;
-    // A few are BYOK-only or retired; most of them means the endpoints API changed.
-    if (unserved >= 5 && unserved * 2 >= routed.length) {
-      throw new Error(`OpenRouter listed no endpoints for ${unserved} of ${routed.length} models`);
+    const unserved = unchecked.filter((model) => model.no_endpoints).length;
+    // A few are BYOK-only; most of them means the endpoints API changed.
+    if (unserved >= 5 && unserved * 2 >= unchecked.length) {
+      throw new Error(`OpenRouter listed no endpoints for ${unserved} of ${unchecked.length} models`);
     }
     const images = extra.filter((model) => mediaType(model) === "image");
     await Promise.all(images.map(async (model) => {
       // Some listed image models (openrouter/auto, a few :free variants) have no endpoints page and answer 404.
-      const response = await fetch(IMAGE_ENDPOINTS_URL(model.id));
+      const response = await fetch(IMAGE_ENDPOINTS_URL(model.id), model.public_only ? undefined : { headers });
       if (response.status === 404) {
         model.image_endpoints_missing = true;
         return;
@@ -327,8 +337,12 @@ export const openrouter = {
         .filter((id) => !ids.has(id))
         .map((id) => `${id}: listed in TIME_BILLED_AUDIO but no longer in the OpenRouter catalog`),
       ...models
+        .flatMap((model) => [model, ...model.batch_variant === undefined ? [] : [model.batch_variant]])
+        .filter((model) => model.public_only)
+        .map((model) => `${model.id}: found only without the API key (hidden by the account's settings)`),
+      ...models
         .filter((model) => model.no_endpoints)
-        .map((model) => `${model.id}: no endpoint serves it (BYOK-only or retired), so it's skipped`),
+        .map((model) => `${model.id}: no endpoint serves it (BYOK-only), so it's skipped`),
       ...models
         .filter((model) => model.image_endpoints_missing)
         .map((model) => `${model.id}: no Images API endpoints page (404), so no image price`),

@@ -15,82 +15,119 @@ const imageModel = (id: string): OpenRouterModel => ({
   supported_parameters: [],
 } as unknown as OpenRouterModel);
 
-const textModel = (id: string): OpenRouterModel => ({
+const textModel = (id: string, prompt = "0.000001"): OpenRouterModel => ({
   ...imageModel(id),
   architecture: { input_modalities: ["text"], output_modalities: ["text"] },
-  pricing: { prompt: "0.000001", completion: "0.000002" },
+  pricing: { prompt, completion: "0.000002" },
   supported_parameters: ["tools"],
 } as unknown as OpenRouterModel);
 
-async function fetchWith(
-  images: string[],
-  missing: Set<string>,
-  requests: { url: string; init?: RequestInit }[] = [],
-  text: { id: string; endpoints: number }[] = [],
-) {
+type Catalog = {
+  // Chat rows each list returns, and the endpoints count each chat model's page lists.
+  keyed?: OpenRouterModel[];
+  open?: OpenRouterModel[];
+  endpoints?: Record<string, number>;
+  images?: string[];
+  missing?: Set<string>;
+  key?: string;
+};
+
+async function fetchWith(catalog: Catalog, requests: { url: string; auth: boolean }[] = []) {
   const original = globalThis.fetch;
+  const key = process.env.OPENROUTER_API_KEY;
+  if (catalog.key === undefined) delete process.env.OPENROUTER_API_KEY;
+  else process.env.OPENROUTER_API_KEY = catalog.key;
   globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
     const url = String(input);
-    requests.push({ url, init });
+    const auth = new Headers(init?.headers).has("authorization");
+    requests.push({ url, auth });
     const json = (body: unknown) => new Response(JSON.stringify(body), { headers: { "content-type": "application/json" } });
     if (url.includes("/videos/models")) return json({ data: [] });
-    if (url.includes("output_modalities=speech")) return json({ data: images.map(imageModel) });
+    if (url.includes("output_modalities=speech")) return json({ data: (catalog.images ?? []).map(imageModel) });
     if (url.includes("/api/v1/models/") && url.endsWith("/endpoints")) {
       const id = decodeURIComponent(url.split("/api/v1/models/")[1]!.replace(/\/endpoints$/, ""));
-      return json({ data: { endpoints: Array(text.find((model) => model.id === id)!.endpoints).fill({}) } });
+      return json({ data: { endpoints: Array(catalog.endpoints?.[id] ?? 1).fill({}) } });
     }
-    if (url.includes("/api/v1/models")) return json({ data: text.map((model) => textModel(model.id)) });
+    if (url.includes("/api/v1/models")) return json({ data: (auth ? catalog.keyed : catalog.open) ?? catalog.open ?? [] });
     const id = decodeURIComponent(url.split("/images/models/")[1]!.replace(/\/endpoints$/, ""));
-    if (missing.has(id)) return new Response("not found", { status: 404 });
+    if (catalog.missing?.has(id)) return new Response("not found", { status: 404 });
     return json({ endpoints: [] });
   }) as typeof fetch;
   try {
     return await openrouter.fetchModels();
   } finally {
     globalThis.fetch = original;
+    if (key === undefined) delete process.env.OPENROUTER_API_KEY;
+    else process.env.OPENROUTER_API_KEY = key;
   }
 }
 
 test("an image model without an endpoints page is kept, flagged and reported", async () => {
-  const raw = await fetchWith(["a/one", "a/two", "a/three"], new Set(["a/two"]));
+  const raw = await fetchWith({ images: ["a/one", "a/two", "a/three"], missing: new Set(["a/two"]) });
   const models = openrouter.parseModels(raw);
   expect(models.find((model) => model.id === "a/two")?.image_endpoints_missing).toBe(true);
   expect(openrouter.sourceNotices(models)).toContain("a/two: no Images API endpoints page (404), so no image price");
 });
 
-test("catalog requests send no API key, so account settings can't filter the lists", async () => {
-  const key = process.env.OPENROUTER_API_KEY;
-  process.env.OPENROUTER_API_KEY = "sk-or-test";
-  const requests: { url: string; init?: RequestInit }[] = [];
-  try {
-    await fetchWith(["a/one"], new Set(), requests, [{ id: "a/chat", endpoints: 1 }]);
-  } finally {
-    if (key === undefined) delete process.env.OPENROUTER_API_KEY;
-    else process.env.OPENROUTER_API_KEY = key;
-  }
-  expect(requests.map((request) => request.url).sort()).toEqual([
-    "https://openrouter.ai/api/v1/images/models/a/one/endpoints",
-    "https://openrouter.ai/api/v1/models/a/chat/endpoints",
-    "https://openrouter.ai/api/v1/models?output_modalities=speech,transcription,embeddings,rerank,image,video",
-    "https://openrouter.ai/api/v1/models?output_modalities=text,decisions",
-    "https://openrouter.ai/api/v1/videos/models",
-  ]);
-  for (const { init } of requests) {
-    expect(new Headers(init?.headers).has("authorization")).toBe(false);
-  }
+test("most image models answering 404 fails the fetch", async () => {
+  const ids = ["a/1", "a/2", "a/3", "a/4", "a/5", "a/6"];
+  expect(fetchWith({ images: ids, missing: new Set(ids.slice(0, 5)) })).rejects.toThrow("answered 404 for 5 of 6 image models");
 });
 
-test("a chat model no shared endpoint serves is skipped and reported", async () => {
-  const raw = await fetchWith([], new Set(), [], [{ id: "a/served", endpoints: 2 }, { id: "a/byok", endpoints: 0 }]);
+test("without a key each list is fetched once, unauthenticated", async () => {
+  const requests: { url: string; auth: boolean }[] = [];
+  const raw = await fetchWith({ open: [textModel("a/chat")] }, requests);
+  expect(requests.filter((request) => request.url.includes("/api/v1/models?"))).toHaveLength(2);
+  expect(requests.every((request) => !request.auth)).toBe(true);
+  expect(openrouter.sourceNotices(openrouter.parseModels(raw)).filter((notice) => notice.includes("without the API key"))).toEqual([]);
+});
+
+test("keyed rows win; rows hidden from the keyed list come from the unkeyed one and are reported", async () => {
+  const requests: { url: string; auth: boolean }[] = [];
+  const raw = await fetchWith({
+    key: "sk-or-test",
+    keyed: [textModel("a/shared", "0.000001")],
+    open: [textModel("a/shared", "0.000009"), textModel("a/hidden"), textModel("a/shared:batch", "0.0000005")],
+    images: ["a/image"],
+  }, requests);
+  const models = openrouter.parseModels(raw);
+  expect(models.find((model) => model.id === "a/shared")?.pricing.prompt).toBe("0.000001");
+  expect(models.find((model) => model.id === "a/shared")?.public_only).toBeUndefined();
+  expect(models.find((model) => model.id === "a/shared")?.batch_variant?.pricing.prompt).toBe("0.0000005");
+  expect(models.find((model) => model.id === "a/hidden")?.public_only).toBe(true);
+  expect(openrouter.sourceNotices(models).filter((notice) => notice.includes("without the API key")).sort()).toEqual([
+    "a/hidden: found only without the API key (hidden by the account's settings)",
+    "a/shared:batch: found only without the API key (hidden by the account's settings)",
+  ]);
+  // Both lists are fetched with and without the key; only the public-only chat model's endpoints are checked.
+  const lists = requests.filter((request) => request.url.includes("/api/v1/models?"));
+  expect(lists.map((request) => request.auth).sort()).toEqual([false, false, true, true]);
+  expect(requests.filter((request) => request.url.endsWith("/endpoints") && !request.url.includes("/images/")))
+    .toEqual([{ url: "https://openrouter.ai/api/v1/models/a/hidden/endpoints", auth: false }]);
+});
+
+test("a public-only chat model no endpoint serves is skipped; keyed models aren't checked", async () => {
+  const raw = await fetchWith({
+    key: "sk-or-test",
+    keyed: [textModel("a/listed")],
+    open: [textModel("a/listed"), textModel("a/byok"), textModel("~a/alias")],
+    endpoints: { "a/listed": 0, "a/byok": 0, "~a/alias": 0 },
+  });
   const models = openrouter.parseModels(raw);
   const byok = models.find((model) => model.id === "a/byok")!;
   expect(byok.no_endpoints).toBe(true);
-  expect(models.find((model) => model.id === "a/served")?.no_endpoints).toBeUndefined();
+  expect(models.find((model) => model.id === "a/listed")?.no_endpoints).toBeUndefined();
+  expect(models.find((model) => model.id === "~a/alias")?.no_endpoints).toBeUndefined();
   expect(openrouter.translateModel(byok, {} as Parameters<typeof openrouter.translateModel>[1])).toBeUndefined();
-  expect(openrouter.sourceNotices(models)).toContain("a/byok: no endpoint serves it (BYOK-only or retired), so it's skipped");
+  expect(openrouter.sourceNotices(models)).toContain("a/byok: no endpoint serves it (BYOK-only), so it's skipped");
 });
 
-test("most image models answering 404 fails the fetch", async () => {
-  const ids = ["a/1", "a/2", "a/3", "a/4", "a/5", "a/6"];
-  expect(fetchWith(ids, new Set(ids.slice(0, 5)))).rejects.toThrow("answered 404 for 5 of 6 image models");
+test("most public-only chat models without endpoints fails the fetch", async () => {
+  const hidden = ["a/1", "a/2", "a/3", "a/4", "a/5"];
+  expect(fetchWith({
+    key: "sk-or-test",
+    keyed: [],
+    open: hidden.map((id) => textModel(id)),
+    endpoints: Object.fromEntries(hidden.map((id) => [id, 0])),
+  })).rejects.toThrow("listed no endpoints for 5 of 5 models");
 });
