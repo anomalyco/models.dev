@@ -8,6 +8,7 @@ v2_only = true
 base_model = "zhipuai/glm-5.2"
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, default = { type = "effort", value = "max" }, toggle = true, effort = ["high", "max"] }
 structured_output = true
 

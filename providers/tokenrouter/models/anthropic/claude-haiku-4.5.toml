@@ -6,11 +6,14 @@
 #   reasoning_content; max returns no reasoning, so it is left out.
 # Budget left out: thinking.type = enabled with budget_tokens on claude-haiku-4.5 returned no reasoning
 #   content on TokenRouter chat-completions (probed 2026-12-01, rechecked 2026-12-02).
+# Cache: none on chat-completions. Two identical calls with a cache_control system block (about 12.5k
+#   tokens) on claude-haiku-4.5 reported 0 cached and 0 cache-write tokens (2026-12-02), so cache prices are left out.
 schema = 2
 v2_only = true
 base_model = "anthropic/claude-haiku-4-5"
 
 [capabilities]
+cache = false
 reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
 structured_output = true
 
@@ -19,7 +22,6 @@ compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 1
-cache = { read = 0.1, write = 1.25 }
 
 [cost.text.output]
 price = 5

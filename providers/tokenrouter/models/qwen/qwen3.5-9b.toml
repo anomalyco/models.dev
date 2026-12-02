@@ -2,8 +2,9 @@
 #   input = model_ratio x 2; output and cache scale off input
 # Toggle: enable_thinking = true|false
 # Reasoning controls: copied from providers/openrouter/models/qwen/qwen3.5-9b.toml; not probed on this host.
-# Reasoning field unset: this model returns reasoning in message.reasoning, not reasoning_content (live
-#   chat-completions response on this host, 2026-12-02), and reasoning_field has no value for that field.
+# Reasoning field unset: this model returns message.reasoning (live chat-completions response on this host,
+#   2026-12-02). The v2 enum allows "reasoning", but validate also builds v1, whose interleaved.field takes only
+#   reasoning_content | reasoning_details, so the value fails CI even on a v2_only file (run on 3e726746).
 schema = 2
 v2_only = true
 base_model = "alibaba/qwen3.5-9b"

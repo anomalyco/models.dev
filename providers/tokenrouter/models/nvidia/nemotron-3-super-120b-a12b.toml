@@ -7,6 +7,7 @@ v2_only = true
 base_model = "nvidia/nemotron-3-super-120b-a12b"
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, effort = ["none", "low", "medium"] }
 
 [cost.text.input]

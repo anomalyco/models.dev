@@ -6,6 +6,7 @@ v2_only = true
 base_model = "openai/gpt-5.4-mini"
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
 structured_output = true
 

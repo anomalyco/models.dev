@@ -6,6 +6,7 @@ v2_only = true
 base_model = "alibaba/qwen4-max"
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "xhigh"], budget = { min = 1, max = 262_144 } }
 structured_output = true
 

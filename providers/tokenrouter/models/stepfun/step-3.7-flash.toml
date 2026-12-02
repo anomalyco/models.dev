@@ -6,6 +6,7 @@ v2_only = true
 base_model = "stepfun/step-3.7-flash"
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
 structured_output = true
 

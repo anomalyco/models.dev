@@ -6,6 +6,7 @@ v2_only = true
 base_model = "bytedance-seed/seed-2.0-pro"
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
 
 [cost.text.input]

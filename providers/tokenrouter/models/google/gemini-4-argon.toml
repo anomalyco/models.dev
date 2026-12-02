@@ -6,6 +6,7 @@ v2_only = true
 base_model = "google/gemini-4-argon"
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["low", "medium", "high"] }
 structured_output = true
 

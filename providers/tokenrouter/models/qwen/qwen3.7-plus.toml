@@ -8,6 +8,7 @@ v2_only = true
 base_model = "alibaba/qwen3.7-plus"
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true, budget = {  } }
 structured_output = true
 

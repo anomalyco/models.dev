@@ -9,6 +9,7 @@ v2_only = true
 base_model = "alibaba/qwen3.8-flash"
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, default = { type = "effort", value = "xhigh" }, toggle = true, effort = ["low", "medium", "xhigh"], budget = { max = 262144 } }
 structured_output = true
 

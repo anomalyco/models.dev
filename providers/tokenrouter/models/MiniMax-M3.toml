@@ -7,6 +7,7 @@ v2_only = true
 base_model = "minimax/MiniMax-M3"
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, default = { type = "toggle", value = false }, toggle = true }
 structured_output = false
 

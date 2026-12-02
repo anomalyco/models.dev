@@ -4,6 +4,9 @@ schema = 2
 v2_only = true
 base_model = "alibaba/qwen3-coder-next"
 
+[capabilities]
+cache = { implicit = true }
+
 [cost.text.input]
 price = 0.12
 cache = { read = 0.06 }

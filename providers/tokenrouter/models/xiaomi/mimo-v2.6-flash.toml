@@ -7,6 +7,7 @@ v2_only = true
 base_model = "xiaomi/mimo-v2.6-flash"
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true }
 structured_output = true
 

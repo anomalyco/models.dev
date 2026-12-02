@@ -6,6 +6,7 @@ v2_only = true
 base_model = "google/gemini-3-flash-preview"
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["minimal", "low", "medium", "high"] }
 structured_output = true
 

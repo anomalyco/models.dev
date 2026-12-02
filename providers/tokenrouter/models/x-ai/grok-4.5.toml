@@ -6,6 +6,7 @@ v2_only = true
 base_model = "xai/grok-4.5"
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "medium", "high", "xhigh"] }
 structured_output = true
 

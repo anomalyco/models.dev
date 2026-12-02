@@ -6,6 +6,7 @@ v2_only = true
 base_model = "moonshotai/kimi-k3"
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
 structured_output = true
 

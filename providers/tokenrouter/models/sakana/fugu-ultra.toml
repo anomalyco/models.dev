@@ -11,6 +11,7 @@ base_model = "sakana/fugu-ultra"
 output = 128_000
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, effort = ["high", "xhigh"] }
 structured_output = true
 

@@ -6,6 +6,7 @@ v2_only = true
 base_model = "tencent/hy4-flash"
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, effort = ["none", "high"] }
 
 [cost.text.input]

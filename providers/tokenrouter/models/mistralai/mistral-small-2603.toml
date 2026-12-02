@@ -6,6 +6,7 @@ v2_only = true
 base_model = "mistral/mistral-small-2603"
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, default = { type = "effort", value = "none" }, effort = ["none", "high"] }
 structured_output = true
 

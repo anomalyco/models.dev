@@ -8,6 +8,7 @@ v2_only = true
 base_model = "minimax/MiniMax-M2-Her"
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true }
 
 [cost.text.input]
