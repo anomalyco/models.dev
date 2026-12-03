@@ -2,6 +2,7 @@
 # and https://inference.coralbricks.ai/v1/models. Cache write is the total written-token
 # price (input rate, no surcharge).
 # reasoning_effort accepts none|low|high|max; all tiers share model capabilities.
+# Rates, limits and efforts re-checked unchanged 2026-12-03 against both sources.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 
