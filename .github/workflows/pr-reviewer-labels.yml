@@ -1,8 +1,9 @@
 name: PR Reviewer Labels
 
 # A push that PR Reviewer never sees (for example one that deletes PR Review Request) can't clear "reviewer: ready", so
-# this removes the label from every open pull request whose head isn't the commit in the latest reviewer comment, or
-# whose latest review wasn't clean. It reads only pull request metadata and runs no repository code.
+# this removes the label from every open pull request whose head's latest pr-reviewer status isn't a success for that
+# pull request, the same check as PR Reviewer's label job. It reads only pull request metadata and runs no repository
+# code.
 on:
   schedule:
     - cron: "*/20 * * * *"
@@ -20,6 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write
+      statuses: read
     steps:
       - name: Remove stale ready labels
         env:
@@ -27,17 +29,18 @@ jobs:
           READY_LABEL: "reviewer: ready"
         run: |
           set -euo pipefail
+          label_path="$(jq -rn --arg l "$READY_LABEL" '$l | @uri')"
           gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" |
             jq -rs --arg label "$READY_LABEL" 'add[] | select(any(.labels[]; .name == $label)) | "\(.number) \(.head.sha)"' |
             while read -r number head; do
-              review="$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$number/comments?per_page=100" < /dev/null |
-                jq -rs '[add[] | select(.user.login == "github-actions[bot]") | .body
-                  | capture("<!-- pr-reviewer sha=(?<sha>[0-9a-f]{40}) ready=(?<ready>true|false) -->\\s*$")]
-                  | last // {} | "\(.sha // "") \(.ready // "")"')"
-              read -r sha ready <<< "$review" || true
-              if [[ "$sha" == "$head" && "$ready" == true ]]; then
+              review="$(gh api "repos/$GITHUB_REPOSITORY/commits/$head/status" < /dev/null |
+                jq -r --arg prefix "PR #$number:" '
+                  [.statuses[] | select(.context == "pr-reviewer")] | first // {}
+                  | if .state == "success" and ((.description // "") | startswith($prefix)) then "clean" else (.state // "none") end
+                ')"
+              if [[ "$review" == clean ]]; then
                 continue
               fi
-              echo "Removing $READY_LABEL from #$number: head $head, latest review ${sha:-none} ready=${ready:-none}."
-              gh api -X DELETE "repos/$GITHUB_REPOSITORY/issues/$number/labels/$(jq -rn --arg l "$READY_LABEL" '$l | @uri')" > /dev/null
+              echo "Removing $READY_LABEL from #$number: head $head has pr-reviewer status $review."
+              gh api -X DELETE "repos/$GITHUB_REPOSITORY/issues/$number/labels/$label_path" < /dev/null > /dev/null
             done
