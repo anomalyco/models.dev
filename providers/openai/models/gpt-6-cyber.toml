@@ -4,7 +4,7 @@
 # https://developers.openai.com/api/docs/models/gpt-6-cyber
 # https://developers.openai.com/api/docs/pricing (Cyber models table)
 # Long context (>272K input tokens, accessed 2026-11-23): $40 input, $4 cached input, $150 output per 1M (model page).
-# No long-context cache-write price is published, so the override leaves cache writes at the short-context rates.
+# Long-context cache writes: $50 per 1M for 30m and $100 for 12h (Cyber table on https://developers.openai.com/api/docs/pricing.md, accessed 2026-12-03; "-" on 2026-12-02).
 # https://openai.com/index/introducing-gpt-6-cyber/ (released 2026-11-05)
 # Access requires Daybreak Red plus approval for this model (https://openai.com/daybreak/), and Daybreak Red
 # API access requires an IP allowlist by default.
@@ -44,7 +44,7 @@ cache = { read = 2, write = { "30m" = 25, "12h" = 50 } }
 [[cost.text.input.overrides]]
 when = { context = { gt = 272_000 } }
 price = 40
-cache = { read = 4 }
+cache = { read = 4, write = { "30m" = 50, "12h" = 100 } }
 
 [cost.text.output]
 price = 100
