@@ -1,0 +1,24 @@
+# Tencent id hy-mt3-pro; the older id hy-mt2-pro is an alias for the same model (one row on the model and price
+#   lists; Hy-MT2 was upgraded and renamed Hy-MT3 on 2026-11-25, https://cloud.tencent.com/document/product/1823/130675).
+#   Only hy-mt3-pro is listed here.
+# Base model: Tencent's Hunyuan guide, translation models section (https://cloud.tencent.com/document/product/1823/132252,
+#   updated 2026-11-25), gives Hy-MT3-Pro 30B-A3B parameters from the Hy-MT3 family (1.8B, 7B, 30B-A3B), so this
+#   points at the public tencent/hy-mt3-30b-a3b checkpoint with Tencent's display name.
+# Limits: 8K context, 4K max input, 4K max output (same guide, and https://cloud.tencent.com/document/product/1823/130051);
+#   the checkpoint lab sets no input cap, so limit.input is set here.
+# Pricing (USD per million tokens, intl list price, Singapore, accessed 2026-12-02):
+#   https://intl.cloud.tencent.com/document/product/1300/78937 (input 0.074, output 0.295; no cache price).
+#   China list: CNY 0.5 / 2, https://cloud.tencent.com/document/product/1823/130055 (updated 2026-12-02)
+# APIs: Chat Completions only, no Responses or Anthropic Messages (https://cloud.tencent.com/document/product/1823/130079).
+schema = 2
+base_model = "tencent/hy-mt3-30b-a3b"
+name = "Hy-MT3 Pro"
+
+[limit]
+input = 4_096
+
+[cost.text.input]
+price = 0.074
+
+[cost.text.output]
+price = 0.295
