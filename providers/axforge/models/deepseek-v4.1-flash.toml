@@ -1,11 +1,12 @@
 # Served by AxForge as deepseek-v4.1-flash: https://api.axforge.ai/v1/public/models (read 2026-12-03).
 # The weights are deepseek-ai/DeepSeek-V4.1-Flash-1017, and the context 1,048,576 tokens (the engine's own model list
 # and max_model_len, read 2026-12-03); our API lowers a max_tokens above 65,536 to 65,536.
-# Offered for text: our model page lists no vision for it, so the description below leaves the lab's "visual
-# understanding" out.
-# Thinks by default. Off for one request: reasoning_effort = none, or chat_template_kwargs.thinking = false.
-# Effort: reasoning_effort = low|medium|high|xhigh|max sets the thinking budget, 4,096, 6,144, 8,192, 16,384 or
-# 131,072 tokens (vLLM's thinking_token_budget, which ends the thinking when reached); 6,144 when no level is named.
+# Offered for text: our model page lists no vision for it, so the description leaves the lab's "visual understanding"
+# out.
+# Effort: reasoning_effort = none|low|medium|high|xhigh|max. none turns the thinking off (as does
+# chat_template_kwargs.thinking = false), so no toggle is authored. Each other level sets a thinking budget (vLLM's
+# thinking_token_budget, which ends the thinking when reached): low 4,096, medium 6,144, high 8,192, xhigh 16,384 and
+# max 131,072 tokens. With no level named it thinks, within 6,144. max_tokens counts the thinking and the answer.
 # Temperature and top_p are 1.0 on every call, whatever a request sends: below 1.0 this model's thinking can repeat
 # and never reach an answer.
 # Verified live on POST https://api.axforge.ai/v1/chat/completions 2026-12-03: a plain call thinks (197 reasoning
@@ -21,7 +22,7 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
 temperature = false
 top_p = false
 
