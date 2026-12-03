@@ -1,0 +1,48 @@
+# Verified live 2026-11-17 against https://api.hop-base.com with this exact model ID, and documented
+# at https://hop-base.com/en/docs/protocols/kimi-k3 and https://hop-base.com/llms.txt:
+# - POST /v1/chat/completions (non-streaming and streaming; stream_options.include_usage returns usage)
+# - POST /v1/responses (streaming, function call + function_call_output round trip)
+# - POST /v1/messages (streaming, tool_use + tool_result round trip; @ai-sdk/anthropic appends /messages
+#   to provider.toml's https://api.hop-base.com/v1)
+# Limits: 1,048,576-token context (inherited from the lab file; a ~900K-token input retrieved a fact
+# buried at 60% depth). HopBase caps output at 131,072 tokens per https://hop-base.com/en/docs/protocols/kimi-k3
+# and https://hop-base.com/llms.txt (narrower than the lab file's 1,048,576); a 40,000-token output
+# completed normally.
+# Images: base64 data URLs only (a red PNG data URL returned "Red"; https image URLs return HTTP 400);
+# video input is not offered on this host, so input is narrowed to text and common image types.
+# Reasoning: always on; the trace is returned in message.reasoning_content by default. As documented
+# in the Request parameters table at https://hop-base.com/en/docs/protocols/kimi-k3 ("thinking,
+# reasoning_effort: Accepted, no effect"), the HopBase gateway strips `reasoning_effort` and `thinking`
+# before forwarding to the self-hosted Kimi K3.1 Pro deployment: `low`, `high`, `max`, `none`, and
+# invalid strings (e.g. "banana") all return HTTP 200 with unchanged always-on thinking, so no caller
+# reasoning controls exist on this host.
+# tool_choice auto|none|required honoured; forcing a named function returns HTTP 400 while thinking.
+# Structured output: json_schema with strict = true returned an enum-valid object.
+# Cache: repeating a ~25K-token prefix hit ~99% from the second call (prompt_tokens_details.cached_tokens).
+# Pricing: per-account against official list-price benchmarks (https://hop-base.com/pricing), so
+# `[cost]` is intentionally omitted.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required"] }
+reasoning = { supported = true }
+structured_output = true
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
