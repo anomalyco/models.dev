@@ -1,3 +1,5 @@
+# Status: deprecated 2026-12-01; from 2026-12-15 requests route to gemini-4-carbon at Carbon rates (same $4/$20):
+#   https://ai.google.dev/gemini-api/docs/deprecations#gemini-4-models (accessed 2026-12-03)
 # Sources:
 # - https://ai.google.dev/gemini-api/docs/pricing#gemini-4-argon
 # - https://ai.google.dev/gemini-api/docs/models/gemini-4-argon
@@ -20,6 +22,7 @@
 # Batch: https://ai.google.dev/gemini-api/docs/pricing#gemini-4-argon (Batch tab), https://ai.google.dev/gemini-api/docs/models/gemini-4-argon (Batch API: Supported), accessed 2026-12-01: input, output and cache reads (text and audio) are halved ($2.00/$10.00/$0.10); Grounding with Google Search keeps its price.
 schema = 2
 base_model = "google/gemini-4-argon"
+status = "deprecated"
 recommended_api = "interactions"
 
 [capabilities]
