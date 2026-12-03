@@ -10,6 +10,9 @@ tools = { supported = true }
 reasoning = { supported = true, toggle = true }
 structured_output = false
 
+[limit]
+context = 128_000
+
 [cost.text.input]
 price = 0.3
 cache = { read = 0.05 }
