@@ -41,6 +41,10 @@ async function views(dir: string) {
 try {
   await Bun.$`git -C ${root} worktree add -q --detach ${baseRoot} ${ref}`.quiet();
   await symlink(path.join(root, "node_modules"), path.join(baseRoot, "node_modules"));
+  await symlink(
+    path.join(root, "packages/core/node_modules"),
+    path.join(baseRoot, "packages/core/node_modules"),
+  );
   console.log(`v1 check: working tree vs ${baseCommit} (${ref})`);
 
   const [before, after] = [await views(baseRoot), await views(root)];
