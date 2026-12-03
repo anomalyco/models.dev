@@ -1,0 +1,40 @@
+# Sources (accessed 2026-12-03):
+# - https://uncensoredlabs.dev/v1/models: classification "abliterated", context_length 1048576,
+#   max_output_tokens 131072, pricing $0.12/1M input, $0.025/1M cached input, $0.50/1M output,
+#   capabilities ["text", "streaming", "tools", "images"], reasoning_efforts ["low", "high", "max"].
+# - https://uncensoredlabs.dev/openapi.json and https://uncensoredlabs.dev/llms.txt:
+#   Text and image input supported (no video or PDF); Chat Completions, Responses, and Anthropic Messages share
+#   https://uncensoredlabs.dev/v1; response_format supported; top_k is not in ChatRequest; prompt caching is automatic.
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+name = "GLM-5.3 Flash Abliterated"
+description = "Abliterated GLM-5.3 Flash multimodal reasoning and coding model with 1M context, vision input, and tool calling, served by UncensoredLabs"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+top_k = false
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.12
+cache = { read = 0.025 }
+
+[cost.text.output]
+price = 0.5

@@ -1,0 +1,36 @@
+# Sources (accessed 2026-12-03):
+# - https://uncensoredlabs.dev/v1/models: classification "abliterated", context_length 1048576,
+#   max_output_tokens 131072, pricing $1.00/1M input, $0.15/1M cached input, $2.00/1M output,
+#   capabilities ["text", "streaming", "tools"], reasoning_efforts ["low", "high", "max"].
+# - https://uncensoredlabs.dev/openapi.json and https://uncensoredlabs.dev/llms.txt:
+#   Chat Completions, Responses, and Anthropic Messages share https://uncensoredlabs.dev/v1;
+#   response_format supported; top_k is not in ChatRequest; prompt caching is automatic.
+schema = 2
+base_model = "zhipuai/glm-5.3"
+name = "GLM-5.3 Abliterated"
+description = "Abliterated GLM-5.3 flagship reasoning and coding model with 1M context and tool calling, served by UncensoredLabs"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+top_k = false
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1
+cache = { read = 0.15 }
+
+[cost.text.output]
+price = 2
