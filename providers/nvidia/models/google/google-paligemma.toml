@@ -1,5 +1,8 @@
 # Description from the catalog entry (https://build.nvidia.com/models.md, accessed 2026-10-21); the earlier one
 # described Gemini.
+# API: POST https://ai.api.nvidia.com/v1/vlm/google/paligemma (https://build.nvidia.com/google/google-paligemma), not
+#   integrate.api.nvidia.com (404 there). It takes a Chat Completions `messages` body, but the image goes inline in
+#   the message text as an <img src="data:..."> tag rather than as an OpenAI image_url part. Live 2026-12-03: HTTP 200.
 schema = 2
 name = "paligemma"
 description = "Vision-language model for answering questions about images and text"
@@ -25,3 +28,7 @@ price = 0
 
 [cost.text.output]
 price = 0
+
+[api.chat-completions]
+base_url = "https://ai.api.nvidia.com/v1/vlm/google"
+path = "/paligemma"
