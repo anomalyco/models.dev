@@ -51,7 +51,8 @@ export async function fetchAxForgeModels(fetcher: typeof fetch = fetch) {
   return response.json();
 }
 
-// Chat models only: the list's other kinds (embeddings, OCR, speech, ...) are not catalogued here yet.
+// Chat models only, by the list's own "type": its other kinds (embeddings, OCR, speech, ...) are not catalogued here
+// yet, and an entry with no type (a model our catalogue has no row for yet) is left out too.
 // A chat model the list has and the catalog lacks becomes a missing-model issue (its metadata is hand-authored);
 // one the list drops keeps its file, so a model reloading at sync time is never removed. AxForge removes a retired
 // model by its own pull request.
@@ -63,7 +64,7 @@ export const axforge = {
   trackMissingModels: true,
   deleteMissing: false,
   sourceID(model) {
-    return model.type === undefined || model.type === "chat" ? model.id : undefined;
+    return model.type === "chat" ? model.id : undefined;
   },
   skippedNotice(ids) {
     if (ids.length === 0) return [];
@@ -77,7 +78,7 @@ export const axforge = {
   },
   parseModels: parseAxForgeModels,
   translateModel(model, context) {
-    if (model.type !== undefined && model.type !== "chat") return undefined;
+    if (model.type !== "chat") return undefined;
     const authored = context.authored(model.id);
     if (authored === undefined) return undefined;
     return { id: model.id, model: preserveAuthoredModel(model.id, authored) };

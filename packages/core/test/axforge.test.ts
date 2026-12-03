@@ -50,3 +50,12 @@ test("keeps an existing AxForge file as authored", () => {
   const out = axforge.translateModel(model(), { authored: () => authored } as never);
   expect(out).toEqual({ id: "glm-5.3-flash", model: authored as never });
 });
+
+test("leaves an entry with no type out", () => {
+  // a model our catalogue has no row for yet is listed by its id alone: no missing-model issue, its file is kept
+  const untyped = model({ id: "ovisocr3", display_name: undefined, type: undefined, context_length: undefined,
+    max_output_tokens: undefined, input: undefined, tools: undefined });
+  expect(axforge.sourceID(untyped)).toBeUndefined();
+  const authored = { base_model: "deepseek/deepseek-v4.1-flash-1017" };
+  expect(axforge.translateModel(untyped, { authored: () => authored } as never)).toBeUndefined();
+});

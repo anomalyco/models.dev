@@ -83,7 +83,7 @@ Pioneer and Ofox track remote-only chat models as missing-model issues. Their AP
 
 Ollama Cloud tracks every remote-only ID from its public `/v1/models` endpoint as a missing-model issue. Existing provider TOMLs and entries absent from the endpoint are preserved because the inventory does not provide enough metadata to author complete entries or determine removals safely.
 
-AxForge tracks every remote-only chat model from its public `/v1/public/models` endpoint as a missing-model issue and leaves the list's other kinds (embeddings, OCR, speech) out. Entries absent from the endpoint are preserved: a model reloading at sync time is never removed, and AxForge removes a retired model by its own pull request.
+AxForge tracks every remote-only model typed `chat` in its public `/v1/public/models` endpoint as a missing-model issue and leaves the rest of the list out: its other kinds (embeddings, OCR, speech) and any entry with no type yet. Entries absent from the endpoint are preserved: a model reloading at sync time is never removed, and AxForge removes a retired model by its own pull request.
 
 NVIDIA tracks remote-only IDs from its public `/v1/models` endpoint as missing-model issues, but only those the public catalog page (`https://build.nvidia.com/models.md`) also lists: the endpoint alone keeps retired IDs and omits live ones (see `providers/nvidia/provider.toml`). Existing provider TOMLs and entries absent from the endpoint are preserved.
 
