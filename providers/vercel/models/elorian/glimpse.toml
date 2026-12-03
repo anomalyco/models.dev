@@ -1,11 +1,9 @@
 # Modalities: generic image kept, Elorian publishes no image format list for Glimpse
 # Mid-conversation (@ai-sdk/gateway): no per-turn effort or tool-change mechanism reaches this model on this API. system_updates left unset: live cache results on the default route were inconclusive.
 schema = 2
+base_model = "elorian-labs/glimpse-1.0"
 name = "Glimpse"
 description = "Multimodal reasoning model for visual analysis, planning, and tool use"
-family = "glimpse"
-open_weights = false
-release_date = "2026-10-16"
 
 [modalities]
 input = ["text", "image"]

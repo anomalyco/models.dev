@@ -17,7 +17,7 @@ structured_output = false
 temperature = false
 
 [limit]
-context = 32_768
+context = 135_168
 output = 0
 
 [api.systemone]

@@ -8,7 +8,7 @@
 # - https://ai.google.dev/gemini-api/docs/flex-inference
 # - https://ai.google.dev/gemini-api/docs/priority-inference
 # - https://ai.google.dev/gemini-api/docs/thinking
-# Flex is 0.5x ($1.50/$7.50/$0.075) and Priority 1.8x ($5.40/$27.00/$0.27) Standard per the pricing page. Batch is 0.5x too (not modelled).
+# Flex is 0.5x ($1.50/$7.50/$0.075) and Priority 1.8x ($5.40/$27.00/$0.27) Standard per the pricing page.
 # Mid-conversation updates: https://ai.google.dev/api/caching#Content (role is "user" or "model");
 # systemInstruction, thinking config and tools are request-level in generateContent and Interactions.
 # Grounding with Google Search: $14 per 1,000 search queries (each query the model runs is billed). Price: https://ai.google.dev/gemini-api/docs/pricing#gemini-4-neon; support ("Search grounding: Supported"): https://ai.google.dev/gemini-api/docs/models/gemini-4-neon
@@ -16,6 +16,7 @@
 # APIs: generateContent, the OpenAI-compatible Chat Completions endpoint (https://ai.google.dev/gemini-api/docs/openai) and Interactions (https://ai.google.dev/gemini-api/docs/interactions-overview), as for the other Gemini 4 models. Neon's thinking levels are low|medium|high|xhigh, high default (https://ai.google.dev/gemini-api/docs/whats-new-gemini-4-neon). Neon isn't on the Free tier.
 # tools.strict/choice: functionCallingConfig modes AUTO, ANY, NONE and VALIDATED (constrained decoding of function calls, which strict tools map to); ANY with one allowedFunctionNames entry forces that tool: https://ai.google.dev/api/caching#FunctionCallingConfig, https://ai.google.dev/gemini-api/docs/function-calling#function_calling_modes (Interactions tool_choice has the same modes). Chat Completions accepted tool_choice required/named and strict tools live on Gemini 3.8 Flash 2026-10-24.
 # recommended_api: Google recommends Interactions for all new projects and lists this model as supported: https://ai.google.dev/gemini-api/docs/interactions-overview#supported-models-agents
+# Batch: https://ai.google.dev/gemini-api/docs/pricing#gemini-4-neon (Batch tab), https://ai.google.dev/gemini-api/docs/models/gemini-4-neon (Batch API: Supported), accessed 2026-12-01: input, output and cache reads (text and audio) are halved; Grounding with Google Search keeps its price.
 schema = 2
 base_model = "google/gemini-4-neon"
 recommended_api = "interactions"
@@ -27,6 +28,7 @@ structured_output = true
 cache = { implicit = { min_tokens = 4_096 } }
 service_tier = ["flex", "priority"]
 temperature = true
+batch = true
 
 [api.generate-content]
 
@@ -57,4 +59,8 @@ factor = { text = 1.8, audio = 1.8 }
 
 [[cost.multipliers]]
 when = { service_tier = { equals = "flex" } }
+factor = { text = 0.5, audio = 0.5 }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
 factor = { text = 0.5, audio = 0.5 }

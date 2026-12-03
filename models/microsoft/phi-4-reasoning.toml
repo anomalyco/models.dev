@@ -1,0 +1,33 @@
+# Model card (https://huggingface.co/microsoft/Phi-4-reasoning, accessed 2026-11-29): 14B dense decoder-only, fine-tuned from Phi-4
+#   with chain-of-thought SFT and RL; text in, text out (a reasoning block, then a summary); "Context length: 32k tokens"
+#   (config.json max_position_embeddings 32,768); "cutoff dates of March 2025 and earlier for publicly available data";
+#   "Release date: April 30, 2025"; MIT. The card documents no function calling, so tools = false. No separate output cap
+#   is published, so output = context.
+# Sampling: open weights; the card recommends temperature, top_k and top_p settings.
+schema = 2
+name = "Phi-4-reasoning"
+description = "Open-weight 14B Microsoft reasoning model fine-tuned from Phi-4 for math, science, and coding"
+family = "phi"
+open_weights = true
+knowledge = "2025-03"
+release_date = "2025-04-30"
+license = "MIT"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 32_768
+output = 32_768
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/microsoft/Phi-4-reasoning"

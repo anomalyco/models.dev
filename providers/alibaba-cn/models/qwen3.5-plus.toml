@@ -11,33 +11,19 @@
 # Web search: $0.573411 per 1,000 calls in China (Beijing) (agent policy, also the Responses and Anthropic web_search tool rate): https://www.alibabacloud.com/help/en/model-studio/web-search (accessed 2026-10-23).
 # Tools: tool_choice auto|none|named on every API, plus required (`any`) on Anthropic Messages; no strict tool mode (sources in provider.toml).
 # Deprecated: Model Studio retires this model on 2027-01-19 (notice https://www.alibabacloud.com/notice/detail?id=2217, listed on https://www.alibabacloud.com/help/en/model-studio/model-depreciation; the catalog API GET https://dashscope-intl.aliyuncs.com/api/v1/models reports inference_offline_info.offline_time 2027-01-19 10:00 UTC+8; accessed 2026-11-24).
+# Batch: Bailian batch inference (Beijing) serves it and bills input and output at 50%, thinking output included: https://help.aliyun.com/zh/model-studio/batch-inference and the Batch File prices on https://www.qianwenai.com/models/qwen3.5-plus (accessed 2026-11-30). Batch requests cap at 256K context. Token-only factor, so cost.web_search is unscaled.
 schema = 2
-name = "Qwen3.5 Plus"
-description = "Qwen vision-language model for visual reasoning, documents, and agent tasks"
-family = "qwen-plus"
-open_weights = false
-knowledge = "2025-04"
-release_date = "2026-02-16"
+base_model = "alibaba/qwen3.5-plus"
 last_updated = "2026-09-22"
 status = "deprecated"
-
-[modalities]
-input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic", "video/mp4", "video/x-msvideo", "video/x-matroska", "video/quicktime", "video/x-flv", "video/x-ms-wmv"]
-output = ["text"]
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "tool"] }
 reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true, budget = { max = 81_920 } }
 structured_output = true
-temperature = true
-top_p = true
-top_k = true
 stream_usage = true
 cache = { explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["system", "messages"], min_tokens = 1_024 } }
-
-[limit]
-context = 1_000_000
-output = 65_536
+batch = true
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
@@ -77,3 +63,7 @@ reasoning = 3.44
 
 [cost.web_search]
 price = 0.573411
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

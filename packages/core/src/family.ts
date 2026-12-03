@@ -79,6 +79,7 @@ export const ModelFamilyValues = [
   "glm-flash",
   "glm-flash-legal",
   "cogvideox",
+  "cogview",
   "glmv-flash",
   "autoglm",
   "glm-asr",
@@ -119,6 +120,7 @@ export const ModelFamilyValues = [
   "qwen-asr",
   "qwen-tts-plus",
   "qwen-image-turbo",
+  "z-image-turbo",
   "qwen-vl-max",
   "qwen-mt-plus",
   "qwen-turbo",
@@ -194,6 +196,9 @@ export const ModelFamilyValues = [
   "gemma-embedding",
   "gemma-diffusion",
 
+  // Amazon Ergo
+  "ergo",
+
   // AWS Nova
   "nova",
   "nova-pro",
@@ -225,6 +230,7 @@ export const ModelFamilyValues = [
   "minimax-h-image",
   "minimax-image",
   "minimax-speech",
+  "minimax-asr",
   "hailuo",
 
   // Hunyuan
@@ -413,8 +419,14 @@ export const ModelFamilyValues = [
   "seed-turbo",
   "seedream-lite",
   "seedance-mini",
+  "seedance-flash",
   "seed-oss",
+  "ui-tars",
   "seed-pro",
+  "seed-translation",
+  "seed-embedding",
+  "tongyi-embedding-vision",
+  "tongyi-embedding-vision-flash",
 
   // Ray
   "ray",
@@ -436,6 +448,7 @@ export const ModelFamilyValues = [
   "inkling-small",
   "inkling-mini",
   "ling-tiny",
+  "lingsante",
   "ming-image",
   "ring",
 
@@ -509,6 +522,7 @@ export const ModelFamilyValues = [
 
   // TNG Tech
   "tngtech",
+  "chimera",
 
   // TopazLabs
   "topazlabs",
@@ -566,6 +580,12 @@ export const ModelFamilyValues = [
   "joey",
   "bison",
   "groundhog",
+
+  // OVH
+  "olala-mini",
+
+  // RadixArk
+  "daisyrose",
 
   // Free variants: the base family plus "-free"
   "beam-free",
@@ -717,6 +737,7 @@ export const ModelFamilyValues = [
   "liquid-decision",
   "llama-guard",
   "llama-prompt-guard",
+  "ltx",
   "lunaris",
   "macaron-tall",
   "macaron-venti",
@@ -740,6 +761,7 @@ export const ModelFamilyValues = [
   "minilm",
   "mistral-moderation",
   "mistral-ocr",
+  "moondream",
   "morph-fast",
   "morph-large",
   "morph-reflex",
@@ -754,6 +776,7 @@ export const ModelFamilyValues = [
   "mxbai-embed",
   "mythomax",
   "nemotron-asr",
+  "nemotron-bolt",
   "nemotron-cascade",
   "nemotron-embed",
   "nemotron-lightning",
@@ -774,6 +797,7 @@ export const ModelFamilyValues = [
   "olmocr",
   "omnivoice",
   "orpheus",
+  "p-image-edit",
   "paddleocr",
   "pangu-flash",
   "pangu-pro",
@@ -782,12 +806,15 @@ export const ModelFamilyValues = [
   "perceptron-mk",
   "phi-mini",
   "phocinae-largha",
+  "phonellm-mini",
   "pixtral-large",
   "plamo-embedding",
   "pplx-decider",
   "pplx-decider-flash",
   "pplx-embed",
   "pplx-embed-context",
+  "recraft-creative-upscale",
+  "recraft-crisp-upscale",
   "recraft-flash",
   "recraft-pro",
   "relace-apply",

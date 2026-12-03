@@ -1,7 +1,7 @@
 # Reasoning: Chat Completions `reasoning_effort` = low | medium | high
 # (https://console.groq.com/docs/reasoning#options-for-reasoning-effort-gptoss); Responses `reasoning.effort`.
-# Price: $0.075 input, $0.0375 cached input, $0.30 output per 1M tokens (https://console.groq.com/docs/model/openai/gpt-oss-20b,
-# GET /openai/v1/models). Output cap 65,536 (same pages); context 131,072 is the lab's.
+# Price: $0.17 input, $0.09 cached input, $0.36 output per 1M tokens (https://console.groq.com/docs/model/openai/gpt-oss-20b,
+# https://console.groq.com/docs/models, accessed 2026-12-02). Output cap 65,536 (same pages); context 131,072 is the lab's.
 # Cache: implicit prefix caching, on by default, 50% off cached input, expires after 2 hours without use
 # (https://console.groq.com/docs/prompt-caching).
 # Mid-conversation flags are unset: the free-tier cache hit too rarely in the 2026-10-21 probes to tell (2 hits in 60 requests).
@@ -9,6 +9,7 @@
 # Responses: POST https://api.groq.com/openai/v1/responses ("all models support the Responses API", stateless; https://console.groq.com/docs/responses-api); returned 200 live (2026-10-22).
 # Web search: built-in browser_search, Basic Search $5 per 1,000 requests (Visit Website $1 per 1,000 is not expressible) on the last published price list
 #   (https://web.archive.org/web/20260804151728/https://groq.com/pricing, "Built-In Tools (GPT-OSS)"); supported models: https://console.groq.com/docs/browser-search.
+# Batch: the Batch API serves it at 50% off, and the discount doesn't stack with prompt caching ("All batch tokens are billed at the 50% batch rate regardless of cache status"), so the batch override prices cache reads at the input price, which the multiplier halves; sync keeps it at the input price: https://console.groq.com/docs/batch (accessed 2026-12-01). Token-only factor, so cost.web_search is unscaled.
 schema = 2
 base_model = "openai/gpt-oss-20b"
 description = "Open-weight GPT model for self-hosted reasoning and instruction-following workloads"
@@ -18,6 +19,7 @@ reasoning = { supported = true, effort = ["low", "medium", "high"] }
 structured_output = true
 cache = { implicit = { ttl = ["2h"] } }
 service_tier = ["flex"]
+batch = true
 
 [limit]
 output = 65_536
@@ -29,11 +31,19 @@ base_url = "https://api.groq.com/openai/v1"
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
-price = 0.075
-cache = { read = 0.0375 }
+price = 0.17
+cache = { read = 0.09 }
+
+[[cost.text.input.overrides]]
+when = { batch = { equals = true } }
+cache = { read = 0.17 }
 
 [cost.text.output]
-price = 0.3
+price = 0.36
 
 [cost.web_search]
 price = 5
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

@@ -1,0 +1,32 @@
+# Perplexity Agent API: prices from GET https://api.perplexity.ai/v1/models pricing (input, output, cache_read, cache_write;
+#   USD per MTok, 2026-12-01). reasoning.effort = minimal|low|medium|high|xhigh|max
+#   (https://docs.perplexity.ai/api-reference/agent-post.md); the model's own levels within that enum are listed.
+#   Images: PNG, JPEG, WEBP, GIF; documents via input_file.
+# No longer listed in the model docs (https://docs.perplexity.ai/docs/resources/changelog.md, October 2026) but still served:
+#   listed by GET /v1/models and a POST /v1/agent request completed on 2026-12-01. The models page gives no context tiers
+#   or service tiers for it, so the flat /v1/models rate is used.
+# Agent API tool fees (https://docs.perplexity.ai/docs/getting-started/pricing#tool-pricing, accessed 2026-12-01): web_search
+#   with search_type "web" is $2.50 per 1,000 invocations (cost.web_search). Not representable in v2 (no per-call field or
+#   search type condition): web_search with search_type fast $0.001, image_search $0.0025, fetch_url $0.0005,
+#   people_search and finance_search $0.005, sandbox $0.03 per 20-minute block.
+# Cache: implicit by default (default breakpoints plus provider automatic caching); prompt_cache_options.mode = "explicit"
+#   caches only input_text parts marked with prompt_cache_breakpoint, up to 4 per request; prompt_cache_key routes for
+#   cache affinity (https://docs.perplexity.ai/docs/agent-api/prompt-caching.md, accessed 2026-12-01).
+schema = 2
+base_model = "openai/gpt-6.1-terra"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true, explicit = { max_breakpoints = 4 } }
+prompt_cache_key = true
+
+[cost.text.input]
+price = 1
+cache = { read = 0.05, write = 1.25 }
+
+[cost.text.output]
+price = 5
+
+[cost.web_search]
+price = 2.5

@@ -10,6 +10,7 @@ base_model = "minimax/MiniMax-M3"
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, toggle = true }
 structured_output = true
+batch = true
 
 [limit]
 output = 262_144
@@ -28,3 +29,7 @@ cache = { read = 0.05 }
 
 [cost.text.output]
 price = 0.96
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = { price = 0.973913, cache = { read = 0.896 } }, output = 0.916667 } }

@@ -195,6 +195,18 @@ test("removes image input when Mistral no longer reports vision", () => {
   });
 });
 
+test("keeps image input off for models whose docs list text only", () => {
+  const synced = buildMistralModel(
+    model({ id: "zai-glm-5-4", name: "zai-glm-5-4", aliases: [] }),
+    { ...existingSmall, attachment: false, modalities: { input: ["text"], output: ["text"] } },
+  );
+
+  expect(synced).toMatchObject({
+    attachment: false,
+    modalities: { input: ["text"], output: ["text"] },
+  });
+});
+
 test("requires authored reasoning controls instead of inventing them", () => {
   const { reasoning_options: _, ...withoutControls } = existingSmall;
 

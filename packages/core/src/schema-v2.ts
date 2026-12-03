@@ -291,6 +291,10 @@ export const AuthoredCapabilitiesV2 = z
     stream_usage: z.boolean().optional(),
     prompt_cache_key: z.boolean().optional(),
     service_tier: z.array(ServiceTierV2).optional(),
+    // The host's batch API (asynchronous requests, results later) serves the model. Its
+    // price is `[[cost.multipliers]]` under `when = { batch = { equals = true } }`; the batch
+    // API to call follows from the provider. Left out means it doesn't.
+    batch: z.boolean().optional(),
   })
   .strict();
 
@@ -568,6 +572,7 @@ export const CostConditionKeyV2Values = [
   "websocket",
   "style",
   "voice_control",
+  "batch",
 ] as const;
 
 export const CostConditionKeyV2 = z.enum(CostConditionKeyV2Values);
@@ -601,6 +606,8 @@ const CostConditionsV2 = z
     websocket: CostConditionV2,
     style: CostConditionV2,
     voice_control: CostConditionV2,
+    // The request ran in the host's batch API (`capabilities.batch`).
+    batch: z.object({ equals: z.boolean() }).strict(),
   } satisfies Record<(typeof CostConditionKeyV2Values)[number], z.ZodTypeAny>)
   .partial();
 
@@ -962,6 +969,12 @@ export const AuthoredModelV2 = z
   })
   .strict()
   .superRefine((model, ctx) => {
+    if (model.capabilities?.batch !== true && costConditions(model.cost).some(namesBatch))
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["capabilities", "batch"],
+        message: "A batch price (a multiplier or override on `batch`) needs capabilities.batch = true",
+      });
     if (model.recommended_api === undefined || model.api?.[model.recommended_api] !== undefined) return;
     const tables = Object.keys(model.api ?? {});
     ctx.addIssue({
@@ -975,6 +988,26 @@ export const AuthoredModelV2 = z
   });
 
 export type AuthoredModelV2 = z.infer<typeof AuthoredModelV2>;
+
+/** Every condition in a cost: its multipliers' and every price override's. */
+export function costConditions(cost: CostV2 | undefined): CostWhenV2[] {
+  if (cost === undefined) return [];
+  const sides = [cost.text, cost.image, cost.audio, cost.video].flatMap((modality) => [modality?.input, modality?.output]);
+  return [
+    ...(cost.multipliers ?? []).map((rule) => rule.when),
+    ...[...sides, cost.web_search].flatMap((prices) => (prices?.overrides ?? []).map((override) => override.when)),
+  ];
+}
+
+/** Whether a price condition names `batch`, at any depth of `all`, `any` and `not`. */
+export function namesBatch(when: CostWhenV2): boolean {
+  return (
+    when.batch !== undefined ||
+    (when.all ?? []).some(namesBatch) ||
+    (when.any ?? []).some(namesBatch) ||
+    (when.not !== undefined && namesBatch(when.not))
+  );
+}
 
 export const ProviderV2 = z
   .object({
@@ -992,6 +1025,35 @@ export const ProviderV2 = z
   .strict();
 
 export type ProviderV2 = z.infer<typeof ProviderV2>;
+
+export const ProviderIndexEntryV2 = z
+  .object({
+    id: z.string(),
+    name: z.string().min(1, "Provider name cannot be empty"),
+    doc: z
+      .string()
+      .min(
+        1,
+        "Please provide a link to the provider documentation where models are listed",
+      ),
+    env: z.array(z.string()),
+    hash: z.string().regex(/^[0-9a-f]{16}$/, "Must be a 16-character lowercase hex SHA-256 prefix"),
+    bytes: z.number().int().min(0),
+    model_count: z.number().int().min(1),
+    types: z.array(ModelTypeV2),
+  })
+  .strict();
+
+export type ProviderIndexEntryV2 = z.infer<typeof ProviderIndexEntryV2>;
+
+export const CatalogIndexV2 = z
+  .object({
+    version: z.literal(1),
+    providers: z.record(ProviderIndexEntryV2),
+  })
+  .strict();
+
+export type CatalogIndexV2 = z.infer<typeof CatalogIndexV2>;
 
 // The schemas above are closed so `bun validate` catches typos. The API itself
 // keeps growing (new keys, new values in these lists), so clients should read it
