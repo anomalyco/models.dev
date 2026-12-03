@@ -1,0 +1,33 @@
+# NVIDIA NIM (integrate.api.nvidia.com/v1) serves Thinking Machines' Inkling 2 Small as
+# thinkingmachines/inkling-2-small (build.nvidia.com/thinkingmachines/inkling-2-small, listed 2026-12-02;
+# live on Build since 2026-11-30). Sources accessed 2026-12-03.
+# Card: context 1,048,576 tokens (combined prompt + output), input Text + Image, output Text, audio
+# unsupported; "Function Calling / Structured Output / Reasoning: Supported". Image dimensions of
+# 40-4096 px per side are "recommended", not enforced, so no image limits are set. Modalities are
+# inherited from the lab entry.
+# NIM /v1/chat/completions schema: max_tokens (default 1024, maximum 131072; max_completion_tokens is
+# not in the schema), tool_choice = auto|none|required + named function, response_format =
+# text|json_object|json_schema (with strict), reasoning_effort = low|medium|high|xhigh|max ("Omit it
+# to use the endpoint default"), reasoning returned as message.reasoning_content. There is no
+# on/off thinking field and no "none" effort level, so reasoning is always on: effort is the only
+# control. /v1/responses is not served (providers/nvidia/provider.toml).
+# Pricing: NVIDIA API Trial Terms of Service, free trial tier, so 0 (providers/nvidia/provider.toml).
+schema = 2
+base_model = "thinkingmachines/inkling-2-small"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[limit]
+output = 131_072
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
