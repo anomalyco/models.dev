@@ -1,0 +1,24 @@
+# Sources (accessed 2026-11-30):
+# - Model card (1M context, 64k max output, JSON Mode and JSON Schema): https://platform.stepfun.com/docs/zh/guides/models/step-5
+# - Step Plan (credit subscription, no per-token price, so no [cost]): https://platform.stepfun.com/docs/zh/step-plan/overview
+# - Plan endpoints: POST /step_plan/v1/chat/completions and /step_plan/v1/messages (no Responses); step-5 is listed:
+#   https://platform.stepfun.com/docs/zh/step-plan/integrations/reasoning-api
+# - Caching: automatic prefix cache from 256 tokens, no cache_control: https://platform.stepfun.com/docs/zh/guides/developer/prompt-cache
+# Effort: reasoning_effort (Chat) and output_config.effort (Messages) = low|medium|high|xhigh|max
+#   (https://platform.stepfun.com/docs/zh/guides/models/step-5; the plan uses the open platform's parameters).
+# Chat Completions returns reasoning in both `reasoning` and `reasoning_content`, as on step-5-preview.
+# Mid-conversation flags (system_updates, effort_updates, tools.updates) unset: undocumented, and no StepFun key to test.
+# max_tokens_field: StepFun's Chat Completions API documents max_tokens and not max_completion_tokens (https://platform.stepfun.com/docs/zh/api-reference/chat/chat-completion-create)
+schema = 2
+base_model = "stepfun/step-5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = { min_tokens = 256 } }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }

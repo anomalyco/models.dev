@@ -9,10 +9,11 @@ description = "Grok model for agentic tool use, reasoning, coding, and live assi
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
 cache = { implicit = true }
+service_tier = ["priority"]
+batch = true
 
 [limit]
 context = 2_000_000
-output = 2_000_000
 
 [api.chat-completions]
 capabilities = { system_updates = true }
@@ -40,3 +41,14 @@ price = 2.5
 [[cost.text.output.overrides]]
 when = { context = { gt = 200_001 } }
 price = 5
+
+[cost.web_search]
+price = 5
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = { text = 2 }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.8 }

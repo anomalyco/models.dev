@@ -1,3 +1,4 @@
+# Capabilities the catalog doesn't state (capabilities.cache) come from google/gemini-4-carbon, this host's previous model in the family.
 schema = 2
 base_model = "google/gemini-4-hydrogen"
 description = "Gemini multimodal model for text, image, audio, video, and document tasks"
@@ -7,9 +8,8 @@ tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 structured_output = true
 temperature = true
-
-[limit]
-output = 943_718
+cache = { implicit = true, explicit = { ttl = ["5m"], max_breakpoints = 1 } }
+batch = true
 
 [api.chat-completions]
 
@@ -36,3 +36,7 @@ price = 1.5
 
 [cost.web_search]
 price = 14
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = { price = 0.5, cache = { read = 0.5, write = 1 } }, output = 0.5 }, image = 0.5, audio = 0.5 }

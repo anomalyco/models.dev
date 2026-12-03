@@ -7,5 +7,5 @@ opencodeai = "@opencode/ai/providers/moonshot/chat"
 # accepts `"enabled"`, so it is always on. K3 also always thinks, but exposes
 # `reasoning_effort = low|high|max` instead of the K2.x `thinking` field.
 # https://platform.kimi.ai/docs/api/chat (accessed 2026-06-25)
-doc = "https://platform.moonshot.ai/docs/api/chat"
+doc = "https://platform.kimi.ai/docs/api/chat"
 api = "https://api.moonshot.ai/v1"

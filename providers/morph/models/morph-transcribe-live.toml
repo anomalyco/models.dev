@@ -1,0 +1,28 @@
+# Docs: https://docs.morphllm.com/models/speech-to-text and https://docs.morphllm.com/llms.txt#speech-to-text (accessed 2026-11-30)
+#   - POST /v1/audio/transcriptions is an OpenAI drop-in (multipart file or JSON url); "any format ffmpeg decodes works: mp3, wav,
+#     flac, m4a, ogg, webm"; files up to 60 minutes and 180 MB.
+#   - Realtime: wss://api.morphllm.com/v1/realtime?intent=transcription with OpenAI realtime transcription events, PCM16 mono.
+# Price: https://www.morphllm.com/api/models/json?prices=list lists the audio "prompt" price; with no completion price it is per
+#   second of audio, as in OpenRouter's speech-to-text convention (https://openrouter.ai/docs/guides/overview/multimodal/stt).
+#   Morph's docs bill the same rate as input tokens at 12.5 per second, output free:
+#   $4.40/M input tokens = $0.198 per audio hour = $0.000055 per second.
+# Serves NVIDIA Nemotron 3.5 ASR Streaming Multilingual 0.6B. Built for the realtime WebSocket; files sent to
+#   /v1/audio/transcriptions are also transcribed (file or url, model, language, response_format, stream; no prompt or other options).
+schema = 2
+v2_only = true
+base_model = "nvidia/nemotron-3.5-asr-streaming-multilingual-0.6b"
+
+[modalities]
+input = ["audio/mpeg", "audio/wav", "audio/flac", "audio/mp4", "audio/ogg", "audio/webm", "audio/pcm"]
+output = ["text"]
+
+[api.realtime]
+base_url = "wss://api.morphllm.com/v1"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[api.transcriptions]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/protocols/openai-transcription" }
+
+[cost.audio.input]
+unit = "second"
+price = 0.000055

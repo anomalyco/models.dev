@@ -1,0 +1,31 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/ling-3.1-flash-1019 (accessed 2026-11-28)
+# Toggle: reasoning.enabled = true|false
+# Wire path caveat: reasoning.enabled follows OpenRouter/Vercel peer conventions;
+# Token Harbor's own request docs do not document it.
+# The catalog's efforts and can_disable are null for this id, which Token Harbor
+# documents as unknown, not "unsupported" (https://tokenharbor.ai/docs/api/models).
+# The Ling-3.1-flash-1019 model card documents reasoning on/off
+# (models/inclusionai/ling-3.1-flash-1019.toml) and the same-surface relays
+# (providers/vercel, and the OpenRouter ling-3.1-flash entry) model a binary
+# toggle with the wire path reasoning.enabled = true|false; the peers publish no
+# graded levels.
+# Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
+# price on the model page); no per-host minimum or TTL is published, so none is
+# claimed.
+schema = 2
+base_model = "inclusionai/ling-3.1-flash-1019"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+cache = { implicit = true }
+
+[limit]
+output = 128_000
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.06 }
+
+[cost.text.output]
+price = 0.9
