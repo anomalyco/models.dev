@@ -1,0 +1,37 @@
+# Launch: https://www.crusoe.ai/resources/blog/glm-5-4-crusoe-cloud-announcement
+# Model, prices and limits: GET https://api.inference.crusoecloud.com/v1/models (accessed 2026-12-03):
+#   prompt 1.40, input_cache_reads 0.26, completion 4.40 per million tokens; context_length 1,048,576.
+#   Same prices as zai-org/GLM-5.3 on this host.
+# Input (live 2026-12-03, Chat Completions): PNG and JPEG image_url and an MP4 video_url were read
+#   correctly. PDF is not accepted on any API, so the lab's application/pdf input is left out:
+#   chat `file` part 400, PDF as image_url 400 "image decode error", Messages `document` block
+#   400 "unknown variant document", Responses `input_file` 400 "input_file parts are not supported".
+# Reasoning wire field: reasoning (as on zai-org/GLM-5.3 here). Reasoning is always on:
+#   reasoning_effort none/low/medium/high/max, two runs each at temperature 0, gave reasoning
+#   tokens 84/84, 19/19, 84/84, 19/19, 84/84, so no effort control is listed.
+# Strict json_schema returned schema-conforming JSON.
+# Prefix cache live 2026-12-03: three identical requests with no cache controls, 26,035 input
+#   tokens each; cached_tokens 0, 25,984, 25,984.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "video/mp4"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 1.4
+cache = { read = 0.26 }
+
+[cost.text.output]
+price = 4.4
