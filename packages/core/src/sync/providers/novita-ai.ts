@@ -13,6 +13,8 @@ const IGNORED_IDS = new Set([
   "openai/gpt-6.2-astra-es",
   "openai/gpt-6.2-sol-azure-dst",
   "openai/gpt-6.2-sol-es",
+  // Same as zai-org/glm-5.3-flash routed to Z.ai's own API: same prices, limits and description (2026-12-03).
+  "zai-org/glm-5.3-flash-z-ai",
   "bunny",
   "dev/glm46",
   "deepseek/deepseek-r1/community",
@@ -79,6 +81,8 @@ export function parseNovitaModels(raw: unknown): NovitaModel[] {
   if (new Set(rows.map((model) => model.id)).size !== rows.length) {
     throw new Error("Novita returned duplicate model IDs");
   }
+  const ignored = rows.filter((model) => IGNORED_IDS.has(model.id)).map((model) => model.id);
+  if (ignored.length > 0) console.log(`novita-ai: ignored ${ignored.length} listed IDs: ${ignored.join(", ")}`);
   return rows;
 }
 
