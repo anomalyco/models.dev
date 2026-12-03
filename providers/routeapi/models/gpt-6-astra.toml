@@ -1,6 +1,6 @@
-# Prices: https://app.routeapi.ru/models (rubles per 1M tokens), checked 2026-12-02. RouteAPI bills in rubles:
-# official USD list price x Bank of Russia USD rate of the day x 1.645695 (x1.5 markup, x1.035 conversion, x1.06 tax),
-# per the public offer section 5.2 (https://app.routeapi.ru/offer). USD prices here = list price x 1.645695.
+# Prices: https://app.routeapi.ru/models (rubles per 1M tokens), checked 2026-12-03. RouteAPI bills in rubles:
+# official USD list price x Bank of Russia USD rate of the day x 1.64565 (x1.5 markup, x1.035 conversion, x1.06 tax),
+# per the public offer section 5.2 (https://app.routeapi.ru/offer). USD prices here = list price x 1.64565.
 # A prompt over 272,000 tokens (cached tokens included) is billed entirely at the higher tier, as at OpenAI.
 # Responses API (POST https://api.routeapi.ru/v1/responses) forwards the request body to OpenAI (structured outputs included);
 # OpenAI hosted tools (tool search among them) are dropped, and mid-conversation tool or effort updates are not
@@ -29,17 +29,17 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 [api.chat-completions]
 
 [cost.text.input]
-price = 16.457
-cache = { read = 1.6457, write = { "30m" = 20.5712, "12h" = 41.1424 } }
+price = 16.4565
+cache = { read = 1.6457, write = { "30m" = 20.5706, "12h" = 41.1413 } }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 272_000 } }
-price = 32.9139
-cache = { read = 3.2914, write = { "30m" = 41.1424, "12h" = 82.2848 } }
+price = 32.913
+cache = { read = 3.2913, write = { "30m" = 41.1413, "12h" = 82.2825 } }
 
 [cost.text.output]
-price = 82.2848
+price = 82.2825
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 272_000 } }
-price = 123.4271
+price = 123.4238
