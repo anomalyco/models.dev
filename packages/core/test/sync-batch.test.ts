@@ -393,7 +393,8 @@ test("a new v2-only file the catalog prices no batch for doesn't inherit its pre
 });
 
 test("an OpenRouter embedding without a batch variant is marked so a new file doesn't inherit batch", () => {
-  const embedding = openRouterModel({ id: "lab/embed-2", architecture: { ...openRouterModel().architecture, output_modalities: ["embeddings"] } });
+  // A new media file needs a lab file to link to.
+  const embedding = openRouterModel({ id: "openai/text-embedding-3-small", architecture: { ...openRouterModel().architecture, output_modalities: ["embeddings"] } });
   const translated = translateOpenRouter([embedding]);
   expect(translated).toMatchObject({ unsupported: ["capabilities.batch"] });
 });
