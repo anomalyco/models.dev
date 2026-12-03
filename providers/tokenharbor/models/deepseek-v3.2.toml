@@ -1,0 +1,33 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/deepseek-v3.2 (accessed 2026-11-28)
+# Family page: https://tokenharbor.ai/providers/deepseek (accessed 2026-11-28)
+# Toggle: thinking.type = enabled|disabled
+# The hybrid thinking/non-thinking design is documented in the lab entry
+# (models/deepseek/deepseek-v3.2.toml); same-surface relay peers model V3.2 the
+# same way, all with toggle = true (providers/openrouter,
+# providers/amazon-bedrock, providers/deepinfra). Token Harbor's public pages do
+# not enumerate per-model reasoning controls, so only the toggle is set.
+# Cache: the catalog reports supports_prompt_cache = true, but the model page says
+# "Cache hit: Not supported" and the catalog lists no cache-hit price, so
+# cache = false follows the host page (recorded catalog conflict).
+# Output: the host page prints 128,000, above the lab maximum for this model, so no
+# override is set and the cap resolves from the lab entry
+# (models/deepseek/deepseek-v3.2.toml: 64,000).
+# top_k: false follows the first-party DeepSeek Chat Completions provider baseline,
+# which documents no top_k and sets top_k = false
+# (providers/deepseek/models/deepseek-v4-flash.toml:16,52); the lab model keeps
+# top_k = true and this host overrides it. Token Harbor's rate-limit docs are silent
+# on top_k, so this is a model-level choice, not a host-wide restriction.
+schema = 2
+base_model = "deepseek/deepseek-v3.2"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+top_k = false
+cache = false
+
+[cost.text.input]
+price = 0.62
+
+[cost.text.output]
+price = 1.85

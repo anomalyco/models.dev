@@ -1,7 +1,7 @@
 # Retired from Copilot on 2026-11-16, but stays for individual subscribers on annual plans only (footnote on
 #   https://docs.github.com/en/copilot/reference/ai-models/supported-models#model-retirement-history).
-# Fast mode: "Claude Opus 4.8 (fast mode) (preview)" is $10/$50 per 1M tokens, 2x the base price
-#   (https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing).
+# Fast mode: "Claude Opus 4.8 (fast mode) (preview)" was retired on 2026-11-30, and the annual-plan exception doesn't
+#   cover it (https://docs.github.com/en/copilot/reference/ai-models/supported-models#model-retirement-history).
 # structured_output: capabilities.supports.structured_outputs = true (authenticated GET https://api.githubcopilot.com/models (2026-10-21)).
 # system_updates (Messages API only): Anthropic documents in-history role "system" messages for this model with no
 #   beta header (https://platform.claude.com/docs/en/build-with-claude/working-with-messages), and Copilot's /v1/messages
@@ -17,7 +17,6 @@ base_model = "anthropic/claude-opus-4-8"
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = true
-service_tier = ["fast"]
 
 [limit]
 context = 200_000
@@ -37,11 +36,3 @@ cache = { read = 0.5, write = 6.25 }
 
 [cost.text.output]
 price = 25
-
-[[cost.multipliers]]
-when = { service_tier = { equals = "fast" } }
-factor = 2
-
-[experimental.modes.fast]
-body = { speed = "fast" }
-headers = { anthropic-beta = "fast-mode-2026-02-01" }

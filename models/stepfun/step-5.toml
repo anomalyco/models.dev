@@ -1,0 +1,33 @@
+# https://platform.stepfun.com/docs/zh/guides/models/step-5, https://platform.stepfun.ai/docs/en/guides/models/step-5 (accessed 2026-11-30):
+#   1M-token context, 64K max output; text, image and video in, text out. Images JPG/JPEG, PNG, WebP and static GIF;
+#   video MP4, QuickTime and Matroska. Tools supported.
+# release_date: StepFun officially launched Step 5 on 2026-12-01 (https://www.36kr.com/newsflashes/4093055653970696,
+#   https://i.ifeng.com/c/8yUrFejqStK). OpenRouter listed stepfun/step-5 a day earlier (created 2026-11-30T06:15:25Z,
+#   https://openrouter.ai/api/v1/models).
+# open_weights: no Step 5 weights are published (only Step-5-Preview: https://huggingface.co/stepfun-ai).
+# Knowledge cutoff isn't published.
+# Sampling: Chat Completions and Responses document temperature and top_p; Messages also documents top_k (0-500)
+#   (https://platform.stepfun.com/docs/zh/api-reference/chat/chat-completion-create,
+#   https://platform.stepfun.com/docs/zh/api-reference/chat/messages-create).
+schema = 2
+name = "Step 5"
+family = "step"
+description = "StepFun's flagship model for agentic work, coding and professional tasks, with native text, image and video input and a 1M-token context window"
+open_weights = false
+release_date = "2026-12-01"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "video/mp4", "video/quicktime", "video/x-matroska"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 1_000_000
+input = 1_000_000
+output = 65_536

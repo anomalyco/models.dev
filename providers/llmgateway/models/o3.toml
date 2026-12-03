@@ -6,7 +6,7 @@ base_model = "openai/o3"
 
 [capabilities]
 tools = { supported = true }
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
 structured_output = true
 system_updates = true
 cache = { implicit = true }

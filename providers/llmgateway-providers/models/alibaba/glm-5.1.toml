@@ -6,9 +6,6 @@ name = "GLM-5.1 (Alibaba Cloud)"
 reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 
-[limit]
-context = 202_752
-
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
 

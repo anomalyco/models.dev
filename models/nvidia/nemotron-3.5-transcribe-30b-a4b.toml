@@ -1,0 +1,35 @@
+# Model card: https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B (Release Date: 10/28/2026 on Hugging Face,
+#   GitHub, NGC and build.nvidia.com; OpenMDW-1.1)
+#   - Inputs: audio and text; audio formats .wav, .flac, .mp3, .ogg; recordings up to 1 hour; 65,536-token context
+#   - 34B total (4.3B active) speech LLM on Nemotron 3.5 Lightning 30B-A3B; reasoning configurable via enable_thinking
+#   - Recommended sampling: temperature and top_p (no top_k)
+#   - No output limit is published (0, as for other transcription labs)
+# Announcement: https://huggingface.co/blog/nvidia/nemotron-transcribe-granary (October 28, 2026)
+schema = 2
+v2_only = true
+type = "transcription"
+name = "Nemotron 3.5 Transcribe"
+description = "Open speech LLM for transcription, translation, speaker labels and audio Q&A in 40 languages"
+family = "nemotron-asr"
+open_weights = true
+release_date = "2026-10-28"
+license = "OpenMDW-1.1"
+
+[modalities]
+input = ["text", "audio/wav", "audio/flac", "audio/mpeg", "audio/ogg"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 65_536
+output = 0
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B"

@@ -4,6 +4,7 @@
 # Cache: implicit only (explicit caching is not supported).
 # Tools follow Google's Gemini API: https://ai.google.dev/gemini-api/docs/function-calling#function-calling-modes; Zen passes requests through.
 # recommended_api: Zen serves this model on Google's Interactions API (/inference/google/v1beta/interactions), verified 2026-11-20 with streamed tool calls.
+# Batch: OpenCode's batch API (POST /inference/v1/batches) runs it on the lab's own batch API and bills input, output and cache reads at 50%, as the lab does (providers/google/models/gemini-4-hydrogen.toml).
 schema = 2
 base_model = "google/gemini-4-hydrogen"
 recommended_api = "interactions"
@@ -13,6 +14,7 @@ tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "medium", "high", "xhigh"] }
 structured_output = true
 cache = { implicit = true }
+batch = true
 
 [api.generate-content]
 base_url = "https://opencode.ai/inference/google/v1beta"
@@ -31,3 +33,7 @@ price = 7.5
 
 [cost.audio.input]
 price = 1.5
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5, audio = 0.5 }

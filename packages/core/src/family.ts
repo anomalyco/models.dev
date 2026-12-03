@@ -196,6 +196,9 @@ export const ModelFamilyValues = [
   "gemma-embedding",
   "gemma-diffusion",
 
+  // Amazon Ergo
+  "ergo",
+
   // AWS Nova
   "nova",
   "nova-pro",
@@ -227,6 +230,7 @@ export const ModelFamilyValues = [
   "minimax-h-image",
   "minimax-image",
   "minimax-speech",
+  "minimax-asr",
   "hailuo",
 
   // Hunyuan
@@ -421,6 +425,8 @@ export const ModelFamilyValues = [
   "seed-pro",
   "seed-translation",
   "seed-embedding",
+  "tongyi-embedding-vision",
+  "tongyi-embedding-vision-flash",
 
   // Ray
   "ray",
@@ -575,6 +581,12 @@ export const ModelFamilyValues = [
   "bison",
   "groundhog",
 
+  // OVH
+  "olala-mini",
+
+  // RadixArk
+  "daisyrose",
+
   // Free variants: the base family plus "-free"
   "beam-free",
   "deepseek-flash-free",
@@ -727,6 +739,7 @@ export const ModelFamilyValues = [
   "liquid-decision",
   "llama-guard",
   "llama-prompt-guard",
+  "ltx",
   "lunaris",
   "macaron-tall",
   "macaron-venti",
@@ -750,6 +763,7 @@ export const ModelFamilyValues = [
   "minilm",
   "mistral-moderation",
   "mistral-ocr",
+  "moondream",
   "morph-fast",
   "morph-large",
   "morph-reflex",
@@ -764,6 +778,7 @@ export const ModelFamilyValues = [
   "mxbai-embed",
   "mythomax",
   "nemotron-asr",
+  "nemotron-bolt",
   "nemotron-cascade",
   "nemotron-embed",
   "nemotron-lightning",
@@ -784,6 +799,7 @@ export const ModelFamilyValues = [
   "olmocr",
   "omnivoice",
   "orpheus",
+  "p-image-edit",
   "paddleocr",
   "pangu-flash",
   "pangu-pro",
@@ -800,6 +816,8 @@ export const ModelFamilyValues = [
   "pplx-embed",
   "pplx-embed-context",
   "pplx-embed-late",
+  "recraft-creative-upscale",
+  "recraft-crisp-upscale",
   "recraft-flash",
   "recraft-pro",
   "relace-apply",

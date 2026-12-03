@@ -47,4 +47,8 @@ opencodeai = "@opencode/ai/providers/alibaba/chat"
 # Single-API (Chat Completions only) models still list auto|none. No strict flag for function tools is
 # documented. Realtime models don't support tool_choice.
 doc = "https://www.alibabacloud.com/help/en/model-studio/token-plan-overview"
-api = "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1"
+# Base URL (accessed 2026-12-01): Token Plan uses token-plan.maas.qwencloudapi.com
+# (https://docs.qwencloud.com/token-plan/quickstart); /compatible-mode/v1 and /apps/anthropic/v1 on it:
+# https://docs.qwencloud.com/developer-guides/clients-and-developer-tools/other-tools ,
+# https://docs.qwencloud.com/developer-guides/clients-and-developer-tools/opencode
+api = "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1"

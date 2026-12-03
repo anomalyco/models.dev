@@ -178,7 +178,8 @@ export function parseTogether(raw: TogetherRaw): TogetherSource[] {
 }
 
 // The "Chat models" table on https://docs.together.ai/docs/serverless-models.md, keyed by its
-// "API model string" column.
+// "API model string" column. Rows whose input and output prices are both "Free" are left out: the
+// catalog doesn't list $0 models, so they are treated like models off the serverless table.
 export function parseServerlessChatTable(markdown: string) {
   const rows = tableRows(section(markdown, "Chat models"), "API model string");
   if (rows === undefined) throw new Error(`Together AI: no chat table with an "API model string" column in ${SERVERLESS_DOC}`);
@@ -187,6 +188,7 @@ export function parseServerlessChatTable(markdown: string) {
     const id = row["API model string"]?.replaceAll("`", "").trim();
     if (!id) continue;
     if (result.has(id)) throw new Error(`Together AI: ${id} is listed twice in the serverless chat table`);
+    if (isFree(row, "Input pricing") && isFree(row, "Output pricing")) continue;
     result.set(id, {
       toolCalling: /^yes$/i.test(row["Function calling"] ?? ""),
       structuredOutput: /^yes$/i.test(row["Structured outputs"] ?? ""),
@@ -204,6 +206,11 @@ export function parseScheduledDeprecations(markdown: string) {
   const rows = tableRows(section(markdown, "Scheduled deprecations"), "Model");
   if (rows === undefined) throw new Error(`Together AI: no scheduled deprecations table in ${DEPRECATIONS_DOC}`);
   return new Set(rows.map((row) => row.Model?.replaceAll("`", "").trim()).filter((id): id is string => Boolean(id)));
+}
+
+function isFree(row: Record<string, string>, column: string) {
+  const key = Object.keys(row).find((name) => name.startsWith(column));
+  return key !== undefined && /^free$/i.test(row[key]!.trim());
 }
 
 function section(markdown: string, heading: string) {

@@ -7,30 +7,13 @@
 # max_tokens_field: Model Studio's Chat API lists this model outside max_completion_tokens support (https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions, accessed 2026-10-24)
 # Tools: tool_choice auto|none|named on every API, plus required (`any`) on Anthropic Messages; no strict tool mode (sources in provider.toml).
 schema = 2
-name = "Qwen3 Coder Flash"
-description = "Qwen coding model for software agents, repository edits, and code reasoning"
-family = "qwen-coder-flash"
-open_weights = false
-knowledge = "2025-04"
-release_date = "2025-07-28"
-
-[modalities]
-input = ["text"]
-output = ["text"]
+base_model = "alibaba/qwen3-coder-flash"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "tool"] }
-reasoning = { supported = false }
 structured_output = true
-temperature = true
-top_p = true
-top_k = true
 stream_usage = true
 cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["system", "messages"], min_tokens = 1_024 } }
-
-[limit]
-context = 1_000_000
-output = 65_536
 
 [api.chat-completions]
 compatibility = { max_tokens_field = "max_tokens" }

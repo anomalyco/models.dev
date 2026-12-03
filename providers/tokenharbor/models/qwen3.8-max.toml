@@ -1,0 +1,40 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/qwen3.8-max (accessed 2026-11-28)
+# Toggle: enable_thinking = true|false
+# Effort: reasoning_effort = low|medium|xhigh
+# The catalog reports no effort levels for this id, so the levels follow the
+# Qwen thinking guide
+# (https://docs.qwencloud.com/developer-guides/text-generation/thinking, accessed
+# 2026-11-28), which lists low/medium/xhigh for the Qwen3.8 series. "none" is not a
+# reasoning_effort level there: thinking is switched off with enable_thinking,
+# which the first-party Alibaba entry (providers/alibaba/models/qwen3.8-max.toml)
+# models as toggle = true alongside the same graded effort set.
+# The lab file carries only reasoning = { supported = true }.
+# Budget: thinking_budget (0..262144) cannot be combined with reasoning_effort;
+# the first-party Alibaba entry (providers/alibaba/models/qwen3.8-max.toml) also
+# accepts it.
+# Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
+# price on the model page); no per-host minimum or TTL is published, so none is
+# claimed.
+# Modalities: https://tokenharbor.ai/models/qwen3.8-max lists text, image and
+# video only (accessed 2026-11-29), so the lab's PDF input is dropped.
+schema = 2
+base_model = "alibaba/qwen3.8-max"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic", "video/mp4", "video/x-msvideo", "video/x-matroska", "video/quicktime", "video/x-flv", "video/x-ms-wmv"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"], budget = { min = 0, max = 262_144 } }
+cache = { implicit = true }
+
+[limit]
+output = 128_000
+
+[cost.text.input]
+price = 2
+cache = { read = 0.25, write = 2.5 }
+
+[cost.text.output]
+price = 6
