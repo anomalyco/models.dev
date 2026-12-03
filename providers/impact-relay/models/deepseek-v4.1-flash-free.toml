@@ -1,0 +1,21 @@
+# Price, context, output, reasoning levels: https://impact-relay.com/models and
+# authenticated GET https://api.impact-relay.com/v1/models (id deepseek-v4.1-flash-free, accessed 2026-12-03).
+# Effort: reasoning_effort = none|low|high|max (the catalog's reasoning_efforts for this id;
+# reasoning.effort is read the same way).
+# Free tier: input and output are billed at $0 (marked "(free)" on the Models page).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+name = "DeepSeek V4.1 Flash (Free)"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+
+[limit]
+context = 200_000
+output = 32_000
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
