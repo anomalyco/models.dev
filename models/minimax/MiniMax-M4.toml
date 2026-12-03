@@ -1,0 +1,28 @@
+# Sources (accessed 2026-12-03):
+# - https://platform.minimax.io/docs/guides/models-intro
+# - https://platform.minimaxi.com/docs/guides/models-intro
+# - https://platform.minimax.io/docs/api-reference/text-anthropic-api
+# - https://platform.minimax.io/docs/api-reference/text-openai-api
+# release_date: API model creation date (/v1/models). The docs call M4 open-weight, but no
+# weights are published yet, so open_weights stays false until they are.
+schema = 2
+name = "MiniMax-M4"
+description = "A 3T-parameter open-weight flagship with a 1M-token context window and major advances in long-horizon coding"
+family = "minimax-m"
+open_weights = false
+release_date = "2026-12-03"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 1_000_000
+output = 131_072

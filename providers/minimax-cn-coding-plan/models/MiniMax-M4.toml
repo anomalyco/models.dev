@@ -1,0 +1,33 @@
+# Sources (accessed 2026-12-03):
+# - API: https://platform.minimaxi.com/docs/api-reference/text-anthropic-api
+# - Plan: https://platform.minimaxi.com/docs/m-plan/intro (subscription quota, no per-token price)
+# Effort: output_config.effort / reasoning_effort = low|medium|high|xhigh|max, default max. Thinking
+#   cannot be disabled: thinking.type = disabled or effort none returns 400.
+# Live checks on api.minimax.cn, 2026-12-03.
+schema = 2
+base_model = "minimax/MiniMax-M4"
+
+[capabilities]
+tools = { supported = true, choice = ["auto"] }
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = false
+cache = { implicit = true }
+
+[api.messages]
+capabilities = { system_updates = true }
+
+[api.chat-completions]
+base_url = "https://api.minimax.cn/v1"
+sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/providers/minimax/chat" }
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+base_url = "https://api.minimax.cn/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/minimax/responses" }
+
+[cost.text.input]
+price = 0
+cache = { read = 0, write = 0 }
+
+[cost.text.output]
+price = 0
