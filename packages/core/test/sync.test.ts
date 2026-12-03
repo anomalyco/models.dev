@@ -7998,7 +7998,9 @@ test("prices OpenRouter media models in each type's cost unit", () => {
 test("syncs OpenRouter media models with no supported parameters and skips negative prices", () => {
   const context = { existing: () => undefined, authored: () => undefined, v2: () => undefined };
   const speech = openRouterMediaModel({ id: "examplelab/voice-1" });
-  const translated = openrouter.translateModel(speech, context);
+  // Without a lab file, only an existing file is updated.
+  expect(openrouter.translateModel(speech, context)).toBeUndefined();
+  const translated = openrouter.translateModel(speech, { ...context, v2: () => ({ schema: 2, v2_only: true, type: "speech" }) });
 
   expect(translated).toEqual({
     id: "examplelab/voice-1",

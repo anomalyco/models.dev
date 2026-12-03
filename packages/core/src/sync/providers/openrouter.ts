@@ -302,6 +302,17 @@ export const openrouter = {
         .map((model) => `${model.id}: no Images API endpoints page (404), so no image price`),
     ];
   },
+  // Reported as skipped: routing aliases of free routes, which get no new file.
+  sourceID(model) {
+    return isFreeRoutingAlias(model) ? model.id : undefined;
+  },
+  skippedNotice(ids) {
+    return ids.map((id) => `${id}: routing alias of a free route, so no new file is created`);
+  },
+  // A media model with no lab file gets a missing-model issue instead of a standalone file.
+  missingModelID(model) {
+    return needsMediaLabFile(model) ? model.id : undefined;
+  },
   translateModel(model, context) {
     if (model.batch_without_base) return undefined;
     const type = mediaType(model);
@@ -310,6 +321,7 @@ export const openrouter = {
       if (isUnavailableMedia(model)) {
         return current === undefined ? undefined : { id: model.id, v2: current };
       }
+      if (current === undefined && needsMediaLabFile(model)) return undefined;
       const v2 = withMediaBatch(model, type, buildOpenRouterMediaModel(model, type, current), current);
       return {
         id: model.id,
@@ -319,6 +331,7 @@ export const openrouter = {
         unsupported: isPlainObject(v2.capabilities) && v2.capabilities.batch === true ? undefined : ["capabilities.batch"],
       };
     }
+    if (isFreeRoutingAlias(model) && context.existing(model.id) === undefined) return undefined;
     // OpenRouter serves deprecated/unavailable routes as degraded stubs:
     // negative pricing (`"-1"`) and an empty `supported_parameters` array. Syncing
     // those would wrongly flip `reasoning`/`tool_call`/`structured_output` to false
@@ -331,10 +344,12 @@ export const openrouter = {
     const built = buildOpenRouterModel(model, context.existing(model.id));
     // Factoring compares v1 modality kinds, which collapse all image formats.
     // Keep a real v2 host-format override when the catalog still lists those kinds.
+    // A file only now gaining its base_model has the old standalone list, which the lab's replaces.
     const formats = context.v2?.(model.id)?.modalities;
     const authored = formats === undefined ? undefined : context.authored(model.id);
     if (
       "base_model" in built && typeof built.base_model === "string"
+      && authored?.base_model !== undefined
       && built.modalities === undefined && authored?.modalities !== undefined
       && sameInheritedValue(authored.modalities, {
         input: modalities(model.architecture.input_modalities, ["text"]),
@@ -405,6 +420,19 @@ function labToolChoice(modelID: string) {
   const capabilities = rawLabModel(modelID)?.capabilities;
   const tools = isPlainObject(capabilities) ? capabilities.tools : undefined;
   return isPlainObject(tools) && Array.isArray(tools.choice) ? tools.choice : undefined;
+}
+
+// A `~` router that always redirects to a family's latest model, on its free route
+// (`~recursive/flint-latest:free`). Existing files still update.
+function isFreeRoutingAlias(model: OpenRouterModel) {
+  return model.id.startsWith("~") && model.id.endsWith(":free");
+}
+
+// A listed media model whose lab file doesn't exist yet, so a new file couldn't use base_model.
+function needsMediaLabFile(model: OpenRouterModel) {
+  if (mediaType(model) === undefined || isUnavailableMedia(model) || model.batch_without_base) return false;
+  const base = resolveMediaBaseModel(model.id);
+  return base === undefined || rawLabModel(base) === undefined;
 }
 
 function isUnavailable(model: OpenRouterModel) {
@@ -1113,7 +1141,7 @@ export function resolveMediaBaseModel(openrouterID: string) {
   if (prefix === undefined || modelParts.length === 0 || prefix.startsWith("~")) return undefined;
   const lab = CANONICAL_PROVIDER_PREFIXES[prefix.toLowerCase() as keyof typeof CANONICAL_PROVIDER_PREFIXES]
     ?.metadata ?? MEDIA_LAB_PREFIXES[prefix.toLowerCase()] ?? prefix.toLowerCase();
-  const slug = normalizeModelSlug(modelParts.join("/").replace(/:free$/, ""));
+  const slug = normalizeModelSlug(modelParts.join("/").replace(ROUTE_VARIANT_SUFFIX, ""));
   const matches = [...labFiles(lab)].filter(
     (file) => file.endsWith(".toml") && normalizeModelSlug(file.slice(0, -".toml".length)) === slug,
   );
@@ -1841,6 +1869,11 @@ function openRouterReasoningOptions(reasoning: OpenRouterModel["reasoning"]): Sy
   return options.length > 0 ? options : undefined;
 }
 
+// Routes of a lab model that differ only in price or serving: `:free` (free tier) and
+// `:tee` (served in a trusted execution environment). They link to the lab model under
+// their own name and price.
+const ROUTE_VARIANT_SUFFIX = /:(?:free|tee)$/;
+
 export function resolveCanonicalBaseModel(openrouterID: string) {
   const override = canonicalBaseModelOverride(openrouterID);
   if (override !== undefined) return override;
@@ -1854,7 +1887,7 @@ export function resolveCanonicalBaseModel(openrouterID: string) {
   ];
   if (canonical === undefined) return undefined;
 
-  const modelID = modelParts.join("/").replace(/:free$/, "");
+  const modelID = modelParts.join("/").replace(ROUTE_VARIANT_SUFFIX, "");
   const candidates = canonicalCandidates(canonical.provider, modelID);
   const match = matchingModelMetadataFile(canonical.metadata, candidates);
 
@@ -1934,9 +1967,9 @@ function shouldPreserveFactoredName(
   canonicalOverride: string | undefined,
 ) {
   if (baseModel !== undefined) return true;
-  if (modelID.endsWith(":free")) return true;
+  if (ROUTE_VARIANT_SUFFIX.test(modelID)) return true;
   if (canonicalOverride === canonical) return true;
-  const modelSlug = modelID.split("/").slice(1).join("/").replace(/:free$/, "");
+  const modelSlug = modelID.split("/").slice(1).join("/").replace(ROUTE_VARIANT_SUFFIX, "");
   const canonicalSlug = canonical.split("/").slice(1).join("/");
   return normalizeModelSlug(modelSlug) !== normalizeModelSlug(canonicalSlug);
 }
