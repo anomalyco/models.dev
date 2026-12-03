@@ -3,13 +3,17 @@
 # Values are the ones Boundless's gateway accepts for this model, from its deployed configuration (2026-11-27);
 # any other value gets a 400 `invalid_reasoning_effort` whose message lists the accepted set.
 # Boundless hosts the weights and maps each value onto the model's own levels in the gateway: none turns thinking off; low -> low, medium and high -> high, xhigh -> xhigh, max -> max. `minimal` is also accepted (-> low).
+# The 1017 checkpoint's levels are low, high, xhigh and max: vLLM's deepseek_v41 tokenizer accepts only those (or a 1-100 budget) and raises on anything else,
+# so xhigh is a level of its own here, unlike V4 Flash's low/high/max. The gateway sends the mapped value in chat_template_kwargs.reasoning_effort.
 # Live 2026-11-27 on /v1/chat/completions: every listed value returns 200, and a function tool call works with reasoning_effort low.
+# Cache: the vLLM pods cache prompt prefixes on their own (no request flag) and bill cached input at the catalog's cached-input price.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 context = 1_048_576

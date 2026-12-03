@@ -4,6 +4,7 @@
 # any other value gets a 400 `invalid_reasoning_effort` whose message lists the accepted set.
 # Boundless hosts the weights and maps each value onto the model's own levels in the gateway: low -> low, medium and high -> high. The gateway refuses `none` with its own 400 (`thinking_off_unsupported`): the model always reasons.
 # Live 2026-11-27 on /v1/chat/completions: every listed value returns 200, and a function tool call works with reasoning_effort low.
+# Cache: the vLLM pods cache prompt prefixes on their own (no request flag) and bill cached input at the catalog's cached-input price.
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 
@@ -14,6 +15,7 @@ output = ["text"]
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 context = 1_048_576

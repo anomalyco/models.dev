@@ -9,6 +9,7 @@
 #   (regex `ZZ[0-9]{3}` and the same grammar in lark returned ZZ001 or ZZ123 for a prompt asking for an English greeting), so freeform sits on [api.responses].
 #   /v1/chat/completions: function tools work with every listed effort; custom tools get a 400 `custom_tools_unsupported` that points to /v1/responses.
 #   Responses is therefore the recommended API. Chat Completions stays first for v1 compatibility.
+# Cache: OpenRouter's OpenAI route caches prompt prefixes automatically; cached input is billed at the catalog's cached-input price.
 schema = 2
 recommended_api = "responses"
 base_model = "openai/gpt-6-luna"
@@ -20,6 +21,7 @@ output = ["text"]
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
 structured_output = true
+cache = { implicit = true }
 
 [api.chat-completions]
 

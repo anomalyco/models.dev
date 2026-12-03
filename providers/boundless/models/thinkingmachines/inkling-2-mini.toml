@@ -2,21 +2,19 @@
 # Reasoning: reasoning_effort on Chat Completions (https://inference.boundless.network/docs/reasoning).
 # Values are the ones Boundless's gateway accepts for this model, from its deployed configuration (2026-12-01);
 # any other value gets a 400 `invalid_reasoning_effort` whose message lists the accepted set.
-# Boundless hosts the weights and maps each value onto the model's own levels in the gateway: minimal, low, medium, high, xhigh and max are passed to the chat template as they are.
+# Boundless hosts the weights and passes each value to the chat template as it is; the template (thinkingmachines/Inkling-2-Mini chat_template.jinja) maps it to a thinking-effort number:
+# none 0.0, minimal 0.1, low 0.2, medium 0.7, high 0.9, xhigh 0.99, max 0.99. `max` is accepted but is the same level as `xhigh`, so it is not listed.
 # The model always reasons: the gateway accepts `none` but runs it as `low`, so `none` is not listed as an off level (as on z-ai/glm-5.3-flash).
 # Live 2026-12-01 on /v1/chat/completions: none, minimal, low, medium, high, xhigh and max return 200; a function tool call works with reasoning_effort low.
-# Input: text only on this host. The catalog row's `supports` is ["text", "reasoning", "tool-use"] (2026-11-28), without the
-# `image input` and `vision` labels the catalog gives the host's image models (z-ai/glm-5.3-flash, xiaomi/mimo-v2.6-flash), so the lab's image input is not carried over.
+# Input: the lab's modalities stand. Since 2026-12-02 the base name takes images, and the catalog row's `supports` is ["text", "reasoning", "tool-use", "image input", "vision"] (2026-12-03).
+# Cache: the vLLM pods cache prompt prefixes on their own (no request flag) and bill cached input at the catalog's cached-input price.
 schema = 2
 base_model = "thinkingmachines/inkling-2-mini"
 
-[modalities]
-input = ["text"]
-output = ["text"]
-
 [capabilities]
-reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh"] }
 structured_output = true
+cache = { implicit = true }
 
 [cost.text.input]
 price = 0.075
