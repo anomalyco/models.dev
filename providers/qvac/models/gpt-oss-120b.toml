@@ -1,12 +1,10 @@
+# Identity: the `qvacCatalog` list in @qvac/ai-sdk-provider maps gpt-oss-120b to a Q4_K_M GGUF of openai/gpt-oss-120b.
 # Host values: `qvac serve` runs a model at the context its config sets, and the QVAC agent plugins and setup docs
-# use 32,768 (https://docs.qvac.tether.io/cli/http-server/connection). Chat input is text unless the user adds a
-# projection model, and video is never accepted, so the lab's other inputs are not inherited.
+# use 32,768 (https://docs.qvac.tether.io/cli/http-server/connection). It has no separate output cap, so output is
+# the context.
+# Reasoning: always on, as on this host's gpt-oss-20b, which shares the chat template.
 schema = 2
 base_model = "openai/gpt-oss-120b"
-
-[modalities]
-input = ["text"]
-output = ["text"]
 
 [capabilities]
 reasoning = { supported = true }
@@ -14,7 +12,7 @@ structured_output = true
 
 [limit]
 context = 32_768
-output = 8_192
+output = 32_768
 
 [cost.text.input]
 price = 0

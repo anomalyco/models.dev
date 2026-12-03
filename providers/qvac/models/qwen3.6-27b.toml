@@ -1,6 +1,8 @@
 # Host values: `qvac serve` runs a model at the context its config sets, and the QVAC agent plugins and setup docs
-# use 32,768 (https://docs.qvac.tether.io/cli/http-server/connection). Chat input is text unless the user adds a
-# projection model, and video is never accepted, so the lab's image and video inputs are not inherited.
+# use 32,768 (https://docs.qvac.tether.io/cli/http-server/connection). It has no separate output cap, so output is
+# the context. Chat input is text unless the user adds a projection model, and video is never accepted.
+# Toggle: reasoning_budget = true|false in the chat completions body (-1|0 also accepted)
+# Same control as this host's qwen3.6-35b-a3b.
 schema = 2
 base_model = "alibaba/qwen3.6-27b"
 
@@ -9,12 +11,12 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, toggle = true }
 structured_output = true
 
 [limit]
 context = 32_768
-output = 8_192
+output = 32_768
 
 [cost.text.input]
 price = 0

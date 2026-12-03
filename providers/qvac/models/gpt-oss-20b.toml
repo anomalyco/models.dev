@@ -1,5 +1,7 @@
 # Host values: `qvac serve` runs a model at the context its config sets, and the QVAC agent plugins and setup docs
-# use 32,768 (https://docs.qvac.tether.io/cli/http-server/connection).
+# use 32,768 (https://docs.qvac.tether.io/cli/http-server/connection). It has no separate output cap, so output is
+# the context.
+# Reasoning: always on. A live `qvac serve` 0.21.0 run with reasoning_budget false still returned reasoning_content.
 schema = 2
 base_model = "openai/gpt-oss-20b"
 
@@ -9,7 +11,7 @@ structured_output = true
 
 [limit]
 context = 32_768
-output = 8_192
+output = 32_768
 
 [cost.text.input]
 price = 0
