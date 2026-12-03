@@ -1,9 +1,8 @@
-# Sources (accessed 2026-12-01): https://api.openkodo.dev/api/public/models
+# Sources (accessed 2026-12-02): https://api.openkodo.dev/api/public/models
 # (limits, standard prices, capabilities) and https://openkodo.dev/docs/api
 # (reasoning_effort = none|low|high|max; thinking mode on by default).
-# Peak: OpenKodo bills the published peak rate at the DeepSeek peak windows,
-# 01:00-04:00 and 06:00-10:00 UTC Mon-Fri excluding CN holidays; base prices here are standard.
-# Peak windows: https://api-docs.deepseek.com/quick_start/pricing
+# Single rate: OpenKodo's 2026-12-02 catalog lists 0.3 / 0.006 / 1.2 USD per MTok with no peak band.
+# Vision: the catalog lists image input for this ID, so the lab's image modalities are inherited.
 # top_k = false: OpenKodo's documented Chat Completions fields exclude top_k.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
@@ -26,13 +25,9 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.15
-cache = { read = 0.003 }
+price = 0.3
+cache = { read = 0.006 }
 
 [cost.text.output]
-price = 0.6
-reasoning = 0.6
-
-[[cost.multipliers]]
-when = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, not = { holiday = { equals = "CN" } }, any = [{ all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }, { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }] }
-factor = 2
+price = 1.2
+reasoning = 1.2

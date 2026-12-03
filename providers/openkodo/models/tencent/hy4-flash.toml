@@ -1,8 +1,8 @@
-# Sources (accessed 2026-12-01): https://api.openkodo.dev/api/public/models
+# Sources (accessed 2026-12-02): https://api.openkodo.dev/api/public/models
 # (limits, prices, capabilities) and https://openkodo.dev/docs/api.
+# Prices: OpenKodo's USD catalog values (upstream_currency CNY; the gateway converts).
 # Effort: reasoning_effort = high|no_think (default high); no_think turns thinking off.
-# OpenKodo labels $0.18/$0.72/$0.004 the standard (off-peak) rates and $0.50/$2/$0.02 the peak rates;
-# the peak window is not documented, so only the standard rate is modeled.
+# OpenKodo's 2026-12-02 catalog lists 0.069444 / 0.002778 / 0.277778 USD per MTok, with no peak band.
 # Output is inherited at 65,536: Tencent documents a 64K cap even though OpenKodo's catalog lists 131,072.
 # OpenKodo serves text input only, so the lab model's image input is overridden off.
 schema = 2
@@ -25,8 +25,8 @@ context = 1_000_000
 compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
 
 [cost.text.input]
-price = 0.18
-cache = { read = 0.004 }
+price = 0.069444
+cache = { read = 0.002778 }
 
 [cost.text.output]
-price = 0.72
+price = 0.277778
