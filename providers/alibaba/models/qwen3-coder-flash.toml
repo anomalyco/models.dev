@@ -6,12 +6,14 @@
 # Cache prices (all input bands, same ratios per https://www.alibabacloud.com/help/en/model-studio/context-cache): implicit read 20%, explicit creation 125%, explicit read 10% of input (https://www.qwencloud.com/models/qwen3-coder-flash, accessed 2026-10-23).
 # max_tokens_field: ignores max_completion_tokens, max_tokens caps output (live probe 2026-10-24); Model Studio lists it outside max_completion_tokens support (https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions)
 # Tools: tool_choice auto|none|named on every API, plus required (`any`) on Anthropic Messages; no strict tool mode (sources in provider.toml).
+# Deprecated: Model Studio retires this model in all regions on 2027-03-01 (UTC+8), including Coding Plan and Token Plan (https://www.alibabacloud.com/en/notice/detail?id=2345; https://docs.modelstudio.console.alibabacloud.com/en/model-studio/model-depreciation).
 schema = 2
 name = "Qwen3 Coder Flash"
 description = "Qwen coding model for software agents, repository edits, and code reasoning"
 family = "qwen-coder-flash"
 open_weights = false
 release_date = "2025-07-28"
+status = "deprecated"
 
 [modalities]
 input = ["text"]

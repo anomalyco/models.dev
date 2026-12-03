@@ -10,8 +10,10 @@
 # Tools: tool_choice auto|none on every API; no strict tool mode (sources in provider.toml).
 # Beijing model info: context 262,144, max input 229,376, max output 16,384 (https://docs.bailian.console.aliyun.com/zh/model-studio/kimi-k2-5, accessed 2026-11-29).
 # Output ceiling 98,304: Beijing Model Studio gateway rejects max_tokens above 98,304 (probed 2026-11-29).
+# Deprecated: Model Studio retires this model in all regions on 2027-03-01 (UTC+8), including Coding Plan and Token Plan (https://www.alibabacloud.com/en/notice/detail?id=2345; https://docs.modelstudio.console.alibabacloud.com/en/model-studio/model-depreciation).
 schema = 2
 base_model = "moonshotai/kimi-k2.5"
+status = "deprecated"
 
 [modalities]
 input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic", "video/mp4", "video/x-msvideo", "video/x-matroska", "video/quicktime", "video/x-flv", "video/x-ms-wmv"]

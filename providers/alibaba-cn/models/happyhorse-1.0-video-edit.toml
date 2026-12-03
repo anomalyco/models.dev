@@ -9,10 +9,12 @@
 # - Inputs: input video MP4 or MOV; reference images JPEG, JPG, PNG or WEBP; output MP4 (H.264)
 # @ai-sdk/alibaba does not map an input video to edit, so no SDK is listed.
 # Not recorded: the Beijing free trial quota (valid for 90 days after activation).
+# Deprecated: Model Studio retires this model in all regions on 2027-03-01 (UTC+8), including Coding Plan and Token Plan (https://www.alibabacloud.com/en/notice/detail?id=2345; https://docs.modelstudio.console.alibabacloud.com/en/model-studio/model-depreciation).
 schema = 2
 v2_only = true
 base_model = "alibaba/happyhorse-1.0"
 name = "HappyHorse-1.0 Video Edit"
+status = "deprecated"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/webp", "video/mp4", "video/quicktime"]
