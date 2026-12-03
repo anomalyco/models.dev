@@ -1,0 +1,40 @@
+schema = 2
+name = "Whittle 9B"
+description = "Ternary (1.58-bit) vision-language model derived from Qwen3.5-9B, optimized for on-device inference with near-parity performance"
+family = "whittle"
+open_weights = true
+release_date = "2026-12-01"
+license = "Literal Labs Non-Production Licence"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 262_144
+output = 8_192
+
+[[weights]]
+label = "Hugging Face (native)"
+url = "https://huggingface.co/literal-labs/whittle-9b"
+format = "whittlebin"
+
+[[weights]]
+label = "Hugging Face (GGUF)"
+url = "https://huggingface.co/literal-labs/whittle-9b-gguf"
+format = "gguf"
+
+[[links]]
+url = "https://www.literal-labs.ai/docs/whittle/"
+type = "docs"
+
+[[links]]
+url = "https://www.literal-labs.ai/benchmarks/whittle-9b-ternary-llm.html"
+type = "announcement"
