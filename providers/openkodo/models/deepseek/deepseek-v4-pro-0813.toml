@@ -2,7 +2,8 @@
 # (limits, standard prices, capabilities) and https://openkodo.dev/docs/api
 # (reasoning_effort = none|low|high|max; thinking mode on by default).
 # Peak: OpenKodo bills the published peak rate at the DeepSeek peak windows,
-# 01:00-04:00 and 06:00-10:00 UTC Mon-Fri excluding CN holidays; base prices here are standard.
+# 01:00-04:00 and 06:00-10:00 UTC Mon-Fri excluding CN holidays; base prices here are off-peak,
+# and the multiplier doubles them at peak.
 # Peak windows: https://api-docs.deepseek.com/quick_start/pricing
 schema = 2
 base_model = "deepseek/deepseek-v4-pro-0813"

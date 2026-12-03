@@ -1,6 +1,7 @@
 # Sources (accessed 2026-12-02): https://api.openkodo.dev/api/public/models
 # (limits, prices, capabilities) and https://openkodo.dev/docs/api (reasoning_effort = low|medium|high).
 # Custom tools: OpenKodo forwards Responses requests to the upstream Responses API, whose first-party provider file (providers/openai) accepts text/lark/regex freeform tools. Chat Completions custom tools are not documented, so freeform is set on Responses only.
+# Context is inherited at 1,050,000: the catalog's 1,052,672 exceeds the lab's documented window.
 schema = 2
 base_model = "openai/gpt-6.2-astra"
 
@@ -8,9 +9,6 @@ base_model = "openai/gpt-6.2-astra"
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
 structured_output = true
 cache = { implicit = true }
-
-[limit]
-context = 1_052_672
 
 [api.chat-completions]
 compatibility = { max_tokens_field = "max_tokens" }
@@ -21,7 +19,16 @@ capabilities = { tools = { freeform = ["text", "lark", "regex"] } }
 
 [cost.text.input]
 price = 1.111111
-cache = { read = 0.055556 }
+cache = { read = 0.055556, write = 0.347222 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 2.222222
+cache = { read = 0.111111, write = 0.694444 }
 
 [cost.text.output]
 price = 5.555556
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 8.333333
