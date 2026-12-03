@@ -1,11 +1,13 @@
 import { formatModelV2 } from "../model-file-v2.js";
+import { costConditions, namesBatch, type CostV2, type CostWhenV2 } from "../schema-v2.js";
 
 type Doc = Record<string, unknown>;
 type Lab = Record<string, unknown>;
 
 // Hand-set capabilities a catalog API rarely states. A model the sync creates starts with none of them, so it would
 // publish less than its predecessor on the same host. Reasoning controls, limits and prices are model-specific and
-// never copied.
+// never copied; batch support comes with the predecessor's batch multiplier, a factor on the new model's own prices,
+// but not from a predecessor whose batch price also overrides prices, which are its own.
 const CAPABILITY_KEYS = ["system_updates", "effort_updates", "structured_output", "cache", "prompt_cache_key", "store", "stream_usage"];
 const TOOL_KEYS = ["updates", "strict", "choice", "search", "freeform"];
 
@@ -57,15 +59,35 @@ export function findPredecessor(
 
 /** Copies the predecessor's hand-set capabilities the new file doesn't state. Returns the keys it added. */
 /** `reasons`: the new model's resolved reasoning; only a reasoning model takes the predecessor's reasoning field. */
-export function inheritCapabilities(doc: Doc, predecessor: Doc, defaultProtocol?: string, reasons = false): string[] {
+/** `unsupported`: capability paths the catalog states the new model lacks, which are never copied. */
+export function inheritCapabilities(
+  doc: Doc,
+  predecessor: Doc,
+  defaultProtocol?: string,
+  reasons = false,
+  unsupported: string[] = [],
+): string[] {
   const added: string[] = [];
   const from = isRecord(predecessor.capabilities) ? predecessor.capabilities : {};
   const to = (isRecord(doc.capabilities) ? doc.capabilities : (doc.capabilities = {})) as Doc;
   for (const key of CAPABILITY_KEYS) {
-    if (from[key] !== undefined && to[key] === undefined) {
+    if (from[key] !== undefined && to[key] === undefined && !unsupported.includes(`capabilities.${key}`)) {
       to[key] = structuredClone(from[key]);
       added.push(`capabilities.${key}`);
     }
+  }
+  const cost = isRecord(doc.cost) ? doc.cost : {};
+  const batchRules = (isRecord(predecessor.cost) && Array.isArray(predecessor.cost.multipliers) ? predecessor.cost.multipliers : [])
+    .filter((rule) => isRecord(rule) && isRecord(rule.when) && namesBatch(rule.when as CostWhenV2));
+  const ownRules = Array.isArray(cost.multipliers) ? cost.multipliers : [];
+  if (
+    from.batch === true && to.batch === undefined && batchRules.length > 0 && !unsupported.includes("capabilities.batch")
+    && costConditions(predecessor.cost as CostV2).filter(namesBatch).length === batchRules.length
+    && !ownRules.some((rule) => isRecord(rule) && isRecord(rule.when) && namesBatch(rule.when as CostWhenV2))
+  ) {
+    to.batch = true;
+    doc.cost = { ...cost, multipliers: [...ownRules, ...structuredClone(batchRules)] };
+    added.push("capabilities.batch");
   }
   if (isRecord(from.tools)) {
     const tools = (isRecord(to.tools) ? to.tools : (to.tools = {})) as Doc;
@@ -123,6 +145,7 @@ export function withPredecessorCapabilities(
   existing: Iterable<[string, Doc]>,
   labs: Record<string, Lab>,
   defaultProtocol?: string,
+  unsupported?: string[],
 ): string {
   const lines = content.split("\n");
   let i = 0;
@@ -133,7 +156,7 @@ export function withPredecessorCapabilities(
   if (predecessor === undefined) return content;
   const reasoning = isRecord(doc.capabilities) && isRecord(doc.capabilities.reasoning) ? doc.capabilities.reasoning.supported : undefined;
   const lab = typeof doc.base_model === "string" ? labs[doc.base_model] : undefined;
-  const added = inheritCapabilities(doc, predecessor.doc, defaultProtocol, (reasoning ?? lab?.reasoning) === true);
+  const added = inheritCapabilities(doc, predecessor.doc, defaultProtocol, (reasoning ?? lab?.reasoning) === true, unsupported);
   if (added.length === 0) return content;
   const source = predecessor.path.replace(/\.toml$/, "");
   header.push(`${INHERITED_NOTE} (${added.join(", ")}) come from ${source}, this host's previous model in the family.`);

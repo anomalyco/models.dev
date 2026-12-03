@@ -1,27 +1,18 @@
 # Mid-conversation: Foundry's partner-model chat API documents no mid-conversation system, per-turn effort or tool-change mechanism
 # (https://learn.microsoft.com/en-us/azure/foundry/foundry-models/how-to/use-chat-reasoning). Live (2026-10-19) a mid-conversation system message was accepted by Kimi-K2.5 and Llama-3.3-70B-Instruct.
 # API: Chat Completions only. Azure's Responses API lists OpenAI models only (https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/responses, Supported models).
-# Limits: input and output tokens from the Microsoft table in https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-from-partners#microsoft (accessed 2026-11-25): Phi-4-mini-instruct: 131,072 in, 4,096 out.
+# Model facts come from models/microsoft/phi-4-mini. Azure-only values, from Azure's Microsoft table (https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-from-partners#microsoft, accessed 2026-11-29):
+#   Phi-4-mini-instruct: 131,072 in (the lab file has 128,000), 4,096 out, tool calling: No (the lab file has tools).
+# Pricing: Azure Phi Models meters "Phi-4-Mini-Input" 0.000075 and "Phi-4-Mini-Output" 0.0003 per 1K tokens:
+#   https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure Phi Models' (eastus2, accessed 2026-11-29)
 schema = 2
-name = "Phi-4-mini"
-description = "Efficient model for low-latency assistance, extraction, and routine automation"
-family = "phi-mini"
-open_weights = true
-knowledge = "2023-10"
-release_date = "2024-12-11"
-
-[modalities]
-input = ["text"]
-output = ["text"]
+base_model = "microsoft/phi-4-mini"
 
 [capabilities]
-tools = { supported = true }
-reasoning = { supported = false }
-temperature = true
+tools = { supported = false }
 
 [limit]
 context = 131_072
-output = 4_096
 
 [api.chat-completions]
 sdk = { opencodeai = "@opencode/ai/providers/azure/chat" }

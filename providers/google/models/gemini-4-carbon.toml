@@ -1,22 +1,23 @@
 # Sources:
 # - https://ai.google.dev/gemini-api/docs/pricing#gemini-4-carbon
 # - https://ai.google.dev/gemini-api/docs/models/gemini-4-carbon
-# Introductory Standard pricing (50% off) applies through 2026-11-30. From
-# 2026-12-01 the published rates are $4.00 input, $20.00 output, and $0.20
-# cache read. Only implicit caching is supported (explicit caching is not).
+# Standard pricing: the regular rates, in effect since 2026-12-01 when the
+# introductory 50% discount ended, are $4.00 input, $20.00 output and $0.20
+# cache read (pricing page accessed 2026-12-01). Only implicit caching is supported (explicit caching is not).
 # v2 capabilities and prices:
 # - https://ai.google.dev/gemini-api/docs/generate-content/caching
 # - https://ai.google.dev/gemini-api/docs/flex-inference
 # - https://ai.google.dev/gemini-api/docs/priority-inference
 # - https://ai.google.dev/gemini-api/docs/thinking
-# Flex is 0.5x and Priority 1.8x Standard (Flex $1.00/$5.00/$0.05, Priority $3.60/$18.00/$0.18 through 2026-11-30 per the pricing page). Rates double from 2026-12-01.
+# Flex is 0.5x and Priority 1.8x Standard (Flex $2.00/$10.00/$0.10, Priority $7.20/$36.00/$0.36 per the pricing page, accessed 2026-12-01).
 # Mid-conversation updates: https://ai.google.dev/api/caching#Content (role is "user" or "model");
 # systemInstruction, thinking config and tools are request-level in generateContent and Interactions.
 # Grounding with Google Search: $14 per 1,000 search queries (each query the model runs is billed). Price: https://ai.google.dev/gemini-api/docs/pricing#gemini-4-carbon; support ("Search grounding: Supported"): https://ai.google.dev/gemini-api/docs/models/gemini-4-carbon
-# Token-only multipliers (object factor, so cost.web_search is unscaled): Grounding keeps its price under Priority, Flex and the scheduled increases (https://ai.google.dev/gemini-api/docs/pricing).
+# Token-only multipliers (object factor, so cost.web_search is unscaled): Grounding keeps its price under Priority, Flex and Batch (https://ai.google.dev/gemini-api/docs/pricing).
 # APIs: generateContent, the OpenAI-compatible Chat Completions endpoint (https://ai.google.dev/gemini-api/docs/openai) and Interactions (https://ai.google.dev/gemini-api/docs/interactions-overview); Gemini 4 Carbon confirmed live 2026-11-10: generateContent with thinkingLevel low|medium|high (minimal is rejected with a 400), the OpenAI-compatible Chat Completions endpoint with reasoning_effort, Interactions with generation_config.thinking_level, and function calling mode VALIDATED. cachedContents.create is rejected ("Explicit caching is not supported"). /v1beta/models reports outputTokenLimit 32,768 (a single synchronous segment; the model page documents 65,536, up to 1,048,576 with long decode).
 # tools.strict/choice: functionCallingConfig modes AUTO, ANY, NONE and VALIDATED (constrained decoding of function calls, which strict tools map to); ANY with one allowedFunctionNames entry forces that tool: https://ai.google.dev/api/caching#FunctionCallingConfig, https://ai.google.dev/gemini-api/docs/function-calling#function_calling_modes (Interactions tool_choice has the same modes). Chat Completions accepted tool_choice required/named and strict tools live on Gemini 3.8 Flash 2026-10-24.
 # recommended_api: Google recommends Interactions for all new projects and lists this model as supported: https://ai.google.dev/gemini-api/docs/interactions-overview#supported-models-agents
+# Batch: https://ai.google.dev/gemini-api/docs/pricing#gemini-4-carbon (Batch tab), https://ai.google.dev/gemini-api/docs/models/gemini-4-carbon (Batch API: Supported), accessed 2026-12-01: input, output and cache reads (text and audio) are halved ($2.00/$10.00/$0.10); Grounding with Google Search keeps its price.
 schema = 2
 base_model = "google/gemini-4-carbon"
 recommended_api = "interactions"
@@ -28,6 +29,7 @@ structured_output = true
 cache = { implicit = { min_tokens = 4_096 } }
 service_tier = ["flex", "priority"]
 temperature = true
+batch = true
 
 [limit]
 output = 32_768
@@ -42,15 +44,15 @@ sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/provider
 sdk = { opencodeai = "@opencode/ai/providers/google/interactions" }
 
 [cost.text.input]
-price = 2
-cache = { read = 0.1 }
+price = 4
+cache = { read = 0.2 }
 
 [cost.text.output]
-price = 10
+price = 20
 
 [cost.audio.input]
-price = 2
-cache = { read = 0.1 }
+price = 4
+cache = { read = 0.2 }
 
 [cost.web_search]
 price = 14
@@ -64,5 +66,5 @@ when = { service_tier = { equals = "flex" } }
 factor = { text = 0.5, audio = 0.5 }
 
 [[cost.multipliers]]
-when = { date = { gte = "2026-12-01" } }
-factor = { text = 2, audio = 2 }
+when = { batch = { equals = true } }
+factor = { text = 0.5, audio = 0.5 }

@@ -1,0 +1,29 @@
+# Release: 2025-10-31 (International) on https://www.alibabacloud.com/help/en/model-studio/newly-released-models.
+# Specs: https://www.alibabacloud.com/help/en/model-studio/multimodal-embedding-api-reference and https://www.alibabacloud.com/help/en/model-studio/embedding
+#   (1,152 (default), 1,024, 512, 256, 128 or 64 dimensions; text up to 1,024 tokens; images up to 3 MB, videos up to 10 MB; Singapore only; independent vectors only).
+# Input formats: images JPG, PNG, BMP; videos MP4, MPEG, AVI, MOV, MPG, WEBM, FLV, MKV (URL only), per the API reference's input limits
+#   (registered MIME types used; MPG is video/mpeg).
+# Name: the catalog API lists Embedding-Vision-Plus.
+schema = 2
+v2_only = true
+type = "embedding"
+name = "Tongyi Embedding-Vision-Plus"
+description = "Vision-centric multimodal embedding model for text, image and video retrieval, with 64 to 1,152 dimensions"
+family = "tongyi-embedding-vision"
+open_weights = false
+release_date = "2025-10-31"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/bmp", "video/mp4", "video/mpeg", "video/x-msvideo", "video/quicktime", "video/webm", "video/x-flv", "video/x-matroska"]
+output = ["embedding"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 1_024
+output = 0
