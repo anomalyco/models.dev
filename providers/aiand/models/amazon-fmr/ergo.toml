@@ -9,10 +9,6 @@
 schema = 2
 base_model = "amazon/ergo-1.0"
 
-[modalities]
-input = ["text", "application/pdf"]
-output = ["text"]
-
 [capabilities]
 reasoning = { supported = true, effort = ["none", "max"] }
 cache = { implicit = true }
