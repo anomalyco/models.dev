@@ -1,25 +1,82 @@
 name: PR Reviewer
 
+# Runs from the default branch after PR Review Request succeeds. The artifact that workflow uploads comes from pull
+# request code, so it is only used to find the pull request number: verify checks it against the run GitHub reports and
+# the pull request API, and review rebuilds the context from the API. Pull request code is never checked out or run.
 on:
-  pull_request_target:
-    branches: [dev]
-    types: [opened, reopened, synchronize, ready_for_review]
+  workflow_run:
+    workflows: [PR Review Request]
+    types: [completed]
 
 permissions:
   contents: read
-  issues: write
-  pull-requests: write
 
 concurrency:
-  group: pr-reviewer-${{ github.event.pull_request.number }}
+  group: pr-reviewer-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
   cancel-in-progress: true
 
 jobs:
-  review:
+  verify:
     if: |
       github.repository == 'anomalyco/models.dev' &&
-      !github.event.pull_request.draft &&
-      !startsWith(github.event.pull_request.head.ref, 'automation/sync-models-')
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      pull-requests: read
+    outputs:
+      number: ${{ steps.verify.outputs.number }}
+
+    steps:
+      - name: Verify pull request
+        id: verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+        run: |
+          set -euo pipefail
+          artifact_dir="$RUNNER_TEMP/pr-review-request"
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name pr-review-request --dir "$artifact_dir"
+
+          number="$(jq -r '.number | if type == "number" then tostring else "" end' "$artifact_dir/request.json")"
+          if ! [[ "$number" =~ ^[1-9][0-9]{0,9}$ ]]; then
+            echo "::error::Artifact pull request number is not a positive integer."
+            exit 1
+          fi
+          artifact_sha="$(jq -r '.head_sha | if type == "string" then . else "" end' "$artifact_dir/request.json")"
+          if [[ "$artifact_sha" != "$RUN_HEAD_SHA" ]]; then
+            echo "::error::Artifact head SHA does not match the triggering run."
+            exit 1
+          fi
+
+          pr="$RUNNER_TEMP/pull-request.json"
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$number" > "$pr"
+
+          if ! jq -e --arg repo "$RUN_HEAD_REPO" '.head.repo.full_name == $repo and .base.ref == "dev"' "$pr" > /dev/null; then
+            echo "::error::Pull request #$number does not match the triggering run."
+            exit 1
+          fi
+
+          if ! jq -e --arg sha "$RUN_HEAD_SHA" '.head.sha == $sha' "$pr" > /dev/null; then
+            echo "::notice::Skipping pull request #$number: its head moved since this run; the newer push gets its own review."
+            exit 0
+          fi
+
+          if ! jq -e '
+            .state == "open" and (.draft | not) and (.head.ref | startswith("automation/sync-models-") | not)
+          ' "$pr" > /dev/null; then
+            echo "::notice::Skipping pull request #$number: it is closed, a draft or a sync branch."
+            exit 0
+          fi
+
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+
+  review:
+    needs: verify
+    if: needs.verify.outputs.number != ''
     runs-on: ubuntu-latest
     environment: release
     permissions:
@@ -32,7 +89,7 @@ jobs:
       - name: Clear ready label
         env:
           GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_NUMBER: ${{ needs.verify.outputs.number }}
           READY_LABEL: "reviewer: ready"
         run: |
           set -euo pipefail
@@ -42,10 +99,9 @@ jobs:
             gh pr edit "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --remove-label "$READY_LABEL"
           fi
 
-      - name: Checkout trusted base revision
+      - name: Checkout trusted default branch
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
 
       - name: Configure AWS credentials
@@ -68,21 +124,32 @@ jobs:
       - name: Prepare pull request context
         env:
           GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_NUMBER: ${{ needs.verify.outputs.number }}
+          RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
           mkdir .pr-review
 
+          pr="$RUNNER_TEMP/pull-request.json"
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" > "$pr"
           jq '{
-            number: .pull_request.number,
-            title: .pull_request.title,
-            body: .pull_request.body,
-            author: .pull_request.user.login,
-            base: .pull_request.base.ref,
-            head: .pull_request.head.ref
-          }' "$GITHUB_EVENT_PATH" > .pr-review/pull-request.json
+            number: .number,
+            title: .title,
+            body: .body,
+            author: .user.login,
+            base: .base.ref,
+            head: .head.ref
+          }' "$pr" > .pr-review/pull-request.json
 
           gh pr diff "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --patch --color never > .pr-review/diff.patch
+
+          # The diff is fetched separately, so make sure the head didn't move around it.
+          for sha in "$(jq -r '.head.sha' "$pr")" "$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '.head.sha')"; do
+            if [[ "$sha" != "$RUN_HEAD_SHA" ]]; then
+              echo "::error::Pull request #$PR_NUMBER head moved during the review; the newer push gets its own review."
+              exit 1
+            fi
+          done
 
       - name: Run pull request reviewer
         env:
@@ -110,7 +177,7 @@ jobs:
       - name: Post review comment
         env:
           GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_NUMBER: ${{ needs.verify.outputs.number }}
           READY_LABEL: "reviewer: ready"
         run: |
           gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file "$RESPONSE_FILE"
