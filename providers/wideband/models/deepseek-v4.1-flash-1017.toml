@@ -1,0 +1,28 @@
+# Serves DeepSeek-V4.1-Flash-1017 (https://wideband.dev/docs).
+# Flat-rate plan billed per stream, not per token, so cost is 0 (the coding-plan convention).
+# Effort: reasoning_effort = none|low|high|max; default none (thinking is off unless requested).
+# Reasoning streams on reasoning_content.
+# Requests above 1,000,000 input tokens are refused, which matches the lab context limit.
+# Chat Completions request fields follow DeepSeek's API, which caps output with max_tokens only
+# (https://api-docs.deepseek.com/api/create-chat-completion); top_k is not accepted.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+name = "DeepSeek V4.1 Flash (1017)"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, default = { type = "effort", value = "none" }, effort = ["none", "low", "high", "max"] }
+structured_output = true
+top_k = false
+stream_usage = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 0
+cache = { read = 0, write = 0 }
+
+[cost.text.output]
+price = 0

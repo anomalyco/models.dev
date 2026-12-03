@@ -1,0 +1,11 @@
+# Flat-rate coding plan: $25 a month per stream (one request at a time per
+# stream), with no token caps or usage windows, so models declare cost 0 (the
+# coding-plan convention). OpenAI-compatible Chat Completions at
+# POST https://wideband.dev/v1/chat/completions.
+# https://wideband.dev/docs
+name = "Wideband"
+env = ["WIDEBAND_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+doc = "https://wideband.dev/docs"
+api = "https://wideband.dev/v1"
