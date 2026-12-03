@@ -9,7 +9,7 @@ description = "Step 5 Preview is StepFun's flagship model for agentic work, buil
 [capabilities]
 tools = { supported = true }
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
-structured_output = true
+structured_output = false
 
 [limit]
 context = 262_144

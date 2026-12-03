@@ -1,9 +1,9 @@
 schema = 2
-name = "Recursive: Flint (free)"
-description = "Flint is an open-weight mixture-of-experts model from Recursive, with about 2.5B active parameters out of 40B total, built by Recursive's autoresearch system Eureka Machine for coding agents. It is suited..."
-family = "flint-free"
+name = "Recursive: Flint 1.1 (free)"
+description = "Flint 1.1 is an open-weight mixture-of-experts model from Recursive, with about 2.5B active parameters out of 39.8B total, built for coding agents. It improves agentic coding, multi-turn tool use, and..."
+family = "flint"
 open_weights = false
-release_date = "2026-10-21"
+release_date = "2026-12-02"
 
 [modalities]
 input = ["text"]
