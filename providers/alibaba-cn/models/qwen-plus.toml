@@ -10,8 +10,10 @@
 # max_tokens_field: Model Studio's Chat API lists this model outside max_completion_tokens support (https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions, accessed 2026-10-24)
 # Tools: tool_choice auto|none|named on every API, plus required (`any`) on Anthropic Messages; no strict tool mode (sources in provider.toml).
 # Batch: Bailian batch inference (Beijing) serves it and bills input and output at 50%, thinking output included: https://help.aliyun.com/zh/model-studio/batch-inference and the Batch File prices on https://www.qianwenai.com/models/qwen-plus (accessed 2026-11-30). Batch doesn't use the context cache, so the halved cache prices never apply. Token-only factor, so cost.web_search is unscaled.
+# Deprecated: Model Studio retires this model on 2027-03-01 (UTC+8) and new purchases close 2026-12-30 (notice https://www.alibabacloud.com/notice/detail?id=2345, listed on https://www.alibabacloud.com/help/en/model-studio/model-depreciation; accessed 2026-12-03).
 schema = 2
 base_model = "alibaba/qwen-plus"
+status = "deprecated"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "tool"] }
