@@ -1,0 +1,43 @@
+name: PR Reviewer Labels
+
+# A push that PR Reviewer never sees (for example one that deletes PR Review Request) can't clear "reviewer: ready", so
+# this removes the label from every open pull request whose head isn't the commit in the latest reviewer comment, or
+# whose latest review wasn't clean. It reads only pull request metadata and runs no repository code.
+on:
+  schedule:
+    - cron: "*/20 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pr-reviewer-labels
+  cancel-in-progress: false
+
+jobs:
+  prune:
+    if: github.repository == 'anomalyco/models.dev'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Remove stale ready labels
+        env:
+          GH_TOKEN: ${{ github.token }}
+          READY_LABEL: "reviewer: ready"
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" |
+            jq -rs --arg label "$READY_LABEL" 'add[] | select(any(.labels[]; .name == $label)) | "\(.number) \(.head.sha)"' |
+            while read -r number head; do
+              review="$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$number/comments?per_page=100" < /dev/null |
+                jq -rs '[add[] | select(.user.login == "github-actions[bot]") | .body
+                  | capture("<!-- pr-reviewer sha=(?<sha>[0-9a-f]{40}) ready=(?<ready>true|false) -->\\s*$")]
+                  | last // {} | "\(.sha // "") \(.ready // "")"')"
+              read -r sha ready <<< "$review" || true
+              if [[ "$sha" == "$head" && "$ready" == true ]]; then
+                continue
+              fi
+              echo "Removing $READY_LABEL from #$number: head $head, latest review ${sha:-none} ready=${ready:-none}."
+              gh api -X DELETE "repos/$GITHUB_REPOSITORY/issues/$number/labels/$(jq -rn --arg l "$READY_LABEL" '$l | @uri')" > /dev/null
+            done

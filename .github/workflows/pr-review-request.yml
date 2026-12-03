@@ -1,15 +1,13 @@
 name: PR Review Request
 
-# Runs on the pull request's own code with a read-only token and no secrets. It only gathers data about the pull
-# request and uploads it as an artifact; PR Reviewer (workflow_run) verifies it and runs the review. Every field in the
-# artifact is untrusted: a pull request can change this file.
+# Only a trigger for PR Reviewer (workflow_run), which finds the pull request from the run GitHub reports and does all
+# checks and writes itself. A pull request can change or delete this file, so PR Reviewer trusts nothing from it.
 on:
   pull_request:
     branches: [dev]
     types: [opened, reopened, synchronize, ready_for_review]
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: pr-review-request-${{ github.event.pull_request.number }}
@@ -22,35 +20,7 @@ jobs:
       !github.event.pull_request.draft &&
       !startsWith(github.event.pull_request.head.ref, 'automation/sync-models-')
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: read
-
+    permissions: {}
     steps:
-      - name: Collect pull request data
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          set -euo pipefail
-          mkdir pr-review-request
-
-          jq '{
-            number: .pull_request.number,
-            title: .pull_request.title,
-            body: .pull_request.body,
-            author: .pull_request.user.login,
-            base: .pull_request.base.ref,
-            head: .pull_request.head.ref,
-            head_sha: .pull_request.head.sha
-          }' "$GITHUB_EVENT_PATH" > pr-review-request/request.json
-
-          gh pr diff "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --patch --color never > pr-review-request/diff.patch
-
-      - name: Upload pull request data
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: pr-review-request
-          path: pr-review-request/
-          retention-days: 1
-          if-no-files-found: error
+      - name: Request review
+        run: echo "PR Reviewer reviews this commit after this run succeeds."
