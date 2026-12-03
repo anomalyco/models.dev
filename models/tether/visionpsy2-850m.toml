@@ -1,0 +1,35 @@
+schema = 2
+name = "VisionPsy2-850M"
+description = "Compact on-device vision-language model (850M params) post-trained from Qwen3.5-0.8B for phone and edge inference"
+family = "visionpsy"
+open_weights = true
+release_date = "2026-12-03"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 32_768
+output = 8_192
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/qvac/VisionPsy2-850M"
+format = "safetensors"
+
+[[links]]
+url = "https://tether.io/news/tethers-850m-vision-ai-model-outscored-larger-google-and-liquid-ai-models-in-tests/"
+type = "announcement"
+
+[[links]]
+url = "https://qvac.tether.io/blog/on-device-vision-ai-visionpsy2"
+type = "docs"
