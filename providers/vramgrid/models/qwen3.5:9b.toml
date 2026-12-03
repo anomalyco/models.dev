@@ -5,6 +5,9 @@ base_model = "alibaba/qwen3.5-9b"
 input = ["text"]
 output = ["text"]
 
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+
 [cost.text.input]
 price = 0.04
 
