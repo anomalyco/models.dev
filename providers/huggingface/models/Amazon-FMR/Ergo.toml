@@ -18,6 +18,7 @@ base_model = "amazon/ergo-1.0"
 tools = { supported = true }
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = true
+cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { max_tokens_field = "max_tokens" }
@@ -27,6 +28,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 
 [cost.text.input]
 price = 0.9
+cache = { read = 0.027 }
 
 [cost.text.output]
 price = 2.7

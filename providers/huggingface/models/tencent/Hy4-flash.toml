@@ -9,6 +9,7 @@ base_model = "tencent/hy4-flash"
 tools = { supported = true }
 reasoning = { supported = true, effort = ["none", "high"] }
 structured_output = true
+cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { max_tokens_field = "max_tokens" }
@@ -18,6 +19,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 
 [cost.text.input]
 price = 0.05
+cache = { read = 0.003 }
 
 [cost.text.output]
 price = 0.2

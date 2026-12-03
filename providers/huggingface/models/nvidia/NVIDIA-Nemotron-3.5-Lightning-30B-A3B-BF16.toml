@@ -8,6 +8,7 @@ base_model = "nvidia/nemotron-3.5-lightning"
 tools = { supported = true }
 reasoning = { supported = true, toggle = true }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 context = 1_048_576
@@ -20,6 +21,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 
 [cost.text.input]
 price = 0.05
+cache = { read = 0.01 }
 
 [cost.text.output]
 price = 0.16
