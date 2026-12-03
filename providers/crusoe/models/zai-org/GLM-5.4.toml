@@ -10,6 +10,8 @@
 #   reasoning_effort none/low/medium/high/max, two runs each at temperature 0, gave reasoning
 #   tokens 84/84, 19/19, 84/84, 19/19, 84/84, so no effort control is listed.
 # Strict json_schema returned schema-conforming JSON.
+# Messages API live 2026-12-03: POST https://api.inference.crusoecloud.com/v1/messages with
+#   x-api-key and anthropic-version returned a message with thinking and text blocks.
 # Prefix cache live 2026-12-03: three identical requests with no cache controls, 26,035 input
 #   tokens each; cached_tokens 0, 25,984, 25,984.
 schema = 2
@@ -28,6 +30,9 @@ cache = { implicit = true }
 context = 1_048_576
 
 [api.chat-completions]
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
 price = 1.4
