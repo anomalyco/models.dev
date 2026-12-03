@@ -16,7 +16,7 @@ structured_output = true
 stream_usage = true
 
 [api.chat-completions]
-compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+compatibility = { reasoning_field = "reasoning_content" }
 
 # The OpenAI Responses API is also served (checked live 2026-12-01:
 # POST /v1/responses with input, max_output_tokens, reasoning_text blocks).

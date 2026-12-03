@@ -10,6 +10,7 @@
 # Gateway quirk: images shorter than 10 px on any edge are rejected
 # ("height:1 or width:1 must be larger than 10"); base64 data URLs accepted
 # (checked live 2026-12-01).
+# - stream_options.include_usage returns a usage chunk (checked live 2026-12-01)
 # Cost is free-tier quota (no public USD per-token rate).
 schema = 2
 base_model = "alibaba/qwen3.8-27b"
@@ -21,7 +22,7 @@ structured_output = true
 stream_usage = true
 
 [api.chat-completions]
-compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+compatibility = { reasoning_field = "reasoning_content" }
 
 # The OpenAI Responses API is also served (checked live 2026-12-01:
 # POST /v1/responses with input, max_output_tokens, reasoning_text blocks).
