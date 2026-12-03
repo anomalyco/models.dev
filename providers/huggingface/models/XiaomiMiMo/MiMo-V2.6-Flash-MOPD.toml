@@ -10,7 +10,6 @@
 #   reasoning_effort = "none" | "low" | "medium" | "high" | "xhigh" ("none" turns reasoning off, as does
 #   reasoning = { "enabled": false }), so effort lists "none" and there is no separate toggle. Not re-probed on this ID
 #   (no Hugging Face token).
-# Cache read: featherless-ai (input_cache_read in the router catalog)
 # max_tokens_field: the router's Chat Completion API documents max_tokens and not max_completion_tokens (https://huggingface.co/docs/inference-providers/tasks/chat-completion, accessed 2026-10-24)
 # Price and context: synced from https://router.huggingface.co/v1/models (cheapest live provider's price, largest live context).
 schema = 2
@@ -24,6 +23,7 @@ output = ["text"]
 tools = { supported = true }
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
 structured_output = true
+cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { max_tokens_field = "max_tokens" }

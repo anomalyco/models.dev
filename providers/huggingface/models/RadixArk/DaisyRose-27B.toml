@@ -7,6 +7,7 @@ base_model = "radixark/daisyrose-27b"
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "xhigh"] }
 structured_output = true
+cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { max_tokens_field = "max_tokens" }
@@ -16,6 +17,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 
 [cost.text.input]
 price = 0.15
+cache = { read = 0.0375 }
 
 [cost.text.output]
 price = 1.875

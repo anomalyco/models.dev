@@ -10,6 +10,7 @@ output = ["text"]
 [capabilities]
 tools = { supported = true }
 structured_output = true
+cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { max_tokens_field = "max_tokens" }
@@ -19,6 +20,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 
 [cost.text.input]
 price = 0.25
+cache = { read = 0.12 }
 
 [cost.text.output]
 price = 0.75
