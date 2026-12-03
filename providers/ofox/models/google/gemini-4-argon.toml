@@ -1,8 +1,8 @@
 # Sources (accessed 2026-10-14):
 # - https://ofox.ai/models/google/gemini-4-argon (Providers table: Input $2/$4, Output $10/$20, Cache Read $0.1/$0.2, Audio Input $2/$4; Thinking levels low/medium/high; protocols openai+gemini; Gemini code example uses https://api.ofox.ai/gemini)
-# - https://ai.google.dev/gemini-api/docs/pricing#gemini-4-argon (intro $2 input / $10 output through 2026-11-30, then $4/$20; implicit caching only)
+# - https://ai.google.dev/gemini-api/docs/pricing#gemini-4-argon ($4 input / $20 output since 2026-12-01; implicit caching only)
+# - Prices: https://api.ofox.ai/v2/models/catalog?include=provider_price (accessed 2026-12-01): input $4, output $20, cache read $0.20, audio input $4, no provider_price override; owned by the Ofox sync.
 # Reasoning: multi-model relay — copy lab effort set low/medium/high from providers/google/models/gemini-4-argon.toml and openrouter/vercel/kilo peers; Ofox page confirms same thinking levels.
-# Pricing uses the Ofox discounted (-50%) intro column, matching Ofox google peers (e.g. gemini-3.8-flash 0.75/3.75) and Google intro rates; FAQ/meta show list $4/$20.
 # Mid-conversation (Ofox Gemini native API, https://ofox.ai/docs/api/gemini/generate-content): systemInstruction, thinkingConfig and tools are request-level and content roles are user/model, so system_updates, effort_updates and tools.updates are false.
 # Cache: implicit, plus explicit cachedContents on the Gemini native API (https://ofox.ai/docs/develop/models/gemini#caching, https://ofox.ai/docs/develop/advanced/gemini-explicit-cache).
 schema = 2
@@ -19,11 +19,11 @@ base_url = "https://api.ofox.ai/gemini/v1beta"
 sdk = { aisdk = "@ai-sdk/google", opencodeai = "@opencode/ai/providers/google" }
 
 [cost.text.input]
-price = 2
-cache = { read = 0.1 }
+price = 3.4
+cache = { read = 0.17 }
 
 [cost.text.output]
-price = 10
+price = 17
 
 [cost.audio.input]
-price = 2
+price = 3.4

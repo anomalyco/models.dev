@@ -1,0 +1,33 @@
+# Model card (https://huggingface.co/microsoft/Phi-4-mini-reasoning, accessed 2026-11-29): 3.8B dense decoder-only (Phi-4-mini
+#   architecture) fine-tuned for math reasoning; text in, text out; "Context length: 128K tokens" (config.json
+#   max_position_embeddings 131,072); "cutoff date of February 2025 for publicly available data"; "Release date: April 2025"; MIT.
+#   The card documents no function calling, so tools = false. No separate output cap is published, so output = context.
+# Release day: Microsoft's announcement, published April 30, 2025: https://azure.microsoft.com/en-us/blog/one-year-of-phi-small-language-models-making-big-leaps-in-ai/
+# Sampling: open weights, so temperature/top_p/top_k are runtime features of the host.
+schema = 2
+name = "Phi-4-mini-reasoning"
+description = "Compact 3.8B Microsoft reasoning model for step-by-step math problem solving on constrained hardware"
+family = "phi-mini"
+open_weights = true
+knowledge = "2025-02"
+release_date = "2025-04-30"
+license = "MIT"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 131_072
+output = 131_072
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/microsoft/Phi-4-mini-reasoning"

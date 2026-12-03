@@ -23,6 +23,7 @@
 #   (other values return 400 with "supported values: high, none"). Switching effort between turns drops
 #   the whole cached prefix (live 2026-10-23: none<->high gave 0 cached tokens; the same-effort
 #   control kept it).
+# Batch: Batching on https://docs.mistral.ai/models/mistral-medium-3-5-26-04; the Batch API bills 50% of every token price, cached input included: https://docs.mistral.ai/inference/batch-processing (FAQ) and the Batch tab on https://docs.mistral.ai/inference/pricing (accessed 2026-11-30).
 schema = 2
 base_model = "mistral/mistral-medium-latest"
 status = "deprecated"
@@ -35,6 +36,7 @@ system_updates = true
 stream_usage = true
 prompt_cache_key = true
 cache = { implicit = { min_tokens = 64 } }
+batch = true
 
 [cost.text.input]
 price = 1.5
@@ -42,3 +44,7 @@ cache = { read = 0.15 }
 
 [cost.text.output]
 price = 7.5
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

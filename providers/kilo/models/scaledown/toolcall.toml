@@ -1,0 +1,26 @@
+schema = 2
+name = "ScaleDown: Toolcall"
+description = "ScaleDown Toolcall is a task-specific model for tool selection. Given a conversation and up to 64 function tool definitions, it returns exactly one tool call in the OpenAI tool_calls format, constrained to the supplied tools so the function name always exists and the arguments validate against that tool's JSON schema. It never returns text, and streaming is not supported."
+open_weights = false
+release_date = "2026-12-01"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = false }
+structured_output = false
+temperature = true
+
+[limit]
+context = 1_000_000
+output = 0
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
+reasoning = 0
