@@ -1,6 +1,9 @@
+# Identity: the `qvacCatalog` list in @qvac/ai-sdk-provider maps glm-5.3-flash to bartowski/GLM-5.3-Flash-BF16-GGUF (Q4_K_M).
 # Host values: `qvac serve` runs a model at the context its config sets, and the QVAC agent plugins and setup docs
-# use 32,768 (https://docs.qvac.tether.io/cli/http-server/connection). Chat input is text unless the user adds a
-# projection model, and video is never accepted, so the lab's other inputs are not inherited.
+# use 32,768 (https://docs.qvac.tether.io/cli/http-server/connection). It has no separate output cap, so output is
+# the context. Chat input is text unless the user adds a projection model, and video is never accepted.
+# Reasoning: always on. `qvac serve` only takes reasoning_budget, and this GGUF's chat template reads
+# reasoning_effort alone.
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 
@@ -14,7 +17,7 @@ structured_output = true
 
 [limit]
 context = 32_768
-output = 8_192
+output = 32_768
 
 [cost.text.input]
 price = 0
