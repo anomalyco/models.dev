@@ -9010,8 +9010,16 @@ test("syncs EmpirioLabs pricing tiers and reasoning controls", () => {
         cache_read: 0.045,
       }],
     },
-    limit: { context: 1_000_000, output: 524_288 },
+    limit: { context: 1_000_000 },
   });
+  // The catalog's 524,288 output cap matches the MiniMax-M3 lab file, so it is inherited, not an override.
+  expect(buildEmpiriolabsModel(model, { base_model: "minimax/MiniMax-M3" })?.limit).not.toHaveProperty("output");
+
+  const capped = buildEmpiriolabsModel({
+    ...model,
+    supported_parameters: [{ name: "max_completion_tokens", max: 262_144 }],
+  }, { base_model: "minimax/MiniMax-M3" });
+  expect(capped?.limit).toEqual({ context: 1_000_000, output: 262_144 });
 });
 
 test("maps EmpirioLabs aliases to canonical model metadata", () => {
