@@ -1,0 +1,16 @@
+# Pricing: https://brocod.ing/api/pricing (fetched 2026-12-03).
+# input = model_ratio * 2, output = input * completion_ratio, cache read = input * cache_ratio (USD per 1M tokens).
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|high|max, from providers/deepseek (gateway, not probed here).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"], default = { type = "effort", value = "high" } }
+
+[cost.text.input]
+price = 0.024
+cache = { read = 0.0007 }
+
+[cost.text.output]
+price = 0.1255
