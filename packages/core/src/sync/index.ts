@@ -67,6 +67,7 @@ import { ollamaCloud } from "./providers/ollama-cloud.js";
 import { openai } from "./providers/openai.js";
 import { ofox } from "./providers/ofox.js";
 import { obscurify } from "./providers/obscurify.js";
+import { niuron } from "./providers/niuron.js";
 import { orcarouter } from "./providers/orcarouter.js";
 import { openrouter } from "./providers/openrouter.js";
 import { ovhcloud } from "./providers/ovhcloud.js";
@@ -261,6 +262,7 @@ export const providers: {
   "nano-gpt": SyncProvider<any>;
   nearai: SyncProvider<any>;
   nebius: SyncProvider<any>;
+  niuron: SyncProvider<any>;
   "novita-ai": SyncProvider<any>;
   nvidia: SyncProvider<any>;
   obscurify: SyncProvider<any>;
@@ -326,6 +328,7 @@ export const providers: {
   "nano-gpt": nanoGpt,
   nearai,
   nebius,
+  niuron,
   "novita-ai": novitaAi,
   nvidia,
   obscurify,
@@ -368,6 +371,7 @@ export const groups = {
     "llmgateway-providers",
     "merge-gateway",
     "nano-gpt",
+    "niuron",
     "novita-ai",
     "ofox",
     "requesty",
