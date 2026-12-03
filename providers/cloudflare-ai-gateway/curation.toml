@@ -765,6 +765,11 @@ base_model = "recraft/recraft-crisp-upscale"
 [models."recraft-ai/recraft-v3-svg"]
 base_model = "recraft/recraft-v3-vector"
 
+# Cloudflare files Recraft V2's SVG model (recraftv2_vector, also called Recraft 20B:
+# https://www.recraft.ai/docs/api-reference/models/recraft-v2) under recraft-ai/ as recraft-20b-svg.
+[models."recraft-ai/recraft-20b-svg"]
+base_model = "recraft/recraft-v2-vector"
+
 # LTX-2.3 Pro endpoints (https://docs.ltx.io/changelog/2026/3/5). Audio-to-video bills per second of input audio and
 # retake per second of input video (https://docs.ltx.io/pricing); both outputs are as long as that input (the audio sets
 # the video's length; retake keeps the rest of the clip), so these are per second of output video.
