@@ -5,6 +5,9 @@
 # Off is reasoning_effort=none; graded levels low|high|max. thinking.type is not
 # forwarded on this route (live 2026-11-23).
 # Reasoning text comes back in message.reasoning_content (live 2026-11-24).
+# top_k is accepted on this route. max_completion_tokens is ignored and max_tokens caps the output
+# (live 2026-12-03, 3 of 3: 30 requested, 563-764 completion tokens with max_completion_tokens,
+# finish_reason length at 30 with max_tokens), hence max_tokens_field.
 schema = 2
 base_model = "deepseek/deepseek-v4-pro"
 
@@ -14,10 +17,10 @@ structured_output = true
 cache = { implicit = true }
 
 [api.chat-completions]
-compatibility = { reasoning_field = "reasoning_content" }
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
 
 [cost.text.input]
-price = 0.80627
+price = 0.66431
 
 [cost.text.output]
-price = 1.551
+price = 1.5651

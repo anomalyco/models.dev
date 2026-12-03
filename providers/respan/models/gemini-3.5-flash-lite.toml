@@ -15,5 +15,9 @@ cache = { implicit = true }
 price = 0.3
 cache = { read = 0.03 }
 
+[cost.audio.input]
+price = 0.3
+cache = { read = 0.03 }
+
 [cost.text.output]
 price = 2.5

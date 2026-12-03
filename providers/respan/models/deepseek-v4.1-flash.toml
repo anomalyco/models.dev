@@ -6,6 +6,8 @@
 # forwarded on this route (live 2026-11-23).
 # This route returns no reasoning text: usage counts reasoning_tokens but the message has no
 # reasoning_content (live 2026-11-24), so compatibility.reasoning_field is left out.
+# top_k is accepted and max_completion_tokens caps the output on this route (live 2026-12-03:
+# finish_reason length at 30 tokens), so neither lab-API override is needed.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 

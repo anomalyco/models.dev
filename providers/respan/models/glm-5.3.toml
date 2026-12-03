@@ -5,6 +5,8 @@
 # Always thinks. Effort: reasoning_effort = low|high|max (none is rejected upstream,
 # live 2026-11-23).
 # Reasoning text comes back in message.reasoning_content (live 2026-11-24).
+# top_k is accepted and max_completion_tokens caps the output on this route (live 2026-12-03:
+# finish_reason length at 30 tokens), so neither lab-API override is needed.
 schema = 2
 base_model = "zhipuai/glm-5.3"
 
@@ -17,7 +19,7 @@ cache = { implicit = true }
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 0.0699
+price = 0.0697
 
 [cost.text.output]
 price = 1.4

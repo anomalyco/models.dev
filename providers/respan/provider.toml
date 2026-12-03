@@ -14,4 +14,4 @@ env = ["RESPAN_API_KEY"]
 npm = "@ai-sdk/openai-compatible"
 opencodeai = "@opencode/ai/providers/openai-compatible"
 api = "https://gateway.respan.ai/v1"
-doc = "https://respan.ai/docs/gateway"
+doc = "https://respan.ai/docs/gateway/overview"
