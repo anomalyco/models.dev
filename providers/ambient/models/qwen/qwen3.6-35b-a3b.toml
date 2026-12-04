@@ -1,23 +1,27 @@
+# Toggle: reasoning_effort = "none" turns thinking off. Ambient's catalog description for qwen/qwen3.6-35b-a3b (https://api.ambient.xyz/v1/models, accessed 2026-12-03):
+#   "Qwen3.6 35B A3B - reasoning MoE (35B total / 3B active). Served FP8 at 262K context; thinking off via reasoning_effort "none"."
+#   Qwen3.6 thinking is on/off only (no graded effort or budget), as OpenRouter lists it (https://openrouter.ai/api/v1/models). Not probed live: no Ambient key.
+# Input MIME types: the lab's image list; Ambient's catalog reports image input without formats and no video (https://api.ambient.xyz/v1/models).
 # Mid-conversation: Ambient serves this model on POST /v1/chat/completions; reasoning and tools are per-request fields with no per-turn effort or tool-change mechanism (effort_updates = false, tools.updates = false). https://api.ambient.xyz/openapi.json
 schema = 2
 base_model = "alibaba/qwen3.6-35b-a3b"
 description = "Qwen instruction model for multilingual chat, reasoning, and tool use"
 
 [modalities]
-input = ["text"]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
 output = ["text"]
 
 [capabilities]
 tools = { supported = true }
-reasoning = { supported = true }
+reasoning = { supported = true, toggle = true }
 structured_output = true
 
 [limit]
 output = 262_144
 
 [cost.text.input]
-price = 0.15
-cache = { read = 0.15, write = 0 }
+price = 0.1
+cache = { read = 0.04, write = 0 }
 
 [cost.text.output]
-price = 1
+price = 0.88

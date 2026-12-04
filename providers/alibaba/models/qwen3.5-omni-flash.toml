@@ -1,0 +1,44 @@
+# Pricing (Singapore, USD per 1M tokens, accessed 2026-12-01): https://www.alibabacloud.com/help/en/model-studio/model-pricing and the catalog API
+#   (GET https://dashscope-intl.aliyuncs.com/api/v1/models): text/image/video input $0.4 (omni_no_audio_input_token), audio input $3,
+#   text output $2.2 (omni_no_audio_output_token); text + audio output bills only the audio, $11.9 (omni_audio_output_token).
+# Web search: agent strategy only for Qwen3.5-Omni, $10 per 1,000 calls in Singapore: https://www.alibabacloud.com/help/en/model-studio/web-search.
+# API: Chat Completions only. The Responses (https://www.alibabacloud.com/help/en/model-studio/compatibility-with-openai-responses-api) and
+#   Anthropic Messages (https://www.alibabacloud.com/help/en/model-studio/anthropic-api-messages) model lists don't include Qwen3.5-Omni.
+#   Audio output needs stream=true (https://www.alibabacloud.com/help/en/model-studio/qwen-omni).
+# Tools: tool_choice auto|none, as on other Chat Completions-only Qwen models (sources in provider.toml).
+# Structured output: JSON mode (https://www.alibabacloud.com/help/en/model-studio/json-mode) lists Qwen3.5-Omni-Plus but not Flash, so it is left out.
+# Cache: not in the context-cache model lists (https://www.alibabacloud.com/help/en/model-studio/context-cache) and no cache price.
+# Live on dashscope-intl.aliyuncs.com 2026-12-01: Chat Completions text replies streaming and non-streaming, stream_options.include_usage
+#   returns usage, max_completion_tokens caps output, and a one-tool request returned a tool call.
+# system_updates (top level: Chat Completions is the only API): follows qwen3-omni-flash on this host and API (live-checked 2026-10-23). Re-checked live 2026-12-01
+#   (~14.7k-token first user message, then an assistant turn and a late system message "reply only in French, start with BONJOUR"):
+#   accepted in place (200) and followed in 2 of 2 runs. No cache to lose (cache = false). Responses and Messages aren't offered.
+schema = 2
+base_model = "alibaba/qwen3.5-omni-flash"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none"] }
+system_updates = true
+stream_usage = true
+cache = false
+
+[cost.text.input]
+price = 0.4
+
+[cost.text.output]
+price = 2.2
+
+[cost.audio.input]
+price = 3
+
+[cost.image.input]
+price = 0.4
+
+[cost.video.input]
+price = 0.4
+
+[cost.audio.output]
+price = 11.9
+
+[cost.web_search]
+price = 10

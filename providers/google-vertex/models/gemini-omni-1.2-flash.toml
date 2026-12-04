@@ -3,7 +3,8 @@
 # - https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing (Gemini Omni, global: $1.50 input, $9.00 text output, $12.00 video output)
 # Interactions API only (GenerateContent is documented as not supported). Global location only.
 # opencodeai = "none": Omni outputs video, and @opencode/ai's Interactions client handles text output only.
-# Output: v1 output carries the video rate, like the google Omni files.
+# Output: $9.00 text, $12.00 video (https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing, accessed 2026-11-29).
+#   The model is v2_only, so text output takes its own rate instead of repeating the video rate, like the google Omni file.
 schema = 2
 v2_only = true
 base_model = "google/gemini-omni-1.2-flash"
@@ -27,7 +28,7 @@ sdk = { opencodeai = "none" }
 price = 1.5
 
 [cost.text.output]
-price = 12
+price = 9
 
 [cost.video.output]
 price = 12
