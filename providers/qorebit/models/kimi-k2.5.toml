@@ -1,0 +1,17 @@
+# Source: https://qorebit.ai/pricing and https://qorebit.ai/models (USD-credit billing funded in NGN at 1,400 NGN = $1 USD as of 2026-11-30; Moonshot/Bedrock list 0.60/3.00 x 1.10 Qorebit agentic open-weight markup).
+# Toggle: thinking.type = enabled|disabled
+schema = 2
+base_model = "moonshotai/kimi-k2.5"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.66
+
+[cost.text.output]
+price = 3.3
