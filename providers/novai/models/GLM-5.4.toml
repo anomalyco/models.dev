@@ -1,0 +1,23 @@
+schema = 2
+name = "GLM-5.4"
+description = "Zhipu AI flagship using a Loop Transformer, 1M context, always-on reasoning."
+open_weights = false
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+
+[limit]
+context = 1000000
+output = 32768
+
+[cost.text.input]
+price = 1.25
+
+[cost.text.output]
+price = 4.0
