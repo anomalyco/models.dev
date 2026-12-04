@@ -6,12 +6,27 @@
 # Price: $0.11 input / $0.17 output per 1M tokens (https://cloud.ionos.com/prices, accessed 2026-12-04).
 # Prefix caching is on for all language and coding models, no request changes needed
 #   (https://docs.ionos.com/cloud/ai/ai-model-hub/models/models-comparison, accessed 2026-12-04); no discounted cached-token price is published.
+# Image formats: the model page names none; the AI Model Hub image input guide names PNG, JPEG and WebP
+#   (https://docs.ionos.com/cloud/ai/ai-model-hub/how-tos/image-input), so only those are listed.
+# Video: video_url parts with a public URL; the model page's example is an MP4 clip.
+# APIs: /v1/chat/completions, and /v1/responses for all language models
+#   (https://docs.ionos.com/cloud/ai/ai-model-hub/how-tos/responses): no stream, store, previous_response_id, background or
+#   built-in tools; tool_choice auto|none only. Chat completions stays first, the default.
 schema = 2
 base_model = "alibaba/qwen3.5-9b"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "video/mp4"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, toggle = true }
 cache = { implicit = true }
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
 price = 0.11

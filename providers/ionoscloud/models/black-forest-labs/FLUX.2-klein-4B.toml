@@ -1,11 +1,21 @@
 # Model page: https://docs.ionos.com/cloud/ai/ai-model-hub/models/image-generation-models/flux-2-klein-4b (accessed 2026-12-04):
 #   text-to-image via POST https://openai.inference.de-txl.ionos.com/v1/images/generations and image editing via
 #   POST /v1/images/edits; output_format jpg, jpeg, png or webp; sizes 64 to 2048 px per side.
-# No [cost]: $0.014 for the first output megapixel, $0.001 per additional output megapixel and $0.001 per input image
-#   megapixel (https://cloud.ionos.com/prices, accessed 2026-12-04); first/additional megapixel pricing has no cost unit or condition.
+# Price (https://cloud.ionos.com/prices, accessed 2026-12-04): $0.014 for the first output megapixel, $0.001 per additional
+#   output megapixel, $0.001 per input image megapixel. First/additional megapixel pricing has no cost unit or condition, so
+#   output is written per image at the first-megapixel price: exact up to 1 MP (1024x1024 = $0.01405), $0.0172 at the
+#   2048x2048 maximum. Input megapixels are exact.
 schema = 2
 v2_only = true
 base_model = "black-forest-labs/flux-2-klein-4b"
 
 [api.images]
 sdk = { aisdk = "none", opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+
+[cost.image.input]
+unit = "megapixel"
+price = 0.001
+
+[cost.image.output]
+unit = "image"
+price = 0.014

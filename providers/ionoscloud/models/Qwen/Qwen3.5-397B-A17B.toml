@@ -1,21 +1,30 @@
 # Toggle: reasoning_effort = "none" turns thinking off; omit it to keep thinking on (the default).
 # Model page: https://docs.ionos.com/cloud/ai/ai-model-hub/models/llms/qwen3-5-397b (accessed 2026-12-04):
 #   262k context (FP8), streaming, reasoning and tool calling. "Reasoning is either on (default) or off."
-#   The modalities table lists text and image input only, so the lab's video types are dropped here. Images: "Any image/* type is accepted"
-#   (https://docs.ionos.com/cloud/ai/ai-model-hub/how-tos/image-input), so the lab's image types are kept.
+#   The modalities table lists text and image input only, so the lab's video types are dropped here.
 # Price: $0.67 input / $4.00 output per 1M tokens (https://cloud.ionos.com/prices, accessed 2026-12-04).
 # Prefix caching is on for all language and coding models, no request changes needed
 #   (https://docs.ionos.com/cloud/ai/ai-model-hub/models/models-comparison, accessed 2026-12-04); no discounted cached-token price is published.
+# Image formats: the model page names none; the AI Model Hub image input guide names PNG, JPEG and WebP
+#   (https://docs.ionos.com/cloud/ai/ai-model-hub/how-tos/image-input), so only those are listed.
+# APIs: /v1/chat/completions, and /v1/responses for all language models
+#   (https://docs.ionos.com/cloud/ai/ai-model-hub/how-tos/responses): no stream, store, previous_response_id, background or
+#   built-in tools; tool_choice auto|none only. Chat completions stays first, the default.
 schema = 2
 base_model = "alibaba/qwen3.5-397b-a17b"
 
 [modalities]
-input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
 output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, toggle = true }
 cache = { implicit = true }
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
 price = 0.67
