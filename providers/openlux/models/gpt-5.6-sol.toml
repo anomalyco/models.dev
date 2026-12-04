@@ -1,5 +1,6 @@
 # Price: OpenLux pay-as-you-go list price in USD per 1M tokens, as shown by default on
 # https://www.openlux.ai/console/models?view=table (lowest-priced group, multiplier 0.03677), read 2026-11-26.
+# Base price: OpenLux bills gpt-5.6-sol at $5 input / $0.50 cached / $30 output per 1M before the group multiplier, the same as OpenAI's standard rate (the $4 / $20 promotion ended 2026-11-30). 5 x 0.03677 = 0.18385.
 # Custom tools: tools[].custom is rejected (400) or ignored on OpenLux /v1/chat/completions
 # (live 2026-11-26, regex/lark/text formats), so no freeform.
 # Effort: reasoning_effort on /v1/chat/completions, mapped by OpenLux to the upstream native control.
