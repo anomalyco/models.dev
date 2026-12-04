@@ -1,0 +1,14 @@
+# Endpoints:
+# - OpenAI Chat Completions: POST https://gateway.amux.ai/v1/chat/completions
+# - OpenAI Responses: POST https://gateway.amux.ai/v1/responses
+# - Anthropic Messages: POST https://gateway.amux.ai/v1/messages
+# - Google Gemini GenerateContent: POST https://gateway.amux.ai/v1beta/models/{model}:generateContent
+# - TypeSafe System One (decisions): POST https://gateway.amux.ai/v1/systemone
+# Same-protocol direct passthrough preserves native thinking/reasoning and prompt-caching fields.
+# Model catalog: https://gateway.amux.ai/v1/models
+name = "Amux AI"
+env = ["AMUX_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://gateway.amux.ai/v1"
+doc = "https://amux.ai/docs"
