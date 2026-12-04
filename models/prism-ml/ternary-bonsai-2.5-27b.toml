@@ -1,0 +1,40 @@
+# Sources (accessed 2026-12-02):
+# - Model card https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF: ternary ({-1, 0, +1}) build of Qwen3.8-27B
+#   ("keeps the Qwen3.8-27B hybrid-attention architecture"), the agentic release of the Ternary Bonsai 27B line; 262K-token
+#   context; tool calling; reasoning efforts xhigh (default) or medium; the vision tower ships as an optional mmproj file;
+#   Apache 2.0. Suggested sampling sets temperature, top_p and top_k.
+# Release: 2026-11-24, when the Hugging Face repo was created (https://huggingface.co/api/models/prism-ml/Ternary-Bonsai-2.5-27B-GGUF).
+# Input: the card names image input but no formats, so the generic kind is used.
+# Limits: context 262,144 (the card's 262K). PrismML publishes no output cap; 131,072 is the base model's
+#   (models/alibaba/qwen3.8-27b.toml), whose architecture this build keeps.
+# Knowledge cutoff: not published.
+schema = 2
+name = "Ternary Bonsai 2.5 27B"
+description = "Ternary-weight build of Qwen3.8 27B tuned for agentic tool use and coding on local hardware"
+open_weights = true
+release_date = "2026-11-24"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 262_144
+output = 131_072
+
+[[weights]]
+label = "Hugging Face (GGUF)"
+url = "https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF"
+
+[[links]]
+label = "Model card"
+url = "https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF"
+type = "model_card"

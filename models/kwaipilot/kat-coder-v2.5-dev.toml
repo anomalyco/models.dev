@@ -1,0 +1,44 @@
+# Sources (accessed 2026-12-03):
+# - Model card https://huggingface.co/Kwaipilot/KAT-Coder-V2.5-Dev: coding fine-tune of Qwen3.6-35B-A3B (mixture of
+#   experts, 35B total, 3B active); text-only release, the vision weights are not included; 262,144-token context;
+#   agentic coding evaluations run through tool-calling harnesses at set temperature and top_p; Apache 2.0.
+# Release: 2026-07-23, when the Hugging Face repo was created (https://huggingface.co/api/models/Kwaipilot/KAT-Coder-V2.5-Dev).
+# Limits: context 262,144 (the card's native context). Kwaipilot publishes no output cap; 65,536 is the base model's
+#   (models/alibaba/qwen3.6-35b-a3b.toml).
+# Knowledge cutoff: not published.
+schema = 2
+name = "KAT-Coder V2.5 Dev"
+description = "Open-weight coding fine-tune of Qwen3.6 35B-A3B for agentic software engineering on local hardware"
+open_weights = true
+release_date = "2026-07-23"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 262_144
+output = 65_536
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/Kwaipilot/KAT-Coder-V2.5-Dev"
+
+[[benchmarks]]
+name = "SWE-Bench Verified"
+score = 69.4
+metric = "resolved"
+source = "https://huggingface.co/Kwaipilot/KAT-Coder-V2.5-Dev"
+
+[[links]]
+label = "Model card"
+url = "https://huggingface.co/Kwaipilot/KAT-Coder-V2.5-Dev"
+type = "model_card"
