@@ -1,9 +1,6 @@
-# Pricing (USD per million tokens, converted, accessed 2026-12-03):
-#   The intl USD list (https://intl.cloud.tencent.com/document/product/1300/78937, updated 2026-12-02) has no
-#   minimax-m4 row yet. The China list's Singapore column (https://cloud.tencent.com/document/product/1823/130055,
-#   updated 2026-12-03) gives CNY 5.7572 / 22.3093 / cache hit 0.3598 (Guangzhou: CNY 5 / 20 / 0.3). Divided by 7.197,
-#   the page's own rate (Step 5 Preview is CNY 7.197 there and USD 1 on the intl list): about 0.80 / 3.10 / 0.05.
-#   Replace with the intl USD row once Tencent publishes one.
+# Pricing (USD per million tokens, intl list price, Singapore, accessed 2026-12-04):
+#   https://intl.cloud.tencent.com/document/product/1300/78937 (updated 2026-12-04; input 0.8, output 3.1, cache hit 0.05).
+#   China list: CNY 5 / 20 / 0.3 (Guangzhou), https://cloud.tencent.com/document/product/1823/130055
 # Availability and limits: https://cloud.tencent.com/document/product/1823/130051 (updated 2026-12-03): 1M context,
 #   1M input, 512K output; thinking, function calling, cache, multimodal understanding; no structured output listed.
 #   Tencent's documented 512K output is not used: MiniMax's own API rejects more than 262,144 output tokens for M4
