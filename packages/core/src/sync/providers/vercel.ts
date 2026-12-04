@@ -162,7 +162,7 @@ export const vercel = {
     const cache = vercelCache(model);
     const type = existing?.type ?? (baseModel === undefined ? undefined : labDoc(baseModel)?.type);
     // Without a catalog price there is nothing to scale, so the file's batch support is kept too.
-    const batch = translated.cost === undefined ? undefined : vercelBatch(model);
+    const batch = translated.cost === undefined ? undefined : vercelBatch(model, type);
     const v2Set = withBatchV2Set({
       ...(model.type === "evaluation" ? { api: structuredClone(DECISION_APIS) } : {}),
       ...(model.type === "language" && (type ?? "chat") === "chat"
@@ -195,10 +195,10 @@ export const vercel = {
 // models"). parseModels attaches each variant to its base model, whose file gets the batch prices as a multiplier:
 // removed when the catalog lists no variant, kept with a notice when the variant's prices aren't one factor of the base's.
 // https://vercel.com/docs/ai-gateway/models-and-providers/batch-processing
-function vercelBatch(model: VercelModel) {
+function vercelBatch(model: VercelModel, type: string | undefined) {
   const variant = model.batch_variant;
   if (variant === undefined) return { v2Set: batchV2Set(undefined), factor: undefined };
-  const result = vercelBatchFactor(model, variant);
+  const result = vercelBatchFactor(model, variant, type);
   if ("reason" in result) {
     return { v2Set: {}, factor: undefined, notices: [`${variant.id}: batch price not synced: ${result.reason}`] };
   }
@@ -213,15 +213,22 @@ const BATCH_PRICES = [
   ["input_cache_write", "input_cache_write_tiers", ["text", "input", "cache", "write"]],
 ] as const;
 
-/** The batch multiplier's factor from a model's prices and its `-batch` variant's, or why there is none. */
-export function vercelBatchFactor(model: Pick<VercelModel, "pricing">, variant: Pick<VercelModel, "pricing">) {
+/**
+ * The batch multiplier's factor from a model's prices and its `-batch` variant's, or why there is none. `type` is the
+ * model's resolved type: an image model's per-image prices are compared too, as languageImageCost writes them.
+ */
+export function vercelBatchFactor(
+  model: Pick<VercelModel, "type" | "pricing">,
+  variant: Pick<VercelModel, "pricing">,
+  type: string | undefined,
+) {
   const base = model.pricing ?? {};
   const batch = variant.pricing ?? {};
   // The factor doesn't scale web search. Batch variants list no web search price, so the base's stands.
   if (base.web_search !== undefined && batch.web_search !== undefined && Number(base.web_search) !== Number(batch.web_search)) {
     return { reason: "web_search differs in batch" };
   }
-  return batchFactor(BATCH_PRICES.flatMap(([key, tiers, path]) => {
+  const tokens = BATCH_PRICES.flatMap(([key, tiers, path]) => {
     const from = tieredPrice(base[key], base[tiers]);
     const to = tieredPrice(batch[key], batch[tiers]);
     const sizes = [...new Set([0, ...from.thresholds, ...to.thresholds])].sort((a, b) => a - b);
@@ -231,21 +238,49 @@ export function vercelBatchFactor(model: Pick<VercelModel, "pricing">, variant: 
       base: size === 0 ? from.base : from.at(size),
       batch: size === 0 ? to.base : to.at(size),
     }));
+  });
+  if (languageImagePrices(model, type) === undefined) return batchFactor(tokens);
+  const from = imagePricesByCondition(base);
+  const to = imagePricesByCondition(batch);
+  // The factor's `image.output` scales the per-image price and its size or quality overrides alike.
+  const images = [...new Set([...from.keys(), ...to.keys()])].map((when) => ({
+    path: ["image", "output"],
+    when,
+    base: from.get(when),
+    batch: to.get(when),
   }));
+  return batchFactor([...tokens, ...images]);
+}
+
+// Per-image prices by condition ("" for the price without one), as conditionalPrice reads them: an entry without
+// conditions replaces the plain `image` price.
+function imagePricesByCondition(pricing: Record<string, unknown>) {
+  const images = readImagePrices(pricing);
+  return new Map([
+    ...(images?.base === undefined ? [] : [["", images.base] as const]),
+    ...(images?.entries ?? []).map((entry) => [Object.keys(entry.when).length === 0 ? "" : JSON.stringify(entry.when), entry.price] as const),
+  ]);
 }
 
 // Chat-style image models (Gemini image) list token prices plus per-image prices;
 // the per-image prices are the image output cost.
 function languageImageCost(model: VercelModel, type: string | undefined) {
-  if (model.type !== "language" || type !== "image") return {};
-  const pricing = (model.pricing ?? {}) as Record<string, unknown>;
-  if (pricing.image_dimension_quality_pricing === undefined && pricing.image === undefined) return {};
+  const images = languageImagePrices(model, type);
+  if (images === undefined) return {};
+  return { "cost.image": { output: { unit: "image", ...conditionalPrice(images.entries, images.base) } } };
+}
+
+function languageImagePrices(model: Pick<VercelModel, "type" | "pricing">, type: string | undefined) {
+  if (model.type !== "language" || type !== "image") return undefined;
+  return readImagePrices(model.pricing ?? {});
+}
+
+// imagePrices, or undefined when the pricing lists none or none CostV2 can express.
+function readImagePrices(pricing: Record<string, unknown>) {
   try {
-    const images = imagePrices(pricing);
-    if (images === undefined) return {};
-    return { "cost.image": { output: { unit: "image", ...conditionalPrice(images.entries, images.base) } } };
+    return imagePrices(pricing);
   } catch (error) {
-    if (error instanceof Unrepresentable) return {};
+    if (error instanceof Unrepresentable) return undefined;
     throw error;
   }
 }

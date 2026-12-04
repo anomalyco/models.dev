@@ -154,6 +154,72 @@ test("prices the batch API discounts differently get their own ratio, down to th
   expect(multipliers(vercelGemini)).toEqual([batchRule({ text: { input: { price: 0.5, cache: { read: 1 } }, output: 0.5 } })]);
 });
 
+// google/gemini-3.1-flash-image on https://ai-gateway.vercel.sh/v1/models (2026-12-04), with per-size image prices.
+function vercelImageModel(images: string[], overrides: Record<string, unknown> = {}) {
+  const [small, standard, large] = images;
+  return vercelModel({
+    id: "google/gemini-3.1-flash-image",
+    name: "Nano Banana 2",
+    tags: ["vision", "image-generation", "implicit-caching"],
+    pricing: {
+      input: "0.0000005",
+      output: "0.000003",
+      input_cache_read: "0.00000005",
+      image_dimension_quality_pricing: [
+        { size: "512", cost: small },
+        { size: "1K", cost: standard },
+        { size: "4K", cost: large },
+        { size: "default", cost: standard },
+      ],
+      web_search: "14",
+    },
+    ...overrides,
+  });
+}
+
+const vercelImageBatch = (images: string[]) =>
+  vercelImageModel(images, {
+    id: "google/gemini-3.1-flash-image-batch",
+    pricing: { ...vercelImageModel(images).pricing, input: "0.00000025", output: "0.0000015", input_cache_read: "0.000000025", web_search: undefined },
+  });
+
+test("a Vercel image model's batch variant scales its per-image prices too", () => {
+  const translated = translateVercel([
+    vercelImageModel(["0.045", "0.067", "0.151"]),
+    vercelImageBatch(["0.0225", "0.0335", "0.0755"]),
+  ]);
+  expect(translated.v2Set["capabilities.batch"]).toBe(true);
+  expect(multipliers(translated)).toEqual([batchRule({ text: 0.5, image: 0.5 })]);
+  expect(translated.notices).toBeUndefined();
+});
+
+test("a Vercel image model whose batch ratio differs by image size is skipped and reported", () => {
+  const translated = translateVercel([
+    vercelImageModel(["0.045", "0.067", "0.151"]),
+    vercelImageBatch(["0.0225", "0.0335", "0.151"]),
+  ]);
+  expect(translated.v2Set).not.toHaveProperty("capabilities.batch");
+  expect(translated.v2Set).not.toHaveProperty("cost.multipliers");
+  expect(translated.unsupported).toEqual(["capabilities.batch"]);
+  expect(translated.notices).toEqual([
+    "google/gemini-3.1-flash-image-batch: batch price not synced: image.output has a different batch ratio in its tiers",
+  ]);
+});
+
+test("a Vercel chat model's batch factor ignores image prices the sync doesn't write", () => {
+  const images = { image_dimension_quality_pricing: [{ size: "1K", cost: "0.04" }, { size: "4K", cost: "0.12" }] };
+  const translated = translateVercel([
+    vercelModel({ pricing: { ...vercelModel().pricing, ...images } }),
+    vercelModel({
+      id: "google/gemini-3-flash-batch",
+      pricing: { input: "0.00000025", output: "0.0000015", input_cache_read: "0.000000025", ...images, image_dimension_quality_pricing: [{ size: "1K", cost: "0.02" }, { size: "4K", cost: "0.12" }] },
+    }),
+  ]);
+  expect(translated.v2Set).not.toHaveProperty("cost.image");
+  expect(multipliers(translated)).toEqual([batchRule({ text: 0.5 })]);
+  expect(translated.notices).toBeUndefined();
+});
+
 test("one ratio reproduces every price of a model discounted by an uneven fraction", () => {
   // gemini-3.8-flash:batch is 1/2.2 of its base price: 0.4545 or 0.454545 alone misses some of its prices.
   const result = batchFactor([
