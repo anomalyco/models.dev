@@ -177,3 +177,8 @@ test("a decision file gaining its base_model doesn't keep its old modalities", (
   expect(translated.model).toMatchObject({ base_model: "nace-ai/drex-max" });
   expect(translated.model.modalities).toBeUndefined();
 });
+
+test("Particle AI routes link to the lab's Particle-1", () => {
+  expect(resolveCanonicalBaseModel("particle-ai/particle-1")).toBe("particle-ai/particle-1");
+  expect(resolveCanonicalBaseModel("particle-ai/particle-1:free")).toBe("particle-ai/particle-1");
+});
