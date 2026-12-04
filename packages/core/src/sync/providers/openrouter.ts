@@ -689,6 +689,7 @@ const MEDIA_BASE_MODEL_OVERRIDES: Record<string, string> = {
   "cohere/rerank-5-pro": "cohere/rerank-v5.0-pro",
   "cohere/embed-5-fast": "cohere/embed-v5.0-fast",
   "cohere/embed-5-pro": "cohere/embed-v5.0-pro",
+  "cohere/embed-v4": "cohere/embed-v4.0",
   "fish-audio/s2.1-pro-free:free": "fish-audio/s2.1-pro",
   "mistralai/mistral-embed-2312": "mistral/mistral-embed",
   "mistralai/voxtral-small-24b-2507-stt": "mistral/voxtral-small-24b-2507",
@@ -730,8 +731,13 @@ const MEDIA_LAB_PREFIXES: Record<string, string> = {
 // Microsoft's prices ("$0.10 per hour" for MAI-Transcribe-2):
 // https://openrouter.ai/microsoft/mai-transcribe-1.5
 // https://openrouter.ai/microsoft/mai-transcribe-2
+// https://openrouter.ai/microsoft/mai-transcribe-2.5 ("$0.10/hour", "$0.10 per hour of audio" at https://microsoft.ai/news/mai-transcribe-2-5/)
 // https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/mai-transcribe-2-highest-quality-transcription-at-the-fastest-speed-and-lowest-c/4550972
-const HOURLY_TRANSCRIPTION = new Set(["microsoft/mai-transcribe-1.5", "microsoft/mai-transcribe-2"]);
+const HOURLY_TRANSCRIPTION = new Set([
+  "microsoft/mai-transcribe-1.5",
+  "microsoft/mai-transcribe-2",
+  "microsoft/mai-transcribe-2.5",
+]);
 
 // https://openrouter.ai/docs/guides/overview/multimodal/image-generation (output_format)
 const IMAGE_OUTPUT: Record<string, string> = {
