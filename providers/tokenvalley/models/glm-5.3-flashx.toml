@@ -1,0 +1,33 @@
+# BEGIN TOKENVALLEY PRICING
+# Source: https://tokenvalley.ai/api/model_directory; USD per million text tokens or per video second.
+# Public group: "tencent/tokenhub/GLM-5.3-FlashX"; multiplier: 0.77.
+# The website's lowest selectable channel is used; other groups/failover routes can cost more.
+# Billing expression: tier("base", p * 0.37 + c * 1.25 + cr * 0.075)
+# This source expression bills flat token rates, with no peak/off-peak multiplier.
+# END TOKENVALLEY PRICING
+# API: https://docs.tokenvalley.ai/01-Getting-Started-and-API-Reference.html#_3-1-endpoints
+# Effort: reasoning_effort = low|high|max; thinking is always enabled (no toggle or token budget).
+# Controls/cache baseline: providers/zhipuai/models/glm-5.3-flashx.toml and providers/zai/models/glm-5.3-flashx.toml.
+# FlashX is faster serving of GLM-5.3-Flash, following the native provider mapping.
+# Live 2026-11-30: Chat Completions accepted reasoning_effort=low and returned a text answer.
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+name = "GLM-5.3-FlashX"
+description = "High-speed GLM-5.3-Flash serving option for coding and agent workflows"
+release_date = "2026-09-18"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+top_k = false
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.2849
+cache = { read = 0.05775 }
+
+[cost.text.output]
+price = 0.9625
