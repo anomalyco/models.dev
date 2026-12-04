@@ -1,0 +1,36 @@
+# Sources (accessed 2026-11-30):
+# - https://docs.openrelay.inc/docs/inference/models (catalog: modalities, context, APIs per model)
+# - https://docs.openrelay.inc/docs/inference/pricing and GET https://api.openrelay.inc/v1/public/pricing (USD per 1M tokens)
+# - Live requests to https://inference.openrelay.inc/v1 on 2026-11-30 for every capability below (counts in the PR body).
+# Serves the DeepSeek-V4.1-Flash-1017 weights (catalog page).
+# Effort: reasoning_effort = none|low|high|max on Chat Completions (none = thinking off, so no toggle). Mean completion
+#   tokens over three runs of one prompt: low 607, high 888, max 1,110; none returns no reasoning.
+# Modalities: the lab's image types (jpeg, png, gif, webp) are accepted; image/bmp and image/heic return 400.
+# Limit: 393,216-token window shared by prompt and completion; output keeps the lab's 384,000.
+# Cache: automatic prefix cache (cached_tokens reported on repeated prompts), billed at the cached-input rate.
+#   Cache writes bill at the input rate, so no separate write price is authored.
+# Structured output: response_format json_schema and json_object return schema-valid content, with reasoning on (the
+#   default, which thinks first) or off (24 of 24 default json_schema requests on 2026-11-30).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 393_216
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.035
+cache = { read = 0.01 }
+
+[cost.text.output]
+price = 0.33
