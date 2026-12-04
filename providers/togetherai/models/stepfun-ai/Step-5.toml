@@ -1,0 +1,35 @@
+# Price and context: GET https://api.together.xyz/v1/models and the serverless table at https://docs.together.ai/docs/serverless-models
+#   (accessed 2026-12-03): $1.00 input, $0.10 cached input, $2.70 output per 1M; context 1,048,576. Model page: https://www.together.ai/models/step-5
+# Inputs: text and images (Together's vision table and model page: "text and image input with text output"); a base64 PNG was read
+#   correctly live 2026-12-03. Video is rejected: "modality video is not supported by model spec step3_vl" (live 2026-12-03).
+# Effort: reasoning_effort = low|medium|high|xhigh|max, StepFun's own set (providers/stepfun/models/step-5.toml), as OpenRouter, Vercel
+#   and Kilo list for Step 5. Live 2026-12-03, low used ~100-150 reasoning tokens and max ~310-330 on the same prompt (unknown values are
+#   accepted silently). Reasoning can't be turned off: reasoning.enabled = false and chat_template_kwargs.thinking = false still reason.
+# Reasoning field: message.reasoning_content (live 2026-12-03).
+# Structured output: the serverless table shows "-", but a strict json_schema with an enum the prompt never mentions was enforced in 2 of 2
+#   live calls (2026-12-03). No previous StepFun model on this host; cache and prompt_cache_key follow its other serverless models.
+schema = 2
+base_model = "stepfun/step-5"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+structured_output = true
+prompt_cache_key = true
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1
+cache = { read = 0.1 }
+
+[cost.text.output]
+price = 2.7
