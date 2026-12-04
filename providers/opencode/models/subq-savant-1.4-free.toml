@@ -1,0 +1,25 @@
+# Pricing and endpoint (Chat Completions): https://opencode.ai/v2/docs/console/models/.
+# OpenCode passes Chat Completions through to SubQ (https://docs.subq.ai/endpoints/chat-completions-api/).
+# Effort: reasoning_effort = low|high|max, default high (https://docs.subq.ai/using-the-api/models/#subq-savant-14).
+# Tool choice is `auto` or `none` only, as in providers/subq/models/subq-savant-1.4.toml.
+schema = 2
+base_model = "subquadratic/subq-savant-1.4"
+name = "SubQ Savant 1.4 Free"
+release_date = "2026-12-04"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none"] }
+reasoning = { supported = true, effort = ["low", "high", "max"], default = { type = "effort", value = "high" } }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+base_url = "https://opencode.ai/inference/openai/v1"
+compatibility = { max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 0
+cache = { read = 0 }
+
+[cost.text.output]
+price = 0
