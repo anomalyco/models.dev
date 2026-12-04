@@ -4,16 +4,14 @@
 # Price: $0.11 input / $0.33 output per 1M tokens (https://cloud.ionos.com/prices, accessed 2026-12-04).
 # Prefix caching is on for all language and coding models, no request changes needed
 #   (https://docs.ionos.com/cloud/ai/ai-model-hub/models/models-comparison, accessed 2026-12-04); no discounted cached-token price is published.
-# Image formats: the model page names none; the AI Model Hub image input guide names PNG, JPEG and WebP
-#   (https://docs.ionos.com/cloud/ai/ai-model-hub/how-tos/image-input), so only those are listed.
-# APIs: /v1/chat/completions, and /v1/responses for all language models
-#   (https://docs.ionos.com/cloud/ai/ai-model-hub/how-tos/responses): no stream, store, previous_response_id, background or
-#   built-in tools; tool_choice auto|none only. Chat completions stays first, the default.
+# Image formats (live 2026-12-04, base64 data URLs on /v1/chat/completions): PNG, JPEG, WebP, GIF, BMP and TIFF accepted;
+#   HEIC rejected with 400 UPSTREAM_REJECTED.
+# Structured outputs (live 2026-12-04): response_format json_schema (strict) returned schema-conforming JSON.
 schema = 2
 base_model = "mistral/mistral-small-3.2-24b-instruct"
 
 [modalities]
-input = ["text", "image/png", "image/jpeg", "image/webp"]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif", "image/bmp", "image/tiff"]
 output = ["text"]
 
 [limit]
@@ -21,11 +19,7 @@ context = 128_000
 
 [capabilities]
 cache = { implicit = true }
-
-[api.chat-completions]
-
-[api.responses]
-sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+structured_output = true
 
 [cost.text.input]
 price = 0.11

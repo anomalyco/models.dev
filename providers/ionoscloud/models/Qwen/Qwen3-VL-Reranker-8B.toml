@@ -1,14 +1,19 @@
 # Model page: https://docs.ionos.com/cloud/ai/ai-model-hub/models/reranking-models/qwen3-vl-reranker-8b (accessed 2026-12-04):
 #   32,768-token input, text and image documents. API: POST https://openai.inference.de-txl.ionos.com/v1/rerank with
-#   {model, query, documents}; the response is results[{index, document, relevance_score}] plus usage.prompt_tokens.
-#   Not verified against an AI SDK reranking client, so no SDK is named.
+#   {model, query, documents}; the response is results[{index, relevance_score} (document included when the request sends it)] plus usage.prompt_tokens.
+#   Verified live 2026-12-04 with @ai-sdk/cohere rerank() against this base URL: ranking returned correctly.
 # Price: $0.045 per 1M tokens (https://cloud.ionos.com/prices, accessed 2026-12-04).
+# Image formats (live 2026-12-04, base64 data URLs on /v1/rerank (documents with image_url parts)): PNG, JPEG, WebP and GIF accepted.
 schema = 2
 v2_only = true
 base_model = "alibaba/qwen3-vl-reranker-8b"
 
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
+output = ["reranking"]
+
 [api.rerank]
-sdk = { aisdk = "none", opencodeai = "none" }
+sdk = { aisdk = "@ai-sdk/cohere", opencodeai = "none" }
 
 [cost.text.input]
 price = 0.045

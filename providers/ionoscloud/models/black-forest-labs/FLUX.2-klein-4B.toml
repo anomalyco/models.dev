@@ -5,6 +5,7 @@
 #   output megapixel, $0.001 per input image megapixel. First/additional megapixel pricing has no cost unit or condition, so
 #   output is written per image at the first-megapixel price: exact up to 1 MP (1024x1024 = $0.01405), $0.0172 at the
 #   2048x2048 maximum. Input megapixels are exact.
+# Verified live 2026-12-04: PNG, JPEG and WebP output via output_format; @ai-sdk/openai-compatible generateImage() works.
 schema = 2
 v2_only = true
 base_model = "black-forest-labs/flux-2-klein-4b"

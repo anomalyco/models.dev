@@ -3,19 +3,14 @@
 # Price: $0.17 input / $0.89 output per 1M tokens (https://cloud.ionos.com/prices, accessed 2026-12-04).
 # Prefix caching is on for all language and coding models, no request changes needed
 #   (https://docs.ionos.com/cloud/ai/ai-model-hub/models/models-comparison, accessed 2026-12-04); no discounted cached-token price is published.
-# APIs: /v1/chat/completions, and /v1/responses for all language models
-#   (https://docs.ionos.com/cloud/ai/ai-model-hub/how-tos/responses): no stream, store, previous_response_id, background or
-#   built-in tools; tool_choice auto|none only. Chat completions stays first, the default.
+# Structured outputs (live 2026-12-04): response_format json_schema (strict) returned schema-conforming JSON.
+# No reasoning verified live 2026-12-04: no reasoning field or reasoning tokens, with or without reasoning_effort.
 schema = 2
 base_model = "alibaba/qwen3-coder-next"
 
 [capabilities]
 cache = { implicit = true }
-
-[api.chat-completions]
-
-[api.responses]
-sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+structured_output = true
 
 [cost.text.input]
 price = 0.17
