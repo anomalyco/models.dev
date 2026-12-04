@@ -1,0 +1,50 @@
+# Models and inputs (accessed 2026-12-04): https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/supported-models
+# Hosted on a global endpoint; pay-per-token only (no provisioned throughput, batch, ai_query or AI Playground). No function calling.
+# API: image output is documented only on the native Gemini API: POST /ai-gateway/gemini/v1beta/models/{model}:generateContent with generationConfig.responseModalities = ["TEXT", "IMAGE"]; images come back as base64 inlineData parts (https://docs.databricks.com/aws/en/machine-learning/model-serving/query-gemini-api#generate-images, accessed 2026-12-04). The same page lists this model under its supported models.
+# Auth: that route takes Authorization: Bearer <DATABRICKS_TOKEN> (the page's google-genai example sets that header); @ai-sdk/google sends its apiKey as x-goog-api-key, so the header has to be set.
+# Model ID: the endpoint name, as in the other Databricks files; the query-gemini-api page says to use the endpoint name in place of the model service name (system.ai.databricks-gemini-3-1-flash-image) when querying endpoints.
+# v2_only: the only documented API is native generateContent, which v1's provider-level openai-compatible setup can't call.
+# Inputs: supported-models lists text and image; image formats JPEG, PNG and WebP (https://docs.databricks.com/aws/en/machine-learning/model-serving/query-vision-models).
+# Limits: supported-models says context and output for Google Gemini models match Google's published values, so the lab's limits apply.
+# Reasoning: Databricks doesn't list controls for this model; generationConfig.thinkingConfig.thinkingLevel passes through as on Google's API (minimal|high), matching providers/google and providers/google-vertex.
+# Pricing (accessed 2026-12-04): DBU rates from https://www.databricks.com/product/pricing/proprietary-foundation-model-serving x USD 0.070/DBU (prop_model_serving).
+# Standard DBU per 1M tokens: text input 8.929, text output 53.571, image output 1,071.43 (list USD 0.625, 3.75 and 75). No cache-read rate is listed.
+# Gemini promotion: listed DBU rates exclude a 20% discount that runs through 2027-01-31, so base prices are 80% of list (USD 0.5, 3 and 60) and a 1.25x multiplier applies from 2027-02-01.
+# The pricing page marks this model with a 10% DBU uplift when regional processing (data residency) is enabled: the 1.1x multiplier when region is not global.
+# Not listed on the priority-mode page and no priority rates; no service tier.
+# Batch inference is billed per DBU-hour, not per token; not modeled.
+schema = 2
+v2_only = true
+base_model = "google/gemini-3.1-flash-image"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["text", "image/png", "image/jpeg"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "high"] }
+
+[api.images]
+base_url = "https://${DATABRICKS_HOST}/ai-gateway/gemini/v1beta"
+sdk = { aisdk = "@ai-sdk/google", opencodeai = "@opencode/ai/providers/google/images" }
+
+[api.generate-content]
+base_url = "https://${DATABRICKS_HOST}/ai-gateway/gemini/v1beta"
+sdk = { aisdk = "@ai-sdk/google", opencodeai = "@opencode/ai/providers/google" }
+
+[cost.text.input]
+price = 0.5
+
+[cost.text.output]
+price = 3
+
+[cost.image.output]
+price = 60
+
+[[cost.multipliers]]
+when = { date = { gte = "2027-02-01" } }
+factor = 1.25
+
+[[cost.multipliers]]
+when = { not = { region = { equals = "global" } } }
+factor = 1.1
