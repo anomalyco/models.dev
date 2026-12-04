@@ -46,6 +46,7 @@ import { friendli } from "./providers/friendli.js";
 import { githubCopilot } from "./providers/github-copilot.js";
 import { google } from "./providers/google.js";
 import { groq } from "./providers/groq.js";
+import { hallpass } from "./providers/hallpass.js";
 import { hyper } from "./providers/hyper.js";
 import { hostingerRouter } from "./providers/hostinger-router.js";
 import { huggingface } from "./providers/huggingface.js";
@@ -245,6 +246,7 @@ export const providers: {
   "github-copilot": SyncProvider<any>;
   google: SyncProvider<any>;
   groq: SyncProvider<any>;
+  hallpass: SyncProvider<any>;
   hyper: SyncProvider<any>;
   "hostinger-router": SyncProvider<any>;
   huggingface: SyncProvider<any>;
@@ -310,6 +312,7 @@ export const providers: {
   "github-copilot": githubCopilot,
   google,
   groq,
+  hallpass,
   hyper,
   "hostinger-router": hostingerRouter,
   huggingface,
@@ -357,6 +360,7 @@ export const groups = {
     "crossmodel",
     "edenai",
     "empiriolabs",
+    "hallpass",
     "hostinger-router",
     "huggingface",
     "inceptron",
