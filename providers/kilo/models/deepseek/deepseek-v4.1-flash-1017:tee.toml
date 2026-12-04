@@ -1,16 +1,9 @@
 schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
 name = "DeepSeek: DeepSeek V4.1 Flash 1017 (TEE)"
 description = "DeepSeek V4.1 Flash 1017 is the October 17, 2026 snapshot of DeepSeek V4.1 Flash, served by DeepSeek under the `deepseek-flash` API model name. V4.1 Flash is a sparse mixture-of-experts model..."
-family = "deepseek"
-open_weights = false
-release_date = "2026-10-17"
-
-[modalities]
-input = ["text", "image"]
-output = ["text"]
 
 [capabilities]
-tools = { supported = true }
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 temperature = false

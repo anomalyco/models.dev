@@ -1,19 +1,15 @@
 schema = 2
+base_model = "zhipuai/glm-5.3-flash"
 name = "Z.ai: GLM 5.3 Flash (TEE)"
 description = "GLM-5.3-Flash is a native multimodal model from Z.ai. It is suited for efficient coding and long-horizon agent tasks. Its hybrid sparse and linear attention architecture maintains accurate long-context behavior while..."
-family = "glm"
-open_weights = false
-release_date = "2026-08-26"
 
 [modalities]
 input = ["text", "image", "video"]
 output = ["text"]
 
 [capabilities]
-tools = { supported = true }
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
-temperature = true
 
 [limit]
 context = 1_048_576
