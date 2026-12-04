@@ -2,10 +2,11 @@
 # https://platform.qianwenai.com/docs/models/qwen4-35b-a3b.md (China (Beijing): ¥0.4 input, ¥2.4 output, ¥0.02 cache hit, explicit cache creation ¥0.5 (5m) / ¥0.8 (1h), explicit cache hit ¥0.02 per 1M; batch half price)
 # https://help.aliyun.com/zh/model-studio/model-pricing (¥0.4 / ¥2.4, 0<Token≤1M, batch half price)
 # CNY→USD rate: 6.673478, 2026-12-04, source: https://open.er-api.com/v6/latest/USD
-# Toggle: enable_thinking true|false (thinking on by default); reasoning_effort = "none" also turns thinking off.
+# Effort: reasoning_effort = none|low|high|xhigh (default high), from Qwen's model card https://huggingface.co/Qwen/Qwen4-35B-A3B
+#   (levels off|low|high|xhigh, default high; enable_thinking=false equals off). Model Studio takes none for off, as on qwen4-max;
+#   live on dashscope-intl 2026-12-04, none and enable_thinking=false both returned no reasoning. Off is effort none, so no separate toggle.
 # Budget: thinking_budget 1..262144 (positive integer, not 0), not combinable with reasoning_effort
 #   (https://platform.qianwenai.com/docs/developer-guides/text-generation/thinking; checked live on dashscope-intl 2026-12-04).
-#   reasoning_effort is accepted but its levels for this model aren't documented, so no effort list.
 # Limits: 1,000,000 context; 991,808 max input (983,616 with thinking); 131,072 max output (262,144 with thinking), from the model page.
 # Cache: implicit and explicit (https://help.aliyun.com/zh/model-studio/explicit-cache-qwen4): TTL 5m or 1h, up to 4 breakpoints, 1,024-token minimum, as on qwen4-max.
 # Tools: tool_choice auto|none|named on every API, plus required (`any`) on Anthropic Messages; no strict tool mode (sources in provider.toml).
@@ -17,7 +18,7 @@ base_model = "alibaba/qwen4-35b-a3b"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "tool"] }
-reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true, budget = { min = 1, max = 262_144 } }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "xhigh"], budget = { min = 1, max = 262_144 } }
 structured_output = true
 stream_usage = true
 cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["system", "messages"], min_tokens = 1_024 } }
