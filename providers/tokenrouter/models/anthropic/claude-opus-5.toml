@@ -1,0 +1,29 @@
+# Pricing (USD/MTok): https://tokenrouter-backend-api.tokenrouter.com/backend-api/api/pricing, accessed 2026-12-01
+#   input = model_ratio x 2; output and cache scale off input
+# Endpoint: the pricing API lists only the "anthropic" endpoint type for this model, and reasoning_effort
+#   on /v1/chat/completions returns 400 (thinking.type.enabled unsupported; probed 2026-12-02 on
+#   claude-haiku-5.5, claude-sonnet-5 and claude-sonnet-5.5), so only /v1/messages is listed.
+# Reasoning controls: copied from providers/anthropic/models/claude-opus-5.toml. On /v1/messages, thinking.type
+#   adaptive|disabled and output_config.effort reach the model (claude-haiku-5.5, probed 2026-12-02:
+#   2362 thinking tokens at effort high, 0 at low, 0 with thinking disabled).
+# Cache: cache_control on /v1/messages; on claude-haiku-5.5 the first call wrote 13233 cache tokens and an
+#   identical second call read 13233 (2026-12-02).
+schema = 2
+v2_only = true
+base_model = "anthropic/claude-opus-5"
+
+[capabilities]
+cache = { explicit = true }
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[api.messages]
+base_url = "https://api.tokenrouter.com/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 5
+cache = { read = 0.5, write = 6.25 }
+
+[cost.text.output]
+price = 25
