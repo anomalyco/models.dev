@@ -1,16 +1,14 @@
 schema = 2
-base_model = "alibaba/qwen3.5-397b-a17b"
-name = "Qwen3.5 397B A17B (NovitaAI)"
+base_model = "amazon/ergo-1.0"
+name = "Ergo 1.0 (Inference.net)"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
-structured_output = false
-
-[limit]
-output = 64_000
+structured_output = true
 
 [cost.text.input]
-price = 0.6
+price = 0.9
+cache = { read = 0.027 }
 
 [cost.text.output]
-price = 3.6
+price = 2.7
