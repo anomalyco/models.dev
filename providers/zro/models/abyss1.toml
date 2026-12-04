@@ -3,11 +3,11 @@
 # Cache: repeated prompt prefixes are cached automatically, no cache_control markers.
 # Effort: reasoning_effort = none|low|high|max on /v1/chat/completions; none turns thinking off, so no toggle.
 # Zro's own uncensored fine-tune of DeepSeek V4.1 Flash, served only on Zro, so it is defined inline (no lab entry).
-# Weights are not published. Text input only.
+# Weights: https://huggingface.co/MoonMath-ai/DeepSeek-V4.1-Flash-1017-uncensored (public). Text input only.
 schema = 2
 name = "Abyss 1"
 description = "Uncensored DeepSeek V4.1 Flash for defensive and red-team workflows"
-open_weights = false
+open_weights = true
 release_date = "2026-11-04"
 
 [modalities]
