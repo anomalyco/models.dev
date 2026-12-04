@@ -1,22 +1,19 @@
 schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
 name = "Qwen 4 35B A3B"
 description = "Qwen vision-language model for visual reasoning, documents, and agent tasks"
-family = "qwen"
-open_weights = false
-release_date = "2026-12-03"
 
 [modalities]
 input = ["text", "image"]
 output = ["text"]
 
 [capabilities]
-tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
-reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"], budget = {} }
 cache = { implicit = true, explicit = true }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 
 [limit]
 context = 1_000_000
-output = 262_144
 
 [api.chat-completions]
 
