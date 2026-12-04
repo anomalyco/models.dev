@@ -131,6 +131,7 @@ const DOCUMENTED_MODELS = [
   "accounts/fireworks/routers/deepseek-v4p1-flash-us",
   "accounts/fireworks/routers/deepseek-v4p1-flash-1017-us",
   "accounts/fireworks/routers/glm-5p3-us",
+  "accounts/fireworks/routers/glm-5p3-flash-us",
   // Ultramarine 1 Flash (US), a fine-tune List Models flags supportsServerless=false:
   // https://docs.fireworks.ai/serverless/pricing
   "accounts/fireworks/models/ultramarine-1-flash-us",
