@@ -2,6 +2,8 @@ schema = 2
 name = "GLM-5.4"
 description = "Zhipu AI flagship using a Loop Transformer, 1M context, always-on reasoning."
 open_weights = false
+release_date = "2026-12-04"
+last_updated = "2026-12-04"
 
 [modalities]
 input = ["text", "image"]
