@@ -1,5 +1,6 @@
 # Source: https://router.phase.xyz/v1/models (2026-11-12). Key payments: token price only (per-call fee only for x402).
-# limit.output 65536: phase.max_output in https://router.phase.xyz/v1/models (accessed 2026-11-26).
+# limit.output 65536 (was 4096, out of date): phase.max_output in https://router.phase.xyz/v1/models (accessed 2026-11-26,
+# re-checked 2026-12-04); a chat request with max_tokens 65536 is accepted (HTTP 200, 2026-12-04).
 # Reasoning control: the router forwards the OpenAI `reasoning_effort` request field to the upstream unchanged
 # (low | medium | high); other reasoning fields (`thinking`, `reasoning`) are not forwarded.
 schema = 2
