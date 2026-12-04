@@ -1,0 +1,33 @@
+# Source: https://nan.builders/docs/models#qwen4-35b-a3b (accessed 2026-12-04)
+# 35B total MoE, 3B active, vision, tool calling and reasoning. 262K context;
+# output budgets above 65536 are lowered to 65536.
+# Billing: included in memberships with no counter; accounts with credit packs only
+# draw credits at 3.45 input / 0.17 cached input / 20.7 output per 1M. Converted at
+# the 1,000-credit pack list price (26 EUR) x 1.08 = 0.02808 USD per credit:
+# 0.096876 input / 0.0047736 cached / 0.581256 output.
+# Reasoning: off is reasoning_effort=none (enable_thinking=false is an alias). NaN
+# accepts the full none..max range but does not contract the behavior per level for
+# this model; the model card documents low/high/xhigh with high as the default.
+# https://nan.builders/docs/models#controlling-reasoning
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 262_144
+output = 65_536
+
+[cost.text.input]
+price = 0.096876
+cache = { read = 0.0047736 }
+
+[cost.text.output]
+price = 0.581256
