@@ -1,17 +1,8 @@
+# Status: https://poe.com/GPT-Image-1-Mini is titled "GPT-Image-1-Mini_DEPRECATED" (2026-11-30).
+schema = 2
+base_model = "openai/gpt-image-1-mini"
 name = "GPT-Image-1-Mini"
-family = "gpt"
-release_date = "2025-08-26"
-last_updated = "2025-08-26"
-attachment = true
-reasoning = false
-temperature = false
-open_weights = false
-tool_call = true
+status = "deprecated"
 
-[limit]
-context = 0
-output = 0
-
-[modalities]
-input = ["text", "image"]
-output = ["image"]
+[capabilities]
+tools = { supported = true }

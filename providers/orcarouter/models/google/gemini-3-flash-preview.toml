@@ -1,6 +1,16 @@
-[extends]
-from = "google/gemini-3-flash-preview"
+schema = 2
+base_model = "google/gemini-3-flash-preview"
 
-[cost]
-input = 0.5
-output = 3.0
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high"] }
+structured_output = true
+
+[cost.text.input]
+price = 0.5
+cache = { read = 0.05 }
+
+[cost.text.output]
+price = 3
+
+[cost.audio.input]
+price = 1

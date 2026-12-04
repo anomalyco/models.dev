@@ -1,19 +1,27 @@
-temperature = true
-tool_call = true
-structured_output = true
+# Mid-conversation (Chat Completions, probed 2026-10-19): system_updates = false: hoisted on Minimax, GMICloud (live)
+# effort_updates = false: no per-turn effort control
+# tools.updates = false: Chat Completions rejects tool_addition/tool_removal for non-Claude-4.8+ models (live 400)
+schema = 2
+base_model = "minimax/MiniMax-M2.7"
 
-[extends]
-from = "minimax/MiniMax-M2.7"
-omit = ["cost.cache_read", "cost.cache_write"]
-
-[cost]
-input = 0.279
-output = 1.2
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true }
+structured_output = false
 
 [limit]
 context = 196_608
-output = 131_072
 
-[modalities]
-input = ["text"]
-output = ["text"]
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.6
+
+[cost.text.output]
+price = 1.8

@@ -1,16 +1,31 @@
-[extends]
-from = "anthropic/claude-opus-4-7"
-omit = ["cost.cache_write"]
+# Image input: GMI's model page shows an image_url Chat Completions example; PDF input isn't documented. https://docs.gmicloud.ai/model-quickstarts/text/anthropic-claude-opus-4-7 (2026-10-21)
+schema = 2
+base_model = "anthropic/claude-opus-4-7"
 
-[cost]
-input = 4.50
-output = 22.50
-cache_read = 0.45
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 
 [limit]
 context = 409_600
-output = 128_000
 
-[modalities]
-input = ["text"]
-output = ["text"]
+[cost.text.input]
+price = 4.5
+cache = { read = 0.45 }
+
+[cost.text.output]
+price = 22.5
+
+[experimental.modes.fast]
+body = { speed = "fast" }
+headers = { anthropic-beta = "fast-mode-2026-02-01" }
+
+[experimental.modes.fast.cost.text.input]
+price = 30
+cache = { read = 3, write = 37.5 }
+
+[experimental.modes.fast.cost.text.output]
+price = 150

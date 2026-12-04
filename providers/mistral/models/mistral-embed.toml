@@ -1,21 +1,42 @@
+# Model: https://docs.mistral.ai/models/mistral-embed-23-12 (embedding model on POST /v1/embeddings; API IDs
+# mistral-embed-2312, mistral-embed; $0.1 per MTok input).
+# Cached input $0.01 per MTok: https://docs.mistral.ai/inference/pricing (accessed 2026-11-23).
+# API: POST https://api.mistral.ai/v1/embeddings (https://docs.mistral.ai/api/endpoint/embeddings).
+# Batch: Batching on https://docs.mistral.ai/models/mistral-embed-23-12; the Batch API bills 50% of every token price, cached input included: https://docs.mistral.ai/inference/batch-processing (FAQ) and the Batch tab on https://docs.mistral.ai/inference/pricing (accessed 2026-11-30).
+schema = 2
+type = "embedding"
 name = "Mistral Embed"
+description = "Embedding model for semantic search, retrieval, clustering, and ranking pipelines"
 family = "mistral-embed"
-release_date = "2023-12-11"
-last_updated = "2023-12-11"
-attachment = false
-reasoning = false
-temperature = false
-tool_call = false
 open_weights = false
+release_date = "2023-12-11"
 
-[cost]
-input = 0.10
-output = 0.00
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+batch = true
 
 [limit]
 context = 8_000
 output = 3_072
 
-[modalities]
-input = ["text"]
-output = ["text"]
+[api.embeddings]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/embeddings" }
+
+[cost.text.input]
+price = 0.1
+cache = { read = 0.01 }
+
+[cost.text.output]
+price = 0
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

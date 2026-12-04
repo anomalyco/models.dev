@@ -1,6 +1,8 @@
-[extends]
-from = "mistral/mistral-small-2506"
+schema = 2
+base_model = "mistral/mistral-small-2506"
 
-[cost]
-input = 0.075
-output = 0.20
+[cost.text.input]
+price = 0.075
+
+[cost.text.output]
+price = 0.2

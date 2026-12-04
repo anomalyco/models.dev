@@ -1,6 +1,12 @@
-[extends]
-from = "anthropic/claude-opus-4-5"
+schema = 2
+base_model = "anthropic/claude-opus-4-5"
 
-[cost]
-input = 5.0
-output = 25.0
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+
+[cost.text.input]
+price = 5
+cache = { read = 0.5, write = 6.25 }
+
+[cost.text.output]
+price = 25

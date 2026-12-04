@@ -1,6 +1,11 @@
-[extends]
-from = "openai/gpt-4o-2024-05-13"
+schema = 2
+base_model = "openai/gpt-4o-2024-05-13"
 
-[cost]
-input = 5.0
-output = 15.0
+[capabilities]
+structured_output = true
+
+[cost.text.input]
+price = 5
+
+[cost.text.output]
+price = 15

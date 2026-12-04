@@ -1,6 +1,11 @@
-[extends]
-from = "openai/gpt-3.5-turbo"
+schema = 2
+base_model = "openai/gpt-3.5-turbo"
 
-[cost]
-input = 0.5
-output = 1.5
+[capabilities]
+structured_output = false
+
+[cost.text.input]
+price = 0.5
+
+[cost.text.output]
+price = 1.5

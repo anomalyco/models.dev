@@ -1,0 +1,56 @@
+# China platform (api.moonshot.cn). Prices are published in CNY at https://platform.kimi.com/docs/pricing/chat
+# (accessed 2026-10-19): input ¥6.50, cache hit ¥1.30, output ¥27.00.
+# CNY→USD rate: 6.693661, 2026-10-20, source: https://open.er-api.com/v6/latest/USD
+# Capabilities match the global platform (same docs at https://platform.kimi.com/docs); see
+# providers/moonshotai/models/kimi-k2.7-code.toml for the live checks.
+# Mid-conversation flags (2026-10-27): not tested live on api.moonshot.cn (our key returns 401 there). They mirror
+#   providers/moonshotai/models/kimi-k2.7-code.toml, where they were checked live on all three APIs, because the CN docs are the
+#   same: a `developer` message on Responses is handled as a system instruction (https://platform.kimi.com/docs/api/responses).
+#   system_updates holds on every API. No tools.updates: dynamic tool loading is K3 family only
+#   (https://platform.kimi.com/docs/guide/use-dynamic-tool-loading); on the global platform both forms return 400 for this model.
+# Tools (live 2026-10-26; https://platform.kimi.ai/docs/guide/use-tool-choice): Chat Completions and Messages take auto and
+#   none. required (Messages `any`) and a named tool return 400 "incompatible with thinking enabled", and thinking can't
+#   be turned off (https://platform.kimi.ai/docs/api/models-overview).
+#   Responses accepts only auto (none/required return 400; https://platform.kimi.ai/docs/api/responses), so [api.responses]
+#   overrides choice. strict: Chat Completions defaults function tools to strict = true, Responses function tools take strict,
+#   Messages has no strict field but needs MFJS input schemas and is served by the Chat Completions backend
+#   (https://platform.kimi.ai/docs/api/chat, https://platform.kimi.ai/docs/api/messages).
+# Deprecated: Moonshot's China pricing page (https://platform.kimi.com/docs/pricing/chat, accessed 2026-11-25) says
+#   "尊敬的 Kimi 用户，K2 系列模型将于 2026 年 10 月 31 日起停止向新注册用户开放，已注册用户不受影响；我们计划在 12 月底下线所有 K2 系列模型，请提前做好迁移准备。"
+#   (K2 series closed to new users from 2026-10-31; all K2 series models to be retired at the end of December 2026.)
+# Batch: the Batch API (/v1/batches, Chat Completions only) bills kimi-k2.7-code at 60% of standard input, output and cache hit: https://platform.kimi.com/docs/pricing/batch (accessed 2026-11-30). Cache hits in batch are best-effort.
+schema = 2
+base_model = "moonshotai/kimi-k2.7-code"
+status = "deprecated"
+
+[capabilities]
+tools = { supported = true, strict = true, choice = ["auto", "none"] }
+reasoning = { supported = true }
+structured_output = true
+system_updates = true
+stream_usage = true
+prompt_cache_key = true
+cache = { implicit = true }
+batch = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/moonshot/responses" }
+capabilities = { tools = { choice = ["auto"] } }
+
+[api.messages]
+base_url = "https://api.moonshot.cn/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/moonshot/messages" }
+
+[cost.text.input]
+price = 0.9711
+cache = { read = 0.1942 }
+
+[cost.text.output]
+price = 4.0337
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.6 }

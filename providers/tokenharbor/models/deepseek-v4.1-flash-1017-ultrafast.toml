@@ -1,0 +1,36 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/deepseek-v4.1-flash-1017-ultrafast (accessed 2026-11-28; prices re-checked 2026-12-02)
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|high|max
+# The catalog reports efforts = null and can_disable = null for this id, which is
+# unknown rather than "unsupported"; the controls follow the 1017 siblings and
+# the first-party DeepSeek entry that serves this model
+# (providers/deepseek/models/deepseek-v4-flash.toml), with the toggle as the off
+# switch and no separate "none" level.
+# Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
+# price on the model page); no per-host minimum or TTL is published, so none is
+# claimed.
+# top_k: false follows the first-party DeepSeek Chat Completions provider baseline,
+# which documents no top_k and sets top_k = false
+# (providers/deepseek/models/deepseek-v4-flash.toml:16,52); the lab model keeps
+# top_k = true and this host overrides it. Token Harbor's rate-limit docs are silent
+# on top_k, so this is a model-level choice, not a host-wide restriction.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+name = "DeepSeek V4.1 Flash 1017 Ultrafast"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+top_k = false
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 128_000
+
+[cost.text.input]
+price = 1.2
+cache = { read = 0.024 }
+
+[cost.text.output]
+price = 4.8

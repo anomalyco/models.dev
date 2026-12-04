@@ -1,2 +1,12 @@
-[extends]
-from = "mistral/magistral-medium-latest"
+schema = 2
+base_model = "mistral/magistral-medium-latest"
+
+[capabilities]
+reasoning = { supported = true }
+tools = { supported = true }
+
+[cost.text.input]
+price = 2
+
+[cost.text.output]
+price = 5

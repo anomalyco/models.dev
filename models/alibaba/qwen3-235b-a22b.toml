@@ -1,0 +1,43 @@
+# Sampling: temperature, top_p and top_k are request parameters on Model Studio: https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions
+# Release: Qwen3 blog, published 2025-04-29 04:00 +08:00 (2025-04-28 UTC): https://qwenlm.github.io/blog/qwen3/
+# Knowledge cutoff left out: Qwen publishes none for this model (model card, Qwen blog and Model Studio catalog API
+#   GET https://dashscope-intl.aliyuncs.com/api/v1/models checked 2026-12-01; https://github.com/QwenLM/Qwen3/discussions/1282 is unanswered).
+schema = 2
+name = "Qwen3 235B-A22B"
+description = "Large open Qwen MoE for multilingual reasoning, coding, and tool use"
+family = "qwen"
+open_weights = true
+release_date = "2025-04-28"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 131_072
+output = 16_384
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/Qwen/Qwen3-235B-A22B"
+
+[[benchmarks]]
+name = "Aider Polyglot"
+score = 59.6
+metric = "percent correct"
+source = "https://aider.chat/docs/leaderboards/"
+date = "2025-05-09"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 21.41
+metric = "resolve rate"
+dataset = "public"
+source = "https://labs.scale.com/leaderboard/swe_bench_pro_public"

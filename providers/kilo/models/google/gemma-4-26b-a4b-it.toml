@@ -1,20 +1,25 @@
-name = "Google: Gemma 4 26B A4B"
-release_date = "2026-04-03"
-last_updated = "2026-04-11"
-attachment = true
-reasoning = true
-temperature = true
-tool_call = true
-open_weights = true
-
-[cost]
-input = 0.12
-output = 0.4
-
-[limit]
-context = 262144
-output = 262144
+# Mid-conversation (Kilo Chat Completions; https://kilo.ai/docs/gateway/api-reference): effort_updates = false and tools.updates = false:
+# system messages take string content only, with no per-turn effort or tool addition/removal mechanism.
+# system_updates unset: Kilo routes each request to Vercel AI Gateway, OpenRouter or a direct upstream and doesn't document where a mid-conversation system message ends up.
+schema = 2
+base_model = "google/gemma-4-26b-a4b-it"
+description = "Open Gemma instruction model for efficient chat and self-hosted deployments"
 
 [modalities]
-input = ["image", "text", "video"]
+input = ["image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "text", "video"]
 output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "high"] }
+structured_output = true
+
+[limit]
+output = 235_929
+
+[cost.text.input]
+price = 0.04704
+cache = { read = 0.0125 }
+
+[cost.text.output]
+price = 0.16954

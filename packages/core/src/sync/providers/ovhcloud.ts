@@ -1,6 +1,10 @@
 import { z } from "zod";
 
-import type { ExistingModel, SyncedFullModel, SyncProvider, SyncedModel } from "../index.js";
+import { describeModel } from "../../describe.js";
+import type { ExistingModel, SyncProvider, SyncedFullModel, SyncedModel } from "../index.js";
+import { MissingReasoningOptionsError } from "../missing-reasoning-options.js";
+import { exactModalities, inheritedOutput, type CortecsModel } from "./cortecs.js";
+import { factorBaseModel, modelMetadata, resolveModelMetadataBaseModel } from "./openrouter.js";
 
 const API_ENDPOINT = "https://catalog.endpoints.ai.ovh.net/rest/v2/openrouter";
 
@@ -51,19 +55,55 @@ export const ovhcloud = {
     return OvhcloudResponse.parse(raw).data;
   },
   translateModel(model, context) {
+    const id = model.id.toLowerCase();
+    const existing = context.existing(id);
+    if (existing !== undefined) {
+      return { id, model: buildOvhcloudModel(model, existing, context.authored(id)) };
+    }
+    // A model with no published price isn't on sale yet, and its catalog
+    // `created` is a placeholder, so it isn't written until the catalog is real.
+    if (!hasPrice(model)) return undefined;
+    const canonical = resolveOvhcloudBaseModel(model);
+    // The catalog lists no reasoning controls, so a new reasoning model needs
+    // them researched before it's created.
+    const labReasons = canonical !== undefined && modelMetadata(canonical).reasoning === true;
+    if (model.supported_features?.includes("reasoning") || labReasons) {
+      throw new MissingReasoningOptionsError(model.id, "OVHcloud lists no reasoning controls; author them before creating this model");
+    }
     return {
-      id: model.id.toLowerCase(),
-      model: buildOvhcloudModel(model, context.existing(model.id.toLowerCase())),
+      id,
+      model: buildOvhcloudModel(model, canonical === undefined ? undefined : { base_model: canonical }, undefined),
+      v2Set: canonical === undefined ? undefined : exactModalities(asCortecs(model, id)),
     };
   },
 } satisfies SyncProvider<OvhcloudModel>;
+
+function hasPrice(model: OvhcloudModel) {
+  return price(model.pricing?.prompt) !== undefined && price(model.pricing?.completion) !== undefined;
+}
+
+function resolveOvhcloudBaseModel(model: OvhcloudModel) {
+  const byID = resolveModelMetadataBaseModel(model.id.toLowerCase());
+  if (byID !== undefined) return byID;
+  const repo = model.hugging_face_id?.split("/").at(-1);
+  return repo === undefined ? undefined : resolveModelMetadataBaseModel(repo.toLowerCase());
+}
+
+// exactModalities only reads the id and the modality kinds.
+function asCortecs(model: OvhcloudModel, id: string) {
+  return {
+    id,
+    input_modalities: modalities(model.input_modalities ?? ["text"], ["text"]),
+    output_modalities: modalities(model.output_modalities ?? ["text"], ["text"]),
+  } as unknown as CortecsModel;
+}
 
 function dateFromTimestamp(timestamp: number) {
   return new Date(timestamp * 1000).toISOString().slice(0, 10);
 }
 
 function price(value: string | undefined) {
-  if (value === undefined) return undefined;
+  if (value === undefined || value.trim() === "") return undefined;
   const number = Number(value);
   return Number.isFinite(number) && number >= 0
     ? Math.round(number * 1_000_000_000_000) / 1_000_000
@@ -84,6 +124,7 @@ function modalities(values: string[], fallback: Modality[]): Modality[] {
 export function buildOvhcloudModel(
   model: OvhcloudModel,
   existing: ExistingModel | undefined,
+  authored?: ExistingModel,
 ): SyncedModel {
   const features = new Set(model.supported_features ?? []);
   const samplingParameters = new Set(model.supported_sampling_parameters ?? []);
@@ -102,23 +143,77 @@ export function buildOvhcloudModel(
   const outputCost = price(model.pricing?.completion);
   const cacheRead = price(model.pricing?.input_cache_reads);
   const cacheWrite = price(model.pricing?.input_cache_writes);
-  const cost =
-    (inputCost ?? 0) > 0 || (outputCost ?? 0) > 0
-      ? {
-          input: inputCost ?? 0,
-          output: outputCost ?? 0,
-          cache_read: cacheRead !== undefined && cacheRead > 0 ? cacheRead : undefined,
-          cache_write: cacheWrite !== undefined && cacheWrite > 0 ? cacheWrite : undefined,
-        }
-      : undefined;
+  // A catalog row without prices keeps the authored ones instead of writing 0.
+  const costInput = inputCost ?? existing?.cost?.input;
+  const costOutput = outputCost ?? existing?.cost?.output;
+  if ((inputCost !== undefined || outputCost !== undefined) && (costInput === undefined || costOutput === undefined)) {
+    throw new Error(`OVHcloud ${model.id} lists only one of its input and output prices, and the file has no price for the other`);
+  }
+  const cost = inputCost === undefined && outputCost === undefined ? existing?.cost : {
+    input: costInput!,
+    output: costOutput!,
+    cache_read: cacheRead !== undefined && cacheRead > 0 ? cacheRead : undefined,
+    cache_write: cacheWrite !== undefined && cacheWrite > 0 ? cacheWrite : undefined,
+  };
+
+  const limit = {
+    context: model.context_length,
+    input: existing?.limit?.input,
+    output: existing?.base_model !== undefined
+      ? model.max_output_length !== undefined && model.max_output_length < model.context_length
+        ? model.max_output_length
+        : authored?.limit?.output ?? inheritedOutput(existing.base_model, model.context_length)
+      : model.max_output_length ?? existing?.limit?.output ?? model.context_length,
+  };
+  const modalitiesValue = { input, output };
+
+  if (existing?.base_model !== undefined) {
+    // Model facts belong to the lab file; a base_model file only carries host fields.
+    return factorBaseModel(
+      existing.base_model,
+      {
+        name: model.name,
+        description: existing.description,
+        attachment,
+        reasoning,
+        reasoning_options: reasoning ? existing.reasoning_options : undefined,
+        temperature: temperature || undefined,
+        tool_call: toolCall,
+        structured_output: structuredOutput || undefined,
+        status: existing.status,
+        interleaved: existing.interleaved,
+        cost,
+        limit,
+        modalities: modalitiesValue,
+      },
+      limit,
+      existing.base_model_omit,
+    );
+  }
 
   return {
     name: model.name,
+    description: existing?.description ?? describeModel({
+      id: model.id,
+      name: model.name,
+      family: existing?.family,
+      reasoning,
+      tool_call: toolCall,
+      structured_output: structuredOutput || undefined,
+      open_weights: openWeights,
+      limit: {
+        context: model.context_length,
+        input: existing?.limit?.input,
+        output: model.max_output_length ?? existing?.limit?.output ?? model.context_length,
+      },
+      modalities: { input, output },
+    }),
     family: existing?.family,
     release_date: releaseDate,
     last_updated: lastUpdated,
     attachment,
     reasoning,
+    reasoning_options: reasoning ? existing?.reasoning_options : undefined,
     temperature: temperature || undefined,
     tool_call: toolCall,
     structured_output: structuredOutput || undefined,
@@ -127,11 +222,8 @@ export function buildOvhcloudModel(
     status: existing?.status,
     interleaved: existing?.interleaved,
     cost,
-    limit: {
-      context: model.context_length,
-      input: existing?.limit?.input,
-      output: model.max_output_length ?? existing?.limit?.output ?? model.context_length,
-    },
-    modalities: { input, output },
+    // Without a base_model the output limit always resolves (falling back to the context window).
+    limit: { ...limit, output: limit.output ?? model.context_length },
+    modalities: modalitiesValue,
   } satisfies SyncedFullModel;
 }

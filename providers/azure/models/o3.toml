@@ -1,7 +1,0 @@
-[extends]
-from = "openai/o3"
-omit = ["structured_output"]
-
-[modalities]
-input = ["text", "image"]
-output = ["text"]

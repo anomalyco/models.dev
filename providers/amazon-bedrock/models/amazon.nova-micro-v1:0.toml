@@ -1,23 +1,26 @@
-name = "Nova Micro"
-family = "nova-micro"
-release_date = "2024-12-03"
-last_updated = "2024-12-03"
-attachment = false
-reasoning = false
-temperature = true
-knowledge = "2024-10"
-tool_call = true
-open_weights = false
+# Model: https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-micro.html
+# Pricing: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json
+# Standard us-east-1 reference rates, USD/MTok; rates vary by source Region. Cache writes billed at input rate; no surcharge.
+# Cache billing: https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html
+# Mid-conversation (Converse): AWS documents system-role messages and tool changes for Claude only (https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-mid-conversation-system.html); live 2026-10-19 this model rejects them ("This model doesn't support system messages"). No per-turn effort on Converse.
+# v2 cache: implicit for all text prompts; explicit cachePoint in system/messages, 5m TTL, 4 checkpoints per https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html.
+# tools.choice: Converse toolChoice auto/any/tool (no none on Converse): https://docs.aws.amazon.com/nova/latest/userguide/tool-choice.html
+# Batch: https://docs.aws.amazon.com/bedrock/latest/userguide/batch-inference-supported.html lists amazon.nova-micro-v1:0 for single-Region batch in us-east-1; USE1-NovaMicro-input-tokens-batch and USE1-NovaMicro-output-tokens-batch = $0.0175/$0.07 per MTok, 50% of on-demand $0.035/$0.14 (https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json), accessed 2026-12-01. Prompt caching "is not supported with the batch inference API" (https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html), so the halved cache prices never bill.
+schema = 2
+base_model = "amazon/nova-micro"
 
-[cost]
-input = 0.035
-output = 0.14
-cache_read = 0.00875
+[capabilities]
+tools = { supported = true, choice = ["auto", "required", "tool"] }
+cache = { implicit = true, explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["system", "messages"] } }
+batch = true
 
-[limit]
-context = 128_000
-output = 8_192
+[cost.text.input]
+price = 0.035
+cache = { read = 0.00875, write = 0 }
 
-[modalities]
-input = ["text"]
-output = ["text"]
+[cost.text.output]
+price = 0.14
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

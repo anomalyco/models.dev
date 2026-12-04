@@ -1,22 +1,23 @@
+# top_k: Alibaba's Chat API does not support top_k on DeepSeek models (https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions, accessed 2026-10-19).
+# max_tokens_field: Model Studio's Chat API lists this model outside max_completion_tokens support (https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions, accessed 2026-10-24)
+# Tools: tool_choice auto|none on every API; no strict tool mode (sources in provider.toml).
+# Keep reasoning declared here so V1 emits reasoning_options=[] after base metadata merge; this host documents no toggle, effort or budget control.
+schema = 2
+base_model = "deepseek/deepseek-r1-0528"
 name = "siliconflow/deepseek-r1-0528"
-family = "deepseek-thinking"
-release_date = "2025-05-28"
 last_updated = "2025-11-25"
-attachment = false
-reasoning = true
-temperature = true
-tool_call = true
+
+[capabilities]
+reasoning = { supported = true }
+top_k = false
+tools = { supported = true, choice = ["auto", "none"] }
 structured_output = true
-open_weights = false
 
-[cost]
-input = 0.5
-output = 2.18
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
 
-[limit]
-context = 163_840
-output = 32_768
+[cost.text.input]
+price = 0.5
 
-[modalities]
-input = ["text"]
-output = ["text"]
+[cost.text.output]
+price = 2.18

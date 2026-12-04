@@ -1,0 +1,42 @@
+# Cache: implicit on Gemini 2.5+; cache_control uses only the last breakpoint, 5m TTL (https://openrouter.ai/docs/guides/best-practices/prompt-caching#google-gemini). Same as gemini-4-argon, -carbon and -hydrogen on this host.
+schema = 2
+base_model = "google/gemini-4-neon"
+description = "Gemini multimodal model for text, image, audio, video, and document tasks"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+temperature = true
+cache = { implicit = true, explicit = { ttl = ["5m"], max_breakpoints = 1 } }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+batch = true
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 3
+cache = { read = 0.15, write = 0.083333 }
+
+[cost.text.output]
+price = 15
+reasoning = 15
+
+[cost.audio.input]
+price = 3
+cache = { read = 0.15 }
+
+[cost.image.input]
+price = 3
+
+[cost.web_search]
+price = 14
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = { price = 0.5, cache = { read = 0.5, write = 1 } }, output = 0.5 }, image = 0.5, audio = 0.5 }

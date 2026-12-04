@@ -1,27 +1,29 @@
-name = "DeepSeek V4 Flash Free"
+# Effort: reasoning_effort = low|high|max (DeepSeek flash maps low→low; xhigh→high)
+# https://api-docs.deepseek.com/guides/thinking_mode/ (accessed 2026-08-02)
+# Mid-conversation flags left out: deepseek has no provider file for deepseek/deepseek-v4-flash-0731 to follow (Zen passes requests through).
+# Tools follow DeepSeek's API: https://api-docs.deepseek.com/api/create-chat-completion (tool_choice; strict needs DeepSeek's beta base URL, so it is left out); Zen passes requests through.
+schema = 2
+base_model = "deepseek/deepseek-v4-flash-0731"
 family = "deepseek-flash-free"
-release_date = "2026-04-24"
-last_updated = "2026-04-24"
-attachment = false
-reasoning = true
-temperature = true
-knowledge = "2025-05"
-tool_call = true
+name = "DeepSeek V4 Flash Free"
+status = "deprecated"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
-open_weights = true
-
-[interleaved]
-field = "reasoning_content"
-
-[cost]
-input = 0
-output = 0
-cache_read = 0
 
 [limit]
 context = 200_000
 output = 128_000
 
-[modalities]
-input = ["text"]
-output = ["text"]
+[api.chat-completions]
+base_url = "https://opencode.ai/inference/openai/v1"
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0
+cache = { read = 0 }
+
+[cost.text.output]
+price = 0

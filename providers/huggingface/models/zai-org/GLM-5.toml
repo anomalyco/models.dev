@@ -1,25 +1,22 @@
-name = "GLM-5"
-family = "glm"
-release_date = "2026-02-11"
-last_updated = "2026-02-11"
-attachment = false
-reasoning = true
-temperature = true
-tool_call = true
-open_weights = true
+# Lab identity: https://huggingface.co/zai-org/GLM-5
+# max_tokens_field: the router's Chat Completion API documents max_tokens and not max_completion_tokens (https://huggingface.co/docs/inference-providers/tasks/chat-completion, accessed 2026-10-24)
+# Price and context: synced from https://router.huggingface.co/v1/models (cheapest live provider's price, largest live context).
+schema = 2
+base_model = "zhipuai/glm-5"
+description = "Flagship GLM model for hybrid reasoning, coding, and agentic engineering"
 
-[interleaved]
-field = "reasoning_content"
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
 
-[cost]
-input = 1.00
-output = 3.20
-cache_read = 0.20
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
 
-[limit]
-context = 202_752
-output = 131_072
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
-[modalities]
-input = ["text"]
-output = ["text"]
+[cost.text.input]
+price = 1
+
+[cost.text.output]
+price = 3.2

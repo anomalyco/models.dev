@@ -1,3 +1,6 @@
-[extends]
-from = "google/gemini-3-flash-preview"
-omit = ["cost"]
+schema = 2
+base_model = "google/gemini-3-flash-preview"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true

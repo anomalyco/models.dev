@@ -1,0 +1,14 @@
+# structured_output: the gateway catalog lists structured_outputs = true and response_format for kimi-k3.1-pro (https://api.llmgateway.io/v1/models, checked 2026-11-30), as on kimi-k3, this host's previous model in the family.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[cost.text.input]
+price = 1.9
+cache = { read = 0.19, write = 2 }
+
+[cost.text.output]
+price = 9.5

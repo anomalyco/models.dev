@@ -1,6 +1,16 @@
-[extends]
-from = "zai/glm-5"
+# Toggle: thinking true|false
+schema = 2
+base_model = "zhipuai/glm-5"
 
-[cost]
-input = 1.0
-output = 3.2
+[capabilities]
+reasoning = { supported = true, toggle = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1
+cache = { read = 0.26 }
+
+[cost.text.output]
+price = 3.2

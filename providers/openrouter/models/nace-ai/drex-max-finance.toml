@@ -1,0 +1,17 @@
+schema = 2
+base_model = "nace-ai/drex-max-finance"
+description = "Decision model for typed evaluation of shared state"
+
+[capabilities]
+structured_output = false
+
+[api.systemone]
+sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/openrouter/decisions" }
+compatibility = { media_input = "state" }
+
+[cost.text.input]
+price = 0.06
+cache = { read = 0.06 }
+
+[cost.text.output]
+price = 0

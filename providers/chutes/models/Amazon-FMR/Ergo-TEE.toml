@@ -1,0 +1,16 @@
+schema = 2
+base_model = "amazon/ergo-1.0"
+name = "Ergo TEE"
+description = "Reasoning model for deliberate analysis, multi-step problem solving, and tool use"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+temperature = true
+
+[cost.text.input]
+price = 0.85
+cache = { read = 0.085 }
+
+[cost.text.output]
+price = 2.65

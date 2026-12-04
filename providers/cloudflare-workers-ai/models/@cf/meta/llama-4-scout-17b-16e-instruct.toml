@@ -1,22 +1,22 @@
+# Cache: none. The model page lists no cached-input price (prefix caching is enabled per model:
+# https://developers.cloudflare.com/workers-ai/features/prompt-caching/), and live repeats read 0 cached tokens.
+# Mid-conversation: Live 2026-10-19 (/ai/v1/chat/completions, x-session-affinity, ~7k-token prefix): a late system message is accepted, adds a role header (+19 tokens) and is honored.
+# No prefix cache on this model, so effort and tool changes keep nothing.
+schema = 2
+base_model = "meta/llama-4-scout-17b-instruct"
 name = "Llama 4 Scout 17B 16E Instruct"
-family = "llama"
-release_date = "2025-04-16"
-last_updated = "2025-04-16"
-attachment = true
-reasoning = false
-temperature = true
-tool_call = true
-structured_output = false
-open_weights = true
 
-[cost]
-input = 0.27
-output = 0.85
+[capabilities]
+tools = { supported = true }
+cache = false
+structured_output = false
+system_updates = true
 
 [limit]
 context = 131_000
-output = 16_384
 
-[modalities]
-input = ["text", "image"]
-output = ["text"]
+[cost.text.input]
+price = 0.27
+
+[cost.text.output]
+price = 0.85

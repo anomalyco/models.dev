@@ -1,3 +1,6 @@
-[extends]
-from = "google/gemini-2.5-pro"
-omit = ["cost"]
+schema = 2
+base_model = "google/gemini-2.5-pro"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true

@@ -1,0 +1,33 @@
+# Toggle: chat_template_kwargs.thinking = true|false
+# Prices: https://api.engy.ai/v1/models (2026-09-03, raised 30% from 08-28; unchanged 2026-12-03).
+# Limits: engy's context is max_input + max_output. The public https://api.engy.ai/v1/models and
+# https://engy.ai/pricing?model=kimi-k3 list context_length 1,048,576 (2026-12-03), down from 1,113,088, so the old
+# authed split (1,047,552 input + 65,536 output, 2026-10-02; 983,040 input on 2026-08-30) no longer adds up. The
+# authed https://engy.ai/api/v1/models could not be re-read (no key), so limit.input is left out; output keeps the
+# last authed max_output, 65,536, and the context is the lab's 1,048,576.
+# Live probe 2026-08-30, n=40/level at 16k: reasoning_effort inert, every pair p>=0.61 (MWU);
+# thinking=false suppresses reasoning 40/40. temperature honoured (0 vs 1.5, 12 prompts x 3
+# replicates, 12/12, paired p=0.0005, 2026-08-31); the lab's false is Moonshot's own API.
+# Mid-conversation: engy serves this model on POST /v1/chat/completions; reasoning and tools are per-request fields with no per-turn effort or tool-change mechanism (effort_updates = false, tools.updates = false). https://engy.ai/pricing
+# Input MIME types: the lab's image list; engy's catalog reports image input without formats (https://api.engy.ai/v1/models).
+schema = 2
+base_model = "moonshotai/kimi-k3"
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, toggle = true }
+structured_output = true
+temperature = true
+
+[limit]
+output = 65_536
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.4
+cache = { read = 0.165 }
+
+[cost.text.output]
+price = 8.25

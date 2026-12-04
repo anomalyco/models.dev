@@ -1,3 +1,5 @@
-[extends]
-from = "perplexity/sonar-reasoning-pro"
-omit = ["cost"]
+schema = 2
+base_model = "perplexity/sonar-reasoning-pro"
+
+[capabilities]
+reasoning = { supported = true }

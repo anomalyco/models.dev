@@ -1,21 +1,19 @@
-name = "NVIDIA: Nemotron 3 Super"
-release_date = "2026-03-11"
-last_updated = "2026-04-11"
-attachment = false
-reasoning = true
-temperature = true
-tool_call = true
-open_weights = true
+# Mid-conversation (Kilo Chat Completions; https://kilo.ai/docs/gateway/api-reference): effort_updates = false and tools.updates = false:
+# system messages take string content only, with no per-turn effort or tool addition/removal mechanism.
+# system_updates unset: Kilo routes each request to Vercel AI Gateway, OpenRouter or a direct upstream and doesn't document where a mid-conversation system message ends up.
+schema = 2
+base_model = "nvidia/nemotron-3-super-120b-a12b"
 
-[cost]
-input = 0.1
-output = 0.5
-cache_read = 0.1
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "medium"] }
+structured_output = true
 
 [limit]
-context = 262144
-output = 262144
+output = 16_384
 
-[modalities]
-input = ["text"]
-output = ["text"]
+[cost.text.input]
+price = 0.06
+
+[cost.text.output]
+price = 0.32

@@ -1,24 +1,82 @@
+# Alias for the current Gemini Flash-Lite release (gemini-3.5-flash-lite).
+# Target: generateContent on gemini-flash-lite-latest returns modelVersion "gemini-3.5-flash-lite" (checked 2026-11-24).
+# Keep capabilities and cost in sync with gemini-3.5-flash-lite (https://ai.google.dev/gemini-api/docs/pricing#gemini-3.5-flash-lite).
+# Flex/Priority: the pricing page doesn't list the alias itself, so tiers and rates follow the model it serves.
+#   Google lists 3.5 Flash-Lite for both (https://ai.google.dev/gemini-api/docs/flex-inference#supported-models,
+#   https://ai.google.dev/gemini-api/docs/priority-inference#supported-models). Interactions on gemini-flash-lite-latest with
+#   service_tier "flex" and "priority" answered as gemini-3.5-flash-lite with that service_tier echoed back (live 2026-11-24).
+# Priority cache reads are $0.05 and Flex cache reads $0.02 (vs $0.03 Standard),
+# so those multipliers scale cache.read by 5/3 and 2/3. Cache storage is not scaled.
+# Audio input: the pricing page lists one rate for "text / image / video / audio" ($0.30, cache $0.03).
+# Grounding with Google Search: $14 per 1,000 search queries (each query the model runs is billed).
+# v2 capabilities and prices:
+# - https://ai.google.dev/gemini-api/docs/image-understanding (and /audio, /video-understanding)
+# - https://generativelanguage.googleapis.com/v1beta/models (topP/topK per model)
+# Mid-conversation updates: https://ai.google.dev/api/caching#Content (role is "user" or "model");
+# systemInstruction, thinking config and tools are request-level in generateContent and Interactions.
+# APIs: generateContent, the OpenAI-compatible Chat Completions endpoint (https://ai.google.dev/gemini-api/docs/openai) and Interactions (https://ai.google.dev/gemini-api/docs/interactions-overview); Chat Completions and Interactions confirmed live 2026-10-22.
+# tools.strict/choice: functionCallingConfig modes AUTO, ANY, NONE and VALIDATED (constrained decoding of function calls, which strict tools map to); ANY with one allowedFunctionNames entry forces that tool: https://ai.google.dev/api/caching#FunctionCallingConfig, https://ai.google.dev/gemini-api/docs/function-calling#function_calling_modes (Interactions tool_choice has the same modes). Chat Completions accepted tool_choice required/named and strict tools live on Gemini 3.8 Flash 2026-10-24.
+# recommended_api: Google recommends Interactions for all new projects (https://ai.google.dev/gemini-api/docs/interactions-overview); Interactions answered this model live 2026-11-18.
+# Batch: gemini-flash-lite-latest lists batchGenerateContent in https://generativelanguage.googleapis.com/v1beta/models (checked 2026-12-01); the pricing page doesn't list the alias, so the rate follows the Batch tab of the model it serves (https://ai.google.dev/gemini-api/docs/pricing#gemini-3.5-flash-lite, accessed 2026-12-01): input, output and cache reads (text and audio) are halved; cache storage and Grounding with Google Search keep their price.
+schema = 2
+recommended_api = "interactions"
 name = "Gemini Flash-Lite Latest"
+description = "Fast Gemini model balancing multimodal reasoning, tool use, and cost"
 family = "gemini-flash-lite"
-release_date = "2025-09-25"
-last_updated = "2025-09-25"
-attachment = true
-reasoning = true
-temperature = true
-knowledge = "2025-01"
-tool_call = true
-structured_output = true
 open_weights = false
+knowledge = "2026-03"
+release_date = "2026-07-21"
 
-[cost]
-input = 0.10
-output = 0.40
-cache_read = 0.025
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "video/mp4", "video/mpeg", "video/mov", "video/avi", "video/x-flv", "video/mpg", "video/webm", "video/wmv", "video/3gpp", "audio/wav", "audio/mp3", "audio/aiff", "audio/aac", "audio/ogg", "audio/flac", "audio/mpeg", "audio/m4a", "audio/l16", "audio/opus", "audio/alaw", "audio/mulaw", "audio/webm", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, default = { type = "effort", value = "minimal" }, effort = ["minimal", "low", "medium", "high"] }
+structured_output = true
+temperature = true
+top_p = true
+top_k = true
+cache = { implicit = true, explicit = true }
+service_tier = ["flex", "priority"]
+batch = true
 
 [limit]
 context = 1_048_576
 output = 65_536
 
-[modalities]
-input = ["text", "image", "audio", "video", "pdf"]
-output = ["text"]
+[api.generate-content]
+
+[api.chat-completions]
+base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
+sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/providers/openai-compatible" }
+
+[api.interactions]
+sdk = { opencodeai = "@opencode/ai/providers/google/interactions" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.03, storage = 1 }
+
+[cost.text.output]
+price = 2.5
+
+[cost.audio.input]
+price = 0.3
+cache = { read = 0.03, storage = 1 }
+
+[cost.web_search]
+price = 14
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = { text = { input = { price = 1.8, cache = { read = 1.6666666666666667 } }, output = 1.8 }, audio = { input = { price = 1.8, cache = { read = 1.6666666666666667 } } } }
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "flex" } }
+factor = { text = { input = { price = 0.5, cache = { read = 0.6666666666666666 } }, output = 0.5 }, audio = { input = { price = 0.5, cache = { read = 0.6666666666666666 } } } }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = { price = 0.5, cache = { read = 0.5 } }, output = 0.5 }, audio = { input = { price = 0.5, cache = { read = 0.5 } } } }

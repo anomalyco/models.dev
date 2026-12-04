@@ -1,3 +1,0 @@
-[extends]
-from = "google/gemini-flash-lite-latest"
-omit = ["structured_output"]

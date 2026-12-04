@@ -1,3 +1,5 @@
-[extends]
-from = "openai/gpt-4.1-mini"
-omit = ["cost"]
+schema = 2
+base_model = "openai/gpt-4.1-mini"
+
+[capabilities]
+structured_output = true

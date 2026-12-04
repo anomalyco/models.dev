@@ -1,0 +1,32 @@
+# Deep Infra catalog (accessed 2026-12-02): https://api.deepinfra.com/models/list (type "decision") and
+#   https://api.deepinfra.com/models/nace-ai/drex-max
+# Decision API: POST https://api.deepinfra.com/v1/decisions with System One's {model, state, questions} body (the
+#   model page's curl example). The request schema has only model, state and questions: no sampling fields and no
+#   documented image field, so input is text only here.
+# Price: $0.12 per 1M input tokens list, with an open-ended 50% discount (pricing.discount = 0.5,
+#   discount_ends_at null), so the discounted $0.06 is recorded. Output tokens are not billed.
+# Cache read: rate_per_input_token_cached = 1 (same as input); marked as implicit caching, as the Deep Infra sync does for a
+#   billed cache rate.
+schema = 2
+v2_only = true
+base_model = "nace-ai/drex-max"
+
+[modalities]
+input = ["text"]
+output = ["decision"]
+
+[capabilities]
+structured_output = true
+cache = { implicit = true }
+
+[api.systemone]
+base_url = "https://api.deepinfra.com/v1"
+path = "/decisions"
+sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/typesafe-ai/decisions" }
+
+[cost.text.input]
+price = 0.06
+cache = { read = 0.06 }
+
+[cost.text.output]
+price = 0

@@ -1,25 +1,29 @@
-name = "MiniMax-M2.5"
-family = "minimax"
-release_date = "2026-02-12"
-last_updated = "2026-02-12"
-attachment = false
-reasoning = true
-temperature = true
-tool_call = true
-open_weights = true
+# Lab identity: https://huggingface.co/MiniMaxAI/MiniMax-M2.5
+# max_tokens_field: the router's Chat Completion API documents max_tokens and not max_completion_tokens (https://huggingface.co/docs/inference-providers/tasks/chat-completion, accessed 2026-10-24)
+# Price and context: synced from https://router.huggingface.co/v1/models (cheapest live provider's price, largest live context).
+# Output: capped at the served context (the lab's output is larger).
+schema = 2
+base_model = "minimax/MiniMax-M2.5"
+description = "MiniMax model for chat, coding, office work, and agentic tasks"
 
-[interleaved]
-field = "reasoning_content"
-
-[cost]
-input = 0.30
-output = 1.20
-cache_read = 0.03
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+cache = { implicit = true }
 
 [limit]
-context = 204_800
-output = 131_072
+context = 65_536
+output = 65_536
 
-[modalities]
-input = ["text"]
-output = ["text"]
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.06 }
+
+[cost.text.output]
+price = 1.2

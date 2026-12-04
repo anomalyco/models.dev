@@ -1,23 +1,35 @@
-name = "MiniMax M3"
-family = "minimax-m3"
-release_date = "2026-05-31"
-last_updated = "2026-05-31"
-attachment = true
-reasoning = true
-temperature = true
-tool_call = true
-structured_output = false
-open_weights = true
+# Toggle: reasoning.enabled = true|false
+# https://openrouter.ai/docs/guides/best-practices/reasoning-tokens
+# Mid-conversation (Chat Completions, probed 2026-10-19): system_updates = false: hoisted on CoreWeave, Together (live)
+# effort_updates = false: no per-turn effort control
+# tools.updates = false: Chat Completions rejects tool_addition/tool_removal for non-Claude-4.8+ models (live 400)
+schema = 2
+base_model = "minimax/MiniMax-M3"
 
-[cost]
-input = 0.3
-output = 1.2
-cache_read = 0.06
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, toggle = true }
+structured_output = true
+batch = true
 
 [limit]
-context = 524_288
 output = 512_000
 
-[modalities]
-input = ["text", "image", "video"]
-output = ["text"]
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.06 }
+
+[cost.text.output]
+price = 1.2
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = 0.746667, output = 0.733333 } }

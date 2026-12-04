@@ -1,6 +1,8 @@
 import { z } from "zod";
 
-import type { ExistingModel, SyncProvider, SyncedModel } from "../index.js";
+import { describeModel } from "../../describe.js";
+import type { ExistingModel, SyncProvider, SyncedFullModel, SyncedModel } from "../index.js";
+import { factorBaseModel } from "./openrouter.js";
 
 const API_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models";
 
@@ -27,13 +29,55 @@ const GoogleResponse = z.object({
 
 type GoogleModel = z.infer<typeof GoogleModel>;
 
+// The generic Models API reports different token limits for these endpoints
+// than Google's model-specific cards. Keep the documented limits
+// through regeneration instead of reintroducing stale provider overrides.
+// https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-image
+// https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-lite-image
+// https://ai.google.dev/gemini-api/docs/models/gemini-2.5-computer-use-preview-10-2025
+// https://ai.google.dev/gemini-api/docs/models/gemini-3-pro-image
+// https://ai.google.dev/gemini-api/docs/models/gemini-nano-banana-2.1
+// https://ai.google.dev/gemini-api/docs/models/gemini-2.5-flash-image
+// https://ai.google.dev/gemini-api/docs/models/lyria-3.5
+// https://ai.google.dev/gemini-api/docs/models/lyria-3-clip-preview
+// https://ai.google.dev/gemini-api/docs/models/lyria-3-pro-preview
+const DOCUMENTED_LIMIT_OVERRIDES: Record<string, Partial<Pick<SyncedFullModel["limit"], "context" | "output">>> = {
+  "gemini-2.5-computer-use-preview-10-2025": { context: 128_000, output: 64_000 },
+  "gemini-2.5-flash-image": { context: 65_536 },
+  "gemini-3-pro-image": { context: 65_536, output: 32_768 },
+  "gemini-3.1-flash-image": { context: 131_072, output: 32_768 },
+  "gemini-3.1-flash-lite-image": { context: 65_536, output: 4_096 },
+  "gemini-nano-banana-2.1": { context: 131_072, output: 32_768 },
+  "lyria-3-clip-preview": { context: 131_072 },
+  "lyria-3-pro-preview": { context: 131_072 },
+  "lyria-3.5": { context: 131_072 },
+};
+
+const TrackedModelPrefixes = [
+  "deep-research-",
+  "gemini-",
+  "gemma-",
+  "imagen-",
+  "lyria-",
+  "nano-banana-",
+  "veo-",
+];
+
+export function shouldTrackGoogleModel(id: string) {
+  return TrackedModelPrefixes.some((prefix) => id.startsWith(prefix));
+}
+
 export const google = {
   id: "google",
   name: "Google",
   modelsDir: "providers/google/models",
   skipCreates: true,
+  // /v1beta/models has no lifecycle fields and can retain shut-down,
+  // superseded, moving-alias, and EAP model IDs.
+  trackMissingModels: false,
   sourceID(model) {
-    return model.name.replace(/^models\//, "");
+    const id = model.name.replace(/^models\//, "");
+    return shouldTrackGoogleModel(id) ? id : undefined;
   },
   skippedNotice(ids) {
     if (ids.length === 0) return [];
@@ -81,13 +125,14 @@ export const google = {
 
     return {
       id,
-      model: buildModel(model, existing),
+      model: buildGoogleModel(model, existing),
     };
   },
 } satisfies SyncProvider<GoogleModel>;
 
-function buildModel(model: GoogleModel, existing: ExistingModel): SyncedModel {
+export function buildGoogleModel(model: GoogleModel, existing: ExistingModel): SyncedModel {
   const name = existing.name;
+  const description = existing.description;
   const releaseDate = existing.release_date;
   const lastUpdated = existing.last_updated;
   const attachment = existing.attachment;
@@ -111,8 +156,26 @@ function buildModel(model: GoogleModel, existing: ExistingModel): SyncedModel {
     throw new Error(`Google model ${model.name} has incomplete local TOML metadata required for sync`);
   }
 
-  return {
+  const syncedLimit = {
+    input: limit.input,
+    context: model.inputTokenLimit,
+    output: model.outputTokenLimit,
+    ...DOCUMENTED_LIMIT_OVERRIDES[model.name.replace(/^models\//, "")],
+  };
+
+  const synced: SyncedFullModel = {
     name: model.displayName ?? name,
+    description: description ?? model.description ?? describeModel({
+      id: model.name.replace(/^models\//, ""),
+      name: model.displayName ?? name,
+      family: existing.family,
+      reasoning: model.thinking ?? reasoning,
+      tool_call: toolCall,
+      structured_output: existing.structured_output,
+      open_weights: openWeights,
+      limit: syncedLimit,
+      modalities,
+    }),
     family: existing.family,
     release_date: releaseDate,
     last_updated: lastUpdated,
@@ -121,6 +184,7 @@ function buildModel(model: GoogleModel, existing: ExistingModel): SyncedModel {
     temperature: model.temperature !== undefined || model.maxTemperature !== undefined
       ? true
       : existing.temperature,
+    reasoning_options: existing.reasoning_options,
     tool_call: toolCall,
     structured_output: existing.structured_output,
     knowledge: existing.knowledge,
@@ -128,11 +192,11 @@ function buildModel(model: GoogleModel, existing: ExistingModel): SyncedModel {
     status: existing.status,
     interleaved: existing.interleaved,
     cost: existing.cost,
-    limit: {
-      input: limit.input,
-      context: model.inputTokenLimit,
-      output: model.outputTokenLimit,
-    },
+    limit: syncedLimit,
     modalities,
   };
+
+  return existing.base_model === undefined
+    ? synced
+    : factorBaseModel(existing.base_model, synced, synced.limit, existing.base_model_omit);
 }

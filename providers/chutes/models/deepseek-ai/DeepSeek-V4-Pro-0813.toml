@@ -1,0 +1,28 @@
+# Chutes catalog (accessed 2026-11-30): https://llm.chutes.ai/v1/models, id deepseek-ai/DeepSeek-V4-Pro-0813:
+#   USD per 1M tokens input 0.85 / cached input 0.15 / output 2.65, context_length 1000000, max_output_length 393216,
+#   input_modalities text, features json_mode, structured_outputs, tools, reasoning.
+# Toggle: chat_template_kwargs.thinking = true|false
+# Effort: chat_template_kwargs.reasoning_effort = low|high|max
+#   The weights ship no Jinja template; their encoder
+#   (https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro-0813/blob/main/encoding/encoding_dsv4.py) takes thinking_mode
+#   chat|thinking and reasoning_effort low|high|max (low is the default). SGLang's DeepSeek-V4 encoder reads the thinking
+#   switch from chat_template_kwargs and moves chat_template_kwargs.reasoning_effort onto the request's effort
+#   (https://github.com/sgl-project/sglang/blob/main/python/sglang/srt/entrypoints/openai/serving_chat.py). The toggle
+#   matches this host's live-verified deepseek-ai/DeepSeek-V4-Flash-0731-TEE (same V4 encoder); effort is derived from
+#   the encoder, not live-probed on Chutes (no key here).
+schema = 2
+base_model = "deepseek/deepseek-v4-pro-0813"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+
+[limit]
+output = 393_216
+
+[cost.text.input]
+price = 0.85
+cache = { read = 0.15 }
+
+[cost.text.output]
+price = 2.65

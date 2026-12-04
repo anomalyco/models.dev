@@ -1,23 +1,31 @@
-name = "Google: Gemini 2.5 Pro"
-release_date = "2025-03-20"
-last_updated = "2026-03-15"
-attachment = true
-reasoning = true
-temperature = true
-tool_call = true
-open_weights = false
-
-[cost]
-input = 1.25
-output = 10
-reasoning = 10
-cache_read = 0.125
-cache_write = 0.375
-
-[limit]
-context = 1048576
-output = 65536
+# Mid-conversation (Kilo Chat Completions; https://kilo.ai/docs/gateway/api-reference): effort_updates = false and tools.updates = false:
+# system messages take string content only, with no per-turn effort or tool addition/removal mechanism.
+# system_updates unset: Kilo routes each request to Vercel AI Gateway, OpenRouter or a direct upstream and doesn't document where a mid-conversation system message ends up.
+# Deprecated: Kilo's catalog names it "Google: Gemini 2.5 Pro (retires Oct 20)" (GET https://api.kilo.ai/api/gateway/models, 2026-10-20)
+schema = 2
+base_model = "google/gemini-2.5-pro"
+description = "Advanced Gemini model for complex reasoning, coding, and multimodal analysis"
+status = "deprecated"
 
 [modalities]
-input = ["audio", "image", "pdf", "text", "video"]
+input = ["text", "image", "application/pdf"]
 output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+structured_output = true
+
+[limit]
+output = 65_535
+
+[cost.text.input]
+price = 1.25
+cache = { read = 0.125 }
+
+[cost.text.output]
+price = 10
+reasoning = 0
+
+[cost.web_search]
+price = 35

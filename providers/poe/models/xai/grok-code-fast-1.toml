@@ -1,22 +1,19 @@
-name = "Grok Code Fast 1"
-family = "grok"
-release_date = "2025-08-22"
-last_updated = "2025-08-22"
-attachment = true
-reasoning = true
-temperature = false
-open_weights = false
-tool_call = true
+# Status: https://poe.com/Grok-Code-Fast-1 is titled "Grok-Code-Fast-1_DEPRECATED" (2026-11-30).
+schema = 2
+base_model = "xai/grok-code-fast-1"
+family = "grok-code"
+status = "deprecated"
 
-[cost]
-input = 0.2
-output = 1.5
-cache_read = 0.02
+[capabilities]
+reasoning = { supported = true }
+temperature = false
 
 [limit]
-context = 256_000
 output = 128_000
 
-[modalities]
-input = ["text"]
-output = ["text"]
+[cost.text.input]
+price = 0.2
+cache = { read = 0.02 }
+
+[cost.text.output]
+price = 1.5

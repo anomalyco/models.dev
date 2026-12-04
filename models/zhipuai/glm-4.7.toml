@@ -1,0 +1,39 @@
+# Context 202,752: Z.AI documents "200K" (https://docs.z.ai/guides/llm/glm-4.7); max_position_embeddings 202,752 in https://huggingface.co/zai-org/GLM-4.7/blob/main/config.json; Z.AI's own endpoint reports context_length 202,752 (https://openrouter.ai/api/v1/models/z-ai/glm-4.7/endpoints) (accessed 2026-12-01).
+schema = 2
+name = "GLM-4.7"
+description = "Mature GLM model for dependable coding, reasoning, and structured agent tasks"
+family = "glm"
+open_weights = true
+knowledge = "2025-04"
+release_date = "2025-12-22"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 202_752
+output = 131_072
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/zai-org/GLM-4.7"
+
+[[benchmarks]]
+name = "SWE-Bench Verified"
+score = 73.8
+metric = "resolved"
+source = "https://huggingface.co/zai-org/GLM-4.7"
+
+[[benchmarks]]
+name = "Terminal Bench 2.0"
+score = 33.4
+metric = "score"
+source = "https://huggingface.co/zai-org/GLM-4.7"

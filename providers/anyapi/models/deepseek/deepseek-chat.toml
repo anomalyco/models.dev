@@ -1,3 +1,2 @@
-[extends]
-from = "deepseek/deepseek-chat"
-omit = ["cost"]
+schema = 2
+base_model = "deepseek/deepseek-chat"

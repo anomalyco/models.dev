@@ -1,12 +1,18 @@
-[extends]
-from = "zai/glm-5"
-omit = ["cost.cache_write"]
+schema = 2
+base_model = "zhipuai/glm-5"
 
-[cost]
-input = 0.60
-output = 1.92
-cache_read = 0.12
+[capabilities]
+reasoning = { supported = true }
 
 [limit]
 context = 202_752
-output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.6
+cache = { read = 0.12 }
+
+[cost.text.output]
+price = 1.92

@@ -1,0 +1,73 @@
+# Status: deprecated 2026-12-01; from 2026-12-15 requests route to gemini-4-carbon at Carbon rates (same $4/$20):
+#   https://ai.google.dev/gemini-api/docs/deprecations#gemini-4-models (accessed 2026-12-03)
+# Sources:
+# - https://ai.google.dev/gemini-api/docs/pricing#gemini-4-argon
+# - https://ai.google.dev/gemini-api/docs/models/gemini-4-argon
+# Standard pricing: the regular rates, in effect since 2026-12-01 when the
+# introductory 50% discount ended, are $4.00 input, $20.00 output and $0.20
+# cache read (pricing page accessed 2026-12-01). Only implicit caching is supported (explicit caching is not).
+# v2 capabilities and prices:
+# - https://ai.google.dev/gemini-api/docs/generate-content/caching
+# - https://ai.google.dev/gemini-api/docs/flex-inference
+# - https://ai.google.dev/gemini-api/docs/priority-inference
+# - https://ai.google.dev/gemini-api/docs/thinking
+# Flex is 0.5x and Priority 1.8x Standard (Flex $2.00/$10.00/$0.10, Priority $7.20/$36.00/$0.36 per the pricing page, accessed 2026-12-01).
+# Mid-conversation updates: https://ai.google.dev/api/caching#Content (role is "user" or "model");
+# systemInstruction, thinking config and tools are request-level in generateContent and Interactions.
+# Grounding with Google Search: $14 per 1,000 search queries (each query the model runs is billed). Price: https://ai.google.dev/gemini-api/docs/pricing#gemini-4-argon; support ("Search grounding: Supported"): https://ai.google.dev/gemini-api/docs/models/gemini-4-argon
+# Token-only multipliers (object factor, so cost.web_search is unscaled): Grounding keeps its price under Priority, Flex and Batch (https://ai.google.dev/gemini-api/docs/pricing).
+# APIs: generateContent, the OpenAI-compatible Chat Completions endpoint (https://ai.google.dev/gemini-api/docs/openai) and Interactions (https://ai.google.dev/gemini-api/docs/interactions-overview); Chat Completions and Interactions confirmed live 2026-10-22.
+# tools.strict/choice: functionCallingConfig modes AUTO, ANY, NONE and VALIDATED (constrained decoding of function calls, which strict tools map to); ANY with one allowedFunctionNames entry forces that tool: https://ai.google.dev/api/caching#FunctionCallingConfig, https://ai.google.dev/gemini-api/docs/function-calling#function_calling_modes (Interactions tool_choice has the same modes). Chat Completions accepted tool_choice required/named and strict tools live on Gemini 3.8 Flash 2026-10-24.
+# recommended_api: Google recommends Interactions for all new projects and lists this model as supported: https://ai.google.dev/gemini-api/docs/interactions-overview#supported-models-agents
+# Batch: https://ai.google.dev/gemini-api/docs/pricing#gemini-4-argon (Batch tab), https://ai.google.dev/gemini-api/docs/models/gemini-4-argon (Batch API: Supported), accessed 2026-12-01: input, output and cache reads (text and audio) are halved ($2.00/$10.00/$0.10); Grounding with Google Search keeps its price.
+schema = 2
+base_model = "google/gemini-4-argon"
+status = "deprecated"
+recommended_api = "interactions"
+
+[capabilities]
+tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["low", "medium", "high"] }
+structured_output = true
+temperature = true
+cache = { implicit = { min_tokens = 4_096 } }
+service_tier = ["flex", "priority"]
+batch = true
+
+[limit]
+output = 32_768
+
+[api.generate-content]
+
+[api.chat-completions]
+base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
+sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/providers/openai-compatible" }
+
+[api.interactions]
+sdk = { opencodeai = "@opencode/ai/providers/google/interactions" }
+
+[cost.text.input]
+price = 4
+cache = { read = 0.2 }
+
+[cost.text.output]
+price = 20
+
+[cost.audio.input]
+price = 4
+cache = { read = 0.2 }
+
+[cost.web_search]
+price = 14
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = { text = 1.8, audio = 1.8 }
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "flex" } }
+factor = { text = 0.5, audio = 0.5 }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5, audio = 0.5 }

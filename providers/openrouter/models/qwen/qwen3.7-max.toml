@@ -1,24 +1,29 @@
-name = "Qwen3.7 Max"
-family = "qwen"
-release_date = "2026-05-21"
-last_updated = "2026-05-21"
-attachment = false
-reasoning = true
-temperature = true
-tool_call = true
+# Toggle: reasoning.enabled = true|false
+# https://openrouter.ai/docs/guides/best-practices/reasoning-tokens
+# Mid-conversation (Chat Completions, probed 2026-10-19): system_updates = true: forwarded in place (live: cache prefix kept on Alibaba)
+# effort_updates = false: there's no in-history effort message (configuration_update is rejected with a 400); toggling reasoning.enabled on the next request wouldn't count anyway (it also dropped the cache here, live 2026-10-23).
+# tools.updates = false: Chat Completions rejects tool_addition/tool_removal for non-Claude-4.8+ models (live 400)
+# Per API: system_updates on [api.chat-completions] only, where it was tested. Responses and Messages are untested for this model.
+schema = 2
+base_model = "alibaba/qwen3.7-max"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, toggle = true }
 structured_output = true
-open_weights = false
 
-[cost]
-input = 1.25
-output = 3.75
-cache_read = 0.25
-cache_write = 1.5625
+[api.chat-completions]
+capabilities = { system_updates = true }
 
-[limit]
-context = 1_000_000
-output = 65_536
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
-[modalities]
-input = ["text"]
-output = ["text"]
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1.475
+cache = { read = 0.295, write = 1.84375 }
+
+[cost.text.output]
+price = 4.425

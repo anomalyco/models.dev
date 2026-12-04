@@ -1,0 +1,28 @@
+schema = 2
+name = "Qwen: Qwen 4 35B A3B"
+description = "Qwen 4 35B A3B is the first open-weight model in the Qwen 4 family: a natively multimodal mixture-of-experts model with 35 billion total and about 3 billion active parameters. It takes text, image, and video input with a 1M-token context window, and is built for agentic coding, professional knowledge work, long-document analysis, and high-volume serving."
+family = "qwen"
+open_weights = false
+release_date = "2026-12-03"
+
+[modalities]
+input = ["text", "image", "video"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+structured_output = true
+temperature = true
+
+[limit]
+context = 1_000_000
+output = 262_144
+
+[cost.text.input]
+price = 0.06
+cache = { read = 0.003, write = 0.075 }
+
+[cost.text.output]
+price = 0.36
+reasoning = 0

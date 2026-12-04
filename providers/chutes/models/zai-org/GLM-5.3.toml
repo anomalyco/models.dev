@@ -1,0 +1,19 @@
+schema = 2
+base_model = "zhipuai/glm-5.3"
+name = "GLM 5.3"
+description = "Flagship GLM model for hybrid reasoning, coding, and agentic engineering"
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 1.225
+cache = { read = 0.245 }
+
+[cost.text.output]
+price = 3.85

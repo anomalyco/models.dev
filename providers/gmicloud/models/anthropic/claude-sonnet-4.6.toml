@@ -1,16 +1,20 @@
-[extends]
-from = "anthropic/claude-sonnet-4-6"
-omit = ["cost.cache_write"]
+# Image input: GMI's model page shows an image_url Chat Completions example; PDF input isn't documented. https://docs.gmicloud.ai/model-quickstarts/text/anthropic-claude-sonnet-4-6 (2026-10-21)
+schema = 2
+base_model = "anthropic/claude-sonnet-4-6"
 
-[cost]
-input = 3.00
-output = 15.00
-cache_read = 0.30
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, budget = { min = 1_024, max = 63_999 } }
 
 [limit]
 context = 409_600
-output = 64_000
 
-[modalities]
-input = ["text"]
-output = ["text"]
+[cost.text.input]
+price = 3
+cache = { read = 0.3 }
+
+[cost.text.output]
+price = 15

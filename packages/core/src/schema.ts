@@ -1,8 +1,9 @@
 import { z } from "zod";
 
 import { ModelFamily } from "./family";
+import { MODEL_TYPES } from "./filter";
 
-type JsonValue =
+export type JsonValue =
   | string
   | number
   | boolean
@@ -10,7 +11,7 @@ type JsonValue =
   | { [key: string]: JsonValue }
   | JsonValue[];
 
-const JsonValue: z.ZodType<JsonValue> = z.lazy(() =>
+export const JsonValue: z.ZodType<JsonValue> = z.lazy(() =>
   z.union([
     z.string(),
     z.number(),
@@ -21,31 +22,53 @@ const JsonValue: z.ZodType<JsonValue> = z.lazy(() =>
   ]),
 );
 
-const ReasoningOption = z.discriminatedUnion("type", [
-  z
-    .object({
-      type: z.literal("effort"),
-      values: z.array(z.enum(["none", "low", "medium", "high", "xhigh", "max"])),
-    })
-    .strict(),
-  z
-    .object({
-      type: z.literal("budget_tokens"),
-      min: z.number().min(0, "Minimum reasoning budget cannot be negative").optional(),
-      max: z.number().min(0, "Maximum reasoning budget cannot be negative").optional(),
-    })
-    .strict(),
-]).refine(
-  (data) =>
-    data.type !== "budget_tokens" ||
-    data.min === undefined ||
-    data.max === undefined ||
-    data.min <= data.max,
-  {
-    message: "Minimum reasoning budget cannot exceed maximum reasoning budget",
-    path: ["min"],
-  },
+const ReasoningEffortValue = z.preprocess(
+  (value) => (value === "null" ? null : value),
+  z.union([
+    z.null(),
+    z.enum(["none", "minimal", "low", "medium", "high", "xhigh", "max", "default"]),
+  ]),
 );
+
+export const ReasoningOption = z
+  .discriminatedUnion("type", [
+    z
+      .object({
+        type: z.literal("toggle"),
+      })
+      .strict(),
+    z
+      .object({
+        type: z.literal("effort"),
+        values: z.array(ReasoningEffortValue),
+      })
+      .strict(),
+    z
+      .object({
+        type: z.literal("budget_tokens"),
+        min: z
+          .number()
+          .min(-1, "Minimum reasoning budget cannot be less than -1")
+          .optional(),
+        max: z
+          .number()
+          .min(0, "Maximum reasoning budget cannot be negative")
+          .optional(),
+      })
+      .strict(),
+  ])
+  .refine(
+    (data) =>
+      data.type !== "budget_tokens" ||
+      data.min === undefined ||
+      data.max === undefined ||
+      data.min <= data.max,
+    {
+      message:
+        "Minimum reasoning budget cannot exceed maximum reasoning budget",
+      path: ["min"],
+    },
+  );
 
 const Cost = z.object({
   input: z.number().min(0, "Input price cannot be negative"),
@@ -67,7 +90,7 @@ const Cost = z.object({
     .number()
     .min(0, "Audio output price cannot be negative")
     .optional(),
-});
+}).strict();
 
 const CostTier = Cost.extend({
   tier: z
@@ -81,16 +104,154 @@ const CostTier = Cost.extend({
 const AuthoredCost = Cost.extend({
   context_over_200k: z.never().optional(),
   tiers: z.array(CostTier).optional(),
-});
+}).strict();
 
 const OutputCost = Cost.extend({
   context_over_200k: Cost.optional(),
   tiers: z.array(CostTier).optional(),
+}).strict();
+
+export const DateString = z
+  .string()
+  .regex(/^\d{4}-\d{2}(-\d{2})?$/, {
+    message: "Must be in YYYY-MM or YYYY-MM-DD format",
+  })
+  .refine(
+    (value) => {
+      const [year, month, day] = value.split("-").map(Number);
+      if (month === undefined || month < 1 || month > 12) return false;
+      if (day === undefined) return true;
+
+      const leapYear =
+        year !== undefined &&
+        year % 4 === 0 &&
+        (year % 100 !== 0 || year % 400 === 0);
+      const daysInMonth = [
+        31,
+        leapYear ? 29 : 28,
+        31,
+        30,
+        31,
+        30,
+        31,
+        31,
+        30,
+        31,
+        30,
+        31,
+      ];
+      return day >= 1 && day <= daysInMonth[month - 1]!;
+    },
+    {
+      message: "Must be a valid calendar date",
+    },
+  );
+
+const Modality = z.enum(["text", "audio", "image", "video", "pdf"]);
+
+export const ModelType = z.enum(MODEL_TYPES);
+
+const Modalities = z
+  .object({
+    input: z.array(Modality),
+    output: z.array(Modality),
+  })
+  .strict();
+
+const LimitBase = z
+  .object({
+    context: z.number().min(0, "Context window must be positive"),
+    input: z.number().min(0, "Input tokens must be positive").optional(),
+  })
+  .strict();
+
+const ModelLimit = LimitBase.extend({
+  output: z.number().min(0, "Output tokens must be positive").optional(),
+}).strict();
+
+const ProviderModelLimit = LimitBase.extend({
+  output: z.number().min(0, "Output tokens must be positive"),
+}).strict();
+
+const UrlString = z.string().url("Must be a valid URL");
+
+export const ModelLink = z
+  .object({
+    label: z.string().min(1, "Link label cannot be empty").optional(),
+    url: UrlString,
+    type: z
+      .enum([
+        "announcement",
+        "blog",
+        "docs",
+        "license",
+        "model_card",
+        "paper",
+        "weights",
+        "other",
+      ])
+      .optional(),
+  })
+  .strict();
+
+export const ModelWeights = z
+  .object({
+    label: z.string().min(1, "Weights label cannot be empty").optional(),
+    url: UrlString,
+    format: z.string().min(1, "Weights format cannot be empty").optional(),
+    quantization: z
+      .string()
+      .min(1, "Weights quantization cannot be empty")
+      .optional(),
+  })
+  .strict();
+
+export const BenchmarkResult = z
+  .object({
+    name: z.string().min(1, "Benchmark name cannot be empty"),
+    score: z.union([z.number(), z.string().min(1)]),
+    metric: z.string().min(1, "Benchmark metric cannot be empty").optional(),
+    harness: z.string().min(1, "Benchmark harness cannot be empty").optional(),
+    variant: z.string().min(1, "Benchmark variant cannot be empty").optional(),
+    dataset: z.string().min(1, "Benchmark dataset cannot be empty").optional(),
+    version: z.string().min(1, "Benchmark version cannot be empty").optional(),
+    source: UrlString.optional(),
+    date: DateString.optional(),
+  })
+  .strict();
+
+const ModelMetadataBase = z.object({
+  id: z.string(),
+  type: ModelType.optional(),
+  name: z.string().min(1, "Model name cannot be empty"),
+  description: z.string().min(1, "Model description cannot be empty"),
+  family: ModelFamily.optional(),
+  attachment: z.boolean().optional(),
+  reasoning: z.boolean().optional(),
+  tool_call: z.boolean().optional(),
+  structured_output: z.boolean().optional(),
+  temperature: z.boolean().optional(),
+  knowledge: DateString.optional(),
+  release_date: DateString.optional(),
+  last_updated: DateString.optional(),
+  modalities: Modalities.optional(),
+  open_weights: z.boolean().optional(),
+  limit: ModelLimit.optional(),
+  license: z.string().min(1, "License cannot be empty").optional(),
+  links: z.array(ModelLink).optional(),
+  weights: z.array(ModelWeights).optional(),
+  benchmarks: z.array(BenchmarkResult).optional(),
 });
+
+export const ModelMetadata = ModelMetadataBase.strict();
+
+export type ModelMetadata = z.infer<typeof ModelMetadata>;
 
 const ModelBase = z.object({
   id: z.string(),
+  type: ModelType.optional(),
   name: z.string().min(1, "Model name cannot be empty"),
+  description: z.string().min(1, "Model description cannot be empty"),
   family: ModelFamily.optional(),
   attachment: z.boolean(),
   reasoning: z.boolean(),
@@ -108,45 +269,33 @@ const ModelBase = z.object({
     .optional(),
   structured_output: z.boolean().optional(),
   temperature: z.boolean().optional(),
-  knowledge: z
-    .string()
-    .regex(/^\d{4}-\d{2}(-\d{2})?$/, {
-      message: "Must be in YYYY-MM or YYYY-MM-DD format",
-    })
-    .optional(),
-  release_date: z.string().regex(/^\d{4}-\d{2}(-\d{2})?$/, {
-    message: "Must be in YYYY-MM or YYYY-MM-DD format",
-  }),
-  last_updated: z.string().regex(/^\d{4}-\d{2}(-\d{2})?$/, {
-    message: "Must be in YYYY-MM or YYYY-MM-DD format",
-  }),
-  modalities: z.object({
-    input: z.array(z.enum(["text", "audio", "image", "video", "pdf"])),
-    output: z.array(z.enum(["text", "audio", "image", "video", "pdf"])),
-  }),
+  knowledge: DateString.optional(),
+  release_date: DateString,
+  last_updated: DateString,
+  modalities: Modalities,
   open_weights: z.boolean(),
-  limit: z.object({
-    context: z.number().min(0, "Context window must be positive"),
-    input: z.number().min(0, "Input tokens must be positive").optional(),
-    output: z.number().min(0, "Output tokens must be positive"),
-  }),
+  limit: ProviderModelLimit,
   status: z.enum(["alpha", "beta", "deprecated"]).optional(),
   experimental: z
     .object({
       modes: z
         .record(
-          z.object({
-            cost: Cost.optional(),
-            provider: z
-              .object({
-                body: z.record(JsonValue).optional(),
-                headers: z.record(z.string()).optional(),
-              })
-              .optional(),
-          }),
+          z
+            .object({
+              cost: Cost.optional(),
+              provider: z
+                .object({
+                  body: z.record(JsonValue).optional(),
+                  headers: z.record(z.string()).optional(),
+                })
+                .strict()
+                .optional(),
+            })
+            .strict(),
         )
         .optional(),
     })
+    .strict()
     .optional(),
   provider: z
     .object({
@@ -156,11 +305,34 @@ const ModelBase = z.object({
       body: z.record(JsonValue).optional(),
       headers: z.record(z.string()).optional(),
     })
+    .strict()
     .optional(),
 });
 
-function refineModel<T extends z.ZodTypeAny>(schema: T) {
+function refineModel<
+  Output extends z.infer<typeof ModelShape> | z.infer<typeof AuthoredModelShape>,
+  Def extends z.ZodTypeDef,
+  Input,
+>(schema: z.ZodType<Output, Def, Input>) {
   return schema
+    .refine(
+      (data) => {
+        return data.reasoning !== true || data.reasoning_options !== undefined;
+      },
+      {
+        message: "Must set reasoning_options when reasoning is true",
+        path: ["reasoning_options"],
+      },
+    )
+    .refine(
+      (data) => {
+        return data.reasoning !== false || data.reasoning_options === undefined;
+      },
+      {
+        message: "Cannot set reasoning_options when reasoning is false",
+        path: ["reasoning_options"],
+      },
+    )
     .refine(
       (data) => {
         return !(
@@ -192,6 +364,8 @@ function refineModel<T extends z.ZodTypeAny>(schema: T) {
 export const ModelShape = z
   .object({
     ...ModelBase.shape,
+    /** Canonical lab/model ID for this provider offering, when linked to model metadata. */
+    canonical_model_id: z.string().optional(),
     cost: OutputCost.optional(),
   })
   .strict();
@@ -230,6 +404,7 @@ export const Provider = z
       const isOpenAI = data.npm === "@ai-sdk/openai";
       const isOpenAIcompatible = data.npm === "@ai-sdk/openai-compatible";
       const isOpenrouter = data.npm === "@openrouter/ai-sdk-provider";
+      const isMergeGateway = data.npm === "merge-gateway-ai-sdk-provider";
       const isAnthropic = data.npm === "@ai-sdk/anthropic";
       const isKiro = data.npm === "kiro-acp-ai-provider";
       const hasApi = data.api !== undefined;
@@ -239,6 +414,8 @@ export const Provider = z
         (isOpenAIcompatible && hasApi) ||
         // openrouter: must have api
         (isOpenrouter && hasApi) ||
+        // Merge Gateway: native provider with an OpenAI-compatible fallback
+        (isMergeGateway && hasApi) ||
         // anthropic: api optional (always allowed)
         isAnthropic ||
         // openai: api optional (always allowed)
@@ -249,6 +426,7 @@ export const Provider = z
         (!isOpenAI &&
           !isOpenAIcompatible &&
           !isOpenrouter &&
+          !isMergeGateway &&
           !isAnthropic &&
           !isKiro &&
           !hasApi)
@@ -256,7 +434,7 @@ export const Provider = z
     },
     {
       message:
-        "'api' is required for openai-compatible and openrouter, optional for anthropic, openai, and kiro, forbidden otherwise",
+        "'api' is required for openai-compatible, openrouter, and Merge Gateway; optional for anthropic, openai, and kiro; forbidden otherwise",
       path: ["api"],
     },
   );
