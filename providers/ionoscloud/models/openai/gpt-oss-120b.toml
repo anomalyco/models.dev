@@ -2,11 +2,14 @@
 #   128k context, streaming, reasoning and tool calling supported.
 # Effort: reasoning_effort = low|medium|high (default medium), per the model page's "Reasoning example".
 # Price: $0.17 input / $0.71 output per 1M tokens (https://cloud.ionos.com/prices, accessed 2026-12-04).
+# Prefix caching is on for all language and coding models, no request changes needed
+#   (https://docs.ionos.com/cloud/ai/ai-model-hub/models/models-comparison, accessed 2026-12-04); no discounted cached-token price is published.
 schema = 2
 base_model = "openai/gpt-oss-120b"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high"], default = { type = "effort", value = "medium" } }
+cache = { implicit = true }
 
 [cost.text.input]
 price = 0.17

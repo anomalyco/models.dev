@@ -2,7 +2,8 @@ name = "IONOS Cloud"
 # AI Model Hub: OpenAI-compatible inference hosted in German data centres.
 # Models: https://docs.ionos.com/cloud/ai/ai-model-hub/models
 # Prices (USD): https://cloud.ionos.com/prices (AI Model Hub section)
-env = ["IONOS_API_KEY"]
+# Env: IONOS_API_TOKEN, as in the IONOS OpenCode guide (https://docs.ionos.com/cloud/ai/ai-model-hub/how-tos/opencode-integration).
+env = ["IONOS_API_TOKEN"]
 npm = "@ai-sdk/openai-compatible"
 opencodeai = "@opencode/ai/providers/openai-compatible"
 doc = "https://docs.ionos.com/cloud/ai/ai-model-hub"

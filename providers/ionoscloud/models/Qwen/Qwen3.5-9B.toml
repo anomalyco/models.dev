@@ -4,11 +4,14 @@
 #   configurable reasoning effort levels (low, medium, high), Qwen3.5-9B does not support this granularity.
 #   Instead, reasoning is either on (default) or off."
 # Price: $0.11 input / $0.17 output per 1M tokens (https://cloud.ionos.com/prices, accessed 2026-12-04).
+# Prefix caching is on for all language and coding models, no request changes needed
+#   (https://docs.ionos.com/cloud/ai/ai-model-hub/models/models-comparison, accessed 2026-12-04); no discounted cached-token price is published.
 schema = 2
 base_model = "alibaba/qwen3.5-9b"
 
 [capabilities]
 reasoning = { supported = true, toggle = true }
+cache = { implicit = true }
 
 [cost.text.input]
 price = 0.11

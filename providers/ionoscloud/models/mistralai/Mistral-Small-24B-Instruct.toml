@@ -2,11 +2,16 @@
 #   serves Mistral-Small-3.2-24B-Instruct-2506 (FP8) under this ID, with text and image input, streaming and tool calling.
 #   The host's context is 128k, below the lab's 256k.
 # Price: $0.11 input / $0.33 output per 1M tokens (https://cloud.ionos.com/prices, accessed 2026-12-04).
+# Prefix caching is on for all language and coding models, no request changes needed
+#   (https://docs.ionos.com/cloud/ai/ai-model-hub/models/models-comparison, accessed 2026-12-04); no discounted cached-token price is published.
 schema = 2
 base_model = "mistral/mistral-small-3.2-24b-instruct"
 
 [limit]
 context = 128_000
+
+[capabilities]
+cache = { implicit = true }
 
 [cost.text.input]
 price = 0.11

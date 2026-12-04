@@ -2,11 +2,14 @@
 #   262k context (INT4), text, image and video (beta) input, streaming, reasoning and tool calling.
 # Effort: reasoning_effort = none|low|medium|xhigh (default medium); "none" deactivates reasoning.
 # Price: $0.45 input / $2.70 output per 1M tokens (https://cloud.ionos.com/prices, accessed 2026-12-04).
+# Prefix caching is on for all language and coding models, no request changes needed
+#   (https://docs.ionos.com/cloud/ai/ai-model-hub/models/models-comparison, accessed 2026-12-04); no discounted cached-token price is published.
 schema = 2
 base_model = "alibaba/qwen3.8-27b"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "medium", "xhigh"], default = { type = "effort", value = "medium" } }
+cache = { implicit = true }
 
 [cost.text.input]
 price = 0.45

@@ -1,8 +1,11 @@
 # Toggle: reasoning_effort = "none" turns thinking off; omit it to keep thinking on (the default).
 # Model page: https://docs.ionos.com/cloud/ai/ai-model-hub/models/llms/qwen3-5-397b (accessed 2026-12-04):
 #   262k context (FP8), streaming, reasoning and tool calling. "Reasoning is either on (default) or off."
-#   The modalities table lists text and image input only, so the lab's video types are dropped here.
+#   The modalities table lists text and image input only, so the lab's video types are dropped here. Images: "Any image/* type is accepted"
+#   (https://docs.ionos.com/cloud/ai/ai-model-hub/how-tos/image-input), so the lab's image types are kept.
 # Price: $0.67 input / $4.00 output per 1M tokens (https://cloud.ionos.com/prices, accessed 2026-12-04).
+# Prefix caching is on for all language and coding models, no request changes needed
+#   (https://docs.ionos.com/cloud/ai/ai-model-hub/models/models-comparison, accessed 2026-12-04); no discounted cached-token price is published.
 schema = 2
 base_model = "alibaba/qwen3.5-397b-a17b"
 
@@ -12,6 +15,7 @@ output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, toggle = true }
+cache = { implicit = true }
 
 [cost.text.input]
 price = 0.67

@@ -1,9 +1,16 @@
 # Model page: https://docs.ionos.com/cloud/ai/ai-model-hub/models/llms/meta-llama-3-3-70b (accessed 2026-12-04):
 #   128k context, streaming and tool calling, no reasoning; served as IONOS's AWQ INT4 quantization
 #   (https://huggingface.co/ionos/Meta-Llama-3.3-70B-Instruct-AWQ-INT4).
+# Structured outputs: the model page's chat example uses response_format type json_schema.
 # Price: $0.71 input / $0.71 output per 1M tokens (https://cloud.ionos.com/prices, accessed 2026-12-04).
+# Prefix caching is on for all language and coding models, no request changes needed
+#   (https://docs.ionos.com/cloud/ai/ai-model-hub/models/models-comparison, accessed 2026-12-04); no discounted cached-token price is published.
 schema = 2
 base_model = "meta/llama-3.3-70b-instruct"
+
+[capabilities]
+cache = { implicit = true }
+structured_output = true
 
 [cost.text.input]
 price = 0.71

@@ -1,8 +1,13 @@
 # Model page: https://docs.ionos.com/cloud/ai/ai-model-hub/models/coding-models/qwen3-coder-next-80b (accessed 2026-12-04):
 #   256k context (INT4), text only, streaming and tool calling; reasoning "Not supported" (same as the lab).
 # Price: $0.17 input / $0.89 output per 1M tokens (https://cloud.ionos.com/prices, accessed 2026-12-04).
+# Prefix caching is on for all language and coding models, no request changes needed
+#   (https://docs.ionos.com/cloud/ai/ai-model-hub/models/models-comparison, accessed 2026-12-04); no discounted cached-token price is published.
 schema = 2
 base_model = "alibaba/qwen3-coder-next"
+
+[capabilities]
+cache = { implicit = true }
 
 [cost.text.input]
 price = 0.17
