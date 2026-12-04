@@ -10,7 +10,7 @@ schema = 2
 base_model = "tencent/Hy4-flash"
 
 [modalities]
-input = ["text, "image"]
+input = ["text", "image"]
 output = ["text"]
 
 [capabilities]
