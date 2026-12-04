@@ -1,13 +1,14 @@
 # Source: https://nan.builders/docs/models#qwen4-35b-a3b (accessed 2026-12-04)
-# 35B total MoE, 3B active, vision, tool calling and reasoning. 262K context;
+# 35B total MoE, 3B active, vision, tool calling and reasoning. /v1/models
+# reports max_input_tokens=262144 and max_output_tokens=65536 (2026-12-04);
 # output budgets above 65536 are lowered to 65536.
 # Billing: included in memberships like gemma4, so it has no per-token price.
 # On an account with credit packs only (no subscription) it draws credits at
 # 3.45 input / 0.17 cached input / 20.7 output per 1M.
-# Reasoning: off is reasoning_effort=none (enable_thinking=false is an alias). NaN
-# documents the full none..max range for its models and says the per-level behavior
-# on this model is not part of the contract; the model card documents low/high/xhigh
-# with high as the default.
+# Reasoning: uses the effort levels NaN publishes for qwen3.6:
+# none/low/medium/high/max. Empirical checks on 2026-12-04: reasoning_effort=none
+# and enable_thinking=false produced 0 reasoning tokens; low/medium/high/max
+# produced reasoning tokens on qwen4-35b-a3b.
 # https://nan.builders/docs/models#controlling-reasoning
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
@@ -17,7 +18,7 @@ input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/we
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
 
