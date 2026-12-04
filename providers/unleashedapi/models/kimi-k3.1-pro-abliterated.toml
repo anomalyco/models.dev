@@ -1,0 +1,21 @@
+# IDs and USD-equivalent credit rates: https://api.unleashedapi.com/v1/pricing
+# Model context, image support, and effort: UnleashedAPI /v1/models metadata and model documentation.
+# Costs are credit draw per million tokens at one credit per USD, NOT separate per-token customer charges.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+name = "Kimi K3.1 Pro Uncensored"
+description = "Abliterated Kimi K3.1 Pro served by UnleashedAPI."
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+
+[cost.text.input]
+price = 3.75
+cache = { read = 0.38 }
+
+[cost.text.output]
+price = 7.5
