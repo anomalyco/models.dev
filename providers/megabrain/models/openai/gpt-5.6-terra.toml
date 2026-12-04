@@ -1,0 +1,20 @@
+# Price: https://getmegabrain.com/pricing.json, model "openai/gpt-5.6-terra" (read 2026-12-03): input $0.672, output $4.032, cache read $0.0672 per 1M tokens.
+# Probed 2026-12-03 with a live key: Chat Completions with reasoning_effort "low" answered; a function tool returned a tool call on Chat Completions (tool_choice auto); OpenAI Responses answered at /api/gateway/v1/responses; a PNG image was read.
+# Effort: reasoning_effort (Chat Completions) is passed through; levels as on providers/openai.
+schema = 2
+base_model = "openai/gpt-5.6-terra"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.672
+cache = { read = 0.0672 }
+
+[cost.text.output]
+price = 4.032

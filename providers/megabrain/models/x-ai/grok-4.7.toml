@@ -1,0 +1,15 @@
+# Price: https://getmegabrain.com/pricing.json, model "x-ai/grok-4.7" (read 2026-12-03): input $0.96, output $2.88, cache read $0.24 per 1M tokens.
+# Probed 2026-12-03 with a live key: Chat Completions with reasoning_effort "low" answered; a function tool returned a tool call on Chat Completions (tool_choice auto); a PNG image was read (re-probed after a gateway fix).
+# Effort: reasoning_effort (Chat Completions) is passed through; levels as on providers/xai.
+schema = 2
+base_model = "xai/grok-4.7"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "medium", "high", "xhigh"] }
+
+[cost.text.input]
+price = 0.96
+cache = { read = 0.24 }
+
+[cost.text.output]
+price = 2.88
