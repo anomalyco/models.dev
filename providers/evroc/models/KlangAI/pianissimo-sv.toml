@@ -1,0 +1,10 @@
+schema = 2
+v2_only = true
+base_model = "klangai/pianissimo-sv"
+
+[api.transcriptions]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/protocols/openai-transcription" }
+
+[cost.audio.input]
+unit = "minute"
+price = 0.00216

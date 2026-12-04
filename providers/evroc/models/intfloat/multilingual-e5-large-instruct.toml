@@ -18,13 +18,13 @@ reasoning = { supported = false }
 
 [limit]
 context = 512
-output = 512
+output = 0
 
 [api.embeddings]
 sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/embeddings" }
 
 [cost.text.input]
-price = 0.114
+price = 0.108
 
 [cost.text.output]
-price = 0.114
+price = 0.108

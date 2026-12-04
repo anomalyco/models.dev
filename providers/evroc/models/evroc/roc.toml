@@ -1,17 +1,17 @@
 schema = 2
 name = "roc"
-description = "Multimodal reasoning model for visual analysis, planning, and tool use"
+description = "Managed high-intelligence model endpoint for complex reasoning, coding, and agentic work"
 open_weights = false
 knowledge = "2026-01"
 release_date = "2026-06-06"
 
 [modalities]
-input = ["text", "image", "video"]
+input = ["text"]
 output = ["text"]
 
 [capabilities]
 tools = { supported = true }
-reasoning = { supported = true, budget = {} }
+reasoning = { supported = true, effort = ["low", "high"], budget = {}, default = { type = "effort", value = "high" } }
 structured_output = true
 temperature = true
 
@@ -23,7 +23,8 @@ output = 262_144
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 2.875
+price = 1.35
+cache = { read = 0.27 }
 
 [cost.text.output]
-price = 11.516
+price = 5.4

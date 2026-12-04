@@ -5,13 +5,13 @@ description = "Embedding model for semantic search, retrieval, clustering, and r
 
 [limit]
 context = 40_960
-output = 4_096
+output = 0
 
 [api.embeddings]
 sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/embeddings" }
 
 [cost.text.input]
-price = 0.115
+price = 0.108
 
 [cost.text.output]
-price = 0.115
+price = 0.108
