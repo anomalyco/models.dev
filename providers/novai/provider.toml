@@ -1,5 +1,6 @@
 name = "NovAI"
 doc = "https://aiapi-pro.com/docs"
+api = "https://aiapi-pro.com/v1"
 env = ["NOVAI_API_KEY"]
 npm = "@ai-sdk/openai-compatible"
 # OpenAI-compatible marketplace for Chinese frontier models
