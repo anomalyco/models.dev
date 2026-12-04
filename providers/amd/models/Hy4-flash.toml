@@ -5,6 +5,7 @@
 # Effort: reasoning_effort = high, values are unverified on this host (no key), assumed the default carried over from Tencent's HuggingFace Readme. (https://huggingface.co/tencent/Hy4-flash)
 # capability "VLM (Vision)": input is text plus the lab's image types (no audio or video listed).
 # APIs on this host: OpenAI Chat Completions (/v1/chat/completions), /v1/models.
+# Context Limit follows AMD API, No input or output limit stated on the AMD API.
 
 schema = 2
 base_model = "tencent/hy4-flash"
@@ -14,12 +15,14 @@ input = ["text", "image"]
 output = ["text"]
 
 [capabilities]
+tools = { supported = true }
 reasoning = { supported = true, effort = ["high"] }
-structured_output = true
+temperature = true
+top_p = true
 top_k = false
 
 [limit]
-context = 262_144
+context = 1_048_320
 
 [cost.text.input]
 price = 0
