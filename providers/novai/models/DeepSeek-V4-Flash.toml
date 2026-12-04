@@ -1,7 +1,6 @@
 schema = 2
 name = "DeepSeek-V4-Flash"
 description = "Fast distilled DeepSeek, 3x cheaper than Pro"
-family = "deepseek"
 open_weights = false
 release_date = "2026-07-20"
 
