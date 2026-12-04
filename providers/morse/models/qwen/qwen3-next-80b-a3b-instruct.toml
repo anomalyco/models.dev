@@ -1,0 +1,15 @@
+# Sources: Morse model catalog (https://api.trymorse.ai/v1/catalog) and https://trymorse.ai/inference/models, accessed 2026-11-29.
+schema = 2
+base_model = "alibaba/qwen3-next-80b-a3b-instruct"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+
+[limit]
+output = 16_384
+
+[cost.text.input]
+price = 0.15
+
+[cost.text.output]
+price = 1.2
