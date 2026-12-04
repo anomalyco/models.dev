@@ -198,8 +198,10 @@ test("a Vercel image model whose batch ratio differs by image size is skipped an
     vercelImageModel(["0.045", "0.067", "0.151"]),
     vercelImageBatch(["0.0225", "0.0335", "0.151"]),
   ]);
-  expect(translated.v2Set).not.toHaveProperty("capabilities.batch");
-  expect(translated.v2Set).not.toHaveProperty("cost.multipliers");
+  expect(translated.v2Set).not.toHaveProperty(["capabilities.batch"]);
+  // Web search registers a tier update; it must keep the file's multipliers, batch rule included.
+  const kept = [flex, batchRule({ text: 0.25 })];
+  expect(multipliers(translated, kept)).toEqual(kept);
   expect(translated.unsupported).toEqual(["capabilities.batch"]);
   expect(translated.notices).toEqual([
     "google/gemini-3.1-flash-image-batch: batch price not synced: image.output has a different batch ratio in its tiers",
@@ -215,7 +217,7 @@ test("a Vercel chat model's batch factor ignores image prices the sync doesn't w
       pricing: { input: "0.00000025", output: "0.0000015", input_cache_read: "0.000000025", ...images, image_dimension_quality_pricing: [{ size: "1K", cost: "0.02" }, { size: "4K", cost: "0.12" }] },
     }),
   ]);
-  expect(translated.v2Set).not.toHaveProperty("cost.image");
+  expect(translated.v2Set).not.toHaveProperty(["cost.image"]);
   expect(multipliers(translated)).toEqual([batchRule({ text: 0.5 })]);
   expect(translated.notices).toBeUndefined();
 });
@@ -249,8 +251,8 @@ test("a batch variant whose base model isn't in the catalog is reported and gets
 test("a batch price above the base price is skipped and reported, keeping the file's batch data", () => {
   const base = openRouterModel({ id: "moonshotai/kimi-k3" });
   const translated = translateOpenRouter([base, openRouterBatch(base, { prompt: "0.000003" })], CLAUDE_CACHE);
-  expect(translated.v2Set).not.toHaveProperty("capabilities.batch");
-  expect(translated.v2Set).not.toHaveProperty("cost.multipliers");
+  expect(translated.v2Set).not.toHaveProperty(["capabilities.batch"]);
+  expect(translated.v2Set).not.toHaveProperty(["cost.multipliers"]);
   expect(translated.unsupported).toEqual(["capabilities.batch"]);
   expect(translated.notices).toEqual([
     "moonshotai/kimi-k3:batch: batch price not synced: text.input.price costs more in batch (3 vs 2)",
@@ -263,7 +265,7 @@ test("a context tier with another batch ratio than the base price is skipped, as
     base,
     openRouterBatch(base, { overrides: [{ min_prompt_tokens: 200_000, prompt: "0.000003", completion: "0.0000075", input_cache_read: "0.0000002" }] }),
   ], CLAUDE_CACHE);
-  expect(tiered.v2Set).not.toHaveProperty("capabilities.batch");
+  expect(tiered.v2Set).not.toHaveProperty(["capabilities.batch"]);
   expect(tiered.notices).toEqual([
     "anthropic/claude-sonnet-5:batch: batch price not synced: text.input.price has a different batch ratio in its tiers",
   ]);
@@ -281,7 +283,7 @@ test("a context tier with another batch ratio than the base price is skipped, as
       pricing: { input: "0.0000005", output: "0.000003", input_tiers: [{ cost: "0.0000005", max: 272_000 }, { cost: "0.0000015", min: 272_000 }] },
     }),
   ]);
-  expect(vercelTiers.v2Set).not.toHaveProperty("capabilities.batch");
+  expect(vercelTiers.v2Set).not.toHaveProperty(["capabilities.batch"]);
   expect(vercelTiers.notices).toEqual([
     "google/gemini-3-flash-batch: batch price not synced: text.input.price has a different batch ratio in its tiers",
   ]);
