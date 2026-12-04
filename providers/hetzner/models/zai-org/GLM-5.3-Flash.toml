@@ -4,7 +4,8 @@
 # Probed with an API key (2026-11-12): image input (image_url), tool calling, json_object and
 #   strict json_schema response formats, reasoning output and reasoning_effort all accepted.
 #   Only PNG input was tested; JPEG and PNG are listed as in the base model.
-# Pricing is not published yet and is left out on purpose; it will be added in a follow-up PR.
+# Pricing: https://www.hetzner.com/ai/inference-api/ (accessed 2026-12-01). Billed in EUR, net of VAT:
+#   €0.10 input / €0.025 cached input / €0.40 output per 1M tokens; converted at the ECB rate 1 EUR = 1.0894 USD (2026-11-30).
 # Reasoning (2026-11-13): responses carry it in `reasoning`; prior turns' `reasoning_content` (and `reasoning`) are read back
 #   from the message history (prompt_tokens 30 -> 611 with a ~580-token reasoning text).
 schema = 2
@@ -24,3 +25,9 @@ context = 1_048_576
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
 
+[cost.text.input]
+price = 0.10894
+cache = { read = 0.027235 }
+
+[cost.text.output]
+price = 0.43576
