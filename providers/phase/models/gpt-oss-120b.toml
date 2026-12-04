@@ -1,4 +1,4 @@
-# Source: https://router.phase.xyz/v1/models (2026-11-12). Plus $0.001 fixed fee per call.
+# Source: https://router.phase.xyz/v1/models (2026-11-12). Key payments: token price only (per-call fee only for x402).
 # limit.output 65536: phase.max_output in https://router.phase.xyz/v1/models (accessed 2026-11-26).
 # Reasoning control: the router forwards the OpenAI `reasoning_effort` request field to the upstream unchanged
 # (low | medium | high); other reasoning fields (`thinking`, `reasoning`) are not forwarded.

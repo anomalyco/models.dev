@@ -1,5 +1,5 @@
 # Source: https://router.phase.xyz/v1/models (accessed 2026-11-25): context_window 1048576, vision,
-# phase.input_per_m 131700 / phase.output_per_m 548600 micro-USD per 1M tokens. Plus $0.001 fixed fee per call.
+# phase.input_per_m 131700 / phase.output_per_m 548600 micro-USD per 1M tokens. Key payments: token price only (per-call fee only for x402).
 # limit.output 65536: phase.max_output in the same listing (accessed 2026-11-26).
 # Served via OpenRouter (deepseek/deepseek-v4.1-flash).
 # Effort: reasoning_effort = none|low|high|max; none disables thinking. The router forwards the OpenAI

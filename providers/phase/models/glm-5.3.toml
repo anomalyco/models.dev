@@ -1,5 +1,5 @@
 # Source: https://router.phase.xyz/v1/models (accessed 2026-11-25): context_window 1048576,
-# phase.input_per_m 936000 / phase.output_per_m 4160000 micro-USD per 1M tokens. Plus $0.001 fixed fee per call.
+# phase.input_per_m 936000 / phase.output_per_m 4160000 micro-USD per 1M tokens. Key payments: token price only (per-call fee only for x402).
 # limit.output 65536: phase.max_output in the same listing (accessed 2026-11-26).
 # Served via DeepInfra (zai-org/GLM-5.3), falling back to OpenRouter (z-ai/glm-5.3).
 # Effort: reasoning_effort = low|high|max. The router forwards the OpenAI `reasoning_effort` field to the
