@@ -3,6 +3,8 @@
 # - https://huggingface.co/docs/inference-providers/tasks/chat-completion
 # Reasoning: always-on, effort via top-level reasoning_effort = low|high|max, copied from the lab (Moonshot's K3.1 Pro surface, https://platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart), the HF Kimi-K3 entry and the Deep Infra Kimi K3.1 Pro entry, which serves this route. No thinking toggle.
 # Modalities: the router catalog lists ["text","image"]; exact types are the lab's (moonshotai/kimi-k3.1-pro).
+# Router catalog (https://router.huggingface.co/v1/models, accessed 2026-12-04) also lists none, but Moonshot's API always thinks and
+#   documents only low|high|max (providers/moonshotai/models/kimi-k3.1-pro.toml), so the lab's list is kept.
 # max_tokens_field: the router's Chat Completion API documents max_tokens and not max_completion_tokens (https://huggingface.co/docs/inference-providers/tasks/chat-completion, accessed 2026-10-24)
 # Price and context: synced from https://router.huggingface.co/v1/models (cheapest live provider's price, largest live context).
 schema = 2

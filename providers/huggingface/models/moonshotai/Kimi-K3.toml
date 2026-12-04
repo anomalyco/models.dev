@@ -5,6 +5,8 @@
 # https://huggingface.co/moonshotai/Kimi-K3 (accessed 2026-07-27)
 # https://platform.kimi.ai/docs/guide/use-reasoning-effort
 # Modalities: the router catalog lists ["text","image"]; exact types are the lab's (moonshotai/kimi-k3).
+# Router catalog (https://router.huggingface.co/v1/models, accessed 2026-12-04) also lists none, but Moonshot's API always thinks and
+#   documents only low|high|max (providers/moonshotai/models/kimi-k3.toml), so the lab's list is kept.
 # max_tokens_field: the router's Chat Completion API documents max_tokens and not max_completion_tokens (https://huggingface.co/docs/inference-providers/tasks/chat-completion, accessed 2026-10-24)
 # Price and context: synced from https://router.huggingface.co/v1/models (cheapest live provider's price, largest live context).
 schema = 2
