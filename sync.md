@@ -32,6 +32,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync morph` syncs only Morph.
 - `bun models:sync nearai` syncs only NEAR AI Cloud.
 - `bun models:sync obscurify` syncs only Obscurify.ai.
+- `bun models:sync sovereigneg` syncs only SovereignEG.
 - `bun models:sync aggregators --dry-run` prints changes without writing model files.
 - `bun models:sync aggregators --new-only` creates new model files but skips updates and removals.
 - `bun models:sync <provider> --open-issues` opens GitHub issues for missing models (on by default only when `GITHUB_ACTIONS=true`).
@@ -590,6 +591,21 @@ engy is implemented in `packages/core/src/sync/providers/engy.ts`.
   - Point `base_model` at the lab entry for the exact id, adding it under `models/` if it is missing. Pointing at a sibling is not a substitute: because an authored `base_model` wins, the sync never corrects it later.
 - Per-token USD string prices become per-1M, rounded to six decimals; two would carry float error otherwise.
 - Modalities are sorted into catalogue order; wire order is arbitrary.
+
+## SovereignEG Notes
+
+SovereignEG is implemented in `packages/core/src/sync/providers/sovereigneg.ts`.
+
+- Run it with `bun models:sync sovereigneg` or `bun sovereigneg:sync`.
+- Source endpoint: `https://backend.sovereigneg.com/v1/models`. It rejects unauthenticated requests, so the sync needs `SOVEREIGNEG_API_KEY` (a workflow secret) and fails without it. The same catalog is public as HTML at https://sovereigneg.com/models; there is no public JSON endpoint.
+- Only live, public `modality = "chat"` routes that list `tools` in `supported_parameters` are synced. Embedding, image, rerank and decision routes are left for hand-authored files.
+- SovereignEG bills in EGP and publishes EGP prices only. It sets the EGP price of a relayed model from its USD rate at an exchange rate refreshed from open.er-api.com, so the sync divides each EGP price by `rates.EGP` from `https://open.er-api.com/v6/latest/USD` and rounds to three significant figures. The result is the USD equivalent of what a customer pays, not the lab's list price.
+- An authored price within 2% of the newly converted one is kept, so the daily rate change does not rewrite every file. A rate outside 10 to 500 EGP per USD, or a failed rate request, fails the run before any writes.
+- The catalog owns `cost.input`, `cost.output`, `cost.cache_read`, `cost.cache_write` (the 5-minute rate; the 1-hour rate is not synced), `limit.context`, `limit.output` when published, `temperature`, `structured_output` (from `structured_outputs`) and `deprecated` status (from `deprecated_at`). Names and modalities are inherited from the lab: `display_name` is often the route ID, and the catalog lists input kinds rather than MIME types. A route that lists text-only input is written as text-only; a hand-authored `name` is kept.
+- IDs are bare (`claude-sonnet-5.5`), so `base_model` resolves from `provider_handle` plus the ID, then from a bare ID whose filename is unique across labs. An authored `base_model` wins. A route with no lab entry is skipped and listed in the sync notices; `trackMissingModels` is off, so it opens no issue, and an existing local file for it is kept.
+- The catalog says whether a route accepts reasoning effort but not which levels. A route that lists `reasoning_effort` or OpenRouter's `reasoning` takes the lab's effort ladder (`labLadder`; OpenRouter's entry when the lab has none). The gateway forwards top-level `reasoning_effort` on routes that list only `reasoning`: probed on 2026-11-16 across the 48 reasoning routes that listed `reasoning` without `reasoning_effort`, `"none"` stopped thinking on 38, `"low"`/`"high"` started it on the four DeepSeek routes, and `kimi-k2.7-code`, `minimax-m2.7` and `qwen3-235b-a22b-thinking-2507` rejected `"none"` as mandatory reasoning. `reasoning.enabled`, `enable_thinking`, `chat_template_kwargs` and `thinking.type` were ignored, so no toggle is published. No catalog route lists `enable_thinking`, `thinking_budget` or `thinking`. A lab entry with no effort ladder (always-on reasoning) and a route with no effort parameter are written with no caller control. A reasoning route with no lab or OpenRouter entry raises `MissingReasoningOptionsError` and is not created. Hand-authored levels are kept; a "no control" value from an earlier sync is replaced when the catalog lists an effort parameter.
+- Empty and duplicate-ID inventories fail before writes. Routes absent from the catalog, and chat routes that stop being live, public or tool-capable, are removed. A local file for a non-chat route the catalog still serves is kept (`missingModelID`), so hand-authored embedding, image, rerank and decision files survive syncs; `trackMissingModels` is off, so no issues are opened for them.
+- Headers are generated and carry no rate or EGP figure, since either would change on every run.
 
 ## Standalone Generators
 
