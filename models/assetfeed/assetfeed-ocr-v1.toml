@@ -1,0 +1,34 @@
+# Source: https://assetfeed.com/models
+# Chat Completions model that returns the text found in the images of the last user message; the prompt text is not used.
+# Images: PNG, JPEG, WebP, GIF, as an http(s) URL or a base64 data URL; 1 to 8 per request, up to 15 MiB each.
+# No tools, no reasoning, no sampling parameters (temperature, top_p, top_k are ignored). No streaming.
+# Limits: the API's model listing gives 4,096 tokens of prompt text and up to 16,384 output tokens;
+#   context is set to the output cap.
+# v2_only: new provider, kept out of the v1 API (v1:check stays byte-identical).
+schema = 2
+v2_only = true
+name = "AssetFeed OCR v1"
+description = "OCR model that returns the text found in input images; prompt text is ignored"
+family = "assetfeed-ocr"
+open_weights = false
+release_date = "2026-11-24"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 16_384
+input = 4_096
+output = 16_384
+
+[limit.image]
+max_per_request = 8
+max_bytes = 15_728_640
