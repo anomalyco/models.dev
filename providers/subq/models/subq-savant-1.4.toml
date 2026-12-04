@@ -5,10 +5,9 @@
 # OpenCode uses stateless Responses by default, including for inline attachments.
 # Include this chat model in v1 for OpenCode clients that consume api.json.
 # Tool choice is `auto` or `none` only: a live check on 2026-12-03 found `required` ignored on both APIs.
-# SubQ lists Savant 1.4 as Preview.
+# Generally available from 2026-12-04 (SubQ launch); docs.subq.ai still says Preview as of 2026-12-04.
 schema = 2
 base_model = "subquadratic/subq-savant-1.4"
-status = "beta"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none"] }
