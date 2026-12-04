@@ -10,6 +10,8 @@ import type {
   SyncedFullModel,
   SyncedModel,
 } from "../index.js";
+import { exactInputTypes, mimeKind } from "../mime.js";
+import { MissingReasoningOptionsError } from "../missing-reasoning-options.js";
 import { factorBaseModel, resolveCanonicalBaseModel } from "./openrouter.js";
 
 const API_ENDPOINT = "https://inference.baseten.co/v1/models";
@@ -98,7 +100,17 @@ export const baseten = {
       && (price(model.pricing.prompt) === undefined || price(model.pricing.completion) === undefined)
     ) return undefined;
 
-    const built = buildBasetenModel(model, existing, baseModel, authored);
+    const built = buildBasetenModel(
+      { ...model, input_modalities: withHandAddedKinds(model.input_modalities, context.v2?.(model.id)) },
+      existing,
+      baseModel,
+      authored,
+    );
+    // The catalog states no reasoning controls, and without them a new file would say callers can't control
+    // reasoning. Baseten's controls differ by model (https://docs.baseten.co/inference/model-apis/reasoning).
+    if (existing === undefined && reasons(built, baseModel) && built.reasoning_options === undefined) {
+      throw new MissingReasoningOptionsError(model.id, "Baseten's catalog lists no reasoning controls; author them from https://docs.baseten.co/inference/model-apis/reasoning before creating this model");
+    }
     const pinned = authored?.limit?.output;
     const listed = model.max_completion_tokens;
     return {
@@ -109,7 +121,11 @@ export const baseten = {
         : undefined,
       // Model APIs cache prompt prefixes automatically and bill cached input
       // at the catalog's input_cache_read price.
-      v2Set: { ...basetenV2Set(built.cost?.cache_read, context.v2?.(model.id)), api: chatApis },
+      v2Set: {
+        ...basetenV2Set(built.cost?.cache_read, context.v2?.(model.id)),
+        api: chatApis,
+        "modalities.input": basetenInputTypes(baseModel),
+      },
     };
   },
 } satisfies SyncProvider<BasetenModel>;
@@ -175,6 +191,35 @@ function missingDecisionLab(model: BasetenModel) {
   if (!model.id.startsWith(DECISION_PREFIX)) return undefined;
   const lab = `baseten/${model.name}`;
   return labModel(lab) === undefined ? lab : undefined;
+}
+
+// Baseten's image decoder rejects HEIC and HEIF ("image_decode_failed: Image decode: The image format could not be
+// determined", 400; live on GLM-5.3 2026-10-21 and Kimi K3.1 Pro 2026-12-02), even where the lab lists them.
+const UNDECODABLE = new Set(["image/heic", "image/heif"]);
+
+// Baseten documents no per-model formats, so generic kinds take the lab's exact types, less those it can't decode.
+export function basetenInputTypes(baseModel: string | undefined) {
+  const exact = exactInputTypes(baseModel);
+  return (values: string[] | undefined) => exact(values)?.filter((value) => !UNDECODABLE.has(value));
+}
+
+// The catalog under-lists some inputs (GLM-5.4 lists text and image, while Baseten's vision docs and a live MP4
+// request show video works), so a kind a file adds by hand is kept. The catalog's kinds are always written.
+export function withHandAddedKinds(listed: string[], current: Record<string, unknown> | undefined) {
+  const input = (current?.modalities as { input?: unknown } | undefined)?.input;
+  if (!Array.isArray(input)) return listed;
+  const kinds = new Set(listed.map((value) => value.toLowerCase()));
+  const added = input
+    .filter((value): value is string => typeof value === "string")
+    .map(mimeKind)
+    .filter((kind) => !kinds.has(kind));
+  return [...listed, ...new Set(added)];
+}
+
+function reasons(model: SyncedModel, baseModel: string | undefined) {
+  if (model.reasoning !== undefined) return model.reasoning;
+  const lab = baseModel === undefined ? undefined : labModel(baseModel);
+  return (lab?.capabilities as { reasoning?: { supported?: boolean } } | undefined)?.reasoning?.supported === true;
 }
 
 function labModel(modelID: string) {

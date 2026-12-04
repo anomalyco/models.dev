@@ -2,10 +2,16 @@
 # structured output https://www.alibabacloud.com/help/en/model-studio/json-mode; context cache https://www.alibabacloud.com/help/en/model-studio/context-cache (Beijing model lists, 1,024-token minimum, explicit: cache_control ephemeral, 5-minute TTL, up to 4 markers; tool definitions count as part of the system message, so changing tools changes the prefix).
 # Not probed live (the available key is international-only), so system_updates and effort_updates are left unset where the docs are silent.
 # Prices: China (Beijing) USD list https://www.alibabacloud.com/help/en/model-studio/model-pricing (accessed 2026-10-19).
-# China (Beijing) list: 0-256K $0.276/$1.101, 256K-1M $0.826/$3.301 (previously the Qwen3.6 Plus Singapore prices with a 128K tier). Explicit cache: read 10%, creation 125% of input.
+# Recorded price: the limited-time 20% discount on the qwen3.7-plus alias ("20% off for a limited time", 限时 8 折), which has no published
+#   end date, so per the catalog's open-ended discount rule the discounted price is used (re-checked 2026-11-30 on
+#   https://www.alibabacloud.com/help/en/model-studio/model-pricing and https://help.aliyun.com/zh/model-studio/model-pricing):
+#   0-256K $0.2208/$0.8808, 256K-1M $0.6608/$2.6408. The dated snapshot qwen3.7-plus-2026-05-26 has no discount.
+# Regular (Original / 原价) China (Beijing) price: 0-256K $0.276/$1.101 (¥2/¥8), 256K-1M $0.826/$3.301 (¥6/¥24).
+# Explicit cache: read 10%, creation 125% of input; implicit read 20% of input, applied to the discounted input price.
 # Web search: $0.573411 per 1,000 calls in China (Beijing) (agent policy, also the Responses and Anthropic web_search tool rate): https://www.alibabacloud.com/help/en/model-studio/web-search (accessed 2026-10-23).
 # Cache prices (all input bands, same ratios per https://www.alibabacloud.com/help/en/model-studio/context-cache): implicit read 20%, explicit creation 125%, explicit read 10% of input (https://www.qianwenai.com/models/qwen3.7-plus, accessed 2026-10-23).
 # Tools: tool_choice auto|none|named on every API, plus required (`any`) on Anthropic Messages; no strict tool mode (sources in provider.toml).
+# Batch: Bailian batch inference (Beijing) serves it and bills input and output at 50% of the list price (not the limited-time 20%-off price): https://help.aliyun.com/zh/model-studio/batch-inference and the Batch File prices on https://www.qianwenai.com/models/qwen3.7-plus (accessed 2026-11-30). Batch requests cap at 256K context. Batch doesn't use the context cache, so the halved cache prices never apply. Token-only factor, so cost.web_search is unscaled.
 schema = 2
 base_model = "alibaba/qwen3.7-plus"
 
@@ -15,6 +21,7 @@ reasoning = { supported = true, default = { type = "toggle", value = true }, tog
 structured_output = true
 stream_usage = true
 cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["system", "messages"], min_tokens = 1_024 } }
+batch = true
 
 [api.chat-completions]
 
@@ -27,20 +34,24 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/alibab
 capabilities = { tools = { choice = ["auto", "none", "required", "tool"] } }
 
 [cost.text.input]
-price = 0.276
-cache = { read = 0.0552, explicit = { read = 0.0276, write = 0.345 } }
+price = 0.2208
+cache = { read = 0.04416, explicit = { read = 0.02208, write = 0.276 } }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 256_000 } }
-price = 0.826
-cache = { read = 0.1652, explicit = { read = 0.0826, write = 1.0325 } }
+price = 0.6608
+cache = { read = 0.13216, explicit = { read = 0.06608, write = 0.826 } }
 
 [cost.text.output]
-price = 1.101
+price = 0.8808
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 256_000 } }
-price = 3.301
+price = 2.6408
 
 [cost.web_search]
 price = 0.573411
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

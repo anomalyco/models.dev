@@ -7,6 +7,7 @@
 schema = 2
 v2_only = true
 base_model = "openai/gpt-image-2"
+status = "deprecated"
 
 [api.images]
 base_url = "https://openrouter.ai/api/v1"

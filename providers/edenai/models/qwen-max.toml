@@ -5,8 +5,8 @@ base_model = "alibaba/qwen-max"
 structured_output = false
 
 [cost.text.input]
-price = 1.04
-cache = { read = 0.208 }
+price = 1.6
+cache = { read = 0.32 }
 
 [cost.text.output]
-price = 4.16
+price = 6.4

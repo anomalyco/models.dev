@@ -7,8 +7,8 @@ structured_output = true
 system_updates = true
 
 [cost.text.input]
-price = 2
-cache = { read = 0.1, write = 2 }
+price = 4
+cache = { read = 0.2, write = 4 }
 
 [cost.text.output]
-price = 10
+price = 20

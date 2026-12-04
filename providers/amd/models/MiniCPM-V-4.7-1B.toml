@@ -4,8 +4,10 @@
 #   supported_parameters temperature, max_tokens, top_p, stream, response_format, tools, tool_choice (no top_k).
 # reasoning_effort values are unverified on this host (no key), so no effort list is published.
 # APIs on this host: OpenAI Chat Completions (/v1/chat/completions), /v1/models.
+# Deprecated: AMD Token Factory is being replaced by AMD Token Lab (providers/amd-tokenlab).
 schema = 2
 base_model = "openbmb/minicpm-v-4.7-1b"
+status = "deprecated"
 
 [modalities]
 input = ["text", "image"]
