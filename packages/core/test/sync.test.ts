@@ -7979,6 +7979,9 @@ test("prices OpenRouter media models in each type's cost unit", () => {
   expect(cost("transcription", { prompt: "0.36", completion: "0" }, "microsoft/mai-transcribe-1.5")).toEqual({
     audio: { input: { unit: "second", price: 0.0001 } },
   });
+  expect(cost("transcription", { prompt: "0.1", completion: "0" }, "microsoft/mai-transcribe-2.5")).toEqual({
+    audio: { input: { unit: "second", price: 0.0000277778 } },
+  });
   expect(cost("transcription", { prompt: "0.0000025", completion: "0.00001" })).toEqual({
     text: { input: { price: 2.5 }, output: { price: 10 } },
     audio: { input: { price: 2.5 } },
@@ -9829,6 +9832,11 @@ test("OpenRouter media models resolve to their lab files", () => {
   expect(resolveMediaBaseModel("cohere/embed-5-pro")).toBe("cohere/embed-v5.0-pro");
   expect(resolveMediaBaseModel("cohere/rerank-5-fast")).toBe("cohere/rerank-v5.0-fast");
   expect(resolveMediaBaseModel("cohere/rerank-5-pro")).toBe("cohere/rerank-v5.0-pro");
+  expect(resolveMediaBaseModel("cohere/embed-v4")).toBe("cohere/embed-v4.0");
+  // Lab files named after the lab's API ID match the OpenRouter slug without punctuation.
+  expect(resolveMediaBaseModel("black-forest-labs/flux-3-1-image")).toBe("black-forest-labs/flux-3.1-image");
+  expect(resolveMediaBaseModel("recraft/recraft-v2")).toBe("recraft/recraft-v2");
+  expect(resolveMediaBaseModel("microsoft/mai-transcribe-2.5")).toBe("microsoft/mai-transcribe-2.5");
 });
 
 test("Tinfoil's auto effort is left out of the published levels", () => {
