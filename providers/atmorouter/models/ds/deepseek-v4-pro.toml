@@ -1,0 +1,24 @@
+# Toggle: thinking.type = enabled|disabled (disabled returned no reasoning, enabled 97 reasoning tokens, live 2026-12-01)
+# Effort: reasoning_effort = low|high|max, DeepSeek's own set; low and max returned 200 live 2026-12-01.
+# Catalog: GET https://atmorouter.dev/v1/models (accessed 2026-12-01). Lists context 1,000,000 (same as lab), output 393,216
+#   (above the lab file's 384,000; matches DeepSeek's own API cap, as providers/deepseek sets), input text.
+# Snapshot: the ds route forwards DeepSeek's `deepseek-v4-pro` alias, which serves V4-Pro-0813 (providers/deepseek/models/
+#   deepseek-v4-pro.toml); the catalog's 393,216 output cap is the 0813 GA cap, and reasoning_effort = low behaved as a
+#   distinct level live (88 reasoning tokens vs 120 at high, 151 at max), which 0813 introduced. The catalog has no snapshot field.
+# Reasoning is in message.reasoning_content.
+# Structured output: not set; a strict json_schema response_format returned empty content live 2026-12-01. Tool calls worked.
+# max_tokens: max_completion_tokens was ignored, max_tokens was honoured, live 2026-12-01.
+# Cache: the catalog reports supports_cache = true (no cache price is published per tier).
+# Cost omitted: billed at the price tier of the offer that serves each request (see provider.toml).
+schema = 2
+base_model = "deepseek/deepseek-v4-pro-0813"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[limit]
+output = 393_216
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
