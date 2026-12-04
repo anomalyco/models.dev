@@ -1,0 +1,28 @@
+# Saanora: mark-1x-27b, first-party host; modalities and limits come from the lab entry.
+# mark-1x-27b always points at the newest Mark 1x-27B snapshot (mark-1x-27b-2026-11-19 today); GET /v1/models lists
+#   every snapshot (https://api.saanora.com/docs/models, accessed 2026-12-03).
+# Effort: reasoning_effort = low|medium|high, default medium (https://api.saanora.com/docs/models). No way to turn
+#   reasoning off is documented, so there is no toggle.
+# Reasoning field: the thinking comes back in `reasoning` and, for clients that expect the older name, in
+#   `reasoning_content`, on the message and on each streamed delta (https://api.saanora.com/docs/api-reference).
+# Structured output: response_format takes json_object or json_schema. stream_options.include_usage ends a stream with
+#   a usage chunk. max_tokens and max_completion_tokens are both accepted (https://api.saanora.com/docs/api-reference).
+# Cost: $0.10 per 1M input tokens and $0.60 per 1M output tokens, reasoning billed as output; no cached-input price
+#   (https://api.saanora.com/docs/models, accessed 2026-12-03).
+schema = 2
+base_model = "saanora/mark-1x-27b"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"], default = { type = "effort", value = "medium" } }
+structured_output = true
+cache = false
+stream_usage = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.1
+
+[cost.text.output]
+price = 0.6
