@@ -1,0 +1,39 @@
+# Pricing: https://powertokens.ai/pricing (USD per 1M tokens, checked 2026-12-01)
+# Two prompt-length bands: up to 128K tokens, and 128K-256K.
+# Request fields: https://docs.powertokens.ai/en/zmodelChat/byteplus/seed-2-0-pro-260328.md
+# Served via BytePlus ModelArk.
+# Toggle: thinking.type = enabled|disabled
+# PowerTokens documents its own request schema for this model (not the BytePlus one):
+#   ThinkingConfig.type enum = enabled|disabled ("`enabled` forces thinking, `disabled` answers directly")
+#   reasoning_effort enum = minimal|low|medium|high ("`minimal` is fastest, `high` is deepest")
+#   none, xhigh and max are not in this host's enum, so they are left out.
+# The model page playground (https://powertokens.ai/models/seed-2-0-pro-260328) exposes the same
+# two controls: Thinking enabled|disabled and Reasoning Effort minimal..high.
+# Caching: implicit (relayed to BytePlus ModelArk; same as providers/volcengine); the pricing page bills implicit cache hits.
+# structured_output: the PowerTokens request schema lists response_format.type = text|json_object|json_schema.
+schema = 2
+base_model = "bytedance-seed/seed-2.0-pro"
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true, toggle = true, effort = ["minimal", "low", "medium", "high"] }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.475
+cache = { read = 0.1 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 128_000 } }
+price = 0.95
+cache = { read = 0.2 }
+
+[cost.text.output]
+price = 2.85
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 128_000 } }
+price = 5.7
