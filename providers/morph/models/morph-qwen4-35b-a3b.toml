@@ -7,7 +7,8 @@
 # Effort: reasoning_effort = none|low|high|xhigh. Morph's docs don't list Qwen4's values; the levels are the model card's, with off as
 #   none, Morph's off value on every other Fast Model. Probed 2026-12-04 through OpenRouter pinned to Morph (provider.only = morph):
 #   none returned 0 reasoning tokens, other levels reasoned; PNG image input, tool_choice required and json_schema returned 200.
-# Not in Morph's standby list (GLM-5.3, GLM-5.2, GLM-5.3-Flash, DeepSeek V4 Flash, Kimi K3.1), so no service_tier.
+# No service_tier: llms.txt (2026-12-04) scopes standby to "GLM-5.3, GLM-5.2, GLM-5.3-Flash, DeepSeek V4 Flash (`morph-dsv4flash`) and
+#   Kimi K3.1 (`morph-kimik31`)"; Qwen4 isn't listed.
 # API layout and reasoning_content field follow morph-glm53flash, Morph's previous small multimodal model.
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
