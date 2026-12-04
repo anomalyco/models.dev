@@ -1,20 +1,11 @@
 schema = 2
-name = "DeepSeek R1T2 Chimera"
+base_model = "tngtech/deepseek-tng-r1t2-chimera"
 description = "DeepSeek chat model for instruction following, coding, and analysis"
-family = "deepseek"
-open_weights = true
-knowledge = "2024-07-31"
-release_date = "2025-07-08"
-
-[modalities]
-input = ["text"]
-output = ["text"]
 
 [capabilities]
 tools = { supported = false }
 reasoning = { supported = true }
 structured_output = true
-temperature = true
 
 [limit]
 context = 131_072
