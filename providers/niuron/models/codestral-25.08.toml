@@ -1,0 +1,14 @@
+# Prices: https://api.niuron.ai/v1/pricing (input, output, cache, long_context and off_peak rates per model,
+#   accessed 2026-12-02). Niuron bills each request at the lab's list price.
+schema = 2
+base_model = "mistral/codestral-2508"
+
+[capabilities]
+cache = { implicit = { min_tokens = 64 } }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 0.9

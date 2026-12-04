@@ -1,0 +1,24 @@
+# Messages: POST https://api.niuron.ai/v1/messages (https://niuron.ai/docs#messages) forwards
+#   thinking and output_config.effort to Anthropic unchanged, so the controls are Anthropic's. Messages is
+#   the only API listed: Niuron's Chat Completions does not forward reasoning controls to Claude.
+# Cache: Niuron sets the cache breakpoints itself (system prompt and previous turn, 5-minute TTL);
+#   client cache_control markers are not forwarded, so caching is automatic from the client's side.
+# Prices: https://api.niuron.ai/v1/pricing (input, output, cache, long_context and off_peak rates per model,
+#   accessed 2026-12-02). Niuron bills each request at the lab's list price.
+schema = 2
+base_model = "anthropic/claude-opus-5-5"
+
+[capabilities]
+cache = { implicit = { ttl = ["5m"], min_tokens = 512 } }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+
+[api.messages]
+base_url = "https://api.niuron.ai/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 4
+cache = { read = 0.2, write = 5 }
+
+[cost.text.output]
+price = 20
