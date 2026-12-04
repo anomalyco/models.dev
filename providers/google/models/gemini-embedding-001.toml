@@ -3,6 +3,7 @@
 # - https://generativelanguage.googleapis.com/v1beta/models (topP/topK per model)
 # APIs: embedContent, and /embeddings on the OpenAI-compatible endpoint (https://ai.google.dev/gemini-api/docs/openai#embeddings, confirmed live 2026-10-22).
 # Release date: 2025-07-14, the GA release of gemini-embedding-001 (https://ai.google.dev/gemini-api/docs/deprecations, Release date column).
+# Batch: https://ai.google.dev/gemini-api/docs/pricing#gemini-embedding (Batch tab, accessed 2026-12-02): $0.075 input, half of Standard. The Models API lists asyncBatchEmbedContent for gemini-embedding-001 (https://generativelanguage.googleapis.com/v1beta/models, checked 2026-12-02).
 schema = 2
 type = "embedding"
 name = "Gemini Embedding 001"
@@ -23,6 +24,7 @@ reasoning = { supported = false }
 temperature = false
 top_p = false
 top_k = false
+batch = true
 
 [limit]
 context = 2_048
@@ -40,3 +42,7 @@ price = 0.15
 
 [cost.text.output]
 price = 0
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

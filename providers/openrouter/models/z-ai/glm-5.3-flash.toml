@@ -15,6 +15,7 @@ output = ["text"]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
+batch = true
 
 [limit]
 context = 1_048_576
@@ -29,8 +30,12 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.0356
+price = 0.15
 cache = { read = 0.03 }
 
 [cost.text.output]
-price = 0.0815
+price = 0.5
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = { price = 0.15333, cache = { read = 0.3 } }, output = 0.136 } }

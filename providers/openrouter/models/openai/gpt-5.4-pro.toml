@@ -15,6 +15,7 @@ tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["medium", "high", "xhigh"] }
 structured_output = true
 system_updates = true
+batch = true
 
 [api.chat-completions]
 
@@ -41,3 +42,7 @@ price = 270
 
 [cost.web_search]
 price = 10
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

@@ -6,6 +6,9 @@ name = "GLM-5.3 (CanopyWave)"
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
 structured_output = false
 
+[limit]
+output = 943_717
+
 [cost.text.input]
 price = 0.84
 cache = { read = 0.156 }

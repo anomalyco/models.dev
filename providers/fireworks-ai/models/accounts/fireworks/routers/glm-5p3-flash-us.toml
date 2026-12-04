@@ -1,0 +1,52 @@
+# US-only Serverless route for GLM 5.3 Flash: same model, served only from US capacity. Call it on https://us.api.fireworks.ai
+#   (https://docs.fireworks.ai/serverless/us-only-serverless lists accounts/fireworks/routers/glm-5p3-flash-us). The API echoes the
+#   underlying accounts/fireworks/models/glm-5p3-flash on Chat Completions.
+# Pricing: https://docs.fireworks.ai/serverless/pricing ("GLM 5.3 Flash (US)" row, accessed 2026-12-04): Standard $0.225 / $0.045 / $0.75,
+#   Priority $0.28125 / $0.05625 / $0.9375 per 1M input / cached input / output. US-only routes are 1.5x the global price.
+# Live 2026-12-04 on us.api.fireworks.ai: Chat Completions (with service_tier = "priority"), Responses and Messages all answered on
+#   accounts/fireworks/routers/glm-5p3-flash-us. This route isn't in GET /v1/serverless/models.
+# Reasoning, limits, image types, structured output and system_updates follow the global sibling accounts/fireworks/models/glm-5p3-flash
+#   (thinking-only, effort low|high|max, no toggle; not re-tested on this route, same host and API).
+# Cache: prompt caching is on by default for every Serverless model, prefix-based, no request field (https://docs.fireworks.ai/guides/prompt-caching).
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+name = "GLM 5.3 Flash (US)"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+system_updates = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_573
+
+[api.chat-completions]
+base_url = "https://us.api.fireworks.ai/inference/v1"
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+base_url = "https://us.api.fireworks.ai/inference/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+base_url = "https://us.api.fireworks.ai/inference/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.225
+cache = { read = 0.045 }
+
+[cost.text.output]
+price = 0.75
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = 1.25
+
+[experimental.modes.priority]
+body = { service_tier = "priority" }

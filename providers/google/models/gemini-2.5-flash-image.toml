@@ -6,6 +6,7 @@
 #   as Gemini 2.5 Flash: https://ai.google.dev/gemini-api/docs/pricing#gemini-2.5-flash-image (the flex/priority-inference supported-model
 #   tables don't list image models, but generateContent with serviceTier flex and priority answered with that tier echoed back, live 2026-11-30).
 # Interactions API: https://ai.google.dev/gemini-api/docs/interactions-overview (confirmed live 2026-10-22). OpenCode's google/interactions reads text output only.
+# Batch: https://ai.google.dev/gemini-api/docs/pricing#gemini-2.5-flash-image (Batch tab), https://ai.google.dev/gemini-api/docs/models/gemini-2.5-flash-image (Batch API: Supported), accessed 2026-12-01: input and image output are halved; its Batch tab has no text output row, and the page prices text output the same as Gemini 2.5 Flash, whose Batch tab halves it.
 schema = 2
 base_model = "google/gemini-2.5-flash-image"
 status = "deprecated"
@@ -13,6 +14,7 @@ status = "deprecated"
 [capabilities]
 cache = false
 service_tier = ["flex", "priority"]
+batch = true
 
 [api.images]
 sdk = { opencodeai = "@opencode/ai/providers/google/images" }
@@ -38,3 +40,7 @@ factor = 1.8
 [[cost.multipliers]]
 when = { service_tier = { equals = "flex" } }
 factor = 0.5
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5, image = 0.5 }

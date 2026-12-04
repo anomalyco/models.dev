@@ -1,11 +1,13 @@
 import { formatModelV2 } from "../model-file-v2.js";
+import { costConditions, namesBatch, type CostV2, type CostWhenV2 } from "../schema-v2.js";
 
 type Doc = Record<string, unknown>;
 type Lab = Record<string, unknown>;
 
 // Hand-set capabilities a catalog API rarely states. A model the sync creates starts with none of them, so it would
 // publish less than its predecessor on the same host. Reasoning controls, limits and prices are model-specific and
-// never copied.
+// never copied; batch support comes with the predecessor's batch multiplier, a factor on the new model's own prices,
+// but not from a predecessor whose batch price also overrides prices, which are its own.
 const CAPABILITY_KEYS = ["system_updates", "effort_updates", "structured_output", "cache", "prompt_cache_key", "store", "stream_usage"];
 const TOOL_KEYS = ["updates", "strict", "choice", "search", "freeform"];
 
@@ -73,6 +75,19 @@ export function inheritCapabilities(
       to[key] = structuredClone(from[key]);
       added.push(`capabilities.${key}`);
     }
+  }
+  const cost = isRecord(doc.cost) ? doc.cost : {};
+  const batchRules = (isRecord(predecessor.cost) && Array.isArray(predecessor.cost.multipliers) ? predecessor.cost.multipliers : [])
+    .filter((rule) => isRecord(rule) && isRecord(rule.when) && namesBatch(rule.when as CostWhenV2));
+  const ownRules = Array.isArray(cost.multipliers) ? cost.multipliers : [];
+  if (
+    from.batch === true && to.batch === undefined && batchRules.length > 0 && !unsupported.includes("capabilities.batch")
+    && costConditions(predecessor.cost as CostV2).filter(namesBatch).length === batchRules.length
+    && !ownRules.some((rule) => isRecord(rule) && isRecord(rule.when) && namesBatch(rule.when as CostWhenV2))
+  ) {
+    to.batch = true;
+    doc.cost = { ...cost, multipliers: [...ownRules, ...structuredClone(batchRules)] };
+    added.push("capabilities.batch");
   }
   if (isRecord(from.tools)) {
     const tools = (isRecord(to.tools) ? to.tools : (to.tools = {})) as Doc;

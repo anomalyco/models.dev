@@ -18,17 +18,17 @@ base_url = "https://api.ofox.ai/v1"
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai/responses" }
 
 [cost.text.input]
-price = 8
-cache = { read = 0.4, write = 10 }
+price = 6.8
+cache = { read = 0.34, write = 8.5 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 272_000 } }
-price = 16
-cache = { read = 0.8, write = 20 }
+price = 13.6
+cache = { read = 0.68, write = 17 }
 
 [cost.text.output]
-price = 40
+price = 34
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 272_000 } }
-price = 60
+price = 51

@@ -30,7 +30,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/alibaba/r
 capabilities = { tools = { choice = ["auto", "none", "tool"] } }
 
 [api.messages]
-base_url = "https://token-plan.cn-beijing.maas.aliyuncs.com/apps/anthropic/v1"
+base_url = "https://token-plan.maas.qianwenaiapi.com/apps/anthropic/v1"
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/alibaba/messages" }
 
 [cost.text.input]

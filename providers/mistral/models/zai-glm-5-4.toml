@@ -1,0 +1,56 @@
+# Source: https://docs.mistral.ai/models/zai-glm-5-4 (accessed 2026-12-02; GA, released 2026-12-02; API ID zai-glm-5-4;
+# $1.4 input / $0.14 cached input / $4.4 output; 1M context, 128,000 max output). /v1/models lists
+# max_context_length 1,048,576.
+# Inputs: text and images. Mistral's launch post (https://mistral.ai/news/glm-5-4, 2026-12-02) says "featuring advanced
+# reasoning, image input support", the model page's description says "GLM 5.4 also takes images" (its input list still
+# shows text only, re-checked 2026-12-03) and /v1/models sets vision: true. Image formats from
+# https://docs.mistral.ai/inference/conversations/vision (PNG, JPEG, WEBP, non-animated GIF). No Document QnA (PDF) on
+# the model page, and the lab's video input isn't offered here.
+# Live 2026-12-03 (image_url, reasoning_effort low), all correct: a 900x300 PNG reading "PURPLE 4271" (also as WEBP and
+# GIF) -> "PURPLE 4271"; a 640px JPEG cat photo -> "Cat"; a 400x200 PNG split blue|yellow -> "left: blue, right: yellow";
+# a public https URL (raw.githubusercontent.com Pillow hopper.jpg) -> "An elderly woman in a U.S. Navy officer's uniform
+# and cap stands before an American flag." Only a tiny solid-color 32x32 PNG is misread ("black" on 2026-12-02,
+# "white" on 2026-12-03).
+# Effort: reasoning_effort = low|high|max (https://docs.mistral.ai/studio/conversations/reasoning: "Supported values
+# are low, high, and max"). The API accepts other values without an error (minimal, none and medium all returned 200
+# live), so the levels come from the docs. It reasons when reasoning_effort is omitted (live).
+# Mistral API (api.mistral.ai), as on zai-glm-5-3:
+# - Prompt caching: https://docs.mistral.ai/studio/conversations/advanced/prompt-caching (automatic prefix
+#   cache in 64-token blocks, no write price, optional prompt_cache_key).
+# - Tools: https://docs.mistral.ai/api/endpoint/chat (tool_choice auto|none|any|required or a named
+#   function; function.strict).
+# - Mid-conversation (live 2026-12-02): a system message after the first assistant turn was accepted in place and
+#   the 4,608-token cached prefix before it was kept.
+# Batch: Batching on the model page; the Batch tab on https://docs.mistral.ai/inference/pricing applies a 0.5
+# multiplier to every listed price ("High-volume processing, at half price"), cached input included (accessed 2026-12-02).
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+system_updates = true
+stream_usage = true
+prompt_cache_key = true
+cache = { implicit = { min_tokens = 64 } }
+batch = true
+
+[limit]
+context = 1_048_576
+output = 128_000
+
+[cost.text.input]
+price = 1.4
+cache = { read = 0.14 }
+
+[cost.text.output]
+price = 4.4
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

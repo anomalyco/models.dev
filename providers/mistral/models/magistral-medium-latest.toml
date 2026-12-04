@@ -14,6 +14,7 @@
 #   The old $2 / $5 and 16k output were Magistral Medium 1.2's.
 # Default: reasoning is off when reasoning_effort is omitted (live 2026-11-23: string content, 0 reasoning tokens), as on
 #   mistral-medium-latest.
+# Batch: this alias serves Mistral Medium 3.5, which lists Batching on https://docs.mistral.ai/models/mistral-medium-3-5-26-04; the Batch API bills 50% of every token price, cached input included: https://docs.mistral.ai/inference/batch-processing (FAQ) and the Batch tab on https://docs.mistral.ai/inference/pricing (accessed 2026-11-30).
 schema = 2
 name = "Magistral Medium (latest)"
 description = "Mistral reasoning model for transparent analysis, math, and complex decisions"
@@ -39,6 +40,7 @@ system_updates = true
 stream_usage = true
 prompt_cache_key = true
 cache = { implicit = { min_tokens = 64 } }
+batch = true
 
 [limit]
 context = 262_144
@@ -50,3 +52,7 @@ cache = { read = 0.15 }
 
 [cost.text.output]
 price = 7.5
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

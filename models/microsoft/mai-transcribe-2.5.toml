@@ -1,0 +1,28 @@
+# Released 2026-12-03: https://microsoft.ai/news/mai-transcribe-2-5/ (65 languages, diarization, word-level timestamps,
+#   up to 10,000 bias keywords); model card: https://microsoft.ai/pdf/MAI-Transcribe-2.5-Model-Card-Memo.pdf
+#   Foundry calls it a public preview: https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/mai-transcribe-2-5-1-on-multilingual-accuracy-and-speed-at-0-10-per-hour-of-audi/4578746
+# Input formats: the common list in OpenRouter's speech-to-text docs (the lab lists none), as for MAI-Transcribe-2:
+#   https://openrouter.ai/docs/guides/overview/multimodal/stt
+schema = 2
+v2_only = true
+type = "transcription"
+name = "MAI-Transcribe-2.5"
+description = "Multilingual speech-to-text model across 65 languages with diarization, word timestamps and keyword biasing"
+family = "mai-transcribe"
+open_weights = false
+release_date = "2026-12-03"
+
+[modalities]
+input = ["audio/wav", "audio/mpeg", "audio/flac", "audio/mp4", "audio/ogg", "audio/webm", "audio/aac"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

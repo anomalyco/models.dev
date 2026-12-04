@@ -1,5 +1,6 @@
 # Route: REST POST /ai/run with { model, input }; input per GET /ai/catalog/models/{id}/schema. https://developers.cloudflare.com/ai-gateway/usage/rest-api/
-# Modalities: the schema's prompt/image fields (the lab's MIME types) and output_format enum, else the lab's outputs. Prices: catalog provider_details, USD, passed through with no markup (https://developers.cloudflare.com/ai-gateway/features/unified-billing/).
+# Modalities: the schema's prompt/image fields (the lab's MIME types) and output_format enum, else the lab's outputs.
+# Prices: catalog provider_details, USD, with a 20% catalog discount and no end date. BytePlus ModelArk's regular prices are $0.008 per input image and $0.035 per output image ($0.020 at 1K) (https://ai.byteplus.com/ark/region:ap-southeast-1/docs/model-pricing).
 schema = 2
 v2_only = true
 base_model = "bytedance-seed/seedream-5.5"
@@ -10,12 +11,12 @@ sdk = { opencodeai = "none" }
 
 [cost.image.input]
 unit = "image"
-price = 0.008
+price = 0.0064
 
 [cost.image.output]
 unit = "image"
-price = 0.035
+price = 0.028
 
 [[cost.image.output.overrides]]
 when = { resolution = { equals = "1k" } }
-price = 0.02
+price = 0.016

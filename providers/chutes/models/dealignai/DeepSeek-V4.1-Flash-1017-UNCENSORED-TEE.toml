@@ -1,6 +1,6 @@
 # Chutes catalog (accessed 2026-11-30): https://llm.chutes.ai/v1/models, id dealignai/DeepSeek-V4.1-Flash-1017-UNCENSORED-TEE,
 #   root dealignai/DeepSeek-V4.1-Flash-1017-UNCENSORED-FP8: USD per 1M tokens input 0.25 / cached input 0.025 / output 1.07,
-#   context_length 1048576, max_output_length 393216, input_modalities text, features json_mode, structured_outputs, tools, reasoning.
+#   context_length 1048576, max_output_length 393216, input_modalities text, image, features json_mode, structured_outputs, tools, reasoning.
 # Weights: https://huggingface.co/dealignai/DeepSeek-V4.1-Flash-1017-UNCENSORED-FP8, a fine-tune of
 #   deepseek-ai/DeepSeek-V4.1-Flash-1017 (MIT). Dates are the lab file's: the sync keeps lab facts out of base_model files.
 # Toggle: chat_template_kwargs.thinking = true|false
@@ -13,10 +13,6 @@
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 name = "DeepSeek V4.1 Flash 1017 UNCENSORED TEE"
-
-[modalities]
-input = ["text"]
-output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }

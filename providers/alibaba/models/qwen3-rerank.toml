@@ -1,0 +1,16 @@
+# Pricing (Singapore, USD per 1M input tokens, accessed 2026-12-01): $0.1, catalog API (GET https://dashscope-intl.aliyuncs.com/api/v1/models,
+#   embedding_token) and https://www.alibabacloud.com/help/en/model-studio/model-pricing.
+# API: OpenAI-compatible rerank, POST /compatible-api/v1/reranks with a flat body (model, query, documents, top_n, instruct,
+#   return_documents): https://www.alibabacloud.com/help/en/model-studio/text-rerank-api. No SDK package matches this path and body.
+# Live on dashscope-intl.aliyuncs.com 2026-12-01: POST https://dashscope-intl.aliyuncs.com/compatible-api/v1/reranks returned ranked results.
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen3-rerank"
+
+[api.rerank]
+base_url = "https://dashscope-intl.aliyuncs.com/compatible-api/v1"
+path = "/reranks"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.text.input]
+price = 0.1

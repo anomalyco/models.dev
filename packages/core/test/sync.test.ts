@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -114,7 +114,7 @@ import { buildKiloModel, kilo } from "../src/sync/providers/kilo.js";
 import { formatModelV2, patchModelV2, sameV1Model } from "../src/model-file-v2.js";
 import { modelV2ToV1 } from "../src/translate.js";
 import { generate } from "../src/generate.js";
-import { buildWandbModel, mergeReasoningOptions, type WandbModel } from "../src/sync/providers/wandb.js";
+import { buildWandbModel, labMimeModalities, mergeReasoningOptions, type WandbModel } from "../src/sync/providers/wandb.js";
 import { buildChutesModel } from "../src/sync/providers/chutes.js";
 import { buildXAIModel, xai } from "../src/sync/providers/xai.js";
 
@@ -2125,6 +2125,40 @@ test("prices DigitalOcean web search, cache TTLs and service tiers from the cata
   expect((claude.cost as any).text.input.cache.write).toEqual({ "5m": 6.25, "1h": 10 });
   expect((claude.cost as any).text.input.overrides).toEqual([
     { when: { service_tier: { equals: "fast" } }, price: 10, cache: { write: { "5m": 12.5, "1h": 20 } } },
+  ]);
+});
+
+test("replaces an existing DigitalOcean long-context band below 200K instead of adding a second one", () => {
+  const model = buildDigitalOceanModel(digitalOceanModel({
+    id: "anthropic-claude-5.5-haiku",
+    name: "Anthropic Claude 5.5 Haiku",
+    pricing: {
+      input: 0.1,
+      output: 0.5,
+      cacheRead: 0.01,
+      extended: { context: 100_000, input: 0.5, output: 2.5, cacheRead: 0.05 },
+    },
+  }), {
+    name: "Anthropic Claude 5.5 Haiku",
+    release_date: "2026-10-08",
+    attachment: true,
+    reasoning: true,
+    temperature: false,
+    tool_call: true,
+    open_weights: false,
+    cost: {
+      input: 0.1,
+      output: 0.5,
+      cache_read: 0.01,
+      cache_write: 0.125,
+      tiers: [{ tier: { type: "context", size: 100_000 }, input: 0.5, output: 2.5, cache_read: 0.05, cache_write: 0.625 }],
+    },
+    limit: { context: 1_000_000, output: 128_000 },
+    modalities: { input: ["text", "image"], output: ["text"] },
+  });
+
+  expect((model as any).cost.tiers).toEqual([
+    { tier: { type: "context", size: 100_000 }, input: 0.5, output: 2.5, cache_read: 0.05, cache_write: 0.625 },
   ]);
 });
 
@@ -4207,6 +4241,8 @@ test("DeepInfra price updates keep v2 data and restore the synced v2 values", as
     await mkdir(path.dirname(path.join(root, "models", `${base}.toml`)), { recursive: true });
     await copyFile(path.join(repo, "models", `${base}.toml`), path.join(root, "models", `${base}.toml`));
     const shipped = await readFile(path.join(repo, "providers", "deepinfra", "models", `${id}.toml`), "utf8");
+    // The catalog row carries the shipped prices, so a later price sync doesn't make this test stale.
+    const { cost } = Bun.TOML.parse(shipped) as { cost: { text: { input: { price: number }; output: { price: number } } } };
     // A stale price and a lost multiplier are both restored from the catalog.
     const stale = shipped
       .replace(/\[cost\.text\.input\]\nprice = [\d.]+/, "[cost.text.input]\nprice = 9")
@@ -4220,8 +4256,8 @@ test("DeepInfra price updates keep v2 data and restore the synced v2 values", as
       tags: ["openai", "tools", "json", "structured-output", "reasoning", "can-disable-reasoning", "priority", "flex"],
       pricing: {
         type: "tokens",
-        cents_per_input_token: 0.000075,
-        cents_per_output_token: 0.00024,
+        cents_per_input_token: cost.text.input.price / 10_000,
+        cents_per_output_token: cost.text.output.price / 10_000,
         rate_per_input_token_cached: 0.18666667,
         rate_per_input_token_cache_write: null,
         rate_per_service_tier_priority: 1.5,
@@ -4425,6 +4461,15 @@ test("W&B takes on/off from the endpoint and effort from the authored file", () 
   expect(mergeReasoningOptions([], undefined)).toEqual([]);
 });
 
+test("W&B modality kinds take the lab's MIME types of that kind, else the generic kind", () => {
+  const lab = { input: ["text", "image/jpeg", "image/png", "video/mp4", "application/pdf"], output: ["text"] };
+  expect(labMimeModalities({ input: ["text", "image", "video", "audio"] }, lab)).toEqual({
+    "modalities.input": ["text", "image/jpeg", "image/png", "video/mp4", "audio"],
+  });
+  expect(labMimeModalities({ input: ["text", "image"] }, {})).toEqual({ "modalities.input": ["text", "image"] });
+  expect(labMimeModalities(undefined, lab)).toBeUndefined();
+});
+
 test("base_model files from W&B, Hyper and Chutes leave model facts to the lab", () => {
   const facts = ["family", "release_date", "last_updated", "knowledge", "open_weights"];
   const wandb = buildWandbModel({
@@ -4454,6 +4499,19 @@ test("Chutes links Alibaba's hosted Max models to their lab files instead of wri
     expect(model).not.toHaveProperty("open_weights");
     expect(model).not.toHaveProperty("family");
   }
+});
+
+test("Chutes links an unmapped ID to the lab file whose weights are the chute's root repo", () => {
+  const ergo = buildChutesModel({ id: "Amazon-FMR/Ergo-TEE", root: "Amazon-FMR/Ergo", created: 0 }, undefined);
+  expect(ergo).toMatchObject({ base_model: "amazon/ergo-1.0" });
+  expect(ergo).not.toHaveProperty("release_date");
+
+  const glm = buildChutesModel({ id: "zai-org/GLM-5.3", root: "zai-org/GLM-5.3", created: 0 }, undefined);
+  expect(glm).toMatchObject({ base_model: "zhipuai/glm-5.3" });
+
+  // A quantized or fine-tuned repo no lab file lists stays a standalone model.
+  const unlisted = buildChutesModel({ id: "dealignai/GLM-5.3-Flash-UNCENSORED-TEE", root: "dealignai/GLM-5.3-Flash-UNCENSORED-FP8", created: 0 }, undefined);
+  expect(unlisted).not.toHaveProperty("base_model");
 });
 
 test("Chutes keeps a hand-authored base_model for a fine-tune whose ID resolves to no lab file", () => {
@@ -4910,6 +4968,39 @@ test("OpenRouter's 90%-of-context max_completion_tokens is a placeholder", () =>
       top_provider: { context_length: context, max_completion_tokens: output },
     }))).toBe(false);
   }
+});
+
+test("OpenRouter marks routes with an expiration_date deprecated and keeps a hand-set status", () => {
+  // openai/gpt-5 on https://openrouter.ai/api/v1/models (2026-11-30).
+  const row = {
+    id: "openai/gpt-5",
+    name: "OpenAI: GPT-5",
+    created: 1754587413,
+    hugging_face_id: "",
+    knowledge_cutoff: "2024-09-30",
+    context_length: 400000,
+    architecture: { modality: "text+image+file->text", input_modalities: ["text", "image", "file"], output_modalities: ["text"], tokenizer: "GPT", instruct_type: null },
+    pricing: { prompt: "0.00000125", completion: "0.00001", web_search: "0.01", input_cache_read: "0.000000125" },
+    top_provider: { context_length: 400000, max_completion_tokens: 128000, is_moderated: true },
+    supported_parameters: ["include_reasoning", "max_completion_tokens", "max_tokens", "reasoning", "reasoning_effort", "response_format", "seed", "structured_outputs", "tool_choice", "tools", "verbosity"],
+    expiration_date: "2026-12-11",
+    reasoning: { mandatory: true, supported_efforts: ["high", "medium", "low", "minimal"], default_effort: "medium" },
+  };
+  const [dated] = openrouter.parseModels({ data: [row] });
+  const [undated] = openrouter.parseModels({ data: [{ ...row, expiration_date: null }] });
+
+  expect(buildOpenRouterModel(dated!, undefined).status).toBe("deprecated");
+  expect(buildOpenRouterModel(dated!, { status: "beta" }).status).toBe("deprecated");
+  expect((openrouter.translateModel(dated!, translateContext) as { header?: string }).header)
+    .toBe("# Deprecated: GET /api/v1/models lists expiration_date 2026-12-11\n");
+  // A date that goes away doesn't clear a status set by hand.
+  expect(buildOpenRouterModel(undated!, { status: "deprecated" }).status).toBe("deprecated");
+  expect(buildOpenRouterModel(undated!, undefined).status).toBeUndefined();
+  expect((openrouter.translateModel(undated!, translateContext) as { header?: string }).header).toBeUndefined();
+
+  const media = openRouterMediaModel({ expiration_date: "2026-12-11" });
+  expect(buildOpenRouterMediaModel(media, "speech").status).toBe("deprecated");
+  expect(buildOpenRouterMediaModel(openRouterMediaModel(), "speech", { status: "deprecated" }).status).toBe("deprecated");
 });
 
 test("OpenRouter takes the lab's output limit when the catalog's is a placeholder", () => {
@@ -5972,13 +6063,18 @@ test("syncs the last LLM Gateway case variant without mixing source records", as
     await syncProvider({ ...provider, fetchModels: async () => ({ data: [first] }) });
     const result = await syncProvider(provider);
     expect(result).toMatchObject({ created: 1, updated: 0, deleted: 1 });
-    expect(await Bun.file(path.join(modelsDir, `${first.id}.toml`)).exists()).toBe(false);
-    const written = Bun.TOML.parse(await readFile(path.join(modelsDir, `${last.id}.toml`), "utf8"));
+    // A directory listing, not an exists() check, so case-insensitive filesystems (macOS) are tested too.
+    expect(await readdir(modelsDir)).toEqual([`${last.id}.toml`]);
+    const written = Bun.TOML.parse(await readFile(path.join(modelsDir, `${last.id}.toml`), "utf8")) as {
+      cost: { text: { input: object } };
+    };
     expect(written).toMatchObject({
-      cost: { input: 0.41, output: 2.5 },
+      schema: 2,
+      cost: { text: { input: { price: 0.41 }, output: { price: 2.5 } } },
       limit: { context: 32_768 },
     });
-    expect(written.cost).not.toHaveProperty("cache_write");
+    // The first record's cache prices aren't mixed into the last one's.
+    expect(written.cost.text.input).not.toHaveProperty("cache");
     expect(await syncProvider(provider)).toMatchObject({ created: 0, updated: 0, deleted: 0, unchanged: 1 });
   } finally {
     await rm(root, { recursive: true, force: true });
@@ -7173,8 +7269,10 @@ test("Vercel tool_choice sets every documented tool choice for tool-calling mode
   expect(toolsSet(["tool-use"], ["tools", "tool_choice"])(undefined)).toEqual({ supported: true, choice });
   expect(toolsSet(["tool-use"], ["tools", "tool_choice"])({ supported: true, updates: ["add", "remove", "replace"] })).toEqual({ supported: true, updates: ["add", "remove", "replace"], choice });
   expect(toolsSet(["tool-use"], ["tools"])({ supported: true, choice })).toEqual({ supported: true });
-  // The file's tool_call wins over the catalog tag, as in the v1 fields.
-  expect(toolsSet(["tool-use"], ["tools", "tool_choice"], { tool_call: false })({ supported: false })).toEqual({ supported: false });
+  // A file's tool_call = false gives way once the catalog tags the model tool-use, and holds while it doesn't.
+  expect(toolsSet(["tool-use"], ["tools", "tool_choice"], { tool_call: false })({ supported: false })).toEqual({ supported: true, choice });
+  expect(toolsSet([], [], { tool_call: false })({ supported: false })).toEqual({ supported: false });
+  expect(toolsSet([], [], { tool_call: true })({ supported: true })).toEqual({ supported: true });
   expect(toolsSet([], [])(undefined)).toBeUndefined();
   // A stale `supported = false` in the file doesn't survive tool support.
   expect(toolsSet(["tool-use"], ["tools", "tool_choice"])({ supported: false })).toEqual({ supported: true, choice });
@@ -7182,6 +7280,47 @@ test("Vercel tool_choice sets every documented tool choice for tool-calling mode
   const opus = { base_model: "anthropic/claude-opus-5-5" };
   expect(toolsSet(["tool-use"], ["tools", "tool_choice"], opus)(undefined)).toBeUndefined();
   expect(toolsSet(["tool-use"], ["tools", "tool_choice"], opus)({ supported: true, choice })).toEqual({ supported: true });
+});
+
+test("Vercel catalog tags turn a file's stale tools and reasoning false into true", () => {
+  // Catalog row for Step 5 Preview, https://ai-gateway.vercel.sh/v1/models (2026-11-30). The file said
+  // tools and reasoning were unsupported from before the catalog tagged them.
+  const [model] = vercel.parseModels({
+    data: [{
+      id: "stepfun/step-5-preview",
+      object: "model",
+      created: 1_755_815_280,
+      released: 1_789_862_400,
+      owned_by: "stepfun",
+      name: "Step 5 Preview",
+      context_window: 1_000_000,
+      max_tokens: 1_000_000,
+      type: "language",
+      tags: ["implicit-caching", "vision", "structured-output", "open-weights", "reasoning", "tool-use"],
+      supported_parameters: ["max_tokens", "temperature", "stop", "tools", "tool_choice", "reasoning", "include_reasoning", "response_format", "structured_outputs"],
+      reasoning_options: [{ type: "effort", values: ["low", "medium", "high"] }],
+      pricing: { input: "0.000001", output: "0.0000027", input_cache_read: "0.0000001" },
+    }],
+  });
+  const stale = { base_model: "stepfun/step-5-preview", tool_call: false, reasoning: false };
+
+  // Both now match the lab file (true), so they're inherited rather than restated.
+  const synced = buildVercelModel(model!, stale);
+  expect(synced.tool_call).toBeUndefined();
+  expect(synced.reasoning).toBeUndefined();
+  expect(synced.reasoning_options).toEqual([{ type: "effort", values: ["low", "medium", "high"] }]);
+
+  // Without the tags, the file's false holds and its true is kept (inherited from the lab's true).
+  const untagged = { ...model!, tags: ["implicit-caching", "vision"] };
+  expect(buildVercelModel(untagged, stale)).toMatchObject({ tool_call: false, reasoning: false });
+  // Tagged reasoning without catalog controls (as on Gemma 4 31B IT) keeps a stored false.
+  expect(buildVercelModel({ ...model!, reasoning_options: undefined }, stale)).toMatchObject({ reasoning: false });
+  // So do controls the schema can't take (Mercury 3's "instant" effort).
+  expect(buildVercelModel({ ...model!, reasoning_options: [{ type: "effort", values: ["instant", "low"] }] }, stale)).toMatchObject({ reasoning: false });
+
+  const kept = buildVercelModel(untagged, { ...stale, tool_call: true, reasoning: true });
+  expect(kept.tool_call).toBeUndefined();
+  expect(kept.reasoning).toBeUndefined();
 });
 
 test("Vercel sync takes catalog reasoning controls over stale authored controls", () => {
@@ -8029,6 +8168,9 @@ test("prices OpenRouter media models in each type's cost unit", () => {
   expect(cost("transcription", { prompt: "0.36", completion: "0" }, "microsoft/mai-transcribe-1.5")).toEqual({
     audio: { input: { unit: "second", price: 0.0001 } },
   });
+  expect(cost("transcription", { prompt: "0.1", completion: "0" }, "microsoft/mai-transcribe-2.5")).toEqual({
+    audio: { input: { unit: "second", price: 0.0000277778 } },
+  });
   expect(cost("transcription", { prompt: "0.0000025", completion: "0.00001" })).toEqual({
     text: { input: { price: 2.5 }, output: { price: 10 } },
     audio: { input: { price: 2.5 } },
@@ -8048,11 +8190,14 @@ test("prices OpenRouter media models in each type's cost unit", () => {
 test("syncs OpenRouter media models with no supported parameters and skips negative prices", () => {
   const context = { existing: () => undefined, authored: () => undefined, v2: () => undefined };
   const speech = openRouterMediaModel({ id: "examplelab/voice-1" });
-  const translated = openrouter.translateModel(speech, context);
+  // Without a lab file, only an existing file is updated.
+  expect(openrouter.translateModel(speech, context)).toBeUndefined();
+  const translated = openrouter.translateModel(speech, { ...context, v2: () => ({ schema: 2, v2_only: true, type: "speech" }) });
 
   expect(translated).toEqual({
     id: "examplelab/voice-1",
     header: expect.stringContaining("output_modalities=speech"),
+    unsupported: ["capabilities.batch"],
     v2: {
       schema: 2,
       v2_only: true,
@@ -9057,8 +9202,16 @@ test("syncs EmpirioLabs pricing tiers and reasoning controls", () => {
         cache_read: 0.045,
       }],
     },
-    limit: { context: 1_000_000, output: 524_288 },
+    limit: { context: 1_000_000 },
   });
+  // The catalog's 524,288 output cap matches the MiniMax-M3 lab file, so it is inherited, not an override.
+  expect(buildEmpiriolabsModel(model, { base_model: "minimax/MiniMax-M3" })?.limit).not.toHaveProperty("output");
+
+  const capped = buildEmpiriolabsModel({
+    ...model,
+    supported_parameters: [{ name: "max_completion_tokens", max: 262_144 }],
+  }, { base_model: "minimax/MiniMax-M3" });
+  expect(capped?.limit).toEqual({ context: 1_000_000, output: 262_144 });
 });
 
 test("maps EmpirioLabs aliases to canonical model metadata", () => {
@@ -9463,6 +9616,41 @@ test("Kilo sync keeps the catalog display name on linked files", () => {
   expect(buildKiloModel(model!, unnamed, undefined, unnamed)).not.toHaveProperty("name");
 });
 
+test("OpenRouter and Kilo syncs drop the lab's input when the served context is smaller", () => {
+  // models/stepfun/step-5-preview.toml has context and input 1_000_000; the resolved
+  // file inherits both, and both gateways now serve 262_144.
+  const existing = {
+    base_model: "stepfun/step-5-preview",
+    limit: { context: 1_000_000, input: 1_000_000, output: 64_000 },
+  } as ExistingModel;
+  const wire = {
+    id: "stepfun/step-5-preview",
+    name: "StepFun: Step 5 Preview",
+    created: 1_789_564_127,
+    context_length: 262_144,
+    architecture: { input_modalities: ["text", "image"], output_modalities: ["text"] },
+    pricing: { prompt: "0.000001", completion: "0.0000027" },
+    top_provider: { context_length: 262_144, max_completion_tokens: 32_768 },
+    supported_parameters: ["reasoning", "tools"],
+  };
+  const [kiloWire] = kilo.parseModels({ data: [wire] });
+  for (const model of [
+    buildOpenRouterModel(openRouterModel(wire as Partial<OpenRouterModel>), existing),
+    buildKiloModel(kiloWire!, existing, undefined, { base_model: "stepfun/step-5-preview" } as ExistingModel),
+  ]) {
+    expect(model).toMatchObject({ base_model_omit: ["limit.input"], limit: { context: 262_144 } });
+    expect((model as { limit?: { input?: number } }).limit?.input).toBeUndefined();
+  }
+
+  // A host-set input above the served context is capped at it.
+  const own = buildOpenRouterModel(
+    openRouterModel(wire as Partial<OpenRouterModel>),
+    { ...existing, limit: { ...existing.limit!, input: 900_000 } } as ExistingModel,
+  );
+  expect(own).toMatchObject({ limit: { context: 262_144, input: 262_144 } });
+  expect((own as { base_model_omit?: string[] }).base_model_omit).toBeUndefined();
+});
+
 test("Ofox sync takes context tiers and audio prices from the catalog and keeps v2-only data", () => {
   const [model] = ofox.parseModels({
     data: [{
@@ -9580,7 +9768,9 @@ test("Hugging Face maps router orgs to lab directories", () => {
     .toBe("cognitivecomputations/dolphin-mistral-24b-venice-edition");
   // Matches the OpenRouter table already made still win.
   expect(resolveHuggingFaceBaseModel("Qwen/Qwen3-Next-80B-A3B-Instruct")).toBe("alibaba/qwen3-next-80b-a3b-instruct");
-  expect(resolveHuggingFaceBaseModel("RadixArk/DaisyRose-27B")).toBeUndefined();
+  expect(resolveHuggingFaceBaseModel("RadixArk/DaisyRose-27B")).toBe("radixark/daisyrose-27b");
+  // An org with no lab directory maps to nothing.
+  expect(resolveHuggingFaceBaseModel("NoSuchLab/Unknown-27B")).toBeUndefined();
 });
 
 test("Hugging Face strips precision and MoE parameter suffixes only when a lab file then matches", () => {
@@ -9614,8 +9804,8 @@ test("Hugging Face falls back to the lab file whose weights url is the router ID
   expect(resolveHuggingFaceBaseModel("XiaomiMiMo/MiMo-V2.6-Pro-RL")).toBe("xiaomi/mimo-v2.6-pro");
   // Name matching still wins over the weights url.
   expect(resolveHuggingFaceBaseModel("deepseek-ai/DeepSeek-V4-Pro")).toBe("deepseek/deepseek-v4-pro");
-  // The repo must equal the ID; no lab lists RadixArk's weights.
-  expect(resolveHuggingFaceBaseModel("RadixArk/DaisyRose-27B")).toBeUndefined();
+  // The repo must equal the ID: a variant of a listed repo doesn't match.
+  expect(resolveHuggingFaceBaseModel("RekaAI/reka-edge-2603-preview")).toBeUndefined();
 });
 
 test("Hugging Face weights matching is exact and refuses repos two unrelated lab files list", () => {
@@ -9831,6 +10021,11 @@ test("OpenRouter media models resolve to their lab files", () => {
   expect(resolveMediaBaseModel("cohere/embed-5-pro")).toBe("cohere/embed-v5.0-pro");
   expect(resolveMediaBaseModel("cohere/rerank-5-fast")).toBe("cohere/rerank-v5.0-fast");
   expect(resolveMediaBaseModel("cohere/rerank-5-pro")).toBe("cohere/rerank-v5.0-pro");
+  expect(resolveMediaBaseModel("cohere/embed-v4")).toBe("cohere/embed-v4.0");
+  // Lab files named after the lab's API ID match the OpenRouter slug without punctuation.
+  expect(resolveMediaBaseModel("black-forest-labs/flux-3-1-image")).toBe("black-forest-labs/flux-3.1-image");
+  expect(resolveMediaBaseModel("recraft/recraft-v2")).toBe("recraft/recraft-v2");
+  expect(resolveMediaBaseModel("microsoft/mai-transcribe-2.5")).toBe("microsoft/mai-transcribe-2.5");
 });
 
 test("Tinfoil's auto effort is left out of the published levels", () => {
