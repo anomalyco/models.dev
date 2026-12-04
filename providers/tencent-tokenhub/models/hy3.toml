@@ -1,3 +1,6 @@
+# Deprecated: Hy3 (hy3) goes offline on 2026-12-30 00:00 Beijing time; from then requests to hy3 are
+#   auto-switched to hy4-flash for users with pay-as-you-go enabled for it (notice dated 2026-11-30):
+#   https://cloud.tencent.com/announce/detail/2602
 # Pricing (USD per million tokens, intl list price, accessed 2026-11-24):
 #   https://intl.cloud.tencent.com/document/product/1300/78937 (input 0.132, output 0.528, cache hit 0.033;
 #   no cache-write price is published). China list: CNY 1 / 4 / 0.25, https://cloud.tencent.com/document/product/1823/130055
@@ -13,6 +16,7 @@
 # Reasoning is returned at choices[].message.reasoning_content (https://cloud.tencent.com/document/product/1823/131208).
 schema = 2
 base_model = "tencent/hy3"
+status = "deprecated"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high"] }

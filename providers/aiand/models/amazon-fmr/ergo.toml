@@ -1,0 +1,26 @@
+# Pricing: GET https://api.aiand.com/v1/api.json (amazon-fmr/ergo, accessed 2026-12-02; synced hourly by the aiand module)
+# Docs: https://docs.aiand.com/models/catalog/
+# Effort: reasoning_effort = "none" | "max"
+# Controls: reasoning_effort only (`reasoning_effort` on /v1/chat/completions, `reasoning.effort` on /v1/responses; "none" = off) — no separate toggle or token-budget field on this host.
+# The feed's reasoning_options list only none and max for this model; there was no ai& key to probe it live.
+# Modalities, temperature and structured output are the feed's (text + pdf in, temperature true, structured_output true).
+# Reasoning side channel: message.reasoning_content
+# Cache: repeated prompt prefixes are cached automatically, no cache_control markers (https://docs.aiand.com/models/pricing/#prompt-caching).
+schema = 2
+base_model = "amazon/ergo-1.0"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "max"] }
+cache = { implicit = true }
+structured_output = true
+temperature = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 3

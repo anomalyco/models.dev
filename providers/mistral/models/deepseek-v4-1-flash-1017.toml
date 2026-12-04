@@ -14,6 +14,7 @@
 # Mid-conversation flags weren't checked on this model and are left unset.
 # Lifecycle: Public Preview (https://docs.mistral.ai/models/deepseek-v4-flash-1017, accessed 2026-11-24;
 #   https://docs.mistral.ai/inference/model-lifecycle allows silent updates before GA).
+# Batch: Batching on https://docs.mistral.ai/models/deepseek-v4-flash-1017; the Batch API bills 50% of every token price, cached input included: https://docs.mistral.ai/inference/batch-processing (FAQ) and the Batch tab on https://docs.mistral.ai/inference/pricing (accessed 2026-11-30).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 status = "beta"
@@ -24,6 +25,7 @@ reasoning = { supported = true, default = { type = "effort", value = "none" }, e
 structured_output = true
 stream_usage = true
 cache = { implicit = true }
+batch = true
 
 [limit]
 context = 1_048_576
@@ -35,3 +37,7 @@ cache = { read = 0.007 }
 
 [cost.text.output]
 price = 1.2
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

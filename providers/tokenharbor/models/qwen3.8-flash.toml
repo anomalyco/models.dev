@@ -1,0 +1,33 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/qwen3.8-flash (accessed 2026-11-28)
+# Toggle: enable_thinking = true|false
+# Effort: reasoning_effort = low|medium|xhigh
+# The catalog reports no effort levels for this id, so the levels follow the
+# Qwen thinking guide
+# (https://docs.qwencloud.com/developer-guides/text-generation/thinking, accessed
+# 2026-11-28), which lists low/medium/xhigh for the Qwen3.8 series. "none" is not a
+# reasoning_effort level there: thinking is switched off with enable_thinking,
+# which the first-party Alibaba entry (providers/alibaba/models/qwen3.8-flash.toml)
+# models as toggle = true alongside the same graded effort set.
+# The lab file carries only reasoning = { supported = true }.
+# Budget: thinking_budget (Max Reasoning 262K); the first-party Alibaba entry
+# (providers/alibaba/models/qwen3.8-flash.toml) also accepts it.
+# Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
+# price on the model page); no per-host minimum or TTL is published, so none is
+# claimed.
+schema = 2
+base_model = "alibaba/qwen3.8-flash"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"], budget = { max = 262_144 } }
+cache = { implicit = true }
+
+[limit]
+output = 128_000
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.016, write = 0.2 }
+
+[cost.text.output]
+price = 0.47

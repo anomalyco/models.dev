@@ -22,6 +22,7 @@ describe("Concentrate sync", () => {
     expect(resolve("kimi-k2-6", "moonshot")).toBe("moonshotai/kimi-k2.6");
     expect(resolve("gemma-3-12b", "google")).toBe("google/gemma-3-12b-it");
     expect(resolve("deepseek-v4-1-flash-fast", "deepseek")).toBe("deepseek/deepseek-v4.1-flash");
+    expect(resolve("kimi-k3-1-pro-highspeed", "moonshot")).toBe("moonshotai/kimi-k3.1-pro-highspeed");
     expect(resolve("not-a-real-model", "nobody")).toBeUndefined();
   });
 
@@ -96,6 +97,11 @@ describe("Concentrate sync", () => {
     expect(v2(model("gpt-5.6-luna", "openai", { openai: route({ pricing: [write("cache_write_tokens", 0.25)] }) })).cost.text.input.cache).toEqual({ read: 0.1, write: { "30m": 0.25 } });
     // MiniMax publishes its write price without a TTL.
     expect(v2(model("minimax-m2-7", "minimax", { minimax: route({ pricing: [write("ephemeral_5m_input_tokens", 0.375)] }) })).cost.text.input.cache).toEqual({ read: 0.1, write: 0.375 });
+    // TTLs follow the reference's order (v1 publishes only the first), even when the catalog lists 1h before 5m.
+    const claude = route({ pricing: [{ tokens: { ...tokens(5, 25), cache: { read: usd(0.5), write: { ephemeral_1h_input_tokens: usd(10), ephemeral_5m_input_tokens: usd(6.25) } } } }] });
+    const cache = v2(model("claude-opus-4-7", "anthropic", { anthropic: claude })).cost.text.input.cache;
+    expect(Object.keys(cache.write)).toEqual(["5m", "1h"]);
+    expect(cache).toEqual({ read: 0.5, write: { "5m": 6.25, "1h": 10 } });
   });
 
   test("leaves out a reasoning model with no controls where the reference has them, unless probed always on", () => {
@@ -128,9 +134,31 @@ describe("Concentrate sync", () => {
     expect(v2(decision).modalities).toEqual({ input: ["text", "image/png"], output: ["decision"] });
   });
 
+  test("publishes a chat model listed on decision routes only as a decision model", () => {
+    const entry = { ...model("gpt-6-luna-decisions", "openai", { openai: route({ chat: false, pricing: [{ tokens: tokens(0.1, 0, 0.01) }] }) }), name: "GPT-6 Luna Decisions", max_input_tokens: 600_000 };
+    const doc = v2(entry);
+    expect(doc).toMatchObject({ v2_only: true, base_model: "openai/gpt-6-luna", base_model_omit: ["limit.input"], type: "decision", name: "GPT-6 Luna Decisions", limit: { context: 600_000, output: 0 } });
+    expect(doc.modalities).toEqual({ input: ["text"], output: ["decision"] });
+    expect(doc.capabilities).toMatchObject({ tools: { supported: false }, reasoning: { supported: false }, cache: { implicit: { min_tokens: 1_024 } } });
+    expect(Object.keys(doc.api)).toEqual(["systemone"]);
+  });
+
   test("takes controls that several peers agree on, not one peer's or the first file's", () => {
     // DeepSeek V3.1: five hosts publish a thinking toggle, six leave controls unstated, so the toggle stands.
     expect(v2(model("deepseek-v3-1", "deepseek", { deepinfra: route() })).capabilities.reasoning).toMatchObject({ toggle: true });
+  });
+
+  test("takes a retired model's controls from the host it's routed to when the lab's own file is gone", () => {
+    // Anthropic retired Claude Sonnet 4.5 (no providers/anthropic file); Concentrate still serves it on Bedrock, which lists
+    // it under the dated snapshot in the catalog's aliases.
+    const sonnet = { ...model("claude-sonnet-4-5", "anthropic", { bedrock: route({ effort: {} }) }), aliases: ["claude-sonnet-4-5-20250929"] };
+    expect(v2(sonnet).capabilities.reasoning).toEqual({ supported: true, toggle: true, budget: { min: 1_024 } });
+    const cached = { ...sonnet, providers: { bedrock: route({ effort: {}, pricing: [{ tokens: { ...tokens(3, 15), cache: { read: usd(0.3), write: { ephemeral_5m_input_tokens: usd(3.75) } } } }] }) } };
+    expect(v2(cached).capabilities.cache.explicit).toMatchObject({ targets: ["tools", "system", "messages"] });
+    // A route with no file of its own falls back to the peers (OpenRouter's toggle).
+    expect(v2(model("claude-sonnet-4-5", "anthropic", { elsewhere: route({ effort: {} }) })).capabilities.reasoning).toEqual({ supported: true, toggle: true });
+    // Other labs keep the peers' baseline: Baseten's own levels for DeepSeek (xhigh) aren't the lab's.
+    expect(v2(model("deepseek-v4-1-fast", "deepseek", { baseten: route() })).capabilities.reasoning).toEqual({ supported: true, effort: ["none", "low", "high", "max"] });
   });
 
   test("refuses an empty or truncated catalog instead of deleting every file", () => {

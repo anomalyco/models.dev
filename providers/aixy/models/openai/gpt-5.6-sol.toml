@@ -1,8 +1,7 @@
-# OpenAI Standard API prices in USD per million tokens; checked 2026-10-13.
+# OpenAI Standard API prices in USD per million tokens; checked 2026-12-01 (the $4 / $20 promotional rate ended 2026-11-30).
 # https://developers.openai.com/api/docs/pricing
 # https://developers.openai.com/api/docs/models/gpt-5.6-sol
 # Long-context rates apply to the full request above 272K input tokens.
-# Promotional pricing is available at least through 2026-11-21.
 schema = 2
 base_model = "openai/gpt-5.6-sol"
 
@@ -16,17 +15,17 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai/re
 legacy_shape = "responses"
 
 [cost.text.input]
-price = 4
-cache = { read = 0.4, write = 5 }
+price = 5
+cache = { read = 0.5, write = 6.25 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 272_000 } }
-price = 8
-cache = { read = 0.8, write = 10 }
+price = 10
+cache = { read = 1, write = 12.5 }
 
 [cost.text.output]
-price = 20
+price = 30
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 272_000 } }
-price = 30
+price = 45

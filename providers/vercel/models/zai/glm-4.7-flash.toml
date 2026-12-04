@@ -9,6 +9,7 @@ reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
 cache = { implicit = true }
 
 [limit]
+context = 200_000
 output = 131_000
 
 [api.chat-completions]
