@@ -120,6 +120,7 @@ test("silently skips deferred, internal, non-chat, zero-limit, and unpriced rows
     row({ id: "deepseek/deepseek-v4.1-flash-p" }),
     row({ id: "deepseek/deepseek-v4-flash" }),
     row({ id: "zai-org/glm-5.3-flash-z-ai" }),
+    row({ id: "deepseek/deepseek-v4-pro-0813-byteplus" }),
     row({ id: "dev/glm46" }),
     row({ id: "dev/new-test-route" }),
     row({ id: "pa/gpt-5.6-sol" }),
@@ -212,7 +213,7 @@ test("runner skips routing variants without filing a missing-model issue", async
   const provider = {
     ...novitaAi,
     modelsDir,
-    fetchModels: async () => ({ data: [row({ id: "zai-org/glm-5.3-flash-z-ai" }), row({ id: "zai-org/glm-unreviewed" })] }),
+    fetchModels: async () => ({ data: [row({ id: "zai-org/glm-5.3-flash-z-ai" }), row({ id: "deepseek/deepseek-v4-pro-0813-byteplus" }), row({ id: "zai-org/glm-unreviewed" })] }),
   };
   const result = await syncProvider(provider, { dryRun: true, openIssues: true });
   const issues = result.notices.filter((notice) => notice.startsWith("Would open GitHub issue"));
