@@ -1,0 +1,33 @@
+# Sources (accessed 2026-12-01):
+# - Ghost id, context window and USD prices per 1M tokens: https://thesapientdirective.com/ghost/api/index.md
+#   and https://thesapientdirective.com/ghost/api/docs/models/
+# - Ghost gateway catalog (models.yaml) row `glm-5-3-uncensored`: provider_name: arnict, upstream_model "zai/glm-5.3-uncensored", hosted_reasoning: always,
+#   native_tools: true, no image_input, max_model_len 1000000
+# - Request fields: the gateway rebuilds every upstream chat-completions body from a fixed list (model, messages,
+#   max_tokens, temperature, tools, tool_choice, plus its own thinking switch), so a caller's reasoning_effort,
+#   chat_template_kwargs, top_p and top_k never reach the model.
+# - Modified weights: https://huggingface.co/dealignai/GLM-5.3-UNCENSORED-NVFP4 (refusal-removed zai-org/GLM-5.3, MIT),
+#   relayed from Arnict's zai/glm-5.3-uncensored.
+# - Reasoning: always on with no caller control. The row's `hosted_reasoning: always` means the gateway cannot turn it
+#   off, and reasoning_effort is not forwarded (see above), so the lab's low|high|max ladder is not available here.
+#   Live 2026-12-01: reasoned before the answer both without reasoning_effort and with reasoning_effort "low".
+# - Reasoning arrives in delta.reasoning_content (same probe).
+schema = 2
+v2_only = true
+base_model = "zhipuai/glm-5.3"
+name = "GLM 5.3 Uncensored"
+description = "GLM 5.3 with refusals removed, for deep reasoning, code and long-context agents"
+
+[capabilities]
+reasoning = { supported = true }
+top_p = false
+top_k = false
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 3
+
+[cost.text.output]
+price = 5
