@@ -1,5 +1,5 @@
 # Price: https://modapi.ai/api/pricing (model claude-sonnet-4-6), USD per 1M tokens, lowest-priced LLM channel group, accessed by generate.py.
-# Toggle: thinking.type = enabled|disabled
+# Toggle: thinking.type = enabled|disabled (the values tested on ModAPI; the native entry also documents adaptive, not tested here)
 # Effort: reasoning_effort = low|medium|high|max
 # Budget: thinking.budget_tokens
 # Values from providers/anthropic/models/claude-sonnet-4-6.toml; each value accepted (HTTP 200) by ModAPI POST /v1/chat/completions on or before 2026-11-26;
