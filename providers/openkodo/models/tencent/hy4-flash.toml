@@ -1,8 +1,8 @@
-# Sources (accessed 2026-12-02): https://api.openkodo.dev/api/public/models
+# Sources (accessed 2026-12-04): https://api.openkodo.dev/api/public/models
 # (limits, prices, capabilities) and https://openkodo.dev/docs/api.
 # Prices: OpenKodo's USD catalog values (upstream_currency CNY; the gateway converts).
 # Effort: reasoning_effort = high|no_think (default high); no_think turns thinking off.
-# OpenKodo's 2026-12-02 catalog lists 0.069444 / 0.002778 / 0.277778 USD per MTok, with no peak band.
+# OpenKodo's 2026-12-04 catalog lists 0.069444 / 0.002778 / 0.277778 USD per MTok, with no peak band.
 # Output is inherited at 65,536: Tencent documents a 64K cap even though OpenKodo's catalog lists 131,072.
 # OpenKodo serves text input only, so the lab model's image input is overridden off.
 schema = 2
