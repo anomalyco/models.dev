@@ -336,7 +336,8 @@ function canonicalOutputLimit(modelID: string) {
 // A factored file's resolved limit carries the lab's input. When the host serves
 // less context than that input, the file omits the lab's input instead of
 // inheriting one larger than its context. An input of the file's own (one that
-// differs from the lab's) is kept as authored.
+// differs from the lab's) is kept as authored, capped at the served context by
+// factorBaseModel.
 function inheritedInput(baseModel: string, existing: ExistingModel, context: number | undefined) {
   const input = existing.limit?.input;
   const labInput = (modelMetadata(baseModel).limit as { input?: number } | undefined)?.input;

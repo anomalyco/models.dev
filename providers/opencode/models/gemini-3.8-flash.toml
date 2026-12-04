@@ -6,6 +6,7 @@
 #   system_updates left out: undocumented. Google's generateContent spec lists only "user" and "model" for Content.role (https://ai.google.dev/api/caching#Content). A contents entry with role system kept the cache and was followed on Zen (live 2026-10-23), but server behavior alone is not a documented mechanism.
 # Tools follow Google's Gemini API: https://ai.google.dev/gemini-api/docs/function-calling#function-calling-modes (auto/any/none, allowed function names); Zen passes requests through.
 # recommended_api: Zen serves this model on Google's Interactions API (/inference/google/v1beta/interactions), verified 2026-11-20 with streamed tool calls.
+# Batch: OpenCode's batch API (POST /inference/v1/batches) runs it on the lab's own batch API and bills input, output and cache reads at 50%, as the lab does (providers/google/models/gemini-3.8-flash.toml).
 schema = 2
 base_model = "google/gemini-3.8-flash"
 recommended_api = "interactions"
@@ -15,6 +16,7 @@ tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
 structured_output = true
 cache = { implicit = true }
+batch = true
 
 [api.generate-content]
 base_url = "https://opencode.ai/inference/google/v1beta"
@@ -37,3 +39,7 @@ price = 0.75
 [[cost.multipliers]]
 when = { date = { gte = "2027-01-01" } }
 factor = 2
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = { price = 0.5, cache = { read = 0.5 } }, output = 0.5 }, audio = { input = { price = 0.5, cache = { read = 0.5 } } } }

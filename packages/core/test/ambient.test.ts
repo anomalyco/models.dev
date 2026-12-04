@@ -84,3 +84,14 @@ test("Ambient doesn't restate an output limit equal to the lab's or write an emp
   expect(built.limit?.output).toBeUndefined();
   if (built.limit !== undefined) expect(Object.keys(built.limit).length).toBeGreaterThan(0);
 });
+
+test("Ambient reports an alias that now serves another model instead of patching the old base_model", () => {
+  const stale: ExistingModel = { base_model: "zhipuai/glm-5.2", name: "Ambient Large", reasoning: true, reasoning_options: [{ type: "effort", values: ["high", "max"] }] };
+  const large = ambientModel({ id: "ambient/large" });
+  const context = { existing: () => stale, authored: () => stale };
+  expect(() => ambient.translateModel(large, context)).toThrow(/now serves deepseek\/deepseek-v4\.1-flash-1017.*base_model is zhipuai\/glm-5\.2/);
+  // A file whose base_model matches the served model is synced as usual.
+  const current: ExistingModel = { ...stale, base_model: "deepseek/deepseek-v4.1-flash-1017", reasoning_options: efforts };
+  expect(ambient.translateModel(large, { existing: () => current, authored: () => current }))
+    .toMatchObject({ id: "ambient/large", model: { base_model: "deepseek/deepseek-v4.1-flash-1017", name: "Ambient Large" } });
+});

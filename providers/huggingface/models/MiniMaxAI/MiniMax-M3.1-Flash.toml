@@ -19,6 +19,7 @@ output = ["text"]
 [capabilities]
 tools = { supported = true }
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
 
 [limit]
 context = 1_048_576
@@ -30,7 +31,8 @@ compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
-price = 0.075
+price = 0.135
+cache = { read = 0.0135 }
 
 [cost.text.output]
-price = 0.3
+price = 0.54

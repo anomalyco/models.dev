@@ -8,9 +8,16 @@
 # Effort: reasoning_effort = low|medium|high|max, as the Standard sibling accounts/fireworks/models/kimi-k3p1-pro (all accepted here, live 2026-11-26).
 # Reasoning API: https://docs.fireworks.ai/api-reference/post-chatcompletions
 # Live 2026-11-26 on this ID: required tool calls, json_schema response_format, base64 PNG input, Responses and Messages all worked.
-#   Modalities and structured output follow the Standard sibling; it records no mid-conversation flags, so none are set here.
+#   Modalities and structured output follow the Standard sibling.
 # Cache: prompt caching is on by default for every Serverless model, prefix-based, no request field
 #   (https://docs.fireworks.ai/guides/prompt-caching).
+# Mid-conversation, live Chat Completions probes on https://api.fireworks.ai/inference/v1 with model accounts/fireworks/routers/kimi-k3p1-pro-ultrafast (2026-11-30): short system message, ~19.9k-token user turn,
+#   one x-session-affinity key; a repeated request (control) and a late user turn both kept the whole prefix cached [19900/19901, 19900/19942].
+#   system_updates = true: a system message after the last user turn was obeyed ("5 PINEAPPLE") and kept the cache up to its last block
+#   [16384/19928]; hoisted to the top it would have kept almost none, so it stays in place.
+#   No tools.updates: Kimi's tool-carrying system message ({role: "system", tools: [...]}) is rejected without content
+#   (HTTP 400 "missing field `content`"), and with content "" the model said it had no get_weather tool.
+#   Responses and Messages weren't tested, so the flags sit on [api.chat-completions] only.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 name = "Kimi K3.1 Pro Ultra-fast"
@@ -26,6 +33,7 @@ cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }

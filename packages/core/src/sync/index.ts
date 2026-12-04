@@ -1,5 +1,5 @@
 import path from "node:path";
-import { lstat, mkdir, readdir, rm } from "node:fs/promises";
+import { lstat, mkdir, readdir, rename, rm } from "node:fs/promises";
 import { existsSync, readFileSync } from "node:fs";
 import { mergeDeep } from "remeda";
 import { z } from "zod";
@@ -53,6 +53,7 @@ import { inceptron } from "./providers/inceptron.js";
 import { inference } from "./providers/inference.js";
 import { keln } from "./providers/keln.js";
 import { kenari } from "./providers/kenari.js";
+import { kimchi } from "./providers/kimchi.js";
 import { kilo } from "./providers/kilo.js";
 import { llmgateway, llmgatewayProviders } from "./providers/llmgateway.js";
 import { mergeGateway } from "./providers/merge-gateway.js";
@@ -62,10 +63,12 @@ import { nanoGpt } from "./providers/nano-gpt.js";
 import { nearai } from "./providers/nearai.js";
 import { nebius } from "./providers/nebius.js";
 import { novitaAi } from "./providers/novita-ai.js";
+import { nvidia } from "./providers/nvidia.js";
 import { ollamaCloud } from "./providers/ollama-cloud.js";
 import { openai } from "./providers/openai.js";
 import { ofox } from "./providers/ofox.js";
 import { obscurify } from "./providers/obscurify.js";
+import { orcarouter } from "./providers/orcarouter.js";
 import { openrouter } from "./providers/openrouter.js";
 import { ovhcloud } from "./providers/ovhcloud.js";
 import { pioneer } from "./providers/pioneer.js";
@@ -158,6 +161,8 @@ export interface SyncProvider<SourceModel> {
       v2?(id: string): Record<string, unknown> | undefined;
       /** The existing file's leading comment block. */
       header?(id: string): string | undefined;
+      /** Catalog root for providers that resolve raw lab TOMLs. */
+      catalogRoot?: string;
     },
   ): {
     id: string;
@@ -178,6 +183,12 @@ export interface SyncProvider<SourceModel> {
      * next to context tiers.
      */
     v2Set?: Record<string, unknown>;
+    /**
+     * Capability paths the source states are unsupported (e.g.
+     * `capabilities.system_updates`). A new file doesn't inherit them from
+     * the same host's previous model in the family.
+     */
+    unsupported?: string[];
     /** Source data the module skipped, listed with the sync's notices. */
     notices?: string[];
   } | SyncedV2Model | undefined;
@@ -192,6 +203,8 @@ export interface SyncedV2Model {
   id: string;
   v2: Record<string, unknown>;
   header?: string;
+  /** Capability paths the source states are unsupported, as on `SyncedModel`. A new file doesn't inherit them. */
+  unsupported?: string[];
 }
 
 export interface SyncResult {
@@ -240,6 +253,7 @@ export const providers: {
   inference: SyncProvider<any>;
   keln: SyncProvider<any>;
   kenari: SyncProvider<any>;
+  kimchi: SyncProvider<any>;
   kilo: SyncProvider<any>;
   llmgateway: SyncProvider<any>;
   "llmgateway-providers": SyncProvider<any>;
@@ -250,10 +264,12 @@ export const providers: {
   nearai: SyncProvider<any>;
   nebius: SyncProvider<any>;
   "novita-ai": SyncProvider<any>;
+  nvidia: SyncProvider<any>;
   obscurify: SyncProvider<any>;
   ofox: SyncProvider<any>;
   "ollama-cloud": SyncProvider<any>;
   openai: SyncProvider<any>;
+  orcarouter: SyncProvider<any>;
   openrouter: SyncProvider<any>;
   ovhcloud: SyncProvider<any>;
   pioneer: SyncProvider<any>;
@@ -303,6 +319,7 @@ export const providers: {
   inference,
   keln,
   kenari,
+  kimchi,
   kilo,
   llmgateway,
   "llmgateway-providers": llmgatewayProviders,
@@ -313,10 +330,12 @@ export const providers: {
   nearai,
   nebius,
   "novita-ai": novitaAi,
+  nvidia,
   obscurify,
   ofox,
   "ollama-cloud": ollamaCloud,
   openai,
+  orcarouter,
   openrouter,
   ovhcloud,
   pioneer,
@@ -346,6 +365,7 @@ export const groups = {
     "inceptron",
     "keln",
     "kenari",
+    "kimchi",
     "kilo",
     "llmgateway",
     "llmgateway-providers",
@@ -354,12 +374,13 @@ export const groups = {
     "novita-ai",
     "ofox",
     "requesty",
+    "orcarouter",
     "openrouter",
     "prime",
     "vercel",
   ],
   cloudflare: ["cloudflare-ai-gateway", "cloudflare-workers-ai"],
-  direct: ["aiand", "alibaba", "amazon-bedrock", "ambient", "anthropic", "azure", "baseten", "cerebras", "chutes", "cortecs", "deepinfra", "deepseek", "digitalocean", "engy", "fireworks-ai", "friendli", "github-copilot", "google", "groq", "hyper", "inference", "meta", "mistral", "moonshotai", "morph", "nearai", "nebius", "obscurify", "ollama-cloud", "openai", "ovhcloud", "pioneer", "sambanova", "thinkingmachines", "tinfoil", "togetherai", "venice", "wandb", "xai"],
+  direct: ["aiand", "alibaba", "amazon-bedrock", "ambient", "anthropic", "azure", "baseten", "cerebras", "chutes", "cortecs", "deepinfra", "deepseek", "digitalocean", "engy", "fireworks-ai", "friendli", "github-copilot", "google", "groq", "hyper", "inference", "meta", "mistral", "moonshotai", "morph", "nearai", "nebius", "nvidia", "obscurify", "ollama-cloud", "openai", "ovhcloud", "pioneer", "sambanova", "thinkingmachines", "tinfoil", "togetherai", "venice", "wandb", "xai"],
 } as const;
 
 type ProviderID = keyof typeof providers;
@@ -368,6 +389,8 @@ interface SyncOptions {
   dryRun?: boolean;
   openIssues?: boolean;
   newOnly?: boolean;
+  /** Catalog root used to resolve raw lab TOMLs (default: current directory). */
+  dir?: string;
 }
 
 export async function syncProviderByID(id: ProviderID, options: SyncOptions = {}) {
@@ -389,8 +412,9 @@ export async function syncProvider<SourceModel>(
     model: z.infer<typeof SyncedAuthoredModel>;
     header: string;
     v2Set?: Record<string, unknown>;
+    unsupported?: string[];
   }>();
-  const desiredV2 = new Map<string, { content: string }>();
+  const desiredV2 = new Map<string, { content: string; unsupported?: string[] }>();
   const caseNormalizedDesiredPaths = new Map<string, string>();
   const skippedRemote: string[] = [];
   const missingRemote = new Set<string>();
@@ -408,6 +432,7 @@ export async function syncProvider<SourceModel>(
     let translated: ReturnType<typeof provider.translateModel>;
     try {
       translated = provider.translateModel(sourceModel, {
+        catalogRoot: options.dir ?? ".",
         existing(id) {
           return existing.get(`${id}.toml`)?.toml;
         },
@@ -472,7 +497,7 @@ export async function syncProvider<SourceModel>(
       const header = provider.authoritativeHeaders
         ? keepInheritedNote(existing.get(relativePath)?.header, translatedHeader)
         : existing.get(relativePath)?.header || translatedHeader;
-      desiredV2.set(relativePath, { content: header + formatModelV2(translated.v2) });
+      desiredV2.set(relativePath, { content: header + formatModelV2(translated.v2), unsupported: translated.unsupported });
       continue;
     }
 
@@ -526,6 +551,7 @@ export async function syncProvider<SourceModel>(
       model: parsed.data,
       header,
       v2Set: translated.v2Set,
+      unsupported: translated.unsupported,
     });
   }
 
@@ -557,7 +583,7 @@ export async function syncProvider<SourceModel>(
       if (content === undefined) continue;
       const inherited = provider.inheritPredecessorCapabilities === false
         ? content
-        : withPredecessorCapabilities(content, [...existing].map(([file, entry]) => [file, entry.v2]), modelMetadata, protocol);
+        : withPredecessorCapabilities(content, [...existing].map(([file, entry]) => [file, entry.v2]), modelMetadata, protocol, file.unsupported);
       files.push({ status: "created", path: filePath });
       if (options.dryRun) {
         console.log(`Would create ${relativePath}`);
@@ -638,7 +664,7 @@ export async function syncProvider<SourceModel>(
       modelMetadata ??= await readModelMetadata(provider.modelsDir);
       const { type } = Bun.TOML.parse(content) as { type?: string };
       const protocol = await newModelProtocol(provider.modelsDir, { type } as z.infer<typeof SyncedAuthoredModel>);
-      content = withPredecessorCapabilities(content, [...existing].map(([path, entry]) => [path, entry.v2]), modelMetadata, protocol);
+      content = withPredecessorCapabilities(content, [...existing].map(([path, entry]) => [path, entry.v2]), modelMetadata, protocol, file.unsupported);
     }
     files.push({ status: current === undefined ? "created" : "updated", path: filePath });
     if (options.dryRun) {
@@ -681,6 +707,15 @@ export async function syncProvider<SourceModel>(
     files.push({ status: "deleted", path: filePath });
     if (options.dryRun) {
       console.log(`Would remove ${relativePath}`);
+      continue;
+    }
+    // On a case-insensitive filesystem an ID that only changed case was just written over this file: rename it to the
+    // new spelling instead of removing the model.
+    const renamed = [...desired.keys(), ...desiredV2.keys()]
+      .find((other) => other !== relativePath && other.toLowerCase() === relativePath.toLowerCase());
+    const renamedPath = renamed === undefined ? undefined : await safeWritePath(provider.modelsDir, renamed, true);
+    if (renamedPath !== undefined && await sameFile(filePath, renamedPath)) {
+      await rename(filePath, renamedPath);
     } else {
       await rm(filePath, { force: true });
     }
@@ -897,6 +932,8 @@ export function preserveBaseModel(model: SyncedModel, existing: ExistingModel | 
 // unless the provider sets one.
 export function preserveType(model: SyncedModel, existing: ExistingModel | undefined): SyncedModel {
   if (model.type !== undefined || existing?.type === undefined) return model;
+  // A file that gains a base_model takes the lab's type.
+  if ("base_model" in model && model.base_model !== undefined && existing.base_model === undefined) return model;
   return { ...model, type: existing.type } as SyncedModel;
 }
 
@@ -1021,6 +1058,12 @@ async function readExisting(modelsDir: string, npm?: string) {
   }
 
   return { models: existing, brokenSymlinks, modelMetadata };
+}
+
+async function sameFile(a: string, b: string) {
+  if (!existsSync(a) || !existsSync(b)) return false;
+  const [first, second] = await Promise.all([lstat(a), lstat(b)]);
+  return first.dev === second.dev && first.ino === second.ino;
 }
 
 async function isSymlink(filePath: string) {
@@ -1309,7 +1352,33 @@ function leadingComments(text: string) {
   return header.length > 0 ? `${header.join("\n")}\n` : "";
 }
 
+const SYNC_FLAGS = ["--dry-run", "--new-only", "--open-issues", "--no-issues", "--list-providers"];
+
+export const SYNC_USAGE = `Usage: bun ./packages/core/script/sync-models.ts [target] [flags]
+
+target    a provider id, or a group (${Object.keys(groups).join(", ")}); default "aggregators"
+
+flags
+  --dry-run         report changes without writing files
+  --new-only        only create models that have no file yet
+  --open-issues     open missing-model issues (default only in GitHub Actions)
+  --no-issues       never open missing-model issues
+  --list-providers  print the provider matrix as JSON
+  -h, --help        print this message`;
+
 export async function main(args = process.argv.slice(2)) {
+  if (args.includes("--help") || args.includes("-h")) {
+    console.log(SYNC_USAGE);
+    return;
+  }
+  // An unknown flag must not fall through to a real sync of the default target.
+  const unknown = args.filter((arg) => arg.startsWith("-") && !SYNC_FLAGS.includes(arg));
+  if (unknown.length > 0) {
+    console.error(`Unknown flag: ${unknown.join(", ")}\n\n${SYNC_USAGE}`);
+    process.exitCode = 1;
+    return;
+  }
+
   if (args.includes("--list-providers")) {
     console.log(JSON.stringify(syncProviderMatrix()));
     return;

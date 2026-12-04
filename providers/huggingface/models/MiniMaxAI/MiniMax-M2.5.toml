@@ -9,6 +9,7 @@ description = "MiniMax model for chat, coding, office work, and agentic tasks"
 [capabilities]
 tools = { supported = true }
 reasoning = { supported = true }
+cache = { implicit = true }
 
 [limit]
 context = 65_536
@@ -22,6 +23,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 
 [cost.text.input]
 price = 0.3
+cache = { read = 0.06 }
 
 [cost.text.output]
 price = 1.2

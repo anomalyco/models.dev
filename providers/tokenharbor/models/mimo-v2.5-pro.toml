@@ -1,0 +1,28 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/mimo-v2.5-pro (accessed 2026-11-28)
+# Toggle: thinking.type = enabled|disabled
+# The catalog's efforts and can_disable are null for this id, which is unknown,
+# not "unsupported" (https://tokenharbor.ai/docs/api/models), so the toggle
+# follows the same-surface peer (providers/adzuki/models/mimo-v2.5-pro.toml) and
+# the first-party Xiaomi thinking.type docs mirrored in
+# providers/xiaomi/models/mimo-v2.6-pro.toml.
+# Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
+# price on the model page); no per-host minimum or TTL is published, so none is
+# claimed.
+schema = 2
+base_model = "xiaomi/mimo-v2.5-pro"
+name = "MiMo V2.5 Pro"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+cache = { implicit = true }
+
+[limit]
+output = 128_000
+
+[cost.text.input]
+price = 0.435
+cache = { read = 0.0036 }
+
+[cost.text.output]
+price = 0.87

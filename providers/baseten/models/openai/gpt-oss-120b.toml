@@ -1,3 +1,7 @@
+# Status: active. Baseten's earlier notice set a 2026-12-18 shutdown, but the current planned deprecations
+# (https://docs.baseten.co/inference/model-apis/deprecation, accessed 2026-12-04) and the 2026-11-20 changelog
+# (https://www.baseten.co/resources/changelog/model-api-deprecations-december-23-2026/) list five other models and not
+# openai/gpt-oss-120b. It is still on https://www.baseten.co/pricing/ and in GET /v1/models, and answered a live call (2026-12-04).
 # Baseten now documents top-level reasoning_effort = none | minimal | low |
 # medium (default) | high | xhigh | max for GPT OSS 120B; reasoning is
 # otherwise enabled by default. The guide's Effective depth column runs every
