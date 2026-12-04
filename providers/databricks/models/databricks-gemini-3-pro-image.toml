@@ -6,7 +6,7 @@
 # v2_only: the only documented API is native generateContent, which v1's provider-level openai-compatible setup can't call.
 # Inputs: supported-models lists text and image; image formats JPEG, PNG and WebP (https://docs.databricks.com/aws/en/machine-learning/model-serving/query-vision-models).
 # Limits: supported-models says context and output for Google Gemini models match Google's published values, so the lab's limits apply.
-# Reasoning: always on with no caller control, as in providers/google and providers/google-vertex; Databricks documents no controls.
+# Reasoning: Databricks doesn't list controls for this model; generationConfig.thinkingConfig.thinkingLevel passes through as on Google's API (low|high), matching providers/google.
 # Pricing (accessed 2026-12-04): DBU rates from https://www.databricks.com/product/pricing/proprietary-foundation-model-serving x USD 0.070/DBU (prop_model_serving).
 # Standard DBU per 1M tokens: text input 35.714, text output 214.286, image output 2,142.86 (list USD 2.5, 15 and 150). No cache-read rate is listed.
 # Gemini promotion: listed DBU rates exclude a 20% discount that runs through 2027-01-31, so base prices are 80% of list (USD 2, 12 and 120) and a 1.25x multiplier applies from 2027-02-01.
@@ -22,7 +22,7 @@ input = ["text", "image/png", "image/jpeg", "image/webp"]
 output = ["text", "image/png", "image/jpeg"]
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["low", "high"] }
 
 [api.images]
 base_url = "https://${DATABRICKS_HOST}/ai-gateway/gemini/v1beta"
