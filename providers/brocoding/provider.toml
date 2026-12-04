@@ -1,0 +1,8 @@
+# Brocoding: OpenAI-compatible AI API gateway, one key for many model families.
+# Public catalog with prices: https://brocod.ing/models (API: https://brocod.ing/api/pricing)
+name = "Brocoding"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["BROCODING_API_KEY"]
+api = "https://brocod.ing/v1"
+doc = "https://brocod.ing/docs"
