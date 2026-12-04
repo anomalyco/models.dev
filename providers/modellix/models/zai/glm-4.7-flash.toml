@@ -1,0 +1,21 @@
+# Pricing: https://www.modellix.ai/portal/v1/llm-model-pricing
+# Toggle: thinking.type = enabled|disabled.
+# On Modellix Chat Completions, the same prompt returned 87 reasoning tokens when enabled and zero when disabled (2026-11-30).
+# On 2026-11-30, a Modellix Chat Completions request with max_completion_tokens=4 produced 17 completion tokens. Use max_tokens to cap output.
+# The GLM-4.7 family caches repeated input automatically: https://docs.z.ai/guides/capabilities/cache
+schema = 2
+base_model = "zhipuai/glm-4.7-flash"
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true, toggle = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 0
+cache = { read = 0, write = 0 }
+
+[cost.text.output]
+price = 0
