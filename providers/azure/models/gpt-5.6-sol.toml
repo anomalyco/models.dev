@@ -8,6 +8,11 @@
 # Rates: https://azure.microsoft.com/en-us/pricing/details/cognitive-services/openai-service/
 # Global Standard meters (Azure Retail Prices API, "5.6 sol ShortCo/LongCo ... Std Gl", effective 2026-09-01):
 # 4 / 20 / cached 0.4 / cache write 5; above 272K: 8 / 30 / 0.8 / 10.
+# These are Azure's open-ended Sol promo (Sept 1 "through at least November 30, 2026"), still billed on 2026-12-01: the Retail Prices API
+# still lists only the 2026-09-01 meters above (https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure OpenAI GPT5', accessed 2026-12-01).
+# Regular Global Standard price per Azure's blog (short context, 30m cache write): $5 input / $0.50 cached / $6.25 cache write / $30 output.
+# Azure doesn't publish regular prices for the >272K band or the 12h cache writes (the blog lists short context only; the pricing page shows only the current meters).
+# https://azure.microsoft.com/en-us/blog/gpt-5-6-now-available-in-microsoft-foundry/
 # Mid-conversation (live, aiden-azury-group, 2026-10-19; probe in notes/azure-mid-conversation-probe.ts): Azure OpenAI Responses and Chat Completions accept
 # system/developer messages in place; Responses accepts `additional_tools` items (https://developers.openai.com/api/docs/guides/tools-tool-search#add-tools-at-a-specific-point-in-the-input);
 # `configuration_update` returns 400 "not supported with this model" except on GPT-6 (accepted on gpt-6-luna; https://developers.openai.com/api/docs/guides/reasoning).
@@ -16,6 +21,8 @@
 # APIs: Responses (https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/responses, Supported models) and Chat Completions (API and feature support tables at https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/reasoning).
 # Per-API flags: additional_tools (and configuration_update, where set) exist only on the Responses API, so tools.updates / effort_updates sit on [api.responses]. Mid-conversation developer messages work on both Responses and Chat Completions (OpenAI documents both; Azure Chat kept the cache live on 2026-10-23), so system_updates stays top-level.
 # tools.updates follows OpenAI's own Responses API (live 2026-11-17 there: add, redefine and removal 3/3 on gpt-6-astra and gpt-5.6-sol); Azure wasn't re-tested (no key here).
+# 12-hour cache writes (prompt_cache_options.ttl = "12h", Responses and Decisions APIs, GPT-5.6 and later; billed from 2026-11-01): https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/prompt-caching
+#   Global standard meters "56sol ShCo/LoCo ... 12h" = $10 / $20 per 1M; flex, priority and data-zone 12h meters match the existing multipliers. https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure OpenAI GPT5' (accessed 2026-11-30)
 schema = 2
 base_model = "openai/gpt-5.6-sol"
 
@@ -24,7 +31,7 @@ tools = { supported = true, strict = true, choice = ["auto", "none", "required",
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 store = true
-cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["30m"], max_breakpoints = 4, min_tokens = 1_024 } }
+cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["30m", "12h"], max_breakpoints = 4, min_tokens = 1_024 } }
 prompt_cache_key = true
 service_tier = ["flex", "priority"]
 system_updates = true
@@ -37,12 +44,12 @@ sdk = { opencodeai = "@opencode/ai/providers/azure/chat" }
 
 [cost.text.input]
 price = 4
-cache = { read = 0.4, write = 5 }
+cache = { read = 0.4, write = { "30m" = 5, "12h" = 10 } }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 272_000 } }
 price = 8
-cache = { read = 0.8, write = 10 }
+cache = { read = 0.8, write = { "30m" = 10, "12h" = 20 } }
 
 [cost.text.output]
 price = 20

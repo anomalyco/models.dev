@@ -1,0 +1,33 @@
+# Capabilities the catalog doesn't state (api.chat-completions.compatibility.reasoning_field) come from z-ai/glm-4.7-flash, this host's previous model in the family.
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+name = "GLM 5.3 Flash (TEE)"
+description = "GLM vision model for visual reasoning, documents, and multimodal agents"
+
+[modalities]
+input = ["text", "image", "video"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_details" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.08
+cache = { read = 0.012 }
+
+[cost.text.output]
+price = 0.5

@@ -1,0 +1,29 @@
+# Model ID and release (202612, 新发布): https://www.volcengine.com/docs/82379/1159178 (updated 2026-12-02)
+# Limits: model list (https://www.volcengine.com/docs/82379/1330310) gives 1024K context/input and 128K output
+# without exact token counts, so the lab's limits are inherited (as on providers/volcengine-coding-plan/glm-5.4).
+# CNY list price (元/M token, online inference): input 8.00, cache hit 2.00, output 28.00, cache storage
+# 0.017/M/hour (not modelled): https://www.volcengine.com/docs/82379/1544106 (accessed 2026-12-02)
+# CNY→USD rate: 6.677358, 2026-12-02, source: https://open.er-api.com/v6/latest/USD (the other files here use
+# several rates, none shared by all, so today's rate is used).
+# Thinking is always on (thinking.type only accepts enabled). Effort: reasoning_effort = low|high|max, default max;
+# Ark maps none/minimal/low -> low, medium/high -> high, xhigh/max -> max (兼容映射 table,
+# https://ark.volcengine.com/region:cn-beijing/docs/deep-thinking.md, accessed 2026-12-02).
+# Cache: implicit prefix caching is on by default on the Chat API (no request flag), per
+# https://ark.volcengine.com/region:cn-beijing/docs/context-cache.md (accessed 2026-12-02).
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.19808
+cache = { read = 0.29952 }
+
+[cost.text.output]
+price = 4.19328

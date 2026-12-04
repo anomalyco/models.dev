@@ -19,6 +19,7 @@ store = true
 cache = { implicit = { min_tokens = 1_024 } }
 prompt_cache_key = true
 service_tier = ["flex", "priority"]
+batch = true
 
 [api.chat-completions]
 capabilities = { tools = { freeform = ["text", "lark", "regex"] } }
@@ -48,6 +49,10 @@ factor = { text = 1.8 }
 
 [[cost.multipliers]]
 when = { service_tier = { equals = "flex" } }
+factor = { text = 0.5 }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
 factor = { text = 0.5 }
 
 [experimental.modes.fast]

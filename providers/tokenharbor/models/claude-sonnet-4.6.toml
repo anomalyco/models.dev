@@ -1,0 +1,38 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/claude-sonnet-4.6 (accessed 2026-11-28)
+# Effort: reasoning_effort = low|medium|high|max; the catalog reports no effort
+# levels for this id, so the levels follow the underlying lab entry
+# (providers/anthropic/models/claude-sonnet-4-6.toml: low|medium|high|max, with a
+# thinking toggle) and the same-surface relay peer
+# (providers/openrouter/models/anthropic/claude-sonnet-4.6.toml:
+# none|low|medium|high|max). "none" and the toggle are left out: the catalog
+# reports no disable support for this id.
+# Cache: explicit cache_control (catalog supports_prompt_cache; the model page
+# lists cache-hit and cache-write prices). The 1,024-token minimum, 5-minute TTL
+# and four-breakpoint limit follow the underlying model's Anthropic host entry
+# (providers/anthropic/models/claude-sonnet-4-6.toml) and the same-surface peer
+# (providers/openrouter/models/anthropic/claude-sonnet-4.6.toml). Token Harbor's
+# ~1,200-token auto-mark is a gateway heuristic, separate from this minimum, and
+# is recorded as implicit below; it applies when the request carries no client
+# cache_control, on both /v1/chat/completions and /v1/messages, when the request
+# has tools or is at least three messages deep and the prefix is over about 1,200
+# tokens (https://tokenharbor.ai/docs/api/prompt-caching).
+# Modalities: https://tokenharbor.ai/models/claude-sonnet-4.6 lists text and
+# vision only (accessed 2026-11-29), so the lab's PDF input is dropped.
+schema = 2
+base_model = "anthropic/claude-sonnet-4-6"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "max"] }
+cache = { implicit = { min_tokens = 1_200 }, explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 1_024 } }
+
+[cost.text.input]
+price = 3
+cache = { read = 0.3, write = { "5m" = 3.75 } }
+
+[cost.text.output]
+price = 15

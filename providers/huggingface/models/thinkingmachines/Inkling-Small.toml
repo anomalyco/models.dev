@@ -14,6 +14,7 @@ output = ["text"]
 [capabilities]
 tools = { supported = true }
 reasoning = { supported = true }
+cache = { implicit = true }
 
 [limit]
 context = 524_288
@@ -27,6 +28,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 
 [cost.text.input]
 price = 0.45
+cache = { read = 0.1 }
 
 [cost.text.output]
 price = 1.2

@@ -1,0 +1,27 @@
+# Catalog: https://build.nvidia.com/fastino/gliner2-pii (in GET https://integrate.api.nvidia.com/v1/models, accessed 2026-12-01).
+# API: POST https://integrate.api.nvidia.com/v1/chat/completions with a Chat Completions-shaped body plus a required
+#   top-level `labels` array (a nonempty subset of the 42 PII labels) and optional threshold (default 0.3),
+#   chunk_length, overlap, flat_ner and batch_size; stream must be false
+#   (https://build.nvidia.com/fastino/gliner2-pii/apireference.md, operation extract_pii). Only the last message is
+#   analyzed, up to 16,384 characters and 128 chunks. request_bytes: the operation's own limit ("Request byte limit is
+#   262144", 413 when exceeded).
+# Live 2026-12-01: without `labels` the call returns 422 ("invalid extraction request; check model, messages, labels and
+#   parameters"); with labels ["person","email"] it returns 200 and the assistant content is a JSON string of entities
+#   ({"entities": [{"text", "label", "start", "end", "score"}]}) with usage 0/0.
+# SDK "none": a plain chat client can't call it, because every request needs the `labels` field (as on Cloudflare's Clairic).
+# Price: 0, NVIDIA's hosted API is a free trial with no per-token rate (see provider.toml).
+schema = 2
+v2_only = true
+base_model = "fastino/gliner2-pii"
+
+[limit]
+request_bytes = 262_144
+
+[api.chat-completions]
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

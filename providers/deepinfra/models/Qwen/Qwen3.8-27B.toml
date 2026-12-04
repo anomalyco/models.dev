@@ -10,11 +10,11 @@ prompt_cache_key = true
 service_tier = ["flex", "priority"]
 
 [cost.text.input]
-price = 0.2
-cache = { read = 0.05 }
+price = 0.15
+cache = { read = 0.0375 }
 
 [cost.text.output]
-price = 2.5
+price = 1.875
 
 [[cost.multipliers]]
 when = { service_tier = { equals = "priority" } }

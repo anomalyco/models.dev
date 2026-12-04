@@ -1,0 +1,18 @@
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+name = "GLM-5.3 Flash (morph)"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+structured_output = false
+
+[limit]
+context = 945_000
+output = 943_717
+
+[cost.text.input]
+price = 0.18
+cache = { read = 0.036 }
+
+[cost.text.output]
+price = 0.6
