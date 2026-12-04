@@ -1,0 +1,22 @@
+# Sources (accessed 2026-12-01):
+# - https://docs.deapi.ai/openai-compatibility (POST /v1/images/generations and /v1/images/edits; per-model limits and rejected fields)
+# - GET https://oai.deapi.ai/v1/models (lists this ID) and GET https://api.deapi.ai/api/v2/models (display name)
+# Output: always PNG (output_format jpeg/webp is rejected), per the Image generation section.
+# Generation (any WxH from 256 to 1536 px in steps of 16, fixed 4 steps, n up to 2) and editing on POST /v1/images/edits with up
+#   to 3 input images (Image editing section).
+# Input images: JPG, PNG, GIF, BMP or WebP, up to 10 MB each
+#   (https://docs.deapi.ai/limits-and-quotas#file-uploads, which the OpenAI compatibility page links for image limits).
+# Cost: not represented. deAPI prices media per request from its parameters (resolution and steps, clip length,
+#   audio or input length) and quotes it on the native /price endpoints; https://docs.deapi.ai/pricing gives only
+#   example rates.
+schema = 2
+v2_only = true
+base_model = "black-forest-labs/flux-2-klein-4b"
+name = "FLUX.2 Klein 4B BF16"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/bmp", "image/webp"]
+output = ["image/png"]
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }

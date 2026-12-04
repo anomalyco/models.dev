@@ -1,0 +1,34 @@
+# Model card: https://huggingface.co/Lightricks/LTX-Video (checkpoint ltxv-13b-0.9.8-distilled, image-to-video and
+#   text-to-video; licensed under LTX-Video-Open-Weights-License-0.X).
+# Released 2025-07-16: "July, 16th, 2025: New Distilled models v0.9.8 with up to 60 seconds of video"
+#   (https://github.com/Lightricks/LTX-Video#news).
+# Video only, no audio track. Modalities stay generic: the container format is chosen by the host.
+# No sampling temperature; prompts are not chat tokens, so context and output are 0.
+schema = 2
+v2_only = true
+type = "video"
+name = "LTXV 13B 0.9.8 Distilled"
+description = "Distilled 13B LTX-Video model for fast text-to-video and image-to-video generation"
+family = "ltx"
+open_weights = true
+release_date = "2025-07-16"
+license = "LTX-Video Open Weights License 0.X"
+
+[modalities]
+input = ["text", "image"]
+output = ["video"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/Lightricks/LTX-Video"

@@ -1,0 +1,37 @@
+# Code and weights: https://github.com/Lightricks/LTX-2 (README: LTX-2.5 is the recommended model; the
+#   ltx-2.5-22b-distilled transformer "runs in far fewer steps"; license table) and https://huggingface.co/Lightricks/LTX-2.5
+#   (gated). Text-to-video, image-to-video and audio-to-video with synchronized audio: LTX API changelog entry "LTX-2.5"
+#   (https://docs.ltx.video/changelog).
+# Released 2026-08-11: the same changelog entry, and LTX-2 code release v1.2.0 "Support for LTX 2.5"
+#   (https://github.com/Lightricks/LTX-2/releases/tag/v1.2.0).
+# License: LTX-2.x Community License (https://github.com/Lightricks/LTX-2/blob/main/LICENSE-2_x).
+# Modalities stay generic: the open weights produce frames and audio, and the container format is chosen by the host.
+# No sampling temperature; prompts are not chat tokens, so context and output are 0.
+schema = 2
+v2_only = true
+type = "video"
+name = "LTX-2.5 22B Distilled"
+description = "Distilled 22B audio-video model that generates synchronized video and audio from text, images or audio"
+family = "ltx"
+open_weights = true
+release_date = "2026-08-11"
+license = "LTX-2.x Community License"
+
+[modalities]
+input = ["text", "image", "audio"]
+output = ["video", "audio"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/Lightricks/LTX-2.5"
