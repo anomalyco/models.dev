@@ -22,6 +22,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync kilo` syncs only Kilo.
 - `bun models:sync merge-gateway` syncs only Merge Gateway.
 - `bun models:sync mistral` syncs only Mistral.
+- `bun models:sync deeprelay` syncs only deeprelay (needs `DEEPRELAY_API_KEY`).
 - `bun models:sync openai` syncs only OpenAI catalog availability.
 - `bun models:sync ollama-cloud` syncs Ollama Cloud catalog availability.
 - `bun models:sync nvidia` reports NVIDIA models missing from the local catalog.
@@ -613,3 +614,13 @@ Some provider scripts in `packages/core/script/generate-*.ts` are not wired into
 - Update-only for priced text models that already have a file: prices, the `input_cache_read` rate, `context_window` and `max_completion_tokens` come from the list. Reasoning efforts, service tiers, the Responses API and web search fees stay hand-authored, and new remote IDs open missing-model issues.
 - The list gives every model a cache rate at half its input price, even models Groq's [prompt caching page](https://console.groq.com/docs/prompt-caching) doesn't support, so the sync only updates a cache price the file already has.
 - Speech, transcription and unpriced models are left alone, and nothing is deleted when a model drops out of the list; mark it `status = "deprecated"` by hand.
+
+## deeprelay Notes
+
+- deeprelay is implemented in `packages/core/src/sync/providers/deeprelay.ts`. Run it with `bun models:sync deeprelay` or `bun deeprelay:sync`.
+- Source endpoint: `https://api.deeprelay.ai/v1/models`; required auth: `DEEPRELAY_API_KEY` (the workflow reads it from AWS Secrets Manager as `models.dev/release/DEEPRELAY_API_KEY`). Only rows with `modality = "chat"` and `status = "active"` are synced; image, video and embedding rows are ignored.
+- Synced from the catalog: `context_length`, `max_completion_tokens` (when listed), text input, output and cache-read prices (the exact `*_per_1m_tokens_microcents` fields, else the cents fields), the web search price (`per_search_microcents`, for models with `web_search = true`), image input (the `vision` parameter), `tools` and `structured_outputs` from `supported_parameters`, and availability: a model that leaves the catalog loses its file.
+- When a model has `pricing.peak`, `pricing.off_peak` and `pricing.peak_windows_utc`, the base price is the peak rate. The off-peak rates are time-of-day `overrides`, which stay hand-authored; the sync checks them against the catalog's off-peak prices and windows and reports a notice when they differ.
+- Hand-authored and kept: reasoning controls (`capabilities.reasoning`, from a live `reasoning_effort` probe per route; the catalog's `reasoning_efforts` lists values that don't 400, some of which are mapped onto a neighbour or ignored), the `reasoning_field` compatibility, cache details (a model that gains a cache-read price gets `cache = { implicit = true }` only when the file has no cache yet), off-peak overrides, `base_model` and the header comments.
+- New chat models are not created (`skipCreates`): each opens a deduped missing-model issue so its controls can be probed. `deeprelay/deepseek-v4.1-flash-1017-fast` is left out on purpose and skipped silently. A file without authored reasoning controls is kept and reported the same way.
+- A response with no active chat models or with duplicate IDs fails the run before anything is written or removed.
