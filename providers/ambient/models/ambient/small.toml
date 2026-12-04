@@ -1,8 +1,10 @@
 # Ambient's alias for Qwen3.6 35B A3B: https://api.ambient.xyz/v1/models lists ambient/small with name "Qwen3.6 35B A3B",
 #   hugging_face_id Qwen/Qwen3.6-35B-A3B and the same price and context as its qwen/qwen3.6-35b-a3b row (accessed 2026-12-03).
-# Toggle: reasoning_effort = "none" turns thinking off. Ambient's catalog description for ambient/small: "thinking off via reasoning_effort \"none\"".
-#   Qwen3.6 thinking is on/off only (no graded effort or budget): OpenRouter lists qwen/qwen3.6-35b-a3b as reasoning not mandatory, on by default,
-#   with no effort levels (https://openrouter.ai/api/v1/models), same as providers/openrouter/models/qwen/qwen3.6-35b-a3b.toml. Not probed live: no Ambient key.
+# Toggle: reasoning.enabled = true|false
+# Ambient request schema: reasoning.enabled, reasoning.effort and reasoning.max_tokens, as recorded in providers/ambient/provider.toml (https://api.ambient.xyz/openapi.json,
+#   accessed 2026-07-17; the public schema now lists only a referral endpoint). Same wire comment as the other Ambient toggle files.
+#   Ambient's catalog description for ambient/small (https://api.ambient.xyz/v1/models, accessed 2026-12-03) also says "thinking off via reasoning_effort \"none\"".
+#   Qwen3.6 thinking is on/off only (no graded effort or budget), as OpenRouter lists it (https://openrouter.ai/api/v1/models). Not probed live: no Ambient key.
 # Pricing and context: https://api.ambient.xyz/v1/models (input 0.1, output 0.88, cache read 0.04 per 1M, input_cache_write "0", context 262,144, FP8)
 # Output limit: the catalog's max_output_length repeats the 262,144 context window, so the lab's cap is inherited.
 # Input MIME types: the lab's image list; Ambient's catalog reports image input without formats and no video (https://api.ambient.xyz/v1/models).
