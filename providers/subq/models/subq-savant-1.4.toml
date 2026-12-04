@@ -3,7 +3,7 @@
 # https://docs.subq.ai/endpoints/chat-completions-api/
 # https://docs.subq.ai/endpoints/responses-api/
 # Chat Completions documents a shared 4M-token window with no separate output cap.
-# Chat Completions returns reasoning in a field the v1 schema cannot represent.
+# OpenCode uses stateless Responses by default, including for inline attachments.
 # Include this chat model in v1 for OpenCode clients that consume api.json.
 schema = 2
 name = "SubQ Savant 1.4"
@@ -36,8 +36,8 @@ cache = { read = 0.01 }
 [cost.text.output]
 price = 0.50
 
-[api.chat-completions]
-compatibility = { max_tokens_field = "max_tokens" }
-
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
