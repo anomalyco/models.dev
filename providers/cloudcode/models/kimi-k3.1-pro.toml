@@ -1,4 +1,4 @@
-# Price: https://cloudcode.one/models.json (accessed 2026-12-03).
+# Price: https://cloudcode.one/models.json (accessed 2026-12-04).
 # Checked live through the Chat Completions endpoint on 2026-12-03:
 # - Input: PNG, JPEG, WebP, GIF and BMP images and MP4 and WebM video were read (the single colour of each
 #   named correctly, a different one per file).
@@ -22,8 +22,8 @@ cache = { implicit = true }
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 2.6
-cache = { read = 0.26 }
+price = 2.4
+cache = { read = 0.25 }
 
 [cost.text.output]
-price = 13
+price = 9.9
