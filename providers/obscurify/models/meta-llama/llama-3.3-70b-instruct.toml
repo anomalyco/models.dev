@@ -4,7 +4,7 @@ schema = 2
 base_model = "meta/llama-3.3-70b-instruct"
 
 [cost.text.input]
-price = 0.065
+price = 0.0585
 
 [cost.text.output]
-price = 0.299
+price = 0.2691

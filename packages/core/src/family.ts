@@ -86,6 +86,7 @@ export const ModelFamilyValues = [
   "glmv-turbo",
   "glm-turbo",
   "glm-image",
+  "glm-ocr",
   "glm-embedding",
   "glm-z",
 

@@ -165,6 +165,7 @@ export type ModelFamily =
   | "glm-flash-legal"
   | "glm-free"
   | "glm-image"
+  | "glm-ocr"
   | "glm-turbo"
   | "glm-z"
   | "glmv"

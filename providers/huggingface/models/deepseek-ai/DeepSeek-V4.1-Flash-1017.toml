@@ -14,6 +14,7 @@ description = "Fast DeepSeek model for efficient chat, coding help, and agent lo
 tools = { supported = true }
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 context = 1_048_576
@@ -26,6 +27,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 
 [cost.text.input]
 price = 0.02
+cache = { read = 0.001 }
 
 [cost.text.output]
 price = 0.2

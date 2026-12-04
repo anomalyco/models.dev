@@ -1,21 +1,11 @@
 schema = 2
-name = "SubQ Savant 1.4"
-description = "Multimodal reasoning model for visual analysis, planning, and tool use"
-open_weights = false
-release_date = "2026-12-02"
-
-[modalities]
-input = ["text", "image", "application/pdf"]
-output = ["text"]
+base_model = "subquadratic/subq-savant-1.4"
 
 [capabilities]
-tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["low", "high", "max"] }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 cache = { implicit = true }
-
-[limit]
-context = 4_194_304
-output = 4_194_304
+structured_output = true
 
 [api.chat-completions]
 

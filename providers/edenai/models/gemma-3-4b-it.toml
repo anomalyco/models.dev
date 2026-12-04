@@ -9,7 +9,7 @@ structured_output = true
 output = 128_000
 
 [cost.text.input]
-price = 0.04
+price = 0.05
 
 [cost.text.output]
-price = 0.08
+price = 0.09

@@ -216,12 +216,12 @@ test("treats an absent or zero context as not reported and never guesses the spl
 
 test("a changed context leaves the split to a human instead of writing a file that contradicts itself", () => {
   // engy's context is max_input + max_output, and the public list cannot say which half moved.
-  const row = { ...KIMI_K3.wire, context_length: 1_179_648 };
-  expect(() => buildEngyModel(row, KIMI_K3.resolved)).toThrow(MissingReasoningOptionsError);
-  expect(() => buildEngyModel(row, KIMI_K3.resolved)).toThrow("re-read max_input_tokens");
+  const row = { ...GLM52.wire, context_length: 294_912 };
+  expect(() => buildEngyModel(row, GLM52.resolved)).toThrow(MissingReasoningOptionsError);
+  expect(() => buildEngyModel(row, GLM52.resolved)).toThrow("re-read max_input_tokens");
   // Without an authored split there is nothing to contradict.
-  const { input: _input, ...noSplit } = KIMI_K3.resolved.limit!;
-  expect(buildEngyModel(row, { ...KIMI_K3.resolved, limit: noSplit }).limit?.context).toBe(1_179_648);
+  const { input: _input, ...noSplit } = GLM52.resolved.limit!;
+  expect(buildEngyModel(row, { ...GLM52.resolved, limit: noSplit }).limit?.context).toBe(294_912);
 });
 
 test("rejects an empty or non-numeric price instead of writing a free model", () => {
@@ -407,10 +407,10 @@ test("an empty list deletes nothing and names the retained files", async () => {
 test("a changed context leaves the file untouched and names it for a human", async () => {
   await inRoot({ "glm-5.2.toml": GLM52.text, "kimi-k3.toml": KIMI_K3.text }, async (modelsDir) => {
     const catalog = list();
-    catalog.data = catalog.data.map((row) => row.id === "kimi-k3" ? { ...row, context_length: 1_179_648 } : row);
+    catalog.data = catalog.data.map((row) => row.id === "glm-5.2" ? { ...row, context_length: 294_912 } : row);
     const result = await syncProvider(engyAt(modelsDir, () => catalog));
     expect(result).toMatchObject({ created: 0, updated: 0, deleted: 0 });
-    expect(await read(modelsDir, "kimi-k3.toml")).toBe(KIMI_K3.text);
-    expect(result.notices).toContainEqual(expect.stringContaining("kimi-k3: engy's context_length is now 1179648"));
+    expect(await read(modelsDir, "glm-5.2.toml")).toBe(GLM52.text);
+    expect(result.notices).toContainEqual(expect.stringContaining("glm-5.2: engy's context_length is now 294912"));
   });
 });

@@ -2,6 +2,8 @@
 #   https://ai.google.dev/gemini-api/docs/pricing#gemini-3.8-flash, accessed 2026-12-01). Prices are 3.8 Flash's: $0.75 input, $0.075 cache read, $0.50 cache storage, $3.75 output,
 #   no >200k tier, 3.8 Flash's Priority/Flex factors (1.8x / 0.5x on input, cache read and output) and its 2x from 2027-01-01.
 #   The pricing page's Gemini 2.5 Pro table still shows the old $1.25 / $10 rates under the routing notice. Grounding stays at $35 per 1,000 prompts: the notice names token rates only.
+# Batch: gemini-2.5-pro lists batchGenerateContent in https://generativelanguage.googleapis.com/v1beta/models (checked 2026-12-02); the rate follows the Batch tab of
+#   gemini-3.8-flash (https://ai.google.dev/gemini-api/docs/pricing#gemini-3.8-flash): input, output and cache reads are halved; cache storage and grounding keep their price.
 # v2 capabilities and prices:
 # - https://ai.google.dev/gemini-api/docs/models/gemini-2.5-pro
 # - https://ai.google.dev/gemini-api/docs/pricing
@@ -25,6 +27,7 @@ reasoning = { supported = true, budget = { min = 128, max = 32_768 } }
 structured_output = true
 cache = { implicit = { min_tokens = 2_048 }, explicit = true }
 service_tier = ["flex", "priority"]
+batch = true
 
 [api.generate-content]
 
@@ -56,3 +59,7 @@ factor = { text = { input = { price = 0.5, cache = { read = 0.5 } }, output = 0.
 [[cost.multipliers]]
 when = { date = { gte = "2027-01-01" } }
 factor = { text = 2 }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = { price = 0.5, cache = { read = 0.5 } }, output = 0.5 } }

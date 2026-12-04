@@ -1,21 +1,6 @@
 schema = 2
-type = "decision"
-name = "SubQ Snap 1.2"
-description = "SubQ Snap 1.2 is Subquadratic's decision model for classification, routing, and scoring across text and images. It answers typed yes/no, multiple-choice, and scale questions about shared state and returns calibrated probabilities without generating output tokens, with a 393,216-token context window."
-open_weights = false
-release_date = "2026-12-02"
-
-[modalities]
-input = ["text", "image"]
-output = ["text"]
-
-[capabilities]
-tools = { supported = false }
-reasoning = { supported = false }
-
-[limit]
-context = 393_216
-output = 0
+v2_only = true
+base_model = "subquadratic/subq-snap-1.2"
 
 [api.decisions]
 base_url = "https://ai-gateway.vercel.sh/v1"
