@@ -1,7 +1,6 @@
 schema = 2
 name = "Qwen3-Coder-Flash"
 description = "Fast low-cost coding model for high-volume workflows"
-family = "qwen"
 open_weights = false
 release_date = "2026-08-15"
 
