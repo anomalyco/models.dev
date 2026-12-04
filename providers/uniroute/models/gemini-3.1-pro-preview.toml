@@ -1,0 +1,15 @@
+# Pricing: UniRoute discounted channel (default price-first routing channel per https://uniroute.app/docs/channel-management; USD/MTok) from https://api.uniroute.app/api/v1/models/public-prices?category=text&scope=all_text (accessed 2026-11-29; snapshot sha256:542c9a1c1abc3bf4cbb7c58ab45c7a1ecc0df97fbe1c41e118504007d0c3ffae).
+# Standard channel rate on the same feed: $2 input / $12 output per MTok.
+schema = 2
+base_model = "google/gemini-3.1-pro-preview"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"], default = { type = "effort", value = "high" } }
+cache = { implicit = { min_tokens = 4_096 } }
+
+[cost.text.input]
+price = 0.8
+cache = { read = 0.08 }
+
+[cost.text.output]
+price = 4.8

@@ -1,0 +1,13 @@
+# UniRoute multi-model AI gateway (OpenAI Chat Completions at /v1/chat/completions; Anthropic Messages at /v1/messages for Claude models).
+# Docs: https://uniroute.app/docs (accessed 2026-11-29)
+# Default billing channel: price-first automatic routing prioritizes the discounted channel by default, with standard/official as failover or opt-in (https://uniroute.app/docs/channel-management, accessed 2026-11-29).
+# Public pricing page: https://uniroute.app/pricing (accessed 2026-11-29)
+# Live text pricing JSON (pricing-only retail projection; lacks modalities, output limits, reasoning controls, and authoritative retirement/full-catalog status, so models stay hand-authored):
+# https://api.uniroute.app/api/v1/models/public-prices?category=text&scope=all_text (accessed 2026-11-29)
+# Structured output: left unset per AGENTS.md (public docs and pricing feed do not document per-endpoint json_schema enforcement).
+name = "UniRoute"
+env = ["UNIROUTE_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+doc = "https://uniroute.app/docs"
+api = "https://api.uniroute.app/v1"
