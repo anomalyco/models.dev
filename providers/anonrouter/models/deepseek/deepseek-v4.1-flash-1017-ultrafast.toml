@@ -1,0 +1,26 @@
+# Catalog: https://api.anonrouter.ai/v1/models, id=deepseek/deepseek-v4.1-flash-1017-ultrafast (2026-12-01).
+# Source fields: provider_routes[].capabilities.reasoning and callable plaintext routes.
+# Catalog route controls: venice: supported=true; efforts=low|high|max; can_disable=true
+# Reasoning effort is a preference; provider.require_parameters=true requires a capable route.
+# Disabling reasoning is strict. https://docs.anonrouter.ai/reasoning.
+# Prices and reviewed limits describe the default callable plaintext route; explicit routing can differ.
+# Chat input is text/image_url (PNG/JPEG/WebP/GIF); tools are functions. https://docs.anonrouter.ai/compatibility.
+# Effort wire: reasoning_effort=none|low|high|max.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+name = "DeepSeek V4.1 Flash 1017 Ultrafast"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+
+[limit]
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.75
+
+[cost.text.output]
+price = 7

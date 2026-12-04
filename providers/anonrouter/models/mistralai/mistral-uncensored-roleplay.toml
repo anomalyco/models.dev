@@ -1,0 +1,42 @@
+# Catalog: https://api.anonrouter.ai/v1/models, id=mistralai/mistral-uncensored-roleplay (2026-12-01).
+# Source fields: provider_routes[].capabilities.reasoning and callable plaintext routes.
+# Catalog route controls: venice: supported=false; efforts=none; can_disable=false; surplusintelligence: supported=false; efforts=none; can_disable=false
+# Reasoning effort is a preference; provider.require_parameters=true requires a capable route.
+# Disabling reasoning is strict. https://docs.anonrouter.ai/reasoning.
+# Prices and reviewed limits describe the default callable plaintext route; explicit routing can differ.
+# Chat input is text/image_url (PNG/JPEG/WebP/GIF); tools are functions. https://docs.anonrouter.ai/compatibility.
+# Host-specific routed fine-tune alias, not the unmodified parent checkpoint.
+# Constituent routes do not publish one common, versioned downloadable artifact for this AnonRouter ID.
+# open_weights=false describes this unpinned alias; constituent models may have public weights.
+# Identity source: per-model provider_routes above and https://docs.anonrouter.ai/models.
+# Metadata: https://github.com/anomalyco/models.dev/blob/dev/providers/venice/models/venice-uncensored-role-play.toml.
+schema = 2
+name = "Mistral Uncensored Roleplay"
+description = "Multimodal model for analyzing text, images, documents, and rich media"
+family = "venice-roleplay"
+open_weights = false
+release_date = "2026-02-20"
+last_updated = "2026-06-11"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 128_000
+output = 4_096
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.58
+
+[cost.text.output]
+price = 2.3

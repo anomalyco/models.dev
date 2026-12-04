@@ -1,0 +1,27 @@
+# Catalog: https://api.anonrouter.ai/v1/models, id=moonshotai/kimi-k2.6 (2026-12-01).
+# Source fields: provider_routes[].capabilities.reasoning and callable plaintext routes.
+# Catalog route controls: phala-ai: supported=true; efforts=low|medium|high; can_disable=true; deepinfra: supported=true; efforts=low|medium|high; can_disable=true; venice: supported=true; efforts=low|medium|high; can_disable=true; surplusintelligence: supported=true; efforts=none; can_disable=false; cheaperinference: supported=true; efforts=none; can_disable=false
+# Reasoning effort is a preference; provider.require_parameters=true requires a capable route.
+# Disabling reasoning is strict. https://docs.anonrouter.ai/reasoning.
+# Prices and reviewed limits describe the default callable plaintext route; explicit routing can differ.
+# Chat input is text/image_url (PNG/JPEG/WebP/GIF); tools are functions. https://docs.anonrouter.ai/compatibility.
+# Toggle wire: reasoning_effort=none (off); reasoning_effort=low (on, provider.require_parameters=true).
+# Native control reference: https://github.com/anomalyco/models.dev/blob/dc581adb5/providers/moonshotai/models/kimi-k2.6.toml.
+schema = 2
+base_model = "moonshotai/kimi-k2.6"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.31
+
+[cost.text.output]
+price = 5.525
