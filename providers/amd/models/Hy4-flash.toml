@@ -7,7 +7,7 @@
 # APIs on this host: OpenAI Chat Completions (/v1/chat/completions), /v1/models.
 
 schema = 2
-base_model = "tencent/Hy4-flash"
+base_model = "tencent/hy4-flash"
 
 [modalities]
 input = ["text", "image"]
