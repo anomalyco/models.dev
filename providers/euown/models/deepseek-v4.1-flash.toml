@@ -1,0 +1,22 @@
+# Sources (accessed 2026-12-01):
+# - Catalog & wire details: https://docs.euown.eu/llm/models — reasoning is on by default and returned
+#   in the "reasoning" field; tune with reasoning_effort = low|high (default)|max, or "none" to turn it
+#   off; context window 1M tokens.
+# Reasoning arrives in message.reasoning; reasoning_field = "reasoning" is valid in v2 but v1's
+#   interleaved.field only allows reasoning_content|reasoning_details, so no reasoning_field is set.
+# - Pricing (EUR per 1M tokens: 0.117 input / 0.005 cache read / 0.47 output) from euown's published EUR price list (https://www.euown.ai/pricing, prices in effect 2026-11-16);
+#   converted at the ECB euro reference rate 1 EUR = 1.0894 USD (2026-11-30).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.12746
+cache = { read = 0.005447 }
+
+[cost.text.output]
+price = 0.512018

@@ -1,0 +1,32 @@
+# https://huggingface.co/Qwen/Qwen3Guard-Gen-4B (Apache-2.0, 4B, fine-tuned from Qwen/Qwen3-4B)
+# Released 2025-09-23 (Hugging Face; blog https://qwenlm.github.io/blog/qwen3guard).
+# Context: max_position_embeddings 32,768 (config.json).
+# Generative safety classifier: replies "Safety: Safe|Unsafe|Controversial" with "Categories: …"
+# (and "Refusal: …" for assistant responses).
+# Sampling: served through OpenAI-compatible chat endpoints; Featherless users run it at temperature 0
+# and top_p 0.7 (https://featherless.ai/models/Qwen/Qwen3Guard-Gen-4B).
+schema = 2
+name = "Qwen3Guard Gen 4B"
+description = "Generative safety moderation model classifying prompts and responses as safe, controversial or unsafe in 119 languages"
+family = "qwen3guard"
+open_weights = true
+release_date = "2025-09-23"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 32_768
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/Qwen/Qwen3Guard-Gen-4B"
