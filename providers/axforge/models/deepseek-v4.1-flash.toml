@@ -1,0 +1,34 @@
+# Served by AxForge as deepseek-v4.1-flash: https://api.axforge.ai/v1/public/models (read 2026-12-03).
+# The weights are deepseek-ai/DeepSeek-V4.1-Flash-1017, and the context 1,048,576 tokens (the engine's own model list
+# and max_model_len, read 2026-12-03); our API lowers a max_tokens above 65,536 to 65,536.
+# Offered for text: our model page lists no vision for it, so the description leaves the lab's "visual understanding"
+# out.
+# Effort: reasoning_effort = none|low|medium|high|xhigh|max. none turns the thinking off (as does
+# chat_template_kwargs.thinking = false), so no toggle is authored. Each other level sets a thinking budget (vLLM's
+# thinking_token_budget, which ends the thinking when reached): low 4,096, medium 6,144, high 8,192, xhigh 16,384 and
+# max 131,072 tokens. With no level named it thinks, within 6,144. max_tokens counts the thinking and the answer.
+# Temperature and top_p are 1.0 on every call, whatever a request sends: below 1.0 this model's thinking can repeat
+# and never reach an answer.
+# Verified live on POST https://api.axforge.ai/v1/chat/completions 2026-12-03: a plain call thinks (197 reasoning
+# tokens on a short question); none and thinking = false give 0; on a hard question low stopped the thinking at
+# 4,096 tokens and high at 8,192, then answered; a tool came back as tool_calls; reasoning_content carries the thinking.
+# No cost: our prices are in EUR and follow a live price sheet, https://axforge.ai/pricing/
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+description = "October 17 update of DeepSeek V4.1 Flash with improved reasoning, coding and agentic tasks, served for text"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+temperature = false
+top_p = false
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[limit]
+context = 1_048_576
+output = 65_536
