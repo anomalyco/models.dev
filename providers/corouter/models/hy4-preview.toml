@@ -1,0 +1,28 @@
+# Sources (accessed 2026-12-04): https://amr-api.open-design.ai/api/v1/public/model-prices (list price) and
+# https://corouter.open-design.ai/zh/models/hunyuan-h4-preview/ (effort levels).
+# The host serves the ID "hy4-preview" for Tencent Hunyuan Hy4 preview. Flat rate, no surcharge.
+# reasoning_effort low/medium/high.
+schema = 2
+base_model = "tencent/hy4-preview"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"], default = { type = "effort", value = "high" } }
+cache = { implicit = true }
+stream_usage = true
+structured_output = true
+
+[limit]
+context = 1_048_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_details" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.834
+cache = { read = 0.042 }
+
+[cost.text.output]
+price = 2.501
