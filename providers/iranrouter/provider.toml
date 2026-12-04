@@ -1,0 +1,16 @@
+# IranRouter is an OpenAI-compatible multi-model gateway (also exposes Anthropic Messages at /api/v1/messages).
+# Docs: https://iranrouter.net/docs
+# Models: https://iranrouter.net/models
+# Pricing: IranRouter bills at the upstream model's published USD rates (GET /api/v1/models iranrouter.pricing_per_million).
+# Sync: packages/core/src/sync/providers/iranrouter.ts (`bun models:sync iranrouter`).
+# The public catalog is authoritative for ids, context_length, and USD/MTok prices. Speech/TTS and
+# image-only rows are skipped until lab files exist. Models without a resolvable `models/` lab entry
+# are skipped (missing-model flow preserves any hand-authored standalone file). Reasoning controls
+# are copied from OpenRouter / same-surface peers for the resolved base_model — the catalog lists
+# reasoning_effort on every chat model, including non-reasoners, so it is not used to detect reasoning.
+name = "IranRouter"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["IRANROUTER_API_KEY"]
+api = "https://iranrouter.net/api/v1"
+doc = "https://iranrouter.net/models"
