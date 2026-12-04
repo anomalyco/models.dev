@@ -8,8 +8,33 @@
 # Cache: implicit prefix caching is on by default on the Chat API, per https://ark.volcengine.com/region:cn-beijing/docs/context-cache.md and the
 # model list's 上下文缓存能力 table.
 # Not modelled: the flex tier (service_tier=flex, half input/output price) and the low-latency tier.
+# PDF input: Ark's 文档理解 (document understanding) takes PDF files on the Chat and Responses APIs
+# for every model in the model list's 视觉理解能力 table, which includes this one; Ark splits each page
+# into images server-side. https://ark.volcengine.com/region:cn-beijing/docs/document-understanding.md
+# (accessed 2026-12-04). The other input types are the lab file's.
 schema = 2
 base_model = "bytedance-seed/seed-2.1-pro"
+
+[modalities]
+input = [
+  "text",
+  "image/jpeg",
+  "image/png",
+  "image/gif",
+  "image/webp",
+  "image/bmp",
+  "image/tiff",
+  "image/x-icon",
+  "image/x-icns",
+  "image/sgi",
+  "image/jp2",
+  "image/heic",
+  "video/mp4",
+  "video/x-msvideo",
+  "video/quicktime",
+  "application/pdf",
+]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "medium", "high"] }
