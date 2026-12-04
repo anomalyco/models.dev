@@ -1,0 +1,26 @@
+# Announced 2026-06-23: https://www.maritaca.ai/en/blog/sabia-4-thinking/
+# Limits (1M context, 32K output): https://docs.maritaca.ai/pt/modelos (accessed 2026-11-29)
+# Text-only: no image input is documented.
+# Sampling: Maritaca's API (the only host) takes temperature and top_p but has no top_k parameter:
+# https://docs.maritaca.ai/api/pt/completion (accessed 2026-11-29)
+schema = 2
+name = "Sabiá 4 Thinking"
+description = "Reasoning model in the Sabiá 4 family with frontier-quality Portuguese and Brazilian-context performance at low cost."
+family = "sabia"
+open_weights = false
+release_date = "2026-06-23"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 1_000_000
+output = 32_000
