@@ -1,0 +1,28 @@
+# Source: https://logfare.ai/docs (accessed 2026-11-30)
+# Free tier: Logfare's "Models & access" section documents all tiers as free,
+# with premium/pro models requiring opt-in consent.
+# Model metadata from GET https://logfare.ai/v1/models:
+#   - context_length: 1048576, max_completion_tokens: 65536
+#   - architecture: input ["text","image"], output ["text"]
+#   - supported_parameters includes "structured_outputs" and "tools"
+#   - reasoning: default_enabled true (no on/off toggle documented)
+schema = 2
+base_model = "tencent/hy4-flash"
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 1_048_576
+input = 983_040
+output = 65_536
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
