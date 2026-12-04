@@ -379,6 +379,9 @@ export const ModelFamilyValues = [
   "sarvam",
   "sarvam-prism",
 
+  // Gnani AI
+  "evon",
+
   // Falcon
   "falcon",
 
