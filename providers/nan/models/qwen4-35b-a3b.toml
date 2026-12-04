@@ -6,8 +6,9 @@
 # the 1,000-credit pack list price (26 EUR) x 1.08 = 0.02808 USD per credit:
 # 0.096876 input / 0.0047736 cached / 0.581256 output.
 # Reasoning: off is reasoning_effort=none (enable_thinking=false is an alias). NaN
-# accepts the full none..max range but does not contract the behavior per level for
-# this model; the model card documents low/high/xhigh with high as the default.
+# documents the full none..max range for its models and says the per-level behavior
+# on this model is not part of the contract; the model card documents low/high/xhigh
+# with high as the default.
 # https://nan.builders/docs/models#controlling-reasoning
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
@@ -17,7 +18,7 @@ input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/we
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 cache = { implicit = true }
 
