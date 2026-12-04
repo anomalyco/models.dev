@@ -1,23 +1,19 @@
 schema = 2
-name = "Flint (free)"
-description = "Free provider route for experiments, demos, and cost-sensitive chat workloads"
-family = "flint-free"
-open_weights = true
-release_date = "2026-10-21"
+base_model = "minimax/MiniMax-M4"
+description = "MiniMax multimodal coding model for long-context reasoning and agent tasks"
 
 [modalities]
-input = ["text"]
+input = ["text", "image", "video"]
 output = ["text"]
 
 [capabilities]
-tools = { supported = true }
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = false
 temperature = true
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 
 [limit]
-context = 262_144
-output = 235_929
+output = 524_288
 
 [api.chat-completions]
 
@@ -28,7 +24,8 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0
+price = 0.8
+cache = { read = 0.05 }
 
 [cost.text.output]
-price = 0
+price = 3.1
