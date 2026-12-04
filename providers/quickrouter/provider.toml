@@ -1,0 +1,6 @@
+name = "QuickRouter"
+env = ["QUICKROUTER_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.quickrouter.ai/v1"
+doc = "https://doc.quickrouter.ai/docs/tutorial-opencode.html"

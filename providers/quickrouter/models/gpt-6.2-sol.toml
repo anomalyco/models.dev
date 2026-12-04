@@ -1,0 +1,25 @@
+# Pricing: https://quickrouter.ai/api/model-pricing (2026-12-04).
+# Azure-Gpt-4 group, USD per 1M text tokens. Other groups can differ.
+# Responses function tools: https://doc.quickrouter.ai/docs/response-function-call.html.
+# That host guide describes JSON function tools; freeform formats are unverified.
+# Input types are limited to the relay catalog’s advertised text and image input.
+# Effort: https://quickrouter.ai/blog/gpt-6-2-reasoning-effort-levels.
+schema = 2
+base_model = "openai/gpt-6.2-sol"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+
+[cost.text.input]
+price = 1.76
+
+[cost.text.output]
+price = 8.8
+
+[api.responses]
+base_url = "https://api.quickrouter.ai/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
