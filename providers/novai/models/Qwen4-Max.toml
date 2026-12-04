@@ -2,6 +2,8 @@ schema = 2
 name = "Qwen4-Max"
 description = "Alibaba's newest flagship. Qwen4 generation with native vision and 1M context."
 open_weights = false
+release_date = "2026-12-04"
+last_updated = "2026-12-04"
 
 [modalities]
 input = ["text", "image"]
