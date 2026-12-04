@@ -13,6 +13,7 @@ structured_output = true
 system_updates = true
 cache = { implicit = { min_tokens = 1_024 } }
 temperature = false
+batch = true
 
 [api.chat-completions]
 
@@ -41,3 +42,7 @@ price = 45
 
 [cost.web_search]
 price = 10
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

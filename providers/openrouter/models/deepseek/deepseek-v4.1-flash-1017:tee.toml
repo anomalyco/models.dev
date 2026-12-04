@@ -1,11 +1,16 @@
 schema = 2
-base_model = "moonshotai/kimi-k2-0905"
-description = "Kimi model for long-context chat, coding, and agentic reasoning"
-status = "deprecated"
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+name = "DeepSeek V4.1 Flash 1017 (TEE)"
+description = "Fast DeepSeek model for efficient chat, coding help, and agent loops"
 
 [capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
+temperature = false
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+
+[limit]
+context = 1_048_576
 
 [api.chat-completions]
 
@@ -16,7 +21,8 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.6
+price = 0.3
+cache = { read = 0.006 }
 
 [cost.text.output]
-price = 2.5
+price = 1.2
