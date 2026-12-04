@@ -109,6 +109,10 @@ export default {
 
     if (url.pathname === "/experimental/v2.0/api.json") {
       return catalogResponse(url, request, env, "experimental_v2.0_api");
+    } else if (url.pathname === "/experimental/v2.0/index.json") {
+      return v2IndexResponse(url, request, env);
+    } else if (url.pathname.startsWith("/experimental/v2.0/providers/")) {
+      return v2ProviderResponse(url, request, env);
     } else if (url.pathname === "/api.json") {
       return catalogResponse(url, request, env, "api");
     } else if (url.pathname === "/models.json") {
@@ -212,6 +216,30 @@ async function sendHit(endpoint: string, token: string, body: string) {
       );
     await new Promise((resolve) => setTimeout(resolve, 250 * 2 ** attempt));
   }
+}
+
+function v2IndexResponse(url: URL, request: Request, env: Env) {
+  const assetUrl = new URL(url);
+  const view = optInSuffix(includedOptIn(url.searchParams));
+  assetUrl.pathname = `/_experimental_v2.0_index${view}.json`;
+  assetUrl.search = "";
+  return fetchAsset(env.ASSETS, assetRequest(assetUrl, request));
+}
+
+async function v2ProviderResponse(url: URL, request: Request, env: Env) {
+  const assetUrl = new URL(url);
+  assetUrl.search = "";
+  const response = await fetchAsset(env.ASSETS, assetRequest(assetUrl, request));
+  if (response.status !== 404) return response;
+  const body =
+    request.method === "HEAD" ? null : JSON.stringify({ error: "Provider not found" });
+  return new Response(body, {
+    status: 404,
+    headers: {
+      "Content-Type": "application/json",
+      "Access-Control-Allow-Origin": "*",
+    },
+  });
 }
 
 type CatalogEndpoint = "api" | "models" | "catalog" | "experimental_v2.0_api";

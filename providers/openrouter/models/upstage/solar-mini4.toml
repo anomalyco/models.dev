@@ -5,6 +5,7 @@
 schema = 2
 base_model = "upstage/solar-mini4"
 description = "Efficient model for low-latency assistance, extraction, and routine automation"
+status = "deprecated"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }

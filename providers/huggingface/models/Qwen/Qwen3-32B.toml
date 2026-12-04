@@ -9,7 +9,7 @@ reasoning = { supported = true }
 structured_output = true
 
 [limit]
-context = 20_000
+context = 40_960
 
 [api.chat-completions]
 compatibility = { max_tokens_field = "max_tokens" }
@@ -18,7 +18,7 @@ compatibility = { max_tokens_field = "max_tokens" }
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
-price = 0.14
+price = 0.08
 
 [cost.text.output]
-price = 0.4
+price = 0.28

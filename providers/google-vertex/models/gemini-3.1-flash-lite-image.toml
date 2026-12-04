@@ -11,6 +11,7 @@
 # Input MIME types ("Supported MIME types" per modality): https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-1-flash-lite-image
 # The documented text/plain document type is covered by `text`.
 # Only the video MIME set differs from the lab entry: Vertex documents video/quicktime and video/mpegs where the lab lists video/mov and video/avi.
+# Batch: Vertex batch inference serves this model (https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/batch-inference) and the Flex/Batch/Off-peak table bills input, cached input, text output and image output at 50%: https://cloud.google.com/model-garden/pricing (accessed 2026-12-01). Batch image output is limited to 1K resolution.
 schema = 2
 base_model = "google/gemini-3.1-flash-lite-image"
 
@@ -24,6 +25,7 @@ reasoning = { supported = true, default = { type = "effort", value = "minimal" }
 structured_output = false
 cache = { implicit = { min_tokens = 4_096 } }
 service_tier = ["flex", "priority"]
+batch = true
 
 [api.images]
 sdk = { opencodeai = "@opencode/ai/providers/google-vertex/images" }
@@ -47,3 +49,7 @@ factor = 1.8
 [[cost.multipliers]]
 when = { service_tier = { equals = "flex" } }
 factor = 0.5
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5, image = 0.5 }

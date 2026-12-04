@@ -4,6 +4,10 @@ base_model = "google/gemma-4-31b-it"
 name = "Gemma 4 31B"
 description = "Gemma 4 31B Dense is designed for advanced reasoning, agentic workflows, and longer context and is natively trained on 140+ languages."
 
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "video"]
+output = ["text"]
+
 [capabilities]
 tools = { supported = true }
 reasoning = { supported = true, toggle = true }
