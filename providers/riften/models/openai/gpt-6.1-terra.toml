@@ -1,0 +1,27 @@
+# Prices, limits and modalities: Riften catalog GET https://api.riften.ai/v1/models (2026-11-29).
+# Reasoning: `reasoning_effort` passthrough accepts none|minimal|low|medium|high|xhigh; levels listed are the lab's levels that Riften accepts (no `max`).
+# Cache: implicit (automatic) prompt caching as on OpenAI; Riften bills cached reads and cache writes per its catalog.
+schema = 2
+base_model = "openai/gpt-6.1-terra"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
+structured_output = true
+tools = { supported = true }
+cache = { implicit = { min_tokens = 1_024 } }
+
+[cost.text.input]
+price = 1
+cache = { read = 0.05, write = { "30m" = 1.25, "12h" = 2.5 } }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 2
+cache = { read = 0.1, write = { "30m" = 2.5, "12h" = 5 } }
+
+[cost.text.output]
+price = 5
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 7.5
