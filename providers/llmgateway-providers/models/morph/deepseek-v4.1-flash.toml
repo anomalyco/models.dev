@@ -3,20 +3,20 @@
 # deployment's thinking switch.
 # https://docs.llmgateway.io/features/reasoning
 schema = 2
-base_model = "zhipuai/glm-4.5v"
-name = "GLM-4.5V (NovitaAI)"
+base_model = "deepseek/deepseek-v4.1-flash"
+name = "DeepSeek V4.1 Flash (morph)"
 
 [capabilities]
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 structured_output = false
 
 [limit]
-context = 65_536
-output = 16_000
+context = 1_048_576
+output = 393_216
 
 [cost.text.input]
-price = 0.6
-cache = { read = 0.11 }
+price = 0.12
+cache = { read = 0.008 }
 
 [cost.text.output]
-price = 1.8
+price = 0.8

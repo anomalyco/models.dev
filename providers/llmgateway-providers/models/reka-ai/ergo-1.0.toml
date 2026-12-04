@@ -1,18 +1,14 @@
 schema = 2
-base_model = "tencent/hy4-preview"
-name = "Hy4 Preview (NovitaAI)"
+base_model = "amazon/ergo-1.0"
+name = "Ergo 1.0 (reka-ai)"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 
-[limit]
-context = 1_000_000
-output = 64_000
-
 [cost.text.input]
-price = 0.834
-cache = { read = 0.042 }
+price = 1
+cache = { read = 0.1 }
 
 [cost.text.output]
-price = 2.501
+price = 3
