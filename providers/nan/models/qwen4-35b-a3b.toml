@@ -12,6 +12,7 @@
 # https://nan.builders/docs/models#controlling-reasoning
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
+name = "Qwen 4 35B-A3B"
 
 [modalities]
 input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
