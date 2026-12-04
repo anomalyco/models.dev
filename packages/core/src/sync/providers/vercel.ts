@@ -6,9 +6,11 @@ import { describeModel } from "../../describe.js";
 import { inferKimiFamily, ModelFamilyValues } from "../../family.js";
 import { providerModelToV2 } from "../../model-file-v2.js";
 import { ReasoningOption } from "../../schema.js";
+import { ServiceTierV2Values } from "../../schema-v2.js";
 import { roundPrice } from "../../translate.js";
+import { batchFactor, batchV2Set, withBatchV2Set, withBatchVariants } from "../batch.js";
 import type { ExistingModel, SyncProvider, SyncedFullModel, SyncedModel } from "../index.js";
-import { factorBaseModel, resolveCanonicalBaseModel } from "./openrouter.js";
+import { factorBaseModel, freeFamily, resolveCanonicalBaseModel } from "./openrouter.js";
 
 const API_ENDPOINT = "https://ai-gateway.vercel.sh/v1/models";
 
@@ -21,6 +23,9 @@ const OUTPUT_LIMIT_OVERRIDES: Record<string, number> = {
   "minimax/minimax-m2": 196_608,
   "quiverai/arrow-2": 65_536,
   "quiverai/arrow-2-telos": 65_536,
+  // Catalog max_tokens (1,000,000) is close to, not equal to, the 1,048,576 context, so
+  // contextOutput doesn't catch it; 65,536 is the lab file's cap.
+  "thinkingmachines/inkling-2-mini": 65_536,
   "zai/glm-5-turbo": 131_072,
 };
 
@@ -61,9 +66,14 @@ const Pricing = z.object({
   output_tiers: z.array(PricingTier).optional(),
   input_cache_read_tiers: z.array(PricingTier).optional(),
   input_cache_write_tiers: z.array(PricingTier).optional(),
+  // USD per 1,000 searches (or grounded prompts), not per token.
+  web_search: z.string().optional(),
+  // Per-tier token prices, e.g. { flex: { input, output, input_cache_read } }.
+  // Read with safeParse in serviceTierCost so a new shape can't fail the sync.
+  service_tiers: z.unknown().optional(),
 }).passthrough();
 
-export const VercelModel = z.object({
+const VercelModelFields = z.object({
   id: z.string(),
   name: z.string(),
   description: z.string().optional(),
@@ -82,7 +92,16 @@ export const VercelModel = z.object({
   // effort values; unresolved options retain the authored menu below.
   reasoning_options: z.array(z.unknown()).optional(),
   pricing: Pricing.optional(),
+  // Shutdown time in ms; the catalog keeps listing the model until then.
+  deprecated_at: z.number().optional(),
 }).passthrough();
+
+export const VercelModel = VercelModelFields.extend({
+  // The model's `<id>-batch` variant, attached by parseModels.
+  batch_variant: VercelModelFields.optional(),
+  // Set by parseModels on a `-batch` variant whose base model the catalog doesn't list.
+  batch_without_base: z.boolean().optional(),
+});
 
 const VercelResponse = z.object({
   data: z.array(VercelModel),
@@ -103,16 +122,28 @@ export const vercel = {
     return response.json();
   },
   parseModels(raw) {
-    // Temporarily skip batch routes (`*-batch`) — they are not catalog targets.
-    return VercelResponse.parse(raw).data.filter((model) => !model.id.endsWith("-batch") && !RETIRED_MODELS.has(model.id));
+    return withBatchVariants(VercelResponse.parse(raw).data.filter((model) => !RETIRED_MODELS.has(model.id)), "-batch");
+  },
+  sourceNotices(models) {
+    return [
+      ...models
+        .filter((model) => model.batch_without_base)
+        .map((model) => `${model.id}: batch variant without its base model in the catalog, so no batch price`),
+      ...models
+        .filter((model) => model.batch_variant !== undefined && MEDIA_TYPES[model.type] !== undefined)
+        .map((model) => `${model.batch_variant!.id}: batch prices of ${model.type} models aren't synced`),
+    ];
   },
   translateModel(model, context) {
+    if (model.batch_without_base) return undefined;
     const mediaType = MEDIA_TYPES[model.type];
     if (mediaType !== undefined) {
       const current = context.v2?.(model.id);
       const v2 = buildVercelMediaModel(model, mediaType, current, context.authored(model.id));
       const cache = vercelCache(model);
       if (cache !== undefined) v2.capabilities = { ...v2.capabilities, cache: cache((current?.capabilities as Doc | undefined)?.cache) };
+      const webSearch = webSearchCost(model);
+      if (webSearch !== undefined) v2.cost = { ...v2.cost, web_search: webSearch((current?.cost as Doc | undefined)?.web_search) };
       return {
         id: model.id,
         v2,
@@ -130,7 +161,9 @@ export const vercel = {
     );
     const cache = vercelCache(model);
     const type = existing?.type ?? (baseModel === undefined ? undefined : labDoc(baseModel)?.type);
-    const v2Set = {
+    // Without a catalog price there is nothing to scale, so the file's batch support is kept too.
+    const batch = translated.cost === undefined ? undefined : vercelBatch(model);
+    const v2Set = withBatchV2Set({
       ...(model.type === "evaluation" ? { api: structuredClone(DECISION_APIS) } : {}),
       ...(model.type === "language" && (type ?? "chat") === "chat"
         ? {
@@ -140,7 +173,10 @@ export const vercel = {
         }
         : {}),
       ...(cache === undefined ? {} : { "capabilities.cache": cache }),
-    };
+      ...languageImageCost(model, type),
+      ...webSearchSet(model),
+      ...tierMultipliers(model),
+    }, batch?.v2Set ?? {});
     return {
       id: model.id,
       model: translated,
@@ -148,9 +184,199 @@ export const vercel = {
         ? "# Toggle: reasoning.enabled = true|false\n# https://vercel.com/docs/ai-gateway/sdks-and-apis/openai-chat-completions/reasoning\n"
         : undefined,
       ...(Object.keys(v2Set).length > 0 ? { v2Set } : {}),
+      // A new file doesn't inherit batch support the catalog doesn't list.
+      unsupported: batch !== undefined && batch.factor === undefined ? ["capabilities.batch"] : undefined,
+      notices: batch?.notices,
     };
   },
 } satisfies SyncProvider<VercelModel>;
+
+// The catalog lists each model the batch API serves again as `<id>-batch`, priced at its batch rates ("50% for most
+// models"). parseModels attaches each variant to its base model, whose file gets the batch prices as a multiplier:
+// removed when the catalog lists no variant, kept with a notice when the variant's prices aren't one factor of the base's.
+// https://vercel.com/docs/ai-gateway/models-and-providers/batch-processing
+function vercelBatch(model: VercelModel) {
+  const variant = model.batch_variant;
+  if (variant === undefined) return { v2Set: batchV2Set(undefined), factor: undefined };
+  const result = vercelBatchFactor(model, variant);
+  if ("reason" in result) {
+    return { v2Set: {}, factor: undefined, notices: [`${variant.id}: batch price not synced: ${result.reason}`] };
+  }
+  return { v2Set: batchV2Set(result.factor), factor: result.factor };
+}
+
+// The token prices buildCost syncs, with their context tiers.
+const BATCH_PRICES = [
+  ["input", "input_tiers", ["text", "input", "price"]],
+  ["output", "output_tiers", ["text", "output", "price"]],
+  ["input_cache_read", "input_cache_read_tiers", ["text", "input", "cache", "read"]],
+  ["input_cache_write", "input_cache_write_tiers", ["text", "input", "cache", "write"]],
+] as const;
+
+/** The batch multiplier's factor from a model's prices and its `-batch` variant's, or why there is none. */
+export function vercelBatchFactor(model: Pick<VercelModel, "pricing">, variant: Pick<VercelModel, "pricing">) {
+  const base = model.pricing ?? {};
+  const batch = variant.pricing ?? {};
+  // The factor doesn't scale web search. Batch variants list no web search price, so the base's stands.
+  if (base.web_search !== undefined && batch.web_search !== undefined && Number(base.web_search) !== Number(batch.web_search)) {
+    return { reason: "web_search differs in batch" };
+  }
+  return batchFactor(BATCH_PRICES.flatMap(([key, tiers, path]) => {
+    const from = tieredPrice(base[key], base[tiers]);
+    const to = tieredPrice(batch[key], batch[tiers]);
+    const sizes = [...new Set([0, ...from.thresholds, ...to.thresholds])].sort((a, b) => a - b);
+    return sizes.map((size) => ({
+      path: [...path],
+      when: size === 0 ? "" : `context >= ${size}`,
+      base: size === 0 ? from.base : from.at(size),
+      batch: size === 0 ? to.base : to.at(size),
+    }));
+  }));
+}
+
+// Chat-style image models (Gemini image) list token prices plus per-image prices;
+// the per-image prices are the image output cost.
+function languageImageCost(model: VercelModel, type: string | undefined) {
+  if (model.type !== "language" || type !== "image") return {};
+  const pricing = (model.pricing ?? {}) as Record<string, unknown>;
+  if (pricing.image_dimension_quality_pricing === undefined && pricing.image === undefined) return {};
+  try {
+    const images = imagePrices(pricing);
+    if (images === undefined) return {};
+    return { "cost.image": { output: { unit: "image", ...conditionalPrice(images.entries, images.base) } } };
+  } catch (error) {
+    if (error instanceof Unrepresentable) return {};
+    throw error;
+  }
+}
+
+// `pricing.web_search` is USD per 1,000 searches. Overrides already in the file are kept.
+// https://vercel.com/docs/ai-gateway/models-and-providers/web-search
+export function webSearchCost(model: Pick<VercelModel, "pricing">) {
+  const value = Number(model.pricing?.web_search);
+  if (model.pricing?.web_search === undefined || !Number.isFinite(value) || value <= 0) return undefined;
+  return (current: unknown) => ({ ...(current !== null && typeof current === "object" ? current : {}), price: value });
+}
+
+// The catalog prices web search the same on every service tier, so once a file
+// has a web search price, a plain-number tier factor (which would scale it too)
+// becomes a text-only one.
+export function tierMultipliers(model: Pick<VercelModel, "pricing">) {
+  const tiers = serviceTierCost(model) as Record<string, (current: unknown) => unknown>;
+  if (webSearchCost(model) === undefined) return tiers;
+  const synced = tiers["cost.multipliers"];
+  return {
+    ...tiers,
+    "cost.multipliers": (current: unknown) => {
+      const list = textOnlyTierFactors(current);
+      return synced === undefined ? list : synced(list);
+    },
+  };
+}
+
+function textOnlyTierFactors(current: unknown) {
+  if (!Array.isArray(current)) return current;
+  return current.map((rule: Doc) =>
+    tierRule(rule) !== undefined && typeof rule.factor === "number" ? { ...rule, factor: { text: rule.factor } } : rule
+  );
+}
+
+function webSearchSet(model: VercelModel) {
+  const cost = webSearchCost(model);
+  return cost === undefined ? {} : { "cost.web_search": cost };
+}
+
+const TierPrices = z.record(z.object({
+  input: z.string().optional(),
+  output: z.string().optional(),
+  input_cache_read: z.string().optional(),
+  input_cache_write: z.string().optional(),
+}).passthrough());
+
+const TIER_PRICE_KEYS = ["input", "output", "input_cache_read", "input_cache_write"] as const;
+// Existing Vercel files list priority before flex.
+const MULTIPLIER_ORDER = ["priority", "flex", "ultrafast", "fast", "standby"];
+
+// `pricing.service_tiers` lists each tier's token prices. Each tier becomes a
+// `service_tier` value and a multiplier on text prices only (object factor, so
+// web_search is unscaled): `{ text = 2 }` when every listed price scales the
+// same, else per price. A price the tier doesn't list (Gemini flex cache reads)
+// keeps the standard rate. Tiers and multiplier parts the catalog doesn't state
+// (audio factors, tiers it dropped) stay as the file has them.
+export function serviceTierCost(model: Pick<VercelModel, "pricing">) {
+  const pricing = (model.pricing ?? {}) as Record<string, unknown>;
+  const parsed = TierPrices.safeParse(pricing.service_tiers);
+  if (!parsed.success) return {};
+  const factors = new Map<string, unknown>();
+  for (const [tier, prices] of Object.entries(parsed.data)) {
+    if (!(ServiceTierV2Values as readonly string[]).includes(tier)) continue;
+    const factor = tierFactor(pricing, prices);
+    if (factor !== undefined) factors.set(tier, factor);
+  }
+  if (factors.size === 0) return {};
+  const tierOrder = (tier: string) => (ServiceTierV2Values as readonly string[]).indexOf(tier);
+  const multiplierOrder = (tier: string) => MULTIPLIER_ORDER.indexOf(tier);
+  return {
+    "capabilities.service_tier": (current: unknown) => {
+      const authored = Array.isArray(current) ? current as string[] : [];
+      return [...new Set([...authored, ...factors.keys()])].sort((a, b) => tierOrder(a) - tierOrder(b));
+    },
+    "cost.multipliers": (current: unknown) => {
+      const list = Array.isArray(current) ? [...current] as Doc[] : [];
+      const tiers = [...factors.keys()].sort((a, b) => multiplierOrder(a) - multiplierOrder(b));
+      for (const tier of tiers) {
+        const text = factors.get(tier);
+        const index = list.findIndex((rule) => tierRule(rule) === tier);
+        if (index === -1) {
+          list.push({ when: { service_tier: { equals: tier } }, factor: { text } });
+          continue;
+        }
+        const factor = list[index]!.factor;
+        list[index] = {
+          ...list[index],
+          factor: factor !== null && typeof factor === "object" ? { ...factor, text } : { text },
+        };
+      }
+      return list;
+    },
+  };
+}
+
+function tierFactor(pricing: Record<string, unknown>, prices: Record<string, unknown>) {
+  const ratios: Partial<Record<(typeof TIER_PRICE_KEYS)[number], number>> = {};
+  let unscaled = false;
+  for (const key of TIER_PRICE_KEYS) {
+    const base = Number(pricing[key]);
+    if (pricing[key] === undefined || !Number.isFinite(base) || base <= 0) continue;
+    const tier = Number(prices[key]);
+    if (prices[key] === undefined || !Number.isFinite(tier) || tier < 0) {
+      unscaled = true;
+      continue;
+    }
+    ratios[key] = Math.round((tier / base) * 1e10) / 1e10;
+  }
+  if (ratios.input === undefined || ratios.output === undefined) return undefined;
+  const values = Object.values(ratios);
+  if (!unscaled && values.every((value) => value === values[0])) return values[0];
+  const cache = {
+    ...(ratios.input_cache_read === undefined ? {} : { read: ratios.input_cache_read }),
+    ...(ratios.input_cache_write === undefined ? {} : { write: ratios.input_cache_write }),
+  };
+  return {
+    input: { price: ratios.input, ...(Object.keys(cache).length > 0 ? { cache } : {}) },
+    output: { price: ratios.output },
+  };
+}
+
+// The tier a multiplier applies to, when its only condition is one service tier.
+function tierRule(rule: Doc) {
+  const when = rule?.when;
+  if (when === null || typeof when !== "object" || Object.keys(when).length !== 1) return undefined;
+  const condition = when.service_tier;
+  return condition !== null && typeof condition === "object" && Object.keys(condition).length === 1
+    ? condition.equals
+    : undefined;
+}
 
 // A tool-calling model that lists `tool_choice` takes "auto", "none", "required"
 // and a named function, narrowed to the base model's own `choice` when its lab
@@ -159,12 +385,18 @@ export const vercel = {
 // https://vercel.com/docs/ai-gateway/sdks-and-apis/openai-chat-completions/tool-calling
 function toolChoice(model: VercelModel, existing: ExistingModel | undefined, labChoice: unknown[] | undefined, current: unknown) {
   const { choice: _choice, ...rest } = (current ?? {}) as Doc;
-  const tools = existing?.tool_call ?? model.tags.includes("tool-use");
+  const tools = catalogFlag(existing?.tool_call, model.tags.includes("tool-use"));
   const choice = ["auto", "none", "required", "tool"].filter((value) => labChoice?.includes(value) ?? true);
   if (!tools || !model.supported_parameters.includes("tool_choice") || sameChoice(choice, labChoice)) {
     return Object.keys(rest).length > 0 ? rest : undefined;
   }
   return { ...rest, supported: true, choice };
+}
+
+// A file's true is kept, and its false only while the catalog doesn't tag the model,
+// so a tag the catalog adds later (Step 5 Preview gained tool-use and reasoning) turns it on.
+function catalogFlag(stored: boolean | undefined, tagged: boolean) {
+  return stored === true || tagged;
 }
 
 function sameChoice(choice: string[], labChoice: unknown[] | undefined) {
@@ -207,13 +439,35 @@ export function buildVercelModel(
   const context = model.context_window > 0
     ? model.context_window
     : existing?.limit?.context ?? 0;
+  const labOutput = labOutputLimit(existing?.base_model ?? resolveVercelBaseModel(model.id));
   const output = OUTPUT_LIMIT_OVERRIDES[model.id] ?? (model.max_tokens > 0
-    ? model.max_tokens
+    ? contextOutput(model, labOutput, context) ?? model.max_tokens
     : existing?.limit?.output ?? 0);
   const input = model.id.startsWith("openai/") && context > output
     ? context - output
     : undefined;
   const cost = buildCost(model.pricing, existing?.cost);
+  const modalities: NonNullable<SyncedFullModel["modalities"]> = {
+    input: model.type === "transcription"
+      ? ["audio"]
+      : model.type === "realtime"
+      ? ["text", "audio"]
+      : ["text", tags.has("vision") ? "image" : undefined, tags.has("file-input") ? "pdf" : undefined]
+        .filter((value): value is "text" | "image" | "pdf" => value !== undefined),
+    output: model.type === "speech"
+      ? ["audio"]
+      : model.type === "realtime"
+      ? ["text", "audio"]
+      : model.type === "image"
+      ? ["image"]
+      : model.type === "video"
+      ? ["video"]
+      : tags.has("video-generation")
+      ? ["video"]
+      : tags.has("image-generation")
+      ? ["text", "image"]
+      : ["text"],
+  };
 
   // Self-heal bogus `family = "o"` stamps left by the old substring matcher
   // (e.g. cohere rerank, fish-audio, alibaba wan). Same precedent as OpenRouter.
@@ -221,7 +475,12 @@ export function buildVercelModel(
   const family = existing?.family === "o" && inferredFamily !== "o"
     ? inferredFamily
     : (existing?.family ?? inferredFamily);
-  const reasoning = existing?.reasoning ?? tags.has("reasoning");
+  // A stored false only turns true when the catalog also lists reasoning controls we can
+  // publish, so a tagged model without them keeps its false until someone researches its controls.
+  const reasoning = catalogFlag(
+    existing?.reasoning,
+    tags.has("reasoning") && (existing?.reasoning !== false || catalogReasoningOptions(model) !== undefined),
+  );
 
   const synced: SyncedFullModel = {
     type: model.type === "evaluation" ? "decision" : existing?.type,
@@ -234,73 +493,35 @@ export function buildVercelModel(
       family,
       reasoning,
       tool_call: model.type === "language"
-        ? existing?.tool_call ?? tags.has("tool-use")
+        ? catalogFlag(existing?.tool_call, tags.has("tool-use"))
         : tags.has("tool-use"),
       structured_output: existing?.structured_output,
       open_weights: existing?.open_weights ?? false,
       limit: { context, input, output },
-      modalities: {
-        input: model.type === "transcription"
-          ? ["audio"]
-          : model.type === "realtime"
-          ? ["text", "audio"]
-          : ["text", tags.has("vision") ? "image" : undefined, tags.has("file-input") ? "pdf" : undefined]
-            .filter((value): value is "text" | "image" | "pdf" => value !== undefined),
-        output: model.type === "speech"
-          ? ["audio"]
-          : model.type === "realtime"
-          ? ["text", "audio"]
-          : model.type === "image"
-          ? ["image"]
-          : model.type === "video"
-          ? ["video"]
-          : tags.has("video-generation")
-          ? ["video"]
-          : tags.has("image-generation")
-          ? ["text", "image"]
-          : ["text"],
-      },
+      modalities,
     }),
     family,
     release_date: releaseDate,
     last_updated: existing?.last_updated ?? releaseDate,
-    attachment: existing?.attachment ?? (tags.has("vision") || tags.has("file-input")),
+    // Follows the synced input modalities, so a model that gains image or PDF input
+    // doesn't keep a stale text-only attachment flag the v2 file can't express.
+    attachment: modalities.input.some((value) => value !== "text"),
     reasoning,
     reasoning_options: reasoning ? vercelReasoningOptions(model, existing, base) : undefined,
     temperature: existing?.temperature,
     tool_call: model.type === "language"
-      ? existing?.tool_call ?? tags.has("tool-use")
+      ? catalogFlag(existing?.tool_call, tags.has("tool-use"))
       : tags.has("tool-use"),
     structured_output: existing?.structured_output,
     knowledge: existing?.knowledge,
     open_weights: existing?.open_weights ?? false,
-    status: existing?.status,
+    status: model.deprecated_at !== undefined ? "deprecated" : existing?.status,
     interleaved: existing?.interleaved,
     experimental: existing?.experimental,
     provider: model.type === "evaluation" ? DECISION_V1_PROVIDER : existing?.provider,
     cost,
     limit: { context, input, output },
-    modalities: {
-      input: model.type === "transcription"
-        ? ["audio"]
-        : model.type === "realtime"
-        ? ["text", "audio"]
-        : ["text", tags.has("vision") ? "image" : undefined, tags.has("file-input") ? "pdf" : undefined]
-          .filter((value): value is "text" | "image" | "pdf" => value !== undefined),
-      output: model.type === "speech"
-        ? ["audio"]
-        : model.type === "realtime"
-        ? ["text", "audio"]
-        : model.type === "image"
-        ? ["image"]
-        : model.type === "video"
-        ? ["video"]
-        : tags.has("video-generation")
-        ? ["video"]
-        : tags.has("image-generation")
-        ? ["text", "image"]
-        : ["text"],
-    },
+    modalities,
   };
 
   const baseModel = existing?.base_model ?? resolveVercelBaseModel(model.id);
@@ -309,11 +530,8 @@ export function buildVercelModel(
   return factorBaseModel(baseModel, {
     type: synced.type,
     name: synced.name,
-    // The lab describes the decision task; a generic gateway chat description
-    // must not override it when the provider file has no curated description.
-    description: model.type === "evaluation" && existing?.description === undefined
-      ? undefined
-      : synced.description,
+    family: freeFamily(baseModel, existing?.family),
+    description: existing?.description,
     attachment: synced.attachment,
     reasoning: synced.reasoning,
     reasoning_options: synced.reasoning_options,
@@ -330,6 +548,20 @@ export function buildVercelModel(
   }, synced.limit, existing?.base_model_omit);
 }
 
+// The catalog fills `max_tokens` with the context window for many models (Gemini 4,
+// Grok 4.x, Muse Spark: 1,000,000 or more), which isn't a real output cap. When the lab
+// caps output lower, its cap is used instead, capped at the served context.
+export function contextOutput(model: Pick<VercelModel, "max_tokens" | "context_window">, labOutput: number | undefined, context: number) {
+  if (model.max_tokens <= 0 || model.max_tokens !== model.context_window) return undefined;
+  if (labOutput === undefined || labOutput <= 0 || labOutput >= model.max_tokens) return undefined;
+  return Math.min(labOutput, context);
+}
+
+function labOutputLimit(modelID: string | undefined) {
+  const output = modelID === undefined ? undefined : labDoc(modelID)?.limit?.output;
+  return typeof output === "number" ? output : undefined;
+}
+
 function vercelReasoningOptions(
   model: VercelModel,
   existing: ExistingModel | undefined,
@@ -341,13 +573,19 @@ function vercelReasoningOptions(
   if (model.reasoning_options === undefined) return authored;
   if (model.reasoning_options.length === 0) return [];
 
-  const parsed = model.reasoning_options.map((option) => ReasoningOption.safeParse(option));
-  if (parsed.some((result) => !result.success)) return authored;
-  const options = parsed.flatMap((result) => result.success ? [result.data] : []);
+  const options = catalogReasoningOptions(model);
+  if (options === undefined) return authored;
   // An effort of "none" already disables reasoning; don't duplicate the off
   // control with the catalog's separate toggle.
   const effortHasNone = options.some((option) => option.type === "effort" && option.values.includes("none"));
   return effortHasNone ? options.filter((option) => option.type !== "toggle") : options;
+}
+
+// The catalog's reasoning controls, when it lists some and every one fits the schema.
+function catalogReasoningOptions(model: VercelModel) {
+  const parsed = (model.reasoning_options ?? []).map((option) => ReasoningOption.safeParse(option));
+  if (parsed.length === 0 || parsed.some((result) => !result.success)) return undefined;
+  return parsed.flatMap((result) => result.success ? [result.data] : []);
 }
 
 function resolveVercelBaseModel(modelID: string) {
@@ -461,7 +699,7 @@ function inferFamily(modelID: string, name: string) {
       if (family === "o") {
         return new RegExp(`(^|[^a-z0-9])${value}(?=\\d|$|[^a-z0-9])`).test(target);
       }
-      return new RegExp(`(^|[^a-z0-9])${value}(?=$|[^a-z0-9])`).test(target);
+      return new RegExp(`(^|[^a-z0-9])${value}(?=$|[^a-z0-9.]|\\.(?!\\d))`).test(target);
     });
 }
 
@@ -504,7 +742,8 @@ const MEDIA_PROTOCOLS: Record<MediaType, string> = {
 // GPT-Live has its own Live endpoint (wss .../v4/ai/live-model), not the
 // realtime one, and @ai-sdk/gateway has no Live model:
 // https://vercel.com/docs/ai-gateway/modalities/realtime/gpt-live
-const LIVE_MODELS = new Set(["openai/gpt-live-1"]);
+// Every GPT-Live version (gpt-live-1, gpt-live-1.1, ...); not gpt-live-transcribe.
+const LIVE_MODEL = /^openai\/gpt-live-\d+(?:\.\d+)?$/;
 // The gateway's other endpoints have no standard equivalent:
 // POST /v1/audio/speech, /v1/audio/transcriptions and /v1/videos return 404.
 const MEDIA_SDK = { opencodeai: "none" };
@@ -515,7 +754,7 @@ const MEDIA_SDK = { opencodeai: "none" };
 const STANDARD_BASE_URL = "https://ai-gateway.vercel.sh/v1";
 const STANDARD_MEDIA_APIS: Partial<Record<MediaType, Doc>> = {
   image: { base_url: STANDARD_BASE_URL, sdk: { aisdk: "@ai-sdk/openai", opencodeai: "@opencode/ai/providers/vercel-ai-gateway/images" } },
-  embedding: { base_url: STANDARD_BASE_URL, sdk: { aisdk: "@ai-sdk/openai", opencodeai: "none" } },
+  embedding: { base_url: STANDARD_BASE_URL, sdk: { aisdk: "@ai-sdk/openai", opencodeai: "@opencode/ai/providers/vercel-ai-gateway/embeddings" } },
   reranking: { base_url: STANDARD_BASE_URL, sdk: { aisdk: "@ai-sdk/cohere", opencodeai: "none" } },
 };
 // Decision models: POST /v1/decisions, OpenAI's Decisions format, which
@@ -646,7 +885,8 @@ export function buildVercelMediaModel(
     // change on resync), or Vercel's for a new file.
     const name = existing === undefined ? model.name : existing.name;
     if (name !== undefined && name !== lab.name) doc.name = name;
-    if (existing?.status !== undefined) doc.status = existing.status;
+    const status = model.deprecated_at !== undefined ? "deprecated" : existing?.status;
+    if (status !== undefined) doc.status = status;
     // A lab of this type keeps its inputs and outputs, so only a host override
     // (with generic kinds made exact from the lab) is kept. A lab of another type
     // takes on what this endpoint accepts and returns.
@@ -682,7 +922,8 @@ export function buildVercelMediaModel(
       ? dateFromTimestamp(model.released)
       : dateFromTimestamp(model.created));
     if (existing?.last_updated !== undefined) doc.last_updated = existing.last_updated;
-    if (existing?.status !== undefined) doc.status = existing.status;
+    const status = model.deprecated_at !== undefined ? "deprecated" : existing?.status;
+    if (status !== undefined) doc.status = status;
     doc.modalities = mediaModalities(model, type, existing?.modalities, undefined);
     doc.capabilities = orderedCapabilities({
       tools: { supported: false },
@@ -693,7 +934,7 @@ export function buildVercelMediaModel(
     doc.limit = mediaLimit(model, type, undefined, existing?.limit?.context);
   }
 
-  doc.api = LIVE_MODELS.has(model.id)
+  doc.api = LIVE_MODEL.test(model.id)
     ? { live: { base_url: MEDIA_BASE_URL, sdk: { ...LIVE_SDK } } }
     : { [MEDIA_PROTOCOLS[type]]: structuredClone(STANDARD_MEDIA_APIS[type] ?? { base_url: MEDIA_BASE_URL, sdk: MEDIA_SDK }) };
   const { cost, issue } = vercelMediaCost(model, type);
@@ -935,6 +1176,7 @@ const PRICE_FIELDS = new Set([
   "audio_input_token_cost",
   "audio_output_token_cost",
   "speech_input_character_cost",
+  "speech_output_cost_per_second",
   "transcription_duration_cost_per_second",
   "realtime_session_duration_cost_per_second",
   "image",
@@ -954,9 +1196,20 @@ const CONDITION_FIELDS: Record<string, string> = {
   audio: "generate_audio",
   voice_control: "voice_control",
   input_video: "input_video",
+  max_pixels: "megapixels",
+  min_pixels: "megapixels",
+  duration_over_seconds: "duration",
+};
+// Range fields: `max_pixels` is an upper bound (written in megapixels), `duration_over_seconds` a lower one.
+const RANGE_FIELDS: Record<string, (value: number) => Range> = {
+  max_pixels: (value) => ({ lte: value / 1_000_000 }),
+  min_pixels: (value) => ({ gte: value / 1_000_000 }),
+  duration_over_seconds: (value) => ({ gt: value }),
 };
 
-type Conditions = Record<string, string | number | boolean>;
+type Range = { lte: number } | { gte: number } | { gt: number };
+type Conditions = Record<string, string | number | boolean | Range>;
+const sameCondition = (a: Conditions[string] | undefined, b: Conditions[string]) => JSON.stringify(a) === JSON.stringify(b);
 type Priced = { when: Conditions; price: number };
 
 class Unrepresentable extends Error {}
@@ -974,14 +1227,15 @@ export function vercelMediaCost(model: VercelModel, type: MediaType): { cost?: D
   const unknown = fields.filter((key) => !PRICE_FIELDS.has(key));
   if (unknown.length > 0) return { issue: `no CostV2 field for ${unknown.join(", ")}` };
   try {
-    return { cost: mediaCost(pricing, type) };
+    const outputs = (model as { modalities?: { output?: string[] } }).modalities?.output;
+    return { cost: mediaCost(pricing, type, outputs?.includes("text") ?? true) };
   } catch (error) {
     if (error instanceof Unrepresentable) return { issue: error.message };
     throw error;
   }
 }
 
-function mediaCost(pricing: Record<string, unknown>, type: MediaType): Doc | undefined {
+function mediaCost(pricing: Record<string, unknown>, type: MediaType, textOutput: boolean): Doc | undefined {
   const value = (key: string) => amount(pricing[key], key);
   const perMillion = (number: number) => Math.round(number * 1_000_000_000_000) / 1_000_000;
   const cost: Doc = {};
@@ -1022,14 +1276,26 @@ function mediaCost(pricing: Record<string, unknown>, type: MediaType): Doc | und
   } else if (cacheRead !== undefined || cacheWrite !== undefined) {
     throw new Unrepresentable("cache prices without an input price");
   }
-  if (output !== undefined) set("text", "output", { price: perMillion(output) });
-
   const images = imagePrices(pricing);
+  // With no separate per-image price, an image model's output tokens are image tokens,
+  // not a second text price. Keep only genuine text prices for v1; image prices stay in v2.
+  // Without text output, `output` repeats the audio output token price; it isn't a text price.
+  const audioOnly = !textOutput && pricing.audio_output_token_cost !== undefined;
+  if (output !== undefined && (type !== "image" || images !== undefined) && !audioOnly) {
+    set("text", "output", { price: perMillion(output) });
+  }
   if (images !== undefined) {
     set("image", "output", { unit: "image", ...conditionalPrice(images.entries, images.base) });
   } else if (type === "image" && output !== undefined) {
-    // Image models' output tokens are image tokens (`text.output` keeps the v1 pair).
     set("image", "output", { price: perMillion(output) });
+  }
+
+  const speechSeconds = value("speech_output_cost_per_second");
+  if (speechSeconds !== undefined) {
+    if (type === "speech" && (cost.text?.output !== undefined || cost.audio?.output !== undefined)) {
+      throw new Unrepresentable("speech_output_cost_per_second next to an output token price");
+    }
+    set("audio", "output", { unit: "second", price: roundPrice(speechSeconds) });
   }
 
   const audioInput = value("audio_input_token_cost");
@@ -1081,6 +1347,14 @@ function conditions(entry: Record<string, unknown>, priceKeys: string[], skip: s
     }
     // An image size of "default" is the price when no size is requested.
     if (key === "size" && value === "default") continue;
+    // A band with both bounds is written by its upper bound; overrides are ordered so a narrower band applies last.
+    if (key === "min_pixels" && entry.max_pixels !== undefined) continue;
+    const range = RANGE_FIELDS[key];
+    if (range !== undefined) {
+      if (typeof value !== "number") throw new Unrepresentable(`${key} is not a number`);
+      when[field] = range(value);
+      continue;
+    }
     when[field] = value as string | number | boolean;
   }
   return Object.fromEntries(
@@ -1138,6 +1412,10 @@ function videoTokenPrices(value: unknown) {
   return entries;
 }
 
+// The tightest upper bound in an entry's conditions, so wider bands sort before narrower ones.
+const upperBound = (when: Conditions) =>
+  Math.min(...Object.values(when).map((item) => (typeof item === "object" && "lte" in item ? item.lte : Number.POSITIVE_INFINITY)));
+
 // One base price plus overrides. The base is the explicit price, else the entry
 // without conditions, else the first entry. Overrides are ordered by how many
 // conditions they have, so the most specific match is applied last, and entries
@@ -1151,12 +1429,14 @@ function conditionalPrice(entries: Priced[], base?: number) {
   const rest = entries
     .filter((entry) => entry !== fallback)
     .map((entry, index) => ({ entry, index }))
-    .sort((a, b) => Object.keys(a.entry.when).length - Object.keys(b.entry.when).length || a.index - b.index)
+    .sort((a, b) => Object.keys(a.entry.when).length - Object.keys(b.entry.when).length
+      || upperBound(b.entry.when) - upperBound(a.entry.when)
+      || a.index - b.index)
     .map(({ entry }) => entry);
   for (const entry of rest) {
     const current = overrides.reduce(
       (value, override) =>
-        Object.entries(override.when).every(([key, item]) => entry.when[key] === item) ? override.price : value,
+        Object.entries(override.when).every(([key, item]) => sameCondition(entry.when[key], item)) ? override.price : value,
       price,
     );
     if (current === entry.price) continue;
@@ -1167,7 +1447,7 @@ function conditionalPrice(entries: Priced[], base?: number) {
     ...(overrides.length > 0
       ? {
           overrides: overrides.map((override) => ({
-            when: Object.fromEntries(Object.entries(override.when).map(([key, item]) => [key, { equals: item }])),
+            when: Object.fromEntries(Object.entries(override.when).map(([key, item]) => [key, typeof item === "object" ? item : { equals: item }])),
             price: override.price,
           })),
         }

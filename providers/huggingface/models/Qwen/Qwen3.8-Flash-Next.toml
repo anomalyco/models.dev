@@ -1,0 +1,39 @@
+# Router catalog https://router.huggingface.co/v1/models (accessed 2026-12-02): one live provider, featherless-ai
+#   (context_length 262144, $0.15 in / $0.50 out, input_cache_read $0.03, supports_tools true,
+#   supports_structured_output true). Removed 2026-11-30 while featherless-ai was down; live again.
+# Availability: it comes and goes from the router (79% uptime over the last day, 2026-12-02) while featherless-ai keeps
+#   serving it (https://api.featherless.ai/v1/models/Qwen/Qwen3.8-Flash-Next, "status": "active"), so the file stays when
+#   the router briefly drops it.
+# Modalities: featherless-ai, the only live provider, lists vision ("vision_supported": true, "input_modalities":
+#   ["text","image"], https://api.featherless.ai/v1/models/Qwen/Qwen3.8-Flash-Next, accessed 2026-12-02), and its vision
+#   guide documents JPEG, PNG and WebP data URLs (https://featherless.ai/docs/vision). The lab file's BMP, TIFF and HEIC
+#   come from Alibaba Model Studio's own API docs, so they're left out on this host.
+# Effort: reasoning_effort = low|medium|xhigh, thinking always on (model card https://huggingface.co/Qwen/Qwen3.8-Flash-Next),
+#   as on this host's other Qwen3.8 files (Qwen3.8-27B, Qwen3.8-2.4T-A95B).
+# max_tokens_field: the router's Chat Completion API documents max_tokens and not max_completion_tokens (https://huggingface.co/docs/inference-providers/tasks/chat-completion, accessed 2026-10-24)
+# Price and context: synced from https://router.huggingface.co/v1/models (cheapest live provider's price, largest live context).
+schema = 2
+base_model = "alibaba/qwen3.8-flash-next"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 0.5

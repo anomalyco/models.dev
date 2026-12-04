@@ -12,7 +12,6 @@ reasoning = { supported = true, toggle = true }
 structured_output = true
 
 [limit]
-context = 202_752
 output = 65_535
 
 [api.chat-completions]
@@ -20,7 +19,7 @@ compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0.9
-cache = { read = 0.08999999999999998 }
+cache = { read = 0.09 }
 
 [cost.text.output]
 price = 2.9

@@ -6,12 +6,19 @@ schema = 2
 v2_only = true
 base_model = "google/gemini-embedding-001"
 
+[capabilities]
+batch = true
+
 [limit]
 context = 20_000
 
 [api.embeddings]
 base_url = "https://openrouter.ai/api/v1"
-sdk = { aisdk = "@openrouter/ai-sdk-provider", opencodeai = "none" }
+sdk = { aisdk = "@openrouter/ai-sdk-provider", opencodeai = "@opencode/ai/providers/openrouter/embeddings" }
 
 [cost.text.input]
 price = 0.15
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

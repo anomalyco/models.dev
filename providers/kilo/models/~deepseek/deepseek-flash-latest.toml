@@ -21,11 +21,11 @@ temperature = true
 
 [limit]
 context = 1_048_576
-output = 943_718
+output = 384_000
 
 [cost.text.input]
-price = 0.0372
-cache = { read = 0.0369 }
+price = 0.3
+cache = { read = 0.007 }
 
 [cost.text.output]
-price = 1.14
+price = 1.2

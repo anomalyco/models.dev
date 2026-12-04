@@ -1,0 +1,63 @@
+# Sources (accessed 2026-11-13):
+# - https://thinkingmachines.ai/news/inkling-2-small/ ("Nov 12, 2026 Update: Inkling 2 Small's weights are now
+#   available for download on HuggingFace.")
+# - https://thinkingmachines.ai/model-card/inkling-2-small/ (License: Apache 2.0; "released with open weights";
+#   two checkpoint formats, the main NVFP4 and an alternative MXFP8)
+# - https://huggingface.co/thinkingmachines/Inkling-2-Small (weights uploaded 2026-11-12)
+# Weights were closed at release on 2026-11-05 and published on 2026-11-12 under Apache-2.0.
+# Sampling: open weights, so temperature, top_p and top_k are runtime sampler settings on any host.
+# Output: the lab publishes no output cap. The model card gives only "a context window of up to 1M tokens"
+#   (https://thinkingmachines.ai/model-card/inkling-2-small/), and the Hugging Face config.json has only
+#   text_config.model_max_length = 1048576, the context (https://huggingface.co/thinkingmachines/Inkling-2-Small/blob/main/config.json,
+#   accessed 2026-12-02). 262,144 is Vercel's catalog max_tokens (https://ai-gateway.vercel.sh/v1/models, accessed 2026-12-02),
+#   the only output-specific number a host publishes. OpenRouter's 943,718 on most endpoints
+#   (https://openrouter.ai/api/v1/models/thinkingmachines/inkling-2-small/endpoints) is 90% of the 1M context, and DeepInfra's
+#   max_tokens equals the context, so neither is a cap.
+# Input: the model card lists "any pixel-based image input" without naming formats, so the generic image modality is used.
+schema = 2
+name = "Inkling 2 Small"
+description = "Multimodal MoE reasoning model (594B total, 17B active) for agentic coding, vision, and knowledge work"
+family = "inkling-small"
+open_weights = true
+release_date = "2026-11-05"
+last_updated = "2026-11-12"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 1_048_576
+output = 262_144
+
+[[weights]]
+label = "Hugging Face (NVFP4)"
+url = "https://huggingface.co/thinkingmachines/Inkling-2-Small"
+quantization = "nvfp4"
+
+[[weights]]
+label = "Hugging Face (MXFP8)"
+url = "https://huggingface.co/thinkingmachines/Inkling-2-Small-MXFP8"
+quantization = "mxfp8"
+
+[[links]]
+url = "https://thinkingmachines.ai/news/inkling-2-small/"
+type = "announcement"
+
+[[links]]
+url = "https://thinkingmachines.ai/model-card/inkling-2-small/"
+type = "model_card"
+
+[[benchmarks]]
+name = "Artificial Analysis Intelligence Index"
+score = 30.6
+version = "v5.0"
+source = "https://thinkingmachines.ai/news/inkling-2-small/"

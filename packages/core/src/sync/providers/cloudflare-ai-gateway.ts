@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { AuthoredModelShape, ReasoningOption } from "../../schema.js";
 import type { CostV2, CostWhenV2 } from "../../schema-v2.js";
-import { readLabModel } from "../../translate.js";
+import { readLabModel, toV1Modalities } from "../../translate.js";
 import type { ExistingModel, SyncProvider, SyncedBaseModel } from "../index.js";
 import { MissingReasoningOptionsError } from "../missing-reasoning-options.js";
 import { schemaToolChoice, toolsWith } from "./cloudflare-workers-ai.js";
@@ -113,7 +113,10 @@ const CatalogEntry = z.object({
 const CatalogModel = CatalogEntry.extend({
   task: z.literal(TEXT_GENERATION),
   context_length: z.number().int().positive().nullish(),
-  provider_details: z.array(ProviderDetail).length(1).nullish(),
+  // A model can have several upstreams (moonshotai/kimi-k3.1-pro: moonshot, then primalabs). The first is the
+  // price Cloudflare publishes on the model's page (https://developers.cloudflare.com/ai/models/moonshotai/kimi-k3.1-pro/),
+  // so that's the one read (provider_details[0]).
+  provider_details: z.array(ProviderDetail).min(1).nullish(),
 });
 
 export type MediaType = "speech" | "transcription" | "image" | "video";
@@ -141,7 +144,10 @@ const UNSYNCED_TASKS = new Set([
 const MediaCatalogModel = CatalogEntry.extend({
   task: z.string().refine((task) => MEDIA_TASKS[task] !== undefined, "task must be a synced media task"),
   name: z.string().min(1).optional(),
-  provider_details: z.array(ProviderDetail).length(1).nullish(),
+  // A model can have several upstreams (moonshotai/kimi-k3.1-pro: moonshot, then primalabs). The first is the
+  // price Cloudflare publishes on the model's page (https://developers.cloudflare.com/ai/models/moonshotai/kimi-k3.1-pro/),
+  // so that's the one read (provider_details[0]).
+  provider_details: z.array(ProviderDetail).min(1).nullish(),
 });
 
 const FlatPricing = z.object({
@@ -215,7 +221,7 @@ const CuratedModel = z.object({
     z.literal(true),
     z.object({ field: z.enum(["reasoning_content", "reasoning_details"]) }).strict(),
   ]).optional(),
-  // Media models only: what the /ai/run route accepts and returns, when its request
+  // Media and decision models only: what the /ai/run route accepts and returns, when its request
   // schema doesn't list it (e.g. a TTS model with no output format field).
   modalities: z.object({
     input: z.array(z.string().min(1)).min(1),
@@ -252,6 +258,11 @@ export const cloudflareAiGateway = {
   authoritativeHeaders: true,
   sourceID(source) {
     return source.catalog.model_id;
+  },
+  // Curation skips are filtered out in fetchModels, so every skip that reaches here
+  // is an unmapped model that needs a lab file or a curated base_model.
+  missingModelID(source) {
+    return sourceBase(source) === undefined ? source.catalog.model_id : undefined;
   },
   skippedNotice(ids) {
     if (ids.length === 0) return [];
@@ -310,9 +321,9 @@ export const cloudflareAiGateway = {
     const id = source.catalog.model_id;
     const curated = curation.models[id] ?? {};
     const isText = source.catalog.task === TEXT_GENERATION;
-    // A new model with no lab file is reported in the PR instead of failing
+    // A new model with no lab file opens a missing-model issue instead of failing
     // the whole sync; an existing file still fails loudly if its lab is gone.
-    const base = curated.base_model ?? (isText ? resolveBaseModel(id) : resolveMediaBaseModel(id));
+    const base = sourceBase(source);
     if (base === undefined && context.authored(id) === undefined) return undefined;
     if (!isText) {
       const catalog = source.catalog as MediaCatalogModel;
@@ -323,7 +334,7 @@ export const cloudflareAiGateway = {
         id,
         v2: doc,
         header: noteHeader([
-          ...MEDIA_NOTES[type],
+          ...mediaNotes(type, curated.note),
           ...(unpriced === undefined ? [] : [`No [cost]: catalog pricing keys ${unpriced.join(", ")} have no cost unit or condition to express them.`]),
           ...curated.note ?? [],
         ]),
@@ -355,6 +366,12 @@ export const cloudflareAiGateway = {
     };
   },
 } satisfies SyncProvider<SourceModel>;
+
+function sourceBase(source: SourceModel) {
+  const id = source.catalog.model_id;
+  return curation.models[id]?.base_model
+    ?? (source.catalog.task === TEXT_GENERATION ? resolveBaseModel(id) : resolveMediaBaseModel(id));
+}
 
 export function buildCloudflareAiGatewayModel(
   catalog: CatalogModel,
@@ -400,6 +417,14 @@ export function buildCloudflareAiGatewayModel(
 
   const native = NATIVE_API[id.split("/")[0]!];
   if (native !== undefined) model.provider = { npm: native.npm, api: native.api };
+  // v1 publishes a decision model's /ai/run base URL as provider.api (see DECISION_RUN_API).
+  if (labType(baseModel) === "decision") model.provider = { api: RUN_BASE_URL };
+  if (curated.modalities !== undefined && labType(baseModel) === "decision") {
+    model.modalities = {
+      input: toV1Modalities(curated.modalities.input) as NonNullable<SyncedBaseModel["modalities"]>["input"],
+      output: toV1Modalities(curated.modalities.output) as NonNullable<SyncedBaseModel["modalities"]>["input"],
+    };
+  }
   return model;
 }
 
@@ -447,11 +472,18 @@ const MEDIA_NOTES: Record<MediaType, string[]> = {
   ],
 };
 
+// A curated `Prices:` note replaces the default price sentence (e.g. a catalog discount).
+export function mediaNotes(type: MediaType, note: string[] | undefined) {
+  if (!note?.some((line) => line.startsWith("Prices:"))) return MEDIA_NOTES[type];
+  return MEDIA_NOTES[type].map((line) => line.replace(/ Prices: .*$/, ""));
+}
+
 const IMAGE_FORMATS: Record<string, string> = {
   jpeg: "image/jpeg",
   jpg: "image/jpeg",
   png: "image/png",
   webp: "image/webp",
+  gif: "image/gif",
   svg: "image/svg+xml",
 };
 const VIDEO_FORMATS: Record<string, string> = {
@@ -463,7 +495,7 @@ const VIDEO_FORMATS: Record<string, string> = {
 const TEXT_FIELD = /^(prompt|instruction|structured_instruction|voice_script)$/;
 const IMAGE_FIELD = /^(image|images|image_input|image_uri|image_urls|input_image|input_images|person_image|garment_images|reference_images|prompt_images|image_style_references|start_image|end_image|first_frame_image|last_frame_image)$/;
 const VIDEO_FIELD = /^(video|video_uri|input_video|reference_video|reference_videos)$/;
-const AUDIO_FIELD = /^(audio|reference_audio|reference_audios)$/;
+const AUDIO_FIELD = /^(audio|audio_uri|reference_audio|reference_audios)$/;
 
 // Format names in the request schemas → MIME candidates. The lab's spelling wins when
 // it lists one of them (Ogg Opus is audio/ogg for some labs, audio/opus for others).
@@ -557,7 +589,8 @@ export function routeModalities(
     const input = [
       ...(fields.some((field) => TEXT_FIELD.test(field)) ? ["text"] : []),
       ...kinds.flatMap(([kind, pattern]) => {
-        if (!fields.some((field) => pattern.test(field))) return [];
+        // A fixed enum is a setting (Kling Motion Control's audio: original|off), not a media input.
+        if (!fields.some((field) => pattern.test(field) && enumValues(properties[field]) === undefined)) return [];
         const mimes = labInput.filter((mime) => mime.startsWith(`${kind}/`));
         if (mimes.length === 0) throw new Error(`the route takes ${kind} input but the lab lists no ${kind} MIME types; curate modalities`);
         return mimes;
@@ -663,7 +696,7 @@ export function mediaCost(
     if (unit !== undefined) entry.unit = unit;
     entry.price = value;
   };
-  const resolution = requestValue(schemaInput, ["resolution", "quality"]);
+  const resolution = resolutionCondition(schemaInput, ["resolution", "quality"]);
 
   for (const [key, value] of Object.entries(pricing)) {
     const minuteFeature = /^input_audio_minutes_(\w+)$/.exec(key)?.[1];
@@ -693,11 +726,21 @@ export function mediaCost(
       megapixels[key] = value;
     } else if (key === "input_megapixel") {
       set(side("image", "input"), "megapixel", value, key);
+    } else if (type === "video" && key === "default" && pricing.default_audio !== undefined) {
+      // The base is what a request that leaves audio unset is billed: the sound price when the
+      // schema's sound field defaults to on, else the silent one.
+      const soundOn = soundDefaultOn(schemaInput);
+      set(side("video", "output"), "second", soundOn ? pricing.default_audio : value, soundOn ? "default_audio" : key);
+      videoOverrides.push(soundOn
+        ? { when: [{ generate_audio: { equals: false } }], price: value, key }
+        : { when: [{ generate_audio: { equals: true } }], price: pricing.default_audio, key: "default_audio" });
     } else if (type === "video" && key === "default") {
       set(side("video", "output"), "second", value, key);
+    } else if (type === "video" && key === "default_audio" && pricing.default !== undefined) {
+      continue;
     } else if (clip !== null) {
       const [, res, seconds, flag] = clip;
-      const when: CostWhenV2[] = [{ resolution: { equals: resolution(res!) } }];
+      const when: CostWhenV2[] = [{ resolution: resolution(res!) }];
       if (seconds !== undefined) when.push({ duration: { equals: Number(seconds) } });
       if (flag === "audio") when.push({ generate_audio: { equals: true } });
       // A silent price next to an audio one applies only when audio is turned off, so an
@@ -828,6 +871,11 @@ export function mediaCost(
   return { cost: cost as CostV2 };
 }
 
+function soundDefaultOn(schemaInput: unknown) {
+  const { sound, generate_audio } = schemaProperties(schemaInput) as Record<string, { default?: unknown } | undefined>;
+  return sound?.default === "on" || generate_audio?.default === true;
+}
+
 // The request's own spelling of a catalog pricing label (720p → "720P"), from the
 // first listed field whose enum has it; otherwise the label itself.
 function requestValue(schemaInput: unknown, fields: string[]) {
@@ -838,6 +886,35 @@ function requestValue(schemaInput: unknown, fields: string[]) {
       if (match !== undefined) return match;
     }
     return label;
+  };
+}
+
+// Short sides of the catalog's named resolution labels. "2k" is 1440p on the rows that use it
+// with WIDTHxHEIGHT sizes (lightricks/audio-to-video bills "2k" for 2560x1440 and 1440x2560:
+// https://developers.cloudflare.com/ai/models/lightricks/audio-to-video/).
+const LABEL_SHORT_SIDE: Record<string, number> = { "2k": 1440, "4k": 2160 };
+
+// The request condition for a catalog resolution label: the request's own spelling when an
+// enum has it, else every WIDTHxHEIGHT size in the enum with that short side (LTX takes
+// 1920x1080 and 1080x1920 for "1080p"), else the label itself.
+function resolutionCondition(schemaInput: unknown, fields: string[]) {
+  const properties = schemaProperties(schemaInput);
+  const spelled = requestValue(schemaInput, fields);
+  return (label: string): { equals: string } | { in: string[] } => {
+    const lower = label.toLowerCase();
+    if (fields.some((field) => enumValues(properties[field])?.some((value) => value.toLowerCase() === lower))) {
+      return { equals: spelled(label) };
+    }
+    const side = LABEL_SHORT_SIDE[lower] ?? Number(/^(\d+)p$/.exec(lower)?.[1] ?? Number.NaN);
+    for (const field of fields) {
+      const sizes = enumValues(properties[field])?.filter((value) => {
+        const size = /^(\d+)x(\d+)$/.exec(value);
+        return size !== null && Math.min(Number(size[1]), Number(size[2])) === side;
+      }) ?? [];
+      if (sizes.length === 1) return { equals: sizes[0]! };
+      if (sizes.length > 1) return { in: sizes };
+    }
+    return { equals: label };
   };
 }
 
@@ -1107,7 +1184,7 @@ function waitForRetry(delay: number, signal: AbortSignal | null | undefined) {
     if (signal?.aborted) return reject(signal.reason);
     const onAbort = () => {
       clearTimeout(timer);
-      reject(signal.reason);
+      reject(signal?.reason);
     };
     const timer = setTimeout(() => {
       signal?.removeEventListener("abort", onAbort);

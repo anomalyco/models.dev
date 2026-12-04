@@ -16,7 +16,7 @@ output = 128_000
 compatibility = { reasoning_field = "reasoning_content" }
 
 [api.messages]
-base_url = "https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1"
+base_url = "https://token-plan.maas.qwencloudapi.com/apps/anthropic/v1"
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/alibaba/messages" }
 
 [cost.text.input]

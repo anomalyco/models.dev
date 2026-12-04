@@ -18,8 +18,7 @@
 #   Messages has no strict field but needs MFJS input schemas and is served by the Chat Completions backend
 #   (https://platform.kimi.ai/docs/api/chat, https://platform.kimi.ai/docs/api/messages).
 schema = 2
-base_model = "moonshotai/kimi-k3.1-pro"
-name = "Kimi K3.1 Pro Highspeed"
+base_model = "moonshotai/kimi-k3.1-pro-highspeed"
 
 [capabilities]
 tools = { supported = true, strict = true, choice = ["auto", "none", "required"] }
@@ -30,16 +29,13 @@ stream_usage = true
 prompt_cache_key = true
 cache = { implicit = { ttl = ["5m", "1h"] } }
 
-[limit]
-output = 1_048_576
-
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
-capabilities = { tools = { updates = true } }
+capabilities = { tools = { updates = ["add"] } }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/moonshot/responses" }
-capabilities = { tools = { choice = ["auto"], updates = true } }
+capabilities = { tools = { choice = ["auto"], updates = ["add"] } }
 
 [api.messages]
 base_url = "https://api.moonshot.cn/anthropic/v1"

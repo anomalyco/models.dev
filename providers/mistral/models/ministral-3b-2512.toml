@@ -1,3 +1,4 @@
+# Output limit: capped at the 131,072 context; no host cap is documented and the 262,144 from the base model or host listing is larger.
 # Model: https://docs.mistral.ai/models/ministral-3-3b-25-12 (API ID ministral-3b-2512; $0.1 input / $0.1 output). /v1/models reports max_context_length 131072 (docs say 256k).
 # https://mistral.ai/news/mistral-3 (Ministral 3 family, 2025-12-02, Apache 2.0).
 # Mistral API (api.mistral.ai), docs and live checks 2026-10-19:
@@ -14,6 +15,7 @@
 # - Mid-conversation (live): a system message after the first assistant turn is accepted in place,
 #   keeps the cached prefix and is obeyed. Adding or removing tools between requests
 #   drops the cache after the system prompt (live 2026-10-22).
+# Batch: Batching on https://docs.mistral.ai/models/ministral-3-3b-25-12; the Batch API bills 50% of every token price, cached input included: https://docs.mistral.ai/inference/batch-processing (FAQ) and the Batch tab on https://docs.mistral.ai/inference/pricing (accessed 2026-11-30).
 schema = 2
 base_model = "mistral/ministral-3-3b-instruct-2512"
 
@@ -29,9 +31,11 @@ system_updates = true
 stream_usage = true
 prompt_cache_key = true
 cache = { implicit = { min_tokens = 64 } }
+batch = true
 
 [limit]
 context = 131_072
+output = 131_072
 
 [cost.text.input]
 price = 0.1
@@ -39,3 +43,7 @@ cache = { read = 0.01 }
 
 [cost.text.output]
 price = 0.1
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

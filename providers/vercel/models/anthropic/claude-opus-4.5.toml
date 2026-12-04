@@ -8,6 +8,7 @@ name = "Claude Opus 4.5"
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["none", "low", "medium", "high"], budget = {} }
 cache = { explicit = true }
+batch = true
 
 [api.chat-completions]
 legacy_interleaved = true
@@ -27,3 +28,10 @@ cache = { read = 0.5, write = 6.25 }
 
 [cost.text.output]
 price = 25
+
+[cost.web_search]
+price = 10
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

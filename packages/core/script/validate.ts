@@ -4,6 +4,8 @@ import { generate } from "../src/generate";
 import { generateV2 } from "../src/generate-v2";
 import { explicitFalseFlags, isSchemaV2, readLabMetadata } from "../src/translate";
 import { logoErrors } from "../src/logo";
+import { limitErrors, type LimitEntry } from "../src/limits";
+import { pathCollisions } from "../src/paths";
 import path from "path";
 import { ZodError } from "zod";
 
@@ -16,6 +18,17 @@ try {
     "providers",
   );
   const rootDir = path.dirname(providersDir);
+  const catalogFiles = await Array.fromAsync(
+    new Bun.Glob("{models,providers,labs}/**/*").scan({ cwd: rootDir, dot: true }),
+  );
+  const collisions = pathCollisions(catalogFiles.map((file) => file.split(path.sep).join("/")));
+  if (collisions.length > 0) {
+    console.error(
+      "Paths must stay unique when lowercased, or they merge on case-insensitive filesystems (macOS, Windows):\n" +
+        collisions.map((collision) => `  ${collision}`).join("\n"),
+    );
+    process.exit(1);
+  }
   const notV2: string[] = [];
   const falseFlags: string[] = [];
   for (const pattern of ["models/**/*.toml", "providers/*/models/**/*.toml", "labs/*/lab.toml"]) {
@@ -39,7 +52,7 @@ try {
   }
   if (falseFlags.length > 0) {
     console.error(
-      "system_updates, effort_updates and tools.updates default to false. Leave them out instead of writing `= false` (see AGENTS.md):\n" +
+      "system_updates and effort_updates default to false, and tools.updates to none. Leave them out instead of writing `= false` or `tools = { updates = [] }` (see AGENTS.md):\n" +
         falseFlags.map((flag) => `  ${flag}`).join("\n"),
     );
     process.exit(1);
@@ -60,7 +73,29 @@ try {
     readLabMetadata(path.join(rootDir, file));
   }
   const result = await generate(providersDir);
-  await generateV2(providersDir);
+  const v2 = await generateV2(providersDir);
+  const labLimits: LimitEntry[] = [];
+  for await (const file of new Bun.Glob("models/**/*.toml").scan({ cwd: rootDir, followSymlinks: true })) {
+    const toml = await import(path.join(rootDir, file), { with: { type: "toml" } }).then((mod) => mod.default);
+    labLimits.push({ file, limit: toml.limit, modalities: toml.modalities });
+  }
+  const overLimit = limitErrors([
+    ...labLimits,
+    ...Object.entries(v2).flatMap(([providerID, provider]) =>
+      Object.entries(provider.models).map(([id, model]) => ({
+        file: `providers/${providerID}/models/${id}.toml`,
+        limit: model.limit,
+        modalities: model.modalities,
+      })),
+    ),
+  ]);
+  if (overLimit.length > 0) {
+    console.error(
+      "A model's output and input limits can't be larger than its context (resolved after base_model merge):\n" +
+        overLimit.map((error) => `  ${error}`).join("\n"),
+    );
+    process.exit(1);
+  }
   // OpenCode inference serves each protocol under its own path, so the
   // provider-level `api` only works for OpenAI-format models.
   const missing = ["opencode", "opencode-go"].flatMap((providerID) =>

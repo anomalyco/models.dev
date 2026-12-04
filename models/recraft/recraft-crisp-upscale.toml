@@ -1,0 +1,36 @@
+# Raises resolution and makes the image sharper and cleaner while keeping its content, $0.004 per request:
+#   https://www.recraft.ai/docs/api-reference/tools/upscale, https://www.recraft.ai/docs/api-reference/pricing
+# Formats from Recraft's API reference (not tested live through Cloudflare: no unified-billing credits on our accounts,
+#   2026-12-01): input PNG, JPG or WEBP, under 20 MB, up to 16 MP, sides 32 to 4096 px; output image_format webp
+#   (lossless, the default) or png: https://www.recraft.ai/docs/api-reference/tools/upscale. Cloudflare's schema says the same
+#   (https://developers.cloudflare.com/ai/models/recraft-ai/recraft-crisp-upscale/schema-input.json). fal's schema says the input "Must be in PNG format"
+#   (https://fal.ai/api/openapi/queue/openapi.json?endpoint_id=fal-ai/recraft/upscale/crisp); the lab's docs are used.
+#   OpenRouter doesn't list it (https://openrouter.ai/api/v1/models?output_modalities=image, 2026-12-01).
+# Release date: the earliest dated first-party evidence, Recraft's blog of 2024-05-20 describing Crisp and Creative upscale
+#   in Recraft Studio (https://www.recraft.ai/blog/how-to-upscale-images-using-ai). The API endpoint docs are first captured
+#   by the Wayback Machine on 2024-11-01, as /v1/images/clarityUpscale and /v1/images/generativeUpscale
+#   (https://web.archive.org/web/20241101021333/https://www.recraft.ai/docs); creativeUpscale is captured from 2025-01-17 and
+#   crispUpscale from 2025-02-24. Recraft's changelog has no entry for either.
+schema = 2
+v2_only = true
+type = "image"
+name = "Recraft Crisp Upscale"
+description = "Recraft upscaler that raises resolution and sharpens an image while keeping its content the same"
+family = "recraft-crisp-upscale"
+open_weights = false
+release_date = "2024-05-20"
+
+[modalities]
+input = ["image/png", "image/jpeg", "image/webp"]
+output = ["image/webp", "image/png"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0
