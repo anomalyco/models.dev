@@ -2,6 +2,8 @@ schema = 2
 name = "MiniMax-M4"
 description = "Flagship MiniMax MoE with 1M context."
 open_weights = false
+release_date = "2026-12-04"
+last_updated = "2026-12-04"
 
 [modalities]
 input = ["text", "image"]
