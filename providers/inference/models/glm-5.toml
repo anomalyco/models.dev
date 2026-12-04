@@ -8,6 +8,9 @@ base_model = "zhipuai/glm-5"
 [capabilities]
 reasoning = { supported = true }
 
+[limit]
+context = 204_800
+
 [cost.text.input]
 price = 0.95
 cache = { read = 0.2 }

@@ -29,6 +29,8 @@ test("maps unprefixed and namespaced IDs to lab entries", () => {
   expect(labModelID("qwen3.7-plus")).toBe("alibaba/qwen3.7-plus");
   expect(labModelID("z-ai/glm-5.3-fast")).toBe("zhipuai/glm-5.3-fast");
   expect(labModelID("moonshotai/kimi-k3")).toBe("moonshotai/kimi-k3");
+  expect(labModelID("minimax-m3.1-flash")).toBe("minimax/MiniMax-M3.1-Flash");
+  expect(labModelID("nemotron-3-super")).toBe("nvidia/nemotron-3-super-120b-a12b");
 });
 
 test("converts per-token prices and maps reasoning_efforts to one effort option", () => {

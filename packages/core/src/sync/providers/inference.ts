@@ -20,6 +20,12 @@ const LAB_NAMESPACE: Record<string, string> = {
   "z-ai": "zhipuai",
 };
 
+// Inference IDs whose casing or slug differs from the lab file under models/.
+const LAB_MODEL_OVERRIDE: Record<string, string> = {
+  "minimax-m3.1-flash": "minimax/MiniMax-M3.1-Flash",
+  "nemotron-3-super": "nvidia/nemotron-3-super-120b-a12b",
+};
+
 // Most IDs carry no namespace; the lab is read from the model family prefix.
 const LAB_BY_PREFIX: [prefix: string, lab: string][] = [
   ["claude-", "anthropic"],
@@ -154,6 +160,7 @@ export async function fetchInferenceModels(fetcher: typeof fetch = fetch) {
 
 export function labModelID(id: string): string {
   const lowered = id.toLowerCase();
+  if (lowered in LAB_MODEL_OVERRIDE) return LAB_MODEL_OVERRIDE[lowered]!;
   const separator = lowered.lastIndexOf("/");
   if (separator !== -1) {
     const namespace = lowered.slice(0, separator);
