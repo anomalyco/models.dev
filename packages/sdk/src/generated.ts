@@ -441,6 +441,7 @@ export type ModelFamily =
   | "phocinae-largha"
   | "phoenix"
   | "phonellm-mini"
+  | "pianissimo"
   | "pixtral"
   | "pixtral-large"
   | "plamo-embedding"

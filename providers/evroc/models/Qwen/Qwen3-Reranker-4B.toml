@@ -15,16 +15,18 @@ output = ["text"]
 [capabilities]
 tools = { supported = false }
 reasoning = { supported = false }
+cache = { implicit = true }
 
 [limit]
-context = 32_000
-output = 4_096
+context = 32_768
+output = 0
 
 [api.rerank]
 sdk = { aisdk = "none", opencodeai = "none" }
 
 [cost.text.input]
-price = 0.0575
+price = 0.054
+cache = { read = 0.0108 }
 
 [cost.text.output]
 price = 0
