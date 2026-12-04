@@ -1,5 +1,5 @@
 # Sources (accessed 2026-11-29):
-# - Pricing: https://cursor.com/docs/models-and-pricing
+# - Pricing: https://cursor.com/docs/models-and-pricing (argon/carbon input $4, output $20)
 # - Context/capabilities: https://cursor.com/docs
 # - Live AvailableModels + pricing/context/image maps: cursor-opencode-provider
 #   (src/pricing-data.ts, src/image-input-data.ts, AvailableModels cache)
@@ -18,8 +18,8 @@ cache = { implicit = true }
 context = 1_000_000
 
 [cost.text.input]
-price = 2
+price = 4
 cache = { read = 0.1 }
 
 [cost.text.output]
-price = 10
+price = 20
