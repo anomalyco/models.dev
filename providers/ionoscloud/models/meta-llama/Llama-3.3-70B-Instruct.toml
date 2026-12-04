@@ -1,23 +1,12 @@
-name = "Llama 3.3 70B Instruct"
-family = "llama"
-release_date = "2024-12-06"
-last_updated = "2026-06-02"
-attachment = false
-reasoning = false
-tool_call = true
-temperature = true
-structured_output = true
-open_weights = true
-knowledge = "2023-12"
+# Model page: https://docs.ionos.com/cloud/ai/ai-model-hub/models/llms/meta-llama-3-3-70b (accessed 2026-12-04):
+#   128k context, streaming and tool calling, no reasoning; served as IONOS's AWQ INT4 quantization
+#   (https://huggingface.co/ionos/Meta-Llama-3.3-70B-Instruct-AWQ-INT4).
+# Price: $0.71 input / $0.71 output per 1M tokens (https://cloud.ionos.com/prices, accessed 2026-12-04).
+schema = 2
+base_model = "meta/llama-3.3-70b-instruct"
 
-[cost]
-input = 0.71
-output = 0.71
+[cost.text.input]
+price = 0.71
 
-[limit]
-context = 128_000
-output = 8_192
-
-[modalities]
-input = ["text"]
-output = ["text"]
+[cost.text.output]
+price = 0.71

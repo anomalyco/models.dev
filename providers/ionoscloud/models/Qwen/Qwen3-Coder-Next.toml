@@ -1,22 +1,11 @@
-name = "Qwen3 Coder Next 80B"
-family = "qwen"
-release_date = "2025-06-01"
-last_updated = "2026-06-02"
-attachment = false
-reasoning = true
-tool_call = true
-temperature = true
-open_weights = true
-knowledge = "2025-04"
+# Model page: https://docs.ionos.com/cloud/ai/ai-model-hub/models/coding-models/qwen3-coder-next-80b (accessed 2026-12-04):
+#   256k context (INT4), text only, streaming and tool calling; reasoning "Not supported" (same as the lab).
+# Price: $0.17 input / $0.89 output per 1M tokens (https://cloud.ionos.com/prices, accessed 2026-12-04).
+schema = 2
+base_model = "alibaba/qwen3-coder-next"
 
-[cost]
-input = 0.17
-output = 0.89
+[cost.text.input]
+price = 0.17
 
-[limit]
-context = 256_000
-output = 32_768
-
-[modalities]
-input = ["text"]
-output = ["text"]
+[cost.text.output]
+price = 0.89

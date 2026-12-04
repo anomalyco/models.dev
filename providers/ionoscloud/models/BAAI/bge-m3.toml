@@ -1,21 +1,15 @@
-name = "BGE M3"
-family = "bge"
-release_date = "2024-01-30"
-last_updated = "2026-06-02"
-attachment = false
-reasoning = false
-tool_call = false
-temperature = false
-open_weights = true
+# Model page: https://docs.ionos.com/cloud/ai/ai-model-hub/models/embedding-models/bge-m3 (accessed 2026-12-04):
+#   8,192-token input. API: POST https://openai.inference.de-txl.ionos.com/v1/embeddings.
+# Price: $0.02 per 1M input tokens; embedding outputs are not charged (https://cloud.ionos.com/prices, accessed 2026-12-04).
+schema = 2
+v2_only = true
+base_model = "baai/bge-m3"
 
-[cost]
-input = 0.02
-output = 0.00
+[api.embeddings]
+sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/providers/openai-compatible/embeddings" }
 
-[limit]
-context = 8_192
-output = 1_024
+[cost.text.input]
+price = 0.02
 
-[modalities]
-input = ["text"]
-output = ["text"]
+[cost.text.output]
+price = 0

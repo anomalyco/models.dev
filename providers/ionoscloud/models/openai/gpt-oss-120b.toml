@@ -1,27 +1,15 @@
-name = "GPT-OSS 120B"
-family = "gpt-oss"
-release_date = "2025-08-12"
-last_updated = "2026-06-02"
-attachment = false
-reasoning = true
-tool_call = true
-temperature = true
-structured_output = true
-open_weights = true
-knowledge = "2024-12"
+# Model page: https://docs.ionos.com/cloud/ai/ai-model-hub/models/llms/openai-gpt-oss-120b (accessed 2026-12-04):
+#   128k context, streaming, reasoning and tool calling supported.
+# Effort: reasoning_effort = low|medium|high (default medium), per the model page's "Reasoning example".
+# Price: $0.17 input / $0.71 output per 1M tokens (https://cloud.ionos.com/prices, accessed 2026-12-04).
+schema = 2
+base_model = "openai/gpt-oss-120b"
 
-[[reasoning_options]]
-type = "effort"
-values = ["low", "medium", "high"]
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"], default = { type = "effort", value = "medium" } }
 
-[cost]
-input = 0.17
-output = 0.71
+[cost.text.input]
+price = 0.17
 
-[limit]
-context = 128_000
-output = 32_768
-
-[modalities]
-input = ["text"]
-output = ["text"]
+[cost.text.output]
+price = 0.71

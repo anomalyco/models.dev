@@ -1,0 +1,13 @@
+# Model page: https://docs.ionos.com/cloud/ai/ai-model-hub/models/speech-to-text-models/whisper-large-v3 (accessed 2026-12-04):
+#   audio input up to 15 MiB per file, text output. API: POST https://openai.inference.de-txl.ionos.com/v1/audio/transcriptions.
+# Price: $0.0028 per minute of audio (https://cloud.ionos.com/prices, accessed 2026-12-04).
+schema = 2
+v2_only = true
+base_model = "openai/whisper-large-v3"
+
+[api.transcriptions]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/protocols/openai-transcription" }
+
+[cost.audio.input]
+unit = "minute"
+price = 0.0028

@@ -1,23 +1,15 @@
-name = "Mistral Small 24B Instruct"
-family = "mistral"
-release_date = "2025-01-29"
-last_updated = "2026-06-02"
-attachment = true
-reasoning = false
-tool_call = true
-temperature = true
-structured_output = true
-open_weights = true
-knowledge = "2024-10"
-
-[cost]
-input = 0.11
-output = 0.33
+# Model page: https://docs.ionos.com/cloud/ai/ai-model-hub/models/llms/mistral-small-24b (accessed 2026-12-04):
+#   serves Mistral-Small-3.2-24B-Instruct-2506 (FP8) under this ID, with text and image input, streaming and tool calling.
+#   The host's context is 128k, below the lab's 256k.
+# Price: $0.11 input / $0.33 output per 1M tokens (https://cloud.ionos.com/prices, accessed 2026-12-04).
+schema = 2
+base_model = "mistral/mistral-small-3.2-24b-instruct"
 
 [limit]
 context = 128_000
-output = 8_192
 
-[modalities]
-input = ["text", "image"]
-output = ["text"]
+[cost.text.input]
+price = 0.11
+
+[cost.text.output]
+price = 0.33

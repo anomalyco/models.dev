@@ -1,0 +1,15 @@
+# Model page: https://docs.ionos.com/cloud/ai/ai-model-hub/models/llms/qwen3-8-27b (accessed 2026-12-04):
+#   262k context (INT4), text, image and video (beta) input, streaming, reasoning and tool calling.
+# Effort: reasoning_effort = none|low|medium|xhigh (default medium); "none" deactivates reasoning.
+# Price: $0.45 input / $2.70 output per 1M tokens (https://cloud.ionos.com/prices, accessed 2026-12-04).
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "xhigh"], default = { type = "effort", value = "medium" } }
+
+[cost.text.input]
+price = 0.45
+
+[cost.text.output]
+price = 2.7

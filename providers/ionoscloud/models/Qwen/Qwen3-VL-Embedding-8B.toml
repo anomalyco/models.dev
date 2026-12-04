@@ -1,21 +1,16 @@
-name = "Qwen3 VL Embedding 8B"
-family = "qwen"
-release_date = "2025-05-13"
-last_updated = "2026-06-02"
-attachment = true
-reasoning = false
-tool_call = false
-temperature = false
-open_weights = true
+# Model page: https://docs.ionos.com/cloud/ai/ai-model-hub/models/embedding-models/qwen3-vl-embedding-8b (accessed 2026-12-04):
+#   32,768-token input, text and image input (no audio), one vector of up to 4,096 dimensions per input.
+#   API: POST https://openai.inference.de-txl.ionos.com/v1/embeddings.
+# Price: $0.11 per 1M input tokens; embedding outputs are not charged (https://cloud.ionos.com/prices, accessed 2026-12-04).
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen3-vl-embedding-8b"
 
-[cost]
-input = 0.11
-output = 0.00
+[api.embeddings]
+sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/providers/openai-compatible/embeddings" }
 
-[limit]
-context = 32_768
-output = 4_096
+[cost.text.input]
+price = 0.11
 
-[modalities]
-input = ["text", "image"]
-output = ["text"]
+[cost.text.output]
+price = 0
