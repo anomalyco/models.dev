@@ -1,0 +1,41 @@
+# Router: Levanto picks an open-weight model per request (https://docs.levanto.ai/llms/routers).
+# The response's `model` field names the model that answered, and the request is billed at its price,
+# so there is no [cost]. Optional body field `target` = economy|balanced|quality (default balanced).
+# It picks among openai/gpt-oss-120b, deepseek/deepseek-v4-flash, deepseek/deepseek-v4.1-flash-1017 and
+# moonshotai/kimi-k3.1-pro; the other models in this provider run by name only. Context is the largest
+# window among those four, output the smallest output cap (gpt-oss-120b, 131,072), and effort the levels
+# all four accept (https://docs.levanto.ai/llms/advanced). Images are routed to a model that takes them
+# (checked live 2026-11-29). Accessed 2026-11-29.
+# Live check 2026-12-01: Responses and Anthropic Messages also answered with this ID.
+schema = 2
+name = "Auto"
+description = "Router that picks an open-weight model per request"
+family = "auto"
+open_weights = false
+release_date = "2026-11-22"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["low", "high"] }
+structured_output = true
+cache = { implicit = true }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 1_048_576
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
