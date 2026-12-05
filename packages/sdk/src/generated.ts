@@ -166,6 +166,7 @@ export type ModelFamily =
   | "glm-free"
   | "glm-image"
   | "glm-ocr"
+  | "glm-tts"
   | "glm-turbo"
   | "glm-z"
   | "glmv"
