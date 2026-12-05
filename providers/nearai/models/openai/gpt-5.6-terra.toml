@@ -4,9 +4,9 @@
 # Levels as OpenAI's own entry, providers/openai/models/gpt-5.6-terra.toml, and NEAR AI's previous
 # GPT-5.6 routes (gpt-5.6-sol, gpt-5.6-luna), which is how every NEAR AI GPT-5 route is authored
 # since anomalyco/models.dev#2313.
-# Flat pricing, as on gpt-5.6-sol and gpt-5.6-luna: the sync writes only the catalog's flat
-# pricing.input/output/input_cache_read. The catalog's textPricing also lists a >272K long-context
-# tier ($4.00 input, $0.40 cache read, $18.00 output) that no NEAR AI route models yet.
+# Long-context tier: the catalog's textPricing (longContextThreshold 272000) lists $4.00 input,
+# $0.40 cache read and $18.00 output above 272K tokens, matching OpenAI's own tier. Hand-authored as
+# context overrides like NEAR AI's gpt-5.4 and gpt-5.5; the sync rewrites only the flat base prices.
 # Text and image only: the catalog lists input_modalities ["text", "image"], the lab entry adds
 # pdf, and a type: "file" content part fails schema deserialisation on every route.
 schema = 2
@@ -24,5 +24,14 @@ structured_output = true
 price = 2
 cache = { read = 0.2 }
 
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 4
+cache = { read = 0.4 }
+
 [cost.text.output]
 price = 12
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 18
