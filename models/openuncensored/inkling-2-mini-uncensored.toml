@@ -1,0 +1,36 @@
+# Sources accessed 2026-12-05:
+# https://huggingface.co/OpenUncensored/Inkling-2-Mini-Uncensored
+# The model card identifies the release-day derivative of Inkling 2 Mini,
+# retains vision, reasoning and tools, and states a 1M context window.
+# Output cap: https://api.trustedrouter.com/v1/models (65,536 on its served route).
+schema = 2
+v2_only = true
+name = "Inkling 2 Mini Uncensored"
+description = "OpenUncensored's directional-ablation derivative of Inkling 2 Mini, retaining text and image input, reasoning and tool calling."
+family = "inkling-mini"
+open_weights = true
+release_date = "2026-11-20"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 1_048_576
+output = 65_536
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/OpenUncensored/Inkling-2-Mini-Uncensored"
+
+[[links]]
+url = "https://huggingface.co/OpenUncensored/Inkling-2-Mini-Uncensored"
+type = "model_card"

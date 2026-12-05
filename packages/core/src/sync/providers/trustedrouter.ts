@@ -356,6 +356,8 @@ export const trustedrouter = {
       id: model.id,
       model: built,
       v2Set: {
+        // New catalog entries must not change the legacy v1 API.
+        ...(existing === undefined ? { v2_only: true } : {}),
         "modalities.input": (current: unknown) => labMimeInput(current, labInput),
         // The catalog says a model caches but not how in detail (TTLs, breakpoints),
         // so a file's cache kinds are kept and otherwise filled from the row.

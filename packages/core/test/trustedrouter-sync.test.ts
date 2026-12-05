@@ -39,6 +39,25 @@ function model(overrides: Partial<TrustedRouterModel> = {}): TrustedRouterModel 
 const none = { existing: () => undefined, authored: () => undefined };
 const catalog = (count: number) => ({ data: Array.from({ length: count }, (_, i) => model({ id: `lab/model-${i}` })) });
 
+test("Inkling 2 Mini Uncensored resolves its own weights, not the original checkpoint", () => {
+  const row = model({
+    id: "openuncensored/inkling-2-mini-uncensored",
+    name: "Inkling 2 Mini Uncensored",
+    context_length: 262_144,
+    top_provider: { context_length: 262_144, max_completion_tokens: 65_536 },
+    reasoning: { mandatory: false, supported_efforts: [] },
+  });
+  const translated = trustedrouter.translateModel(row, none)!;
+  expect(translated.model.base_model).toBe("openuncensored/inkling-2-mini-uncensored");
+  expect(translated.model.limit).toMatchObject({ context: 262_144 });
+  // Output is identical to the lab definition, so the overlay inherits it.
+  expect(translated.model.limit?.output).toBeUndefined();
+  // Current public metadata does not establish the gateway's reasoning controls.
+  // Keep the missing-evidence gate rather than copying a different host's toggle.
+  expect(() => trustedrouter.translateModel({ ...row, reasoning: undefined }, none))
+    .toThrow(MissingReasoningOptionsError);
+});
+
 test("TrustedRouter is registered for scheduled sync and fetches its public catalog without credentials", async () => {
   expect(syncProviderMatrix().include.some((entry) => entry.provider === trustedrouter.id)).toBe(true);
   let request: Request | undefined;
@@ -81,6 +100,7 @@ test("only public, tool-capable text chat models with prices are synced", () => 
 
 test("models factor onto the lab base and keep TrustedRouter's prices and published efforts", () => {
   const translated = trustedrouter.translateModel(model(), none)!;
+  expect(translated.v2Set?.v2_only).toBe(true);
   expect(translated.model).toMatchObject({
     base_model: "anthropic/claude-sonnet-4-5",
     cost: { input: 3.165, output: 15.825, cache_read: 0.3165 },
