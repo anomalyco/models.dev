@@ -277,6 +277,16 @@ const sonic = (name: string): MediaFile["prices"] => ({
 });
 const embedV4: MediaFile = { offer: "AmazonBedrockFoundationModels", region: "us-east-1", model: "Embed v4", prices: { "cost.text.input.price": perM("MP:InputTokenCount-Units") } };
 const marengoImage = { "cost.image.input.price": each("MP:InputImageCount-Units", "Input Images") };
+// Global CRIS rows carry a `_Global` suffix; the US profile uses the plain rows.
+const pegasus15 = (suffix: "" | "_Global"): MediaFile => ({
+  offer: "AmazonBedrockFoundationModels",
+  region: "us-east-1",
+  model: "TwelveLabs Pegasus 1.5",
+  prices: {
+    "cost.video.input.price": each(`MP:inputVideoSecond${suffix}-Units`, "seconds"),
+    "cost.text.output.price": perM(`MP:outputTokenCount${suffix}-Units`),
+  },
+});
 
 export const MEDIA_FILES: Record<string, MediaFile> = {
   "amazon.titan-embed-text-v1": { offer: "AmazonBedrock", region: "us-east-1", prices: { "cost.text.input.price": perK("TitanEmbeddingsG1-Text-input-tokens") } },
@@ -323,6 +333,8 @@ export const MEDIA_FILES: Record<string, MediaFile> = {
     },
   },
   "us.twelvelabs.marengo-embed-3-0-v1:0": { offer: "AmazonBedrockFoundationModels", region: "us-east-1", model: "Marengo Embed 3.0", prices: marengoImage },
+  "us.twelvelabs.pegasus-1-5-v1:0": pegasus15(""),
+  "global.twelvelabs.pegasus-1-5-v1:0": pegasus15("_Global"),
   "luma.ray-v2:0": {
     offer: "AmazonBedrockFoundationModels",
     region: "us-west-2",

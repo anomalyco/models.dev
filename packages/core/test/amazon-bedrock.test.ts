@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 
 import type { ExistingModel } from "../src/sync/index.js";
 import {
+  MEDIA_FILES,
   buildBedrockModel,
   buildMediaModel,
   matchModels,
@@ -140,4 +141,23 @@ test("Bedrock prices media files from usage types, scoped to the AWS model when 
   // A price missing from the list, or a file without the table it belongs in, leaves the file alone.
   expect(buildMediaModel(models[2]!, file)).toBeUndefined();
   expect(buildMediaModel(models[1]!, { schema: 2, cost: { text: { input: { price: 1 } } } })).toBeUndefined();
+});
+
+test("Bedrock prices Pegasus 1.5's US and Global profiles from their own rows", () => {
+  const pegasus = {
+    products: Object.fromEntries([
+      ["V", "inputVideoSecond"], ["W", "inputVideoSecond_Global"], ["O", "outputTokenCount"], ["P", "outputTokenCount_Global"], ["Q", "OutputTokenCount"],
+    ].map(([sku, usage]) => [sku, { sku, attributes: { model: sku === "Q" ? "Pegasus 1.2" : "TwelveLabs Pegasus 1.5", usagetype: `USE1-MP:USE1_${usage}-Units` } }])),
+    terms: {
+      OnDemand: Object.fromEntries(Object.entries({
+        V: ["seconds", "0.00049"], W: ["seconds", "0.00045"], O: ["1M tokens", "7.5"], P: ["1M tokens", "7"], Q: ["1M tokens", "9"],
+      }).map(([sku, [unit, usd]]) => [sku, { t: { priceDimensions: { d: { unit, pricePerUnit: { USD: usd } } } } }])),
+    },
+  };
+  const files = Object.fromEntries(["us.twelvelabs.pegasus-1-5-v1:0", "global.twelvelabs.pegasus-1-5-v1:0"].map((id) => [id, MEDIA_FILES[id]!]));
+  const models = mediaModels(new Map([["AmazonBedrockFoundationModels/us-east-1", offerRows(pegasus)]]), files);
+  expect(models.map(({ id, prices, missing }) => [id, prices, missing.length])).toEqual([
+    ["us.twelvelabs.pegasus-1-5-v1:0", { "cost.video.input.price": 0.00049, "cost.text.output.price": 7.5 }, 0],
+    ["global.twelvelabs.pegasus-1-5-v1:0", { "cost.video.input.price": 0.00045, "cost.text.output.price": 7 }, 0],
+  ]);
 });
