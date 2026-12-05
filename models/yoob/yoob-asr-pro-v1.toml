@@ -1,0 +1,25 @@
+# Sources:
+# - API, model IDs and accepted formats (WAV, MP3, M4A, MP4, FLAC, Ogg, WebM): https://app.yoob.com/public/docs/speech-to-text
+schema = 2
+v2_only = true
+type = "transcription"
+name = "Yoob-ASR-Pro v1"
+family = "yoob-asr-pro"
+description = "Multilingual speech recognition model for files and realtime streams"
+open_weights = false
+release_date = "2026-11-02"
+
+[modalities]
+input = ["audio/wav", "audio/flac", "audio/mpeg", "audio/mp4", "audio/ogg", "audio/webm"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0
