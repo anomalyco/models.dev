@@ -1,0 +1,17 @@
+# Model page: https://inpherio.co.uk/models/Llama-3.2-3B-Instruct-Q4_K_M ; live catalogue https://inpherio.co.uk/api/public/marketplace (accessed 2026-12-05).
+# Cost: the highest current host price, GBP 0.03 in / 0.06 out per 1M tokens, converted at GBP 1 = USD 1.2949 (2026-12-04).
+# Context: the window hosts run it with (usable_context in the catalogue).
+# max_completion_tokens is honoured (live probe 2026-12-05: capped at the requested 8 tokens, finish_reason "length").
+schema = 2
+base_model = "meta/llama-3.2-3b-instruct"
+name = "Llama 3.2 3B Instruct (Q4_K_M)"
+
+[limit]
+context = 16_384
+output = 16_384
+
+[cost.text.input]
+price = 0.0388
+
+[cost.text.output]
+price = 0.0777

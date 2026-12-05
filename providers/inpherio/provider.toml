@@ -1,0 +1,11 @@
+name = "Inpherio"
+env = ["INPHERIO_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+# Inpherio is a UK marketplace: open models served by independent hosts, called through one
+# OpenAI-compatible API. GET /v1/models lists the live catalogue (no key needed); POST
+# /v1/chat/completions (streaming with usage) and /v1/embeddings. Prices are set by each host in
+# GBP; the model files list the highest current host price converted to USD.
+# https://inpherio.co.uk/developers (accessed 2026-12-05)
+api = "https://inpherio.co.uk/v1"
+doc = "https://inpherio.co.uk/developers"
