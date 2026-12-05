@@ -1,0 +1,26 @@
+# Prices: https://app.routeapi.ru/models (rubles per 1M tokens), checked 2026-12-03. RouteAPI bills in rubles:
+# official USD list price x Bank of Russia USD rate of the day x 1.64565 (x1.5 markup, x1.035 conversion, x1.06 tax),
+# per the public offer section 5.2 (https://app.routeapi.ru/offer). USD prices here = list price x 1.64565.
+# Served over the native Anthropic Messages API (POST https://api.routeapi.ru/v1/messages). The request body is forwarded as
+# sent (cache_control markers with their ttl, thinking, output_config including structured output), except temperature, top_p, top_k,
+# speed and service_tier, which are dropped. Mid-conversation system messages, per-message output_config and inline tool
+# changes need beta headers RouteAPI does not guarantee to forward, so those flags are left out.
+# Effort: output_config.effort = low|medium|high|xhigh|max (forwarded unchanged).
+schema = 2
+base_model = "anthropic/claude-fable-5-1"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { explicit = { ttl = ["5m", "1h"] } }
+
+[api.messages]
+base_url = "https://api.routeapi.ru/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 16.4565
+cache = { read = 0.4114, write = { "5m" = 20.5706, "1h" = 32.913 } }
+
+[cost.text.output]
+price = 82.2825
