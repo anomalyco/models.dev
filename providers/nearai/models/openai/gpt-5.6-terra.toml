@@ -7,6 +7,8 @@
 # Long-context tier: the catalog's textPricing (longContextThreshold 272000) lists $4.00 input,
 # $0.40 cache read and $18.00 output above 272K tokens, matching OpenAI's own tier. Hand-authored as
 # context overrides like NEAR AI's gpt-5.4 and gpt-5.5; the sync rewrites only the flat base prices.
+# The gpt-5.6-sol, gpt-5.6-luna and grok-4.7 rows carry the same textPricing tiers (2026-12-05); their
+# "single rate per model" comments predate it.
 # Text and image only: the catalog lists input_modalities ["text", "image"], the lab entry adds
 # pdf, and a type: "file" content part fails schema deserialisation on every route.
 schema = 2
