@@ -1,0 +1,33 @@
+# AMD Token Factory catalog (accessed 2026-12-05): https://developer.amd.com.cn/radeon/api/tokenfactory/model?id=model_gateway%3AHy4-flash
+# Section "Public Free Model APIs"; pricing note "Free to use. Points show relative usage, not a charge.", so every price is 0.
+# vision: true, context_length 1048320, tools and reasoning true; supported_parameters temperature, max_tokens, top_p,
+#   stream, response_format, tools, tool_choice (no top_k). Image formats are not documented.
+# Effort: reasoning_effort = high, values are unverified on this host (no key), assumed the default carried over from Tencent's HuggingFace Readme. (https://huggingface.co/tencent/Hy4-flash)
+# capability "VLM (Vision)": input is text plus the lab's image types (no audio or video listed).
+# APIs on this host: OpenAI Chat Completions (/v1/chat/completions), /v1/models.
+# Context Limit follows AMD API, No input or output limit stated on the AMD API.
+# Image input file formats are validated via OpenCode Desktop
+
+schema = 2
+base_model = "tencent/hy4-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["high"] }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 1_048_320
+
+[cost.text.input]
+price = 0
+cache = { read = 0 }
+
+[cost.text.output]
+price = 0
