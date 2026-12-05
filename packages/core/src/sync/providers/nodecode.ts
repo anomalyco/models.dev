@@ -7,7 +7,7 @@ import type { ExistingModel, SyncProvider, SyncedModel } from "../index.js";
 //   (which drop 50% on weekends, Saturday 00:00 to Monday 00:00 Europe/Amsterdam).
 // - GET https://nodecode.ai/docs/pricing.md carries the canonical weekday base pricing table.
 // The sync reads weekday prices from pricing.md, verifies that /v1/models matches either 1x
-// (weekday) or 0.5x (weekend), and updates limits and base prices only — leaving effort levels,
+// (weekday) or 0.5x (weekend), and updates limits and base prices only, leaving effort levels,
 // API routes, long-context overrides, and the weekend multiplier hand-authored.
 const MODELS_ENDPOINT = "https://api.nodecode.ai/v1/models";
 const PRICING_ENDPOINT = "https://nodecode.ai/docs/pricing.md";

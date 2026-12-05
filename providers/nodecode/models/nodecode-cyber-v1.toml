@@ -49,14 +49,13 @@
 # Image input, live probe 2026-11-12 on Chat Completions (thinking off): a 64x64 red image as a
 #   JPEG, PNG, GIF and WebP data URL each -> HTTP 200 "Red" (197 prompt tokens), so the base model's
 #   image input is inherited.
-# Weights: nodecode.ai/cyber names the checkpoint (pqhaz/DeepSeek-V4.1-Flash-1017-heretic,
-#   https://huggingface.co/pqhaz/DeepSeek-V4.1-Flash-1017-heretic) and says "The weights are a
-#   public Hugging Face checkpoint", so open_weights is inherited (true).
+# Weights: nodecode.ai/cyber says "The weights are a public Hugging Face checkpoint" (MIT
+#   License), so open_weights is inherited (true).
 # Release date: the model was first listed as Cyber v1 on nodecode.ai/pricing on 2026-10-19.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 name = "Cyber v1"
-description = "Abliterated DeepSeek V4.1 Flash 1017 for authorized security testing and pentest agents"
+description = "DeepSeek V4.1 Flash 1017 Abliterated for authorized security testing and pentest agents"
 release_date = "2026-10-19"
 
 [capabilities]
