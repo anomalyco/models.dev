@@ -1,0 +1,66 @@
+# Sources (accessed 2026-12-04):
+# https://api.voracompute.com/v1/models (public, no key): id qwen4-35b-a3b, deployment
+# "live", type "chat", context_window 1000000, max_output_tokens 32768, default
+# output 8192, modalities text + image, capabilities tools + json + reasoning +
+# vision, quantization FP8, region EU, license Apache-2.0, role "Coding, agentic
+# work and long documents".
+# https://inference.voracompute.com/docs/models (Models table, Limits, Thinking
+# modes, Image input, Qwen context and concurrency).
+# https://huggingface.co/api/models/Qwen/Qwen4-35B-A3B: license apache-2.0, repo
+# created 2026-12-03 (revision 849378c8db0d4537b7c6731738147378729d8920).
+# No lab file exists yet in models/ (only alibaba/qwen4-max and qwen4-max-preview;
+# vercel and kilo also carry this model as standalone files), so this file is
+# standalone, without base_model. Move to an override-only file with base_model
+# once models/alibaba/qwen4-35b-a3b.toml is added.
+# Quantization FP8, hosted in the EU. Context 1,000,000 tokens (prompt, reasoning
+# and answer); max output 32,768 (reasoning plus answer), 8,192 when no cap is
+# sent; max_tokens and max_completion_tokens are both accepted.
+# Effort: reasoning_effort = none|low|medium|high (default medium). none turns
+# reasoning off, so no toggle; minimal is accepted as low and xhigh or max as high
+# (aliases, not separate levels). Reasoning budgets and chat-template switches such
+# as enable_thinking are not passed through, so no budget.
+# Reasoning comes back in reasoning_content (delta.reasoning_content when
+# streaming); the docs ask clients to keep it in assistant history across turns.
+# Input: text and images. Images are base64 data URLs (JPEG, PNG or WebP; remote
+# URLs are not fetched), at most 8 images and 10 MiB of decoded image data per
+# request, history included. Video and audio return 400. The whole JSON request
+# must fit in 15 MiB.
+# Concurrency: 4 requests at a time per account across all models; at most one
+# request may reserve more than 262,144 input-plus-output tokens.
+# JSON mode: response_format {"type": "json_object"} (docs, Supported). json_schema
+# is not documented, so structured_output is left unset.
+# stream_usage: stream_options.include_usage returns token counts in the last chunk.
+# Cache: conversation prefixes may be reused within the same account (automatic, no
+# cache_control markers, no separate price).
+# Price: included in the flat plan described in provider.toml; no per-token charge.
+schema = 2
+name = "Qwen4 35B-A3B"
+description = "Multimodal mixture-of-experts model (35B total, 3B active) for coding, agentic tasks and long documents"
+family = "qwen"
+open_weights = true
+release_date = "2026-12-03"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["none", "low", "medium", "high"] }
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 1_000_000
+output = 32_768
+request_bytes = 15_728_640
+image = { max_per_request = 8 }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
