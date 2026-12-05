@@ -1,0 +1,30 @@
+# Toggle: chat_template_kwargs.enable_thinking = true|false
+# Price and window: https://api.engy.ai/v1/models (accessed 2026-12-04): $0.042 input, $0.252 output,
+# $0.002 cache read per 1M tokens; context_length 1,048,576; input_modalities image + text.
+# Controls, structured_output and the reasoning field follow engy's previous 35B-A3B Qwen,
+# providers/engy/models/qwen3.6-35b-a3b.toml (live probe 2026-08-31: enable_thinking and
+# reasoning_effort=none switch reasoning off; graded reasoning_effort levels were inert).
+# No ENGY_API_KEY was available to re-probe this model or read the authed max_input/max_output split
+# from https://engy.ai/api/v1/models, so limits stay the lab's.
+# Input MIME types: the lab's image list; engy's catalog reports image input without formats and no video.
+# Mid-conversation: engy serves this model on POST /v1/chat/completions; reasoning and tools are per-request fields with no per-turn effort or tool-change mechanism. https://engy.ai/pricing
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.042
+cache = { read = 0.002 }
+
+[cost.text.output]
+price = 0.252
