@@ -1,0 +1,14 @@
+# Source: https://router.xiu.ai/api/pricing (max tier, USD per 1M tokens, retrieved 2026-12-05)
+schema = 2
+base_model = "alibaba/qwen3.8-max"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "xhigh" }, toggle = true, effort = ["low", "medium", "xhigh"], budget = { min = 0, max = 262_144 } }
+structured_output = true
+
+[cost.text.input]
+price = 1.61053
+cache = { read = 0.201316, write = 2.01316 }
+
+[cost.text.output]
+price = 4.8316
