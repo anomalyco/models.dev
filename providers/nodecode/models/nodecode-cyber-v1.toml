@@ -7,7 +7,7 @@
 #     `message.reasoning` on chat completions; tool calls)
 #   https://nodecode.ai/docs/pricing#what-a-call-costs  (USD per 1M tokens: 0.33 input,
 #     0.009 cached input, 1.32 output; cached input of a request over 262,144 input tokens
-#     pays 4x the cached price; every token 50% off from Friday 00:00 to Monday 00:00
+#     pays 4x the cached price; every token 50% off from Saturday 00:00 to Monday 00:00
 #     Amsterdam time)
 #   GET https://api.nodecode.ai/v1/models  (context_length 1048576, max_output_tokens 131072)
 # Reasoning probes, live 2026-11-12 against https://api.nodecode.ai/v1, model nodecode-cyber-v1,
@@ -89,5 +89,5 @@ cache = { read = 0.036 }
 price = 1.32
 
 [[cost.multipliers]]
-when = { any = [{ utc_days = { in = ["fri", "sat"] } }, { all = [{ utc_days = { in = ["thu"] } }, { utc_hours = { gte = "23:00" } }] }, { all = [{ utc_days = { in = ["sun"] } }, { utc_hours = { lt = "23:00" } }] }] }
+when = { any = [{ utc_days = { in = ["sat"] } }, { all = [{ utc_days = { in = ["fri"] } }, { utc_hours = { gte = "23:00" } }] }, { all = [{ utc_days = { in = ["sun"] } }, { utc_hours = { lt = "23:00" } }] }] }
 factor = 0.5
