@@ -1,0 +1,27 @@
+# Served by AxForge as gemma-4-26b-a4b: https://api.axforge.ai/v1/public/models (read 2026-12-05).
+# The weights are nvidia/Gemma-4-26B-A4B-NVFP4 (NVIDIA's 4-bit build of google/gemma-4-26B-A4B-it), served from
+# Stockholm, Sweden. Context 131,072 tokens (our engine's max_model_len); our API caps an answer at 65,536 tokens.
+# Reads pictures; sound and video are refused on our servers.
+# Toggle: chat_template_kwargs.enable_thinking = true|false, off by default. A reasoning_effort level turns it on too
+# (none keeps it off), but low and high do not grade it here, so the switch is authored, not levels.
+# Verified live on POST https://api.axforge.ai/v1/chat/completions 2026-12-05, 3 calls per setting on one counting
+# question (reasoning tokens): no setting 0/0/0, enable_thinking = false 0/0/0, none 0/0/0, enable_thinking = true
+# 506/295/305, low 322/268/324, high 168/212/180. A tool came back as tool_calls, a red test picture was named red,
+# and reasoning_content carries the thinking.
+# No cost: our prices are in EUR and follow a live price sheet, https://axforge.ai/pricing/
+schema = 2
+base_model = "google/gemma-4-26b-a4b-it"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "toggle", value = false }, toggle = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[limit]
+context = 131_072
+output = 65_536

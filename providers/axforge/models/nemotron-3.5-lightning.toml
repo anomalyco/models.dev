@@ -1,0 +1,22 @@
+# Served by AxForge as nemotron-3.5-lightning: https://api.axforge.ai/v1/public/models (read 2026-12-06).
+# The weights are nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4 (NVIDIA's 4-bit build), served from Stockholm,
+# Sweden. Context 262,144 tokens, as the lab's; our API caps an answer at 65,536 tokens. Text only: a picture, sound
+# or video is refused in words on our servers.
+# Toggle: chat_template_kwargs.enable_thinking = true|false, on by default; reasoning_effort none turns it off too.
+# Low and high do not grade it here, so the switch is authored, not levels.
+# Verified live on POST https://api.axforge.ai/v1/chat/completions 2026-12-06, 3 calls per setting on one counting
+# question (reasoning tokens): no setting 644/912/893, enable_thinking = false 0/0/0, enable_thinking = true
+# 730/798/1427, none 0/0/0, low 760/835/697, high 722/749/1550. A hard question at low and at high both thought to
+# the 6,000-token limit of the probe. A tool came back as tool_calls, and reasoning_content carries the thinking.
+# No cost: our prices are in EUR and follow a live price sheet, https://axforge.ai/pricing/
+schema = 2
+base_model = "nvidia/nemotron-3.5-lightning"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[limit]
+output = 65_536
