@@ -1,0 +1,36 @@
+# Sources (accessed 2026-12-06):
+# - https://aerless.ai/llms.txt and https://aerless.ai/llms-full.txt: context, max output and USD per 1M tokens
+#   (input 0.24 / cached input 0.05 / output 1.0).
+# - https://aerless.ai/models/glm-5.3-flash-abliterated/ and https://aerless.ai/docs/models/: reasoning off, low, high, max; tool calls; streaming.
+# - https://aerless.ai/docs/chat-completions/: max_tokens up to 128,000 (higher values are lowered to it), reasoning
+#   included; reasoning text arrives in reasoning_content; stream_options.include_usage adds a final usage chunk;
+#   prefixes are cached automatically (usage.prompt_tokens_details.cached_tokens).
+# Input is text only: the chat-completions page says image parts get 400, though the model pages list image input.
+# Effort: reasoning_effort = off|low|high|max; the API also accepts "none" and maps it to "off".
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+name = "GLM 5.3 Flash (abliterated)"
+description = "GLM-5.3-Flash open weights with the refusal behaviour removed, served by Aerless."
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 128_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.24
+cache = { read = 0.05 }
+
+[cost.text.output]
+price = 1.0
