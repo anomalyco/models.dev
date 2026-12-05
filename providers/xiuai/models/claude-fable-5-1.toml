@@ -1,0 +1,18 @@
+# Source: https://router.xiu.ai/api/pricing (max tier, USD per 1M tokens, retrieved 2026-12-05)
+schema = 2
+base_model = "anthropic/claude-fable-5-1"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[cost.text.input]
+price = 3
+cache = { read = 0.075, write = { "5m" = 3.75, "1h" = 6 } }
+
+[cost.text.output]
+price = 15
+
+[api.messages]
+base_url = "https://router-api.xiu.ai/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
