@@ -15,8 +15,7 @@
 # (https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-plan-overview.md, accessed 2026-12-05),
 # and Ark serves V4.1 Flash with video understanding, unlike DeepSeek's own API
 # (https://ark.volcengine.com/region:cn-beijing/docs/deepseek-v4-1-flash.md). Image types are the lab's;
-# video and PDF match providers/volcengine's V4.1 Flash files (Ark document understanding covers every
-# vision model, https://ark.volcengine.com/region:cn-beijing/docs/document-understanding.md).
+# video types match providers/volcengine's V4.1 Flash files. No PDF: the plan overview doesn't list it.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 
@@ -30,7 +29,6 @@ input = [
   "video/mp4",
   "video/x-msvideo",
   "video/quicktime",
-  "application/pdf",
 ]
 output = ["text"]
 
