@@ -200,6 +200,7 @@ export type ModelFamily =
   | "gpt-tts"
   | "gpt-tts-mini"
   | "granite"
+  | "granite-embedding"
   | "granite-micro"
   | "granite-small"
   | "grok"

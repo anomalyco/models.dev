@@ -710,6 +710,7 @@ export const ModelFamilyValues = [
   "flux-video",
   "fugu-max",
   "fugu-ultra",
+  "granite-embedding",
   "granite-micro",
   "granite-small",
   "heygen-avatar",
