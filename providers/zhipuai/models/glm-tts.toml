@@ -6,7 +6,9 @@
 # OpenAI's speech fields (model, input, voice, response_format, speed) but only takes Zhipu voices (tongtong, ...),
 # response_format wav | pcm (default pcm) and its own `stream` flag. OpenAI speech clients default to mp3, which the API
 # rejects (error 1214 on response_format, checked 2026-12-05), and assume mp3 when the format is unset, so no SDK entry is set.
-# Not on the Z.AI pay-as-you-go price list (https://docs.z.ai/guides/overview/pricing).
+# Not offered on Z.AI: absent from its price list (https://docs.z.ai/guides/overview/pricing) and docs index
+# (https://docs.z.ai/llms.txt lists GLM-ASR-2512 but no TTS model or speech endpoint), and
+# POST https://api.z.ai/api/paas/v4/audio/speech with model glm-tts returns 1211 "Unknown Model" (2026-12-05).
 schema = 2
 v2_only = true
 base_model = "zhipuai/glm-tts"
