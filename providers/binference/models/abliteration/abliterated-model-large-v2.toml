@@ -1,0 +1,31 @@
+# Served from the maker's own API (https://docs.abliteration.ai/models). Always reasons:
+# reasoning.effort = low | high | max, default max (https://docs.abliteration.ai/capabilities/thinking;
+# "none" runs at low, so there is no toggle). Output is capped at 131,072 tokens when the request
+# sets none. Chat Completions returns reasoning in message.reasoning (checked live 2026-11-30).
+# Prices: GET https://binference.io/api/v1/models (2026-11-30); the cache read price is the maker's at
+# the same rate as input.
+schema = 2
+base_model = "abliteration-ai/abliterated-model-large-v2"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 131_072
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 2.4
+cache = { read = 0.24 }
+
+[cost.text.output]
+price = 4
