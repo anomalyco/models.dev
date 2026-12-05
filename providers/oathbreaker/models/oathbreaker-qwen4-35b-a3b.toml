@@ -11,15 +11,13 @@
 # Qwen4-35B-A3B lineage, not equivalent results.
 # release_date is when this alias went public on Oathbreaker (2026-12-05), not the base
 # model launch.
-# Limits: a request is admitted when UTF-8 input bytes, message and tool framing and the
-# requested output tokens fit in a 131,072-unit budget, and the request body is at most
-# 262,144 bytes (limit.request_bytes). The budget counts bytes, so limit.context is a
-# conservative token estimate and the context_length GET /v1/models reports for this
-# alias: 131,072 / ~4 bytes per token of typical English text = 32,768.
-# The API accepts up to 24,576 output tokens (default 8,192), including reasoning. The
-# requested output counts against the same byte budget, so limit.output is 8,192, the
-# output budget Oathbreaker's own agent settings plan with; a larger output budget
-# leaves less room for input.
+# Limits: a request is admitted when an estimate of its input tokens (a proxy tokenizer
+# count plus safety headroom) and the requested output tokens fit a 131,072-token budget,
+# and the request body is at most 1,048,576 bytes (limit.request_bytes). The estimate can
+# run ahead of a client's own count, so limit.context is half the budget, the
+# context_length GET /v1/models reports for this alias: 65,536.
+# The API accepts up to 24,576 output tokens (default 8,192), including reasoning
+# (limit.output).
 # Effort: reasoning_effort = low|high|max. If the field is omitted, the gateway sends
 # reasoning_effort = low. none, minimal and medium also run as low and xhigh as high, so
 # reasoning cannot be turned off, and there is no thinking toggle.
@@ -51,9 +49,9 @@ cache = { implicit = true }
 stream_usage = true
 
 [limit]
-context = 32_768
-output = 8_192
-request_bytes = 262_144
+context = 65_536
+output = 24_576
+request_bytes = 1_048_576
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
