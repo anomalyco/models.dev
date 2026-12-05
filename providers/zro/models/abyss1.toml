@@ -1,14 +1,14 @@
 # Prices: https://zro.moonmath.ai/pricing (API tab, USD per 1M tokens, list price).
 # Limits and modalities: https://zro.moonmath.ai/models (context 1,048,576 tokens on every Zro model).
 # Cache: repeated prompt prefixes are cached automatically, no cache_control markers.
-# Effort: reasoning_effort = low|high|max on /v1/chat/completions; thinking is always on, no off level.
-# Zro's own uncensored fine-tune of GLM-5.3-Flash, served only on Zro, so it is defined inline (no lab entry).
-# Weights are not published.
+# Effort: reasoning_effort = none|low|high|max on /v1/chat/completions; none turns thinking off, so no toggle.
+# Zro's own uncensored fine-tune of DeepSeek V4.1 Flash, served only on Zro, so it is defined inline (no lab entry).
+# Weights: https://huggingface.co/MoonMath-ai/DeepSeek-V4.1-Flash-1017-uncensored (public). Text input only.
 schema = 2
-name = "Dolly 1 Security"
-description = "Uncensored long-context model for security and agent workflows"
-open_weights = false
-release_date = "2026-09-14"
+name = "Abyss 1"
+description = "Uncensored DeepSeek V4.1 Flash for defensive and red-team workflows"
+open_weights = true
+release_date = "2026-11-04"
 
 [modalities]
 input = ["text"]
@@ -16,9 +16,8 @@ output = ["text"]
 
 [capabilities]
 tools = { supported = true }
-reasoning = { supported = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 cache = { implicit = true }
-structured_output = true
 temperature = true
 top_p = true
 top_k = true
@@ -31,8 +30,8 @@ output = 64_000
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 0.45
-cache = { read = 0.12 }
+price = 0.30
+cache = { read = 0.01 }
 
 [cost.text.output]
-price = 1.50
+price = 1.10
