@@ -805,6 +805,9 @@ base_model = "bytedance-seed/seedream-5.0-pro"
 base_model = "bytedance-seed/seedream-5.5"
 note = ["Prices: catalog provider_details, USD, with a 20% catalog discount and no end date. BytePlus ModelArk's regular prices are $0.008 per input image and $0.035 per output image ($0.020 at 1K) (https://ai.byteplus.com/ark/region:ap-southeast-1/docs/model-pricing)."]
 
+[models."xai/grok-imagine-image-quality"]
+note = ["Deprecated: xAI retired grok-imagine-image-quality on 2026-11-02 and serves the slug with grok-imagine-image-2.0 at quality low (https://docs.grok.com/developers/migration/imagine-image-quality-nov-2.md). Cloudflare still lists it (https://developers.cloudflare.com/ai/models/xai/grok-imagine-image-quality/), so the file stays, with status set by hand."]
+
 [models."black-forest-labs/flux-1-kontext-pro"]
 base_model = "black-forest-labs/flux-kontext-pro"
 
