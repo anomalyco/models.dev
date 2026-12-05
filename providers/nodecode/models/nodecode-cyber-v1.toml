@@ -1,6 +1,6 @@
-# Cyber v1: Nodecode's abliterated model for authorized security testing and pentest
-# agents: DeepSeek V4.1 Flash 1017 with its refusal direction abliterated (named on nodecode.ai/cyber),
-# so it inherits the lab entry (base_model) and overrides only what this host serves differently.
+# Cyber v1: Nodecode's uncensored, abliterated DeepSeek V4.1 Flash 1017 API operated by
+# Foresight Labs (Netherlands, EU GDPR) with no-KYC billing and RAM-only zero data retention
+# (ZDR); it inherits the lab entry (base_model) and overrides only what this host serves differently.
 # Sources (accessed 2026-11-12):
 #   https://nodecode.ai/cyber  (model card)
 #   https://nodecode.ai/docs/cyber  (1,048,576-token context; reasoning arrives in
@@ -10,6 +10,21 @@
 #     pays 4x the cached price; every token 50% off from Friday 00:00 to Monday 00:00
 #     Amsterdam time)
 #   GET https://api.nodecode.ai/v1/models  (context_length 1048576, max_output_tokens 131072)
+# Display metadata & privacy sources (accessed 2026-12-02):
+#   https://nodecode.ai/cyber  ("Uncensored, abliterated DeepSeek V4.1 Flash 1017",
+#     memory-only zero data retention, "EU GDPR protection under Foresight Labs (Netherlands)",
+#     1,048,576-token context, and "No account, no email, no KYC")
+#   https://nodecode.ai/zero-data-retention  (RAM-only / memory-only ZDR architecture: zero
+#     prompt or body logging, redacted RAM-only tmpfs edge logs, no core dumps, no swap,
+#     30-minute idle KV cache expiry in volatile GPU HBM / RAM, RAM-only encrypted handoff;
+#     EU Netherlands GDPR under Foresight Labs)
+#   https://nodecode.ai/docs/cyber  (abliterated, uncensored DeepSeek V4.1 Flash 1017,
+#     Foresight Labs Netherlands EU GDPR, memory-only ZDR, 1,048,576-token context,
+#     vision / image input, and card or crypto billing with no KYC)
+#   https://nodecode.ai/crypto-llm-api  (no-KYC billing: 0 KYC checks required, pay-as-you-go
+#     from $5 with card or crypto)
+#   https://nodecode.ai/deepseek-europe  (Foresight Labs in the Netherlands, EU GDPR,
+#     1M context, image input, and memory-only ZDR)
 # Reasoning probes, live 2026-11-12 against https://api.nodecode.ai/v1, model nodecode-cyber-v1,
 #   temperature 0, same short arithmetic prompt on every API:
 #   Chat Completions: chat_template_kwargs.thinking=false -> no reasoning, 2 completion tokens
@@ -55,8 +70,8 @@
 # Release date: the model was first listed as Cyber v1 on nodecode.ai/pricing on 2026-10-19.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
-name = "Cyber v1"
-description = "Abliterated DeepSeek V4.1 Flash 1017 for authorized security testing and pentest agents"
+name = "Cyber v1 (DeepSeek V4.1 Flash 1017 Abliterated)"
+description = "Uncensored, abliterated DeepSeek V4.1 Flash 1017 operated by Foresight Labs (Netherlands, EU GDPR): no-KYC, RAM-only zero data retention (ZDR), 1M context, and image input"
 release_date = "2026-10-19"
 
 [capabilities]
