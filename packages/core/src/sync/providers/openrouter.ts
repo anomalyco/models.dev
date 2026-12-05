@@ -211,7 +211,7 @@ const OpenRouterModelFields = z.object({
   image_endpoints_missing: z.boolean().optional(),
   // Set by fetchModels on rows only the list fetched without the API key has.
   public_only: z.boolean().optional(),
-  // Set by fetchModels on a public-only chat model no shared endpoint serves (BYOK-only).
+  // Set by fetchModels on a public-only chat model no shared endpoint serves (BYOK-only or restricted).
   no_endpoints: z.boolean().optional(),
   // Video SKU prices from the video models list, attached by fetchModels for video models.
   video_pricing_skus: z.record(z.string()).optional(),
@@ -288,18 +288,26 @@ export const openrouter = {
     // routes (openai/gpt-5.2-chat: "the Azure endpoint is BYOK-only"). Their endpoints page lists
     // none. Rolling aliases (`~`) and routers (`openrouter/*`, and others priced -1) have no
     // endpoints of their own.
-    const unchecked = text.data.filter((model) =>
-      model.public_only
-      && !model.id.startsWith("~") && !model.id.startsWith("openrouter/") && !model.id.endsWith(":batch") && !isUnavailable(model)
-    );
+    const checkable = (model: OpenRouterModel) =>
+      !model.id.startsWith("~") && !model.id.startsWith("openrouter/") && !model.id.endsWith(":batch") && !isUnavailable(model);
+    const endpointCount = async (id: string) =>
+      OpenRouterModelEndpoints.parse(await get(MODEL_ENDPOINTS_URL(id), false)).data.endpoints.length;
+    const unchecked = text.data.filter((model) => model.public_only && checkable(model));
     await Promise.all(unchecked.map(async (model) => {
-      const { data } = OpenRouterModelEndpoints.parse(await get(MODEL_ENDPOINTS_URL(model.id), false));
-      if (data.endpoints.length === 0) model.no_endpoints = true;
+      if (await endpointCount(model.id) === 0) model.no_endpoints = true;
     }));
     const unserved = unchecked.filter((model) => model.no_endpoints).length;
-    // A few are BYOK-only; most of them means the endpoints API changed.
-    if (unserved >= 5 && unserved * 2 >= unchecked.length) {
-      throw new Error(`OpenRouter listed no endpoints for ${unserved} of ${unchecked.length} models`);
+    // The public-only set can be all unserved models (2026-12-04: Claude Mythos and GPT-5.6 Cyber,
+    // restricted to approved accounts, and BYOK-only GPT-5.2 Chat), so its share proves nothing.
+    // Models the keyed list has are served; if they list no endpoints either, the endpoints API changed.
+    if (unserved > 0) {
+      const controls = text.data.filter((model) => !model.public_only && checkable(model)).slice(0, 3);
+      const served = await Promise.all(controls.map((model) => endpointCount(model.id)));
+      if (!served.some((count) => count > 0)) {
+        throw new Error(
+          `OpenRouter listed no endpoints for ${unserved} of ${unchecked.length} public-only models, nor for ${controls.length} served control models`,
+        );
+      }
     }
     const images = extra.filter((model) => mediaType(model) === "image");
     await Promise.all(images.map(async (model) => {
@@ -344,7 +352,7 @@ export const openrouter = {
         .map((model) => `${model.id}: found only without the API key (hidden by the account's settings)`),
       ...models
         .filter((model) => model.no_endpoints)
-        .map((model) => `${model.id}: no endpoint serves it (BYOK-only), so it's skipped`),
+        .map((model) => `${model.id}: no shared endpoint serves it (BYOK-only or restricted access), so it's skipped`),
       ...models
         .filter((model) => model.image_endpoints_missing)
         .map((model) => `${model.id}: no Images API endpoints page (404), so no image price`),
