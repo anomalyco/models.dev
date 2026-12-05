@@ -1,0 +1,24 @@
+# Moneo catalog row: GET https://api.moneo.one/v1/models (context_tokens=128000,
+# input=$1.42/M, output=$2.83/M, has_vision=false, has_tools=true,
+# has_reasoning=false), retrieved 2026-12-03.
+# Moneo's hosted route is text-only and disables the lab model's reasoning.
+schema = 2
+base_model = "bytedance-seed/seed-2.0-code"
+name = "Seed 2.0 Code (Moneo)"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = false }
+
+[limit]
+context = 128_000
+output = 128_000
+
+[cost.text.input]
+price = 1.42
+
+[cost.text.output]
+price = 2.83
