@@ -580,13 +580,13 @@ engy is implemented in `packages/core/src/sync/providers/engy.ts`.
 - Source endpoint: `https://api.engy.ai/v1/models`; no auth required.
 - The endpoint owns `cost.input`, `cost.output` and `cost.cache_read` while quoted, `limit.context` when positive, and `modalities` when it sends a recognised list (`file` maps to `pdf`).
 - Every other authored field is preserved, including `limit.input`/`limit.output`, `reasoning_options`, `interleaved` and the other cost keys; no public endpoint reports them.
-- `context_length` is `max_input + max_output`. When it no longer matches the authored split, the file is left alone and the model gets a `[missing-model]` issue to re-read the split from the authenticated `https://engy.ai/api/v1/models`.
+- `context_length` is the shared prompt + `max_tokens` window; `max_input` and `max_output` are separate per-request caps that need not add up to it (engy, 2026-12-06). When the window drops below an authored `limit.input` or `limit.output`, the file is left alone and the model gets a `[missing-model]` issue to re-read the caps from the authenticated `https://engy.ai/api/v1/models`.
 - A price that is not a non-negative number fails the run; a row with an empty `id` is ignored.
 - `skipCreates` and `trackMissingModels` are set: a created file would ship `limit.output = 0`. Unseen IDs open deduped `[missing-model]` issues.
 - `deleteMissing` is `false`: the list is unauthenticated and `{"data":[]}` passes the schema, so a truncated 200 must not delete hand-measured files; they are retained and reported.
 - An authored `base_model` wins over the resolver, so a miss never de-factors a committed file.
 - Authoring a model from a `[missing-model]` issue:
-  - Take `limit.input` and `limit.output` from `max_input_tokens` and `max_output_tokens` in the authenticated list. If the id is absent there, do not copy a sibling's split without saying so in the header; engy accepts an over-cap `max_tokens` (65,537 passes where the listed cap is 65,536), so a request cannot confirm the cap.
+  - Take `limit.input` and `limit.output` from `max_input_tokens` and `max_output_tokens` in the authenticated list. If the id is absent there, do not copy a sibling's split without saying so in the header; engy clamps an over-cap `max_tokens` instead of refusing it, so only a generation that runs into the cap confirms it (qwen4-35b-a3b: `max_tokens` 140,000 stopped at 131,072, 2026-12-05).
   - Point `base_model` at the lab entry for the exact id, adding it under `models/` if it is missing. Pointing at a sibling is not a substitute: because an authored `base_model` wins, the sync never corrects it later.
 - Per-token USD string prices become per-1M, rounded to six decimals; two would carry float error otherwise.
 - Modalities are sorted into catalogue order; wire order is arbitrary.

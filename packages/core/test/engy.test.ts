@@ -214,14 +214,29 @@ test("treats an absent or zero context as not reported and never guesses the spl
   expect(bare.limit).toEqual({ context: GLM52.wire.context_length, input: undefined, output: 0 });
 });
 
-test("a changed context leaves the split to a human instead of writing a file that contradicts itself", () => {
-  // engy's context is max_input + max_output, and the public list cannot say which half moved.
-  const row = { ...GLM52.wire, context_length: 294_912 };
+test("a window below an authored cap leaves the caps to a human instead of writing a file that contradicts itself", () => {
+  // glm-5.2 authors input 229,376 and output 32,768; a 200,000 window is below the input cap.
+  const row = { ...GLM52.wire, context_length: 200_000 };
   expect(() => buildEngyModel(row, GLM52.resolved)).toThrow(MissingReasoningOptionsError);
+  expect(() => buildEngyModel(row, GLM52.resolved)).toThrow("below the authored limit.input 229376");
   expect(() => buildEngyModel(row, GLM52.resolved)).toThrow("re-read max_input_tokens");
-  // Without an authored split there is nothing to contradict.
-  const { input: _input, ...noSplit } = GLM52.resolved.limit!;
-  expect(buildEngyModel(row, { ...GLM52.resolved, limit: noSplit }).limit?.context).toBe(294_912);
+  // Without an authored input cap the output cap alone still fits.
+  const { input: _input, ...noInput } = GLM52.resolved.limit!;
+  expect(buildEngyModel(row, { ...GLM52.resolved, limit: noInput }).limit?.context).toBe(200_000);
+  // Below both caps, both are named.
+  expect(() => buildEngyModel({ ...GLM52.wire, context_length: 30_000 }, GLM52.resolved))
+    .toThrow("limit.input 229376 and limit.output 32768");
+});
+
+test("caps that each fit the window are kept even when they add up to more than it", () => {
+  // engy's context_length is the shared prompt + max_tokens window and max_input / max_output are
+  // separate per-request caps (crabbytt on #15630, 2026-12-06): kimi-k3 is 1,048,576 with 1,047,552 / 943,718.
+  const existing = { ...GLM52.resolved, limit: { context: 1_048_576, input: 1_047_552, output: 943_718 } };
+  const model = buildEngyModel({ ...GLM52.wire, context_length: 1_048_576 }, existing);
+  expect(model.limit).toEqual({ context: 1_048_576, input: 1_047_552, output: 943_718 });
+  // A grown window keeps the authored caps too.
+  const grown = buildEngyModel({ ...GLM52.wire, context_length: 294_912 }, GLM52.resolved);
+  expect(grown.limit).toEqual({ context: 294_912, input: 229_376, output: 32_768 });
 });
 
 test("rejects an empty or non-numeric price instead of writing a free model", () => {
@@ -404,13 +419,13 @@ test("an empty list deletes nothing and names the retained files", async () => {
   });
 });
 
-test("a changed context leaves the file untouched and names it for a human", async () => {
+test("a window below an authored cap leaves the file untouched and names it for a human", async () => {
   await inRoot({ "glm-5.2.toml": GLM52.text, "kimi-k3.toml": KIMI_K3.text }, async (modelsDir) => {
     const catalog = list();
-    catalog.data = catalog.data.map((row) => row.id === "glm-5.2" ? { ...row, context_length: 294_912 } : row);
+    catalog.data = catalog.data.map((row) => row.id === "glm-5.2" ? { ...row, context_length: 200_000 } : row);
     const result = await syncProvider(engyAt(modelsDir, () => catalog));
     expect(result).toMatchObject({ created: 0, updated: 0, deleted: 0 });
     expect(await read(modelsDir, "glm-5.2.toml")).toBe(GLM52.text);
-    expect(result.notices).toContainEqual(expect.stringContaining("glm-5.2: engy's context_length is now 294912"));
+    expect(result.notices).toContainEqual(expect.stringContaining("glm-5.2: engy's context_length is now 200000"));
   });
 });
