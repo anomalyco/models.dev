@@ -1,0 +1,22 @@
+# Source: https://api.waveformer.ai/v1/openrouter/models and https://waveformer.ai/pricing (accessed 2026-12-03)
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+context = 524_288
+output = 131_072
+
+[cost.text.input]
+price = 0.02
+cache = { read = 0.005 }
+
+[cost.text.output]
+price = 0.18
