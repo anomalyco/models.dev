@@ -1,0 +1,25 @@
+schema = 2
+name = "Qwen4-Max"
+description = "Alibaba's newest flagship. Qwen4 generation with native vision and 1M context."
+open_weights = false
+release_date = "2026-12-04"
+last_updated = "2026-12-04"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+
+[limit]
+context = 1000000
+output = 32768
+
+[cost.text.input]
+price = 1.425
+
+[cost.text.output]
+price = 4.275
