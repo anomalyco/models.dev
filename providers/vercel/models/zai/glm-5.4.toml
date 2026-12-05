@@ -33,7 +33,7 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/vercel
 
 [cost.text.input]
 price = 1.4
-cache = { read = 0.14 }
+cache = { read = 0.18 }
 
 [cost.text.output]
 price = 4.4
