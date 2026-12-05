@@ -2,11 +2,13 @@ schema = 2
 base_model = "mistral/mistral-medium-2604"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "high"] }
+reasoning = { supported = true, effort = ["none", "high"], budget = {}, default = { type = "effort", value = "none" } }
 structured_output = true
+cache = { implicit = true }
 
 [cost.text.input]
-price = 1.725
+price = 1.62
+cache = { read = 0.324 }
 
 [cost.text.output]
-price = 6.9
+price = 6.48

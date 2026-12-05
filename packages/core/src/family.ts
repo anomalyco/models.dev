@@ -469,6 +469,9 @@ export const ModelFamilyValues = [
   // Parakeet
   "parakeet",
 
+  // Pianissimo
+  "pianissimo",
+
   // NeMo
   "nemoretriever",
 
