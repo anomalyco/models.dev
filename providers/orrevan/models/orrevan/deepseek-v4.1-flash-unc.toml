@@ -1,0 +1,36 @@
+# Sources (accessed 2026-12-02):
+# - Model id, name, image input, reasoning levels, context length (1,048,576),
+#   per-million-token prices (input 0.60, cached input 0.06, output 2.10 USD),
+#   `created` timestamp (1793491200 = 2026-11-01):
+#   https://orrevan.com/api/v1/models (public, no key) and https://orrevan.com/api/mcp (list_models)
+# - API behaviour (tool calls, reasoning_effort, images as PNG/JPEG/WebP data URLs, up to 8 per request):
+#   https://orrevan.com/docs
+# The API publishes no separate output cap, so output = context.
+# Reasoning: reasoning_effort accepts "none" (off), "low" and "high" for this model; "auto" sends nothing.
+schema = 2
+name = "DeepSeek V4.1 Flash Uncensored"
+description = "DeepSeek V4.1 Flash with refusal behaviour removed, served by Orrevan's OpenAI-compatible API"
+open_weights = false
+release_date = "2026-11-01"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "high"] }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 1_048_576
+output = 1_048_576
+
+[cost.text.input]
+price = 0.6
+cache = { read = 0.06 }
+
+[cost.text.output]
+price = 2.1
