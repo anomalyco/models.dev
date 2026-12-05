@@ -1,0 +1,13 @@
+# Sources (2026-12-01). Docs: https://stav.ai/docs/getting-started/models
+# - OpenAI-compatible gateway at https://api.stav.ai/v1 (chat completions, responses, embeddings, GET /v1/models);
+#   Bearer key in STAV_API_KEY: https://stav.ai/docs/getting-started/authentication
+# - Model IDs, limits and prices: GET https://api.stav.ai/v1/public/models/<id> (public). Prices there are in EUR and are
+#   converted to USD in each model file, with the rate and date
+# - Stav routes each request to one of a model's Provider Endpoints; a workspace policy can keep requests in the EU or EEA.
+#   Only models with EU-hosted endpoints are listed here
+name = "Stav"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["STAV_API_KEY"]
+api = "https://api.stav.ai/v1"
+doc = "https://stav.ai/docs/getting-started/models"
