@@ -1,7 +1,11 @@
-# Prices from https://www.ruapi.ai/pricing (standard rate), checked 2026-10-23. USD per 1M tokens.
-# 1-hour cache writes are billed at 2x input: https://docs.ruapi.ai/en/prompt-caching
-# Served over the native Anthropic Messages API (POST https://www.ruapi.ai/v1/messages);
-# cache_control markers (ttl included) and output_config are forwarded unchanged.
+# Prices synced by bun models:sync ruapi from https://www.ruapi.ai/api/catalog/models
+# (standard rate, as on https://www.ruapi.ai/pricing; USD per 1M tokens).
+# Cache writes are priced by TTL (5m, 1h) as listed below: https://docs.ruapi.ai/en/prompt-caching
+# Served over the native Anthropic Messages API (POST https://www.ruapi.ai/v1/messages). RuAPI adjusts settings
+# Anthropic would reject for this model (the thinking form, sampling parameters) and may drop service_tier, speed and
+# inference_geo. cache_control markers (ttl included) are kept; RuAPI may add 5-minute ones (to a request with none,
+# or after the last one when that is far from the end), billed as cache writes:
+# https://docs.ruapi.ai/en/claude-auto-cache
 # Effort: output_config.effort = low|medium|high|xhigh|max
 schema = 2
 base_model = "anthropic/claude-sonnet-5-5"

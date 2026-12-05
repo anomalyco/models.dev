@@ -1,4 +1,5 @@
-# Prices from https://www.ruapi.ai/pricing (standard rate), checked 2026-10-23. USD per 1M tokens.
+# Prices synced by bun models:sync ruapi from https://www.ruapi.ai/api/catalog/models
+# (standard rate, as on https://www.ruapi.ai/pricing; USD per 1M tokens).
 # OpenAI-compatible POST https://www.ruapi.ai/v1/chat/completions; prompt caching is automatic.
 # Effort: reasoning_effort = none|low|medium|high|xhigh (forwarded unchanged)
 schema = 2
