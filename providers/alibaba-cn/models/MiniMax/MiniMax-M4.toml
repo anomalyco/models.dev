@@ -4,8 +4,11 @@
 #   thinking.type = disabled or reasoning_effort = none return 400; reasoning_effort = low|medium|high|xhigh|max, default max;
 #   tool_choice has no effect (none, required or a named function aren't guaranteed); stop and parallel_tool_calls not honored).
 # - API guide: https://help.aliyun.com/zh/model-studio/minimax-api-by-minimax (OpenAI Chat Completions; structured output with JSON
-#   Object and JSON Schema; prompt cache hits at 6% of input; temperature 1.0 and top_p 0.95 can't be changed; the M4 example sets
-#   max_completion_tokens, so the default output-cap field is kept).
+#   Object and JSON Schema; prompt cache hits at 6% of input; temperature 1.0 and top_p 0.95 can't be changed).
+# max_tokens_field: the Chat API reference lists max_completion_tokens support for Alibaba-hosted models and Zhipu-direct GLM
+#   only, "not other third-party-direct models" (https://help.aliyun.com/zh/model-studio/qwen-api-via-openai-chat-completions). The M4
+#   guide's example sends max_completion_tokens, but that isn't evidence it's enforced, so max_tokens is used as on the other
+#   third-party-direct files here.
 # - Price list: https://help.aliyun.com/zh/model-studio/model-pricing (MiniMax/MiniMax-M4 ¥5 / ¥20).
 # Controls follow providers/minimax/models/MiniMax-M4.toml: effort low|medium|high|xhigh|max (default max), no toggle, tool_choice auto.
 # Context: 1,048,576 on Model Studio vs the lab's 1,000,000. Input: the lab's image list is kept; the page lists video too but no formats.
@@ -27,7 +30,7 @@ cache = { implicit = true }
 context = 1_048_576
 
 [api.chat-completions]
-compatibility = { reasoning_field = "reasoning_content" }
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
 
 [cost.text.input]
 price = 0.748432
