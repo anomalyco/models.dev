@@ -1,0 +1,14 @@
+# Abliterator (https://abliterator.ai)
+# Logo mark: the ring-and-bar mark in the abliterator.ai site header (https://abliterator.ai/static/favicon.svg), redrawn in currentColor.
+# API and authentication (accessed 2026-11-29): https://abliterator.ai/docs/quickstart
+# - OpenAI Chat Completions: POST https://abliterator.ai/v1/chat/completions
+# - Anthropic Messages: POST https://abliterator.ai/v1/messages (https://abliterator.ai/docs/anthropic-messages-api)
+# - Auth: "Authorization: Bearer <key>" or "x-api-key: <key>"; keys look like sk-abl-v1-...
+# - The documented key variable is ABL_API_KEY.
+# Model list, no key needed: GET https://abliterator.ai/v1/models
+name = "Abliterator"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["ABL_API_KEY"]
+api = "https://abliterator.ai/v1"
+doc = "https://abliterator.ai/docs/models"
