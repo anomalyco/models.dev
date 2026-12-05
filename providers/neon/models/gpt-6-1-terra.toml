@@ -1,0 +1,41 @@
+# Effort: gateway rejects 'max' on this model. Supported values are
+# 'low', 'medium', 'high', and 'xhigh'. Measured 2026-10-13.
+# Cost: https://neon.com/models.json gpt-6-1-terra (USD / 1M tokens).
+# Base: $1 input / $5 output. Cache read $0.05, cache write $1.25.
+# Long-context overrides: prompts above 272K re-quote input at $2/M and
+# output at $7.5/M. Catalog: https://neon.com/models and
+# https://neon.com/docs/ai-gateway/models/gpt-6-1-terra
+# Cache: implicit. neon.com/models.json publishes a cache_read price for this
+# model, and none of Neon's routes for it take a cache-control field, so cached
+# reads come from automatic prefix caching.
+# Limits: inherited from the lab entry (context 1_050_000, output 128_000);
+# Neon publishes no host-specific cap for this id.
+schema = 2
+base_model = "openai/gpt-6.1-terra"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.responses]
+base_url = "${NEON_AI_GATEWAY_BASE_URL}/openai/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai/responses" }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 1
+cache = { read = 0.05, write = 1.25 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 2
+cache = { read = 0.1, write = 2.5 }
+
+[cost.text.output]
+price = 5
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 7.5
