@@ -6,8 +6,7 @@
 #   "to follow", so open_weights is false until they are published.
 # - Output: CreateMessageReq.max_tokens and ChatCompletionReq.max_completion_tokens
 #   (https://platform.minimax.io/docs/api-reference/text/api/openapi-chat-anthropic.json,
-#   https://platform.minimax.io/docs/api-reference/text/api/openapi-chat-openai.json): recommended 131,072, maximum
-#   262,144 for MiniMax-M4.
+#   https://platform.minimax.io/docs/api-reference/text/api/openapi-chat-openai.json): 131,072 for MiniMax-M4.
 # - Input: images JPEG, PNG, GIF, WEBP; video MP4, AVI, MOV, MKV (Input Limits in
 #   https://platform.minimax.io/docs/api-reference/text-anthropic-api). No file/PDF input. Video is documented but not
 #   verified here yet, so it is not listed.
@@ -35,4 +34,4 @@ top_k = false
 
 [limit]
 context = 1_000_000
-output = 262_144
+output = 131_072
