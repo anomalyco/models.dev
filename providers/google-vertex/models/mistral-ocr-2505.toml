@@ -6,9 +6,11 @@
 # - https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/generative_ai/mistralai_ocr.ipynb
 #   (POST .../publishers/mistralai/models/mistral-ocr-2505:rawPredict with the Mistral OCR body {model, document};
 #   streaming isn't supported)
-# Price: $0.0005 per page, billed as $0.0005 per 1M input tokens and $0.0005 per 1M output tokens with 1 page counted
-# as 1M input + 1M output tokens: https://cloud.google.com/model-garden/partner-models/pricing (accessed 2026-12-05).
-# No [cost]: Vertex bills per page, which the cost schema has no unit for.
+# Price: the pricing page lists input $0.0005 (or $0.0005/page) and output $0.0005 (or $0.0005/page), and the model
+# page counts 1 page as 1M input + 1M output tokens, so a page costs $0.001 in total ($0.0005 input + $0.0005
+# output): https://cloud.google.com/model-garden/partner-models/pricing (accessed 2026-12-05).
+# No [cost]: the token prices are nominal (one page always counts as 1M + 1M tokens), so the real unit is the page,
+# which the cost schema has no unit for. Same as providers/mistral/models/mistral-ocr-*.toml.
 schema = 2
 v2_only = true
 base_model = "mistral/mistral-ocr-2505"
