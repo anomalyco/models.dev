@@ -1,0 +1,23 @@
+# Price: APIMart default (Gold) tier, USD per 1M tokens, from https://apimart.ai/model/llm/deepseek-v4.1-flash
+#   (Input $0.2286 / Cached input $0.0045 / Output $0.9143), accessed 2026-12-01.
+#   APIMart bills in credits (10 credits = 1 USD); higher membership tiers get up to 10% off.
+# Toggle: thinking.type = enabled|disabled (enable_thinking = false and reasoning_effort = none also disable) (live-tested on APIMart POST /v1/chat/completions, 2026-12-01).
+# Effort: reasoning_effort = low|high|max (DeepSeek maps medium/xhigh to high).
+# Cache: implicit, copied from relay peer aihubmix/models/deepseek-v4.1-flash.toml.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.2286
+cache = { read = 0.0045 }
+
+[cost.text.output]
+price = 0.9143
