@@ -1,0 +1,22 @@
+# Sources:
+# - https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/mistral/mistral-ocr (Mistral OCR
+#   (25.05), model ID mistral-ocr-2505, GA; regional endpoints us-central1 and europe-west4; 30 pages per request,
+#   max request size 30 MB streaming / 10 MB unary)
+# - https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/mistral (model name mistral-ocr-2505)
+# - https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/generative_ai/mistralai_ocr.ipynb
+#   (POST .../publishers/mistralai/models/mistral-ocr-2505:rawPredict with the Mistral OCR body {model, document};
+#   streaming isn't supported)
+# Price: $0.0005 per page, billed as $0.0005 per 1M input tokens and $0.0005 per 1M output tokens with 1 page counted
+# as 1M input + 1M output tokens: https://cloud.google.com/model-garden/partner-models/pricing (accessed 2026-12-05).
+# No [cost]: Vertex bills per page, which the cost schema has no unit for.
+schema = 2
+v2_only = true
+base_model = "mistral/mistral-ocr-2505"
+
+[limit]
+pdf = { max_pages = 30 }
+
+[api.ocr]
+base_url = "https://${GOOGLE_VERTEX_ENDPOINT}/v1/projects/${GOOGLE_VERTEX_PROJECT}/locations/${GOOGLE_VERTEX_LOCATION}/publishers/mistralai/models"
+path = "/mistral-ocr-2505:rawPredict"
+sdk = { aisdk = "none", opencodeai = "none" }
