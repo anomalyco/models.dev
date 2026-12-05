@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 
 import type { ExistingModel } from "../src/sync/index.js";
 import {
+  MEDIA_FILES,
   buildBedrockModel,
   buildMediaModel,
   matchModels,
@@ -22,6 +23,30 @@ test("Bedrock reads token kind, TTL, long context, route and tier from a usage t
     kind: "input", longContext: false, global: false, tier: "ultrafast",
   });
   expect(parseUsageType("USE1-ProvisionedThroughput")).toBeUndefined();
+});
+
+test("Bedrock reads GPT-5.5's cached_input_tokens usage types as cache reads", () => {
+  expect(parseUsageType("USE1-MP:USE1_cached_input_tokens_standard-Units")).toEqual({
+    kind: "cache_read", longContext: false, global: false, tier: "standard",
+  });
+  expect(parseUsageType("USE1-MP:USE1_cached_input_tokens_long_ctx_standard-Units")).toMatchObject({ kind: "cache_read", longContext: true });
+  const gpt55 = {
+    products: Object.fromEntries([
+      ["A", "input_tokens_standard"], ["B", "cached_input_tokens_standard"], ["C", "output_tokens_standard"],
+      ["D", "input_tokens_long_ctx_standard"], ["E", "cached_input_tokens_long_ctx_standard"], ["F", "output_tokens_long_ctx_standard"],
+    ].map(([sku, usage]) => [sku, { sku, attributes: { model: "OpenAI GPT-5.5", usagetype: `USE1-MP:USE1_${usage}-Units` } }])),
+    terms: { OnDemand: Object.fromEntries(Object.entries({ A: 5.5, B: 0.55, C: 33, D: 11, E: 1.1, F: 49.5 })
+      .map(([sku, usd]) => [sku, { t: { priceDimensions: { d: { unit: "1M tokens", pricePerUnit: { USD: String(usd) } } } } }])) },
+  };
+  const [model] = matchModels(offerPrices(gpt55), [{ id: "openai.gpt-5.5", name: normalize("GPT-5.5") }]);
+  const authored = {
+    base_model: "openai/gpt-5.5",
+    cost: { input: 1, output: 1, cache_read: 1, tiers: [{ tier: { type: "context", size: 272_000 }, input: 1, output: 1, cache_read: 1 }] },
+  } as unknown as ExistingModel;
+  expect((buildBedrockModel(model!, authored) as unknown as ExistingModel).cost).toEqual({
+    input: 5.5, output: 33, cache_read: 0.55,
+    tiers: [{ tier: { type: "context", size: 272_000 }, input: 11, output: 49.5, cache_read: 1.1 }],
+  });
 });
 
 const offer = {
@@ -140,4 +165,23 @@ test("Bedrock prices media files from usage types, scoped to the AWS model when 
   // A price missing from the list, or a file without the table it belongs in, leaves the file alone.
   expect(buildMediaModel(models[2]!, file)).toBeUndefined();
   expect(buildMediaModel(models[1]!, { schema: 2, cost: { text: { input: { price: 1 } } } })).toBeUndefined();
+});
+
+test("Bedrock prices Pegasus 1.5's US and Global profiles from their own rows", () => {
+  const pegasus = {
+    products: Object.fromEntries([
+      ["V", "inputVideoSecond"], ["W", "inputVideoSecond_Global"], ["O", "outputTokenCount"], ["P", "outputTokenCount_Global"], ["Q", "OutputTokenCount"],
+    ].map(([sku, usage]) => [sku, { sku, attributes: { model: sku === "Q" ? "Pegasus 1.2" : "TwelveLabs Pegasus 1.5", usagetype: `USE1-MP:USE1_${usage}-Units` } }])),
+    terms: {
+      OnDemand: Object.fromEntries(Object.entries({
+        V: ["seconds", "0.00049"], W: ["seconds", "0.00045"], O: ["1M tokens", "7.5"], P: ["1M tokens", "7"], Q: ["1M tokens", "9"],
+      }).map(([sku, [unit, usd]]) => [sku, { t: { priceDimensions: { d: { unit, pricePerUnit: { USD: usd } } } } }])),
+    },
+  };
+  const files = Object.fromEntries(["us.twelvelabs.pegasus-1-5-v1:0", "global.twelvelabs.pegasus-1-5-v1:0"].map((id) => [id, MEDIA_FILES[id]!]));
+  const models = mediaModels(new Map([["AmazonBedrockFoundationModels/us-east-1", offerRows(pegasus)]]), files);
+  expect(models.map(({ id, prices, missing }) => [id, prices, missing.length])).toEqual([
+    ["us.twelvelabs.pegasus-1-5-v1:0", { "cost.video.input.price": 0.00049, "cost.text.output.price": 7.5 }, 0],
+    ["global.twelvelabs.pegasus-1-5-v1:0", { "cost.video.input.price": 0.00045, "cost.text.output.price": 7 }, 0],
+  ]);
 });

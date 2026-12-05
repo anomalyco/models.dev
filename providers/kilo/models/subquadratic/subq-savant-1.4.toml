@@ -1,6 +1,7 @@
 schema = 2
 name = "SubQ Savant 1.4"
 description = "SubQ Savant 1.4 is Subquadratic's long-context reasoning model. It reads up to 4,194,304 tokens in one request, always reasons before it answers, and supports tool calling, JSON schema structured outputs, and image and PDF input."
+family = "subq-savant"
 open_weights = false
 release_date = "2026-12-02"
 

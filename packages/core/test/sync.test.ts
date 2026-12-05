@@ -7979,6 +7979,9 @@ test("prices OpenRouter media models in each type's cost unit", () => {
   expect(cost("transcription", { prompt: "0.36", completion: "0" }, "microsoft/mai-transcribe-1.5")).toEqual({
     audio: { input: { unit: "second", price: 0.0001 } },
   });
+  expect(cost("transcription", { prompt: "0.1", completion: "0" }, "microsoft/mai-transcribe-2.5")).toEqual({
+    audio: { input: { unit: "second", price: 0.0000277778 } },
+  });
   expect(cost("transcription", { prompt: "0.0000025", completion: "0.00001" })).toEqual({
     text: { input: { price: 2.5 }, output: { price: 10 } },
     audio: { input: { price: 2.5 } },
@@ -7998,7 +8001,9 @@ test("prices OpenRouter media models in each type's cost unit", () => {
 test("syncs OpenRouter media models with no supported parameters and skips negative prices", () => {
   const context = { existing: () => undefined, authored: () => undefined, v2: () => undefined };
   const speech = openRouterMediaModel({ id: "examplelab/voice-1" });
-  const translated = openrouter.translateModel(speech, context);
+  // Without a lab file, only an existing file is updated.
+  expect(openrouter.translateModel(speech, context)).toBeUndefined();
+  const translated = openrouter.translateModel(speech, { ...context, v2: () => ({ schema: 2, v2_only: true, type: "speech" }) });
 
   expect(translated).toEqual({
     id: "examplelab/voice-1",
@@ -9008,8 +9013,16 @@ test("syncs EmpirioLabs pricing tiers and reasoning controls", () => {
         cache_read: 0.045,
       }],
     },
-    limit: { context: 1_000_000, output: 524_288 },
+    limit: { context: 1_000_000 },
   });
+  // The catalog's 524,288 output cap matches the MiniMax-M3 lab file, so it is inherited, not an override.
+  expect(buildEmpiriolabsModel(model, { base_model: "minimax/MiniMax-M3" })?.limit).not.toHaveProperty("output");
+
+  const capped = buildEmpiriolabsModel({
+    ...model,
+    supported_parameters: [{ name: "max_completion_tokens", max: 262_144 }],
+  }, { base_model: "minimax/MiniMax-M3" });
+  expect(capped?.limit).toEqual({ context: 1_000_000, output: 262_144 });
 });
 
 test("maps EmpirioLabs aliases to canonical model metadata", () => {
@@ -9819,6 +9832,11 @@ test("OpenRouter media models resolve to their lab files", () => {
   expect(resolveMediaBaseModel("cohere/embed-5-pro")).toBe("cohere/embed-v5.0-pro");
   expect(resolveMediaBaseModel("cohere/rerank-5-fast")).toBe("cohere/rerank-v5.0-fast");
   expect(resolveMediaBaseModel("cohere/rerank-5-pro")).toBe("cohere/rerank-v5.0-pro");
+  expect(resolveMediaBaseModel("cohere/embed-v4")).toBe("cohere/embed-v4.0");
+  // Lab files named after the lab's API ID match the OpenRouter slug without punctuation.
+  expect(resolveMediaBaseModel("black-forest-labs/flux-3-1-image")).toBe("black-forest-labs/flux-3.1-image");
+  expect(resolveMediaBaseModel("recraft/recraft-v2")).toBe("recraft/recraft-v2");
+  expect(resolveMediaBaseModel("microsoft/mai-transcribe-2.5")).toBe("microsoft/mai-transcribe-2.5");
 });
 
 test("Tinfoil's auto effort is left out of the published levels", () => {

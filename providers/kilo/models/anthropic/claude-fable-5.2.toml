@@ -1,7 +1,7 @@
 # Capabilities the catalog doesn't state (capabilities.cache) come from anthropic/claude-fable-5.1, this host's previous model in the family.
 schema = 2
 base_model = "anthropic/claude-fable-5-2"
-name = "Anthropic: Claude Fable 5.2"
+name = "Anthropic: Claude Fable 5.2 ($$$$)"
 description = "Claude Fable 5.2 is Anthropic's most capable model for the most demanding technical work, with gains over Fable 5.1 in coding, reasoning, and vision. In prerelease testing it completed otherwise-infeasible..."
 
 [capabilities]

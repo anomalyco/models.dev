@@ -1,0 +1,22 @@
+# Capabilities the catalog doesn't state (api.chat-completions.compatibility.reasoning_field) come from flexai/deepseek-v4-flash, this host's previous model in the family.
+schema = 2
+base_model = "deepseek/deepseek-v4-flash-0731"
+name = "DeepSeek V4 Flash 0731 (morph)"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+structured_output = false
+
+[limit]
+context = 1_048_576
+output = 393_216
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.141953
+cache = { read = 0.035938 }
+
+[cost.text.output]
+price = 0.399625

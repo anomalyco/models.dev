@@ -11,8 +11,31 @@
 # Cache: implicit prefix caching is on by default on the Chat API, per https://ark.volcengine.com/region:cn-beijing/docs/context-cache.md and the
 # model list's 上下文缓存能力 table.
 # Not modelled: the flex tier (service_tier=flex, half input/output price) and the low-latency tier.
+# PDF input: Ark's 文档理解 (document understanding) takes PDF files on the Chat and Responses APIs
+# for every model in the model list's 视觉理解能力 table, which includes this one; Ark splits each page
+# into images server-side. https://ark.volcengine.com/region:cn-beijing/docs/document-understanding.md
+# (accessed 2026-12-04). The other input types are the lab file's.
+# Video input: Ark serves V4.1 Flash with video understanding (DeepSeek's own API doesn't): its 模型能力增强
+# table lists 视频理解 不支持 (DeepSeek) / 支持 (Ark), and the model list's 视觉理解能力 table includes it.
+# https://ark.volcengine.com/region:cn-beijing/docs/deepseek-v4-1-flash.md,
+# https://ark.volcengine.com/region:cn-beijing/docs/model-list.md (accessed 2026-12-05). Video types match the
+# Doubao files on this host.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
+
+[modalities]
+input = [
+  "text",
+  "image/jpeg",
+  "image/png",
+  "image/gif",
+  "image/webp",
+  "video/mp4",
+  "video/x-msvideo",
+  "video/quicktime",
+  "application/pdf",
+]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "max"] }

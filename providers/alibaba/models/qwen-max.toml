@@ -6,6 +6,7 @@
 # Tools: tool_choice auto|none|named on every API; required (Messages `any`) is accepted but ignored (live 2026-10-26); no strict tool mode (sources in provider.toml).
 # Cache read: implicit cache hits $0.32 per 1M (catalog API GET https://dashscope-intl.aliyuncs.com/api/v1/models, input_token_cache, accessed 2026-11-24).
 # Batch: Model Studio batch inference (Singapore) serves it and bills input and output at 50%: https://www.alibabacloud.com/help/en/model-studio/batch-inference and the Batch File prices on https://www.qwencloud.com/models/qwen-max (accessed 2026-11-30). Batch doesn't use the context cache, so the halved cache prices never apply.
+# Deprecated: Model Studio retires this model on 2027-03-01 (UTC+8) and new purchases close 2026-12-30 (notice https://www.alibabacloud.com/notice/detail?id=2345, listed on https://www.alibabacloud.com/help/en/model-studio/model-depreciation; accessed 2026-12-03).
 schema = 2
 name = "Qwen Max"
 description = "Flagship Qwen model for complex reasoning, coding, and agentic workflows"
@@ -14,6 +15,7 @@ open_weights = false
 knowledge = "2024-04"
 release_date = "2024-04-03"
 last_updated = "2025-01-25"
+status = "deprecated"
 
 [modalities]
 input = ["text"]

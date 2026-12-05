@@ -302,6 +302,7 @@ const LAB_PREFIXES: Record<string, string> = {
   Qwen: "alibaba",
   reflection: "reflection",
   "ricursive-ai": "ricursiveai",
+  "stepfun-ai": "stepfun",
   tencent: "tencent",
   thinkingmachines: "thinkingmachines",
   "zai-org": "zhipuai",

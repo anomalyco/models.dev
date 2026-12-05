@@ -16,6 +16,7 @@ tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["high"] }
 structured_output = true
 system_updates = true
+batch = true
 
 [limit]
 output = 128_000
@@ -37,3 +38,7 @@ price = 120
 
 [cost.web_search]
 price = 10
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }
