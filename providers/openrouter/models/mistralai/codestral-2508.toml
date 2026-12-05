@@ -12,6 +12,7 @@ output = ["text"]
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 structured_output = true
+batch = true
 
 [limit]
 context = 256_000
@@ -31,3 +32,7 @@ cache = { read = 0.03 }
 
 [cost.text.output]
 price = 0.9
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

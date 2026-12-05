@@ -9,6 +9,7 @@ structured_output = true
 temperature = true
 cache = { implicit = true, explicit = { ttl = ["5m"], max_breakpoints = 1 } }
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+batch = true
 
 [api.chat-completions]
 
@@ -35,3 +36,7 @@ price = 3
 
 [cost.web_search]
 price = 14
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = { price = 0.5, cache = { read = 0.5, write = 1 } }, output = 0.5 }, image = 0.5, audio = 0.5 }

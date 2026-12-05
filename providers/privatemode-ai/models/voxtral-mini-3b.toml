@@ -4,7 +4,7 @@
 # Release notes: https://docs.privatemode.ai/release/#v1390
 # Upstream: https://huggingface.co/mistralai/Voxtral-Mini-3B-2507
 # Cost: EUR 0.004/minute converted at 1 EUR = 1.1555 USD (Frankfurter 2026-08-10).
-# cost.input is USD per audio minute (STT; not token-based).
+# Prices re-checked against the pricing page 2026-12-01; billed per audio minute, not per token.
 # type: served only on /v1/audio/transcriptions (models overview, accessed 2026-10-21).
 # Audio MIME types inherit the lab's; the host lists no formats.
 schema = 2
@@ -28,8 +28,6 @@ output = 32_000
 [api.transcriptions]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/protocols/openai-transcription" }
 
-[cost.text.input]
+[cost.audio.input]
+unit = "minute"
 price = 0.00462
-
-[cost.text.output]
-price = 0

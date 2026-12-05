@@ -61,7 +61,7 @@ const BASE_MODEL_ALIASES: Record<string, string> = {
   "gemma-4-26b": "google/gemma-4-26b-a4b-it",
   "grok-4.20-non-reasoning": "xai/grok-4.20-0309-non-reasoning",
   "ibm-granite-micro": "ibm/granite-4-h-micro",
-  "kimi-k3-1-pro-highspeed": "moonshotai/kimi-k3.1-pro",
+  "kimi-k3-1-pro-highspeed": "moonshotai/kimi-k3.1-pro-highspeed",
   "llama-4-maverick": "meta/llama-4-maverick-17b-instruct",
   "llama-4-scout": "meta/llama-4-scout-17b-instruct",
   "minimax-m2-1-highspeed": "minimax/MiniMax-M2.1",

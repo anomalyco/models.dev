@@ -334,7 +334,7 @@ export const cloudflareAiGateway = {
         id,
         v2: doc,
         header: noteHeader([
-          ...MEDIA_NOTES[type],
+          ...mediaNotes(type, curated.note),
           ...(unpriced === undefined ? [] : [`No [cost]: catalog pricing keys ${unpriced.join(", ")} have no cost unit or condition to express them.`]),
           ...curated.note ?? [],
         ]),
@@ -472,6 +472,12 @@ const MEDIA_NOTES: Record<MediaType, string[]> = {
   ],
 };
 
+// A curated `Prices:` note replaces the default price sentence (e.g. a catalog discount).
+export function mediaNotes(type: MediaType, note: string[] | undefined) {
+  if (!note?.some((line) => line.startsWith("Prices:"))) return MEDIA_NOTES[type];
+  return MEDIA_NOTES[type].map((line) => line.replace(/ Prices: .*$/, ""));
+}
+
 const IMAGE_FORMATS: Record<string, string> = {
   jpeg: "image/jpeg",
   jpg: "image/jpeg",
@@ -489,7 +495,7 @@ const VIDEO_FORMATS: Record<string, string> = {
 const TEXT_FIELD = /^(prompt|instruction|structured_instruction|voice_script)$/;
 const IMAGE_FIELD = /^(image|images|image_input|image_uri|image_urls|input_image|input_images|person_image|garment_images|reference_images|prompt_images|image_style_references|start_image|end_image|first_frame_image|last_frame_image)$/;
 const VIDEO_FIELD = /^(video|video_uri|input_video|reference_video|reference_videos)$/;
-const AUDIO_FIELD = /^(audio|reference_audio|reference_audios)$/;
+const AUDIO_FIELD = /^(audio|audio_uri|reference_audio|reference_audios)$/;
 
 // Format names in the request schemas → MIME candidates. The lab's spelling wins when
 // it lists one of them (Ogg Opus is audio/ogg for some labs, audio/opus for others).
@@ -690,7 +696,7 @@ export function mediaCost(
     if (unit !== undefined) entry.unit = unit;
     entry.price = value;
   };
-  const resolution = requestValue(schemaInput, ["resolution", "quality"]);
+  const resolution = resolutionCondition(schemaInput, ["resolution", "quality"]);
 
   for (const [key, value] of Object.entries(pricing)) {
     const minuteFeature = /^input_audio_minutes_(\w+)$/.exec(key)?.[1];
@@ -720,11 +726,21 @@ export function mediaCost(
       megapixels[key] = value;
     } else if (key === "input_megapixel") {
       set(side("image", "input"), "megapixel", value, key);
+    } else if (type === "video" && key === "default" && pricing.default_audio !== undefined) {
+      // The base is what a request that leaves audio unset is billed: the sound price when the
+      // schema's sound field defaults to on, else the silent one.
+      const soundOn = soundDefaultOn(schemaInput);
+      set(side("video", "output"), "second", soundOn ? pricing.default_audio : value, soundOn ? "default_audio" : key);
+      videoOverrides.push(soundOn
+        ? { when: [{ generate_audio: { equals: false } }], price: value, key }
+        : { when: [{ generate_audio: { equals: true } }], price: pricing.default_audio, key: "default_audio" });
     } else if (type === "video" && key === "default") {
       set(side("video", "output"), "second", value, key);
+    } else if (type === "video" && key === "default_audio" && pricing.default !== undefined) {
+      continue;
     } else if (clip !== null) {
       const [, res, seconds, flag] = clip;
-      const when: CostWhenV2[] = [{ resolution: { equals: resolution(res!) } }];
+      const when: CostWhenV2[] = [{ resolution: resolution(res!) }];
       if (seconds !== undefined) when.push({ duration: { equals: Number(seconds) } });
       if (flag === "audio") when.push({ generate_audio: { equals: true } });
       // A silent price next to an audio one applies only when audio is turned off, so an
@@ -855,6 +871,11 @@ export function mediaCost(
   return { cost: cost as CostV2 };
 }
 
+function soundDefaultOn(schemaInput: unknown) {
+  const { sound, generate_audio } = schemaProperties(schemaInput) as Record<string, { default?: unknown } | undefined>;
+  return sound?.default === "on" || generate_audio?.default === true;
+}
+
 // The request's own spelling of a catalog pricing label (720p → "720P"), from the
 // first listed field whose enum has it; otherwise the label itself.
 function requestValue(schemaInput: unknown, fields: string[]) {
@@ -865,6 +886,35 @@ function requestValue(schemaInput: unknown, fields: string[]) {
       if (match !== undefined) return match;
     }
     return label;
+  };
+}
+
+// Short sides of the catalog's named resolution labels. "2k" is 1440p on the rows that use it
+// with WIDTHxHEIGHT sizes (lightricks/audio-to-video bills "2k" for 2560x1440 and 1440x2560:
+// https://developers.cloudflare.com/ai/models/lightricks/audio-to-video/).
+const LABEL_SHORT_SIDE: Record<string, number> = { "2k": 1440, "4k": 2160 };
+
+// The request condition for a catalog resolution label: the request's own spelling when an
+// enum has it, else every WIDTHxHEIGHT size in the enum with that short side (LTX takes
+// 1920x1080 and 1080x1920 for "1080p"), else the label itself.
+function resolutionCondition(schemaInput: unknown, fields: string[]) {
+  const properties = schemaProperties(schemaInput);
+  const spelled = requestValue(schemaInput, fields);
+  return (label: string): { equals: string } | { in: string[] } => {
+    const lower = label.toLowerCase();
+    if (fields.some((field) => enumValues(properties[field])?.some((value) => value.toLowerCase() === lower))) {
+      return { equals: spelled(label) };
+    }
+    const side = LABEL_SHORT_SIDE[lower] ?? Number(/^(\d+)p$/.exec(lower)?.[1] ?? Number.NaN);
+    for (const field of fields) {
+      const sizes = enumValues(properties[field])?.filter((value) => {
+        const size = /^(\d+)x(\d+)$/.exec(value);
+        return size !== null && Math.min(Number(size[1]), Number(size[2])) === side;
+      }) ?? [];
+      if (sizes.length === 1) return { equals: sizes[0]! };
+      if (sizes.length > 1) return { in: sizes };
+    }
+    return { equals: label };
   };
 }
 
