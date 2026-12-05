@@ -1,0 +1,29 @@
+# Sources (accessed 2026-12-04): https://amr-api.open-design.ai/api/v1/public/model-prices (list price) and
+# https://corouter.open-design.ai/zh/models/mimo-v2-6-flash/ (effort levels).
+# Flat rate, no long-context surcharge. reasoning_effort low/medium/high.
+# structured_output is left out: response_format json_schema with strict=true returns 400
+# upstream_error on 3/3 live attempts, while plain json_object returns 200. The schema has a
+# single boolean, so the strict-json_schema result decides it.
+schema = 2
+base_model = "xiaomi/mimo-v2.6-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"], default = { type = "effort", value = "high" } }
+cache = { implicit = true }
+stream_usage = true
+
+[limit]
+context = 1_048_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_details" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.14
+cache = { read = 0.0028 }
+
+[cost.text.output]
+price = 0.28

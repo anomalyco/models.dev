@@ -1,0 +1,19 @@
+# OpenDesign Go (provider id "corouter"): OpenAI-compatible relay at amr-link.open-design.ai.
+# Sources (accessed 2026-12-04):
+# - List prices (what this provider bills per 1M tokens): https://amr-api.open-design.ai/api/v1/public/model-prices
+# - Per-model limits, effort levels and tiers: https://corouter.open-design.ai/zh/models/
+# - Subscription plans (not modeled, no peak/valley on Go): https://go.open-design.ai/
+# - Live probe 2026-12-04 against https://amr-link.open-design.ai/v1:
+#   GET /v1/models 200 (14 IDs, this PR ships the 13 Coding Plan ones); chat 200 on all 13;
+#   POST /v1/responses 200 on all 13 (function tools with the flat Responses shape round-trip);
+#   POST /v1/messages 200 on all 13 (thinking/text blocks; function tools round-trip on claude-haiku);
+#   reasoning_effort accepted on every model, thinking.type ignored on every model (so no toggle).
+# APIs per model follow the host's own pages: "OpenAI Compatible (Chat / Responses)" for all but
+# claude-haiku-5.5, which is documented as "Anthropic Messages + OpenAI Compatible". The Messages
+# endpoint answers for the other 12 too, but it is undocumented there, so only haiku lists it.
+name = "OpenDesign Go"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["COROUTER_API_KEY"]
+api = "https://amr-link.open-design.ai/v1"
+doc = "https://go.open-design.ai/"

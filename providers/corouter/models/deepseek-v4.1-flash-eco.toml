@@ -1,0 +1,30 @@
+# Sources (accessed 2026-12-04): https://amr-api.open-design.ai/api/v1/public/model-prices (list price) and
+# https://corouter.open-design.ai/zh/models/deepseek-v4-1-flash-eco/ (effort levels).
+# Eco runs the same DeepSeek V4.1 Flash model at the same list price; it consumes Coding Plan
+# credits slowest because of its lower credit multiplier, not a lower token price.
+# Modalities: inherits the lab's text+image set; a live image request on this ID returned the color.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "max"], default = { type = "effort", value = "high" } }
+cache = { implicit = true }
+stream_usage = true
+structured_output = true
+
+[limit]
+context = 1_048_000
+output = 393_216
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_details" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.006 }
+
+[cost.text.output]
+price = 1.2

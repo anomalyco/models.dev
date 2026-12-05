@@ -1,0 +1,27 @@
+# Sources (accessed 2026-12-04): https://amr-api.open-design.ai/api/v1/public/model-prices (list price) and
+# https://corouter.open-design.ai/zh/models/mimo-v2-6-pro/ (effort levels).
+# Flat rate, no long-context surcharge. reasoning_effort low/medium/high.
+schema = 2
+base_model = "xiaomi/mimo-v2.6-pro"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"], default = { type = "effort", value = "high" } }
+cache = { implicit = true }
+stream_usage = true
+structured_output = true
+
+[limit]
+context = 1_048_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_details" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.435
+cache = { read = 0.0036 }
+
+[cost.text.output]
+price = 0.87
