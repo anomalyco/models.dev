@@ -797,6 +797,8 @@ export const ModelFamilyValues = [
   "nova-premier",
   "olmocr",
   "omnivoice",
+  "orion-plus",
+  "orion-pro",
   "orpheus",
   "p-image-edit",
   "paddleocr",
