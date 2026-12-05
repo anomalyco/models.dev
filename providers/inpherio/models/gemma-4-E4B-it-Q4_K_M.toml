@@ -1,0 +1,22 @@
+# Reasoning: off on Inpherio's hosts (Q4_K_M GGUF on llama.cpp without the thinking template); live probe 2026-12-05 with
+#   reasoning_effort none, low and high returned no reasoning_content and 0 reasoning tokens.
+# Model page: https://inpherio.co.uk/models/gemma-4-E4B-it-Q4_K_M ; live catalogue https://inpherio.co.uk/api/public/marketplace (accessed 2026-12-05).
+# Cost: the highest current host price, GBP 0.03 in / 0.06 out per 1M tokens, converted at GBP 1 = USD 1.2949 (2026-12-04).
+# Context: the window hosts run it with (usable_context in the catalogue).
+# max_completion_tokens is honoured (live probe 2026-12-05: capped at the requested 8 tokens, finish_reason "length").
+schema = 2
+base_model = "google/gemma-4-E4B-it"
+name = "Gemma 4 E4B (Q4_K_M)"
+
+[capabilities]
+reasoning = { supported = false }
+
+[limit]
+context = 16_384
+output = 16_384
+
+[cost.text.input]
+price = 0.0388
+
+[cost.text.output]
+price = 0.0777
