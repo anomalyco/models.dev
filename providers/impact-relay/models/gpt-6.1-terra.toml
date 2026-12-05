@@ -1,0 +1,32 @@
+# Price, context, output, reasoning levels: https://impact-relay.com/models and
+# authenticated GET https://api.impact-relay.com/v1/models (id gpt-6.1-terra, accessed 2026-12-03).
+# Modalities: text and image input only. Chat Completions refuses file and input_audio parts
+# (https://impact-relay.com/llms.mdx/docs/api/chat-completions), so the lab's PDF input is dropped.
+# Effort: reasoning_effort = low|medium|high|xhigh|max (the catalog's reasoning_efforts for this id;
+# reasoning.effort is read the same way).
+# Freeform: Chat Completions accepts only function and web_search tools (custom tools are
+# refused with a 400), so freeform is omitted.
+# Cache: automatic; cache_control is accepted and ignored ("prompts are cached automatically",
+# https://impact-relay.com/llms.mdx/docs/api/messages). Cache read/write prices from the catalog.
+schema = 2
+base_model = "openai/gpt-6.1-terra"
+base_model_omit = ["limit.input"]
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 872_000
+
+[cost.text.input]
+price = 0.05
+cache = { read = 0.0025, write = 0.0625 }
+
+[cost.text.output]
+price = 0.25

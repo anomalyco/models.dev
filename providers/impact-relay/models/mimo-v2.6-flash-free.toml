@@ -1,0 +1,27 @@
+# Price, context, output, reasoning levels: https://impact-relay.com/models and
+# authenticated GET https://api.impact-relay.com/v1/models (id mimo-v2.6-flash-free, accessed 2026-12-03).
+# Modalities: text and image input only. Chat Completions refuses file and input_audio parts
+# (https://impact-relay.com/llms.mdx/docs/api/chat-completions), so the lab's audio and video input is dropped.
+# Reasoning: the catalog lists reasoning for this id with an empty reasoning_efforts
+# ("empty for a model that takes none"), so no caller control is published.
+# Free tier: input and output are billed at $0 (marked "(free)" on the Models page).
+schema = 2
+base_model = "xiaomi/mimo-v2.6-flash"
+name = "MiMo V2.6 Flash (Free)"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 200_000
+output = 32_000
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

@@ -1,0 +1,27 @@
+# Price, context, output, reasoning levels: https://impact-relay.com/models and
+# authenticated GET https://api.impact-relay.com/v1/models (id nemotron-3.5-super-vl-free, accessed 2026-12-03).
+# Modalities: text and image input only. Chat Completions refuses file and input_audio parts
+# (https://impact-relay.com/llms.mdx/docs/api/chat-completions), so the lab's video input is dropped.
+# Reasoning: the catalog lists reasoning for this id with an empty reasoning_efforts
+# ("empty for a model that takes none"), so no caller control is published.
+# Free tier: input and output are billed at $0 (marked "(free)" on the Models page).
+schema = 2
+base_model = "nvidia/nemotron-3.5-super-vl-120b-a12b"
+name = "Nemotron 3.5 Super VL (Free)"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 1_000_000
+output = 131_072
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
