@@ -8,9 +8,11 @@
 # template on its previous Qwen, qwen3.8-27b (live 2026-08-30). Off uses enable_thinking, the switch engy's earlier
 # Qwen files use, because the template's "off" level isn't one of engy's reasoning_effort values.
 # No ENGY_API_KEY was available to probe this model live.
-# Limits: engy's context is max_input + max_output. The authed https://engy.ai/api/v1/models could not be read
-# (no key), so limit.input is left out and output keeps qwen3.8-27b's last authed max_output, 65,536
-# (as providers/engy/models/kimi-k3.1-pro.toml does).
+# Limits: the authed https://engy.ai/api/v1/models (2026-12-05) gives 917,504 input + 131,072 output, and engy's
+# refusals name the same caps; output is that max_output.
+# Live probe 2026-12-05 (engy key): engy accepts a request while prompt + max_tokens <= 1,048,576 and refuses it
+# above that. A 1,047,268-token prompt with max_tokens 1 passed, so the authed max_input (917,504) is not a separate
+# cap and limit.input stays out. max_tokens over the authed max_output is clamped, not refused.
 # Input MIME types: the lab's image list; engy's catalog reports image input without formats and no video.
 # Mid-conversation: engy serves this model on POST /v1/chat/completions; reasoning and tools are per-request fields with no per-turn effort or tool-change mechanism. https://engy.ai/pricing
 schema = 2
@@ -25,7 +27,7 @@ reasoning = { supported = true, toggle = true, default = { type = "effort", valu
 structured_output = true
 
 [limit]
-output = 65_536
+output = 131_072
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
