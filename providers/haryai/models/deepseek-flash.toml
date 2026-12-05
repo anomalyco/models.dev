@@ -1,0 +1,37 @@
+# `deepseek-flash` serves DeepSeek V4.1 Flash (deepseek/deepseek-v4.1-flash-1017).
+# Prices, context and image input: https://haryai.com/models.json (accessed 2026-11-29). One price at every hour, no peak multiplier.
+# Cache: cached input is billed at its own rate (price.cachedInput), with no write price and no markers to send.
+# APIs: https://haryai.com/docs/api.md lists Chat Completions, Responses and Messages for every chat model.
+# Reasoning, checked live on this host 2026-11-29 for both models (the upstream serving DeepSeek here is not DeepSeek's own API):
+# - Chat Completions: thinks by default (message.reasoning_content). Toggle: thinking.type = disabled gives 0 reasoning
+#   tokens. Effort: reasoning_effort is forwarded and validated upstream ("bogus" returns 400); none turns thinking off,
+#   and minimal|low|medium|high|max are accepted. Levels authored are DeepSeek's own (low|high|max).
+# - Responses: reasoning.effort = none gives no reasoning item and 0 reasoning tokens; other values are not validated.
+# - Messages: thinking.type = disabled returns no thinking block; output_config.effort is accepted but not validated.
+# Mid-conversation flags are not authored (not checked).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 393_216
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.135
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.54
