@@ -1,0 +1,16 @@
+# Model page: https://docs.ionos.com/cloud/ai/ai-model-hub/models/embedding-models/bge-m3 (accessed 2026-12-04):
+#   8,192-token input. API: POST https://openai.inference.de-txl.ionos.com/v1/embeddings.
+# Price: $0.02 per 1M input tokens; embedding outputs are not charged (https://cloud.ionos.com/prices, accessed 2026-12-04).
+# Verified live 2026-12-04: 1,024-dimension vectors via @ai-sdk/openai-compatible embed().
+schema = 2
+v2_only = true
+base_model = "baai/bge-m3"
+
+[api.embeddings]
+sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/providers/openai-compatible/embeddings" }
+
+[cost.text.input]
+price = 0.02
+
+[cost.text.output]
+price = 0
