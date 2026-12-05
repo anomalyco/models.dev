@@ -17,6 +17,7 @@
 # APIs: generateContent, the OpenAI-compatible Chat Completions endpoint (https://ai.google.dev/gemini-api/docs/openai) and Interactions (https://ai.google.dev/gemini-api/docs/interactions-overview); Chat Completions and Interactions confirmed live 2026-10-22.
 # tools.strict/choice: functionCallingConfig modes AUTO, ANY, NONE and VALIDATED (constrained decoding of function calls, which strict tools map to); ANY with one allowedFunctionNames entry forces that tool: https://ai.google.dev/api/caching#FunctionCallingConfig, https://ai.google.dev/gemini-api/docs/function-calling#function_calling_modes (Interactions tool_choice has the same modes). Chat Completions accepted tool_choice required/named and strict tools live on Gemini 3.8 Flash 2026-10-24.
 # recommended_api: Google recommends Interactions for all new projects (https://ai.google.dev/gemini-api/docs/interactions-overview); Interactions answered this model live 2026-11-18.
+# Batch: https://ai.google.dev/gemini-api/docs/pricing#gemini-3.1-pro-preview covers gemini-3.1-pro-preview and this ID, and its Batch tab halves input and output in both context tiers; cache reads ("Same as Standard"), cache storage and Grounding with Google Search keep their price (accessed 2026-12-02). The shared model page (https://ai.google.dev/gemini-api/docs/models/gemini-3.1-pro-preview) lists Batch API: Supported. models/gemini-3.1-pro-preview-customtools:batchGenerateContent accepted a one-request batch live 2026-12-02.
 schema = 2
 recommended_api = "interactions"
 name = "Gemini 3.1 Pro Preview Custom Tools"
@@ -39,6 +40,7 @@ top_p = true
 top_k = true
 cache = { implicit = true, explicit = true }
 service_tier = ["flex", "priority"]
+batch = true
 
 [limit]
 context = 1_048_576
@@ -79,3 +81,7 @@ factor = { text = 1.8 }
 [[cost.multipliers]]
 when = { service_tier = { equals = "flex" } }
 factor = { text = { input = { price = 0.5 }, output = { price = 0.5 } } }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = { price = 0.5 }, output = 0.5 } }

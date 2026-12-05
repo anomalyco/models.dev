@@ -8,6 +8,7 @@ base_model = "ibm/granite-4.2-8b"
 tools = { supported = true }
 reasoning = { supported = true, effort = ["none", "low", "high"] }
 structured_output = true
+cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { max_tokens_field = "max_tokens" }
@@ -17,6 +18,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 
 [cost.text.input]
 price = 0.06
+cache = { read = 0.015 }
 
 [cost.text.output]
 price = 0.15

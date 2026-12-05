@@ -2128,6 +2128,40 @@ test("prices DigitalOcean web search, cache TTLs and service tiers from the cata
   ]);
 });
 
+test("replaces an existing DigitalOcean long-context band below 200K instead of adding a second one", () => {
+  const model = buildDigitalOceanModel(digitalOceanModel({
+    id: "anthropic-claude-5.5-haiku",
+    name: "Anthropic Claude 5.5 Haiku",
+    pricing: {
+      input: 0.1,
+      output: 0.5,
+      cacheRead: 0.01,
+      extended: { context: 100_000, input: 0.5, output: 2.5, cacheRead: 0.05 },
+    },
+  }), {
+    name: "Anthropic Claude 5.5 Haiku",
+    release_date: "2026-10-08",
+    attachment: true,
+    reasoning: true,
+    temperature: false,
+    tool_call: true,
+    open_weights: false,
+    cost: {
+      input: 0.1,
+      output: 0.5,
+      cache_read: 0.01,
+      cache_write: 0.125,
+      tiers: [{ tier: { type: "context", size: 100_000 }, input: 0.5, output: 2.5, cache_read: 0.05, cache_write: 0.625 }],
+    },
+    limit: { context: 1_000_000, output: 128_000 },
+    modalities: { input: ["text", "image"], output: ["text"] },
+  });
+
+  expect((model as any).cost.tiers).toEqual([
+    { tier: { type: "context", size: 100_000 }, input: 0.5, output: 2.5, cache_read: 0.05, cache_write: 0.625 },
+  ]);
+});
+
 test("reads DigitalOcean long-context thresholds from untiered variant labels", () => {
   const [model] = parseDigitalOceanModels({
     models: [digitalOceanModel({ pricing: undefined })],
@@ -4465,6 +4499,19 @@ test("Chutes links Alibaba's hosted Max models to their lab files instead of wri
     expect(model).not.toHaveProperty("open_weights");
     expect(model).not.toHaveProperty("family");
   }
+});
+
+test("Chutes links an unmapped ID to the lab file whose weights are the chute's root repo", () => {
+  const ergo = buildChutesModel({ id: "Amazon-FMR/Ergo-TEE", root: "Amazon-FMR/Ergo", created: 0 }, undefined);
+  expect(ergo).toMatchObject({ base_model: "amazon/ergo-1.0" });
+  expect(ergo).not.toHaveProperty("release_date");
+
+  const glm = buildChutesModel({ id: "zai-org/GLM-5.3", root: "zai-org/GLM-5.3", created: 0 }, undefined);
+  expect(glm).toMatchObject({ base_model: "zhipuai/glm-5.3" });
+
+  // A quantized or fine-tuned repo no lab file lists stays a standalone model.
+  const unlisted = buildChutesModel({ id: "dealignai/GLM-5.3-Flash-UNCENSORED-TEE", root: "dealignai/GLM-5.3-Flash-UNCENSORED-FP8", created: 0 }, undefined);
+  expect(unlisted).not.toHaveProperty("base_model");
 });
 
 test("Chutes keeps a hand-authored base_model for a fine-tune whose ID resolves to no lab file", () => {
@@ -7932,6 +7979,9 @@ test("prices OpenRouter media models in each type's cost unit", () => {
   expect(cost("transcription", { prompt: "0.36", completion: "0" }, "microsoft/mai-transcribe-1.5")).toEqual({
     audio: { input: { unit: "second", price: 0.0001 } },
   });
+  expect(cost("transcription", { prompt: "0.1", completion: "0" }, "microsoft/mai-transcribe-2.5")).toEqual({
+    audio: { input: { unit: "second", price: 0.0000277778 } },
+  });
   expect(cost("transcription", { prompt: "0.0000025", completion: "0.00001" })).toEqual({
     text: { input: { price: 2.5 }, output: { price: 10 } },
     audio: { input: { price: 2.5 } },
@@ -7951,7 +8001,9 @@ test("prices OpenRouter media models in each type's cost unit", () => {
 test("syncs OpenRouter media models with no supported parameters and skips negative prices", () => {
   const context = { existing: () => undefined, authored: () => undefined, v2: () => undefined };
   const speech = openRouterMediaModel({ id: "examplelab/voice-1" });
-  const translated = openrouter.translateModel(speech, context);
+  // Without a lab file, only an existing file is updated.
+  expect(openrouter.translateModel(speech, context)).toBeUndefined();
+  const translated = openrouter.translateModel(speech, { ...context, v2: () => ({ schema: 2, v2_only: true, type: "speech" }) });
 
   expect(translated).toEqual({
     id: "examplelab/voice-1",
@@ -8961,8 +9013,16 @@ test("syncs EmpirioLabs pricing tiers and reasoning controls", () => {
         cache_read: 0.045,
       }],
     },
-    limit: { context: 1_000_000, output: 524_288 },
+    limit: { context: 1_000_000 },
   });
+  // The catalog's 524,288 output cap matches the MiniMax-M3 lab file, so it is inherited, not an override.
+  expect(buildEmpiriolabsModel(model, { base_model: "minimax/MiniMax-M3" })?.limit).not.toHaveProperty("output");
+
+  const capped = buildEmpiriolabsModel({
+    ...model,
+    supported_parameters: [{ name: "max_completion_tokens", max: 262_144 }],
+  }, { base_model: "minimax/MiniMax-M3" });
+  expect(capped?.limit).toEqual({ context: 1_000_000, output: 262_144 });
 });
 
 test("maps EmpirioLabs aliases to canonical model metadata", () => {
@@ -9772,6 +9832,11 @@ test("OpenRouter media models resolve to their lab files", () => {
   expect(resolveMediaBaseModel("cohere/embed-5-pro")).toBe("cohere/embed-v5.0-pro");
   expect(resolveMediaBaseModel("cohere/rerank-5-fast")).toBe("cohere/rerank-v5.0-fast");
   expect(resolveMediaBaseModel("cohere/rerank-5-pro")).toBe("cohere/rerank-v5.0-pro");
+  expect(resolveMediaBaseModel("cohere/embed-v4")).toBe("cohere/embed-v4.0");
+  // Lab files named after the lab's API ID match the OpenRouter slug without punctuation.
+  expect(resolveMediaBaseModel("black-forest-labs/flux-3-1-image")).toBe("black-forest-labs/flux-3.1-image");
+  expect(resolveMediaBaseModel("recraft/recraft-v2")).toBe("recraft/recraft-v2");
+  expect(resolveMediaBaseModel("microsoft/mai-transcribe-2.5")).toBe("microsoft/mai-transcribe-2.5");
 });
 
 test("Tinfoil's auto effort is left out of the published levels", () => {

@@ -6,10 +6,10 @@ description = "StepFun flash model for efficient multimodal reasoning, coding, a
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = true
-tools = { supported = true }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 
 [limit]
-output = 64_000
+context = 1_048_576
 
 [api.chat-completions]
 capabilities = { system_updates = true }

@@ -52,6 +52,3 @@ price = 40
 [[cost.text.output.overrides]]
 when = { context = { gt = 272_000 } }
 price = 60
-
-[cost.web_search]
-price = 10

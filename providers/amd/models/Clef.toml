@@ -3,11 +3,9 @@
 # Decision model: POST /v1/systemone with a state and typed questions (choice, noul or score).
 # Tags: Decision, Vision input.
 # Images: AMD documents no placement; a top-level `images` list next to `state`, as on vLLM's and vLLM-SR's /v1/systemone (https://docs.vllm.ai/en/latest/models/structured_decisions_models/, https://huggingface.co/Cloudflare/clef).
-# Deprecated: AMD Token Factory is being replaced by AMD Token Lab (providers/amd-tokenlab).
 schema = 2
 v2_only = true
 base_model = "cloudflare/clef"
-status = "deprecated"
 
 [capabilities]
 structured_output = true

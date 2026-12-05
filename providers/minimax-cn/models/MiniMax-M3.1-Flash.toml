@@ -29,9 +29,6 @@ reasoning = { supported = true, default = { type = "effort", value = "max" }, ef
 structured_output = false
 cache = { implicit = { min_tokens = 512 } }
 
-[limit]
-output = 524_288
-
 [api.messages]
 capabilities = { system_updates = true }
 

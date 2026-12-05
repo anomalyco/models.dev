@@ -2,14 +2,11 @@ schema = 2
 base_model = "amazon/ergo-1.0"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
-
-[limit]
-context = 1_000_000
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
 
 [cost.text.input]
-price = 1
-cache = { read = 0.03, write = 1.25 }
+price = 0.9
+cache = { read = 0.027, write = 1.25 }
 
 [cost.text.output]
-price = 3
+price = 2.7

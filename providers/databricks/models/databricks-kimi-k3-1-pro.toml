@@ -6,7 +6,7 @@
 # Pricing (accessed 2026-11-24): DBU rates from https://www.databricks.com/product/pricing/foundation-model-serving x USD 0.070/DBU (`foundation_model_apis` in https://www.databricks.com/en-pricing-assets/data/pricing/cards.json, AWS US East (N. Virginia); other regions are USD 0.070-0.112/DBU, not modeled).
 # Standard DBU per 1M input/output/cache-read tokens: 28.571/142.857/2.857.
 # The pricing page marks this model with a 10% DBU uplift when regional processing (data residency) is enabled: the 1.1x multiplier when region is not global.
-# Priority: neither the pricing page nor the priority-mode page lists this endpoint.
+# Priority: the pricing page lists priority rates (50/250/5 DBU, 1.75x; accessed 2026-12-02), but the priority-mode page (https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/priority-mode) doesn't list this endpoint, so service_tier is not recorded.
 # Provisioned throughput (per DBU-hour) is not modeled.
 # Cache: `cache_control` is Claude-only and no other cache control is documented; the pricing page lists cache-read rates, so caching is implicit.
 # Limits: maximum output 1,048,576 tokens (https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/limits), matching the lab.

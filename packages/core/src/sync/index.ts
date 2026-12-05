@@ -929,6 +929,8 @@ export function preserveBaseModel(model: SyncedModel, existing: ExistingModel | 
 // unless the provider sets one.
 export function preserveType(model: SyncedModel, existing: ExistingModel | undefined): SyncedModel {
   if (model.type !== undefined || existing?.type === undefined) return model;
+  // A file that gains a base_model takes the lab's type.
+  if ("base_model" in model && model.base_model !== undefined && existing.base_model === undefined) return model;
   return { ...model, type: existing.type } as SyncedModel;
 }
 

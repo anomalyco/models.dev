@@ -1,0 +1,26 @@
+schema = 2
+name = "Kimi K2 0905"
+description = "Kimi K2 0905. Kimi-k2 is a Mixture-of-Experts (MoE) foundation model with exceptional coding and agent capabilities, featuring 1 trillion total parameters and 32 billion activated parameters. In benchmark evaluations covering general knowledge reasoning, programming, mathematics, and agent-related tasks, the K2 model outperforms other leading open-source models. Quantized at FP8."
+family = "kimi"
+open_weights = true
+release_date = "2025-09-25"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = false }
+structured_output = true
+
+[limit]
+context = 262_144
+input = 262_144
+output = 98_304
+
+[cost.text.input]
+price = 0.6
+
+[cost.text.output]
+price = 2.5

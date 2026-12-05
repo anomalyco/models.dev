@@ -1,0 +1,26 @@
+# Source: https://llm.chutes.ai/v1/models (zai-org/GLM-5.2-W4AFP8-TEE, root PhalaCloud/GLM-5.2-W4AFP8, int4, accessed 2026-12-04):
+#   context 1,048,576, max output 65,535, text in/out, tools, structured outputs and reasoning; $1.05 / $3.35 per MTok, $0.105 cache read.
+# Chutes listed this chute as zai-org/GLM-5.2-TEE-H200 a day earlier (same price); that ID is gone from the catalog and from
+#   https://api.chutes.ai/chutes/?name=GLM-5.2, which lists this chute (7f568e6c-8008-5eee-8df2-a02081081e9f, created 2026-12-03).
+# Toggle: chat_template_kwargs.thinking = true|false and reasoning_content, copied from zai-org/GLM-5.2-TEE on this host (same GLM-5.2 chat template).
+schema = 2
+base_model = "zhipuai/glm-5.2"
+name = "GLM 5.2 W4AFP8 TEE"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+
+[limit]
+context = 1_048_576
+output = 65_535
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.05
+cache = { read = 0.105 }
+
+[cost.text.output]
+price = 3.35

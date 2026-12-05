@@ -1,0 +1,39 @@
+# Image types follow Baseten, which serves GLM-5.4 behind this gateway (the catalog description says "GLM-5.4 on
+#   Baseten"): PNG, JPEG, GIF, WebP and BMP were read live (providers/baseten/models/zai-org/GLM-5.4.toml,
+#   https://docs.baseten.co/inference/model-apis/vision). Video is left out: Vercel's catalog lists only text and image.
+# Capabilities the catalog doesn't state (capabilities.structured_output, api.chat-completions.capabilities.system_updates) come from zai/glm-5.3, this host's previous model in the family.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+name = "GLM 5.4"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/gif", "image/webp", "image/bmp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+cache = { implicit = true }
+structured_output = true
+
+[limit]
+context = 1_048_576
+output = 262_144
+
+[api.chat-completions]
+capabilities = { system_updates = true }
+
+[api.responses]
+base_url = "https://ai-gateway.vercel.sh/v1"
+sdk = { aisdk = "@ai-sdk/open-responses", opencodeai = "@opencode/ai/providers/vercel-ai-gateway/responses" }
+
+[api.messages]
+base_url = "https://ai-gateway.vercel.sh/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/vercel-ai-gateway/messages" }
+
+[cost.text.input]
+price = 1.4
+cache = { read = 0.18 }
+
+[cost.text.output]
+price = 4.4
