@@ -2,8 +2,8 @@
 # from 2026-12-04 ("Reasoning, vision understanding, text generation"): https://platform.qianwenai.com/docs/token-plan/token-plan-product-updates.md
 # Subscription plan: no per-token USD price (Credits billing).
 # Always-on thinking; effort via reasoning_effort = low|high|max (default max), the same control surface as
-# Model Studio glm-5.4 (providers/alibaba/models/glm-5.4.toml, live on dashscope-intl 2026-12-05: enable_thinking=false
-# rejected, effort outside low|high|max rejected). No toggle. Interleaved reasoning on reasoning_content.
+# pay-as-you-go glm-5.4 (live on dashscope-intl.aliyuncs.com 2026-12-05: enable_thinking=false rejected, effort outside
+# low|high|max rejected) and this plan's glm-5.3.toml. No toggle. Interleaved reasoning on reasoning_content.
 # Input: text and image (https://docs.qwencloud.com/models/glm-5-4.md lists text and image in; the lab file also lists
 # video and PDF). Context 1,048,576 on Model Studio vs the lab's 1,000,000 (same page).
 # https://platform.qianwenai.com/docs/token-plan/personal/token-plan-personal-overview.md
