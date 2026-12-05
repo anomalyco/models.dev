@@ -24,6 +24,30 @@ test("Bedrock reads token kind, TTL, long context, route and tier from a usage t
   expect(parseUsageType("USE1-ProvisionedThroughput")).toBeUndefined();
 });
 
+test("Bedrock reads GPT-5.5's cached_input_tokens usage types as cache reads", () => {
+  expect(parseUsageType("USE1-MP:USE1_cached_input_tokens_standard-Units")).toEqual({
+    kind: "cache_read", longContext: false, global: false, tier: "standard",
+  });
+  expect(parseUsageType("USE1-MP:USE1_cached_input_tokens_long_ctx_standard-Units")).toMatchObject({ kind: "cache_read", longContext: true });
+  const gpt55 = {
+    products: Object.fromEntries([
+      ["A", "input_tokens_standard"], ["B", "cached_input_tokens_standard"], ["C", "output_tokens_standard"],
+      ["D", "input_tokens_long_ctx_standard"], ["E", "cached_input_tokens_long_ctx_standard"], ["F", "output_tokens_long_ctx_standard"],
+    ].map(([sku, usage]) => [sku, { sku, attributes: { model: "OpenAI GPT-5.5", usagetype: `USE1-MP:USE1_${usage}-Units` } }])),
+    terms: { OnDemand: Object.fromEntries(Object.entries({ A: 5.5, B: 0.55, C: 33, D: 11, E: 1.1, F: 49.5 })
+      .map(([sku, usd]) => [sku, { t: { priceDimensions: { d: { unit: "1M tokens", pricePerUnit: { USD: String(usd) } } } } }])) },
+  };
+  const [model] = matchModels(offerPrices(gpt55), [{ id: "openai.gpt-5.5", name: normalize("GPT-5.5") }]);
+  const authored = {
+    base_model: "openai/gpt-5.5",
+    cost: { input: 1, output: 1, cache_read: 1, tiers: [{ tier: { type: "context", size: 272_000 }, input: 1, output: 1, cache_read: 1 }] },
+  } as unknown as ExistingModel;
+  expect((buildBedrockModel(model!, authored) as unknown as ExistingModel).cost).toEqual({
+    input: 5.5, output: 33, cache_read: 0.55,
+    tiers: [{ tier: { type: "context", size: 272_000 }, input: 11, output: 49.5, cache_read: 1.1 }],
+  });
+});
+
 const offer = {
   products: Object.fromEntries([
     ["A", "input_tokens_standard"], ["B", "input_tokens_global_standard"], ["C", "output_tokens_standard"],

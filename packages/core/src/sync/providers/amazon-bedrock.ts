@@ -49,8 +49,9 @@ export interface BedrockModel {
   prices: BedrockPrice[];
 }
 
-// Marketplace models: `USE1-MP:USE1_cache_write_tokens_1h_long_ctx_global_standard-Units`.
-const MARKETPLACE = /_(input|output|cache_read|cache_write)_tokens(?:_(\d+[mh]))?(_long_ctx)?(_global)?_([a-z]+)-Units$/;
+// Marketplace models: `USE1-MP:USE1_cache_write_tokens_1h_long_ctx_global_standard-Units`. Some (GPT-5.5) name cache
+// reads `cached_input_tokens`, which would otherwise read as `input` and make the input price ambiguous.
+const MARKETPLACE = /_(input|output|cache_read|cache_write|cached_input)_tokens(?:_(\d+[mh]))?(_long_ctx)?(_global)?_([a-z]+)-Units$/;
 // Amazon-sold models: `USE1-<name>[-mantle]-<kind>-tokens[-<modifier>...]`, where name is a display slug
 // (`Llama3-3-70B`) or a model ID (`deepseek.v3.2`), and modifiers come in any order.
 const FIRST_PARTY = /^[A-Z0-9]+-(.+?)-(mantle-)?(input|output|cache-read|cache-write)(?:-input)?-tokens?(?:-count)?((?:-[a-z0-9]+)*)$/;
@@ -77,7 +78,7 @@ export function parseUsageType(usageType: string): Omit<BedrockPrice, "usd"> | u
   const marketplace = MARKETPLACE.exec(usageType);
   if (marketplace !== null) {
     return {
-      kind: marketplace[1] as BedrockPrice["kind"],
+      kind: marketplace[1] === "cached_input" ? "cache_read" : marketplace[1] as BedrockPrice["kind"],
       ...(marketplace[2] === undefined ? {} : { ttl: marketplace[2] }),
       longContext: marketplace[3] !== undefined,
       global: marketplace[4] !== undefined,
