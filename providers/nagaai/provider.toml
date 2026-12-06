@@ -1,6 +1,7 @@
-# Sources (2026-11-23). Docs: https://docs.naga.ac
+# Sources. Docs: https://docs.naga.ac
 # - Model IDs, prices (USD per token), context windows, endpoints, accepted parameters and input modalities:
-#   GET https://api.naga.ac/v1/models (no key needed). Format: https://docs.naga.ac/get-started/models
+#   GET https://api.naga.ac/v1/models (no key needed; format: https://docs.naga.ac/get-started/models). Prices and context
+#   windows are synced from it by packages/core/src/sync/providers/nagaai.ts (`bun models:sync nagaai`).
 # - Every chat model is served on Responses, Chat Completions and Messages at the same base URL. Responses is
 #   listed first in each model file, so the provider default is the Responses SDK (as in providers/perplexity-agent),
 #   and [api.chat-completions] names the OpenAI-compatible SDK.

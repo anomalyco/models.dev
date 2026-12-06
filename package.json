@@ -37,6 +37,7 @@
     "mistral:sync": "bun ./packages/core/script/sync-models.ts mistral",
     "merge-gateway:sync": "bun ./packages/core/script/sync-models.ts merge-gateway",
     "nano-gpt:sync": "bun ./packages/core/script/sync-models.ts nano-gpt",
+    "nagaai:sync": "bun ./packages/core/script/sync-models.ts nagaai",
     "nearai:sync": "bun ./packages/core/script/sync-models.ts nearai",
     "venice:sync": "bun ./packages/core/script/sync-models.ts venice",
     "thinkingmachines:sync": "bun ./packages/core/script/sync-models.ts thinkingmachines",
