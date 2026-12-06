@@ -1,0 +1,21 @@
+# Source: https://qorebit.ai/pricing and https://qorebit.ai/models (USD-credit billing funded in NGN at 1,400 NGN = $1 USD as of 2026-11-30; Anthropic list 5/25 x 1.25 Qorebit agentic frontier markup).
+# Toggle: thinking.type = enabled|disabled (supported via Qorebit's Anthropic Messages /v1/messages endpoint and passed through on /v1/chat/completions)
+# Effort: output_config.effort = low|medium|high (Anthropic Messages /v1/messages; reasoning_effort on /v1/chat/completions)
+# Budget: thinking.budget_tokens (min 1024)
+schema = 2
+base_model = "anthropic/claude-opus-4-5"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high"], budget = { min = 1_024 } }
+structured_output = true
+
+[api.chat-completions]
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 6.25
+
+[cost.text.output]
+price = 31.25
