@@ -1,0 +1,10 @@
+# OpenAI-compatible Chat Completions API (accessed 2026-12-03):
+# POST https://api.waveformer.ai/v1/chat/completions
+# Models catalog: https://api.waveformer.ai/v1/openrouter/models
+# Docs & pricing: https://waveformer.ai/docs, https://waveformer.ai/pricing
+name = "Waveformer"
+env = ["WAVEFORMER_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.waveformer.ai/v1"
+doc = "https://waveformer.ai/docs"
