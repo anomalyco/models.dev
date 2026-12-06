@@ -1,0 +1,18 @@
+# effort_updates = false: NanoGPT documents per-turn effort updates (configuration_update) only for GPT-6 Astra and Claude Fable 5.1 (https://docs.nano-gpt.com/api-reference/miscellaneous/inline-reasoning-effort)
+# Modalities (image: NanoGPT Chat Completions accepts png, jpeg, webp): https://docs.nano-gpt.com/api-reference/endpoint/chat-completion#image-input
+# Modalities (audio, video: Model Studio's Qwen-Omni formats, registered MIME types; NanoGPT lists none): https://www.alibabacloud.com/help/en/model-studio/qwen-omni
+schema = 2
+base_model = "alibaba/qwen3.5-omni-plus"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "audio/amr", "audio/wav", "audio/3gpp", "audio/aac", "audio/mpeg", "video/mp4", "video/x-msvideo", "video/x-matroska", "video/quicktime", "video/x-flv", "video/x-ms-wmv"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+structured_output = false
+
+[limit]
+context = 983_616
+input = 983_616

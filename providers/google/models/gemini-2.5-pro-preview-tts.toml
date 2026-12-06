@@ -1,0 +1,45 @@
+# Status: deprecated, shutdown 2026-12-18 (replacement gemini-3.8-flash-tts or gemini-3.8-flash-lite-tts): https://ai.google.dev/gemini-api/docs/deprecations
+# v2 capabilities and prices:
+# - https://ai.google.dev/gemini-api/docs/models/gemini-2.5-pro-preview-tts
+# - https://ai.google.dev/gemini-api/docs/speech-generation (audio/l16 default output)
+# - https://generativelanguage.googleapis.com/v1beta/models (topP/topK per model)
+# Batch: https://ai.google.dev/gemini-api/docs/pricing#gemini-2.5-pro-preview-tts (Batch tab), https://ai.google.dev/gemini-api/docs/models/gemini-2.5-pro-preview-tts (Batch API: Supported), accessed 2026-12-01: text input and audio output (priced in cost.text.output) are halved.
+schema = 2
+type = "speech"
+name = "Gemini 2.5 Pro Preview TTS"
+description = "Speech generation model for controllable voice, narration, and audio delivery"
+family = "gemini-tts-pro"
+open_weights = false
+knowledge = "2025-01"
+release_date = "2025-05-01"
+status = "deprecated"
+
+[modalities]
+input = ["text"]
+output = ["audio/l16"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+cache = false
+batch = true
+
+[limit]
+context = 8_192
+output = 16_384
+
+[api.speech]
+sdk = { opencodeai = "@opencode/ai/protocols/google-speech" }
+
+[cost.text.input]
+price = 1
+
+[cost.text.output]
+price = 20
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

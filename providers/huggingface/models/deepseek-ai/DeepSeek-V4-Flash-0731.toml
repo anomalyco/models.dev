@@ -1,0 +1,30 @@
+# Effort: reasoning_effort = none|low|high|max; none disables thinking, as DeepSeek's API accepts (providers/deepseek/models/deepseek-v4-pro.toml), so no toggle.
+#   Source: the router catalog's model-level `reasoning` field (https://router.huggingface.co/v1/models, accessed 2026-12-04).
+#   HF chat routing is powered by OpenRouter (https://huggingface.co/docs/inference-providers/en/index,
+#   https://huggingface.co/docs/inference-providers/en/routing).
+# max_tokens_field: the router's Chat Completion API documents max_tokens and not max_completion_tokens (https://huggingface.co/docs/inference-providers/tasks/chat-completion, accessed 2026-10-24)
+# Price and context: synced from https://router.huggingface.co/v1/models (cheapest live provider's price, largest live context).
+schema = 2
+base_model = "deepseek/deepseek-v4-flash-0731"
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.06
+cache = { read = 0.015 }
+
+[cost.text.output]
+price = 0.18

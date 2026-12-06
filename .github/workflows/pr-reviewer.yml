@@ -1,0 +1,310 @@
+name: PR Reviewer
+
+# Runs from the default branch when PR Review Request completes, or by hand for one pull request. PR Review Request comes
+# from the pull request, so nothing from it is trusted: verify finds the open pull request whose head is the run's head
+# SHA (set by GitHub) and decides whether to review it, review runs the reviewer on the default branch with the context
+# fetched from the API, and label keeps "reviewer: ready" in line with the commit status. Pull request code is never
+# checked out or run.
+#
+# The pr-reviewer commit status is the commit-bound result. Its description starts with "PR #<number>:" and it is
+# pending while a review runs, success when the reviewer found nothing actionable, failure when it found something and
+# error when the review run failed or was cancelled. A push the reviewer never sees (for example one that deletes PR
+# Review Request) has no status, so anything that acts on a review, such as auto-merge, must read this status. The label
+# is a convenience: the label job below and PR Reviewer Labels (scheduled) remove it once the status no longer backs it.
+on:
+  workflow_run: # zizmor: ignore[dangerous-triggers] the run is only used to find the pull request, see above
+    workflows: [PR Review Request]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Pull request number to review again (same checks as an automatic review)
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  verify:
+    if: |
+      github.repository == 'anomalyco/models.dev' &&
+      (
+        (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev') ||
+        github.event.workflow_run.event == 'pull_request'
+      )
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+      contents: read
+      statuses: read
+    outputs:
+      number: ${{ steps.verify.outputs.number }}
+      sha: ${{ steps.verify.outputs.sha }}
+      review: ${{ steps.verify.outputs.review }}
+
+    steps:
+      - name: Find pull request
+        id: verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DISPATCH_PR: ${{ inputs.pr }}
+          RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+          RUN_HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+          RUN_HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          set -euo pipefail
+          prs="$RUNNER_TEMP/pull-requests.json"
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            if ! [[ "$DISPATCH_PR" =~ ^[1-9][0-9]{0,9}$ ]]; then
+              echo "::error::The pr input is not a positive integer."
+              exit 1
+            fi
+            gh api "repos/$GITHUB_REPOSITORY/pulls/$DISPATCH_PR" | jq -s '[.[] | select(.state == "open" and .base.ref == "dev")]' > "$prs"
+            RUN_HEAD_SHA="$(jq -r '.[0].head.sha // ""' "$prs")"
+            RUN_CONCLUSION=success
+          else
+            gh api -X GET "repos/$GITHUB_REPOSITORY/pulls" -f state=open -f base=dev -f head="$RUN_HEAD_OWNER:$RUN_HEAD_BRANCH" |
+              jq --arg repo "$RUN_HEAD_REPO" '[.[] | select(.head.repo.full_name == $repo)]' > "$prs"
+          fi
+
+          if ! jq -e 'length == 1' "$prs" > /dev/null; then
+            echo "::notice::No single open pull request into dev for this run."
+            exit 0
+          fi
+          number="$(jq -r '.[0].number | tostring' "$prs")"
+          if ! [[ "$number" =~ ^[1-9][0-9]{0,9}$ && "$RUN_HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Invalid pull request number or head SHA."
+            exit 1
+          fi
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+
+          if [[ "$RUN_CONCLUSION" != "success" ]]; then
+            echo "::notice::Not reviewing #$number: PR Review Request ended with $RUN_CONCLUSION."
+            exit 0
+          fi
+          if ! jq -e --arg sha "$RUN_HEAD_SHA" '.[0].head.sha == $sha' "$prs" > /dev/null; then
+            echo "::notice::Not reviewing #$number: its head moved past this run; the newer push gets its own review."
+            exit 0
+          fi
+          if ! jq -e '(.[0].draft | not) and (.[0].head.ref | startswith("automation/sync-models-") | not)' "$prs" > /dev/null; then
+            echo "::notice::Not reviewing #$number: it is a draft or a sync branch."
+            exit 0
+          fi
+
+          # The status lives on the commit, so the commit must be the head of this pull request only. Pull requests
+          # that merely contain the commit (stacked branches) don't count.
+          if ! gh api --paginate "repos/$GITHUB_REPOSITORY/commits/$RUN_HEAD_SHA/pulls?per_page=100" |
+            jq -se --arg sha "$RUN_HEAD_SHA" --argjson number "$number" '
+              [add[] | select(.state == "open" and .base.ref == "dev" and .head.sha == $sha) | .number] == [$number]
+            ' > /dev/null; then
+            echo "::notice::Not reviewing #$number: $RUN_HEAD_SHA is not the head of exactly one open pull request into dev."
+            exit 0
+          fi
+
+          # One review per pull request and commit. A latest error, or a pending older than 30 minutes, can be retried.
+          read -r state age < <(gh api --paginate "repos/$GITHUB_REPOSITORY/commits/$RUN_HEAD_SHA/statuses?per_page=100" |
+            jq -rs --arg prefix "PR #$number:" '
+              [add[] | select(.context == "pr-reviewer" and ((.description // "") | startswith($prefix)))]
+              | first // {} | "\(.state // "none") \(if .created_at then (now - (.created_at | fromdateiso8601) | floor) else 0 end)"
+            ')
+          if [[ "$state" == success || "$state" == failure ]] || [[ "$state" == pending && "$age" -lt 1800 ]]; then
+            echo "::notice::Not reviewing #$number: $RUN_HEAD_SHA already has a $state review."
+            exit 0
+          fi
+
+          echo "sha=$RUN_HEAD_SHA" >> "$GITHUB_OUTPUT"
+          echo "review=true" >> "$GITHUB_OUTPUT"
+
+  review:
+    needs: verify
+    if: needs.verify.outputs.review == 'true'
+    runs-on: ubuntu-latest
+    environment: release
+    concurrency:
+      group: pr-reviewer-${{ needs.verify.outputs.number }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+      statuses: write
+      id-token: write
+    env:
+      PR_NUMBER: ${{ needs.verify.outputs.number }}
+      RUN_HEAD_SHA: ${{ needs.verify.outputs.sha }}
+      READY_LABEL: "reviewer: ready"
+
+    steps:
+      - name: Start review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$PR_NUMBER" =~ ^[1-9][0-9]{0,9}$ && "$RUN_HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Invalid pull request number or head SHA."
+            exit 1
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$RUN_HEAD_SHA" -f state=pending -f context=pr-reviewer \
+            -f description="PR #$PR_NUMBER: review in progress" -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null
+          gh label create "$READY_LABEL" --repo "$GITHUB_REPOSITORY" --color "0E8A16" --description "Automated review found no actionable items" --force
+          labels="$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json labels --jq '.labels[].name')"
+          if grep -Fxq "$READY_LABEL" <<< "$labels"; then
+            gh pr edit "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --remove-label "$READY_LABEL"
+          fi
+
+      - name: Checkout trusted default branch
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          role-to-assume: arn:aws:iam::604439173067:role/github/models.dev-release
+          role-session-name: models.dev-pr-reviewer-${{ github.run_id }}
+          aws-region: us-east-1
+
+      - name: Fetch secrets
+        uses: aws-actions/aws-secretsmanager-get-secrets@2297f9a879480a9e3af9b293ed15c70caf8e1c88 # v3.0.2
+        with:
+          secret-ids: |
+            OPENCODE_API_KEY,models.dev/release/OPENCODE_API_KEY
+          parse-json-secrets: false
+
+      - name: Install opencode
+        run: curl -fsSL https://opencode.ai/install | bash -s -- --version 1.19.4
+
+      - name: Prepare pull request context
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir .pr-review
+
+          pr="$RUNNER_TEMP/pull-request.json"
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" > "$pr"
+          jq '{
+            number: .number,
+            title: .title,
+            body: .body,
+            author: .user.login,
+            base: .base.ref,
+            head: .head.ref
+          }' "$pr" > .pr-review/pull-request.json
+
+          gh pr diff "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --patch --color never > .pr-review/diff.patch
+
+          # The diff is fetched separately, so make sure the head didn't move around it.
+          for sha in "$(jq -r '.head.sha' "$pr")" "$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '.head.sha')"; do
+            if [[ "$sha" != "$RUN_HEAD_SHA" ]]; then
+              echo "::error::Pull request #$PR_NUMBER head moved during the review; the newer push gets its own review."
+              exit 1
+            fi
+          done
+
+      - name: Run pull request reviewer
+        env:
+          OPENCODE_API_KEY: ${{ env.OPENCODE_API_KEY }}
+          OPENCODE_PERMISSION: '{"*":"deny","read":"allow","glob":"allow","grep":"allow","mark-pr-ready":"allow","external_directory":"deny"}'
+        run: |
+          set -euo pipefail
+          EVENTS_FILE="$RUNNER_TEMP/pr-reviewer-events.jsonl"
+          RESPONSE_FILE="$RUNNER_TEMP/pr-reviewer-response.md"
+          export PR_REVIEW_READY_FILE="$RUNNER_TEMP/pr-reviewer-ready"
+          rm -f "$PR_REVIEW_READY_FILE"
+
+          opencode run --agent pr-reviewer -m opencode/glm-5.3 --variant max --format json <<'EOF' | tee "$EVENTS_FILE"
+          Review this pull request using the trusted reviewer instructions. Start with `.pr-review/pull-request.json`, `.pr-review/diff.patch`, `AGENTS.md`, and the contributing guidance in `README.md`. Read `sync.md`, the reasoning-options audit guide, schema code, and nearby default-branch files when relevant to the changed files. Use only the read, glob, grep, and mark-pr-ready tools. Return only the final review comment in the agent's required output format. Never include progress narration or passed-check summaries.
+          EOF
+
+          if ! jq -ers 'map(select(.type == "text") | .part.text) | last | select(length > 0)' "$EVENTS_FILE" > "$RESPONSE_FILE"; then
+            echo "Pull request reviewer did not produce a final response." >&2
+            exit 1
+          fi
+
+      - name: Post review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          RESPONSE_FILE="$RUNNER_TEMP/pr-reviewer-response.md"
+          COMMENT_FILE="$RUNNER_TEMP/pr-reviewer-comment.md"
+          ready=false
+          if [[ -f "$RUNNER_TEMP/pr-reviewer-ready" ]]; then ready=true; fi
+
+          head="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '.head.sha')"
+          {
+            if [[ "$head" != "$RUN_HEAD_SHA" ]]; then
+              printf '> [!NOTE]\n> Stale: this reviews %s, but the pull request head is now %s.\n\n' "$RUN_HEAD_SHA" "$head"
+            fi
+            # Drop anything in the response that looks like our marker; the real one is the last line.
+            grep -v '<!-- pr-reviewer' "$RESPONSE_FILE" || true
+            printf '\n<!-- pr-reviewer sha=%s ready=%s -->\n' "$RUN_HEAD_SHA" "$ready"
+          } > "$COMMENT_FILE"
+
+          comment_url="$(gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file "$COMMENT_FILE")"
+          if [[ "$ready" == true && "$head" == "$RUN_HEAD_SHA" ]]; then
+            gh pr edit "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --add-label "$READY_LABEL"
+          fi
+
+          if [[ "$ready" == true ]]; then
+            state=success description="PR #$PR_NUMBER: no actionable items"
+          else
+            state=failure description="PR #$PR_NUMBER: review found actionable items"
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$RUN_HEAD_SHA" -f state="$state" -f context=pr-reviewer \
+            -f description="$description" -f target_url="$comment_url" > /dev/null
+
+      - name: Mark review errored
+        if: failure() || cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [[ "$PR_NUMBER" =~ ^[1-9][0-9]{0,9}$ && "$RUN_HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            gh api "repos/$GITHUB_REPOSITORY/statuses/$RUN_HEAD_SHA" -f state=error -f context=pr-reviewer \
+              -f description="PR #$PR_NUMBER: review did not finish" -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null
+          fi
+
+  # Runs after every run that found the pull request, even when verify skipped the review or the review failed: the
+  # label stays only while the current head's latest pr-reviewer status is a success for this pull request.
+  label:
+    needs: [verify, review]
+    if: always() && needs.verify.outputs.number != ''
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pr-reviewer-label-${{ needs.verify.outputs.number }}
+      cancel-in-progress: false
+    permissions:
+      issues: write
+      pull-requests: write
+      statuses: read
+    steps:
+      - name: Sync ready label
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ needs.verify.outputs.number }}
+          READY_LABEL: "reviewer: ready"
+        run: |
+          set -euo pipefail
+          if ! [[ "$PR_NUMBER" =~ ^[1-9][0-9]{0,9}$ ]]; then
+            echo "::error::Pull request number is not a positive integer."
+            exit 1
+          fi
+          pr="$RUNNER_TEMP/pull-request.json"
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" > "$pr"
+          head="$(jq -r '.head.sha' "$pr")"
+          clean="$(gh api "repos/$GITHUB_REPOSITORY/commits/$head/status" |
+            jq --arg prefix "PR #$PR_NUMBER:" '
+              [.statuses[] | select(.context == "pr-reviewer")] | first // {}
+              | .state == "success" and ((.description // "") | startswith($prefix))
+            ')"
+          labeled="$(jq --arg label "$READY_LABEL" 'any(.labels[]; .name == $label)' "$pr")"
+
+          if [[ "$clean" == true && "$labeled" == false ]]; then
+            gh pr edit "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --add-label "$READY_LABEL"
+          elif [[ "$clean" != true && "$labeled" == true ]]; then
+            gh pr edit "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --remove-label "$READY_LABEL"
+          fi

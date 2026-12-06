@@ -1,0 +1,19 @@
+schema = 2
+base_model = "moonshotai/kimi-k2.7-code"
+description = "Kimi coding model for software agents, refactors, and repository reasoning"
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+structured_output = true
+
+[limit]
+output = 16_384
+
+[cost.text.input]
+price = 0.832
+cache = { read = 0.167 }
+
+[cost.text.output]
+price = 3.5

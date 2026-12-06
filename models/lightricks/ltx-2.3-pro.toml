@@ -1,0 +1,42 @@
+# Released 2026-03-05 as the API's default model, in Pro (ltx-2-3-pro: every endpoint, including audio-to-video,
+#   retake and extend) and Fast variants: https://docs.ltx.io/changelog/2026/3/5
+# Open weights: LTX-2.3 (22B dev and distilled checkpoints) under the LTX-2 Community License,
+#   https://huggingface.co/Lightricks/LTX-2.3 (created 2026-03-04)
+# Inputs (image_uri, video_uri, audio_uri): PNG, JPEG, WebP; MP4, MOV, MKV; WAV, MP3, M4A, OGG:
+#   https://docs.ltx.io/input-formats
+# Output: MP4 (H.264, AAC stereo audio inside the MP4, so no audio MIME type is listed): https://docs.ltx.io/output-formats
+schema = 2
+v2_only = true
+type = "video"
+name = "LTX-2.3 Pro"
+family = "ltx"
+description = "Lightricks video model with synchronized audio, up to 4K, for text, image and audio to video and video retakes"
+open_weights = true
+release_date = "2026-03-05"
+
+[modalities]
+input = [
+  "text",
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "video/mp4",
+  "video/quicktime",
+  "video/x-matroska",
+  "audio/wav",
+  "audio/mpeg",
+  "audio/mp4",
+  "audio/ogg",
+]
+output = ["video/mp4"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

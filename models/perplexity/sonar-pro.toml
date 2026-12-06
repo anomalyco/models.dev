@@ -1,0 +1,37 @@
+# Sampling: the Sonar chat completions reference documented temperature (0-2) and top_p, and no top_k
+#   (https://web.archive.org/web/20260804172333/https://docs.perplexity.ai/api-reference/sonar-post).
+# Input formats: PNG (image/png), JPEG (image/jpeg), WEBP (image/webp) and GIF (image/gif), per
+#   https://docs.perplexity.ai/docs/agent-api/image-attachments (formerly the Sonar image attachments guide).
+# Release date: Sonar and Sonar Pro launched on the API on 2025-01-21
+#   (https://www.perplexity.ai/hub/blog/introducing-the-sonar-pro-api; changelog "January 2025: Build with Perplexity's
+#   new APIs", https://docs.perplexity.ai/docs/resources/changelog).
+schema = 2
+name = "Sonar Pro"
+description = "Deeper Sonar search model with broader retrieval and stronger synthesis"
+family = "sonar-pro"
+open_weights = false
+knowledge = "2025-09-01"
+release_date = "2025-01-21"
+last_updated = "2025-09-01"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 200_000
+output = 8_192
+
+[[benchmarks]]
+name = "SciCode"
+score = 22.6
+metric = "percent correct"
+source = "https://openrouter.ai/perplexity/sonar-pro/benchmarks"
+date = "2026-03-11"

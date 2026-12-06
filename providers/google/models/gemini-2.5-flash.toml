@@ -1,0 +1,66 @@
+# Status: deprecated, shutdown 2026-12-01: API requests now route to gemini-3.5-flash-lite and are billed at Gemini 3.5 Flash-Lite rates (https://ai.google.dev/gemini-api/docs/deprecations#gemini-2.5-flash-models,
+#   https://ai.google.dev/gemini-api/docs/pricing#gemini-3.5-flash-lite, accessed 2026-12-01). Text is unchanged ($0.30 / $0.03 cache read / $2.50), audio input is $0.30
+#   (cache read $0.03), and Priority/Flex take 3.5 Flash-Lite's factors (1.8x / 0.5x, cache reads 5/3 and 2/3).
+#   The pricing page's Gemini 2.5 Flash table still shows the old $1.00 audio rate under the routing notice. Grounding stays at $35 per 1,000 prompts: the notice names token rates only.
+# Batch: gemini-2.5-flash lists batchGenerateContent in https://generativelanguage.googleapis.com/v1beta/models (checked 2026-12-02); the rate follows the Batch tab of
+#   gemini-3.5-flash-lite (https://ai.google.dev/gemini-api/docs/pricing#gemini-3.5-flash-lite): input, output and cache reads (text and audio) are halved; cache storage and grounding keep their price.
+# v2 capabilities and prices:
+# - https://ai.google.dev/gemini-api/docs/models/gemini-2.5-flash
+# - https://ai.google.dev/gemini-api/docs/pricing
+# - https://ai.google.dev/gemini-api/docs/generate-content/caching
+# - https://ai.google.dev/gemini-api/docs/flex-inference
+# - https://ai.google.dev/gemini-api/docs/priority-inference
+# - https://ai.google.dev/gemini-api/docs/thinking
+# Mid-conversation updates: https://ai.google.dev/api/caching#Content (role is "user" or "model");
+# systemInstruction, thinking config and tools are request-level in generateContent and Interactions.
+# Grounding with Google Search: $35 per 1,000 grounded prompts (one charge per prompt, however many queries it runs). Price: https://ai.google.dev/gemini-api/docs/pricing#gemini-2.5-flash; support ("Search grounding: Supported"): https://ai.google.dev/gemini-api/docs/models/gemini-2.5-flash
+# Token-only multipliers (object factor, so cost.web_search is unscaled): Grounding keeps its price under Priority, Flex and the scheduled increases (https://ai.google.dev/gemini-api/docs/pricing).
+# APIs: generateContent, the OpenAI-compatible Chat Completions endpoint (https://ai.google.dev/gemini-api/docs/openai) and Interactions (https://ai.google.dev/gemini-api/docs/interactions-overview); Chat Completions and Interactions confirmed live 2026-10-22.
+# tools.strict/choice: functionCallingConfig modes AUTO, ANY, NONE and VALIDATED (constrained decoding of function calls, which strict tools map to); ANY with one allowedFunctionNames entry forces that tool: https://ai.google.dev/api/caching#FunctionCallingConfig, https://ai.google.dev/gemini-api/docs/function-calling#function_calling_modes (Interactions tool_choice has the same modes). Chat Completions accepted tool_choice required/named and strict tools live on Gemini 3.8 Flash 2026-10-24.
+# recommended_api: not set. Interactions has no thinking budget and accepts few thinking levels for Gemini 2.5 (live probe 2026-11-20: Pro and Flash accept low/high, Flash-Lite only high, and `minimal` is rejected, so thinking can't be turned off), so generate-content keeps the full budget and toggle controls.
+schema = 2
+base_model = "google/gemini-2.5-flash"
+status = "deprecated"
+
+[capabilities]
+tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true, budget = { min = 0, max = 24_576 } }
+structured_output = true
+cache = { implicit = { min_tokens = 2_048 }, explicit = true }
+service_tier = ["flex", "priority"]
+batch = true
+
+[api.generate-content]
+
+[api.chat-completions]
+base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
+sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/providers/openai-compatible" }
+
+[api.interactions]
+sdk = { opencodeai = "@opencode/ai/providers/google/interactions" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.03, storage = 1 }
+
+[cost.text.output]
+price = 2.5
+
+[cost.audio.input]
+price = 0.3
+cache = { read = 0.03, storage = 1 }
+
+[cost.web_search]
+price = 35
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = { text = { input = { price = 1.8, cache = { read = 1.6666666666666667 } }, output = 1.8 }, audio = { input = { price = 1.8, cache = { read = 1.6666666666666667 } } } }
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "flex" } }
+factor = { text = { input = { price = 0.5, cache = { read = 0.6666666666666666 } }, output = 0.5 }, audio = { input = { price = 0.5, cache = { read = 0.6666666666666666 } } } }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = { price = 0.5, cache = { read = 0.5 } }, output = 0.5 }, audio = { input = { price = 0.5, cache = { read = 0.5 } } } }

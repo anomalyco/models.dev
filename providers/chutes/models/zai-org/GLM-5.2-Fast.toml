@@ -1,0 +1,24 @@
+# Source: https://llm.chutes.ai/v1/models (zai-org/GLM-5.2-Fast, accessed 2026-12-04): context 1,048,576,
+# max output 131,072, text in/out, tools, structured outputs and reasoning; $2.45 / $7.70 per MTok, $0.49 cache read.
+# Host speed variant of GLM-5.2 (no separate lab model; Z.ai serves no glm-5.2-fast and publishes no GLM-5.2-Fast weights).
+# Toggle: chat_template_kwargs.thinking = true|false, copied from zai-org/GLM-5.2-TEE on this host (same chat template).
+schema = 2
+base_model = "zhipuai/glm-5.2"
+name = "GLM 5.2 Fast"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 2.45
+cache = { read = 0.49 }
+
+[cost.text.output]
+price = 7.7

@@ -1,0 +1,27 @@
+# Chutes catalog (accessed 2026-12-05): https://llm.chutes.ai/v1/models, id thinkingmachines/Inkling-2-Mini-TEE,
+#   root thinkingmachines/Inkling-2-Mini (fp4, sglang, confidential_compute): USD per 1M tokens input 0.035 /
+#   cached input 0.0035 / output 0.14, context_length 262144, max_output_length 65536, input_modalities text, image,
+#   features json_mode, tools, structured_outputs, reasoning.
+# Effort: chat_template_kwargs.reasoning_effort = minimal|low|medium|high|xhigh|max (or a number 0.0-0.99; default 0.9)
+#   From the template https://huggingface.co/thinkingmachines/Inkling-2-Mini/blob/main/chat_template.jinja. Its "none" only
+#   renders "Thinking effort level: 0" as a system hint and has no on/off switch; on Fireworks the same weights still reasoned
+#   at level 0 (providers/fireworks-ai/models/accounts/fireworks/models/inkling-2-mini.toml, live 2026-11-26), so none is
+#   left out and there is no toggle, as on Fireworks. Chutes forwards chat_template_kwargs to the model's chat template
+#   (providers/chutes/provider.toml). Template-derived, not live-probed on Chutes (no key here).
+schema = 2
+base_model = "thinkingmachines/inkling-2-mini"
+name = "Inkling 2 Mini TEE"
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[limit]
+context = 262_144
+
+[cost.text.input]
+price = 0.025
+cache = { read = 0.0025 }
+
+[cost.text.output]
+price = 0.1

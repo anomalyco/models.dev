@@ -1,0 +1,26 @@
+# Catalog: https://build.nvidia.com/nvidia/nemotron-3.5-bolt-e4b (in https://build.nvidia.com/models.md, accessed 2026-12-01).
+# API: https://build.nvidia.com/nvidia/nemotron-3.5-bolt-e4b/apireference (POST https://integrate.api.nvidia.com/v1/chat/completions,
+#   model "nvidia/nemotron-3.5-bolt-e4b"; max_tokens maximum 65,536; tools, tool_choice and response_format in the schema).
+# Toggle: chat_template_kwargs.enable_thinking = true|false ("Set enable_thinking to true or false to control Bolt
+#   reasoning"). Live 2026-12-01: enable_thinking true returned message.reasoning_content, false returned none.
+# Mid-conversation (live 2026-12-01, ~11k-token prefix, control turn then changed turn): a late system message was
+#   followed and kept the cache (10,976 cached tokens, same as the control) in 2 of 2 trials (system_updates = true),
+#   matching its Nemotron 3.5 siblings on this host.
+# Controls and API layout follow nemotron-3.5-super-vl-120b-a12b on this host.
+# Price: 0, NVIDIA's hosted API is a free trial with no per-token rate (see provider.toml).
+schema = 2
+base_model = "nvidia/nemotron-3.5-bolt-e4b"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+system_updates = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

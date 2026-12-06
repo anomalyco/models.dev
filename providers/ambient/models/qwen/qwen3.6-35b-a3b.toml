@@ -1,0 +1,27 @@
+# Toggle: reasoning.enabled = true|false
+# Ambient request schema: reasoning.enabled, reasoning.effort and reasoning.max_tokens, as recorded in providers/ambient/provider.toml (https://api.ambient.xyz/openapi.json,
+#   accessed 2026-07-17; the public schema now lists only a referral endpoint). Same wire comment as the other Ambient toggle files.
+#   Ambient's catalog description for qwen/qwen3.6-35b-a3b (https://api.ambient.xyz/v1/models, accessed 2026-12-03) also says "thinking off via reasoning_effort \"none\"".
+#   Qwen3.6 thinking is on/off only (no graded effort or budget), as OpenRouter lists it (https://openrouter.ai/api/v1/models). Not probed live: no Ambient key.
+# Input MIME types: the lab's image list; Ambient's catalog reports image input without formats and no video (https://api.ambient.xyz/v1/models).
+# Output limit: the catalog's max_output_length repeats the 262,144 context window, so the lab's cap is inherited.
+# Mid-conversation: Ambient serves this model on POST /v1/chat/completions; reasoning and tools are per-request fields with no per-turn effort or tool-change mechanism (effort_updates = false, tools.updates = false). https://api.ambient.xyz/openapi.json
+schema = 2
+base_model = "alibaba/qwen3.6-35b-a3b"
+description = "Qwen instruction model for multilingual chat, reasoning, and tool use"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, toggle = true }
+structured_output = true
+
+[cost.text.input]
+price = 0.1
+cache = { read = 0.04, write = 0 }
+
+[cost.text.output]
+price = 0.88

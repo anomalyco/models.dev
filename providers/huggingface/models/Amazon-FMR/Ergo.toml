@@ -1,0 +1,34 @@
+# Sources (accessed 2026-12-01):
+# - https://router.huggingface.co/v1/models (Amazon-FMR/Ergo: live on amazon-bedrock and morph, both $1 in / $3 out,
+#   tools and structured output supported, text in and out, context 1,048,568 (Bedrock) and 1,048,576 (Morph))
+# - https://huggingface.co/docs/inference-providers/tasks/chat-completion
+# Reasoning: always on, effort via top-level reasoning_effort = low|medium|high|xhigh|max, per the router catalog's
+#   reasoning block for this model ({"mandatory": true, "supported_efforts": ["max","xhigh","high","medium","low"],
+#   "default_effort": "medium"}). These are Ergo's native levels (Bedrock model card,
+#   https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0-coding-tools.html, where "none"
+#   returns 400). Reasoning is mandatory, so no toggle and no none. No HF_TOKEN was available to probe live.
+# Temperature stays the lab's false: Bedrock, the router's default pick (same price, higher throughput), lists no
+#   temperature in its supported_parameters.
+# max_tokens_field: the router's Chat Completion API documents max_tokens and not max_completion_tokens (https://huggingface.co/docs/inference-providers/tasks/chat-completion, accessed 2026-10-24)
+# Price and context: synced from https://router.huggingface.co/v1/models (cheapest live provider's price, largest live context).
+schema = 2
+base_model = "amazon/ergo-1.0"
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.8
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 2.5

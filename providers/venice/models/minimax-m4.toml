@@ -1,0 +1,29 @@
+schema = 2
+base_model = "minimax/MiniMax-M4"
+name = "MiniMax M4"
+
+[modalities]
+input = ["text", "image", "video"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+
+[limit]
+output = 131_072
+
+[api.chat-completions]
+
+[api.responses]
+base_url = "https://api.venice.ai/api/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 1
+cache = { read = 0.0625 }
+
+[cost.text.output]
+price = 3.875
+
+[cost.web_search]
+price = 10

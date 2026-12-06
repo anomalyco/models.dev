@@ -1,0 +1,24 @@
+schema = 2
+base_model = "morph/reflex"
+type = "decision"
+description = "Decision model for typed evaluation of shared state"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+structured_output = false
+
+[api.systemone]
+sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/openrouter/decisions" }
+compatibility = { media_input = "state" }
+
+[cost.text.input]
+price = 0.042
+cache = { read = 0.002 }
+
+[cost.text.output]
+price = 0

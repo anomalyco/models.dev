@@ -1,0 +1,26 @@
+# Sources: https://docs.x.ai/developers/models/grok-4.7, https://docs.x.ai/developers/pricing, https://docs.x.ai/developers/model-capabilities/text/reasoning
+# NEAR AI relays third-party reasoning controls natively: https://docs.near.ai/cloud/reasoning-models ("Third-party models served through the gateway ... use their provider's standard reasoning controls, such as reasoning_effort")
+# Effort: reasoning_effort = low|medium|high|xhigh (xAI default high, cannot be disabled). Same set as providers/xai/models/grok-4.7.toml and the sibling NEAR AI route providers/nearai/models/x-ai/grok-4.6.toml.
+# Cost: https://cloud-api.near.ai/v1/models (accessed 2026-12-05) lists $2.00 in / $0.50 cached / $6.00 out, and textPricing with longContextThreshold 199999 and long rates of $4.00 in / $1.00 cached / $12.00 out, i.e. from 200,000 prompt tokens, as xAI's own tier (https://docs.x.ai/developers/pricing, prompts >= 200k). Hand-authored as context overrides; the sync rewrites only the flat base prices.
+schema = 2
+base_model = "xai/grok-4.7"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+
+[cost.text.input]
+price = 2
+cache = { read = 0.5 }
+
+[[cost.text.input.overrides]]
+when = { context = { gte = 200_000 } }
+price = 4
+cache = { read = 1 }
+
+[cost.text.output]
+price = 6
+
+[[cost.text.output.overrides]]
+when = { context = { gte = 200_000 } }
+price = 12

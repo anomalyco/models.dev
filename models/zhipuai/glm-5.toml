@@ -1,0 +1,53 @@
+# Context 202,752: Z.AI documents "200K" (https://docs.z.ai/guides/llm/glm-5); max_position_embeddings 202,752 in https://huggingface.co/zai-org/GLM-5/blob/main/config.json; Z.AI's own endpoint reports context_length 202,752 (https://openrouter.ai/api/v1/models/z-ai/glm-5/endpoints) (accessed 2026-12-01).
+schema = 2
+name = "GLM-5"
+description = "General GLM flagship for coding, analysis, and tool-heavy engineering workflows"
+family = "glm"
+open_weights = true
+release_date = "2026-02-12"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 202_752
+output = 131_072
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/zai-org/GLM-5"
+
+[[benchmarks]]
+name = "SWE-Bench Verified"
+score = 72.8
+metric = "resolved"
+source = "https://www.swebench.com/"
+
+[[benchmarks]]
+name = "SWE-Atlas Codebase QnA"
+score = 20.5
+metric = "score"
+harness = "Mini-SWE-Agent"
+source = "https://labs.scale.com/leaderboard/sweatlas-qna"
+
+[[benchmarks]]
+name = "SWE-Atlas Refactoring"
+score = 24.24
+metric = "score"
+harness = "Mini-SWE-Agent"
+source = "https://labs.scale.com/leaderboard/sweatlas-refactoring"
+
+[[benchmarks]]
+name = "SWE-Atlas Test Writing"
+score = 28.74
+metric = "score"
+harness = "Mini-SWE-Agent"
+source = "https://labs.scale.com/leaderboard/sweatlas-tw"

@@ -1,0 +1,17 @@
+name = "routing.run"
+env = ["ROUTING_RUN_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.routing.run/v1"
+# Per-model `cost` and `limit` are taken from the live catalog endpoint
+# GET https://api.routing.run/v1/models (accessed 2026-07-09), which returns
+# `pricing` (prompt/completion, per-token) and `limit` (context/output) for
+# every served model. That endpoint exposes no cache-tier pricing, so
+# `cost.cache_read` is intentionally omitted. Current docs/models page:
+# https://app.routing.run/docs (formerly docs.routing.run, now NXDOMAIN)
+# Reasoning HTTP format (verified 2026-07-09 against docs.routing.run before it
+# stopped resolving; current docs: https://app.routing.run/docs):
+# POST /v1/chat/completions returns `message.reasoning_content` for
+# reasoning-capable models. The request body exposes no reasoning toggle,
+# effort, or token-budget control, so `reasoning_options = []`.
+doc = "https://app.routing.run/docs"

@@ -1,0 +1,18 @@
+schema = 2
+base_model = "zhipuai/glm-5v-turbo"
+name = "GLM-5V Turbo (Tencent Cloud)"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = false
+
+[limit]
+context = 200_000
+output = 128_000
+
+[cost.text.input]
+price = 1.2
+cache = { read = 0.24 }
+
+[cost.text.output]
+price = 4

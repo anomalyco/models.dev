@@ -1,0 +1,42 @@
+# Sources:
+# - https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash-lite-tts
+# - https://ai.google.dev/gemini-api/docs/pricing
+# - https://ai.google.dev/gemini-api/docs/flex-inference
+# - Text input $0.50 and audio output $6 through 2026-12-31, doubling from 2027-01-01.
+# - Priority is 1.8x and Flex 0.5x Standard.
+# - No text output price: the model outputs audio only and the pricing page lists audio output only (accessed 2026-11-29).
+# Batch: https://ai.google.dev/gemini-api/docs/pricing#gemini-3.8-flash-lite-tts (Batch tab), https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash-lite-tts (Batch API: Supported), accessed 2026-12-01: text input and audio output are halved.
+schema = 2
+v2_only = true
+base_model = "google/gemini-3.8-flash-lite-tts"
+
+[capabilities]
+structured_output = false
+cache = false
+service_tier = ["flex", "priority"]
+batch = true
+
+[api.speech]
+sdk = { opencodeai = "@opencode/ai/protocols/google-speech" }
+
+[cost.text.input]
+price = 0.5
+
+[cost.audio.output]
+price = 6
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = 1.8
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "flex" } }
+factor = 0.5
+
+[[cost.multipliers]]
+when = { date = { gte = "2027-01-01" } }
+factor = 2
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5, audio = 0.5 }

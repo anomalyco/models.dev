@@ -1,0 +1,34 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/claude-fable-5 (accessed 2026-11-28)
+# Effort: reasoning_effort = low|medium|high|xhigh|max; the catalog reports no
+# effort levels for this id, so the levels follow the underlying lab entry
+# (providers/anthropic/models/claude-fable-5.toml: low|medium|high|xhigh|max) and
+# the same-surface relay peer
+# (providers/openrouter/models/anthropic/claude-fable-5.toml).
+# Cache: explicit cache_control (catalog supports_prompt_cache; the model page
+# lists cache-hit and cache-write prices). The 512-token minimum, 5-minute TTL and
+# four-breakpoint limit follow the underlying model's Anthropic host entry
+# (providers/anthropic/models), not a Token Harbor doc.
+# Implicit cache: Token Harbor adds a mark of its own when the request carries no
+# client cache_control, on both /v1/chat/completions and /v1/messages, when the
+# request has tools or is at least three messages deep and the reusable prefix is
+# over about 1,200 tokens (https://tokenharbor.ai/docs/api/prompt-caching).
+# Modalities: https://tokenharbor.ai/models/claude-fable-5 lists text and vision
+# only (accessed 2026-11-29), so the lab's PDF input is dropped.
+schema = 2
+base_model = "anthropic/claude-fable-5"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = { min_tokens = 1_200 }, explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
+
+[cost.text.input]
+price = 10
+cache = { read = 1, write = { "5m" = 12.5 } }
+
+[cost.text.output]
+price = 50
