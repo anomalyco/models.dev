@@ -1,0 +1,13 @@
+# Pricing: https://dl.new/pricing (accessed 2026-12-06).
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 3.08
+cache = { read = 0.062 }
+
+[cost.text.output]
+price = 3.08
