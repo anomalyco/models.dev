@@ -1,0 +1,11 @@
+# Saanora: first-party API for Saanora's Mark 1x-27B (accessed 2026-12-03).
+# OpenAI-compatible API: https://api.saanora.com/v1
+#   Endpoints: POST /chat/completions, GET /models (https://api.saanora.com/docs/api-reference).
+# Auth: Authorization: Bearer <key>, read from SAANORA_API_KEY as in https://api.saanora.com/docs.
+# Models: https://api.saanora.com/docs/models
+name = "Saanora"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["SAANORA_API_KEY"]
+api = "https://api.saanora.com/v1"
+doc = "https://api.saanora.com/docs"
