@@ -1,0 +1,18 @@
+# Listed with tools, image input and reasoning at https://himari.cc/en/models (accessed 2026-12-05).
+# Price is the peak-hour price; Himari bills half of it outside DeepSeek's peak hours.
+# Effort: reasoning_effort = low|high|max, passed through unchanged (same controls as the lab's API).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.39
+cache = { read = 0.0078 }
+
+[cost.text.output]
+price = 1.56

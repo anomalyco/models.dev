@@ -1,0 +1,29 @@
+# Listed with tools, image input and reasoning at https://himari.cc/en/models (accessed 2026-12-05).
+# Input limited to text and images: https://himari.cc/en/models lists only "Reads images" (accessed 2026-12-05).
+# The whole request is billed at 3x once the input is over 200K tokens (stated on the same page).
+# Effort: reasoning_effort = minimal|low|medium|high|xhigh|max, passed through unchanged.
+schema = 2
+base_model = "meta/muse-ember-1.0"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"] }
+
+[cost.text.input]
+price = 0.13
+cache = { read = 0.0052 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 200_000 } }
+price = 0.39
+cache = { read = 0.0156 }
+
+[cost.text.output]
+price = 0.65
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 200_000 } }
+price = 1.95
