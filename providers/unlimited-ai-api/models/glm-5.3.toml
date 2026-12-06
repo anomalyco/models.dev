@@ -1,0 +1,25 @@
+# Unlimited AI API serves glm-5.3 via its OpenAI-compatible API at https://reseller.neonode.cloud/v1.
+# Pricing is flat-rate, not per-token: $0.99/day or $12.49/30 days for unlimited tokens (pass bought at https://robotic.neonode.cloud/). There is no per-token charge, so all per-token prices below are 0. Do not treat 0 as a free per-token tier.
+# Context: 1,000,000 tokens (native spec, see models/zhipuai/glm-5.3.toml).
+# Effort: reasoning_effort = low|high|max
+# Messages API: the provider's docs at https://robotic.neonode.cloud/llms-full.txt document an Anthropic-compatible endpoint on this same base URL (POST /v1/messages); verified live on 2026-12-01 — requests with thinking enabled returned thinking content blocks for this model.
+schema = 2
+base_model = "zhipuai/glm-5.3"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.messages]
+base_url = "https://reseller.neonode.cloud/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0
+cache = { read = 0 }
+
+[cost.text.output]
+price = 0
