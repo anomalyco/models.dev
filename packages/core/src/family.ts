@@ -221,6 +221,7 @@ export const ModelFamilyValues = [
   // AWS Titan
   "titan",
   "titan-embed",
+  "amazon-rerank",
 
   // MiniMax
   "minimax",
