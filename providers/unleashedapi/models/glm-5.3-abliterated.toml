@@ -1,0 +1,20 @@
+# IDs and USD-equivalent credit rates: https://api.unleashedapi.com/v1/pricing
+# Model context, image support, and effort: UnleashedAPI /v1/models metadata and model documentation.
+# Costs are credit draw per million tokens at one credit per USD, NOT separate per-token customer charges.
+schema = 2
+base_model = "zhipuai/glm-5.3"
+name = "GLM 5.3 Uncensored"
+description = "Text-only abliterated GLM 5.3 served by UnleashedAPI."
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 2.5
+cache = { read = 0.38 }
+
+[cost.text.output]
+price = 5
