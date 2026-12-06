@@ -1,0 +1,27 @@
+# Pricing: https://owlrouter.ai/pricing and the catalog API https://owlrouter.ai/api/pricing (accessed 2026-12-01).
+# Cache: Anthropic cache_control is passed through with 5m and 1h TTL. Live 2026-12-01 on claude-sonnet-5-5
+# (/v1/messages): a 5m write was billed at 1.25x input, a 1h write at 2x input, a read at the catalog's cached price.
+# Effort: output_config.effort (Messages) / reasoning_effort (Chat Completions) = low|medium|high|xhigh|max, passed
+# through as on the lab's own API (providers/anthropic); an unknown value returns Anthropic's 400 (live 2026-12-01).
+# APIs: Anthropic Messages at https://owlrouter.ai/v1/messages and OpenAI-compatible Chat Completions.
+# structured_output is left unset: output_config.format works on Messages (live 2026-12-01), but Chat Completions
+# ignores response_format for Claude models, so the flag does not hold on every API listed.
+# Context: a 220K-token prompt was accepted and billed at the flat input price (live 2026-12-01, claude-sonnet-5-5).
+schema = 2
+base_model = "anthropic/claude-opus-5-5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { explicit = { ttl = ["5m", "1h"] } }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 1.44
+cache = { read = 0.072, write = { "5m" = 1.8, "1h" = 2.88 } }
+
+[cost.text.output]
+price = 7.2
