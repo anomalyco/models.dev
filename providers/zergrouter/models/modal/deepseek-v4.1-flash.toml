@@ -1,0 +1,25 @@
+# Pricing https://zergrouter.com/pricing (accessed 2026-11-09): "Platform-funded DeepSeek V4.1 Flash",
+#   input $0.30, cached input $0.03, output $1.20 per 1M tokens; "Use modal/deepseek-v4.1-flash for Chat
+#   Completions or the Codex Responses route."
+# Docs https://zergrouter.com/docs (accessed 2026-11-09): base URL https://zergrouter.com/v1; curated Modal
+#   models support Chat Completions (/v1/chat/completions) plus native Responses forwarding (/v1/responses),
+#   with native tool, reasoning, usage and streaming events preserved. The Modal DeepSeek V4.1 preset offers
+#   effort low/high/xhigh/max (default high); "Router forwards the requested value unchanged; these are Modal
+#   endpoint options". Effort list below follows the DeepSeek V4 policy used by the Modal peer (low|high|max).
+# Upstream endpoint: providers/modal/models/deepseek-ai/DeepSeek-V4.1-Flash.toml
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 1.2
