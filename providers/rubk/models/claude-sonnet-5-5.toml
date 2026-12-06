@@ -1,0 +1,15 @@
+# Pricing & availability: https://rubk.ai/pricing and https://api.rubk.ai/api/pricing (accessed 2026-12-07)
+# Effort: reasoning_effort = low|medium|high|xhigh|max, default high; follows the first-party
+# Anthropic host entry (providers/anthropic/models/claude-sonnet-5-5.toml), which omits "none".
+schema = 2
+base_model = "anthropic/claude-sonnet-5-5"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[cost.text.input]
+price = 2
+
+[cost.text.output]
+price = 10
