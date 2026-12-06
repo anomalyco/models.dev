@@ -1,0 +1,25 @@
+# Served on Anthropic Messages, which Vidai forwards to Claude as sent (Anthropic, Bedrock or
+# Vertex): thinking, output_config.effort and cache_control reach the provider unchanged.
+# Effort: output_config.effort = low|medium|high|xhigh|max (Anthropic's levels, forwarded).
+# https://docs.vidaicontrol.com/integrations/sdks/anthropic-python/
+# Cost: Anthropic's list price. Vidai adds no per-token charge; the organization pays its
+# provider directly. https://platform.claude.com/docs/en/models/sonnet-5-5/overview
+schema = 2
+base_model = "anthropic/claude-sonnet-5-5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "high" } }
+structured_output = true
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 2
+cache = { read = 0.1, write = { "5m" = 2.5, "1h" = 4 } }
+
+[cost.text.output]
+price = 10
