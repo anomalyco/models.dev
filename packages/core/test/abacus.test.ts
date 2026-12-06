@@ -95,6 +95,7 @@ test("resolves lab entries from vendor-prefixed and bare RouteLLM ids", () => {
   expect(resolveAbacusBaseModel("MiniMaxAI/MiniMax-M3.1-Flash")).toBe("minimax/MiniMax-M3.1-Flash");
   expect(resolveAbacusBaseModel("claude-opus-5-5-fast")).toBe("anthropic/claude-opus-5-5");
   expect(resolveAbacusBaseModel("muse-spark-1.3-contributor")).toBe("meta/muse-spark-1.3");
+  expect(resolveAbacusBaseModel("us.amazon.ergo-1.0")).toBe("amazon/ergo-1.0");
 });
 
 test("an id with no lab entry is reported as missing instead of invented", () => {

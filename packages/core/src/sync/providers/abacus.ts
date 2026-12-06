@@ -14,10 +14,12 @@ const API_ENDPOINT = process.env.ABACUS_MODELS_URL ?? "https://routellm.abacus.a
 const MODELS_DIR = path.join(import.meta.dirname, "..", "..", "..", "..", "..", "models");
 
 // IDs whose lab entry the generic resolver can't derive: a serving tier
-// (contributor pricing, fast lane) of an existing lab model.
+// (contributor pricing, fast lane) of an existing lab model, or a Bedrock-style
+// region-prefixed serving id.
 const BASE_MODEL_OVERRIDES: Record<string, string> = {
   "claude-opus-5-5-fast": "anthropic/claude-opus-5-5",
   "muse-spark-1.3-contributor": "meta/muse-spark-1.3",
+  "us.amazon.ergo-1.0": "amazon/ergo-1.0",
 };
 
 // Serving tiers of a lab model need a distinct label, and the contributor tier
@@ -118,7 +120,7 @@ export const abacus = {
   retainSkipped: true,
   // Refuse a feed with fewer than half the local catalog's models: the public
   // endpoint could otherwise turn a truncated-but-valid response into a mass
-  // deletion. The 108 -> 79 migration passes because the feed has 87 rows.
+  // deletion. The 108 -> 79 migration passed because the feed had 87 rows.
   minSourceFraction: 0.5,
   async fetchModels() {
     const response = await fetch(API_ENDPOINT);
