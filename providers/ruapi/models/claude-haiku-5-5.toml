@@ -1,7 +1,12 @@
-# Prices from https://www.ruapi.ai/pricing (standard rate), checked 2026-10-23. USD per 1M tokens.
-# A prompt over 100,000 tokens (cache reads and writes included) is billed entirely at the higher tier, as at Anthropic.
-# Served over the native Anthropic Messages API (POST https://www.ruapi.ai/v1/messages);
-# cache_control markers (ttl included), thinking and output_config are forwarded unchanged.
+# Prices synced by bun models:sync ruapi from https://www.ruapi.ai/api/catalog/models
+# (standard rate, as on https://www.ruapi.ai/pricing; USD per 1M tokens).
+# A prompt over the context threshold below (cache reads and writes included) is billed entirely at the higher
+# tier, as at Anthropic.
+# Served over the native Anthropic Messages API (POST https://www.ruapi.ai/v1/messages). RuAPI adjusts settings
+# Anthropic would reject for this model (the thinking form, sampling parameters) and may drop service_tier, speed and
+# inference_geo. cache_control markers (ttl included) are kept; RuAPI may add 5-minute ones (to a request with none,
+# or after the last one when that is far from the end), billed as cache writes:
+# https://docs.ruapi.ai/en/claude-auto-cache
 # Toggle: thinking.type = adaptive|disabled (disabled only at high effort or below)
 # Effort: output_config.effort = low|medium|high|xhigh|max
 schema = 2

@@ -73,6 +73,7 @@ import { ovhcloud } from "./providers/ovhcloud.js";
 import { pioneer } from "./providers/pioneer.js";
 import { prime } from "./providers/prime.js";
 import { requesty } from "./providers/requesty.js";
+import { ruapi } from "./providers/ruapi.js";
 import { sambaNova } from "./providers/sambanova.js";
 import { morph } from "./providers/morph.js";
 import { moonshotai } from "./providers/moonshotai.js";
@@ -204,6 +205,8 @@ export interface SyncedV2Model {
   header?: string;
   /** Capability paths the source states are unsupported, as on `SyncedModel`. A new file doesn't inherit them. */
   unsupported?: string[];
+  /** Source data the module skipped, listed with the sync's notices, as on `SyncedModel`. */
+  notices?: string[];
 }
 
 export interface SyncResult {
@@ -273,6 +276,7 @@ export const providers: {
   pioneer: SyncProvider<any>;
   prime: SyncProvider<any>;
   requesty: SyncProvider<any>;
+  ruapi: SyncProvider<any>;
   sambanova: SyncProvider<any>;
   morph: SyncProvider<any>;
   moonshotai: SyncProvider<any>;
@@ -338,6 +342,7 @@ export const providers: {
   pioneer,
   prime,
   requesty,
+  ruapi,
   sambanova: sambaNova,
   morph,
   moonshotai,
@@ -372,6 +377,7 @@ export const groups = {
     "ofox",
     "requesty",
     "orcarouter",
+    "ruapi",
     "openrouter",
     "prime",
     "vercel",
