@@ -1,0 +1,20 @@
+# Model ID, token rates and parameters: https://app.watta.io/api/models (2026-12-05).
+# USD per 1M tokens for wallet billing includes Watta's current 1.20x factor.
+# Subscription Energy is billed separately. https://watta.io/pricing
+# Reasoning effort follows this model on OpenRouter's chat-completions API.
+schema = 2
+v2_only = true
+base_model = "anthropic/claude-sonnet-5-5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 2.4
+cache = { read = 0.12, write = { "5m" = 3, "1h" = 4.8 } }
+
+[cost.text.output]
+price = 12
