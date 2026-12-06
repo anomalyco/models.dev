@@ -1,0 +1,31 @@
+# Sources (verified 2026-12-05):
+# - https://api.iteracompute.com/v1/models (exact record id = "minimax/MiniMax-H3-Highspeed"; /v1/videos)
+# - https://iteracompute.com/models/minimax-h3-highspeed/#pricing
+# Output and input reference video seconds are metered separately at the output resolution (480P: $0.04/s, 768P: $0.06/s).
+# First 5 input images per task are free; each additional input image costs USD 0.03. Audio input is free.
+schema = 2
+v2_only = true
+base_model = "minimax/MiniMax-H3-Highspeed"
+
+[api.videos]
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.video.output]
+unit = "second"
+price = 0.06
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "480P" } }
+price = 0.04
+
+[cost.video.input]
+unit = "second"
+price = 0.06
+
+[[cost.video.input.overrides]]
+when = { resolution = { equals = "480P" } }
+price = 0.04
+
+[cost.image.input]
+unit = "image"
+price = 0.03

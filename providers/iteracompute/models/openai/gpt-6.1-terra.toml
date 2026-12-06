@@ -1,0 +1,44 @@
+# Host capability recheck (2026-12-02), exact record id = "openai/gpt-6.1-terra":
+# /v1/models sets data[id].reasoning = null, model_disclosure.parameter_state = "configured",
+# model_parameters.reasoning = null, and model_parameters.parameters = ["max_tokens", "cache_control",
+# "prompt_cache_options", "prompt_cache_retention", "prompt_cache_breakpoint"] (no reasoning or reasoning_effort selector).
+# https://iteracompute.com/models/gpt-6-1-terra/#parameters explicitly states "Official reasoning efforts are none, low,
+# medium, high, xhigh and max; use only the values shown as accepted by this route" and lists no reasoning effort parameter.
+# The model page identifies 922,000 as the input budget of the 1,050,000-token context, with 128,000 output.
+# Chat Completions, Responses and Messages are listed on https://iteracompute.com/models/gpt-6-1-terra/#interface-contract
+# https://iteracompute.com/models/gpt-6-1-terra/
+# https://api.iteracompute.com/v1/models (verified 2026-12-02).
+schema = 2
+base_model = "openai/gpt-6.1-terra"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1
+cache = { read = 0.05, write = 1.25 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272000 } }
+price = 2
+cache = { read = 0.1, write = 2.5 }
+
+[cost.text.output]
+price = 5
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272000 } }
+price = 7.5
