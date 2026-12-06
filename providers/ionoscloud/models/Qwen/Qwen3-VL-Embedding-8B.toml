@@ -1,0 +1,22 @@
+# Model page: https://docs.ionos.com/cloud/ai/ai-model-hub/models/embedding-models/qwen3-vl-embedding-8b (accessed 2026-12-04):
+#   32,768-token input, text and image input (no audio), one vector of up to 4,096 dimensions per input.
+#   API: POST https://openai.inference.de-txl.ionos.com/v1/embeddings.
+# Price: $0.11 per 1M input tokens; embedding outputs are not charged (https://cloud.ionos.com/prices, accessed 2026-12-04).
+# Image formats (live 2026-12-04, base64 data URLs on /v1/embeddings (messages with image_url parts)): PNG, JPEG, WebP and GIF accepted.
+# Verified live 2026-12-04: 4,096-dimension vectors via @ai-sdk/openai-compatible embed() for text.
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen3-vl-embedding-8b"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
+output = ["embedding"]
+
+[api.embeddings]
+sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/providers/openai-compatible/embeddings" }
+
+[cost.text.input]
+price = 0.11
+
+[cost.text.output]
+price = 0
