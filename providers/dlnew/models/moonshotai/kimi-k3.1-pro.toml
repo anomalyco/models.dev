@@ -1,8 +1,6 @@
 # Pricing: https://dl.new/pricing (accessed 2026-12-06).
-# Cost: Plus is $20/month. 1.5M tokens/week = 6.5M/month; at 95.5% cached and 2%
-# cache weight, 1.5M x 0.0641 = 96,150 counted/week = 416,650/month, so
-# $20 / 416,650 = $48 per million counted tokens. Input = output = 48;
-# cache_read = 2% of input = 0.96.
+# Cost: Plus is $20/month. 1.5M tokens/week = 6.5M/month; $20 / 6.5M = $3.08 per million
+# tokens. Input = output = 3.08; cache_read = cache_write = 2% of input = 0.0616.
 # Effort: reasoning_effort = low|high|max (default max); always-on, no toggle.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
@@ -12,8 +10,8 @@ reasoning = { supported = true, default = { type = "effort", value = "max" }, ef
 cache = { implicit = true }
 
 [cost.text.input]
-price = 48
-cache = { read = 0.96 }
+price = 3.08
+cache = { read = 0.0616, write = 0.0616 }
 
 [cost.text.output]
-price = 48
+price = 3.08
