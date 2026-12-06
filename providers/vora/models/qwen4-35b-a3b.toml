@@ -1,0 +1,69 @@
+# Sources (accessed 2026-12-06):
+# https://api.voracompute.com/v1/models (public, no key): id qwen4-35b-a3b,
+# default_model "qwen4-35b-a3b", deployment "live", type "chat", context_window
+# 1000000, max_output_tokens 32768, default_output_tokens 8192, modalities text +
+# image, capabilities tools + json + reasoning + vision, quantization FP8, region
+# EU, license Apache-2.0.
+# https://inference.voracompute.com/docs/models (Models table, Limits, Supported,
+# Thinking modes, Qwen context and concurrency, Image input, Compatible protocols).
+# https://inference.voracompute.com/docs/agents (OpenCode, Codex, Claude Code).
+# Base model: alibaba/qwen4-35b-a3b (name, description, family, open_weights,
+# release_date, tools.supported, temperature, top_p, top_k inherited).
+# Quantization FP8, hosted on GPUs in the EU with zero API data retention.
+# Limits: Vora serves a 1,000,000-token context window (below the lab's 1,048,576)
+# and 32,768 max output tokens (reasoning plus answer; 8,192 default when omitted,
+# below the lab's 262,144). Both max_tokens and max_completion_tokens are accepted.
+# Concurrency: 4 requests at a time per account across all keys and Chat; at most
+# 1 request may reserve more than 262,144 input-plus-output tokens.
+# Input: text and base64 data URL images (JPEG, PNG or WebP; remote URLs are not
+# fetched), at most 8 images and 10 MiB of decoded image data per request, history
+# included. Video, audio, and other image formats are not accepted (400). The
+# whole JSON request must fit in 15 MiB (15,728,640 bytes).
+# Effort: reasoning_effort = none|low|medium|high (default medium). none turns
+# reasoning off, so no toggle; minimal is accepted as low and xhigh or max as high
+# (aliases, not separate levels). Reasoning budgets and chat-template switches such
+# as enable_thinking are not passed through, so no budget.
+# Reasoning comes back in reasoning_content (delta.reasoning_content when
+# streaming); the docs ask clients to keep it in assistant history across turns.
+# JSON mode: response_format {"type": "json_object"} (docs, Supported). json_schema
+# is not documented, so structured_output is left unset.
+# stream_usage: stream_options.include_usage returns token counts in the last chunk.
+# Cache: conversation prefixes may be reused in volatile memory within the same
+# account (automatic, no cache_control markers, no separate price).
+# APIs: Chat Completions (POST /v1/chat/completions, default), stateless Responses
+# (POST /v1/responses; previous_response_id returns 400, store = false), and
+# Anthropic Messages (POST /v1/messages).
+# Price: included in the flat plan described in provider.toml; no per-token charge.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["none", "low", "medium", "high"] }
+stream_usage = true
+cache = { implicit = true }
+store = false
+
+[limit]
+context = 1_000_000
+output = 32_768
+request_bytes = 15_728_640
+image = { max_per_request = 8 }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
