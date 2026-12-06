@@ -614,6 +614,7 @@ export type ModelFamily =
   | "voyage-rerank"
   | "voyage-rerank-lite"
   | "wan"
+  | "wand-vega-video-lite"
   | "weaver"
   | "whisper"
   | "wizardlm"
