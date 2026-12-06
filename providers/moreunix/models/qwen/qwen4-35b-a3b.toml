@@ -1,0 +1,15 @@
+# Availability and limits: https://moreunix.com/docs
+# Moreunix AI sells subscription plans, not per-token prices, so cost is intentionally omitted.
+# Reasoning probed on Chat Completions 2026-12-06: on by default (same length as high); reasoning_effort=none disables it; low is shorter than high.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[limit]
+context = 262_144
+output = 262_144

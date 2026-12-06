@@ -1,0 +1,9 @@
+# Availability and limits: https://moreunix.com/docs
+# Moreunix AI sells subscription plans, not per-token prices, so cost is intentionally omitted.
+# Reasoning probed on Chat Completions 2026-12-06: no reasoning returned for any setting.
+schema = 2
+base_model = "meta/llama-3.1-8b-instruct"
+
+[limit]
+context = 131_072
+output = 4_096
