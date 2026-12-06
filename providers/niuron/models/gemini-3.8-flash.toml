@@ -1,0 +1,17 @@
+# Reasoning: Niuron calls Gemini through Google's native API and does not forward reasoning_effort,
+#   so the model thinks at Google's default level; no caller control (provider-authored, 2026-12-02).
+# Prices: https://api.niuron.ai/v1/pricing (input, output, cache, long_context and off_peak rates per model,
+#   accessed 2026-12-02). Niuron bills each request at the lab's list price.
+schema = 2
+base_model = "google/gemini-3.8-flash"
+
+[capabilities]
+cache = { implicit = { min_tokens = 4_096 } }
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 0.75
+cache = { read = 0.075 }
+
+[cost.text.output]
+price = 3.75

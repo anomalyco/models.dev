@@ -1,0 +1,29 @@
+# Reasoning: Niuron's Chat Completions forwards reasoning_effort unchanged and does not forward
+#   provider-specific thinking fields (provider-authored, checked against the gateway 2026-12-02).
+# Custom (freeform) tools: Niuron accepts only function tools (and web_search); other tool types
+#   return 400 "unsupported tool type", so freeform is not set.
+# Long prompts: over 272,000 input tokens bill at the higher tier.
+# Prices: https://api.niuron.ai/v1/pricing (input, output, cache, long_context and off_peak rates per model,
+#   accessed 2026-12-02). Niuron bills each request at the lab's list price.
+schema = 2
+base_model = "openai/gpt-5.5"
+
+[capabilities]
+cache = { implicit = { ttl = ["24h"], min_tokens = 1_024 } }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
+
+[cost.text.input]
+price = 5
+cache = { read = 0.5 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 10
+cache = { read = 1 }
+
+[cost.text.output]
+price = 30
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 45
