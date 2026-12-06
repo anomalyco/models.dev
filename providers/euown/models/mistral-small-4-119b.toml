@@ -1,0 +1,22 @@
+# Sources (accessed 2026-12-01):
+# - Catalog & wire details: https://docs.euown.eu/llm/models — reasoning is off by default; send
+#   reasoning_effort = "high" to get a reasoning field (returned as "reasoning",
+#   https://docs.euown.eu/llm/streaming); context window 256K tokens; text and image input.
+# Reasoning arrives in message.reasoning; reasoning_field = "reasoning" is valid in v2 but v1's
+#   interleaved.field only allows reasoning_content|reasoning_details, so no reasoning_field is set.
+# - Pricing (EUR per 1M tokens: 0.117 input / 0.013 cache read / 0.47 output) from euown's published EUR price list (https://www.euown.ai/pricing, prices in effect 2026-11-16);
+#   converted at the ECB euro reference rate 1 EUR = 1.0894 USD (2026-11-30).
+schema = 2
+base_model = "mistral/mistral-small-2603"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "none" }, effort = ["none", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.12746
+cache = { read = 0.014162 }
+
+[cost.text.output]
+price = 0.512018

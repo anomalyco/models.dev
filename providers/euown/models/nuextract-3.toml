@@ -1,0 +1,25 @@
+# Sources (accessed 2026-12-01):
+# - Catalog: https://docs.euown.eu/llm/models — 32K context window; text and image input.
+# - Toggle: chat_template_kwargs = {"enable_thinking": true|false} — the model's chat template takes
+#   enable_thinking and defaults it to false (numind/NuExtract3 chat_template.jinja); euown's other
+#   reasoning toggles use the same chat_template_kwargs mechanism.
+# - Pricing (EUR per 1M tokens: 0.15 input / 0.015 cache read / 0.40 output) from euown's published EUR price list (https://www.euown.ai/pricing, prices in effect 2026-11-16);
+#   converted at the ECB euro reference rate 1 EUR = 1.0894 USD (2026-11-30).
+schema = 2
+base_model = "numind/nuextract-3"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "toggle", value = false }, toggle = true }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 32_768
+output = 32_768
+
+[cost.text.input]
+price = 0.16341
+cache = { read = 0.016341 }
+
+[cost.text.output]
+price = 0.43576
