@@ -1,0 +1,31 @@
+# https://platform.acedata.cloud/api/v1/apis/c9969b66-effb-4753-b504-a82c4d16f83f/
+# Chat Completions uses reasoning_effort, function tools and image_url inputs.
+# USD per million tokens at $7 per 40 credits (2026-12-06); long-context rates apply above 272k input tokens.
+schema = 2
+base_model = "openai/gpt-6.2-astra"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 2.9434629
+cache = { read = 0.147173075, write = 3.679328625 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 5.8869258
+cache = { read = 0.294346325, write = 7.35865725 }
+
+[cost.text.output]
+price = 14.7173145
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 22.07597175
+
+[api.chat-completions]
