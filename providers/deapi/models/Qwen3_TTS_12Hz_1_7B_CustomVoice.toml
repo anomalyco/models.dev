@@ -1,0 +1,19 @@
+# Sources (accessed 2026-12-01):
+# - https://docs.deapi.ai/openai-compatibility (POST /v1/audio/speech; per-model limits and rejected fields)
+# - GET https://oai.deapi.ai/v1/models (lists this ID) and GET https://api.deapi.ai/api/v2/models (display name)
+# Output: mp3 only (any other response_format is rejected), per the Text-to-speech section.
+# 9 voices (Vivian, Serena, Uncle_Fu, ...), 10 languages, speed pinned at 1.0, up to 5,000 characters.
+# Cost: not represented. deAPI prices media per request from its parameters (resolution and steps, clip length,
+#   audio or input length) and quotes it on the native /price endpoints; https://docs.deapi.ai/pricing gives only
+#   example rates.
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen3-tts-12hz-1.7b-customvoice"
+name = "Qwen3 TTS CustomVoice"
+
+[modalities]
+input = ["text"]
+output = ["audio/mpeg"]
+
+[api.speech]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/protocols/openai-speech" }

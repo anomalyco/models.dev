@@ -1,0 +1,19 @@
+# Sources (accessed 2026-12-01):
+# - https://docs.deapi.ai/openai-compatibility (POST /v1/images/generations; per-model limits and rejected fields)
+# - GET https://oai.deapi.ai/v1/models (lists this ID) and GET https://api.deapi.ai/api/v2/models (display name)
+# Output: always PNG (output_format jpeg/webp is rejected), per the Image generation section.
+# Sizes 512x512 to 1536x1024, n up to 4; quality maps to 2 / 4 / 8 steps.
+# Cost: not represented. deAPI prices media per request from its parameters (resolution and steps, clip length,
+#   audio or input length) and quotes it on the native /price endpoints; https://docs.deapi.ai/pricing gives only
+#   example rates.
+schema = 2
+v2_only = true
+base_model = "black-forest-labs/flux-1-schnell"
+name = "FLUX.1 Schnell 12B NF4"
+
+[modalities]
+input = ["text"]
+output = ["image/png"]
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }

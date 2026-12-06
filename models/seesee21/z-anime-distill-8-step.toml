@@ -1,0 +1,33 @@
+# Model card: https://huggingface.co/SeeSee21/Z-Anime (full anime fine-tune of Tongyi-MAI/Z-Image, 6B; variants Base,
+#   Distill-8-Step "8 steps, CFG 1.0" and Distill-4-Step; Apache-2.0).
+# Released 2026-04-26: repo commits "Add Z-Anime Distill-8-Step BF16" / "FP8" (Base was uploaded 2026-04-25).
+# Output stays generic `image`: the open weights produce pixels and the format is chosen by the host.
+# No sampling temperature; prompts are not chat tokens, so context and output are 0.
+schema = 2
+v2_only = true
+type = "image"
+name = "Z-Anime Distill 8-Step"
+description = "Anime-style text-to-image fine-tune of Z-Image, distilled to 8 steps"
+family = "z-anime"
+open_weights = true
+release_date = "2026-04-26"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text"]
+output = ["image"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/SeeSee21/Z-Anime"

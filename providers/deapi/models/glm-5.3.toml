@@ -1,0 +1,34 @@
+# Sources (accessed 2026-12-01):
+# - https://docs.deapi.ai/openai-compatibility#chat-completions-llms (Available LLMs: context, max output, input,
+#   prices per 1M tokens, json_schema and stop support; Request fields: reasoning_effort values; Tool calling;
+#   Image input; Reasoning; Usage and cost)
+# - GET https://oai.deapi.ai/v1/models (authenticated: context_length, top_provider.max_completion_tokens,
+#   architecture.input_modalities, supported_parameters, pricing per token; same values as the docs table)
+# - Live requests on 2026-12-01: every reasoning_effort value, tool_choice auto / required / named function,
+#   json_schema, stop and image input.
+# Chat Completions only (POST /v1/responses answers 404); reasoning comes back in reasoning_content.
+# Effort: reasoning_effort = low|high|max; the only values this model accepts (Z.ai's levels); thinking can't be turned off.
+# Tools: tool_choice auto and none; required and a named function answer 400 unsupported_parameter on
+#   this model.
+# Structured output: response_format json_object only; json_schema and stop answer 400 (neither
+#   structured_outputs nor stop is in supported_parameters; the notes under Available LLMs).
+# Limits: context 1,000,000 and max output 131,072, as the lab.
+# Cache: automatic; usage.prompt_tokens_details.cached_tokens is billed at the cached-input price.
+schema = 2
+base_model = "zhipuai/glm-5.3"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none"] }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = false
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.47
+cache = { read = 0.294 }
+
+[cost.text.output]
+price = 4.62

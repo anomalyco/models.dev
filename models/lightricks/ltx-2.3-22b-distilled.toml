@@ -1,0 +1,36 @@
+# Model card: https://huggingface.co/Lightricks/LTX-2.3 (checkpoint ltx-2.3-22b-distilled: "The distilled version of
+#   the full model, 8 steps, CFG=1"; DiT-based audio-video foundation model that generates synchronized video and audio;
+#   tags text-to-video, image-to-video, audio-to-video). Code: https://github.com/Lightricks/LTX-2
+# Released 2026-03-05: LTX API changelog entry "LTX-2.3" (https://docs.ltx.video/changelog); the Hugging Face repo was
+#   created 2026-03-04.
+# License: LTX-2 Community License (https://github.com/Lightricks/LTX-2/blob/main/LICENSE-2).
+# Modalities stay generic: the open weights produce frames and audio, and the container format is chosen by the host.
+# No sampling temperature; prompts are not chat tokens, so context and output are 0.
+schema = 2
+v2_only = true
+type = "video"
+name = "LTX-2.3 22B Distilled"
+description = "Distilled 8-step 22B audio-video model that generates synchronized video and audio from text, images or audio"
+family = "ltx"
+open_weights = true
+release_date = "2026-03-05"
+license = "LTX-2 Community License"
+
+[modalities]
+input = ["text", "image", "audio"]
+output = ["video", "audio"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/Lightricks/LTX-2.3"

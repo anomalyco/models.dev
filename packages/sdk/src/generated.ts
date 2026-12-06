@@ -618,5 +618,6 @@ export type ModelFamily =
   | "whisper"
   | "wizardlm"
   | "yi"
+  | "z-anime"
   | "z-image-turbo"
   | "zephyr"
