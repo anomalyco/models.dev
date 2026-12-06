@@ -9838,6 +9838,11 @@ test("Vercel peak pricing becomes a utc_hours multiplier, split at midnight", ()
   expect(particle.notices).toEqual([]);
   expect(particle.set(undefined)).toEqual([peak]);
   expect(particle.set([batch, stale])).toEqual([batch, peak]);
+  // Per-image prices aren't scaled, which the notice says.
+  expect(peakPricing({ id: "x", pricing }, true).notices).toEqual(["x: peak multiplier scales text prices only, not image prices"]);
+  // Media models aren't synced with peak prices, which the source notices say.
+  expect(vercel.sourceNotices!(vercel.parseModels({ data: [{ id: "x/img", name: "Img", created: 0, type: "image", pricing: { image: "0.04", peak_pricing: pricing.peak_pricing } }] })))
+    .toContain("x/img: peak prices of image models aren't synced");
 
   // A window inside one day is an `all`; several windows are an `any`.
   expect(peakPricing({

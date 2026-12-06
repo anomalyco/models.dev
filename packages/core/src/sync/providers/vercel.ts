@@ -132,6 +132,9 @@ export const vercel = {
       ...models
         .filter((model) => model.batch_variant !== undefined && MEDIA_TYPES[model.type] !== undefined)
         .map((model) => `${model.batch_variant!.id}: batch prices of ${model.type} models aren't synced`),
+      ...models
+        .filter((model) => (model.pricing as Record<string, unknown> | undefined)?.peak_pricing !== undefined && MEDIA_TYPES[model.type] !== undefined)
+        .map((model) => `${model.id}: peak prices of ${model.type} models aren't synced`),
     ];
   },
   translateModel(model, context) {
@@ -163,7 +166,7 @@ export const vercel = {
     const type = existing?.type ?? (baseModel === undefined ? undefined : labDoc(baseModel)?.type);
     // Without a catalog price there is nothing to scale, so the file's batch support is kept too.
     const batch = translated.cost === undefined ? undefined : vercelBatch(model, type);
-    const peak = peakPricing(model);
+    const peak = peakPricing(model, languageImagePrices(model, type) !== undefined);
     const v2Set = withBatchV2Set({
       ...(model.type === "evaluation" ? { api: structuredClone(DECISION_APIS) } : {}),
       ...(model.type === "language" && (type ?? "chat") === "chat"
@@ -324,8 +327,10 @@ const PeakPricing = z.object({
 // `{ multiplier: 2, windows: [{ start_minute_utc: 540, end_minute_utc: 90 }] }`, 09:00 to 01:30). It becomes one
 // text multiplier on `utc_hours`, with a window that crosses midnight split by `any`. The sync owns the multipliers
 // whose only conditions are `utc_hours`: replaced while the catalog lists peak pricing, removed once it stops. A shape
-// it can't express leaves the file's multipliers as they are, with a notice.
-export function peakPricing(model: Pick<VercelModel, "id" | "pricing">) {
+// it can't express leaves the file's multipliers as they are, with a notice. Only text prices are scaled, so a model
+// with per-image prices also gets a notice. Media models are reported in sourceNotices: their costs aren't synced
+// with peak prices.
+export function peakPricing(model: Pick<VercelModel, "id" | "pricing">, imagePrices = false) {
   const raw = (model.pricing as Record<string, unknown> | undefined)?.peak_pricing;
   if (raw === undefined) return { set: (current: unknown) => withPeakMultiplier(current, undefined), notices: [] as string[] };
   const parsed = PeakPricing.safeParse(raw);
@@ -334,7 +339,10 @@ export function peakPricing(model: Pick<VercelModel, "id" | "pricing">) {
     return { set: (current: unknown) => current, notices: [`${model.id}: peak pricing not synced: ${JSON.stringify(raw)}`] };
   }
   const rule = { when, factor: { text: parsed.data.multiplier } };
-  return { set: (current: unknown) => withPeakMultiplier(current, rule), notices: [] as string[] };
+  return {
+    set: (current: unknown) => withPeakMultiplier(current, rule),
+    notices: imagePrices ? [`${model.id}: peak multiplier scales text prices only, not image prices`] : [],
+  };
 }
 
 function withPeakMultipliers(tiers: Record<string, unknown>, peak: (current: unknown) => unknown) {
