@@ -1,0 +1,20 @@
+# Pricing: UniRoute discounted channel (default price-first routing channel per https://uniroute.app/docs/channel-management; USD/MTok) from https://api.uniroute.app/api/v1/models/public-prices?category=text&scope=all_text (accessed 2026-11-29; snapshot sha256:542c9a1c1abc3bf4cbb7c58ab45c7a1ecc0df97fbe1c41e118504007d0c3ffae).
+# Standard channel rate on the same feed: $4 input / $20 output per MTok.
+schema = 2
+base_model = "anthropic/claude-opus-5-5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 1.68
+cache = { read = 0.084, write = { "5m" = 2.1, "1h" = 3.36 } }
+
+[cost.text.output]
+price = 8.4
