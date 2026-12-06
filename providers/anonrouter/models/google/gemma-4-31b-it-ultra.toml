@@ -1,0 +1,32 @@
+# Catalog: https://api.anonrouter.ai/v1/models, id=google/gemma-4-31b-it-ultra (2026-12-01).
+# Source fields: provider_routes[].capabilities.reasoning and callable plaintext routes.
+# Catalog route controls: deepinfra: supported=true; efforts=low|medium|high; can_disable=true
+# Reasoning effort is a preference; provider.require_parameters=true requires a capable route.
+# Disabling reasoning is strict. https://docs.anonrouter.ai/reasoning.
+# Prices and reviewed limits describe the default callable plaintext route; explicit routing can differ.
+# Chat input is text/image_url (PNG/JPEG/WebP/GIF); tools are functions. https://docs.anonrouter.ai/compatibility.
+# Toggle wire: reasoning_effort=none (off); reasoning_effort=low (on, provider.require_parameters=true).
+# Native control reference: https://github.com/anomalyco/models.dev/blob/dc581adb5/providers/google/models/gemma-4-31b-it.toml.
+schema = 2
+base_model = "google/gemma-4-31b-it"
+name = "Gemma 4 31B Instruct Ultra"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+
+[limit]
+context = 131_072
+output = 8_192
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.28
+
+[cost.text.output]
+price = 0.8

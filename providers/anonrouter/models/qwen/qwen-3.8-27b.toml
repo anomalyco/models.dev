@@ -1,0 +1,28 @@
+# Catalog: https://api.anonrouter.ai/v1/models, id=qwen/qwen-3.8-27b (2026-12-01).
+# Source fields: provider_routes[].capabilities.reasoning and callable plaintext routes.
+# Catalog route controls: phala-ai: supported=true; efforts=low|medium|high; can_disable=true; entrim: supported=true; efforts=none; can_disable=true; munito: supported=true; efforts=low|medium|high; can_disable=true; deepinfra: supported=true; efforts=low|medium|high; can_disable=true; venice: supported=true; efforts=low|medium|xhigh; can_disable=true; surplusintelligence: supported=true; efforts=low|medium|high; can_disable=false
+# Reasoning effort is a preference; provider.require_parameters=true requires a capable route.
+# Disabling reasoning is strict. https://docs.anonrouter.ai/reasoning.
+# Prices and reviewed limits describe the default callable plaintext route; explicit routing can differ.
+# Chat input is text/image_url (PNG/JPEG/WebP/GIF); tools are functions. https://docs.anonrouter.ai/compatibility.
+# Effort wire: reasoning_effort=none|low|medium|xhigh.
+# Native control reference: https://github.com/anomalyco/models.dev/blob/dc581adb5/providers/alibaba/models/qwen3.8-27b.toml.
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+name = "Qwen 3.8 27B"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "xhigh"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.24
+
+[cost.text.output]
+price = 3

@@ -1,0 +1,29 @@
+# Catalog: https://api.anonrouter.ai/v1/models, id=thinking-machines/inkling-2-mini (2026-12-01).
+# Source fields: provider_routes[].capabilities.reasoning and callable plaintext routes.
+# Catalog route controls: deepinfra: supported=true; efforts=low|medium|high; can_disable=false; venice: supported=true; efforts=minimal|low|medium|high|xhigh|max; can_disable=true
+# Reasoning effort is a preference; provider.require_parameters=true requires a capable route.
+# Disabling reasoning is strict. https://docs.anonrouter.ai/reasoning.
+# Prices and reviewed limits describe the default callable plaintext route; explicit routing can differ.
+# Chat input is text/image_url (PNG/JPEG/WebP/GIF); tools are functions. https://docs.anonrouter.ai/compatibility.
+# Effort wire: reasoning_effort=none|minimal|low|medium|high|xhigh|max.
+schema = 2
+base_model = "thinkingmachines/inkling-2-mini"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+
+[limit]
+output = 16_384
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.087
+
+[cost.text.output]
+price = 0.35

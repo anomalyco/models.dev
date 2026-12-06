@@ -1,0 +1,46 @@
+# Catalog: https://api.anonrouter.ai/v1/models, id=z-ai/glm-5.3-uncensored (2026-12-01).
+# Source fields: provider_routes[].capabilities.reasoning and callable plaintext routes.
+# Catalog route controls: refuseless: supported=true; efforts=none; can_disable=false; arnict: supported=true; efforts=low|medium|high; can_disable=false; silk: supported=true; efforts=low|medium|high; can_disable=false; abliteration: supported=true; efforts=low|medium|high; can_disable=false; venice: supported=true; efforts=none; can_disable=false; surplusintelligence: supported=true; efforts=none; can_disable=false
+# Reasoning effort is a preference; provider.require_parameters=true requires a capable route.
+# Disabling reasoning is strict. https://docs.anonrouter.ai/reasoning.
+# Prices and reviewed limits describe the default callable plaintext route; explicit routing can differ.
+# Chat input is text/image_url (PNG/JPEG/WebP/GIF); tools are functions. https://docs.anonrouter.ai/compatibility.
+# Effort wire: reasoning_effort=low|high.
+# Native control reference: https://github.com/anomalyco/models.dev/blob/dc581adb5/providers/zhipuai/models/glm-5.3.toml.
+# Host-specific routed fine-tune alias, not the unmodified parent checkpoint.
+# Constituent routes do not publish one common, versioned downloadable artifact for this AnonRouter ID.
+# open_weights=false describes this unpinned alias; constituent models may have public weights.
+# Identity source: per-model provider_routes above and https://docs.anonrouter.ai/models.
+# Metadata: https://github.com/anomalyco/models.dev/blob/dev/providers/nano-gpt/models/z-ai/glm-5.3-uncensored.toml.
+# Live 2026-12-01: strict low/high requests both completed; this tests the control contract, not statistical depth.
+schema = 2
+name = "GLM 5.3 Uncensored"
+description = "An experimental uncensored version of the full GLM 5.3 reasoning model for chat, creative writing, coding, and tool use. It may show unusual behavior or inconsistent response quality."
+family = "anonrouter-glm-uncensored"
+open_weights = false
+release_date = "2026-09-26"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["low", "high"] }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.15
+
+[cost.text.output]
+price = 2.3

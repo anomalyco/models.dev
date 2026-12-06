@@ -1,0 +1,23 @@
+# Source: last accepted AnonRouter Kilo route metadata; https://docs.anonrouter.ai/free-models.
+# Admin catalog 2026-12-01: operator enabled, approved and listed; temporary catalog_stale excludes it from /v1/models.
+# This temporary provider outage is not retirement; preserve the known free offering for catalog continuity.
+# Last accepted context/output: 65,536 / 8,192; input and output price both exactly zero.
+# Native reasoning checkpoint, but this host advertises no caller effort/off controls.
+schema = 2
+base_model = "reflection/beam-1.0-501b-a23b"
+name = "Beam 1.0 501B A23B (Free)"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 65_536
+output = 8_192
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

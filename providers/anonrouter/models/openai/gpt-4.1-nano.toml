@@ -1,0 +1,22 @@
+# Catalog: https://api.anonrouter.ai/v1/models, id=openai/gpt-4.1-nano (2026-12-01).
+# Source fields: provider_routes[].capabilities.reasoning and callable plaintext routes.
+# Catalog route controls: cheaperinference: supported=false; efforts=none; can_disable=false
+# Reasoning effort is a preference; provider.require_parameters=true requires a capable route.
+# Disabling reasoning is strict. https://docs.anonrouter.ai/reasoning.
+# Prices and reviewed limits describe the default callable plaintext route; explicit routing can differ.
+# Chat input is text/image_url (PNG/JPEG/WebP/GIF); tools are functions. https://docs.anonrouter.ai/compatibility.
+schema = 2
+base_model = "openai/gpt-4.1-nano"
+name = "GPT-4.1 Nano"
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.13
+
+[cost.text.output]
+price = 0.52
