@@ -1,0 +1,25 @@
+schema = 2
+base_model = "anthropic/claude-mythos-5-1"
+description = "Claude model for careful reasoning, writing, coding, and tool use"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 10
+cache = { read = 0.25, write = 12.5 }
+
+[cost.text.output]
+price = 50
+
+[cost.web_search]
+price = 10
