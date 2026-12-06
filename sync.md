@@ -10,6 +10,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 
 - `bun models:sync aggregators` syncs every provider in the `aggregators` group.
 - `bun models:sync aiand` syncs only ai&.
+- `bun models:sync amuxai` syncs only Amux AI.
 - `bun models:sync openrouter` syncs only OpenRouter.
 - `bun models:sync orcarouter` syncs only OrcaRouter.
 - `bun models:sync cloudflare-workers-ai` syncs only Cloudflare Workers AI.
@@ -613,3 +614,19 @@ Some provider scripts in `packages/core/script/generate-*.ts` are not wired into
 - Update-only for priced text models that already have a file: prices, the `input_cache_read` rate, `context_window` and `max_completion_tokens` come from the list. Reasoning efforts, service tiers, the Responses API and web search fees stay hand-authored, and new remote IDs open missing-model issues.
 - The list gives every model a cache rate at half its input price, even models Groq's [prompt caching page](https://console.groq.com/docs/prompt-caching) doesn't support, so the sync only updates a cache price the file already has.
 - Speech, transcription and unpriced models are left alone, and nothing is deleted when a model drops out of the list; mark it `status = "deprecated"` by hand.
+
+## Amux AI Notes
+
+Amux AI is implemented in `packages/core/src/sync/providers/amuxai.ts`.
+
+- Run it with `bun models:sync amuxai` or `bun amuxai:sync`.
+- Source endpoint: `https://gateway.amux.ai/v1/models` (public, no auth required).
+- Syncs `chat` and `decision` models under their `canonical_id` path (e.g. `anthropic/claude-opus-5`, `openai/gpt-6-astra`, `google/gemini-4-argon`, `typesafe-ai/jev`). Non-chat media and embedding rows (`image`, `video`, `audio`, `embedding`) and unroutable models with no active protocols are skipped silently.
+- Provider entries with an empty `protocols` list are ignored as unroutable.
+- Pricing uses a conservative upper bound across active routable providers: Amux AI routes by priority/weight across official and value upstreams, so each component takes the highest active provider price at each context band. Context pricing tiers use strict `gt` (`when = { context = { gt = N } }`), matching Amux's `minContext` band semantics, and tiers at or above the model's context limit are omitted.
+- Cache pricing supports all live catalog shapes: TTL-keyed writes (`5m`/`1h` ordered to match the lab's TTL list), Alibaba/Qwen split implicit/explicit cache rates (`cache.read` + `cache.explicit`), unnamed writes mapped onto the lab's first explicit TTL (e.g. OpenAI `30m`), and plain write prices. Cache capabilities follow the lab reference without fabricating `explicit = true` for implicit-only labs (e.g. Google Gemini 4). `per_request` entries with `variant.feature == "web_search"` map to `cost.web_search` (USD per 1,000 calls).
+- Models route over their native primary API: Anthropic and MiniMax over `[api.messages]` (`https://gateway.amux.ai/v1/messages`), OpenAI over `[api.responses]` (`https://gateway.amux.ai/v1/responses`), Google over `[api.generate-content]` (`https://gateway.amux.ai/v1beta`), TypeSafe decisions over `[api.systemone]` (`https://gateway.amux.ai/v1/systemone`), and other chat models over the provider's default Chat Completions (`[api.chat-completions]` with `reasoning_field = "reasoning_content"` for reasoners).
+- OpenAI GPT-5+ models omit `capabilities.tools.freeform` until custom-tool grammar enforcement is live-probed across all active routes, with an explicit header note on each file.
+- Limits are taken as the minimum across active providers, capped at the lab's limits, and omitted when equal to the lab's. `base_model_omit = ["limit.input"]` is added if a reduced context falls below the lab's `limit.input`.
+- Reasoning controls come from the first-party provider file (including `volcengine` for `bytedance-seed` and `tencent-tokenhub` for `tencent`) or majority peer consensus, with `x-ai/grok-build-0.1` marked always-on. Any reasoner without verified controls or any toggle without a documented wire path fails closed with `MissingReasoningOptionsError`.
+- Refuses responses with fewer than 20 models or duplicate `canonical_id`s so a degraded catalog response cannot delete files.
