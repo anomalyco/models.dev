@@ -1,0 +1,11 @@
+# Logfare AI — OpenAI-compatible free inference API.
+# Base URL: https://logfare.ai/v1
+# Docs: https://logfare.ai/docs (accessed 2026-11-30)
+# API key: LOGFARE_API_KEY
+
+name = "Logfare"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["LOGFARE_API_KEY"]
+api = "https://logfare.ai/v1"
+doc = "https://logfare.ai/docs"

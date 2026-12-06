@@ -1,0 +1,27 @@
+# Source: https://logfare.ai/docs (accessed 2026-11-30)
+# Free tier: Logfare's "Models & access" section documents all tiers as free,
+# with premium/pro models requiring opt-in consent.
+# Model metadata from GET https://logfare.ai/v1/models:
+#   - context_length: 1048576, max_completion_tokens: 943718
+#   - architecture: input ["text","image","video"], output ["text"]
+#   - supported_parameters includes "structured_outputs" and "tools"
+#   - reasoning: default_enabled true, supported_efforts ["max","high","low","none"], default "max"
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 1_048_576
+output = 1_048_576
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
