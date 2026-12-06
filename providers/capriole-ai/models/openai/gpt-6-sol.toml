@@ -1,0 +1,34 @@
+# Effort: reasoning.effort = none|low|medium|high|xhigh|max
+# API: OpenAI Responses at https://api.caprioletech.com/v1/responses, as the Capriole AI
+# OpenCode guide routes GPT models (https://docs.capriole.ai/integrations/opencode).
+# Capriole AI passes reasoning fields through unchanged, so effort levels follow
+# the first-party entry (providers/openai/models/gpt-6-sol.toml).
+# Freeform: Capriole AI's docs give no evidence that custom (text, lark, regex) tools
+# are accepted, so freeform is intentionally omitted.
+# Context: 872,000 tokens on Capriole AI (https://docs.capriole.ai/guides/choose-a-model);
+# the lab's input = 922_000 exceeds it, so it is omitted.
+# Price: Capriole AI bills every model at one rate, USD 8 per 5M charged tokens
+# (USD 1.60 per 1M input or output); cached input counts at 10% (USD 0.16 per 1M).
+# https://docs.capriole.ai/articles/charged-tokens (checked 2026-12-04)
+# Cache: provider-reported cached input is billed at 10%; the docs don't say how caching
+# is triggered, so the generic implicit shape is used.
+schema = 2
+base_model = "openai/gpt-6-sol"
+base_model_omit = ["limit.input"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[limit]
+context = 872_000
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 1.6
+cache = { read = 0.16 }
+
+[cost.text.output]
+price = 1.6
