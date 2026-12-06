@@ -1,0 +1,11 @@
+# LeapNode Chinese Models group (国产模型): Kimi, GLM, DeepSeek, Qwen, MiniMax, MiMo and Hunyuan. One API key is bound to one group, so each group is its own provider.
+# Base URL https://api.leapnode.ai/v1 serves Chat Completions, Responses and Anthropic Messages with the same key
+# (Authorization: Bearer or x-api-key). Claude models use Messages, GPT models Responses, the rest Chat Completions.
+# Setup guide (OpenCode, provider ID leapnode-cn): https://leapnode.ai/docs/opencode
+# Model list and prices: https://leapnode.ai/pricing
+name = "LeapNode CN"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["LEAPNODE_CN_API_KEY"]
+api = "https://api.leapnode.ai/v1"
+doc = "https://leapnode.ai/docs/opencode"
