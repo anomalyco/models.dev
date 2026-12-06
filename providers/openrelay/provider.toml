@@ -1,0 +1,10 @@
+# OpenAI-compatible POST /v1/chat/completions with bearer-key auth (Authorization: Bearer or x-api-key,
+# https://docs.openrelay.inc/docs/inference/authentication). Models that list Messages also serve Anthropic
+# Messages at /v1/messages on the same host (https://docs.openrelay.inc/docs/inference/messages); their
+# [api.messages] tables inherit the base URL from `api`. Accessed 2026-11-30.
+name = "OpenRelay"
+env = ["OPENRELAY_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://inference.openrelay.inc/v1"
+doc = "https://docs.openrelay.inc/docs/inference/models"
