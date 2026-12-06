@@ -1,0 +1,18 @@
+# Sources (accessed 2026-12-01):
+# - API: https://app.yoob.com/public/docs/speech-to-text (`POST https://tts-api.yoob.com/v1/audio/transcriptions`, `model = "yoob-asr-turbo-v1"`)
+# - Pricing (accessed 2026-12-05): https://app.yoob.com/public/docs/speech-to-text ($0.15 per audio hour for files = $0.0025/minute; $0.40 per audio hour for live = $0.0066667/minute)
+# Realtime streams: wss://tts-api.yoob.com/v1/audio/transcriptions/stream, billed per second of audio.
+schema = 2
+v2_only = true
+base_model = "yoob/yoob-asr-turbo-v1"
+
+[api.transcriptions]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/protocols/openai-transcription" }
+
+[cost.audio.input]
+unit = "minute"
+price = 0.0025
+
+[[cost.audio.input.overrides]]
+when = { websocket = { equals = true } }
+price = 0.0066667
