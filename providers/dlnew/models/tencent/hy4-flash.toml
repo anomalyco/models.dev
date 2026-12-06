@@ -1,21 +1,19 @@
 # Pricing: https://dl.new/pricing (accessed 2026-12-06).
-# Cost: Plus is $20/month. 450M tokens/week = 1,950M/month; $20 / 1,950M = $0.0103 per
-# million tokens. Input = output = 0.0103; cache_read = cache_write = 2% of input = 0.000206.
-# Served limits: context 1,048,576 / output 65,536.
+# Cost: Plus is $20/month. 450M tokens/week = 1,950M/month; $20 / 1,950M = $0.01026 per
+# million tokens. Input = output = 0.01026; cache_read = cache_write = 2% of input = 0.000205.
+# Effort: reasoning_effort = low|high|max (default high); always-on, no toggle.
+# Limits and tool support are identical to the tencent lab entry (1,048,576 context,
+# 65,536 output), so they are inherited and not restated.
 schema = 2
 base_model = "tencent/hy4-flash"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "high", "max"] }
 cache = { implicit = true }
 
-[limit]
-context = 1_048_576
-output = 65_536
-
 [cost.text.input]
-price = 0.0103
-cache = { read = 0.000206, write = 0.000206 }
+price = 0.01026
+cache = { read = 0.000205, write = 0.000205 }
 
 [cost.text.output]
-price = 0.0103
+price = 0.01026
