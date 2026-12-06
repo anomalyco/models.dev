@@ -133,7 +133,7 @@ export const vercel = {
         .filter((model) => model.batch_variant !== undefined && MEDIA_TYPES[model.type] !== undefined)
         .map((model) => `${model.batch_variant!.id}: batch prices of ${model.type} models aren't synced`),
       ...models
-        .filter((model) => (model.pricing as Record<string, unknown> | undefined)?.peak_pricing !== undefined && MEDIA_TYPES[model.type] !== undefined)
+        .filter((model) => peakPricingOf(model) !== undefined && MEDIA_TYPES[model.type] !== undefined)
         .map((model) => `${model.id}: peak prices of ${model.type} models aren't synced`),
     ];
   },
@@ -320,29 +320,42 @@ const PeakWindow = z.object({
 }).strict();
 const PeakPricing = z.object({
   multiplier: z.number().positive(),
-  windows: z.array(PeakWindow).min(1),
+  windows: z.array(PeakWindow),
 }).strict();
 
 // `pricing.peak_pricing` multiplies prices during UTC windows given in minutes after midnight (Particle-1:
 // `{ multiplier: 2, windows: [{ start_minute_utc: 540, end_minute_utc: 90 }] }`, 09:00 to 01:30). It becomes one
 // text multiplier on `utc_hours`, with a window that crosses midnight split by `any`. The sync owns the multipliers
-// whose only conditions are `utc_hours`: replaced while the catalog lists peak pricing, removed once it stops. A shape
-// it can't express leaves the file's multipliers as they are, with a notice. Only text prices are scaled, so a model
-// with per-image prices also gets a notice. Media models are reported in sourceNotices: their costs aren't synced
-// with peak prices.
-export function peakPricing(model: Pick<VercelModel, "id" | "pricing">, imagePrices = false) {
-  const raw = (model.pricing as Record<string, unknown> | undefined)?.peak_pricing;
-  if (raw === undefined) return { set: (current: unknown) => withPeakMultiplier(current, undefined), notices: [] as string[] };
+// whose only conditions are `utc_hours`: replaced while the catalog lists a surcharge, removed once it lists none
+// (no peak_pricing, multiplier 1 or no windows). A shape it can't express, or a `-batch` variant whose peak pricing
+// differs (the batch multiplier applies on top, so both must peak alike), leaves the file's multipliers as they are,
+// with a notice. Only text prices are scaled, so a model with per-image prices also gets a notice. Media models
+// are reported in sourceNotices: their costs aren't synced with peak prices.
+export function peakPricing(model: Pick<VercelModel, "id" | "pricing" | "batch_variant">, imagePrices = false) {
+  const raw = peakPricingOf(model);
+  const none = { set: (current: unknown) => withPeakMultiplier(current, undefined), notices: [] as string[] };
+  if (raw === undefined) return none;
+  const unsynced = (reason: string) => ({
+    set: (current: unknown) => current,
+    notices: [`${model.id}: peak pricing not synced, ${reason}: ${JSON.stringify(raw)}`],
+  });
   const parsed = PeakPricing.safeParse(raw);
-  const when = parsed.success ? peakWhen(parsed.data.windows) : undefined;
-  if (!parsed.success || when === undefined || parsed.data.multiplier === 1) {
-    return { set: (current: unknown) => current, notices: [`${model.id}: peak pricing not synced: ${JSON.stringify(raw)}`] };
+  if (!parsed.success) return unsynced("unknown shape");
+  if (parsed.data.multiplier === 1 || parsed.data.windows.length === 0) return none;
+  const when = peakWhen(parsed.data.windows);
+  if (when === undefined) return unsynced("a window is empty or covers the whole day");
+  if (model.batch_variant !== undefined && JSON.stringify(peakPricingOf(model.batch_variant)) !== JSON.stringify(raw)) {
+    return unsynced(`${model.batch_variant.id} lists different peak pricing`);
   }
   const rule = { when, factor: { text: parsed.data.multiplier } };
   return {
     set: (current: unknown) => withPeakMultiplier(current, rule),
     notices: imagePrices ? [`${model.id}: peak multiplier scales text prices only, not image prices`] : [],
   };
+}
+
+function peakPricingOf(model: Pick<VercelModel, "pricing">) {
+  return (model.pricing as Record<string, unknown> | undefined)?.peak_pricing;
 }
 
 function withPeakMultipliers(tiers: Record<string, unknown>, peak: (current: unknown) => unknown) {
@@ -1291,6 +1304,8 @@ const TOOL_FEES = new Set(["web_search", "maps_search"]);
 // A flat fee per client message on realtime sessions; CostV2 has no per-message
 // unit, so it is left out and the file's leading comment says so.
 const UNPRICED_FIELDS = new Set(["realtime_client_message_cost"]);
+// Not a price: peakPricing reads it, and sourceNotices reports it on media models, whose base prices still sync.
+const PRICE_METADATA = new Set(["peak_pricing"]);
 const PRICE_FIELDS = new Set([
   "input",
   "output",
@@ -1345,7 +1360,7 @@ class Unrepresentable extends Error {}
  */
 export function vercelMediaCost(model: VercelModel, type: MediaType): { cost?: Doc; issue?: string } {
   const pricing = (model.pricing ?? {}) as Record<string, unknown>;
-  const fields = Object.keys(pricing).filter((key) => !TOOL_FEES.has(key) && !UNPRICED_FIELDS.has(key));
+  const fields = Object.keys(pricing).filter((key) => !TOOL_FEES.has(key) && !UNPRICED_FIELDS.has(key) && !PRICE_METADATA.has(key));
   if (fields.length === 0) return {};
   const unknown = fields.filter((key) => !PRICE_FIELDS.has(key));
   if (unknown.length > 0) return { issue: `no CostV2 field for ${unknown.join(", ")}` };

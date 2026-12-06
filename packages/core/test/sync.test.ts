@@ -9840,9 +9840,6 @@ test("Vercel peak pricing becomes a utc_hours multiplier, split at midnight", ()
   expect(particle.set([batch, stale])).toEqual([batch, peak]);
   // Per-image prices aren't scaled, which the notice says.
   expect(peakPricing({ id: "x", pricing }, true).notices).toEqual(["x: peak multiplier scales text prices only, not image prices"]);
-  // Media models aren't synced with peak prices, which the source notices say.
-  expect(vercel.sourceNotices!(vercel.parseModels({ data: [{ id: "x/img", name: "Img", created: 0, type: "image", pricing: { image: "0.04", peak_pricing: pricing.peak_pricing } }] })))
-    .toContain("x/img: peak prices of image models aren't synced");
 
   // A window inside one day is an `all`; several windows are an `any`.
   expect(peakPricing({
@@ -9853,22 +9850,40 @@ test("Vercel peak pricing becomes a utc_hours multiplier, split at midnight", ()
     factor: { text: 1.5 },
   }]);
 
-  // Once the catalog drops peak pricing, the synced rule goes and other multipliers stay.
-  const none = peakPricing({ id: "particle/particle-1", pricing: { input: "0.000000125", output: "0.0000005" } });
-  expect(none.set([peak, batch])).toEqual([batch]);
-  expect(none.set([peak])).toBeUndefined();
-  expect(none.set(undefined)).toBeUndefined();
+  // No surcharge (no peak_pricing, multiplier 1 or no windows): the synced rule goes and other multipliers stay.
+  for (const peak_pricing of [undefined, { ...pricing.peak_pricing, multiplier: 1 }, { multiplier: 2, windows: [] }]) {
+    const none = peakPricing({ id: "x", pricing: { ...pricing, peak_pricing } });
+    expect(none.notices).toEqual([]);
+    expect(none.set([peak, batch])).toEqual([batch]);
+    expect(none.set([peak])).toBeUndefined();
+    expect(none.set(undefined)).toBeUndefined();
+  }
 
   // Shapes CostV2 can't express keep the file's multipliers and give a notice.
-  for (const peak_pricing of [
-    { multiplier: 2, windows: [{ start_minute_utc: 0, end_minute_utc: 1440 }] },
-    { multiplier: 2, windows: [{ start_minute_utc: 540, end_minute_utc: 90, days: ["sat"] }] },
-    { multiplier: 2, windows: [] },
-  ]) {
+  for (const [peak_pricing, reason] of [
+    [{ multiplier: 2, windows: [{ start_minute_utc: 0, end_minute_utc: 1440 }] }, "a window is empty or covers the whole day"],
+    [{ multiplier: 2, windows: [{ start_minute_utc: 540, end_minute_utc: 540 }] }, "a window is empty or covers the whole day"],
+    [{ multiplier: 2, windows: [{ start_minute_utc: 540, end_minute_utc: 90, days: ["sat"] }] }, "unknown shape"],
+  ] as const) {
     const result = peakPricing({ id: "x", pricing: { ...pricing, peak_pricing } });
-    expect(result.notices).toEqual([`x: peak pricing not synced: ${JSON.stringify(peak_pricing)}`]);
+    expect(result.notices).toEqual([`x: peak pricing not synced, ${reason}: ${JSON.stringify(peak_pricing)}`]);
     expect(result.set([stale])).toEqual([stale]);
   }
+
+  // The batch multiplier applies on top, so a `-batch` variant must peak alike.
+  const variant = (peak_pricing: unknown) => ({ id: "x-batch", name: "X", created: 0, type: "language", pricing: { input: "0.0000000625", output: "0.00000025", peak_pricing } });
+  expect(peakPricing({ id: "x", pricing, batch_variant: variant(pricing.peak_pricing) } as never).set([batch])).toEqual([batch, peak]);
+  const flat = peakPricing({ id: "x", pricing, batch_variant: variant(undefined) } as never);
+  expect(flat.notices).toEqual([`x: peak pricing not synced, x-batch lists different peak pricing: ${JSON.stringify(pricing.peak_pricing)}`]);
+  expect(flat.set([batch, stale])).toEqual([batch, stale]);
+});
+
+test("Vercel media models with peak pricing keep their base prices and are reported", () => {
+  const [model] = vercel.parseModels({
+    data: [{ id: "x/img", name: "Img", created: 0, type: "image", pricing: { image: "0.04", peak_pricing: { multiplier: 2, windows: [{ start_minute_utc: 540, end_minute_utc: 90 }] } } }],
+  });
+  expect(vercelMediaCost(model!, "image")).toEqual({ cost: { image: { output: { unit: "image", price: 0.04 } } } });
+  expect(vercel.sourceNotices!([model!])).toContain("x/img: peak prices of image models aren't synced");
 });
 
 test("OpenRouter media models resolve to their lab files", () => {
