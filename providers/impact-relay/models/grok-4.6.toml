@@ -1,0 +1,23 @@
+# Price, context, output, reasoning levels: https://impact-relay.com/models and
+# authenticated GET https://api.impact-relay.com/v1/models (id grok-4.6, accessed 2026-12-03).
+# Effort: reasoning_effort = low|medium|high|xhigh (the catalog's reasoning_efforts for this id;
+# reasoning.effort is read the same way).
+# Cache: automatic; cache_control is accepted and ignored ("prompts are cached automatically",
+# https://impact-relay.com/llms.mdx/docs/api/messages). Cache read/write prices from the catalog.
+schema = 2
+base_model = "xai/grok-4.6"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 128_000
+
+[cost.text.input]
+price = 0.1
+cache = { read = 0.025, write = 0.1 }
+
+[cost.text.output]
+price = 0.3

@@ -1,0 +1,20 @@
+# Price, context, output, reasoning levels: https://impact-relay.com/models and
+# authenticated GET https://api.impact-relay.com/v1/models (id gemma-4-26b-free, accessed 2026-12-03).
+# Reasoning: the catalog lists reasoning for this id with an empty reasoning_efforts
+# ("empty for a model that takes none"), so no caller control is published.
+# Free tier: input and output are billed at $0 (marked "(free)" on the Models page).
+schema = 2
+base_model = "google/gemma-4-26b-a4b-it"
+name = "Gemma 4 26B (Free)"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 256_000
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
