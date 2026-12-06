@@ -30,12 +30,12 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.225
-cache = { read = 0.045 }
+price = 0.15
+cache = { read = 0.03 }
 
 [cost.text.output]
-price = 0.75
+price = 0.5
 
 [[cost.multipliers]]
 when = { batch = { equals = true } }
-factor = { text = { input = { price = 0.10222, cache = { read = 0.2 } }, output = 0.090667 } }
+factor = { text = { input = { price = 0.15333, cache = { read = 0.3 } }, output = 0.136 } }
