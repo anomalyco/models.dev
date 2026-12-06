@@ -1,0 +1,17 @@
+schema = 2
+base_model = "google/gemma-4-26b-a4b-it"
+name = "gemma 4 26B A4B it TEE"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+output = 65_536
+
+[cost.text.input]
+price = 0.04
+cache = { read = 0.004 }
+
+[cost.text.output]
+price = 0.15
