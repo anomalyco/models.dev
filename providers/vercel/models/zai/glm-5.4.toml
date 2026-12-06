@@ -13,7 +13,7 @@ output = ["text"]
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
-cache = { implicit = true }
+cache = { implicit = true, explicit = true }
 structured_output = true
 
 [limit]
