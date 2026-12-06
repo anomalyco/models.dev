@@ -1,0 +1,27 @@
+# Announced (in preview) 2026-01-05: https://www.maritaca.ai/en/blog/sabiazinho-4
+# Technical report: https://arxiv.org/abs/2603.10213
+# Limits (128K context, 32K output): https://docs.maritaca.ai/pt/modelos (accessed 2026-11-29)
+# Text-only: no image input is documented.
+# Sampling: Maritaca's API (the only host) takes temperature and top_p but has no top_k parameter:
+# https://docs.maritaca.ai/api/pt/completion (accessed 2026-11-29)
+schema = 2
+name = "Sabiazinho 4"
+description = "Model optimized for large-scale applications, prioritizing speed, low cost and good precision, with strong agentic and legal-context performance."
+family = "sabia-small"
+open_weights = false
+release_date = "2026-01-05"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 128_000
+output = 32_000

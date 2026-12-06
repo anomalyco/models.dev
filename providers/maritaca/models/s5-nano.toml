@@ -1,0 +1,63 @@
+# API model ID: `S5-nano` or `s5-nano`. https://docs.maritaca.ai/pt/modelos (accessed 2026-11-29)
+# Reasoning: Chat Completions `reasoning_effort` = none|low|medium|xhigh (minimal maps to low,
+# high to xhigh); default xhigh when omitted. https://docs.maritaca.ai/pt/raciocinio
+# Reasoning tokens are billed at the output rate: https://www.maritaca.ai/en/blog/S5/
+# Reasoning is returned in plain text, in `reasoning_content` on Chat Completions.
+# Hosted input is text only: Maritaca documents no image input, although the open weights include vision.
+# top_k = false overrides the open-weights lab file (vLLM takes top_k): Maritaca's API has no top_k parameter.
+# Chat Completions request body (https://docs.maritaca.ai/api/pt/completion): tools with tool_choice
+# none|auto|required (no named form documented), `max_tokens` (`max_completion_tokens` is not listed),
+# stream_options.include_usage, temperature (default 0.7) and top_p (default 0.95). `top_k` is not a
+# parameter: it is absent from that reference and from the Responses and OpenAI-compatibility pages.
+# Structured output: the Responses-vs-Chat table lists `response_format` for Chat Completions
+# (https://docs.maritaca.ai/pt/responses-api); schema support: https://docs.maritaca.ai/pt/structured-outputs
+# Cache: automatic, no parameters needed: https://docs.maritaca.ai/pt/cache-de-prompt
+# Flex: `service_tier = "flex"`, 50% off uncached input and output: https://docs.maritaca.ai/pt/flex-tier
+# Night (22:00-06:00 BRT = 01:00-09:00 UTC): 30% off uncached input and output. Night, Flex and Batch
+# are mutually exclusive, and cached tokens keep the cached price: https://docs.maritaca.ai/pt/precos
+# Prices: Maritaca lists BRL per 1M tokens: input BRL 0,10, output BRL 0,60, cached input BRL 0,01.
+# USD = BRL / 5.5430, the Banco Central do Brasil PTAX selling rate for 2026-11-27 (closing bulletin):
+# https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoDolarDia(dataCotacao=@dataCotacao)?@dataCotacao='11-27-2026'&$format=json
+# Responses API: POST https://chat.maritaca.ai/api/v1/responses. The guide says it replaces Chat
+# Completions as the recommended interface for new projects, hence recommended_api. No model
+# restriction is documented (examples use sabia-4, S5 and S5-nano):
+# https://docs.maritaca.ai/api/pt/responses-api and https://docs.maritaca.ai/pt/responses-api
+schema = 2
+base_model = "maritaca/s5-nano"
+recommended_api = "responses"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required"] }
+reasoning = { supported = true, default = { type = "effort", value = "xhigh" }, effort = ["none", "low", "medium", "xhigh"] }
+structured_output = true
+top_k = false
+stream_usage = true
+service_tier = ["flex"]
+cache = { implicit = true }
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[api.responses]
+base_url = "https://chat.maritaca.ai/api/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.01804
+cache = { read = 0.001804 }
+
+[cost.text.output]
+price = 0.1082
+reasoning = 0.1082
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "flex" } }
+factor = { text = { input = { price = 0.5 }, output = { price = 0.5, reasoning = 0.5 } } }
+
+[[cost.multipliers]]
+when = { all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "09:00" } }], not = { service_tier = { equals = "flex" } } }
+factor = { text = { input = { price = 0.7 }, output = { price = 0.7, reasoning = 0.7 } } }

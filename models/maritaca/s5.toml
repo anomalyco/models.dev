@@ -1,0 +1,26 @@
+# Announced 2026-11-03: https://www.maritaca.ai/en/blog/S5/
+# Limits (1M context, 64K output) and reasoning: https://docs.maritaca.ai/pt/modelos (accessed 2026-11-29)
+# Text-only: no image input is documented for the hosted model.
+# Sampling: Maritaca's API (the only host) takes temperature and top_p but has no top_k parameter:
+# https://docs.maritaca.ai/api/pt/completion (accessed 2026-11-29)
+schema = 2
+name = "S5"
+description = "Maritaca's flagship reasoning model, with a 1M-token context and adjustable reasoning effort, focused on Portuguese, the Brazilian context and agentic tool use."
+family = "sabia"
+open_weights = false
+release_date = "2026-11-03"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 1_000_000
+output = 64_000
