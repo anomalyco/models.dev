@@ -109,7 +109,7 @@ import { pioneer } from "../src/sync/providers/pioneer.js";
 import { buildGoogleModel, google, shouldTrackGoogleModel } from "../src/sync/providers/google.js";
 import { buildTinfoilModel, tinfoil, type TinfoilModel } from "../src/sync/providers/tinfoil.js";
 import { buildVeniceModel, resolveVeniceBaseModel, veniceV2Set, withResponsesApi, type VeniceModel } from "../src/sync/providers/venice.js";
-import { buildVercelMediaModel, buildVercelModel, chatApis, realtimePriceNote, contextOutput, serviceTierCost, tierMultipliers, vercel, vercelCache, vercelMediaCost, webSearchCost } from "../src/sync/providers/vercel.js";
+import { buildVercelMediaModel, buildVercelModel, chatApis, realtimePriceNote, contextOutput, peakPricing, serviceTierCost, tierMultipliers, vercel, vercelCache, vercelMediaCost, webSearchCost } from "../src/sync/providers/vercel.js";
 import { buildKiloModel, kilo } from "../src/sync/providers/kilo.js";
 import { formatModelV2, patchModelV2, sameV1Model } from "../src/model-file-v2.js";
 import { modelV2ToV1 } from "../src/translate.js";
@@ -5127,6 +5127,12 @@ test("resolves dotted Claude versions without a family allowlist", () => {
   expect(resolveCanonicalBaseModel("anthropic/claude-unknown-99.1")).toBeUndefined();
 });
 
+test("resolves hyphenated Liquid LFM versions to Liquid's spelling", () => {
+  expect(resolveCanonicalBaseModel("liquid/lfm-3-1.7b")).toBe("liquid/lfm3-1.7b");
+  expect(resolveCanonicalBaseModel("liquid/lfm-3-1.7b:free")).toBe("liquid/lfm3-1.7b");
+  expect(resolveCanonicalBaseModel("liquid/lfm-2.5-24b-a2b")).toBe("liquid/lfm2.5-24b-a2b");
+});
+
 test("resolves SpaceXAI provider IDs to canonical xAI metadata", () => {
   expect(resolveCanonicalBaseModel("spacexai/grok-4.5")).toBe("xai/grok-4.5");
 });
@@ -6604,31 +6610,38 @@ test("inherits canonical names for slug-shaped Merge Gateway display names", () 
 
 // Removes a canonical input limit that exceeds the selected route's context window.
 test("omits inherited input limits above the Merge Gateway context", () => {
+  // Uses the shipped lab file so the case breaks loudly if the lab drops its input cap.
+  const lab = Bun.TOML.parse(readFileSync(path.join(import.meta.dir, "../../../models/openai/gpt-5.toml"), "utf8")) as Record<string, any>;
+  const routeContext = 128_000;
+  expect(lab.limit.input).toBeGreaterThan(routeContext);
+  expect(lab.limit.context).not.toBe(routeContext);
+
   const model = buildMergeGatewayModel(mergeGatewayModel({
-    model: "openai/gpt-5-chat-latest",
-    display_name: "GPT-5 Chat Latest",
+    model: "openai/gpt-5",
+    display_name: "GPT-5",
     vendors: {
       openai: mergeGatewayVendor({
-        context_window: 128_000,
+        context_window: routeContext,
         max_output_tokens: 16_384,
       }),
     },
   }), {
-    base_model: "openai/gpt-5-chat-latest",
+    base_model: "openai/gpt-5",
     limit: {
-      context: 128_000,
-      input: 272_000,
+      context: routeContext,
+      input: lab.limit.input,
       output: 16_384,
     },
   }, {
-    base_model: "openai/gpt-5-chat-latest",
+    base_model: "openai/gpt-5",
     limit: {
-      context: 128_000,
+      context: routeContext,
       output: 16_384,
     },
   });
 
   expect(model).toHaveProperty("base_model_omit", ["limit.input"]);
+  expect(model.limit).not.toHaveProperty("input");
 });
 
 // Prefers the model provider's own route over alternate vendors.
@@ -10009,6 +10022,70 @@ test("Vercel keeps web search unscaled by making plain tier factors text-only", 
   })!([{ when: { service_tier: { equals: "flex" } }, factor: 0.4 }])).toEqual([
     { when: { service_tier: { equals: "flex" } }, factor: { text: 0.5 } },
   ]);
+});
+
+test("Vercel peak pricing becomes a utc_hours multiplier, split at midnight", () => {
+  const pricing = {
+    input: "0.000000125",
+    output: "0.0000005",
+    input_cache_read: "0.000000015",
+    peak_pricing: { multiplier: 2, windows: [{ start_minute_utc: 540, end_minute_utc: 90 }] },
+  };
+  const peak = { when: { any: [{ utc_hours: { gte: "09:00" } }, { utc_hours: { lt: "01:30" } }] }, factor: { text: 2 } };
+  const batch = { when: { batch: { equals: true } }, factor: { text: 0.5 } };
+  const stale = { when: { all: [{ utc_hours: { gte: "08:00" } }, { utc_hours: { lt: "20:00" } }] }, factor: { text: 1.5 } };
+
+  // Particle-1: 09:00 to 01:30 UTC crosses midnight.
+  const particle = peakPricing({ id: "particle/particle-1", pricing });
+  expect(particle.notices).toEqual([]);
+  expect(particle.set(undefined)).toEqual([peak]);
+  expect(particle.set([batch, stale])).toEqual([batch, peak]);
+  // Per-image prices aren't scaled, which the notice says.
+  expect(peakPricing({ id: "x", pricing }, true).notices).toEqual(["x: peak multiplier scales text prices only, not image prices"]);
+
+  // A window inside one day is an `all`; several windows are an `any`.
+  expect(peakPricing({
+    id: "x",
+    pricing: { ...pricing, peak_pricing: { multiplier: 1.5, windows: [{ start_minute_utc: 0, end_minute_utc: 60 }, { start_minute_utc: 600, end_minute_utc: 720 }] } },
+  }).set(undefined)).toEqual([{
+    when: { any: [{ utc_hours: { lt: "01:00" } }, { all: [{ utc_hours: { gte: "10:00" } }, { utc_hours: { lt: "12:00" } }] }] },
+    factor: { text: 1.5 },
+  }]);
+
+  // No surcharge (no peak_pricing, multiplier 1 or no windows): the synced rule goes and other multipliers stay.
+  for (const peak_pricing of [undefined, { ...pricing.peak_pricing, multiplier: 1 }, { multiplier: 2, windows: [] }]) {
+    const none = peakPricing({ id: "x", pricing: { ...pricing, peak_pricing } });
+    expect(none.notices).toEqual([]);
+    expect(none.set([peak, batch])).toEqual([batch]);
+    expect(none.set([peak])).toBeUndefined();
+    expect(none.set(undefined)).toBeUndefined();
+  }
+
+  // Shapes CostV2 can't express keep the file's multipliers and give a notice.
+  for (const [peak_pricing, reason] of [
+    [{ multiplier: 2, windows: [{ start_minute_utc: 0, end_minute_utc: 1440 }] }, "a window is empty or covers the whole day"],
+    [{ multiplier: 2, windows: [{ start_minute_utc: 540, end_minute_utc: 540 }] }, "a window is empty or covers the whole day"],
+    [{ multiplier: 2, windows: [{ start_minute_utc: 540, end_minute_utc: 90, days: ["sat"] }] }, "unknown shape"],
+  ] as const) {
+    const result = peakPricing({ id: "x", pricing: { ...pricing, peak_pricing } });
+    expect(result.notices).toEqual([`x: peak pricing not synced, ${reason}: ${JSON.stringify(peak_pricing)}`]);
+    expect(result.set([stale])).toEqual([stale]);
+  }
+
+  // The batch multiplier applies on top, so a `-batch` variant must peak alike.
+  const variant = (peak_pricing: unknown) => ({ id: "x-batch", name: "X", created: 0, type: "language", pricing: { input: "0.0000000625", output: "0.00000025", peak_pricing } });
+  expect(peakPricing({ id: "x", pricing, batch_variant: variant(pricing.peak_pricing) } as never).set([batch])).toEqual([batch, peak]);
+  const flat = peakPricing({ id: "x", pricing, batch_variant: variant(undefined) } as never);
+  expect(flat.notices).toEqual([`x: peak pricing not synced, x-batch lists different peak pricing: ${JSON.stringify(pricing.peak_pricing)}`]);
+  expect(flat.set([batch, stale])).toEqual([batch, stale]);
+});
+
+test("Vercel media models with peak pricing keep their base prices and are reported", () => {
+  const [model] = vercel.parseModels({
+    data: [{ id: "x/img", name: "Img", created: 0, type: "image", pricing: { image: "0.04", peak_pricing: { multiplier: 2, windows: [{ start_minute_utc: 540, end_minute_utc: 90 }] } } }],
+  });
+  expect(vercelMediaCost(model!, "image")).toEqual({ cost: { image: { output: { unit: "image", price: 0.04 } } } });
+  expect(vercel.sourceNotices!([model!])).toContain("x/img: peak prices of image models aren't synced");
 });
 
 test("OpenRouter media models resolve to their lab files", () => {

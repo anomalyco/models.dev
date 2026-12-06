@@ -504,6 +504,16 @@ reasoning_options = [{ type = "effort", values = ["none", "low", "high", "max"] 
 [models."minimax/m3.1-flash"]
 base_model = "minimax/MiniMax-M3.1-Flash"
 
+# Catalog id is lowercase; the lab file is MiniMax-M4.
+[models."minimax/m4"]
+base_model = "minimax/MiniMax-M4"
+note = [
+  "Prices: catalog provider_details (upstream minimax), USD, passed through with no markup (https://developers.cloudflare.com/ai-gateway/features/unified-billing/); they match MiniMax's own (https://platform.minimax.io/docs/pricing/overview#models/text).",
+  "Effort: reasoning_effort = low|medium|high|xhigh|max, thinking always on. The catalog schema's reasoning_effort has no enum, so the levels are MiniMax's (https://platform.minimax.io/docs/guides/text-generation).",
+  "tool_choice: the catalog schema leaves it unconstrained; MiniMax's API takes only auto (https://platform.minimax.io/docs/api-reference/text-chat-anthropic). Not probed live: our gateway key reads the catalog but can't run inference.",
+]
+reasoning_options = [{ type = "effort", values = ["low", "medium", "high", "xhigh", "max"] }]
+
 # Ember-1 is Fireworks' Kimi K3 derivative, served on the Fireworks route. The catalog
 # schema advertises a generic none|low|medium|high|xhigh|max enum, but Fireworks' K3 tiers
 # promote medium -> high and xhigh -> max, so the distinct levels are none|low|high|max
@@ -794,6 +804,9 @@ base_model = "bytedance-seed/seedream-5.0-pro"
 [models."bytedance/seedream-5.5"]
 base_model = "bytedance-seed/seedream-5.5"
 note = ["Prices: catalog provider_details, USD, with a 20% catalog discount and no end date. BytePlus ModelArk's regular prices are $0.008 per input image and $0.035 per output image ($0.020 at 1K) (https://ai.byteplus.com/ark/region:ap-southeast-1/docs/model-pricing)."]
+
+[models."xai/grok-imagine-image-quality"]
+note = ["Deprecated: xAI retired grok-imagine-image-quality on 2026-11-02 and serves the slug with grok-imagine-image-2.0 at quality low (https://docs.grok.com/developers/migration/imagine-image-quality-nov-2.md). Cloudflare still lists it (https://developers.cloudflare.com/ai/models/xai/grok-imagine-image-quality/), so the file stays, with status set by hand."]
 
 [models."black-forest-labs/flux-1-kontext-pro"]
 base_model = "black-forest-labs/flux-kontext-pro"

@@ -1,0 +1,32 @@
+# Chutes catalog (accessed 2026-12-05): https://llm.chutes.ai/v1/models, id Qwen/Qwen4-35B-A3B-TEE,
+#   root RadixArk/Qwen4-35B-A3B-NVFP4 (fp4, sglang, confidential_compute): USD per 1M tokens input 0.04 /
+#   cached input 0.003 / output 0.25, context_length 1048576, max_output_length 65536, input_modalities text, image,
+#   features json_mode, tools, structured_outputs, reasoning.
+# Toggle: chat_template_kwargs.enable_thinking = true|false
+# Effort: chat_template_kwargs.reasoning_effort = low|high|xhigh (default high; "off" is the same as enable_thinking=false)
+#   From the served template https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4/blob/main/tokenizer-compat/chat_template.jinja
+#   (efforts xhigh, high, low, off; enable_thinking true|false) and the model card https://huggingface.co/Qwen/Qwen4-35B-A3B.
+#   Chutes forwards chat_template_kwargs to the model's chat template (providers/chutes/provider.toml). Template-derived,
+#   not live-probed on Chutes (no key here).
+# Input MIME types: the lab's image list; Chutes' catalog reports image input without formats and no video.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+name = "Qwen4 35B A3B TEE"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "xhigh"] }
+structured_output = true
+
+[limit]
+output = 65_536
+
+[cost.text.input]
+price = 0.04
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.25

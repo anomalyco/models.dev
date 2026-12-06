@@ -1,8 +1,11 @@
 # DeepInfra OpenAI chat (POST https://api.deepinfra.com/v1/openai/chat/completions)
 # model = "moonshotai/Kimi-K3".
-# Always-on reasoning; effort via top-level reasoning_effort = "low"|"high"|"max" (default max).
-# No thinking toggle — K3 always returns reasoning_content.
-# DeepInfra OpenAPI accepts max among effort values; model-native values are low/high/max.
+# Effort: reasoning_effort = "none"|"low"|"high"|"max" (default max); "none" (or reasoning.enabled = false) turns reasoning off,
+#   so effort lists "none" and there is no separate toggle (https://docs.deepinfra.com/chat/reasoning, "Disabling reasoning").
+#   The catalog tags this model can-disable-reasoning (https://api.deepinfra.com/models/list, read 2026-12-06).
+#   Live 2026-12-06 through OpenRouter pinned to Deep Infra (provider.only = ["deepinfra"], allow_fallbacks = false; direct calls
+#   returned 402, no balance): reasoning.enabled = false and effort "none" returned 0 reasoning tokens, the default returned 44.
+#   low/high/max are the model's native levels.
 # https://docs.deepinfra.com/api-reference/chat-completions/openai-chat-completions
 # https://platform.kimi.ai/docs/guide/use-reasoning-effort
 # Image formats: jpg, png, webp (https://docs.deepinfra.com/chat/vision, Limitations).
@@ -19,7 +22,7 @@ output = ["text"]
 
 [capabilities]
 tools = { supported = true }
-reasoning = { supported = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 cache = { implicit = true, explicit = { ttl = ["5m", "1h"], min_tokens = 1_536 } }
 prompt_cache_key = true

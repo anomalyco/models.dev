@@ -49,8 +49,9 @@ export interface BedrockModel {
   prices: BedrockPrice[];
 }
 
-// Marketplace models: `USE1-MP:USE1_cache_write_tokens_1h_long_ctx_global_standard-Units`.
-const MARKETPLACE = /_(input|output|cache_read|cache_write)_tokens(?:_(\d+[mh]))?(_long_ctx)?(_global)?_([a-z]+)-Units$/;
+// Marketplace models: `USE1-MP:USE1_cache_write_tokens_1h_long_ctx_global_standard-Units`. Some (GPT-5.5) name cache
+// reads `cached_input_tokens`, which would otherwise read as `input` and make the input price ambiguous.
+const MARKETPLACE = /_(input|output|cache_read|cache_write|cached_input)_tokens(?:_(\d+[mh]))?(_long_ctx)?(_global)?_([a-z]+)-Units$/;
 // Amazon-sold models: `USE1-<name>[-mantle]-<kind>-tokens[-<modifier>...]`, where name is a display slug
 // (`Llama3-3-70B`) or a model ID (`deepseek.v3.2`), and modifiers come in any order.
 const FIRST_PARTY = /^[A-Z0-9]+-(.+?)-(mantle-)?(input|output|cache-read|cache-write)(?:-input)?-tokens?(?:-count)?((?:-[a-z0-9]+)*)$/;
@@ -77,7 +78,7 @@ export function parseUsageType(usageType: string): Omit<BedrockPrice, "usd"> | u
   const marketplace = MARKETPLACE.exec(usageType);
   if (marketplace !== null) {
     return {
-      kind: marketplace[1] as BedrockPrice["kind"],
+      kind: marketplace[1] === "cached_input" ? "cache_read" : marketplace[1] as BedrockPrice["kind"],
       ...(marketplace[2] === undefined ? {} : { ttl: marketplace[2] }),
       longContext: marketplace[3] !== undefined,
       global: marketplace[4] !== undefined,
@@ -277,6 +278,16 @@ const sonic = (name: string): MediaFile["prices"] => ({
 });
 const embedV4: MediaFile = { offer: "AmazonBedrockFoundationModels", region: "us-east-1", model: "Embed v4", prices: { "cost.text.input.price": perM("MP:InputTokenCount-Units") } };
 const marengoImage = { "cost.image.input.price": each("MP:InputImageCount-Units", "Input Images") };
+// Global CRIS rows carry a `_Global` suffix; the US profile uses the plain rows.
+const pegasus15 = (suffix: "" | "_Global"): MediaFile => ({
+  offer: "AmazonBedrockFoundationModels",
+  region: "us-east-1",
+  model: "TwelveLabs Pegasus 1.5",
+  prices: {
+    "cost.video.input.price": each(`MP:inputVideoSecond${suffix}-Units`, "seconds"),
+    "cost.text.output.price": perM(`MP:outputTokenCount${suffix}-Units`),
+  },
+});
 
 export const MEDIA_FILES: Record<string, MediaFile> = {
   "amazon.titan-embed-text-v1": { offer: "AmazonBedrock", region: "us-east-1", prices: { "cost.text.input.price": perK("TitanEmbeddingsG1-Text-input-tokens") } },
@@ -323,6 +334,8 @@ export const MEDIA_FILES: Record<string, MediaFile> = {
     },
   },
   "us.twelvelabs.marengo-embed-3-0-v1:0": { offer: "AmazonBedrockFoundationModels", region: "us-east-1", model: "Marengo Embed 3.0", prices: marengoImage },
+  "us.twelvelabs.pegasus-1-5-v1:0": pegasus15(""),
+  "global.twelvelabs.pegasus-1-5-v1:0": pegasus15("_Global"),
   "luma.ray-v2:0": {
     offer: "AmazonBedrockFoundationModels",
     region: "us-west-2",
