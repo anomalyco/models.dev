@@ -1,0 +1,32 @@
+# Source: https://inference.boundless.network/models (GET https://inference.boundless.network/api/catalog), 2026-11-27
+# Boundless hosts an abliterated variant of the base model: the same model with its refusal behaviour removed.
+# Reasoning: reasoning_effort on Chat Completions (https://inference.boundless.network/docs/reasoning).
+# Values are the ones Boundless's gateway accepts for this model, from its deployed configuration (2026-12-01);
+# any other value gets a 400 `invalid_reasoning_effort` whose message lists the accepted set.
+# Boundless hosts the weights and passes each value to the chat template as it is; the template (thinkingmachines/Inkling-2-Mini chat_template.jinja) maps it to a thinking-effort number:
+# none 0.0, minimal 0.1, low 0.2, medium 0.7, high 0.9, xhigh 0.99, max 0.99. `max` is accepted but is the same level as `xhigh`, so it is not listed.
+# The model always reasons: the gateway accepts `none` but runs it as `low`, so `none` is not listed as an off level (as on z-ai/glm-5.3-flash).
+# Same serving configuration as thinkingmachines/inkling-2-mini on this host, where this was checked live.
+# Input: text only on this host; since 2026-12-02 images go to the base name only. The catalog row's `supports` is ["text", "reasoning", "tool-use", "abliterated"] (2026-12-03), without the
+# `image input` and `vision` labels the catalog gives the host's image models (z-ai/glm-5.3-flash, xiaomi/mimo-v2.6-flash), so the lab's image input is not carried over.
+# Structured output: not listed. Unlike the base name, the gateway has no json_schema capability for this variant (deployed configuration 2026-12-03).
+# Cache: the vLLM pods cache prompt prefixes on their own (no request flag) and bill cached input at the catalog's cached-input price.
+schema = 2
+base_model = "thinkingmachines/inkling-2-mini"
+name = "Inkling 2 Mini Abliterated"
+description = "Abliterated variant of Inkling 2 Mini hosted by Boundless"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.18
+cache = { read = 0.04 }
+
+[cost.text.output]
+price = 0.45
