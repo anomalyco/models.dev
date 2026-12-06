@@ -4,7 +4,7 @@ name = "Ergo 1.0 (morph)"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
-structured_output = false
+structured_output = true
 
 [cost.text.input]
 price = 1

@@ -5,7 +5,7 @@ name = "Kimi K3 Fast (morph)"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
-structured_output = false
+structured_output = true
 
 [limit]
 output = 1_040_384
