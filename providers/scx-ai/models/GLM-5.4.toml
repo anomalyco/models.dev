@@ -1,0 +1,23 @@
+# Pricing source: SCX.ai model feed, https://api.scx.ai/v1/models (GLM-5.4, schema 2.4):
+#   prompt 0.0000014, cached_prompt 0.00000026, completion 0.0000044 USD per token,
+#   i.e. $1.40 input, $0.26 cache read, $4.40 output per 1M tokens.
+# Reasoning effort: low|high|max, matching the same host's GLM-5.3 and GLM-5.3-Flash entries
+#   (providers/scx-ai/models/) and the lab's live-checked Z.ai entry (providers/zai/models/glm-5.4.toml).
+#   SCX's feed does not list effort levels; not separately tested on SCX.ai.
+schema = 2
+v2_only = true
+base_model = "zhipuai/glm-5.4"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.4
+cache = { read = 0.26 }
+
+[cost.text.output]
+price = 4.4
