@@ -34,3 +34,7 @@ cache = { read = 0.015 }
 
 [cost.text.output]
 price = 0.5
+
+[[cost.multipliers]]
+when = { any = [{ utc_hours = { gte = "09:00" } }, { utc_hours = { lt = "01:30" } }] }
+factor = { text = 2 }

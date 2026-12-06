@@ -163,6 +163,7 @@ export const vercel = {
     const type = existing?.type ?? (baseModel === undefined ? undefined : labDoc(baseModel)?.type);
     // Without a catalog price there is nothing to scale, so the file's batch support is kept too.
     const batch = translated.cost === undefined ? undefined : vercelBatch(model, type);
+    const peak = peakPricing(model);
     const v2Set = withBatchV2Set({
       ...(model.type === "evaluation" ? { api: structuredClone(DECISION_APIS) } : {}),
       ...(model.type === "language" && (type ?? "chat") === "chat"
@@ -175,8 +176,9 @@ export const vercel = {
       ...(cache === undefined ? {} : { "capabilities.cache": cache }),
       ...languageImageCost(model, type),
       ...webSearchSet(model),
-      ...tierMultipliers(model),
+      ...(translated.cost === undefined ? tierMultipliers(model) : withPeakMultipliers(tierMultipliers(model), peak.set)),
     }, batch?.v2Set ?? {});
+    const notices = [...(batch?.notices ?? []), ...peak.notices];
     return {
       id: model.id,
       model: translated,
@@ -186,7 +188,7 @@ export const vercel = {
       ...(Object.keys(v2Set).length > 0 ? { v2Set } : {}),
       // A new file doesn't inherit batch support the catalog doesn't list.
       unsupported: batch !== undefined && batch.factor === undefined ? ["capabilities.batch"] : undefined,
-      notices: batch?.notices,
+      notices: notices.length > 0 ? notices : undefined,
     };
   },
 } satisfies SyncProvider<VercelModel>;
@@ -307,6 +309,84 @@ export function tierMultipliers(model: Pick<VercelModel, "pricing">) {
       return synced === undefined ? list : synced(list);
     },
   };
+}
+
+const PeakWindow = z.object({
+  start_minute_utc: z.number().int().min(0).max(1440),
+  end_minute_utc: z.number().int().min(0).max(1440),
+}).strict();
+const PeakPricing = z.object({
+  multiplier: z.number().positive(),
+  windows: z.array(PeakWindow).min(1),
+}).strict();
+
+// `pricing.peak_pricing` multiplies prices during UTC windows given in minutes after midnight (Particle-1:
+// `{ multiplier: 2, windows: [{ start_minute_utc: 540, end_minute_utc: 90 }] }`, 09:00 to 01:30). It becomes one
+// text multiplier on `utc_hours`, with a window that crosses midnight split by `any`. The sync owns the multipliers
+// whose only conditions are `utc_hours`: replaced while the catalog lists peak pricing, removed once it stops. A shape
+// it can't express leaves the file's multipliers as they are, with a notice.
+export function peakPricing(model: Pick<VercelModel, "id" | "pricing">) {
+  const raw = (model.pricing as Record<string, unknown> | undefined)?.peak_pricing;
+  if (raw === undefined) return { set: (current: unknown) => withPeakMultiplier(current, undefined), notices: [] as string[] };
+  const parsed = PeakPricing.safeParse(raw);
+  const when = parsed.success ? peakWhen(parsed.data.windows) : undefined;
+  if (!parsed.success || when === undefined || parsed.data.multiplier === 1) {
+    return { set: (current: unknown) => current, notices: [`${model.id}: peak pricing not synced: ${JSON.stringify(raw)}`] };
+  }
+  const rule = { when, factor: { text: parsed.data.multiplier } };
+  return { set: (current: unknown) => withPeakMultiplier(current, rule), notices: [] as string[] };
+}
+
+function withPeakMultipliers(tiers: Record<string, unknown>, peak: (current: unknown) => unknown) {
+  const own = tiers["cost.multipliers"] as ((current: unknown) => unknown) | undefined;
+  return { ...tiers, "cost.multipliers": (current: unknown) => peak(own === undefined ? current : own(current)) };
+}
+
+function peakWhen(windows: z.infer<typeof PeakWindow>[]) {
+  const conditions = windows.map(peakWindow);
+  if (conditions.some((condition) => condition === undefined)) return undefined;
+  return conditions.length === 1 ? conditions[0] : { any: conditions };
+}
+
+// One window as a `utc_hours` condition, or undefined when it is empty or covers the whole day.
+function peakWindow(window: z.infer<typeof PeakWindow>): Doc | undefined {
+  const start = window.start_minute_utc;
+  const end = window.end_minute_utc === 0 ? 1440 : window.end_minute_utc;
+  if (start === 1440 || start === end || (start === 0 && end === 1440)) return undefined;
+  const from = { utc_hours: { gte: utcTime(start) } };
+  const to = { utc_hours: { lt: utcTime(end) } };
+  if (start > end) return { any: [from, to] };
+  if (start === 0) return to;
+  if (end === 1440) return from;
+  return { all: [from, to] };
+}
+
+function utcTime(minutes: number) {
+  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+}
+
+function withPeakMultiplier(current: unknown, rule: Doc | undefined) {
+  const list = Array.isArray(current) ? current : [];
+  const index = list.findIndex(isPeakRule);
+  if (rule === undefined) {
+    if (index === -1) return current;
+    const kept = list.filter((item) => !isPeakRule(item));
+    return kept.length > 0 ? kept : undefined;
+  }
+  if (index === -1) return [...list, rule];
+  return list.flatMap((item, at) => (at === index ? [rule] : isPeakRule(item) ? [] : [item]));
+}
+
+function isPeakRule(rule: unknown) {
+  return rule !== null && typeof rule === "object" && onlyUtcHours((rule as Doc).when);
+}
+
+function onlyUtcHours(when: unknown): boolean {
+  if (when === null || typeof when !== "object" || Array.isArray(when)) return false;
+  const entries = Object.entries(when);
+  return entries.length > 0 && entries.every(([key, value]) =>
+    key === "utc_hours" || ((key === "any" || key === "all") && Array.isArray(value) && value.length > 0 && value.every(onlyUtcHours))
+  );
 }
 
 function textOnlyTierFactors(current: unknown) {

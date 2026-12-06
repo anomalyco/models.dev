@@ -109,7 +109,7 @@ import { pioneer } from "../src/sync/providers/pioneer.js";
 import { buildGoogleModel, google, shouldTrackGoogleModel } from "../src/sync/providers/google.js";
 import { buildTinfoilModel, tinfoil, type TinfoilModel } from "../src/sync/providers/tinfoil.js";
 import { buildVeniceModel, resolveVeniceBaseModel, veniceV2Set, withResponsesApi, type VeniceModel } from "../src/sync/providers/venice.js";
-import { buildVercelMediaModel, buildVercelModel, chatApis, realtimePriceNote, contextOutput, serviceTierCost, tierMultipliers, vercel, vercelCache, vercelMediaCost, webSearchCost } from "../src/sync/providers/vercel.js";
+import { buildVercelMediaModel, buildVercelModel, chatApis, realtimePriceNote, contextOutput, peakPricing, serviceTierCost, tierMultipliers, vercel, vercelCache, vercelMediaCost, webSearchCost } from "../src/sync/providers/vercel.js";
 import { buildKiloModel, kilo } from "../src/sync/providers/kilo.js";
 import { formatModelV2, patchModelV2, sameV1Model } from "../src/model-file-v2.js";
 import { modelV2ToV1 } from "../src/translate.js";
@@ -9820,6 +9820,50 @@ test("Vercel keeps web search unscaled by making plain tier factors text-only", 
   })!([{ when: { service_tier: { equals: "flex" } }, factor: 0.4 }])).toEqual([
     { when: { service_tier: { equals: "flex" } }, factor: { text: 0.5 } },
   ]);
+});
+
+test("Vercel peak pricing becomes a utc_hours multiplier, split at midnight", () => {
+  const pricing = {
+    input: "0.000000125",
+    output: "0.0000005",
+    input_cache_read: "0.000000015",
+    peak_pricing: { multiplier: 2, windows: [{ start_minute_utc: 540, end_minute_utc: 90 }] },
+  };
+  const peak = { when: { any: [{ utc_hours: { gte: "09:00" } }, { utc_hours: { lt: "01:30" } }] }, factor: { text: 2 } };
+  const batch = { when: { batch: { equals: true } }, factor: { text: 0.5 } };
+  const stale = { when: { all: [{ utc_hours: { gte: "08:00" } }, { utc_hours: { lt: "20:00" } }] }, factor: { text: 1.5 } };
+
+  // Particle-1: 09:00 to 01:30 UTC crosses midnight.
+  const particle = peakPricing({ id: "particle/particle-1", pricing });
+  expect(particle.notices).toEqual([]);
+  expect(particle.set(undefined)).toEqual([peak]);
+  expect(particle.set([batch, stale])).toEqual([batch, peak]);
+
+  // A window inside one day is an `all`; several windows are an `any`.
+  expect(peakPricing({
+    id: "x",
+    pricing: { ...pricing, peak_pricing: { multiplier: 1.5, windows: [{ start_minute_utc: 0, end_minute_utc: 60 }, { start_minute_utc: 600, end_minute_utc: 720 }] } },
+  }).set(undefined)).toEqual([{
+    when: { any: [{ utc_hours: { lt: "01:00" } }, { all: [{ utc_hours: { gte: "10:00" } }, { utc_hours: { lt: "12:00" } }] }] },
+    factor: { text: 1.5 },
+  }]);
+
+  // Once the catalog drops peak pricing, the synced rule goes and other multipliers stay.
+  const none = peakPricing({ id: "particle/particle-1", pricing: { input: "0.000000125", output: "0.0000005" } });
+  expect(none.set([peak, batch])).toEqual([batch]);
+  expect(none.set([peak])).toBeUndefined();
+  expect(none.set(undefined)).toBeUndefined();
+
+  // Shapes CostV2 can't express keep the file's multipliers and give a notice.
+  for (const peak_pricing of [
+    { multiplier: 2, windows: [{ start_minute_utc: 0, end_minute_utc: 1440 }] },
+    { multiplier: 2, windows: [{ start_minute_utc: 540, end_minute_utc: 90, days: ["sat"] }] },
+    { multiplier: 2, windows: [] },
+  ]) {
+    const result = peakPricing({ id: "x", pricing: { ...pricing, peak_pricing } });
+    expect(result.notices).toEqual([`x: peak pricing not synced: ${JSON.stringify(peak_pricing)}`]);
+    expect(result.set([stale])).toEqual([stale]);
+  }
 });
 
 test("OpenRouter media models resolve to their lab files", () => {
