@@ -1,0 +1,15 @@
+# Libremodel (https://libremodel.net): OpenAI- and Anthropic-compatible API for open models.
+# Sources (checked 2026-11-29):
+# - Base URL, API formats, model IDs, prices and limits: https://libremodel.net/llms.txt
+# - Models, image input and reasoning effort: https://libremodel.net/docs/en/models
+# - Reasoning: https://libremodel.net/docs/en/reasoning
+# - Prompt caching (automatic, every model and API format): https://libremodel.net/docs/en/prompt-caching
+# - Chat Completions, Responses and Anthropic Messages on the same base URL:
+#   https://libremodel.net/docs/en/anthropic-and-responses
+# Prepaid USD balance, billed per token. No free tier.
+name = "Libremodel"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["LIBREMODEL_API_KEY"]
+api = "https://api.libremodel.net/v1"
+doc = "https://libremodel.net/docs/en/quickstart"

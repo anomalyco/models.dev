@@ -1,0 +1,47 @@
+# Libremodel: Kimi K3.1 Pro (https://libremodel.net/en/models/kimi-k3.1-pro)
+# Prices (USD per 1M tokens) and max output: https://libremodel.net/llms.txt (checked 2026-11-29).
+# Cache: automatic prefix cache on every model and API format, billed at the cached input rate
+#   (https://libremodel.net/docs/en/prompt-caching).
+# Effort: reasoning_effort = low|high|max, default high; minimal->low, medium->high, xhigh->max; always thinks:
+#   none/off run at low (https://libremodel.net/docs/en/reasoning). Responses: reasoning.effort;
+#   Messages: output_config.effort.
+# Verified on this host on 2026-11-30 with live requests, with thinking on:
+# - tool_choice: auto and none. required and a named tool are passed on but the model treats them as
+#   a hint (it skips the call when the prompt says not to use tools), so they are left out.
+# - Structured output: response_format json_schema is always followed.
+# - Images (base64 data URLs): JPEG, PNG, GIF and WebP are read. http(s) image URLs are downloaded
+#   by this host and sent the same way; HEIC, HEIF, AVIF and SVG return
+#   400. No video input.
+# - Sampling is fixed by the model: temperature, top_p, presence_penalty, frequency_penalty and n are
+#   dropped by this host instead of being rejected, so /v1/models does not list them.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none"] }
+structured_output = true
+reasoning = { supported = true, effort = ["low", "high", "max"], default = { type = "effort", value = "high" } }
+cache = { implicit = true }
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[limit]
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1
+cache = { read = 0.25 }
+
+[cost.text.output]
+price = 6
