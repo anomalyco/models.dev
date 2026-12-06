@@ -1,0 +1,11 @@
+# Sources (accessed 2026-12-01):
+# - Base URL, auth (Bearer API key) and model list: https://thesapientdirective.com/ghost/api/index.md
+# - Model docs: https://thesapientdirective.com/ghost/api/docs/models/
+# Ghost also serves an Anthropic-compatible surface at https://api.thesapientdirective.com
+# (POST /v1/messages); the OpenAI-compatible chat completions API is the default here.
+name = "Ghost"
+env = ["GHOST_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.thesapientdirective.com/v1"
+doc = "https://thesapientdirective.com/ghost/api/docs/models/"
