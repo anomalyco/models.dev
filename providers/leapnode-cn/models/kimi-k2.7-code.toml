@@ -1,0 +1,22 @@
+# Prices: LeapNode Chinese Models (国产模型) group, https://leapnode.ai/pricing (CNY per 1M tokens), checked 2026-12-06.
+# CNY: input 1.95, cache read 0.39, output 8.1.
+# USD = CNY / 6.6859 (CNY per USD, open.er-api.com 06 Dec 2026), 4 significant digits.
+# Reasoning controls and structured output follow providers/moonshotai/models/kimi-k2.7-code.toml: LeapNode relays the request body unchanged.
+# API: Chat Completions at https://api.leapnode.ai/v1/chat/completions.
+schema = 2
+base_model = "moonshotai/kimi-k2.7-code"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.2917
+cache = { read = 0.05833 }
+
+[cost.text.output]
+price = 1.212

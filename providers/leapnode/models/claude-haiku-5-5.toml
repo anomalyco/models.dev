@@ -1,0 +1,33 @@
+# Prices: LeapNode Overseas Models (国外模型) group, https://leapnode.ai/pricing (CNY per 1M tokens), checked 2026-12-06.
+# CNY (input up to 100,000 tokens): input 0.136, cache read 0.0136, cache write 0.17 (5m) / 0.272 (1h), output 0.68.
+# CNY (above 100,000 input tokens): input 0.68, cache read 0.068, cache write 0.85 (5m) / 1.36 (1h), output 3.4.
+# USD = CNY / 6.6859 (CNY per USD, open.er-api.com 06 Dec 2026), 4 significant digits.
+# Reasoning controls and structured output follow providers/anthropic/models/claude-haiku-5-5.toml: LeapNode relays the request body unchanged.
+# Toggle: thinking.type = adaptive|disabled (disabled only at effort high or below) on /v1/messages, as in providers/anthropic/models/claude-haiku-5-5.toml
+# API: Anthropic Messages at https://api.leapnode.ai/v1/messages; prompt caching uses cache_control (5m and 1h).
+schema = 2
+base_model = "anthropic/claude-haiku-5-5"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { explicit = { ttl = ["5m", "1h"] } }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.02034
+cache = { read = 0.002034, write = { "5m" = 0.02543, "1h" = 0.04068 } }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 100_000 } }
+price = 0.1017
+cache = { read = 0.01017, write = { "5m" = 0.1271, "1h" = 0.2034 } }
+
+[cost.text.output]
+price = 0.1017
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 100_000 } }
+price = 0.5085
