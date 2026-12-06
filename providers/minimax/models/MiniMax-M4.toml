@@ -3,7 +3,6 @@
 # - API: https://platform.minimax.io/docs/guides/text-generation, https://platform.minimax.io/docs/api-reference/text-anthropic-api
 # - Pricing: https://platform.minimax.io/docs/pricing/overview#models/text ($0.80 in / $3.10 out / $0.05 cache read
 #   per 1M tokens, no context bands).
-# - max_tokens above 262,144 returns 400 "does not support max tokens > 262144" (live 2026-12-03), as in the lab file.
 # Effort: output_config.effort (Messages), reasoning_effort (Chat Completions), reasoning.effort (Responses)
 #   = low|medium|high|xhigh|max, default max. Thinking cannot be disabled: thinking.type = disabled or
 #   effort none returns 400 (https://platform.minimax.io/docs/guides/text-generation).
