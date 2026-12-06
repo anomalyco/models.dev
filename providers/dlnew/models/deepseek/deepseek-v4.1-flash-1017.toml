@@ -1,17 +1,25 @@
 # Pricing: https://dl.new/pricing (accessed 2026-12-06).
+# Cost: Plus is $20/month. 300M tokens/week = 1,300M/month; at 95.5% cached and 2%
+# cache weight, 300M x 0.0641 = 19.23M counted/week = 83.33M/month, so
+# $20 / 83.33M = $0.24 per million counted tokens. Input = output = 0.24;
+# cache_read = 2% of input = 0.0048.
+# Toggle: thinking.type = enabled|disabled (default enabled)
+# Effort: reasoning_effort = low|high|max (default high)
+# Served limits: context 1,048,576 / output 393,216.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, toggle = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
 
 [limit]
 context = 1_048_576
 output = 393_216
 
 [cost.text.input]
-price = 0.0154
-cache = { read = 0.00031 }
+price = 0.24
+cache = { read = 0.0048 }
 
 [cost.text.output]
-price = 0.0154
+price = 0.24
