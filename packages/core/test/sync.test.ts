@@ -6604,31 +6604,38 @@ test("inherits canonical names for slug-shaped Merge Gateway display names", () 
 
 // Removes a canonical input limit that exceeds the selected route's context window.
 test("omits inherited input limits above the Merge Gateway context", () => {
+  // Uses the shipped lab file so the case breaks loudly if the lab drops its input cap.
+  const lab = Bun.TOML.parse(readFileSync(path.join(import.meta.dir, "../../../models/openai/gpt-5.toml"), "utf8")) as Record<string, any>;
+  const routeContext = 128_000;
+  expect(lab.limit.input).toBeGreaterThan(routeContext);
+  expect(lab.limit.context).not.toBe(routeContext);
+
   const model = buildMergeGatewayModel(mergeGatewayModel({
-    model: "openai/gpt-5-chat-latest",
-    display_name: "GPT-5 Chat Latest",
+    model: "openai/gpt-5",
+    display_name: "GPT-5",
     vendors: {
       openai: mergeGatewayVendor({
-        context_window: 128_000,
+        context_window: routeContext,
         max_output_tokens: 16_384,
       }),
     },
   }), {
-    base_model: "openai/gpt-5-chat-latest",
+    base_model: "openai/gpt-5",
     limit: {
-      context: 128_000,
-      input: 272_000,
+      context: routeContext,
+      input: lab.limit.input,
       output: 16_384,
     },
   }, {
-    base_model: "openai/gpt-5-chat-latest",
+    base_model: "openai/gpt-5",
     limit: {
-      context: 128_000,
+      context: routeContext,
       output: 16_384,
     },
   });
 
   expect(model).toHaveProperty("base_model_omit", ["limit.input"]);
+  expect(model.limit).not.toHaveProperty("input");
 });
 
 // Prefers the model provider's own route over alternate vendors.
