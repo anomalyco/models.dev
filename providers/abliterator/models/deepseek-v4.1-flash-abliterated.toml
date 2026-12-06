@@ -1,0 +1,48 @@
+# DeepSeek V4.1 Flash (deepseek-ai/DeepSeek-V4.1-Flash-1017) with the refusal direction
+# removed from its weights, served by Abliterator. The edited weights are not released, so
+# open_weights = false. Sources (accessed 2026-11-29):
+# - Model page and prices: https://abliterator.ai/models/deepseek-v4.1-flash-abliterated
+#   and https://abliterator.ai/pricing
+# - GET https://abliterator.ai/v1/models: context_length 1048576, max_completion_tokens 393216,
+#   input_modalities [text, image], USD per token prompt 0.000001, input_cache_read 0.0000001,
+#   completion 0.000002
+# - Base checkpoint and results: https://huggingface.co/logitshq/DeepSeek-V4.1-Flash-Abliterated
+# - Image formats PNG, JPEG, WebP and GIF (same as the lab file): https://abliterator.ai/docs/vision
+# - Reasoning: https://abliterator.ai/docs/reasoning
+#   Effort: reasoning_effort = none|minimal|low|medium|high|xhigh|max on /v1/chat/completions,
+#   output_config.effort on /v1/messages. none turns reasoning off, minimal is the same as low,
+#   xhigh is the same as high. Default high. Reasoning is returned in reasoning_content.
+#   medium is its own level on this host (the docs list it as "Medium"), unlike DeepSeek's
+#   own API.
+# - Caching is automatic, with no cache-write charge: https://abliterator.ai/docs/prompt-caching
+# - response_format json_object and json_schema, constrained by the serving engine:
+#   https://abliterator.ai/docs/structured-outputs
+# - Streams end with a usage chunk: https://abliterator.ai/docs/streaming
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+name = "DeepSeek V4.1 Flash Abliterated"
+description = "DeepSeek V4.1 Flash with the refusal direction removed from its weights, served by Abliterator"
+open_weights = false
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"], default = { type = "effort", value = "high" } }
+structured_output = true
+cache = { implicit = true }
+stream_usage = true
+
+[limit]
+context = 1_048_576
+output = 393_216
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1.0
+cache = { read = 0.1 }
+
+[cost.text.output]
+price = 2.0
