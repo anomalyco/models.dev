@@ -5127,6 +5127,12 @@ test("resolves dotted Claude versions without a family allowlist", () => {
   expect(resolveCanonicalBaseModel("anthropic/claude-unknown-99.1")).toBeUndefined();
 });
 
+test("resolves hyphenated Liquid LFM versions to Liquid's spelling", () => {
+  expect(resolveCanonicalBaseModel("liquid/lfm-3-1.7b")).toBe("liquid/lfm3-1.7b");
+  expect(resolveCanonicalBaseModel("liquid/lfm-3-1.7b:free")).toBe("liquid/lfm3-1.7b");
+  expect(resolveCanonicalBaseModel("liquid/lfm-2.5-24b-a2b")).toBe("liquid/lfm2.5-24b-a2b");
+});
+
 test("resolves SpaceXAI provider IDs to canonical xAI metadata", () => {
   expect(resolveCanonicalBaseModel("spacexai/grok-4.5")).toBe("xai/grok-4.5");
 });

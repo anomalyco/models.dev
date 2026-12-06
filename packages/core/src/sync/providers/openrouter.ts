@@ -2207,5 +2207,10 @@ function canonicalCandidates(provider: string, modelID: string) {
     candidates.push(modelID.replace(/^minimax-m/, "MiniMax-M"));
   }
 
+  // Routers hyphenate the version (`lfm-3-1.7b`); Liquid writes it joined (`LFM3-1.7B`).
+  if (provider === "liquid") {
+    candidates.push(modelID.replace(/^lfm-(\d)/, "lfm$1"));
+  }
+
   return [...new Set(candidates)];
 }
