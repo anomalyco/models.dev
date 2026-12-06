@@ -27,6 +27,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync nvidia` reports NVIDIA models missing from the local catalog.
 - `bun models:sync groq` syncs Groq prices and limits for existing text models.
 - `bun models:sync github-copilot` syncs GitHub Copilot pricing and removes models GitHub has retired.
+- `bun models:sync outrun` syncs only Outrun pricing.
 - `bun models:sync tinfoil` syncs only Tinfoil.
 - `bun models:sync togetherai` syncs only Together AI.
 - `bun models:sync morph` syncs only Morph.
@@ -367,6 +368,17 @@ GitHub Copilot is implemented in `packages/core/src/sync/providers/github-copilo
 - Display names are converted to file IDs, with minimal special case logic to match existing model entries.
 - Unmatched rows open missing-model issues, and local entries missing from the pricing table are kept.
 - Models in the retirement table are removed once their retirement date passes, even if a pricing row remains, and are marked `deprecated` before that. A model scheduled for retirement that GitHub still prices, with no local file, is still reported as missing. Models GitHub keeps for annual-plan subscribers (Sonnet 4.6, Opus 4.8) are listed in `ANNUAL_PLAN_MODELS` and stay. `IGNORED_ROWS` is only for pricing rows that aren't models of their own, such as the Opus 4.8 fast-mode row.
+
+## Outrun Notes
+
+Outrun is implemented in `packages/core/src/sync/providers/outrun.ts`.
+
+- Source: `https://api.outrun.to/pricing` (public, keyless, USD per 1M tokens).
+- Price-only, like GitHub Copilot: only existing `providers/outrun/models/*.toml` files are updated. New feed models are not created or reported, and local entries missing from the feed are kept.
+- Only `kind = "text"` rows priced per `1M tokens` are read; image, video and audio rows use other units.
+- Updates `input`, `output`, `cache_read`, `cache_write` (5-minute write), and context tiers. A tier starting at `min_context_tokens = N + 1` becomes `context > N`, matching the feed's "up to N / over N" bands.
+- When the feed publishes `cache_write_1h`, the 5m and 1h write prices are both set on files that already declare a per-TTL write record.
+- Capabilities, limits, API tables and evidence headers stay hand-authored.
 
 ## Novita AI Notes
 
