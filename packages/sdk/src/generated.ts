@@ -109,6 +109,7 @@ export type ModelFamily =
   | "ernie-free"
   | "euryale"
   | "eva"
+  | "evon"
   | "falcon"
   | "fibo"
   | "fish-drama"
