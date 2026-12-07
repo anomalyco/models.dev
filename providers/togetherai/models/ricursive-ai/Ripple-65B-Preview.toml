@@ -7,6 +7,8 @@
 #   reasoning.enabled=false, reasoning_effort=none and chat_template_kwargs.enable_thinking=false all still returned
 #   reasoning_content, and reasoning_effort low, medium, high and xhigh produced identical output.
 # Reasoning field: message.reasoning_content (live 2026-11-24).
+# system_updates = true (live 2026-12-07, cache probe per provider.toml): after a warmed ~9k-token prefix, a late system message
+#   ("answer only in French") was followed and kept the cache like the control turn (9408 of 9472 prompt tokens cached).
 schema = 2
 base_model = "ricursiveai/ripple-65b-preview"
 
@@ -14,6 +16,7 @@ base_model = "ricursiveai/ripple-65b-preview"
 reasoning = { supported = true }
 cache = { implicit = true }
 structured_output = true
+system_updates = true
 prompt_cache_key = true
 
 [limit]
