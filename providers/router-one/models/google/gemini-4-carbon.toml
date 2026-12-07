@@ -1,0 +1,20 @@
+# Effort: reasoning_effort = low|high (Router One catalog, POST https://api.router.one/api/v1/models, read 2026-12-07; no default listed).
+# Endpoint: https://router.one/models/gemini-4-carbon.md lists POST /v1/chat/completions only (the provider default).
+# Input: the catalog lists text and image input for this id, so video, audio and PDF input are left out.
+# Prices (USD per 1M tokens): https://router.one/models.md, read 2026-12-07 (input 2.4, cache write 2.4, cached input 0.12, output 12).
+schema = 2
+base_model = "google/gemini-4-carbon"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high"] }
+
+[cost.text.input]
+price = 2.4
+cache = { read = 0.12, write = 2.4 }
+
+[cost.text.output]
+price = 12
