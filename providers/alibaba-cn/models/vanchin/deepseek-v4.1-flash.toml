@@ -7,7 +7,8 @@
 # CNY→USD rate: 6.68063, 2026-12-05, source: https://open.er-api.com/v6/latest/USD (the rate of the latest alibaba-cn additions, https://github.com/anomalyco/models.dev/pull/15632)
 # Not in the 2027-03-01 retirement list (https://help.aliyun.com/zh/model-studio/model-depreciation, checked 2026-12-07).
 # Toggle: enable_thinking true|false (default true, per the guide's parameter defaults).
-# Effort: reasoning_effort = low|high|max (default high; low and medium map to high, xhigh maps to max).
+# Effort: reasoning_effort = low|high|max (default high); the guide lists low, high and max for vanchin/deepseek-v4.1-flash. Its note
+#   that low/medium map to high and xhigh to max follows the deepseek-v4-pro row (high|max only), so low is a real level here.
 # Context 1,048,576 and output 393,216 (thinking mode too), from the model page.
 # Layout copied from providers/alibaba-cn/models/siliconflow/deepseek-v3.2.toml (the other third-party DeepSeek here): Chat Completions
 #   only (the guide documents only the OpenAI-compatible API), tool_choice auto|none, no top_k (Alibaba's Chat API doesn't take it for

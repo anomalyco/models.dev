@@ -5,11 +5,13 @@
 #   (DeepSeek-快手万擎 table): input ¥9, output ¥27.
 #   Cache read price left out: the model page lists a cache hit price of ¥0.3, but the guide says cache hits bill at 8.33% of input
 #   (¥0.75). The two Alibaba sources disagree, so neither is recorded.
-#   Effort: the guide lists high|max for deepseek-v4-pro and doesn't name the 0813 snapshot separately, so the v4-pro values are used.
+#   Effort: the guide lists high|max for deepseek-v4-pro and low|high|max for v4.1-flash but doesn't name the 0813 snapshot, so the
+#   levels follow the same model's other entries: DeepSeek's API and the Alibaba-hosted deepseek-v4-pro-0813 here both take low|high|max
+#   (providers/deepseek/models/deepseek-v4-pro.toml, providers/alibaba-cn/models/deepseek-v4-pro-0813.toml).
 # CNY→USD rate: 6.68063, 2026-12-05, source: https://open.er-api.com/v6/latest/USD (the rate of the latest alibaba-cn additions, https://github.com/anomalyco/models.dev/pull/15632)
 # Not in the 2027-03-01 retirement list (https://help.aliyun.com/zh/model-studio/model-depreciation, checked 2026-12-07).
 # Toggle: enable_thinking true|false (default true, per the guide's parameter defaults).
-# Effort: reasoning_effort = high|max (default high; low and medium map to high, xhigh maps to max).
+# Effort: reasoning_effort = low|high|max (default high).
 # Context 1,048,576 and output 393,216 (thinking mode too), from the model page.
 # Layout copied from providers/alibaba-cn/models/siliconflow/deepseek-v3.2.toml (the other third-party DeepSeek here): Chat Completions
 #   only (the guide documents only the OpenAI-compatible API), tool_choice auto|none, no top_k (Alibaba's Chat API doesn't take it for
@@ -23,7 +25,7 @@ name = "vanchin/deepseek-v4-pro-0813"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none"] }
-reasoning = { supported = true, default = { type = "effort", value = "high" }, toggle = true, effort = ["high", "max"] }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, toggle = true, effort = ["low", "high", "max"] }
 structured_output = true
 top_k = false
 cache = { implicit = true }
