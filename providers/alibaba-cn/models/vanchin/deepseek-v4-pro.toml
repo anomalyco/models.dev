@@ -14,6 +14,8 @@
 #   DeepSeek), and max_tokens_field = "max_tokens": the Chat API reference limits max_completion_tokens to Alibaba-hosted models and
 #   Zhipu-direct GLM (https://help.aliyun.com/zh/model-studio/qwen-api-via-openai-chat-completions).
 # Function calling and structured output: supported (guide's feature table).
+# stream_usage: stream_options.include_usage per the Chat API reference above; the guide's list of parameters deepseek-v4-pro
+#   doesn't support (repetition_penalty, preserve_thinking, thinking_budget, tool_stream, seed, logprobs, enable_search, ...) doesn't include it.
 # Not probed live (the available key is international-only), so mid-conversation flags are left unset.
 schema = 2
 base_model = "deepseek/deepseek-v4-pro"
@@ -24,6 +26,7 @@ tools = { supported = true, choice = ["auto", "none"] }
 reasoning = { supported = true, default = { type = "effort", value = "high" }, toggle = true, effort = ["high", "max"] }
 structured_output = true
 top_k = false
+stream_usage = true
 cache = { implicit = true }
 
 [limit]
