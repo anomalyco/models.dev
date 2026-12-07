@@ -1,7 +1,7 @@
-# Prices: https://portal.wylon.cn/zh/pricing.html (accessed 2026-11-15).
-# CNY -> USD: divide by 6.689676 CNY/USD, dated 2026-11-15,
+# Prices: https://wylon.cn/zh/models#pricing (accessed 2026-12-07).
+# CNY -> USD: divide by 6.674023 CNY/USD, dated 2026-12-07,
 # source: https://open.er-api.com/v6/latest/USD; rounded to six decimals.
-# API: https://portal.wylon.cn/zh/api-video-generation-tasks.html
+# API: https://wylon.cn/zh/api/video-generation-tasks
 # Wylon's async content tasks use an Ark-compatible JSON body, not OpenAI Videos.
 # No verified SDK adapter for this host's task lifecycle; both SDKs are explicitly none.
 # Only modalities.input differs from the lab. Its output is repeated because
@@ -33,15 +33,15 @@ sdk = { aisdk = "none", opencodeai = "none" }
 
 [cost.image.input]
 unit = "image"
-price = 0.029897
+price = 0.029967
 
 [cost.video.output]
 unit = "second"
-price = 0.074742
+price = 0.074917
 
 [cost.video.input]
 unit = "second"
-price = 0.074742
+price = 0.074917
 
 [cost.audio.input]
 unit = "second"

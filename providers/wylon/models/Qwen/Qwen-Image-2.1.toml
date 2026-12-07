@@ -1,17 +1,29 @@
-# Available at https://dashboard.wylon.cn/models (read 2026-11-15).
-# The dashboard declares text input; do not inherit the lab's image-editing inputs.
+# Prices: https://wylon.cn/zh/models#pricing (accessed 2026-12-07).
+# CNY -> USD: divide by 6.674023 CNY/USD, dated 2026-12-07,
+# source: https://open.er-api.com/v6/latest/USD; rounded to six decimals.
+# CNY 0.25 per output image, for generations and edits.
+# Generations: https://wylon.cn/zh/api/image-generations (one PNG per request; sizes 2048x2048,
+#   2400x1792, 1792x2400, 2528x1696, 1696x2528, 2752x1536, 1536x2752).
+# Edits: https://wylon.cn/zh/api/image-edits (1-10 reference images, PNG/JPEG/WebP/GIF,
+#   up to 30,000,000 bytes each). BMP and TIFF from the lab list are not accepted here.
 # Only modalities.input differs from the lab. Its output is repeated because
 # AuthoredModelV2 requires both keys in an authored modalities table; the v2
 # generator uses that complete table rather than merging individual modality keys.
-# The public price page does not list this model, so no unverified price is authored.
-# Image API: https://portal.wylon.cn/zh/api-image-generations.html
 schema = 2
 v2_only = true
 base_model = "alibaba/qwen-image-2.1"
 
 [modalities]
-input = ["text"]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
 output = ["image/png"]
+
+[limit.image]
+max_per_request = 10
+max_bytes = 30_000_000
 
 [api.images]
 sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+
+[cost.image.output]
+unit = "image"
+price = 0.037459

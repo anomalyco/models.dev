@@ -1,0 +1,49 @@
+# Prices: https://wylon.cn/zh/models#pricing (accessed 2026-12-07).
+# CNY -> USD: divide by 6.674023 CNY/USD, dated 2026-12-07,
+# source: https://open.er-api.com/v6/latest/USD; rounded to six decimals.
+# List prices: CNY 0.8 input / 0.23 cache read / 2.8 output per million tokens.
+# Limits: GET https://api.wylon.cn/v1/models (context_length 1048576, max_output_tokens 131072).
+# APIs: https://wylon.cn/zh/api/chat-completions, https://wylon.cn/zh/api/messages
+# Cache: system-level prefix cache billed at the cache price (https://wylon.cn/zh/docs/inference/chat);
+#   a repeated prompt reported cached_tokens.
+# Effort: reasoning_effort = low|high|max, the first-party zhipuai/glm-5.3-flash set.
+# Live checks on https://api.wylon.cn/v1, 2026-12-07:
+# - low/medium/high/max are accepted and an unknown level returns 400; thinking.type = disabled
+#   is ignored and effort none moves the reasoning into content, so there is no toggle.
+# - max_completion_tokens caps output (finish_reason length), so no max_tokens_field.
+# - tool_choice auto works on both APIs. none (Messages: none) calls no tool but returns empty
+#   content; required/any loops on tool calls until max_tokens; a named function (Messages: tool)
+#   is not called. Only auto is listed, matching the first-party entry.
+# - Strict json_schema is not enforced (malformed JSON in 2/2 runs), so structured_output is unset.
+# - JPEG, PNG, GIF and WebP image input is understood; video and PDF are not claimed.
+# - Chat Completions returns reasoning in message.reasoning (streamed as delta.reasoning).
+#   reasoning_field = "reasoning" is valid in v2, but validation still checks v1's interleaved.field,
+#   which only allows reasoning_content|reasoning_details, so none is set.
+# v2_only: new host entries stay out of v1.
+schema = 2
+v2_only = true
+base_model = "zhipuai/glm-5.3-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto"] }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.119868
+cache = { read = 0.034462 }
+
+[cost.text.output]
+price = 0.419537
