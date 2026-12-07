@@ -3,10 +3,6 @@ schema = 2
 base_model = "baseten/groundhog-1"
 description = "Decision model for typed evaluation of shared state"
 
-[modalities]
-input = ["text", "image"]
-output = ["text"]
-
 [capabilities]
 structured_output = false
 

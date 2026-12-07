@@ -1,3 +1,5 @@
+# Toggle: reasoning.enabled = true|false
+# https://openrouter.ai/docs/guides/best-practices/reasoning-tokens
 # base_model: OpenRouter's catalog lists this route as hugging_face_id ricursiveAI/Ripple-65B-Preview (https://openrouter.ai/api/v1/models, 2026-12-07).
 schema = 2
 base_model = "ricursiveai/ripple-65b-preview"
