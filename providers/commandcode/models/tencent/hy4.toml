@@ -1,0 +1,21 @@
+# Source: https://commandcode.ai/models/hy4 and https://commandcode.ai/docs/provider (accessed 2026-12-07)
+# Catalog: https://api.commandcode.ai/provider/v1/models (context_length 1_024_000, /chat/completions only)
+# Live /chat/completions (2026-12-07): reasoning_effort low|medium|high|xhigh|max accepted;
+#   off -> HTTP 400 unsupported_value (model cannot disable thinking). none/minimal -> HTTP 400.
+# Structured output: json_schema response_format honored (verified 2026-12-07).
+schema = 2
+base_model = "tencent/hy4"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[cost.text.input]
+price = 0.83
+cache = { read = 0.04 }
+
+[cost.text.output]
+price = 2.50
+
+[limit]
+context = 1_024_000
