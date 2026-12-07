@@ -1,0 +1,28 @@
+# Serves DeepSeek-V4.1-Flash-1017 on an ultra-fast inference route.
+# Pricing and endpoint (Chat Completions): https://opencode.ai/docs/console/models/ (accessed 2026-12-07).
+# Reasoning, tools and streaming verified live on the private Zen row (2026-12-07).
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|high|max
+# Cache: implicit (cached tokens reported without cache markers).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+name = "DeepSeek V4.1 Flash Ultra Fast"
+release_date = "2026-12-07"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+system_updates = true
+
+[api.chat-completions]
+base_url = "https://opencode.ai/inference/openai/v1"
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.2
+cache = { read = 0.024 }
+
+[cost.text.output]
+price = 4.8
