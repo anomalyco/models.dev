@@ -20,9 +20,9 @@ context = 4_194_304
 output = 4_194_304
 
 [cost.text.input]
-price = 0.1
-cache = { read = 0.01 }
+price = 0
+cache = { read = 0 }
 
 [cost.text.output]
-price = 0.5
+price = 0
 reasoning = 0
