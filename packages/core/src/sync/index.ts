@@ -95,6 +95,7 @@ import { venice } from "./providers/venice.js";
 import { volcengine } from "./providers/volcengine.js";
 import { wandb } from "./providers/wandb.js";
 import { xai } from "./providers/xai.js";
+import { zro } from "./providers/zro.js";
 
 const ExistingModelType = AuthoredModelShape.partial()
   .extend({
@@ -317,6 +318,7 @@ export const providers: {
   volcengine: SyncProvider<any>;
   wandb: SyncProvider<any>;
   xai: SyncProvider<any>;
+  zro: SyncProvider<any>;
 } = {
   abacus,
   aiand,
@@ -395,6 +397,7 @@ export const providers: {
   volcengine,
   wandb,
   xai,
+  zro,
 };
 
 export const groups = {
@@ -429,7 +432,7 @@ export const groups = {
     "vercel",
   ],
   cloudflare: ["cloudflare-ai-gateway", "cloudflare-workers-ai"],
-  direct: ["aiand", "alibaba", "amazon-bedrock", "ambient", "anthropic", "azure", "baseten", "cerebras", "chutes", "cortecs", "deepinfra", "deepseek", "digitalocean", "engy", "entrim", "fireworks-ai", "friendli", "github-copilot", "google", "groq", "hyper", "meta", "mistral", "moonshotai", "morph", "munito", "munito-eu", "nearai", "nebius", "nodecode", "nvidia", "obscurify", "ollama-cloud", "openai", "ovhcloud", "phala", "pioneer", "sambanova", "saygm", "thinkingmachines", "tinfoil", "togetherai", "unrestricted", "venice", "volcengine", "wandb", "xai"],
+  direct: ["aiand", "alibaba", "amazon-bedrock", "ambient", "anthropic", "azure", "baseten", "cerebras", "chutes", "cortecs", "deepinfra", "deepseek", "digitalocean", "engy", "entrim", "fireworks-ai", "friendli", "github-copilot", "google", "groq", "hyper", "meta", "mistral", "moonshotai", "morph", "munito", "munito-eu", "nearai", "nebius", "nodecode", "nvidia", "obscurify", "ollama-cloud", "openai", "ovhcloud", "phala", "pioneer", "sambanova", "saygm", "thinkingmachines", "tinfoil", "togetherai", "unrestricted", "venice", "volcengine", "wandb", "xai", "zro"],
 } as const;
 
 type ProviderID = keyof typeof providers;
