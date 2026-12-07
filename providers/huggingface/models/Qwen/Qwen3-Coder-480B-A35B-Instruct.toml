@@ -8,9 +8,6 @@ tools = { supported = true }
 structured_output = true
 cache = { implicit = true }
 
-[limit]
-context = 256_000
-
 [api.chat-completions]
 compatibility = { max_tokens_field = "max_tokens" }
 
@@ -18,8 +15,8 @@ compatibility = { max_tokens_field = "max_tokens" }
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
-price = 0.35
-cache = { read = 0.04 }
+price = 0.3
+cache = { read = 0.1 }
 
 [cost.text.output]
-price = 1.5
+price = 1
