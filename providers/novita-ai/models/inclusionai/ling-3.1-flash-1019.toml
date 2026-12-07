@@ -1,0 +1,28 @@
+# GET https://api.novita.ai/openai/v1/models (2026-12-07): inclusionai/ling-3.1-flash-1019, $0.30 input / $0.06 cache read / $0.90 output
+#   per MTok, context_size 1_000_000, max_output_tokens 262_144, endpoints chat/completions, anthropic, features function-calling,
+#   reasoning. (No public model-detail page yet: https://novita.ai/models/model-detail/inclusionai-ling-3.1-flash-1019 returns 404.)
+# Toggle: thinking.type = enabled|disabled (live 2026-12-07: disabled returned no reasoning_content, enabled returned it).
+# max_tokens_field: this route ignores max_completion_tokens (20 requested, 229 returned) while max_tokens caps output (live 2026-12-07).
+# system_updates = true: cache hit right after a mid-conversation system message in two trials (live 2026-12-07, 21696 of 21722
+#   prompt tokens cached both times).
+schema = 2
+base_model = "inclusionai/ling-3.1-flash-1019"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+cache = { implicit = true }
+system_updates = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[api.messages]
+base_url = "https://api.novita.ai/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.06 }
+
+[cost.text.output]
+price = 0.9

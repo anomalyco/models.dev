@@ -1,0 +1,42 @@
+# GET https://api.novita.ai/openai/v1/models (2026-12-07): zai-org/glm-5.4, $1.40 input / $0.26 cache read / $4.40 output per MTok,
+#   context_size 1_048_576, max_output_tokens 131_072, endpoints chat/completions, anthropic, responses, features function-calling,
+#   structured-outputs, reasoning. (No public model-detail page yet: https://novita.ai/models/model-detail/zai-org-glm-5.4 returns 404.)
+# Effort: reasoning_effort = low|high|max (live 2026-12-07). none is rejected: "This model always thinks and does not support
+#   disabling thinking; please use reasoning_effort: low, high, or max."
+# max_tokens_field unset: max_completion_tokens = 20 capped output at 20 tokens (finish_reason length, live 2026-12-07).
+# Modalities: Novita lists ["text","image","video"]; exact types are the lab's (zhipuai/glm-5.4) without PDF, as on this host's GLM 5.3 FlashX.
+# system_updates (Chat Completions only, the API tested): cache hit right after a mid-conversation system message in two trials
+#   (live 2026-12-07, 14976 of 15041 prompt tokens cached both times).
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "video/mp4", "video/x-matroska", "video/quicktime"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+structured_output = true
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
+
+[api.messages]
+base_url = "https://api.novita.ai/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.responses]
+base_url = "https://api.novita.ai/openai/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 1.4
+cache = { read = 0.26 }
+
+[cost.text.output]
+price = 4.4
