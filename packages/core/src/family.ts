@@ -670,6 +670,7 @@ export const ModelFamilyValues = [
   "cohere-rerank-fast",
   "cohere-rerank-pro",
   "cohere-transcribe",
+  "cohere-transcribe-nano",
   "command-a-plus",
   "command-r-plus",
   "csm",
