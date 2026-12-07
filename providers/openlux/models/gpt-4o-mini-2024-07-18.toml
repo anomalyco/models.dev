@@ -1,5 +1,5 @@
 # Price: OpenLux pay-as-you-go list price in USD per 1M tokens, as shown by default on
-# https://www.openlux.ai/console/models?view=table (lowest-priced group, multiplier 0.044), read 2026-11-26.
+# https://www.openlux.ai/console/models?view=table (lowest-priced group, multiplier 0.044), read 2026-12-07.
 schema = 2
 base_model = "openai/gpt-4o-mini"
 name = "GPT-4o mini (2024-07-18)"

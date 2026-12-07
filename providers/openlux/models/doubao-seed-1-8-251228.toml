@@ -1,5 +1,5 @@
 # Price: OpenLux pay-as-you-go list price in USD per 1M tokens, as shown by default on
-# https://www.openlux.ai/console/models?view=table (lowest-priced group, multiplier 0.75), read 2026-11-26.
+# https://www.openlux.ai/console/models?view=table (lowest-priced group, multiplier 0.75), read 2026-12-07.
 # Toggle: thinking.type = enabled|disabled (disabled verified live on OpenLux 2026-11-26)
 schema = 2
 base_model = "bytedance-seed/seed-1-8"

@@ -1,5 +1,5 @@
 # Price: OpenLux pay-as-you-go list price in USD per 1M tokens, as shown by default on
-# https://www.openlux.ai/console/models?view=table (lowest-priced group, multiplier 0.44), read 2026-11-26.
+# https://www.openlux.ai/console/models?view=table (lowest-priced group, multiplier 0.22), read 2026-12-07.
 # Custom tools: tools[].custom is rejected (400) or ignored on OpenLux /v1/chat/completions
 # (live 2026-11-26, regex/lark/text formats), so no freeform.
 # Effort: reasoning_effort on /v1/chat/completions, mapped by OpenLux to the upstream native control.
@@ -12,8 +12,8 @@ structured_output = true
 cache = { implicit = { min_tokens = 1024 } }
 
 [cost.text.input]
-price = 0.044
-cache = { read = 0.0044 }
+price = 0.022
+cache = { read = 0.0022 }
 
 [cost.text.output]
-price = 0.22
+price = 0.11

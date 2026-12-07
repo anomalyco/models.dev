@@ -1,5 +1,5 @@
 # Price: OpenLux pay-as-you-go list price in USD per 1M tokens, as shown by default on
-# https://www.openlux.ai/console/models?view=table (lowest-priced group, multiplier 0.44118), read 2026-11-26.
+# https://www.openlux.ai/console/models?view=table (lowest-priced group, multiplier 0.14361), read 2026-12-07.
 # Effort: reasoning_effort on /v1/chat/completions, mapped by OpenLux to the upstream native control.
 schema = 2
 base_model = "google/gemini-4-neon"
@@ -10,8 +10,8 @@ structured_output = true
 cache = { implicit = { min_tokens = 4096 } }
 
 [cost.text.input]
-price = 1.32354
-cache = { read = 0.066177 }
+price = 0.43083
+cache = { read = 0.021541 }
 
 [cost.text.output]
-price = 6.6177
+price = 2.15415
