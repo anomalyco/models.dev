@@ -7,8 +7,6 @@ description = "Open-weight instruction model for adaptable chat and self-hosted 
 status = "deprecated"
 
 [capabilities]
-tools = { supported = false }
-reasoning = { supported = false }
 structured_output = true
 
 [api.chat-completions]

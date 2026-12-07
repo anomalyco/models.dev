@@ -1,7 +1,6 @@
 # base_model: OpenRouter's catalog lists this route as hugging_face_id baselabs/joey-1, canonical_slug baseten/joey-1-20261029 (https://openrouter.ai/api/v1/models?output_modalities=text,decisions, 2026-12-07).
 schema = 2
 base_model = "baseten/joey-1"
-type = "decision"
 description = "Decision model for typed evaluation of shared state"
 
 [modalities]
@@ -9,8 +8,6 @@ input = ["text", "image"]
 output = ["text"]
 
 [capabilities]
-tools = { supported = false }
-reasoning = { supported = false }
 structured_output = false
 
 [api.systemone]
