@@ -423,10 +423,16 @@ export const ApiBaseUrlV2 = z.union([
 // `{base_url}/systemone`, Inception's System One API is `{base_url}/decisions`.
 export const ApiPathV2 = z.string().regex(/^\//, "Must start with /");
 
+// An API's wire transport. Left out, it is the protocol's usual HTTP transport;
+// Responses can also be served over its persistent WebSocket mode.
+export const ApiTransportV2 = z.enum(["http", "websocket"]);
+export type ApiTransportV2 = z.infer<typeof ApiTransportV2>;
+
 export const ApiEntryV2 = z
   .object({
     base_url: ApiBaseUrlV2,
     path: ApiPathV2.optional(),
+    transport: ApiTransportV2.optional(),
     sdk: SdkV2.optional(),
     compatibility: CompatibilityV2.optional(),
     capabilities: ApiCapabilitiesV2.optional(),
@@ -889,6 +895,7 @@ export const AuthoredApiEntryV2 = z
   .object({
     base_url: ApiBaseUrlV2.optional(),
     path: ApiPathV2.optional(),
+    transport: ApiTransportV2.optional(),
     sdk: z
       .object({
         aisdk: z.string().min(1).optional(),
@@ -933,6 +940,12 @@ export const AuthoredApisV2 = z
           message: `compatibility.${field} is only allowed on [api.${allowed}], not [api.${protocol}]`,
         });
       }
+      if (table.transport === undefined || protocol === "responses") continue;
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: [protocol, "transport"],
+        message: `transport is only allowed on [api.responses], not [api.${protocol}]`,
+      });
     }
   });
 
