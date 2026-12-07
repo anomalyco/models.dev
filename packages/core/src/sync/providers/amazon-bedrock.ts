@@ -323,6 +323,7 @@ export const MEDIA_FILES: Record<string, MediaFile> = {
   ])),
   "cohere.embed-v4:0": embedV4,
   "us.cohere.embed-v4:0": embedV4,
+  "global.cohere.embed-v4:0": embedV4,
   "twelvelabs.marengo-embed-3-0-v1:0": {
     offer: "AmazonBedrockFoundationModels",
     region: "us-east-1",
