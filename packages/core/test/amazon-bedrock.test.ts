@@ -167,6 +167,20 @@ test("Bedrock prices media files from usage types, scoped to the AWS model when 
   expect(buildMediaModel(models[1]!, { schema: 2, cost: { text: { input: { price: 1 } } } })).toBeUndefined();
 });
 
+test("Bedrock prices Embed v4's in-Region, US and Global files from the one Embed v4 row", () => {
+  const offer = {
+    products: Object.fromEntries([["E", "Embed v4"], ["F", "Embed English"]].map(([sku, model]) => [sku, { sku, attributes: { model, usagetype: "USE1-MP:USE1_InputTokenCount-Units" } }])),
+    terms: {
+      OnDemand: Object.fromEntries(Object.entries({ E: "0.12", F: "0.1" }).map(([sku, usd]) => [sku, { t: { priceDimensions: { d: { unit: "1M tokens", pricePerUnit: { USD: usd } } } } }])),
+    },
+  };
+  const ids = ["cohere.embed-v4:0", "us.cohere.embed-v4:0", "global.cohere.embed-v4:0"];
+  const models = mediaModels(new Map([["AmazonBedrockFoundationModels/us-east-1", offerRows(offer)]]), Object.fromEntries(ids.map((id) => [id, MEDIA_FILES[id]!])));
+  expect(models.map(({ id, prices, missing }) => [id, prices, missing.length])).toEqual(ids.map((id) => [id, { "cost.text.input.price": 0.12 }, 0]));
+  const file = { schema: 2, v2_only: true, base_model: "cohere/embed-v4.0", cost: { text: { input: { price: 1 } } } };
+  expect(buildMediaModel(models[2]!, file)?.v2).toEqual({ ...file, cost: { text: { input: { price: 0.12 } } } });
+});
+
 test("Bedrock prices Pegasus 1.5's US and Global profiles from their own rows", () => {
   const pegasus = {
     products: Object.fromEntries([
