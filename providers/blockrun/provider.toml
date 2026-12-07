@@ -1,0 +1,9 @@
+# OpenAI-compatible gateway: one API key (or pay-per-call in USDC) for models from many labs.
+# Claude models are also served on an Anthropic-compatible Messages API at the same base URL (/v1/messages).
+# Catalog with live prices: https://api.blockrun.ai/v1/models
+name = "BlockRun"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["BLOCKRUN_API_KEY"]
+api = "https://api.blockrun.ai/v1"
+doc = "https://blockrun.ai/docs"
