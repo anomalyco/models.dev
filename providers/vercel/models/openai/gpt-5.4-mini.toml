@@ -18,6 +18,7 @@ structured_output = true
 system_updates = true
 cache = { implicit = true }
 service_tier = ["flex", "priority"]
+batch = true
 
 [api.chat-completions]
 capabilities = { tools = { freeform = ["text", "lark", "regex"] } }
@@ -47,4 +48,8 @@ factor = { text = 2 }
 
 [[cost.multipliers]]
 when = { service_tier = { equals = "flex" } }
+factor = { text = 0.5 }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
 factor = { text = 0.5 }

@@ -3,21 +3,13 @@
 # tools.updates = false: Chat Completions rejects tool_addition/tool_removal for non-Claude-4.8+ models (live 400)
 # Per API: system_updates on [api.chat-completions] only, where it was tested. Responses and Messages are untested for this model.
 schema = 2
-name = "LFM2.5-24B-A2B"
+base_model = "liquid/lfm2.5-24b-a2b"
 description = "Reasoning model for deliberate analysis, multi-step problem solving, and tool use"
-family = "lfm"
-open_weights = true
-release_date = "2026-10-13"
-
-[modalities]
-input = ["text"]
-output = ["text"]
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true }
 structured_output = true
-temperature = true
 
 [limit]
 context = 128_000

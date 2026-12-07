@@ -1,26 +1,21 @@
+# base_model: Kilo's catalog (https://api.kilo.ai/api/gateway/models, 2026-12-07) serves it through Together AI (inference_provider_ids), whose entry is ricursive-ai/Ripple-65B-Preview (providers/togetherai/models/ricursive-ai/Ripple-65B-Preview.toml).
 schema = 2
+base_model = "ricursiveai/ripple-65b-preview"
 name = "Ricursive: Ripple 65B Preview"
 description = "Ripple-65B-Preview by ricursiveAI, a 65B model with native tool calling, served in BF16."
-open_weights = false
-release_date = "2026-11-04"
-
-[modalities]
-input = ["text"]
-output = ["text"]
 
 [capabilities]
-tools = { supported = true }
+tools = { supported = false }
 reasoning = { supported = true, effort = ["none", "high"] }
 structured_output = true
-temperature = true
 
 [limit]
-context = 1_048_576
-output = 131_072
+context = 131_072
+output = 117_964
 
 [cost.text.input]
-price = 0.1
-cache = { read = 0.025 }
+price = 0.2
+cache = { read = 0.02 }
 
 [cost.text.output]
-price = 0.3
+price = 0.6

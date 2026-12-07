@@ -167,7 +167,7 @@ describe("v2 catalog generation", () => {
     expect(gemini?.recommended_api).toBe("interactions");
     expect(Object.keys(gemini?.api ?? {})).toEqual(["generate-content", "chat-completions", "interactions"]);
     expect(
-      providersV2["google-vertex"]?.models["gemini-2.5-pro"]?.api[
+      providersV2["google-vertex"]?.models["gemini-3.8-flash"]?.api[
         "generate-content"
       ]?.base_url,
     ).toBe(
@@ -179,6 +179,15 @@ describe("v2 catalog generation", () => {
     ).toBe(
       "https://${GOOGLE_VERTEX_ENDPOINT}/v1/projects/${GOOGLE_VERTEX_PROJECT}/locations/${GOOGLE_VERTEX_LOCATION}/publishers/anthropic/models",
     );
+    // @aihubmix/ai-sdk-provider appends /v1 itself; the openai-compatible image tables need it in the base URL.
+    expect(providersV2.aihubmix?.models["gpt-5.5"]?.api["chat-completions"]?.base_url).toBe("https://aihubmix.com");
+    expect(providersV2.aihubmix?.models["gpt-image-2"]?.api.images).toEqual({
+      base_url: "https://aihubmix.com/v1",
+      sdk: {
+        aisdk: "@ai-sdk/openai-compatible",
+        opencodeai: "@opencode/ai/providers/openai-compatible/images",
+      },
+    });
   }, 15_000);
 
   test("validates cache capabilities and duration strings", () => {

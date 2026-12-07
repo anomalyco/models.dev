@@ -5,6 +5,8 @@ import path from "node:path";
 import { describeModel } from "../../describe.js";
 import { inferKimiFamily, type ModelFamily, ModelFamilyValues } from "../../family.js";
 import { readLabModel } from "../../translate.js";
+import { namesBatch, type CostWhenV2 } from "../../schema-v2.js";
+import { batchFactor, batchV2Set, withBatchMultiplier, withBatchVariants, type BatchPrice } from "../batch.js";
 import type { ExistingModel, SyncProvider, SyncedFullModel, SyncedModel } from "../index.js";
 
 // The bare endpoint lists text-output models only; decision models (output
@@ -16,6 +18,8 @@ const API_ENDPOINT = "https://openrouter.ai/api/v1/models?output_modalities=text
 // endpoints, video prices from the video models list.
 // https://openrouter.ai/docs/api/api-reference/models/list-all-models-and-their-properties
 const MEDIA_API_ENDPOINT = "https://openrouter.ai/api/v1/models?output_modalities=speech,transcription,embeddings,rerank,image,video";
+// https://openrouter.ai/docs/api/api-reference/endpoints/list-all-endpoints-for-a-model
+const MODEL_ENDPOINTS_URL = (id: string) => `https://openrouter.ai/api/v1/models/${id}/endpoints`;
 // https://openrouter.ai/docs/guides/overview/multimodal/image-generation#per-endpoint-records
 const IMAGE_ENDPOINTS_URL = (id: string) => `https://openrouter.ai/api/v1/images/models/${id}/endpoints`;
 // https://openrouter.ai/docs/guides/overview/multimodal/video-generation#via-the-video-models-api
@@ -43,6 +47,7 @@ const CANONICAL_BASE_MODEL_OVERRIDES = {
   "anthropic/claude-opus-4.8-fast": "anthropic/claude-opus-4-8",
   "typesafe/jev-1.13": "typesafe/jev-1.13.0",
   "~typesafe/jev-latest": "typesafe/jev-latest",
+  "tngtech/deepseek-r1t2-chimera": "tngtech/deepseek-tng-r1t2-chimera",
 } as const;
 
 const DECISION_DESCRIPTION = "Decision model for typed evaluation of shared state";
@@ -86,6 +91,7 @@ const CANONICAL_PROVIDER_PREFIXES = {
   moonshotai: { provider: "moonshotai", metadata: "moonshotai" },
   openai: { provider: "openai", metadata: "openai" },
   nvidia: { provider: "nvidia", metadata: "nvidia" },
+  "particle-ai": { provider: "particle-ai", metadata: "particle-ai" },
   qwen: { provider: "alibaba", metadata: "alibaba" },
   sakana: { provider: "sakana", metadata: "sakana" },
   stepfun: { provider: "stepfun", metadata: "stepfun" },
@@ -146,11 +152,15 @@ export const OpenRouterImageEndpoints = z.object({
   endpoints: z.array(OpenRouterImageEndpoint),
 });
 
+export const OpenRouterModelEndpoints = z.object({
+  data: z.object({ endpoints: z.array(z.unknown()) }),
+});
+
 export const OpenRouterVideoModels = z.object({
   data: z.array(z.object({ id: z.string(), pricing_skus: z.record(z.string()).nullable().optional() }).passthrough()),
 });
 
-export const OpenRouterModel = z.object({
+const OpenRouterModelFields = z.object({
   id: z.string(),
   name: z.string(),
   created: z.number(),
@@ -193,10 +203,16 @@ export const OpenRouterModel = z.object({
     max_completion_tokens: z.number().nullable(),
   }),
   supported_parameters: z.array(z.string()),
+  // The date OpenRouter retires the route. A dated route is deprecated; a hand-set status stays when the date goes away.
+  expiration_date: z.string().nullable().optional(),
   // Images API endpoint records, attached by fetchModels for image models.
   image_endpoints: z.array(OpenRouterImageEndpoint).optional(),
   // Set by fetchModels when the model's endpoints page answers 404.
   image_endpoints_missing: z.boolean().optional(),
+  // Set by fetchModels on rows only the list fetched without the API key has.
+  public_only: z.boolean().optional(),
+  // Set by fetchModels on a public-only chat model no shared endpoint serves (BYOK-only or restricted).
+  no_endpoints: z.boolean().optional(),
   // Video SKU prices from the video models list, attached by fetchModels for video models.
   video_pricing_skus: z.record(z.string()).optional(),
   reasoning: z
@@ -210,6 +226,13 @@ export const OpenRouterModel = z.object({
     })
     .passthrough()
     .optional(),
+});
+
+export const OpenRouterModel = OpenRouterModelFields.extend({
+  // The model's `<id>:batch` variant, attached by parseModels.
+  batch_variant: OpenRouterModelFields.optional(),
+  // Set by parseModels on a `:batch` variant whose base model the catalog doesn't list.
+  batch_without_base: z.boolean().optional(),
 });
 
 export const OpenRouterResponse = z.object({
@@ -226,16 +249,28 @@ export const openrouter = {
     const headers = process.env.OPENROUTER_API_KEY
       ? { Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}` }
       : undefined;
-    const get = async (url: string) => {
-      const response = await fetch(url, { headers });
+    const get = async (url: string, auth = true) => {
+      const response = await fetch(url, auth ? { headers } : undefined);
       if (!response.ok) {
         throw new Error(`OpenRouter request failed: ${response.status} ${response.statusText}`);
       }
       return response.json();
     };
+    // With a key, OpenRouter applies the account's provider and data-policy settings and leaves
+    // models out of the lists (2026-12-02: 689 of 728, missing the MiniMax media models and most
+    // `:batch` variants). Rows the keyed list has are used as they are; the rest come from the
+    // list fetched without the key.
+    const list = async (url: string) => {
+      const keyed = OpenRouterResponse.parse(await get(url));
+      if (headers === undefined) return keyed;
+      const ids = new Set(keyed.data.map((model) => model.id));
+      const hidden = OpenRouterResponse.parse(await get(url, false)).data.filter((model) => !ids.has(model.id));
+      for (const model of hidden) model.public_only = true;
+      return { ...keyed, data: [...keyed.data, ...hidden] };
+    };
     const [text, media, videos] = await Promise.all([
-      get(API_ENDPOINT).then((raw) => OpenRouterResponse.parse(raw)),
-      get(MEDIA_API_ENDPOINT).then((raw) => OpenRouterResponse.parse(raw)),
+      list(API_ENDPOINT),
+      list(MEDIA_API_ENDPOINT),
       get(VIDEO_MODELS_ENDPOINT).then((raw) => OpenRouterVideoModels.parse(raw)),
     ]);
     const ids = new Set(text.data.map((model) => model.id));
@@ -249,10 +284,35 @@ export const openrouter = {
     for (const model of text.data) {
       if (model.architecture.output_modalities.includes("video")) model.video_pricing_skus = skus.get(model.id);
     }
+    // The list without a key also shows chat models no shared endpoint serves, such as BYOK-only
+    // routes (openai/gpt-5.2-chat: "the Azure endpoint is BYOK-only"). Their endpoints page lists
+    // none. Rolling aliases (`~`) and routers (`openrouter/*`, and others priced -1) have no
+    // endpoints of their own.
+    const checkable = (model: OpenRouterModel) =>
+      !model.id.startsWith("~") && !model.id.startsWith("openrouter/") && !model.id.endsWith(":batch") && !isUnavailable(model);
+    const endpointCount = async (id: string) =>
+      OpenRouterModelEndpoints.parse(await get(MODEL_ENDPOINTS_URL(id), false)).data.endpoints.length;
+    const unchecked = text.data.filter((model) => model.public_only && checkable(model));
+    await Promise.all(unchecked.map(async (model) => {
+      if (await endpointCount(model.id) === 0) model.no_endpoints = true;
+    }));
+    const unserved = unchecked.filter((model) => model.no_endpoints).length;
+    // The public-only set can be all unserved models (2026-12-04: Claude Mythos and GPT-5.6 Cyber,
+    // restricted to approved accounts, and BYOK-only GPT-5.2 Chat), so its share proves nothing.
+    // Models the keyed list has are served; if they list no endpoints either, the endpoints API changed.
+    if (unserved > 0) {
+      const controls = text.data.filter((model) => !model.public_only && checkable(model)).slice(0, 3);
+      const served = await Promise.all(controls.map((model) => endpointCount(model.id)));
+      if (!served.some((count) => count > 0)) {
+        throw new Error(
+          `OpenRouter listed no endpoints for ${unserved} of ${unchecked.length} public-only models, nor for ${controls.length} served control models`,
+        );
+      }
+    }
     const images = extra.filter((model) => mediaType(model) === "image");
     await Promise.all(images.map(async (model) => {
       // Some listed image models (openrouter/auto, a few :free variants) have no endpoints page and answer 404.
-      const response = await fetch(IMAGE_ENDPOINTS_URL(model.id), { headers });
+      const response = await fetch(IMAGE_ENDPOINTS_URL(model.id), model.public_only ? undefined : { headers });
       if (response.status === 404) {
         model.image_endpoints_missing = true;
         return;
@@ -268,35 +328,66 @@ export const openrouter = {
     return { data: [...text.data, ...extra] };
   },
   parseModels(raw) {
-    // Temporarily skip batch routes (`*:batch`) — they are not catalog targets.
-    return OpenRouterResponse.parse(raw).data
-      .filter((model) => !model.id.endsWith(":batch"))
-      .map(withStableBasePrice);
+    return withBatchVariants(OpenRouterResponse.parse(raw).data.map(withStableBasePrice), ":batch");
   },
   sourceNotices(models) {
     const ids = new Set(models.map((model) => model.id));
     return [
+      ...models
+        .filter((model) => model.batch_without_base)
+        .map((model) => `${model.id}: batch variant without its base model in the catalog, so no batch price`),
+      // Media models' batch notices; translateModel can't return notices for v2 files.
+      ...models.flatMap((model) => {
+        const type = mediaType(model);
+        if (type === undefined || model.batch_variant === undefined || isUnavailableMedia(model)) return [];
+        if (type !== "embedding") return [`${model.batch_variant.id}: batch prices of ${type} models aren't synced`];
+        return openRouterBatch(model).notices ?? [];
+      }),
       ...[...TIME_BILLED_AUDIO]
         .filter((id) => !ids.has(id))
         .map((id) => `${id}: listed in TIME_BILLED_AUDIO but no longer in the OpenRouter catalog`),
+      ...models
+        .flatMap((model) => [model, ...model.batch_variant === undefined ? [] : [model.batch_variant]])
+        .filter((model) => model.public_only)
+        .map((model) => `${model.id}: found only without the API key (hidden by the account's settings)`),
+      ...models
+        .filter((model) => model.no_endpoints)
+        .map((model) => `${model.id}: no shared endpoint serves it (BYOK-only or restricted access), so it's skipped`),
       ...models
         .filter((model) => model.image_endpoints_missing)
         .map((model) => `${model.id}: no Images API endpoints page (404), so no image price`),
     ];
   },
+  // Reported as skipped: routing aliases of free routes, which get no new file.
+  sourceID(model) {
+    return isFreeRoutingAlias(model) ? model.id : undefined;
+  },
+  skippedNotice(ids) {
+    return ids.map((id) => `${id}: routing alias of a free route, so no new file is created`);
+  },
+  // A media model with no lab file gets a missing-model issue instead of a standalone file.
+  missingModelID(model) {
+    return needsMediaLabFile(model) ? model.id : undefined;
+  },
   translateModel(model, context) {
+    if (model.batch_without_base || model.no_endpoints) return undefined;
     const type = mediaType(model);
     if (type !== undefined) {
       const current = context.v2?.(model.id);
       if (isUnavailableMedia(model)) {
         return current === undefined ? undefined : { id: model.id, v2: current };
       }
+      if (current === undefined && needsMediaLabFile(model)) return undefined;
+      const v2 = withMediaBatch(model, type, buildOpenRouterMediaModel(model, type, current), current);
       return {
         id: model.id,
-        v2: buildOpenRouterMediaModel(model, type, current),
-        header: MEDIA_HEADERS[type],
+        v2,
+        header: deprecationHeader(model) + MEDIA_HEADERS[type],
+        // The sync writes batch support from the catalog's batch variant, so a new file without one inherits none.
+        unsupported: isPlainObject(v2.capabilities) && v2.capabilities.batch === true ? undefined : ["capabilities.batch"],
       };
     }
+    if (isFreeRoutingAlias(model) && context.existing(model.id) === undefined) return undefined;
     // OpenRouter serves deprecated/unavailable routes as degraded stubs:
     // negative pricing (`"-1"`) and an empty `supported_parameters` array. Syncing
     // those would wrongly flip `reasoning`/`tool_call`/`structured_output` to false
@@ -309,10 +400,12 @@ export const openrouter = {
     const built = buildOpenRouterModel(model, context.existing(model.id));
     // Factoring compares v1 modality kinds, which collapse all image formats.
     // Keep a real v2 host-format override when the catalog still lists those kinds.
+    // A file only now gaining its base_model has the old standalone list, which the lab's replaces.
     const formats = context.v2?.(model.id)?.modalities;
     const authored = formats === undefined ? undefined : context.authored(model.id);
     if (
       "base_model" in built && typeof built.base_model === "string"
+      && authored?.base_model !== undefined
       && built.modalities === undefined && authored?.modalities !== undefined
       && sameInheritedValue(authored.modalities, {
         input: modalities(model.architecture.input_modalities, ["text"]),
@@ -340,20 +433,25 @@ export const openrouter = {
         : isTextOnly(model)
           ? withTextApis
           : undefined;
+    // Without a catalog price there is nothing to scale, so the file's batch support is kept too.
+    const batch = catalog === undefined ? undefined : openRouterBatch(model, context.v2?.(model.id));
     const v2Set = {
       ...catalog?.v2Set,
       ...(api === undefined ? {} : { api }),
       "capabilities.tools": (current: unknown) =>
         toolChoice(model.supported_parameters.includes("tool_choice"), "base_model" in built ? labToolChoice(built.base_model) : undefined, current),
+      ...batch?.v2Set,
     };
     return {
       id: model.id,
       model: translated,
-      header: translated.reasoning_options?.some((option) => option.type === "toggle")
+      header: (translated.reasoning_options?.some((option) => option.type === "toggle")
         ? "# Toggle: reasoning.enabled = true|false\n# https://openrouter.ai/docs/guides/best-practices/reasoning-tokens\n"
-        : undefined,
+        : "") + deprecationHeader(model) || undefined,
       v2Set,
-      notices: catalog?.notices,
+      // A new file doesn't inherit batch support the catalog doesn't list.
+      unsupported: batch !== undefined && batch.factor === undefined ? ["capabilities.batch"] : undefined,
+      notices: catalog === undefined ? undefined : [...catalog.notices, ...batch?.notices ?? []],
     };
   },
 } satisfies SyncProvider<OpenRouterModel>;
@@ -380,6 +478,19 @@ function labToolChoice(modelID: string) {
   return isPlainObject(tools) && Array.isArray(tools.choice) ? tools.choice : undefined;
 }
 
+// A `~` router that always redirects to a family's latest model, on its free route
+// (`~recursive/flint-latest:free`). Existing files still update.
+function isFreeRoutingAlias(model: OpenRouterModel) {
+  return model.id.startsWith("~") && model.id.endsWith(":free");
+}
+
+// A listed media model whose lab file doesn't exist yet, so a new file couldn't use base_model.
+function needsMediaLabFile(model: OpenRouterModel) {
+  if (mediaType(model) === undefined || isUnavailableMedia(model) || model.batch_without_base) return false;
+  const base = resolveMediaBaseModel(model.id);
+  return base === undefined || rawLabModel(base) === undefined;
+}
+
 function isUnavailable(model: OpenRouterModel) {
   return (
     // Decision models take no sampling or tool parameters, so an empty list is normal for them.
@@ -387,6 +498,14 @@ function isUnavailable(model: OpenRouterModel) {
     Number(model.pricing.prompt) < 0 ||
     Number(model.pricing.completion) < 0
   );
+}
+
+function openRouterStatus<T extends string>(model: OpenRouterModel, current: T | undefined) {
+  return model.expiration_date ? "deprecated" : current;
+}
+
+function deprecationHeader(model: OpenRouterModel) {
+  return model.expiration_date ? `# Deprecated: GET /api/v1/models lists expiration_date ${model.expiration_date}\n` : "";
 }
 
 function isDecisionModel(model: OpenRouterModel) {
@@ -533,8 +652,9 @@ const MEDIA_HEADERS: Record<MediaType, string> = {
     "# Synced from https://openrouter.ai/api/v1/models?output_modalities=image. Prices are the Images API",
     "# endpoint pricing lines (/api/v1/images/models/{id}/endpoints): per image, per megapixel or per token.",
     "# Resolution and quality tiers are overrides on the first line; a request that omits them is billed at",
-    "# the provider's default tier. No [cost] when a price has no CostV2 form (per-request or font fees,",
-    "# unlisted or per-job pricing).",
+    "# the provider's default tier. Opt-in surcharge lines (style references, moodboards, high thinking) are",
+    "# left out: the plain line prices a request without them. No [cost] when a price has no CostV2 form",
+    "# (per-request or font fees, unlisted or per-job pricing).",
     "# https://openrouter.ai/docs/guides/overview/multimodal/image-generation",
   ].join("\n"),  video: [
     "# Synced from https://openrouter.ai/api/v1/models?output_modalities=video. Prices are the pricing_skus of",
@@ -579,6 +699,7 @@ const MEDIA_BASE_MODEL_OVERRIDES: Record<string, string> = {
   "cohere/rerank-5-pro": "cohere/rerank-v5.0-pro",
   "cohere/embed-5-fast": "cohere/embed-v5.0-fast",
   "cohere/embed-5-pro": "cohere/embed-v5.0-pro",
+  "cohere/embed-v4": "cohere/embed-v4.0",
   "fish-audio/s2.1-pro-free:free": "fish-audio/s2.1-pro",
   "mistralai/mistral-embed-2312": "mistral/mistral-embed",
   "mistralai/voxtral-small-24b-2507-stt": "mistral/voxtral-small-24b-2507",
@@ -620,8 +741,13 @@ const MEDIA_LAB_PREFIXES: Record<string, string> = {
 // Microsoft's prices ("$0.10 per hour" for MAI-Transcribe-2):
 // https://openrouter.ai/microsoft/mai-transcribe-1.5
 // https://openrouter.ai/microsoft/mai-transcribe-2
+// https://openrouter.ai/microsoft/mai-transcribe-2.5 ("$0.10/hour", "$0.10 per hour of audio" at https://microsoft.ai/news/mai-transcribe-2-5/)
 // https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/mai-transcribe-2-highest-quality-transcription-at-the-fastest-speed-and-lowest-c/4550972
-const HOURLY_TRANSCRIPTION = new Set(["microsoft/mai-transcribe-1.5", "microsoft/mai-transcribe-2"]);
+const HOURLY_TRANSCRIPTION = new Set([
+  "microsoft/mai-transcribe-1.5",
+  "microsoft/mai-transcribe-2",
+  "microsoft/mai-transcribe-2.5",
+]);
 
 // https://openrouter.ai/docs/guides/overview/multimodal/image-generation (output_format)
 const IMAGE_OUTPUT: Record<string, string> = {
@@ -639,9 +765,18 @@ const PER_JOB_IMAGE_PRICING = new Set(["sourceful"]);
 
 // Pricing variants that aren't a resolution or quality tier. Seedream 5.0 Pro lists a plain line and
 // `high_resolution`: a 1K request was billed the plain $0.045 and a 2K request $0.09 (2026-10-20).
+// Seedream 5.5 lists the same pair: 1K and 1.5K requests were billed the plain $0.02 and a 2K request
+// $0.035 (2026-11-30).
 const IMAGE_VARIANT_CONDITIONS: Record<string, Record<string, Record<string, unknown>>> = {
   "bytedance-seed/seedream-5-0-pro": { high_resolution: { resolution: { equals: "2K" } } },
+  "bytedance-seed/seedream-5-5": { high_resolution: { resolution: { equals: "2K" } } },
 };
+
+// Variants that price an opt-in request option on top of the plain line: Krea's style references and
+// moodboards (passthrough `image_style_references` / `moodboards`) and K3 Edit's high-thinking fee.
+// They have no CostV2 condition, so they are left out and the plain line stays the price of a request
+// without them. https://openrouter.ai/krea/krea-2-medium, https://openrouter.ai/krea/k3-edit
+const IMAGE_SURCHARGE_VARIANTS = new Set(["style_references", "moodboards", "high_thinking_surcharge"]);
 
 const IMAGE_BILLABLES: Record<string, ["text" | "image", "input" | "output"]> = {
   input_text: ["text", "input"],
@@ -693,7 +828,10 @@ export function imageCost(model: OpenRouterModel) {
   if (endpoints.some((endpoint) => JSON.stringify(endpoint.pricing) !== JSON.stringify(lines))) return undefined;
 
   const groups = new Map<string, typeof lines>();
-  for (const line of lines) groups.set(line.billable, [...(groups.get(line.billable) ?? []), line]);
+  for (const line of lines) {
+    if (line.variant !== undefined && IMAGE_SURCHARGE_VARIANTS.has(line.variant)) continue;
+    groups.set(line.billable, [...(groups.get(line.billable) ?? []), line]);
+  }
   const cost: Record<string, Record<string, unknown>> = {};
   for (const billable of Object.keys(IMAGE_BILLABLES)) {
     const group = groups.get(billable);
@@ -869,7 +1007,8 @@ export function buildOpenRouterMediaModel(
     ) {
       doc.name = name;
     }
-    if (current?.status !== undefined) doc.status = current.status;
+    const status = openRouterStatus(model, current?.status as string | undefined);
+    if (status !== undefined) doc.status = status;
     // TTS output is always mp3 or pcm on OpenRouter; other types keep the lab's inputs.
     const routeModalities = route?.modalities ?? (type === "speech" ? modalities : type === "video" ? mp4Only(lab.modalities) : undefined);
     if (routeModalities !== undefined && !sameInheritedValue(routeModalities, lab.modalities)) {
@@ -906,7 +1045,8 @@ export function buildOpenRouterMediaModel(
     doc.open_weights = Boolean(model.hugging_face_id);
     // Only for models with no lab file yet; linked files take the lab's date.
     doc.release_date = dateFromTimestamp(model.created);
-    if (current?.status !== undefined) doc.status = current.status;
+    const status = openRouterStatus(model, current?.status as string | undefined);
+    if (status !== undefined) doc.status = status;
     doc.modalities = modalities;
     doc.capabilities = {
       tools: { supported: false },
@@ -1063,7 +1203,7 @@ export function resolveMediaBaseModel(openrouterID: string) {
   if (prefix === undefined || modelParts.length === 0 || prefix.startsWith("~")) return undefined;
   const lab = CANONICAL_PROVIDER_PREFIXES[prefix.toLowerCase() as keyof typeof CANONICAL_PROVIDER_PREFIXES]
     ?.metadata ?? MEDIA_LAB_PREFIXES[prefix.toLowerCase()] ?? prefix.toLowerCase();
-  const slug = normalizeModelSlug(modelParts.join("/").replace(/:free$/, ""));
+  const slug = normalizeModelSlug(modelParts.join("/").replace(ROUTE_VARIANT_SUFFIX, ""));
   const matches = [...labFiles(lab)].filter(
     (file) => file.endsWith(".toml") && normalizeModelSlug(file.slice(0, -".toml".length)) === slug,
   );
@@ -1079,7 +1219,7 @@ export function rawLabModel(modelID: string) {
 }
 
 // The lab's output limit, capped at the context this host serves.
-function labOutputLimit(modelID: string | undefined, context: number) {
+export function labOutputLimit(modelID: string | undefined, context: number) {
   const output = modelID === undefined ? undefined : (rawLabModel(modelID)?.limit as { output?: unknown } | undefined)?.output;
   return typeof output === "number" && output > 0 ? Math.min(output, context) : undefined;
 }
@@ -1452,6 +1592,108 @@ function catalogV2Set(model: OpenRouterModel, current: Record<string, unknown> |
   };
 }
 
+// ---------------------------------------------------------------------------
+// Batch prices
+// ---------------------------------------------------------------------------
+
+// The catalog lists each model the Batch API serves again as `<id>:batch`, priced at its batch rates ("Typically 50%
+// of the sync per-token price"). parseModels attaches each variant to its base model, whose file gets the batch prices
+// as a multiplier.
+// https://openrouter.ai/docs/guides/features/batch-api
+//
+// The model's batch v2 values: its batch multiplier, removal when the catalog lists no batch variant, or nothing (the
+// file's are kept) with a notice when the variant's prices aren't one factor of the base's.
+function openRouterBatch(model: OpenRouterModel, current?: Record<string, unknown>) {
+  const variant = model.batch_variant;
+  if (variant === undefined) return { v2Set: batchV2Set(undefined), factor: undefined };
+  const unavailable = [variant.pricing.prompt, variant.pricing.completion].some((value) => Number(value) < 0);
+  const result = unavailable ? { reason: "the batch variant is unavailable" } : openRouterBatchFactor(model, variant, current);
+  if ("reason" in result) {
+    return { v2Set: {}, factor: undefined, notices: [`${variant.id}: batch price not synced: ${result.reason}`] };
+  }
+  return { v2Set: batchV2Set(result.factor), factor: result.factor };
+}
+
+/** The batch multiplier's factor from a model's prices and its `:batch` variant's, or why there is none. */
+export function openRouterBatchFactor(model: OpenRouterModel, variant: OpenRouterModel, current?: Record<string, unknown>) {
+  // Prices the factor can't scale (web search, per-request fees) must be the same in batch.
+  const other = Object.keys({ ...model.pricing, ...variant.pricing }).find((key) => {
+    const base = (model.pricing as Record<string, unknown>)[key];
+    const batch = (variant.pricing as Record<string, unknown>)[key];
+    return key !== "overrides" && PRICE_TARGETS[key] === undefined
+      && typeof base === "string" && typeof batch === "string" && Number(base) !== Number(batch);
+  });
+  if (other !== undefined) return { reason: `${other} differs in batch` };
+  const has1h = [model, variant].some((source) =>
+    [source.pricing, ...(source.pricing.overrides ?? [])].some((prices) => (prices as Record<string, unknown>).input_cache_write_1h !== undefined)
+  );
+  const defaultTtl = has1h ? writeTtls(current) : undefined;
+  const base = conditionPrices(model);
+  const batch = conditionPrices(variant);
+  const prices = [...new Set([...base.keys(), ...batch.keys()])].flatMap((when) => {
+    const from = base.get(when) ?? {};
+    const to = batch.get(when) ?? {};
+    return [...new Set([...Object.keys(from), ...Object.keys(to)])].flatMap((key): BatchPrice[] => {
+      const path = batchPricePath(key, defaultTtl);
+      return path === undefined ? [] : [{ path, when, base: price(from[key]), batch: price(to[key]) }];
+    });
+  });
+  return batchFactor(prices);
+}
+
+// Token prices by condition: the top-level ones under "", and each override's (with the top-level prices it leaves
+// out) under its `when`, as catalogCost reads them.
+function conditionPrices(model: OpenRouterModel) {
+  const tokens = (source: Record<string, unknown>) =>
+    Object.fromEntries(Object.entries(source).filter(([key, value]) => PRICE_TARGETS[key] !== undefined && typeof value === "string")) as Record<string, string>;
+  const top = tokens(model.pricing);
+  const conditions = new Map<string, Record<string, string>>([["", top]]);
+  for (const override of model.pricing.overrides ?? []) {
+    if (Object.keys(override).some((key) => !CONDITION_KEYS.has(key) && !isPriceKey(key))) continue;
+    const when = overrideWhen(override);
+    if (typeof when === "string") continue;
+    conditions.set(JSON.stringify(when), { ...top, ...tokens(override) });
+  }
+  return conditions;
+}
+
+// Where a catalog price sits in a v2 cost, as a factor path. A 1h cache write price is synced only when the file
+// lists its default and 1h TTLs (catalogCost), so it's left out otherwise.
+function batchPricePath(key: string, defaultTtl: string | undefined) {
+  const target = PRICE_TARGETS[key];
+  if (target === undefined) return undefined;
+  if (target.field === "price" || target.field === "reasoning") return [target.section, target.entry, target.field];
+  if (target.field === "read") return [target.section, target.entry, "cache", "read"];
+  if (defaultTtl !== undefined) return [target.section, target.entry, "cache", "write", target.ttl ?? defaultTtl];
+  return target.ttl === undefined ? [target.section, target.entry, "cache", "write"] : undefined;
+}
+
+// Embedding prices are the catalog's token prices, so their batch variants fold in as chat models' do. The file is
+// rebuilt from the catalog without multipliers, so when the variant can't be folded the current batch rules carry over.
+function withMediaBatch(model: OpenRouterModel, type: MediaType, doc: Record<string, unknown>, current?: Record<string, unknown>) {
+  if (type !== "embedding" || !isPlainObject(doc.cost)) return doc;
+  const batch = openRouterBatch(model);
+  const capabilities = { ...(isPlainObject(doc.capabilities) ? doc.capabilities : {}) };
+  if (batch.factor !== undefined) capabilities.batch = true;
+  else if (batch.notices === undefined) delete capabilities.batch;
+  const { multipliers: own, ...cost } = doc.cost;
+  const multipliers = batch.notices === undefined
+    ? withBatchMultiplier(own, batch.factor) ?? []
+    : [...(Array.isArray(own) ? own : []), ...batchRules(current)];
+  const { capabilities: _capabilities, cost: _cost, ...rest } = doc;
+  return {
+    ...rest,
+    ...(Object.keys(capabilities).length > 0 ? { capabilities } : {}),
+    cost: multipliers.length > 0 ? { ...cost, multipliers } : cost,
+  };
+}
+
+function batchRules(doc: Record<string, unknown> | undefined) {
+  const cost = isPlainObject(doc?.cost) ? doc.cost : {};
+  return (Array.isArray(cost.multipliers) ? cost.multipliers : [])
+    .filter((rule) => isPlainObject(rule) && isPlainObject(rule.when) && namesBatch(rule.when as CostWhenV2));
+}
+
 function usesCondition(when: unknown, keys: string[]): boolean {
   if (Array.isArray(when)) return when.some((item) => usesCondition(item, keys));
   if (!isPlainObject(when)) return false;
@@ -1616,7 +1858,7 @@ export function buildOpenRouterModel(
         temperature: decision ? undefined : params.has("temperature"),
         tool_call: toolCall,
         structured_output: decision ? undefined : structuredOutput,
-        status: existing?.status,
+        status: openRouterStatus(model, existing?.status),
         interleaved: existing?.interleaved,
         limit,
         modalities: { input, output },
@@ -1652,7 +1894,7 @@ export function buildOpenRouterModel(
     structured_output: structuredOutput,
     knowledge,
     open_weights: openWeights,
-    status: existing?.status,
+    status: openRouterStatus(model, existing?.status),
     interleaved: existing?.interleaved,
     cost,
     limit,
@@ -1689,6 +1931,11 @@ function openRouterReasoningOptions(reasoning: OpenRouterModel["reasoning"]): Sy
   return options.length > 0 ? options : undefined;
 }
 
+// Routes of a lab model that differ only in price or serving: `:free` (free tier) and
+// `:tee` (served in a trusted execution environment). They link to the lab model under
+// their own name and price.
+const ROUTE_VARIANT_SUFFIX = /:(?:free|tee)$/;
+
 export function resolveCanonicalBaseModel(openrouterID: string) {
   const override = canonicalBaseModelOverride(openrouterID);
   if (override !== undefined) return override;
@@ -1702,7 +1949,7 @@ export function resolveCanonicalBaseModel(openrouterID: string) {
   ];
   if (canonical === undefined) return undefined;
 
-  const modelID = modelParts.join("/").replace(/:free$/, "");
+  const modelID = modelParts.join("/").replace(ROUTE_VARIANT_SUFFIX, "");
   const candidates = canonicalCandidates(canonical.provider, modelID);
   const match = matchingModelMetadataFile(canonical.metadata, candidates);
 
@@ -1782,9 +2029,9 @@ function shouldPreserveFactoredName(
   canonicalOverride: string | undefined,
 ) {
   if (baseModel !== undefined) return true;
-  if (modelID.endsWith(":free")) return true;
+  if (ROUTE_VARIANT_SUFFIX.test(modelID)) return true;
   if (canonicalOverride === canonical) return true;
-  const modelSlug = modelID.split("/").slice(1).join("/").replace(/:free$/, "");
+  const modelSlug = modelID.split("/").slice(1).join("/").replace(ROUTE_VARIANT_SUFFIX, "");
   const canonicalSlug = canonical.split("/").slice(1).join("/");
   return normalizeModelSlug(modelSlug) !== normalizeModelSlug(canonicalSlug);
 }
@@ -1814,11 +2061,28 @@ export function factorBaseModel(
   limit?: Partial<SyncedFullModel["limit"]>,
   existingOmit?: string[],
 ): SyncedModel {
+  const fitted = fitInputToContext(modelID, limit);
+  const omit = existingOmit ?? baseModelOmit(modelID, fitted);
   return {
     base_model: modelID,
-    base_model_omit: existingOmit ?? baseModelOmit(modelID, limit),
-    ...baseModelOverrides(modelID, values),
+    base_model_omit: fitted !== limit && fitted?.input === undefined && !omit?.includes("limit.input")
+      ? [...(omit ?? []), "limit.input"]
+      : omit,
+    ...baseModelOverrides(modelID, values.limit === limit ? { ...values, limit: fitted } : values),
   };
+}
+
+// Syncs carry the resolved input limit, which a base_model file inherits from the lab.
+// When the host serves a smaller context than that input, the lab's input is dropped
+// (omitted, as on new files) and a host-set input is capped at the context.
+function fitInputToContext(
+  modelID: string,
+  limit: Partial<SyncedFullModel["limit"]> | undefined,
+) {
+  if (limit?.input === undefined || limit.context === undefined || limit.input <= limit.context) return limit;
+  const baseLimit = modelMetadata(modelID).limit;
+  const inherited = isPlainObject(baseLimit) && baseLimit.input === limit.input;
+  return { ...limit, input: inherited ? undefined : limit.context };
 }
 
 function baseModelOmit(
@@ -1941,6 +2205,11 @@ function canonicalCandidates(provider: string, modelID: string) {
 
   if (provider === "minimax") {
     candidates.push(modelID.replace(/^minimax-m/, "MiniMax-M"));
+  }
+
+  // Routers hyphenate the version (`lfm-3-1.7b`); Liquid writes it joined (`LFM3-1.7B`).
+  if (provider === "liquid") {
+    candidates.push(modelID.replace(/^lfm-(\d)/, "lfm$1"));
   }
 
   return [...new Set(candidates)];

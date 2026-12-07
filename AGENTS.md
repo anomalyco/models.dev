@@ -9,7 +9,7 @@ bun validate
 bun run v1:check
 ```
 
-Run both after every catalog change. `bun validate` must pass before a PR is mergeable; it rejects any model file without `schema = 2`, and any model whose resolved `limit.output` or `limit.input` is larger than its `limit.context` (after the `base_model` merge). The exemption is any model whose `modalities.output` contains no text (speech, image-only, video, embedding): their audio, image or vector limits are separate from the text window. When a host's context is smaller than the lab's output, set the host's own `limit.output` (its documented cap, or the context).
+Run both after every catalog change. `bun validate` must pass before a PR is mergeable; it rejects any model file without `schema = 2`, and any model whose resolved `limit.output` or `limit.input` is larger than its `limit.context` (after the `base_model` merge), and any two paths under `models/`, `providers/` or `labs/` that differ only in case (they merge on case-insensitive filesystems). The exemption is any model whose `modalities.output` contains no text (speech, image-only, video, embedding): their audio, image or vector limits are separate from the text window. When a host's context is smaller than the lab's output, set the host's own `limit.output` (its documented cap, or the context).
 
 `bun run v1:check` (or `bun run v1:check <ref>`) protects the published v1 API (`api.json`, etc.), which is still generated from these files. It compares the v1 output with the merge-base of `origin/dev`, lists every changed field, every model added to or removed from v1, and changed files that still use generic modalities, and exits 1 if v1 changed.
 
@@ -259,6 +259,7 @@ description = "One or two sentences on what the lab builds."
 - Cache writes with several TTLs: `write = { "5m" = 6.25, "1h" = 10 }`. v1 only gets the first TTL listed.
 - **Context-based pricing → overrides** keyed on `context`. The threshold is where that band starts; no duplicate thresholds.
 - Service tiers, regions, and time-of-day pricing → `[[cost.multipliers]]`.
+- Batch API prices → `capabilities.batch = true` plus a `[[cost.multipliers]]` with `when = { batch = { equals = true } }`, as a factor naming the modalities it discounts (`factor = { text = 0.5 }`, plus `image = 0.5` on image models), so `cost.web_search` keeps its price unless the host discounts it too. Set it only where the host's batch API serves the model (its model page or Models API says so) and publishes the batch price; a batch price without `capabilities.batch` fails `bun validate`. Which batch API to call follows from the provider, so nothing else describes it. When batch discounts some prices and not others (cache reads or cache storage at full price), name each price in a nested factor (`factor = { text = { input = { price = 0.5 }, output = 0.5 } }` leaves cache prices alone). When batch bills cached tokens at another price, add a `[[cost.text.input.overrides]]` under the same `when` with that cache price; the multiplier applies after it. The OpenRouter and Vercel syncs write both from the catalogs' batch variants (`sync.md`, Batch Variant Notes); don't hand-edit them there.
 
 ```toml
 [cost.text.input]

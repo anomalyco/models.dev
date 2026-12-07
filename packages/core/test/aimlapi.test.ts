@@ -5,7 +5,7 @@ import path from "node:path";
 
 import { patchModelV2 } from "../src/model-file-v2.js";
 import { preserveStructuredOutput, syncProvider, type ExistingModel } from "../src/sync/index.js";
-import { aimlapi, labEffortValues, labLadder, resolveLadder } from "../src/sync/providers/aimlapi.js";
+import { aimlapi, labEffortValues, labLadder, peakMultiplier, resolveLadder } from "../src/sync/providers/aimlapi.js";
 import { providerDirForMetadataLab } from "../src/sync/providers/openrouter.js";
 import { modelV2ToV1 } from "../src/translate.js";
 
@@ -426,5 +426,132 @@ test("TTL cache write prices that don't match the file's explicit cache TTLs fal
     v2: () => doc,
   }) as { model: Record<string, any>; v2Set?: Record<string, unknown> };
   expect(translated.model.cost.cache_write).toBe(5);
-  expect(translated.v2Set).toEqual({ "cost.text.input.cache.write": 5 });
+  expect(translated.v2Set).toMatchObject({ "cost.text.input.cache.write": 5 });
 });
+
+function units(prices: Record<string, number>) {
+  return Object.entries(prices).map(([origin, price]) => ({ name: "token", content: "text", origin, phase: "inference", price, per: 1_000_000 }));
+}
+
+function deepseekSchedule(peak: Record<string, number>) {
+  const regular = { provided: 0.66, cached: 0.022, generated: 1.98 };
+  return {
+    timezone: "UTC",
+    defaultUnits: units(regular),
+    rules: [
+      { id: "chinese-public-holiday", priority: 100, when: { calendar: { id: "deepseek-cn-public-holidays" } }, units: units(regular) },
+      {
+        id: "weekday-peak",
+        priority: 50,
+        when: { weekdays: ["MON", "TUE", "WED", "THU", "FRI"], windows: [{ start: "01:00", end: "04:00" }, { start: "06:00", end: "10:00" }] },
+        units: units(peak),
+      },
+    ],
+  };
+}
+
+test("the catalog's peak schedule becomes a time-of-day multiplier", () => {
+  expect(peakMultiplier(deepseekSchedule({ provided: 1.32, cached: 0.044, generated: 3.96 }))).toEqual({
+    when: {
+      utc_days: { in: ["mon", "tue", "wed", "thu", "fri"] },
+      not: { holiday: { equals: "CN" } },
+      any: [
+        { all: [{ utc_hours: { gte: "01:00" } }, { utc_hours: { lt: "04:00" } }] },
+        { all: [{ utc_hours: { gte: "06:00" } }, { utc_hours: { lt: "10:00" } }] },
+      ],
+    },
+    factor: 2,
+  });
+  expect(peakMultiplier(undefined)).toBeUndefined();
+  expect(() => peakMultiplier(deepseekSchedule({ provided: 1.32, cached: 0.022, generated: 3.96 }))).toThrow("one factor");
+  expect(() => peakMultiplier({ ...deepseekSchedule({ provided: 1.32, cached: 0.044, generated: 3.96 }), timezone: "Asia/Shanghai" })).toThrow("not UTC");
+});
+
+test("a scheduled row writes the regular price and the peak multiplier, whatever time the catalog was fetched", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "sync-aimlapi-schedule-"));
+  const modelsDir = path.join(root, "providers", "aimlapi", "models");
+  try {
+    await symlink(path.join(import.meta.dirname, "..", "..", "..", "models"), path.join(root, "models"));
+    await mkdir(path.join(modelsDir, "deepseek"), { recursive: true });
+    const file = path.join(modelsDir, "deepseek", "deepseek-v4-pro.toml");
+    await writeFile(file, [
+      "schema = 2",
+      'base_model = "deepseek/deepseek-v4-pro"',
+      "",
+      "[capabilities]",
+      'reasoning = { supported = true, effort = ["none", "low", "high"] }',
+      "",
+      "[api.chat-completions]",
+      'compatibility = { reasoning_field = "reasoning_content" }',
+      "",
+      "[cost.text.input]",
+      "price = 1.32",
+      "cache = { read = 0.044 }",
+      "",
+      "[cost.text.output]",
+      "price = 3.96",
+      "",
+    ].join("\n"));
+    const run = (scheduled = true) => syncProvider({
+      ...aimlapi,
+      modelsDir,
+      async fetchModels() {
+        const row = catalogRow("deepseek/deepseek-v4-pro", "DeepSeek V4 Pro", scheduled ? peak() : regular(), ["none", "low", "high"]);
+        // Fetched during the peak: the live units carry the peak prices.
+        return { data: [scheduled ? { ...row, pricing: { units: units(peak()), schedule: deepseekSchedule(peak()) } } : row] };
+      },
+    }, {});
+
+    await run();
+    const text = await readFile(file, "utf8");
+    const doc = Bun.TOML.parse(text) as Record<string, any>;
+    expect(doc.cost.text.input).toEqual({ price: 0.66, cache: { read: 0.022 } });
+    expect(doc.cost.text.output).toEqual({ price: 1.98 });
+    expect(doc.cost.multipliers).toEqual([peakMultiplier(deepseekSchedule(peak()))]);
+    expect(text).toContain("# Prices: the catalog's regular rate. Its pricing schedule charges 2x on weekdays 01:00-04:00 and 06:00-10:00 UTC, except Chinese public holidays");
+    expect((await run()).files).toEqual([]);
+
+    // The schedule goes away: the peak multiplier and its header line go with
+    // it, and a multiplier that isn't time-of-day stays.
+    const flex = 'when = { service_tier = { equals = "flex" } }';
+    await writeFile(file, `${await readFile(file, "utf8")}\n[[cost.multipliers]]\n${flex}\nfactor = 0.5\n`);
+    await run(false);
+    const after = await readFile(file, "utf8");
+    expect((Bun.TOML.parse(after) as Record<string, any>).cost.multipliers).toEqual([
+      { when: { service_tier: { equals: "flex" } }, factor: 0.5 },
+    ]);
+    expect(after).not.toContain("# Prices:");
+    expect(after).not.toContain("utc_hours");
+    expect((await run(false)).files).toEqual([]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("an unexpected pricing schedule fails the sync run instead of skipping the model", async () => {
+  const withWindow = (window: { start: string; end: string }) => {
+    const schedule = deepseekSchedule(peak());
+    schedule.rules[1]!.when.windows = [window];
+    return schedule;
+  };
+  const cases: Array<[ReturnType<typeof deepseekSchedule>, string]> = [
+    [withWindow({ start: "22:00", end: "02:00" }), "pricing schedule rule weekday-peak has window 22:00-02:00, not a same-day HH:MM range"],
+    [withWindow({ start: "9:00", end: "10:00" }), "pricing schedule rule weekday-peak has window 9:00-10:00, not a same-day HH:MM range"],
+    [{ ...deepseekSchedule(peak()), timezone: "Asia/Shanghai" }, "pricing schedule in Asia/Shanghai, not UTC"],
+    [deepseekSchedule({ provided: 1.32, cached: 0.022, generated: 3.96 }), "schedule rule does not scale every price by one factor"],
+  ];
+  for (const [schedule, error] of cases) {
+    const row = { ...catalogRow("deepseek/deepseek-v4-pro", "DeepSeek V4 Pro", peak(), ["none", "low", "high"]), pricing: { units: units(peak()), schedule } };
+    const message = `deepseek/deepseek-v4-pro: ${error}`;
+    expect(() => aimlapi.parseModels({ data: [row] })).toThrow(message);
+    await expect(syncProvider({ ...aimlapi, async fetchModels() { return { data: [row] }; } }, { dryRun: true })).rejects.toThrow(message);
+  }
+});
+
+function regular() {
+  return { provided: 0.66, cached: 0.022, generated: 1.98 };
+}
+
+function peak() {
+  return { provided: 1.32, cached: 0.044, generated: 3.96 };
+}

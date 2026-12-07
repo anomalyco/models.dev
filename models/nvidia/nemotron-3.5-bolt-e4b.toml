@@ -1,0 +1,35 @@
+# Card: https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16 and https://build.nvidia.com/nvidia/nemotron-3.5-bolt-e4b
+#   (accessed 2026-12-01). Post-trained by NVIDIA from Gemma-4-E4B-it; 8B parameters (4B effective).
+#   Release: Hugging Face and Build.NVIDIA.com 10/23/2026. License: OpenMDW-1.1.
+#   Input and output: text ("Input Type(s): Text"). Context: "Input: up to 64K tokens; output: up to 64K tokens";
+#   max_position_embeddings 65,536 (config.json). Function Calling and Structured Output: Supported; reasoning
+#   trace optional (thinking enabled and disabled modes).
+# Knowledge: the card gives only a post-training cutoff (May 2026), not a knowledge cutoff, so none is set.
+# Sampling: open weights, so temperature/top_p/top_k are runtime features of the host; the card recommends
+#   temperature 1.0 and top_p 0.95.
+schema = 2
+name = "Nemotron 3.5 Bolt E4B"
+description = "Compact NVIDIA text model post-trained from Gemma 4 E4B for reasoning, tool calling and agentic chat"
+family = "nemotron-bolt"
+open_weights = true
+release_date = "2026-10-23"
+license = "OpenMDW-1.1"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 65_536
+output = 65_536
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16"

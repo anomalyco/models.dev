@@ -1,0 +1,41 @@
+# Sources (accessed 2026-12-01):
+# - Model card: https://huggingface.co/fastino/gliner2-privacy-filter-PII-multi (Fastino, license apache-2.0,
+#   pipeline token-classification): a GLiNER2 fine-tune that detects and masks PII across 42 entity types in 7 languages
+#   (en, fr, es, de, it, pt, nl). The caller passes any subset of the 42 labels; the model returns entity spans with
+#   confidence scores. One forward pass, deterministic inference (https://fastino.ai/models/gliner2-pii).
+# - NVIDIA's card for the same weights, served as fastino/gliner2-pii: https://build.nvidia.com/fastino/gliner2-pii.md
+#   (GLiNER2 on an mDeBERTa-v3-base encoder; text in, structured entity results out; function calling, structured
+#   output and reasoning "Not supported").
+# - Release: 2026-05-10, the Hugging Face repo's creation date (HF API createdAt 2026-05-10T23:59:32Z; NVIDIA's card:
+#   "Huggingface: 05/10/2026").
+# Context: no token window is published. config.json sets max_len = null, and the gliner2 runtime splits long text into
+#   character chunks, so context is 0 (unknown). Output is 0: nothing is generated, only spans of the input are returned.
+# type = "extraction" isn't a v1 type, so the model is v2_only (as on Cloudflare's Clairic and Turion Extract alpha).
+# Output: deterministic spans and scores, nothing to sample (temperature/top_p/top_k false).
+schema = 2
+v2_only = true
+type = "extraction"
+name = "GLiNER2 PII"
+description = "Multilingual PII detection model that returns entity spans and confidence scores for 42 PII types across 7 languages"
+open_weights = true
+release_date = "2026-05-10"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/fastino/gliner2-privacy-filter-PII-multi"

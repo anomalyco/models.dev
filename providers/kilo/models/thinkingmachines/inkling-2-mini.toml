@@ -13,8 +13,8 @@ structured_output = true
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 0.02625
-cache = { read = 0.013125 }
+price = 0.025
+cache = { read = 0.0025 }
 
 [cost.text.output]
-price = 0.105
+price = 0.1
