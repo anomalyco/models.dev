@@ -7,9 +7,14 @@
 # - Plan endpoints: POST /step_plan/v1/chat/completions and /step_plan/v1/messages (no Responses):
 #   https://platform.stepfun.com/docs/zh/step-plan/integrations/reasoning-api
 #   Billed at the price of whichever model served the request.
-# Reasoning: always on, no caller control. Both engines (step-5-preview, step-3.7-flash) are reasoning models with no
-#   off setting, and Messages ignores output_config.effort for this model (https://platform.stepfun.com/docs/zh/guides/models/step-router,
-#   accessed 2026-12-07). Chat Completions returns reasoning in both `reasoning` and `reasoning_content`, as on its engines.
+# Reasoning: always on, no documented caller control (accessed 2026-12-07). Both engines (step-5-preview, step-3.7-flash)
+#   are reasoning models with no off setting (https://platform.stepfun.com/docs/zh/guides/models/step-router).
+#   Messages: the step-router-v1 limits table says output_config.effort is ignored
+#   (https://platform.stepfun.com/docs/zh/api-reference/chat/messages-create).
+#   Chat Completions: reasoning_effort lists levels only for step-5, step-5-preview, step-3.7-flash and step-3.5-flash-2603,
+#   not step-router-v1, and the router's Step Plan field table doesn't mention it
+#   (https://platform.stepfun.com/docs/zh/api-reference/chat/chat-completion-create). The router picks the engine, so no effort list.
+#   Chat Completions returns reasoning in both `reasoning` and `reasoning_content`, as on its engines.
 # knowledge is unsourced.
 # Mid-conversation flags (system_updates, effort_updates, tools.updates) unset: undocumented, and no StepFun key to test.
 # max_tokens_field: StepFun's Chat Completions API documents max_tokens and not max_completion_tokens (https://platform.stepfun.com/docs/zh/api-reference/chat/chat-completion-create, accessed 2026-10-24)
