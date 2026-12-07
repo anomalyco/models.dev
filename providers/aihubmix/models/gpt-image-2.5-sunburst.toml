@@ -14,7 +14,8 @@ base_model = "openai/gpt-image-2.5-sunburst"
 cache = { implicit = { min_tokens = 1_024 } }
 
 [api.images]
-sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+base_url = "https://aihubmix.com/v1"
+sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/providers/openai-compatible/images" }
 
 [cost.text.input]
 price = 5

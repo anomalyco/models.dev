@@ -20,7 +20,8 @@ cache = { implicit = true, explicit = true }
 legacy_interleaved = true
 
 [api.images]
-sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+base_url = "https://aihubmix.com/v1"
+sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/providers/openai-compatible/images" }
 
 [cost.text.input]
 price = 0.25
