@@ -14,7 +14,6 @@ structured_output = true
 
 [limit]
 context = 1_048_576
-output = 943_718
 
 [api.chat-completions]
 capabilities = { system_updates = true }
@@ -31,4 +30,4 @@ price = 0.007
 cache = { read = 0.006 }
 
 [cost.text.output]
-price = 6.8
+price = 5.8

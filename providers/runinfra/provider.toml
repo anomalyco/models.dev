@@ -1,10 +1,9 @@
-# Docs: https://runinfra.ai/docs
-# Per-model pages: https://runinfra.ai/inference-api/<slug>
-# API: OpenAI-compatible chat completions at https://api.runinfra.ai/v1 (/chat/completions, /models)
-# Pricing: USD per million tokens, from the per-model pages above
+# Rebranded to RightNow AI (checked 2026-11-30): https://www.rightnowai.co/docs/open-models
+# API: OpenAI-compatible chat completions; https://api.runinfra.ai/v1 still proxies alongside https://api.rightnowai.co/v1
+# Pricing: USD per million tokens (originally from https://runinfra.ai/inference-api/<slug>)
 name = "RunInfra"
 env = ["RUNINFRA_GATEWAY_KEY"]
 npm = "@ai-sdk/openai-compatible"
 opencodeai = "@opencode/ai/providers/openai-compatible"
 api = "https://api.runinfra.ai/v1"
-doc = "https://runinfra.ai/docs"
+doc = "https://www.rightnowai.co/docs/open-models"

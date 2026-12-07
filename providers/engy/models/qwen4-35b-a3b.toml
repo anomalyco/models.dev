@@ -1,0 +1,38 @@
+# Toggle: chat_template_kwargs.enable_thinking = true|false
+# Effort: reasoning_effort = low|high|xhigh (default high)
+# Price and window: https://api.engy.ai/v1/models (accessed 2026-12-04): $0.042 input, $0.252 output,
+# $0.002 cache read per 1M tokens; context_length 1,048,576; input_modalities image + text.
+# Reasoning: Qwen's model card (https://huggingface.co/Qwen/Qwen4-35B-A3B) puts thinking control in the chat
+# template: reasoning_effort off|low|high|xhigh (default high), and enable_thinking=false equals off. engy forwards
+# chat_template_kwargs to the template and takes reasoning_effort (provider.toml), and graded effort reached the
+# template on its previous Qwen, qwen3.8-27b (live 2026-08-30). Off uses enable_thinking, the switch engy's earlier
+# Qwen files use, because the template's "off" level isn't one of engy's reasoning_effort values.
+# No ENGY_API_KEY was available to probe this model live.
+# Limits: engy's context is max_input + max_output. The authed https://engy.ai/api/v1/models could not be read
+# (no key), so limit.input is left out and output keeps qwen3.8-27b's last authed max_output, 65,536
+# (as providers/engy/models/kimi-k3.1-pro.toml does).
+# Input MIME types: the lab's image list; engy's catalog reports image input without formats and no video.
+# Mid-conversation: engy serves this model on POST /v1/chat/completions; reasoning and tools are per-request fields with no per-turn effort or tool-change mechanism. https://engy.ai/pricing
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true, default = { type = "effort", value = "high" }, effort = ["low", "high", "xhigh"] }
+structured_output = true
+
+[limit]
+output = 65_536
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.042
+cache = { read = 0.002 }
+
+[cost.text.output]
+price = 0.252

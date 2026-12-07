@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -36,14 +36,20 @@ import {
 } from "../src/sync/providers/digitalocean.js";
 import {
   buildEdenAIModel,
-  collectFirstPartyBaseModels,
   edenai,
   reasoningOptionsFor,
   resolveEdenAIBaseModel,
   type EdenAIModel,
 } from "../src/sync/providers/edenai.js";
 import { buildHyperModel, type HyperModel } from "../src/sync/providers/hyper.js";
-import { buildHuggingFaceModel, huggingface, type HuggingFaceModel } from "../src/sync/providers/huggingface.js";
+import { weightsMatch } from "../src/sync/weights.js";
+import {
+  buildHuggingFaceModel,
+  huggingface,
+  huggingFaceCandidates,
+  resolveHuggingFaceBaseModel,
+  type HuggingFaceModel,
+} from "../src/sync/providers/huggingface.js";
 import { MissingReasoningOptionsError } from "../src/sync/missing-reasoning-options.js";
 import {
   buildInceptronModel,
@@ -67,7 +73,9 @@ import {
   resolveCanonicalBaseModel,
   resolveMediaBaseModel,
   catalogCost,
+  isPlaceholderOutputLimit,
   overrideWhen,
+  withStableBasePrice,
   withSystemOneMediaInput,
   withTextApis,
   type OpenRouterModel,
@@ -101,12 +109,12 @@ import { pioneer } from "../src/sync/providers/pioneer.js";
 import { buildGoogleModel, google, shouldTrackGoogleModel } from "../src/sync/providers/google.js";
 import { buildTinfoilModel, tinfoil, type TinfoilModel } from "../src/sync/providers/tinfoil.js";
 import { buildVeniceModel, resolveVeniceBaseModel, veniceV2Set, withResponsesApi, type VeniceModel } from "../src/sync/providers/venice.js";
-import { buildVercelMediaModel, buildVercelModel, chatApis, realtimePriceNote, vercel, vercelCache, vercelMediaCost } from "../src/sync/providers/vercel.js";
+import { buildVercelMediaModel, buildVercelModel, chatApis, realtimePriceNote, contextOutput, peakPricing, serviceTierCost, tierMultipliers, vercel, vercelCache, vercelMediaCost, webSearchCost } from "../src/sync/providers/vercel.js";
 import { buildKiloModel, kilo } from "../src/sync/providers/kilo.js";
 import { formatModelV2, patchModelV2, sameV1Model } from "../src/model-file-v2.js";
 import { modelV2ToV1 } from "../src/translate.js";
 import { generate } from "../src/generate.js";
-import { buildWandbModel, mergeReasoningOptions, type WandbModel } from "../src/sync/providers/wandb.js";
+import { buildWandbModel, labMimeModalities, mergeReasoningOptions, type WandbModel } from "../src/sync/providers/wandb.js";
 import { buildChutesModel } from "../src/sync/providers/chutes.js";
 import { buildXAIModel, xai } from "../src/sync/providers/xai.js";
 
@@ -751,7 +759,6 @@ test("factors NanoGPT variants against canonical models without retaining wrong 
     ["zai-org/GLM-4.5-Air:thinking", "zhipuai/glm-4.5-air"],
     ["poolside/laguna-m.1", "poolside/laguna-m.1"],
     ["nvidia/Llama-3.3-Nemotron-Super-49B-v1", "nvidia/llama-3.3-nemotron-super-49b-v1"],
-    ["sarvam-30b", "sarvam/sarvam-30b"],
     ["sarvam-105b", "sarvam/sarvam-105b"],
   ]);
   for (const [id, canonical] of additionalCanonicalIDs) {
@@ -883,7 +890,7 @@ test("preserves API-silent NanoGPT overrides when first factoring existing model
   }), {
     reasoning: false,
     structured_output: true,
-    limit: { context: 1_000_000, input: 1_000_000, output: 128_000 },
+    limit: { context: 1_000_000, input: 1_000_000, output: 96_000 },
     modalities: { input: ["text", "image", "pdf"], output: ["text"] },
   });
 
@@ -891,7 +898,7 @@ test("preserves API-silent NanoGPT overrides when first factoring existing model
     base_model: "anthropic/claude-sonnet-4-6",
     reasoning: false,
     structured_output: true,
-    limit: { output: 128_000 },
+    limit: { output: 96_000 },
   });
 });
 
@@ -1004,7 +1011,7 @@ test("NanoGPT sync drops stale descriptions while first factoring existing model
     "[limit]",
     "context = 1_000_000",
     "input = 1_000_000",
-    "output = 128_000",
+    "output = 96_000",
     "",
   ].join("\n"));
   await Bun.write(metadataPath, [
@@ -1053,7 +1060,7 @@ test("NanoGPT sync drops stale descriptions while first factoring existing model
     expect(content).not.toContain("Stale provider description");
     expect(content).toContain("reasoning = { supported = false }");
     expect(content).toContain("structured_output = true");
-    expect(content).toContain("output = 128_000");
+    expect(content).toContain("output = 96_000");
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
@@ -1450,6 +1457,56 @@ test.each([
   expect(built).not.toHaveProperty("limit");
 });
 
+test.each([
+  ["gemini-2.5-flash-image", 32_768, 32_768, 65_536, 32_768],
+  ["lyria-3-clip-preview", 1_048_576, 65_536, 131_072, 65_536],
+  ["lyria-3.5", 1_048_576, 65_536, 131_072, 65_536],
+])("keeps the documented %s context over the Models API value", (id, apiContext, apiOutput, context, output) => {
+  const existing: ExistingModel = {
+    base_model: `google/${id}`,
+    name: id,
+    release_date: "2026-01-01",
+    last_updated: "2026-01-01",
+    attachment: true,
+    reasoning: false,
+    tool_call: false,
+    open_weights: false,
+    limit: { context, output },
+    modalities: { input: ["text", "image"], output: ["text", "audio"] },
+  };
+  const built = buildGoogleModel({
+    name: `models/${id}`,
+    inputTokenLimit: apiContext,
+    outputTokenLimit: apiOutput,
+  }, existing);
+
+  expect(built).toMatchObject({ base_model: `google/${id}` });
+  expect(built).not.toHaveProperty("limit");
+});
+
+test("keeps the Models API output but the documented context for lyria-3-pro-preview", () => {
+  const existing: ExistingModel = {
+    base_model: "google/lyria-3-pro-preview",
+    name: "Lyria 3 Pro Preview",
+    release_date: "2026-03-25",
+    last_updated: "2026-03-25",
+    attachment: true,
+    reasoning: false,
+    tool_call: false,
+    open_weights: false,
+    limit: { context: 131_072, output: 65_536 },
+    modalities: { input: ["text", "image"], output: ["text", "audio"] },
+  };
+  const built = buildGoogleModel({
+    name: "models/lyria-3-pro-preview",
+    inputTokenLimit: 1_048_576,
+    outputTokenLimit: 65_536,
+  }, existing);
+
+  expect(built).toMatchObject({ base_model: "google/lyria-3-pro-preview", limit: { output: 65_536 } });
+  expect(built).not.toHaveProperty("limit.context");
+});
+
 function tinfoilModel(overrides: Partial<TinfoilModel> = {}): TinfoilModel {
   return {
     id: "glm-5-2",
@@ -1777,6 +1834,41 @@ test("syncs existing DigitalOcean image models with catalog output limits", () =
   });
 });
 
+test("DigitalOcean uses explicit text prices next to image prices", () => {
+  const [source] = parseDigitalOceanModels({
+    models: [digitalOceanModel({
+      id: "openai-gpt-image-2",
+      modalities: { input: ["text", "image"], output: ["text", "image"] },
+      pricing: undefined,
+    })],
+    catalog: [{
+      model_id: "openai-gpt-image-2",
+      name: "OpenAI GPT Image 2",
+      creator: "OpenAI",
+      availability: ["serverless"],
+      modalities: { input: ["text", "image"], output: ["text", "image"] },
+      pricing: {
+        input_price_per_million: 0.000008,
+        output_price_per_million: 0.00003,
+        text_input_price_per_million: 0.000005,
+        text_cache_read_input_price_per_million: 0.00000125,
+        image_input_price_per_million: 0.000008,
+        image_output_price_per_million: 0.00003,
+        image_cache_read_input_price_per_million: 0.000002,
+      },
+    }],
+  });
+  const existing = { cost: { input: 5, output: 0, cache_read: 1.25 } } as any;
+
+  expect(source?.pricing).toMatchObject({ input: 5, cacheRead: 1.25, image: { input: 8, output: 30, cacheRead: 2 } });
+  expect(source?.pricing?.output).toBeUndefined();
+  expect(buildDigitalOceanModel(source!, existing).cost).toEqual(existing.cost);
+  expect(digitalOceanV2Set(source!)["cost.image"]).toEqual({
+    input: { price: 8, cache: { read: 2 } },
+    output: { price: 30 },
+  });
+});
+
 test("filters unmanaged DigitalOcean models and joins catalog data by ID", () => {
   const models = parseDigitalOceanModels({
     models: [
@@ -2033,6 +2125,40 @@ test("prices DigitalOcean web search, cache TTLs and service tiers from the cata
   expect((claude.cost as any).text.input.cache.write).toEqual({ "5m": 6.25, "1h": 10 });
   expect((claude.cost as any).text.input.overrides).toEqual([
     { when: { service_tier: { equals: "fast" } }, price: 10, cache: { write: { "5m": 12.5, "1h": 20 } } },
+  ]);
+});
+
+test("replaces an existing DigitalOcean long-context band below 200K instead of adding a second one", () => {
+  const model = buildDigitalOceanModel(digitalOceanModel({
+    id: "anthropic-claude-5.5-haiku",
+    name: "Anthropic Claude 5.5 Haiku",
+    pricing: {
+      input: 0.1,
+      output: 0.5,
+      cacheRead: 0.01,
+      extended: { context: 100_000, input: 0.5, output: 2.5, cacheRead: 0.05 },
+    },
+  }), {
+    name: "Anthropic Claude 5.5 Haiku",
+    release_date: "2026-10-08",
+    attachment: true,
+    reasoning: true,
+    temperature: false,
+    tool_call: true,
+    open_weights: false,
+    cost: {
+      input: 0.1,
+      output: 0.5,
+      cache_read: 0.01,
+      cache_write: 0.125,
+      tiers: [{ tier: { type: "context", size: 100_000 }, input: 0.5, output: 2.5, cache_read: 0.05, cache_write: 0.625 }],
+    },
+    limit: { context: 1_000_000, output: 128_000 },
+    modalities: { input: ["text", "image"], output: ["text"] },
+  });
+
+  expect((model as any).cost.tiers).toEqual([
+    { tier: { type: "context", size: 100_000 }, input: 0.5, output: 2.5, cache_read: 0.05, cache_write: 0.625 },
   ]);
 });
 
@@ -2810,7 +2936,7 @@ const CLAUDE_CACHE = { capabilities: { cache: { explicit: { ttl: ["5m", "1h"] } 
 const translateContext = { existing: () => undefined, authored: () => undefined };
 type OverridesSet = (current: unknown) => unknown;
 
-test("OpenRouter time-window prices become v2 overrides in catalog order, with the base unchanged", () => {
+test("OpenRouter time-window prices become v2 overrides in catalog order, with the first window as the base", () => {
   const [source] = openrouter.parseModels({ data: [openRouterPeakPricedModel()] });
   const translated = openrouter.translateModel(source!, translateContext) as {
     model: SyncedModel;
@@ -2818,8 +2944,8 @@ test("OpenRouter time-window prices become v2 overrides in catalog order, with t
     notices: string[];
   };
 
-  // v1 keeps the catalog's top-level prices, with no context tiers.
-  expect(translated.model.cost).toEqual({ input: 0.3, output: 1.2, cache_read: 0.006 });
+  // The windows price the whole week, so v1 takes the first one (weekend off-peak), with no context tiers.
+  expect(translated.model.cost).toEqual({ input: 0.15, output: 0.6, cache_read: 0.003 });
   expect(translated.notices).toEqual([]);
   const windows = [
     { utc_days: { in: ["sat", "sun"] } },
@@ -3084,7 +3210,7 @@ test("OpenRouter tool_choice sets every documented tool choice and keeps other t
   const choice = ["auto", "none", "required", "tool"];
 
   expect(toolsSet(["tools", "tool_choice"])(undefined)).toEqual({ supported: true, choice });
-  expect(toolsSet(["tools", "tool_choice"])({ supported: true, updates: true })).toEqual({ supported: true, updates: true, choice });
+  expect(toolsSet(["tools", "tool_choice"])({ supported: true, updates: ["add", "remove", "replace"] })).toEqual({ supported: true, updates: ["add", "remove", "replace"], choice });
   expect(toolsSet(["tools"])({ supported: true, choice })).toEqual({ supported: true });
   expect(toolsSet(["tools"])(undefined)).toBeUndefined();
   expect(toolsSet(["tool_choice"])({ supported: false })).toEqual({ supported: false });
@@ -3362,7 +3488,7 @@ test("inherits Hyper reasoning when API omits reasoning metadata", () => {
   const model = hyperModel({ id: "llama-3.3-70b-instruct", reasoning: undefined });
 
   expect(buildHyperModel(model, undefined, "meta/llama-3.3-70b-instruct")).toMatchObject({
-    attachment: false,
+    base_model: "meta/llama-3.3-70b-instruct",
   });
   expect(buildHyperModel(model, undefined, "meta/llama-3.3-70b-instruct")).not.toHaveProperty("reasoning");
   expect(buildHyperModel(model, undefined, "meta/llama-3.3-70b-instruct")).not.toHaveProperty("reasoning_options");
@@ -3420,39 +3546,21 @@ test("factors new Hyper models against unique models/ metadata", () => {
   });
 });
 
-test("deduplicates Eden AI case-only IDs without losing context metadata", () => {
-  const lowercase = edenAIModel({
-    id: "flexai/deepseek-v4-flash-0731",
-    model_name: "deepseek-v4-flash-0731",
-    owned_by: "flexai",
-    context_length: null,
+test("reads Eden AI routable names and refuses a listing in another shape", () => {
+  const model = edenAIModel({
+    endpoints: [{ id: "openai/gpt-5.6-terra", owned_by: "openai" }],
   });
-  const uppercase = edenAIModel({
-    ...lowercase,
-    id: "flexai/DeepSeek-V4-Flash-0731",
-    model_name: "DeepSeek-V4-Flash-0731",
-    context_length: 786_432,
-  });
+  expect(edenai.parseModels({ object: "list", data: [model] })).toEqual([model]);
 
-  for (const data of [[lowercase, uppercase], [uppercase, lowercase]]) {
-    const models = edenai.parseModels({ object: "list", data });
-    expect(models).toEqual([{ ...lowercase, context_length: 786_432 }]);
-    expect(edenai.translateModel(models[0]!, { existing: () => undefined, authored: () => undefined })).toMatchObject({
-      id: lowercase.id,
-      model: { base_model: "deepseek/deepseek-v4-flash-0731", limit: { context: 786_432 } },
-    });
-  }
-
-  expect(edenai.parseModels({ object: "list", data: [uppercase] })).toEqual([uppercase]);
+  // One entry per provider id, as the listing without `view=models` returns.
+  // Reading it as an empty catalog would remove every file.
+  const { endpoints: _, ...flat } = { ...model, id: "openai/gpt-5.6-terra" };
+  expect(() => edenai.parseModels({ object: "list", data: [flat] })).toThrow();
 });
 
-test("factors Eden AI models onto lab metadata and prices from list_pricing", () => {
+test("factors Eden AI models onto lab metadata and prices from pricing", () => {
   const model = edenAIModel({
-    id: "openai/gpt-5.6-terra",
-    model_name: "gpt-5.6-terra",
-    owned_by: "openai",
-    pricing: { input_cost_per_token: 0.0000013, output_cost_per_token: 0.0000078 },
-    list_pricing: {
+    pricing: {
       input_cost_per_token: 0.000002,
       output_cost_per_token: 0.000012,
       cache_read_input_token_cost: 0.0000002,
@@ -3470,39 +3578,27 @@ test("factors Eden AI models onto lab metadata and prices from list_pricing", ()
 });
 
 test("Eden AI keeps an authored output cap", () => {
-  const model = edenAIModel({
-    id: "openai/gpt-5.6-terra",
-    model_name: "gpt-5.6-terra",
-    owned_by: "openai",
-    context_length: 128_000,
-    pricing: { input_cost_per_token: 0.0000013, output_cost_per_token: 0.0000078 },
-    list_pricing: { input_cost_per_token: 0.000002, output_cost_per_token: 0.000012 },
-  });
+  const model = edenAIModel({ context_length: 128_000 });
   const authored: ExistingModel = { base_model: "openai/gpt-5.6-terra", limit: { context: 128_000, output: 16_384 } };
-  expect(buildEdenAIModel(model, authored, undefined, authored)).toMatchObject({ limit: { context: 128_000, output: 16_384 } });
+  expect(buildEdenAIModel(model, authored, authored)).toMatchObject({ limit: { context: 128_000, output: 16_384 } });
   expect(buildEdenAIModel(model)).not.toHaveProperty("limit.output");
 });
 
 test("takes Eden AI reasoning options from the model's own lab entry", () => {
+  // DeepSeek's own file: thinking toggles off (none) and effort is low, high or max.
   expect(reasoningOptionsFor("deepseek/deepseek-v4-pro")).toEqual([
-    { type: "effort", values: ["none", "high", "max"] },
+    { type: "effort", values: ["none", "low", "high", "max"] },
   ]);
-  expect(reasoningOptionsFor("openai/o1")).toEqual([
+  expect(reasoningOptionsFor("openai/o3")).toEqual([
     { type: "effort", values: ["low", "medium", "high"] },
   ]);
 });
 
 test("skips new Eden AI models whose reasoning control has no effort equivalent", () => {
-  // The sync does not yet map this route's budget control to Eden AI's API.
+  // The sync does not yet map this model's budget control to Eden AI's API.
   expect(reasoningOptionsFor("google/gemini-2.5-pro")).toBeUndefined();
   expect(
-    buildEdenAIModel(
-      edenAIModel({
-        id: "google/gemini-2.5-pro",
-        model_name: "gemini-2.5-pro",
-        owned_by: "google",
-      }),
-    ),
+    buildEdenAIModel(edenAIModel({ id: "gemini-2.5-pro", owned_by: "google" })),
   ).toBeUndefined();
 });
 
@@ -3513,18 +3609,14 @@ test("Eden AI preserves authored controls when reasoning mapping is unresolved",
     [{ type: "effort", values: ["high"] }],
     [{ type: "toggle" }, { type: "budget_tokens" }],
   ];
-  for (const [id, base] of [
-    ["zai/glm-5", "zhipuai/glm-5"],
-    ["moonshot/kimi-k2.6", "moonshotai/kimi-k2.6"],
-    ["minimax/MiniMax-M3", "minimax/MiniMax-M3"],
-    ["deepinfra/nvidia/Nemotron-3-Nano-30B-A3B", "nvidia/nemotron-3-nano-30b-a3b"],
-    ["google/gemini-2.5-pro", "google/gemini-2.5-pro"],
+  for (const [id, owned_by, base] of [
+    ["glm-5", "zai", "zhipuai/glm-5"],
+    ["kimi-k2.6", "moonshot", "moonshotai/kimi-k2.6"],
+    ["minimax-m3", "minimax", "minimax/MiniMax-M3"],
+    ["nemotron-3-nano-30b-a3b", "nvidia", "nvidia/nemotron-3-nano-30b-a3b"],
+    ["gemini-2.5-pro", "google", "google/gemini-2.5-pro"],
   ] as const) {
-    const model = edenAIModel({
-      id,
-      owned_by: id.slice(0, id.indexOf("/")),
-      model_name: id.slice(id.indexOf("/") + 1),
-    });
+    const model = edenAIModel({ id, owned_by });
     expect(buildEdenAIModel(model)).toBeUndefined();
     for (const reasoning_options of authored) {
       expect(buildEdenAIModel(model, { base_model: base, reasoning_options })).toMatchObject({
@@ -3539,47 +3631,37 @@ test("Eden AI sync keeps listed models with unresolved reasoning controls", asyn
   const root = await mkdtemp(path.join(tmpdir(), "sync-edenai-"));
   const modelsDir = path.join(root, "providers", "edenai", "models");
   const repo = path.join(import.meta.dirname, "..", "..", "..");
-  const files = [
-    ["openai/gpt-4o-mini", "openai/gpt-4o-mini"],
-    ["zai/glm-5", "zhipuai/glm-5"],
-    ["retired/model", "openai/gpt-4o-mini"],
-  ] as const;
+  const header = "# Toggle: extra_body.thinking.type = enabled|disabled\n";
 
   try {
-    for (const [id, base] of files) {
-      const destination = path.join(modelsDir, `${id}.toml`);
+    for (const base of ["openai/gpt-4o-mini", "openai/gpt-4.1-mini", "zhipuai/glm-5", "moonshotai/kimi-k2.6"]) {
       const metadata = path.join(root, "models", `${base}.toml`);
-      await mkdir(path.dirname(destination), { recursive: true });
       await mkdir(path.dirname(metadata), { recursive: true });
       await copyFile(path.join(repo, "models", `${base}.toml`), metadata);
-      await copyFile(
-        path.join(repo, "providers", "edenai", "models", `${id === "retired/model" ? "openai/gpt-4o-mini" : id}.toml`),
-        destination,
-      );
     }
-    const glmPath = path.join(modelsDir, "zai/glm-5.toml");
-    const authored = (await readFile(glmPath, "utf8")).replace(
-      "reasoning = { supported = true }",
-      "reasoning = { supported = true, toggle = true }",
+    await mkdir(modelsDir, { recursive: true });
+    for (const id of ["gpt-4o-mini", "retired-model"]) {
+      await Bun.write(path.join(modelsDir, `${id}.toml`), edenAIFile("openai/gpt-4o-mini", "structured_output = true"));
+    }
+    const glmPath = path.join(modelsDir, "glm-5.toml");
+    await Bun.write(
+      glmPath,
+      header + edenAIFile("zhipuai/glm-5", "reasoning = { supported = true, toggle = true }\nstructured_output = true"),
     );
-    const header = "# Toggle: extra_body.thinking.type = enabled|disabled\n";
-    await Bun.write(glmPath, header + authored);
     const supported = edenAIModel({
-      id: "openai/gpt-4o-mini",
-      model_name: "gpt-4o-mini",
-      owned_by: "openai",
-      list_pricing: { input_cost_per_token: 0.000123, output_cost_per_token: 0.000456 },
+      id: "gpt-4o-mini",
+      pricing: { input_cost_per_token: 0.000123, output_cost_per_token: 0.000456 },
     });
-    const unresolved = edenAIModel({ id: "zai/glm-5", model_name: "glm-5", owned_by: "zai" });
+    const unresolved = edenAIModel({ id: "glm-5", owned_by: "zai" });
     const provider = {
       ...edenai,
       modelsDir,
       async fetchModels() {
         return { object: "list", data: [
           supported,
-          { ...supported, id: "openai/gpt-4o-mini@us" },
+          { ...supported, id: "gpt-4.1-mini" },
           unresolved,
-          { ...unresolved, id: "zai/glm-5@us" },
+          { ...unresolved, id: "kimi-k2.6", owned_by: "moonshot" },
         ] };
       },
     };
@@ -3587,7 +3669,7 @@ test("Eden AI sync keeps listed models with unresolved reasoning controls", asyn
     const result = await syncProvider(provider);
     expect(result).toMatchObject({ created: 1, deleted: 1 });
     expect(result.files.filter((file) => file.status === "deleted").map((file) => file.path)).toEqual([
-      path.join(modelsDir, "retired/model.toml"),
+      path.join(modelsDir, "retired-model.toml"),
     ]);
     const content = await readFile(glmPath, "utf8");
     expect(content).toStartWith(header);
@@ -3595,8 +3677,59 @@ test("Eden AI sync keeps listed models with unresolved reasoning controls", asyn
       base_model: "zhipuai/glm-5",
       capabilities: { reasoning: { supported: true, toggle: true } },
     });
-    expect(await Bun.file(path.join(modelsDir, "zai/glm-5@us.toml")).exists()).toBe(false);
-    expect(await Bun.file(path.join(modelsDir, "openai/gpt-4o-mini@us.toml")).exists()).toBe(true);
+    expect(await Bun.file(path.join(modelsDir, "kimi-k2.6.toml")).exists()).toBe(false);
+    expect(await Bun.file(path.join(modelsDir, "gpt-4.1-mini.toml")).exists()).toBe(true);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("Eden AI starts a new name from the provider id file it replaces", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "sync-edenai-replace-"));
+  const modelsDir = path.join(root, "providers", "edenai", "models");
+  const repo = path.join(import.meta.dirname, "..", "..", "..");
+  const header = "# Toggle: extra_body.thinking.type = enabled|disabled\n# Cache: automatic.\n";
+
+  try {
+    await mkdir(path.join(root, "models", "zhipuai"), { recursive: true });
+    await copyFile(path.join(repo, "models", "zhipuai/glm-5.toml"), path.join(root, "models", "zhipuai/glm-5.toml"));
+    await mkdir(path.join(modelsDir, "zai"), { recursive: true });
+    await mkdir(path.join(modelsDir, "deepinfra", "zai-org"), { recursive: true });
+    await Bun.write(
+      path.join(modelsDir, "zai/glm-5.toml"),
+      header + edenAIFile(
+        "zhipuai/glm-5",
+        "reasoning = { supported = true, toggle = true }\ncache = { implicit = true }\nstructured_output = true",
+        '[modalities]\ninput = ["text", "image/png"]\noutput = ["text"]\n\n[limit]\noutput = 16_384\n\n',
+      ),
+    );
+    await Bun.write(
+      path.join(modelsDir, "deepinfra/zai-org/GLM-5.toml"),
+      edenAIFile("zhipuai/glm-5", "reasoning = { supported = true }\nstructured_output = true"),
+    );
+    // Listed first, but the lab's own API is the file the name starts from.
+    const model = edenAIModel({
+      id: "glm-5",
+      owned_by: "zai",
+      endpoints: [
+        { id: "deepinfra/zai-org/GLM-5", owned_by: "deepinfra" },
+        { id: "zai/glm-5", owned_by: "zai" },
+      ],
+    });
+    const provider = { ...edenai, modelsDir, fetchModels: async () => ({ object: "list", data: [model] }) };
+
+    expect(await syncProvider(provider)).toMatchObject({ created: 1, updated: 0, deleted: 2 });
+    const content = await readFile(path.join(modelsDir, "glm-5.toml"), "utf8");
+    expect(content).toStartWith(header);
+    expect(Bun.TOML.parse(content)).toMatchObject({
+      base_model: "zhipuai/glm-5",
+      modalities: { input: ["text", "image/png"] },
+      capabilities: { reasoning: { supported: true, toggle: true }, cache: { implicit: true } },
+      limit: { output: 16_384 },
+    });
+
+    // The name now has its own file, so a later sync reads nothing else.
+    expect(await syncProvider(provider)).toMatchObject({ created: 0, updated: 0, deleted: 0 });
   } finally {
     await rm(root, { recursive: true, force: true });
   }
@@ -3606,35 +3739,86 @@ test("Eden AI price updates keep v2-only data in migrated files", async () => {
   const root = await mkdtemp(path.join(tmpdir(), "sync-edenai-v2-"));
   const modelsDir = path.join(root, "providers", "edenai", "models");
   const repo = path.join(import.meta.dirname, "..", "..", "..");
+  // Hand-migrated files: MIME types, cache settings and the comments sourcing them.
   const files = [
-    ["openai/gpt-5-search-api", "openai/gpt-5-search-api"],
-    ["anthropic/claude-opus-4-6", "anthropic/claude-opus-4-6"],
+    [
+      "gpt-5-search-api",
+      "openai/gpt-5-search-api",
+      [
+        "# Modalities: Eden AI's catalog (https://api.edenai.run/v3/models) lists a different",
+        "# input/output set than the lab; listed media kinds use the lab's MIME types.",
+        "schema = 2",
+        'base_model = "openai/gpt-5-search-api"',
+        "",
+        "[modalities]",
+        'input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]',
+        'output = ["text"]',
+        "",
+        "[capabilities]",
+        "structured_output = true",
+        "",
+        "[limit]",
+        "context = 272_000",
+        "",
+        "[cost.text.input]",
+        "price = 1.25",
+        "cache = { read = 0.125 }",
+        "",
+        "[cost.text.output]",
+        "price = 10",
+        "",
+      ].join("\n"),
+    ],
+    [
+      "claude-opus-4.6",
+      "anthropic/claude-opus-4-6",
+      [
+        "# Cache: on Chat Completions Eden AI marks the system prompt and trailing turn with",
+        "# 5-minute ephemeral boundaries; your own cache_control markers replace them",
+        "# (https://www.edenai.co/docs/v3/llms/prompt-caching).",
+        "schema = 2",
+        'base_model = "anthropic/claude-opus-4-6"',
+        "",
+        "[capabilities]",
+        "tools = { supported = true }",
+        'reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"] }',
+        'cache = { implicit = { ttl = ["5m"] }, explicit = true }',
+        "structured_output = true",
+        "",
+        "[cost.text.input]",
+        "price = 5",
+        "cache = { read = 0.5, write = 6.25 }",
+        "",
+        "[cost.text.output]",
+        "price = 25",
+        "",
+      ].join("\n"),
+    ],
   ] as const;
 
   try {
-    for (const [id, base] of files) {
-      await mkdir(path.dirname(path.join(modelsDir, `${id}.toml`)), { recursive: true });
+    await mkdir(modelsDir, { recursive: true });
+    for (const [id, base, content] of files) {
       await mkdir(path.dirname(path.join(root, "models", `${base}.toml`)), { recursive: true });
       await copyFile(path.join(repo, "models", `${base}.toml`), path.join(root, "models", `${base}.toml`));
-      await copyFile(path.join(repo, "providers", "edenai", "models", `${id}.toml`), path.join(modelsDir, `${id}.toml`));
+      await Bun.write(path.join(modelsDir, `${id}.toml`), content);
     }
-    const before = await Promise.all(files.map(([id]) => readFile(path.join(modelsDir, `${id}.toml`), "utf8")));
+    const before = files.map(([, , content]) => content);
     const search = edenAIModel({
-      id: "openai/gpt-5-search-api",
-      model_name: "gpt-5-search-api",
+      id: "gpt-5-search-api",
       context_length: 272_000,
       capabilities: {
         input_modalities: ["text", "image", "file"],
         output_modalities: ["text"],
-        supports_function_calling: true,
+        // The lab (and Eden's live catalog) list no tool calling for the search model.
+        supports_function_calling: false,
         supports_response_schema: true,
       },
-      list_pricing: { input_cost_per_token: 0.0000015, output_cost_per_token: 0.00001, cache_read_input_token_cost: 0.000000125 },
+      pricing: { input_cost_per_token: 0.0000015, output_cost_per_token: 0.00001, cache_read_input_token_cost: 0.000000125 },
     });
     const opus = edenAIModel({
-      id: "anthropic/claude-opus-4-6",
+      id: "claude-opus-4.6",
       owned_by: "anthropic",
-      model_name: "claude-opus-4-6",
       context_length: null,
       capabilities: {
         input_modalities: ["text", "image", "file"],
@@ -3642,7 +3826,7 @@ test("Eden AI price updates keep v2-only data in migrated files", async () => {
         supports_function_calling: true,
         supports_response_schema: true,
       },
-      list_pricing: {
+      pricing: {
         input_cost_per_token: 0.000006,
         output_cost_per_token: 0.000025,
         cache_read_input_token_cost: 0.0000005,
@@ -3665,12 +3849,7 @@ test("Eden AI price updates keep v2-only data in migrated files", async () => {
 });
 
 test("omits Eden AI reasoning options for non-reasoning models", () => {
-  const model = edenAIModel({
-    id: "openai/gpt-4o-mini",
-    model_name: "gpt-4o-mini",
-    owned_by: "openai",
-    context_length: 128_000,
-  });
+  const model = edenAIModel({ id: "gpt-4o-mini", context_length: 128_000 });
 
   const built = buildEdenAIModel(model);
   expect(built).toMatchObject({ base_model: "openai/gpt-4o-mini" });
@@ -3679,158 +3858,60 @@ test("omits Eden AI reasoning options for non-reasoning models", () => {
 
 test("keeps image input and output on Eden AI image models listed as text only", () => {
   const model = edenAIModel({
-    id: "vertex/gemini-nano-banana-2.1",
-    model_name: "gemini-nano-banana-2.1",
-    owned_by: "vertex",
+    id: "gemini-nano-banana-2.1",
+    owned_by: "google",
     context_length: null,
     capabilities: { input_modalities: ["text"], output_modalities: ["text"] },
   });
 
   // The output matches the lab's, so it is factored out.
-  expect(buildEdenAIModel(model, undefined, new Set())).toMatchObject({
+  expect(buildEdenAIModel(model)).toMatchObject({
     base_model: "google/gemini-nano-banana-2.1",
     modalities: { input: ["text", "image"] },
   });
 });
 
 test("skips Eden AI models without lab metadata", () => {
-  expect(
-    buildEdenAIModel(
-      edenAIModel({
-        id: "deepinfra/acme/Not-A-Real-Model",
-        model_name: "acme/Not-A-Real-Model",
-        owned_by: "deepinfra",
-      }),
-    ),
-  ).toBeUndefined();
-});
-
-test("names Eden AI regional deployments after the canonical model", () => {
-  expect(
-    buildEdenAIModel(
-      edenAIModel({
-        id: "amazon/anthropic.claude-opus-5@eu",
-        model_name: "anthropic.claude-opus-5",
-        owned_by: "amazon",
-      }),
-    ),
-  ).toMatchObject({
-    base_model: "anthropic/claude-opus-5",
-    name: "Claude Opus 5 (Amazon Bedrock, EU)",
+  const model = edenAIModel({ id: "not-a-real-model", owned_by: "acme" });
+  expect(buildEdenAIModel(model)).toBeUndefined();
+  // A name the lab tree does not resolve keeps the entry its file has.
+  expect(buildEdenAIModel(model, { base_model: "openai/gpt-4o-mini" })).toMatchObject({
+    base_model: "openai/gpt-4o-mini",
   });
 });
 
 test("names Eden AI latest aliases as Latest plus the current target", () => {
   expect(
     buildEdenAIModel(
-      edenAIModel({
-        id: "anthropic/claude-fable-latest",
-        model_name: "claude-fable-5-1",
-        owned_by: "anthropic",
-        alias_of: "anthropic/claude-fable-5-1",
-      }),
+      edenAIModel({ id: "~claude-fable-latest", owned_by: "anthropic", alias_of: "claude-fable-5.1" }),
     ),
   ).toMatchObject({
     base_model: "anthropic/claude-fable-5-1",
     name: "Claude Fable Latest (Claude Fable 5.1)",
   });
   expect(
-    buildEdenAIModel(
-      edenAIModel({
-        id: "openai/gpt-latest",
-        model_name: "gpt-6-astra",
-        owned_by: "openai",
-        alias_of: "openai/gpt-6-astra",
-      }),
-    ),
+    buildEdenAIModel(edenAIModel({ id: "gpt-latest", alias_of: "gpt-6-astra" })),
   ).toMatchObject({
     base_model: "openai/gpt-6-astra",
     name: "GPT Latest (GPT-6 Astra)",
   });
   expect(
-    buildEdenAIModel(
-      edenAIModel({
-        id: "vertex/gemini-flash-latest@us",
-        model_name: "gemini-3.8-flash",
-        owned_by: "vertex",
-        alias_of: "vertex/gemini-3.8-flash",
-      }),
-    ),
-  ).toMatchObject({
-    base_model: "google/gemini-3.8-flash",
-    name: "Gemini Flash Latest (Gemini 3.8 Flash, Vertex AI, US)",
-  });
+    buildEdenAIModel(edenAIModel({ id: "~glm-latest", owned_by: "zai", alias_of: "glm-5.3" })),
+  ).toMatchObject({ name: "GLM Latest (GLM-5.3)" });
 });
 
-test("names Eden AI non-primary hosts distinctly from the lab route", () => {
-  expect(
-    buildEdenAIModel(
-      edenAIModel({
-        id: "google/gemini-3.8-flash",
-        model_name: "gemini-3.8-flash",
-        owned_by: "google",
-      }),
-    ),
-  ).not.toHaveProperty("name");
-  expect(
-    buildEdenAIModel(
-      edenAIModel({
-        id: "vertex/gemini-3.8-flash",
-        model_name: "gemini-3.8-flash",
-        owned_by: "vertex",
-      }),
-    ),
-  ).toMatchObject({
-    base_model: "google/gemini-3.8-flash",
-    name: "Gemini 3.8 Flash (Vertex AI)",
-  });
-  expect(
-    buildEdenAIModel(
-      edenAIModel({
-        id: "vertex/gemini-3.8-flash@us",
-        model_name: "gemini-3.8-flash",
-        owned_by: "vertex",
-      }),
-    ),
-  ).toMatchObject({
-    base_model: "google/gemini-3.8-flash",
-    name: "Gemini 3.8 Flash (Vertex AI, US)",
-  });
-  expect(
-    buildEdenAIModel(
-      edenAIModel({
-        id: "deepinfra/openai/gpt-oss-120b",
-        model_name: "openai/gpt-oss-120b",
-        owned_by: "deepinfra",
-      }),
-    ),
-  ).toMatchObject({
-    base_model: "openai/gpt-oss-120b",
-    name: "GPT OSS 120B (Deep Infra)",
-  });
-});
-
-test("does not treat Eden AI case-only aliases as latest pointers", () => {
-  const built = buildEdenAIModel(
-    edenAIModel({
-      id: "flexai/deepseek-v4-flash-0731",
-      model_name: "DeepSeek-V4-Flash-0731",
-      owned_by: "flexai",
-      alias_of: "flexai/DeepSeek-V4-Flash-0731",
-    }),
-  );
-  expect(built).toMatchObject({
-    base_model: "deepseek/deepseek-v4-flash-0731",
-    name: "DeepSeek V4 Flash 0731 (FlexAI)",
+test("names an Eden AI model apart from the lab entry it resolves onto", () => {
+  expect(buildEdenAIModel(edenAIModel({ id: "glm-5.3", owned_by: "zai" }))).not.toHaveProperty("name");
+  expect(buildEdenAIModel(edenAIModel({ id: "claude-sonnet-5.5", owned_by: "anthropic" }))).not.toHaveProperty("name");
+  expect(buildEdenAIModel(edenAIModel({ id: "glm-5.3-fast", owned_by: "zai" }))).toMatchObject({
+    base_model: "zhipuai/glm-5.3",
+    name: "GLM-5.3 (glm-5.3-fast)",
   });
 });
 
 test("builds Eden AI context tiers without reading time-based cache keys", () => {
   const model = edenAIModel({
-    id: "openai/gpt-5.6-terra",
-    model_name: "gpt-5.6-terra",
-    owned_by: "openai",
-    list_pricing: {
+    pricing: {
       input_cost_per_token: 0.000002,
       output_cost_per_token: 0.000012,
       input_cost_per_token_above_272k_tokens: 0.000004,
@@ -3852,59 +3933,15 @@ test("builds Eden AI context tiers without reading time-based cache keys", () =>
   ).not.toHaveProperty("cache_write");
 });
 
-test("keeps only the first-party Eden AI route when the lab's own API is relayed", () => {
-  const bedrock = edenAIModel({
-    id: "amazon/anthropic.claude-opus-5",
-    model_name: "anthropic.claude-opus-5",
-    owned_by: "amazon",
-  });
-  const direct = edenAIModel({
-    id: "anthropic/claude-opus-5",
-    model_name: "claude-opus-5",
-    owned_by: "anthropic",
-  });
-
-  const firstParty = collectFirstPartyBaseModels([bedrock, direct]);
-  expect(firstParty).toEqual(new Set(["anthropic/claude-opus-5"]));
-  expect(buildEdenAIModel(bedrock, undefined, firstParty)).toBeUndefined();
-  expect(buildEdenAIModel(direct, undefined, firstParty)).toMatchObject({
-    base_model: "anthropic/claude-opus-5",
-  });
-});
-
-test("keeps every Eden AI route for models with no first-party relay", () => {
-  const models = ["deepinfra", "groq", "cerebras"].map((owner) =>
-    edenAIModel({
-      id: `${owner}/openai/gpt-oss-120b`,
-      model_name: "openai/gpt-oss-120b",
-      owned_by: owner,
-    }),
-  );
-
-  const firstParty = collectFirstPartyBaseModels(models);
-  expect(firstParty.size).toBe(0);
-  const names = {
-    deepinfra: "GPT OSS 120B (Deep Infra)",
-    groq: "GPT OSS 120B (Groq)",
-    cerebras: "GPT OSS 120B (Cerebras)",
-  };
-  for (const model of models) {
-    expect(buildEdenAIModel(model, undefined, firstParty)).toMatchObject({
-      base_model: "openai/gpt-oss-120b",
-      name: names[model.owned_by as keyof typeof names],
-    });
-  }
-});
-
-test("resolves Eden AI aliases to the model they point at", () => {
+test("resolves Eden AI names and aliases to the lab's model", () => {
+  expect(
+    resolveEdenAIBaseModel(edenAIModel({ id: "claude-sonnet-5.5", owned_by: "anthropic" })),
+  ).toBe("anthropic/claude-sonnet-5-5");
+  // Eden AI names no lab on some models; the name alone still resolves.
+  expect(resolveEdenAIBaseModel(edenAIModel({ id: "kimi-k3", owned_by: "" }))).toBe("moonshotai/kimi-k3");
   expect(
     resolveEdenAIBaseModel(
-      edenAIModel({
-        id: "anthropic/claude-opus-latest",
-        model_name: "claude-opus-latest",
-        owned_by: "anthropic",
-        alias_of: "anthropic/claude-opus-5",
-      }),
+      edenAIModel({ id: "claude-opus-latest", owned_by: "anthropic", alias_of: "claude-opus-5" }),
     ),
   ).toBe("anthropic/claude-opus-5");
 });
@@ -3914,17 +3951,205 @@ test("resolves DeepInfra ByteDance IDs to canonical metadata", () => {
     .toBe("bytedance-seed/seed-2.0-code");
 });
 
+test("DeepInfra matches its own spellings to lab files only when one matches exactly", () => {
+  for (const [id, base] of [
+    // Prefixes
+    ["inclusionAI/Ling-3.0-flash", "inclusionai/ling-3.0-flash"],
+    ["ibm-granite/granite-4.2-8b", "ibm/granite-4.2-8b"],
+    ["meta-models/Muse-Glimmer-30B", "meta/muse-glimmer-30b"],
+    // NVIDIA- prefix
+    ["nvidia/NVIDIA-Nemotron-3-Super-120B-A12B", "nvidia/nemotron-3-super-120b-a12b"],
+    // -Turbo / -Ultra / -turbo deployments
+    ["google/gemma-4-31B-it-turbo", "google/gemma-4-31b-it"],
+    ["google/gemma-4-31B-it-Ultra", "google/gemma-4-31b-it"],
+    ["openai/gpt-oss-120b-Ultra", "openai/gpt-oss-120b"],
+    // Meta-Llama naming, together with -Turbo
+    ["meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo", "meta/llama-3.1-8b-instruct"],
+    // YYMM release suffixes
+    ["mistralai/Mistral-Small-3.2-24B-Instruct-2506", "mistral/mistral-small-3.2-24b-instruct"],
+    ["mistralai/Mistral-Nemo-Instruct-2407", "mistral/mistral-nemo"],
+    // Seed 1.8 is seed-1-8
+    ["ByteDance/Seed-1.8", "bytedance-seed/seed-1-8"],
+    ["Qwen/Qwen3-14B", "alibaba/qwen3-14b"],
+  ] as const) {
+    expect(resolveDeepInfraBaseModel(id)).toBe(base);
+  }
+  // No lab file matches exactly, so nothing is guessed.
+  expect(resolveDeepInfraBaseModel("Qwen/Qwen3-9999B")).toBeUndefined();
+});
+
+test("DeepInfra matches an ID to the lab file listing that Hugging Face repo as its weights", () => {
+  // Real lab files: the repo is the ID, or the ID minus its -Turbo deployment suffix.
+  expect(resolveDeepInfraBaseModel("Sao10K/L3.1-70B-Euryale-v2.2")).toBe("sao10k/l3.1-euryale-70b");
+  expect(resolveDeepInfraBaseModel("Sao10K/L3-8B-Lunaris-v1-Turbo")).toBe("sao10k/l3-lunaris-8b");
+  // Deep Infra drops the size from this repo name, so it's an alias.
+  expect(resolveDeepInfraBaseModel("nvidia/NVIDIA-Nemotron-3.5-Super-VL")).toBe("nvidia/nemotron-3.5-super-vl-120b-a12b");
+
+  const index = new Map([
+    ["acme/widget-7b", ["acme/widget-7b", "acme/widget-7b-fast"]],
+    ["acme/gadget-7b", ["acme/gadget-7b", "acme/other-7b"]],
+  ]);
+  // Repo names compare case-insensitively; a tier of the same weights loses to its base.
+  expect(weightsMatch("ACME/Widget-7B", index)).toBe("acme/widget-7b");
+  // Two unrelated lab files listing one repo is ambiguous.
+  expect(weightsMatch("acme/gadget-7b", index)).toBeUndefined();
+  expect(weightsMatch("acme/missing", index)).toBeUndefined();
+  expect(resolveDeepInfraBaseModel("Unknown-Org/widget-7b-Turbo", index)).toBeUndefined();
+  expect(resolveDeepInfraBaseModel("acme/widget-7b-Turbo", index)).toBe("acme/widget-7b");
+});
+
+test("DeepInfra records an open-ended discount and keeps the regular price for a dated one", () => {
+  // zai-org/GLM-5.2 in GET https://api.deepinfra.com/models/list (2026-11-30): 25% off with no end date.
+  const row: DeepInfraModel = {
+    model_name: "zai-org/GLM-5.2",
+    type: "text-generation",
+    tags: ["openai", "tools", "json", "structured-output", "reasoning", "can-disable-reasoning", "priority", "flex", "cc-native", "disable-penalty", "featured"],
+    pricing: {
+      discount: 0.25,
+      discount_ends_at: null,
+      short: null,
+      full: null,
+      table: null,
+      type: "tokens",
+      cents_per_input_token: 0.000075,
+      cents_per_output_token: 0.00024,
+      rate_per_input_token_cached: 0.18666667,
+      rate_per_input_token_cache_write: null,
+      rate_per_service_tier_priority: 1.5,
+      rate_per_service_tier_flex: 0.8,
+      service_tier_flex_prices: null,
+      rate_per_explicit_cache_write_token: { "5m": 1.25, "1h": 2 },
+      explicit_cache_granularity_tokens: 1024,
+    },
+    max_tokens: 1_048_576,
+  };
+  const existing = { base_model: "zhipuai/glm-5.2" };
+  const cost = buildDeepInfraModel(row, existing).cost;
+  // Regular $0.75 / $2.40 / $0.14 cached, 5m write $0.9375, 1h write $1.50.
+  expect(cost).toMatchObject({ input: 0.5625, output: 1.8, cache_read: 0.105, cache_write: 0.703125 });
+  expect(deepInfraV2Set(row, cost, undefined)?.["cost.text.input.cache.explicit"])
+    .toEqual({ write: { "5m": 0.703125, "1h": 1.125 } });
+
+  const dated = { ...row, pricing: { ...row.pricing, discount_ends_at: 1_798_761_600 } };
+  expect(buildDeepInfraModel(dated, existing).cost).toMatchObject({ input: 0.75, output: 2.4, cache_read: 0.14, cache_write: 0.9375 });
+});
+
+test("DeepInfra marks models with a scheduled deprecation and doesn't create them", () => {
+  const scheduled: DeepInfraModel = {
+    ...deepInfraModel("tencent/Hy4-preview", []),
+    deprecated: Math.floor(Date.now() / 1000) + 7 * 24 * 60 * 60,
+  };
+  expect(buildDeepInfraModel(scheduled, { base_model: "tencent/hy4-preview" })).toMatchObject({ status: "deprecated" });
+  const context = { existing: () => undefined, authored: () => undefined, v2: () => undefined };
+  expect(deepinfra.translateModel(scheduled, context)).toBeUndefined();
+  // Deprecated models are skipped on purpose, so they aren't reported.
+  expect(deepinfra.sourceID?.(scheduled)).toBeUndefined();
+  expect(deepinfra.sourceID?.(deepInfraModel("tencent/Hy4", []))).toBe("tencent/Hy4");
+});
+
+test("DeepInfra marks deprecated embedding models and clears the mark when they're active again", () => {
+  const embedding = (deprecated: number | null): DeepInfraModel => ({
+    model_name: "google/embeddinggemma-300m",
+    type: "embeddings",
+    tags: ["openai"],
+    pricing: { type: "input_tokens", cents_per_input_token: 2e-7 },
+    max_tokens: 2048,
+    deprecated,
+    private: 0,
+  });
+  const file = { schema: 2, v2_only: true, base_model: "google/embeddinggemma-300m" };
+  const context = (v2: Record<string, unknown>) => ({ existing: () => undefined, authored: () => undefined, v2: () => v2 });
+  expect(deepinfra.translateModel(embedding(1_795_454_295), context(file)))
+    .toEqual({ id: "google/embeddinggemma-300m", v2: { ...file, status: "deprecated" } });
+  expect(deepinfra.translateModel(embedding(null), context({ ...file, status: "deprecated" })))
+    .toEqual({ id: "google/embeddinggemma-300m", v2: file });
+});
+
+test("DeepInfra copies reasoning controls from the same model's plain ID, and only from there", () => {
+  const peer: ExistingModel = { base_model: "google/gemma-4-31b-it", reasoning_options: [{ type: "toggle" }] };
+  const source = deepInfraModel("google/gemma-4-31B-it-turbo", ["reasoning", "can-disable-reasoning"]);
+  const translated = deepinfra.translateModel(source, {
+    existing: (id) => (id === "google/gemma-4-31B-it" ? peer : undefined),
+    authored: () => undefined,
+    v2: () => undefined,
+  });
+  expect(translated).toMatchObject({
+    id: "google/gemma-4-31B-it-turbo",
+    model: { base_model: "google/gemma-4-31b-it", reasoning_options: [{ type: "toggle" }] },
+  });
+  expect(translated && "header" in translated ? translated.header : undefined).toContain("reasoning.enabled = true|false");
+
+  // A peer serving a different lab model doesn't count.
+  expect(() => deepinfra.translateModel(source, {
+    existing: (id) => (id === "google/gemma-4-31B-it" ? { ...peer, base_model: "google/gemma-4-26b-a4b-it" } : undefined),
+    authored: () => undefined,
+    v2: () => undefined,
+  })).toThrow(MissingReasoningOptionsError);
+});
+
+test("DeepInfra reports models it skips with the reason", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "sync-deepinfra-skipped-"));
+  const modelsDir = path.join(root, "providers", "deepinfra", "models");
+  try {
+    await mkdir(modelsDir, { recursive: true });
+    const result = await syncProvider({
+      ...deepinfra,
+      modelsDir,
+      fetchModels: async () => [
+        deepInfraModel("acme/Unknown-Model", []),
+        { ...deepInfraModel("acme/Retired-Model", []), deprecated: 1_700_000_000 },
+        {
+          model_name: "acme/Retired-Embedding",
+          type: "embeddings",
+          pricing: { cents_per_input_token: 1e-6 },
+          max_tokens: 512,
+          deprecated: 1_700_000_000,
+        },
+      ],
+    });
+    expect(result.created).toBe(0);
+    const notices = result.notices.join("\n");
+    expect(notices).toContain("`acme/Unknown-Model`: no `models/` lab file matches this ID");
+    expect(notices).not.toContain("acme/Retired-Model");
+    expect(notices).not.toContain("acme/Retired-Embedding");
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test("DeepInfra preserves live modalities for new base models", () => {
+  // The lab takes images and video; DeepInfra's route only lists images, so its narrower input is written.
   const model = buildDeepInfraModel(
-    deepInfraModel("Qwen/Qwen3.5-9B", ["multimodal", "input-video"]),
+    deepInfraModel("Qwen/Qwen3.5-9B", ["multimodal"]),
     undefined,
     "alibaba/qwen3.5-9b",
   );
+  expect(model).toMatchObject({ modalities: { input: ["text", "image"] } });
 
-  expect(model).toMatchObject({
-    attachment: true,
-    modalities: { input: ["text", "image", "video"] },
-  });
+  // A route matching the lab's kinds inherits them instead of repeating them.
+  const same = buildDeepInfraModel(deepInfraModel("Qwen/Qwen3.5-9B", ["multimodal", "input-video"]), undefined, "alibaba/qwen3.5-9b");
+  expect(same).not.toHaveProperty("modalities");
+});
+
+test("DeepInfra keeps authored modalities that match the lab's kinds", () => {
+  // The file narrows the lab's image formats to Deep Infra's jpg/png/webp; in v1 terms that equals the lab file.
+  const existing = { base_model: "bytedance-seed/seed-1-8", modalities: { input: ["text", "image"], output: ["text"] } };
+  const model = buildDeepInfraModel(
+    deepInfraModel("ByteDance/Seed-1.8", ["multimodal"]),
+    existing,
+    "bytedance-seed/seed-1-8",
+    existing,
+  );
+  expect(model).toMatchObject({ modalities: { input: ["text", "image"], output: ["text"] } });
+
+  // Without authored modalities the lab's are inherited.
+  const inherited = buildDeepInfraModel(
+    deepInfraModel("ByteDance/Seed-1.8", ["multimodal"]),
+    { base_model: "bytedance-seed/seed-1-8" },
+    "bytedance-seed/seed-1-8",
+    { base_model: "bytedance-seed/seed-1-8" },
+  );
+  expect(inherited).not.toHaveProperty("modalities");
 });
 
 test("DeepInfra excludes incorrectly tagged Gemma 4 audio input", () => {
@@ -4016,6 +4241,8 @@ test("DeepInfra price updates keep v2 data and restore the synced v2 values", as
     await mkdir(path.dirname(path.join(root, "models", `${base}.toml`)), { recursive: true });
     await copyFile(path.join(repo, "models", `${base}.toml`), path.join(root, "models", `${base}.toml`));
     const shipped = await readFile(path.join(repo, "providers", "deepinfra", "models", `${id}.toml`), "utf8");
+    // The catalog row carries the shipped prices, so a later price sync doesn't make this test stale.
+    const { cost } = Bun.TOML.parse(shipped) as { cost: { text: { input: { price: number }; output: { price: number } } } };
     // A stale price and a lost multiplier are both restored from the catalog.
     const stale = shipped
       .replace(/\[cost\.text\.input\]\nprice = [\d.]+/, "[cost.text.input]\nprice = 9")
@@ -4029,8 +4256,8 @@ test("DeepInfra price updates keep v2 data and restore the synced v2 values", as
       tags: ["openai", "tools", "json", "structured-output", "reasoning", "can-disable-reasoning", "priority", "flex"],
       pricing: {
         type: "tokens",
-        cents_per_input_token: 0.000075,
-        cents_per_output_token: 0.00024,
+        cents_per_input_token: cost.text.input.price / 10_000,
+        cents_per_output_token: cost.text.output.price / 10_000,
         rate_per_input_token_cached: 0.18666667,
         rate_per_input_token_cache_write: null,
         rate_per_service_tier_priority: 1.5,
@@ -4189,6 +4416,20 @@ test("W&B preserves curated model dates", () => {
   });
 });
 
+test("W&B keeps a standalone file's family instead of guessing one from the id", () => {
+  const model: WandbModel = {
+    id: "example-lab/Kimi-K2-Example",
+    name: "Kimi K2 Example",
+    attachment: false,
+    reasoning: false,
+    tool_call: true,
+    release_date: "2026-10-16",
+    last_updated: "2026-10-16",
+    open_weights: true,
+  };
+  expect((buildWandbModel(model, { family: "kimi" }) as { family?: string }).family).toBe("kimi");
+});
+
 test("W&B keeps hand-authored reasoning effort through a sync", () => {
   const model: WandbModel = {
     id: "zai-org/GLM-5.3",
@@ -4220,6 +4461,15 @@ test("W&B takes on/off from the endpoint and effort from the authored file", () 
   expect(mergeReasoningOptions([], undefined)).toEqual([]);
 });
 
+test("W&B modality kinds take the lab's MIME types of that kind, else the generic kind", () => {
+  const lab = { input: ["text", "image/jpeg", "image/png", "video/mp4", "application/pdf"], output: ["text"] };
+  expect(labMimeModalities({ input: ["text", "image", "video", "audio"] }, lab)).toEqual({
+    "modalities.input": ["text", "image/jpeg", "image/png", "video/mp4", "audio"],
+  });
+  expect(labMimeModalities({ input: ["text", "image"] }, {})).toEqual({ "modalities.input": ["text", "image"] });
+  expect(labMimeModalities(undefined, lab)).toBeUndefined();
+});
+
 test("base_model files from W&B, Hyper and Chutes leave model facts to the lab", () => {
   const facts = ["family", "release_date", "last_updated", "knowledge", "open_weights"];
   const wandb = buildWandbModel({
@@ -4239,6 +4489,60 @@ test("base_model files from W&B, Hyper and Chutes leave model facts to the lab",
   for (const model of [wandb, hyper, chutes]) {
     expect(model).toMatchObject({ base_model: "zhipuai/glm-5.2" });
     for (const key of facts) expect(model).not.toHaveProperty(key);
+  }
+});
+
+test("Chutes links Alibaba's hosted Max models to their lab files instead of writing open-weight copies", () => {
+  for (const [id, base] of [["Qwen/Qwen4-Max", "alibaba/qwen4-max"], ["Qwen/Qwen3.8-Max-0902", "alibaba/qwen3.8-max-0902"]] as const) {
+    const model = buildChutesModel({ id, created: 0, pricing: { prompt: 1.5, completion: 4.5 } }, undefined);
+    expect(model).toMatchObject({ base_model: base });
+    expect(model).not.toHaveProperty("open_weights");
+    expect(model).not.toHaveProperty("family");
+  }
+});
+
+test("Chutes links an unmapped ID to the lab file whose weights are the chute's root repo", () => {
+  const ergo = buildChutesModel({ id: "Amazon-FMR/Ergo-TEE", root: "Amazon-FMR/Ergo", created: 0 }, undefined);
+  expect(ergo).toMatchObject({ base_model: "amazon/ergo-1.0" });
+  expect(ergo).not.toHaveProperty("release_date");
+
+  const glm = buildChutesModel({ id: "zai-org/GLM-5.3", root: "zai-org/GLM-5.3", created: 0 }, undefined);
+  expect(glm).toMatchObject({ base_model: "zhipuai/glm-5.3" });
+
+  // A quantized or fine-tuned repo no lab file lists stays a standalone model.
+  const unlisted = buildChutesModel({ id: "dealignai/GLM-5.3-Flash-UNCENSORED-TEE", root: "dealignai/GLM-5.3-Flash-UNCENSORED-FP8", created: 0 }, undefined);
+  expect(unlisted).not.toHaveProperty("base_model");
+});
+
+test("Chutes keeps a hand-authored base_model for a fine-tune whose ID resolves to no lab file", () => {
+  const id = "dealignai/DeepSeek-V4.1-Flash-1017-UNCENSORED-TEE";
+  const remote = {
+    id,
+    created: 0,
+    pricing: { prompt: 0.3, completion: 1.2, input_cache_read: 0.03 },
+    context_length: 1_048_576,
+    max_output_length: 262_144,
+    input_modalities: ["text"],
+    supported_features: ["tools", "reasoning", "structured_outputs"],
+  };
+  expect(buildChutesModel(remote, undefined)).not.toHaveProperty("base_model");
+
+  const model = buildChutesModel(remote, {
+    base_model: "deepseek/deepseek-v4.1-flash-1017",
+    name: "DeepSeek V4.1 Flash 1017 UNCENSORED TEE",
+    structured_output: true,
+    cost: { input: 0.25, output: 1.07, cache_read: 0.025 },
+    limit: { context: 1_048_576, output: 393_216 },
+    modalities: { input: ["text"], output: ["text"] },
+  });
+  expect(model).toMatchObject({
+    base_model: "deepseek/deepseek-v4.1-flash-1017",
+    name: "DeepSeek V4.1 Flash 1017 UNCENSORED TEE",
+    cost: { input: 0.3, output: 1.2, cache_read: 0.03 },
+    limit: { context: 1_048_576, output: 262_144 },
+  });
+  for (const key of ["family", "release_date", "last_updated", "knowledge", "open_weights", "temperature"]) {
+    expect(model).not.toHaveProperty(key);
   }
 });
 
@@ -4359,6 +4663,28 @@ function cortecsModel(overrides: Partial<CortecsModel> = {}): CortecsModel {
     ...overrides,
   };
 }
+
+test("Cortecs skips Auto-Update aliases of listed models", () => {
+  const row = (id: string, resolved_model?: string) => ({
+    id,
+    object: "model",
+    created: 1_775_088_000,
+    pricing: { currency: "EUR", input_token: 0.11, output_token: 0.33 },
+    context_size: 32_000,
+    ...(resolved_model === undefined ? {} : { resolved_model }),
+  });
+  const models = cortecs.parseModels({
+    object: "list",
+    data: [
+      row("voxtral-small-2507"),
+      row("voxtral-small:latest", "voxtral-small-2507"),
+      row("gpt-oss-120b"),
+      row("gpt-oss-120b:latest", "gpt-oss-120b"),
+      row("unlisted:latest", "unlisted-2601"),
+    ],
+  });
+  expect(models.map((model) => model.id)).toEqual(["voxtral-small-2507", "gpt-oss-120b", "unlisted:latest"]);
+});
 
 test("Cortecs base_model files leave model facts to the lab", () => {
   const existing: ExistingModel = {
@@ -4548,6 +4874,205 @@ test("uses OpenRouter model context when top provider reports a shorter context"
   });
 });
 
+// tencent/hy3 (https://openrouter.ai/api/v1/models, 2026-11-24): the top-level price is the window live at read time.
+function openRouterTimeOfDayModel(live: "day" | "evening") {
+  const day = { prompt: "0.000000132", completion: "0.000000528", input_cache_read: "0.000000033" };
+  const evening = { prompt: "0.0000000825", completion: "0.00000033", input_cache_read: "0.000000020625" };
+  return openRouterModel({
+    id: "tencent/hy3",
+    name: "Tencent: Hy3",
+    pricing: {
+      ...(live === "day" ? day : evening),
+      overrides: [
+        { utc_start: 0, utc_end: 1600, ...day },
+        { utc_start: 1600, utc_end: 0, ...evening },
+      ],
+    },
+  });
+}
+
+test("OpenRouter keeps the base price on the first window when time windows price every hour", () => {
+  const costs = (["day", "evening"] as const).map((live) => {
+    const [parsed] = openrouter.parseModels({ data: [openRouterTimeOfDayModel(live)] });
+    return buildOpenRouterModel(parsed!, undefined).cost;
+  });
+  expect(costs[0]).toEqual({ input: 0.132, output: 0.528, cache_read: 0.033 });
+  expect(costs[1]).toEqual(costs[0]);
+  // Overrides are untouched.
+  expect(withStableBasePrice(openRouterTimeOfDayModel("evening")).pricing.overrides)
+    .toEqual(openRouterTimeOfDayModel("evening").pricing.overrides);
+});
+
+test("OpenRouter keeps the catalog base price when time windows leave hours unpriced", () => {
+  const partial = openRouterModel({
+    pricing: {
+      prompt: "0.000002",
+      completion: "0.00001",
+      overrides: [{ utc_start: 1000, utc_end: 100, prompt: "0.000001", completion: "0.000005" }],
+    },
+  });
+  expect(withStableBasePrice(partial)).toBe(partial);
+
+  const weekdaysOnly = openRouterModel({
+    pricing: {
+      prompt: "0.000002",
+      completion: "0.00001",
+      overrides: [
+        { utc_days: WEEKDAYS, utc_start: 0, utc_end: 1200, prompt: "0.000001" },
+        { utc_days: WEEKDAYS, utc_start: 1200, utc_end: 0, prompt: "0.000003" },
+      ],
+    },
+  });
+  expect(withStableBasePrice(weekdaysOnly)).toBe(weekdaysOnly);
+
+  // Context tiers aren't time windows, even alongside ones that cover the day.
+  const tiered = openRouterModel({
+    pricing: {
+      prompt: "0.000002",
+      completion: "0.00001",
+      overrides: [
+        { min_prompt_tokens: 200_000, prompt: "0.000004", completion: "0.00002" },
+        { min_prompt_tokens: 200_000, utc_start: 0, utc_end: 0, prompt: "0.000001" },
+      ],
+    },
+  });
+  expect(withStableBasePrice(tiered)).toBe(tiered);
+});
+
+test("OpenRouter's 90%-of-context max_completion_tokens is a placeholder", () => {
+  // [context, top_provider.context_length, max_completion_tokens] seen on https://openrouter.ai/api/v1/models (2026-11-24).
+  const placeholders: Array<[number, number, number]> = [
+    [1_048_576, 1_048_576, 943_718], // z-ai/glm-5.3, google/gemini-4-*, meta/muse-spark-*
+    [1_047_576, 1_047_576, 942_818], // openai/gpt-4.1-nano
+    [1_048_576, 1_048_575, 943_717], // z-ai/glm-5.3-flash
+    [262_144, 262_144, 235_929], // qwen/qwen3.5-9b
+    [131_072, 131_072, 117_964], // meta-llama/llama-3.1-8b-instruct
+    [65_536, 65_536, 58_982], // google/gemini-nano-banana-2.1
+    [32_768, 32_768, 29_491], // qwen/qwen-2.5-coder-32b-instruct
+    [8_192, 8_192, 7_372], // gryphe/mythomax-l2-13b
+    [163_840, 163_840, 147_456], // deepseek/deepseek-v3.2
+    [128_000, 128_000, 115_200], // meta-llama/llama-3.3-70b-instruct
+    [1_000_000, 1_000_000, 900_000], // x-ai/grok-4.3
+    [1_000_192, 1_000_192, 900_172], // minimax/minimax-01
+  ];
+  for (const [context, top, output] of placeholders) {
+    const model = openRouterModel({
+      context_length: context,
+      top_provider: { context_length: top, max_completion_tokens: output },
+    });
+    expect([output, isPlaceholderOutputLimit(model)]).toEqual([output, true]);
+  }
+  for (const [context, output] of [[1_000_000, 128_000], [256_000, 204_800], [1_048_576, 393_216]]) {
+    expect(isPlaceholderOutputLimit(openRouterModel({
+      context_length: context,
+      top_provider: { context_length: context, max_completion_tokens: output },
+    }))).toBe(false);
+  }
+});
+
+test("OpenRouter marks routes with an expiration_date deprecated and keeps a hand-set status", () => {
+  // openai/gpt-5 on https://openrouter.ai/api/v1/models (2026-11-30).
+  const row = {
+    id: "openai/gpt-5",
+    name: "OpenAI: GPT-5",
+    created: 1754587413,
+    hugging_face_id: "",
+    knowledge_cutoff: "2024-09-30",
+    context_length: 400000,
+    architecture: { modality: "text+image+file->text", input_modalities: ["text", "image", "file"], output_modalities: ["text"], tokenizer: "GPT", instruct_type: null },
+    pricing: { prompt: "0.00000125", completion: "0.00001", web_search: "0.01", input_cache_read: "0.000000125" },
+    top_provider: { context_length: 400000, max_completion_tokens: 128000, is_moderated: true },
+    supported_parameters: ["include_reasoning", "max_completion_tokens", "max_tokens", "reasoning", "reasoning_effort", "response_format", "seed", "structured_outputs", "tool_choice", "tools", "verbosity"],
+    expiration_date: "2026-12-11",
+    reasoning: { mandatory: true, supported_efforts: ["high", "medium", "low", "minimal"], default_effort: "medium" },
+  };
+  const [dated] = openrouter.parseModels({ data: [row] });
+  const [undated] = openrouter.parseModels({ data: [{ ...row, expiration_date: null }] });
+
+  expect(buildOpenRouterModel(dated!, undefined).status).toBe("deprecated");
+  expect(buildOpenRouterModel(dated!, { status: "beta" }).status).toBe("deprecated");
+  expect((openrouter.translateModel(dated!, translateContext) as { header?: string }).header)
+    .toBe("# Deprecated: GET /api/v1/models lists expiration_date 2026-12-11\n");
+  // A date that goes away doesn't clear a status set by hand.
+  expect(buildOpenRouterModel(undated!, { status: "deprecated" }).status).toBe("deprecated");
+  expect(buildOpenRouterModel(undated!, undefined).status).toBeUndefined();
+  expect((openrouter.translateModel(undated!, translateContext) as { header?: string }).header).toBeUndefined();
+
+  const media = openRouterMediaModel({ expiration_date: "2026-12-11" });
+  expect(buildOpenRouterMediaModel(media, "speech").status).toBe("deprecated");
+  expect(buildOpenRouterMediaModel(openRouterMediaModel(), "speech", { status: "deprecated" }).status).toBe("deprecated");
+});
+
+test("OpenRouter takes the lab's output limit when the catalog's is a placeholder", () => {
+  const placeholder = buildOpenRouterModel(openRouterModel({
+    id: "openai/gpt-4.1-nano",
+    name: "OpenAI: GPT-4.1 Nano",
+    context_length: 1_047_576,
+    top_provider: { context_length: 1_047_576, max_completion_tokens: 942_818 },
+  }), undefined);
+  // 32,768 is the lab's own output, so the factored file inherits it.
+  expect(placeholder).toMatchObject({ base_model: "openai/gpt-4.1-nano" });
+  expect((placeholder as { limit?: { output?: number } }).limit?.output ?? 32_768).toBe(32_768);
+
+  // A real host cap still wins over the lab.
+  const capped = buildOpenRouterModel(openRouterModel({
+    id: "openai/gpt-4.1-nano",
+    name: "OpenAI: GPT-4.1 Nano",
+    context_length: 1_047_576,
+    top_provider: { context_length: 1_047_576, max_completion_tokens: 16_384 },
+  }), undefined);
+  expect((capped as { limit?: { output?: number } }).limit?.output).toBe(16_384);
+
+  // thinkingmachines/inkling: the lab's 1,048,576 output is capped at the top provider's 524,288 context.
+  const inkling = buildOpenRouterModel(openRouterModel({
+    id: "thinkingmachines/inkling",
+    name: "Thinking Machines: Inkling",
+    context_length: 1_048_576,
+    top_provider: { context_length: 524_288, max_completion_tokens: 471_859 },
+  }), undefined);
+  expect(inkling).toMatchObject({ base_model: "thinkingmachines/inkling", limit: { output: 524_288 } });
+
+  // Without a lab file the placeholder is the only number there is.
+  const standalone = buildOpenRouterModel(openRouterModel({
+    id: "examplelab/no-lab-model",
+    name: "Example: No Lab Model",
+    context_length: 1_048_576,
+    top_provider: { context_length: 1_048_576, max_completion_tokens: 943_718 },
+  }), undefined);
+  expect(standalone.limit?.output).toBe(943_718);
+});
+
+test("maps Muse Ember, Muse Wonder and GPT-6.x Pro routes to their lab files", () => {
+  expect([
+    "meta/muse-ember",
+    "meta/muse-wonder",
+    "openai/gpt-6-astra-pro",
+    "openai/gpt-6-luna-pro",
+    "openai/gpt-6-sol-pro",
+    "openai/gpt-6.1-sol-pro",
+    "openai/gpt-6.1-terra-pro",
+    "openai/gpt-6.2-astra-pro",
+    "openai/gpt-6.2-sol-pro",
+  ].map(resolveCanonicalBaseModel)).toEqual([
+    "meta/muse-ember-1.0",
+    "meta/muse-wonder-1.0",
+    "openai/gpt-6-astra",
+    "openai/gpt-6-luna",
+    "openai/gpt-6-sol",
+    "openai/gpt-6.1-sol",
+    "openai/gpt-6.1-terra",
+    "openai/gpt-6.2-astra",
+    "openai/gpt-6.2-sol",
+  ]);
+  const model = buildOpenRouterModel(openRouterModel({
+    id: "openai/gpt-6-sol-pro",
+    name: "OpenAI: GPT-6 Sol Pro",
+    context_length: 1_050_000,
+    top_provider: { context_length: 1_050_000, max_completion_tokens: 128_000 },
+  }), undefined);
+  expect(model).toMatchObject({ base_model: "openai/gpt-6-sol", name: "GPT-6 Sol Pro" });
+});
+
 test("uses a verified OpenRouter output limit over catalog metadata", () => {
   const model = buildOpenRouterModel(openRouterModel({
     id: "minimax/minimax-01",
@@ -4600,6 +5125,12 @@ test("resolves dotted Claude versions without a family allowlist", () => {
   expect(resolveCanonicalBaseModel("anthropic/claude-opus-4.6")).toBe("anthropic/claude-opus-4-6");
   expect(resolveCanonicalBaseModel("anthropic/claude-3.5-sonnet-20241022")).toBe("anthropic/claude-3-5-sonnet-20241022");
   expect(resolveCanonicalBaseModel("anthropic/claude-unknown-99.1")).toBeUndefined();
+});
+
+test("resolves hyphenated Liquid LFM versions to Liquid's spelling", () => {
+  expect(resolveCanonicalBaseModel("liquid/lfm-3-1.7b")).toBe("liquid/lfm3-1.7b");
+  expect(resolveCanonicalBaseModel("liquid/lfm-3-1.7b:free")).toBe("liquid/lfm3-1.7b");
+  expect(resolveCanonicalBaseModel("liquid/lfm-2.5-24b-a2b")).toBe("liquid/lfm2.5-24b-a2b");
 });
 
 test("resolves SpaceXAI provider IDs to canonical xAI metadata", () => {
@@ -4682,6 +5213,12 @@ test("Venice base_model files carry no model facts and keep the catalog display 
   expect(buildVeniceModel(veniceModel(), lab, "anthropic/claude-opus-4-8")).not.toHaveProperty("description");
   const own = { description: "Venice's own description" } as ExistingModel;
   expect(buildVeniceModel(veniceModel(), own, "anthropic/claude-opus-4-8")).toMatchObject(own);
+});
+
+test("Venice sync keeps a standalone file's family instead of guessing one from the id", () => {
+  const model = { ...veniceModel({ name: "Kimi K3 Preview" }), id: "kimi-k3-preview" } as VeniceModel;
+  expect(buildVeniceModel(model, undefined, null)).toMatchObject({ family: "kimi" });
+  expect(buildVeniceModel(model, { family: "kimi-pro" } as ExistingModel, null)).toMatchObject({ family: "kimi-pro" });
 });
 
 test("Venice sync marks models with a scheduled removal as deprecated", () => {
@@ -4986,6 +5523,41 @@ test("factors mapped LLM Gateway entries against the root model metadata", () =>
   });
 });
 
+test("applies the LLM Gateway discount to every token price", () => {
+  const pricing = {
+    prompt: "1.5e-6",
+    completion: "7.5e-6",
+    input_cache_read: "0.15e-6",
+    input_cache_write: "0.16667e-6",
+    internal_reasoning: "3e-6",
+    web_search: "0.014",
+    discount: "0.5000",
+  };
+  const model = buildLLMGatewayModel(llmGatewayModel({ pricing }), undefined);
+  expect(model?.cost).toEqual({
+    input: 0.75,
+    output: 3.75,
+    reasoning: 1.5,
+    cache_read: 0.075,
+    cache_write: 0.083335,
+  });
+
+  const mapped = buildLLMGatewayMappedModel(llmGatewayMappedModel({ pricing }), undefined);
+  expect(mapped?.cost).toMatchObject({ input: 0.75, output: 3.75, cache_read: 0.075 });
+});
+
+test("treats the LLM Gateway discount as a fraction off, not a multiplier", () => {
+  const price = (discount?: string) => buildLLMGatewayModel(llmGatewayModel({
+    pricing: { prompt: "10e-6", completion: "50e-6", discount },
+  }), undefined)?.cost;
+
+  expect(price("0.2000")).toMatchObject({ input: 8, output: 40 });
+  expect(price("0.05")).toMatchObject({ input: 9.5, output: 47.5 });
+  expect(price("0")).toMatchObject({ input: 10, output: 50 });
+  expect(price(undefined)).toMatchObject({ input: 10, output: 50 });
+  expect(price("not-a-number")).toMatchObject({ input: 10, output: 50 });
+});
+
 test("applies deployment capability flags on mapped factored entries", () => {
   const model = buildLLMGatewayMappedModel(llmGatewayMappedModel({
     providers: [{ providerId: "anthropic", vision: false, tools: false, reasoning: false }],
@@ -5170,6 +5742,49 @@ test("restores image input when vision returns on mapped resyncs", () => {
   });
 });
 
+test("omits the lab's input on mapped factored resyncs when the served context is smaller", () => {
+  // models/openai/gpt-6-astra.toml has context 1_050_000 and input 922_000; the
+  // resolved file inherits both, and AWS Mantle serves 921_600.
+  const existing = {
+    base_model: "openai/gpt-6-astra",
+    name: "GPT-6 Astra (AWS Mantle)",
+    limit: { context: 1_050_000, input: 922_000, output: 128_000 },
+  };
+  const narrowed = buildLLMGatewayMappedModel(llmGatewayMappedModel({
+    id: "aws-mantle/gpt-6-astra",
+    context_length: 921_600,
+    max_output: 128_000,
+  }), existing);
+  expect(narrowed).toMatchObject({ base_model_omit: ["limit.input"], limit: { context: 921_600 } });
+  expect((narrowed as { limit?: { input?: number } }).limit?.input).toBeUndefined();
+
+  // A context at least the lab's input keeps inheriting it.
+  const wide = buildLLMGatewayMappedModel(llmGatewayMappedModel({
+    id: "aws-mantle/gpt-6-astra",
+    context_length: 1_000_000,
+    max_output: 128_000,
+  }), existing);
+  expect(wide!.base_model_omit).toBeUndefined();
+
+  // An input of the file's own is kept as authored.
+  const own = buildLLMGatewayMappedModel(llmGatewayMappedModel({
+    id: "aws-mantle/gpt-6-astra",
+    context_length: 921_600,
+    max_output: 128_000,
+  }), { ...existing, limit: { ...existing.limit, input: 800_000 } });
+  expect(own!.base_model_omit).toBeUndefined();
+  expect(own).toMatchObject({ limit: { context: 921_600, input: 800_000 } });
+});
+
+test("omits the lab's input on aggregated factored resyncs when the served context is smaller", () => {
+  const model = buildLLMGatewayModel(llmGatewayModel({ id: "gpt-6-astra", context_length: 921_600 }), {
+    base_model: "openai/gpt-6-astra",
+    limit: { context: 1_050_000, input: 922_000, output: 128_000 },
+  });
+  expect(model).toMatchObject({ base_model_omit: ["limit.input"], limit: { context: 921_600 } });
+  expect((model as { limit?: { input?: number } }).limit?.input).toBeUndefined();
+});
+
 test("never synthesizes a description on mapped factored resyncs", () => {
   const model = buildLLMGatewayMappedModel(llmGatewayMappedModel(), {
     base_model: "anthropic/claude-fable-5",
@@ -5336,7 +5951,10 @@ test("reads curation from v2 aggregated siblings", () => {
     family: "alibaba",
     providers: [{ providerId: "novita", vision: false, tools: true, reasoning: true }],
   }), undefined);
-  expect(model!.reasoning_options).toEqual([{ type: "effort", values: ["low", "medium", "xhigh"] }]);
+  const sibling = Bun.TOML.parse(readFileSync(path.join(import.meta.dirname, "..", "..", "..", "providers", "llmgateway", "models", "qwen3.8-27b.toml"), "utf8")) as {
+    capabilities: { reasoning: { effort: string[] } };
+  };
+  expect(model!.reasoning_options).toEqual([{ type: "effort", values: sibling.capabilities.reasoning.effort }]);
 });
 
 test("factors perplexity entries without widening the shared prefix map", () => {
@@ -5451,13 +6069,18 @@ test("syncs the last LLM Gateway case variant without mixing source records", as
     await syncProvider({ ...provider, fetchModels: async () => ({ data: [first] }) });
     const result = await syncProvider(provider);
     expect(result).toMatchObject({ created: 1, updated: 0, deleted: 1 });
-    expect(await Bun.file(path.join(modelsDir, `${first.id}.toml`)).exists()).toBe(false);
-    const written = Bun.TOML.parse(await readFile(path.join(modelsDir, `${last.id}.toml`), "utf8"));
+    // A directory listing, not an exists() check, so case-insensitive filesystems (macOS) are tested too.
+    expect(await readdir(modelsDir)).toEqual([`${last.id}.toml`]);
+    const written = Bun.TOML.parse(await readFile(path.join(modelsDir, `${last.id}.toml`), "utf8")) as {
+      cost: { text: { input: object } };
+    };
     expect(written).toMatchObject({
-      cost: { input: 0.41, output: 2.5 },
+      schema: 2,
+      cost: { text: { input: { price: 0.41 }, output: { price: 2.5 } } },
       limit: { context: 32_768 },
     });
-    expect(written.cost).not.toHaveProperty("cache_write");
+    // The first record's cache prices aren't mixed into the last one's.
+    expect(written.cost.text.input).not.toHaveProperty("cache");
     expect(await syncProvider(provider)).toMatchObject({ created: 0, updated: 0, deleted: 0, unchanged: 1 });
   } finally {
     await rm(root, { recursive: true, force: true });
@@ -5987,31 +6610,38 @@ test("inherits canonical names for slug-shaped Merge Gateway display names", () 
 
 // Removes a canonical input limit that exceeds the selected route's context window.
 test("omits inherited input limits above the Merge Gateway context", () => {
+  // Uses the shipped lab file so the case breaks loudly if the lab drops its input cap.
+  const lab = Bun.TOML.parse(readFileSync(path.join(import.meta.dir, "../../../models/openai/gpt-5.toml"), "utf8")) as Record<string, any>;
+  const routeContext = 128_000;
+  expect(lab.limit.input).toBeGreaterThan(routeContext);
+  expect(lab.limit.context).not.toBe(routeContext);
+
   const model = buildMergeGatewayModel(mergeGatewayModel({
-    model: "openai/gpt-5-chat-latest",
-    display_name: "GPT-5 Chat Latest",
+    model: "openai/gpt-5",
+    display_name: "GPT-5",
     vendors: {
       openai: mergeGatewayVendor({
-        context_window: 128_000,
+        context_window: routeContext,
         max_output_tokens: 16_384,
       }),
     },
   }), {
-    base_model: "openai/gpt-5-chat-latest",
+    base_model: "openai/gpt-5",
     limit: {
-      context: 128_000,
-      input: 272_000,
+      context: routeContext,
+      input: lab.limit.input,
       output: 16_384,
     },
   }, {
-    base_model: "openai/gpt-5-chat-latest",
+    base_model: "openai/gpt-5",
     limit: {
-      context: 128_000,
+      context: routeContext,
       output: 16_384,
     },
   });
 
   expect(model).toHaveProperty("base_model_omit", ["limit.input"]);
+  expect(model.limit).not.toHaveProperty("input");
 });
 
 // Prefers the model provider's own route over alternate vendors.
@@ -6231,6 +6861,31 @@ test("maps Vercel language models tagged video-generation to video output", () =
   });
 
   expect(buildVercelModel(model!, undefined).modalities?.output).toEqual(["video"]);
+});
+
+test("Vercel attachment follows input modalities when a text-only model gains image and PDF input", () => {
+  const [model] = vercel.parseModels({
+    data: [{
+      id: "scaledown/scaledown-classify-1",
+      name: "Classify-1",
+      created: 1_755_815_280,
+      released: 1_791_849_600,
+      context_window: 0,
+      max_tokens: 0,
+      type: "evaluation",
+      tags: ["file-input", "vision"],
+      pricing: { input: "0.00000005", output: "0" },
+    }],
+  });
+
+  const synced = buildVercelModel(model!, {
+    name: "Classify-1",
+    attachment: false,
+    modalities: { input: ["text"], output: ["text"] },
+  });
+
+  expect(synced.modalities?.input).toEqual(["text", "image", "pdf"]);
+  expect(synced.attachment).toBe(true);
 });
 
 test("uses verified Vercel output limits over catalog metadata", () => {
@@ -6481,6 +7136,17 @@ test("Vercel sync preserves Liquid d1 as a decision model via its lab metadata",
   expect(translated?.model).not.toHaveProperty("description"); // don't reintroduce a generic chat description
 });
 
+test("Vercel family inference doesn't read a version number as a family", () => {
+  const [ampersand, v0] = vercel.parseModels({
+    data: [
+      { id: "humansand/ampersand-v0.1", name: "Ampersand v0.1", created: 1_790_000_000, context_window: 128_000, max_tokens: 16_000, type: "language" },
+      { id: "vercel/v0-1.5-md", name: "v0 1.5 MD", created: 1_750_000_000, context_window: 128_000, max_tokens: 32_000, type: "language" },
+    ],
+  });
+  expect(buildVercelModel(ampersand!, undefined).family).not.toBe("v0");
+  expect(buildVercelModel(v0!, undefined).family).toBe("v0");
+});
+
 test("Vercel family inference requires word boundaries", () => {
   const [jev, rerank, o3] = vercel.parseModels({
     data: [
@@ -6511,8 +7177,8 @@ test("Vercel family inference requires word boundaries", () => {
     ],
   });
 
-  // No fuzzy subsequence matches ("yi") or single-letter substring matches ("o").
-  expect(buildVercelModel(jev!, undefined).family).toBeUndefined();
+  // Whole-word matches only: Jev is its own family, never a fuzzy "yi"; no single-letter substring matches ("o").
+  expect(buildVercelModel(jev!, undefined).family).toBe("jev");
   expect(buildVercelModel(rerank!, undefined).family).toBeUndefined();
   // Genuine o-series IDs still match, and keep their stamp when re-synced.
   expect(buildVercelModel(o3!, undefined).family).toBe("o");
@@ -6614,10 +7280,12 @@ test("Vercel tool_choice sets every documented tool choice for tool-calling mode
   const choice = ["auto", "none", "required", "tool"];
 
   expect(toolsSet(["tool-use"], ["tools", "tool_choice"])(undefined)).toEqual({ supported: true, choice });
-  expect(toolsSet(["tool-use"], ["tools", "tool_choice"])({ supported: true, updates: true })).toEqual({ supported: true, updates: true, choice });
+  expect(toolsSet(["tool-use"], ["tools", "tool_choice"])({ supported: true, updates: ["add", "remove", "replace"] })).toEqual({ supported: true, updates: ["add", "remove", "replace"], choice });
   expect(toolsSet(["tool-use"], ["tools"])({ supported: true, choice })).toEqual({ supported: true });
-  // The file's tool_call wins over the catalog tag, as in the v1 fields.
-  expect(toolsSet(["tool-use"], ["tools", "tool_choice"], { tool_call: false })({ supported: false })).toEqual({ supported: false });
+  // A file's tool_call = false gives way once the catalog tags the model tool-use, and holds while it doesn't.
+  expect(toolsSet(["tool-use"], ["tools", "tool_choice"], { tool_call: false })({ supported: false })).toEqual({ supported: true, choice });
+  expect(toolsSet([], [], { tool_call: false })({ supported: false })).toEqual({ supported: false });
+  expect(toolsSet([], [], { tool_call: true })({ supported: true })).toEqual({ supported: true });
   expect(toolsSet([], [])(undefined)).toBeUndefined();
   // A stale `supported = false` in the file doesn't survive tool support.
   expect(toolsSet(["tool-use"], ["tools", "tool_choice"])({ supported: false })).toEqual({ supported: true, choice });
@@ -6625,6 +7293,47 @@ test("Vercel tool_choice sets every documented tool choice for tool-calling mode
   const opus = { base_model: "anthropic/claude-opus-5-5" };
   expect(toolsSet(["tool-use"], ["tools", "tool_choice"], opus)(undefined)).toBeUndefined();
   expect(toolsSet(["tool-use"], ["tools", "tool_choice"], opus)({ supported: true, choice })).toEqual({ supported: true });
+});
+
+test("Vercel catalog tags turn a file's stale tools and reasoning false into true", () => {
+  // Catalog row for Step 5 Preview, https://ai-gateway.vercel.sh/v1/models (2026-11-30). The file said
+  // tools and reasoning were unsupported from before the catalog tagged them.
+  const [model] = vercel.parseModels({
+    data: [{
+      id: "stepfun/step-5-preview",
+      object: "model",
+      created: 1_755_815_280,
+      released: 1_789_862_400,
+      owned_by: "stepfun",
+      name: "Step 5 Preview",
+      context_window: 1_000_000,
+      max_tokens: 1_000_000,
+      type: "language",
+      tags: ["implicit-caching", "vision", "structured-output", "open-weights", "reasoning", "tool-use"],
+      supported_parameters: ["max_tokens", "temperature", "stop", "tools", "tool_choice", "reasoning", "include_reasoning", "response_format", "structured_outputs"],
+      reasoning_options: [{ type: "effort", values: ["low", "medium", "high"] }],
+      pricing: { input: "0.000001", output: "0.0000027", input_cache_read: "0.0000001" },
+    }],
+  });
+  const stale = { base_model: "stepfun/step-5-preview", tool_call: false, reasoning: false };
+
+  // Both now match the lab file (true), so they're inherited rather than restated.
+  const synced = buildVercelModel(model!, stale);
+  expect(synced.tool_call).toBeUndefined();
+  expect(synced.reasoning).toBeUndefined();
+  expect(synced.reasoning_options).toEqual([{ type: "effort", values: ["low", "medium", "high"] }]);
+
+  // Without the tags, the file's false holds and its true is kept (inherited from the lab's true).
+  const untagged = { ...model!, tags: ["implicit-caching", "vision"] };
+  expect(buildVercelModel(untagged, stale)).toMatchObject({ tool_call: false, reasoning: false });
+  // Tagged reasoning without catalog controls (as on Gemma 4 31B IT) keeps a stored false.
+  expect(buildVercelModel({ ...model!, reasoning_options: undefined }, stale)).toMatchObject({ reasoning: false });
+  // So do controls the schema can't take (Mercury 3's "instant" effort).
+  expect(buildVercelModel({ ...model!, reasoning_options: [{ type: "effort", values: ["instant", "low"] }] }, stale)).toMatchObject({ reasoning: false });
+
+  const kept = buildVercelModel(untagged, { ...stale, tool_call: true, reasoning: true });
+  expect(kept.tool_call).toBeUndefined();
+  expect(kept.reasoning).toBeUndefined();
 });
 
 test("Vercel sync takes catalog reasoning controls over stale authored controls", () => {
@@ -6974,8 +7683,23 @@ test("Vercel media prices map to CostV2 units with conditional overrides", () =>
   // Speech: per character, or text in and audio out per token.
   expect(cost("speech", { input: "0.000015", speech_input_character_cost: "0.000015" }))
     .toEqual({ cost: { text: { input: { unit: "character", price: 15 } } } });
-  expect(cost("speech", { input: "0.0000005", output: "0.000006", audio_output_token_cost: "0.000006" })).toEqual({
-    cost: { text: { input: { price: 0.5 }, output: { price: 6 } }, audio: { output: { price: 6 } } },
+  // Catalog row for google/gemini-3.8-flash-lite-tts: `output` repeats the audio output price, so no text output price.
+  expect(vercelMediaCost(vercelMedia({
+    id: "google/gemini-3.8-flash-lite-tts",
+    type: "speech",
+    modalities: { input: ["text"], output: ["audio"] },
+    pricing: { input: "0.0000005", output: "0.000006", audio_output_token_cost: "0.000006" },
+  }), "speech")).toEqual({
+    cost: { text: { input: { price: 0.5 } }, audio: { output: { price: 6 } } },
+  });
+  // Catalog row for google/gemini-3.8-live: text output stays priced next to audio output.
+  expect(vercelMediaCost(vercelMedia({
+    id: "google/gemini-3.8-live",
+    type: "realtime",
+    modalities: { input: ["text", "audio"], output: ["text", "audio"] },
+    pricing: { input: "0.00000075", output: "0.0000045", audio_input_token_cost: "0.000003", audio_output_token_cost: "0.000012" },
+  }), "realtime")).toEqual({
+    cost: { text: { input: { price: 0.75 }, output: { price: 4.5 } }, audio: { input: { price: 3 }, output: { price: 12 } } },
   });
 
   // Transcription: per second; `input` next to it is a nominal placeholder.
@@ -7014,13 +7738,17 @@ test("Vercel media prices map to CostV2 units with conditional overrides", () =>
       },
     },
   });
-  // Image output tokens: `text.output` keeps the v1 pair.
+  // Image output tokens don't invent a separate text output price.
   expect(cost("image", {
     input: "0.000005",
     output: "0.000038",
     image_dimension_quality_pricing: [{ operation: "web-grounding", cost: "0.014" }],
   })).toEqual({
-    cost: { text: { input: { price: 5 }, output: { price: 38 } }, image: { output: { price: 38 } } },
+    cost: { text: { input: { price: 5 } }, image: { output: { price: 38 } } },
+  });
+  // A real per-image price can coexist with the catalog's text token rates.
+  expect(cost("image", { input: "0.000002", output: "0.000012", image: "0.1344" })).toEqual({
+    cost: { text: { input: { price: 2 }, output: { price: 12 } }, image: { output: { unit: "image", price: 0.1344 } } },
   });
   expect(cost("image", { image: "0.04", image_dimension_quality_pricing: [{ operation: "upscale", cost: "0.1" }] }).cost)
     .toBeUndefined();
@@ -7264,6 +7992,9 @@ test("prices OpenRouter media models in each type's cost unit", () => {
   expect(cost("transcription", { prompt: "0.36", completion: "0" }, "microsoft/mai-transcribe-1.5")).toEqual({
     audio: { input: { unit: "second", price: 0.0001 } },
   });
+  expect(cost("transcription", { prompt: "0.1", completion: "0" }, "microsoft/mai-transcribe-2.5")).toEqual({
+    audio: { input: { unit: "second", price: 0.0000277778 } },
+  });
   expect(cost("transcription", { prompt: "0.0000025", completion: "0.00001" })).toEqual({
     text: { input: { price: 2.5 }, output: { price: 10 } },
     audio: { input: { price: 2.5 } },
@@ -7283,11 +8014,14 @@ test("prices OpenRouter media models in each type's cost unit", () => {
 test("syncs OpenRouter media models with no supported parameters and skips negative prices", () => {
   const context = { existing: () => undefined, authored: () => undefined, v2: () => undefined };
   const speech = openRouterMediaModel({ id: "examplelab/voice-1" });
-  const translated = openrouter.translateModel(speech, context);
+  // Without a lab file, only an existing file is updated.
+  expect(openrouter.translateModel(speech, context)).toBeUndefined();
+  const translated = openrouter.translateModel(speech, { ...context, v2: () => ({ schema: 2, v2_only: true, type: "speech" }) });
 
   expect(translated).toEqual({
     id: "examplelab/voice-1",
     header: expect.stringContaining("output_modalities=speech"),
+    unsupported: ["capabilities.batch"],
     v2: {
       schema: 2,
       v2_only: true,
@@ -7351,6 +8085,22 @@ test("OpenRouter rerank and embedding files name the packages that speak their e
   expect(media("examplelab/embed-1", "embeddings", "embedding")).toEqual({
     embeddings: { base_url: "https://openrouter.ai/api/v1", sdk: { aisdk: "@openrouter/ai-sdk-provider", opencodeai: "@opencode/ai/providers/openrouter/embeddings" } },
   });
+});
+
+test("OpenRouter keeps a free route's \"-free\" family on base_model files and drops any other family", () => {
+  const chat = (family: string) => buildOpenRouterModel(openRouterModel(), { base_model: "anthropic/claude-sonnet-5", family } as ExistingModel);
+  expect(chat("claude-sonnet-free")).toMatchObject({ base_model: "anthropic/claude-sonnet-5", family: "claude-sonnet-free" });
+  expect(chat("claude-sonnet")).not.toHaveProperty("family");
+  expect(chat("llama-free")).not.toHaveProperty("family");
+
+  const media = (family: string) => buildOpenRouterMediaModel(openRouterMediaModel({
+    id: "openai/whisper-1",
+    name: "OpenAI: Whisper 1",
+    architecture: { input_modalities: ["audio"], output_modalities: ["transcription"] },
+    pricing: { prompt: "0", completion: "0" },
+  }), "transcription", { base_model: "openai/whisper-1", family });
+  expect(media("whisper-free")).toMatchObject({ family: "whisper-free" });
+  expect(media("whisper")).not.toHaveProperty("family");
 });
 
 test("OpenRouter media files keep a name only when it differs from the lab", () => {
@@ -7459,6 +8209,41 @@ test("prices OpenRouter image models per image with resolution and quality overr
   ], { id: "bytedance-seed/seedream-5-0-pro" }), "image")).toEqual({
     image: {
       output: { unit: "image", price: 0.045, overrides: [{ when: { resolution: { equals: "2K" } }, price: 0.09 }] },
+    },
+  });
+});
+
+test("prices OpenRouter image models without their opt-in surcharge variants", () => {
+  // krea/krea-2-medium endpoint pricing (/api/v1/images/models/krea/krea-2-medium/endpoints, 2026-11-30).
+  expect(mediaCost(openRouterImageModel([
+    { billable: "output_image", unit: "image", cost_usd: 0.03 },
+    { billable: "output_image", unit: "image", cost_usd: 0.035, variant: "style_references" },
+    { billable: "output_image", unit: "image", cost_usd: 0.04, variant: "moodboards" },
+  ], { id: "krea/krea-2-medium" }), "image")).toEqual({
+    image: { output: { unit: "image", price: 0.03 } },
+  });
+  // krea/k3-edit: resolution tiers stay overrides; the per-request high-thinking fee is left out.
+  expect(mediaCost(openRouterImageModel([
+    { billable: "output_image", unit: "image", cost_usd: 0.03 },
+    { billable: "output_image", unit: "image", cost_usd: 0.06, variant: "2k" },
+    { billable: "input_image", unit: "image", cost_usd: 0.02 },
+    { billable: "input_image", unit: "image", cost_usd: 0.07, variant: "2k" },
+    { billable: "output_image", unit: "request", cost_usd: 0.02, variant: "high_thinking_surcharge" },
+  ], { id: "krea/k3-edit" }), "image")).toEqual({
+    image: {
+      input: { unit: "image", price: 0.02, overrides: [{ when: { resolution: { equals: "2K" } }, price: 0.07 }] },
+      output: { unit: "image", price: 0.03, overrides: [{ when: { resolution: { equals: "2K" } }, price: 0.06 }] },
+    },
+  });
+  // bytedance-seed/seedream-5-5: high_resolution is the 2K tier (billed live 2026-11-30).
+  expect(mediaCost(openRouterImageModel([
+    { billable: "output_image", unit: "image", cost_usd: 0.02 },
+    { billable: "output_image", unit: "image", cost_usd: 0.035, variant: "high_resolution" },
+    { billable: "input_image", unit: "image", cost_usd: 0.008 },
+  ], { id: "bytedance-seed/seedream-5-5" }), "image")).toEqual({
+    image: {
+      input: { unit: "image", price: 0.008 },
+      output: { unit: "image", price: 0.02, overrides: [{ when: { resolution: { equals: "2K" } }, price: 0.035 }] },
     },
   });
 });
@@ -7735,6 +8520,23 @@ test("factors OpenRouter video models onto lab files with the videos protocol", 
   });
 });
 
+test("keeps only MP4 among a lab's video outputs on OpenRouter", () => {
+  const doc = buildOpenRouterMediaModel(openRouterVideoModel(
+    { duration_seconds_with_audio: "0.40" },
+    { id: "bytedance/seedance-2.5-flash", name: "ByteDance: Seedance 2.5 Flash" },
+  ), "video", { base_model: "bytedance-seed/seedance-2.5-flash" });
+
+  expect(doc.base_model).toBe("bytedance-seed/seedance-2.5-flash");
+  expect((doc.modalities as { output: string[] }).output).toEqual(["video/mp4", "audio"]);
+
+  // A lab that already lists MP4 only keeps inheriting its modalities.
+  const mp4 = buildOpenRouterMediaModel(openRouterVideoModel(
+    { duration_seconds_with_audio: "0.40" },
+    { id: "bytedance/seedance-2.5", name: "ByteDance: Seedance 2.5" },
+  ), "video", { base_model: "bytedance-seed/seedance-2.5" });
+  expect(mp4).not.toHaveProperty("modalities");
+});
+
 test("OpenRouter text models still sync through v1 fields", () => {
   const translated = openrouter.translateModel(openRouterModel(), {
     existing: () => undefined,
@@ -7861,7 +8663,7 @@ test("v2 patches switch tool_call and reasoning between the lab's value and an o
     expect(doc.capabilities).toEqual({ effort_updates: false });
 
     // An explicit value equal to the lab's, with v2-only data, is left alone.
-    await write(["tools = { supported = true, updates = false }"]);
+    await write(["tools = { supported = true, updates = [] }"]);
     expect(await syncProvider(provider)).toMatchObject({ updated: 0, unchanged: 1 });
 
     // Reasoning switches the same way.
@@ -7869,7 +8671,7 @@ test("v2 patches switch tool_call and reasoning between the lab's value and an o
     expect(await syncProvider(provider)).toMatchObject({ updated: 1 });
     doc = Bun.TOML.parse(await readFile(file, "utf8")) as Record<string, any>;
     expect(doc.capabilities.reasoning).toEqual({ supported: true });
-    expect(doc.capabilities.tools).toEqual({ supported: true, updates: false });
+    expect(doc.capabilities.tools).toEqual({ supported: true, updates: [] });
   } finally {
     await rm(root, { recursive: true, force: true });
   }
@@ -7964,9 +8766,12 @@ async function openRouterDecisionFixture(input: string[]) {
     modalities: { input, output: ["text"] },
     capabilities: { reasoning: { supported: false }, structured_output: false },
     limit: { output: 0 },
+    // The decision API layout the sync writes, as in providers/openrouter/models/respan/span-02.toml.
     api: {
-      systemone: { sdk: { aisdk: "@ai-sdk/typesafe-ai", opencodeai: "@opencode/ai/providers/openrouter" } },
-      decisions: { base_url: "https://openrouter.ai/api/alpha", sdk: { opencodeai: "none" } },
+      systemone: {
+        sdk: { aisdk: "@ai-sdk/typesafe-ai", opencodeai: "@opencode/ai/providers/openrouter/decisions" },
+        compatibility: { media_input: "state" },
+      },
     },
     cost: { text: { input: { price: 0.01 }, output: { price: 0 } } },
   };
@@ -7985,6 +8790,8 @@ async function openRouterDecisionFixture(input: string[]) {
     ...openrouter,
     modelsDir,
     async fetchModels() { return { data: [source] }; },
+    // The real catalog's source checks (e.g. TIME_BILLED_AUDIO entries still listed) don't apply to a one-model fixture.
+    sourceNotices: undefined,
   };
   const read = async () => Bun.TOML.parse(await readFile(file, "utf8")) as Record<string, any>;
   return { root, file, doc, source, provider, read };
@@ -8087,7 +8894,7 @@ test("lists Responses and Messages after the first API for OpenRouter text-only 
   expect(Object.keys(once)).toEqual(["chat-completions", "responses", "messages"]);
   expect(withTextApis(once)).toEqual(once);
   // Per-API capabilities on the extra tables survive a sync.
-  const flagged = { ...once, messages: { ...extra.messages, capabilities: { tools: { updates: true } } } };
+  const flagged = { ...once, messages: { ...extra.messages, capabilities: { tools: { updates: ["add", "remove", "replace"] } } } };
   expect(withTextApis(flagged)).toEqual(flagged);
 
   // Models that also output images or audio stay on their own APIs.
@@ -8219,8 +9026,16 @@ test("syncs EmpirioLabs pricing tiers and reasoning controls", () => {
         cache_read: 0.045,
       }],
     },
-    limit: { context: 1_000_000, output: 524_288 },
+    limit: { context: 1_000_000 },
   });
+  // The catalog's 524,288 output cap matches the MiniMax-M3 lab file, so it is inherited, not an override.
+  expect(buildEmpiriolabsModel(model, { base_model: "minimax/MiniMax-M3" })?.limit).not.toHaveProperty("output");
+
+  const capped = buildEmpiriolabsModel({
+    ...model,
+    supported_parameters: [{ name: "max_completion_tokens", max: 262_144 }],
+  }, { base_model: "minimax/MiniMax-M3" });
+  expect(capped?.limit).toEqual({ context: 1_000_000, output: 262_144 });
 });
 
 test("maps EmpirioLabs aliases to canonical model metadata", () => {
@@ -8322,9 +9137,8 @@ function mergeGatewayModel(overrides: Partial<MergeGatewayModel> = {}): MergeGat
 
 function edenAIModel(overrides: Partial<EdenAIModel> = {}): EdenAIModel {
   return {
-    id: "openai/gpt-5.6-terra",
+    id: "gpt-5.6-terra",
     owned_by: "openai",
-    model_name: "gpt-5.6-terra",
     context_length: 1_050_000,
     capabilities: {
       input_modalities: ["text", "image"],
@@ -8332,12 +9146,19 @@ function edenAIModel(overrides: Partial<EdenAIModel> = {}): EdenAIModel {
       supports_function_calling: true,
       supports_response_schema: true,
     },
-    list_pricing: {
+    pricing: {
       input_cost_per_token: 0.000002,
       output_cost_per_token: 0.000012,
     },
+    endpoints: [],
     ...overrides,
   };
+}
+
+// A minimal Eden AI provider file: `capabilities` lines, then `before` ahead of them.
+function edenAIFile(baseModel: string, capabilities: string, before = "") {
+  return `schema = 2\nbase_model = "${baseModel}"\n\n${before}[capabilities]\n${capabilities}\n\n`
+    + "[cost.text.input]\nprice = 1\n\n[cost.text.output]\nprice = 3\n";
 }
 
 function hyperModel(overrides: Partial<HyperModel> = {}): HyperModel {
@@ -8562,7 +9383,7 @@ test("Kilo sync keeps v2-only data and leaves model facts to the lab in v2 files
     last_updated: "2025-02-01",
     modalities: { input: ["text", "image/jpeg", "image/png", "image/gif", "image/webp"], output: ["text"] },
     capabilities: {
-      tools: { supported: true, updates: false },
+      tools: { supported: true, updates: [] },
       reasoning: { supported: true, effort: ["low", "high", "max"] },
       structured_output: true,
       effort_updates: false,
@@ -8585,7 +9406,7 @@ test("Kilo sync keeps v2-only data and leaves model facts to the lab in v2 files
   const next = patchModelV2(doc, existing, after) as Record<string, any>;
   expect(next.modalities).toEqual(doc.modalities);
   expect(next.capabilities).toMatchObject({
-    tools: { supported: true, updates: false },
+    tools: { supported: true, updates: [] },
     effort_updates: false,
     cache: { implicit: true },
   });
@@ -8619,6 +9440,41 @@ test("Kilo sync keeps the catalog display name on linked files", () => {
   expect(buildKiloModel(model!, unnamed, undefined, unnamed)).not.toHaveProperty("name");
 });
 
+test("OpenRouter and Kilo syncs drop the lab's input when the served context is smaller", () => {
+  // models/stepfun/step-5-preview.toml has context and input 1_000_000; the resolved
+  // file inherits both, and both gateways now serve 262_144.
+  const existing = {
+    base_model: "stepfun/step-5-preview",
+    limit: { context: 1_000_000, input: 1_000_000, output: 64_000 },
+  } as ExistingModel;
+  const wire = {
+    id: "stepfun/step-5-preview",
+    name: "StepFun: Step 5 Preview",
+    created: 1_789_564_127,
+    context_length: 262_144,
+    architecture: { input_modalities: ["text", "image"], output_modalities: ["text"] },
+    pricing: { prompt: "0.000001", completion: "0.0000027" },
+    top_provider: { context_length: 262_144, max_completion_tokens: 32_768 },
+    supported_parameters: ["reasoning", "tools"],
+  };
+  const [kiloWire] = kilo.parseModels({ data: [wire] });
+  for (const model of [
+    buildOpenRouterModel(openRouterModel(wire as Partial<OpenRouterModel>), existing),
+    buildKiloModel(kiloWire!, existing, undefined, { base_model: "stepfun/step-5-preview" } as ExistingModel),
+  ]) {
+    expect(model).toMatchObject({ base_model_omit: ["limit.input"], limit: { context: 262_144 } });
+    expect((model as { limit?: { input?: number } }).limit?.input).toBeUndefined();
+  }
+
+  // A host-set input above the served context is capped at it.
+  const own = buildOpenRouterModel(
+    openRouterModel(wire as Partial<OpenRouterModel>),
+    { ...existing, limit: { ...existing.limit!, input: 900_000 } } as ExistingModel,
+  );
+  expect(own).toMatchObject({ limit: { context: 262_144, input: 262_144 } });
+  expect((own as { base_model_omit?: string[] }).base_model_omit).toBeUndefined();
+});
+
 test("Ofox sync takes context tiers and audio prices from the catalog and keeps v2-only data", () => {
   const [model] = ofox.parseModels({
     data: [{
@@ -8638,7 +9494,7 @@ test("Ofox sync takes context tiers and audio prices from the catalog and keeps 
     schema: 2,
     base_model: "openai/gpt-5.5",
     capabilities: {
-      tools: { supported: true, updates: false },
+      tools: { supported: true, updates: [] },
       structured_output: true,
       effort_updates: false,
       cache: { implicit: true },
@@ -8696,7 +9552,8 @@ test("Hugging Face creates v2 files with host data only and the lab's exact MIME
       tools: { supported: true },
       structured_output: true,
     },
-    cost: { text: { input: { price: 0.4 }, output: { price: 3.2 } } },
+    // The cheapest live provider's price ("slow"), not the fastest's.
+    cost: { text: { input: { price: 0.3 }, output: { price: 2 } } },
     api: {
       "chat-completions": { compatibility: { max_tokens_field: "max_tokens" } },
       responses: { sdk: { aisdk: "@ai-sdk/openai", opencodeai: "@opencode/ai/providers/openai-compatible/responses" } },
@@ -8727,33 +9584,62 @@ test("Hugging Face skips new reasoning models until their controls are authored"
   expect(() => buildHuggingFaceModel(huggingFaceModel(), "lab/missing")).toThrow("no lab file");
 });
 
-test("Hugging Face writes existing files back unchanged apart from their API tables", () => {
-  const v2 = { schema: 2, base_model: "alibaba/qwen3.5-122b-a10b", cost: { text: { input: { price: 9 }, output: { price: 9 } } } };
-  const responses = { sdk: { aisdk: "@ai-sdk/openai", opencodeai: "@opencode/ai/providers/openai-compatible/responses" } };
-  const translate = (doc: Record<string, unknown>) => huggingface.translateModel(huggingFaceModel(), {
-    existing: () => ({ base_model: "alibaba/qwen3.5-122b-a10b" }),
-    authored: () => ({ base_model: "alibaba/qwen3.5-122b-a10b" }),
-    v2: () => doc,
-  });
-  // A file with no table gets the provider's Chat Completions API (capped by max_tokens) first, then Responses.
-  const once = translate(v2);
-  expect(once).toEqual({
-    id: "Qwen/Qwen3.5-122B-A10B",
-    v2: { ...v2, api: { "chat-completions": { compatibility: { max_tokens_field: "max_tokens" } }, responses } },
-  });
-  // An existing first table keeps its settings and gains max_tokens_field, and a second run changes nothing.
-  const first = { "chat-completions": { compatibility: { reasoning_field: "reasoning_content" } } };
-  const kept = translate({ ...v2, api: first }) as { v2: Record<string, unknown> };
-  expect(Object.keys(kept.v2.api as object)).toEqual(["chat-completions", "responses"]);
-  expect(kept.v2.api).toEqual({
-    "chat-completions": { compatibility: { reasoning_field: "reasoning_content", max_tokens_field: "max_tokens" } },
-    responses,
-  });
-  expect(translate(kept.v2)).toEqual(kept);
-  expect(huggingface.translateModel(huggingFaceModel({ providers: [] }), {
-    existing: () => undefined,
-    authored: () => undefined,
-  })).toBeUndefined();
+test("Hugging Face maps router orgs to lab directories", () => {
+  expect(resolveHuggingFaceBaseModel("inclusionAI/Ling-3.1-flash")).toBe("inclusionai/ling-3.1-flash");
+  expect(resolveHuggingFaceBaseModel("meta-models/Muse-Glimmer-30B")).toBe("meta/muse-glimmer-30b");
+  expect(resolveHuggingFaceBaseModel("ibm-granite/granite-4.2-8b")).toBe("ibm/granite-4.2-8b");
+  expect(resolveHuggingFaceBaseModel("dphn/Dolphin-Mistral-24B-Venice-Edition"))
+    .toBe("cognitivecomputations/dolphin-mistral-24b-venice-edition");
+  // Matches the OpenRouter table already made still win.
+  expect(resolveHuggingFaceBaseModel("Qwen/Qwen3-Next-80B-A3B-Instruct")).toBe("alibaba/qwen3-next-80b-a3b-instruct");
+  expect(resolveHuggingFaceBaseModel("RadixArk/DaisyRose-27B")).toBe("radixark/daisyrose-27b");
+  // An org with no lab directory maps to nothing.
+  expect(resolveHuggingFaceBaseModel("NoSuchLab/Unknown-27B")).toBeUndefined();
+});
+
+test("Hugging Face strips precision and MoE parameter suffixes only when a lab file then matches", () => {
+  expect(resolveHuggingFaceBaseModel("Qwen/Qwen3.8-Flash-Next-FP8")).toBe("alibaba/qwen3.8-flash-next");
+  expect(resolveHuggingFaceBaseModel("CohereLabs/command-a-plus-05-2026-bf16")).toBe("cohere/command-a-plus-05-2026");
+  expect(resolveHuggingFaceBaseModel("nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4"))
+    .toBe("nvidia/nemotron-3.5-super-vl-120b-a12b");
+  expect(resolveHuggingFaceBaseModel("nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16")).toBe("nvidia/nemotron-3.5-lightning");
+  expect(resolveHuggingFaceBaseModel("mistralai/Mistral-Large-4-1T-A52B")).toBe("mistral/mistral-large-4");
+  expect(resolveHuggingFaceBaseModel("meta-models/Muse-Spark-Open-816B-A42B")).toBe("meta/muse-spark-open");
+  expect(resolveHuggingFaceBaseModel("meta-llama/Llama-4-Maverick-17B-128E-Instruct")).toBe("meta/llama-4-maverick-17b-instruct");
+
+  // A dense size is part of the model's identity and is never stripped.
+  expect(huggingFaceCandidates("Qwen", "Qwen3-14B")).toEqual(["qwen3-14b"]);
+  expect(huggingFaceCandidates("nvidia", "NVIDIA-Nemotron-3-Super-120B-A12B-FP8")).toEqual([
+    "nvidia-nemotron-3-super-120b-a12b-fp8",
+    "nvidia-nemotron-3-super-120b-a12b",
+    "nemotron-3-super-120b-a12b",
+    "nvidia-nemotron-3-super",
+    "nemotron-3-super",
+  ]);
+  // No exact lab file after stripping: not created.
+  expect(resolveHuggingFaceBaseModel("ibm-granite/granite-4.2-3b")).toBeUndefined();
+});
+
+test("Hugging Face falls back to the lab file whose weights url is the router ID's repo", () => {
+  expect(resolveHuggingFaceBaseModel("RekaAI/reka-edge-2603")).toBe("rekaai/reka-edge");
+  expect(resolveHuggingFaceBaseModel("Sao10K/L3-8B-Lunaris-v1")).toBe("sao10k/l3-lunaris-8b");
+  expect(resolveHuggingFaceBaseModel("XiaomiMiMo/MiMo-V2.6-Flash-RL")).toBe("xiaomi/mimo-v2.6-flash");
+  // Pro and Pro UltraSpeed both list the Pro-RL weights; the tier extends the base ID.
+  expect(resolveHuggingFaceBaseModel("XiaomiMiMo/MiMo-V2.6-Pro-RL")).toBe("xiaomi/mimo-v2.6-pro");
+  // Name matching still wins over the weights url.
+  expect(resolveHuggingFaceBaseModel("deepseek-ai/DeepSeek-V4-Pro")).toBe("deepseek/deepseek-v4-pro");
+  // The repo must equal the ID: a variant of a listed repo doesn't match.
+  expect(resolveHuggingFaceBaseModel("RekaAI/reka-edge-2603-preview")).toBeUndefined();
+});
+
+test("Hugging Face weights matching is exact and refuses repos two unrelated lab files list", () => {
+  const index = new Map([
+    ["org/model-rl", ["lab/model", "lab/model-fast"]],
+    ["org/shared", ["lab/one", "other/two"]],
+  ]);
+  expect(weightsMatch("Org/Model-RL", index)).toBe("lab/model");
+  expect(weightsMatch("org/model", index)).toBeUndefined();
+  expect(weightsMatch("org/shared", index)).toBeUndefined();
 });
 
 test("OpenRouter web search prices become v2 prices per 1,000, by search context size where listed", () => {
@@ -8833,6 +9719,186 @@ test("Vercel cache support comes from tags, else from a cache read price", () =>
   expect(cache([], "perplexity/sonar", { input_cache_write: "0.0625" })).toBeUndefined();
 });
 
+test("Vercel deprecated_at marks chat and media models deprecated, and keeps an authored status otherwise", () => {
+  const [chat, media, plain] = vercel.parseModels({
+    data: [
+      { id: "inception/mercury-3", name: "Mercury 3", created: 1_780_000_000, type: "language", deprecated_at: 1_798_434_300_000, pricing: { input: "0.0000001", output: "0.00000035" } },
+      { id: "openai/whisper-1", name: "Whisper", created: 1_780_000_000, type: "transcription", deprecated_at: 1_803_600_000_000, pricing: { transcription_duration_cost_per_second: "0.0001" } },
+      { id: "example/model", name: "Example", created: 1_780_000_000, type: "language", pricing: { input: "0.000001", output: "0.000002" } },
+    ],
+  });
+  expect(buildVercelModel(chat!, undefined).status).toBe("deprecated");
+  expect(buildVercelMediaModel(media!, "transcription").status).toBe("deprecated");
+  expect(buildVercelModel(plain!, undefined).status).toBeUndefined();
+  expect(buildVercelModel(plain!, { status: "beta" } as never).status).toBe("beta");
+});
+
+test("Vercel web search prices go to v2 per 1,000, keeping authored overrides", () => {
+  expect(webSearchCost({ pricing: { web_search: "14" } })!(undefined)).toEqual({ price: 14 });
+  const overrides = [{ when: { search_context_size: { equals: "high" } }, price: 50 }];
+  expect(webSearchCost({ pricing: { web_search: "10" } })!({ price: 25, overrides })).toEqual({ price: 10, overrides });
+  expect(webSearchCost({ pricing: { web_search: "0" } })).toBeUndefined();
+  expect(webSearchCost({ pricing: {} })).toBeUndefined();
+});
+
+test("Vercel service tiers become service_tier values and text-only multipliers", () => {
+  const pricing = {
+    input: "0.0000003",
+    output: "0.0000025",
+    input_cache_read: "0.00000003",
+    service_tiers: {
+      priority: { input: "0.00000054", output: "0.0000045", input_cache_read: "0.000000054" },
+      // Gemini flex leaves cache reads at the standard rate.
+      flex: { input: "0.00000015", output: "0.00000125" },
+    },
+  };
+  const set = serviceTierCost({ pricing }) as Record<string, (current: unknown) => unknown>;
+
+  expect(set["capabilities.service_tier"]!(undefined)).toEqual(["flex", "priority"]);
+  expect(set["cost.multipliers"]!(undefined)).toEqual([
+    { when: { service_tier: { equals: "priority" } }, factor: { text: 1.8 } },
+    { when: { service_tier: { equals: "flex" } }, factor: { text: { input: { price: 0.5 }, output: { price: 0.5 } } } },
+  ]);
+
+  // Authored audio factors, other tiers and other multipliers stay.
+  const region = { when: { region: { equals: "eu" } }, factor: 1.1 };
+  expect(set["capabilities.service_tier"]!(["standby"])).toEqual(["flex", "priority", "standby"]);
+  expect(set["cost.multipliers"]!([
+    { when: { service_tier: { equals: "priority" } }, factor: { text: 2, audio: 1.8 } },
+    region,
+  ])).toEqual([
+    { when: { service_tier: { equals: "priority" } }, factor: { text: 1.8, audio: 1.8 } },
+    region,
+    { when: { service_tier: { equals: "flex" } }, factor: { text: { input: { price: 0.5 }, output: { price: 0.5 } } } },
+  ]);
+
+  // Unknown tiers and unreadable shapes are skipped.
+  expect(serviceTierCost({ pricing: { input: "0.000001", output: "0.000002", service_tiers: { turbo: { input: "0.000002", output: "0.000004" } } } })).toEqual({});
+  expect(serviceTierCost({ pricing: { input: "0.000001", output: "0.000002", service_tiers: "flex" } })).toEqual({});
+});
+
+test("Vercel output overrides replace a max_tokens that only repeats the context window", () => {
+  const [inkling, step] = vercel.parseModels({
+    data: [
+      { id: "thinkingmachines/inkling-2-mini", name: "Inkling 2 Mini", created: 1_795_000_000, type: "language", context_window: 1_048_576, max_tokens: 1_000_000, pricing: { input: "0.000000075", output: "0.0000003" } },
+      { id: "stepfun/step-5-preview", name: "Step 5 Preview", created: 1_795_000_000, type: "language", context_window: 1_000_000, max_tokens: 1_000_000, pricing: { input: "0.000001", output: "0.000002" } },
+    ],
+  });
+  const [neon, grok] = vercel.parseModels({
+    data: [
+      { id: "google/gemini-4-neon", name: "Gemini 4 Neon", created: 1_795_000_000, type: "language", context_window: 1_000_000, max_tokens: 1_000_000, pricing: { input: "0.000002", output: "0.00001" } },
+      { id: "spacexai/grok-4.3", name: "Grok 4.3", created: 1_795_000_000, type: "language", context_window: 1_000_000, max_tokens: 1_000_000, pricing: { input: "0.000001", output: "0.000002" } },
+    ],
+  });
+  expect(buildVercelModel(neon!, { base_model: "google/gemini-4-neon" } as never).limit?.output).toBeUndefined();
+  expect(buildVercelModel(grok!, { base_model: "xai/grok-4.3" } as never).limit?.output).toBeUndefined();
+  // 65,536 matches both lab files, so the factored file leaves output out and inherits it.
+  for (const model of [inkling!, step!]) {
+    const built = buildVercelModel(model, undefined);
+    expect(built).toMatchObject({ base_model: model.id });
+    expect(built.limit?.output).toBeUndefined();
+  }
+});
+
+test("Vercel uses the lab output cap when max_tokens only repeats the context window", () => {
+  const row = (max_tokens: number, context_window: number) => ({ max_tokens, context_window });
+  // max_tokens = context and the lab caps lower: the lab's cap.
+  expect(contextOutput(row(1_000_000, 1_000_000), 65_536, 1_000_000)).toBe(65_536);
+  // Capped at the served context.
+  expect(contextOutput(row(128_000, 128_000), 100_000, 64_000)).toBe(64_000);
+  // A real cap below the context, no lab cap, or a lab cap at or above it: keep the catalog's.
+  expect(contextOutput(row(65_536, 1_000_000), 32_768, 1_000_000)).toBeUndefined();
+  expect(contextOutput(row(1_000_000, 1_000_000), undefined, 1_000_000)).toBeUndefined();
+  expect(contextOutput(row(262_144, 262_144), 262_144, 262_144)).toBeUndefined();
+});
+
+test("Vercel keeps web search unscaled by making plain tier factors text-only", () => {
+  const priority = { when: { service_tier: { equals: "priority" } }, factor: 2 };
+  const region = { when: { region: { equals: "eu" } }, factor: 1.1 };
+  const multipliers = (pricing: object) =>
+    (tierMultipliers({ pricing }) as Record<string, (current: unknown) => unknown>)["cost.multipliers"];
+
+  // gpt-4.1-nano: web search price, no catalog tiers, an authored priority factor.
+  expect(multipliers({ input: "0.0000001", output: "0.0000004", web_search: "14" })!([priority, region]))
+    .toEqual([{ ...priority, factor: { text: 2 } }, region]);
+  expect(multipliers({ input: "0.0000001", output: "0.0000004", web_search: "14" })!(undefined)).toBeUndefined();
+  // No web search price: plain factors are left alone.
+  expect(multipliers({ input: "0.0000001", output: "0.0000004" })).toBeUndefined();
+  // With catalog tiers too, the tier factor is synced on top.
+  expect(multipliers({
+    input: "0.000001",
+    output: "0.000002",
+    web_search: "10",
+    service_tiers: { flex: { input: "0.0000005", output: "0.000001" } },
+  })!([{ when: { service_tier: { equals: "flex" } }, factor: 0.4 }])).toEqual([
+    { when: { service_tier: { equals: "flex" } }, factor: { text: 0.5 } },
+  ]);
+});
+
+test("Vercel peak pricing becomes a utc_hours multiplier, split at midnight", () => {
+  const pricing = {
+    input: "0.000000125",
+    output: "0.0000005",
+    input_cache_read: "0.000000015",
+    peak_pricing: { multiplier: 2, windows: [{ start_minute_utc: 540, end_minute_utc: 90 }] },
+  };
+  const peak = { when: { any: [{ utc_hours: { gte: "09:00" } }, { utc_hours: { lt: "01:30" } }] }, factor: { text: 2 } };
+  const batch = { when: { batch: { equals: true } }, factor: { text: 0.5 } };
+  const stale = { when: { all: [{ utc_hours: { gte: "08:00" } }, { utc_hours: { lt: "20:00" } }] }, factor: { text: 1.5 } };
+
+  // Particle-1: 09:00 to 01:30 UTC crosses midnight.
+  const particle = peakPricing({ id: "particle/particle-1", pricing });
+  expect(particle.notices).toEqual([]);
+  expect(particle.set(undefined)).toEqual([peak]);
+  expect(particle.set([batch, stale])).toEqual([batch, peak]);
+  // Per-image prices aren't scaled, which the notice says.
+  expect(peakPricing({ id: "x", pricing }, true).notices).toEqual(["x: peak multiplier scales text prices only, not image prices"]);
+
+  // A window inside one day is an `all`; several windows are an `any`.
+  expect(peakPricing({
+    id: "x",
+    pricing: { ...pricing, peak_pricing: { multiplier: 1.5, windows: [{ start_minute_utc: 0, end_minute_utc: 60 }, { start_minute_utc: 600, end_minute_utc: 720 }] } },
+  }).set(undefined)).toEqual([{
+    when: { any: [{ utc_hours: { lt: "01:00" } }, { all: [{ utc_hours: { gte: "10:00" } }, { utc_hours: { lt: "12:00" } }] }] },
+    factor: { text: 1.5 },
+  }]);
+
+  // No surcharge (no peak_pricing, multiplier 1 or no windows): the synced rule goes and other multipliers stay.
+  for (const peak_pricing of [undefined, { ...pricing.peak_pricing, multiplier: 1 }, { multiplier: 2, windows: [] }]) {
+    const none = peakPricing({ id: "x", pricing: { ...pricing, peak_pricing } });
+    expect(none.notices).toEqual([]);
+    expect(none.set([peak, batch])).toEqual([batch]);
+    expect(none.set([peak])).toBeUndefined();
+    expect(none.set(undefined)).toBeUndefined();
+  }
+
+  // Shapes CostV2 can't express keep the file's multipliers and give a notice.
+  for (const [peak_pricing, reason] of [
+    [{ multiplier: 2, windows: [{ start_minute_utc: 0, end_minute_utc: 1440 }] }, "a window is empty or covers the whole day"],
+    [{ multiplier: 2, windows: [{ start_minute_utc: 540, end_minute_utc: 540 }] }, "a window is empty or covers the whole day"],
+    [{ multiplier: 2, windows: [{ start_minute_utc: 540, end_minute_utc: 90, days: ["sat"] }] }, "unknown shape"],
+  ] as const) {
+    const result = peakPricing({ id: "x", pricing: { ...pricing, peak_pricing } });
+    expect(result.notices).toEqual([`x: peak pricing not synced, ${reason}: ${JSON.stringify(peak_pricing)}`]);
+    expect(result.set([stale])).toEqual([stale]);
+  }
+
+  // The batch multiplier applies on top, so a `-batch` variant must peak alike.
+  const variant = (peak_pricing: unknown) => ({ id: "x-batch", name: "X", created: 0, type: "language", pricing: { input: "0.0000000625", output: "0.00000025", peak_pricing } });
+  expect(peakPricing({ id: "x", pricing, batch_variant: variant(pricing.peak_pricing) } as never).set([batch])).toEqual([batch, peak]);
+  const flat = peakPricing({ id: "x", pricing, batch_variant: variant(undefined) } as never);
+  expect(flat.notices).toEqual([`x: peak pricing not synced, x-batch lists different peak pricing: ${JSON.stringify(pricing.peak_pricing)}`]);
+  expect(flat.set([batch, stale])).toEqual([batch, stale]);
+});
+
+test("Vercel media models with peak pricing keep their base prices and are reported", () => {
+  const [model] = vercel.parseModels({
+    data: [{ id: "x/img", name: "Img", created: 0, type: "image", pricing: { image: "0.04", peak_pricing: { multiplier: 2, windows: [{ start_minute_utc: 540, end_minute_utc: 90 }] } } }],
+  });
+  expect(vercelMediaCost(model!, "image")).toEqual({ cost: { image: { output: { unit: "image", price: 0.04 } } } });
+  expect(vercel.sourceNotices!([model!])).toContain("x/img: peak prices of image models aren't synced");
+});
+
 test("OpenRouter media models resolve to their lab files", () => {
   // OpenRouter lists Voyage AI models under mongodb/ ("VoyageAI by MongoDB: voyage-4").
   expect(resolveMediaBaseModel("mongodb/voyage-4")).toBe("voyageai/voyage-4");
@@ -8843,4 +9909,44 @@ test("OpenRouter media models resolve to their lab files", () => {
   expect(resolveMediaBaseModel("cohere/embed-5-pro")).toBe("cohere/embed-v5.0-pro");
   expect(resolveMediaBaseModel("cohere/rerank-5-fast")).toBe("cohere/rerank-v5.0-fast");
   expect(resolveMediaBaseModel("cohere/rerank-5-pro")).toBe("cohere/rerank-v5.0-pro");
+  expect(resolveMediaBaseModel("cohere/embed-v4")).toBe("cohere/embed-v4.0");
+  // Lab files named after the lab's API ID match the OpenRouter slug without punctuation.
+  expect(resolveMediaBaseModel("black-forest-labs/flux-3-1-image")).toBe("black-forest-labs/flux-3.1-image");
+  expect(resolveMediaBaseModel("recraft/recraft-v2")).toBe("recraft/recraft-v2");
+  expect(resolveMediaBaseModel("microsoft/mai-transcribe-2.5")).toBe("microsoft/mai-transcribe-2.5");
+});
+
+test("Tinfoil's auto effort is left out of the published levels", () => {
+  const [model] = tinfoil.parseModels({
+    object: "list",
+    data: [tinfoilModel({ id: "inkling-2-small", supported_efforts: ["none", "low", "auto", "high"] as never })],
+  });
+  expect(model?.supported_efforts).toEqual(["none", "low", "high"]);
+  const built = buildTinfoilModel(model!, { ...existingTinfoilGLM, reasoning: true });
+  expect(built.reasoning_options).toContainEqual({ type: "effort", values: ["none", "low", "high"] });
+});
+
+test("Hugging Face caps a new file's output at a served context below the lab's output", () => {
+  const doc = buildHuggingFaceModel(huggingFaceModel({
+    id: "meta-llama/Llama-3.2-3B-Instruct",
+    providers: [{ provider: "only", status: "live", context_length: 80_000, pricing: { input: 0.02, output: 0.02 }, throughput: 50 }],
+  }), "meta/llama-3.2-3b-instruct");
+  expect(doc.limit).toEqual({ context: 80_000, output: 80_000 });
+});
+
+test("Vercel writes pixel and duration bands as range conditions", () => {
+  const image = vercelMediaCost(vercelMedia({ id: "bytedance/seedream-5.5", type: "image", pricing: { image: "0.035", image_dimension_quality_pricing: [
+    { max_pixels: 2_601_123, cost: "0.02" },
+    { min_pixels: 2_601_124, max_pixels: 4_624_220, cost: "0.035" },
+  ] } }), "image");
+  expect(image.cost?.image?.output).toEqual({
+    unit: "image", price: 0.035, overrides: [{ when: { megapixels: { lte: 2.601123 } }, price: 0.02 }],
+  });
+  const video = vercelMediaCost(vercelMedia({ id: "heygen/heygen-video-1", type: "video", pricing: { video_duration_pricing: [
+    { resolution: "480p", cost_per_second: "0.01" },
+    { resolution: "480p", duration_over_seconds: 15, cost_per_second: "0.045" },
+  ] } }), "video");
+  expect(video.cost?.video?.output?.overrides).toEqual([
+    { when: { resolution: { equals: "480p" }, duration: { gt: 15 } }, price: 0.045 },
+  ]);
 });

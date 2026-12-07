@@ -1,0 +1,14 @@
+# Price: USD 0.106 per million tokens, "Embedding model library" / "Third-party embedding models" on
+#   https://www.ibm.com/products/watsonx-ai/pricing (accessed 2026-12-05).
+# Model ibm/granite-embedding-278m-multilingual is live with function "embedding" and no deprecation in
+#   https://us-south.ml.cloud.ibm.com/ml/v1/foundation_model_specs?version=2025-01-01 (accessed 2026-12-05).
+# API: watsonx-ai-provider's watsonx.embeddingModel(...) (embeddings route), README:
+#   https://github.com/IBM/watsonx-ai-provider/blob/main/package/README.md
+schema = 2
+v2_only = true
+base_model = "ibm/granite-embedding-278m-multilingual"
+
+[api.embeddings]
+
+[cost.text.input]
+price = 0.106

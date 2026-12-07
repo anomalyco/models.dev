@@ -4,9 +4,7 @@ base_model = "moonshotai/kimi-k3.1-pro"
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"] }
 structured_output = true
-
-[limit]
-output = 1_048_576
+system_updates = true
 
 [cost.text.input]
 price = 2

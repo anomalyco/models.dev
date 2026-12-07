@@ -133,7 +133,7 @@ test("leaves shipped v2 files byte-identical on a current catalog", async () => 
       async fetchModels() {
         return {
           data: [
-            model(),
+            model({ context_length: 131_072, max_completion_tokens: 131_072 }),
             model({
               id: "MiniMax-M3.1-Flash",
               pricing: { prompt: "0.00000030", completion: "0.00000120", input_cache_read: "0.00000003" },

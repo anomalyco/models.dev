@@ -1,0 +1,31 @@
+# Source: https://docs.morphllm.com/llms.txt and https://www.morphllm.com/api/models/json?prices=list (direct API list rates:
+# $1.00 in, $0.03 cached, $3.00 out; 1,048,576 context, 131,072 max output; accessed 2026-12-01).
+# Live probes (api.morphllm.com, 2026-12-01): chat, json_schema and /v1/messages return 200; reasoning arrives in
+# reasoning_content (Chat Completions) and thinking blocks (Messages). tool_choice auto, none, required and a named
+# function each behaved as expected on Chat Completions, and tool_choice any returned a tool_use block on Messages.
+# Off: reasoning_effort = none returned 0 reasoning tokens. Reasoning is on when the field is omitted.
+# Effort: reasoning_effort = none|low|medium|high|xhigh|max, Ergo's native low through max (Bedrock model card) plus none (off).
+#   minimal is accepted but is not a native level, so it is left out; an unknown value returns 400.
+# Temperature: unlike Bedrock, Morph applies it. At temperature 0 three runs gave the same sentence; at 1.8 all three differed.
+# Not carried over: the docs scope standby service_tier to GLM-5.3, GLM-5.2, GLM-5.3-Flash, DeepSeek V4 Flash and Kimi K3.1.
+schema = 2
+base_model = "amazon/ergo-1.0"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+temperature = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 3

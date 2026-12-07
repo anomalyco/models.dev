@@ -1,0 +1,13 @@
+schema = 2
+base_model = "perplexity/sonar-reasoning-pro"
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high"] }
+structured_output = true
+
+[cost.text.input]
+price = 0.25
+cache = { read = 0.0625 }
+
+[cost.text.output]
+price = 2.5

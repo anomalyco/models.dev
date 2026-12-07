@@ -1,0 +1,16 @@
+# The host serves a 131,072-token context (context_length in both endpoints).
+# Prices: https://api.orcarouter.ai/api/pricing and https://api.orcarouter.ai/api/v1/models (accessed 2026-11-30).
+schema = 2
+base_model = "alibaba/qwen3-vl-8b-instruct"
+
+[capabilities]
+structured_output = true
+
+[limit]
+context = 131_072
+
+[cost.text.input]
+price = 0.18
+
+[cost.text.output]
+price = 0.7

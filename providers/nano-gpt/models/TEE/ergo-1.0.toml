@@ -1,0 +1,17 @@
+schema = 2
+base_model = "amazon/ergo-1.0"
+name = "Amazon Ergo 1.0 TEE"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+input = 1_048_576
+
+[cost.text.input]
+price = 0.85
+cache = { read = 0.085 }
+
+[cost.text.output]
+price = 2.65

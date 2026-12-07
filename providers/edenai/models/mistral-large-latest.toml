@@ -1,0 +1,19 @@
+schema = 2
+base_model = "mistral/mistral-large-latest"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+structured_output = true
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 0.7
+cache = { read = 0.07 }
+
+[cost.text.output]
+price = 2.1

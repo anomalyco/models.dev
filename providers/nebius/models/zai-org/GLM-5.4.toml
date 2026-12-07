@@ -1,0 +1,38 @@
+# Sources (accessed 2026-12-02):
+# - https://tokenfactory.nebius.com/api/public/models_info (zai-org/GLM-5.4: type text2text, use cases text, code,
+#   function_calling, reasoning, json_mode, responses_api; max_model_len 1,048,576 with no separate output cap;
+#   input 1.4, cached input 0.26, output 4.4 USD per million tokens)
+# - https://docs.z.ai/guides/llm/glm-5.4 (thinking is always on; reasoning_effort = low|high|max, default max)
+# Modalities: the catalog lists this model as text2text with no image, video or document use case, so input is text.
+# Limits: context is max_model_len. The catalog has no output-cap field, and the chat API docs say only that prompt +
+#   max_tokens can't exceed the context (default max_tokens 8192)
+#   (https://docs.tokenfactory.nebius.com/api-reference/inference/create-chat-completion). That is the context repeated,
+#   not a documented output cap above the lab's, so output is inherited from the lab (131,072), unlike this host's GLM-5.3.
+# Responses: POST https://api.tokenfactory.nebius.com/v1/responses
+#   (https://docs.tokenfactory.nebius.com/api-reference/inference/create-a-response); responses_api is in the use cases.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 1.4
+cache = { read = 0.26 }
+
+[cost.text.output]
+price = 4.4

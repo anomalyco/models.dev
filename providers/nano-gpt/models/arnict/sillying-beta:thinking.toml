@@ -1,0 +1,26 @@
+schema = 2
+name = "Sillying Beta Thinking"
+description = "Arnict retains prompts, thinking traces and outputs for failure analysis and to improve future versions; they are not used for training. You earn $0.09 per million uncached input tokens, $0.0225 per million cached input tokens and $0.45 per million output tokens, credited to your balance immediately after each completed reply; using it costs nothing. Choose this model only for content you are willing to share with Arnict. Not available with zero-data-retention settings or Private Mode. Sillying Beta is an early roleplay fine-tune of Inkling-2-Mini (26.4B total / 5.4B active MoE, MXFP8), with a 131,072-token context and up to 16,384 output tokens. Long chats may repeat. A shared $1,000 weekly payout limit applies, starting Monday 00:00 UTC. If the next payout would exceed it, payouts pause until manually resumed; requests while paused are not paid automatically. Using the model remains free."
+open_weights = false
+release_date = "2026-12-04"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = true }
+structured_output = false
+
+[limit]
+context = 131_072
+input = 131_072
+output = 16_384
+
+[cost.text.input]
+price = 0
+cache = { read = 0 }
+
+[cost.text.output]
+price = 0
