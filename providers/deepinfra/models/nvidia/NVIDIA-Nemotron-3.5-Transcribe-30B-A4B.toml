@@ -1,0 +1,31 @@
+# Catalog (accessed 2026-12-07): https://api.deepinfra.com/models/list lists nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B
+#   (type "automatic-speech-recognition", not deprecated, created 2026-10-26), priced cents_per_input_sec 0.00333333
+#   = $0.0000333/second = $0.002 per minute of audio; the model page shows "$0.00200 / minute"
+#   (https://deepinfra.com/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B).
+# API: OpenAI-compatible POST https://api.deepinfra.com/v1/openai/audio/transcriptions with this model ID
+#   (https://docs.deepinfra.com/apis/speech.md, "Nemotron 3.5 Transcribe: instructions and speaker labels";
+#   https://docs.deepinfra.com/api-reference/audio/openai-audio-transcriptions.md). Fields (https://api.deepinfra.com/openapi.json,
+#   /v1/audio/transcriptions): file, model, language, prompt, response_format (json, verbose_json, diarized_json, text, srt, vtt),
+#   temperature, timestamp_granularities[], service_tier, instruction, diarize. No top_p and no thinking field, so neither
+#   reasoning control nor top_p is offered here (as on Morph's host of the same model).
+# Audio: the model page's inference schema takes "sound file bytes in supported format (mp3, flac)", and the speech docs list
+#   mp3 and wav (https://docs.deepinfra.com/apis/speech.md, "Supported audio formats"); the lab's ogg isn't listed by DeepInfra.
+schema = 2
+v2_only = true
+base_model = "nvidia/nemotron-3.5-transcribe-30b-a4b"
+
+[modalities]
+input = ["text", "audio/mpeg", "audio/wav", "audio/flac"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = false }
+top_p = false
+
+[api.transcriptions]
+base_url = "https://api.deepinfra.com/v1/openai"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/protocols/openai-transcription" }
+
+[cost.audio.input]
+unit = "minute"
+price = 0.002
