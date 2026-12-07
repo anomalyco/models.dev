@@ -8,9 +8,6 @@ base_model = "deepseek/deepseek-v4-flash"
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 
-[limit]
-context = 1_048_576
-
 [cost.text.input]
 price = 0.09256
 

@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { z } from "zod";
@@ -21,6 +21,15 @@ const MODELS_DIR = path.join(import.meta.dirname, "..", "..", "..", "..", "..", 
 
 function baseModelExists(modelID: string): boolean {
   return existsSync(path.join(MODELS_DIR, `${modelID}.toml`));
+}
+
+// The lab model's documented context window. A relay cannot serve more than the model supports,
+// so a larger figure in Atlara's catalogue is capped here rather than republished.
+function labContext(modelID: string): number | undefined {
+  const file = path.join(MODELS_DIR, `${modelID}.toml`);
+  if (!existsSync(file)) return undefined;
+  const context = (Bun.TOML.parse(readFileSync(file, "utf8")) as any)?.limit?.context;
+  return typeof context === "number" ? context : undefined;
 }
 
 const REASONING_EFFORTS = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] as const;
@@ -152,7 +161,9 @@ export const atlaraCloud = {
     const base = context.existing(model.model_id)?.base_model ?? baseModel(model);
     if (base === undefined) return undefined;
     const existing = context.existing(model.model_id);
-    const context_window = model.context_window ?? existing?.limit?.context;
+    const listed = model.context_window ?? existing?.limit?.context;
+    const lab = labContext(base);
+    const context_window = listed !== undefined && lab !== undefined ? Math.min(listed, lab) : listed;
     const limit = context_window === undefined
       ? undefined
       // Atlara states no output limit: the lab model's stays unless a file already overrides it.
