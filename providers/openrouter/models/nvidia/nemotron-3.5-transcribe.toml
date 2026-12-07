@@ -1,26 +1,15 @@
 # Synced from https://openrouter.ai/api/v1/models?output_modalities=transcription
-# Input: wav, mp3, flac, m4a, ogg, webm, aac ("varies by provider"). Priced per second of input
-# audio, or per token when pricing.completion is set.
+# Input formats: inherited from nvidia/nemotron-3.5-transcribe-30b-a4b (the model card's wav, flac, mp3, ogg); OpenRouter lists
+# wav, mp3, flac, m4a, ogg, webm, aac as "varies by provider". Priced per second of input audio, or per token when
+# pricing.completion is set.
 # https://openrouter.ai/docs/guides/overview/multimodal/stt
+# base_model: OpenRouter's catalog lists this route as hugging_face_id nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B (https://openrouter.ai/api/v1/models?output_modalities=transcription, 2026-12-07).
 schema = 2
 v2_only = true
-type = "transcription"
-name = "Nemotron 3.5 Transcribe"
-description = "Speech-to-text model"
-open_weights = true
-release_date = "2026-10-29"
-
-[modalities]
-input = ["audio/wav", "audio/mpeg", "audio/flac", "audio/mp4", "audio/ogg", "audio/webm", "audio/aac"]
-output = ["text"]
+base_model = "nvidia/nemotron-3.5-transcribe-30b-a4b"
 
 [capabilities]
-tools = { supported = false }
 reasoning = { supported = false }
-
-[limit]
-context = 0
-output = 0
 
 [api.transcriptions]
 base_url = "https://openrouter.ai/api/v1"
