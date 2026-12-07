@@ -1,7 +1,7 @@
 schema = 2
-name = "Baidu: ERNIE-5.5-Flash-Preview (free)"
+name = "Baidu: ERNIE-5.5-Flash-Preview"
 description = "ERNIE 5.5 Flash Preview is the latest foundation model in the ERNIE family, with comprehensive improvements in coding, agentic capabilities, knowledge work, and deep research. It has 280 billion total..."
-family = "ernie-free"
+family = "ernie"
 open_weights = false
 release_date = "2026-11-10"
 
@@ -20,7 +20,8 @@ context = 1_024_000
 output = 921_600
 
 [cost.text.input]
-price = 0
+price = 0.28
+cache = { read = 0.028 }
 
 [cost.text.output]
-price = 0
+price = 1.13
