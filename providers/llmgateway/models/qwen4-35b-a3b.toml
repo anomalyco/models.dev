@@ -7,11 +7,9 @@ name = "Qwen4 35B A3B"
 reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 
-[limit]
-context = 991_808
-
 [cost.text.input]
-price = 0.06
+price = 0.05
+cache = { read = 0.005 }
 
 [cost.text.output]
-price = 0.36
+price = 0.3
