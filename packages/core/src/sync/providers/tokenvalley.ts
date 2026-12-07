@@ -97,6 +97,8 @@ export const tokenvalley = {
   id: "tokenvalley",
   name: "TokenValley",
   modelsDir: "providers/tokenvalley/models",
+  // Refresh existing entries only. New models need reviewed metadata, and
+  // entries absent from the catalog are retained pending manual availability review.
   skipCreates: true,
   trackMissingModels: false,
   deleteMissing: false,
