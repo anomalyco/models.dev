@@ -60,6 +60,7 @@ export type ModelFamily =
   | "cohere-rerank-fast"
   | "cohere-rerank-pro"
   | "cohere-transcribe"
+  | "cohere-transcribe-nano"
   | "command"
   | "command-a"
   | "command-a-plus"
