@@ -10,7 +10,6 @@ context = 262_144
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "medium", "high"] }
-structured_output = true
 cache = { implicit = true }
 
 [cost.text.input]

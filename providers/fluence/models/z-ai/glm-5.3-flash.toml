@@ -6,7 +6,6 @@ base_model = "zhipuai/glm-5.3-flash"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
-structured_output = true
 
 [cost.text.input]
 price = 0.016

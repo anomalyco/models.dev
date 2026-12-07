@@ -13,7 +13,6 @@ output = 1_000_000
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
-structured_output = true
 cache = { implicit = true }
 
 [cost.text.input]
