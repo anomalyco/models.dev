@@ -3,15 +3,13 @@
 # providers/amazon-bedrock/models/us.amazon.ergo-1.0.toml (cache write is Bedrock's 30-minute rate).
 # Effort: reasoning_effort = low|medium|high|xhigh|max, default medium, per the Bedrock model card's coding-tools page:
 # https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0-coding-tools.html
-# Tools and structured output follow providers/amazon-bedrock/models/us.amazon.ergo-1.0.toml; Zen passes requests through.
+# Tools inherit from the lab file. Structured output is left out: no source covers JSON-schema output on Bedrock Chat Completions yet.
 schema = 2
 base_model = "amazon/ergo-1.0"
 name = "Amazon Ergo 1.0"
 
 [capabilities]
-tools = { supported = true }
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
-structured_output = true
 cache = { implicit = true }
 
 [api.chat-completions]
