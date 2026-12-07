@@ -1,0 +1,26 @@
+# Created by the Hugging Face sync.
+# Price and context: synced from https://router.huggingface.co/v1/models (cheapest live provider's price, largest live context).
+# Capabilities the catalog doesn't state (capabilities.structured_output) come from deepseek-ai/DeepSeek-V3, this host's previous model in the family.
+schema = 2
+base_model = "deepseek/deepseek-v3-0324"
+
+[capabilities]
+cache = { implicit = true }
+structured_output = true
+
+[limit]
+context = 131_072
+output = 131_072
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 1
+cache = { read = 0.02 }
+
+[cost.text.output]
+price = 2.625
