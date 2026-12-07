@@ -1,7 +1,7 @@
 schema = 2
-name = "ERNIE-5.5-Flash-Preview (free)"
+name = "ERNIE-5.5-Flash-Preview"
 description = "Flagship model for demanding analysis, coding, and production agent workflows"
-family = "ernie-free"
+family = "ernie"
 open_weights = true
 release_date = "2026-11-10"
 
@@ -28,7 +28,8 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0
+price = 0.28
+cache = { read = 0.028 }
 
 [cost.text.output]
-price = 0
+price = 1.13
