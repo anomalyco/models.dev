@@ -16,6 +16,7 @@ base_model = "nvidia/nemotron-3.5-transcribe-30b-a4b"
 
 [modalities]
 input = ["text", "audio/mpeg", "audio/wav", "audio/flac"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = false }
