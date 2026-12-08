@@ -2,8 +2,11 @@
 # Checked live through the Chat Completions endpoint on 2026-12-03:
 # - Input: PNG, JPEG, WebP, GIF and BMP images and MP4 and WebM video were read (the single colour of each
 #   named correctly, a different one per file).
-# - Reasoning is always on. reasoning_effort is accepted, but low reasoned more than max on the same prompt
-#   (1,445 and 1,627 reasoning tokens against 953 and 1,075) and none did not turn it off, so no effort levels.
+# - Reasoning is always on, and reasoning_effort has no effect here, so no effort levels. It is accepted with any
+#   value: an invalid one ("bogus-level") returned 200 like the rest, and none did not turn reasoning off.
+#   Rechecked 2026-12-08 on three prompts, three runs per level: mean reasoning tokens for low / high / max were
+#   125 / 138 / 131, 1,046 / 1,010 / 862 and 102 / 108 / 104. On 2026-12-03 low reasoned more than max on a
+#   fourth prompt (1,445 and 1,627 against 953 and 1,075).
 # - Caching is automatic: a repeated 6.7k-token prompt came back with 6,656 cached tokens.
 # - A strict json_schema response_format returned schema-valid JSON, twice of two.
 schema = 2
