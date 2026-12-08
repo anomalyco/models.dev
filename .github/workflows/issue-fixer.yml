@@ -6,10 +6,7 @@ on:
   repository_dispatch:
     types: [missing-model]
 
-permissions:
-  contents: write
-  issues: write
-  pull-requests: write
+permissions: {}
 
 concurrency: issue-fixer-${{ github.event.issue.number || github.event.client_payload.issue_number }}
 
@@ -32,7 +29,6 @@ jobs:
       pull-requests: write
       id-token: write
     env:
-      GH_TOKEN: ${{ github.token }}
       ISSUE_NUMBER: ${{ github.event.issue.number || github.event.client_payload.issue_number }}
 
     steps:
@@ -40,6 +36,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: dev
+          persist-credentials: false
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
@@ -56,6 +53,8 @@ jobs:
           parse-json-secrets: false
 
       - name: Load issue
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           ISSUE_FILE="$RUNNER_TEMP/issue.json"
@@ -107,6 +106,7 @@ jobs:
       - name: Create pull request
         if: success()
         env:
+          GH_TOKEN: ${{ github.token }}
           BRANCH: issue-${{ github.event.issue.number || github.event.client_payload.issue_number }}
         run: |
           set -euo pipefail
@@ -125,7 +125,7 @@ jobs:
           git add -A
           TITLE="fix: ${ISSUE_TITLE:0:200}"
           git commit -m "$TITLE"
-          git push origin "$BRANCH"
+          git push "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" "$BRANCH"
 
           PR_BODY="$RUNNER_TEMP/issue-fixer-pr-body.md"
           {
