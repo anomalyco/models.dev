@@ -718,6 +718,7 @@ export const ModelFamilyValues = [
   "granite-embedding",
   "granite-micro",
   "granite-small",
+  "harness-adapter",
   "heygen-avatar",
   "heygen-video",
   "heygen-voice",
