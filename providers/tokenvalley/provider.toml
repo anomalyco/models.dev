@@ -1,0 +1,9 @@
+# Multi-model relay with OpenAI-compatible and Anthropic-compatible endpoints.
+# API and setup: https://docs.tokenvalley.ai/01-Getting-Started-and-API-Reference.html
+# Public model catalog and pricing: https://tokenvalley.ai/api/model_directory
+name = "TokenValley"
+env = ["TOKENVALLEY_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://tokenvalley.ai/v1"
+doc = "https://docs.tokenvalley.ai/01-Getting-Started-and-API-Reference.html"

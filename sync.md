@@ -32,6 +32,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync morph` syncs only Morph.
 - `bun models:sync nearai` syncs only NEAR AI Cloud.
 - `bun models:sync obscurify` syncs only Obscurify.ai.
+- `bun models:sync tokenvalley` refreshes existing TokenValley model prices from its public catalog.
 - `bun models:sync aggregators --dry-run` prints changes without writing model files.
 - `bun models:sync aggregators --new-only` creates new model files but skips updates and removals.
 - `bun models:sync <provider> --open-issues` opens GitHub issues for missing models (on by default only when `GITHUB_ACTIONS=true`).
@@ -613,3 +614,12 @@ Some provider scripts in `packages/core/script/generate-*.ts` are not wired into
 - Update-only for priced text models that already have a file: prices, the `input_cache_read` rate, `context_window` and `max_completion_tokens` come from the list. Reasoning efforts, service tiers, the Responses API and web search fees stay hand-authored, and new remote IDs open missing-model issues.
 - The list gives every model a cache rate at half its input price, even models Groq's [prompt caching page](https://console.groq.com/docs/prompt-caching) doesn't support, so the sync only updates a cache price the file already has.
 - Speech, transcription and unpriced models are left alone, and nothing is deleted when a model drops out of the list; mark it `status = "deprecated"` by hand.
+
+
+## TokenValley Notes
+
+- Public source: `https://tokenvalley.ai/api/model_directory`; no API key or workflow secret is required. Run `bun models:sync tokenvalley --dry-run` to inspect changes.
+- Prices use the lowest publicly selectable group shared by the model and its listed channels, as the website does. The selected group and multiplier are recorded in a managed pricing header. Other API-key groups and fallback routes may charge differently.
+- The parser recognizes complete billing expressions, never executes them, and rejects unknown syntax or billing variables. Supported rules include legacy token ratios, linear token/cache rates (including 5-minute/1-hour writes), weekday Asia/Shanghai surcharges converted to UTC, and resolution-dependent video input/output prices per second. Time multipliers apply to text prices only. The video's marginal image fee after five free reference images remains documented in the header because the catalog cost schema cannot express that allowance accurately.
+- Sync updates existing v2 files directly. It owns `cost.text`, `cost.video`, and multipliers containing UTC day/hour conditions, while retaining other charges, non-time multipliers and all authored model facts, API mappings, reasoning controls, cache capabilities and limits. The managed pricing block is refreshed without timestamp-only churn; other leading comments are preserved.
+- Empty, duplicate, unsafe-ID or malformed inventories fail before writes. An unsupported expression leaves that model's existing file untouched and produces a notice. New models require authored lab/API metadata; unlisted models are retained for lifecycle review. Both are reported without automatically opening issues or deleting files.
