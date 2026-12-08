@@ -18,8 +18,11 @@
 # by 1,000,000. Unit: https://openany.si/guides/qwen-overseas-api-pricing-openany/
 # Bands: <=256K prompt/completion 224138/1344828; >256K to 1M 896552/5379310.
 # The page renders the base input as $0.224/1M. Partner and actual* fields are
-# not customer rates. Cache amounts are present but cache mode, syntax, TTL and
-# minimum are not, so no cache price is written. A same-day MCP get_api read
+# not customer rates. Cache: the selected-pricing table on the host page bills
+# cache read ($0.032 up to 256K, $0.072 above, rounded as displayed) and cache
+# write, so the host caches. Mode, syntax, TTL and minimum are not documented,
+# so it is declared as implicit per AGENTS.md and no cache price is written
+# (the page only shows rounded amounts). A same-day MCP get_api read
 # still quotes 0.232/1.393 and 0.929/5.571 USD per 1M without this routeId;
 # it is not blended in. These are catalog quotes, not a measured bill.
 # Input is narrowed to text and image_url. The schema requires a full modalities
@@ -34,6 +37,7 @@ output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, toggle = true, budget = {} }
+cache = { implicit = true }
 
 [limit]
 output = 64_000
