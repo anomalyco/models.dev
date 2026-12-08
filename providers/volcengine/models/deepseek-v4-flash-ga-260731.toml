@@ -1,3 +1,5 @@
+# Exact limits: public Ark Docs MCP ark_get_model (https://ark.volcengine.com/region:cn-beijing/docs/tutorials-mcp.md, server https://mcp.ark-doc-resources.cn/mcp/), accessed 2026-12-08:
+# deepseek-v4-flash-ga-260731 specifications.token_limits = context_window 1048576, max_input_token_length 1048576, max_output_token_length 393216.
 # Model ID verified against POST /api/v3/chat/completions (2026-08-27): `deepseek-v4-flash-ga-260731`
 # CNY→USD rate: 6.737012, 2026-08-26, source: https://open.er-api.com/v6/latest/USD
 # CNY list price source: https://www.volcengine.com/docs/82379/1544106
@@ -15,6 +17,11 @@ base_model = "deepseek/deepseek-v4-flash-0731"
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 cache = { implicit = true }
 structured_output = true
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+output = 393_216
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
