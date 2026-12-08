@@ -1,0 +1,8 @@
+# AssetFeed Models API: GET /models, POST /chat/completions (OCR), /embeddings and /rerank under this base URL.
+# Docs: https://assetfeed.com/models
+name = "AssetFeed"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.assetfeed.com/api/v1/models"
+doc = "https://assetfeed.com/models"
+env = ["ASSETFEED_API_KEY"]
