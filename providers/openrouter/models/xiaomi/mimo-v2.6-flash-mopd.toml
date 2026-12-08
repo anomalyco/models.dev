@@ -7,7 +7,7 @@ description = "MiMo flash model for fast multimodal assistance and agent workflo
 
 [capabilities]
 reasoning = { supported = true, toggle = true }
-structured_output = true
+structured_output = false
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 
 [limit]
