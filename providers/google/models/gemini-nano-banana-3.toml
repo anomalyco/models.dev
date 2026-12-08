@@ -1,0 +1,46 @@
+# Sources:
+# - https://ai.google.dev/gemini-api/docs/models/gemini-nano-banana-3 (context caching not supported, Batch API supported, Flex/Priority not supported,
+#   Grounding with Google Search supported)
+# - https://ai.google.dev/gemini-api/docs/pricing#gemini-nano-banana-3 (accessed 2026-12-08), Standard tab, paid tier per 1M tokens:
+#   "Input price: $1.50 (text/image/video)"; "Output price: $7.50 (text and thinking), $30.00 (images)";
+#   "Grounding with Google Web and Image Search: 5,000 free search requests per month (shared across all Gemini 3 and newer models),
+#   then $14 per 1,000 requests". Batch tab: "$0.75 (text/image/video)"; "$3.75 (text and thinking), $15.00 (images)".
+#   Layered SVG output is billed at the same text and image output rates.
+# - https://ai.google.dev/gemini-api/docs/image-generation (thinking minimal|medium|high, default medium)
+# - https://ai.google.dev/gemini-api/docs/changelog#12-08-2026 (Interactions API and generateContent). OpenCode's google/interactions reads text output only.
+schema = 2
+v2_only = true
+base_model = "google/gemini-nano-banana-3"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["minimal", "medium", "high"] }
+structured_output = false
+temperature = true
+top_p = true
+top_k = true
+cache = false
+batch = true
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/google/images" }
+
+[api.generate-content]
+
+[api.interactions]
+sdk = { opencodeai = "none" }
+
+[cost.text.input]
+price = 1.5
+
+[cost.text.output]
+price = 7.5
+
+[cost.image.output]
+price = 30
+
+[cost.web_search]
+price = 14
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5, image = 0.5 }
