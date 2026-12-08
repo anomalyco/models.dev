@@ -9,6 +9,8 @@
 #   changing reasoning_effort between turns keeps the cached prefix [cached/prompt tokens, control -> test: 18304/18424 -> 18304/18424 (reasoning tokens 0 -> 67); 18304/18424 -> 18304/18424 (reasoning tokens 0 -> 70)]
 #   adding a tool between turns drops the cached prefix [cached/prompt tokens, control -> test: 18560/18677 -> 0/18741; 18944/18997 -> 0/19061]
 # effort_updates: left out. Changing reasoning_effort on the next request keeps the cache here, but there's no in-history effort message, so it doesn't count.
+# Mid-conversation on Responses (live probe, POST /v1/responses, 2026-12-08): a system or developer input message after turn 1
+#   is kept in place (cached prefix survives, French instruction followed) [cached/input tokens, control 18560/18575 -> system 0/18589, developer 18560/18589; repeat run ctrl:18560/18573 system:0/18587 ctrl:18560/18573 system:16384/18587 developer:18432/18587 system:18560/18587]
 schema = 2
 base_model = "nvidia/nemotron-3-ultra-550b-a55b"
 name = "Nemotron 3 Ultra"
