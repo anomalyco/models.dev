@@ -659,9 +659,10 @@ const MEDIA_HEADERS: Record<MediaType, string> = {
   ].join("\n"),  video: [
     "# Synced from https://openrouter.ai/api/v1/models?output_modalities=video. Prices are the pricing_skus of",
     "# https://openrouter.ai/api/v1/videos/models: per second of output (cents_per_* / 100, duration_seconds_* in USD)",
-    "# or per video token (video_tokens_*). SKU qualifiers are overrides on the plain or first SKU: resolution,",
-    "# generate_audio (true by default for models with audio), mode (text-to-video, image-to-video, reference-to-video)",
-    "# and input_video. No [cost] when a SKU has no CostV2 form (minimum charge per generation, per megapixel-second).",
+    "# or per video token (video_tokens_*). Input-video seconds (input_video_seconds_* in USD) map to cost.video.input.",
+    "# SKU qualifiers are overrides on the plain or first SKU: resolution, generate_audio (true by default for models",
+    "# with audio), mode (text-to-video, image-to-video, reference-to-video), and input_video. No [cost] when a SKU",
+    "# has no CostV2 form (minimum charge per generation, per megapixel-second).",
     "# https://openrouter.ai/docs/guides/overview/multimodal/video-generation",
   ].join("\n"),
 };
@@ -858,7 +859,7 @@ export function imageCost(model: OpenRouterModel) {
   return groups.size === 0 ? cost : undefined;
 }
 
-type VideoSku = { target: "output" | "image"; unit: "second" | "token" | "image"; price: number; when: Record<string, string | boolean> };
+type VideoSku = { target: "output" | "input" | "image"; unit: "second" | "token" | "image"; price: number; when: Record<string, string | boolean> };
 
 const VIDEO_RESOLUTION = "(360p|480p|720p|768p|1080p|2k|4k)";
 const VIDEO_MODES: Record<string, string> = {
@@ -911,6 +912,15 @@ export function parseVideoSku(name: string, value: string): VideoSku | undefined
       }),
     };
   }
+  match = new RegExp(`^input_video_seconds(?:_${VIDEO_RESOLUTION})?$`).exec(name);
+  if (match !== null) {
+    return {
+      target: "input",
+      unit: "second",
+      price: roundPrice(amount),
+      when: videoWhen({ resolution: videoResolution(match[1]) }),
+    };
+  }
   match = new RegExp(`^video_tokens(?:_${VIDEO_RESOLUTION})?(?:_(with_video_input|without_audio))?$`).exec(name);
   if (match !== null) {
     return {
@@ -940,29 +950,42 @@ export function videoCost(skus: Record<string, string> | undefined) {
   }
   const images = [...new Set(parsed.filter((sku) => sku.target === "image").map((sku) => sku.price))];
   const outputs = parsed.filter((sku) => sku.target === "output");
-  if (images.length > 1 || outputs.length === 0 || new Set(outputs.map((sku) => sku.unit)).size > 1) return undefined;
+  const inputs = parsed.filter((sku) => sku.target === "input");
+  if (
+    images.length > 1 ||
+    outputs.length === 0 ||
+    new Set(outputs.map((sku) => sku.unit)).size > 1 ||
+    new Set(inputs.map((sku) => sku.unit)).size > 1
+  ) return undefined;
 
-  const base = outputs.find((sku) => Object.keys(sku.when).length === 0) ?? outputs[0]!;
   const matches = (when: Record<string, unknown>, target: Record<string, unknown>) =>
     Object.entries(when).every(([key, value]) => target[key] === value);
-  const applied: VideoSku[] = [];
-  const rest = outputs
-    .filter((sku) => sku !== base)
-    .sort((a, b) => Object.keys(a.when).length - Object.keys(b.when).length);
-  for (const sku of rest) {
-    const effective = applied.reduce(
-      (current, override) => matches(override.when, sku.when) ? override.price : current,
-      base.price,
-    );
-    if (effective !== sku.price) applied.push(sku);
-  }
-  const overrides = applied.map((sku) => ({
-    when: Object.fromEntries(Object.entries(sku.when).map(([key, value]) => [key, { equals: value }])),
-    price: sku.price,
-  }));
+  const directionCost = (lines: VideoSku[]) => {
+    if (lines.length === 0) return undefined;
+    const base = lines.find((sku) => Object.keys(sku.when).length === 0) ?? lines[0]!;
+    const applied: VideoSku[] = [];
+    const rest = lines
+      .filter((sku) => sku !== base)
+      .sort((a, b) => Object.keys(a.when).length - Object.keys(b.when).length);
+    for (const sku of rest) {
+      const effective = applied.reduce(
+        (current, override) => matches(override.when, sku.when) ? override.price : current,
+        base.price,
+      );
+      if (effective !== sku.price) applied.push(sku);
+    }
+    const overrides = applied.map((sku) => ({
+      when: Object.fromEntries(Object.entries(sku.when).map(([key, value]) => [key, { equals: value }])),
+      price: sku.price,
+    }));
+    return unitPrice(base.unit, base.price, overrides);
+  };
   return {
     ...(images.length === 1 ? { image: { input: unitPrice("image", images[0]!, []) } } : {}),
-    video: { output: unitPrice(base.unit, base.price, overrides) },
+    video: {
+      output: directionCost(outputs)!,
+      ...(inputs.length === 0 ? {} : { input: directionCost(inputs)! }),
+    },
   };
 }
 

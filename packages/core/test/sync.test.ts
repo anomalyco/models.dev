@@ -8403,6 +8403,34 @@ test("prices OpenRouter video models per second with resolution overrides", () =
       },
     },
   });
+  // Input-video SKUs are priced separately from output duration.
+  expect(videoCostOf({
+    duration_seconds_480p: "0.05",
+    duration_seconds_720p: "0.1",
+    duration_seconds_1080p: "0.2",
+    input_video_seconds_480p: "0.05",
+    input_video_seconds_720p: "0.1",
+    input_video_seconds_1080p: "0.2",
+  })).toEqual({
+    video: {
+      output: {
+        unit: "second",
+        price: 0.05,
+        overrides: [
+          { when: { resolution: { equals: "720p" } }, price: 0.1 },
+          { when: { resolution: { equals: "1080p" } }, price: 0.2 },
+        ],
+      },
+      input: {
+        unit: "second",
+        price: 0.05,
+        overrides: [
+          { when: { resolution: { equals: "720p" } }, price: 0.1 },
+          { when: { resolution: { equals: "1080p" } }, price: 0.2 },
+        ],
+      },
+    },
+  });
 });
 
 test("prices OpenRouter video models with audio and mode overrides", () => {
