@@ -1,23 +1,16 @@
 # Mid-conversation (Kilo Chat Completions; https://kilo.ai/docs/gateway/api-reference): effort_updates = false and tools.updates = false:
 # system messages take string content only, with no per-turn effort or tool addition/removal mechanism.
 # system_updates unset: Kilo routes each request to Vercel AI Gateway, OpenRouter or a direct upstream and doesn't document where a mid-conversation system message ends up.
-# Modalities: Kilo documents no formats; assumed to relay xAI's Grok 4.20 Multi-Agent. xAI image inputs jpg/jpeg and png: https://docs.x.ai/docs/guides/image-understanding
+# Modalities: Kilo documents no formats; inherited from xai/grok-4.20-multi-agent-0309 (xAI: JPEG, PNG, WebP; https://docs.x.ai/developers/models).
+# base_model: Kilo's catalog (https://api.kilo.ai/api/gateway/models, 2026-12-07) serves it through xAI with the same id and created date as OpenRouter's x-ai/grok-4.20-multi-agent, whose canonical_slug is x-ai/grok-4.20-multi-agent-20260309 (xAI's grok-4.20-multi-agent-0309).
 schema = 2
+base_model = "xai/grok-4.20-multi-agent-0309"
 name = "SpaceXSI: Grok 4.20 Multi-Agent"
 description = "Grok model for agentic tool use, reasoning, coding, and live assistance"
-family = "grok"
-open_weights = false
-release_date = "2026-03-31"
-
-[modalities]
-input = ["text", "image/jpeg", "image/png", "application/pdf"]
-output = ["text"]
 
 [capabilities]
-tools = { supported = false }
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 structured_output = true
-temperature = true
 
 [limit]
 context = 2_000_000

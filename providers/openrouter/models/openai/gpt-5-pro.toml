@@ -5,6 +5,7 @@
 # tools.freeform on [api.responses] only: /api/v1/responses accepted text, lark and regex custom tools and enforced the grammars (regex ZZ[0-9]{3} and the equivalent lark grammar both returned ZZ plus three digits, live 2026-10-28 on this model). /api/v1/chat/completions rejects custom tools (400 "Missing required parameter: 'tools[0].name'", live 2026-10-28).
 schema = 2
 base_model = "openai/gpt-5-pro"
+status = "deprecated"
 
 [modalities]
 input = ["image/jpeg", "image/png", "image/gif", "image/webp", "text", "application/pdf"]
@@ -15,6 +16,7 @@ tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["high"] }
 structured_output = true
 system_updates = true
+batch = true
 
 [limit]
 output = 128_000
@@ -36,3 +38,7 @@ price = 120
 
 [cost.web_search]
 price = 10
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

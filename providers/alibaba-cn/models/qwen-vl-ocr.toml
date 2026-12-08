@@ -4,6 +4,7 @@
 # Input MIME types: https://www.alibabacloud.com/help/en/model-studio/vision (images, video) and https://www.alibabacloud.com/help/en/model-studio/qwen-omni (audio).
 # Image input formats (BMP, JPEG, PNG, TIFF, WEBP, HEIC with their MIME types): https://www.alibabacloud.com/help/en/model-studio/qwen-vl-ocr (Image limits, Supported image formats).
 # max_tokens_field: Model Studio's Chat API lists this model outside max_completion_tokens support (https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions, accessed 2026-10-24)
+# Batch: Bailian batch inference (Beijing) serves it and bills input and output at 50%: https://help.aliyun.com/zh/model-studio/batch-inference and the Batch File prices on https://www.qianwenai.com/models/qwen-vl-ocr (accessed 2026-11-30).
 schema = 2
 name = "Qwen-VL OCR"
 description = "OCR model for extracting structured text from documents and screenshots"
@@ -25,6 +26,7 @@ top_p = true
 top_k = true
 stream_usage = true
 cache = false
+batch = true
 
 [limit]
 context = 34_096
@@ -38,3 +40,7 @@ price = 0.043
 
 [cost.text.output]
 price = 0.072
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

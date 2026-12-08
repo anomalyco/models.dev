@@ -13,6 +13,7 @@ import {
   gatewayApis,
   gatewayTools,
   mediaCost,
+  mediaNotes,
   routeModalities,
   splitLabTools,
 } from "../src/sync/providers/cloudflare-ai-gateway.js";
@@ -50,6 +51,41 @@ test("missing reasoning controls open issues without deleting existing models or
     expect(issues).toHaveBeenCalledTimes(1);
   } finally {
     issues.mockRestore();
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("keeps a hand-set status on text and media models", async () => {
+  const dir = await mkdtemp(path.join(import.meta.dirname, "../../../providers/.status-sync-"));
+  const modelsDir = path.join(dir, "models");
+  await mkdir(modelsDir);
+  await writeFile(path.join(dir, "provider.toml"), 'name = "Test"\nnpm = "ai-gateway-provider"\nenv = []\n');
+  const provider = {
+    ...cloudflareAiGateway, modelsDir,
+    async fetchModels() {
+      return [
+        { catalog: { model_id: "openai/gpt-4.1", task: "Text Generation", provider_details: providerDetails({ input_tokens: 2, output_tokens: 8 }) } },
+        {
+          catalog: {
+            model_id: "xai/grok-imagine-image-quality",
+            task: "Text-to-Image",
+            provider_details: providerDetails({ input_image_count: 0.01, output_image_count: 0.05 }),
+          },
+        },
+      ];
+    },
+  };
+  const files = ["openai/gpt-4.1.toml", "xai/grok-imagine-image-quality.toml"].map((file) => path.join(modelsDir, file));
+  try {
+    expect(await syncProvider(provider)).toMatchObject({ created: 2, updated: 0 });
+    for (const file of files) {
+      const content = await readFile(file, "utf8");
+      expect(content).not.toContain("status =");
+      await writeFile(file, content.replace(/^(base_model = .*)$/m, '$1\nstatus = "deprecated"'));
+    }
+    expect(await syncProvider(provider)).toMatchObject({ created: 0, updated: 0, deleted: 0 });
+    for (const file of files) expect(await readFile(file, "utf8")).toContain('status = "deprecated"');
+  } finally {
     await rm(dir, { recursive: true, force: true });
   }
 });
@@ -265,6 +301,21 @@ test("writes family prefix notes before a model's own note", () => {
   );
   expect(header("meta/muse-spark-open")).toStartWith(lines(curation.prefix_notes["meta/muse-spark-open"]!));
   expect(header("xai/grok-4.20-0309-non-reasoning")).toBe(lines(curation.prefix_notes["xai/"]!));
+});
+
+test("a curated Prices: note replaces the media header's default price sentence", () => {
+  expect(mediaNotes("image", undefined).join(" ")).toContain("passed through with no markup");
+  expect(mediaNotes("image", ["Route note."]).join(" ")).toContain("passed through with no markup");
+  const notes = mediaNotes("image", ["Prices: discounted."]);
+  expect(notes.join(" ")).not.toContain("Prices:");
+  expect(notes[1]).toEndWith("else the lab's outputs.");
+
+  const curation = Bun.TOML.parse(
+    readFileSync(path.join(import.meta.dirname, "../../../providers/cloudflare-ai-gateway/curation.toml"), "utf8"),
+  ) as { models: Record<string, { note?: string[] }> };
+  const note = curation.models["bytedance/seedream-5.5"]!.note!;
+  const file = readFileSync(path.join(import.meta.dirname, "../../../providers/cloudflare-ai-gateway/models/bytedance/seedream-5.5.toml"), "utf8");
+  expect(file).toStartWith([...mediaNotes("image", note), ...note].map((line) => `# ${line}\n`).join(""));
 });
 
 test("ignores advertised reasoning controls for non-reasoning base models", () => {
@@ -1086,11 +1137,74 @@ test("maps video pricing patterns to per-second costs with overrides", () => {
     { when: { all: [{ resolution: { equals: "720p" } }, { generate_audio: { equals: false } }] }, price: 0.2 },
   ]);
   expect(mediaCost({ default: 0.05, "480p": 0.05 }, "video")).toEqual({ cost: { video: { output: { unit: "second", price: 0.05 } } } });
+  // A default sound price is the base when the schema's sound field defaults to on; the silent
+  // default applies only with audio off. Otherwise sound is the override.
+  expect(mediaCost({ default: 0.112, default_audio: 0.168 }, "video")).toEqual({
+    cost: {
+      video: {
+        output: {
+          unit: "second",
+          price: 0.112,
+          overrides: [{ when: { generate_audio: { equals: true } }, price: 0.168 }],
+        },
+      },
+    },
+  });
+  expect(mediaCost(
+    { default: 0.112, default_audio: 0.168 },
+    "video",
+    undefined,
+    { properties: { sound: { default: "on", type: "string", enum: ["on", "off"] } } },
+  )).toEqual({
+    cost: {
+      video: {
+        output: {
+          unit: "second",
+          price: 0.168,
+          overrides: [{ when: { generate_audio: { equals: false } }, price: 0.112 }],
+        },
+      },
+    },
+  });
+  expect(mediaCost({ default_audio: 0.168 }, "video")).toEqual({ unpriced: ["default_audio"] });
   // Without a per-second base, or with keys of unknown unit, there's no cost.
   expect(mediaCost({ hd: 0.17, fhd: 0.29 }, "video")).toEqual({ unpriced: ["hd", "fhd"] });
   expect(mediaCost({ "720p": 0.1 }, "video")).toEqual({ unpriced: ["720p"] });
   expect(mediaCost({ units: 0.12 }, "video")).toEqual({ unpriced: ["units"] });
   expect(mediaCost({ precise: 0.07, creative: 0.1 }, "video")).toEqual({ unpriced: ["precise", "creative"] });
+});
+
+test("matches resolution labels to WIDTHxHEIGHT request sizes by short side", () => {
+  // lightricks/audio-to-video: https://developers.cloudflare.com/ai/models/lightricks/audio-to-video/schema-input.json
+  const schema = {
+    properties: {
+      resolution: {
+        type: "string",
+        enum: ["1280x720", "720x1280", "1920x1080", "1080x1920", "2560x1440", "1440x2560", "3840x2160", "2160x3840"],
+      },
+    },
+  };
+  expect(mediaCost({ default: 0.06, "720p": 0.06, "1080p": 0.1, "2k": 0.18, "4k": 0.34 }, "video", undefined, schema)).toEqual({
+    cost: {
+      video: {
+        output: {
+          unit: "second",
+          price: 0.06,
+          overrides: [
+            { when: { resolution: { in: ["1920x1080", "1080x1920"] } }, price: 0.1 },
+            { when: { resolution: { in: ["2560x1440", "1440x2560"] } }, price: 0.18 },
+            { when: { resolution: { in: ["3840x2160", "2160x3840"] } }, price: 0.34 },
+          ],
+        },
+      },
+    },
+  });
+  // One size with that short side is an equals; no size keeps the label.
+  expect(mediaCost({ default: 0.1, "1080p": 0.2, "8k": 0.5 }, "video", undefined, { properties: { resolution: { enum: ["1920x1080"] } } })
+    .cost?.video?.output?.overrides).toEqual([
+    { when: { resolution: { equals: "1920x1080" } }, price: 0.2 },
+    { when: { resolution: { equals: "8k" } }, price: 0.5 },
+  ]);
 });
 
 test("reads image and video route modalities from the request schema", () => {
@@ -1108,6 +1222,10 @@ test("reads image and video route modalities from the request schema", () => {
   expect(routeModalities("video", {
     properties: { prompt: {}, reference_video: {}, reference_audio: {}, output_format: { enum: ["mp4", "mov"] } },
   }, lab)).toEqual({ input: ["text", "video/mp4", "audio/wav"], output: ["video/mp4", "video/quicktime"] });
+  // lightricks/audio-to-video takes its media as *_uri fields.
+  expect(routeModalities("video", { properties: { prompt: {}, image_uri: {}, audio_uri: {} } }, {
+    modalities: { input: lab.modalities.input, output: ["video/mp4"] },
+  })).toEqual({ input: ["text", "image/jpeg", "image/png", "audio/wav"], output: ["video/mp4"] });
   expect(() => routeModalities("video", { properties: { prompt: {}, video: {} } }, { modalities: { input: ["text"], output: ["video/mp4"] } }))
     .toThrow("the route takes video input but the lab lists no video MIME types");
   // Inputs carried in a content-parts array aren't read; the lab's modalities apply.

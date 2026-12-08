@@ -86,6 +86,8 @@ export const ModelFamilyValues = [
   "glmv-turbo",
   "glm-turbo",
   "glm-image",
+  "glm-ocr",
+  "glm-tts",
   "glm-embedding",
   "glm-z",
 
@@ -196,6 +198,9 @@ export const ModelFamilyValues = [
   "gemma-embedding",
   "gemma-diffusion",
 
+  // Amazon Ergo
+  "ergo",
+
   // AWS Nova
   "nova",
   "nova-pro",
@@ -227,6 +232,7 @@ export const ModelFamilyValues = [
   "minimax-h-image",
   "minimax-image",
   "minimax-speech",
+  "minimax-asr",
   "hailuo",
 
   // Hunyuan
@@ -374,6 +380,9 @@ export const ModelFamilyValues = [
   "sarvam",
   "sarvam-prism",
 
+  // Gnani AI
+  "evon",
+
   // Falcon
   "falcon",
 
@@ -421,6 +430,8 @@ export const ModelFamilyValues = [
   "seed-pro",
   "seed-translation",
   "seed-embedding",
+  "tongyi-embedding-vision",
+  "tongyi-embedding-vision-flash",
 
   // Ray
   "ray",
@@ -575,6 +586,12 @@ export const ModelFamilyValues = [
   "bison",
   "groundhog",
 
+  // OVH
+  "olala-mini",
+
+  // RadixArk
+  "daisyrose",
+
   // Free variants: the base family plus "-free"
   "beam-free",
   "deepseek-flash-free",
@@ -656,6 +673,7 @@ export const ModelFamilyValues = [
   "cohere-rerank-fast",
   "cohere-rerank-pro",
   "cohere-transcribe",
+  "cohere-transcribe-nano",
   "command-a-plus",
   "command-r-plus",
   "csm",
@@ -697,6 +715,7 @@ export const ModelFamilyValues = [
   "flux-video",
   "fugu-max",
   "fugu-ultra",
+  "granite-embedding",
   "granite-micro",
   "granite-small",
   "heygen-avatar",
@@ -725,6 +744,7 @@ export const ModelFamilyValues = [
   "liquid-decision",
   "llama-guard",
   "llama-prompt-guard",
+  "ltx",
   "lunaris",
   "macaron-tall",
   "macaron-venti",
@@ -763,6 +783,7 @@ export const ModelFamilyValues = [
   "mxbai-embed",
   "mythomax",
   "nemotron-asr",
+  "nemotron-bolt",
   "nemotron-cascade",
   "nemotron-embed",
   "nemotron-lightning",
@@ -782,7 +803,10 @@ export const ModelFamilyValues = [
   "nova-premier",
   "olmocr",
   "omnivoice",
+  "orion-plus",
+  "orion-pro",
   "orpheus",
+  "p-image-edit",
   "paddleocr",
   "pangu-flash",
   "pangu-pro",
@@ -798,6 +822,8 @@ export const ModelFamilyValues = [
   "pplx-decider-flash",
   "pplx-embed",
   "pplx-embed-context",
+  "recraft-creative-upscale",
+  "recraft-crisp-upscale",
   "recraft-flash",
   "recraft-pro",
   "relace-apply",
@@ -816,6 +842,8 @@ export const ModelFamilyValues = [
   "skyfall",
   "sonar-reasoning-pro",
   "span",
+  "subq-savant",
+  "subq-snap",
   "text2vec",
   "toast",
   "trinity-large",

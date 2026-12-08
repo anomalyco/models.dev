@@ -5,6 +5,6 @@ opencodeai = "@opencode/ai/providers/openai-compatible"
 # Raw HTTP is OpenAI Chat at POST `/openai/v1/chat/completions`. Sherlock's
 # public request documentation does not document a shared reasoning toggle,
 # effort, or token-budget field.
-# https://docs.sherlock.cloudferro.com/ (accessed 2026-06-25)
+# https://docs.cloudferro.com/en/latest/sherlock/sherlock.html (accessed 2026-06-25; redirected from docs.sherlock.cloudferro.com)
 api = "https://api-sherlock.cloudferro.com/openai/v1/"
-doc = "https://docs.sherlock.cloudferro.com/"
+doc = "https://docs.cloudferro.com/en/latest/sherlock/sherlock.html"

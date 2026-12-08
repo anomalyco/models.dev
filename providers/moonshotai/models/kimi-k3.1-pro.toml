@@ -19,6 +19,7 @@
 #   overrides choice. strict: Chat Completions defaults function tools to strict = true, Responses function tools take strict,
 #   Messages has no strict field but needs MFJS input schemas and is served by the Chat Completions backend
 #   (https://platform.kimi.ai/docs/api/chat, https://platform.kimi.ai/docs/api/messages).
+# Batch: the Batch API (/v1/batches, Chat Completions only) bills kimi-k3.1-pro at 60% of standard input, output, cached input and 5m/1h cache writes: https://platform.kimi.ai/docs/pricing/batch (accessed 2026-11-30). Cache hits in batch are best-effort, but a hit is billed at the published 60% price.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
@@ -30,6 +31,7 @@ system_updates = true
 stream_usage = true
 prompt_cache_key = true
 cache = { implicit = { ttl = ["5m", "1h"] } }
+batch = true
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
@@ -49,3 +51,7 @@ cache = { read = 0.2, write = { "5m" = 2, "1h" = 4 } }
 
 [cost.text.output]
 price = 10
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.6 }

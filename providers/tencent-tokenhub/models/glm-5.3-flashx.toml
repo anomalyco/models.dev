@@ -1,0 +1,33 @@
+# Pricing (USD per million tokens, intl list price, Singapore, accessed 2026-12-02):
+#   https://intl.cloud.tencent.com/document/product/1300/78937 (input 0.37, output 1.25, cache hit 0.075).
+#   China list: CNY 2 / 7 / 0.57 (Guangzhou), https://cloud.tencent.com/document/product/1823/130055 (updated 2026-12-02)
+# Availability and limits: https://cloud.tencent.com/document/product/1823/130051 (updated 2026-12-02) and
+#   https://intl.cloud.tencent.com/document/product/1300/78934: 1M context, 1M input, 128K output; thinking, structured
+#   output, function calling, cache, image and video understanding. Tencent doesn't list PDF input, so input is the
+#   lab's image and video types without application/pdf.
+# Implicit cache: https://cloud.tencent.com/document/product/1823/131410; no cache-write price is published.
+# API: https://cloud.tencent.com/document/product/1823/132061
+# Effort: reasoning_effort = low|high|max (default max); thinking cannot be disabled.
+# Reasoning guide: https://cloud.tencent.com/document/product/1823/131208 (updated 2026-12-02)
+schema = 2
+base_model = "zhipuai/glm-5.3-flashx"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "video/mp4", "video/x-matroska", "video/quicktime"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+top_k = false
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.37
+cache = { read = 0.075 }
+
+[cost.text.output]
+price = 1.25

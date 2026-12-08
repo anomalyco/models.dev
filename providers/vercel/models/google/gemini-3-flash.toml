@@ -18,6 +18,7 @@ reasoning = { supported = true, toggle = true, effort = ["minimal", "low", "medi
 temperature = true
 cache = { implicit = true }
 service_tier = ["flex", "priority"]
+batch = true
 
 [limit]
 context = 1_000_000
@@ -50,3 +51,7 @@ factor = { text = 1.8 }
 [[cost.multipliers]]
 when = { service_tier = { equals = "flex" } }
 factor = { text = { input = { price = 0.5 }, output = { price = 0.5 } } }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = { price = 0.5, cache = { read = 1 } }, output = 0.5 } }

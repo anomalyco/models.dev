@@ -4,10 +4,14 @@
 # Always thinks: the plan overview says Kimi-K3 默认开启思考，不支持关闭思考 (thinking is on by
 # default and can't be turned off), so no toggle is declared. Effort =
 # reasoning_effort low|high|max on POST /api/coding/v3/chat/completions, per relay
-# convention from the lab (providers/moonshotai); not re-measured on this endpoint.
+# convention from the lab (providers/moonshotai, default max, as on kimi-k3.1-pro here);
+# not re-measured on this endpoint.
 # https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-plan-overview.md (accessed 2026-11-24)
-# Deprecated: closed to new users 2026-11-11, shuts down 2026-11-25 14:00 UTC+8 (migrate to
+# Deprecated: closed to new users 2026-11-11, scheduled shutdown 2026-11-25 14:00 (UTC+8) (migrate to
 # kimi-k3.1-pro): https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-model-deprecation.md
+# Kept as deprecated past that date (checked 2026-12-01): the plan overview's 支持模型 table still lists
+# kimi-k3 as 即将下线 (being retired), and the deprecation page's 已下线 (retired) table doesn't include it:
+# https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-plan-overview.md
 # Output limit: the Coding Plan overview's 支持模型 table lists kimi-k3 (即将下线) with
 # 上下文窗口 1024K and 最大输出 128K, so output is 131_072 instead of the lab's 1_048_576
 # (https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-plan-overview.md, checked 2026-11-28).
@@ -16,7 +20,7 @@ base_model = "moonshotai/kimi-k3"
 status = "deprecated"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
 structured_output = true
 
 [limit]

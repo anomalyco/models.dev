@@ -1,5 +1,7 @@
-# Status: deprecated. Baseten shuts openai/gpt-oss-120b down on 2026-12-18 at 5 PM PT; requests return an error after that.
-# Recommended replacement: Nemotron 3.5 Super VL (nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B). Source: https://docs.baseten.co/inference/model-apis/deprecation (accessed 2026-11-28).
+# Status: active. Baseten's earlier notice set a 2026-12-18 shutdown, but the current planned deprecations
+# (https://docs.baseten.co/inference/model-apis/deprecation, accessed 2026-12-04) and the 2026-11-20 changelog
+# (https://www.baseten.co/resources/changelog/model-api-deprecations-december-23-2026/) list five other models and not
+# openai/gpt-oss-120b. It is still on https://www.baseten.co/pricing/ and in GET /v1/models, and answered a live call (2026-12-04).
 # Baseten now documents top-level reasoning_effort = none | minimal | low |
 # medium (default) | high | xhigh | max for GPT OSS 120B; reasoning is
 # otherwise enabled by default. The guide's Effective depth column runs every
@@ -15,7 +17,6 @@ schema = 2
 base_model = "openai/gpt-oss-120b"
 name = "OpenAI GPT 120B"
 description = "Open-weight GPT model for self-hosted reasoning and instruction-following workloads"
-status = "deprecated"
 
 [capabilities]
 tools = { supported = true }

@@ -8,6 +8,7 @@ import { providerModelToV2 } from "../../model-file-v2.js";
 import { ReasoningOption } from "../../schema.js";
 import { ServiceTierV2Values } from "../../schema-v2.js";
 import { roundPrice } from "../../translate.js";
+import { batchFactor, batchV2Set, withBatchV2Set, withBatchVariants } from "../batch.js";
 import type { ExistingModel, SyncProvider, SyncedFullModel, SyncedModel } from "../index.js";
 import { factorBaseModel, freeFamily, resolveCanonicalBaseModel } from "./openrouter.js";
 
@@ -72,7 +73,7 @@ const Pricing = z.object({
   service_tiers: z.unknown().optional(),
 }).passthrough();
 
-export const VercelModel = z.object({
+const VercelModelFields = z.object({
   id: z.string(),
   name: z.string(),
   description: z.string().optional(),
@@ -95,6 +96,13 @@ export const VercelModel = z.object({
   deprecated_at: z.number().optional(),
 }).passthrough();
 
+export const VercelModel = VercelModelFields.extend({
+  // The model's `<id>-batch` variant, attached by parseModels.
+  batch_variant: VercelModelFields.optional(),
+  // Set by parseModels on a `-batch` variant whose base model the catalog doesn't list.
+  batch_without_base: z.boolean().optional(),
+});
+
 const VercelResponse = z.object({
   data: z.array(VercelModel),
 }).passthrough();
@@ -114,10 +122,23 @@ export const vercel = {
     return response.json();
   },
   parseModels(raw) {
-    // Temporarily skip batch routes (`*-batch`) — they are not catalog targets.
-    return VercelResponse.parse(raw).data.filter((model) => !model.id.endsWith("-batch") && !RETIRED_MODELS.has(model.id));
+    return withBatchVariants(VercelResponse.parse(raw).data.filter((model) => !RETIRED_MODELS.has(model.id)), "-batch");
+  },
+  sourceNotices(models) {
+    return [
+      ...models
+        .filter((model) => model.batch_without_base)
+        .map((model) => `${model.id}: batch variant without its base model in the catalog, so no batch price`),
+      ...models
+        .filter((model) => model.batch_variant !== undefined && MEDIA_TYPES[model.type] !== undefined)
+        .map((model) => `${model.batch_variant!.id}: batch prices of ${model.type} models aren't synced`),
+      ...models
+        .filter((model) => peakPricingOf(model) !== undefined && MEDIA_TYPES[model.type] !== undefined)
+        .map((model) => `${model.id}: peak prices of ${model.type} models aren't synced`),
+    ];
   },
   translateModel(model, context) {
+    if (model.batch_without_base) return undefined;
     const mediaType = MEDIA_TYPES[model.type];
     if (mediaType !== undefined) {
       const current = context.v2?.(model.id);
@@ -143,7 +164,10 @@ export const vercel = {
     );
     const cache = vercelCache(model);
     const type = existing?.type ?? (baseModel === undefined ? undefined : labDoc(baseModel)?.type);
-    const v2Set = {
+    // Without a catalog price there is nothing to scale, so the file's batch support is kept too.
+    const batch = translated.cost === undefined ? undefined : vercelBatch(model, type);
+    const peak = peakPricing(model, languageImagePrices(model, type) !== undefined);
+    const v2Set = withBatchV2Set({
       ...(model.type === "evaluation" ? { api: structuredClone(DECISION_APIS) } : {}),
       ...(model.type === "language" && (type ?? "chat") === "chat"
         ? {
@@ -155,8 +179,9 @@ export const vercel = {
       ...(cache === undefined ? {} : { "capabilities.cache": cache }),
       ...languageImageCost(model, type),
       ...webSearchSet(model),
-      ...tierMultipliers(model),
-    };
+      ...(translated.cost === undefined ? tierMultipliers(model) : withPeakMultipliers(tierMultipliers(model), peak.set)),
+    }, batch?.v2Set ?? {});
+    const notices = [...(batch?.notices ?? []), ...peak.notices];
     return {
       id: model.id,
       model: translated,
@@ -164,22 +189,103 @@ export const vercel = {
         ? "# Toggle: reasoning.enabled = true|false\n# https://vercel.com/docs/ai-gateway/sdks-and-apis/openai-chat-completions/reasoning\n"
         : undefined,
       ...(Object.keys(v2Set).length > 0 ? { v2Set } : {}),
+      // A new file doesn't inherit batch support the catalog doesn't list.
+      unsupported: batch !== undefined && batch.factor === undefined ? ["capabilities.batch"] : undefined,
+      notices: notices.length > 0 ? notices : undefined,
     };
   },
 } satisfies SyncProvider<VercelModel>;
 
+// The catalog lists each model the batch API serves again as `<id>-batch`, priced at its batch rates ("50% for most
+// models"). parseModels attaches each variant to its base model, whose file gets the batch prices as a multiplier:
+// removed when the catalog lists no variant, kept with a notice when the variant's prices aren't one factor of the base's.
+// https://vercel.com/docs/ai-gateway/models-and-providers/batch-processing
+function vercelBatch(model: VercelModel, type: string | undefined) {
+  const variant = model.batch_variant;
+  if (variant === undefined) return { v2Set: batchV2Set(undefined), factor: undefined };
+  const result = vercelBatchFactor(model, variant, type);
+  if ("reason" in result) {
+    return { v2Set: {}, factor: undefined, notices: [`${variant.id}: batch price not synced: ${result.reason}`] };
+  }
+  return { v2Set: batchV2Set(result.factor), factor: result.factor };
+}
+
+// The token prices buildCost syncs, with their context tiers.
+const BATCH_PRICES = [
+  ["input", "input_tiers", ["text", "input", "price"]],
+  ["output", "output_tiers", ["text", "output", "price"]],
+  ["input_cache_read", "input_cache_read_tiers", ["text", "input", "cache", "read"]],
+  ["input_cache_write", "input_cache_write_tiers", ["text", "input", "cache", "write"]],
+] as const;
+
+/**
+ * The batch multiplier's factor from a model's prices and its `-batch` variant's, or why there is none. `type` is the
+ * model's resolved type: an image model's per-image prices are compared too, as languageImageCost writes them.
+ */
+export function vercelBatchFactor(
+  model: Pick<VercelModel, "type" | "pricing">,
+  variant: Pick<VercelModel, "pricing">,
+  type: string | undefined,
+) {
+  const base = model.pricing ?? {};
+  const batch = variant.pricing ?? {};
+  // The factor doesn't scale web search. Batch variants list no web search price, so the base's stands.
+  if (base.web_search !== undefined && batch.web_search !== undefined && Number(base.web_search) !== Number(batch.web_search)) {
+    return { reason: "web_search differs in batch" };
+  }
+  const tokens = BATCH_PRICES.flatMap(([key, tiers, path]) => {
+    const from = tieredPrice(base[key], base[tiers]);
+    const to = tieredPrice(batch[key], batch[tiers]);
+    const sizes = [...new Set([0, ...from.thresholds, ...to.thresholds])].sort((a, b) => a - b);
+    return sizes.map((size) => ({
+      path: [...path],
+      when: size === 0 ? "" : `context >= ${size}`,
+      base: size === 0 ? from.base : from.at(size),
+      batch: size === 0 ? to.base : to.at(size),
+    }));
+  });
+  if (languageImagePrices(model, type) === undefined) return batchFactor(tokens);
+  const from = imagePricesByCondition(base);
+  const to = imagePricesByCondition(batch);
+  // The factor's `image.output` scales the per-image price and its size or quality overrides alike.
+  const images = [...new Set([...from.keys(), ...to.keys()])].map((when) => ({
+    path: ["image", "output"],
+    when,
+    base: from.get(when),
+    batch: to.get(when),
+  }));
+  return batchFactor([...tokens, ...images]);
+}
+
+// Per-image prices by condition ("" for the price without one), as conditionalPrice reads them: an entry without
+// conditions replaces the plain `image` price.
+function imagePricesByCondition(pricing: Record<string, unknown>) {
+  const images = readImagePrices(pricing);
+  return new Map([
+    ...(images?.base === undefined ? [] : [["", images.base] as const]),
+    ...(images?.entries ?? []).map((entry) => [Object.keys(entry.when).length === 0 ? "" : JSON.stringify(entry.when), entry.price] as const),
+  ]);
+}
+
 // Chat-style image models (Gemini image) list token prices plus per-image prices;
 // the per-image prices are the image output cost.
 function languageImageCost(model: VercelModel, type: string | undefined) {
-  if (model.type !== "language" || type !== "image") return {};
-  const pricing = (model.pricing ?? {}) as Record<string, unknown>;
-  if (pricing.image_dimension_quality_pricing === undefined && pricing.image === undefined) return {};
+  const images = languageImagePrices(model, type);
+  if (images === undefined) return {};
+  return { "cost.image": { output: { unit: "image", ...conditionalPrice(images.entries, images.base) } } };
+}
+
+function languageImagePrices(model: Pick<VercelModel, "type" | "pricing">, type: string | undefined) {
+  if (model.type !== "language" || type !== "image") return undefined;
+  return readImagePrices(model.pricing ?? {});
+}
+
+// imagePrices, or undefined when the pricing lists none or none CostV2 can express.
+function readImagePrices(pricing: Record<string, unknown>) {
   try {
-    const images = imagePrices(pricing);
-    if (images === undefined) return {};
-    return { "cost.image": { output: { unit: "image", ...conditionalPrice(images.entries, images.base) } } };
+    return imagePrices(pricing);
   } catch (error) {
-    if (error instanceof Unrepresentable) return {};
+    if (error instanceof Unrepresentable) return undefined;
     throw error;
   }
 }
@@ -206,6 +312,102 @@ export function tierMultipliers(model: Pick<VercelModel, "pricing">) {
       return synced === undefined ? list : synced(list);
     },
   };
+}
+
+const PeakWindow = z.object({
+  start_minute_utc: z.number().int().min(0).max(1440),
+  end_minute_utc: z.number().int().min(0).max(1440),
+}).strict();
+const PeakPricing = z.object({
+  multiplier: z.number().positive(),
+  windows: z.array(PeakWindow),
+}).strict();
+
+// `pricing.peak_pricing` multiplies prices during UTC windows given in minutes after midnight (Particle-1:
+// `{ multiplier: 2, windows: [{ start_minute_utc: 540, end_minute_utc: 90 }] }`, 09:00 to 01:30). It becomes one
+// text multiplier on `utc_hours`, with a window that crosses midnight split by `any`. The sync owns the multipliers
+// whose only conditions are `utc_hours`: replaced while the catalog lists a surcharge, removed once it lists none
+// (no peak_pricing, multiplier 1 or no windows). A shape it can't express, or a `-batch` variant whose peak pricing
+// differs (the batch multiplier applies on top, so both must peak alike), leaves the file's multipliers as they are,
+// with a notice. Only text prices are scaled, so a model with per-image prices also gets a notice. Media models
+// are reported in sourceNotices: their costs aren't synced with peak prices.
+export function peakPricing(model: Pick<VercelModel, "id" | "pricing" | "batch_variant">, imagePrices = false) {
+  const raw = peakPricingOf(model);
+  const none = { set: (current: unknown) => withPeakMultiplier(current, undefined), notices: [] as string[] };
+  if (raw === undefined) return none;
+  const unsynced = (reason: string) => ({
+    set: (current: unknown) => current,
+    notices: [`${model.id}: peak pricing not synced, ${reason}: ${JSON.stringify(raw)}`],
+  });
+  const parsed = PeakPricing.safeParse(raw);
+  if (!parsed.success) return unsynced("unknown shape");
+  if (parsed.data.multiplier === 1 || parsed.data.windows.length === 0) return none;
+  const when = peakWhen(parsed.data.windows);
+  if (when === undefined) return unsynced("a window is empty or covers the whole day");
+  if (model.batch_variant !== undefined && JSON.stringify(peakPricingOf(model.batch_variant)) !== JSON.stringify(raw)) {
+    return unsynced(`${model.batch_variant.id} lists different peak pricing`);
+  }
+  const rule = { when, factor: { text: parsed.data.multiplier } };
+  return {
+    set: (current: unknown) => withPeakMultiplier(current, rule),
+    notices: imagePrices ? [`${model.id}: peak multiplier scales text prices only, not image prices`] : [],
+  };
+}
+
+function peakPricingOf(model: Pick<VercelModel, "pricing">) {
+  return (model.pricing as Record<string, unknown> | undefined)?.peak_pricing;
+}
+
+function withPeakMultipliers(tiers: Record<string, unknown>, peak: (current: unknown) => unknown) {
+  const own = tiers["cost.multipliers"] as ((current: unknown) => unknown) | undefined;
+  return { ...tiers, "cost.multipliers": (current: unknown) => peak(own === undefined ? current : own(current)) };
+}
+
+function peakWhen(windows: z.infer<typeof PeakWindow>[]) {
+  const conditions = windows.map(peakWindow);
+  if (conditions.some((condition) => condition === undefined)) return undefined;
+  return conditions.length === 1 ? conditions[0] : { any: conditions };
+}
+
+// One window as a `utc_hours` condition, or undefined when it is empty or covers the whole day.
+function peakWindow(window: z.infer<typeof PeakWindow>): Doc | undefined {
+  const start = window.start_minute_utc;
+  const end = window.end_minute_utc === 0 ? 1440 : window.end_minute_utc;
+  if (start === 1440 || start === end || (start === 0 && end === 1440)) return undefined;
+  const from = { utc_hours: { gte: utcTime(start) } };
+  const to = { utc_hours: { lt: utcTime(end) } };
+  if (start > end) return { any: [from, to] };
+  if (start === 0) return to;
+  if (end === 1440) return from;
+  return { all: [from, to] };
+}
+
+function utcTime(minutes: number) {
+  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+}
+
+function withPeakMultiplier(current: unknown, rule: Doc | undefined) {
+  const list = Array.isArray(current) ? current : [];
+  const index = list.findIndex(isPeakRule);
+  if (rule === undefined) {
+    if (index === -1) return current;
+    const kept = list.filter((item) => !isPeakRule(item));
+    return kept.length > 0 ? kept : undefined;
+  }
+  if (index === -1) return [...list, rule];
+  return list.flatMap((item, at) => (at === index ? [rule] : isPeakRule(item) ? [] : [item]));
+}
+
+function isPeakRule(rule: unknown) {
+  return rule !== null && typeof rule === "object" && onlyUtcHours((rule as Doc).when);
+}
+
+function onlyUtcHours(when: unknown): boolean {
+  if (when === null || typeof when !== "object" || Array.isArray(when)) return false;
+  const entries = Object.entries(when);
+  return entries.length > 0 && entries.every(([key, value]) =>
+    key === "utc_hours" || ((key === "any" || key === "all") && Array.isArray(value) && value.length > 0 && value.every(onlyUtcHours))
+  );
 }
 
 function textOnlyTierFactors(current: unknown) {
@@ -319,12 +521,18 @@ function tierRule(rule: Doc) {
 // https://vercel.com/docs/ai-gateway/sdks-and-apis/openai-chat-completions/tool-calling
 function toolChoice(model: VercelModel, existing: ExistingModel | undefined, labChoice: unknown[] | undefined, current: unknown) {
   const { choice: _choice, ...rest } = (current ?? {}) as Doc;
-  const tools = existing?.tool_call ?? model.tags.includes("tool-use");
+  const tools = catalogFlag(existing?.tool_call, model.tags.includes("tool-use"));
   const choice = ["auto", "none", "required", "tool"].filter((value) => labChoice?.includes(value) ?? true);
   if (!tools || !model.supported_parameters.includes("tool_choice") || sameChoice(choice, labChoice)) {
     return Object.keys(rest).length > 0 ? rest : undefined;
   }
   return { ...rest, supported: true, choice };
+}
+
+// A file's true is kept, and its false only while the catalog doesn't tag the model,
+// so a tag the catalog adds later (Step 5 Preview gained tool-use and reasoning) turns it on.
+function catalogFlag(stored: boolean | undefined, tagged: boolean) {
+  return stored === true || tagged;
 }
 
 function sameChoice(choice: string[], labChoice: unknown[] | undefined) {
@@ -403,7 +611,12 @@ export function buildVercelModel(
   const family = existing?.family === "o" && inferredFamily !== "o"
     ? inferredFamily
     : (existing?.family ?? inferredFamily);
-  const reasoning = existing?.reasoning ?? tags.has("reasoning");
+  // A stored false only turns true when the catalog also lists reasoning controls we can
+  // publish, so a tagged model without them keeps its false until someone researches its controls.
+  const reasoning = catalogFlag(
+    existing?.reasoning,
+    tags.has("reasoning") && (existing?.reasoning !== false || catalogReasoningOptions(model) !== undefined),
+  );
 
   const synced: SyncedFullModel = {
     type: model.type === "evaluation" ? "decision" : existing?.type,
@@ -416,7 +629,7 @@ export function buildVercelModel(
       family,
       reasoning,
       tool_call: model.type === "language"
-        ? existing?.tool_call ?? tags.has("tool-use")
+        ? catalogFlag(existing?.tool_call, tags.has("tool-use"))
         : tags.has("tool-use"),
       structured_output: existing?.structured_output,
       open_weights: existing?.open_weights ?? false,
@@ -433,7 +646,7 @@ export function buildVercelModel(
     reasoning_options: reasoning ? vercelReasoningOptions(model, existing, base) : undefined,
     temperature: existing?.temperature,
     tool_call: model.type === "language"
-      ? existing?.tool_call ?? tags.has("tool-use")
+      ? catalogFlag(existing?.tool_call, tags.has("tool-use"))
       : tags.has("tool-use"),
     structured_output: existing?.structured_output,
     knowledge: existing?.knowledge,
@@ -496,13 +709,19 @@ function vercelReasoningOptions(
   if (model.reasoning_options === undefined) return authored;
   if (model.reasoning_options.length === 0) return [];
 
-  const parsed = model.reasoning_options.map((option) => ReasoningOption.safeParse(option));
-  if (parsed.some((result) => !result.success)) return authored;
-  const options = parsed.flatMap((result) => result.success ? [result.data] : []);
+  const options = catalogReasoningOptions(model);
+  if (options === undefined) return authored;
   // An effort of "none" already disables reasoning; don't duplicate the off
   // control with the catalog's separate toggle.
   const effortHasNone = options.some((option) => option.type === "effort" && option.values.includes("none"));
   return effortHasNone ? options.filter((option) => option.type !== "toggle") : options;
+}
+
+// The catalog's reasoning controls, when it lists some and every one fits the schema.
+function catalogReasoningOptions(model: VercelModel) {
+  const parsed = (model.reasoning_options ?? []).map((option) => ReasoningOption.safeParse(option));
+  if (parsed.length === 0 || parsed.some((result) => !result.success)) return undefined;
+  return parsed.flatMap((result) => result.success ? [result.data] : []);
 }
 
 function resolveVercelBaseModel(modelID: string) {
@@ -1085,6 +1304,8 @@ const TOOL_FEES = new Set(["web_search", "maps_search"]);
 // A flat fee per client message on realtime sessions; CostV2 has no per-message
 // unit, so it is left out and the file's leading comment says so.
 const UNPRICED_FIELDS = new Set(["realtime_client_message_cost"]);
+// Not a price: peakPricing reads it, and sourceNotices reports it on media models, whose base prices still sync.
+const PRICE_METADATA = new Set(["peak_pricing"]);
 const PRICE_FIELDS = new Set([
   "input",
   "output",
@@ -1139,7 +1360,7 @@ class Unrepresentable extends Error {}
  */
 export function vercelMediaCost(model: VercelModel, type: MediaType): { cost?: Doc; issue?: string } {
   const pricing = (model.pricing ?? {}) as Record<string, unknown>;
-  const fields = Object.keys(pricing).filter((key) => !TOOL_FEES.has(key) && !UNPRICED_FIELDS.has(key));
+  const fields = Object.keys(pricing).filter((key) => !TOOL_FEES.has(key) && !UNPRICED_FIELDS.has(key) && !PRICE_METADATA.has(key));
   if (fields.length === 0) return {};
   const unknown = fields.filter((key) => !PRICE_FIELDS.has(key));
   if (unknown.length > 0) return { issue: `no CostV2 field for ${unknown.join(", ")}` };

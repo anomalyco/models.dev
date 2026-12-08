@@ -1,0 +1,20 @@
+# Sources (accessed 2026-12-02):
+# - API: https://docs.qwencloud.com/api-reference/speech-synthesis/qwen-audio-tts/http-api (POST /api/v1/services/audio/tts/SpeechSynthesizer, DashScope native,
+#   not OpenAI-compatible; format mp3 (default), pcm, wav or opus).
+# - Prices (Singapore, USD): https://docs.qwencloud.com/models/qwen-audio-3-1-tts-flash ($0.23 input and $1.87 output per 1M tokens) and the catalog
+#   API (GET https://dashscope-intl.aliyuncs.com/api/v1/models, tts_input_token 0.23 and tts_output_token 1.87 per 1M tokens, read 2026-12-02).
+#   Billed per token, not per character like 3.0: text tokens in, audio tokens out.
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen-audio-3.1-tts-flash"
+
+[api.speech]
+base_url = "https://dashscope-intl.aliyuncs.com/api/v1"
+path = "/services/audio/tts/SpeechSynthesizer"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.text.input]
+price = 0.23
+
+[cost.audio.output]
+price = 1.87

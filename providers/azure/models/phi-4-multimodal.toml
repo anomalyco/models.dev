@@ -8,8 +8,10 @@
 #   Phi-4-multimodal-instruct: text, images and audio, 131,072 in, 4,096 out, tool calling: No (the lab file has tools and output = context).
 # Pricing: Azure Phi Models meters "Phi-4-Mini MM-Input" 0.00008, "Phi-4-Mini MM-Output" 0.00032 and "Phi-4-Mini MM-Audio-In" 0.004 per 1K tokens:
 #   https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure Phi Models' (eastus2, accessed 2026-11-29)
+# Deprecated: serverless (pay-per-token) Phi-4-multimodal-instruct retires 2027-01-17 (replacement microsoft--phi-4 on Foundry Managed Compute), Microsoft table in https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule (accessed 2026-12-07)
 schema = 2
 base_model = "microsoft/phi-4-multimodal-instruct"
+status = "deprecated"
 
 [capabilities]
 tools = { supported = false }

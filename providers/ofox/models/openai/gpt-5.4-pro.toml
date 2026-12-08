@@ -15,15 +15,15 @@ base_url = "https://api.ofox.ai/v1"
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai/responses" }
 
 [cost.text.input]
-price = 30
+price = 25.5
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 272_000 } }
-price = 60
+price = 51
 
 [cost.text.output]
-price = 180
+price = 153
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 272_000 } }
-price = 270
+price = 229.5

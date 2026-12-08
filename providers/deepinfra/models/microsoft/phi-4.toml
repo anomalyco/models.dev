@@ -1,5 +1,6 @@
 schema = 2
 base_model = "microsoft/phi-4"
+status = "deprecated"
 
 [capabilities]
 structured_output = true

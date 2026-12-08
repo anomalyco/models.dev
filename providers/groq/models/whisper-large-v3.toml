@@ -5,10 +5,14 @@
 # https://console.groq.com/docs/model/whisper-large-v3). Groq bills at least 10 seconds per request, which v2 can't express.
 # Limits: context_window and max_completion_tokens 448 in GET /openai/v1/models (the lab's output is 4,096).
 # API: POST https://api.groq.com/openai/v1/audio/transcriptions (https://console.groq.com/docs/speech-to-text).
+# Batch: the Batch API serves it for transcriptions and translations at 50% off synchronous pricing: https://console.groq.com/docs/batch (accessed 2026-12-01). Groq publishes no separate audio batch price; the 50% sits under the table that includes transcriptions.
 schema = 2
 base_model = "openai/whisper-large-v3"
 name = "Whisper"
 description = "Speech transcription model for accurate audio-to-text and captioning workflows"
+
+[capabilities]
+batch = true
 
 [api.transcriptions]
 sdk = { opencodeai = "@opencode/ai/protocols/openai-transcription" }
@@ -16,3 +20,7 @@ sdk = { opencodeai = "@opencode/ai/protocols/openai-transcription" }
 [cost.audio.input]
 unit = "minute"
 price = 0.00185
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { audio = 0.5 }

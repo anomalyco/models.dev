@@ -4,6 +4,7 @@
 # tools.updates = false: Chat Completions rejects tool_addition/tool_removal for non-Claude-4.8+ models (live 400)
 schema = 2
 base_model = "zhipuai/glm-4.5v"
+status = "deprecated"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png"]

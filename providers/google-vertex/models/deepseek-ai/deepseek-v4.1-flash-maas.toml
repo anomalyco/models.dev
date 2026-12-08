@@ -1,0 +1,33 @@
+# Toggle: chat_template_kwargs.thinking = true|false (copied from this host's deepseek-v4.1-flash-1017-maas, itself copied from deepseek-v3.2-maas; not probed on V4.1)
+# Sources (accessed 2026-12-03):
+# - https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/maas/deepseek/deepseek-v41-flash
+#   (model ID deepseek-v4.1-flash-maas, Preview, global endpoint only; text and image input, text output;
+#   function calling, structured output and thinking supported; Standard PayGo only.
+#   "Available until at least November 28, 2026", extendable based on usage and demand; still listed after that date.)
+# - https://cloud.google.com/model-garden/partner-models/pricing (DeepSeek-V4.1-Flash: $0.30 input, $1.20 output, $0.03 cache hit per 1M tokens)
+# Cache: implicit, 4,096-token minimum; the model is in the supported list:
+# https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/maas/use-open-models#context-caching
+# Reasoning: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/maas/capabilities/thinking documents no field for DeepSeek V4.1,
+# so the toggle follows the same host's DeepSeek V4.1 Flash 1017 file.
+# Limits come from the lab file.
+# Mid-conversation updates: false. The Vertex OpenAI-compatible endpoint (endpoints/openapi) documents no in-place
+# system message, per-turn effort, or tool-change mechanism: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/maas/call-open-model-apis
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+status = "beta"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+cache = { implicit = { min_tokens = 4_096 } }
+
+[api.chat-completions]
+base_url = "https://${GOOGLE_VERTEX_ENDPOINT}/v1/projects/${GOOGLE_VERTEX_PROJECT}/locations/${GOOGLE_VERTEX_LOCATION}/endpoints/openapi"
+sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/providers/google-vertex/chat" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 1.2

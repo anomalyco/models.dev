@@ -8,6 +8,7 @@
 # tools.strict: Converse toolSpec.strict (structured outputs: https://docs.aws.amazon.com/bedrock/latest/userguide/structured-output.html); the model card lists Structured outputs on bedrock-runtime: https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-qwen-qwen3-coder-next.html
 #   Mantle Chat Completions has no documented strict tool use: the structured outputs page lists Converse, InvokeModel and Mantle's Anthropic Messages
 #   as supported APIs, not Mantle Chat Completions, so strict sits on [api.converse] only.
+# Batch: https://docs.aws.amazon.com/bedrock/latest/userguide/batch-inference-supported.html lists qwen.qwen3-coder-next for single-Region batch in us-east-1; USE1-qwen.qwen3-coder-next-input-tokens-batch and USE1-qwen.qwen3-coder-next-output-tokens-batch = $0.25/$0.6 per MTok, 50% of on-demand $0.5/$1.2 (https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json), accessed 2026-12-01.
 schema = 2
 base_model = "alibaba/qwen3-coder-next"
 last_updated = "2026-02-06"
@@ -16,6 +17,7 @@ last_updated = "2026-02-06"
 tools = { supported = true }
 structured_output = true
 service_tier = ["flex", "priority"]
+batch = true
 
 [api.converse]
 capabilities = { tools = { strict = true } }
@@ -37,3 +39,7 @@ factor = 1.75
 [[cost.multipliers]]
 when = { service_tier = { equals = "flex" } }
 factor = 0.5
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

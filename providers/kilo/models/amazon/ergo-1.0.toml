@@ -1,0 +1,20 @@
+# Catalog: https://api.kilo.ai/api/gateway/models (amazon/ergo-1.0, accessed 2026-12-01). Context is the catalog's top_provider
+# context_length (1,048,568); effort is the catalog's only reasoning variant (thinking: effort high).
+schema = 2
+base_model = "amazon/ergo-1.0"
+description = "Amazon Ergo is an open-weight agentic reasoning model built for enterprise agent and software development work. It is a mixture-of-experts transformer with 1.1T total and 55B active parameters. The weights..."
+
+[capabilities]
+reasoning = { supported = true, effort = ["high"] }
+structured_output = true
+temperature = true
+
+[limit]
+context = 1_048_568
+
+[cost.text.input]
+price = 0.85
+cache = { read = 0.042857 }
+
+[cost.text.output]
+price = 2.65

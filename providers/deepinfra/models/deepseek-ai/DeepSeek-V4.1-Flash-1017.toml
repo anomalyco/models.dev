@@ -23,11 +23,11 @@ system_updates = true
 context = 1_048_576
 
 [cost.text.input]
-price = 0.2
-cache = { read = 0.006 }
+price = 0.098
+cache = { read = 0.00294 }
 
 [cost.text.output]
-price = 0.6
+price = 0.294
 
 [[cost.multipliers]]
 when = { service_tier = { equals = "flex" } }

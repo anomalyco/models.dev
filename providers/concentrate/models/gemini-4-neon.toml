@@ -7,7 +7,7 @@ output = ["text"]
 
 [capabilities]
 structured_output = true
-reasoning = { supported = true, effort = ["low", "medium", "high"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 cache = { implicit = { min_tokens = 4_096 } }
 
 [cost.text.input]
