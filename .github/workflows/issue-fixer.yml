@@ -148,6 +148,22 @@ jobs:
           name: issue-fixer
           path: ${{ runner.temp }}/issue-fixer
 
+      - name: Check base commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ needs.fix.outputs.base }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$BASE" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Unexpected base commit: $BASE"
+            exit 1
+          fi
+          status="$(gh api "repos/$GITHUB_REPOSITORY/compare/$BASE...dev" --jq .status)"
+          case "$status" in
+            ahead|identical) ;;
+            *) echo "Base commit $BASE is not on dev ($status)"; exit 1 ;;
+          esac
+
       - name: Checkout code
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
@@ -174,14 +190,32 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$BRANCH"
-          git apply --index --binary "$IN/changes.patch"
+          if [ "$(stat -c %s "$IN/changes.patch")" -gt 1048576 ]; then
+            echo "Patch is larger than 1 MiB"
+            exit 1
+          fi
+          git apply --index "$IN/changes.patch"
 
-          while IFS= read -r path; do
+          while IFS=$'\t' read -r meta path; do
+            read -r old_mode new_mode _ <<< "${meta#:}"
             case "$path" in
               models/*.toml|providers/*.toml) ;;
               *) echo "Unexpected changed path: $path"; exit 1 ;;
             esac
-          done < <(git diff --cached --name-only --no-renames)
+            case "$old_mode:$new_mode" in
+              100644:100644|000000:100644|100644:000000) ;;
+              *) echo "Unexpected mode for $path: $old_mode -> $new_mode"; exit 1 ;;
+            esac
+          done < <(git diff --cached --raw --no-renames --no-abbrev)
+
+          if git diff --cached --numstat --no-renames | grep -q $'^-\t-\t'; then
+            echo "Patch contains binary files"
+            exit 1
+          fi
+          if [ -n "$(git diff --name-only)" ] || [ -n "$(git ls-files --others)" ]; then
+            echo "Working tree does not match the staged changes"
+            exit 1
+          fi
 
           TITLE="fix: ${ISSUE_TITLE:0:200}"
           git commit -m "$TITLE"
