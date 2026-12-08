@@ -2,7 +2,6 @@
 #   input = model_ratio x 2; output and cache scale off input; context tiers from tiered_pricing
 # Effort: copied from providers/byteplus/models/seed-2-0-pro-260328.toml; not probed on this host
 schema = 2
-v2_only = true
 base_model = "bytedance-seed/seed-2.0-mini"
 
 [capabilities]
