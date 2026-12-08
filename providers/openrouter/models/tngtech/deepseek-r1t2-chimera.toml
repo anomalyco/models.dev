@@ -1,0 +1,27 @@
+schema = 2
+base_model = "tngtech/deepseek-tng-r1t2-chimera"
+description = "DeepSeek chat model for instruction following, coding, and analysis"
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = true }
+structured_output = false
+
+[limit]
+context = 131_072
+output = 32_768
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1
+cache = { read = 0.02 }
+
+[cost.text.output]
+price = 2.625

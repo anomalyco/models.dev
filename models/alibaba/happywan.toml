@@ -1,0 +1,28 @@
+# Released 2026-12-07 (happywan, International): https://www.alibabacloud.com/help/en/model-studio/newly-released-models
+# Model page: https://docs.qwencloud.com/models/happywan.md (text, image, reference-to-video, editing and extension; up to 45 s at 480P/720P/1080P)
+# Formats (https://docs.qwencloud.com/api-reference/video-generation/happywan-video/create-task.md, accessed 2026-12-07):
+#   images JPEG, JPG, PNG, BMP, WEBP, HEIC, HEIF, TIFF or GIF; video MP4 or MOV; audio WAV or MP3;
+#   output_format mp4 (default) or mov. Generated sound is a track inside the video, so no audio MIME type is listed.
+schema = 2
+v2_only = true
+type = "video"
+name = "HappyWan"
+family = "happywan"
+description = "All-in-one video model for generating, editing and extending videos up to 45 seconds"
+open_weights = false
+release_date = "2026-12-07"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/bmp", "image/webp", "image/heic", "image/heif", "image/tiff", "image/gif", "video/mp4", "video/quicktime", "audio/wav", "audio/mpeg"]
+output = ["video/mp4", "video/quicktime"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

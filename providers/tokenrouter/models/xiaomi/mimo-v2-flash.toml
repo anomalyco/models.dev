@@ -1,0 +1,17 @@
+# Pricing (USD/MTok): https://tokenrouter-backend-api.tokenrouter.com/backend-api/api/pricing, accessed 2026-12-01
+#   input = model_ratio x 2; output and cache scale off input
+# No controls: peer entries (opencode) list none.
+schema = 2
+v2_only = true
+base_model = "xiaomi/mimo-v2-flash"
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 0.1
+cache = { read = 0.01 }
+
+[cost.text.output]
+price = 0.3

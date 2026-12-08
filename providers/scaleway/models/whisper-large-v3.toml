@@ -4,6 +4,7 @@
 # Audio MIME types: Scaleway lists none; this ID serves Whisper Large v3 (models/openai/whisper-large-v3), so the lab's
 # formats apply: https://developers.openai.com/api/reference/resources/audio/subresources/transcriptions/methods/create
 # API: POST https://api.scaleway.ai/v1/audio/transcriptions (https://www.scaleway.com/en/docs/generative-apis/how-to/query-audio-models/)
+# Batch: Scaleway's Batches API (chat, responses, embeddings and transcriptions: https://www.scaleway.com/en/developers/api/generative-apis/batch) bills -50%; https://www.scaleway.com/en/pricing/model-as-a-service/ (accessed 2026-11-30) lists this model's batch price as €0.0015 per audio minute.
 schema = 2
 type = "transcription"
 name = "Whisper Large v3"
@@ -22,6 +23,7 @@ output = ["text"]
 tools = { supported = false }
 reasoning = { supported = false }
 temperature = false
+batch = true
 
 [limit]
 context = 0
@@ -33,3 +35,7 @@ sdk = { aisdk = "none", opencodeai = "@opencode/ai/protocols/openai-transcriptio
 [cost.audio.input]
 unit = "minute"
 price = 0.0033645
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { audio = 0.5 }

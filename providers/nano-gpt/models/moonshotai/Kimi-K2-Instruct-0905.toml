@@ -1,21 +1,26 @@
-# effort_updates = false: NanoGPT documents per-turn effort updates (configuration_update) only for GPT-6 Astra and Claude Fable 5.1 (https://docs.nano-gpt.com/api-reference/miscellaneous/inline-reasoning-effort)
-# tools.updates = false: NanoGPT's Chat Completions API has no mid-conversation tool-change message (https://docs.nano-gpt.com/api-reference/endpoint/chat-completion)
 schema = 2
-base_model = "moonshotai/kimi-k2-0905"
 name = "Kimi K2 0905"
-description = "Kimi model for long-context chat, coding, and agentic reasoning"
+description = "Kimi K2 0905. Kimi-k2 is a Mixture-of-Experts (MoE) foundation model with exceptional coding and agent capabilities, featuring 1 trillion total parameters and 32 billion activated parameters. In benchmark evaluations covering general knowledge reasoning, programming, mathematics, and agent-related tasks, the K2 model outperforms other leading open-source models. Quantized at FP8."
+family = "kimi"
+open_weights = true
+release_date = "2025-09-25"
+
+[modalities]
+input = ["text"]
+output = ["text"]
 
 [capabilities]
-structured_output = true
 tools = { supported = true }
+reasoning = { supported = false }
+structured_output = true
 
 [limit]
+context = 262_144
 input = 262_144
-output = 100_352
+output = 98_304
 
 [cost.text.input]
-price = 0.4
-cache = { read = 0.2 }
+price = 0.6
 
 [cost.text.output]
-price = 1.8
+price = 2.5

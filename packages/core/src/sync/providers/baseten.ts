@@ -10,6 +10,8 @@ import type {
   SyncedFullModel,
   SyncedModel,
 } from "../index.js";
+import { exactInputTypes, mimeKind } from "../mime.js";
+import { MissingReasoningOptionsError } from "../missing-reasoning-options.js";
 import { factorBaseModel, resolveCanonicalBaseModel } from "./openrouter.js";
 
 const API_ENDPOINT = "https://inference.baseten.co/v1/models";
@@ -49,7 +51,16 @@ export const baseten = {
   modelsDir: "providers/baseten/models",
   deleteMissing: false,
   sourceID(model) {
-    return model.id;
+    // Decision models without a lab file are reported by sourceNotices.
+    return missingDecisionLab(model) === undefined ? model.id : undefined;
+  },
+  sourceNotices(models) {
+    return models.flatMap((model) => {
+      const lab = missingDecisionLab(model);
+      return lab === undefined
+        ? []
+        : [`\`${model.id}\` was not created: decision models need a lab file at \`models/${lab}.toml\`.`];
+    });
   },
   skippedNotice(ids) {
     if (ids.length === 0) return [];
@@ -89,13 +100,32 @@ export const baseten = {
       && (price(model.pricing.prompt) === undefined || price(model.pricing.completion) === undefined)
     ) return undefined;
 
-    const built = buildBasetenModel(model, existing, baseModel, authored);
+    const built = buildBasetenModel(
+      { ...model, input_modalities: withHandAddedKinds(model.input_modalities, context.v2?.(model.id)) },
+      existing,
+      baseModel,
+      authored,
+    );
+    // The catalog states no reasoning controls, and without them a new file would say callers can't control
+    // reasoning. Baseten's controls differ by model (https://docs.baseten.co/inference/model-apis/reasoning).
+    if (existing === undefined && reasons(built, baseModel) && built.reasoning_options === undefined) {
+      throw new MissingReasoningOptionsError(model.id, "Baseten's catalog lists no reasoning controls; author them from https://docs.baseten.co/inference/model-apis/reasoning before creating this model");
+    }
+    const pinned = authored?.limit?.output;
+    const listed = model.max_completion_tokens;
     return {
       id: model.id,
       model: built,
+      notices: pinned !== undefined && listed !== undefined && pinned !== listed
+        ? [`\`${model.id}\` keeps its hand-set limit.output ${pinned}; the catalog lists max_completion_tokens ${listed}.`]
+        : undefined,
       // Model APIs cache prompt prefixes automatically and bill cached input
       // at the catalog's input_cache_read price.
-      v2Set: { ...basetenV2Set(built.cost?.cache_read, context.v2?.(model.id)), api: chatApis },
+      v2Set: {
+        ...basetenV2Set(built.cost?.cache_read, context.v2?.(model.id)),
+        api: chatApis,
+        "modalities.input": basetenInputTypes(baseModel),
+      },
     };
   },
 } satisfies SyncProvider<BasetenModel>;
@@ -154,6 +184,42 @@ export function buildBasetenDecisionModel(
   if (api !== undefined) doc.api = api;
   doc.cost = { text: { input: { price: input }, output: { price: output } } };
   return doc;
+}
+
+// The lab model a decision model's catalog name points at, when that lab file is missing.
+function missingDecisionLab(model: BasetenModel) {
+  if (!model.id.startsWith(DECISION_PREFIX)) return undefined;
+  const lab = `baseten/${model.name}`;
+  return labModel(lab) === undefined ? lab : undefined;
+}
+
+// Baseten's image decoder rejects HEIC and HEIF ("image_decode_failed: Image decode: The image format could not be
+// determined", 400; live on GLM-5.3 2026-10-21 and Kimi K3.1 Pro 2026-12-02), even where the lab lists them.
+const UNDECODABLE = new Set(["image/heic", "image/heif"]);
+
+// Baseten documents no per-model formats, so generic kinds take the lab's exact types, less those it can't decode.
+export function basetenInputTypes(baseModel: string | undefined) {
+  const exact = exactInputTypes(baseModel);
+  return (values: string[] | undefined) => exact(values)?.filter((value) => !UNDECODABLE.has(value));
+}
+
+// The catalog under-lists some inputs (GLM-5.4 lists text and image, while Baseten's vision docs and a live MP4
+// request show video works), so a kind a file adds by hand is kept. The catalog's kinds are always written.
+export function withHandAddedKinds(listed: string[], current: Record<string, unknown> | undefined) {
+  const input = (current?.modalities as { input?: unknown } | undefined)?.input;
+  if (!Array.isArray(input)) return listed;
+  const kinds = new Set(listed.map((value) => value.toLowerCase()));
+  const added = input
+    .filter((value): value is string => typeof value === "string")
+    .map(mimeKind)
+    .filter((kind) => !kinds.has(kind));
+  return [...listed, ...new Set(added)];
+}
+
+function reasons(model: SyncedModel, baseModel: string | undefined) {
+  if (model.reasoning !== undefined) return model.reasoning;
+  const lab = baseModel === undefined ? undefined : labModel(baseModel);
+  return (lab?.capabilities as { reasoning?: { supported?: boolean } } | undefined)?.reasoning?.supported === true;
 }
 
 function labModel(modelID: string) {
@@ -290,18 +356,30 @@ export function buildBasetenModel(
   return values as SyncedFullModel;
 }
 
+// Slugs whose lab ID can't be derived from the slug, each mapped to one exact lab file.
+const LAB_ALIASES: Record<string, string> = {
+  "reflection/Beam-1.0": "reflection/beam-1.0-501b-a23b",
+};
+
 export function resolveBasetenBaseModel(id: string) {
+  const alias = LAB_ALIASES[id];
+  if (alias !== undefined) return labModel(alias) === undefined ? undefined : alias;
   const [prefix, ...parts] = id.split("/");
   if (prefix === undefined || parts.length === 0) return undefined;
   const canonicalPrefix = {
     "deepseek-ai": "deepseek",
+    "meta-models": "meta",
     MiniMaxAI: "minimax",
     moonshotai: "moonshotai",
     nvidia: "nvidia",
     "zai-org": "zai",
   }[prefix];
   if (canonicalPrefix === undefined) return resolveCanonicalBaseModel(id);
-  return resolveCanonicalBaseModel(`${canonicalPrefix}/${parts.join("/").toLowerCase()}`);
+  const model = parts.join("/").toLowerCase();
+  const resolved = resolveCanonicalBaseModel(`${canonicalPrefix}/${model}`);
+  // NVIDIA's slugs repeat the lab in the model name (nvidia/NVIDIA-Nemotron-…); its lab files don't.
+  if (resolved !== undefined || prefix !== "nvidia" || !model.startsWith("nvidia-")) return resolved;
+  return resolveCanonicalBaseModel(`nvidia/${model.slice("nvidia-".length)}`);
 }
 
 type Modality = "text" | "audio" | "image" | "video" | "pdf";

@@ -1,0 +1,17 @@
+# base_model: Kilo's catalog (https://api.kilo.ai/api/gateway/models, 2026-12-07) serves it through Subquadratic (inference_provider_ids), whose own entry is subq-savant-1.4 (providers/subq/models/subq-savant-1.4.toml).
+schema = 2
+base_model = "subquadratic/subq-savant-1.4"
+description = "SubQ Savant 1.4 is Subquadratic's long-context reasoning model. It reads up to 4,194,304 tokens in one request, always reasons before it answers, and supports tool calling, JSON schema structured outputs, and image and PDF input."
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+temperature = true
+
+[cost.text.input]
+price = 0
+cache = { read = 0 }
+
+[cost.text.output]
+price = 0
+reasoning = 0

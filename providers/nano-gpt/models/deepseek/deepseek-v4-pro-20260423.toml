@@ -1,7 +1,7 @@
 schema = 2
 name = "DeepSeek V4 Pro (April preview)"
 description = "DeepSeek V4 Pro April preview (2026-04-23), the first V4 Pro checkpoint: a large-scale Mixture-of-Experts model with a 1M-token context window for reasoning, coding, long-horizon agent workflows, knowledge, math and software engineering. Plain DeepSeek V4 Pro now means V4 Pro 0813."
-family = "deepseek"
+family = "deepseek-pro"
 open_weights = true
 release_date = "2026-04-24"
 
@@ -20,8 +20,8 @@ input = 1_048_576
 output = 384_000
 
 [cost.text.input]
-price = 0.86979
-cache = { read = 0.0796 }
+price = 1.3
+cache = { read = 0.1 }
 
 [cost.text.output]
-price = 1.77565
+price = 2.6

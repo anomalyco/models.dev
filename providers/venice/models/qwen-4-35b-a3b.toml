@@ -1,0 +1,26 @@
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+name = "Qwen 4 35B A3B"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+context = 500_000
+output = 65_536
+
+[api.chat-completions]
+
+[api.responses]
+base_url = "https://api.venice.ai/api/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.04
+
+[cost.text.output]
+price = 0.3
+
+[cost.web_search]
+price = 10

@@ -9,6 +9,7 @@
 # Modalities: Converse images png|jpeg|gif|webp (https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_ImageBlock.html); video MP4, MOV, MKV, WebM, FLV, MPEG/MPG, WMV, 3GP (https://docs.aws.amazon.com/nova/latest/userguide/modalities-video.html);
 # documents PDF, CSV, TXT, HTML, Markdown (https://docs.aws.amazon.com/nova/latest/userguide/modalities-document.html). DOC/DOCX/XLS/XLSX are also supported but have no v1 modality, so they are left out.
 # tools.choice: Converse toolChoice auto/any/tool (no none on Converse): https://docs.aws.amazon.com/nova/latest/userguide/tool-choice.html
+# Batch: https://docs.aws.amazon.com/bedrock/latest/userguide/batch-inference-supported.html lists amazon.nova-lite-v1:0 for cross-Region inference profiles from eu-west-1 (the eu. profile's source Region); EU-NovaLite-input-tokens-batch and EU-NovaLite-output-tokens-batch = $0.0345/$0.138 per MTok, 50% of on-demand $0.069/$0.276 (https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/eu-west-1/index.json), accessed 2026-12-01. Prompt caching "is not supported with the batch inference API" (https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html), so the halved cache prices never bill.
 schema = 2
 base_model = "amazon/nova-lite"
 name = "Nova Lite (EU)"
@@ -21,6 +22,7 @@ output = ["text"]
 tools = { supported = true, choice = ["auto", "required", "tool"] }
 structured_output = false
 cache = { implicit = true, explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["system", "messages"] } }
+batch = true
 
 [cost.text.input]
 price = 0.069
@@ -28,3 +30,7 @@ cache = { read = 0.01725, write = 0.069 }
 
 [cost.text.output]
 price = 0.276
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }
