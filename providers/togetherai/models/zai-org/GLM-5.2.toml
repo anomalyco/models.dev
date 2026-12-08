@@ -9,6 +9,13 @@
 # Mid-conversation (live 2026-10-21): adding a tool dropped the cache to 0. system_updates unset:
 # a late system message was followed, but the cache was kept in 1 of 3 trials (requests with
 # prompt_cache_key returned 503, so routing wasn't pinned).
+# APIs: Together serves this model on Chat Completions, Responses (POST /v1/responses) and Anthropic Messages (POST /v1/messages):
+#   https://docs.together.ai/docs/inference/responses-api, https://docs.together.ai/docs/inference/messages-api ("Supported models",
+#   serverless), https://docs.together.ai/docs/changelog (2026-11-03, 2026-11-05, 2026-12-04). Live 2026-12-08: both answered, with a
+#   reasoning item / thinking block, and both returned a function call for a forced tool prompt.
+# Reasoning on the new APIs (live 2026-12-08, "Is 391 prime?"): Responses reasoning.effort none|minimal returned 0 reasoning tokens and
+#   low..max 310-500; Messages thinking.type = disabled returned 2-3 output tokens and enabled returned thinking blocks. Same toggle as Chat.
+# Structured output: Responses text.format json_schema was enforced (live 2026-12-08); Messages output_config.format returns 400 on this model.
 schema = 2
 base_model = "zhipuai/glm-5.2"
 
@@ -25,6 +32,14 @@ output = 164_000
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+base_url = "https://api.together.xyz/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+base_url = "https://api.together.xyz/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
 price = 1.4
