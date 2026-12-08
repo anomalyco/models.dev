@@ -1,4 +1,4 @@
-# Model: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/veo/3-1-fast-generate.md.txt
+# Model: the lab model OpenRouter's versionless google/veo-3.1-fast route maps to, as providers/openrouter does.
 # API: OpenRouter's video job API (https://openrouter.ai/docs/api_reference/videos) through OpenCode's public
 #   inference endpoint: POST /videos on https://opencode.ai/inference/openrouter/api/v1, upstream model
 #   google/veo-3.1-fast. A stopgap until OpenCode serves Veo from Vertex directly. Zen only.
@@ -8,7 +8,8 @@
 #   requested resolution (720p when unset), so the base price is the 720p rate.
 schema = 2
 v2_only = true
-base_model = "google/veo-3.1-fast-generate-001"
+base_model = "google/veo-3.1-fast-generate-preview"
+name = "Veo 3.1 Fast"
 
 [api.videos]
 base_url = "https://opencode.ai/inference/openrouter/api/v1"
