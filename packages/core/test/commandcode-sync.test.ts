@@ -176,6 +176,9 @@ test("joins served IDs with prices and keeps unpriced IDs for the report", () =>
   expect(models).toHaveLength(81);
   expect(models.at(-1)).toEqual({ id: "lab/unpriced", pricing: undefined });
   expect(commandcode.sourceID(models.at(-1)!)).toBeUndefined();
+  // Served but unpriced keeps the existing file instead of reporting it as dropped.
+  expect(commandcode.missingModelID(models.at(-1)!)).toBe("lab/unpriced");
+  expect(commandcode.missingModelID(models[0]!)).toBeUndefined();
   expect(commandcode.sourceNotices(models)[0]).toContain("`lab/unpriced`");
 });
 

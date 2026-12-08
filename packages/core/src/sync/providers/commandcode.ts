@@ -238,6 +238,10 @@ export const commandcode = {
   sourceID(model) {
     return model.pricing === undefined ? undefined : model.id;
   },
+  // A served ID without a price is still live: keep its file as is instead of reporting it as dropped.
+  missingModelID(model) {
+    return model.pricing === undefined ? model.id : undefined;
+  },
   skippedNotice(ids) {
     if (ids.length === 0) return [];
     return [
