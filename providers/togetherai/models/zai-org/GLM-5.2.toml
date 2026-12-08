@@ -13,8 +13,11 @@
 #   https://docs.together.ai/docs/inference/responses-api, https://docs.together.ai/docs/inference/messages-api ("Supported models",
 #   serverless), https://docs.together.ai/docs/changelog (2026-11-03, 2026-11-05, 2026-12-04). Live 2026-12-08: both answered, with a
 #   reasoning item / thinking block, and both returned a function call for a forced tool prompt.
-# Reasoning on the new APIs (live 2026-12-08, "Is 391 prime?"): Responses reasoning.effort none|minimal returned 0 reasoning tokens and
-#   low..max 310-500; Messages thinking.type = disabled returned 2-3 output tokens and enabled returned thinking blocks. Same toggle as Chat.
+# Reasoning on Responses (live 2026-12-08, "Is 391 prime?", one call per level): reasoning.effort none 0, minimal 0, low 500, medium 370,
+#   high 310, xhigh 352, max 360 reasoning tokens. The published controls stay the Chat set (toggle + high|max): Together documents that on
+#   GLM-5.2 "minimal turns reasoning off, low and medium request maximum effort, and high requests high effort"
+#   (https://docs.together.ai/docs/inference/responses-api, "Control reasoning"), so low and medium are not lower levels, and off on
+#   Responses (effort none|minimal) is the same on/off control as Chat's reasoning.enabled.
 # Structured output: Responses text.format json_schema was enforced (live 2026-12-08). Messages is left out although Together lists this
 #   model for it: output_config.format returns 400 "output_config.format is not supported: the gateway cannot constrain a Messages answer
 #   to a format" (3 of 3 calls, live 2026-12-08), and structured_output is per model, so it must hold on every API listed.
