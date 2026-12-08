@@ -1,0 +1,35 @@
+# Synced from https://openrouter.ai/api/v1/videos/models.
+# Pricing SKUs: https://openrouter.ai/alibaba/happywan
+# Alibaba Cloud International billing is $0.05/s output and input for 480p,
+# $0.10/s for 720p, and $0.20/s for 1080p.
+schema = 2
+v2_only = true
+base_model = "alibaba/happywan"
+
+[api.videos]
+base_url = "https://openrouter.ai/api/v1"
+sdk = { aisdk = "@openrouter/ai-sdk-provider", opencodeai = "@opencode/ai/providers/openrouter/videos" }
+
+[cost.video.output]
+unit = "second"
+price = 0.05
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "720p" } }
+price = 0.1
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "1080p" } }
+price = 0.2
+
+[cost.video.input]
+unit = "second"
+price = 0.05
+
+[[cost.video.input.overrides]]
+when = { resolution = { equals = "720p" } }
+price = 0.1
+
+[[cost.video.input.overrides]]
+when = { resolution = { equals = "1080p" } }
+price = 0.2

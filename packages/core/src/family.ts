@@ -114,6 +114,7 @@ export const ModelFamilyValues = [
   "gte",
   "qwen-image-pro",
   "happyhorse",
+  "happywan",
   "qwen-omni",
   "qwen-embedding-flash",
   "qwen-coder-flash",
