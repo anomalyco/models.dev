@@ -7604,6 +7604,24 @@ test("Vercel media models on a lab of the same type keep only host differences",
   expect(v1.cost).toEqual({ input: 4, output: 16, cache_read: 0.4, input_audio: 32, output_audio: 64 });
 });
 
+test("Vercel media models keep a hand-authored cost when the catalog lists no price", () => {
+  const current = {
+    schema: 2,
+    base_model: "bfl/flux-2-pro",
+    cost: { image: { output: { unit: "image", price: 0.03 } } },
+  };
+  const unpriced = buildVercelMediaModel(vercelMedia({ id: "bfl/flux-2-pro", type: "image" }), "image", current);
+  expect(unpriced.cost).toEqual(current.cost);
+
+  // A catalog price still replaces it.
+  const priced = buildVercelMediaModel(
+    vercelMedia({ id: "bfl/flux-2-pro", type: "image", pricing: { image: "0.05" } }),
+    "image",
+    current,
+  );
+  expect(priced.cost).not.toEqual(current.cost);
+});
+
 test("Vercel media base_model files inherit lab descriptions and limits, keeping only Vercel deltas", () => {
   // Stale chat-path values: a generic description and token limits on an embedding model.
   const current = {
