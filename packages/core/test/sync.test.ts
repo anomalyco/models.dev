@@ -7175,7 +7175,7 @@ test("Vercel Muse files take the lab description instead of a generated one", ()
       pricing: { input: "0.00000125", output: "0.00000425" },
     }],
   });
-  const lab = Bun.TOML.parse(readFileSync("models/meta/muse-spark-1.3.toml", "utf8")) as { description: string };
+  const lab = Bun.TOML.parse(readFileSync(path.join(import.meta.dirname, "..", "..", "..", "models", "meta", "muse-spark-1.3.toml"), "utf8")) as { description: string };
   const generated = "Open Llama multimodal model for image understanding and text reasoning";
   const translate = (existing?: ExistingModel, authored = existing) =>
     (vercel.translateModel(model!, {
