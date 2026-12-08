@@ -1,0 +1,30 @@
+# Id: GET https://router.inference.ai.exchange/v1/models. Context and structured_output: GET /v1/exchange/models.
+# Prices: the auction picks an offer for each request, so the charge varies, and these are a guide. Each is the
+#   median of one hour of samples of GET /v1/exchange/book on 2026-12-08, with the fee: providers/liquid/README.md.
+# Cache: the exchange plans caching for each job, with no buyer setting
+#   (https://liquidinference.ai/docs/caching). Each offer quotes its own read rate.
+# Reasoning: the lab's API has only the thinking.type toggle and no graded effort (providers/xiaomi).
+# No toggle: Chat Completions dispatch sends sellers only reasoning_effort. It drops thinking.type,
+#   enable_thinking, chat_template_kwargs and reasoning.enabled. So no effort and no toggle are authored.
+# No budget: 1 of the 4 offers declares reasoning.budget_tokens.
+# Inputs: the formats that the 4 offers declare. Image on 4 offers, audio and video on 3. A request
+#   with audio or video needs one of those offers.
+# reasoning_field is unset: the host returns "reasoning", which v1's interleaved.field does not allow.
+schema = 2
+base_model = "xiaomi/mimo-v2.6-flash"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif", "audio/wav", "audio/mpeg", "video/mp4"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.03
+cache = { read = 0.004 }
+
+[cost.text.output]
+price = 0.252
