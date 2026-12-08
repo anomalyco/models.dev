@@ -1,3 +1,4 @@
+# base_model: OpenRouter's catalog lists this route as hugging_face_id baselabs/elephant-1, canonical_slug baseten/elephant-1-20261021 (https://openrouter.ai/api/v1/models?output_modalities=text,decisions, 2026-12-08).
 schema = 2
 base_model = "baseten/elephant-1"
 description = "Decision model for typed evaluation of shared state"
