@@ -1,0 +1,18 @@
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+name = "Qwen: Qwen3.8 27B (TEE)"
+description = "Qwen3.8 27B is an open-weight dense vision-language model from Qwen. It is suited for coding, professional workflows, research, multimodal interaction, and long-running agent tasks, with flexible thinking that can be..."
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "xhigh"] }
+structured_output = true
+
+[limit]
+output = 65_536
+
+[cost.text.input]
+price = 0.034
+cache = { read = 0.0034 }
+
+[cost.text.output]
+price = 1.25
