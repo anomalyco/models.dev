@@ -2,7 +2,8 @@
 # https://openrouter.ai/api/v1/videos/models: per second of output (cents_per_* / 100, duration_seconds_* in USD)
 # or per video token (video_tokens_*). SKU qualifiers are overrides on the plain or first SKU: resolution,
 # generate_audio (true by default for models with audio), mode (text-to-video, image-to-video, reference-to-video)
-# and input_video. No [cost] when a SKU has no CostV2 form (minimum charge per generation, per megapixel-second).
+# and input_video. Seconds of input video (input_video_seconds_*, USD) are [cost.video.input], tiered by output
+# resolution. No [cost] when a SKU has no CostV2 form (minimum charge per generation, per megapixel-second).
 # https://openrouter.ai/docs/guides/overview/multimodal/video-generation
 schema = 2
 v2_only = true
