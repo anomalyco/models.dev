@@ -1,6 +1,5 @@
 schema = 2
 base_model = "meta/muse-ember-1.0"
-description = "Open Llama multimodal model for image understanding and text reasoning"
 
 [modalities]
 input = ["text", "image", "application/pdf"]
