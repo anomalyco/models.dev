@@ -370,6 +370,7 @@ export type ModelFamily =
   | "motif"
   | "mpnet"
   | "muse-ember"
+  | "muse-ember-free"
   | "muse-glimmer"
   | "muse-glimmer-free"
   | "muse-image"
