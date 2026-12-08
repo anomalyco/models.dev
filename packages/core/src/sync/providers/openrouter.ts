@@ -706,6 +706,8 @@ const MEDIA_BASE_MODEL_OVERRIDES: Record<string, string> = {
   "cohere/embed-5-fast": "cohere/embed-v5.0-fast",
   "cohere/embed-5-pro": "cohere/embed-v5.0-pro",
   "cohere/embed-v4": "cohere/embed-v4.0",
+  "cohere/transcribe-2": "cohere/cohere-transcribe-2.0",
+  "cohere/transcribe-2-nano": "cohere/cohere-transcribe-2.0-nano",
   "fish-audio/s2.1-pro-free:free": "fish-audio/s2.1-pro",
   "mistralai/mistral-embed-2312": "mistral/mistral-embed",
   "mistralai/voxtral-small-24b-2507-stt": "mistral/voxtral-small-24b-2507",

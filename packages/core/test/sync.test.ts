@@ -10089,6 +10089,8 @@ test("OpenRouter media models resolve to their lab files", () => {
   expect(resolveMediaBaseModel("cohere/rerank-5-fast")).toBe("cohere/rerank-v5.0-fast");
   expect(resolveMediaBaseModel("cohere/rerank-5-pro")).toBe("cohere/rerank-v5.0-pro");
   expect(resolveMediaBaseModel("cohere/embed-v4")).toBe("cohere/embed-v4.0");
+  expect(resolveMediaBaseModel("cohere/transcribe-2")).toBe("cohere/cohere-transcribe-2.0");
+  expect(resolveMediaBaseModel("cohere/transcribe-2-nano")).toBe("cohere/cohere-transcribe-2.0-nano");
   // Lab files named after the lab's API ID match the OpenRouter slug without punctuation.
   expect(resolveMediaBaseModel("black-forest-labs/flux-3-1-image")).toBe("black-forest-labs/flux-3.1-image");
   expect(resolveMediaBaseModel("recraft/recraft-v2")).toBe("recraft/recraft-v2");
