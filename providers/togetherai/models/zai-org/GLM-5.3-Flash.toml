@@ -13,7 +13,10 @@
 #   reasoning item / thinking block, and both returned a function call for a forced tool prompt.
 # Reasoning on the new APIs (live 2026-12-08, "Is 391 prime?"): Responses reasoning.effort low|high gave 11-12 reasoning tokens and max 296;
 #   Messages output_config.effort low|high|max scaled the same way. It still reasons with effort none or thinking.type = disabled, as on
-#   Chat. Structured output: Responses text.format and Messages output_config.format json_schema were enforced.
+#   Chat.
+# Structured output, live 2026-12-08: Responses text.format and Messages output_config.format were enforced (Together's Messages
+#   page says output_config.format returns 400, but it doesn't here). Messages, with a prompt asking for something else: a one-value
+#   enum ("ZQX-7") came back 3 of 3 and a string pattern ^QW[0-9]{3}Z$ was matched 3 of 3; without a format the model answered in prose.
 # Mid-conversation flags were tested on Chat Completions only, so they sit on [api.chat-completions].
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"

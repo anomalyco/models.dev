@@ -5,8 +5,10 @@
 #   serverless), https://docs.together.ai/docs/changelog (2026-11-03, 2026-11-05, 2026-12-04). Live 2026-12-08: both answered, with a
 #   reasoning item / thinking block, and both returned a function call for a forced tool prompt.
 # Reasoning on the new APIs (live 2026-12-08, "Is 391 prime?"): Responses reasoning.effort none returned 0 reasoning tokens and low..max
-#   87-112; Messages thinking.type = disabled returned only a text block and enabled returned thinking blocks. Structured output:
-#   Responses text.format and Messages output_config.format json_schema were enforced.
+#   87-112; Messages thinking.type = disabled returned only a text block and enabled returned thinking blocks.
+# Structured output, live 2026-12-08: Responses text.format and Messages output_config.format were enforced (Together's Messages
+#   page says output_config.format returns 400, but it doesn't here). Messages, with a prompt asking for something else: a one-value
+#   enum ("ZQX-7") came back 3 of 3 and a string pattern ^QW[0-9]{3}Z$ was matched 3 of 3; without a format the model answered in prose.
 # Mid-conversation flags were tested on Chat Completions only, so they sit on [api.chat-completions].
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"

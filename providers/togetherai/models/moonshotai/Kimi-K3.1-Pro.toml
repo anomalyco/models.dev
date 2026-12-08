@@ -4,7 +4,11 @@
 #   reasoning item / thinking block, and both returned a function call for a forced tool prompt.
 # Reasoning on the new APIs (live 2026-12-08, "Is 391 prime?"): Responses reasoning.effort none returned 0 reasoning tokens, low 29,
 #   medium 41, high 37, max 75; Messages thinking.type = disabled returned 8-9 output tokens and enabled with output_config.effort
-#   low|high|max returned 58/96/447 thinking chars. Structured output: Responses text.format and Messages output_config.format were enforced.
+#   low|high|max returned 58/96/447 thinking chars.
+# Messages is left out although Together lists this model for it: output_config.format is only partly enforced there (live 2026-12-08).
+#   A one-value enum ("ZQX-7") came back 3 of 3, but a string pattern ^QW[0-9]{3}Z$ was ignored 6 of 6 ("p", "sensitive", ...), while
+#   the same pattern was enforced 3 of 3 on Chat Completions (response_format) and Responses (text.format). structured_output is per
+#   model, so it must hold on every API listed.
 # Mid-conversation flags were tested on Chat Completions only, so they sit on [api.chat-completions].
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
@@ -27,10 +31,6 @@ capabilities = { system_updates = true, tools = { updates = ["add"] } }
 [api.responses]
 base_url = "https://api.together.xyz/v1"
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
-
-[api.messages]
-base_url = "https://api.together.xyz/v1"
-sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
 price = 2
