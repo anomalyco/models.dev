@@ -1075,7 +1075,9 @@ export function buildVercelMediaModel(
     : { [MEDIA_PROTOCOLS[type]]: structuredClone(STANDARD_MEDIA_APIS[type] ?? { base_url: MEDIA_BASE_URL, sdk: MEDIA_SDK }) };
   const { cost, issue } = vercelMediaCost(model, type);
   if (issue !== undefined) console.warn(`Vercel ${model.id}: no cost written, ${issue}`);
-  if (cost !== undefined) doc.cost = cost;
+  // With no catalog price, a hand-authored cost is kept.
+  const kept = cost ?? (issue === undefined ? existing?.cost : undefined);
+  if (kept !== undefined) doc.cost = kept;
   for (const key of ["experimental", "metadata"]) {
     if (existing?.[key] !== undefined) doc[key] = existing[key];
   }
