@@ -55,6 +55,12 @@ const WEB_SEARCH_PRICE = 7;
 // Only the distinct native effort levels count. Qwen 3.X has binary thinking.
 // https://docs.mixlayer.com/reasoning
 function documentedReasoning(base: string): ReasoningSupportV2 | undefined {
+  // Mixlayer enforces reasoning.max_tokens in its serving runtime, independently
+  // of the native model effort (including DeepSeek V4.1 and GLM 5.3). Both APIs
+  // require a positive integer, and the cap is separate from the total output limit.
+  // https://docs.mixlayer.com/reasoning#limiting-reasoning-tokens
+  // https://docs.mixlayer.com/api-reference/inference-ap-is/chat-completions/chat-completions
+  // https://docs.mixlayer.com/api-reference/inference-ap-is/responses/responses
   const budget = { min: 1 };
   if (/^alibaba\/qwen3\./.test(base)) return { supported: true, toggle: true, default: { type: "toggle", value: true }, budget };
   if (/^alibaba\/qwen4-/.test(base)) return { supported: true, effort: ["none", "low", "high", "xhigh"], default: { type: "effort", value: "high" }, budget };
