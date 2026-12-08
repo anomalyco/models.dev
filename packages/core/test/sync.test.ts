@@ -6092,6 +6092,8 @@ test("keeps the last LLM Gateway entry for case-insensitive duplicate IDs", () =
     architecture: { input_modalities: ["text"], output_modalities: ["image"] },
   });
   expect(llmgateway.parseModels({ data: [first, nonText] })).toEqual([first]);
+  const distinct = llmGatewayModel({ id: "sora-2", architecture: { input_modalities: ["text"], output_modalities: ["video"] } });
+  expect(llmgateway.parseModels({ data: [first, distinct] })).toEqual([first, distinct]);
 });
 
 test("syncs the last LLM Gateway case variant without mixing source records", async () => {
@@ -6139,7 +6141,7 @@ test("refuses aggregated responses in the mapped LLM Gateway sync", () => {
     .toThrow("mapped view unavailable");
 });
 
-test("filters pseudo and non-text entries from the mapped LLM Gateway sync", () => {
+test("filters pseudo entries from the mapped LLM Gateway sync", () => {
   const parsed = llmgatewayProviders.parseModels({
     data: [
       llmGatewayMappedModel(),
@@ -6152,8 +6154,65 @@ test("filters pseudo and non-text entries from the mapped LLM Gateway sync", () 
     ],
   });
 
-  expect(parsed.map((model) => model.id)).toEqual(["anthropic/claude-fable-5"]);
+  expect(parsed.map((model) => model.id)).toEqual(["anthropic/claude-fable-5", "openai/sora-2"]);
 });
+
+for (const [provider, dir, id, other] of [
+  [llmgatewayProviders, "llmgateway-providers", "openai/sora-2", "azure/sora-2"],
+  [llmgateway, "llmgateway", "sora-2", "veo-3"],
+] as const) {
+  test(`${provider.name} sync keeps hand-authored files for listed non-text models`, async () => {
+    const root = await mkdtemp(path.join(tmpdir(), "models-dev-llmgateway-nontext-"));
+    const modelsDir = path.join(root, "providers", dir, "models");
+    const file = [
+      "schema = 2",
+      'type = "video"',
+      'name = "Sora 2"',
+      'description = "Video model"',
+      "open_weights = false",
+      'release_date = "2025-09-30"',
+      "",
+      "[modalities]",
+      'input = ["text"]',
+      'output = ["video/mp4"]',
+      "",
+      "[capabilities]",
+      "tools = { supported = false }",
+      "reasoning = { supported = false }",
+      "temperature = false",
+      "top_p = false",
+      "top_k = false",
+      "",
+      "[limit]",
+      "context = 0",
+      "output = 0",
+      "",
+    ].join("\n");
+    const text = dir === "llmgateway" ? llmGatewayModel() : llmGatewayMappedModel();
+    const video = (videoID: string) => ({
+      ...text,
+      id: videoID,
+      name: "Sora 2",
+      architecture: { input_modalities: ["text"], output_modalities: ["video"] },
+    });
+    try {
+      await mkdir(path.dirname(path.join(modelsDir, `${id}.toml`)), { recursive: true });
+      await writeFile(path.join(modelsDir, `${id}.toml`), file);
+      const result = await syncProvider({
+        ...provider,
+        modelsDir,
+        fetchModels: async () => ({ data: [text, video(id), video(other)] }),
+      } as SyncProvider<unknown>);
+      expect(result).toMatchObject({ deleted: 0 });
+      expect(await readFile(path.join(modelsDir, `${id}.toml`), "utf8")).toBe(file);
+      // A non-text model without a file isn't created or reported.
+      expect(await Bun.file(path.join(modelsDir, `${other}.toml`)).exists()).toBe(false);
+      expect(result.notices.join("\n")).not.toContain(other);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+}
 
 test("refuses mapped LLM Gateway entries without exactly one provider mapping", () => {
   expect(() => llmgatewayProviders.parseModels({
@@ -6175,8 +6234,9 @@ test("refuses mapped LLM Gateway entries without exactly one provider mapping", 
     ],
   })).toThrow("azure/gpt-5.5");
 
-  // Entries the sync drops anyway (pseudo-models, non-text) may lack a
-  // mapping without tripping the guard.
+  // Pseudo-models (dropped) and non-text entries (kept, but never built) may
+  // lack a mapping or have several without tripping the guard.
+  const video = { input_modalities: ["text"], output_modalities: ["video"] };
   const parsed = llmgatewayProviders.parseModels({
     data: [
       llmGatewayMappedModel(),
@@ -6185,9 +6245,15 @@ test("refuses mapped LLM Gateway entries without exactly one provider mapping", 
         name: "Auto Route (LLM Gateway)",
         providers: undefined,
       }),
+      llmGatewayMappedModel({ id: "openai/sora-2", architecture: video, providers: undefined }),
+      llmGatewayMappedModel({
+        id: "azure/sora-2",
+        architecture: video,
+        providers: [{ providerId: "azure" }, { providerId: "openai" }],
+      }),
     ],
   });
-  expect(parsed.map((model) => model.id)).toEqual(["anthropic/claude-fable-5"]);
+  expect(parsed.map((model) => model.id)).toEqual(["anthropic/claude-fable-5", "openai/sora-2", "azure/sora-2"]);
 });
 
 // Ensures catalog pagination preserves authentication and returns every page.
