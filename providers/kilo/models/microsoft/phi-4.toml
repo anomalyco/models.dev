@@ -11,9 +11,6 @@ tools = { supported = false }
 reasoning = { supported = false }
 structured_output = true
 
-[limit]
-output = 14_745
-
 [cost.text.input]
 price = 0.056
 
