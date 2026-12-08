@@ -24,7 +24,7 @@
 # deepseek-v4-flash is not listed: on the 2026-12-01 re-check it was missing from the Guangzhou model list and
 # /model/detail?modelId=deepseek-v4-flash&region=guangzhou returned 40402 "model not on market".
 name = "Cysuo (China)"
-env = ["CYSUO_CN_API_KEY"]
+env = ["CYSUO_API_KEY"]
 npm = "@ai-sdk/openai-compatible"
 opencodeai = "@opencode/ai/providers/openai-compatible"
 api = "https://api.cysuo.com/v1"
