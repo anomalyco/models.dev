@@ -7,11 +7,11 @@
 #   $4.30. Audio is priced the same with or without.
 #   OpenCode bills the tokens OpenRouter charged for at these rates, or BytePlus's own count for the requested
 #   frame and seconds (width x height x 24 fps x seconds / 1024) when no charge is reported.
+# Modalities: OpenRouter's video jobs download as MP4 only, so the lab's mov output is dropped.
 schema = 2
 v2_only = true
 base_model = "bytedance-seed/seedance-2.5-flash"
 
-# OpenRouter's video jobs download as MP4 only, so the lab's mov output is dropped.
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/webp", "image/bmp", "image/tiff", "image/gif", "image/heic", "image/heif", "video/mp4", "video/quicktime", "audio/wav", "audio/mpeg"]
 output = ["video/mp4", "audio"]
