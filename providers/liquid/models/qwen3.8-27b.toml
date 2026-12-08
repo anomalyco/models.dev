@@ -1,16 +1,14 @@
-# Id, limits and features: GET https://router.inference.ai.exchange/v1/models (accessed 2026-11-04)
-# Prices: the auction picks an offer for each request, so the charge varies, and these are a guide.
-#   Median rates of the 11 offers with tools in GET https://router.inference.ai.exchange/v1/exchange/book
-#   on 2026-11-04: input 0.07, cache read 0.05, output 0.5. Each adds the exchange fee
-#   (https://inference.ai.exchange/docs/fees).
+# Id: GET https://router.inference.ai.exchange/v1/models. Context and structured_output: GET /v1/exchange/models.
+# Prices: the auction picks an offer for each request, so the charge varies, and these are a guide. Each is the
+#   median of one hour of samples of GET /v1/exchange/book on 2026-12-08, with the fee: providers/liquid/README.md.
 # Cache: the exchange plans caching for each job, with no buyer setting
-#   (https://inference.ai.exchange/docs/caching). Each offer quotes its own read rate.
+#   (https://liquidinference.ai/docs/caching). Each offer quotes its own read rate.
 # Effort: reasoning_effort = none|low|medium|xhigh, passed to the seller as written. Levels follow the lab's API.
 # No toggle: Chat Completions dispatch sends sellers only reasoning_effort. It drops thinking.type,
 #   enable_thinking, chat_template_kwargs and reasoning.enabled.
 # Off is reasoning_effort = none, which the host forwards. Live probe on 2026-11-08:
 #   none gave 0 reasoning tokens and xhigh gave 51 on the same offer.
-# No budget: 0 of the 11 offers declare reasoning.budget_tokens.
+# No budget: 0 of the 10 offers declare reasoning.budget_tokens.
 # reasoning_field is unset: the host returns "reasoning", which v1's interleaved.field does not allow.
 schema = 2
 base_model = "alibaba/qwen3.8-27b"
@@ -21,8 +19,8 @@ structured_output = true
 cache = { implicit = true }
 
 [cost.text.input]
-price = 0.08
-cache = { read = 0.0525 }
+price = 0.095
+cache = { read = 0.044625 }
 
 [cost.text.output]
-price = 0.525
+price = 0.5355
