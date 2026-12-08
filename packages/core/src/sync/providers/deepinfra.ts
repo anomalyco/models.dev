@@ -95,8 +95,9 @@ export const deepinfra = {
       && !isExcluded(model.model_name),
     );
     unmanagedIDs.clear();
+    // A private row isn't public, so a local file for it still counts as missing.
     for (const model of models) {
-      if (!managed.includes(model)) unmanagedIDs.add(model.model_name);
+      if (!managed.includes(model) && !model.private) unmanagedIDs.add(model.model_name);
     }
     return managed;
   },

@@ -4128,14 +4128,20 @@ test("DeepInfra doesn't report files for catalog models of types it doesn't sync
     const file = 'schema = 2\nbase_model = "openai/gpt-oss-20b"\n';
     await writeFile(path.join(modelsDir, "acme", "Image-Model.toml"), file);
     await writeFile(path.join(modelsDir, "acme", "Gone-Model.toml"), file);
+    await writeFile(path.join(modelsDir, "acme", "Private-Model.toml"), file);
     const result = await syncProvider({
       ...deepinfra,
       modelsDir,
-      fetchModels: async () => [{ model_name: "acme/Image-Model", type: "text-to-image" }],
+      fetchModels: async () => [
+        { model_name: "acme/Image-Model", type: "text-to-image" },
+        { ...deepInfraModel("acme/Private-Model", []), private: 1 },
+      ],
     });
     const notices = result.notices.join("\n");
-    expect(notices).toContain("1 local Deep Infra models were absent from the live API");
+    expect(notices).toContain("2 local Deep Infra models were absent from the live API");
     expect(notices).toContain("`acme/Gone-Model.toml`");
+    // A private row doesn't count as listed.
+    expect(notices).toContain("`acme/Private-Model.toml`");
     expect(notices).not.toContain("acme/Image-Model");
   } finally {
     await rm(root, { recursive: true, force: true });
