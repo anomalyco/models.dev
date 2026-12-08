@@ -1,20 +1,45 @@
 # Qwen 3.5 supports the provider's binary $.thinking = true|false mapping.
 # https://docs.mixlayer.com/reasoning (accessed 2026-06-25)
+# Catalog: https://mixlayer.ai/_openrouter/v2/models
+# Vision formats and limits: https://docs.mixlayer.com/vision
+# Tools: https://docs.mixlayer.com/tool-calling
+# Web search pricing: https://docs.mixlayer.com/server-side-tools
+# Store and streaming usage: https://docs.mixlayer.com/api-reference/inference-ap-is/inference-apis
 schema = 2
 base_model = "alibaba/qwen3.5-9b"
 
 [modalities]
-input = ["text"]
+input = ["text", "image/jpeg", "image/png", "image/webp", "application/pdf"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, toggle = true }
+tools = { supported = true, strict = true }
+reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true, budget = { min = 1 } }
+cache = { implicit = true }
+structured_output = true
+store = true
+stream_usage = true
+prompt_cache_key = false
 
 [limit]
 output = 262_144
+request_bytes = 167_772_160
+image = { max_per_request = 8, max_bytes = 20_971_520 }
+pdf = { max_per_request = 8, max_bytes = 20_971_520, max_pages = 20 }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+capabilities = { tools = { choice = ["auto", "none"] } }
 
 [cost.text.input]
 price = 0.1
+cache = { read = 0.073 }
 
 [cost.text.output]
 price = 0.4
+
+[cost.web_search]
+price = 7

@@ -30,6 +30,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync tinfoil` syncs only Tinfoil.
 - `bun models:sync togetherai` syncs only Together AI.
 - `bun models:sync morph` syncs only Morph.
+- `bun models:sync mixlayer` syncs only Mixlayer.
 - `bun models:sync nearai` syncs only NEAR AI Cloud.
 - `bun models:sync obscurify` syncs only Obscurify.ai.
 - `bun models:sync aggregators --dry-run` prints changes without writing model files.
@@ -613,3 +614,14 @@ Some provider scripts in `packages/core/script/generate-*.ts` are not wired into
 - Update-only for priced text models that already have a file: prices, the `input_cache_read` rate, `context_window` and `max_completion_tokens` come from the list. Reasoning efforts, service tiers, the Responses API and web search fees stay hand-authored, and new remote IDs open missing-model issues.
 - The list gives every model a cache rate at half its input price, even models Groq's [prompt caching page](https://console.groq.com/docs/prompt-caching) doesn't support, so the sync only updates a cache price the file already has.
 - Speech, transcription and unpriced models are left alone, and nothing is deleted when a model drops out of the list; mark it `status = "deprecated"` by hand.
+
+## Mixlayer Notes
+
+- Run with `bun models:sync mixlayer` or as part of the `direct` group. Registration also includes Mixlayer in the scheduled sync workflow.
+- Source: the public `https://mixlayer.ai/_openrouter/v2/models` catalog (OpenRouter v2 format); no API key is required.
+- Text generation model IDs are kept as served, including the `-free` suffix. New files use the matching lab's `base_model`; models without a lab match or documented reasoning controls open missing-model issues instead.
+- The feed owns model availability, token prices (including cached input and zero prices for explicit free routes), modality kinds, tools, structured output, and context/output limits. Output is capped at the served context window. Missing models are removed; an empty or duplicate catalog fails before any writes.
+- Reasoning controls and defaults come from https://docs.mixlayer.com/reasoning: Qwen 3.5/3.6 have a binary toggle; Qwen 3.8 27B, Qwen 4, DeepSeek V4.1 Flash and GLM 5.3 have distinct effort levels. Qwen 3.8 uses `none`/`low`/`medium`/`xhigh` (default `xhigh`), confirmed in Mixlayer’s gateway implementation (`cloud/modeld-gateway/src/models/qwen38.rs`); the public guide’s binary-only Qwen 3.X statement is outdated for 3.8. The documented `reasoning.max_tokens` cap is a reasoning budget (minimum 1).
+- Provider-wide defaults in the sync augment the feed until it can publish them: storage, streamed usage, Top-K sampling, strict function schemas, and Responses-only tool choices (`auto` / `none`). The gateway echoes but does not use `prompt_cache_key`. See https://docs.mixlayer.com/tool-calling and the API reference. Other hand-authored capabilities and API details are kept.
+- The vision gateway supports JPEG, PNG, WebP and PDFs on image-capable routes. Request bodies are limited to 160 MiB, media items to 20 MiB, and there are at most 8 media parts per request (shared across images and PDFs); the first 20 pages of a PDF are processed. See https://docs.mixlayer.com/vision.
+- Hosted web search is $7 per 1,000 searches (https://docs.mixlayer.com/server-side-tools); the extra $0.001 per result beyond the first 10 cannot be expressed by the catalog. It does not represent tool search. Mid-conversation cache-preserving updates and cache TTL/minimum tokens remain unset until confirmed.
