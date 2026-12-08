@@ -74,7 +74,10 @@ export const deepinfra = {
       ...ids.map((id) => `\`${id}\`: ${skipReasons.get(id) ?? "skipped"}`),
     ];
   },
-  missingNotice(paths) {
+  missingNotice(all) {
+    // Hand-maintained files for catalog models the sync doesn't manage (image,
+    // speech, decision models, excluded passthroughs) aren't missing.
+    const paths = all.filter((item) => !unmanagedIDs.has(item.replace(/\.toml$/, "")));
     if (paths.length === 0) return [];
     return [
       `${paths.length} local Deep Infra models were absent from the live API and were retained for manual lifecycle review.`,
@@ -85,11 +88,17 @@ export const deepinfra = {
     return fetchDeepInfraModels(process.env.DEEPINFRA_API_KEY);
   },
   parseModels(raw) {
-    return DeepInfraResponse.parse(raw).filter((model) =>
+    const models = DeepInfraResponse.parse(raw);
+    const managed = models.filter((model) =>
       (model.type === "text-generation" || model.type === "embeddings")
       && !model.private
       && !isExcluded(model.model_name),
     );
+    unmanagedIDs.clear();
+    for (const model of models) {
+      if (!managed.includes(model)) unmanagedIDs.add(model.model_name);
+    }
+    return managed;
   },
   translateModel(model, context) {
     const id = model.model_name;
@@ -258,6 +267,9 @@ function isDeprecated(model: DeepInfraModel) {
 }
 
 const skipReasons = new Map<string, string>();
+
+// Catalog models parseModels leaves out, so their local files count as listed.
+const unmanagedIDs = new Set<string>();
 
 function skip(id: string, reason: string) {
   skipReasons.set(id, reason);

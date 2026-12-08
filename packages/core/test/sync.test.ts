@@ -4117,6 +4117,31 @@ test("DeepInfra reports models it skips with the reason", async () => {
   }
 });
 
+test("DeepInfra doesn't report files for catalog models of types it doesn't sync as missing", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "sync-deepinfra-unmanaged-"));
+  const modelsDir = path.join(root, "providers", "deepinfra", "models");
+  try {
+    const repo = path.join(import.meta.dirname, "..", "..", "..");
+    await mkdir(path.join(root, "models", "openai"), { recursive: true });
+    await copyFile(path.join(repo, "models", "openai/gpt-oss-20b.toml"), path.join(root, "models", "openai/gpt-oss-20b.toml"));
+    await mkdir(path.join(modelsDir, "acme"), { recursive: true });
+    const file = 'schema = 2\nbase_model = "openai/gpt-oss-20b"\n';
+    await writeFile(path.join(modelsDir, "acme", "Image-Model.toml"), file);
+    await writeFile(path.join(modelsDir, "acme", "Gone-Model.toml"), file);
+    const result = await syncProvider({
+      ...deepinfra,
+      modelsDir,
+      fetchModels: async () => [{ model_name: "acme/Image-Model", type: "text-to-image" }],
+    });
+    const notices = result.notices.join("\n");
+    expect(notices).toContain("1 local Deep Infra models were absent from the live API");
+    expect(notices).toContain("`acme/Gone-Model.toml`");
+    expect(notices).not.toContain("acme/Image-Model");
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test("DeepInfra preserves live modalities for new base models", () => {
   // The lab takes images and video; DeepInfra's route only lists images, so its narrower input is written.
   const model = buildDeepInfraModel(
