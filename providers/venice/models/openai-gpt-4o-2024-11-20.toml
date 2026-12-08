@@ -6,6 +6,7 @@
 schema = 2
 base_model = "openai/gpt-4o-2024-11-20"
 name = "GPT-4o"
+status = "deprecated"
 
 [capabilities]
 tools = { supported = true }

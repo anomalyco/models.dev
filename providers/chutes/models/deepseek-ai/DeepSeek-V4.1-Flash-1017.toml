@@ -1,27 +1,25 @@
+# Chutes catalog (accessed 2026-11-30): https://llm.chutes.ai/v1/models, id deepseek-ai/DeepSeek-V4.1-Flash-1017:
+#   USD per 1M tokens input 0.3 / cached input 0.03 / output 1.2, context_length 1000000, max_output_length 393216,
+#   input_modalities text, image, features json_mode, structured_outputs, tools, reasoning.
+# Toggle: chat_template_kwargs.thinking = true|false
+# Effort: chat_template_kwargs.reasoning_effort = low|high|max
+#   The model's chat template (https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/blob/main/chat_template.jinja)
+#   takes thinking (alias of thinking_mode) and reasoning_effort low|high|max. Chutes forwards chat_template_kwargs to the
+#   model's chat template (providers/chutes/provider.toml). Same weights and controls as this host's
+#   deepseek-ai/DeepSeek-V4.1-Flash-1017-TEE; derived from the chat template, not live-probed on Chutes (no key here).
 schema = 2
-name = "DeepSeek V4.1 Flash 1017"
-description = "Fast DeepSeek model for efficient chat, coding help, and agent loops"
-family = "deepseek"
-open_weights = true
-release_date = "2026-10-26"
-
-[modalities]
-input = ["text", "image"]
-output = ["text"]
+base_model = "deepseek/deepseek-v4.1-flash-1017"
 
 [capabilities]
-tools = { supported = true }
-reasoning = { supported = true }
-temperature = true
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 structured_output = true
 
 [limit]
-context = 1_000_000
 output = 393_216
 
 [cost.text.input]
-price = 0.195
-cache = { read = 0.02 }
+price = 0.3
+cache = { read = 0.03 }
 
 [cost.text.output]
-price = 0.78
+price = 1.2

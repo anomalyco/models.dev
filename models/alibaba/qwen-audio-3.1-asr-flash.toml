@@ -1,0 +1,31 @@
+# Model page (Audio in, Text out; no function calling, structured outputs or caching; no published token limits):
+#   https://docs.qwencloud.com/models/qwen-audio-3-1-asr-flash.md
+# Release: listed under 2026-09-21 (Singapore, International) on
+#   https://www.alibabacloud.com/help/en/model-studio/newly-released-models
+# Short-audio sync recognition up to 5 minutes (one file per request, URL or Base64 data URI). Audio formats: AAC, AMR, FLAC,
+#   M4A, MP3, Ogg, Opus, WAV, WebM and WMA, as audio MIME types (video containers are also accepted but not advertised as
+#   visual inputs, as on qwen-audio-3.0-asr-flash): https://docs.qwencloud.com/developer-guides/speech/asr.md (Usage limits).
+# The async filetrans variant (up to 12 h) and the real-time streaming/message variants are separate model IDs, not authored here.
+schema = 2
+v2_only = true
+type = "transcription"
+name = "Qwen-Audio-3.1-ASR Flash"
+description = "Hosted speech recognition model with dialect support, text polishing and speaker diarization for audio up to 5 minutes"
+family = "qwen-asr-flash"
+open_weights = false
+release_date = "2026-09-21"
+
+[modalities]
+input = ["audio/aac", "audio/amr", "audio/flac", "audio/mp4", "audio/mpeg", "audio/ogg", "audio/opus", "audio/wav", "audio/webm", "audio/x-ms-wma"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

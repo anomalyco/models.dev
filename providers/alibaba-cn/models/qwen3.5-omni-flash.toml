@@ -1,0 +1,37 @@
+# Pricing (China (Beijing), CNY per 1M tokens, accessed 2026-12-07): https://help.aliyun.com/zh/model-studio/model-pricing (千问 Omni table,
+#   "qwen3.5-omni-flash 当前能力等同于 qwen3.5-omni-flash-2026-03-15"): text/image/video input ¥2.2, audio input ¥18, text output ¥13.3;
+#   text + audio output bills only the audio, ¥72.
+# CNY→USD rate: 6.68063, 2026-12-05, source: https://open.er-api.com/v6/latest/USD (the rate of the latest alibaba-cn additions, https://github.com/anomalyco/models.dev/pull/15632)
+# Not in the 2027-03-01 retirement list (https://help.aliyun.com/zh/model-studio/model-depreciation, checked 2026-12-07).
+# Layout copied from providers/alibaba/models/qwen3.5-omni-flash.toml (same model on the Singapore endpoint): Chat Completions only, audio output
+#   needs stream=true (https://help.aliyun.com/zh/model-studio/qwen-omni), tool_choice auto|none, no context cache.
+# Web search: $0.573411 per 1,000 calls in China (Beijing), as on qwen3.8-omni-flash here: https://www.alibabacloud.com/help/en/model-studio/web-search.
+# Not probed live (the available key is international-only), so system_updates is left unset.
+schema = 2
+base_model = "alibaba/qwen3.5-omni-flash"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none"] }
+stream_usage = true
+cache = false
+
+[cost.text.input]
+price = 0.32931
+
+[cost.text.output]
+price = 1.99083
+
+[cost.audio.input]
+price = 2.694357
+
+[cost.image.input]
+price = 0.32931
+
+[cost.video.input]
+price = 0.32931
+
+[cost.audio.output]
+price = 10.777427
+
+[cost.web_search]
+price = 0.573411

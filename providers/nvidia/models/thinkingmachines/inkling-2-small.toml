@@ -1,0 +1,31 @@
+# NVIDIA NIM (integrate.api.nvidia.com/v1) serves Thinking Machines' Inkling 2 Small as thinkingmachines/inkling-2-small
+# (https://build.nvidia.com/thinkingmachines/inkling-2-small.md, listed 2026-11-30, "ready for commercial or non-commercial use").
+# API reference: https://build.nvidia.com/thinkingmachines/inkling-2-small/apireference.md (accessed 2026-12-02): Chat Completions only;
+#   text and image_url content parts; tool_choice auto|none|required or a named function; response_format json_object and
+#   json_schema (strict); max_tokens maximum 131,072.
+# Effort: top-level reasoning_effort. The reference lists low|medium|high|xhigh|max; the server also accepts none and minimal
+#   (live 2026-12-02: an unknown value returns 400 "expected one of none, minimal, low, medium, high, xhigh, max"; none returns
+#   0 reasoning tokens and no reasoning_content). Off is effort=none, so there is no toggle.
+# Reasoning field: returned in message.reasoning_content (live 2026-12-02). Structured output: a strict json_schema request
+#   returned conforming JSON (live 2026-12-02). PNG and GIF image inputs were read (live 2026-12-02).
+# Mid-conversation flags unset: not probed on this host.
+# Pricing: NVIDIA API Trial Terms of Service, every model is a free trial, so no per-token rate is published and prices are 0.
+schema = 2
+base_model = "thinkingmachines/inkling-2-small"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
+
+[limit]
+output = 131_072

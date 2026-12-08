@@ -1,3 +1,4 @@
+# Knowledge cutoff: Jun 01, 2024: https://developers.openai.com/api/docs/models/o3
 # Deprecated: OpenAI shuts this model down on 2026-12-11 (https://developers.openai.com/api/docs/deprecations, accessed 2026-11-23).
 # tools: function calling (strict mode, tool_choice auto/none/required/named) and custom tools (free-form text, or lark/regex grammars; GPT-5 and later): https://developers.openai.com/api/docs/guides/function-calling
 # Web search: $10 per 1,000 web_search tool calls (all models): https://developers.openai.com/api/docs/pricing#built-in-tools
@@ -5,12 +6,13 @@
 # APIs: the Endpoints table on https://developers.openai.com/api/docs/models/o3
 # Per-API flags: additional_tools (and configuration_update, where set) exist only on the Responses API, so tools.updates / effort_updates sit on [api.responses]. Developer messages mid-conversation are documented on both Chat Completions and Responses, so system_updates stays top-level.
 # tools.updates is left out: on GPT-5.5 and earlier, calls to tools added through additional_tools come back namespaced and replaying them without the namespace fails ("Missing namespace for function_call", live 2026-11-16), so callers fold tool changes into the top-level tools list.
+# Batch: the Batch API (v1/batch, Supported on the model page) bills input and output at 50%: Batch pricing on https://developers.openai.com/api/docs/pricing (accessed 2026-11-30). Token-only factor, so cost.web_search is unscaled. The Batch table lists no cached input price for this model; the factor halves the standard one.
 schema = 2
 name = "o3"
 description = "Deliberate o-series reasoner for hard math, coding, and multi-step analysis"
 family = "o"
 open_weights = false
-knowledge = "2024-05"
+knowledge = "2024-06"
 release_date = "2025-04-16"
 status = "deprecated"
 
@@ -28,6 +30,7 @@ store = true
 cache = { implicit = { min_tokens = 1_024 } }
 prompt_cache_key = true
 service_tier = ["flex", "priority"]
+batch = true
 
 [limit]
 context = 200_000
@@ -54,6 +57,10 @@ factor = { text = 1.75 }
 
 [[cost.multipliers]]
 when = { service_tier = { equals = "flex" } }
+factor = { text = 0.5 }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
 factor = { text = 0.5 }
 
 [experimental.modes.fast]

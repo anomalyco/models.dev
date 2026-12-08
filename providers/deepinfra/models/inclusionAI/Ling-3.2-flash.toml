@@ -1,0 +1,32 @@
+# Price and context: https://api.deepinfra.com/models/list (inclusionAI/Ling-3.2-flash, read 2026-12-07): $0.30 input, $0.90 output
+#   per 1M tokens, cached input at 0.2x ($0.06); 262,144-token context (the lab's 1,000,000 isn't served here); tags tools,
+#   structured-output, reasoning, can-disable-reasoning, multimodal, input-video.
+# Image formats: jpg, png, webp (https://docs.deepinfra.com/chat/vision, Limitations). Video: catalog tag input-video; Deep Infra
+#   documents no video formats.
+# Toggle: reasoning.enabled = true|false (reasoning_effort = "none" also disables); https://docs.deepinfra.com/chat/reasoning
+#   Controls, modalities and cache flags follow this host's Ling-3.0-flash-VL (which the catalog says Ling-3.2-flash replaces):
+#   binary thinking switch, no graded effort.
+# Toggle probe (live 2026-12-07, OpenRouter pinned to Deep Infra: provider.only = ["deepinfra"], allow_fallbacks = false):
+#   reasoning.enabled = false returned no reasoning; enabled = true returned reasoning text.
+schema = 2
+base_model = "inclusionai/ling-3.2-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "video"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+cache = { implicit = true }
+prompt_cache_key = true
+
+[limit]
+context = 262_144
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.06 }
+
+[cost.text.output]
+price = 0.9

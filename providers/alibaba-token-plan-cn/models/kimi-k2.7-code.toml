@@ -25,7 +25,7 @@ top_k = false
 compatibility = { reasoning_field = "reasoning_content" }
 
 [api.messages]
-base_url = "https://token-plan.cn-beijing.maas.aliyuncs.com/apps/anthropic/v1"
+base_url = "https://token-plan.maas.qianwenaiapi.com/apps/anthropic/v1"
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/alibaba/messages" }
 
 [limit]

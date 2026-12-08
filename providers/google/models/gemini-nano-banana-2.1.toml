@@ -5,6 +5,7 @@
 # - Output: $7.50 text and thinking, $30.00 images.
 # Grounding with Google Search: $14 per 1,000 search queries (each query the model runs is billed). Price: https://ai.google.dev/gemini-api/docs/pricing#gemini-nano-banana-2.1; support ("Search grounding: Supported"): https://ai.google.dev/gemini-api/docs/models/gemini-nano-banana-2.1
 # Interactions API: https://ai.google.dev/gemini-api/docs/interactions-overview (confirmed live 2026-10-22). OpenCode's google/interactions reads text output only.
+# Batch: https://ai.google.dev/gemini-api/docs/pricing#gemini-nano-banana-2.1 (Batch tab), https://ai.google.dev/gemini-api/docs/models/gemini-nano-banana-2.1 (Batch API: Supported), accessed 2026-12-01: input, text and thinking output and image output are halved; Grounding with Google Search keeps its price.
 schema = 2
 v2_only = true
 base_model = "google/gemini-nano-banana-2.1"
@@ -16,6 +17,7 @@ temperature = true
 top_p = true
 top_k = true
 cache = false
+batch = true
 
 [api.images]
 sdk = { opencodeai = "@opencode/ai/providers/google/images" }
@@ -36,3 +38,7 @@ price = 30
 
 [cost.web_search]
 price = 14
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5, image = 0.5 }

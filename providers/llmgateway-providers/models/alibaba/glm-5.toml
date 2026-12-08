@@ -7,7 +7,6 @@ reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "h
 structured_output = false
 
 [limit]
-context = 202_752
 output = 16_384
 
 [api.chat-completions]

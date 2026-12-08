@@ -8,6 +8,7 @@ description = "Open-weight GPT model for self-hosted reasoning and instruction-f
 tools = { supported = true }
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
 structured_output = true
+cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { max_tokens_field = "max_tokens" }
@@ -17,6 +18,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 
 [cost.text.input]
 price = 0.018
+cache = { read = 0.009 }
 
 [cost.text.output]
 price = 0.09

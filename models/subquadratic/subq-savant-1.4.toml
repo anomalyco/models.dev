@@ -1,0 +1,33 @@
+# Sources (accessed 2026-12-02):
+# - https://docs.subq.ai/using-the-api/models/#subq-savant-14: text and image input, text output, 4M-token context,
+#   reasoning (low|high|max, default high, can't be turned off), files, function calling, structured outputs.
+# - https://docs.subq.ai/endpoints/chat-completions-api/#token-limits: input and output share the 4M window; with no
+#   max_tokens the response can use all remaining context, so output = context. Restricted parameters: temperature is
+#   fixed at 1 (any other value returns 400); top_p is accepted; no top_k.
+# - https://docs.subq.ai/endpoints/files-api/#limits: PNG, JPEG or WebP images; PDF, Word, plain text, JSON and XML files.
+#   Word files are left out (no v1 modality for them); text-like files are sent as text.
+# - 4M is 4,194,304 tokens: Vercel AI Gateway lists context_window 4194304, and SubQ writes Snap's 384K as 393,216.
+# - Release: early access from 2026-11-11 (https://docs.subq.ai/using-the-api/release-notes/), public launch
+#   2026-12-02 (https://www.businesswire.com/news/home/20261202242554/en/Subquadratic-Releases-SubQ-Savant-Bringing-4-Million-Token-Reasoning-to-Enterprise-AI-at-Practical-Cost).
+#   No weights published; knowledge cutoff not stated.
+schema = 2
+name = "SubQ Savant 1.4"
+description = "Subquadratic's long-context reasoning model that reads up to 4M tokens in one request, with tool calling, structured outputs, and image and PDF input"
+family = "subq-savant"
+open_weights = false
+release_date = "2026-12-02"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = false
+top_p = true
+top_k = false
+
+[limit]
+context = 4_194_304
+output = 4_194_304

@@ -8,6 +8,7 @@
 # Cache: https://docs.aihubmix.com/cn/practices/prompt-caching.md
 # Images: POST /v1/images/generations (https://aihubmix.com/call/schema/models/gemini-3.1-flash-lite-image/endpoints)
 # Billing lines (2026-11-15): completion_tokens=1.5, output_image_tokens=30 USD/MTok.
+# [api.images] base_url and sdk.aisdk are set by hand: @aihubmix/ai-sdk-provider appends /v1 itself, the openai-compatible image entry points need it in base_url. Keep them on re-export. https://github.com/anomalyco/models.dev/issues/15700
 schema = 2
 base_model = "google/gemini-3.1-flash-lite-image"
 
@@ -20,7 +21,8 @@ cache = { implicit = true, explicit = true }
 legacy_interleaved = true
 
 [api.images]
-sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+base_url = "https://aihubmix.com/v1"
+sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/providers/openai-compatible/images" }
 
 [cost.text.input]
 price = 0.25

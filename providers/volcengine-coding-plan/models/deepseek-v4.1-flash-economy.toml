@@ -11,8 +11,26 @@
 # (toggle + low|high|max) and same-model V4.1 plan-relay peers; the weights
 # are identical, and the graded-effort collapse measured on this endpoint was
 # only ever shown for the older V4 generation.
+# Input: the Coding Plan overview's 支持模型 table lists this model with 文本、图片、视频 (text, images, video)
+# (https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-plan-overview.md, accessed 2026-12-05),
+# and Ark serves V4.1 Flash with video understanding, unlike DeepSeek's own API
+# (https://ark.volcengine.com/region:cn-beijing/docs/deepseek-v4-1-flash.md). Image types are the lab's;
+# video types match providers/volcengine's V4.1 Flash files. No PDF: the plan overview doesn't list it.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
+
+[modalities]
+input = [
+  "text",
+  "image/jpeg",
+  "image/png",
+  "image/gif",
+  "image/webp",
+  "video/mp4",
+  "video/x-msvideo",
+  "video/quicktime",
+]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
