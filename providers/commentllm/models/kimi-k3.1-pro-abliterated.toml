@@ -1,0 +1,58 @@
+# Sources (accessed 2026-12-03):
+# - Public catalog, no key needed: https://commentllm.com/api/models for this ID:
+#   context_window 1048576, max_output 32768, modalities text, status ga,
+#   USD per 1M tokens input 1.875 / cached input 0.1875 / output 3.75.
+# - Model page: https://commentllm.com/models/kimi-k3.1-pro-abliterated
+# - API reference: https://commentllm.com/docs (Endpoints, Reasoning, Structured output, Tool calling):
+#   Chat Completions, Responses and Anthropic Messages on https://api.commentllm.com/v1.
+# CommentLLM hosts an abliterated variant of the shared Kimi K3.1 Pro base model.
+# Effort: reasoning_effort = low|high|max on Chat Completions, reasoning.effort on Responses.
+#   Reasoning cannot be turned off: none is accepted and served as low, so it is not listed.
+#   Aliases on both: minimal -> low, medium -> the model's default (same as leaving it out), xhigh -> max.
+#   Messages uses its own scale: output_config.effort low -> low, high -> default, xhigh -> high, max -> max;
+#   thinking.type = disabled is served as low and returns no thinking block.
+#   Live 2026-12-03: low, high, max returned 200 on Chat Completions.
+# Reasoning text: message.reasoning_content on Chat Completions, a reasoning item on Responses, thinking blocks on Messages.
+#   A policy that checks responses, which the account owner can turn on, withholds it.
+# structured_output: json_object and json_schema on Chat Completions (response_format) and Responses (text.format).
+#   Messages ignores output_config.format.
+# Sampling: temperature and top_p are accepted; top_k is ignored. Unlike Moonshot's API, sampling is not fixed:
+#   on 2026-12-03, temperature 0 gave the same answer 3 times in 4 and temperature 2 gave no usable answer in 4.
+# Cached input is billed at the cached rate when the backend reports a cache hit; there is
+#   no charge for cache writes and no cache_control marker.
+# Input: text only, so the lab's image and video types are left out.
+# Limits: this host's documented output cap (32,768) differs from the lab file's.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+name = "Kimi K3.1 Pro Abliterated"
+description = "Abliterated variant of Kimi K3.1 Pro hosted by CommentLLM for authorized security work."
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+temperature = true
+top_p = true
+
+[limit]
+output = 32_768
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1.875
+cache = { read = 0.1875 }
+
+[cost.text.output]
+price = 3.75

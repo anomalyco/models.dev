@@ -12,6 +12,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync aiand` syncs only ai&.
 - `bun models:sync openrouter` syncs only OpenRouter.
 - `bun models:sync orcarouter` syncs only OrcaRouter.
+- `bun models:sync commentllm` syncs CommentLLM prices and limits for existing models.
 - `bun models:sync cloudflare-workers-ai` syncs only Cloudflare Workers AI.
 - `bun models:sync cloudflare-ai-gateway` syncs only Cloudflare AI Gateway's proxied catalog.
 - `bun models:sync cloudflare` syncs the Cloudflare sync group.
@@ -175,6 +176,15 @@ Actions are pinned by commit SHA. Keep new workflow actions pinned the same way.
 - When the effort mapper cannot resolve controls, preserve the existing file's authored reasoning controls (`capabilities.reasoning`) while syncing other authoritative fields. Do not replace authored toggle, effort, or budget controls with `[]`.
 - New reasoning models with neither a resolved mapping nor authored controls remain skipped for manual authoring. No empty placeholder is generated, so the normal auto-merge policy remains unchanged; legitimate always-on `[]` entries are not blanket-blocked.
 - IDs absent from the upstream catalog are removed. A response that is not the routable-name listing fails the sync before any file is touched.
+
+## CommentLLM Notes
+
+CommentLLM is implemented in `packages/core/src/sync/providers/commentllm.ts`.
+
+- Source endpoint: `https://commentllm.com/api/models`; no auth required. Prices are integer micro-dollars per 1M tokens.
+- The endpoint owns `cost.input`, `cost.output`, `cost.cache_read`, `limit.context` and `limit.output`. Every other authored field is kept.
+- `skipCreates` is set: the list has no base model or reasoning controls, so a new ID opens a `[missing-model]` issue.
+- IDs absent from the list are removed. An empty or malformed list fails the run before any file is touched.
 
 ## Concentrate Notes
 

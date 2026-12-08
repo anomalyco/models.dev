@@ -1,0 +1,57 @@
+# Sources (accessed 2026-12-03):
+# - Public catalog, no key needed: https://commentllm.com/api/models for this ID:
+#   context_window 1048576, max_output 32768, modalities text, status ga,
+#   USD per 1M tokens input 0.15 / cached input 0.03125 / output 0.5625.
+# - Model page: https://commentllm.com/models/deepseek-v4.1-flash-abliterated-fast
+# - API reference: https://commentllm.com/docs (Endpoints, Reasoning, Structured output, Tool calling):
+#   Chat Completions, Responses and Anthropic Messages on https://api.commentllm.com/v1.
+# CommentLLM hosts an abliterated variant of the shared DeepSeek V4.1 Flash base model.
+# Effort: reasoning_effort = none|low|high|max on Chat Completions, reasoning.effort on Responses.
+#   none turns reasoning off.
+#   Aliases on both: minimal -> low, medium -> the model's default (same as leaving it out), xhigh -> max.
+#   Messages uses its own scale: output_config.effort low -> low, high -> default, xhigh -> high, max -> max;
+#   thinking.type = disabled turns reasoning off.
+#   Live 2026-12-03: none, low, high, max returned 200 on Chat Completions, and none returned no reasoning text on all three APIs.
+# Reasoning text: message.reasoning_content on Chat Completions, a reasoning item on Responses, thinking blocks on Messages.
+#   A policy that checks responses, which the account owner can turn on, withholds it.
+# structured_output: json_object and json_schema on Chat Completions (response_format) and Responses (text.format).
+#   Messages ignores output_config.format.
+# Sampling: temperature and top_p are accepted; top_k is ignored.
+# Cached input is billed at the cached rate when the backend reports a cache hit; there is
+#   no charge for cache writes and no cache_control marker.
+# Input: text only, so the lab's image types are left out.
+# Limits: this host's documented context (1,048,576) and output cap (32,768) differ from the lab file's.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+name = "DeepSeek V4.1 Flash Abliterated Fast"
+description = "Faster-serving abliterated variant of DeepSeek V4.1 Flash hosted by CommentLLM for authorized security work."
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+top_k = false
+
+[limit]
+context = 1_048_576
+output = 32_768
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.03125 }
+
+[cost.text.output]
+price = 0.5625
