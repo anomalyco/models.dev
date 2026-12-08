@@ -15,6 +15,7 @@ name = "Veo 3.1 Fast"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png"]
+output = ["video/mp4"]
 
 [api.videos]
 base_url = "https://opencode.ai/inference/openrouter/api/v1"

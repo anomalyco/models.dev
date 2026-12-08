@@ -13,6 +13,7 @@ v2_only = true
 base_model = "bytedance-seed/seedance-2.5-flash"
 
 [modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "image/bmp", "image/tiff", "image/gif", "image/heic", "image/heif", "video/mp4", "video/quicktime", "audio/wav", "audio/mpeg"]
 output = ["video/mp4", "audio"]
 
 [api.videos]
