@@ -4850,6 +4850,19 @@ test("overrides OpenRouter reasoning metadata that the upstream API rejects", ()
   expect(model.reasoning_options).toEqual([{ type: "effort", values: ["low", "medium", "high"] }]);
 });
 
+test("gives Amazon Ergo's :tee route the efforts OpenRouter's metadata leaves out", () => {
+  for (const id of ["amazon/ergo-1.0", "amazon/ergo-1.0:tee"]) {
+    const model = buildOpenRouterModel(openRouterModel({
+      id,
+      reasoning: { mandatory: true, default_enabled: true },
+    }), undefined);
+    expect(model).toMatchObject({
+      base_model: "amazon/ergo-1.0",
+      reasoning_options: [{ type: "effort", values: ["low", "medium", "high", "xhigh", "max"] }],
+    });
+  }
+});
+
 test("syncs OpenRouter toggles without an effort selector", () => {
   for (const supports_max_tokens of [undefined, true]) {
     const source = openRouterModel({
@@ -5167,6 +5180,13 @@ test("resolves routes of labs whose prefix matches their models/ directory", () 
   expect(resolveCanonicalBaseModel("subquadratic/subq-savant-1.4")).toBe("subquadratic/subq-savant-1.4");
   expect(resolveCanonicalBaseModel("microsoft/unknown-model")).toBeUndefined();
   expect(providerDirForMetadataLab("subquadratic")).toBe("subq");
+});
+
+test("resolves Amazon routes, including :tee, to Amazon's lab files", () => {
+  expect(resolveCanonicalBaseModel("amazon/ergo-1.0")).toBe("amazon/ergo-1.0");
+  expect(resolveCanonicalBaseModel("amazon/ergo-1.0:tee")).toBe("amazon/ergo-1.0");
+  expect(resolveCanonicalBaseModel("amazon/unknown-model")).toBeUndefined();
+  expect(providerDirForMetadataLab("amazon")).toBe("amazon-bedrock");
 });
 
 test("resolves hyphenated Liquid LFM versions to Liquid's spelling", () => {
@@ -7156,8 +7176,46 @@ test("Vercel variants keep authored provider descriptions", () => {
       }],
     });
     const description = "Provider-specific description";
-    expect(buildVercelModel(model!, { description })).toMatchObject({ description });
+    const base_model = (buildVercelModel(model!, undefined) as { base_model?: string }).base_model;
+    expect(buildVercelModel(model!, { base_model, description })).toMatchObject({ description });
   }
+});
+
+test("Vercel Muse files take the lab description instead of a generated one", () => {
+  const [model] = vercel.parseModels({
+    data: [{
+      id: "meta/muse-spark-1.3",
+      name: "Muse Spark 1.3",
+      created: 1_755_815_280,
+      released: 1_788_307_200,
+      type: "language",
+      context_window: 1_048_576,
+      max_tokens: 1_048_576,
+      tags: ["reasoning", "tool-use", "vision", "file-input"],
+      pricing: { input: "0.00000125", output: "0.00000425" },
+    }],
+  });
+  const lab = Bun.TOML.parse(readFileSync(path.join(import.meta.dirname, "..", "..", "..", "models", "meta", "muse-spark-1.3.toml"), "utf8")) as { description: string };
+  const generated = "Open Llama multimodal model for image understanding and text reasoning";
+  const translate = (existing?: ExistingModel, authored = existing) =>
+    (vercel.translateModel(model!, {
+      catalogRoot: ".",
+      existing: () => existing,
+      authored: () => authored,
+      v2: () => undefined,
+      header: () => undefined,
+    }) as { model: SyncedModel }).model;
+
+  // New file: none is generated.
+  expect(translate()).toMatchObject({ base_model: "meta/muse-spark-1.3" });
+  expect(translate()).not.toHaveProperty("description");
+  // A base_model file without one keeps inheriting the lab's.
+  expect(translate({ base_model: "meta/muse-spark-1.3", description: lab.description }, { base_model: "meta/muse-spark-1.3" }))
+    .not.toHaveProperty("description");
+  // A standalone file moving onto the lab file drops the one it was generated with.
+  expect(translate({ name: "Muse Spark 1.3", description: generated })).not.toHaveProperty("description");
+  // A description already kept on a base_model file stays.
+  expect(translate({ base_model: "meta/muse-spark-1.3", description: generated })).toMatchObject({ description: generated });
 });
 
 test("Vercel sync accepts evaluation and unknown future model types", () => {
@@ -10089,6 +10147,8 @@ test("OpenRouter media models resolve to their lab files", () => {
   expect(resolveMediaBaseModel("cohere/rerank-5-fast")).toBe("cohere/rerank-v5.0-fast");
   expect(resolveMediaBaseModel("cohere/rerank-5-pro")).toBe("cohere/rerank-v5.0-pro");
   expect(resolveMediaBaseModel("cohere/embed-v4")).toBe("cohere/embed-v4.0");
+  expect(resolveMediaBaseModel("cohere/transcribe-2")).toBe("cohere/cohere-transcribe-2.0");
+  expect(resolveMediaBaseModel("cohere/transcribe-2-nano")).toBe("cohere/cohere-transcribe-2.0-nano");
   // Lab files named after the lab's API ID match the OpenRouter slug without punctuation.
   expect(resolveMediaBaseModel("black-forest-labs/flux-3-1-image")).toBe("black-forest-labs/flux-3.1-image");
   expect(resolveMediaBaseModel("recraft/recraft-v2")).toBe("recraft/recraft-v2");

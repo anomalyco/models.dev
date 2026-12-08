@@ -1,3 +1,5 @@
+# Exact price-band cutoffs: public Ark Docs MCP ark_get_model (https://ark.volcengine.com/region:cn-beijing/docs/tutorials-mcp.md, server https://mcp.ark-doc-resources.cn/mcp/), accessed 2026-12-08:
+# doubao-seed-2-0-lite-260428 pricing billing_condition.max_prompt_tokens = 32768 (输入32K以内) and 131072 (输入128K以内).
 # Model ID verified against POST /api/v3/chat/completions (2026-08-26): `doubao-seed-2-0-lite-260428`
 # CNY→USD rate: 6.737012, 2026-08-26, source: https://open.er-api.com/v6/latest/USD
 # CNY list price source: https://www.volcengine.com/docs/82379/1544106
@@ -57,12 +59,12 @@ price = 0.08906
 cache = { read = 0.01781 }
 
 [[cost.text.input.overrides]]
-when = { context = { gt = 32_000 } }
+when = { context = { gt = 32_768 } }
 price = 0.13359
 cache = { read = 0.02672 }
 
 [[cost.text.input.overrides]]
-when = { context = { gt = 128_000 } }
+when = { context = { gt = 131_072 } }
 price = 0.26718
 cache = { read = 0.05344 }
 
@@ -71,12 +73,12 @@ price = 1.3359
 cache = { read = 0.26718 }
 
 [[cost.audio.input.overrides]]
-when = { context = { gt = 32_000 } }
+when = { context = { gt = 32_768 } }
 price = 2.00386
 cache = { read = 0.40077 }
 
 [[cost.audio.input.overrides]]
-when = { context = { gt = 128_000 } }
+when = { context = { gt = 131_072 } }
 price = 4.00771
 cache = { read = 0.80154 }
 
@@ -84,9 +86,9 @@ cache = { read = 0.80154 }
 price = 0.53436
 
 [[cost.text.output.overrides]]
-when = { context = { gt = 32_000 } }
+when = { context = { gt = 32_768 } }
 price = 0.80154
 
 [[cost.text.output.overrides]]
-when = { context = { gt = 128_000 } }
+when = { context = { gt = 131_072 } }
 price = 1.60308

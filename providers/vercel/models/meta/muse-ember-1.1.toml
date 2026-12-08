@@ -1,20 +1,14 @@
 schema = 2
-name = "Tinsel Alpha"
-description = "Multimodal reasoning model for visual analysis, planning, and tool use"
-open_weights = false
-release_date = "2026-12-04"
+base_model = "meta/muse-ember-1.1"
 
 [modalities]
 input = ["text", "image", "application/pdf"]
 output = ["text"]
 
 [capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"] }
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
-reasoning = { supported = true, effort = ["max"] }
-
-[limit]
-context = 1_048_576
-output = 1_048_576
+cache = { implicit = true }
 
 [api.chat-completions]
 
@@ -31,3 +25,6 @@ price = 0
 
 [cost.text.output]
 price = 0
+
+[cost.web_search]
+price = 2.5

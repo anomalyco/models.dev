@@ -10,10 +10,13 @@
 #   `reasoning: auto|on` field can't be sent and Sage's default (off) applies.
 # Text only: NEAR lists text input, and Levanto takes images on /decide only, not System One
 #   (https://docs.levanto.ai/systemone.md).
+# Deprecated: https://cloud-api.near.ai/v1/models lists levanto/sage-2 with deprecation_date 2026-12-21T13:00:00Z and
+#   successor_model_id levanto/sage2 (accessed 2026-12-08).
 schema = 2
 v2_only = true
 base_model = "levanto/levanto-sage-2"
 name = "Levanto Sage 2"
+status = "deprecated"
 
 [modalities]
 input = ["text"]
