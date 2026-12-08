@@ -4,13 +4,15 @@
 # Reasoning effort: low|high|max, matching the same host's GLM-5.3 and GLM-5.3-Flash entries
 #   (providers/scx-ai/models/) and the lab's live-checked Z.ai entry (providers/zai/models/glm-5.4.toml).
 #   SCX's feed does not list effort levels; not separately tested on SCX.ai.
+# Caching: the feed prices cached_prompt, so the host caches prompts; it does not say how, so implicit.
+#   Not separately tested on SCX.ai.
 schema = 2
-v2_only = true
 base_model = "zhipuai/glm-5.4"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
+cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
