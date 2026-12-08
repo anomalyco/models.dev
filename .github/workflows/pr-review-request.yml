@@ -17,8 +17,7 @@ jobs:
   request:
     if: |
       github.repository == 'anomalyco/models.dev' &&
-      !github.event.pull_request.draft &&
-      !startsWith(github.event.pull_request.head.ref, 'automation/sync-models-')
+      !github.event.pull_request.draft
     runs-on: ubuntu-latest
     permissions: {}
     steps:

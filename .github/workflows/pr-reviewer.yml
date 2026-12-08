@@ -8,9 +8,11 @@ name: PR Reviewer
 #
 # The pr-reviewer commit status is the commit-bound result. Its description starts with "PR #<number>:" and it is
 # pending while a review runs, success when the reviewer found nothing actionable, failure when it found something and
-# error when the review run failed or was cancelled. A push the reviewer never sees (for example one that deletes PR
-# Review Request) has no status, so anything that acts on a review, such as auto-merge, must read this status. The label
-# is a convenience: the label job below and PR Reviewer Labels (scheduled) remove it once the status no longer backs it.
+# error when the review run failed or was cancelled. Sync pull requests are not reviewed: the sync job marks them
+# success ("sync PR, not reviewed") so a required pr-reviewer check doesn't block them. A manual run can review a commit
+# whose review failed again. A push the reviewer never sees (for example one that deletes PR Review Request) has no
+# status, so anything that acts on a review, such as auto-merge, must read this status. The label is a convenience: the
+# label job below and PR Reviewer Labels (scheduled) remove it once the status no longer backs it.
 on:
   workflow_run: # zizmor: ignore[dangerous-triggers] the run is only used to find the pull request, see above
     workflows: [PR Review Request]
@@ -41,6 +43,7 @@ jobs:
       number: ${{ steps.verify.outputs.number }}
       sha: ${{ steps.verify.outputs.sha }}
       review: ${{ steps.verify.outputs.review }}
+      sync: ${{ steps.verify.outputs.sync }}
 
     steps:
       - name: Find pull request
@@ -53,6 +56,7 @@ jobs:
           RUN_HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
           RUN_HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
           RUN_HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          SYNC_BOT: models-dev-automation[bot]
         run: |
           set -euo pipefail
           prs="$RUNNER_TEMP/pull-requests.json"
@@ -80,17 +84,31 @@ jobs:
           fi
           echo "number=$number" >> "$GITHUB_OUTPUT"
 
-          if [[ "$RUN_CONCLUSION" != "success" ]]; then
-            echo "::notice::Not reviewing #$number: PR Review Request ended with $RUN_CONCLUSION."
-            exit 0
-          fi
           if ! jq -e --arg sha "$RUN_HEAD_SHA" '.[0].head.sha == $sha' "$prs" > /dev/null; then
             echo "::notice::Not reviewing #$number: its head moved past this run; the newer push gets its own review."
             exit 0
           fi
-          if ! jq -e '(.[0].draft | not) and (.[0].head.ref | startswith("automation/sync-models-") | not)' "$prs" > /dev/null; then
-            echo "::notice::Not reviewing #$number: it is a draft or a sync branch."
-            exit 0
+
+          # A sync pull request is opened by the automation app from a sync branch of this repository, and every commit on
+          # it is the app's. A fork can't open a pull request as the app, and a pull request with anyone else's commit is
+          # reviewed as usual. Nothing is reviewed, so PR Review Request's conclusion doesn't matter here.
+          sync=false
+          if jq -e --arg repo "$GITHUB_REPOSITORY" --arg bot "$SYNC_BOT" '
+            .[0] | .user.login == $bot and .user.type == "Bot" and .head.repo.full_name == $repo
+            and (.head.ref | startswith("automation/sync-models-"))
+          ' "$prs" > /dev/null &&
+            gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$number/commits?per_page=100" |
+              jq -se --arg bot "$SYNC_BOT" '[add[] | .author.login, .committer.login] | length > 0 and all(. == $bot)' > /dev/null; then
+            sync=true
+          else
+            if [[ "$RUN_CONCLUSION" != "success" ]]; then
+              echo "::notice::Not reviewing #$number: PR Review Request ended with $RUN_CONCLUSION."
+              exit 0
+            fi
+            if ! jq -e '.[0].draft | not' "$prs" > /dev/null; then
+              echo "::notice::Not reviewing #$number: it is a draft."
+              exit 0
+            fi
           fi
 
           # The status lives on the commit, so the commit must be the head of this pull request only. Pull requests
@@ -104,13 +122,22 @@ jobs:
             exit 0
           fi
 
-          # One review per pull request and commit. A latest error, or a pending older than 30 minutes, can be retried.
+          if [[ "$sync" == true ]]; then
+            echo "::notice::Not reviewing #$number: it is a sync pull request."
+            echo "sha=$RUN_HEAD_SHA" >> "$GITHUB_OUTPUT"
+            echo "sync=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # One review per pull request and commit. A latest error, or a pending older than 30 minutes, can be retried, and
+          # a manual run can also retry a failure.
           read -r state age < <(gh api --paginate "repos/$GITHUB_REPOSITORY/commits/$RUN_HEAD_SHA/statuses?per_page=100" |
             jq -rs --arg prefix "PR #$number:" '
               [add[] | select(.context == "pr-reviewer" and ((.description // "") | startswith($prefix)))]
               | first // {} | "\(.state // "none") \(if .created_at then (now - (.created_at | fromdateiso8601) | floor) else 0 end)"
             ')
-          if [[ "$state" == success || "$state" == failure ]] || [[ "$state" == pending && "$age" -lt 1800 ]]; then
+          if [[ "$state" == success ]] || [[ "$state" == failure && "$GITHUB_EVENT_NAME" != workflow_dispatch ]] ||
+            [[ "$state" == pending && "$age" -lt 1800 ]]; then
             echo "::notice::Not reviewing #$number: $RUN_HEAD_SHA already has a $state review."
             exit 0
           fi
@@ -269,10 +296,32 @@ jobs:
               -f description="PR #$PR_NUMBER: review did not finish" -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null
           fi
 
+  sync:
+    needs: verify
+    if: needs.verify.outputs.sync == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      statuses: write
+    steps:
+      - name: Mark sync pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ needs.verify.outputs.number }}
+          RUN_HEAD_SHA: ${{ needs.verify.outputs.sha }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$PR_NUMBER" =~ ^[1-9][0-9]{0,9}$ && "$RUN_HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Invalid pull request number or head SHA."
+            exit 1
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$RUN_HEAD_SHA" -f state=success -f context=pr-reviewer \
+            -f description="PR #$PR_NUMBER: sync PR, not reviewed" -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null
+
   # Runs after every run that found the pull request, even when verify skipped the review or the review failed: the
-  # label stays only while the current head's latest pr-reviewer status is a success for this pull request.
+  # label stays only while the current head's latest pr-reviewer status is a clean review of this pull request (not a
+  # sync pull request's unreviewed success).
   label:
-    needs: [verify, review]
+    needs: [verify, review, sync]
     if: always() && needs.verify.outputs.number != ''
     runs-on: ubuntu-latest
     concurrency:
@@ -300,7 +349,7 @@ jobs:
           clean="$(gh api "repos/$GITHUB_REPOSITORY/commits/$head/status" |
             jq --arg prefix "PR #$PR_NUMBER:" '
               [.statuses[] | select(.context == "pr-reviewer")] | first // {}
-              | .state == "success" and ((.description // "") | startswith($prefix))
+              | .state == "success" and .description == "\($prefix) no actionable items"
             ')"
           labeled="$(jq --arg label "$READY_LABEL" 'any(.labels[]; .name == $label)' "$pr")"
 

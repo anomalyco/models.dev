@@ -1,9 +1,9 @@
 name: PR Reviewer Labels
 
 # A push that PR Reviewer never sees (for example one that deletes PR Review Request) can't clear "reviewer: ready", so
-# this removes the label from every open pull request whose head's latest pr-reviewer status isn't a success for that
-# pull request, the same check as PR Reviewer's label job. It reads only pull request metadata and runs no repository
-# code.
+# this removes the label from every open pull request whose head's latest pr-reviewer status isn't a clean review of
+# that pull request, the same check as PR Reviewer's label job. It reads only pull request metadata and runs no
+# repository code.
 on:
   schedule:
     - cron: "*/20 * * * *"
@@ -36,7 +36,7 @@ jobs:
               review="$(gh api "repos/$GITHUB_REPOSITORY/commits/$head/status" < /dev/null |
                 jq -r --arg prefix "PR #$number:" '
                   [.statuses[] | select(.context == "pr-reviewer")] | first // {}
-                  | if .state == "success" and ((.description // "") | startswith($prefix)) then "clean" else (.state // "none") end
+                  | if .state == "success" and .description == "\($prefix) no actionable items" then "clean" else (.state // "none") end
                 ')"
               if [[ "$review" == clean ]]; then
                 continue
