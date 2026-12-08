@@ -1,0 +1,27 @@
+# Source: https://synap402.com/v1/models (verified 2026-12-08).
+# Exact host ID from the feed; included only while available=true and is_ready=true.
+# USD per 1M tokens and host limits are from pricing and top_provider (131072 context, 131072 max_completion_tokens).
+# The host feed explicitly enumerates supported_parameters as max_tokens, stop, temperature,
+# tool_choice, tools, top_p: no response_format/structured_outputs (structured_output = false)
+# and no top_k, so do not inherit it. The lab model is non-thinking; no reasoning controls apply.
+schema = 2
+base_model = "alibaba/qwen3-30b-a3b-instruct-2507"
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[capabilities]
+structured_output = false
+top_k = false
+cache = { implicit = true }
+
+[limit]
+context = 131072
+output = 131072
+
+[cost.text.input]
+price = 0.081267
+cache = { read = 0.040634 }
+
+[cost.text.output]
+price = 0.2438
