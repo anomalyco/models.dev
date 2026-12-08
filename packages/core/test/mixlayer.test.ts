@@ -90,12 +90,16 @@ test("free routes retain their IDs and inherit lab metadata, with zero prices", 
 
 test("uses documented effort levels and skips models without a lab entry", () => {
   for (const [id, effort, defaultEffort] of [
+    ["qwen/qwen3.8-27b", ["none", "low", "medium", "xhigh"], "xhigh"],
     ["qwen/qwen4-35b-a3b", ["none", "low", "high", "xhigh"], "high"],
     ["deepseek/deepseek-v4.1-flash", ["none", "low", "high", "max"], "high"],
     ["z-ai/glm-5.3", ["low", "high", "max"], "max"],
   ] as const) {
     expect(translate(id)).toMatchObject({ v2: { capabilities: { reasoning: { supported: true, effort, default: { type: "effort", value: defaultEffort } } } } });
   }
+  // Unverified Qwen 3.x generations must not inherit the binary 3.5/3.6 control.
+  expect(() => translate("qwen/qwen3.7-flash")).toThrow("Mixlayer lists no reasoning controls");
+  expect(translate("qwen/qwen3.6-35b-a3b")?.v2.capabilities).toMatchObject({ reasoning: { supported: true, toggle: true } });
   const unknown = catalogModel("unknown/nonexistent");
   const [model] = mixlayer.parseModels({ data: [unknown] });
   expect(mixlayer.translateModel(model!, context)).toBeUndefined();

@@ -1,5 +1,6 @@
 # Catalog: https://mixlayer.ai/_openrouter/v2/models
-# Reasoning: https://docs.mixlayer.com/reasoning (thinking = true|false for Qwen 3.X; reasoning.max_tokens is the budget)
+# Reasoning: https://docs.mixlayer.com/reasoning (thinking = true|false for Qwen 3.5/3.6; reasoning.max_tokens is the budget)
+# Mixlayer gateway qwen38.rs confirms none|low|medium|xhigh, default xhigh; the general Qwen 3.X docs are stale for 3.8.
 # Vision formats: https://docs.mixlayer.com/vision
 # Tools: https://docs.mixlayer.com/tool-calling
 # Web search pricing: https://docs.mixlayer.com/server-side-tools
@@ -13,7 +14,7 @@ output = ["text"]
 
 [capabilities]
 tools = { supported = true, strict = true }
-reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true, budget = { min = 1 } }
+reasoning = { supported = true, default = { type = "effort", value = "xhigh" }, effort = ["none", "low", "medium", "xhigh"], budget = { min = 1 } }
 cache = { implicit = true }
 structured_output = true
 store = true

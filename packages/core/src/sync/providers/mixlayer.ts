@@ -52,7 +52,7 @@ const REQUEST_BYTES = 160 * 1024 * 1024;
 // https://docs.mixlayer.com/server-side-tools ($0.007 per search, up to 10 results).
 const WEB_SEARCH_PRICE = 7;
 
-// Only the distinct native effort levels count. Qwen 3.X has binary thinking.
+// Only the distinct native effort levels count. Qwen 3.5 and 3.6 have binary thinking.
 // https://docs.mixlayer.com/reasoning
 function documentedReasoning(base: string): ReasoningSupportV2 | undefined {
   // Mixlayer enforces reasoning.max_tokens in its serving runtime, independently
@@ -62,7 +62,10 @@ function documentedReasoning(base: string): ReasoningSupportV2 | undefined {
   // https://docs.mixlayer.com/api-reference/inference-ap-is/chat-completions/chat-completions
   // https://docs.mixlayer.com/api-reference/inference-ap-is/responses/responses
   const budget = { min: 1 };
-  if (/^alibaba\/qwen3\./.test(base)) return { supported: true, toggle: true, default: { type: "toggle", value: true }, budget };
+  if (/^alibaba\/qwen3\.[56]-/.test(base)) return { supported: true, toggle: true, default: { type: "toggle", value: true }, budget };
+  // The public Qwen 3.X guide is stale for 3.8. Mixlayer gateway qwen38.rs
+  // normalizes none/low/medium/xhigh (default xhigh), with high/max aliases.
+  if (base === "alibaba/qwen3.8-27b") return { supported: true, effort: ["none", "low", "medium", "xhigh"], default: { type: "effort", value: "xhigh" }, budget };
   if (/^alibaba\/qwen4-/.test(base)) return { supported: true, effort: ["none", "low", "high", "xhigh"], default: { type: "effort", value: "high" }, budget };
   if (base === "deepseek/deepseek-v4.1-flash") return { supported: true, effort: ["none", "low", "high", "max"], default: { type: "effort", value: "high" }, budget };
   if (base === "zhipuai/glm-5.3") return { supported: true, effort: ["low", "high", "max"], default: { type: "effort", value: "max" }, budget };
@@ -206,7 +209,7 @@ export const mixlayer = {
     });
     return {
       id: model.id,
-      header: "# Catalog: https://mixlayer.ai/_openrouter/v2/models\n# Reasoning: https://docs.mixlayer.com/reasoning (thinking = true|false for Qwen 3.X; reasoning.max_tokens is the budget)\n# Vision formats and limits: https://docs.mixlayer.com/vision\n# Tools: https://docs.mixlayer.com/tool-calling\n# Web search pricing: https://docs.mixlayer.com/server-side-tools\n# Store and streaming usage: https://docs.mixlayer.com/api-reference/inference-ap-is/inference-apis",
+      header: "# Catalog: https://mixlayer.ai/_openrouter/v2/models\n# Reasoning: https://docs.mixlayer.com/reasoning (thinking = true|false for Qwen 3.5/3.6; reasoning.max_tokens is the budget)\n# Vision formats and limits: https://docs.mixlayer.com/vision\n# Tools: https://docs.mixlayer.com/tool-calling\n# Web search pricing: https://docs.mixlayer.com/server-side-tools\n# Store and streaming usage: https://docs.mixlayer.com/api-reference/inference-ap-is/inference-apis",
       v2: { schema: 2, ...next },
     };
   },
