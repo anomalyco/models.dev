@@ -3,7 +3,7 @@
 # Toggle: thinking.type = enabled|disabled; a boolean `thinking` is a 400 (live probe 2026-11-28).
 # Effort: reasoning_effort = low|high|max. No `none` effort level: the alias lists `thinking` and `reasoning_effort`
 #   in supported_parameters and its description names non-thinking mode plus selectable effort low/high/max
-#   (https://api.orcarouter.ai/api/pricing, 2026-12-08) вЂ” off is thinking.type, not an effort value.
+#   (https://api.orcarouter.ai/api/pricing, 2026-12-08) - off is thinking.type, not an effort value.
 # Structured output: live strict json_schema probe 2026-11-28 returned {"answer":4}.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
