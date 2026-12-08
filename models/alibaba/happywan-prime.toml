@@ -3,11 +3,11 @@
 # Formats (https://docs.qwencloud.com/api-reference/video-generation/happywan-video/create-task.md, accessed 2026-12-07):
 #   images JPEG, JPG, PNG, BMP, WEBP, HEIC, HEIF, TIFF or GIF; video MP4 or MOV; audio WAV or MP3;
 #   output_format mp4 (default) or mov. Generated sound is a track inside the video, so no audio MIME type is listed.
-# No family: Alibaba doesn't place HappyWan in an existing model family.
 schema = 2
 v2_only = true
 type = "video"
 name = "HappyWan Prime"
+family = "happywan"
 description = "Faster HappyWan for generating, editing and extending videos up to 45 seconds"
 open_weights = false
 release_date = "2026-12-07"

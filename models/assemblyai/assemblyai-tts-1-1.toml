@@ -7,6 +7,7 @@ schema = 2
 v2_only = true
 type = "speech"
 name = "AssemblyAI-TTS-1.1"
+family = "assemblyai-tts"
 description = "Streaming text-to-speech model for voice agents in 25 languages, with better prosody than TTS 1"
 open_weights = false
 release_date = "2026-12-07"
