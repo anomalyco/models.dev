@@ -1,7 +1,9 @@
-# POST /v1/chat/completions uses $.thinking = true|false. The accepted alias
-# $.reasoning_effort = "low"|"medium"|"high" maps only to binary enablement;
-# the level is currently ignored/reserved, so it is not an effort control.
-# https://docs.mixlayer.com/reasoning (accessed 2026-06-25)
+# Reasoning controls: https://docs.mixlayer.com/reasoning
+# Chat Completions uses reasoning_effort (or the legacy thinking boolean);
+# Responses uses reasoning.effort. Both accept reasoning.max_tokens.
+# Tool capabilities: https://docs.mixlayer.com/tool-calling
+# Media limits: https://docs.mixlayer.com/vision
+# Hosted tool pricing: https://docs.mixlayer.com/server-side-tools
 name = "Mixlayer"
 env = ["MIXLAYER_API_KEY"]
 npm = "@ai-sdk/openai-compatible"

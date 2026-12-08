@@ -1,0 +1,45 @@
+# Catalog: https://mixlayer.ai/_openrouter/v2/models
+# Reasoning: https://docs.mixlayer.com/reasoning (thinking = true|false for Qwen 3.X; reasoning.max_tokens is the budget)
+# Vision formats: https://docs.mixlayer.com/vision
+# Tools: https://docs.mixlayer.com/tool-calling
+# Web search pricing: https://docs.mixlayer.com/server-side-tools
+# Store and streaming usage: https://docs.mixlayer.com/api-reference/inference-ap-is/inference-apis
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, strict = true }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "max"], budget = { min = 1 } }
+cache = { implicit = true }
+structured_output = true
+store = true
+stream_usage = true
+prompt_cache_key = false
+
+[limit]
+context = 1_048_576
+output = 262_144
+request_bytes = 167_772_160
+image = { max_per_request = 8, max_bytes = 20_971_520 }
+pdf = { max_per_request = 8, max_bytes = 20_971_520, max_pages = 20 }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+capabilities = { tools = { choice = ["auto", "none"] } }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.009 }
+
+[cost.text.output]
+price = 1.2
+
+[cost.web_search]
+price = 7
