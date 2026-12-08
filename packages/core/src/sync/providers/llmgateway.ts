@@ -196,10 +196,11 @@ export const llmgatewayProviders = {
     if (!mapped.some(textOnly)) {
       throw new Error("LLM Gateway mapped view returned no text models");
     }
-    // Every mapped entry is one specific provider deployment whose single
-    // providers[] mapping drives capabilities and reasoning controls. A kept
+    // Every mapped text entry is one specific provider deployment whose single
+    // providers[] mapping drives capabilities and reasoning controls. A text
     // entry with zero or several mappings would make the builder silently fall
     // back to noisy supported_parameters / sibling defaults, so fail loudly.
+    // Non-text entries never reach the builder, so they aren't checked.
     const malformed = mapped.filter((model) => textOnly(model) && model.providers?.length !== 1);
     if (malformed.length > 0) {
       throw new Error(
