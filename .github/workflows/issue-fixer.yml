@@ -8,6 +8,9 @@ on:
 
 permissions: {}
 
+# fix runs the agent on the issue with no write token and uploads its changes as a patch. publish applies the patch to a
+# fresh checkout of the same commit on a new runner and pushes and opens the pull request, so nothing the agent wrote
+# (including .git/config or files outside the repository) is around when the write token is.
 concurrency: issue-fixer-${{ github.event.issue.number || github.event.client_payload.issue_number }}
 
 jobs:
@@ -24,12 +27,13 @@ jobs:
     runs-on: ubuntu-latest
     environment: release
     permissions:
-      contents: write
-      issues: write
-      pull-requests: write
+      contents: read
+      issues: read
       id-token: write
     env:
       ISSUE_NUMBER: ${{ github.event.issue.number || github.event.client_payload.issue_number }}
+    outputs:
+      base: ${{ steps.changes.outputs.base }}
 
     steps:
       - name: Checkout code
@@ -103,16 +107,64 @@ jobs:
             esac
           done < <(git status --porcelain)
 
+      - name: Prepare changes
+        id: changes
+        env:
+          OUT: ${{ runner.temp }}/issue-fixer
+        run: |
+          set -euo pipefail
+          mkdir -p "$OUT"
+          cp "$ISSUE_FILE" "$OUT/issue.json"
+          cp "$RESPONSE_FILE" "$OUT/response.md"
+          echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          if [ -n "$(git status --porcelain)" ]; then
+            git add -A
+            git diff --cached --binary > "$OUT/changes.patch"
+          fi
+
+      - name: Upload changes
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: issue-fixer
+          path: ${{ runner.temp }}/issue-fixer
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: fix
+    if: needs.fix.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    env:
+      ISSUE_NUMBER: ${{ github.event.issue.number || github.event.client_payload.issue_number }}
+
+    steps:
+      - name: Download changes
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: issue-fixer
+          path: ${{ runner.temp }}/issue-fixer
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.fix.outputs.base }}
+          persist-credentials: false
+
       - name: Create pull request
-        if: success()
         env:
           GH_TOKEN: ${{ github.token }}
+          IN: ${{ runner.temp }}/issue-fixer
           BRANCH: issue-${{ github.event.issue.number || github.event.client_payload.issue_number }}
         run: |
           set -euo pipefail
-          ISSUE_TITLE="$(jq -r .title "$ISSUE_FILE")"
+          ISSUE_TITLE="$(jq -r .title "$IN/issue.json")"
+          RESPONSE_FILE="$IN/response.md"
 
-          if [ -z "$(git status --porcelain)" ]; then
+          if [ ! -s "$IN/changes.patch" ]; then
             if [ -s "$RESPONSE_FILE" ]; then
               gh issue comment "$ISSUE_NUMBER" --body-file "$RESPONSE_FILE"
             fi
@@ -122,7 +174,15 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$BRANCH"
-          git add -A
+          git apply --index --binary "$IN/changes.patch"
+
+          while IFS= read -r path; do
+            case "$path" in
+              models/*.toml|providers/*.toml) ;;
+              *) echo "Unexpected changed path: $path"; exit 1 ;;
+            esac
+          done < <(git diff --cached --name-only --no-renames)
+
           TITLE="fix: ${ISSUE_TITLE:0:200}"
           git commit -m "$TITLE"
           git push "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" "$BRANCH"
