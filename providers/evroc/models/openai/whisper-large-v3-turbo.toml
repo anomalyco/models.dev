@@ -6,11 +6,6 @@ base_model = "openai/whisper-large-v3-turbo"
 [api.transcriptions]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/protocols/openai-transcription" }
 
-[cost.text.input]
-price = 0.0023
-
-[cost.text.output]
-price = 0.0023
-
-[cost.audio.output]
-price = 2.3
+[cost.audio.input]
+unit = "minute"
+price = 0.00216

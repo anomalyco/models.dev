@@ -5,7 +5,7 @@
 # v1 has no per-minute price, so v1 shows no cost. The host lists no audio formats, so modalities stay generic.
 schema = 2
 type = "transcription"
-name = "KB Whisper"
+name = "KB Whisper Large"
 description = "Speech transcription model for accurate audio-to-text and captioning workflows"
 family = "whisper"
 open_weights = true
@@ -28,4 +28,4 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/protocols/openai-tr
 
 [cost.audio.input]
 unit = "minute"
-price = 0.0023
+price = 0.00216
