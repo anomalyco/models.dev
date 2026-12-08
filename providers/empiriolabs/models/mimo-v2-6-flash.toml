@@ -10,10 +10,11 @@ name = "MiMo V2.6 Flash"
 [capabilities]
 reasoning = { supported = true, toggle = true }
 structured_output = true
+cache = { implicit = true }
 
 [cost.text.input]
 price = 0.14
-cache = { read = 0.14 }
+cache = { read = 0.003 }
 
 [cost.text.output]
 price = 0.28
