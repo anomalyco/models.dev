@@ -1,9 +1,9 @@
-# Libremodel: MiniMax M3.1 Flash (https://libremodel.net/en/models/minimax-m3.1-flash)
-# Prices (USD per 1M tokens) and max output: https://libremodel.net/llms.txt (checked 2026-11-29).
+# Libremodel: MiniMax M3.1 Flash (https://libremodel.ai/en/models/minimax-m3.1-flash)
+# Prices (USD per 1M tokens) and max output: https://libremodel.ai/llms.txt (checked 2026-12-07).
 # Cache: automatic prefix cache on every model and API format, billed at the cached input rate
-#   (https://libremodel.net/docs/en/prompt-caching).
+#   (https://libremodel.ai/docs/en/prompt-caching).
 # Effort: reasoning_effort = low|high|max, default high; minimal->low, medium->high, xhigh->max; always thinks:
-#   none/off run at low (https://libremodel.net/docs/en/reasoning). Responses: reasoning.effort;
+#   none/off run at low (https://libremodel.ai/docs/en/reasoning). Responses: reasoning.effort;
 #   Messages: output_config.effort.
 # Verified on this host on 2026-11-30 with live requests, with thinking on:
 # - tool_choice: auto and none. The model itself ignores tool_choice, so on Chat Completions, Responses
@@ -13,6 +13,10 @@
 # - Images (base64 data URLs): JPEG, PNG, GIF and WebP are read. http(s) image URLs are downloaded
 #   by this host and sent the same way; HEIC, HEIF, AVIF and SVG return
 #   400. No video input, so the lab's video formats are left out.
+# Verified on this host on 2026-12-07 with live requests, on Chat Completions, Responses and Messages:
+# - BMP images are converted to PNG by this host and read.
+# - Files (https://libremodel.ai/docs/en/files): PDF, Word, Excel, PowerPoint, LibreOffice and text files
+#   sent as base64 are converted by this host: the model gets the text, and the pictures as images.
 schema = 2
 base_model = "minimax/MiniMax-M3.1-Flash"
 
@@ -23,7 +27,7 @@ reasoning = { supported = true, effort = ["low", "high", "max"], default = { typ
 cache = { implicit = true }
 
 [modalities]
-input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "application/pdf"]
 output = ["text"]
 
 [limit]
