@@ -6097,7 +6097,7 @@ test("refuses aggregated responses in the mapped LLM Gateway sync", () => {
     .toThrow("mapped view unavailable");
 });
 
-test("filters pseudo and non-text entries from the mapped LLM Gateway sync", () => {
+test("filters pseudo entries from the mapped LLM Gateway sync", () => {
   const parsed = llmgatewayProviders.parseModels({
     data: [
       llmGatewayMappedModel(),
@@ -6110,7 +6110,57 @@ test("filters pseudo and non-text entries from the mapped LLM Gateway sync", () 
     ],
   });
 
-  expect(parsed.map((model) => model.id)).toEqual(["anthropic/claude-fable-5"]);
+  expect(parsed.map((model) => model.id)).toEqual(["anthropic/claude-fable-5", "openai/sora-2"]);
+});
+
+test("LLM Gateway syncs keep hand-authored files for listed non-text models", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "models-dev-llmgateway-nontext-"));
+  const modelsDir = path.join(root, "providers", "llmgateway-providers", "models");
+  const file = [
+    "schema = 2",
+    'type = "video"',
+    'name = "Sora 2"',
+    'description = "Video model"',
+    "open_weights = false",
+    'release_date = "2025-09-30"',
+    "",
+    "[modalities]",
+    'input = ["text"]',
+    'output = ["video/mp4"]',
+    "",
+    "[capabilities]",
+    "tools = { supported = false }",
+    "reasoning = { supported = false }",
+    "temperature = false",
+    "top_p = false",
+    "top_k = false",
+    "",
+    "[limit]",
+    "context = 0",
+    "output = 0",
+    "",
+  ].join("\n");
+  const video = (id: string) => llmGatewayMappedModel({
+    id,
+    name: "Sora 2 (OpenAI)",
+    architecture: { input_modalities: ["text"], output_modalities: ["video"] },
+  });
+  try {
+    await mkdir(path.join(modelsDir, "openai"), { recursive: true });
+    await writeFile(path.join(modelsDir, "openai", "sora-2.toml"), file);
+    const result = await syncProvider({
+      ...llmgatewayProviders,
+      modelsDir,
+      fetchModels: async () => ({ data: [llmGatewayMappedModel(), video("openai/sora-2"), video("azure/sora-2")] }),
+    });
+    expect(result).toMatchObject({ deleted: 0 });
+    expect(await readFile(path.join(modelsDir, "openai", "sora-2.toml"), "utf8")).toBe(file);
+    // A non-text model without a file isn't created or reported.
+    expect(await readdir(modelsDir)).not.toContain("azure");
+    expect(result.notices.join("\n")).not.toContain("azure/sora-2");
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });
 
 test("refuses mapped LLM Gateway entries without exactly one provider mapping", () => {
