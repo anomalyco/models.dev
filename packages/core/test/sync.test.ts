@@ -7176,8 +7176,46 @@ test("Vercel variants keep authored provider descriptions", () => {
       }],
     });
     const description = "Provider-specific description";
-    expect(buildVercelModel(model!, { description })).toMatchObject({ description });
+    const base_model = (buildVercelModel(model!, undefined) as { base_model?: string }).base_model;
+    expect(buildVercelModel(model!, { base_model, description })).toMatchObject({ description });
   }
+});
+
+test("Vercel Muse files take the lab description instead of a generated one", () => {
+  const [model] = vercel.parseModels({
+    data: [{
+      id: "meta/muse-spark-1.3",
+      name: "Muse Spark 1.3",
+      created: 1_755_815_280,
+      released: 1_788_307_200,
+      type: "language",
+      context_window: 1_048_576,
+      max_tokens: 1_048_576,
+      tags: ["reasoning", "tool-use", "vision", "file-input"],
+      pricing: { input: "0.00000125", output: "0.00000425" },
+    }],
+  });
+  const lab = Bun.TOML.parse(readFileSync(path.join(import.meta.dirname, "..", "..", "..", "models", "meta", "muse-spark-1.3.toml"), "utf8")) as { description: string };
+  const generated = "Open Llama multimodal model for image understanding and text reasoning";
+  const translate = (existing?: ExistingModel, authored = existing) =>
+    (vercel.translateModel(model!, {
+      catalogRoot: ".",
+      existing: () => existing,
+      authored: () => authored,
+      v2: () => undefined,
+      header: () => undefined,
+    }) as { model: SyncedModel }).model;
+
+  // New file: none is generated.
+  expect(translate()).toMatchObject({ base_model: "meta/muse-spark-1.3" });
+  expect(translate()).not.toHaveProperty("description");
+  // A base_model file without one keeps inheriting the lab's.
+  expect(translate({ base_model: "meta/muse-spark-1.3", description: lab.description }, { base_model: "meta/muse-spark-1.3" }))
+    .not.toHaveProperty("description");
+  // A standalone file moving onto the lab file drops the one it was generated with.
+  expect(translate({ name: "Muse Spark 1.3", description: generated })).not.toHaveProperty("description");
+  // A description already kept on a base_model file stays.
+  expect(translate({ base_model: "meta/muse-spark-1.3", description: generated })).toMatchObject({ description: generated });
 });
 
 test("Vercel sync accepts evaluation and unknown future model types", () => {
