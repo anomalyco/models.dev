@@ -5,8 +5,11 @@
 # - POST /v1/chat/completions validates reasoning_effort as none|minimal|low|medium|high|xhigh|max
 #   (other values return 400); a strict json_schema response_format returned schema-valid JSON;
 #   tools/tool_choice were accepted, but in one test the 1B model answered without calling the tool.
-# - An image_url (PNG) message was answered correctly. No video input is listed, and the 200,000-token
-#   context is below the lab's 262,144, so output is capped at the context.
+# - An image_url (PNG) message was answered correctly. No video input is listed, and the context is
+#   200,000 tokens, below the lab's 262,144.
+# - Output cap: POST /v1/chat/completions accepts max_tokens up to 32768 and rejects 32769 with "The requested
+#   max_tokens (32769) exceeds the maximum output tokens allowed for model MiniCPM-V-4.7-1B (32768)". /v1/models
+#   does not report an output limit.
 # - Pricing: no per-token charge (listed as Free on https://notebooks.amd.com/tokenlab). Each AMD AI
 #   Developer Program key comes with 5 usage points; this model deducts 0.035 points per 1M input tokens
 #   and 0.07 points per 1M output tokens. Points aren't money, so every price is 0.
@@ -24,7 +27,7 @@ top_k = false
 
 [limit]
 context = 200_000
-output = 200_000
+output = 32_768
 
 [cost.text.input]
 price = 0
