@@ -31,6 +31,7 @@ function fixtureModel(id: string, type: ModelV2["type"] = "chat", apis?: ModelV2
       tools: { supported: true },
       system_updates: false,
       effort_updates: false,
+      message_threads: false,
       reasoning: { supported: false },
     },
     api,
