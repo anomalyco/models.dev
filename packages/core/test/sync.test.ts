@@ -6192,8 +6192,9 @@ test("refuses mapped LLM Gateway entries without exactly one provider mapping", 
     ],
   })).toThrow("azure/gpt-5.5");
 
-  // Entries the sync drops anyway (pseudo-models, non-text) may lack a
-  // mapping without tripping the guard.
+  // Pseudo-models (dropped) and non-text entries (kept, but never built) may
+  // lack a mapping or have several without tripping the guard.
+  const video = { input_modalities: ["text"], output_modalities: ["video"] };
   const parsed = llmgatewayProviders.parseModels({
     data: [
       llmGatewayMappedModel(),
@@ -6202,9 +6203,15 @@ test("refuses mapped LLM Gateway entries without exactly one provider mapping", 
         name: "Auto Route (LLM Gateway)",
         providers: undefined,
       }),
+      llmGatewayMappedModel({ id: "openai/sora-2", architecture: video, providers: undefined }),
+      llmGatewayMappedModel({
+        id: "azure/sora-2",
+        architecture: video,
+        providers: [{ providerId: "azure" }, { providerId: "openai" }],
+      }),
     ],
   });
-  expect(parsed.map((model) => model.id)).toEqual(["anthropic/claude-fable-5"]);
+  expect(parsed.map((model) => model.id)).toEqual(["anthropic/claude-fable-5", "openai/sora-2", "azure/sora-2"]);
 });
 
 // Ensures catalog pagination preserves authentication and returns every page.
