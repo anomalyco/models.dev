@@ -18,6 +18,7 @@ output = 131_072
 
 [api.chat-completions]
 base_url = "https://opencode.ai/inference/go/openai/v1"
+compatibility = { reasoning_field = "reasoning_details" }
 
 [cost.text.input]
 price = 0

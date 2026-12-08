@@ -10,6 +10,7 @@ reasoning = { supported = true, effort = ["none", "high"] }
 
 [api.chat-completions]
 base_url = "https://opencode.ai/inference/go/openai/v1"
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0.834
