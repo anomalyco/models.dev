@@ -4,23 +4,12 @@
 # https://openrouter.ai/docs/guides/overview/multimodal/tts
 schema = 2
 v2_only = true
-type = "speech"
+base_model = "fish-audio/s3-pro"
 name = "S3 Pro (free)"
-description = "Text-to-speech model"
-open_weights = false
-release_date = "2026-11-30"
 
 [modalities]
 input = ["text"]
 output = ["audio/mpeg", "audio/pcm"]
-
-[capabilities]
-tools = { supported = false }
-reasoning = { supported = false }
-
-[limit]
-context = 0
-output = 0
 
 [api.speech]
 base_url = "https://openrouter.ai/api/v1"
