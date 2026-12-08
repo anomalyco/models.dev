@@ -4850,6 +4850,19 @@ test("overrides OpenRouter reasoning metadata that the upstream API rejects", ()
   expect(model.reasoning_options).toEqual([{ type: "effort", values: ["low", "medium", "high"] }]);
 });
 
+test("gives Amazon Ergo's :tee route the efforts OpenRouter's metadata leaves out", () => {
+  for (const id of ["amazon/ergo-1.0", "amazon/ergo-1.0:tee"]) {
+    const model = buildOpenRouterModel(openRouterModel({
+      id,
+      reasoning: { mandatory: true, default_enabled: true },
+    }), undefined);
+    expect(model).toMatchObject({
+      base_model: "amazon/ergo-1.0",
+      reasoning_options: [{ type: "effort", values: ["low", "medium", "high", "xhigh", "max"] }],
+    });
+  }
+});
+
 test("syncs OpenRouter toggles without an effort selector", () => {
   for (const supports_max_tokens of [undefined, true]) {
     const source = openRouterModel({
@@ -5167,6 +5180,13 @@ test("resolves routes of labs whose prefix matches their models/ directory", () 
   expect(resolveCanonicalBaseModel("subquadratic/subq-savant-1.4")).toBe("subquadratic/subq-savant-1.4");
   expect(resolveCanonicalBaseModel("microsoft/unknown-model")).toBeUndefined();
   expect(providerDirForMetadataLab("subquadratic")).toBe("subq");
+});
+
+test("resolves Amazon routes, including :tee, to Amazon's lab files", () => {
+  expect(resolveCanonicalBaseModel("amazon/ergo-1.0")).toBe("amazon/ergo-1.0");
+  expect(resolveCanonicalBaseModel("amazon/ergo-1.0:tee")).toBe("amazon/ergo-1.0");
+  expect(resolveCanonicalBaseModel("amazon/unknown-model")).toBeUndefined();
+  expect(providerDirForMetadataLab("amazon")).toBe("amazon-bedrock");
 });
 
 test("resolves hyphenated Liquid LFM versions to Liquid's spelling", () => {
