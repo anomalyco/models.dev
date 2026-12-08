@@ -9449,6 +9449,26 @@ test("Kilo sync keeps v2-only data and leaves model facts to the lab in v2 files
   }
 });
 
+test("Kilo sync uses the lab's output limit instead of the 90%-of-context placeholder", () => {
+  // models/openai/gpt-4.1-nano.toml: 1,047,576 context, 32,768 output.
+  const source = (max_completion_tokens: number) => kilo.parseModels({
+    data: [{
+      id: "openai/gpt-4.1-nano",
+      name: "OpenAI: GPT-4.1 Nano",
+      created: 1_744_651_385,
+      context_length: 1_047_576,
+      architecture: { input_modalities: ["text", "image", "file"], output_modalities: ["text"] },
+      pricing: { prompt: "0.0000001", completion: "0.0000004" },
+      top_provider: { context_length: 1_047_576, max_completion_tokens },
+      supported_parameters: ["max_tokens", "tools"],
+    }],
+  })[0]!;
+  const existing = { base_model: "openai/gpt-4.1-nano" } as ExistingModel;
+
+  expect(buildKiloModel(source(942_818), existing, undefined, existing)).not.toHaveProperty("limit.output");
+  expect(buildKiloModel(source(16_384), existing, undefined, existing)).toMatchObject({ limit: { output: 16_384 } });
+});
+
 test("Kilo sync keeps the catalog display name on linked files", () => {
   const [model] = kilo.parseModels({
     data: [{

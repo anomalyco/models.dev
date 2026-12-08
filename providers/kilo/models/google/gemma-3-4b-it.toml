@@ -9,9 +9,6 @@ description = "Open Gemma instruction model for efficient chat and self-hosted d
 tools = { supported = false }
 structured_output = true
 
-[limit]
-output = 117_964
-
 [cost.text.input]
 price = 0.04
 cache = { read = 0.02 }

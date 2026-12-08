@@ -7,9 +7,6 @@ description = "Particle-1 is a token-efficient agentic coding model from Particl
 reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 
-[limit]
-output = 943_718
-
 [cost.text.input]
 price = 0
 
