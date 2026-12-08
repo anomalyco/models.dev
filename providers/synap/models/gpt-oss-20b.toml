@@ -1,6 +1,7 @@
-# Source: https://synap402.com/v1/models (verified 2026-12-05).
+# Source: https://synap402.com/v1/models (verified 2026-12-08).
 # Exact host ID from the feed; included only while available=true and is_ready=true.
-# USD per 1M tokens and host limits are from pricing and top_provider.
+# USD per 1M tokens are from pricing. top_provider reports 131072 context / 131072 max output,
+# identical to the lab file, so limits are inherited from base_model.
 # Supported parameters include tools, tool_choice, structured_outputs and response_format.
 # The host feed explicitly enumerates supported_parameters as max_tokens, response_format,
 # stop, structured_outputs, temperature, tool_choice, tools, top_p. It has no
@@ -19,10 +20,6 @@ reasoning = { supported = true }
 structured_output = true
 top_k = false
 cache = { implicit = true }
-
-[limit]
-context = 131072
-output = 131072
 
 [cost.text.input]
 price = 0.017
