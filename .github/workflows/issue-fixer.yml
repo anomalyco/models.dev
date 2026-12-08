@@ -139,14 +139,16 @@ jobs:
             size=$((size + $(stat -c %s -- "$path")))
             printf '%s\0' "$path" >> "$changed"
           done < <(find models providers -type f -print0)
-          [[ "$size" -le 1048576 ]] || fail "Changes are larger than 1 MiB"
 
           while IFS= read -r -d '' path; do
             if [[ ! -f "$path" ]]; then
               catalog "$path" || fail "Unexpected deleted path: $path"
+              size=$((size + $(stat -c %s -- "$BASE_TREE/$path")))
               printf '%s\0' "$path" >> "$OUT/deleted"
             fi
           done < <(cd "$BASE_TREE" && find models providers -type f -print0)
+          # Changed, new and deleted files together, as the 1 MiB patch limit counted them.
+          [[ "$size" -le 1048576 ]] || fail "Changes are larger than 1 MiB"
 
           # Files outside models/ and providers/ that the agent changed or deleted fail the run, as before. New files
           # there are never carried over.
@@ -225,6 +227,8 @@ jobs:
           fail() { echo "$1"; exit 1; }
           catalog() { [[ "$1" =~ ^(models|providers)/[^[:cntrl:]]+\.toml$ && ! "/$1/" =~ /\.\.?/ ]]; }
 
+          # Changed, new and deleted files together may be at most 1 MiB, as the patch limit counted them.
+          size=0
           if [ -s "$IN/changes.tar" ]; then
             if [ "$(stat -c %s "$IN/changes.tar")" -gt 2097152 ]; then
               fail "Changes are larger than 1 MiB"
@@ -247,6 +251,7 @@ jobs:
               if [ "$(realpath -- "$dir")" != "$PWD/$dir" ] || [ -L "$path" ]; then
                 fail "Unexpected symlink at $path"
               fi
+              size=$((size + $(stat -c %s -- "$files/$path")))
               cp -- "$files/$path" "$path"
             done < <(cd "$files" && find . -type f -printf '%P\0')
           fi
@@ -255,8 +260,12 @@ jobs:
             if [ ! -f "$path" ] || [ -L "$path" ]; then
               fail "Deleted path is not a file: $path"
             fi
+            size=$((size + $(stat -c %s -- "$path")))
             rm -- "$path"
           done < "$IN/deleted"
+          if [ "$size" -gt 1048576 ]; then
+            fail "Changes are larger than 1 MiB"
+          fi
 
           git add -A -- models providers
           if git diff --cached --quiet; then
