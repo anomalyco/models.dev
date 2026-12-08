@@ -11,6 +11,8 @@
 #   completion 0.0000044 per token; context_length 1,048,576, max_completion_tokens 262,144; accessed 2026-12-02).
 # Flags and APIs follow zai-org/GLM-5.3, this host's previous model in the family: system_updates (live probe there),
 #   automatic prompt caching, reasoning_content, and the Messages API.
+# Mid-conversation on Responses (live probe, POST /v1/responses, 2026-12-08): a system or developer input message after turn 1
+#   is kept in place (cached prefix survives, French instruction followed) [cached/input tokens, control 15680/15712 -> system 15680/15722, developer 15680/15722]
 schema = 2
 base_model = "zhipuai/glm-5.4"
 name = "GLM 5.4"
@@ -34,6 +36,9 @@ compatibility = { reasoning_field = "reasoning_content" }
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
 price = 1.4

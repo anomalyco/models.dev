@@ -5,6 +5,8 @@
 #   a system message after turn 1 is kept in place (cached prefix survives, instruction followed) [cached/prompt tokens, control -> test: 14592/14778 -> 14592/14792; 14848/15098 -> 14848/15112]
 #   changing reasoning_effort between turns drops the cached prefix [cached/prompt tokens, control -> test: 14592/14762 -> 0/14854 (reasoning tokens 0 -> 40); 14592/14762 -> 0/14854 (reasoning tokens 0 -> 59)]
 #   adding a tool between turns drops the cached prefix [cached/prompt tokens, control -> test: 14848/15033 -> 0/15084; 14848/15033 -> 256/15084]
+# Mid-conversation on Responses (live probe, POST /v1/responses, 2026-12-08): a system or developer input message after turn 1
+#   is kept in place (cached prefix survives, French instruction followed) [cached/input tokens, control 14336/14440 -> system 14336/14449, developer 14336/14449]
 schema = 2
 base_model = "deepseek/deepseek-v4-pro-0813"
 description = "Flagship DeepSeek model for coding, reasoning, and agentic work"
@@ -25,6 +27,9 @@ compatibility = { reasoning_field = "reasoning_content" }
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
 price = 1.32

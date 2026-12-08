@@ -201,21 +201,26 @@ test("Baseten decision models get the systemone table, new or stale", async () =
   }
 });
 
-test("Baseten chat models list the Messages API after their first table", () => {
+test("Baseten chat models list Messages, then Responses, after their first table", () => {
   const messages = { sdk: { aisdk: "@ai-sdk/anthropic", opencodeai: "@opencode/ai/providers/anthropic-compatible" } };
+  const responses = { sdk: { aisdk: "@ai-sdk/openai", opencodeai: "@opencode/ai/providers/openai-compatible/responses" } };
+  const apis = chatApis("zai-org/GLM-5.3");
   // No table: the provider's Chat Completions API comes first.
-  expect(chatApis(undefined)).toEqual({ "chat-completions": {}, messages });
+  expect(apis(undefined)).toEqual({ "chat-completions": {}, messages, responses });
   const first = { "chat-completions": { compatibility: { reasoning_field: "reasoning_content" } } };
-  const once = chatApis(first);
-  expect(Object.keys(once)).toEqual(["chat-completions", "messages"]);
-  expect(once).toEqual({ ...first, messages });
-  expect(chatApis(once)).toEqual(once);
+  const once = apis(first);
+  expect(Object.keys(once)).toEqual(["chat-completions", "messages", "responses"]);
+  expect(once).toEqual({ ...first, messages, responses });
+  expect(apis(once)).toEqual(once);
+  // GPT OSS 120B's Responses endpoint rejects effort "max", so it keeps Chat Completions and Messages only.
+  expect(chatApis("openai/gpt-oss-120b")(once)).toEqual({ ...first, messages });
   const existing: ExistingModel = { base_model: "deepseek/deepseek-v4-flash-0731", reasoning_options: [{ type: "effort", values: ["high"] }] };
   const translated = baseten.translateModel(basetenModel(), {
     existing: () => existing,
     authored: () => existing,
   });
-  expect(translated?.v2Set?.api).toBe(chatApis);
+  const api = translated?.v2Set?.api as (current: unknown) => Record<string, unknown>;
+  expect(api(first)).toEqual({ ...first, messages, responses });
 });
 test("Baseten slugs resolve to their exact lab files", () => {
   // NVIDIA slugs repeat the lab name; the lab file doesn't.
@@ -342,6 +347,9 @@ test("Baseten keeps input kinds a file adds by hand and always writes the catalo
     "",
     "[api.messages]",
     'sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }',
+    "",
+    "[api.responses]",
+    'sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }',
     "",
     "[cost.text.input]",
     "price = 1.4",

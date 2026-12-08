@@ -1,6 +1,8 @@
 # Toggle: reasoning_effort = none (default, off) | high (on). Baseten accepts minimal through max too, but every
 # value other than none runs at the same depth, so there are no graded levels. Reasoning is returned in
 # reasoning_content (live, 2026-11-24). https://docs.baseten.co/inference/model-apis/reasoning
+# Responses toggle: reasoning.effort = "none" (default, off) | "high" (on) on POST /v1/responses; live 2026-12-08: default and
+#   none returned no reasoning items (0 reasoning tokens), high returned a reasoning item (308 and 560 reasoning tokens).
 # Limits: 1,048,576 context and max output (GET https://inference.baseten.co/v1/models, overview table).
 # Sampling: temperature, top_p, stop (https://docs.baseten.co/inference/model-apis/overview).
 # Price: $0.20 input, $0.04 cached input, $0.50 output per 1M tokens (https://www.baseten.co/pricing/, accessed 2026-11-24).
@@ -25,6 +27,9 @@ compatibility = { reasoning_field = "reasoning_content" }
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
 price = 0.2
