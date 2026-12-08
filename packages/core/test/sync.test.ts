@@ -8405,6 +8405,39 @@ test("prices OpenRouter video models per second with resolution overrides", () =
   });
 });
 
+test("prices OpenRouter input video seconds as video input with resolution overrides", () => {
+  // HappyWan Prime: input and output video billed per second, tiered by output resolution.
+  expect(videoCostOf({
+    duration_seconds_480p: "0.068",
+    duration_seconds_720p: "0.14",
+    duration_seconds_1080p: "0.28",
+    input_video_seconds_480p: "0.0408",
+    input_video_seconds_720p: "0.084",
+    input_video_seconds_1080p: "0.168",
+  })).toEqual({
+    video: {
+      input: {
+        unit: "second",
+        price: 0.0408,
+        overrides: [
+          { when: { resolution: { equals: "720p" } }, price: 0.084 },
+          { when: { resolution: { equals: "1080p" } }, price: 0.168 },
+        ],
+      },
+      output: {
+        unit: "second",
+        price: 0.068,
+        overrides: [
+          { when: { resolution: { equals: "720p" } }, price: 0.14 },
+          { when: { resolution: { equals: "1080p" } }, price: 0.28 },
+        ],
+      },
+    },
+  });
+  // Input seconds alone have no output price to attach to.
+  expect(videoCostOf({ input_video_seconds: "0.05" })).toBeUndefined();
+});
+
 test("prices OpenRouter video models with audio and mode overrides", () => {
   // With and without audio, most specific override last.
   expect(videoCostOf({

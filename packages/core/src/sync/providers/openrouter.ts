@@ -661,7 +661,8 @@ const MEDIA_HEADERS: Record<MediaType, string> = {
     "# https://openrouter.ai/api/v1/videos/models: per second of output (cents_per_* / 100, duration_seconds_* in USD)",
     "# or per video token (video_tokens_*). SKU qualifiers are overrides on the plain or first SKU: resolution,",
     "# generate_audio (true by default for models with audio), mode (text-to-video, image-to-video, reference-to-video)",
-    "# and input_video. No [cost] when a SKU has no CostV2 form (minimum charge per generation, per megapixel-second).",
+    "# and input_video. Seconds of input video (input_video_seconds_*, USD) are [cost.video.input], tiered by output",
+    "# resolution. No [cost] when a SKU has no CostV2 form (minimum charge per generation, per megapixel-second).",
     "# https://openrouter.ai/docs/guides/overview/multimodal/video-generation",
   ].join("\n"),
 };
@@ -858,7 +859,7 @@ export function imageCost(model: OpenRouterModel) {
   return groups.size === 0 ? cost : undefined;
 }
 
-type VideoSku = { target: "output" | "image"; unit: "second" | "token" | "image"; price: number; when: Record<string, string | boolean> };
+type VideoSku = { target: "output" | "input" | "image"; unit: "second" | "token" | "image"; price: number; when: Record<string, string | boolean> };
 
 const VIDEO_RESOLUTION = "(360p|480p|720p|768p|1080p|2k|4k)";
 const VIDEO_MODES: Record<string, string> = {
@@ -888,6 +889,11 @@ export function parseVideoSku(name: string, value: string): VideoSku | undefined
   let match = new RegExp(`^cents_per_(?:second_output|video_output_second)(?:_${VIDEO_RESOLUTION})?$`).exec(name);
   if (match !== null) {
     return { target: "output", unit: "second", price: cents, when: videoWhen({ resolution: videoResolution(match[1]) }) };
+  }
+  // Seconds of input video (editing, extension, reference clips), tiered by the output resolution.
+  match = new RegExp(`^input_video_seconds(?:_${VIDEO_RESOLUTION})?$`).exec(name);
+  if (match !== null) {
+    return { target: "input", unit: "second", price: roundPrice(amount), when: videoWhen({ resolution: videoResolution(match[1]) }) };
   }
   match = new RegExp(`^cents_per_second_video_continuation(?:_${VIDEO_RESOLUTION})?$`).exec(name);
   if (match !== null) {
@@ -940,13 +946,22 @@ export function videoCost(skus: Record<string, string> | undefined) {
   }
   const images = [...new Set(parsed.filter((sku) => sku.target === "image").map((sku) => sku.price))];
   const outputs = parsed.filter((sku) => sku.target === "output");
+  const inputs = parsed.filter((sku) => sku.target === "input");
   if (images.length > 1 || outputs.length === 0 || new Set(outputs.map((sku) => sku.unit)).size > 1) return undefined;
+  const input = inputs.length === 0 ? undefined : tieredVideoPrice(inputs);
+  const output = tieredVideoPrice(outputs);
+  return {
+    ...(images.length === 1 ? { image: { input: unitPrice("image", images[0]!, []) } } : {}),
+    video: { ...(input === undefined ? {} : { input }), output },
+  };
+}
 
-  const base = outputs.find((sku) => Object.keys(sku.when).length === 0) ?? outputs[0]!;
+function tieredVideoPrice(skus: VideoSku[]) {
+  const base = skus.find((sku) => Object.keys(sku.when).length === 0) ?? skus[0]!;
   const matches = (when: Record<string, unknown>, target: Record<string, unknown>) =>
     Object.entries(when).every(([key, value]) => target[key] === value);
   const applied: VideoSku[] = [];
-  const rest = outputs
+  const rest = skus
     .filter((sku) => sku !== base)
     .sort((a, b) => Object.keys(a.when).length - Object.keys(b.when).length);
   for (const sku of rest) {
@@ -960,10 +975,7 @@ export function videoCost(skus: Record<string, string> | undefined) {
     when: Object.fromEntries(Object.entries(sku.when).map(([key, value]) => [key, { equals: value }])),
     price: sku.price,
   }));
-  return {
-    ...(images.length === 1 ? { image: { input: unitPrice("image", images[0]!, []) } } : {}),
-    video: { output: unitPrice(base.unit, base.price, overrides) },
-  };
+  return unitPrice(base.unit, base.price, overrides);
 }
 
 export function mediaType(model: OpenRouterModel): MediaType | undefined {
