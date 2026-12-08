@@ -15,7 +15,9 @@
 #   reasoning item / thinking block, and both returned a function call for a forced tool prompt.
 # Reasoning on the new APIs (live 2026-12-08, "Is 391 prime?"): Responses reasoning.effort none|minimal returned 0 reasoning tokens and
 #   low..max 310-500; Messages thinking.type = disabled returned 2-3 output tokens and enabled returned thinking blocks. Same toggle as Chat.
-# Structured output: Responses text.format json_schema was enforced (live 2026-12-08); Messages output_config.format returns 400 on this model.
+# Structured output: Responses text.format json_schema was enforced (live 2026-12-08). Messages is left out although Together lists this
+#   model for it: output_config.format returns 400 "output_config.format is not supported: the gateway cannot constrain a Messages answer
+#   to a format" (3 of 3 calls, live 2026-12-08), and structured_output is per model, so it must hold on every API listed.
 schema = 2
 base_model = "zhipuai/glm-5.2"
 
@@ -36,10 +38,6 @@ compatibility = { reasoning_field = "reasoning_content" }
 [api.responses]
 base_url = "https://api.together.xyz/v1"
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
-
-[api.messages]
-base_url = "https://api.together.xyz/v1"
-sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
 price = 1.4
