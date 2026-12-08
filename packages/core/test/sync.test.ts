@@ -70,6 +70,7 @@ import {
   mediaCost,
   mediaType,
   openrouter,
+  providerDirForMetadataLab,
   resolveCanonicalBaseModel,
   resolveMediaBaseModel,
   catalogCost,
@@ -5125,6 +5126,16 @@ test("resolves dotted Claude versions without a family allowlist", () => {
   expect(resolveCanonicalBaseModel("anthropic/claude-opus-4.6")).toBe("anthropic/claude-opus-4-6");
   expect(resolveCanonicalBaseModel("anthropic/claude-3.5-sonnet-20241022")).toBe("anthropic/claude-3-5-sonnet-20241022");
   expect(resolveCanonicalBaseModel("anthropic/claude-unknown-99.1")).toBeUndefined();
+});
+
+test("resolves routes of labs whose prefix matches their models/ directory", () => {
+  expect(resolveCanonicalBaseModel("baseten/elephant-1")).toBe("baseten/elephant-1");
+  expect(resolveCanonicalBaseModel("microsoft/phi-4")).toBe("microsoft/phi-4");
+  expect(resolveCanonicalBaseModel("radixark/daisyrose-27b")).toBe("radixark/daisyrose-27b");
+  expect(resolveCanonicalBaseModel("ricursiveai/ripple-65b-preview")).toBe("ricursiveai/ripple-65b-preview");
+  expect(resolveCanonicalBaseModel("subquadratic/subq-savant-1.4")).toBe("subquadratic/subq-savant-1.4");
+  expect(resolveCanonicalBaseModel("microsoft/unknown-model")).toBeUndefined();
+  expect(providerDirForMetadataLab("subquadratic")).toBe("subq");
 });
 
 test("resolves hyphenated Liquid LFM versions to Liquid's spelling", () => {
