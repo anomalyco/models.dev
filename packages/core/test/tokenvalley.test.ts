@@ -83,15 +83,14 @@ async function setup() {
   return { root, modelsDir, files, original, directory, row, read, snapshot, sync };
 }
 
-test("updates the entire curated catalog without changing non-price model metadata and is idempotent", async () => {
+test("the current public snapshot matches the shipped catalog and sync is idempotent", async () => {
   const local = await setup();
   expect(local.files).toEqual(FIXTURE.data.models.map((model) => `${model.model_name}.toml`).sort());
   expect(local.files).toHaveLength(12);
   expect(tokenvalley).toMatchObject({ skipCreates: true, trackMissingModels: false, deleteMissing: false, authoritativeHeaders: true });
 
   const first = await local.sync();
-  expect(first.created).toBe(0);
-  expect(first.deleted).toBe(0);
+  expect(first).toMatchObject({ created: 0, updated: 0, deleted: 0, unchanged: 12 });
   const after = await local.snapshot();
   for (const file of local.files) {
     expect(withoutCost(parsed(after[file]!))).toEqual(withoutCost(parsed(local.original[file]!)));
@@ -112,15 +111,14 @@ test("refreshes selected-group provenance while preserving hand-authored header 
   await local.sync();
   expect(pricingHeader(await local.read(id))).toContain("ksyun/starflow/GLM-5.3-Flash");
 
-  local.directory.group_ratio["ksyun/starflow/GLM-5.3-Flash"] = 0.8;
+  local.directory.group_ratio["ksyun/starflow/GLM-5.3-Flash"] = 1;
   await local.sync();
   const text = await local.read(id);
   expect(text).toContain(note);
   const header = pricingHeader(text);
-  expect(header).toContain("tencent/tokenhub/GLM-5.3-Flash");
-  expect(header).toContain("0.605");
+  expect(header).toContain('Public group: "default"; multiplier: 0.9.');
   expect(header).not.toContain("0.506");
-  expect(parsed(text).cost.text).toEqual({ input: { price: 0.09075, cache: { read: 0.01815 } }, output: { price: 0.3025 } });
+  expect(parsed(text).cost.text).toEqual({ input: { price: 0.135, cache: { read: 0.027 } }, output: { price: 0.45 } });
   expect(withoutCost(parsed(text))).toEqual(withoutCost(parsed(local.original[`${id}.toml`]!)));
 });
 
@@ -131,7 +129,7 @@ test("updates expression and legacy prices including cache rates", async () => {
   const result = await local.sync();
   expect(result.created).toBe(0);
   expect(parsed(await local.read("glm-5.3")).cost.text).toEqual({
-    input: { price: 1.21, cache: { read: 0.242 } }, output: { price: 3.63 },
+    input: { price: 1.8, cache: { read: 0.36 } }, output: { price: 5.4 },
   });
   expect(parsed(await local.read("claude-fable-5-1")).cost.text).toEqual({
     input: { price: 12, cache: { read: 0.3, write: 15 } }, output: { price: 60 },
@@ -172,7 +170,7 @@ test("preserves manually authored non-token charges and non-time multipliers", a
   const after = parsed(text);
   expect(after.cost.web_search).toEqual({ price: 7 });
   expect(after.cost.multipliers).toEqual(manualMultipliers);
-  expect(after.cost.text.input.price).toBe(1.21);
+  expect(after.cost.text.input.price).toBe(1.8);
   expect(withoutCost(after)).toEqual(withoutCost(doc));
   expect(text).toContain("# Manual web-search surcharge is not in the token catalog.");
 });

@@ -6,8 +6,7 @@
         "name": "Tencent/GLM-5.3",
         "type": 23,
         "groups": [
-          "default",
-          "tencent/tokenhub/GLM-5.3"
+          "default"
         ]
       },
       {
@@ -15,8 +14,7 @@
         "name": "Tencent/GLM-5.3-FlashX",
         "type": 23,
         "groups": [
-          "default",
-          "tencent/tokenhub/GLM-5.3-FlashX"
+          "default"
         ]
       },
       {
@@ -24,8 +22,7 @@
         "name": "Tencent/GLM-5.3-Flash",
         "type": 23,
         "groups": [
-          "default",
-          "tencent/tokenhub/GLM-5.3-Flash"
+          "default"
         ]
       },
       {
@@ -132,7 +129,11 @@
         ],
         "supported_endpoint_types": [
           "anthropic",
-          "openai"
+          "openai",
+          "openai-response",
+          "openai-response-compact",
+          "gemini",
+          "openai-alpha-search"
         ],
         "is_task_plugin": false,
         "category": "text",
@@ -161,6 +162,7 @@
         ],
         "billing_mode": "tiered_expr",
         "billing_expr": "tier(\"base\", p * 4 + c * 20 + cr * 0.2 + cc * 5 + cc1h * 8)",
+        "ordinary_pricing": true,
         "is_task_plugin": false,
         "category": "text",
         "channel_ids": [
@@ -188,6 +190,7 @@
         ],
         "billing_mode": "tiered_expr",
         "billing_expr": "tier(\"base\", p * 2 + c * 10 + cc * 2.5 + cc1h * 4 + cr * 0.1)",
+        "ordinary_pricing": true,
         "is_task_plugin": false,
         "category": "text",
         "channel_ids": [
@@ -211,6 +214,7 @@
         ],
         "billing_mode": "tiered_expr",
         "billing_expr": "tier(\"base\", p * 0.66 + c * 1.98 + cr * 0.022)",
+        "ordinary_pricing": true,
         "is_task_plugin": false,
         "category": "text",
         "channel_ids": [
@@ -234,6 +238,7 @@
         ],
         "billing_mode": "tiered_expr",
         "billing_expr": "(tier(\"base\", p * 0.15 + c * 0.6 + cr * 0.003)) * (hour(\"Asia/Shanghai\") >= 9 && hour(\"Asia/Shanghai\") < 12 && weekday(\"Asia/Shanghai\") >= 1 && weekday(\"Asia/Shanghai\") < 6 ? 2 : 1) * (hour(\"Asia/Shanghai\") >= 14 && hour(\"Asia/Shanghai\") < 18 && weekday(\"Asia/Shanghai\") >= 1 && weekday(\"Asia/Shanghai\") < 6 ? 2 : 1)",
+        "ordinary_pricing": true,
         "is_task_plugin": false,
         "category": "text",
         "channel_ids": [
@@ -249,14 +254,14 @@
         "owner_by": "",
         "completion_ratio": 1,
         "enable_groups": [
-          "default",
-          "tencent/tokenhub/GLM-5.3"
+          "default"
         ],
         "supported_endpoint_types": [
           "openai"
         ],
         "billing_mode": "tiered_expr",
         "billing_expr": "v1:tier(\"flat\", p * 1.4 + c * 4.4 + cr * 0.26)",
+        "ordinary_pricing": true,
         "is_task_plugin": false,
         "category": "text",
         "channel_ids": [
@@ -273,8 +278,7 @@
         "completion_ratio": 1,
         "enable_groups": [
           "default",
-          "ksyun/starflow/GLM-5.3-Flash",
-          "tencent/tokenhub/GLM-5.3-Flash"
+          "ksyun/starflow/GLM-5.3-Flash"
         ],
         "supported_endpoint_types": [
           "openai",
@@ -286,6 +290,7 @@
         ],
         "billing_mode": "tiered_expr",
         "billing_expr": "v1:tier(\"flat\", p * 0.15 + c * 0.5 + cr * 0.03)",
+        "ordinary_pricing": true,
         "is_task_plugin": false,
         "category": "text",
         "channel_ids": [
@@ -302,14 +307,14 @@
         "owner_by": "",
         "completion_ratio": 1,
         "enable_groups": [
-          "default",
-          "tencent/tokenhub/GLM-5.3-FlashX"
+          "default"
         ],
         "supported_endpoint_types": [
           "openai"
         ],
         "billing_mode": "tiered_expr",
         "billing_expr": "tier(\"base\", p * 0.37 + c * 1.25 + cr * 0.075)",
+        "ordinary_pricing": true,
         "is_task_plugin": false,
         "category": "text",
         "channel_ids": [
@@ -338,6 +343,7 @@
         ],
         "billing_mode": "tiered_expr",
         "billing_expr": "tier(\"base\", p * 0.834 + c * 2.501 + cr * 0.042)",
+        "ordinary_pricing": true,
         "is_task_plugin": false,
         "category": "text",
         "channel_ids": [
@@ -366,6 +372,7 @@
         ],
         "billing_mode": "tiered_expr",
         "billing_expr": "tier(\"base\", p * 0.07 + c * 0.281 + cr * 0.003)",
+        "ordinary_pricing": true,
         "is_task_plugin": false,
         "category": "text",
         "channel_ids": [
@@ -395,6 +402,7 @@
         ],
         "billing_mode": "tiered_expr",
         "billing_expr": "tier(\"base\", p * 3 + c * 15 + cr * 0.3 + cc * 3 + cc1h * 6)",
+        "ordinary_pricing": true,
         "is_task_plugin": false,
         "category": "text",
         "channel_ids": [
@@ -555,9 +563,6 @@
     "ksyun/starflow/Kimi-K3": 0.88,
     "tencent/tokenhub/DeepSeek-V4-Pro": 0.88,
     "tencent/tokenhub/DeepSeek-V4.1-Flash": 0.44,
-    "tencent/tokenhub/GLM-5.3": 0.605,
-    "tencent/tokenhub/GLM-5.3-Flash": 0.605,
-    "tencent/tokenhub/GLM-5.3-FlashX": 0.77,
     "tencent/tokenhub/Hy4": 0.55,
     "tencent/tokenhub/Hy4-Flash": 0.55,
     "tencent/tokenhub/WAND-Vega-Video-1.0-Lite": 0.77
@@ -598,53 +603,15 @@
     "ksyun/starflow/Kimi-K3": "",
     "tencent/tokenhub/DeepSeek-V4-Pro": "",
     "tencent/tokenhub/DeepSeek-V4.1-Flash": "",
-    "tencent/tokenhub/GLM-5.3": "",
-    "tencent/tokenhub/GLM-5.3-Flash": "",
-    "tencent/tokenhub/GLM-5.3-FlashX": "",
     "tencent/tokenhub/Hy4": "",
     "tencent/tokenhub/Hy4-Flash": "",
     "tencent/tokenhub/WAND-Vega-Video-1.0-Lite": ""
   },
   "vendors": [
     {
-      "id": 8,
-      "name": "Hunyuan",
-      "icon": "Hunyuan.Color"
-    },
-    {
-      "id": 1,
-      "name": "Alibaba Cloud",
-      "icon": "AlibabaCloud.Color"
-    },
-    {
-      "id": 3,
-      "name": "Tencent Cloud",
-      "icon": "TencentCloud.Color"
-    },
-    {
-      "id": 5,
-      "name": "DeepSeek",
-      "icon": "DeepSeek.Color"
-    },
-    {
-      "id": 6,
-      "name": "Anthropic",
-      "icon": "Claude.Color"
-    },
-    {
-      "id": 9,
-      "name": "Moonshot AI",
-      "icon": "Moonshot"
-    },
-    {
       "id": 10,
       "name": "BytePlus",
       "icon": "ByteDance.Color"
-    },
-    {
-      "id": 2,
-      "name": "Qwen",
-      "icon": "Qwen.Color"
     },
     {
       "id": 4,
@@ -652,9 +619,44 @@
       "icon": "ZAI"
     },
     {
+      "id": 5,
+      "name": "DeepSeek",
+      "icon": "DeepSeek.Color"
+    },
+    {
       "id": 7,
       "name": "OpenAI",
       "icon": "OpenAI"
+    },
+    {
+      "id": 9,
+      "name": "Moonshot AI",
+      "icon": "Moonshot"
+    },
+    {
+      "id": 1,
+      "name": "Alibaba Cloud",
+      "icon": "AlibabaCloud.Color"
+    },
+    {
+      "id": 2,
+      "name": "Qwen",
+      "icon": "Qwen.Color"
+    },
+    {
+      "id": 3,
+      "name": "Tencent Cloud",
+      "icon": "TencentCloud.Color"
+    },
+    {
+      "id": 6,
+      "name": "Anthropic",
+      "icon": "Claude.Color"
+    },
+    {
+      "id": 8,
+      "name": "Hunyuan",
+      "icon": "Hunyuan.Color"
     }
   ]
 }

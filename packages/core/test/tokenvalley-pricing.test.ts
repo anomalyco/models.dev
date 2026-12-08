@@ -9,7 +9,7 @@ import {
   type TokenValleySourceModel,
 } from "../src/sync/providers/tokenvalley-pricing.js";
 
-// Fresh public /api/model_directory snapshot, 2026-11-30; no authentication data.
+// Public /api/model_directory snapshot, 2026-12-08; no authentication data.
 const catalog = (): any => structuredClone(fixture);
 function source(id: string, raw: unknown = catalog()): TokenValleySourceModel {
   const found = parseTokenValleyCatalog(raw).find((model) => model.model_name === id);
@@ -27,9 +27,9 @@ const TEXT_PRICES = [
   ["claude-sonnet-5-5", 2, 10, 0.1, { "5m": 2.5, "1h": 4 }],
   ["deepseek-v4-pro", 0.5808, 1.7424, 0.01936, undefined],
   ["deepseek-v4.1-flash", 0.066, 0.264, 0.00132, undefined],
-  ["glm-5.3", 0.847, 2.662, 0.1573, undefined],
+  ["glm-5.3", 1.26, 3.96, 0.234, undefined],
   ["glm-5.3-flash", 0.0759, 0.253, 0.01518, undefined],
-  ["glm-5.3-flashx", 0.2849, 0.9625, 0.05775, undefined],
+  ["glm-5.3-flashx", 0.333, 1.125, 0.0675, undefined],
   ["hy4", 0.4587, 1.37555, 0.0231, undefined],
   ["hy4-flash", 0.0385, 0.15455, 0.00165, undefined],
   ["kimi-k3", 2.64, 13.2, 0.264, { "5m": 2.64, "1h": 5.28 }],
@@ -58,31 +58,31 @@ describe("TokenValley public prices", () => {
     expect(flash.selectedGroup).toBe("ksyun/starflow/GLM-5.3-Flash");
     expect(flash.groupRatio).toBe(0.506);
     const raw = catalog();
-    raw.group_ratio["ksyun/starflow/GLM-5.3-Flash"] = 0.7;
+    raw.group_ratio["ksyun/starflow/GLM-5.3-Flash"] = 1;
     const switched = source("glm-5.3-flash", raw);
-    expect(switched.selectedGroup).toBe("tencent/tokenhub/GLM-5.3-Flash");
+    expect(switched.selectedGroup).toBe("default");
     expect(priceTokenValleyModel(switched).text).toEqual({
-      input: { price: 0.09075, cache: { read: 0.01815 } }, output: { price: 0.3025 },
+      input: { price: 0.135, cache: { read: 0.027 } }, output: { price: 0.45 },
     });
-    delete raw.usable_group["tencent/tokenhub/GLM-5.3-Flash"];
-    expect(source("glm-5.3-flash", raw).selectedGroup).toBe("ksyun/starflow/GLM-5.3-Flash");
   });
 
   test("does not select a cheap group outside the model's channels or public visibility", () => {
     const raw = catalog();
-    const model = raw.data.models.find((model: any) => model.model_name === "glm-5.3");
+    const model = raw.data.models.find((model: any) => model.model_name === "glm-5.3-flash");
     raw.group_ratio["fake-cheap"] = 0;
     raw.usable_group["fake-cheap"] = "";
     model.enable_groups.push("fake-cheap");
-    expect(source("glm-5.3", raw).groupRatio).toBe(0.605);
-    delete raw.usable_group["tencent/tokenhub/GLM-5.3"];
-    expect(source("glm-5.3", raw).selectedGroup).toBe("default");
+    expect(source("glm-5.3-flash", raw).groupRatio).toBe(0.506);
+    delete raw.usable_group["ksyun/starflow/GLM-5.3-Flash"];
+    expect(source("glm-5.3-flash", raw).selectedGroup).toBe("default");
   });
 
   test("breaks equal group prices deterministically by name", () => {
     const raw = catalog();
-    raw.group_ratio["tencent/tokenhub/GLM-5.3"] = 0.9;
-    expect(source("glm-5.3", raw).selectedGroup).toBe("default");
+    raw.group_ratio["ksyun/starflow/GLM-5.3-Flash"] = 0.9;
+    for (const channel of raw.data.channels) channel.groups.reverse();
+    raw.data.models.find((model: any) => model.model_name === "glm-5.3-flash").channel_ids.reverse();
+    expect(source("glm-5.3-flash", raw).selectedGroup).toBe("default");
   });
 
   test("updates changed expression prices and ratios without binary decimal noise", () => {

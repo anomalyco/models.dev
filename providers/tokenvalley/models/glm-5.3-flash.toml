@@ -8,6 +8,9 @@
 # API: https://docs.tokenvalley.ai/01-Getting-Started-and-API-Reference.html#_3-1-endpoints
 # Effort: reasoning_effort = low|high|max; thinking is always enabled (no toggle or token budget).
 # Controls/cache baseline: providers/zhipuai/models/glm-5.3-flash.toml and providers/zai/models/glm-5.3-flash.toml.
+# Sampling baseline: models/zhipuai/glm-5.3-flash.toml and providers/novita-ai/models/zai-org/glm-5.3-flash.toml.
+# top_k is inherited from the lab, as on that Chat Completions relay;
+# no TokenValley-specific top_k restriction has been established.
 # Live 2026-11-30: Chat Completions accepted reasoning_effort=low and returned reasoning_content and a text answer.
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
@@ -15,7 +18,6 @@ base_model = "zhipuai/glm-5.3-flash"
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
-top_k = false
 cache = { implicit = true }
 
 [api.chat-completions]
