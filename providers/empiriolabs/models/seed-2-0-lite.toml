@@ -6,6 +6,7 @@
 # APIs: /v1/chat/completions, /v1/responses, /v1/messages, /v1beta/models/seed-2-0-lite:generateContent
 schema = 2
 base_model = "bytedance-seed/seed-2.0-lite"
+base_model_omit = ["limit.input"]
 
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high"] }
