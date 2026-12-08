@@ -12,9 +12,11 @@ const PRICING_ROUTE = "routes/models/index";
 // Command Code serves over 100 models, so a much shorter list is a broken response.
 const MIN_MODELS = 80;
 
-// turbo-stream (the encoding React Router's single fetch uses) writes these values as negative indexes.
+// turbo-stream (the encoding React Router's single fetch uses) writes these values as negative indexes. The mapping is
+// turbo-stream 2.4's (HOLE -1, NAN -2, NEGATIVE_INFINITY -3, NEGATIVE_ZERO -4, NULL -5, POSITIVE_INFINITY -6,
+// UNDEFINED -7 in dist/utils.js), which React Router 8 vendors in vendor/turbo-stream-v2/unflatten.js. Like that
+// decoder, a hole (-1) isn't accepted as a value.
 const SPECIAL_VALUES = new Map<number, unknown>([
-  [-1, undefined], // hole
   [-2, Number.NaN],
   [-3, Number.NEGATIVE_INFINITY],
   [-4, -0],

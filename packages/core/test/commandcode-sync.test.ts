@@ -67,6 +67,22 @@ test("decodes turbo-stream objects, arrays, shared strings, null and dates", () 
   expect(decodeTurboStream(JSON.stringify([{ _1: 2 }, "at", ["D", 0]]))).toEqual({ at: "1970-01-01T00:00:00.000Z" });
 });
 
+test("decodes turbo-stream 2.4's negative-index constants", () => {
+  // Wire values from turbo-stream 2.4 dist/utils.js. The live payload sends `"user": null` as -5 and missing fields
+  // (e.g. `cacheWriteCost`) as -7, with no literal nulls in the table.
+  const keys = ["nan", "negInf", "negZero", "nul", "posInf", "undef"];
+  const table = [Object.fromEntries(keys.map((_, index) => [`_${index + 1}`, -(index + 2)])), ...keys];
+  const decoded = decodeTurboStream(JSON.stringify(table)) as Record<string, unknown>;
+  expect(decoded.nan).toBeNaN();
+  expect(decoded.negInf).toBe(Number.NEGATIVE_INFINITY);
+  expect(Object.is(decoded.negZero, -0)).toBe(true);
+  expect(decoded.nul).toBeNull();
+  expect(decoded.posInf).toBe(Number.POSITIVE_INFINITY);
+  expect("undef" in decoded && decoded.undef === undefined).toBe(true);
+  // A hole isn't a value; React Router's decoder rejects it too.
+  expect(() => decodeTurboStream(JSON.stringify([{ _1: -1 }, "hole"]))).toThrow("special value");
+});
+
 test("rejects turbo-stream entries it can't read", () => {
   expect(() => decodeTurboStream(JSON.stringify([{ _1: 2 }, "models", ["P", 3]]))).toThrow("Unsupported");
   expect(() => decodeTurboStream(JSON.stringify([{ _1: -42 }, "x"]))).toThrow("special value");
