@@ -2,5 +2,5 @@ name = "Malibu"
 npm = "@ai-sdk/openai-compatible"
 opencodeai = "@opencode/ai/providers/openai-compatible"
 env = ["MALIBU_API_KEY"]
-doc = "https://malibu.tech/console/keys/?ref=ghopencode"
+doc = "https://malibu.tech/docs"
 api = "https://api.malibu.tech/v1"

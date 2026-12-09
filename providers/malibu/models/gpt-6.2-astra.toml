@@ -1,7 +1,7 @@
 # Pricing: https://api.malibu.tech/v1/rate-card
-# Docs: https://malibu.tech/console/keys/?ref=ghopencode
+# Docs: https://malibu.tech/docs
 # Reasoning: OpenAI-compatible reasoning_effort = low|medium|high|xhigh|max (aligned with providers/openai/models/gpt-6.2-astra.toml).
-# Custom tools / freeform: Malibu serves gpt-6.2-astra over OpenAI-compatible POST /v1/chat/completions (standard type="function" tools only; custom freeform text/lark/regex tools are rejected on chat-completions, matching OpenAI's own Chat Completions API).
+# Custom tools / freeform: Verified via live probe on https://api.malibu.tech/v1/chat/completions (2026-12-09): type="custom" with regex grammar (ZZ[0-9]{3}) returned HTTP 400 invalid_request_error, and type="custom" plain-text returned finish_reason="stop" with no tool_calls (freeform omitted); standard type="function" tools work alongside reasoning_effort="low" (HTTP 200, finish_reason="tool_calls").
 schema = 2
 base_model = "openai/gpt-6.2-astra"
 

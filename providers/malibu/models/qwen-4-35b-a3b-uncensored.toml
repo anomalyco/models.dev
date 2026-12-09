@@ -1,5 +1,5 @@
 # Pricing: https://api.malibu.tech/v1/rate-card
-# Docs: https://malibu.tech/console/keys/?ref=ghopencode
+# Docs: https://malibu.tech/docs
 # Reasoning: OpenAI-compatible reasoning_effort = none|low|high|xhigh (aligned with providers/alibaba/models/qwen4-35b-a3b.toml and OpenRouter peer baseline).
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
