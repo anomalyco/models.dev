@@ -5,7 +5,9 @@
 # Feed (accessed 2026-12-09, https://api.heabsy.com/site/v1/models, entry "kimi-k3"): context 1,048,576, max output 65,536; $4 input, $0.3 cached input, $20 output per 1M tokens.
 # Max output 65,536 on this host (base model file lists 1,048,576), so limit.output is overridden.
 # The feed lists text and the three image formats image/png, image/jpeg, image/webp; the base model file lists more formats, so modalities.input is overridden.
-# Reasoning controls: copied from the lab entry providers/moonshotai and peer relays (tokenharbor, uplinkswitch); not re-tested on this host.
+# Reasoning controls: probed live on api.heabsy.com on 2026-12-09: always reasons; none is rejected (HTTP 400).
+# Reasoning text comes back in message.reasoning. reasoning_field = "reasoning" is valid in v2, but v1's
+# interleaved.field only takes reasoning_content|reasoning_details, so no reasoning_field is set.
 # Cache: automatic prefix cache, billed at the cached-input price.
 schema = 2
 base_model = "moonshotai/kimi-k3"

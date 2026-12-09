@@ -1,4 +1,4 @@
-# Toggle: thinking.type = enabled|disabled (default disabled; chat_template_kwargs.enable_thinking does the same)
+# Toggle: thinking.type = enabled|disabled
 # MiMo V2.6 Flash Uncensored — MiMo V2.6 Flash MOPD with weight-level refusal removal (dealignai build), served by Heabsy on dedicated GPUs in the EEA (zero data retention).
 # Model ID: requests use model = "mimo-v26-flash-unc" (https://heabsy.com/models lists it as MiMo V2.6 Flash Uncensored).
 # API reference: https://api.heabsy.com/docs
@@ -7,7 +7,9 @@
 # release_date / last_updated: createdAt / lastModified of that Hugging Face repo (read 2026-11-30).
 # Tools and reasoning: the feed description says "reasoning returned separately, tool calling enabled".
 # Modalities: text and the three image formats the feed lists.
-# Reasoning controls: as on this host's mimo-v26-flash (same base model and serving stack; live-probed 2026-11-07 for that file).
+# Reasoning controls: probed live on api.heabsy.com on 2026-12-09: no reasoning without controls; thinking.type=enabled or chat_template_kwargs.enable_thinking=true turns it on.
+# Reasoning text comes back in message.reasoning. reasoning_field = "reasoning" is valid in v2, but v1's
+# interleaved.field only takes reasoning_content|reasoning_details, so no reasoning_field is set.
 # Cache: automatic prefix cache, billed at the cached-input price.
 schema = 2
 name = "MiMo V2.6 Flash Uncensored"
@@ -26,9 +28,6 @@ tools = { supported = true }
 reasoning = { supported = true, default = { type = "toggle", value = false }, toggle = true }
 temperature = true
 cache = { implicit = true }
-
-[api.chat-completions]
-compatibility = { reasoning_field = "reasoning_content" }
 
 [limit]
 context = 1_048_576

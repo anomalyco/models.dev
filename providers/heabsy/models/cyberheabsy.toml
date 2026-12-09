@@ -1,0 +1,40 @@
+# Toggle: thinking.type = enabled|disabled
+# CyberHeabsy — Heabsy model for security research and code analysis, served by Heabsy on dedicated GPUs in the EEA (zero data retention).
+# Model ID: requests use model = "cyberheabsy" (https://heabsy.com/models lists it as CyberHeabsy).
+# API reference: https://api.heabsy.com/docs
+# Feed (accessed 2026-12-09, https://api.heabsy.com/site/v1/models, entry "cyberheabsy"): context 1,048,576, max output 65,536; $1.5 input, $0.27 cached input, $4.5 output per 1M tokens.
+# Model card: https://huggingface.co/heabsy/CyberHeabsy (no weights published, so open_weights = false).
+# release_date / last_updated: createdAt / lastModified of that Hugging Face repo (read 2026-12-09).
+# Tools: a tool-call request returned a well-formed tool_calls entry (probed live 2026-12-09).
+# Modalities: text and the three image formats the feed lists.
+# Reasoning controls: probed live on api.heabsy.com on 2026-12-09: no reasoning without controls; thinking.type=enabled or chat_template_kwargs.enable_thinking=true turns it on.
+# Reasoning text comes back in message.reasoning. reasoning_field = "reasoning" is valid in v2, but v1's
+# interleaved.field only takes reasoning_content|reasoning_details, so no reasoning_field is set.
+# Cache: automatic prefix cache, billed at the cached-input price.
+schema = 2
+name = "CyberHeabsy"
+description = "Heabsy model for cybersecurity, code analysis and vulnerability research, with vision input, separate reasoning and tool calling"
+open_weights = false
+release_date = "2026-09-25"
+last_updated = "2026-09-25"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, default = { type = "toggle", value = false }, toggle = true }
+temperature = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 65_536
+
+[cost.text.input]
+price = 1.5
+cache = { read = 0.27 }
+
+[cost.text.output]
+price = 4.5

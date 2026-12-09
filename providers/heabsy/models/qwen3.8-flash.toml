@@ -1,12 +1,14 @@
-# Toggle: enable_thinking true|false
-# Effort: reasoning_effort = low|medium|xhigh
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = none|high
 # Qwen3.8 Flash — relayed by Heabsy (OpenAI-compatible gateway, partner-hosted upstream).
 # Model ID: requests use model = "qwen3.8-flash" (https://heabsy.com/models lists it as Qwen3.8 Flash).
 # API reference: https://api.heabsy.com/docs
 # Feed (accessed 2026-12-09, https://api.heabsy.com/site/v1/models, entry "qwen3.8-flash"): context 991,808, max output 131,072; $0.21 input, $0.042 cached input, $0.658 output per 1M tokens.
 # Context 991,808 on this host (base model file lists 1,000,000), so limit.context is overridden.
 # The feed lists text and the three image formats image/png, image/jpeg, image/webp; the base model file lists more formats, so modalities.input is overridden.
-# Reasoning controls: copied from the lab entry providers/alibaba and peer relays (togetherai, steadyrouter, crossmodel); not re-tested on this host.
+# Reasoning controls: probed live on api.heabsy.com on 2026-12-09: reasons without controls; thinking.type=disabled or reasoning_effort=none turns it off.
+# Reasoning text comes back in message.reasoning. reasoning_field = "reasoning" is valid in v2, but v1's
+# interleaved.field only takes reasoning_content|reasoning_details, so no reasoning_field is set.
 # Cache: automatic prefix cache, billed at the cached-input price.
 schema = 2
 base_model = "alibaba/qwen3.8-flash"
@@ -19,7 +21,7 @@ output = ["text"]
 context = 991_808
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"] }
+reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true, effort = ["none", "high"] }
 cache = { implicit = true }
 
 [cost.text.input]

@@ -5,7 +5,9 @@
 # Feed (accessed 2026-12-09, https://api.heabsy.com/site/v1/models, entry "glm-5.3"): context 1,048,576, max output 131,072; $1.2 input, $0.3 cached input, $4.4 output per 1M tokens.
 # Context 1,048,576 on this host (base model file lists 1,000,000), so limit.context is overridden.
 # The feed lists text input only, so modalities.input is overridden to text.
-# Reasoning controls: copied from the lab entry providers/zhipuai and peer relays (cline-pass, zenmux); not re-tested on this host.
+# Reasoning controls: probed live on api.heabsy.com on 2026-12-09: always reasons; disabling is rejected (HTTP 400).
+# Reasoning text comes back in message.reasoning. reasoning_field = "reasoning" is valid in v2, but v1's
+# interleaved.field only takes reasoning_content|reasoning_details, so no reasoning_field is set.
 # Cache: automatic prefix cache, billed at the cached-input price.
 schema = 2
 base_model = "zhipuai/glm-5.3"

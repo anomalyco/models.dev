@@ -13,9 +13,12 @@
 # Modalities: text and the three image formats the feed lists (image input checked live on 2026-10-30).
 # Audio and video are not listed for this endpoint, so the inherited audio/video MIME types are overridden.
 # Probed live against api.heabsy.com/v1/chat/completions on 2026-11-07 (temperature 0, max_tokens 1000):
-# omitted -> 0 reasoning tokens, no reasoning_content; thinking.type=enabled and enable_thinking=true ->
-# reasoning_content present; thinking.type=disabled and enable_thinking=false -> off.
+# omitted -> 0 reasoning tokens; thinking.type=enabled and enable_thinking=true ->
+# reasoning text returned; thinking.type=disabled and enable_thinking=false -> off.
 # Requests with max_tokens < 256 run without thinking.
+# Re-probed on 2026-12-09: same behaviour.
+# Reasoning text comes back in message.reasoning. reasoning_field = "reasoning" is valid in v2, but v1's
+# interleaved.field only takes reasoning_content|reasoning_details, so no reasoning_field is set.
 # Cache: automatic prefix cache, billed at the cached-input price.
 schema = 2
 base_model = "xiaomi/mimo-v2.6-flash"
@@ -30,9 +33,6 @@ output = 65_536
 [capabilities]
 reasoning = { supported = true, default = { type = "toggle", value = false }, toggle = true }
 cache = { implicit = true }
-
-[api.chat-completions]
-compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0.5

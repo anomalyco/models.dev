@@ -6,7 +6,9 @@
 # Context 128,000 on this host (base model file lists 131,072), so limit.context is overridden.
 # Max output 16,384 on this host (base model file lists 131,072), so limit.output is overridden.
 # The feed lists text input only, so modalities.input is overridden to text.
-# Reasoning controls: copied from peer hosts (togetherai, crusoe, graphn); not re-tested on this host.
+# Reasoning controls: probed live on api.heabsy.com on 2026-12-09: always reasons (none and minimal are accepted but still reason), levels as in the openai lab entry.
+# Reasoning text comes back in message.reasoning. reasoning_field = "reasoning" is valid in v2, but v1's
+# interleaved.field only takes reasoning_content|reasoning_details, so no reasoning_field is set.
 # Cache: automatic prefix cache, billed at the cached-input price.
 schema = 2
 base_model = "openai/gpt-oss-120b"

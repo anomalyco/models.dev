@@ -4,7 +4,9 @@
 # API reference: https://api.heabsy.com/docs
 # Feed (accessed 2026-12-09, https://api.heabsy.com/site/v1/models, entry "gpt-5.6-luna"): context 1,050,000, max output 128,000; $0.24 input, $0.024 cached input, $1.44 output per 1M tokens.
 # The feed lists text and the three image formats image/png, image/jpeg, image/webp; the base model file lists more formats, so modalities.input is overridden.
-# Reasoning controls: copied from the lab entry providers/openai and peer relays; not re-tested on this host.
+# Reasoning controls: probed live on api.heabsy.com on 2026-12-09: reasons without controls; none turns it off.
+# Reasoning text comes back in message.reasoning. reasoning_field = "reasoning" is valid in v2, but v1's
+# interleaved.field only takes reasoning_content|reasoning_details, so no reasoning_field is set.
 # Cache: automatic prefix cache, billed at the cached-input price.
 schema = 2
 base_model = "openai/gpt-5.6-luna"

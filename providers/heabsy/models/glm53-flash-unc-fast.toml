@@ -8,7 +8,9 @@
 # release_date / last_updated: createdAt / lastModified of that Hugging Face repo (read 2026-11-30).
 # Tools and reasoning: the feed description says "reasoning returned separately, tool calling enabled".
 # Modalities: text and the three image formats the feed lists.
-# Reasoning controls: as on heabsy.com/models/glm53-flash-unc ("Reasoning switchable per request"), this host's thinking.type convention, and the effort levels of the lab entry providers/zhipuai for GLM-5.3-Flash.
+# Reasoning controls: probed live on api.heabsy.com on 2026-12-09: reasons without controls; thinking.type=disabled turns it off; reasoning_effort low|high|max accepted (levels as in the zhipuai lab entry).
+# Reasoning text comes back in message.reasoning. reasoning_field = "reasoning" is valid in v2, but v1's
+# interleaved.field only takes reasoning_content|reasoning_details, so no reasoning_field is set.
 # Cache: automatic prefix cache, billed at the cached-input price.
 schema = 2
 name = "GLM 5.3 Flash Uncensored Fast"
@@ -24,12 +26,9 @@ output = ["text"]
 
 [capabilities]
 tools = { supported = true }
-reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true, effort = ["low", "high", "max"] }
 temperature = true
 cache = { implicit = true }
-
-[api.chat-completions]
-compatibility = { reasoning_field = "reasoning_content" }
 
 [limit]
 context = 1_048_576

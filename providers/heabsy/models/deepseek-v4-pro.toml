@@ -1,12 +1,13 @@
-# Toggle: thinking.type = enabled|disabled
-# Effort: reasoning_effort = low|high|max
+# Effort: reasoning_effort = none|high|max
 # DeepSeek V4 Pro — relayed by Heabsy (OpenAI-compatible gateway, partner-hosted upstream).
 # Model ID: requests use model = "deepseek-v4-pro" (https://heabsy.com/models lists it as DeepSeek V4 Pro).
 # API reference: https://api.heabsy.com/docs
 # Feed (accessed 2026-12-09, https://api.heabsy.com/site/v1/models, entry "deepseek-v4-pro"): context 1,048,576, max output 384,000; $2.2 input, $0.165 cached input, $4.4 output per 1M tokens.
 # Context 1,048,576 on this host (base model file lists 1,000,000), so limit.context is overridden.
 # The feed lists text input only, so modalities.input is overridden to text.
-# Reasoning controls: copied from peers (zenmux, tokenharbor) matching the DeepSeek API; not re-tested on this host.
+# Reasoning controls: probed live on api.heabsy.com on 2026-12-09: no reasoning by default; thinking.type has no effect, reasoning_effort turns it on.
+# Reasoning text comes back in message.reasoning. reasoning_field = "reasoning" is valid in v2, but v1's
+# interleaved.field only takes reasoning_content|reasoning_details, so no reasoning_field is set.
 # Cache: automatic prefix cache, billed at the cached-input price.
 schema = 2
 base_model = "deepseek/deepseek-v4-pro"
@@ -19,7 +20,7 @@ output = ["text"]
 context = 1_048_576
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, default = { type = "effort", value = "none" }, effort = ["none", "high", "max"] }
 cache = { implicit = true }
 
 [cost.text.input]
