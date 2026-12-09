@@ -366,6 +366,7 @@ export type ModelFamily =
   | "moondream"
   | "morph-fast"
   | "morph-large"
+  | "morph-prism"
   | "morph-reflex"
   | "motif"
   | "mpnet"

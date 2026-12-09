@@ -775,6 +775,7 @@ export const ModelFamilyValues = [
   "moondream",
   "morph-fast",
   "morph-large",
+  "morph-prism",
   "morph-reflex",
   "mpnet",
   "muse-ember",
