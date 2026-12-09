@@ -3,6 +3,9 @@
 # Prices: SayGM catalog GET https://api.saygm.com/v1/models (accessed 2026-12-09):
 # output_per_image 15,000,000 ndollars = $0.015 per image (floor = route_ceiling =
 # published_retail, a single BFL route, so no route spread to publish).
+# Hand-maintained price: the SayGM sync's patchCost only rewrites the
+# image_output_per_mtok_ndollars dimension, not this per-image one, so sync
+# will not refresh this snapshot (extending sync to per-image dims is a follow-up).
 # Modalities: SayGM serves text-to-image only (image_input: false,
 # max_reference_images: 0), so input is text-only vs the lab's image-edit inputs.
 # Limits and output modalities inherit from the lab entry.
