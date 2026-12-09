@@ -1,6 +1,8 @@
 # Sources (accessed 2026-12-09):
 # - Catalog API: GET https://cloud.hemmingway.io/v1/models (qwen4-35b: 1,048,576 context, 65,536 max output, text + image, $0.30/1M in, $0.06/1M cached, $1.00/1M out)
+# - Platform API docs: https://cloud.hemmingway.io/platform/ and https://cloud.hemmingway.io/llms-full.txt (enable_thinking = true|false, reasoning_effort = low|medium|high, tools, response_format, automatic prefix caching)
 # - Model page: https://cloud.hemmingway.io/models/qwen4-35b-fp8/ (native FP8 checkpoint, tool calling, strict JSON response_format, automatic prefix caching)
+# Modalities: catalog lists ["text", "image"] (no video); image MIME types follow the base alibaba/qwen4-35b-a3b lab file.
 # Toggle: enable_thinking = true|false
 # Effort: reasoning_effort = low|medium|high
 schema = 2
@@ -8,11 +10,11 @@ base_model = "alibaba/qwen4-35b-a3b"
 name = "Qwen4 35B"
 
 [modalities]
-input = ["text", "image"]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
 output = ["text"]
 
 [capabilities]
-tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+tools = { supported = true }
 reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high"] }
 structured_output = true
 cache = { implicit = true }
