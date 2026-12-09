@@ -1,10 +1,12 @@
 # Pricing and endpoint (Chat Completions): https://opencode.ai/v2/docs/console/models/.
 # Modalities, capabilities, effort levels and limits supplied by the operator on 2026-11-18.
+# status: OpenCode hid tidepool for sunset (production Registry revision #2596, 2026-11-26T02:14:59.954Z): it went Public -> Private, and ordinary users now get 400 "Model is unavailable".
 schema = 2
 name = "Tidepool Alpha Free"
 description = "Stealth reasoning model, free for a limited time"
 open_weights = false
 release_date = "2026-11-18"
+status = "deprecated"
 
 [modalities]
 input = ["text"]
