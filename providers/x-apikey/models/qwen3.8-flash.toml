@@ -1,0 +1,25 @@
+# Pricing: https://x-apikey.com/api/pricing (synced 2026-12-09)
+# VND->USD exchange rate: 26000 VND/USD from https://x-apikey.com/api/status (2026-12-09)
+# Toggle: enable_thinking = true|false
+# Effort: reasoning_effort = low|medium|xhigh
+# Budget: thinking_budget (integer reasoning tokens)
+schema = 2
+base_model = "alibaba/qwen3.8-flash"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"], budget = {} }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.0174
+cache = { read = 0.0087 }
+
+[cost.text.output]
+price = 0.087
