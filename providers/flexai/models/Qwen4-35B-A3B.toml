@@ -1,0 +1,28 @@
+# Context: 1_048_576 is the served window (GET /v1/models context_length, 2026-12-09).
+# Toggle: thinking.type = "enabled" | "disabled"; chat_template_kwargs.enable_thinking also works.
+# Default: thinking on at effort high (the model's own default).
+# Measured on FlexAI 2026-12-09 (reasoning tokens, one hard counting prompt):
+#   default 185 · disabled 0 · none 0 · minimal 227 · low 219 · medium 513 · high 328 · xhigh 447 · max 445
+# Every effort value except none turns thinking on; length does not rise with the level, so the
+# peers' set (low, high, xhigh) is declared and none is the toggle's off state.
+# Budget: top-level thinking_budget (integer reasoning tokens) is honoured (staging 2026-12-09, thinking on,
+# two arithmetic prompts; reasoning tokens): unbudgeted 677/125 · thinking_budget=128 130/131.
+# chat_template_kwargs.thinking_budget is not (539/188).
+# Modalities: image (inline PNG) and video (inline MP4 data URL) both answered on 2026-12-09; remote
+# video URLs return 400, so send media inline.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, default = { type = "effort", value = "high" }, effort = ["low", "high", "xhigh"], budget = {} }
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.04
+cache = { read = 0.005 }
+
+[cost.text.output]
+price = 0.3
