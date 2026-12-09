@@ -1,0 +1,10 @@
+# Served by AxForge as phi-4: https://api.axforge.ai/v1/public/models (read 2026-12-06).
+# The weights are RedHatAI/phi-4-quantized.w4a16 (Red Hat AI's 4-bit build of microsoft/phi-4), served from Malaga,
+# Spain. Context and answers up to 16,384 tokens, text only, no tool calls and no thinking: all as the lab's, so
+# nothing is overridden.
+# Verified live on POST https://api.axforge.ai/v1/chat/completions 2026-12-06, 3 calls each with no setting,
+# chat_template_kwargs.enable_thinking = false and true, and reasoning_effort none, low and high: no reasoning in any.
+# A tool call and a picture are refused (400).
+# No cost: our prices are in EUR and follow a live price sheet, https://axforge.ai/pricing/
+schema = 2
+base_model = "microsoft/phi-4"

@@ -1,0 +1,26 @@
+# Served by AxForge as inkling-2-mini: https://api.axforge.ai/v1/public/models (read 2026-12-05).
+# The weights are thinkingmachines/Inkling-2-Mini, served from Malaga, Spain. Context 262,144 tokens (our engine's
+# max_model_len); our API caps an answer at 65,536 tokens, as the lab's. Reads pictures, as the lab's; sound and video
+# are refused on our servers.
+# Effort: reasoning_effort = minimal|low|medium|high|xhigh|max, high its chat template's default.
+# It always thinks: its makers built no off switch. The template also takes none, and our API sends
+# chat_template_kwargs.enable_thinking = false to it as none, but neither stopped or lessened the thinking here, so
+# neither is authored.
+# Verified live on POST https://api.axforge.ai/v1/chat/completions 2026-12-05, 3 calls per setting on one counting
+# question (reasoning tokens): no level named 294/491/490, none 349/488/411, enable_thinking = false 330/310/403,
+# minimal 226/294/274, low 249/226/269, medium 227/324/483, high 314/262/407, xhigh 458/515/266, max 349/518/292.
+# The levels set no token budget here: a hard question at low and at max both thought to the 6,000-token limit of
+# the probe.
+# A tool came back as tool_calls, a red test picture was named red, and reasoning_content carries the thinking.
+# No cost: our prices are in EUR and follow a live price sheet, https://axforge.ai/pricing/
+schema = 2
+base_model = "thinkingmachines/inkling-2-mini"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["minimal", "low", "medium", "high", "xhigh", "max"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[limit]
+context = 262_144

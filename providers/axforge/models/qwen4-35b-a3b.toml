@@ -1,0 +1,29 @@
+# Served by AxForge as qwen4-35b-a3b: https://api.axforge.ai/v1/public/models (read 2026-12-05).
+# The weights are Qwen/Qwen4-35B-A3B, served from Malaga, Spain. Context 262,144 tokens (our engine's max_model_len);
+# our API caps an answer at 65,536 tokens. Reads pictures; sound and video are refused on our servers.
+# Effort: reasoning_effort = none|low|high|xhigh. low, high and xhigh are the levels Qwen4's own chat template knows,
+# high its default, so a call that names no level thinks at high. none turns the thinking off, as
+# chat_template_kwargs.enable_thinking = false does, so no toggle is authored. Our API also takes minimal as low,
+# medium as high and max as xhigh.
+# Verified live on POST https://api.axforge.ai/v1/chat/completions 2026-12-05, 3 calls per setting on one counting
+# question (reasoning tokens): no level named 105/76/112, enable_thinking = true 77/143/84, none 0/0/0,
+# enable_thinking = false 0/0/0, low 68/66/82, high 75/72/90, xhigh 75/132/87. The levels set no token budget here: a
+# hard question at low and at xhigh both thought to the 6,000-token limit of the probe. A tool came back as
+# tool_calls, a red test picture was named red, and reasoning_content carries the thinking.
+# No cost: our prices are in EUR and follow a live price sheet, https://axforge.ai/pricing/
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "xhigh"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[limit]
+context = 262_144
+output = 65_536
