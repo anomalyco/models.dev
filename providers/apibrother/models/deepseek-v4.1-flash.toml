@@ -20,11 +20,7 @@
 # Cache: implicit. Prompts are cached without `cache_control` markers and cached
 # input is priced at 0.007 per MTok.
 #
-# Reasoning: the surface exposes three distinct levels: `low` turns thinking off,
-# `medium` keeps a client-sent budget or leaves the choice to the model, and
-# `high` enables a budget of min(8192, max_tokens - 1). `max` and `xhigh` are
-# accepted as aliases of `high` and are deliberately not advertised separately.
-# There is no separate on/off field, so no `toggle` is claimed.
+# Reasoning: the host exposes graded effort levels low, medium and high.
 #
 # Pricing is what a customer pays, published at https://apibrother.com/docs
 # (0.30 in / 1.20 out / 0.007 cache read per MTok). Plans sell a dollar allowance
