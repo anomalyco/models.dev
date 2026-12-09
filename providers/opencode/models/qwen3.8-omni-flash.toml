@@ -3,10 +3,10 @@
 # Model Studio API. Alibaba's model page lists Chat Completions and Responses; Zen exposes Chat Completions only.
 # Prices are Alibaba's US (Global) list in USD per 1M tokens: $0.113 input, $0.382 output, $0.014 cache read.
 # Caching is implicit only (Model Studio documents automatic implicit caching, 1,024-token minimum). Cache creation
-# bills at the standard input rate, with no separate write tariff and not free. Both write rates are set explicitly to
-# the input price, so no default fallback can make them input price or double it for a 1h write. Repeated identical
-# prompts on this route reported cached_tokens 0, so hits are best-effort with no savings guarantee; the read price
-# bills one if it comes.
+# bills at the standard input rate, with no separate write tariff and not free, so the write price uses the scalar
+# single-rate form: this host reports no separate 1h write tokens and exposes no TTL semantics to advertise. Repeated
+# identical prompts on this route reported cached_tokens 0, so hits are best-effort with no savings guarantee; the read
+# price bills one if it comes.
 # Modalities: text, image, audio and video input, text output. Audio and video must be a data: URL or a public HTTPS
 # URL; raw base64 is rejected. The OpenCode client sends audio and video only on Gemini-style APIs, so sessions are
 # text and image while API keys reach every modality.
@@ -34,7 +34,7 @@ compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0.113
-cache = { read = 0.014, write = { "5m" = 0.113, "1h" = 0.113 } }
+cache = { read = 0.014, write = 0.113 }
 
 [cost.text.output]
 price = 0.382
