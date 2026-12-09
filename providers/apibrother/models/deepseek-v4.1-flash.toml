@@ -4,11 +4,13 @@
 # returns 400, so this file is named for the id that works. The weights are the
 # lab's, so the lab entry is the base and only our differences are written here.
 #
-# Reasoning: three distinct levels. `none` turns thinking off, `low` sends a
-# small budget (2048) and `high` sends the larger one (8192). Probe on 2026-12-09,
-# one prompt at max_tokens 2048: none returned 4 output tokens, low 31, high 40-68
-# across runs. `max`, `medium` and `xhigh` are accepted but send the same 8192
-# budget as `high`, so they are aliases here and are not listed as levels.
+# Reasoning: `none` turns thinking off and `low` sends a small budget (2048).
+# The lab set is published: none, low, high, max. On this host the top values
+# share one budget: https://apibrother.com/docs states "medium, xhigh and max are
+# accepted as high; the top budget is the same for all of them."
+# Probe on 2026-12-09, one prompt at max_tokens 2048: none 4 output tokens, low 31,
+# high 40-68 across runs; that prompt is too small to separate the 8192 budgets,
+# which is why the alias claim rests on the docs text above.
 #
 # top_k is false because the gateway does not forward it.
 # stream_usage is true because the final SSE chunk always carries
@@ -25,7 +27,7 @@ base_model = "deepseek/deepseek-v4.1-flash-1017"
 context = 1_048_576
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "high"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 top_k = false
 stream_usage = true
 cache = { implicit = true }
