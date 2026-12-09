@@ -20,6 +20,11 @@ temperature = false
 context = 189_096
 output = 8_192
 
+[api.chat-completions]
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
 [cost.text.input]
 price = 2.6
 cache = { read = 0.26, write = 3.2 }
