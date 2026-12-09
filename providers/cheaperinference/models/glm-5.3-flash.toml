@@ -1,5 +1,9 @@
 # CheaperInference relay of zhipuai/glm-5.3-flash (markets catalog routes it to Z.ai with
 # reasoning, tool-use, structured-output, implicit-caching, image/video input).
+# PDF input: their docs accept the same `file` part on Chat Completions
+# ({type: "file", file: {filename, file_data: "data:application/pdf;base64,..."}};
+# https://www.cheaperinference.com/docs, accessed 2026-12-09), so the lab's
+# application/pdf input inherits unmodified.
 # Override-only file: identity/description/dates/modalities/output limit inherit from the
 # base_model lab entry; adding this entry fixes the 200k-context fallback in #11866.
 # Prices: live markets catalog https://api.cheaperinference.com/markets (accessed 2026-12-09):
