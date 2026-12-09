@@ -236,21 +236,61 @@ export function sameCost(a: Cost | undefined, b: Cost | undefined) {
   return isDeepStrictEqual(costKeys(a), costKeys(b));
 }
 
+type Tier = NonNullable<Cost["tiers"]>[number];
+
+const QUOTED_KEYS = ["cache_read", "cache_write"] as const;
+const LABELS: Record<string, string> = { cache_read: "cache read", cache_write: "cache write", tiers: "context tiers" };
+
+function defined<T extends object>(value: T) {
+  return Object.fromEntries(Object.entries(value).filter(([, field]) => field !== undefined)) as Partial<T>;
+}
+
+/**
+ * A route's quote laid over the authored cost. The quote is authoritative only for
+ * the fields it states: a cache price or context tier it doesn't quote keeps the
+ * authored value (a cache write the file documents from the lab's price list, say).
+ * Tiers it does quote replace the authored ones, each keeping the authored fields
+ * the quote leaves out. Returns the merged cost and the authored fields kept.
+ */
+export function quoteOver(authored: Cost | undefined, quote: Cost) {
+  const kept: string[] = [];
+  const cost = { ...authored, ...defined(quote) } as Cost;
+  for (const key of QUOTED_KEYS) {
+    if (quote[key] === undefined && authored?.[key] !== undefined) kept.push(LABELS[key]!);
+  }
+  if (quote.tiers === undefined) {
+    if (authored?.tiers !== undefined) kept.push(LABELS.tiers!);
+  } else {
+    cost.tiers = quote.tiers.map((tier) => {
+      const match = authored?.tiers?.find((candidate) => candidate.tier.size === tier.tier.size);
+      for (const key of QUOTED_KEYS) {
+        const label = `${LABELS[key]} over ${tier.tier.size.toLocaleString("en-US")} tokens`;
+        if (tier[key] === undefined && match?.[key] !== undefined) kept.push(label);
+      }
+      return { ...match, ...defined(tier) } as Tier;
+    });
+  }
+  return { cost, kept };
+}
+
 /**
  * The price a file should carry. A file keeps its price while one of the ID's routes
- * still bills exactly that, so a default route that moves between equally valid
- * routes (LowRouter picks it by grid carbon intensity) does not churn the file.
- * A price no route bills any more moves to the default route's quote.
+ * still bills it (on the fields that route quotes), so a default route that moves
+ * between equally valid routes (LowRouter picks it by grid carbon intensity) does
+ * not churn the file. A price no route bills any more moves to the default route's.
  */
 export function pickCost(model: LowRouterModel, existing: Cost | undefined) {
   if (existing !== undefined) {
     for (const candidate of model.candidates) {
-      if (sameCost(routeCost(candidate), existing)) return { cost: existing, route: undefined };
+      const quote = routeCost(candidate);
+      if (quote !== undefined && sameCost(quoteOver(existing, quote).cost, existing)) {
+        return { cost: existing, route: undefined, kept: [] };
+      }
     }
   }
   const route = model.defaultRoute;
-  const cost = route === undefined ? undefined : routeCost(route);
-  if (route === undefined || cost === undefined) {
+  const quote = route === undefined ? undefined : routeCost(route);
+  if (route === undefined || quote === undefined) {
     throw new Error(`LowRouter ${model.id} has no priced default route in ${API_ENDPOINT}`);
   }
   // The header states the conversion basis, and only EUR-billed routes are
@@ -258,7 +298,7 @@ export function pickCost(model: LowRouterModel, existing: Cost | undefined) {
   if (route.fx !== undefined && route.fx.pair !== "EURUSD") {
     throw new Error(`LowRouter route ${route.id} is converted from ${route.fx.pair ?? "an unstated pair"}; only EURUSD is described`);
   }
-  return { cost, route };
+  return { ...quoteOver(existing, quote), route };
 }
 
 /**
@@ -273,19 +313,24 @@ export function buildLowRouterModel(
 ): { model: SyncedModel; header?: string } {
   const picked = pickCost(model, authored.cost);
   const priceMoved = picked.route !== undefined && !sameCost(picked.cost, authored.cost);
-  // Only the list and cache prices are replaced: other cost fields stay as authored.
-  const cost = priceMoved ? { ...authored.cost, ...picked.cost } : authored.cost;
+  const cost = priceMoved ? picked.cost : authored.cost;
   // LowRouter's lifecycle is active or deprecated; any other authored status
   // (such as beta) is kept, as is deprecated once set.
   const status = model.lifecycle === "deprecated" ? "deprecated" : authored.status;
   return {
     model: { ...authored, cost, status } as SyncedModel,
-    header: priceMoved ? costHeader(model, picked.route!, header, today) : header,
+    header: priceMoved ? costHeader(model, picked.route!, header, today, picked.kept) : header,
   };
 }
 
 /** Fresh cost lines for a route, followed by the existing header's evidence paragraphs. */
-export function costHeader(model: LowRouterModel, route: LowRouterRoute, header: string | undefined, today: string) {
+export function costHeader(
+  model: LowRouterModel,
+  route: LowRouterRoute,
+  header: string | undefined,
+  today: string,
+  kept: string[] = [],
+) {
   const lines = (header ?? "").split("\n").filter((line) => line.startsWith("#") && !COPIED_TIER.test(line));
   const start = lines.findIndex((line) => COST_START.test(line));
   const end = start === -1 ? -1 : lines.findIndex((line, index) => index > start && EVIDENCE.test(line));
@@ -304,6 +349,7 @@ export function costHeader(model: LowRouterModel, route: LowRouterRoute, header:
     `# ${billing}`,
     "# Another route can serve a request (the key's routing policy, or a failover); usage.cost on the",
     "# response carries the amount debited.",
+    ...(kept.length === 0 ? [] : [`# Not quoted by that route, so kept as authored before this sync: ${kept.join(", ")}.`]),
     ...after,
   ].join("\n") + "\n";
 }

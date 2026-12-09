@@ -224,6 +224,59 @@ test("keeps leading Toggle and Budget lines first and drops the stale cost lines
   ].join("\n"));
 });
 
+// gpt-6.1-terra's file authors OpenAI's cache write, which its route did not quote on 2026-10-26.
+const terraAuthored = {
+  base_model: "openai/gpt-6.1-terra",
+  cost: {
+    input: 1,
+    output: 5,
+    cache_read: 0.05,
+    cache_write: 1.25,
+    tiers: [{ tier: { type: "context", size: 272_000 }, input: 2, output: 7.5, cache_read: 0.1, cache_write: 2.5 }],
+  },
+} as ExistingModel;
+
+function terra(pricing: Record<string, unknown>) {
+  return [
+    auto("auto/openai/gpt-6.1-terra", ["openai/openai/gpt-6.1-terra/global"]),
+    pinned("openai/openai/gpt-6.1-terra", { global: pricing }),
+  ];
+}
+
+test("keeps authored cost fields the route does not quote, and stays a fixed point", () => {
+  const unquoted = terra({
+    prompt_per_1m_tokens: 1,
+    completion_per_1m_tokens: 5,
+    cache_read_per_1m_tokens: 0.05,
+    context_tiers: [{ threshold_tokens: 272_000, prompt_per_1m_tokens: 2, completion_per_1m_tokens: 7.5, cache_read_per_1m_tokens: 0.1 }],
+  });
+  const built = buildLowRouterModel(model("auto/openai/gpt-6.1-terra", unquoted), terraAuthored, HEADER, TODAY);
+  expect(built.model as unknown).toEqual({ ...terraAuthored, status: undefined });
+  expect(built.header).toBe(HEADER);
+});
+
+test("a repricing keeps unquoted authored fields and names them in the header", () => {
+  const repriced = terra({
+    prompt_per_1m_tokens: 1.1,
+    completion_per_1m_tokens: 5.5,
+    cache_read_per_1m_tokens: 0.055,
+    context_tiers: [{ threshold_tokens: 272_000, prompt_per_1m_tokens: 2.2, completion_per_1m_tokens: 8.25, cache_read_per_1m_tokens: 0.11 }],
+  });
+  const built = buildLowRouterModel(model("auto/openai/gpt-6.1-terra", repriced), terraAuthored, HEADER, TODAY);
+  expect(built.model.cost as unknown).toEqual({
+    input: 1.1,
+    output: 5.5,
+    cache_read: 0.055,
+    cache_write: 1.25,
+    tiers: [{ tier: { type: "context", size: 272_000 }, input: 2.2, output: 8.25, cache_read: 0.11, cache_write: 2.5 }],
+  });
+  expect(built.header).toContain(
+    "# response carries the amount debited.\n"
+      + "# Not quoted by that route, so kept as authored before this sync: cache write, cache write over 272,000 tokens.\n"
+      + "# Effort:",
+  );
+});
+
 test("never creates a file, and patches the authored overlay rather than the merged model", () => {
   const source = model("auto/openai/gpt-oss-120b", gptOss);
   const none = { existing: () => undefined, authored: () => undefined, header: () => undefined };
