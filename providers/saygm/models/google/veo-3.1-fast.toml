@@ -1,0 +1,26 @@
+# SayGM relay of the versionless google/veo-3.1-fast route, which maps to the
+# veo-3.1-fast-generate-preview lab model (as on providers/opencode and
+# providers/openrouter), via Google (catalog gateway_provider: google,
+# api_shapes: videos, capabilities.api: openai_videos).
+# Prices: SayGM route_ceiling (https://api.saygm.com/v1/models, nano-dollars / 1e9,
+# read 2026-12-09): output_per_video_second $0.15 flat (floor = ceiling).
+# Hand-maintained price: the SayGM sync's patchCost only rewrites *_per_mtok
+# dimensions, not this per-second one, so sync will not refresh this snapshot.
+# Modalities: SayGM lists no image/video input for this id (text prompt only), so
+# input narrows to text vs the lab's image/video inputs; output inherits video/mp4.
+schema = 2
+v2_only = true
+base_model = "google/veo-3.1-fast-generate-preview"
+name = "Veo 3.1 Fast"
+
+[modalities]
+input = ["text"]
+output = ["video/mp4"]
+
+[api.videos]
+base_url = "https://api.saygm.com/v1"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.video.output]
+unit = "second"
+price = 0.15
