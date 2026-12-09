@@ -1,0 +1,24 @@
+# Sources:
+#   GET https://api.mistral.ai/v1/models (2026-11-23: voxtral-mini-tts-3-0, alias voxtral-mini-tts-3, capability audio_speech)
+#   https://docs.mistral.ai/models/voxtral-mini-tts-3-0 (Public Preview) and https://docs.mistral.ai/inference/pricing
+#     ($13 per 1M input characters, $1.3 cached)
+# API: POST https://api.mistral.ai/v1/audio/speech (https://docs.mistral.ai/api/endpoint/audio/speech).
+# Regional inference: the EU (api.eu.mistral.ai) and US (api.us.mistral.ai) endpoints bill 1.1x list price ("input tokens, output tokens, cached reads, and cache writes";
+#   https://docs.mistral.ai/inference/regional-inference, "Regional inference (+10%)" on https://docs.mistral.ai/inference/pricing,
+#   accessed 2026-12-08). Live GET /v1/models on api.eu.mistral.ai and api.us.mistral.ai (2026-12-08) lists voxtral-mini-tts-3-0 on both.
+schema = 2
+v2_only = true
+base_model = "mistral/voxtral-mini-tts-3-0"
+status = "beta"
+
+[api.speech]
+sdk = { opencodeai = "none" }
+
+[cost.text.input]
+unit = "character"
+price = 13
+cache = { read = 1.3 }
+
+[[cost.multipliers]]
+when = { region = { in = ["eu", "us"] } }
+factor = { text = 1.1 }

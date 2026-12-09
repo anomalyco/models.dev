@@ -10,7 +10,7 @@ schema = 2
 type = "transcription"
 name = "Voxtral Small 24B"
 description = "Efficient Mistral model for fast chat, extraction, and production assistants"
-family = "voxtral"
+family = "voxtral-transcribe"
 open_weights = true
 release_date = "2025-03-01"
 
@@ -27,7 +27,7 @@ context = 32_000
 output = 32_000
 
 [api.transcriptions]
-sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/protocols/openai-transcription" }
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/transcriptions" }
 
 [cost.audio.input]
 unit = "minute"

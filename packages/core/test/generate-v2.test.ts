@@ -106,9 +106,10 @@ describe("v2 catalog generation", () => {
       responses: {
         base_url: "https://api.openai.com/v1",
         sdk: { aisdk: "@ai-sdk/openai" },
-        capabilities: { tools: { updates: false } },
+        capabilities: { tools: { updates: [] } },
       },
     });
+    expect(translated.recommended_api).toBe("responses");
     expect(translated.cost).toEqual({
       text: {
         input: {
@@ -159,8 +160,14 @@ describe("v2 catalog generation", () => {
       },
     });
     expect(providersV2["cloudflare-workers-ai"]?.models["@cf/cloudflare/clairic"]?.type).toBe("extraction");
+    // Without its own recommended_api, a model recommends its first API.
+    expect(providersV2.openai?.models["gpt-5.5"]?.recommended_api).toBe("responses");
+    // An explicit one wins, and the table order (the default) is unchanged.
+    const gemini = providersV2.google?.models["gemini-3.8-flash"];
+    expect(gemini?.recommended_api).toBe("interactions");
+    expect(Object.keys(gemini?.api ?? {})).toEqual(["generate-content", "chat-completions", "interactions"]);
     expect(
-      providersV2["google-vertex"]?.models["gemini-2.5-pro"]?.api[
+      providersV2["google-vertex"]?.models["gemini-3.8-flash"]?.api[
         "generate-content"
       ]?.base_url,
     ).toBe(
@@ -172,6 +179,15 @@ describe("v2 catalog generation", () => {
     ).toBe(
       "https://${GOOGLE_VERTEX_ENDPOINT}/v1/projects/${GOOGLE_VERTEX_PROJECT}/locations/${GOOGLE_VERTEX_LOCATION}/publishers/anthropic/models",
     );
+    // @aihubmix/ai-sdk-provider appends /v1 itself; the openai-compatible image tables need it in the base URL.
+    expect(providersV2.aihubmix?.models["gpt-5.5"]?.api["chat-completions"]?.base_url).toBe("https://aihubmix.com");
+    expect(providersV2.aihubmix?.models["gpt-image-2"]?.api.images).toEqual({
+      base_url: "https://aihubmix.com/v1",
+      sdk: {
+        aisdk: "@ai-sdk/openai-compatible",
+        opencodeai: "@opencode/ai/providers/openai-compatible/images",
+      },
+    });
   }, 15_000);
 
   test("validates cache capabilities and duration strings", () => {

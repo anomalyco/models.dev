@@ -1,22 +1,50 @@
+# Exact 32K price-band cutoff: public Ark Docs MCP ark_get_model("doubao-seed-character-260628"), accessed 2026-12-05.
+# billing_condition.max_prompt_tokens = 32768; https://ark.volcengine.com/region:cn-beijing/docs/tutorials-mcp.md
 # Model ID verified against POST /api/v3/chat/completions (2026-08-26): `doubao-seed-character-260628`
 # CNY→USD rate: 6.737012, 2026-08-26, source: https://open.er-api.com/v6/latest/USD
 # CNY list price source: https://www.volcengine.com/docs/82379/1544106
-# Toggle: thinking.type = enabled|disabled
-# Effort: reasoning_effort = minimal|low|high, and it must be paired with
-# thinking.type=enabled. This model defaults thinking OFF, so a graded effort sent
-# on its own is rejected: "Invalid combination of reasoning_effort and thinking
-# type: low + disabled". 'none' is likewise unavailable; 'minimal' is the off value.
-# Only three levels are separable. With thinking enabled, n=4 runs per level on a
-# prompt hard enough to consume the budget:
-#   minimal 0 0 0 0                 low  1347/1258/1166/1149
-#   high    1709/2696/1695/1513     max  2304/1881/1985/1480
-# max overlaps high rather than exceeding it, and medium/xhigh sit inside the same
-# band, so they are dropped.
+# Effort: reasoning_effort = none|low|medium|high. The deep-thinking doc
+# (https://ark.volcengine.com/region:cn-beijing/docs/deep-thinking.md, accessed 2026-11-24) lists
+# doubao-seed-character-260628 by ID in two places: thinking.type supports enabled (default) and
+# disabled, and its 兼容映射 row (shared with doubao-seed-2-0-lite/mini/pro, default medium) maps
+# none -> minimal (thinking off) and xhigh/max -> high. Not re-checked live; the earlier
+# 2026-08 probe here found thinking off by default and rejected effort without
+# thinking.type=enabled, which the current doc no longer describes.
+# Limits: 128K context, 128K input, 32K output per the model list (all inherited from the lab).
+# Cache: implicit prefix caching is on by default on the Chat API (no request flag), per
+# https://ark.volcengine.com/region:cn-beijing/docs/context-cache.md and the 上下文缓存能力 table in
+# https://ark.volcengine.com/region:cn-beijing/docs/model-list.md (accessed 2026-11-24).
+# PDF input: Ark's 文档理解 (document understanding) takes PDF files on the Chat and Responses APIs
+# for every model in the model list's 视觉理解能力 table, which includes this one; Ark splits each page
+# into images server-side. https://ark.volcengine.com/region:cn-beijing/docs/document-understanding.md
+# (accessed 2026-12-04). The other input types are the lab file's.
 schema = 2
 base_model = "bytedance-seed/seed-character"
 
+[modalities]
+input = [
+  "text",
+  "image/jpeg",
+  "image/png",
+  "image/gif",
+  "image/webp",
+  "image/bmp",
+  "image/tiff",
+  "image/x-icon",
+  "image/x-icns",
+  "image/sgi",
+  "image/jp2",
+  "image/heic",
+  "video/mp4",
+  "video/x-msvideo",
+  "video/quicktime",
+  "application/pdf",
+]
+output = ["text"]
+
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["minimal", "low", "high"] }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+cache = { implicit = true }
 structured_output = true
 
 [api.chat-completions]
@@ -27,7 +55,7 @@ price = 0.11875
 cache = { read = 0.02375 }
 
 [[cost.text.input.overrides]]
-when = { context = { gt = 32_000 } }
+when = { context = { gt = 32_768 } }
 price = 0.17812
 cache = { read = 0.02375 }
 
@@ -35,5 +63,5 @@ cache = { read = 0.02375 }
 price = 0.29687
 
 [[cost.text.output.overrides]]
-when = { context = { gt = 32_000 } }
+when = { context = { gt = 32_768 } }
 price = 0.8906

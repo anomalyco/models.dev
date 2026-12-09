@@ -31,6 +31,11 @@
 # Proxied catalog ids with no lab file under models/, not reachable via unified billing
 # (BYOK-only), or failing on every request.
 skip = [
+  # Grok 4.20 Multi-Agent has a lab file now (https://github.com/anomalyco/models.dev/pull/14290), but Cloudflare lists
+  # Responses as its only request format (https://developers.cloudflare.com/ai/models/xai/grok-4.20-multi-agent-0309/)
+  # and xAI rejects Chat Completions for multi-agent models. gatewayApis always puts a default [api.chat-completions]
+  # table first for non-native models, so a synced file would default to a route the model refuses. Kept skipped until
+  # the sync can list a Responses-only model with [api.responses] first.
   "xai/grok-4.20-multi-agent-0309",
   # Inkling has a lab file, but both ids are BYOK-only: unified billing returns code 2047
   # on /ai/v1/chat/completions and /ai/v1/messages (verified live 2026-10-16).
@@ -40,35 +45,27 @@ skip = [
   # POST /ai/v1/chat/completions (live 2026-10-20).
   "minimax/m2.7",
   "minimax/m3",
-  "stealth/union-alpha",
   # Text-to-Speech: BYOK-only, unified billing returns code 2047 on POST /ai/run (verified live
   # 2026-10-20). The other ElevenLabs speech models are served.
   "elevenlabs/eleven-flash-v2-5",
-  # Image and video ids with no lab file yet. Each needs a lab file with a sourced release date
-  # and the upstream API's input/output formats before it can be synced.
-  "bria/fibo-edit-1.5",
-  "bria/remove-background",
-  "bria/v-rmbg-3.0",
+  # Ids with no lab file yet (image, video, speech and text). Each needs a lab file with a sourced
+  # release date and the upstream API's formats before it can be synced.
   "black-forest-labs/flux-2-pro-preview",
-  "black-forest-labs/flux-3-video",
-  "black-forest-labs/flux-video-upscale",
-  "alibaba/hh1-i2v",
-  "alibaba/hh1-t2v",
-  "alibaba/hh1.1-i2v",
-  "alibaba/hh1.1-r2v",
-  "alibaba/hh1.1-t2v",
   "alibaba/wan-2.6-image",
   "alibaba/wan-2.7-i2v",
   "alibaba/wan-3.0",
   "alibaba/wan-3.0-prime",
-  "bytedance/seedance-2.0-mini",
   "bytedance/seedream-4.0",
   "lightricks/ltx-2-5-fast",
-  "minimax/h3-max",
+  "lightricks/ltx-2-3-fast",
+  "openai/decisions",
+  "topaz/gigapixel-high-fidelity-3",
+  "topaz/gigapixel-standard-2",
+  "veed/fabric-1.0",
+  "veed/fabric-1.0-fast",
   "pixverse/v5.6",
   "pixverse/v6",
   "pruna/p-image",
-  "pruna/p-image-edit",
   "pruna/p-image-try-on",
   "pruna/p-image-upscale",
   "pruna/p-video",
@@ -79,6 +76,13 @@ skip = [
   "topaz/starlight-precise-2-6",
   "vidu/q3-pro",
   "vidu/q3-turbo",
+  # No public Cloudflare model page or price (https://developers.cloudflare.com/ai/llms.txt doesn't list them) and no lab file.
+  "black-forest-labs/flux-1.1-pro",
+  "black-forest-labs/flux-fill-pro",
+  # Image and video utilities, not generative models: https://developers.cloudflare.com/ai/models/<id>/
+  "bria/rmbg-3.0", # background removal
+  "recraft/vectorize", # raster-to-SVG conversion
+  "topaz/proteus-4", # video upscaling and enhancement, no new detail generated
 ]
 
 # Leading comment lines for every model whose id starts with the key, written before the
@@ -104,6 +108,10 @@ skip = [
 "deepseek/" = [
   "Route: REST API POST /ai/v1/chat/completions (https://developers.cloudflare.com/ai-gateway/usage/rest-api/): no per-turn effort or tool-change mechanism.",
   "system_updates unset: every request returned 500 (code 2002) on 2026-10-19, so it could not be checked live.",
+]
+"deepseek-ai/" = [
+  "Route: REST API POST /ai/v1/chat/completions (https://developers.cloudflare.com/ai-gateway/usage/rest-api/): no per-turn effort or tool-change mechanism.",
+  "Mid-conversation flags not checked.",
 ]
 "fireworks/" = [
   "Route: REST API POST /ai/v1/chat/completions (https://developers.cloudflare.com/ai-gateway/usage/rest-api/): no per-turn effort or tool-change mechanism.",
@@ -161,6 +169,8 @@ skip = [
 # https://developers.cloudflare.com/ai/models/typesafe/jev/), so it is Jev 1.13, not the moving alias.
 [models."typesafe/jev"]
 base_model = "typesafe/jev-1.13.0"
+modalities = { input = ["text"], output = ["decision"] }
+note = ["Modalities: text only, Cloudflare's typesafe/jev input schema has no assets field and its page shows no image input, unlike typesafe/jev-1.14.0 (https://developers.cloudflare.com/ai/models/typesafe/jev/)"]
 
 # Muse Spark 1.x / Muse Wonder: the catalog schema's reasoning.effort enum (none..max) is the generic
 # Responses schema, not what the model accepts. Cloudflare's own validation error lists the values:
@@ -494,6 +504,16 @@ reasoning_options = [{ type = "effort", values = ["none", "low", "high", "max"] 
 [models."minimax/m3.1-flash"]
 base_model = "minimax/MiniMax-M3.1-Flash"
 
+# Catalog id is lowercase; the lab file is MiniMax-M4.
+[models."minimax/m4"]
+base_model = "minimax/MiniMax-M4"
+note = [
+  "Prices: catalog provider_details (upstream minimax), USD, passed through with no markup (https://developers.cloudflare.com/ai-gateway/features/unified-billing/); they match MiniMax's own (https://platform.minimax.io/docs/pricing/overview#models/text).",
+  "Effort: reasoning_effort = low|medium|high|xhigh|max, thinking always on. The catalog schema's reasoning_effort has no enum, so the levels are MiniMax's (https://platform.minimax.io/docs/guides/text-generation).",
+  "tool_choice: the catalog schema leaves it unconstrained; MiniMax's API takes only auto (https://platform.minimax.io/docs/api-reference/text-chat-anthropic). Not probed live: our gateway key reads the catalog but can't run inference.",
+]
+reasoning_options = [{ type = "effort", values = ["low", "medium", "high", "xhigh", "max"] }]
+
 # Ember-1 is Fireworks' Kimi K3 derivative, served on the Fireworks route. The catalog
 # schema advertises a generic none|low|medium|high|xhigh|max enum, but Fireworks' K3 tiers
 # promote medium -> high and xhigh -> max, so the distinct levels are none|low|high|max
@@ -693,6 +713,10 @@ base_model = "google/gemini-omni-flash-preview"
 modalities = { input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "video/mp4", "video/mpeg", "video/mov", "video/avi", "video/x-flv", "video/mpg", "video/webm", "video/wmv", "video/3gpp"], output = ["video/mp4"] }
 note = ["Input: the schema also has an `audio` reference field, which Google's Omni docs don't list as an input, so it's left out."]
 
+[models."google/gemini-omni-1.2-flash"]
+modalities = { input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "video/mp4", "video/mpeg", "video/mov", "video/avi", "video/x-flv", "video/mpg", "video/webm", "video/wmv", "video/3gpp"], output = ["video/mp4"] }
+note = ["Input: the schema also has an `audio` reference field and the route bills audio input, but Google's Omni docs don't list audio as an input (https://ai.google.dev/gemini-api/docs/models/gemini-omni-flash), so it's left out."]
+
 [models."google/gemini-omni-1.1-flash"]
 modalities = { input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "video/mp4", "video/mpeg", "video/mov", "video/avi", "video/x-flv", "video/mpg", "video/webm", "video/wmv", "video/3gpp"], output = ["video/mp4"] }
 note = ["Input: the schema also has an `audio` reference field, which Google's Omni docs don't list as an input, so it's left out."]
@@ -704,6 +728,15 @@ note = ["Grok Imagine 1.5 launched in preview on the xAI API 2026-06-03 (https:/
 
 [models."minimax/h3"]
 base_model = "minimax/MiniMax-H3"
+
+[models."minimax/h3-highspeed"]
+base_model = "minimax/MiniMax-H3-Highspeed"
+
+[models."minimax/h3-lite"]
+base_model = "minimax/MiniMax-H3-Lite"
+
+[models."minimax/h3-max"]
+base_model = "minimax/MiniMax-H3-Max"
 
 [models."minimax/hailuo-2.3"]
 base_model = "minimax/MiniMax-Hailuo-2.3"
@@ -730,11 +763,50 @@ base_model = "runway/aleph-2"
 [models."runwayml/gen-4.5"]
 base_model = "runway/gen-4.5"
 
+# Recraft's upscale tools (https://www.recraft.ai/docs/api-reference/tools/upscale), filed by Cloudflare under recraft-ai/.
+[models."recraft-ai/recraft-creative-upscale"]
+base_model = "recraft/recraft-creative-upscale"
+
+[models."recraft-ai/recraft-crisp-upscale"]
+base_model = "recraft/recraft-crisp-upscale"
+
+# Cloudflare files Recraft V3's SVG model (recraftv3_vector: https://www.recraft.ai/docs/api-reference/models/recraft-v3)
+# under recraft-ai/ as recraft-v3-svg.
+[models."recraft-ai/recraft-v3-svg"]
+base_model = "recraft/recraft-v3-vector"
+
+# Cloudflare files Recraft V2's SVG model (recraftv2_vector, also called Recraft 20B:
+# https://www.recraft.ai/docs/api-reference/models/recraft-v2) under recraft-ai/ as recraft-20b-svg.
+[models."recraft-ai/recraft-20b-svg"]
+base_model = "recraft/recraft-v2-vector"
+
+# LTX-2.3 Pro endpoints (https://docs.ltx.io/changelog/2026/3/5). Audio-to-video bills per second of input audio and
+# retake per second of input video (https://docs.ltx.io/pricing); both outputs are as long as that input (the audio sets
+# the video's length; retake keeps the rest of the clip), so these are per second of output video.
+[models."lightricks/audio-to-video"]
+base_model = "lightricks/ltx-2.3-pro"
+note = [
+  "Billed per second of input audio, which sets the output video's length (https://docs.ltx.io/pricing). The catalog's default price is the 720p rate; LTX defaults an unset resolution to 1080p (https://docs.ltx.io/api-documentation/api-reference/async-video-generation/submit-audio-to-video).",
+]
+
+[models."lightricks/ltx-2-retake"]
+base_model = "lightricks/ltx-2.3-pro"
+note = [
+  "Billed per second of input video; the output keeps the clip's full length, only the chosen section is regenerated (https://docs.ltx.io/pricing).",
+]
+
 [models."bytedance/seedream-5-lite"]
 base_model = "bytedance-seed/seedream-5.0-lite"
 
 [models."bytedance/seedream-5-pro"]
 base_model = "bytedance-seed/seedream-5.0-pro"
+
+[models."bytedance/seedream-5.5"]
+base_model = "bytedance-seed/seedream-5.5"
+note = ["Prices: catalog provider_details, USD, with a 20% catalog discount and no end date. BytePlus ModelArk's regular prices are $0.008 per input image and $0.035 per output image ($0.020 at 1K) (https://ai.byteplus.com/ark/region:ap-southeast-1/docs/model-pricing)."]
+
+[models."xai/grok-imagine-image-quality"]
+note = ["Deprecated: xAI retired grok-imagine-image-quality on 2026-11-02 and serves the slug with grok-imagine-image-2.0 at quality low (https://docs.grok.com/developers/migration/imagine-image-quality-nov-2.md). Cloudflare still lists it (https://developers.cloudflare.com/ai/models/xai/grok-imagine-image-quality/), so the file stays, with status set by hand."]
 
 [models."black-forest-labs/flux-1-kontext-pro"]
 base_model = "black-forest-labs/flux-kontext-pro"
@@ -748,3 +820,206 @@ note = ["output_tokens is the text output price; image output tokens are priced 
 
 [models."openai/gpt-image-1.5"]
 note = ["provider_details lists only input_tokens, input_cached_tokens and output_tokens; the image-token prices the catalog's display pricing shows (input 8, cached 2, output 32 per 1M) aren't in it."]
+
+# Kimi K3.1 Pro always thinks: Cloudflare's model page lists reasoning_effort low, high or max
+# (https://developers.cloudflare.com/ai/models/moonshotai/kimi-k3.1-pro/), same as Moonshot's own
+# API (providers/moonshotai/models/kimi-k3.1-pro.toml), and there is no off value. Cloudflare
+# forwards the field unvalidated (a made-up value was accepted, live 2026-11-16), so the list
+# comes from those sources. The gateway balance ran out before low and max could be timed.
+# Prices: provider_details[0] (moonshot), the one the model page shows.
+[models."moonshotai/kimi-k3.1-pro"]
+structured_output = true
+note = [
+  "Always reasons; effort: reasoning_effort = low|high|max (POST /ai/v1/chat/completions; default max; no off value).",
+  "Sources: https://developers.cloudflare.com/ai/models/moonshotai/kimi-k3.1-pro/ ; https://platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart",
+  "Flags follow Moonshot's own API for K3.1 Pro (providers/moonshotai/models/kimi-k3.1-pro.toml: structured_output, system_updates, tools.updates add on Chat Completions, implicit cache) and this host's kimi-k3 (live 2026-10-19, moonshotai/ notes above); not re-checked live on K3.1.",
+]
+reasoning_options = [{ type = "effort", values = ["low", "high", "max"] }]
+
+# Gemini 4 Hydrogen takes the same route as Argon and Carbon (Vertex AI, REST chat-completions).
+# Effort values are Google's own list (providers/google/models/gemini-4-hydrogen.toml:
+# low|medium|high|xhigh, default high). Live 2026-11-16 through the gateway: none is rejected
+# (code 7003) and minimal, low and medium are accepted; high and xhigh could not be probed
+# because the gateway balance ran out. minimal is rejected by Google's own API, so it is not listed.
+# https://ai.google.dev/gemini-api/docs/models/gemini-4-hydrogen
+# https://ai.google.dev/gemini-api/docs/thinking
+[models."google/gemini-4-hydrogen"]
+note = [
+  "Effort: reasoning_effort = low|medium|high|xhigh (maps to Gemini's thinking level; default high; none rejected, live 2026-11-16).",
+  "Sources: https://ai.google.dev/gemini-api/docs/thinking ; https://ai.google.dev/gemini-api/docs/models/gemini-4-hydrogen",
+]
+reasoning_options = [{ type = "effort", values = ["low", "medium", "high", "xhigh"] }]
+
+# Gemini 4 Neon is in the gateway catalog (the 2026-11-26 sync reported it, issue
+# https://github.com/anomalyco/models.dev/issues/14639) with no effort enum in its schema, and takes the
+# same Vertex AI REST chat-completions route as Argon, Carbon and Hydrogen. Effort values are Google's own
+# list (providers/google/models/gemini-4-neon.toml: low|medium|high|xhigh, default high), as for Hydrogen,
+# whose none was rejected on this route (code 7003). Not live-probed on the gateway (no working gateway
+# credentials, 2026-11-25). structured_output follows the same-route predecessors (Argon, Carbon and Hydrogen
+# all publish it; json_schema was enforced live on Argon, see the google/gemini-4 prefix note).
+# https://ai.google.dev/gemini-api/docs/whats-new-gemini-4-neon
+# https://ai.google.dev/gemini-api/docs/thinking
+[models."google/gemini-4-neon"]
+structured_output = true
+note = [
+  "Effort: reasoning_effort = low|medium|high|xhigh (maps to Gemini's thinking level; default high; Google's list, not probed on the gateway).",
+  "Sources: https://ai.google.dev/gemini-api/docs/thinking ; https://ai.google.dev/gemini-api/docs/whats-new-gemini-4-neon",
+]
+reasoning_options = [{ type = "effort", values = ["low", "medium", "high", "xhigh"] }]
+
+# MiMo V2.6 Pro: Xiaomi's only control is thinking on/off (providers/xiaomi/models/mimo-v2.6-pro.toml:
+# "Responses reasoning.effort only maps none -> off, every other level -> on"), and the gateway
+# accepts the generic reasoning_effort none..max enum for it (an invalid value returns that enum from
+# the upstream, live 2026-11-16). So the control is a toggle sent as reasoning_effort = none, like
+# providers/aihubmix/models/mimo-v2.6-pro.toml. The gateway balance ran out before off could be timed.
+[models."xiaomi/mimo-v2.6-pro"]
+note = [
+  "Toggle: reasoning_effort = none turns thinking off; any other level leaves it on (POST /ai/v1/chat/completions; Xiaomi maps none -> off only, so no graded effort).",
+  "Sources: providers/xiaomi/models/mimo-v2.6-pro.toml ; providers/aihubmix/models/mimo-v2.6-pro.toml",
+]
+reasoning_options = [{ type = "toggle" }]
+
+
+# Kimi K3.1 Pro Highspeed: the same model served 2-3x faster. Its lab file (models/moonshotai/kimi-k3.1-pro-highspeed.toml)
+# carries the name, since the text sync doesn't take names from the catalog. Cloudflare's page lists a 1M context, Chat
+# Completions, $4 input / $20 output / $0.20 cached per 1M and always-on reasoning
+# (https://developers.cloudflare.com/ai/models/moonshotai/kimi-k3.1-pro-highspeed/); prices come from the catalog.
+# Effort matches Moonshot's own API for it (low|high|max, default max, no off value); the request schema leaves
+# reasoning_effort an open string. Not checked live.
+[models."moonshotai/kimi-k3.1-pro-highspeed"]
+structured_output = true
+note = [
+  "Always reasons; effort: reasoning_effort = low|high|max (POST /ai/v1/chat/completions; default max; no off value; not checked live).",
+  "Sources: https://developers.cloudflare.com/ai/models/moonshotai/kimi-k3.1-pro-highspeed/ ; https://platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart",
+  "Flags follow Moonshot's own API for K3.1 Pro Highspeed (providers/moonshotai/models/kimi-k3.1-pro-highspeed.toml: structured_output, system_updates, tools.updates add on Chat Completions, implicit cache) and this host's kimi-k3 (live 2026-10-19, moonshotai/ notes above); not re-checked live on K3.1.",
+]
+reasoning_options = [{ type = "effort", values = ["low", "high", "max"] }]
+
+# Particle-1 (catalog id particle/particle-1; the lab is particle-ai). Particle's reasoning_effort folds to four
+# levels: none turns thinking off, minimal|low -> low, medium|high|xhigh -> high, max|ultra -> max, default high
+# (https://docs.particle.ai/reasoning). Cloudflare's request schema takes reasoning_effort as an open string
+# (https://developers.cloudflare.com/ai/models/particle/particle-1/). Not checked live; structured_output is left out.
+[models."particle/particle-1"]
+base_model = "particle-ai/particle-1"
+note = [
+  "Off: reasoning_effort = none; effort: low|high|max (POST /ai/v1/chat/completions; default high; minimal -> low, medium/xhigh -> high, ultra -> max; not checked live).",
+  "Source: https://docs.particle.ai/reasoning",
+]
+reasoning_options = [{ type = "effort", values = ["none", "low", "high", "max"] }]
+
+# DeepSeek V4.1 Flash (catalog id deepseek-ai/deepseek-v4.1-flash-1017; the lab is deepseek). Cloudflare's page lists
+# Chat Completions and Responses, $0.30 input / $0.007 cached / $1.20 output per 1M, served by Workers AI and Subconscious
+# (https://developers.cloudflare.com/ai/models/deepseek-ai/deepseek-v4.1-flash-1017/); prices come from the catalog.
+# Effort is none|low|high|max, as on this host's DeepSeek V4 Pro and on Workers AI's page for the same model
+# (https://developers.cloudflare.com/workers-ai/models/deepseek-v4.1-flash-1017/: none, low, high (default), max).
+# Not checked live; structured_output is left out.
+[models."deepseek-ai/deepseek-v4.1-flash-1017"]
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+note = [
+  "Off: reasoning_effort = none; effort: low|high|max (default high; not checked live).",
+  "Sources: https://developers.cloudflare.com/ai/models/deepseek-ai/deepseek-v4.1-flash-1017/ ; https://developers.cloudflare.com/workers-ai/models/deepseek-v4.1-flash-1017/ ; providers/cloudflare-ai-gateway/models/deepseek/deepseek-v4-pro.toml",
+]
+reasoning_options = [{ type = "effort", values = ["none", "low", "high", "max"] }]
+
+# GLM-5.3 (catalog id z-ai/glm-5.3; the lab dir is zhipuai). Cloudflare's page lists Chat Completions and Responses,
+# $1.40 input / $0.26 cached / $4.40 output per 1M, served by Workers AI and Subconscious
+# (https://developers.cloudflare.com/ai/models/z-ai/glm-5.3/); prices come from the catalog's provider_details (subconscious).
+# The schema's reasoning_effort is a free string and the Responses reasoning.effort enum is Cloudflare's generic
+# none..max list, so effort is curated: low|high|max, as on Z.ai's own API (providers/zai/models/glm-5.3.toml), the
+# Subconscious upstream (providers/subconscious/models/subconscious/glm-5.3-marathon.toml) and Workers AI
+# (providers/cloudflare-workers-ai/models/@cf/zai-org/glm-5.3.toml). The catalog's example response returns reasoning in
+# reasoning_content. Not checked live; structured_output and mid-conversation flags are left out.
+[models."z-ai/glm-5.3"]
+base_model = "zhipuai/glm-5.3"
+note = [
+  "Route: REST API POST /ai/v1/chat/completions (https://developers.cloudflare.com/ai-gateway/usage/rest-api/): no per-turn effort or tool-change mechanism.",
+  "Mid-conversation flags not checked.",
+  "Effort: reasoning_effort = low|high|max (as on Z.ai's API and the Subconscious upstream; not checked live).",
+  "Sources: https://developers.cloudflare.com/ai/models/z-ai/glm-5.3/ ; https://docs.z.ai/guides/capabilities/thinking-mode ; providers/subconscious/models/subconscious/glm-5.3-marathon.toml",
+]
+interleaved = { field = "reasoning_content" }
+reasoning_options = [{ type = "effort", values = ["low", "high", "max"] }]
+
+# Video and image ids whose lab file has another name (v2-only files on POST /ai/run). Each catalog page's
+# name and description match the lab model: https://developers.cloudflare.com/ai/models/<id>/
+[models."bytedance/seedance-1-pro"]
+base_model = "bytedance-seed/seedance-1.0-pro"
+
+[models."bytedance/seedance-1-pro-fast"]
+base_model = "bytedance-seed/seedance-1.0-pro-fast"
+
+[models."bytedance/seedance-1.5-pro"]
+base_model = "bytedance-seed/seedance-1.5-pro"
+
+[models."bytedance/seedance-2.0-mini"]
+base_model = "bytedance-seed/seedance-2.0-mini"
+
+[models."kwaivgi/kling-v2.6"]
+base_model = "kuaishou/kling-v2.6"
+
+# Motion control is a Kling 2.6 capability (https://kling.ai/document-api/guides/capability-map/video), covered by the lab file.
+# Modalities: the schema's media fields are image_url (JPG or PNG) and video_url (MP4 or MOV), which the sync doesn't read
+# (https://developers.cloudflare.com/ai/models/klingai/kling-v2-6-motion-control/schema-input.json); same list as models/kuaishou/kling-v2.6.toml.
+[models."klingai/kling-v2-6-motion-control"]
+base_model = "kuaishou/kling-v2.6"
+modalities = { input = ["text", "image/jpeg", "image/png", "video/mp4", "video/quicktime"], output = ["video/mp4"] }
+
+# Kling ids as Kling's API names them (kling-v3-omni, kling-v4, ...): https://kling.ai/document-api/guides/capability-map/video
+# Kling v3 Motion Control: Kling's own API serves 3.0 Standard (720p) and Pro (1080p) as one model, and
+# providers/klingai/models/kling-3.0.toml points it at the Pro lab file; this row spans the same 720p and 1080p
+# (https://developers.cloudflare.com/ai/models/klingai/kling-v3-motion-control/), so it does too, with the catalog's name.
+# Modalities: image_url (JPG or PNG) and video_url (MP4 or MOV), which the sync doesn't read
+# (https://developers.cloudflare.com/ai/models/klingai/kling-v3-motion-control/schema-input.json); same list as
+# providers/klingai/models/kling-3.0.toml.
+[models."klingai/kling-v3-motion-control"]
+base_model = "kuaishou/kling-v3.0-pro"
+modalities = { input = ["text", "image/jpeg", "image/png", "video/mp4", "video/quicktime"], output = ["video/mp4"] }
+
+# Kling v3 (text-to-video): same Standard/Pro mapping as kling-3.0 on Kling's own API. The row has no resolution field and
+# bills $0.112/s silent and $0.168/s with sound (https://developers.cloudflare.com/ai/models/klingai/kling-v3/), which are
+# the 1080p (Pro) rates in providers/klingai/models/kling-3.0.toml. Its schema's sound field defaults to on
+# (https://developers.cloudflare.com/ai/models/klingai/kling-v3/schema-input.json), so the sync makes the sound rate the base price.
+[models."klingai/kling-v3"]
+base_model = "kuaishou/kling-v3.0-pro"
+
+[models."klingai/kling-v3-omni"]
+base_model = "kuaishou/kling-v3.0-omni"
+
+[models."klingai/kling-v4"]
+base_model = "kuaishou/kling-v4.0"
+
+[models."klingai/kling-v4-flash"]
+base_model = "kuaishou/kling-v4.0-flash"
+
+[models."klingai/kling-v3-image"]
+base_model = "kuaishou/kling-image-v3.0"
+
+[models."klingai/kling-v4-image"]
+base_model = "kuaishou/kling-image-v4.0"
+
+# Pruna serves Tongyi-MAI's open-weights Z-Image-Turbo: https://docs.api.pruna.ai/guides/models/z-image-turbo
+[models."pruna/z-image-turbo"]
+base_model = "alibaba/z-image-turbo"
+
+[models."minimax/h3-image"]
+base_model = "minimax/MiniMax-H3-Image"
+
+[models."minimax/h3-image-highspeed"]
+base_model = "minimax/MiniMax-H3-Image-Highspeed"
+
+# HappyHorse: Cloudflare splits each version by task (t2v, i2v, r2v); Alibaba ships them as one model per version
+# (models/alibaba/happyhorse-1.0.toml, happyhorse-1.1.toml).
+[models."alibaba/hh1-t2v"]
+base_model = "alibaba/happyhorse-1.0"
+
+[models."alibaba/hh1-i2v"]
+base_model = "alibaba/happyhorse-1.0"
+
+[models."alibaba/hh1.1-t2v"]
+base_model = "alibaba/happyhorse-1.1"
+
+[models."alibaba/hh1.1-i2v"]
+base_model = "alibaba/happyhorse-1.1"
+
+[models."alibaba/hh1.1-r2v"]
+base_model = "alibaba/happyhorse-1.1"

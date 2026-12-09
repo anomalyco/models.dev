@@ -1,0 +1,28 @@
+# Release date: AssemblyAI publishes none for TTS 1.1 (not in its changelog or docs as of 2026-12-07). 2026-12-07 is
+#   OpenRouter's listing date (created 1796667942 in https://openrouter.ai/api/v1/models), the earliest date found.
+# Model ID assemblyai-tts-1-1, 25 languages, the default model: https://www.assemblyai.com/docs/tts/getting-started/select-the-model.md
+# Output (HTTP API, https://www.assemblyai.com/docs/llms-full/text-to-speech-4.txt "Audio formats"): raw 16-bit PCM
+#   (audio/pcm), WAV, MP3, or raw G.711 mu-law/A-law (audio/PCMU, audio/PCMA). Billed per input character.
+schema = 2
+v2_only = true
+type = "speech"
+name = "AssemblyAI-TTS-1.1"
+family = "assemblyai-tts"
+description = "Streaming text-to-speech model for voice agents in 25 languages, with better prosody than TTS 1"
+open_weights = false
+release_date = "2026-12-07"
+
+[modalities]
+input = ["text"]
+output = ["audio/pcm", "audio/wav", "audio/mpeg", "audio/PCMU", "audio/PCMA"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

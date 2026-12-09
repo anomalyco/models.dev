@@ -1,0 +1,35 @@
+# Capabilities the catalog doesn't state (capabilities.structured_output) come from google/gemini-nano-banana-2.1, this host's previous model in the family.
+schema = 2
+base_model = "google/gemini-nano-banana-3"
+name = "Gemini Nano Banana 3"
+
+[modalities]
+input = ["text", "image"]
+output = ["text", "image"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "medium", "high"] }
+cache = { implicit = true }
+structured_output = false
+
+[cost.text.input]
+price = 1.5
+cache = { read = 0.15 }
+
+[cost.text.output]
+price = 7.5
+
+[cost.image.output]
+unit = "image"
+price = 0.0336
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "2K" } }
+price = 0.0504
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "4K" } }
+price = 0.1134
+
+[cost.web_search]
+price = 14

@@ -8,6 +8,8 @@
 #   changing reasoning_effort between turns drops the cached prefix [cached/prompt tokens, control -> test: 12544/12604 -> 0/12610 (reasoning tokens 0 -> 67); 12224/12284 -> 0/12290 (reasoning tokens 0 -> 61)]
 #   adding a tool between turns drops the cached prefix [cached/prompt tokens, control -> test: 12672/12749 -> 64/12799; 12352/12429 -> 192/12479]
 # Image input: listed in Baseten's vision guide (https://docs.baseten.co/inference/model-apis/vision) and the catalog's input_modalities, but every image request returned 403 "Media could not be processed ... Authentication failed" on 2026-10-21, so no formats could be confirmed.
+# Mid-conversation on Responses (live probe, POST /v1/responses, 2026-12-08): a system or developer input message after turn 1
+#   is kept in place (cached prefix survives, French instruction followed) [cached/input tokens, control 15680/15705 -> system 15680/15715, developer 15680/15715]
 schema = 2
 base_model = "zhipuai/glm-5.2"
 name = "GLM 5.2"
@@ -32,6 +34,9 @@ compatibility = { reasoning_field = "reasoning_content" }
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
 price = 1.4

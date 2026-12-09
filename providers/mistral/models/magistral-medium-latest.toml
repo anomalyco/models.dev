@@ -9,6 +9,15 @@
 # https://docs.mistral.ai/studio/conversations/advanced/prompt-caching (automatic, 64-token blocks, prompt_cache_key).
 # Tools: https://docs.mistral.ai/api/endpoint/chat (tool_choice auto|none|any|required or a named function; function.strict).
 #   strict + a named tool_choice were accepted live for this ID on 2026-10-24 (retired IDs are served by their successor).
+# Pricing, limits, PDF and structured output: same model as providers/mistral/models/mistral-medium-latest.toml (Mistral Medium 3.5,
+#   https://docs.mistral.ai/models/mistral-medium-3-5-26-04: $1.5 input / $0.15 cached input / $7.5 output, 256k context).
+#   The old $2 / $5 and 16k output were Magistral Medium 1.2's.
+# Default: reasoning is off when reasoning_effort is omitted (live 2026-11-23: string content, 0 reasoning tokens), as on
+#   mistral-medium-latest.
+# Batch: this alias serves Mistral Medium 3.5, which lists Batching on https://docs.mistral.ai/models/mistral-medium-3-5-26-04; the Batch API bills 50% of every token price, cached input included: https://docs.mistral.ai/inference/batch-processing (FAQ) and the Batch tab on https://docs.mistral.ai/inference/pricing (accessed 2026-11-30).
+# Regional inference: the EU endpoint (api.eu.mistral.ai) bills 1.1x list price ("input tokens, output tokens, cached reads, and cache writes";
+#   https://docs.mistral.ai/inference/regional-inference, "Regional inference (+10%)" on https://docs.mistral.ai/inference/pricing,
+#   accessed 2026-12-08). Live GET /v1/models on api.eu.mistral.ai and api.us.mistral.ai (2026-12-08) lists magistral-medium-latest on EU only.
 schema = 2
 name = "Magistral Medium (latest)"
 description = "Mistral reasoning model for transparent analysis, math, and complex decisions"
@@ -20,12 +29,13 @@ last_updated = "2025-03-20"
 status = "deprecated"
 
 [modalities]
-input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif", "application/pdf"]
 output = ["text"]
 
 [capabilities]
 tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"] }
-reasoning = { supported = true, effort = ["none", "high"] }
+reasoning = { supported = true, default = { type = "effort", value = "none" }, effort = ["none", "high"] }
+structured_output = true
 temperature = true
 top_p = true
 top_k = false
@@ -33,13 +43,23 @@ system_updates = true
 stream_usage = true
 prompt_cache_key = true
 cache = { implicit = { min_tokens = 64 } }
+batch = true
 
 [limit]
 context = 262_144
-output = 16_384
+output = 262_144
 
 [cost.text.input]
-price = 2
+price = 1.5
+cache = { read = 0.15 }
 
 [cost.text.output]
-price = 5
+price = 7.5
+
+[[cost.multipliers]]
+when = { region = { equals = "eu" } }
+factor = { text = 1.1 }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

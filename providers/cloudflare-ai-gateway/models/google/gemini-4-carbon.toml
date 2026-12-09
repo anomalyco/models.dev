@@ -8,13 +8,14 @@ base_model = "google/gemini-4-carbon"
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
 cache = { implicit = true }
+structured_output = true
 
 [limit]
 context = 1_048_576
 
 [cost.text.input]
-price = 2
-cache = { read = 0.1 }
+price = 4
+cache = { read = 0.2 }
 
 [cost.text.output]
-price = 10
+price = 20

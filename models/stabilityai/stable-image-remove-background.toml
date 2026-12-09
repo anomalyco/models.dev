@@ -1,0 +1,28 @@
+# Release date: Stability publishes no separate date. The Stable Image Edit services launched 2024-03-21 (https://docs.stability.ai/release-notes,
+# https://stability.ai/news-updates/image-services-on-stability-ai-developer-platform), and Stability's own ComfyUI nodes called
+# /v2beta/stable-image/edit/remove-background in their first commit on 2024-04-17 (https://github.com/Stability-AI/ComfyUI-SAI_API).
+# API reference (inputs jpeg/png/webp, output_format png/webp): https://docs.stability.ai/api-reference/edit/remove-background
+# No prompt field: the request takes only images and options.
+# Hosted API only (no published weights). Inputs are images, not tokens, so context and output are 0.
+schema = 2
+v2_only = true
+type = "image"
+name = "Stable Image Remove Background"
+description = "Segments the foreground of an image and removes the background"
+open_weights = false
+release_date = "2024-03-21"
+
+[modalities]
+input = ["image/jpeg", "image/png", "image/webp"]
+output = ["image/png", "image/webp"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

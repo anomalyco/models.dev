@@ -1,0 +1,21 @@
+# Sources (accessed 2026-12-04):
+#   https://console.upstage.ai/docs/models/solar-mini-4-5
+#   https://console.upstage.ai/docs/capabilities/generate/reasoning
+# ID is the API alias; the dated version is solar-mini-4-5-261203.
+# Effort: reasoning_effort = none|minimal|low|medium|high|xhigh|max. none and minimal keep
+# reasoning off, and so does omitting the field.
+# Cost is the list price ("$0.10 input / $0.40 output / $0.01 cached per 1M tokens"). A 90%
+# launch promotion ($0.01 / $0.04 / $0.001) runs through 2026-12-15 (UTC) per https://www.upstage.ai/pricing.
+schema = 2
+base_model = "upstage/solar-mini-4-5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[cost.text.input]
+price = 0.1
+cache = { read = 0.01 }
+
+[cost.text.output]
+price = 0.4

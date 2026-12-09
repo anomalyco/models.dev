@@ -1,0 +1,19 @@
+schema = 2
+base_model = "radixark/daisyrose-27b"
+name = "DaisyRose 27B"
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+structured_output = true
+
+[limit]
+input = 262_144
+output = 65_536
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.0375 }
+
+[cost.text.output]
+price = 1.875

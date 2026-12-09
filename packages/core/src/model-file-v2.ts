@@ -126,10 +126,13 @@ export function patchModelV2(
       return stable(before[key]) === stable(after[key]);
     });
 
+  // A file that gains a base_model takes the lab's type, modalities, tools and reasoning
+  // wherever the synced values match the lab's; its own copies are stale.
+  const linked = before.base_model === undefined && typeof after.base_model === "string";
   // A type v1 doesn't know (Clairic's `extraction`) has no v1 value, so an unchanged type keeps the file's.
-  if (doc.type !== undefined && same("type")) next.type = doc.type;
+  if (doc.type !== undefined && same("type") && !linked) next.type = doc.type;
   if (doc.modalities !== undefined) {
-    if (same("modalities")) next.modalities = doc.modalities;
+    if (same("modalities") && !linked) next.modalities = doc.modalities;
     else if (next.modalities !== undefined) {
       next.modalities = {
         input: mergeModalities(doc.modalities.input, next.modalities.input),
@@ -146,7 +149,7 @@ export function patchModelV2(
     ["temperature", ["temperature"]],
   ];
   for (const [key, fields] of owned) {
-    if (same(...fields)) continue;
+    if (same(...fields) && !(linked && (key === "tools" || key === "reasoning"))) continue;
     if (next.capabilities?.[key] === undefined) delete capabilities[key];
     else capabilities[key] = next.capabilities[key];
   }
@@ -176,6 +179,7 @@ export function patchModelV2(
   }
   if (doc.metadata !== undefined) next.metadata = doc.metadata;
   if (doc.v2_only !== undefined) next.v2_only = doc.v2_only;
+  if (doc.recommended_api !== undefined) next.recommended_api = doc.recommended_api;
   return next;
 }
 
@@ -396,7 +400,7 @@ function uniformFactor(base: Record<string, number>, mode: Record<string, number
 // Writes a v2 provider model file body (no header).
 export function formatModelV2(doc: Doc) {
   const out: string[] = [];
-  for (const key of ["schema", "v2_only", "base_model", "base_model_omit", ...IDENTITY]) {
+  for (const key of ["schema", "v2_only", "base_model", "base_model_omit", ...IDENTITY, "recommended_api"]) {
     if (doc[key] !== undefined) out.push(`${key} = ${formatTomlValue(doc[key])}`);
   }
   for (const table of ["modalities", "capabilities", "limit"]) {

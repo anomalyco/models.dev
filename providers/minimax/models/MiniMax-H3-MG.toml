@@ -1,0 +1,32 @@
+# MiniMax H3 hosted by MachGen, 768P/2K only (480P is not supported), 4-15s:
+#   https://platform.minimax.io/docs/api-reference/video-generation-v2-create; the model name passes validation live (2026-12-07).
+# - API: POST https://api.minimax.io/v2/video_generation
+# - Pricing: https://platform.minimax.io/docs/guides/pricing-paygo#models/video (H3 Series Extended Models, USD per second)
+#   output: 2K $0.10 (text/image-to-video), $0.12 (reference); 768P $0.04 (text/image-to-video), $0.06 (reference)
+#   input video (reference tasks only): 2K $0.12, 768P $0.06; input images free
+# Not modeled: the higher reference-to-video output rates ($0.12 / $0.06; no task-type condition); audio input is free.
+schema = 2
+v2_only = true
+base_model = "minimax/MiniMax-H3"
+name = "MiniMax H3 (MachGen)"
+
+[api.videos]
+base_url = "https://api.minimax.io"
+path = "/v2/video_generation"
+sdk = { aisdk = "none", opencodeai = "@opencode/ai/providers/minimax/videos" }
+
+[cost.video.output]
+unit = "second"
+price = 0.1
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "768P" } }
+price = 0.04
+
+[cost.video.input]
+unit = "second"
+price = 0.12
+
+[[cost.video.input.overrides]]
+when = { resolution = { equals = "768P" } }
+price = 0.06

@@ -6,7 +6,7 @@ schema = 2
 type = "speech"
 name = "Qwen3 TTS VoiceDesign"
 description = "Speech generation model for controllable voice, narration, and audio delivery"
-family = "qwen"
+family = "qwen-tts"
 open_weights = true
 release_date = "2026-04-21"
 last_updated = "2026-04-30"
@@ -25,7 +25,7 @@ context = 32_768
 output = 1
 
 [api.speech]
-sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/protocols/openai-speech" }
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/speech" }
 
 [cost.text.input]
 unit = "character"

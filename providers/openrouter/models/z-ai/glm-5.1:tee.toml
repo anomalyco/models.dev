@@ -1,0 +1,32 @@
+# Toggle: reasoning.enabled = true|false
+# https://openrouter.ai/docs/guides/best-practices/reasoning-tokens
+# Capabilities the catalog doesn't state (api.chat-completions.compatibility.reasoning_field, api.chat-completions.capabilities.system_updates) come from z-ai/glm-5, this host's previous model in the family.
+schema = 2
+base_model = "zhipuai/glm-5.1"
+name = "GLM 5.1 (TEE)"
+description = "Flagship GLM model for hybrid reasoning, coding, and agentic engineering"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+
+[limit]
+output = 65_535
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.85
+cache = { read = 0.085 }
+
+[cost.text.output]
+price = 2.75
