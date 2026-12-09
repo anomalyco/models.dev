@@ -18,6 +18,12 @@
 # top_k: the documented chat-completions parameters on https://orrevan.com/docs (accessed 2026-12-09)
 #   are "temperature, top_p, max_tokens, stop, seed" (plus tools, reasoning_effort, response_format);
 #   top_k is not among them, so the lab's top_k = true is overridden with top_k = false.
+# Output-cap field: max_tokens_field is left unset. Orrevan accepts both max_tokens and
+#   max_completion_tokens. The docs name only max_tokens and say "Same as OpenAI" for these parameters
+#   (https://orrevan.com/docs, accessed 2026-12-09), so neither field needs to be declared.
+# Structured output: the docs list "response_format JSON output where the model supports it"
+#   (https://orrevan.com/docs, accessed 2026-12-09) but do not document json_schema, so
+#   structured_output is left unset.
 # Cache: the host catalog publishes a cached-input price (0.06 USD per 1M tokens), and neither the
 # docs nor the catalog describe cache_control-style markers, so caching is recorded as implicit (AGENTS.md).
 schema = 2
