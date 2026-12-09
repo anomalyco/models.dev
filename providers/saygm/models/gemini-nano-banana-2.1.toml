@@ -5,7 +5,6 @@
 # minimal|medium|high (default medium), temperature/top_p/top_k accepted,
 # structured_output unsupported, no cache. v2_only matches that entry.
 schema = 2
-v2_only = true
 base_model = "google/gemini-nano-banana-2.1"
 
 [capabilities]
