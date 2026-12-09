@@ -9,12 +9,16 @@
 #   POST https://api.deepinfra.com/v1/inference/{model} and edits through POST https://api.deepinfra.com/v1/openai/images/edits
 #   (https://ai-sdk.dev/providers/ai-sdk-providers/deepinfra#image-models), so sdk.aisdk is inherited from provider.toml.
 # Not tested live: the DeepInfra account has no balance.
+# opencodeai = "none" (probed 2026-12-09): @opencode/ai has no deepinfra/images entry point, and its OpenAI Images
+#   protocol (as openai-compatible/images) can't edit here: it uploads input images as multipart `image[]`, which
+#   POST https://api.deepinfra.com/v1/openai/images/edits rejects with 422 (body.image "Field required"); the same
+#   request with `image` passes validation (402, no balance). Generation was not reachable (402).
 schema = 2
 v2_only = true
 base_model = "pruna/p-image-edit"
 
 [api.images]
-sdk = { opencodeai = "@opencode/ai/providers/deepinfra/images" }
+sdk = { opencodeai = "none" }
 
 [cost.image.output]
 unit = "image"
