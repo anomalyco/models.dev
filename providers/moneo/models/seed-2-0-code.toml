@@ -8,12 +8,14 @@ name = "Seed 2.0 Code (Moneo)"
 
 [modalities]
 input = ["text"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = false }
 
 [limit]
 context = 128_000
+output = 128_000
 
 [cost.text.input]
 price = 1.42
