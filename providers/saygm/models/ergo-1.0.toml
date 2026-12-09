@@ -1,0 +1,18 @@
+# Prices: SayGM route_ceiling, the highest eligible offer and so the most a request can
+# settle at (https://api.saygm.com/v1/models, nano-dollars / 1e9, read 2026-12-09).
+# Effort: reasoning_effort = low|medium|high|xhigh|max, Ergo's levels on Chat Completions
+# (https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0-coding-tools.html; "none" returns 400).
+schema = 2
+base_model = "amazon/ergo-1.0"
+
+[capabilities]
+structured_output = true
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.927
+cache = { read = 0.02781 }
+
+[cost.text.output]
+price = 2.781
