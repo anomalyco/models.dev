@@ -1,5 +1,5 @@
-# Price: OpenLux pay-as-you-go list price in USD per 1M tokens, as shown by default on
-# https://www.openlux.ai/console/models?view=table (lowest-priced group, multiplier 0.9), read 2026-12-07.
+# Price: OpenLux pay-as-you-go list price in USD per 1M tokens for the lowest-priced group, as shown by default on
+# https://www.openlux.ai/console/models?view=table; `bun models:sync openlux` refreshes it from the public pricing API.
 # Effort: reasoning_effort on /v1/chat/completions, mapped by OpenLux to the upstream native control.
 # Reasoning field: returned in reasoning_content on /v1/chat/completions (checked live 2026-12-09).
 schema = 2

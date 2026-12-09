@@ -1,5 +1,5 @@
-# Price: OpenLux pay-as-you-go list price in USD per 1M tokens, as shown by default on
-# https://www.openlux.ai/console/models?view=table (lowest-priced group, multiplier 0.08824), read 2026-12-07.
+# Price: OpenLux pay-as-you-go list price in USD per 1M tokens for the lowest-priced group, as shown by default on
+# https://www.openlux.ai/console/models?view=table; `bun models:sync openlux` refreshes it from the public pricing API.
 # Cache: cache_control breakpoints on /v1/chat/completions are honored. Live 2026-11-27: a repeated 7k-18k-token
 # system block marked with cache_control was read from cache on the next request on all 15 Claude IDs; ttl 1h was accepted too.
 # Effort: reasoning_effort on /v1/chat/completions, mapped by OpenLux to the upstream native control.
@@ -9,7 +9,7 @@ base_model = "anthropic/claude-opus-4-8"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
-cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 1024 } }
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 1_024 } }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
