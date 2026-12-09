@@ -1,3 +1,6 @@
+# Messages API: Poe's Anthropic-compatible endpoint proxies Anthropic's Messages API
+# (POST https://api.poe.com/v1/messages; inherited base https://api.poe.com/v1 + /messages):
+# https://creator.poe.com/docs/external-applications/anthropic-compatible-api (accessed 2026-12-09)
 # Modalities (image: Anthropic's vision formats; Poe lists none): https://docs.anthropic.com/en/docs/build-with-claude/vision
 schema = 2
 name = "Claude-Sonnet-3.5-June"
