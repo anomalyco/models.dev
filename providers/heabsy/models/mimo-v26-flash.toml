@@ -19,6 +19,7 @@
 # Re-probed on 2026-12-09: same behaviour.
 # Reasoning text comes back in message.reasoning. reasoning_field = "reasoning" is valid in v2, but v1's
 # interleaved.field only takes reasoning_content|reasoning_details, so no reasoning_field is set.
+# Sampling: the feed's supported_parameters for this entry list temperature, top_p but not top_k, so top_k = false is set.
 # Cache: automatic prefix cache, billed at the cached-input price.
 schema = 2
 base_model = "xiaomi/mimo-v2.6-flash"
@@ -32,6 +33,7 @@ output = 65_536
 
 [capabilities]
 reasoning = { supported = true, default = { type = "toggle", value = false }, toggle = true }
+top_k = false
 cache = { implicit = true }
 
 [cost.text.input]

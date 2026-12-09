@@ -12,6 +12,7 @@
 # Reasoning text comes back in message.reasoning. reasoning_field = "reasoning" is valid in v2, but v1's
 # interleaved.field only takes reasoning_content|reasoning_details, so no reasoning_field is set.
 # Cache: automatic prefix cache, billed at the cached-input price.
+# Sampling: the feed's supported_parameters for this entry list temperature, top_p but not top_k, so top_k = false is set.
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 name = "GLM 5.3 Flash Uncensored"
@@ -25,6 +26,7 @@ context = 1_048_576
 
 [capabilities]
 reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true, effort = ["low", "high", "max"] }
+top_k = false
 cache = { implicit = true }
 
 [cost.text.input]
