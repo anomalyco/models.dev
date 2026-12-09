@@ -1,0 +1,24 @@
+# SayGM relay of minimax/MiniMax-H3 via MiniMax (catalog gateway_provider: minimax,
+# api_shapes: videos, capabilities.api: openai_videos, first/last-frame image input).
+# Prices: SayGM route_ceiling (https://api.saygm.com/v1/models, nano-dollars / 1e9,
+# read 2026-12-09): output_per_video_second 71,688,000 ndollars = $0.071688 per second
+# (single dimension, no resolution tiers in the catalog entry).
+# Hand-maintained price: the SayGM sync's patchCost only rewrites *_per_mtok dimension
+# keys, not this per-second one, so sync will not refresh this snapshot.
+# Modalities: SayGM's videos surface takes text plus first/last-frame images, so
+# video/audio inputs from the lab file are dropped (same narrowing as the Vercel
+# gateway entry for this model); output inherits the lab's MP4 with synchronized audio.
+schema = 2
+base_model = "minimax/MiniMax-H3"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"]
+output = ["video/mp4", "audio"]
+
+[api.videos]
+base_url = "https://api.saygm.com/v1"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.video.output]
+unit = "second"
+price = 0.071688
