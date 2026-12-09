@@ -1,6 +1,6 @@
 import Index from "../index.html";
 import { getRenderedPage, Models, Providers, SearchIndexJson, renderDocument } from "./render";
-import { escapeHtml } from "./shared.js";
+import { buildRssFeed } from "./rss.js";
 import {
   buildCatalogIndexV2,
   buildProviderShardsV2,
@@ -21,7 +21,7 @@ const ProvidersV2 = await generateV2(
 const ShardsV2 = buildProviderShardsV2(ProvidersV2);
 const ShardsV2Map = new Map(Object.entries(ShardsV2));
 
-const RssFeed = buildRssFeed();
+const RssFeed = buildRssFeed(Models);
 const rssResponse = () =>
   new Response(RssFeed, {
     headers: {
@@ -29,50 +29,6 @@ const rssResponse = () =>
       "Cache-Control": "public, max-age=3600",
     },
   });
-
-function buildRssFeed() {
-  const items = Object.entries(Models)
-    .map(([id, model]) => ({
-      id,
-      model,
-      date: model.last_updated ?? model.release_date,
-    }))
-    .filter((entry): entry is typeof entry & { date: string } => !!entry.date)
-    .sort((a, b) => b.date.localeCompare(a.date))
-    .slice(0, 50);
-
-  const itemXml = items
-    .map(({ id, model, date }) => {
-      const link = `https://models.dev/models/${id
-        .split("/")
-        .map(encodeURIComponent)
-        .join("/")}`;
-      return [
-        "  <item>",
-        `    <title>${escapeHtml(model.name)}</title>`,
-        `    <link>${link}</link>`,
-        `    <guid isPermaLink="true">${link}</guid>`,
-        `    <pubDate>${new Date(`${date}T00:00:00Z`).toUTCString()}</pubDate>`,
-        `    <description>${escapeHtml(model.description ?? "")}</description>`,
-        "  </item>",
-      ].join("\n");
-    })
-    .join("\n");
-
-  return [
-    '<?xml version="1.0" encoding="UTF-8"?>',
-    '<rss version="2.0">',
-    "<channel>",
-    "  <title>Models.dev</title>",
-    "  <link>https://models.dev</link>",
-    "  <description>New and updated AI models in the models.dev catalog.</description>",
-    "  <language>en</language>",
-    itemXml,
-    "</channel>",
-    "</rss>",
-    "",
-  ].join("\n");
-}
 
 const assetPort = Number(Bun.env.ASSET_PORT ?? 16000);
 
