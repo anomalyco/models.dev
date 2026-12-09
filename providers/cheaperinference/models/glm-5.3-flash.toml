@@ -8,7 +8,12 @@
 # base_model lab entry; adding this entry fixes the 200k-context fallback in #11866.
 # Prices: live markets catalog https://api.cheaperinference.com/markets (accessed 2026-12-09):
 # $0.06 input / $0.012 cached input (0.2x input) / $0.20 output per MTok, 60% off list
-# $0.15/$0.50. Market prices float — this is a snapshot, not a sync.
+# $0.15/$0.50. Market prices float — this is a dated, hand-maintained snapshot, not a sync:
+# no sync module, because the markets page is a Next.js HTML page (text/html with the catalog
+# embedded as RSC flight state, verified 2026-12-09), not a versioned JSON catalog API, and
+# the machine-readable GET /v1/models is auth-gated (401 unauthenticated; no pricing in its
+# documented shape). Which per-route dimensions a sync should own (floor vs route ceiling vs
+# retail, ZDR variants) is a separate design decision; until then prices are refreshed by hand.
 # Limit: context 1_048_576 is the markets catalog's contextLength for this model
 # (a real delta vs the lab 1_000_000, same pattern as providers/cheapest-token).
 # Output: markets `maxOutputTokens` for this model is 1_048_576 — equal to its
