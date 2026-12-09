@@ -289,6 +289,30 @@ const pegasus15 = (suffix: "" | "_Global"): MediaFile => ({
   },
 });
 
+// Stability AI's image models are marketplace rows priced per image. Each Image Services model has its own usage type
+// under one shared AWS model name; SD3.5 Large only has the generic `created_image` row.
+const stabilityImage = (region: MediaFile["region"], model: string, usage: string): MediaFile => ({
+  offer: "AmazonBedrockFoundationModels",
+  region,
+  model,
+  prices: { "cost.image.output.price": each(`MP:${usage}-Units`, "image") },
+});
+const STABILITY_IMAGE_SERVICES: Record<string, string> = {
+  "stable-conservative-upscale": "upscale_conservative",
+  "stable-creative-upscale": "upscale_creative",
+  "stable-fast-upscale": "upscale_fast",
+  "stable-image-inpaint": "inpaint",
+  "stable-outpaint": "outpaint",
+  "stable-image-erase-object": "erase_object",
+  "stable-image-remove-background": "remove_bg",
+  "stable-image-search-recolor": "recolor",
+  "stable-image-search-replace": "search_replace",
+  "stable-image-control-sketch": "control_sketch",
+  "stable-image-control-structure": "control_structure",
+  "stable-image-style-guide": "style_guide",
+  "stable-style-transfer": "style_transfer",
+};
+
 export const MEDIA_FILES: Record<string, MediaFile> = {
   "amazon.titan-embed-text-v1": { offer: "AmazonBedrock", region: "us-east-1", prices: { "cost.text.input.price": perK("TitanEmbeddingsG1-Text-input-tokens") } },
   "amazon.titan-embed-text-v2:0": { offer: "AmazonBedrock", region: "us-east-1", prices: { "cost.text.input.price": perK("TitanEmbeddingV2-Text-input-tokens") } },
@@ -347,6 +371,14 @@ export const MEDIA_FILES: Record<string, MediaFile> = {
       "cost.video.output.overrides.0.price": each("MP:videoMediumFpsStandardRes-Units", "seconds"),
     },
   },
+  // Ultra, Core and SD3.5 Large are in-Region in us-west-2 only; Image Services run only through the US profile.
+  "stability.stable-image-ultra-v1:1": stabilityImage("us-west-2", "SI-Ultra-V1", "created_image_stable_image_ultra"),
+  "stability.stable-image-core-v1:1": stabilityImage("us-west-2", "SI-Core-V1", "created_image_stable_image_core"),
+  "stability.sd3-5-large-v1:0": stabilityImage("us-west-2", "SD3.5LargeV1", "created_image"),
+  ...Object.fromEntries(Object.entries(STABILITY_IMAGE_SERVICES).map(([id, usage]) => [
+    `us.stability.${id}-v1:0`,
+    stabilityImage("us-east-1", "Stability AI Image Services", `created_image_${usage}`),
+  ])),
 };
 
 const MEDIA_OFFERS = [...new Set(Object.values(MEDIA_FILES).map((file) => `${file.offer}/${file.region}`))];
