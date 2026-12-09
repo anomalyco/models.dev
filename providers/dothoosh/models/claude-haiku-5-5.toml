@@ -1,8 +1,5 @@
-# DotHoosh bills in Toman (IRT) from a prepaid wallet. Its Toman price is derived from the
-# vendor's USD list price: USD price x 77/60 (5% margin, 10% USD acquisition premium, 1% payment
-# fee, 10% VAT), converted at the gateway's current USD/IRT rate. The costs below are that USD
-# figure before conversion, so they do not depend on the exchange rate (checked 2026-10-31).
-# https://gateway.dothoosh.com/models
+# Costs are DotHoosh's own USD prices per million tokens, read from its public catalog (checked 2026-12-08):
+# https://www.dothoosh.com/gateway/v1/models and https://www.dothoosh.com/gateway/anthropic/v1/models. Price page: https://gateway.dothoosh.com/models
 # Images and files are not accepted on any DotHoosh route yet (text only).
 # Gateway wire facts (DotHoosh verifies request fields per vendor against captured
 # vendor responses and refuses unverified ones with HTTP 400):
@@ -25,16 +22,16 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthro
 
 [cost.text.input]
 price = 0.128336
-cache = { read = 0.012837, write = { "5m" = 0.16042, "1h" = 0.256669 } }
+cache = { read = 0.012835, write = { "5m" = 0.160418, "1h" = 0.256669 } }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 100_000 } }
-price = 0.64167
-cache = { read = 0.064168, write = { "5m" = 0.802086, "1h" = 1.283335 } }
+price = 0.641667
+cache = { read = 0.06417, write = { "5m" = 0.802084, "1h" = 1.283334 } }
 
 [cost.text.output]
-price = 0.64167
+price = 0.641667
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 100_000 } }
-price = 3.208337
+price = 3.208334

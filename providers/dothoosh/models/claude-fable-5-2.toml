@@ -1,0 +1,31 @@
+# Costs are DotHoosh's own USD prices per million tokens, read from its public catalog (checked 2026-12-08):
+# https://www.dothoosh.com/gateway/v1/models and https://www.dothoosh.com/gateway/anthropic/v1/models. Price page: https://gateway.dothoosh.com/models
+# Images and files are not accepted on any DotHoosh route yet (text only).
+# Gateway wire facts (DotHoosh verifies request fields per vendor against captured
+# vendor responses and refuses unverified ones with HTTP 400):
+# - Anthropic Messages at /anthropic/v1/messages (x-api-key). Effort: thinking.type =
+#   adaptive with output_config.effort = low|medium|high|xhigh|max (forwarded). Adaptive thinking is
+#   always on for Fable 5.2 (thinking.type enabled|disabled is refused by the vendor); the vendor's
+#   default effort is high: https://platform.claude.com/docs/en/build-with-claude/effort
+# - Same shape as claude-fable-5-1 on this host. The catalog's parameters for this route are reasoning,
+#   tools and tool_choice, so structured_output is not set.
+schema = 2
+base_model = "anthropic/claude-fable-5-2"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "high" } }
+
+[api.messages]
+base_url = "https://gateway.dothoosh.com/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 10.26667
+cache = { read = 0.256669, write = { "5m" = 12.833334, "1h" = 20.533336 } }
+
+[cost.text.output]
+price = 51.333336

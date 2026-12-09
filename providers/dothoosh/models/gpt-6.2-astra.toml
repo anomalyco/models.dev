@@ -1,0 +1,43 @@
+# Costs are DotHoosh's own USD prices per million tokens, read from its public catalog (checked 2026-12-08):
+# https://www.dothoosh.com/gateway/v1/models and https://www.dothoosh.com/gateway/anthropic/v1/models. Price page: https://gateway.dothoosh.com/models
+# Images and files are not accepted on any DotHoosh route yet (text only).
+# Gateway wire facts (DotHoosh verifies request fields per vendor against captured
+# vendor responses and refuses unverified ones with HTTP 400):
+# - OpenAI Responses at /v1/responses. Effort: reasoning.effort (forwarded). store is always sent as false upstream.
+# - Responses only, like gpt-6-astra, gpt-6-luna and gpt-6.1-sol here. The catalog also lists Chat Completions for GPT-6.2 Astra,
+#   but OpenAI takes function tools on Chat Completions only with reasoning_effort "none", which this model does not support
+#   (https://developers.openai.com/api/docs/models/gpt-6.2-astra, https://developers.openai.com/api/docs/guides/latest-model),
+#   and a request with function tools on Chat Completions returns 400. A model file cannot mark tools unsupported on one API,
+#   so Chat Completions is not listed.
+# - The effort list is OpenAI's own for this model (none is not accepted). tools.strict, tools.search, freeform and the
+#   mid-conversation flags are left out: the catalog does not report them for this host and the sibling entries here omit them.
+# Long prompts are billed at the vendor's long-context tier (whole request), exactly as the vendor bills DotHoosh.
+schema = 2
+base_model = "openai/gpt-6.2-astra"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 10.26667
+cache = { read = 0.513334, write = 12.833334 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 20.533336
+cache = { read = 1.026668, write = 25.666668 }
+
+[cost.text.output]
+price = 51.333336
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 77

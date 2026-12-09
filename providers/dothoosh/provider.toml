@@ -1,4 +1,4 @@
-# Iranian AI gateway, billed in Toman (IRT) from a prepaid wallet. One key serves
+# AI gateway billed from a prepaid wallet. One key serves
 # OpenAI Chat Completions and Responses at /v1 and Anthropic Messages at
 # /anthropic/v1 (x-api-key only). Keys are created at
 # https://gateway.dothoosh.com/api-keys; GET /v1/models lists what a key may call.
