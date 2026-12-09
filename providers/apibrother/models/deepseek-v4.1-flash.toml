@@ -7,9 +7,9 @@
 # Reasoning: reasoning_effort = none|low|high|max on POST /v1/chat/completions.
 # `none` turns thinking off (thinking.type = disabled is the same switch), so off
 # is an effort level and there is no separate toggle. `low` sends a 2048-token
-# budget; `high` sends the 8192-token budget. `max`, `medium` and `xhigh` are
-# accepted as aliases of `high` and are not listed as levels; `minimal` maps to
-# `low`.
+# budget; `high` and `max` send the same 8192-token budget, so `max` is kept to
+# match the lab's level set but is not a higher tier here. `medium` and `xhigh` are
+# accepted as `high`; `minimal` maps to `low`.
 # https://apibrother.com/docs: "medium, xhigh and max are accepted as high; the
 # top budget is the same for all of them." A 2026-12-09 probe at max_tokens 2048
 # (which caps every budget below 8192) confirmed only that `none` disables
@@ -30,7 +30,7 @@ base_model = "deepseek/deepseek-v4.1-flash-1017"
 context = 1_048_576
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "high"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 top_k = false
 stream_usage = true
 cache = { implicit = true }
