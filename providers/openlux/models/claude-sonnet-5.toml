@@ -3,12 +3,16 @@
 # Cache: cache_control breakpoints on /v1/chat/completions are honored. Live 2026-11-27: a repeated 7k-18k-token
 # system block marked with cache_control was read from cache on the next request on all 15 Claude IDs; ttl 1h was accepted too.
 # Effort: reasoning_effort on /v1/chat/completions, mapped by OpenLux to the upstream native control.
+# Reasoning field: returned in reasoning_content on /v1/chat/completions (checked live 2026-12-09).
 schema = 2
 base_model = "anthropic/claude-sonnet-5"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
 cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 1024 } }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0.17648

@@ -1,6 +1,7 @@
 # Price: OpenLux pay-as-you-go list price in USD per 1M tokens, as shown by default on
 # https://www.openlux.ai/console/models?view=table (lowest-priced group, multiplier 0.07353), read 2026-12-07.
 # Reasoning: reasoning_effort is not passed through for xAI models on OpenLux (checked on grok-4.3 / grok-4.5, live 2026-11-26).
+# Reasoning field: returned in reasoning_content on /v1/chat/completions (checked live 2026-12-09).
 schema = 2
 base_model = "xai/grok-4.7"
 
@@ -8,6 +9,9 @@ base_model = "xai/grok-4.7"
 reasoning = { supported = true }
 structured_output = true
 cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0.14706
