@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
-import { groups, providers, syncProvider, type ExistingModel } from "../src/sync/index.js";
+import { groups, providers, syncProvider, type ExistingModel, type SyncProvider } from "../src/sync/index.js";
 import { MissingReasoningOptionsError } from "../src/sync/missing-reasoning-options.js";
 import {
   basePrices,
@@ -95,20 +95,20 @@ test("deeprelay sync is registered for direct runs and never creates files", () 
   expect(providers.deeprelay).toBe(deeprelay);
   expect(groups.direct).toContain("deeprelay");
   expect(deeprelay.skipCreates).toBe(true);
-  expect(deeprelay.deleteMissing).toBeUndefined();
+  expect((deeprelay as SyncProvider<any>).deleteMissing).toBeUndefined();
 });
 
 test("fetches with the API key and requires one", async () => {
-  let headers: HeadersInit | undefined;
+  let headers: RequestInit["headers"];
   const fetcher = (async (_url: string, init?: RequestInit) => {
     headers = init?.headers;
     return Response.json({ object: "list", data: [row()] });
-  }) as typeof fetch;
+  }) as unknown as typeof fetch;
   await fetchDeeprelayModels("test-key", fetcher);
   expect(headers).toEqual({ Authorization: "Bearer test-key" });
   await expect(fetchDeeprelayModels("", fetcher)).rejects.toThrow("DEEPRELAY_API_KEY");
   await expect(fetchDeeprelayModels(undefined, fetcher)).rejects.toThrow("DEEPRELAY_API_KEY");
-  const failing = (async () => new Response("no", { status: 401, statusText: "Unauthorized" })) as typeof fetch;
+  const failing = (async () => new Response("no", { status: 401, statusText: "Unauthorized" })) as unknown as typeof fetch;
   await expect(fetchDeeprelayModels("test-key", failing)).rejects.toThrow("401");
 });
 
