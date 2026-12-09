@@ -1,0 +1,20 @@
+# Sources (2026-12-10): https://www.lyber.ai/docs/models/
+# https://www.lyber.ai/pricing/#models
+# Reasoning API: https://www.lyber.ai/docs/capabilities/thinking/
+# Effort: reasoning_effort = none|low|high|max
+schema = 2
+base_model = "lyber/kimi-k31-pro-abliterated"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 4
+cache = { read = 0.4 }
+
+[cost.text.output]
+price = 15
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

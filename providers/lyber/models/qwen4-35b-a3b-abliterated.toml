@@ -1,0 +1,21 @@
+# Sources (2026-12-10): https://www.lyber.ai/docs/models/
+# https://www.lyber.ai/pricing/#models
+# Reasoning API: https://www.lyber.ai/docs/capabilities/thinking/
+# Effort: reasoning_effort = none|low|high|xhigh
+schema = 2
+base_model = "lyber/qwen4-35b-a3b-abliterated"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.04
+cache = { read = 0.005 }
+
+[cost.text.output]
+price = 0.15
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

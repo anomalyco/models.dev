@@ -1,0 +1,26 @@
+# Image input is documented without a complete MIME-type list.
+# Sources (2026-12-10): https://www.lyber.ai/docs/models/
+# https://www.lyber.ai/pricing/#models
+# This is a distinct uncensored derivative; the unmodified base model is not interchangeable.
+# Weights are private; access is through hosted inference.
+schema = 2
+name = "HY4 Abliterated"
+description = "Uncensored HY4 derivative offered through Lyber-hosted inference for reasoning, coding and tool use."
+family = "hy"
+open_weights = false
+release_date = "2026-11"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 1_048_576
+output = 524_288

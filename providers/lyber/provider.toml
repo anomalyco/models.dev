@@ -1,0 +1,8 @@
+# Sources: https://www.lyber.ai/docs/quickstart/ and
+# https://www.lyber.ai/docs/agents/coding-agents/opencode/ (2026-12-10).
+name = "Lyber"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["LYBER_API_KEY"]
+api = "https://api.lyber.ai/v1"
+doc = "https://www.lyber.ai/docs/"

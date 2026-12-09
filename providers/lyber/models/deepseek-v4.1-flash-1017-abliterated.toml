@@ -1,0 +1,22 @@
+# Sources (2026-12-10): https://www.lyber.ai/docs/models/
+# https://www.lyber.ai/pricing/#models
+# Reasoning API: https://www.lyber.ai/docs/capabilities/thinking/
+# Effort: reasoning_effort = none|low|high|xhigh|max
+# Reasoning budget: thinking_token_budget (up to 262144, also bounded by max_tokens).
+schema = 2
+base_model = "lyber/deepseek-v4.1-flash-1017-abliterated"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh", "max"], budget = { max = 262_144 } }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.29
+cache = { read = 0.029 }
+
+[cost.text.output]
+price = 0.99
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
