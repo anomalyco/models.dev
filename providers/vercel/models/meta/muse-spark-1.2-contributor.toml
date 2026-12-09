@@ -7,9 +7,10 @@
 # Modalities: Meta Model API image types png, jpeg, gif, webp (x-icon has no registered MIME type), https://dev.meta.ai/docs/file-handling
 # Mid-conversation (@ai-sdk/gateway, live 2026-10-19, default route): a mid-conversation system message stays in place (cache prefix kept). No per-turn effort or tool-change mechanism reaches this model on this API.
 # Per API: system_updates on [api.chat-completions] (@ai-sdk/gateway) only, where it was tested. /v1/responses and /v1/messages are untested for this model or move the message (live 2026-10-23: /v1/responses lost the cache after a mid-conversation system message on Grok 4.3, GLM 5.1 and DeepSeek V4 Pro).
+# Description: Contributor tier of Muse Spark 1.2; prompts and completions may be used to improve Meta's products (https://dev.meta.ai/docs/pricing-rate-limits, https://ai-gateway.vercel.sh/v1/models).
 schema = 2
 name = "Muse Spark 1.2 Contributor"
-description = "Open Llama multimodal model for image understanding and text reasoning"
+description = "Muse Spark 1.2 at Contributor pricing: the same model, with inputs and outputs that may be used to train Meta's models"
 family = "muse-spark"
 open_weights = false
 release_date = "2026-08-05"

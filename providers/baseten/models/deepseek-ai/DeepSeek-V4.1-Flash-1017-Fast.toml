@@ -10,6 +10,8 @@
 #   a system message after turn 1 is kept in place (cached prefix survives, instruction followed) [cached/prompt tokens, control -> test: 16384/16404 -> 16384/16419; 16640/16724 -> 16640/16739]
 #   changing reasoning_effort between turns drops the cached prefix [cached/prompt tokens, control -> test: 16128/16363 -> 0/16388 (reasoning tokens 0 -> 35); 16128/16363 -> 0/16388 (reasoning tokens 0 -> 29)]
 #   adding a tool between turns drops the cached prefix [cached/prompt tokens, control -> test: 16384/16650 -> 0/16701; 16384/16650 -> 0/16701]
+# Mid-conversation on Responses (live probe, POST /v1/responses, 2026-12-08): a system or developer input message after turn 1
+#   is kept in place (cached prefix survives, French instruction followed) [cached/input tokens, control 14336/14465 -> system 14336/14475, developer 14336/14475]
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 name = "DeepSeek V4.1 Flash 1017 Fast"
@@ -31,6 +33,9 @@ compatibility = { reasoning_field = "reasoning_content" }
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
 price = 0.6

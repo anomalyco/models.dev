@@ -1,0 +1,49 @@
+# Sources:
+# - https://cloud.google.com/vertex-ai/generative-ai/pricing (accessed 2026-12-08), "Gemini Nano Banana 3", Global, per 1M tokens:
+#   Standard: input (text, image, video) $1.50, cached input $0.15; text output (response and reasoning) $7.50; image output $30.00.
+#   Priority: $2.70 / $0.27 cached / $13.50 / $54.00 (1.8x). Flex/Batch/Off-peak: $0.75 / $0.075 cached / $3.75 / $15.00 (0.5x).
+#   "Gemini Nano Banana 3 does not support Flex." Footnote: "Each layer in Layer decomposition and SVG Layering features count as separate images."
+# - The Vertex model page (docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/nano-banana-3) isn't up yet (404 on 2026-12-08),
+#   so modalities, limits and thinking levels come from the Gemini API model page: https://ai.google.dev/gemini-api/docs/models/gemini-nano-banana-3
+#   and https://ai.google.dev/gemini-api/docs/image-generation (thinking minimal|medium|high, default medium).
+# - Grounding with Google Search: $14 per 1,000 grounding queries after 5,000 free per month across Gemini 3 and Gemini 4 models: https://cloud.google.com/vertex-ai/generative-ai/pricing.
+#   Vertex's grounding supported-models list doesn't name Nano Banana 3 yet; the Gemini API documents Search grounding for it.
+# Mid-conversation updates: false. Vertex takes system instructions, thinking config and tools only as request-level
+# fields (systemInstruction, generationConfig.thinkingConfig, tools; Content.role is user or model): https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/prompts/system-instruction-introduction
+# Token-only multipliers (object factor, so cost.web_search is unscaled): Priority PayGo (https://cloud.google.com/vertex-ai/generative-ai/docs/priority-paygo) and Batch.
+schema = 2
+v2_only = true
+base_model = "google/gemini-nano-banana-3"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["minimal", "medium", "high"] }
+structured_output = false
+cache = { implicit = true }
+service_tier = ["priority"]
+batch = true
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/google-vertex/images" }
+
+[api.generate-content]
+
+[cost.text.input]
+price = 1.5
+cache = { read = 0.15 }
+
+[cost.text.output]
+price = 7.5
+
+[cost.image.output]
+price = 30
+
+[cost.web_search]
+price = 14
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = { text = 1.8, image = 1.8 }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5, image = 0.5 }

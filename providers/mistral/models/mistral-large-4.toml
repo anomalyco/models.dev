@@ -25,6 +25,9 @@
 # Lifecycle: GA since 2026-11-05, version 26.10 (https://docs.mistral.ai/models/mistral-large-4-0); it launched in Public Preview.
 # Default effort: "If you omit reasoning_effort, the model uses high" (https://docs.mistral.ai/getting-started/changelog, October 29, 2026).
 # Batch: Batching on https://docs.mistral.ai/models/mistral-large-4-0; the Batch API bills 50% of every token price, cached input included: https://docs.mistral.ai/inference/batch-processing (FAQ) and the Batch tab on https://docs.mistral.ai/inference/pricing (accessed 2026-11-30).
+# Regional inference: the EU endpoint (api.eu.mistral.ai) bills 1.1x list price ("input tokens, output tokens, cached reads, and cache writes";
+#   https://docs.mistral.ai/inference/regional-inference, "Regional inference (+10%)" on https://docs.mistral.ai/inference/pricing,
+#   accessed 2026-12-08). Live GET /v1/models on api.eu.mistral.ai and api.us.mistral.ai (2026-12-08) lists mistral-large-4 on EU only.
 schema = 2
 base_model = "mistral/mistral-large-4"
 
@@ -48,6 +51,10 @@ cache = { read = 0.07 }
 
 [cost.text.output]
 price = 2.1
+
+[[cost.multipliers]]
+when = { region = { equals = "eu" } }
+factor = { text = 1.1 }
 
 [[cost.multipliers]]
 when = { batch = { equals = true } }

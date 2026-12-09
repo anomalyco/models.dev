@@ -14,7 +14,7 @@ output = ["text"]
 
 [capabilities]
 tools = { supported = true }
-reasoning = { supported = false }
+reasoning = { supported = true }
 structured_output = false
 
 [limit]

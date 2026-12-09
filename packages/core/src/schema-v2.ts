@@ -862,12 +862,14 @@ export type LabMetadataV2 = z.infer<typeof LabMetadataV2>;
 
 // `sdk.opencodeai` (and provider.toml's `opencodeai`) is an `@opencode/ai` entry
 // point: `@opencode/ai/providers/<path>` for a provider's chat, responses,
-// messages, images, videos or decisions model (`@opencode/ai/providers/openai/chat`,
-// `@opencode/ai/providers/openrouter/images`; System One decision hosts
-// without their own package use `@opencode/ai/providers/typesafe-ai/decisions`), or
-// `@opencode/ai/protocols/<name>` for an API with no provider entry point, such
-// as speech and transcription (`@opencode/ai/protocols/openai-speech`,
-// `openai-transcription`). `"none"` (here or in `sdk.aisdk`) says no package
+// messages, images, videos, decisions, transcriptions or speech model
+// (`@opencode/ai/providers/openai/chat`, `@opencode/ai/providers/openrouter/images`;
+// System One decision hosts without their own package use
+// `@opencode/ai/providers/typesafe-ai/decisions`, and hosts of OpenAI's
+// transcription or speech API without their own use
+// `@opencode/ai/providers/openai-compatible/transcriptions` or `/speech`).
+// `@opencode/ai/protocols/<name>` is still accepted, though no entry uses one.
+// `"none"` (here or in `sdk.aisdk`) says no package
 // supports the API: nothing is filled in and the v2 output has no such key.
 export const OpencodePackageV2 = z.union([
   z.literal("none"),
