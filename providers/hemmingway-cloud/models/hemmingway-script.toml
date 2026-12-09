@@ -20,7 +20,7 @@ reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high"
 structured_output = true
 temperature = true
 top_p = true
-top_k = true
+top_k = false
 cache = { implicit = true }
 
 [api.chat-completions]
