@@ -1,0 +1,20 @@
+# Moneo catalog row: GET https://api.moneo.one/v1/models (context_tokens=128000,
+# input=$0.075/M, output=$0.30/M, has_vision=true, has_tools=true,
+# has_reasoning=false), retrieved 2026-12-03.
+# The Moneo ID serves the vision-capable Nemotron Omni family; the canonical
+# lab entry is models/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning.toml.
+schema = 2
+base_model = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
+name = "NVIDIA Nemotron 3 Nano 30B (Moneo)"
+
+[capabilities]
+reasoning = { supported = false }
+
+[limit]
+context = 128_000
+
+[cost.text.input]
+price = 0.075
+
+[cost.text.output]
+price = 0.30
