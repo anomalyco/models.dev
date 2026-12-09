@@ -1,10 +1,12 @@
 # Prices: SayGM route_ceiling, the highest eligible offer and so the most a request can
 # settle at (https://api.saygm.com/v1/models, nano-dollars / 1e9, read 2026-12-09).
-# Routed over the Responses API, as for SayGM's earlier GPT-6.x files: OpenAI rejects function
-# tools combined with reasoning_effort on /v1/chat/completions for this model.
-# tools.freeform: copied from SayGM's gpt-6.1-sol (live probe 2026-11-17 on api.saygm.com: regex, lark and text
-# custom tools worked on /v1/responses, /v1/chat/completions rejected custom tools with 400 "only function
-# tools can be translated"); OpenAI documents the same custom tool formats for gpt-6.2-sol.
+# Routed over the Responses API: OpenAI rejects function tools combined with
+# reasoning_effort on /v1/chat/completions for this model (effort none is rejected
+# outright on gpt-6.2-sol, per the first-party entry).
+# tools.freeform: copied from the SayGM gpt-6.1-sol entry (live probe there
+# 2026-11-17 on api.saygm.com /v1/responses: regex and lark grammars enforced,
+# format text returned plain HELLO; /v1/chat/completions rejects custom tools),
+# so freeform is set on Responses only. Not re-probed for gpt-6.2-sol itself.
 schema = 2
 base_model = "openai/gpt-6.2-sol"
 
