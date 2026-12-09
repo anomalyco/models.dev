@@ -697,6 +697,9 @@ note = ["output_tokens is the image output price (Gemini 3.1 Flash-Lite Image bi
 [models."google/nano-banana-2.1"]
 base_model = "google/gemini-nano-banana-2.1"
 
+[models."google/nano-banana-3"]
+base_model = "google/gemini-nano-banana-3"
+
 [models."google/nano-banana-pro"]
 base_model = "google/gemini-3-pro-image"
 output_tokens = "image"
