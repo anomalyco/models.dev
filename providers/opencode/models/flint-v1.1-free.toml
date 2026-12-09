@@ -5,8 +5,8 @@ schema = 2
 family = "flint-free"
 name = "Flint 1.1 Free"
 description = "Recursive's mixture-of-experts coding model, tuned for harness support and tool calling, free for a limited time"
-release_date = "2026-12-08"
-last_updated = "2026-12-08"
+release_date = "2026-12-09"
+last_updated = "2026-12-09"
 open_weights = false
 
 [modalities]
