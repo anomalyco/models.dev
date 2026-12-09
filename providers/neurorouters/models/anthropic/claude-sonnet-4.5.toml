@@ -1,0 +1,17 @@
+schema = 2
+base_model = "anthropic/claude-sonnet-4-5"
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+context = 200_000
+output = 64_000
+
+[cost.text.input]
+price = 3.0
+
+[cost.text.output]
+price = 15.0
