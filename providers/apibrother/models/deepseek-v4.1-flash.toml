@@ -4,12 +4,11 @@
 # returns 400, so this file is named for the id that works. The weights are the
 # lab's, so the lab entry is the base and only our differences are written here.
 #
-# Reasoning: `reasoning_effort` accepts none, low, high, medium, xhigh and max.
-# `none` turns thinking off. `low` sends a small budget (2048) and every other
-# accepted value sends the same larger budget (8192), so on this host `max` is
-# accepted but is not a separate top tier: it behaves as high. Probe on
-# 2026-12-09, one prompt at max_tokens 2048: none returned 4 output tokens, low
-# 31, high 40-68 across runs. `medium` and `xhigh` are accepted as high.
+# Reasoning: three distinct levels. `none` turns thinking off, `low` sends a
+# small budget (2048) and `high` sends the larger one (8192). Probe on 2026-12-09,
+# one prompt at max_tokens 2048: none returned 4 output tokens, low 31, high 40-68
+# across runs. `max`, `medium` and `xhigh` are accepted but send the same 8192
+# budget as `high`, so they are aliases here and are not listed as levels.
 #
 # top_k is false because the gateway does not forward it.
 # stream_usage is true because the final SSE chunk always carries
@@ -26,7 +25,7 @@ base_model = "deepseek/deepseek-v4.1-flash-1017"
 context = 1_048_576
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "high"] }
 top_k = false
 stream_usage = true
 cache = { implicit = true }
