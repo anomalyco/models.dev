@@ -1,0 +1,31 @@
+# Released 2026-11-30: ByteDance Seed announced Seed Audio 1.5 on November 30, 2026
+# (multimodal text/audio/video references, up to six minutes of audio per generation).
+# Inputs per OpenRouter's architecture for bytedance-seed/seed-audio-1-5
+# (text+image+audio+video; specific MIME formats are not enumerated by the sources
+# available here, so generic categories are listed):
+# https://openrouter.ai/api/v1/models?output_modalities=speech (accessed 2026-12-09)
+# Output formats: mp3 and pcm via OpenRouter's speech API, as for 1.0:
+# https://openrouter.ai/docs/guides/overview/multimodal/tts
+schema = 2
+v2_only = true
+type = "speech"
+name = "Seed Audio 1.5"
+description = "Audio creation model generating speech, sound effects, and music from text, audio, and video references"
+family = "seed-tts"
+open_weights = false
+release_date = "2026-11-30"
+
+[modalities]
+input = ["text", "image", "audio", "video"]
+output = ["audio/mpeg", "audio/pcm"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

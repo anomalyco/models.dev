@@ -1,0 +1,16 @@
+# Manually synced from https://openrouter.ai/api/v1/models?output_modalities=speech
+# (accessed 2026-12-09): bytedance-seed/seed-audio-1-5, pricing.completion $0.0025
+# with prompt "0" (per second of output audio, as for 1.0).
+# Output: response_format mp3 (audio/mpeg) or pcm (audio/pcm).
+# https://openrouter.ai/docs/guides/overview/multimodal/tts
+schema = 2
+v2_only = true
+base_model = "bytedance-seed/seed-audio-1.5"
+
+[api.speech]
+base_url = "https://openrouter.ai/api/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/speech" }
+
+[cost.audio.output]
+unit = "second"
+price = 0.0025
