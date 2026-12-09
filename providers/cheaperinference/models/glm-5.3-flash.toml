@@ -11,6 +11,13 @@
 # $0.15/$0.50. Market prices float — this is a snapshot, not a sync.
 # Limit: context 1_048_576 is the markets catalog's contextLength for this model
 # (a real delta vs the lab 1_000_000, same pattern as providers/cheapest-token).
+# Output: markets `maxOutputTokens` for this model is 1_048_576 — equal to its
+# contextLength, and its model page likewise declares "Maximum output 1,048,576 tokens"
+# (https://www.cheaperinference.com/models/glm-5.3-flash, accessed 2026-12-09). That is
+# higher, not lower, than the inherited lab output 131_072, so no [limit] output override
+# is added: the inherited lab cap is retained rather than publishing a 1_048_576 output
+# budget this Z.ai route does not serve (same inherit-when-not-lower pattern as
+# providers/cheapest-token).
 # Reasoning: copied from the lab's own entry (providers/zhipuai/models/glm-5.3-flash.toml):
 # reasoning_effort = low|high|max, default max, on the OpenAI-compatible surface. Responses pass
 # Z.ai through, so reasoning returns in `reasoning_content` (same compatibility as the first-party
