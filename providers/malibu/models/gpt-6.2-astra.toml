@@ -1,0 +1,17 @@
+# Pricing: https://api.malibu.tech/v1/rate-card
+# Docs: https://malibu.tech/console/keys/?ref=ghopencode
+# Reasoning: OpenAI-compatible reasoning_effort = low|medium|high|xhigh|max.
+schema = 2
+base_model = "openai/gpt-6.2-astra"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+structured_output = true
+
+[cost.text.input]
+price = 3.99
+cache = { read = 0.29 }
+
+[cost.text.output]
+price = 19.99

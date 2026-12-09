@@ -1,0 +1,21 @@
+# Pricing: https://api.malibu.tech/v1/rate-card
+# Docs: https://malibu.tech/console/keys/?ref=ghopencode
+# Reasoning: OpenAI-compatible reasoning_effort = low|high|max.
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+name = "GLM 5.3 Flash Uncensored"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.096
+cache = { read = 0.024 }
+
+[cost.text.output]
+price = 0.32
