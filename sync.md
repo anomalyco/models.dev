@@ -32,6 +32,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync morph` syncs only Morph.
 - `bun models:sync nearai` syncs only NEAR AI Cloud.
 - `bun models:sync obscurify` syncs only Obscurify.ai.
+- `bun models:sync zro` syncs only Zro.
 - `bun models:sync aggregators --dry-run` prints changes without writing model files.
 - `bun models:sync aggregators --new-only` creates new model files but skips updates and removals.
 - `bun models:sync <provider> --open-issues` opens GitHub issues for missing models (on by default only when `GITHUB_ACTIONS=true`).
@@ -416,6 +417,13 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 - Reasoning controls are preserved for reasoners and removed when the API reports `reasoning: false`. A reasoner without authored controls fails sync for manual review rather than inventing an empty control set.
 - New token-priced chat, safety, and embedding models are not created automatically (`skipCreates`); each missing ID opens a deduped GitHub issue for hand-authored metadata.
 - Per-request tool, TTS, transcription, realtime, and document-processing services are ignored because their pricing cannot be represented by the token-cost schema.
+
+## Zro Notes
+
+- Zro is implemented in `packages/core/src/sync/providers/zro.ts`.
+- Source endpoint: `https://zro.moonmath.ai/api/cli/models/public` (public, no authentication required).
+- Existing Zro models are updated for context/output limits, input/output modalities, attachment support, and `reasoning_effort` levels while preserving hand-authored pricing, descriptions, and `base_model` factoring.
+- The `auto` router entry is skipped silently. New concrete models are not created automatically (`skipCreates`, `trackMissingModels`), because the public endpoint does not expose pricing; instead, each missing ID opens a deduped GitHub issue. Models no longer listed in the live catalog are removed.
 
 ## Thinking Machines Notes
 
