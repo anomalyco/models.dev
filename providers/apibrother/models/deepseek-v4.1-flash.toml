@@ -4,13 +4,16 @@
 # returns 400, so this file is named for the id that works. The weights are the
 # lab's, so the lab entry is the base and only our differences are written here.
 #
-# Reasoning: `none` turns thinking off and `low` sends a small budget (2048).
-# The lab set is published: none, low, high, max. On this host the top values
-# share one budget: https://apibrother.com/docs states "medium, xhigh and max are
-# accepted as high; the top budget is the same for all of them."
-# Probe on 2026-12-09, one prompt at max_tokens 2048: none 4 output tokens, low 31,
-# high 40-68 across runs; that prompt is too small to separate the 8192 budgets,
-# which is why the alias claim rests on the docs text above.
+# Reasoning: reasoning_effort = none|low|high|max on POST /v1/chat/completions.
+# `none` turns thinking off (thinking.type = disabled is the same switch), so off
+# is an effort level and there is no separate toggle. `low` sends a 2048-token
+# budget; `high` and `max` send the same 8192-token budget, so `max` is an accepted
+# alias here, not a higher tier. `minimal` maps to `low`; `medium` and `xhigh` map
+# to `high`.
+# https://apibrother.com/docs: "medium, xhigh and max are accepted as high; the
+# top budget is the same for all of them." A 2026-12-09 probe at max_tokens 2048
+# (which caps every budget below 8192) confirmed only that `none` disables
+# reasoning; the tier mapping above is from the host docs, not the probe.
 #
 # top_k is false because the gateway does not forward it.
 # stream_usage is true because the final SSE chunk always carries
