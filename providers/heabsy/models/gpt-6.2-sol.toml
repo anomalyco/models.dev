@@ -1,0 +1,31 @@
+# Effort: reasoning_effort = low|medium|high|xhigh|max
+# GPT 6.2 Sol — relayed by Heabsy (OpenAI-compatible gateway, partner-hosted upstream).
+# Model ID: requests use model = "gpt-6.2-sol" (https://heabsy.com/models lists it as GPT 6.2 Sol).
+# API reference: https://api.heabsy.com/docs
+# Feed (accessed 2026-12-09, https://api.heabsy.com/site/v1/models, entry "gpt-6.2-sol"): context 272,000, max output 128,000; $2.4 input, $0.12 cached input, $12 output per 1M tokens.
+# Context 272,000 on this host (base model file lists 1,050,000), so limit.context is overridden.
+# The feed lists text and the three image formats image/png, image/jpeg, image/webp; the base model file lists more formats, so modalities.input is overridden.
+# Reasoning controls: copied from the lab entry providers/openai and peer relays; not re-tested on this host.
+# Cache: automatic prefix cache, billed at the cached-input price.
+# The base model file sets limit.input 922,000; the feed gives no separate input limit for this host, so it is omitted.
+schema = 2
+base_model = "openai/gpt-6.2-sol"
+base_model_omit = ["limit.input"]
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["text"]
+
+[limit]
+context = 272_000
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 2.4
+cache = { read = 0.12 }
+
+[cost.text.output]
+price = 12

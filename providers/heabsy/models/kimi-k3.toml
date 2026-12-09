@@ -1,0 +1,29 @@
+# Effort: reasoning_effort = low|high|max
+# Kimi K3 — relayed by Heabsy (OpenAI-compatible gateway, partner-hosted upstream).
+# Model ID: requests use model = "kimi-k3" (https://heabsy.com/models lists it as Kimi K3).
+# API reference: https://api.heabsy.com/docs
+# Feed (accessed 2026-12-09, https://api.heabsy.com/site/v1/models, entry "kimi-k3"): context 1,048,576, max output 65,536; $4 input, $0.3 cached input, $20 output per 1M tokens.
+# Max output 65,536 on this host (base model file lists 1,048,576), so limit.output is overridden.
+# The feed lists text and the three image formats image/png, image/jpeg, image/webp; the base model file lists more formats, so modalities.input is overridden.
+# Reasoning controls: copied from the lab entry providers/moonshotai and peer relays (tokenharbor, uplinkswitch); not re-tested on this host.
+# Cache: automatic prefix cache, billed at the cached-input price.
+schema = 2
+base_model = "moonshotai/kimi-k3"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["text"]
+
+[limit]
+output = 65_536
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 4
+cache = { read = 0.3 }
+
+[cost.text.output]
+price = 20

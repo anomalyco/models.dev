@@ -1,0 +1,26 @@
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|high|max
+# DeepSeek V4.1 Flash — relayed by Heabsy (OpenAI-compatible gateway, partner-hosted upstream).
+# Model ID: requests use model = "deepseek-v4.1-flash-cloud" (https://heabsy.com/models lists it as DeepSeek V4.1 Flash).
+# API reference: https://api.heabsy.com/docs
+# Feed (accessed 2026-12-09, https://api.heabsy.com/site/v1/models, entry "deepseek-v4.1-flash-cloud"): context 1,000,000, max output 384,000; $0.28 input, $0.009 cached input, $1.04 output per 1M tokens.
+# The feed lists text and the three image formats image/png, image/jpeg, image/webp; the base model file lists more formats, so modalities.input is overridden.
+# Reasoning controls: copied from peers (zenmux, vultr, fireworks-ai) matching the DeepSeek API; not re-tested on this host.
+# Cache: automatic prefix cache, billed at the cached-input price.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.28
+cache = { read = 0.009 }
+
+[cost.text.output]
+price = 1.04

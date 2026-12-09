@@ -1,0 +1,42 @@
+# Effort: reasoning_effort = none|low|medium|xhigh; thinking is off unless reasoning_effort asks for it
+# Qwen3.8 27B Obliterated — Qwen3.8 27B obliterated variant applied as a LoRA adapter (OBLITERATUS), served by Heabsy on dedicated GPUs in the EEA (zero data retention).
+# Model ID: requests use model = "qwen38-obl" (https://heabsy.com/models lists it as Qwen3.8 27B Obliterated).
+# API reference: https://api.heabsy.com/docs
+# Feed (accessed 2026-12-09, https://api.heabsy.com/site/v1/models, entry "qwen38-obl"): context 1,048,576, max output 32,768; $0.21 input, $0.189 cached input, $1.47 output per 1M tokens.
+# Weights: https://huggingface.co/OBLITERATUS/Qwen3.8-27B-OBLITERATED
+# release_date / last_updated: createdAt / lastModified of that Hugging Face repo (read 2026-11-30).
+# Tools and reasoning: the feed description says "reasoning returned separately, tool calling enabled".
+# Modalities: text and the three image formats the feed lists.
+# Reasoning controls: as on this host's qwen38 (same base model and serving stack; live-probed 2026-11-07 for that file).
+# Cache: automatic prefix cache, billed at the cached-input price.
+schema = 2
+name = "Qwen3.8 27B Obliterated"
+description = "Qwen3.8 27B with refusals obliterated, vision input, separate reasoning and tool calling"
+family = "qwen"
+open_weights = true
+release_date = "2026-08-19"
+last_updated = "2026-08-24"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, default = { type = "effort", value = "none" }, effort = ["none", "low", "medium", "xhigh"] }
+temperature = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[limit]
+context = 1_048_576
+output = 32_768
+
+[cost.text.input]
+price = 0.21
+cache = { read = 0.189 }
+
+[cost.text.output]
+price = 1.47

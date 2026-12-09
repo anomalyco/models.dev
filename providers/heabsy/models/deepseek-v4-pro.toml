@@ -1,0 +1,30 @@
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|high|max
+# DeepSeek V4 Pro — relayed by Heabsy (OpenAI-compatible gateway, partner-hosted upstream).
+# Model ID: requests use model = "deepseek-v4-pro" (https://heabsy.com/models lists it as DeepSeek V4 Pro).
+# API reference: https://api.heabsy.com/docs
+# Feed (accessed 2026-12-09, https://api.heabsy.com/site/v1/models, entry "deepseek-v4-pro"): context 1,048,576, max output 384,000; $2.2 input, $0.165 cached input, $4.4 output per 1M tokens.
+# Context 1,048,576 on this host (base model file lists 1,000,000), so limit.context is overridden.
+# The feed lists text input only, so modalities.input is overridden to text.
+# Reasoning controls: copied from peers (zenmux, tokenharbor) matching the DeepSeek API; not re-tested on this host.
+# Cache: automatic prefix cache, billed at the cached-input price.
+schema = 2
+base_model = "deepseek/deepseek-v4-pro"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[limit]
+context = 1_048_576
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 2.2
+cache = { read = 0.165 }
+
+[cost.text.output]
+price = 4.4

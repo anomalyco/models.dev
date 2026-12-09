@@ -1,0 +1,30 @@
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = high|max
+# GLM 5.2 — relayed by Heabsy (OpenAI-compatible gateway, partner-hosted upstream).
+# Model ID: requests use model = "glm-5.2" (https://heabsy.com/models lists it as GLM 5.2).
+# API reference: https://api.heabsy.com/docs
+# Feed (accessed 2026-12-09, https://api.heabsy.com/site/v1/models, entry "glm-5.2"): context 1,048,576, max output 131,072; $0.84 input, $0.117 cached input, $2.64 output per 1M tokens.
+# Context 1,048,576 on this host (base model file lists 1,000,000), so limit.context is overridden.
+# The feed lists text input only, so modalities.input is overridden to text.
+# Reasoning controls: copied from the lab entry providers/zhipuai and peers (togetherai, huawei-maas); not re-tested on this host.
+# Cache: automatic prefix cache, billed at the cached-input price.
+schema = 2
+base_model = "zhipuai/glm-5.2"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[limit]
+context = 1_048_576
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["high", "max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.84
+cache = { read = 0.117 }
+
+[cost.text.output]
+price = 2.64

@@ -1,0 +1,35 @@
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|high|max
+# DeepSeek V4.1 Flash 1017 — served by Heabsy on dedicated GPUs in the US (zero data retention).
+# Model ID: requests use model = "deepseek-v4.1-flash-1017" (https://heabsy.com/models lists it as DeepSeek V4.1 Flash 1017).
+# API reference: https://api.heabsy.com/docs
+# Feed (accessed 2026-12-09, https://api.heabsy.com/site/v1/models, entry "deepseek-v4.1-flash-1017"): context 1,048,576, max output 65,536; $0.2583 input, $0.0052 cached input, $1.033 output per 1M tokens.
+# Context 1,048,576 on this host (base model file lists 1,000,000), so limit.context is overridden.
+# Max output 65,536 on this host (base model file lists 384,000), so limit.output is overridden.
+# The feed lists text input only, so modalities.input is overridden to text.
+# Reasoning controls: as on the lab entry providers/deepseek and peers (fireworks-ai, tencent-token-plan); this host's qwen38 and mimo-v26-flash take thinking.type the same way and return reasoning_content.
+# Cache: automatic prefix cache, billed at the cached-input price.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[limit]
+context = 1_048_576
+output = 65_536
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.2583
+cache = { read = 0.0052 }
+
+[cost.text.output]
+price = 1.033

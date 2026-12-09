@@ -1,0 +1,42 @@
+# Toggle: thinking.type = enabled|disabled (default disabled; chat_template_kwargs.enable_thinking does the same)
+# MiMo V2.6 Flash Uncensored — MiMo V2.6 Flash MOPD with weight-level refusal removal (dealignai build), served by Heabsy on dedicated GPUs in the EEA (zero data retention).
+# Model ID: requests use model = "mimo-v26-flash-unc" (https://heabsy.com/models lists it as MiMo V2.6 Flash Uncensored).
+# API reference: https://api.heabsy.com/docs
+# Feed (accessed 2026-12-09, https://api.heabsy.com/site/v1/models, entry "mimo-v26-flash-unc"): context 1,048,576, max output 65,536; $0.4624 input, $0.1474 cached input, $1.4999 output per 1M tokens.
+# Weights: https://huggingface.co/dealignai/MiMo-V2.6-Flash-RL-UNCENSORED
+# release_date / last_updated: createdAt / lastModified of that Hugging Face repo (read 2026-11-30).
+# Tools and reasoning: the feed description says "reasoning returned separately, tool calling enabled".
+# Modalities: text and the three image formats the feed lists.
+# Reasoning controls: as on this host's mimo-v26-flash (same base model and serving stack; live-probed 2026-11-07 for that file).
+# Cache: automatic prefix cache, billed at the cached-input price.
+schema = 2
+name = "MiMo V2.6 Flash Uncensored"
+description = "MiMo V2.6 Flash with refusal removal baked into the weights, vision input, separate reasoning and tool calling"
+family = "mimo-flash"
+open_weights = true
+release_date = "2026-09-22"
+last_updated = "2026-09-22"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, default = { type = "toggle", value = false }, toggle = true }
+temperature = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[limit]
+context = 1_048_576
+output = 65_536
+
+[cost.text.input]
+price = 0.4624
+cache = { read = 0.1474 }
+
+[cost.text.output]
+price = 1.4999

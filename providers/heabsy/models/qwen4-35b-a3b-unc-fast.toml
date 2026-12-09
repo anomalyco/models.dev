@@ -1,0 +1,42 @@
+# Toggle: thinking.type = enabled|disabled
+# Qwen4 35B-A3B Uncensored Fast — Qwen4 35B-A3B uncensored build tuned by Heabsy for fast agent workloads, served by Heabsy on dedicated GPUs in the US (zero data retention).
+# Model ID: requests use model = "qwen4-35b-a3b-unc-fast" (https://heabsy.com/models lists it as Qwen4 35B-A3B Uncensored Fast by Heabsy).
+# API reference: https://api.heabsy.com/docs
+# Feed (accessed 2026-12-09, https://api.heabsy.com/site/v1/models, entry "qwen4-35b-a3b-unc-fast"): context 1,048,576, max output 131,072; $0.181 input, $0.0181 cached input, $1.0952 output per 1M tokens.
+# Weights: https://huggingface.co/heabsy/Qwen4-35B-A3B-Uncensored
+# release_date / last_updated: createdAt / lastModified of that Hugging Face repo (read 2026-11-30).
+# Tools and reasoning: the feed description says "reasoning returned separately, tool calling enabled".
+# Modalities: text and the three image formats the feed lists.
+# Reasoning controls: as on the feed description ("Reasoning comes back in a separate field and can be switched off") and this host's thinking.type convention (qwen38, mimo-v26-flash).
+# Cache: automatic prefix cache, billed at the cached-input price.
+schema = 2
+name = "Qwen4 35B-A3B Uncensored Fast"
+description = "Heabsy-tuned uncensored Qwen4 35B-A3B for fast agent loops, vision input, separate reasoning and tool calling"
+family = "qwen"
+open_weights = true
+release_date = "2026-12-04"
+last_updated = "2026-12-05"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, toggle = true }
+temperature = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[limit]
+context = 1_048_576
+output = 131_072
+
+[cost.text.input]
+price = 0.181
+cache = { read = 0.0181 }
+
+[cost.text.output]
+price = 1.0952

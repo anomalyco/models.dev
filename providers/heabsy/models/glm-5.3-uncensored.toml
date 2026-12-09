@@ -1,0 +1,39 @@
+# Effort: reasoning_effort = low|high|max
+# GLM 5.3 Uncensored — GLM 5.3 with weight-level refusal removal (dealignai NVFP4 build), relayed by Heabsy (OpenAI-compatible gateway, partner-hosted upstream).
+# Model ID: requests use model = "glm-5.3-uncensored" (https://heabsy.com/models lists it as GLM 5.3 Uncensored).
+# API reference: https://api.heabsy.com/docs
+# Feed (accessed 2026-12-09, https://api.heabsy.com/site/v1/models, entry "glm-5.3-uncensored"): context 1,048,576, max output 131,072; $1.575 input, $0.378 cached input, $2.835 output per 1M tokens.
+# Weights: https://huggingface.co/dealignai/GLM-5.3-UNCENSORED-NVFP4
+# release_date / last_updated: createdAt / lastModified of that Hugging Face repo (read 2026-11-30).
+# Tools and reasoning: the feed description says "reasoning returned separately, tool calling enabled".
+# Modalities: text only, per the feed.
+# Reasoning controls: as on the lab entry providers/zhipuai for GLM-5.3 and peer relays; not re-tested on this host.
+# Cache: automatic prefix cache, billed at the cached-input price.
+schema = 2
+name = "GLM 5.3 Uncensored"
+description = "GLM 5.3 with refusal removal baked into the weights, separate reasoning and tool calling"
+family = "glm"
+open_weights = true
+release_date = "2026-08-29"
+last_updated = "2026-09-08"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+temperature = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 131_072
+
+[cost.text.input]
+price = 1.575
+cache = { read = 0.378 }
+
+[cost.text.output]
+price = 2.835

@@ -1,0 +1,31 @@
+# Toggle: thinking.type = enabled|disabled
+# DeepSeek V3.2 — relayed by Heabsy (OpenAI-compatible gateway, partner-hosted upstream).
+# Model ID: requests use model = "deepseek-v3.2" (https://heabsy.com/models lists it as DeepSeek V3.2).
+# API reference: https://api.heabsy.com/docs
+# Feed (accessed 2026-12-09, https://api.heabsy.com/site/v1/models, entry "deepseek-v3.2"): context 163,000, max output 65,536; $0.56 input, $0.42 cached input, $0.84 output per 1M tokens.
+# Context 163,000 on this host (base model file lists 128,000), so limit.context is overridden.
+# Max output 65,536 on this host (base model file lists 64,000), so limit.output is overridden.
+# The feed lists text input only, so modalities.input is overridden to text.
+# Reasoning controls: copied from peer relays (zenmux, chutes, amazon-bedrock); not re-tested on this host.
+# Cache: automatic prefix cache, billed at the cached-input price.
+schema = 2
+base_model = "deepseek/deepseek-v3.2"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[limit]
+context = 163_000
+output = 65_536
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.56
+cache = { read = 0.42 }
+
+[cost.text.output]
+price = 0.84

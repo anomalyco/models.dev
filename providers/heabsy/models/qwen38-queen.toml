@@ -1,0 +1,42 @@
+# Effort: reasoning_effort = none|low|medium|xhigh; thinking is off unless reasoning_effort asks for it
+# Qwen3.8 27B Queen — Qwen3.8 27B Queen fine-tune applied as a LoRA adapter (aifeifei798), served by Heabsy on dedicated GPUs in the EEA (zero data retention).
+# Model ID: requests use model = "qwen38-queen" (https://heabsy.com/models lists it as Qwen3.8 27B Queen).
+# API reference: https://api.heabsy.com/docs
+# Feed (accessed 2026-12-09, https://api.heabsy.com/site/v1/models, entry "qwen38-queen"): context 1,048,576, max output 32,768; $0.1 input, $0.05 cached input, $0.61 output per 1M tokens.
+# Weights: https://huggingface.co/aifeifei798/Qwen3.8-Queen-27B
+# release_date / last_updated: createdAt / lastModified of that Hugging Face repo (read 2026-11-30).
+# Tools and reasoning: the feed description says "reasoning returned separately, tool calling enabled".
+# Modalities: text and the three image formats the feed lists.
+# Reasoning controls: as on this host's qwen38 (same base model and serving stack; live-probed 2026-11-07 for that file).
+# Cache: automatic prefix cache, billed at the cached-input price.
+schema = 2
+name = "Qwen3.8 27B Queen"
+description = "Qwen3.8 27B Queen fine-tune, vision input, separate reasoning and tool calling"
+family = "qwen"
+open_weights = true
+release_date = "2026-08-14"
+last_updated = "2026-10-16"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, default = { type = "effort", value = "none" }, effort = ["none", "low", "medium", "xhigh"] }
+temperature = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[limit]
+context = 1_048_576
+output = 32_768
+
+[cost.text.input]
+price = 0.1
+cache = { read = 0.05 }
+
+[cost.text.output]
+price = 0.61
