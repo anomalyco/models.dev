@@ -1,0 +1,22 @@
+# tools.freeform: Inference relays OpenAI GPT-5+ models over POST https://api.inference.net/v1/chat/completions;
+# live probes on 2026-12-09 across gpt-5-mini, gpt-5.4, gpt-5.6-luna, gpt-6-astra, and gpt-6.1-sol
+# (type="custom", tool_choice="required", asked for HELLO) returned HELLO for format "text" and ZZ
+# plus three digits for regex ZZ[0-9]{3} and the equivalent lark grammar (grammar enforced).
+schema = 2
+base_model = "openai/gpt-5.5"
+
+[modalities]
+input = ["text", "image/webp", "image/png", "image/gif", "image/jpeg"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, freeform = ["text", "lark", "regex"] }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 5
+cache = { read = 0.5 }
+
+[cost.text.output]
+price = 30

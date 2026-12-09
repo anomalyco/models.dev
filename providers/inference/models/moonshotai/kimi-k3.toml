@@ -1,0 +1,17 @@
+schema = 2
+base_model = "moonshotai/kimi-k3"
+
+[modalities]
+input = ["text", "image/webp", "image/png", "image/gif", "image/jpeg"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 1.07
+cache = { read = 0.107 }
+
+[cost.text.output]
+price = 15
