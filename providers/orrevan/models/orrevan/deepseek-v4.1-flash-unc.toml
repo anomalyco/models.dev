@@ -15,6 +15,9 @@
 # deepseek/deepseek-v4.1-flash entry.
 # The API publishes no separate output cap, so limit.output is omitted and inherits the base model's value.
 # Reasoning: reasoning_effort accepts "none" (off), "low" and "high" for this model; "auto" sends nothing.
+# top_k: the documented chat-completions parameters on https://orrevan.com/docs (accessed 2026-12-09)
+#   are "temperature, top_p, max_tokens, stop, seed" (plus tools, reasoning_effort, response_format);
+#   top_k is not among them, so the lab's top_k = true is overridden with top_k = false.
 # Cache: the host catalog publishes a cached-input price (0.06 USD per 1M tokens), and neither the
 # docs nor the catalog describe cache_control-style markers, so caching is recorded as implicit (AGENTS.md).
 schema = 2
@@ -29,6 +32,7 @@ output = ["text"]
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high"] }
 cache = { implicit = true }
+top_k = false
 
 [limit]
 context = 1_048_576
