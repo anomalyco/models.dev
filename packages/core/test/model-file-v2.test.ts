@@ -32,6 +32,25 @@ test("patchModelV2 keeps v2 reasoning data when sync inherits reasoning from the
   });
 });
 
+test("patchModelV2 keeps reasoning display when sync rewrites the reasoning controls", () => {
+  const display = { values: ["summarized", "omitted"], default: "omitted" };
+  const doc = {
+    schema: 2,
+    base_model: "anthropic/claude-opus-5-5",
+    capabilities: { reasoning: { supported: true, effort: ["low", "high"], display } },
+  };
+  const before = { base_model: "anthropic/claude-opus-5-5", reasoning: true, reasoning_options: [{ type: "effort", values: ["low", "high"] }] };
+  const after = { base_model: "anthropic/claude-opus-5-5", reasoning: true, reasoning_options: [{ type: "effort", values: ["low", "medium", "high"] }] };
+
+  expect(patchModelV2(doc, before, after).capabilities.reasoning).toEqual({
+    supported: true,
+    effort: ["low", "medium", "high"],
+    display,
+  });
+  const off = { base_model: "anthropic/claude-opus-5-5", reasoning: false };
+  expect(patchModelV2(doc, before, off).capabilities.reasoning).toEqual({ supported: false });
+});
+
 test("a model's own API round-trips through v2 as an [api.<protocol>] table", () => {
   const v1 = {
     base_model: "openai/gpt-oss-120b",

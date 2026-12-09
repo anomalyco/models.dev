@@ -295,6 +295,7 @@ Any provider model whose resolved `capabilities.reasoning.supported` is `true` *
 | `effort = [...]` | Graded levels (`none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`), sorted low to high |
 | `budget = {}` / `budget = { min = 1_024 }` | A real reasoning-token budget field |
 | `default = { type = "effort", value = "high" }` | Optional default (`toggle` / `effort` / `budget`) |
+| `display = { values = ["summarized", "omitted"], default = "omitted" }` | v2 only. Whether the response carries the reasoning text: `values` a request may set, `default` what comes back when it sets none (`omitted` = reasoning blocks with empty text). Anthropic's `thinking.display`; set it only where the host documents it |
 | none of the above | Always-on, no caller control |
 
 ### 1. Classify the host (not the npm package)
