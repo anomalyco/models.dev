@@ -258,7 +258,7 @@ bun run v1:check  # lists any change to the published v1 API output
 
 ### Working on Windows
 
-Some model IDs contain `:` (for example Bedrock's `-v1:0` suffixes, which are part of the real model IDs), and NTFS forbids `:` in filenames, so a full checkout fails on Windows with `invalid path ...` errors. The repo also contains symlinked model files, which check out as plain text files unless Developer Mode is enabled (Settings → Privacy & security → For developers) with `git config core.symlinks true` set before cloning.
+Some model IDs contain `:` (for example Bedrock's `-v1:0` suffixes, which are part of the real model IDs), and NTFS forbids `:` in filenames, so a full checkout fails on Windows with `invalid path ...` errors. The repo also contains symlinked model files, which check out as plain text files unless Developer Mode is enabled (Settings → Privacy & security → For developers) with `git config --global core.symlinks true` set before cloning (a repo-local config can't be set before the clone exists).
 
 The easiest option is to clone and work inside WSL2. If you want a native partial checkout containing only the directories you are editing:
 
@@ -275,6 +275,7 @@ Notes:
 - Check out by pathspec as above. A bare `git checkout dev` still tries to materialize files outside the cone and fails on the colon paths.
 - Include the `models/<lab-id>` and `packages` directories your entries reference (`base_model` targets are resolved across the whole tree).
 - `bun validate` in a partial checkout only sees the files present, so treat CI's full validation (or a WSL run) as authoritative before opening a PR.
+- This native recipe only covers directories whose files NTFS can hold: providers with `:` in model filenames (for example `providers/amazon-bedrock`, `providers/nano-gpt`, `providers/openrouter`, `providers/kilo`) still cannot materialize those files natively, so work on those providers in WSL2.
 
 ### API Reference
 
