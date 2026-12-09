@@ -7,7 +7,6 @@ v2_only = true
 type = "image"
 name = "Stable Image Ultra"
 description = "Stability AI's highest-quality text-to-image service, powered by Stable Diffusion 3.5 Large"
-family = "stable-diffusion"
 open_weights = false
 release_date = "2024-06-05"
 last_updated = "2024-11-07"
