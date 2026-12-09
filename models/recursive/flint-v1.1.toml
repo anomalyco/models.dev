@@ -1,0 +1,25 @@
+# Recursive Flint 1.1. Successor to models/recursive/flint.toml, aimed at better harness support and tool calling
+#   (Recursive's launch note to OpenCode, 2026-12-01). Final Hugging Face name: RecursiveSI/flint-v1.1; weights were private as flint-v1.1-preview at launch.
+# Limits and capabilities from Recursive (2026-12-08): 262,144-token context and output, tool calling, reasoning with no effort controls.
+# Sampling follows models/recursive/flint.toml (same architecture).
+schema = 2
+name = "Flint 1.1"
+description = "Recursive's mixture-of-experts model for coding agents, with improved harness support and tool calling"
+family = "flint"
+open_weights = false
+release_date = "2026-12-02"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 262_144
+output = 262_144
