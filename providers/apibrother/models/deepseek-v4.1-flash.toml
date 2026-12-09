@@ -4,28 +4,23 @@
 # returns 400, so this file is named for the id that works. The weights are the
 # lab's, so the lab entry is the base and only our differences are written here.
 #
-# Reasoning controls, wire fields:
-#   OpenAI-compatible: `reasoning_effort` takes none|low|minimal (thinking off),
-#     medium (the model's own default), and high|xhigh|max (thinking on, budget
-#     capped at 8192 tokens).
-#   Anthropic Messages: `thinking.type` is disabled|enabled|adaptive, and
-#     `thinking.budget_tokens` sets the budget.
-# The `toggle` below is that on/off half. Effort levels follow the lab baseline
-# for this model.
+# Reasoning, on the OpenAI-compatible route only: `reasoning_effort` takes
+# `none` (or `low`/`minimal`), which turns thinking off; `medium`, which leaves
+# the budget to the model's own default; and `high` (or `xhigh`/`max`), which
+# enables thinking with a budget capped at 8192 tokens. Off is an effort value
+# here, not a separate field, so there is no `toggle`.
 #
-# Sources, all public: https://ai.apibrother.com/v1/models (context, output,
-# prices) and https://apibrother.com/docs. The 1M context is used end to end;
-# output stays at the lab's 384k. Images work. Caching is implicit and cached
-# input is 0.007.
+# Sources, all public: https://ai.apibrother.com/v1/models (context, output) and
+# https://apibrother.com/docs (ids, limits, prices). The 1M context is used end
+# to end; images work; caching is implicit and cached input is 0.007.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 
 [limit]
 context = 1_048_576
-output = 384_000
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, effort = ["none", "medium", "high"] }
 # The gateway does not forward top_k, so it cannot honour one.
 top_k = false
 # The final SSE chunk always carries usage{prompt_tokens,completion_tokens,total_tokens}.
