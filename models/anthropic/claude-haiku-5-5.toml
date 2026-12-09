@@ -1,6 +1,7 @@
 # Specifications: https://platform.claude.com/docs/en/models/haiku-5-5/overview
 # Thinking and sampling: https://platform.claude.com/docs/en/models/haiku-5-5/migration-guide
 # Evaluations: https://www.anthropic.com/claude-haiku-5-5
+# Citations: Anthropic's citations documentation states "All active models support citations" (https://docs.anthropic.com/en/docs/build-with-claude/citations, accessed 2026-12-09).
 schema = 2
 name = "Claude Haiku 5.5"
 description = "Fast Claude model for responsive assistance, classification, and lightweight agents"

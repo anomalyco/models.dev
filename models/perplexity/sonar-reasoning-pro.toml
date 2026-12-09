@@ -2,6 +2,7 @@
 #   (https://web.archive.org/web/20260804172333/https://docs.perplexity.ai/api-reference/sonar-post).
 # Input formats: PNG (image/png), JPEG (image/jpeg), WEBP (image/webp) and GIF (image/gif), per
 #   https://docs.perplexity.ai/docs/agent-api/image-attachments (formerly the Sonar image attachments guide).
+# Citations: Sonar always returns top-level citations/search_results (https://docs.perplexity.ai/docs/sonar/prompt-guide; response schema https://docs.perplexity.ai/api-reference/sonar-post, accessed 2026-12-09).
 schema = 2
 name = "Sonar Reasoning Pro"
 description = "Web-grounded Sonar for multi-step research questions that need cited reasoning"

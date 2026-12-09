@@ -4,6 +4,7 @@
 # https://www.anthropic.com/claude-fable-and-mythos-5-1
 # Claude Mythos 5.1 is the same model as Claude Fable 5.1 with restricted access;
 # same 1M context, 128K output, Jun 2026 cutoff, released 2026-09-01.
+# Citations: Anthropic's citations documentation states "All active models support citations" (https://docs.anthropic.com/en/docs/build-with-claude/citations, accessed 2026-12-09).
 schema = 2
 name = "Claude Mythos 5.1"
 description = "Restricted Claude model for advanced cybersecurity and biology research workflows"

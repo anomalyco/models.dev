@@ -1,5 +1,6 @@
 # release_date: Anthropic announced Claude Opus 4.5 (claude-opus-4-5-20251101) on 2025-11-24
 #   (https://www.anthropic.com/news/claude-opus-4-5); the 20251101 suffix is the snapshot ID, not the release.
+# Citations: Anthropic's citations documentation states "All active models support citations" (https://docs.anthropic.com/en/docs/build-with-claude/citations, accessed 2026-12-09).
 schema = 2
 name = "Claude Opus 4.5"
 description = "Flagship Claude model for deep reasoning, coding, and long-horizon agents"

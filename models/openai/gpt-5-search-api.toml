@@ -3,6 +3,7 @@
 # No model page; probed on /v1/chat/completions (snapshot gpt-5-search-api-2025-10-14):
 # 200,000-token context and 100,000 max completion tokens from API errors; tools,
 # temperature, top_p and reasoning_effort are rejected; text-only input.
+# Citations: Chat Completions search models always search before responding and include inline citations (url_citation annotations) by default (https://developers.openai.com/api/docs/guides/tools-web-search, "Output and citations", accessed 2026-12-09).
 schema = 2
 v2_only = true
 type = "chat"
