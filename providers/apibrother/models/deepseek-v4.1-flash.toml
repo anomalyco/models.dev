@@ -4,8 +4,9 @@
 # returns 400, so this file is named for the id that works. The weights are the
 # lab's, so the lab entry is the base and only our differences are written here.
 #
-# Reasoning: `reasoning_effort` accepts none, low, high and max. `none` turns
-# thinking off; low, high and max are the graded levels, matching the lab set.
+# Reasoning follows the lab's grading with `max` withheld: `reasoning_effort`
+# takes `none`, `low` and `high`. `none` turns thinking off, and low/high are the
+# graded levels.
 #
 # top_k is false because the gateway does not forward it.
 # stream_usage is true because the final SSE chunk always carries
@@ -21,7 +22,7 @@ base_model = "deepseek/deepseek-v4.1-flash-1017"
 context = 1_048_576
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "high"] }
 top_k = false
 stream_usage = true
 cache = { implicit = true }
