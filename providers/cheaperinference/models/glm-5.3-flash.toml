@@ -8,15 +8,19 @@
 # Limit: context 1_048_576 is the markets catalog's contextLength for this model
 # (a real delta vs the lab 1_000_000, same pattern as providers/cheapest-token).
 # Reasoning: copied from the lab's own entry (providers/zhipuai/models/glm-5.3-flash.toml):
-# reasoning_effort = low|high|max, default max, on the OpenAI-compatible surface.
+# reasoning_effort = low|high|max, default max, on the OpenAI-compatible surface. Responses pass
+# Z.ai through, so reasoning returns in `reasoning_content` (same compatibility as the first-party
+# entry and other Z.ai-routed gateways), not OpenAI's `reasoning` field.
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 
 [capabilities]
-tools = { supported = true }
 reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
 
 [limit]
 context = 1_048_576
