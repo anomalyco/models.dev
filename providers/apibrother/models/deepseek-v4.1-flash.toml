@@ -4,11 +4,12 @@
 # returns 400, so this file is named for the id that works. The weights are the
 # lab's, so the lab entry is the base and only our differences are written here.
 #
-# Reasoning, on the OpenAI-compatible route only: `reasoning_effort` takes
-# `none` (or `low`/`minimal`), which turns thinking off; `medium`, which leaves
-# the budget to the model's own default; and `high` (or `xhigh`/`max`), which
-# enables thinking with a budget capped at 8192 tokens. Off is an effort value
-# here, not a separate field, so there is no `toggle`.
+# Reasoning: `reasoning_effort` accepts none, low, high and max. `none` turns
+# thinking off; low, high and max are the graded levels, matching the lab set.
+#
+# top_k is false because the gateway does not forward it.
+# stream_usage is true because the final SSE chunk always carries
+# usage{prompt_tokens, completion_tokens, total_tokens}.
 #
 # Sources, all public: https://ai.apibrother.com/v1/models (context, output) and
 # https://apibrother.com/docs (ids, limits, prices). The 1M context is used end
@@ -20,10 +21,8 @@ base_model = "deepseek/deepseek-v4.1-flash-1017"
 context = 1_048_576
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "medium", "high"] }
-# The gateway does not forward top_k, so it cannot honour one.
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 top_k = false
-# The final SSE chunk always carries usage{prompt_tokens,completion_tokens,total_tokens}.
 stream_usage = true
 cache = { implicit = true }
 
