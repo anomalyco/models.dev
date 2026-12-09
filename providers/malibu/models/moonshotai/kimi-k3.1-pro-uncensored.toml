@@ -9,7 +9,7 @@ schema = 2
 name = "Kimi K3.1 Pro Uncensored"
 description = "Uncensored fine-tune of Kimi K3.1 Pro served on Malibu with text and image input, tool calling, structured output, always-on reasoning (low/high/max), and 1M context."
 family = "kimi-pro"
-open_weights = true
+open_weights = false
 release_date = "2026-12-05"
 
 [modalities]
