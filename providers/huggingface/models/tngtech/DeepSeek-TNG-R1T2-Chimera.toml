@@ -13,6 +13,7 @@ base_model = "tngtech/deepseek-tng-r1t2-chimera"
 tools = { supported = false }
 reasoning = { supported = true }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 context = 131_072
@@ -26,6 +27,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 
 [cost.text.input]
 price = 1
+cache = { read = 0.02 }
 
 [cost.text.output]
 price = 2.625

@@ -8,7 +8,12 @@
 # v2 capabilities and prices:
 # - https://ai.google.dev/gemini-api/docs/models/gemini-3.7-flash
 # Introductory pricing through 2026-12-31, the same promotion as Gemini 3.6 and 3.8 Flash; rates double from 2027-01-01.
-# Token-only multiplier (object factor, so cost.web_search is unscaled), as in gemini-3.6-flash and gemini-3.8-flash.
+# Billing: 3.7 Flash reroutes to gemini-3.8-flash (live generateContent on gemini-3.7-flash returned modelVersion
+#   "gemini-3.8-flash" on 2026-12-05) and is billed at its rates, so prices, Priority (1.8x), Flex (0.5x) and Batch (0.5x)
+#   multipliers are copied from gemini-3.8-flash (https://ai.google.dev/gemini-api/docs/pricing#gemini-3.8-flash, accessed
+#   2026-12-05). gemini-3.7-flash lists batchGenerateContent in https://generativelanguage.googleapis.com/v1beta/models
+#   (checked 2026-12-05).
+# Token-only multipliers (object factor, so cost.web_search is unscaled), as in gemini-3.6-flash and gemini-3.8-flash.
 # Mid-conversation updates: https://ai.google.dev/api/caching#Content (role is "user" or "model");
 # systemInstruction, thinking config and tools are request-level in generateContent and Interactions.
 # Grounding with Google Search: $14 per 1,000 search queries (each query the model runs is billed). Price: https://ai.google.dev/gemini-api/docs/pricing#pricing-for-tools ("Gemini 3 and newer models"); support ("Search grounding: Supported"): https://ai.google.dev/gemini-api/docs/models/gemini-3.7-flash
@@ -26,6 +31,7 @@ reasoning = { supported = true, effort = ["low", "medium", "high"] }
 structured_output = true
 cache = { implicit = true, explicit = true }
 service_tier = ["flex", "priority"]
+batch = true
 
 [api.generate-content]
 
@@ -50,5 +56,17 @@ price = 0.75
 price = 14
 
 [[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = { text = { input = { price = 1.8, cache = { read = 1.8 } }, output = 1.8 }, audio = { input = { price = 1.8, cache = { read = 1.8 } } } }
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "flex" } }
+factor = { text = { input = { price = 0.5, cache = { read = 0.5 } }, output = 0.5 }, audio = { input = { price = 0.5, cache = { read = 0.5 } } } }
+
+[[cost.multipliers]]
 when = { date = { gte = "2027-01-01" } }
 factor = { text = 2, audio = 2 }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = { price = 0.5, cache = { read = 0.5 } }, output = 0.5 }, audio = { input = { price = 0.5, cache = { read = 0.5 } } } }

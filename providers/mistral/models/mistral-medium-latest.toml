@@ -24,6 +24,9 @@
 #   the whole cached prefix (live 2026-10-23: none<->high gave 0 cached tokens; the same-effort
 #   control kept it).
 # Batch: Batching on https://docs.mistral.ai/models/mistral-medium-3-5-26-04; the Batch API bills 50% of every token price, cached input included: https://docs.mistral.ai/inference/batch-processing (FAQ) and the Batch tab on https://docs.mistral.ai/inference/pricing (accessed 2026-11-30).
+# Regional inference: the EU endpoint (api.eu.mistral.ai) bills 1.1x list price ("input tokens, output tokens, cached reads, and cache writes";
+#   https://docs.mistral.ai/inference/regional-inference, "Regional inference (+10%)" on https://docs.mistral.ai/inference/pricing,
+#   accessed 2026-12-08). Live GET /v1/models on api.eu.mistral.ai and api.us.mistral.ai (2026-12-08) lists mistral-medium-latest on EU only.
 schema = 2
 base_model = "mistral/mistral-medium-latest"
 status = "deprecated"
@@ -44,6 +47,10 @@ cache = { read = 0.15 }
 
 [cost.text.output]
 price = 7.5
+
+[[cost.multipliers]]
+when = { region = { equals = "eu" } }
+factor = { text = 1.1 }
 
 [[cost.multipliers]]
 when = { batch = { equals = true } }

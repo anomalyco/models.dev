@@ -11,10 +11,9 @@
 #   https://www.volcengine.com/docs/82379/1362907; doubao-seed-2-0-mini-260428 is listed under
 #   音频理解能力 in https://ark.volcengine.com/region:cn-beijing/docs/model-list.md (accessed 2026-11-24).
 # Sampling: the Ark Chat API takes temperature and top_p and has no top_k: https://www.volcengine.com/docs/82379/1494384
-# Limits: 256K context, 224K input, 128K output (最大回答) per the model list
-#   (https://ark.volcengine.com/region:cn-beijing/docs/model-list.md, accessed 2026-11-25). Ark's 128K output is
-#   131_072: max_tokens=131072 is accepted and 132000 rejected on doubao-seed-2-0-lite/mini-260428 (probed 2026-08-27,
-#   see providers/volcengine). Context and input stay in thousands; no live check bounds them.
+# Limits: exact token counts from the public Ark Docs MCP ark_get_model (https://ark.volcengine.com/region:cn-beijing/docs/tutorials-mcp.md, server https://mcp.ark-doc-resources.cn/mcp/), accessed 2026-12-08:
+#   doubao-seed-2-0-mini-260428 specifications.token_limits = context_window 262144, max_input_token_length 229376,
+#   max_output_token_length 131072 (the model list's 256K / 224K / 128K, https://ark.volcengine.com/region:cn-beijing/docs/model-list.md).
 schema = 2
 name = "Seed 2.0 Mini"
 description = "Lightweight ByteDance Seed 2.0 model for low-latency multimodal reasoning and high-volume tasks"
@@ -54,6 +53,6 @@ top_p = true
 top_k = false
 
 [limit]
-context = 256_000
-input = 224_000
+context = 262_144
+input = 229_376
 output = 131_072

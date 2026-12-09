@@ -7,7 +7,7 @@ description = "Open multimodal Llama model for strong reasoning and fast respons
 
 [capabilities]
 structured_output = true
-tools = { supported = true }
+tools = { supported = false }
 
 [limit]
 context = 1_048_576

@@ -10,6 +10,8 @@
 # (https://platform.minimax.io/docs/api-reference/text-anthropic-api: temperature [0, 2], top_p (0, 1]).
 # Weights: publicly available at
 # https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash
+# Output: max_tokens maximum is 524,288 (512K), recommended 131,072, for MiniMax-M3.1-Flash and MiniMax-M3
+#   (CreateMessageReq.max_tokens in https://platform.minimax.io/docs/api-reference/text-chat-anthropic, checked 2026-12-02).
 schema = 2
 name = "MiniMax-M3.1-Flash"
 description = "Frontier multimodal coding model with 1M context window and tunable thinking depth"
@@ -30,7 +32,7 @@ top_k = false
 
 [limit]
 context = 1_000_000
-output = 512_000
+output = 524_288
 
 [[weights]]
 label = "Hugging Face"

@@ -1,0 +1,32 @@
+# Pricing: personal Token Plan non-promotional list rates, checked 2026-12-04.
+# https://cloud.tencent.com/document/product/1823/133811 (updated 2026-12-04)
+# Input/output/cache-read: 140/400/14 points per million tokens.
+# 20 points = CNY 1; USD/MTok = points / 20 / 6.673478.
+# FX: USD 1 = CNY 6.673478, 2026-12-04, https://open.er-api.com/v6/latest/USD
+# Prepaid-credit equivalents, not extra pay-as-you-go fees; promotions excluded.
+# Promotion: 45% off (77/220/7.7 points) from 2026-12-04 00:00 to 2026-12-15 12:00 Beijing time, then back to the
+#   list rates above (https://cloud.tencent.com/document/product/1823/140042). Dated, so list rates are used.
+# Availability: General Token Plan > Available models, https://cloud.tencent.com/document/product/1823/130060 (updated 2026-12-04)
+# Specifications: https://cloud.tencent.com/document/product/1823/130051 (1M context, 1M input, 64K output;
+#   thinking, structured output, function calling, cache, multimodal understanding).
+# Implicit cache: https://cloud.tencent.com/document/product/1823/131410; no cache-write rate published.
+# Effort: reasoning_effort = low|medium|high|xhigh|max. Tencent's reasoning guide
+#   (https://cloud.tencent.com/document/product/1823/131208) doesn't list Step 5; controls follow the tencent-tokenhub
+#   and StepFun entries for this model.
+schema = 2
+base_model = "stepfun/step-5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.048928
+cache = { read = 0.104893 }
+
+[cost.text.output]
+price = 2.996938

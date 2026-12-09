@@ -42,6 +42,7 @@ import { digitalocean } from "./providers/digitalocean.js";
 import { edenai } from "./providers/edenai.js";
 import { empiriolabs } from "./providers/empiriolabs.js";
 import { engy } from "./providers/engy.js";
+import { saygm } from "./providers/saygm.js";
 import { fireworksAi } from "./providers/fireworks-ai.js";
 import { friendli } from "./providers/friendli.js";
 import { githubCopilot } from "./providers/github-copilot.js";
@@ -276,6 +277,7 @@ export const providers: {
   prime: SyncProvider<any>;
   requesty: SyncProvider<any>;
   sambanova: SyncProvider<any>;
+  saygm: SyncProvider<any>;
   morph: SyncProvider<any>;
   moonshotai: SyncProvider<any>;
   thinkingmachines: SyncProvider<any>;
@@ -342,6 +344,7 @@ export const providers: {
   prime,
   requesty,
   sambanova: sambaNova,
+  saygm,
   morph,
   moonshotai,
   thinkingmachines,
@@ -380,7 +383,7 @@ export const groups = {
     "vercel",
   ],
   cloudflare: ["cloudflare-ai-gateway", "cloudflare-workers-ai"],
-  direct: ["0g", "aiand", "alibaba", "amazon-bedrock", "ambient", "anthropic", "azure", "baseten", "cerebras", "chutes", "cortecs", "deepinfra", "deepseek", "digitalocean", "engy", "fireworks-ai", "friendli", "github-copilot", "google", "groq", "hyper", "meta", "mistral", "moonshotai", "morph", "nearai", "nebius", "nvidia", "obscurify", "ollama-cloud", "openai", "ovhcloud", "pioneer", "sambanova", "thinkingmachines", "tinfoil", "togetherai", "venice", "wandb", "xai"],
+  direct: ["0g", "aiand", "alibaba", "amazon-bedrock", "ambient", "anthropic", "azure", "baseten", "cerebras", "chutes", "cortecs", "deepinfra", "deepseek", "digitalocean", "engy", "fireworks-ai", "friendli", "github-copilot", "google", "groq", "hyper", "meta", "mistral", "moonshotai", "morph", "nearai", "nebius", "nvidia", "obscurify", "ollama-cloud", "openai", "ovhcloud", "pioneer", "sambanova", "saygm", "thinkingmachines", "tinfoil", "togetherai", "venice", "wandb", "xai"],
 } as const;
 
 type ProviderID = keyof typeof providers;
@@ -932,6 +935,8 @@ export function preserveBaseModel(model: SyncedModel, existing: ExistingModel | 
 // unless the provider sets one.
 export function preserveType(model: SyncedModel, existing: ExistingModel | undefined): SyncedModel {
   if (model.type !== undefined || existing?.type === undefined) return model;
+  // A file that gains a base_model takes the lab's type.
+  if ("base_model" in model && model.base_model !== undefined && existing.base_model === undefined) return model;
   return { ...model, type: existing.type } as SyncedModel;
 }
 

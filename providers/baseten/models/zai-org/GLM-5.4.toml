@@ -1,0 +1,48 @@
+# Effort: reasoning_effort = low|high|max (default high). Always on: Baseten also accepts none and minimal but runs
+# them at low, medium at high and xhigh at max, so reasoning cannot be disabled.
+# https://docs.baseten.co/inference/model-apis/reasoning
+# Live check (Chat Completions, 2026-12-02; notes/baseten-glm-5.4-2026-12-02): an unknown value returns 400 listing
+#   minimal..max; reasoning tokens over 3 runs: none 20-44, low 27-41, medium 56-61, high 62-73, xhigh 135-219, max 154-195.
+# Input: "GLM 5.4 accepts images and videos, as image_url or video_url parts, by URL or base64"
+#   (https://docs.baseten.co/inference/model-apis/vision); /v1/models lists only text and image. Live 2026-12-02: PNG,
+#   JPEG, GIF, BMP and WebP images were read, and an MP4 video_url was described correctly. Video formats are the lab's.
+#   HEIC/HEIF are left out: Baseten's decoder rejects them (400 image_decode_failed, live on GLM-5.3 and Kimi K3.1 Pro).
+# Prices and limits: GET https://inference.baseten.co/v1/models (prompt 0.0000014, input_cache_read 0.00000014,
+#   completion 0.0000044 per token; context_length 1,048,576, max_completion_tokens 262,144; accessed 2026-12-02).
+# Flags and APIs follow zai-org/GLM-5.3, this host's previous model in the family: system_updates (live probe there),
+#   automatic prompt caching, reasoning_content, and the Messages API.
+# Mid-conversation on Responses (live probe, POST /v1/responses, 2026-12-08): a system or developer input message after turn 1
+#   is kept in place (cached prefix survives, French instruction followed) [cached/input tokens, control 15680/15712 -> system 15680/15722, developer 15680/15722]
+schema = 2
+base_model = "zhipuai/glm-5.4"
+name = "GLM 5.4"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/gif", "image/webp", "image/bmp", "video/mp4", "video/x-matroska", "video/quicktime"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+system_updates = true
+
+[limit]
+context = 1_048_576
+output = 262_144
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 1.4
+cache = { read = 0.18 }
+
+[cost.text.output]
+price = 4.4

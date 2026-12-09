@@ -18,8 +18,8 @@ cache = { implicit = true }
 output = 16_000
 
 [cost.text.input]
-price = 0.8939
-cache = { read = 0.1788 }
+price = 0.93
+cache = { read = 0.18 }
 
 [cost.text.output]
-price = 3.7131
+price = 3.9

@@ -207,7 +207,7 @@ Hugging Face is implemented in `packages/core/src/sync/providers/huggingface.ts`
 
 - Source endpoint: `https://router.huggingface.co/v1/models` (`HF_TOKEN` optional). The router lists one entry per inference provider and no model-level price or context.
 - Price and context follow what the OpenRouter sync publishes, OpenRouter's model-level values: the context is the largest any live provider serves (OpenRouter's `context_length`), and the price is the cheapest live provider's (lowest input + output, then highest throughput, then provider id), the provider default routing favors. Hugging Face routes language models through OpenRouter's default routing.
-- Existing files are refreshed: price and context, and an output cap that follows the context (an output equal to the old context is worked out again from the lab's; a hand-set cap stays, at most the context). Reasoning controls, modalities, API tables and other comments are kept. The router lists no cache prices, so a cache price is hand-authored, and its header names the router provider it comes from on a `# Cache read: <provider>` line. It is kept only when that provider is the one the price now comes from and the read price isn't above the new input price. Otherwise the cache read and write prices and that line are dropped, with a notice, so one file never mixes two providers' prices. A file's own `limit.input` is kept (capped at the context). The lab's inherited `limit.input` is dropped with `base_model_omit = ["limit.input"]` while the context differs from the lab's, so it can't exceed a smaller context. The sync owns that omit entry and works it out again on every run, so it goes once the context matches the lab's; other omit entries are kept. Each file's header carries one synced `# Price and context:` line, which replaces earlier router price lines.
+- Existing files are refreshed: price and context, and an output cap that follows the context (an output equal to the old context is worked out again from the lab's; a hand-set cap stays, at most the context). Reasoning controls, modalities, API tables and other comments are kept. The cache read price comes from the same cheapest live provider as the price (`pricing.input_cache_read`), unless it's above that provider's input price. It replaces the file's cache prices (the cache write is dropped) and its `# Cache read:` header line, with no notice, and a file with no cache kinds gets `capabilities.cache = { implicit = true }` (authored cache details are kept). When that provider lists no cache read, a file's cache price is hand-authored, and its header names the router provider it comes from on a `# Cache read: <provider>` line. It is kept only when that provider is the one the price now comes from and the read price isn't above the new input price. Otherwise the cache read and write prices and that line are dropped, with a notice, so one file never mixes two providers' prices. A file's own `limit.input` is kept (capped at the context). The lab's inherited `limit.input` is dropped with `base_model_omit = ["limit.input"]` while the context differs from the lab's, so it can't exceed a smaller context. The sync owns that omit entry and works it out again on every run, so it goes once the context matches the lab's; other omit entries are kept. Each file's header carries one synced `# Price and context:` line, which replaces earlier router price lines.
 - New files are created only for models that map to a lab file and have a priced live provider. New reasoning models wait for hand-authored controls.
 - Router IDs map to lab files by name first (the OpenRouter table, then the org's `models/` directory with precision and MoE suffixes stripped). An ID no name matches maps to the lab file whose `[[weights]]` url is exactly that Hugging Face repo (case-insensitive), for checkpoints named apart from the lab model (`MiMo-V2.6-Flash-RL`, `reka-edge-2603`). When several lab files list the repo, the one every other ID extends wins (`mimo-v2.6-pro` over `mimo-v2.6-pro-ultraspeed`); otherwise nothing matches.
 - Models missing from the router are kept for manual review (`deleteMissing: false`).
@@ -272,14 +272,18 @@ OrcaRouter is implemented in `packages/core/src/sync/providers/orcarouter.ts`.
 OpenRouter is implemented in `packages/core/src/sync/providers/openrouter.ts`.
 
 - Source endpoint: `https://openrouter.ai/api/v1/models`.
-- Optional auth: `OPENROUTER_API_KEY`.
+- Optional auth: `OPENROUTER_API_KEY`. A keyed model list leaves out models the account's provider and data-policy settings hide, so with a key both model lists are also fetched without it. Rows the keyed list has are used as they are; rows only the unkeyed list has are added, each reported as found only without the key.
+- A chat model only the unkeyed list has, whose endpoints page (`/api/v1/models/<id>/endpoints`) lists none, is skipped and reported: that list also shows BYOK-only routes. Rolling aliases (`~`), `openrouter/*` routers and routes priced -1 are not checked.
 - Model IDs map directly to TOML paths under `providers/openrouter/models`.
 - API prices are per-token strings and are converted to per-1M-token numbers.
 - `structured_output` comes from `supported_parameters.includes("structured_outputs")` only.
 - Existing `status`, `interleaved`, `knowledge`, `limit.input`, and `cost.tiers` may be preserved when OpenRouter is not authoritative enough for those fields.
 - A catalog `expiration_date` sets `status = "deprecated"` (new files also get the date in their header); without one, an existing status is kept, including a hand-set `deprecated`.
 - Chat models that also output video (Gemini Omni) get `cost.video.output` per second from the video catalog (`/api/v1/videos/models`), like video-only models.
-- Canonical OpenRouter model IDs should emit `base_model` references to model metadata when a matching `models/` entry exists.
+- Canonical OpenRouter model IDs should emit `base_model` references to model metadata when a matching `models/` entry exists. `:free` and `:tee` routes link to their lab model (`z-ai/glm-5.3-flash:tee` → `zhipuai/glm-5.3-flash`) and keep their own name and price.
+- A file that gains a `base_model` drops its own `type`, `[modalities]`, `tools` and `reasoning` where the synced values match the lab's (they're copies from the standalone file).
+- `~` routers' free routes (`~recursive/flint-latest:free`) get no new file, with a notice; existing files still update. Other free routes are synced as usual.
+- A new media model with no lab file gets a missing-model issue instead of a standalone file; an existing file keeps updating.
 - Batch API prices: the catalog lists each model the Batch API serves again as `<id>:batch` (https://openrouter.ai/docs/guides/features/batch-api). The variant gets no file of its own; its prices become the base model's `capabilities.batch = true` and one `[[cost.multipliers]]` with `when = { batch = { equals = true } }`, whose factor is each batch price over the base price (`{ text = 0.5 }`, nested where ratios differ, e.g. Gemini cache writes at 1). Text and embedding models are folded in; other media models' variants are reported. See the batch notes below.
 
 ## Batch Variant Notes
@@ -287,7 +291,7 @@ OpenRouter is implemented in `packages/core/src/sync/providers/openrouter.ts`.
 OpenRouter (`<id>:batch`) and Vercel AI Gateway (`<id>-batch`) list batch prices as separate model variants. Both syncs fold them in with `packages/core/src/sync/batch.ts`:
 
 - A variant is paired with the base model of the same ID in the same response. One without a base model is skipped with a notice.
-- Every token price the sync writes (input, output, cache read and write per TTL, reasoning, and on OpenRouter image and audio) gets ratio = batch price / base price, at the fewest decimals from 4 that reproduce the batch price at the 6 decimals prices are rounded to. Prices sharing one ratio collapse into it (`{ text = 0.5 }`); the factor names sections, never a plain number, so web search keeps its price.
+- Every token price the sync writes (input, output, cache read and write per TTL, reasoning, and on OpenRouter image and audio), and on Vercel an image model's per-image price (`image.output`, with its size and quality prices), gets ratio = batch price / base price, at the fewest decimals from 4 that reproduce the batch price at the 6 decimals prices are rounded to. Prices sharing one ratio collapse into it (`{ text = 0.5 }`); the factor names sections, never a plain number, so web search keeps its price.
 - A multiplier applies after context tiers and time windows, so every tier must give the same ratio as the base price.
 - The variant's data is skipped, with a notice, when a price is listed on one side only, a free base price is priced in batch, a batch price is above the base price, a tier's ratio differs, or a non-token price (web search, per-request fee) listed on both sides differs. An existing file keeps its batch data then, and a new file doesn't inherit it from its predecessor.
 - The syncs own `capabilities.batch` and the `when = { batch = { equals = true } }` multiplier on these providers: a model whose variant disappears loses both, and other multipliers are kept. Batch data is v2-only; v1 output doesn't change.
@@ -600,6 +604,19 @@ engy is implemented in `packages/core/src/sync/providers/engy.ts`.
   - Point `base_model` at the lab entry for the exact id, adding it under `models/` if it is missing. Pointing at a sibling is not a substitute: because an authored `base_model` wins, the sync never corrects it later.
 - Per-token USD string prices become per-1M, rounded to six decimals; two would carry float error otherwise.
 - Modalities are sorted into catalogue order; wire order is arbitrary.
+
+## SayGM Notes
+
+SayGM is implemented in `packages/core/src/sync/providers/saygm.ts`.
+
+- Run it with `bun models:sync saygm`.
+- Source endpoint: `https://api.saygm.com/v1/models`; no auth required.
+- SayGM routes each request to one of several operators, so a call settles anywhere between `price_range.floor` and `price_range.route_ceiling`. The sync publishes `route_ceiling` (`basis: "highest_eligible_offer"`), the most a request can cost; the headline `pricing` is the cheapest offer and is not read. Nano-dollars per MTok are divided by 1e9.
+- The endpoint owns only the prices the file already authors: text input and output, cache read and write (one write price is the 5-minute rate; `"5m"`/`"1h"` when the file has both), the context override at SayGM's `long_context_threshold_tokens`, and audio and image prices. A dimension the list omits keeps its authored value, and a price the file does not author is never added. A context override at another threshold is left as authored and reported.
+- Everything else is hand-authored from the lab entry and live probes: reasoning controls, cache kinds, limits, modalities, API tables and header comments.
+- `skipCreates` and `trackMissingModels` are set: a created file would guess the reasoning controls. Unseen available ids open deduped `[missing-model]` issues; rows with `available: false` are ignored.
+- `deleteMissing` is `false`: the list is unauthenticated and `{"data":[]}` passes the schema. A model that leaves the list or is listed as unavailable is retained and reported.
+- A `price_range` in another currency fails the run.
 
 ## Standalone Generators
 

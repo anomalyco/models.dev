@@ -13,6 +13,7 @@ opencodeai = "@opencode/ai/providers/openai-compatible"
 #   doubao-seed 2.x / evolving / character -> none|low|medium|high (none = minimal = off; xhigh/max -> high)
 #   glm-5-2                                -> none|high|max (low/medium -> high; xhigh -> max)
 #   glm-5-3-flash                          -> low|high|max (always thinks)
+#   glm-5-4                                -> low|high|max (always thinks)
 #   deepseek-v4-*-ga                       -> none|low|high|max (medium -> low; xhigh -> high)
 # Plaintext reasoning is in
 # `choices[].message.reasoning_content`, encrypted block is in

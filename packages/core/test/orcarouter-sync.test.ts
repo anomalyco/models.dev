@@ -234,3 +234,16 @@ test("a preview ID is never created; an existing preview file still syncs", () =
     cost: { input: 2, output: 12 },
   });
 });
+
+test("an existing file's modalities override is kept", () => {
+  const existing = { base_model: "zhipuai/glm-5.4", modalities: { input: ["text", "image", "video"], output: ["text"] } };
+  const modalities = { input: ["text", "image/jpeg", "image/png", "video/mp4"], output: ["text"] };
+  const translated = orcarouter.translateModel(model({
+    id: "z-ai/glm-5.4",
+    context_length: 1_048_576,
+    pricing: { prompt: "0.0000014", completion: "0.0000044" },
+  }), { existing: () => existing, authored: () => existing, v2: () => ({ schema: 2, modalities }) } as never);
+  if (translated === undefined || !("model" in translated)) throw new Error("expected a synced model");
+  expect(translated.v2Set?.modalities).toEqual(modalities);
+  expect((translated.model as { modalities?: unknown }).modalities).toEqual(existing.modalities);
+});

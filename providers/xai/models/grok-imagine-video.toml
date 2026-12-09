@@ -5,6 +5,7 @@
 # Input image (image-to-video) fee: as published by OpenRouter for this model (xAI's pricing page does not list it).
 # GET https://api.x.ai/v1/video-generation-models (queried 2026-11-12) returns no pricing fields, so the passthrough sourcing above stands.
 # Input video (video editing/extension) fee: $0.01 / sec, https://docs.x.ai/developers/pricing (Image & Video API, accessed 2026-11-29).
+# Batch: "Batch API: Supported" on https://docs.x.ai/developers/models/grok-imagine-video; image and video generation run in the Batch API at standard rates, with no discount (https://docs.x.ai/developers/pricing#batch-api-pricing, accessed 2026-12-07), so no batch multiplier.
 schema = 2
 type = "video"
 name = "Grok Imagine Video"
@@ -23,6 +24,7 @@ reasoning = { supported = false }
 temperature = false
 top_p = false
 top_k = false
+batch = true
 
 [limit]
 context = 1_024

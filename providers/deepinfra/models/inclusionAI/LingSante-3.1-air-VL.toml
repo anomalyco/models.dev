@@ -23,8 +23,8 @@ prompt_cache_key = true
 context = 131_072
 
 [cost.text.input]
-price = 0.06
-cache = { read = 0.012 }
+price = 0.12
+cache = { read = 0.024 }
 
 [cost.text.output]
-price = 0.18
+price = 0.36

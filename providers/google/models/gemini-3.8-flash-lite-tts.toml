@@ -17,7 +17,7 @@ service_tier = ["flex", "priority"]
 batch = true
 
 [api.speech]
-sdk = { opencodeai = "@opencode/ai/protocols/google-speech" }
+sdk = { opencodeai = "@opencode/ai/providers/google/speech" }
 
 [cost.text.input]
 price = 0.5

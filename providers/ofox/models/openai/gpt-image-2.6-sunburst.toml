@@ -1,0 +1,29 @@
+# Sources (accessed 2026-12-07):
+# - Ofox model page: https://ofox.ai/models/openai/gpt-image-2.6-sunburst
+# - Ofox catalog API: https://api.ofox.ai/v2/models/catalog?include=provider_price&limit=500 (mode image_generation; pricing input 5, input_cache_read 1.25, image 8,
+#   input_cached_image 2, output_image 30 per MTok; the catalog's plain "output" 30 repeats output_image, as on OpenAI's own price list,
+#   which has no text output price for this model; prompt_caching true; endpoints /v1/images/generations and /v1/images/edits;
+#   provider_price matches, is_override false).
+# - Ofox Images API: https://ofox.ai/docs/api/openai/images
+# - OpenAI pricing for comparison (same rates): https://developers.openai.com/api/docs/pricing
+# Cache: implicit, from the catalog's prompt_caching flag and cached-input prices.
+schema = 2
+v2_only = true
+base_model = "openai/gpt-image-2.6-sunburst"
+
+[capabilities]
+cache = { implicit = true }
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+
+[cost.text.input]
+price = 5
+cache = { read = 1.25 }
+
+[cost.image.input]
+price = 8
+cache = { read = 2 }
+
+[cost.image.output]
+price = 30

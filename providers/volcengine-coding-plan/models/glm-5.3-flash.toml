@@ -2,8 +2,15 @@
 # (accessed 2026-09-11): the model list includes both glm-5.3 (glm-latest)
 # and glm-5.3-flash. Subscription tier: no per-token price.
 # Effort levels mirror providers/zai-coding-plan/glm-5.3-flash.toml.
+# Input: the Coding Plan overview's 支持模型 table lists this model with 文本、图片、视频 (text, images, video)
+# (https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-plan-overview.md, accessed 2026-12-07).
+# Types are the lab file's, minus application/pdf, which the plan overview doesn't list.
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "video/mp4", "video/x-matroska", "video/quicktime"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
