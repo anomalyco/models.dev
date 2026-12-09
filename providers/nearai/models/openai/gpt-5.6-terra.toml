@@ -1,0 +1,39 @@
+# Price: NEAR AI's catalog, GET https://cloud-api.near.ai/v1/models (accessed 2026-12-05):
+# $2.00 input, $12.00 output, $0.20 cache read per 1M tokens (input_cache_read 0.0000002/token).
+# Relayed to OpenAI; reasoning_effort passes through (https://docs.near.ai/cloud/reasoning-models).
+# Levels as OpenAI's own entry, providers/openai/models/gpt-5.6-terra.toml, and NEAR AI's previous
+# GPT-5.6 routes (gpt-5.6-sol, gpt-5.6-luna), which is how every NEAR AI GPT-5 route is authored
+# since anomalyco/models.dev#2313.
+# Long-context tier: the catalog's textPricing (longContextThreshold 272000) lists $4.00 input,
+# $0.40 cache read and $18.00 output above 272K tokens, matching OpenAI's own tier. Hand-authored as
+# context overrides like NEAR AI's gpt-5.4 and gpt-5.5; the sync rewrites only the flat base prices.
+# The gpt-5.6-sol, gpt-5.6-luna and grok-4.7 rows carry the same textPricing tiers (2026-12-05); their
+# "single rate per model" comments predate it.
+# Text and image only: the catalog lists input_modalities ["text", "image"], the lab entry adds
+# pdf, and a type: "file" content part fails schema deserialisation on every route.
+schema = 2
+base_model = "openai/gpt-5.6-terra"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[cost.text.input]
+price = 2
+cache = { read = 0.2 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 4
+cache = { read = 0.4 }
+
+[cost.text.output]
+price = 12
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 18

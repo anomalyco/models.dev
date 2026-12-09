@@ -19,10 +19,8 @@
 # - Image formats are not documented; the lab's image types are used (Alibaba Model Studio list).
 # APIs on this host: OpenAI Chat Completions (/v1/chat/completions), /v1/models; decision models use /v1/systemone.
 # Mid-conversation behavior is undocumented and could not be probed (no key), so those flags stay unset.
-# Deprecated: AMD Token Factory is being replaced by AMD Token Lab (providers/amd-tokenlab).
 schema = 2
 base_model = "alibaba/qwen3.8-flash-next"
-status = "deprecated"
 
 [modalities]
 input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]

@@ -4,6 +4,7 @@
 # Not probed live (the available key is international-only), so system_updates and effort_updates are left unset where the docs are silent.
 # max_tokens_field: Model Studio's Chat API lists this model outside max_completion_tokens support (https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions, accessed 2026-10-24)
 # Batch: Bailian batch inference (Beijing) serves it and bills input and output at 50%: https://help.aliyun.com/zh/model-studio/batch-inference and the Batch File prices on https://www.qianwenai.com/models/qwen-long (accessed 2026-11-30).
+# Deprecated: Model Studio retires this model on 2027-03-01 (UTC+8) and new purchases close 2026-12-30 (notice https://www.alibabacloud.com/notice/detail?id=2345, listed on https://www.alibabacloud.com/help/en/model-studio/model-depreciation; accessed 2026-12-03).
 schema = 2
 name = "Qwen Long"
 description = "Qwen instruction model for multilingual chat, reasoning, and tool use"
@@ -11,6 +12,7 @@ family = "qwen-plus"
 open_weights = false
 knowledge = "2024-04"
 release_date = "2025-01-25"
+status = "deprecated"
 
 [modalities]
 input = ["text"]

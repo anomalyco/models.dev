@@ -6,8 +6,12 @@
 # that Cloudflare AI Gateway (no-markup passthrough of the xAI catalog where it carries the model), OpenRouter and Vercel publish for this model.
 # Input image (image-to-video) fee: as published by OpenRouter for this model (xAI's pricing page does not list it).
 # GET https://api.x.ai/v1/video-generation-models (queried 2026-11-12) returns no pricing fields, so the passthrough sourcing above stands.
+# Batch: "Batch API: Supported" on https://docs.x.ai/developers/models/grok-imagine-video-1.5-lite; image and video generation run in the Batch API at standard rates, with no discount (https://docs.x.ai/developers/pricing#batch-api-pricing, accessed 2026-12-07), so no batch multiplier.
 schema = 2
 base_model = "xai/grok-imagine-video-1.5-lite"
+
+[capabilities]
+batch = true
 
 [api.videos]
 sdk = { opencodeai = "@opencode/ai/providers/xai/videos" }

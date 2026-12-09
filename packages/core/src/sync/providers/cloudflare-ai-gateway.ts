@@ -328,7 +328,7 @@ export const cloudflareAiGateway = {
     if (!isText) {
       const catalog = source.catalog as MediaCatalogModel;
       const type = MEDIA_TASKS[catalog.task]!;
-      const { doc, unpriced } = buildCloudflareAiGatewayMediaModel(catalog, source.schemaInput, curated);
+      const { doc, unpriced } = buildCloudflareAiGatewayMediaModel(catalog, source.schemaInput, curated, context.authored(id)?.status);
       if (unpriced !== undefined) console.warn(`warning: ${id}: no [cost], catalog pricing can't be expressed: ${unpriced.join(", ")}`);
       return {
         id,
@@ -388,6 +388,8 @@ export function buildCloudflareAiGatewayModel(
   }
 
   const model: SyncedBaseModel = { base_model: baseModel };
+  // The catalog has no lifecycle field, so a hand-set status (e.g. deprecated) is kept.
+  if (existing?.status !== undefined) model.status = existing.status;
   if (curated.structured_output !== undefined) {
     model.structured_output = curated.structured_output;
   }
@@ -529,6 +531,7 @@ export function buildCloudflareAiGatewayMediaModel(
   catalog: MediaCatalogModel,
   schemaInput: unknown,
   curated: CuratedModel = {},
+  status?: string,
 ): { doc: Record<string, unknown>; unpriced?: string[] } {
   const id = catalog.model_id;
   const type = MEDIA_TASKS[catalog.task]!;
@@ -542,6 +545,8 @@ export function buildCloudflareAiGatewayMediaModel(
   }
 
   const doc: Record<string, unknown> = { schema: 2, v2_only: true, base_model: base };
+  // The catalog has no lifecycle field, so a hand-set status (e.g. deprecated) is kept.
+  if (status !== undefined) doc.status = status;
   // Cloudflare's name for an alias, unless it's just the lab's name with a vendor prefix
   // ("MiniMax Hailuo 2.3" for "Hailuo 2.3").
   if (

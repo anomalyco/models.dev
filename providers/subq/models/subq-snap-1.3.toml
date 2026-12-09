@@ -1,0 +1,23 @@
+# Sources (accessed 2026-12-07): https://docs.subq.ai/endpoints/decisions-api/ (POST https://api.subq.ai/v1/systemone,
+# System One request body: model, state, images, questions). Images go in a top-level `images` list next to `state`
+# ({mediaType, base64} each), so media_input is "root".
+# Pricing: https://docs.subq.ai/using-the-api/release-notes/ and https://subq.ai/subq-snap-1-3: $0.04 per 1M text input
+# tokens, $0.08 per 1M image input tokens (twice the text rate), output free.
+# Available to all SubQ API users at launch (https://subq.ai/subq-snap-1-3).
+# SubQ has no decisions package of its own, so the systemone table uses the typesafe-ai decisions provider.
+schema = 2
+v2_only = true
+base_model = "subquadratic/subq-snap-1.3"
+
+[api.systemone]
+sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/typesafe-ai/decisions" }
+compatibility = { media_input = "root" }
+
+[cost.text.input]
+price = 0.04
+
+[cost.image.input]
+price = 0.08
+
+[cost.text.output]
+price = 0

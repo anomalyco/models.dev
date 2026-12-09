@@ -9,6 +9,18 @@
 # Mid-conversation (live 2026-10-21): adding a tool dropped the cache to 0. system_updates unset:
 # a late system message was followed, but the cache was kept in 1 of 3 trials (requests with
 # prompt_cache_key returned 503, so routing wasn't pinned).
+# APIs: Together serves this model on Chat Completions, Responses (POST /v1/responses) and Anthropic Messages (POST /v1/messages):
+#   https://docs.together.ai/docs/inference/responses-api, https://docs.together.ai/docs/inference/messages-api ("Supported models",
+#   serverless), https://docs.together.ai/docs/changelog (2026-11-03, 2026-11-05, 2026-12-04). Live 2026-12-08: both answered, with a
+#   reasoning item / thinking block, and both returned a function call for a forced tool prompt.
+# Reasoning on Responses (live 2026-12-08, "Is 391 prime?", one call per level): reasoning.effort none 0, minimal 0, low 500, medium 370,
+#   high 310, xhigh 352, max 360 reasoning tokens. The published controls stay the Chat set (toggle + high|max): Together documents that on
+#   GLM-5.2 "minimal turns reasoning off, low and medium request maximum effort, and high requests high effort"
+#   (https://docs.together.ai/docs/inference/responses-api, "Control reasoning"), so low and medium are not lower levels, and off on
+#   Responses (effort none|minimal) is the same on/off control as Chat's reasoning.enabled.
+# Structured output: Responses text.format json_schema was enforced (live 2026-12-08). Messages is left out although Together lists this
+#   model for it: output_config.format returns 400 "output_config.format is not supported: the gateway cannot constrain a Messages answer
+#   to a format" (3 of 3 calls, live 2026-12-08), and structured_output is per model, so it must hold on every API listed.
 schema = 2
 base_model = "zhipuai/glm-5.2"
 
@@ -25,6 +37,10 @@ output = 164_000
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+base_url = "https://api.together.xyz/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
 price = 1.4
