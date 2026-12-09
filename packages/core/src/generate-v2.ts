@@ -182,6 +182,10 @@ function withV2Fields(
   if (authored.cost !== undefined) result.cost = authored.cost;
   if (authored.experimental !== undefined) result.experimental = authored.experimental;
   if (authored.metadata !== undefined) result.metadata = authored.metadata;
+  const deprecationDate =
+    authored.deprecation_date ??
+    (omit.includes("deprecation_date") ? undefined : lab?.deprecation_date);
+  if (deprecationDate !== undefined) result.deprecation_date = deprecationDate;
   return { model: result, tools: capabilities.tools, recommended: authored.recommended_api };
 }
 

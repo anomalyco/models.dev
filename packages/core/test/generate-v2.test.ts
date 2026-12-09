@@ -141,6 +141,10 @@ describe("v2 catalog generation", () => {
     expect(Object.keys(providersV2).length).toBeGreaterThan(0);
     expect(providersV2["azure-cognitive-services"]).toBeUndefined();
     expect(providersV2["google-vertex-anthropic"]).toBeUndefined();
+    // deprecation_date authored on the provider file is published on the resolved v2 model.
+    expect(providersV2.mistral?.models["codestral-2508"]?.deprecation_date).toBe("2026-12-31");
+    expect(providersV2.mistral?.models["mistral-medium-2604"]?.deprecation_date).toBe("2027-04-30");
+    expect(providersV2.mistral?.models["mistral-large-4"]?.deprecation_date).toBeUndefined();
     expect(providersV2.opencode?.models["jev-1.13"]?.api).toEqual({
       systemone: {
         base_url: "https://opencode.ai/inference/systemone/v1",
