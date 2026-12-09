@@ -1,7 +1,9 @@
-# Prices: SayGM route_ceiling, the highest eligible offer and so the most a request can
-# settle at (https://api.saygm.com/v1/models, nano-dollars / 1e9, read 2026-12-09).
-# Confidential (TEE) id of glm-5.3-flash. The list gives this id reasoning_efforts low|high|max
-# (medium and minimal alias to low, xhigh to max), the same as glm-5.3-flash.
+# Prices: SayGM route_ceiling (https://api.saygm.com/v1/models, nano-dollars / 1e9,
+# read 2026-12-09). The TEE id has a single confidential route (floor =
+# route_ceiling), priced identically to the non-TEE route ceiling.
+# Confidential (TEE) id: same model served inside a TEE via the first-party Z.ai
+# route (catalog confidential: true); controls follow the non-TEE SayGM entry.
+# GLM-5.3-Flash reasons by default; effort low|high|max with default max.
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 name = "GLM-5.3-Flash TEE"
