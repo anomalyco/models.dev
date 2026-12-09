@@ -1,8 +1,9 @@
 # Messages API: Poe's Anthropic-compatible endpoint proxies Anthropic's Messages API
 # (POST https://api.poe.com/v1/messages; inherited base https://api.poe.com/v1 + /messages):
 # https://creator.poe.com/docs/external-applications/anthropic-compatible-api (accessed 2026-12-09)
-# Messages reasoning: native Anthropic thinking on [api.messages] ({"type": "enabled"|"disabled",
-# "budget_tokens": <n>}); the extra_body fields below are chat-completions only.
+# Messages reasoning: {"thinking": {"type": "enabled", "budget_tokens": <n>}} or
+# {"thinking": {"type": "disabled"}} on [api.messages] (native Anthropic syntax;
+# the extra_body fields below are chat-completions only).
 # Effort: extra_body.output_effort = high|medium|low (default high)
 # Budget: extra_body.thinking_budget = number (default 0)
 # Reasoning fields: https://api.poe.com/v1/models parameters (2026-10-21).
