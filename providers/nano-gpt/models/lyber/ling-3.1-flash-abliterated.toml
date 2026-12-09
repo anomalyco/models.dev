@@ -1,8 +1,10 @@
+# Release date: https://www.lyber.ai/blog/introducing-ling-3-1-flash/
+# Published December 1, 2026; the December 2 update added evaluation results.
 schema = 2
 name = "Ling 3.1 Flash Uncensored (Lyber)"
 description = "Lyber.ai's uncensored version of inclusionAI's Ling 3.1 Flash, served at NVFP4. Thinking is on by default and can be turned off. Supports tool calling (auto or none) and JSON schema output. No image input. Its behavior and response quality may differ from Ling 3.1 Flash."
 open_weights = false
-release_date = "2026-12-02"
+release_date = "2026-12-01"
 
 [modalities]
 input = ["text"]

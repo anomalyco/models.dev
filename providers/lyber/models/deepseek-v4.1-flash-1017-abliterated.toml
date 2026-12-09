@@ -2,7 +2,10 @@
 # https://www.lyber.ai/pricing/#models
 # Reasoning API: https://www.lyber.ai/docs/capabilities/thinking/
 # Effort: reasoning_effort = none|low|high|xhigh|max
-# Reasoning budget: thinking_token_budget (up to 262144, also bounded by max_tokens).
+# Budget field: thinking_token_budget; field-specific maximum is 262144.
+# https://www.lyber.ai/docs/capabilities/thinking/#thinking-budget explicitly
+# states that this reasoning cap cannot exceed 262144 or the request max_tokens.
+# It is a Lyber API control; the bound is not inferred from the lab output limit.
 schema = 2
 base_model = "lyber/deepseek-v4.1-flash-1017-abliterated"
 

@@ -19,7 +19,7 @@ tools = { supported = true }
 reasoning = { supported = true }
 temperature = true
 top_p = true
-top_k = false
+top_k = true
 
 [limit]
 context = 1_048_576

@@ -1,4 +1,4 @@
-# Image input is documented without a complete MIME-type list.
+# Vision MIME types follow the unchanged base-model front-end: models/alibaba/qwen4-35b-a3b.toml.
 # Sources (2026-12-10): https://www.lyber.ai/docs/models/
 # https://www.lyber.ai/pricing/#models
 # This is a distinct uncensored derivative; the unmodified base model is not interchangeable.
@@ -11,7 +11,7 @@ open_weights = false
 release_date = "2026-12-04"
 
 [modalities]
-input = ["text", "image", "video"]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic", "video/mp4", "video/x-msvideo", "video/x-matroska", "video/quicktime", "video/x-flv", "video/x-ms-wmv"]
 output = ["text"]
 
 [capabilities]
@@ -19,7 +19,7 @@ tools = { supported = true }
 reasoning = { supported = true }
 temperature = true
 top_p = true
-top_k = false
+top_k = true
 
 [limit]
 context = 1_048_576
