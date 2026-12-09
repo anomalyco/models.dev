@@ -1,7 +1,9 @@
 # Prices: SayGM route_ceiling, the highest eligible offer and so the most a request can
 # settle at (https://api.saygm.com/v1/models, nano-dollars / 1e9, read 2026-12-09).
-# Reasoning effort low|medium|high|xhigh (default high) and temperature=true copied from
-# the first-party entry (providers/google/models/gemini-4-hydrogen.toml) for this surface.
+# Reasoning effort low|medium|high|xhigh (default high) copied from the first-party
+# entry (providers/google/models/gemini-4-hydrogen.toml) for this surface. Temperature
+# is not authored: no SayGM-specific evidence, so it inherits the lab model's false,
+# matching the SayGM siblings.
 schema = 2
 base_model = "google/gemini-4-hydrogen"
 
@@ -9,7 +11,6 @@ base_model = "google/gemini-4-hydrogen"
 structured_output = true
 reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "medium", "high", "xhigh"] }
 cache = { implicit = { min_tokens = 4_096 } }
-temperature = true
 
 [api.generate-content]
 base_url = "https://api.saygm.com/v1beta"
