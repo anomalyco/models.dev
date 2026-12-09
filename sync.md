@@ -32,6 +32,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync morph` syncs only Morph.
 - `bun models:sync nearai` syncs only NEAR AI Cloud.
 - `bun models:sync obscurify` syncs only Obscurify.ai.
+- `bun models:sync paranine` syncs paranine prices and limits for existing chat routes and removes any route its `/v1/models` no longer lists.
 - `bun models:sync aggregators --dry-run` prints changes without writing model files.
 - `bun models:sync aggregators --new-only` creates new model files but skips updates and removals.
 - `bun models:sync <provider> --open-issues` opens GitHub issues for missing models (on by default only when `GITHUB_ACTIONS=true`).
@@ -626,3 +627,11 @@ Some provider scripts in `packages/core/script/generate-*.ts` are not wired into
 - Update-only for priced text models that already have a file: prices, the `input_cache_read` rate, `context_window` and `max_completion_tokens` come from the list. Reasoning efforts, service tiers, the Responses API and web search fees stay hand-authored, and new remote IDs open missing-model issues.
 - The list gives every model a cache rate at half its input price, even models Groq's [prompt caching page](https://console.groq.com/docs/prompt-caching) doesn't support, so the sync only updates a cache price the file already has.
 - Speech, transcription and unpriced models are left alone, and nothing is deleted when a model drops out of the list; mark it `status = "deprecated"` by hand.
+
+## paranine Notes
+
+- Source endpoint: `https://sovereign.paranine.com/v1/models`, which needs `P9_API_KEY` (the workflow reads it from `secrets.P9_API_KEY`). The list holds only the models the key can call ([docs](https://docs.paranine.com/models)). Request-access models are enabled for selected organisations only, so models.dev lists only Open ones (AGENTS.md → Restricted models), and the sync key must be an ordinary organisation key with no Request-access grants: its list is then exactly the Open set. Listing models is free, so the key needs no credit. A listed chat route outside the Pakistan pool (no `pool = ["pk"]`) is reported as a notice, since every such route is Request-access today.
+- Update-only for token-priced chat and OCR routes that already have a file: the input and output prices, the cached-input price (dropped when the list stops giving one), `context_window`, and `max_output_tokens` capped at the context come from the list. Reasoning controls, modalities, tool support, the cache capability, `[api.*]` tables, names, `status` and header comments stay hand-authored. The list has no reasoning fields, and the gateway takes `reasoning_effort` only.
+- New chat routes are not created (`skipCreates`) and open missing-model issues. The list is the served set, so a file for any route it no longer has is removed, hand-authored non-text files included.
+- Because absence removes a file, the fetch refuses a list with fewer than `MIN_TEXT_ROUTES` (6) chat and OCR routes: a truncated or scoped-down list that still parses would otherwise be indistinguishable from a mass retirement. There are 8 Open text routes (2026-12-09), so one run removes at most 2. Lower the floor when paranine really retires more.
+- Speech, transcription, embedding and decision routes are not synced. While the route is listed, `missingModelID` keeps its hand-authored file unchanged, and the runner reports its id as a missing model once (a closed issue isn't reopened).

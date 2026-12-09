@@ -1,0 +1,25 @@
+# Source: GET https://sovereign.paranine.com/v1/models (read 2026-12-09): USD prices, context_window,
+#   max_output_tokens, modalities and supports_tools. The file name is the list's route id, verbatim.
+# Controls: reasoning_effort only. docs.paranine.com/guides/chat-completions: a parameter outside OpenAI's chat
+#   completions API is refused with 400 unknown_parameter, so there is no budget (thinking_budget) or separate
+#   toggle (thinking, enable_thinking, reasoning, chat_template_kwargs were each refused live, 2026-12-09).
+# Effort: as on other relays (OpenRouter, Kilo).
+# Reasoning comes back in message.reasoning (observed live 2026-12-09). v1's interleaved.field only allows
+#   reasoning_content|reasoning_details, so no reasoning_field is set (as in providers/infersia).
+schema = 2
+base_model = "thinkingmachines/inkling-2-mini"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "max"] }
+cache = { implicit = true }
+
+[limit]
+context = 524_288
+output = 32_768
+
+[cost.text.input]
+price = 0.162
+cache = { read = 0.0162 }
+
+[cost.text.output]
+price = 0.54

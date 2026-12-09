@@ -1,0 +1,30 @@
+# Source: GET https://sovereign.paranine.com/v1/models (read 2026-12-09): USD prices, context_window,
+#   max_output_tokens, modalities and supports_tools. The file name is the list's route id, verbatim.
+# Output: the list's max_output_tokens (128,000) equals its context_window, the whole window rather than an output
+#   cap, so output is the lab's 131,072 limited to the 128,000 context.
+# Controls: reasoning_effort only. docs.paranine.com/guides/chat-completions: a parameter outside OpenAI's chat
+#   completions API is refused with 400 unknown_parameter, so there is no budget (thinking_budget) or separate
+#   toggle (thinking, enable_thinking, reasoning, chat_template_kwargs were each refused live, 2026-12-09).
+# Effort: low|medium|high. docs.paranine.com/integrations/openai-compatible: this route refuses none and minimal
+#   (400 upstream_rejected) and takes low, medium or high. Live 2026-12-09, same prompt, two runs per level: reasoning
+#   text was 52/59 chars at low, 357/438 at medium and 1,007/1,982 at high, so effort is honoured per request despite
+#   the (high) in the route id.
+# Default: tested live 2026-12-09, same prompt, no reasoning_effort, two runs: 334/336 chars of reasoning, the medium
+#   range (357/438), not high (1,007/1,982). So the default is medium, despite the (high) in the route id.
+# Reasoning comes back in message.reasoning (observed live 2026-12-09). v1's interleaved.field only allows
+#   reasoning_content|reasoning_details, so no reasoning_field is set (as in providers/infersia).
+schema = 2
+base_model = "openai/gpt-oss-120b"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["low", "medium", "high"] }
+
+[limit]
+context = 128_000
+output = 128_000
+
+[cost.text.input]
+price = 0.108
+
+[cost.text.output]
+price = 0.54
