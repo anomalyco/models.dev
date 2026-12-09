@@ -1,0 +1,47 @@
+# Vendor-direct DeepSeek served by Kuaishou Vanchin (快手万擎) on Model Studio, China (Beijing) only.
+# Model page (modalities, limits, prices): https://help.aliyun.com/zh/model-studio/deepseek-v4-pro-by-vanchin (快照版本 section)
+# Vanchin guide (thinking, reasoning_effort, cache, parameters): https://help.aliyun.com/zh/model-studio/deepseek-api-by-vanchin
+# Price list (China (Beijing), CNY per 1M tokens, accessed 2026-12-07): https://help.aliyun.com/zh/model-studio/model-pricing
+#   (DeepSeek-快手万擎 table): input ¥9, output ¥27.
+#   Cache read price left out: the model page lists a cache hit price of ¥0.3, but the guide says cache hits bill at 8.33% of input
+#   (¥0.75). The two Alibaba sources disagree, so neither is recorded.
+#   Effort: the guide lists high|max for deepseek-v4-pro and low|high|max for v4.1-flash but doesn't name the 0813 snapshot, so the
+#   levels follow the same model's other entries: DeepSeek's API and the Alibaba-hosted deepseek-v4-pro-0813 here both take low|high|max
+#   (providers/deepseek/models/deepseek-v4-pro.toml, providers/alibaba-cn/models/deepseek-v4-pro-0813.toml).
+# CNY→USD rate: 6.68063, 2026-12-05, source: https://open.er-api.com/v6/latest/USD (the rate of the latest alibaba-cn additions, https://github.com/anomalyco/models.dev/pull/15632)
+# Not in the 2027-03-01 retirement list (https://help.aliyun.com/zh/model-studio/model-depreciation, checked 2026-12-07).
+# Toggle: enable_thinking true|false (default true, per the guide's parameter defaults).
+# Effort: reasoning_effort = low|high|max (default high).
+# Context 1,048,576 and output 393,216 (thinking mode too), from the model page.
+# Layout copied from providers/alibaba-cn/models/siliconflow/deepseek-v3.2.toml (the other third-party DeepSeek here): Chat Completions
+#   only (the guide documents only the OpenAI-compatible API), tool_choice auto|none, no top_k (Alibaba's Chat API doesn't take it for
+#   DeepSeek), and max_tokens_field = "max_tokens": the Chat API reference limits max_completion_tokens to Alibaba-hosted models and
+#   Zhipu-direct GLM (https://help.aliyun.com/zh/model-studio/qwen-api-via-openai-chat-completions).
+# Function calling and structured output: supported (guide's feature table).
+# stream_usage: stream_options.include_usage per the Chat API reference above; the guide's list of parameters deepseek-v4-pro
+#   doesn't support (repetition_penalty, preserve_thinking, thinking_budget, tool_stream, seed, logprobs, enable_search, ...) doesn't include it.
+# Not probed live (the available key is international-only), so mid-conversation flags are left unset.
+schema = 2
+base_model = "deepseek/deepseek-v4-pro-0813"
+name = "vanchin/deepseek-v4-pro-0813"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none"] }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+top_k = false
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 393_216
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 1.347178
+
+[cost.text.output]
+price = 4.041535

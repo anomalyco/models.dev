@@ -1,0 +1,21 @@
+# Catalog (accessed 2026-12-07): https://api.deepinfra.com/models/list lists PrunaAI/p-image-Edit (type "text-to-image",
+#   not deprecated), priced cents_per_image_unit 1 = $0.01 per image; the model page shows "$0.01 / image"
+#   (https://deepinfra.com/PrunaAI/p-image-Edit), the same as Pruna's own price (https://docs.api.pruna.ai/guides/models/p-image-edit).
+# API: the model page's API tab offers the OpenAI Images API (https://api.deepinfra.com/v1/openai/images/..., documented at
+#   https://docs.deepinfra.com/apis/image-generation.md and https://docs.deepinfra.com/api-reference/image-generation/openai-images-edits.md)
+#   and the native POST https://api.deepinfra.com/v1/inference/PrunaAI/p-image-Edit (prompt, images (required list of input
+#   image URLs), aspect_ratio, width/height 256-1440, seed, disable_safety_checker).
+# AI SDK: the provider's @ai-sdk/deepinfra (3.0.102) exports an image model (deepinfra.image(), DeepInfraImageModel) that generates through
+#   POST https://api.deepinfra.com/v1/inference/{model} and edits through POST https://api.deepinfra.com/v1/openai/images/edits
+#   (https://ai-sdk.dev/providers/ai-sdk-providers/deepinfra#image-models), so sdk.aisdk is inherited from provider.toml.
+# Not tested live: the DeepInfra account has no balance.
+schema = 2
+v2_only = true
+base_model = "pruna/p-image-edit"
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/deepinfra/images" }
+
+[cost.image.output]
+unit = "image"
+price = 0.01

@@ -34,11 +34,11 @@ base_url = "https://dashscope-intl.aliyuncs.com/apps/anthropic/v1"
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/alibaba/messages" }
 
 [cost.text.input]
-price = 2
-cache = { read = 0.2 }
+price = 1.837
+cache = { read = 0.184 }
 
 [cost.text.output]
-price = 10
+price = 9.611
 
 [cost.web_search]
 price = 10

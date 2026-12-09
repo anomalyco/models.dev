@@ -1,11 +1,7 @@
-# Pricing (USD per million tokens), converted from the China price list's Singapore column (CNY 7.11663 input,
-#   19.2149 output, 0.71166 cache hit; https://cloud.tencent.com/document/product/1823/130055, updated 2026-12-02,
-#   accessed 2026-12-02). The intl USD price list (https://intl.cloud.tencent.com/document/product/1300/78937, checked
-#   2026-12-02) doesn't list step-5 yet.
-# CNY->USD rate: 7.197, the page's own rate on 2026-12-02: step-5-preview is CNY 7.197 input in the same Singapore column
-#   and USD 1 on the intl list. Rounded: 7.11663 / 7.197 = 0.98883, 19.2149 / 7.197 = 2.66985, 0.71166 / 7.197 = 0.09888.
-#   Replace with the intl USD row once Tencent publishes it.
-# Availability and limits: https://cloud.tencent.com/document/product/1823/130051 (updated 2026-12-02): 1M context,
+# Pricing (USD per million tokens, intl list price, Singapore, accessed 2026-12-04):
+#   https://intl.cloud.tencent.com/document/product/1300/78937 (updated 2026-12-04; input 1, output 2.7, cache hit 0.1).
+#   China list: CNY 7 / 20 / 0.7 (Guangzhou), https://cloud.tencent.com/document/product/1823/130055
+# Availability and limits: https://cloud.tencent.com/document/product/1823/130051 (updated 2026-12-04): 1M context,
 #   1M input, 64K output; thinking, structured output, function calling, cache, multimodal understanding.
 # Implicit cache: https://cloud.tencent.com/document/product/1823/131410; no cache-write price is published.
 # Effort: reasoning_effort = low|medium|high|xhigh|max. Tencent's reasoning guide
@@ -23,8 +19,8 @@ cache = { implicit = true }
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 0.98883
-cache = { read = 0.09888 }
+price = 1
+cache = { read = 0.1 }
 
 [cost.text.output]
-price = 2.66985
+price = 2.7

@@ -1,23 +1,11 @@
 schema = 2
-name = "Solar Mini 4.5"
+base_model = "upstage/solar-mini-4-5"
 description = "Efficient model for low-latency assistance, extraction, and routine automation"
-family = "solar-mini"
-open_weights = false
-release_date = "2026-11-24"
-
-[modalities]
-input = ["text"]
-output = ["text"]
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
 structured_output = true
-temperature = true
-
-[limit]
-context = 524_288
-output = 131_072
 
 [api.chat-completions]
 

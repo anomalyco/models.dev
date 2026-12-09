@@ -1,3 +1,4 @@
+# Reasoning field (live 2026-12-07, Go Chat Completions): non-streaming returns encrypted reasoning only in choices[].message.reasoning_details (no reasoning_content); streaming emits delta.reasoning_details plus delta.reasoning_content; 2-turn replay of reasoning_details accepted (HTTP 200).
 schema = 2
 name = "Iceman Contributor Free"
 description = "Stealth model, free for a limited time"
@@ -18,6 +19,7 @@ output = 131_072
 
 [api.chat-completions]
 base_url = "https://opencode.ai/inference/go/openai/v1"
+compatibility = { reasoning_field = "reasoning_details" }
 
 [cost.text.input]
 price = 0

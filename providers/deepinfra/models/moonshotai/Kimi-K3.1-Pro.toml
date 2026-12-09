@@ -6,8 +6,12 @@
 # Context 1,048,576: https://api.deepinfra.com/v1/openai/models
 # Request fields (prompt_cache_key, service_tier, response_format):
 #   https://api.deepinfra.com/models/moonshotai/Kimi-K3.1-Pro/schema/openai-chat-completions
-# Always-on reasoning; effort via top-level reasoning_effort = "low"|"high"|"max", the lab's native
-# levels (providers/moonshotai/models/kimi-k3.1-pro.toml), as on DeepInfra's Kimi-K3. Not probed live.
+# Effort: reasoning_effort = "none"|"low"|"high"|"max"; low/high/max are the lab's native levels
+#   (providers/moonshotai/models/kimi-k3.1-pro.toml). "none" (or reasoning.enabled = false) turns reasoning off, so effort lists
+#   "none" and there is no separate toggle (https://docs.deepinfra.com/chat/reasoning, "Disabling reasoning"). The catalog tags
+#   this model can-disable-reasoning (https://api.deepinfra.com/models/list, read 2026-12-06).
+#   Live 2026-12-06 through OpenRouter pinned to Deep Infra (provider.only = ["deepinfra"], allow_fallbacks = false; direct calls
+#   returned 402, no balance): reasoning.enabled = false and effort "none" returned 0 reasoning tokens, the default returned 40.
 # Image formats: jpg, png, webp (https://docs.deepinfra.com/chat/vision, Limitations).
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
@@ -17,7 +21,7 @@ input = ["text", "image/jpeg", "image/png", "image/webp"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
 prompt_cache_key = true

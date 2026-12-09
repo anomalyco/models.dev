@@ -47,6 +47,7 @@ const CANONICAL_BASE_MODEL_OVERRIDES = {
   "anthropic/claude-opus-4.8-fast": "anthropic/claude-opus-4-8",
   "typesafe/jev-1.13": "typesafe/jev-1.13.0",
   "~typesafe/jev-latest": "typesafe/jev-latest",
+  "tngtech/deepseek-r1t2-chimera": "tngtech/deepseek-tng-r1t2-chimera",
 } as const;
 
 const DECISION_DESCRIPTION = "Decision model for typed evaluation of shared state";
@@ -58,7 +59,7 @@ const OUTPUT_LIMIT_OVERRIDES: Record<string, number> = {
 // OpenRouter fills max_completion_tokens with 90% of the context when a host publishes no
 // output cap (943,718 of 1,048,576; 942,818 of GPT-4.1 Nano's 1,047,576, where OpenAI caps
 // output at 32,768). It isn't a real limit, so the lab's output is used instead.
-export function isPlaceholderOutputLimit(model: OpenRouterModel) {
+export function isPlaceholderOutputLimit(model: Pick<OpenRouterModel, "context_length" | "top_provider">) {
   const output = model.top_provider.max_completion_tokens;
   if (output === null) return false;
   return [model.context_length, model.top_provider.context_length]
@@ -68,13 +69,20 @@ export function isPlaceholderOutputLimit(model: OpenRouterModel) {
 // OpenRouter's metadata still lists the preview's efforts for these models, but requests
 // are rejected upstream. Mistral Large 4: `none` returns 400 "supported values: high, low,
 // medium" and `reasoning.enabled = false` is rejected the same way (live 2026-10-31).
+// Amazon Ergo 1.0: OpenRouter lists reasoning as mandatory with no efforts, but Ergo takes
+// low|medium|high|xhigh|max (https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html),
+// as the amazon/ergo-1.0 route's hand-authored file records. Its :tee route is the same model.
 const REASONING_OVERRIDES: Record<string, NonNullable<OpenRouterModel["reasoning"]>> = {
   "mistralai/mistral-large-4-0": { mandatory: true, supported_efforts: ["high", "medium", "low"] },
+  "amazon/ergo-1.0": { mandatory: true, supported_efforts: ["max", "xhigh", "high", "medium", "low"] },
+  "amazon/ergo-1.0:tee": { mandatory: true, supported_efforts: ["max", "xhigh", "high", "medium", "low"] },
 };
 
 const CANONICAL_PROVIDER_PREFIXES = {
   alibaba: { provider: "alibaba", metadata: "alibaba" },
+  amazon: { provider: "amazon-bedrock", metadata: "amazon" },
   anthropic: { provider: "anthropic", metadata: "anthropic" },
+  baseten: { provider: "baseten", metadata: "baseten" },
   "bytedance-seed": { provider: "bytedance-seed", metadata: "bytedance-seed" },
   cohere: { provider: "cohere", metadata: "cohere" },
   deepseek: { provider: "deepseek", metadata: "deepseek" },
@@ -83,6 +91,7 @@ const CANONICAL_PROVIDER_PREFIXES = {
   liquid: { provider: "liquid", metadata: "liquid" },
   meta: { provider: "llama", metadata: "meta" },
   "meta-llama": { provider: "llama", metadata: "meta" },
+  microsoft: { provider: "microsoft", metadata: "microsoft" },
   minimax: { provider: "minimax", metadata: "minimax" },
   mistralai: { provider: "mistral", metadata: "mistral" },
   "nace-ai": { provider: "nace-ai", metadata: "nace-ai" },
@@ -92,9 +101,12 @@ const CANONICAL_PROVIDER_PREFIXES = {
   nvidia: { provider: "nvidia", metadata: "nvidia" },
   "particle-ai": { provider: "particle-ai", metadata: "particle-ai" },
   qwen: { provider: "alibaba", metadata: "alibaba" },
+  radixark: { provider: "radixark", metadata: "radixark" },
+  ricursiveai: { provider: "ricursiveai", metadata: "ricursiveai" },
   sakana: { provider: "sakana", metadata: "sakana" },
   stepfun: { provider: "stepfun", metadata: "stepfun" },
   "stepfun-ai": { provider: "stepfun", metadata: "stepfun" },
+  subquadratic: { provider: "subq", metadata: "subquadratic" },
   tencent: { provider: "tencent", metadata: "tencent" },
   thinkingmachines: { provider: "thinkingmachines", metadata: "thinkingmachines" },
   "x-ai": { provider: "xai", metadata: "xai" },
@@ -210,7 +222,7 @@ const OpenRouterModelFields = z.object({
   image_endpoints_missing: z.boolean().optional(),
   // Set by fetchModels on rows only the list fetched without the API key has.
   public_only: z.boolean().optional(),
-  // Set by fetchModels on a public-only chat model no shared endpoint serves (BYOK-only).
+  // Set by fetchModels on a public-only chat model no shared endpoint serves (BYOK-only or restricted).
   no_endpoints: z.boolean().optional(),
   // Video SKU prices from the video models list, attached by fetchModels for video models.
   video_pricing_skus: z.record(z.string()).optional(),
@@ -287,18 +299,26 @@ export const openrouter = {
     // routes (openai/gpt-5.2-chat: "the Azure endpoint is BYOK-only"). Their endpoints page lists
     // none. Rolling aliases (`~`) and routers (`openrouter/*`, and others priced -1) have no
     // endpoints of their own.
-    const unchecked = text.data.filter((model) =>
-      model.public_only
-      && !model.id.startsWith("~") && !model.id.startsWith("openrouter/") && !model.id.endsWith(":batch") && !isUnavailable(model)
-    );
+    const checkable = (model: OpenRouterModel) =>
+      !model.id.startsWith("~") && !model.id.startsWith("openrouter/") && !model.id.endsWith(":batch") && !isUnavailable(model);
+    const endpointCount = async (id: string) =>
+      OpenRouterModelEndpoints.parse(await get(MODEL_ENDPOINTS_URL(id), false)).data.endpoints.length;
+    const unchecked = text.data.filter((model) => model.public_only && checkable(model));
     await Promise.all(unchecked.map(async (model) => {
-      const { data } = OpenRouterModelEndpoints.parse(await get(MODEL_ENDPOINTS_URL(model.id), false));
-      if (data.endpoints.length === 0) model.no_endpoints = true;
+      if (await endpointCount(model.id) === 0) model.no_endpoints = true;
     }));
     const unserved = unchecked.filter((model) => model.no_endpoints).length;
-    // A few are BYOK-only; most of them means the endpoints API changed.
-    if (unserved >= 5 && unserved * 2 >= unchecked.length) {
-      throw new Error(`OpenRouter listed no endpoints for ${unserved} of ${unchecked.length} models`);
+    // The public-only set can be all unserved models (2026-12-04: Claude Mythos and GPT-5.6 Cyber,
+    // restricted to approved accounts, and BYOK-only GPT-5.2 Chat), so its share proves nothing.
+    // Models the keyed list has are served; if they list no endpoints either, the endpoints API changed.
+    if (unserved > 0) {
+      const controls = text.data.filter((model) => !model.public_only && checkable(model)).slice(0, 3);
+      const served = await Promise.all(controls.map((model) => endpointCount(model.id)));
+      if (!served.some((count) => count > 0)) {
+        throw new Error(
+          `OpenRouter listed no endpoints for ${unserved} of ${unchecked.length} public-only models, nor for ${controls.length} served control models`,
+        );
+      }
     }
     const images = extra.filter((model) => mediaType(model) === "image");
     await Promise.all(images.map(async (model) => {
@@ -343,7 +363,7 @@ export const openrouter = {
         .map((model) => `${model.id}: found only without the API key (hidden by the account's settings)`),
       ...models
         .filter((model) => model.no_endpoints)
-        .map((model) => `${model.id}: no endpoint serves it (BYOK-only), so it's skipped`),
+        .map((model) => `${model.id}: no shared endpoint serves it (BYOK-only or restricted access), so it's skipped`),
       ...models
         .filter((model) => model.image_endpoints_missing)
         .map((model) => `${model.id}: no Images API endpoints page (404), so no image price`),
@@ -591,10 +611,11 @@ const BASE_URL = "https://openrouter.ai/api/v1";
 // OpenAI's audio API ("compatible with the OpenAI SDK"), and the OpenRouter AI
 // SDK provider implements embeddings. Rerank takes and returns Cohere's rerank
 // shape, so @ai-sdk/cohere works against it. Images also answer OpenAI's
-// /images/generations, so OpenCode uses its OpenAI media protocols for images,
-// speech and transcription, and its OpenRouter provider for embeddings and video
-// (providers/openrouter/videos, added in anomalyco/opencode#63681); it has none
-// for rerank.
+// /images/generations, so OpenCode uses its OpenAI-compatible provider for
+// speech and transcription (providers/openai-compatible/speech and
+// /transcriptions), and its OpenRouter provider for
+// images, embeddings and video (providers/openrouter/videos, added in
+// anomalyco/opencode#63681); it has none for rerank.
 // https://openrouter.ai/docs/api/api-reference/tts/create-speech (POST /audio/speech)
 // https://openrouter.ai/docs/api/api-reference/stt/create-transcription (POST /audio/transcriptions)
 // https://openrouter.ai/docs/api/api-reference/embeddings/submit-an-embedding-request (POST /embeddings)
@@ -604,11 +625,11 @@ const BASE_URL = "https://openrouter.ai/api/v1";
 // https://openrouter.ai/docs/guides/overview/multimodal/video-generation (POST /videos; the OpenRouter
 // AI SDK provider's videoModel)
 const MEDIA_APIS: Record<MediaType, { protocol: string; aisdk: string; opencodeai: string }> = {
-  speech: { protocol: "speech", aisdk: "@ai-sdk/openai", opencodeai: "@opencode/ai/protocols/openai-speech" },
+  speech: { protocol: "speech", aisdk: "@ai-sdk/openai", opencodeai: "@opencode/ai/providers/openai-compatible/speech" },
   transcription: {
     protocol: "transcriptions",
     aisdk: "@ai-sdk/openai",
-    opencodeai: "@opencode/ai/protocols/openai-transcription",
+    opencodeai: "@opencode/ai/providers/openai-compatible/transcriptions",
   },
   embedding: { protocol: "embeddings", aisdk: "@openrouter/ai-sdk-provider", opencodeai: "@opencode/ai/providers/openrouter/embeddings" },
   reranking: { protocol: "rerank", aisdk: "@ai-sdk/cohere", opencodeai: "none" },
@@ -652,7 +673,8 @@ const MEDIA_HEADERS: Record<MediaType, string> = {
     "# https://openrouter.ai/api/v1/videos/models: per second of output (cents_per_* / 100, duration_seconds_* in USD)",
     "# or per video token (video_tokens_*). SKU qualifiers are overrides on the plain or first SKU: resolution,",
     "# generate_audio (true by default for models with audio), mode (text-to-video, image-to-video, reference-to-video)",
-    "# and input_video. No [cost] when a SKU has no CostV2 form (minimum charge per generation, per megapixel-second).",
+    "# and input_video. Seconds of input video (input_video_seconds_*, USD) are [cost.video.input], tiered by output",
+    "# resolution. No [cost] when a SKU has no CostV2 form (minimum charge per generation, per megapixel-second).",
     "# https://openrouter.ai/docs/guides/overview/multimodal/video-generation",
   ].join("\n"),
 };
@@ -691,6 +713,8 @@ const MEDIA_BASE_MODEL_OVERRIDES: Record<string, string> = {
   "cohere/embed-5-fast": "cohere/embed-v5.0-fast",
   "cohere/embed-5-pro": "cohere/embed-v5.0-pro",
   "cohere/embed-v4": "cohere/embed-v4.0",
+  "cohere/transcribe-2": "cohere/cohere-transcribe-2.0",
+  "cohere/transcribe-2-nano": "cohere/cohere-transcribe-2.0-nano",
   "fish-audio/s2.1-pro-free:free": "fish-audio/s2.1-pro",
   "mistralai/mistral-embed-2312": "mistral/mistral-embed",
   "mistralai/voxtral-small-24b-2507-stt": "mistral/voxtral-small-24b-2507",
@@ -849,7 +873,7 @@ export function imageCost(model: OpenRouterModel) {
   return groups.size === 0 ? cost : undefined;
 }
 
-type VideoSku = { target: "output" | "image"; unit: "second" | "token" | "image"; price: number; when: Record<string, string | boolean> };
+type VideoSku = { target: "output" | "input" | "image"; unit: "second" | "token" | "image"; price: number; when: Record<string, string | boolean> };
 
 const VIDEO_RESOLUTION = "(360p|480p|720p|768p|1080p|2k|4k)";
 const VIDEO_MODES: Record<string, string> = {
@@ -879,6 +903,11 @@ export function parseVideoSku(name: string, value: string): VideoSku | undefined
   let match = new RegExp(`^cents_per_(?:second_output|video_output_second)(?:_${VIDEO_RESOLUTION})?$`).exec(name);
   if (match !== null) {
     return { target: "output", unit: "second", price: cents, when: videoWhen({ resolution: videoResolution(match[1]) }) };
+  }
+  // Seconds of input video (editing, extension, reference clips), tiered by the output resolution.
+  match = new RegExp(`^input_video_seconds(?:_${VIDEO_RESOLUTION})?$`).exec(name);
+  if (match !== null) {
+    return { target: "input", unit: "second", price: roundPrice(amount), when: videoWhen({ resolution: videoResolution(match[1]) }) };
   }
   match = new RegExp(`^cents_per_second_video_continuation(?:_${VIDEO_RESOLUTION})?$`).exec(name);
   if (match !== null) {
@@ -931,13 +960,22 @@ export function videoCost(skus: Record<string, string> | undefined) {
   }
   const images = [...new Set(parsed.filter((sku) => sku.target === "image").map((sku) => sku.price))];
   const outputs = parsed.filter((sku) => sku.target === "output");
+  const inputs = parsed.filter((sku) => sku.target === "input");
   if (images.length > 1 || outputs.length === 0 || new Set(outputs.map((sku) => sku.unit)).size > 1) return undefined;
+  const input = inputs.length === 0 ? undefined : tieredVideoPrice(inputs);
+  const output = tieredVideoPrice(outputs);
+  return {
+    ...(images.length === 1 ? { image: { input: unitPrice("image", images[0]!, []) } } : {}),
+    video: { ...(input === undefined ? {} : { input }), output },
+  };
+}
 
-  const base = outputs.find((sku) => Object.keys(sku.when).length === 0) ?? outputs[0]!;
+function tieredVideoPrice(skus: VideoSku[]) {
+  const base = skus.find((sku) => Object.keys(sku.when).length === 0) ?? skus[0]!;
   const matches = (when: Record<string, unknown>, target: Record<string, unknown>) =>
     Object.entries(when).every(([key, value]) => target[key] === value);
   const applied: VideoSku[] = [];
-  const rest = outputs
+  const rest = skus
     .filter((sku) => sku !== base)
     .sort((a, b) => Object.keys(a.when).length - Object.keys(b.when).length);
   for (const sku of rest) {
@@ -951,10 +989,7 @@ export function videoCost(skus: Record<string, string> | undefined) {
     when: Object.fromEntries(Object.entries(sku.when).map(([key, value]) => [key, { equals: value }])),
     price: sku.price,
   }));
-  return {
-    ...(images.length === 1 ? { image: { input: unitPrice("image", images[0]!, []) } } : {}),
-    video: { output: unitPrice(base.unit, base.price, overrides) },
-  };
+  return unitPrice(base.unit, base.price, overrides);
 }
 
 export function mediaType(model: OpenRouterModel): MediaType | undefined {
@@ -2196,6 +2231,11 @@ function canonicalCandidates(provider: string, modelID: string) {
 
   if (provider === "minimax") {
     candidates.push(modelID.replace(/^minimax-m/, "MiniMax-M"));
+  }
+
+  // Routers hyphenate the version (`lfm-3-1.7b`); Liquid writes it joined (`LFM3-1.7B`).
+  if (provider === "liquid") {
+    candidates.push(modelID.replace(/^lfm-(\d)/, "lfm$1"));
   }
 
   return [...new Set(candidates)];

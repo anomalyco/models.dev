@@ -11,13 +11,14 @@ base_model = "deepseek/deepseek-v4-flash-0731"
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"], budget = { min = 1, max = 393_216 } }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 output = 393_216
 
 [cost.text.input]
-price = 0.424
-cache = { read = 0.424 }
+price = 0.435
+cache = { read = 0.044 }
 
 [cost.text.output]
-price = 1.272
+price = 1.3

@@ -8,8 +8,15 @@
 # Effort levels are copied from glm-5.3 on this endpoint (low|high|max via reasoning_effort on
 # POST /api/coding/v3/chat/completions, measured there 2026-08) and match providers/zai-coding-plan/glm-5.4.
 # They have not been tested for glm-5.4 on this endpoint (no Coding Plan key).
+# Input: the Coding Plan overview's 支持模型 table lists this model with 文本、图片、视频 (text, images, video)
+# (https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-plan-overview.md, accessed 2026-12-07).
+# Types are the lab file's, minus application/pdf, which the plan overview doesn't list.
 schema = 2
 base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "video/mp4", "video/x-matroska", "video/quicktime"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }

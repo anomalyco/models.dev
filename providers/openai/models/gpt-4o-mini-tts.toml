@@ -8,7 +8,7 @@ base_model = "openai/gpt-4o-mini-tts"
 status = "deprecated"
 
 [api.speech]
-sdk = { opencodeai = "@opencode/ai/protocols/openai-speech" }
+sdk = { opencodeai = "@opencode/ai/providers/openai/speech" }
 
 [cost.text.input]
 price = 0.6

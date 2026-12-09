@@ -8,7 +8,7 @@ name = "DeepSeek V4.1 Flash (morph)"
 
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
-structured_output = false
+structured_output = true
 
 [limit]
 context = 1_048_576

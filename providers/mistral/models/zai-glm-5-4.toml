@@ -23,6 +23,9 @@
 #   the 4,608-token cached prefix before it was kept.
 # Batch: Batching on the model page; the Batch tab on https://docs.mistral.ai/inference/pricing applies a 0.5
 # multiplier to every listed price ("High-volume processing, at half price"), cached input included (accessed 2026-12-02).
+# Regional inference: the EU endpoint (api.eu.mistral.ai) bills 1.1x list price ("input tokens, output tokens, cached reads, and cache writes";
+#   https://docs.mistral.ai/inference/regional-inference, "Regional inference (+10%)" on https://docs.mistral.ai/inference/pricing,
+#   accessed 2026-12-08). Live GET /v1/models on api.eu.mistral.ai and api.us.mistral.ai (2026-12-08) lists zai-glm-5-4 on EU only.
 schema = 2
 base_model = "zhipuai/glm-5.4"
 
@@ -50,6 +53,10 @@ cache = { read = 0.14 }
 
 [cost.text.output]
 price = 4.4
+
+[[cost.multipliers]]
+when = { region = { equals = "eu" } }
+factor = { text = 1.1 }
 
 [[cost.multipliers]]
 when = { batch = { equals = true } }

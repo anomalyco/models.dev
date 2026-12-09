@@ -1,0 +1,19 @@
+# https://developers.cloudflare.com/workers-ai/models/bge-reranker-base/ (accessed 2026-12-07; listed under task "Text Classification")
+# API: POST /accounts/{ACCOUNT_ID}/ai/run/<model> (https://developers.cloudflare.com/workers-ai/get-started/rest-api/). /ai/v1 has no
+#   rerank route (https://developers.cloudflare.com/workers-ai/configuration/open-ai-compatibility/), and @opencode/ai has no Workers AI rerank entry.
+# Request: { query, contexts: [{ text }], top_k } (schema-input.json); response { response: [{ id, score }] } (schema-output.json).
+# Price: $0.00311 per M input tokens (model page; the pricing page rounds it to $0.003:
+#   https://developers.cloudflare.com/workers-ai/platform/pricing/, accessed 2026-12-07).
+schema = 2
+v2_only = true
+base_model = "baai/bge-reranker-base"
+
+[api.workers-ai-run]
+base_url = "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/run"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.text.input]
+price = 0.00311
+
+[cost.text.output]
+price = 0
