@@ -1,0 +1,13 @@
+# Sources: https://deepgram.com/pricing (Flux TTS pay-as-you-go $0.0450/1k
+# characters = $45 per 1M characters, accessed 2026-12-09);
+# https://developers.deepgram.com/docs/tts-media-output-settings
+schema = 2
+v2_only = true
+base_model = "deepgram/flux-tts"
+
+[api.speech]
+base_url = "https://api.deepgram.com/v1"
+
+[cost.text.input]
+unit = "character"
+price = 45

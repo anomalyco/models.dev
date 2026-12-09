@@ -1,0 +1,9 @@
+# Deepgram speech APIs: transcription POST /v1/listen and text-to-speech
+# /v1/speak at https://api.deepgram.com/v1 (EU endpoint api.eu.deepgram.com).
+# Models/pricing: https://deepgram.com/pricing and
+# https://developers.deepgram.com/docs/models-languages-overview (accessed 2026-12-09)
+name = "Deepgram"
+npm = "@ai-sdk/deepgram"
+opencodeai = "none"
+env = ["DEEPGRAM_API_KEY"]
+doc = "https://developers.deepgram.com/docs/models-languages-overview"

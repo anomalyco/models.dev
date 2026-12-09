@@ -1,0 +1,15 @@
+# Sources: https://deepgram.com/pricing (Nova-3 Monolingual streaming
+# pay-as-you-go $0.0048/min, accessed 2026-12-09);
+# https://developers.deepgram.com/docs/models-languages-overview
+# Price is the streaming monolingual rate; multilingual streaming ($0.0058/min)
+# and pre-recorded rates differ and are not modeled separately.
+schema = 2
+v2_only = true
+base_model = "deepgram/nova-3"
+
+[api.transcriptions]
+base_url = "https://api.deepgram.com/v1"
+
+[cost.audio.input]
+unit = "minute"
+price = 0.0048
