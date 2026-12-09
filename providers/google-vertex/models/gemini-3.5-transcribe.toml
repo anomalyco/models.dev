@@ -6,7 +6,7 @@
 # needs a text input price, so text input repeats the audio rate, as in the google provider's file.
 # Synchronous transcription uses generateContent with an audio transcription config, the same request the google
 # provider's file sends; @opencode/ai/providers/google-vertex/transcriptions sends it to Vertex's publisher endpoint.
-# Vertex's TTS files share google-speech with the google provider.
+# Vertex's TTS files use @opencode/ai/providers/google-vertex/speech the same way.
 schema = 2
 v2_only = true
 base_model = "google/gemini-3.5-transcribe"
