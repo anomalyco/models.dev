@@ -1,0 +1,50 @@
+# Toggle: Chat/Messages thinking.type = enabled|disabled.
+# Chat also accepts auto; Messages also accepts adaptive (both default to enabled).
+# API sources (reviewed 2026-12-09):
+# - https://maas.xfyun.cn/doc/guide/3%E3%80%81API%20%E6%8E%A5%E5%8F%A3/3.1%20%E6%98%9F%E7%81%AB%E6%A8%A1%E5%9E%8B%20API/3.1.1%20Chat.html
+# - https://maas.xfyun.cn/doc/guide/3%E3%80%81API%20%E6%8E%A5%E5%8F%A3/3.1%20%E6%98%9F%E7%81%AB%E6%A8%A1%E5%9E%8B%20API/3.1.2%20Responses.html
+# - https://maas.xfyun.cn/doc/guide/3%E3%80%81API%20%E6%8E%A5%E5%8F%A3/3.1%20%E6%98%9F%E7%81%AB%E6%A8%A1%E5%9E%8B%20API/3.1.3%20Anthropic.html
+# Responses reasoning.effort = none|low|medium|high|max; none disables thinking.
+# Only the shared on/off control is published: graded effort is documented for Responses,
+# not Chat/Messages, and the schema cannot scope reasoning controls per API.
+# Clients must map controls to these wire fields; no common default or budget is inferred.
+# All three APIs fix temperature=1 and top_p=0.95; neither is adjustable.
+# Chat returns reasoning_content; Chat/Responses use Bearer auth, Messages uses x-api-key.
+# structured_output is omitted: strict JSON Schema is documented only for Responses.
+# Input cap confirmed for this contribution on 2026-12-09: 1_024_000 tokens.
+# Promotional pricing supplied for this contribution, confirmed 2026-12-09:
+# CNY per million tokens: input 0.9, cached input 0.08, output 3.6.
+# Offer ends 2026-12-31 10:00 according to the supplied pricing image; review at expiry.
+# USD prices divide CNY by 6.684937 and round to six decimals.
+# Exchange rate: https://open.er-api.com/v6/latest/USD (2026-12-09 00:02:32 UTC).
+# Cache read pricing establishes caching; implicit=true follows the repository convention
+# for an unspecified cache mechanism. No TTL, minimum size or write price is asserted.
+schema = 2
+base_model = "SparkMaaS/spark-x2.6"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+temperature = false
+top_p = false
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+base_url = "https://maas-api.cn-huabei-1.xf-yun.com/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+base_url = "https://maas-api.cn-huabei-1.xf-yun.com/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.134631
+cache = { read = 0.011967 }
+
+[cost.text.output]
+price = 0.538524
+
+[limit]
+input = 1_024_000
