@@ -2,10 +2,11 @@
 # Limits and base capabilities: deployment configuration supplied for this contribution,
 # confirmed 2026-12-09 (context 1_024_000, output 262_144; top_k is unsupported).
 # Closed weights: metadata supplied for this contribution, confirmed 2026-12-09.
+# Lab identity: tokenspark, confirmed for this contribution on 2026-12-09.
 schema = 2
 name = "Spark-X2.6"
 open_weights = false
-description = "iFlytek's 293B-A30B mixture-of-experts text model for reasoning, coding, and agent workflows."
+description = "tokenspark's 293B-A30B mixture-of-experts text model for reasoning, coding, and agent workflows."
 release_date = "2026-10-20"
 
 [modalities]

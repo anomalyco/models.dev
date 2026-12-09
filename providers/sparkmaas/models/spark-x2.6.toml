@@ -12,15 +12,16 @@
 # Chat returns reasoning_content; Chat/Responses use Bearer auth, Messages uses x-api-key.
 # structured_output is omitted: strict JSON Schema is documented only for Responses.
 # Input cap confirmed for this contribution on 2026-12-09: 1_024_000 tokens.
-# Promotional pricing supplied for this contribution, confirmed 2026-12-09:
+# Pricing: https://maas.xfyun.cn/modelSquare (Spark-X2.6 promotional rates).
+# Rates and offer timezone confirmed for this contribution on 2026-12-09:
 # CNY per million tokens: input 0.9, cached input 0.08, output 3.6.
-# Offer ends 2026-12-31 10:00 according to the supplied pricing image; review at expiry.
+# Offer ends 2026-12-31 10:00 Asia/Shanghai (UTC+08:00); review at expiry.
 # USD prices divide CNY by 6.684937 and round to six decimals.
 # Exchange rate: https://open.er-api.com/v6/latest/USD (2026-12-09 00:02:32 UTC).
 # Cache read pricing establishes caching; implicit=true follows the repository convention
 # for an unspecified cache mechanism. No TTL, minimum size or write price is asserted.
 schema = 2
-base_model = "SparkMaaS/spark-x2.6"
+base_model = "tokenspark/spark-x2.6"
 
 [capabilities]
 reasoning = { supported = true, toggle = true }

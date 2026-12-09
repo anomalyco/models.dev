@@ -13,10 +13,11 @@
 # Chat returns reasoning_content; Chat/Responses use Bearer auth, Messages uses x-api-key.
 # structured_output is omitted: strict JSON Schema is documented only for Responses.
 # Input cap confirmed for this contribution on 2026-12-09: 1_024_000 tokens.
-# Pricing supplied for this contribution, confirmed 2026-12-09: input/output are free.
+# Pricing: https://maas.xfyun.cn/modelSquare (Spark-X2.6-4B free input/output).
+# Free input/output pricing confirmed for this contribution on 2026-12-09.
 # No cache mechanism or separate cache charge is established.
 schema = 2
-base_model = "SparkMaaS/spark-x2.6-4b"
+base_model = "tokenspark/spark-x2.6-4b"
 
 [capabilities]
 reasoning = { supported = true, toggle = true }

@@ -2,10 +2,11 @@
 # Limits and base capabilities: deployment configuration supplied for this contribution,
 # confirmed 2026-12-09 (context 1_024_000, output 262_144; top_k is unsupported).
 # Weights and license: https://huggingface.co/XHToken/Spark-X2.6-4B
+# Lab identity: tokenspark, confirmed for this contribution on 2026-12-09.
 schema = 2
 name = "Spark-X2.6-4B"
 open_weights = true
-description = "iFlytek's 4B text model with three reasoning modes for coding, agent, long-context, and multilingual workflows."
+description = "tokenspark's 4B text model with three reasoning modes for coding, agent, long-context, and multilingual workflows."
 release_date = "2026-10-21"
 license = "Apache-2.0"
 
