@@ -24,6 +24,10 @@
 # Cache reads are implicit and billed only when reported by upstream usage (streamed usage
 # carried cached tokens in Oathbreaker's 2026-12-05 qualification runs).
 # No image or video input on this alias, and no strict tool schemas.
+# Tool choice: auto, none, required and a named function are accepted, as on the other
+# Oathbreaker entries; a named function is rejected only when it isn't in the request's
+# tools. Oathbreaker's 2026-12-05 qualification runs forced a named function inside a
+# 98-message streamed conversation on this alias.
 # Only Chat Completions is listed. The gateway's /v1/responses and /v1/messages routes are
 # compatibility shims over the same Chat Completions pipeline, not native APIs: Responses is
 # stateless (previous_response_id and stored items are rejected, so clients send store: false
@@ -41,7 +45,7 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
-tools = { supported = true, choice = ["auto", "none", "required"] }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["low", "high", "max"], default = { type = "effort", value = "low" } }
 structured_output = false
 top_k = false
