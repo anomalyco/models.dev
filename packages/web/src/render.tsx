@@ -1093,10 +1093,11 @@ function ProviderModelsTable(props: {
           const lab = canonical
             ? { id: canonical.labId, name: canonical.labName }
             : undefined;
+          const deprecated = entry.model.status === "deprecated";
 
           return (
             <tr
-              data-search={`${displayName} ${entry.model.description} ${entry.modelId} ${entry.provider.name} ${entry.providerId} ${lab?.name ?? ""} ${entry.model.family ?? ""} ${booleanText(entry.model.reasoning)} ${booleanText(entry.model.tool_call)} ${booleanText(entry.model.structured_output)} ${booleanText(entry.model.temperature)}`}
+              data-search={`${displayName} ${entry.model.description} ${entry.modelId} ${entry.provider.name} ${entry.providerId} ${lab?.name ?? ""} ${entry.model.family ?? ""} ${booleanText(entry.model.reasoning)} ${booleanText(entry.model.tool_call)} ${booleanText(entry.model.structured_output)} ${booleanText(entry.model.temperature)} ${entry.model.status ?? ""}`}
             >
               {props.mode === "model" ? (
                 <th scope="row" data-sort={entry.provider.name}>
@@ -1116,6 +1117,7 @@ function ProviderModelsTable(props: {
                   ) : (
                     <span class="subtle">Provider-specific</span>
                   )}
+                  {deprecated && <span class="deprecated-badge">Deprecated</span>}
                 </th>
               )}
               {showLab && (
@@ -1128,6 +1130,9 @@ function ProviderModelsTable(props: {
                   value={entry.modelId}
                   copyValue={`${entry.providerId}/${entry.modelId}`}
                 />
+                {props.mode === "model" && deprecated && (
+                  <span class="deprecated-badge">Deprecated</span>
+                )}
               </td>
               <td class="numeric" data-sort={sortNumber(entry.model.limit.context)}>
                 {formatNumber(entry.model.limit.context)}
