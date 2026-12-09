@@ -2,7 +2,10 @@
 # settle at (https://api.saygm.com/v1/models, nano-dollars / 1e9, read 2026-12-09).
 # Confidential (TEE) id; follows the Qwen/Qwen3.8-27B-TEE enclave deployment at
 # https://llm.chutes.ai/v1/models (max_output_length 65,536, input_modalities text and image), like
-# SayGM's other TEE entries.
+# SayGM's other TEE entries. (The catalog's gateway_provider names the origin
+# provider on every TEE id — deepseek/zai/moonshot/qwen alike — not the serving route.)
+# Effort: reasoning_effort = low|medium|xhigh, as on the non-TEE SayGM entry
+# (providers/saygm/models/qwen3.8-27b.toml).
 # Toggle: chat_template_kwargs.enable_thinking = true|false (https://huggingface.co/Qwen/Qwen3.8-27B chat template)
 # Input MIME types: the lab's image list; video is not served.
 # Reasoning output: reasoning_content
@@ -16,7 +19,7 @@ output = ["text"]
 
 [capabilities]
 structured_output = true
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"] }
 cache = { implicit = true }
 
 [limit]
