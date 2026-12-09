@@ -4,16 +4,14 @@
 # returns 400, so this file is named for the id that works. The weights are the
 # lab's, so the lab entry is the base and only our differences are written here.
 #
-# Reasoning: reasoning_effort = none|low|high|max on POST /v1/chat/completions.
-# `none` turns thinking off (thinking.type = disabled is the same switch), so off
-# is an effort level and there is no separate toggle. `low` sends a 2048-token
-# budget; `high` and `max` send the same 8192-token budget, so `max` is kept to
-# match the lab's level set but is not a higher tier here. `medium` and `xhigh` are
-# accepted as `high`; `minimal` maps to `low`.
-# https://apibrother.com/docs: "medium, xhigh and max are accepted as high; the
-# top budget is the same for all of them." A 2026-12-09 probe at max_tokens 2048
-# (which caps every budget below 8192) confirmed only that `none` disables
-# reasoning; the tier mapping above is from the host docs, not the probe.
+# Reasoning, wire fields on POST /v1/chat/completions:
+#   thinking.type = disabled | enabled (with thinking.budget_tokens) is the on/off
+#   switch. reasoning_effort = low|high|max selects the graded level; `max` shares
+#   `high`'s 8192-token budget on this host, so it is a level we accept but not a
+#   higher tier. `minimal` maps to low; `medium` and `xhigh` map to high.
+# Probe 2026-12-09, one prompt at max_tokens 2048: thinking disabled returned 4
+# output tokens, enabled with a 4096 budget 67, and no thinking field 34 (the
+# model's default). So off is a real toggle here, not an effort value.
 #
 # top_k is false because the gateway does not forward it.
 # stream_usage is true because the final SSE chunk always carries
@@ -30,7 +28,7 @@ base_model = "deepseek/deepseek-v4.1-flash-1017"
 context = 1_048_576
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 top_k = false
 stream_usage = true
 cache = { implicit = true }
