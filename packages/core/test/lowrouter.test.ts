@@ -174,6 +174,32 @@ test("refuses a route quoted in another currency", () => {
     .toThrow("quoted in EUR");
 });
 
+test("refuses a default route converted from a pair the header cannot describe", () => {
+  const chf = [gptOss[0]!, pinned("evroc/openai/gpt-oss-120b", { "se-sto": { prompt_per_1m_tokens: 0.2181, completion_per_1m_tokens: 0.8726 } }, [{ ...EUR_FX[0], pair: "CHFUSD" }]), gptOss[2]!];
+  expect(() => buildLowRouterModel(model("auto/openai/gpt-oss-120b", chf), overlay(), HEADER, TODAY))
+    .toThrow("converted from CHFUSD");
+});
+
+test("keeps Toggle and Budget wire-path lines when the cost lines are regenerated", () => {
+  const header = [
+    "# Source: https://api.lowrouter.ai/v1/models?currency=usd (read 2026-10-12): this ID has 2 routes.",
+    "# USD 0.1695 in / 0.6779 out per MTok.",
+    "# Toggle: thinking.type = enabled|disabled",
+    "# Budget: thinking.budget_tokens (integer reasoning tokens)",
+    "# Effort: reasoning_effort = low|medium|high.",
+    "",
+  ].join("\n");
+  const built = buildLowRouterModel(model("auto/openai/gpt-oss-120b", gptOss), overlay(), header, TODAY);
+  expect(built.header).toEndWith([
+    "# response carries the amount debited.",
+    "# Toggle: thinking.type = enabled|disabled",
+    "# Budget: thinking.budget_tokens (integer reasoning tokens)",
+    "# Effort: reasoning_effort = low|medium|high.",
+    "",
+  ].join("\n"));
+  expect(built.header).not.toContain("USD 0.1695 in");
+});
+
 test("never creates a file, and patches the authored overlay rather than the merged model", () => {
   const source = model("auto/openai/gpt-oss-120b", gptOss);
   const none = { existing: () => undefined, authored: () => undefined, header: () => undefined };

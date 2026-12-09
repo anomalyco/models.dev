@@ -13,8 +13,9 @@ const API_ENDPOINT = "https://api.lowrouter.ai/v1/models?currency=usd";
 const MIN_AUTO_MODELS = 100;
 
 // The cost lines of a file's header are regenerated when its price moves. These
-// paragraphs record live evidence for reasoning, replay and limits, and are kept.
-const EVIDENCE = /^# (Effort|Reasoning|Limit|Anthropic|LowRouter exposes)\b/;
+// paragraphs record wire paths (Toggle and Budget, which AGENTS.md requires at the
+// top of the file) and live evidence for reasoning, replay and limits, and are kept.
+const EVIDENCE = /^# (Toggle|Budget|Effort|Reasoning|Limit|Anthropic|LowRouter exposes)\b/;
 // Says where a tier was copied from; synced tiers come from the route instead.
 const COPIED_TIER = /^# Long-context tier /;
 
@@ -248,6 +249,11 @@ export function pickCost(model: LowRouterModel, existing: Cost | undefined) {
   const cost = route === undefined ? undefined : routeCost(route);
   if (route === undefined || cost === undefined) {
     throw new Error(`LowRouter ${model.id} has no priced default route in ${API_ENDPOINT}`);
+  }
+  // The header states the conversion basis, and only EUR-billed routes are
+  // converted today; any other pair fails until the header can describe it.
+  if (route.fx !== undefined && route.fx.pair !== "EURUSD") {
+    throw new Error(`LowRouter route ${route.id} is converted from ${route.fx.pair ?? "an unstated pair"}; only EURUSD is described`);
   }
   return { cost, route };
 }

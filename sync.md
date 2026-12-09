@@ -473,7 +473,7 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 - `lifecycle = "deprecated"` sets `status = "deprecated"`; otherwise the authored status is kept.
 - The authored file is patched, not re-factored against the lab entry, so overrides the sync does not own stay as written. `context_length` and `max_output_tokens` are not synced: on several relayed routes they disagree with the lab's figures (`auto/openai/gpt-5.4` lists 128,000 context against OpenAI's 1,050,000), and the endpoint does not say which limit LowRouter enforces.
 - When a price moves, the header's cost lines are regenerated and the evidence paragraphs below them (`# Effort`, `# Reasoning`, `# Limit`, …) are kept. Other headers are left unchanged.
-- The fetch refuses a list with fewer than 100 auto IDs, and a route quoted in a currency other than USD.
+- The fetch refuses a list with fewer than 100 auto IDs, and a route quoted in a currency other than USD. A default route converted from any pair but EURUSD also fails, because the header can only describe that conversion.
 
 ## Obscurify.ai Notes
 
