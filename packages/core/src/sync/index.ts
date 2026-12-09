@@ -42,6 +42,7 @@ import { edenai } from "./providers/edenai.js";
 import { empiriolabs } from "./providers/empiriolabs.js";
 import { engy } from "./providers/engy.js";
 import { saygm } from "./providers/saygm.js";
+import { synap } from "./providers/synap.js";
 import { fireworksAi } from "./providers/fireworks-ai.js";
 import { friendli } from "./providers/friendli.js";
 import { githubCopilot } from "./providers/github-copilot.js";
@@ -276,6 +277,7 @@ export const providers: {
   requesty: SyncProvider<any>;
   sambanova: SyncProvider<any>;
   saygm: SyncProvider<any>;
+  synap: SyncProvider<any>;
   morph: SyncProvider<any>;
   moonshotai: SyncProvider<any>;
   thinkingmachines: SyncProvider<any>;
@@ -342,6 +344,7 @@ export const providers: {
   requesty,
   sambanova: sambaNova,
   saygm,
+  synap,
   morph,
   moonshotai,
   thinkingmachines,
@@ -377,6 +380,7 @@ export const groups = {
     "orcarouter",
     "openrouter",
     "prime",
+    "synap",
     "vercel",
   ],
   cloudflare: ["cloudflare-ai-gateway", "cloudflare-workers-ai"],

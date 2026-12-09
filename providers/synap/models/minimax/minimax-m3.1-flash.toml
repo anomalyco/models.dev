@@ -11,9 +11,6 @@
 schema = 2
 base_model = "minimax/MiniMax-M3.1-Flash"
 
-[api.chat-completions]
-compatibility = { max_tokens_field = "max_tokens" }
-
 [modalities]
 input = ["text"]
 output = ["text"]
@@ -23,9 +20,8 @@ reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max
 structured_output = true
 top_k = false
 
-[limit]
-context = 1_000_000
-output = 524_288
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
 
 [cost.text.input]
 price = 0.1485

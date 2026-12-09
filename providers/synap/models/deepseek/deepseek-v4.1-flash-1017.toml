@@ -10,16 +10,15 @@
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 
-[api.chat-completions]
-compatibility = { max_tokens_field = "max_tokens" }
-
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 
 [limit]
 context = 1_048_576
-output = 384_000
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
 
 [cost.text.input]
 price = 0.08624
