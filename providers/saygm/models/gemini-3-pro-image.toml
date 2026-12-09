@@ -1,6 +1,6 @@
 # Prices: SayGM route_ceiling, the highest eligible offer and so the most a request can
 # settle at (https://api.saygm.com/v1/models, nano-dollars / 1e9, read 2026-12-09).
-# Thinking levels: low|high, as on Google's own entry (providers/google/models/gemini-3-pro-image.toml).
+# Reasoning effort low|high copied from providers/google/models/gemini-3-pro-image.toml.
 schema = 2
 base_model = "google/gemini-3-pro-image"
 
