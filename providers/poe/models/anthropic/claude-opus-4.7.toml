@@ -2,7 +2,7 @@
 # (POST https://api.poe.com/v1/messages; inherited base https://api.poe.com/v1 + /messages):
 # https://creator.poe.com/docs/external-applications/anthropic-compatible-api (accessed 2026-12-09)
 # Messages reasoning: {"thinking": {"type": "adaptive"|"disabled"}, "output_config": {"effort": <v>}}
-# on [api.messages] (native Anthropic syntax; the extra_body fields above are chat-completions only).
+# on [api.messages] (native Anthropic syntax; the extra_body fields below are chat-completions only).
 # Effort: extra_body.output_effort = max|xhigh|high|medium|low|none (default high)
 # Reasoning fields: https://api.poe.com/v1/models parameters (2026-10-21).
 # Cost: https://api.poe.com/v1/models pricing (USD per token x 1e6), retrieved 2026-10-21.
