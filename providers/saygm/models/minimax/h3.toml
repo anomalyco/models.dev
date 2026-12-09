@@ -8,7 +8,10 @@
 # Modalities: SayGM's videos surface takes text plus first/last-frame images, so
 # video/audio inputs from the lab file are dropped (same narrowing as the Vercel
 # gateway entry for this model); output inherits the lab's MP4 with synchronized audio.
+# v2-only: new video entries stay out of v1 (per-second price and aisdk = "none" have no
+# v1 form), matching the cloudflare-ai-gateway and tokenrouter entries for this model.
 schema = 2
+v2_only = true
 base_model = "minimax/MiniMax-H3"
 
 [modalities]
