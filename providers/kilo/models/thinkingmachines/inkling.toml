@@ -13,7 +13,7 @@ structured_output = false
 
 [limit]
 context = 524_288
-output = 471_859
+output = 524_288
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

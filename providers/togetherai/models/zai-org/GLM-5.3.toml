@@ -7,6 +7,17 @@
 # Inputs: text only ("multimodal not supported for model", live 2026-10-21).
 # Mid-conversation (live 2026-10-21): a late system message was followed in 5 of 5 trials and kept
 # the cache in 4 (the miss was without prompt_cache_key); adding a tool dropped the cache to 0.
+# APIs: Together serves this model on Chat Completions, Responses (POST /v1/responses) and Anthropic Messages (POST /v1/messages):
+#   https://docs.together.ai/docs/inference/responses-api, https://docs.together.ai/docs/inference/messages-api ("Supported models",
+#   serverless), https://docs.together.ai/docs/changelog (2026-11-03, 2026-11-05, 2026-12-04). Live 2026-12-08: both answered, with a
+#   reasoning item / thinking block, and both returned a function call for a forced tool prompt.
+# Reasoning on the new APIs (live 2026-12-08, "Is 391 prime?"): Responses reasoning.effort low|high gave 10-12 reasoning tokens and max 303;
+#   Messages output_config.effort low|high|max scaled the same way (thinking 16/25/492 chars). It still reasons with effort none or
+#   thinking.type = disabled, as on Chat.
+# Structured output, live 2026-12-08: Responses text.format and Messages output_config.format were enforced (Together's Messages
+#   page says output_config.format returns 400, but it doesn't here). Messages, with a prompt asking for something else: a one-value
+#   enum ("ZQX-7") came back 3 of 3 and a string pattern ^QW[0-9]{3}Z$ was matched 3 of 3; without a format the model answered in prose.
+# Mid-conversation flags were tested on Chat Completions only, so they sit on [api.chat-completions].
 schema = 2
 base_model = "zhipuai/glm-5.3"
 
@@ -15,7 +26,6 @@ tools = { supported = true }
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 cache = { implicit = true }
 structured_output = true
-system_updates = true
 prompt_cache_key = true
 
 [limit]
@@ -24,6 +34,15 @@ output = 262_144
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
+
+[api.responses]
+base_url = "https://api.together.xyz/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+base_url = "https://api.together.xyz/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
 price = 1.4

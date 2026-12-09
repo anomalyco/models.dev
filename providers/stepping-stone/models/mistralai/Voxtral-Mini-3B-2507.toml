@@ -27,7 +27,7 @@ output = 0
 
 [api.transcriptions]
 base_url = "https://llm.stoney-cloud.com/v1"
-sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/protocols/openai-transcription" }
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/transcriptions" }
 
 [cost.audio.input]
 unit = "minute"

@@ -55,6 +55,41 @@ test("missing reasoning controls open issues without deleting existing models or
   }
 });
 
+test("keeps a hand-set status on text and media models", async () => {
+  const dir = await mkdtemp(path.join(import.meta.dirname, "../../../providers/.status-sync-"));
+  const modelsDir = path.join(dir, "models");
+  await mkdir(modelsDir);
+  await writeFile(path.join(dir, "provider.toml"), 'name = "Test"\nnpm = "ai-gateway-provider"\nenv = []\n');
+  const provider = {
+    ...cloudflareAiGateway, modelsDir,
+    async fetchModels() {
+      return [
+        { catalog: { model_id: "openai/gpt-4.1", task: "Text Generation", provider_details: providerDetails({ input_tokens: 2, output_tokens: 8 }) } },
+        {
+          catalog: {
+            model_id: "xai/grok-imagine-image-quality",
+            task: "Text-to-Image",
+            provider_details: providerDetails({ input_image_count: 0.01, output_image_count: 0.05 }),
+          },
+        },
+      ];
+    },
+  };
+  const files = ["openai/gpt-4.1.toml", "xai/grok-imagine-image-quality.toml"].map((file) => path.join(modelsDir, file));
+  try {
+    expect(await syncProvider(provider)).toMatchObject({ created: 2, updated: 0 });
+    for (const file of files) {
+      const content = await readFile(file, "utf8");
+      expect(content).not.toContain("status =");
+      await writeFile(file, content.replace(/^(base_model = .*)$/m, '$1\nstatus = "deprecated"'));
+    }
+    expect(await syncProvider(provider)).toMatchObject({ created: 0, updated: 0, deleted: 0 });
+    for (const file of files) expect(await readFile(file, "utf8")).toContain('status = "deprecated"');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
 test("builds Cloudflare AI Gateway overrides from catalog metadata", () => {
   const model = buildCloudflareAiGatewayModel(
     {

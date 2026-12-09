@@ -10,9 +10,12 @@ opencodeai = "@opencode/ai/providers/baseten"
 # model support is established by the model-specific reasoning guide, not schema.
 # https://docs.baseten.co/inference/model-apis/reasoning
 # https://docs.baseten.co/reference/inference-api/chat-completions
-# Baseten also serves the Anthropic Messages API (beta) at
-# POST https://inference.baseten.co/v1/messages; no Responses API is documented.
-# https://docs.baseten.co/inference/model-apis/overview (accessed 2026-10-21)
+# Baseten also serves the Anthropic Messages API at
+# POST https://inference.baseten.co/v1/messages and a stateless OpenAI Responses API at
+# POST https://inference.baseten.co/v1/responses (reasoning.effort maps to the same
+# reasoning_effort values as Chat Completions).
+# https://docs.baseten.co/inference/model-apis/overview,
+# https://docs.baseten.co/reference/inference-api/responses (accessed 2026-12-08)
 doc = "https://docs.baseten.co/inference/model-apis/overview"
 api = "https://inference.baseten.co/v1"
 env = ["BASETEN_API_KEY"]

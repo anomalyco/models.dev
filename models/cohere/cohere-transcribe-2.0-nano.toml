@@ -1,0 +1,39 @@
+# Sources:
+# - Model: https://docs.cohere.com/docs/transcribe (450M parameters, 14 languages, word-level timestamps,
+#   automatic language detection, verbatim/clean transcript_mode, Apache 2.0)
+# - Release: https://docs.cohere.com/changelog ("Announcing Cohere Transcribe 2 and Transcribe 2 Nano", December 7, 2026)
+# - Audio formats: https://docs.cohere.com/docs/transcribe ("Supported file types": FLAC, MP3, MPEG, MPGA, OGG, WAV;
+#   mp3/mpeg/mpga = audio/mpeg). Maximum file size 25MB.
+# - Limits: GET https://api.cohere.com/v1/models/cohere-transcribe-2.0-nano reports context_length 0 (live 2026-12-07), and the docs
+#   publish no token context or output limit (requests are capped by the 25MB file size), so both are 0.
+# - Sampling: the endpoint takes `temperature` only (no top_p/top_k):
+#   https://docs.cohere.com/reference/create-audio-transcription
+# - Weights: https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano (Apache 2.0)
+schema = 2
+v2_only = true
+type = "transcription"
+name = "Cohere Transcribe 2 Nano"
+family = "cohere-transcribe-nano"
+description = "Small 450M Transcribe 2 model with word timestamps for edge devices and high-volume transcription"
+open_weights = true
+release_date = "2026-12-07"
+license = "Apache-2.0"
+
+[modalities]
+input = ["audio/flac", "audio/mpeg", "audio/ogg", "audio/wav"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano"

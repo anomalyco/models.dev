@@ -6,11 +6,11 @@ on:
   repository_dispatch:
     types: [missing-model]
 
-permissions:
-  contents: write
-  issues: write
-  pull-requests: write
+permissions: {}
 
+# fix runs the agent on the issue with no write token and uploads its changes as a patch. publish applies the patch to a
+# fresh checkout of the same commit on a new runner and pushes and opens the pull request, so nothing the agent wrote
+# (including .git/config or files outside the repository) is around when the write token is.
 concurrency: issue-fixer-${{ github.event.issue.number || github.event.client_payload.issue_number }}
 
 jobs:
@@ -27,19 +27,20 @@ jobs:
     runs-on: ubuntu-latest
     environment: release
     permissions:
-      contents: write
-      issues: write
-      pull-requests: write
+      contents: read
+      issues: read
       id-token: write
     env:
-      GH_TOKEN: ${{ github.token }}
       ISSUE_NUMBER: ${{ github.event.issue.number || github.event.client_payload.issue_number }}
+    outputs:
+      base: ${{ steps.changes.outputs.base }}
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
         with:
           ref: dev
+          persist-credentials: false
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
@@ -56,6 +57,8 @@ jobs:
           parse-json-secrets: false
 
       - name: Load issue
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           ISSUE_FILE="$RUNNER_TEMP/issue.json"
@@ -104,15 +107,80 @@ jobs:
             esac
           done < <(git status --porcelain)
 
-      - name: Create pull request
-        if: success()
+      - name: Prepare changes
+        id: changes
         env:
+          OUT: ${{ runner.temp }}/issue-fixer
+        run: |
+          set -euo pipefail
+          mkdir -p "$OUT"
+          cp "$ISSUE_FILE" "$OUT/issue.json"
+          cp "$RESPONSE_FILE" "$OUT/response.md"
+          echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          if [ -n "$(git status --porcelain)" ]; then
+            git add -A
+            git diff --cached --binary > "$OUT/changes.patch"
+          fi
+
+      - name: Upload changes
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: issue-fixer
+          path: ${{ runner.temp }}/issue-fixer
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: fix
+    if: needs.fix.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    env:
+      ISSUE_NUMBER: ${{ github.event.issue.number || github.event.client_payload.issue_number }}
+
+    steps:
+      - name: Download changes
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: issue-fixer
+          path: ${{ runner.temp }}/issue-fixer
+
+      - name: Check base commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ needs.fix.outputs.base }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$BASE" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Unexpected base commit: $BASE"
+            exit 1
+          fi
+          status="$(gh api "repos/$GITHUB_REPOSITORY/compare/$BASE...dev" --jq .status)"
+          case "$status" in
+            ahead|identical) ;;
+            *) echo "Base commit $BASE is not on dev ($status)"; exit 1 ;;
+          esac
+
+      - name: Checkout code
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          ref: ${{ needs.fix.outputs.base }}
+          persist-credentials: false
+
+      - name: Create pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IN: ${{ runner.temp }}/issue-fixer
           BRANCH: issue-${{ github.event.issue.number || github.event.client_payload.issue_number }}
         run: |
           set -euo pipefail
-          ISSUE_TITLE="$(jq -r .title "$ISSUE_FILE")"
+          ISSUE_TITLE="$(jq -r .title "$IN/issue.json")"
+          RESPONSE_FILE="$IN/response.md"
 
-          if [ -z "$(git status --porcelain)" ]; then
+          if [ ! -s "$IN/changes.patch" ]; then
             if [ -s "$RESPONSE_FILE" ]; then
               gh issue comment "$ISSUE_NUMBER" --body-file "$RESPONSE_FILE"
             fi
@@ -122,10 +190,36 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$BRANCH"
-          git add -A
+          if [ "$(stat -c %s "$IN/changes.patch")" -gt 1048576 ]; then
+            echo "Patch is larger than 1 MiB"
+            exit 1
+          fi
+          git apply --index "$IN/changes.patch"
+
+          while IFS=$'\t' read -r meta path; do
+            read -r old_mode new_mode _ <<< "${meta#:}"
+            case "$path" in
+              models/*.toml|providers/*.toml) ;;
+              *) echo "Unexpected changed path: $path"; exit 1 ;;
+            esac
+            case "$old_mode:$new_mode" in
+              100644:100644|000000:100644|100644:000000) ;;
+              *) echo "Unexpected mode for $path: $old_mode -> $new_mode"; exit 1 ;;
+            esac
+          done < <(git diff --cached --raw --no-renames --no-abbrev)
+
+          if git diff --cached --numstat --no-renames | grep -q $'^-\t-\t'; then
+            echo "Patch contains binary files"
+            exit 1
+          fi
+          if [ -n "$(git diff --name-only)" ] || [ -n "$(git ls-files --others)" ]; then
+            echo "Working tree does not match the staged changes"
+            exit 1
+          fi
+
           TITLE="fix: ${ISSUE_TITLE:0:200}"
           git commit -m "$TITLE"
-          git push origin "$BRANCH"
+          git push "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" "$BRANCH"
 
           PR_BODY="$RUNNER_TEMP/issue-fixer-pr-body.md"
           {

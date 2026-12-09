@@ -86,6 +86,8 @@ export const ModelFamilyValues = [
   "glmv-turbo",
   "glm-turbo",
   "glm-image",
+  "glm-ocr",
+  "glm-tts",
   "glm-embedding",
   "glm-z",
 
@@ -112,6 +114,7 @@ export const ModelFamilyValues = [
   "gte",
   "qwen-image-pro",
   "happyhorse",
+  "happywan",
   "qwen-omni",
   "qwen-embedding-flash",
   "qwen-coder-flash",
@@ -133,6 +136,7 @@ export const ModelFamilyValues = [
   "qwen-omni-realtime",
   "qwen-livetranslate",
   "qwen-tts",
+  "qwen-decision",
 
   // DeepReinforce
   "ornith",
@@ -378,6 +382,9 @@ export const ModelFamilyValues = [
   "sarvam",
   "sarvam-prism",
 
+  // Gnani AI
+  "evon",
+
   // Falcon
   "falcon",
 
@@ -616,6 +623,7 @@ export const ModelFamilyValues = [
   "mimo-pro-free",
   "minimax-m-flash-free",
   "minimax-m-free",
+  "muse-ember-free",
   "muse-glimmer-free",
   "muse-spark-free",
   "nemotron-embed-free",
@@ -646,6 +654,7 @@ export const ModelFamilyValues = [
   "apodex-mini",
   "arrow",
   "assemblyai-universal",
+  "assemblyai-tts",
   "asure",
   "aya",
   "aya-tiny",
@@ -668,6 +677,7 @@ export const ModelFamilyValues = [
   "cohere-rerank-fast",
   "cohere-rerank-pro",
   "cohere-transcribe",
+  "cohere-transcribe-nano",
   "command-a-plus",
   "command-r-plus",
   "csm",
@@ -709,6 +719,7 @@ export const ModelFamilyValues = [
   "flux-video",
   "fugu-max",
   "fugu-ultra",
+  "granite-embedding",
   "granite-micro",
   "granite-small",
   "heygen-avatar",
@@ -764,6 +775,7 @@ export const ModelFamilyValues = [
   "moondream",
   "morph-fast",
   "morph-large",
+  "morph-prism",
   "morph-reflex",
   "mpnet",
   "muse-ember",
@@ -796,6 +808,8 @@ export const ModelFamilyValues = [
   "nova-premier",
   "olmocr",
   "omnivoice",
+  "orion-plus",
+  "orion-pro",
   "orpheus",
   "p-image-edit",
   "paddleocr",
@@ -833,6 +847,8 @@ export const ModelFamilyValues = [
   "skyfall",
   "sonar-reasoning-pro",
   "span",
+  "subq-savant",
+  "subq-snap",
   "text2vec",
   "toast",
   "trinity-large",

@@ -1,3 +1,4 @@
+# Knowledge cutoff: Jun 01, 2024: https://developers.openai.com/api/docs/models/o3
 # Deprecated: OpenAI shuts this model down on 2026-12-11 (https://developers.openai.com/api/docs/deprecations, accessed 2026-11-23).
 # tools: function calling (strict mode, tool_choice auto/none/required/named) and custom tools (free-form text, or lark/regex grammars; GPT-5 and later): https://developers.openai.com/api/docs/guides/function-calling
 # Web search: $10 per 1,000 web_search tool calls (all models): https://developers.openai.com/api/docs/pricing#built-in-tools
@@ -11,7 +12,7 @@ name = "o3"
 description = "Deliberate o-series reasoner for hard math, coding, and multi-step analysis"
 family = "o"
 open_weights = false
-knowledge = "2024-05"
+knowledge = "2024-06"
 release_date = "2025-04-16"
 status = "deprecated"
 

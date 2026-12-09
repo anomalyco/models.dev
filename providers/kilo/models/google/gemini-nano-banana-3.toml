@@ -1,0 +1,24 @@
+schema = 2
+base_model = "google/gemini-nano-banana-3"
+name = "Google: Nano Banana 3"
+description = "Nano Banana 3 (Gemini Nano Banana 3) is Google's image generation and editing model, succeeding Nano Banana 2.1. It accepts text and image inputs and returns images with optional text...."
+
+[modalities]
+input = ["image", "text", "application/pdf"]
+output = ["text", "image"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "minimal", "high"] }
+structured_output = true
+temperature = true
+
+[cost.text.input]
+price = 1.5
+cache = { read = 0.15 }
+
+[cost.text.output]
+price = 7.5
+
+[cost.web_search]
+price = 14

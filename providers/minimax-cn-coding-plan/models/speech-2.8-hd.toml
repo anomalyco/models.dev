@@ -1,0 +1,21 @@
+# Sources (accessed 2026-12-02):
+# - Plan availability: https://platform.minimax.io/docs/m-plan/intro — the speech model is included on every M Plan tier
+#   (Go, Explore, Build).
+# - API: POST https://api.minimax.cn/v1/t2a_v2 (https://platform.minimax.io/docs/api-reference/speech-t2a-http)
+# - MiniMax's M Plan CLI synthesises speech with speech-2.8-hd by default (https://platform.minimax.io/docs/m-plan/minimax-cli),
+#   and the M Plan key reaches this endpoint.
+# Cost: M Plan is subscription quota, not per-character billing; the price is zero like the plan's text models.
+# The endpoint takes MiniMax's own request shape (voice_setting, audio_setting), so no client SDK drives it yet — the same
+# as the pay-as-you-go speech entries in providers/minimax-cn.
+schema = 2
+v2_only = true
+base_model = "minimax/speech-2.8-hd"
+
+[api.speech]
+base_url = "https://api.minimax.cn/v1"
+path = "/t2a_v2"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.text.input]
+unit = "character"
+price = 0

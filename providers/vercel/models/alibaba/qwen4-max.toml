@@ -10,7 +10,7 @@ input = ["text", "image"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["low", "high", "xhigh"], budget = { min = 0, max = 262_144 } }
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"], budget = {} }
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 cache = { implicit = true }
 structured_output = true

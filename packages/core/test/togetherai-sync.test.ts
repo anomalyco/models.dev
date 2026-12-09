@@ -258,6 +258,7 @@ test("maps Together IDs to lab files", () => {
   expect(resolveTogetherBaseModel("zai-org/GLM-5.3")).toBe("zhipuai/glm-5.3");
   expect(resolveTogetherBaseModel("deepseek-ai/DeepSeek-V4.1-Flash-1017-fast")).toBe("deepseek/deepseek-v4.1-flash-1017");
   expect(resolveTogetherBaseModel("MiniMaxAI/MiniMax-M3.1-Flash")).toBe("minimax/MiniMax-M3.1-Flash");
+  expect(resolveTogetherBaseModel("stepfun-ai/Step-5")).toBe("stepfun/step-5");
   expect(resolveTogetherBaseModel("acme/Unknown-1B")).toBeUndefined();
 });
 

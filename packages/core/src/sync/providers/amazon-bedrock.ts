@@ -49,8 +49,9 @@ export interface BedrockModel {
   prices: BedrockPrice[];
 }
 
-// Marketplace models: `USE1-MP:USE1_cache_write_tokens_1h_long_ctx_global_standard-Units`.
-const MARKETPLACE = /_(input|output|cache_read|cache_write)_tokens(?:_(\d+[mh]))?(_long_ctx)?(_global)?_([a-z]+)-Units$/;
+// Marketplace models: `USE1-MP:USE1_cache_write_tokens_1h_long_ctx_global_standard-Units`. Some (GPT-5.5) name cache
+// reads `cached_input_tokens`, which would otherwise read as `input` and make the input price ambiguous.
+const MARKETPLACE = /_(input|output|cache_read|cache_write|cached_input)_tokens(?:_(\d+[mh]))?(_long_ctx)?(_global)?_([a-z]+)-Units$/;
 // Amazon-sold models: `USE1-<name>[-mantle]-<kind>-tokens[-<modifier>...]`, where name is a display slug
 // (`Llama3-3-70B`) or a model ID (`deepseek.v3.2`), and modifiers come in any order.
 const FIRST_PARTY = /^[A-Z0-9]+-(.+?)-(mantle-)?(input|output|cache-read|cache-write)(?:-input)?-tokens?(?:-count)?((?:-[a-z0-9]+)*)$/;
@@ -77,7 +78,7 @@ export function parseUsageType(usageType: string): Omit<BedrockPrice, "usd"> | u
   const marketplace = MARKETPLACE.exec(usageType);
   if (marketplace !== null) {
     return {
-      kind: marketplace[1] as BedrockPrice["kind"],
+      kind: marketplace[1] === "cached_input" ? "cache_read" : marketplace[1] as BedrockPrice["kind"],
       ...(marketplace[2] === undefined ? {} : { ttl: marketplace[2] }),
       longContext: marketplace[3] !== undefined,
       global: marketplace[4] !== undefined,
@@ -277,6 +278,40 @@ const sonic = (name: string): MediaFile["prices"] => ({
 });
 const embedV4: MediaFile = { offer: "AmazonBedrockFoundationModels", region: "us-east-1", model: "Embed v4", prices: { "cost.text.input.price": perM("MP:InputTokenCount-Units") } };
 const marengoImage = { "cost.image.input.price": each("MP:InputImageCount-Units", "Input Images") };
+// Global CRIS rows carry a `_Global` suffix; the US profile uses the plain rows.
+const pegasus15 = (suffix: "" | "_Global"): MediaFile => ({
+  offer: "AmazonBedrockFoundationModels",
+  region: "us-east-1",
+  model: "TwelveLabs Pegasus 1.5",
+  prices: {
+    "cost.video.input.price": each(`MP:inputVideoSecond${suffix}-Units`, "seconds"),
+    "cost.text.output.price": perM(`MP:outputTokenCount${suffix}-Units`),
+  },
+});
+
+// Stability AI's image models are marketplace rows priced per image. Each Image Services model has its own usage type
+// under one shared AWS model name; SD3.5 Large only has the generic `created_image` row.
+const stabilityImage = (region: MediaFile["region"], model: string, usage: string): MediaFile => ({
+  offer: "AmazonBedrockFoundationModels",
+  region,
+  model,
+  prices: { "cost.image.output.price": each(`MP:${usage}-Units`, "image") },
+});
+const STABILITY_IMAGE_SERVICES: Record<string, string> = {
+  "stable-conservative-upscale": "upscale_conservative",
+  "stable-creative-upscale": "upscale_creative",
+  "stable-fast-upscale": "upscale_fast",
+  "stable-image-inpaint": "inpaint",
+  "stable-outpaint": "outpaint",
+  "stable-image-erase-object": "erase_object",
+  "stable-image-remove-background": "remove_bg",
+  "stable-image-search-recolor": "recolor",
+  "stable-image-search-replace": "search_replace",
+  "stable-image-control-sketch": "control_sketch",
+  "stable-image-control-structure": "control_structure",
+  "stable-image-style-guide": "style_guide",
+  "stable-style-transfer": "style_transfer",
+};
 
 export const MEDIA_FILES: Record<string, MediaFile> = {
   "amazon.titan-embed-text-v1": { offer: "AmazonBedrock", region: "us-east-1", prices: { "cost.text.input.price": perK("TitanEmbeddingsG1-Text-input-tokens") } },
@@ -312,6 +347,7 @@ export const MEDIA_FILES: Record<string, MediaFile> = {
   ])),
   "cohere.embed-v4:0": embedV4,
   "us.cohere.embed-v4:0": embedV4,
+  "global.cohere.embed-v4:0": embedV4,
   "twelvelabs.marengo-embed-3-0-v1:0": {
     offer: "AmazonBedrockFoundationModels",
     region: "us-east-1",
@@ -323,6 +359,8 @@ export const MEDIA_FILES: Record<string, MediaFile> = {
     },
   },
   "us.twelvelabs.marengo-embed-3-0-v1:0": { offer: "AmazonBedrockFoundationModels", region: "us-east-1", model: "Marengo Embed 3.0", prices: marengoImage },
+  "us.twelvelabs.pegasus-1-5-v1:0": pegasus15(""),
+  "global.twelvelabs.pegasus-1-5-v1:0": pegasus15("_Global"),
   "luma.ray-v2:0": {
     offer: "AmazonBedrockFoundationModels",
     region: "us-west-2",
@@ -333,6 +371,14 @@ export const MEDIA_FILES: Record<string, MediaFile> = {
       "cost.video.output.overrides.0.price": each("MP:videoMediumFpsStandardRes-Units", "seconds"),
     },
   },
+  // Ultra, Core and SD3.5 Large are in-Region in us-west-2 only; Image Services run only through the US profile.
+  "stability.stable-image-ultra-v1:1": stabilityImage("us-west-2", "SI-Ultra-V1", "created_image_stable_image_ultra"),
+  "stability.stable-image-core-v1:1": stabilityImage("us-west-2", "SI-Core-V1", "created_image_stable_image_core"),
+  "stability.sd3-5-large-v1:0": stabilityImage("us-west-2", "SD3.5LargeV1", "created_image"),
+  ...Object.fromEntries(Object.entries(STABILITY_IMAGE_SERVICES).map(([id, usage]) => [
+    `us.stability.${id}-v1:0`,
+    stabilityImage("us-east-1", "Stability AI Image Services", `created_image_${usage}`),
+  ])),
 };
 
 const MEDIA_OFFERS = [...new Set(Object.values(MEDIA_FILES).map((file) => `${file.offer}/${file.region}`))];
