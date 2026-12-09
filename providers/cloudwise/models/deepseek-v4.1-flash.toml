@@ -1,0 +1,24 @@
+# Pricing source: CloudWise MaaS public catalog
+#   GET https://api-us.cloudwise.ai/api/v1/models (accessed 2026-12-09)
+#   publishes list price: input $0.3 / output $1.2 / cache $0.006 per 1M tokens.
+# CloudWise bills accounts at list price x a per-model discount rate held in its
+#   internal model_pricing table (read 2026-12-09). Verified against a live call on
+#   2026-12-09: account_hourly_usage_stats recorded usd_discounted/usd = 0.6620 for
+#   glm-5.3-flash against a 0.6625 table rate, so the discounted figure is what the
+#   account is actually charged. Prices below are that billed rate:
+#   input $0.240000 / output $0.960000 / cache $0.004800 per 1M tokens (discount 0.8000).
+# Context window and input modalities are inherited from the lab model.
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|high|max
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, toggle = true, effort = ["low", "high", "max"] }
+
+[cost.text.input]
+price = 0.240000
+cache = { read = 0.004800 }
+
+[cost.text.output]
+price = 0.960000

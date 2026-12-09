@@ -1,0 +1,24 @@
+# Pricing source: CloudWise MaaS public catalog
+#   GET https://api-us.cloudwise.ai/api/v1/models (accessed 2026-12-09)
+#   publishes list price: input $2.5 / output $7.5 / cache $0.5 per 1M tokens.
+# CloudWise bills accounts at list price x a per-model discount rate held in its
+#   internal model_pricing table (read 2026-12-09). Verified against a live call on
+#   2026-12-09: account_hourly_usage_stats recorded usd_discounted/usd = 0.6620 for
+#   glm-5.3-flash against a 0.6625 table rate, so the discounted figure is what the
+#   account is actually charged. Prices below are that billed rate:
+#   input $2.250000 / output $6.750000 / cache $0.450000 per 1M tokens (discount 0.9000).
+# Context window and input modalities are inherited from the lab model.
+# Toggle: enable_thinking = true|false
+# Budget: thinking_budget = <int>
+schema = 2
+base_model = "alibaba/qwen3.7-max"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true, budget = {} }
+
+[cost.text.input]
+price = 2.250000
+cache = { read = 0.450000 }
+
+[cost.text.output]
+price = 6.750000
