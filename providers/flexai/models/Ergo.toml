@@ -1,0 +1,23 @@
+# Context: 1_048_576 is the served window (GET /v1/models context_length, 2026-12-09), the lab's 1M.
+# Reasoning: Ergo always reasons. Every off switch (thinking.type disabled, reasoning_effort none,
+# chat_template_kwargs.enable_thinking false) returns 400 "Model 'Ergo' is thinking-only", so there is no toggle.
+# Effort: reasoning_effort = minimal | low | medium | high | xhigh | max is accepted (200); the five the peers
+# declare are listed. Measured on FlexAI 2026-12-08 (reasoning tokens, one hard counting prompt):
+#   low 810 · medium 920 · high 1160 · xhigh 898 · max 628
+# Effort is not a monotonic length control, consistent with the model card's "fixed reasoning effort".
+schema = 2
+base_model = "amazon/ergo-1.0"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.85
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 2.65
