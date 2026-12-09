@@ -1,15 +1,14 @@
-# Flex Spot serving mode for GLM 5.3: same model and API as accounts/fireworks/models/glm-5p3, selected by model ID.
-# Pricing: GET https://api.fireworks.ai/v1/serverless/models (serverless_mode "flex-spot", usage_identifier = this ID, 2026-12-09):
-#   $0.35 / $0.065 / $1.10 per 1M (input / cached input / output), the same rates as routers/glm-5p3-spot and half of
-#   routers/glm-5p3-flex ($0.70 / $0.13 / $2.20). The docs don't list a Flex Spot mode yet
-#   (https://docs.fireworks.ai/serverless/serverless-modes, https://docs.fireworks.ai/guides/spot-serverless, accessed 2026-12-09);
-#   Spot is documented as Tier 3+ and Enterprise only, other accounts get HTTP 403.
-# Live 2026-12-09: Chat Completions on this ID answered with reasoning_content on our account (as did glm-5p3-spot and glm-5p3-flex).
-# Reasoning, limits, structured output and system_updates follow the Standard sibling accounts/fireworks/models/glm-5p3
-#   (thinking-only, effort low|high|max, no toggle; not re-tested on this route, same host and API), as on routers/glm-5p3-flex.
-# Reasoning API: https://docs.fireworks.ai/api-reference/post-chatcompletions
-# Structured output: response_format json_schema (https://docs.fireworks.ai/structured-responses/structured-response-formatting)
-# Cache: prompt caching is on by default for every Serverless model, prefix-based, no request field (https://docs.fireworks.ai/guides/prompt-caching).
+# Flex Spot serving mode for GLM 5.3: Flex combined with Spot, selected by model ID.
+# Catalog sync found accounts/fireworks/routers/glm-5p3-flex-spot in the serverless
+# catalog (#15931). Public docs list Flex and Spot ids/pricing separately
+# (https://docs.fireworks.ai/serverless/serverless-modes and
+# https://docs.fireworks.ai/serverless/pricing, accessed 2026-12-09) with no
+# flex-spot row, and the catalog API (GET /v1/serverless/models) requires auth
+# here, so no price is authored — costs are for the sync/maintainers to fill
+# from catalog rates.
+# Capabilities and limits follow the Flex sibling
+# accounts/fireworks/routers/glm-5p3-flex (thinking-only, effort low|high|max,
+# reasoning_content, implicit cache, system_updates).
 schema = 2
 base_model = "zhipuai/glm-5.3"
 name = "GLM 5.3 Flex Spot"
@@ -32,10 +31,3 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
-
-[cost.text.input]
-price = 0.35
-cache = { read = 0.065 }
-
-[cost.text.output]
-price = 1.1
