@@ -1,14 +1,9 @@
-# Pricing source: CloudWise MaaS public catalog
+# Pricing source: CloudWise MaaS public model catalog
 #   GET https://api-us.cloudwise.ai/api/v1/models (accessed 2026-12-09)
-#   publishes list price: input $1.4 / output $4.4 / cache $0.26 per 1M tokens.
-# CloudWise bills accounts at list price x a per-model discount rate held in its
-#   internal model_pricing table (read 2026-12-09). Verified against a live call on
-#   2026-12-09: account_hourly_usage_stats recorded usd_discounted/usd = 0.6620 for
-#   glm-5.3-flash against a 0.6625 table rate, so the discounted figure is what the
-#   account is actually charged. Prices below are that billed rate:
-#   input $1.181320 / output $3.712720 / cache $0.219388 per 1M tokens (discount 0.8438).
-# Context window and input modalities are inherited from the lab model.
-# Effort: reasoning_effort = low|high|max
+#   list price per 1M tokens: input $1.4 / output $4.4 / cache read $0.26.
+#   The catalog is the same public endpoint any account reads, so these
+#   numbers are reproducible without internal access.
+# Effort: reasoning_effort = low|high|max (no toggle; thinking is always on)
 schema = 2
 base_model = "zhipuai/glm-5.3"
 
@@ -16,8 +11,8 @@ base_model = "zhipuai/glm-5.3"
 reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
 
 [cost.text.input]
-price = 1.181320
-cache = { read = 0.219388 }
+price = 1.4
+cache = { read = 0.26 }
 
 [cost.text.output]
-price = 3.712720
+price = 4.4
