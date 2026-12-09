@@ -3,15 +3,13 @@
 # Toggle (Messages): thinking.type = enabled|disabled
 # Effort: low|high|xhigh, default high (Alibaba launch notes 2026-11-16: the middle level is high, not medium)
 # Budget: thinking.budget_tokens with thinking.type = enabled
-# Modalities: image, video, and PDF input as in the base model (Alibaba PDF understanding: https://www.alibabacloud.com/help/en/model-studio/pdf-understanding); Go passes requests through. PDF was omitted here until #13895, so clients dropped PDF attachments.
+# Modalities inherit from the base model, including application/pdf (Alibaba PDF understanding:
+# https://www.alibabacloud.com/help/en/model-studio/pdf-understanding); Go passes requests through.
+# No override: a copied list missing PDF is how #13895 dropped PDF attachments here.
 # Tools follow Alibaba's API: https://www.alibabacloud.com/help/en/model-studio/qwen-function-calling (Qwen models reject tool_choice required); Go passes requests through.
 # Cache: implicit by default; explicit cache_control with ttl 5m (1.25x input) or 1h (2x input) on Messages (Alibaba launch notes 2026-11-16). Prices from Alibaba's Qwen4 Max price sheet.
 schema = 2
 base_model = "alibaba/qwen4-max"
-
-[modalities]
-input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic", "video/mp4", "video/x-msvideo", "video/x-matroska", "video/quicktime", "video/x-flv", "video/x-ms-wmv", "application/pdf"]
-output = ["text"]
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "tool"] }
