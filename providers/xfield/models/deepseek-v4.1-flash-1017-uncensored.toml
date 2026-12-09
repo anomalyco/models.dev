@@ -1,0 +1,60 @@
+# Sources (accessed 2026-12-09):
+# - https://xfield.cloud.brutal.ai/api/v1/models/deepseek-v4.1-flash-1017-uncensored: name, created 2026-10-31 (release_date: first listed on this API),
+#   context_length 1048576, input_modalities text|image, pricing USD per token prompt 0.00000045 / input_cache_read 0.00000013 / completion 0.0000017
+#   (USD per 1M tokens: input 0.45 / cached input 0.13 / output 1.7). No charge for cache writes.
+# - Model page: https://brutal.ai/en/models/deepseek-v4-1-flash-1017
+# - Max output: 64K (https://brutal.ai/en/models/docs/limits-and-errors, Max output per model).
+# - Chat Completions, Responses and Messages on the same base URL: https://brutal.ai/en/models/docs/openai-and-anthropic
+# - Reasoning arrives in message.reasoning / delta.reasoning; every stream ends with a usage chunk without stream_options:
+#   https://brutal.ai/en/models/docs/streaming, https://brutal.ai/en/models/docs/reasoning (both checked live 2026-12-09).
+#   reasoning_field = "reasoning" is valid in v2, but v1's interleaved.field only allows reasoning_content|reasoning_details,
+#   so no reasoning_field is set rather than a wrong one.
+# - Prompt caching is automatic (https://brutal.ai/en/models/docs/models); tools on every model and protocol
+#   (https://brutal.ai/en/models/docs/tool-calling).
+# - Live 2026-12-09: response_format json_schema (strict) answered with the schema's keys.
+# - Images: up to 4 per message (https://brutal.ai/en/models/docs/models); JPEG, PNG, WebP and GIF data URIs read correctly live 2026-12-09.
+# Lineage: Uncensored (abliterated) build of DeepSeek's open-weight DeepSeek V4.1 Flash 1017; knowledge cutoff from models/deepseek/deepseek-v4.1-flash-1017.toml.
+#   Standalone definition (no base_model): the weights served differ from the lab's.
+# Reasoning: on by default at high; levels low, high, xhigh, max; none turns it off (https://brutal.ai/en/models/docs/reasoning;
+#   /models: supported_efforts none|low|high|xhigh|max, minimal maps to low and medium to high).
+# Effort: reasoning_effort = none|low|high|xhigh|max (off is effort=none, no separate toggle)
+schema = 2
+name = "DeepSeek V4.1 Flash 1017 Uncensored"
+description = "Uncensored build of DeepSeek V4.1 Flash 1017 with refusals removed, for coding agents, security research and hard reasoning"
+family = "deepseek-flash"
+open_weights = false
+knowledge = "2025-05"
+release_date = "2026-10-31"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh", "max"], default = { type = "effort", value = "high" } }
+structured_output = true
+stream_usage = true
+cache = { implicit = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 1_048_576
+output = 65_536
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.45
+cache = { read = 0.13 }
+
+[cost.text.output]
+price = 1.7

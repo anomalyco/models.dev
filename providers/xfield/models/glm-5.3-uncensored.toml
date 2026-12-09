@@ -1,0 +1,60 @@
+# Sources (accessed 2026-12-09):
+# - https://xfield.cloud.brutal.ai/api/v1/models/glm-5.3-uncensored: name, created 2026-11-04 (release_date: first listed on this API),
+#   context_length 1048576, input_modalities text, pricing USD per token prompt 0.0000026 / input_cache_read 0.0000026 / completion 0.0000052
+#   (USD per 1M tokens: input 2.6 / cached input 2.6 / output 5.2). No charge for cache writes.
+# - Model page: https://brutal.ai/en/models/glm-5-3
+# - Max output: 128K (https://brutal.ai/en/models/docs/limits-and-errors, Max output per model).
+# - Chat Completions, Responses and Messages on the same base URL: https://brutal.ai/en/models/docs/openai-and-anthropic
+# - Reasoning arrives in message.reasoning / delta.reasoning; every stream ends with a usage chunk without stream_options:
+#   https://brutal.ai/en/models/docs/streaming, https://brutal.ai/en/models/docs/reasoning (both checked live 2026-12-09).
+#   reasoning_field = "reasoning" is valid in v2, but v1's interleaved.field only allows reasoning_content|reasoning_details,
+#   so no reasoning_field is set rather than a wrong one.
+# - Prompt caching is automatic (https://brutal.ai/en/models/docs/models); tools on every model and protocol
+#   (https://brutal.ai/en/models/docs/tool-calling).
+# - Live 2026-12-09: response_format json_schema (strict) answered with the schema's keys.
+# Input: text only (/models input_modalities text; https://brutal.ai/en/models/docs/models).
+# Cache: /models lists input_cache_read at the full input price for this model, so cached input is billed like uncached input.
+# Lineage: Uncensored build of Z.ai's open-weight GLM 5.3 (zai-org/GLM-5.3); the served checkpoint is not named on the site.
+#   Standalone definition (no base_model): the weights served differ from the lab's.
+# Reasoning: on by default at high; levels low, high, max; none turns it off (https://brutal.ai/en/models/docs/reasoning;
+#   /models: supported_efforts none|low|high|max, minimal maps to low, medium to high, xhigh to max).
+# Effort: reasoning_effort = none|low|high|max (off is effort=none, no separate toggle)
+schema = 2
+name = "GLM 5.3 Uncensored"
+description = "Uncensored build of Z.ai's GLM 5.3 with refusals removed, for long reports, large code changes and security work"
+family = "glm"
+open_weights = false
+release_date = "2026-11-04"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"], default = { type = "effort", value = "high" } }
+structured_output = true
+stream_usage = true
+cache = { implicit = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 1_048_576
+output = 131_072
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 2.6
+cache = { read = 2.6 }
+
+[cost.text.output]
+price = 5.2

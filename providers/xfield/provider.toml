@@ -1,0 +1,13 @@
+# API base, routes and model ids: https://brutal.ai/en/models/docs/openai-and-anthropic (accessed 2026-12-09)
+# OpenAI Chat Completions (default), OpenAI Responses and Anthropic Messages share https://xfield.cloud.brutal.ai/api/v1
+#   (POST /chat/completions, /responses, /messages); every text model works on every one of them.
+# Model catalog: https://xfield.cloud.brutal.ai/api/v1/models (OpenRouter-shaped; pricing in USD per token)
+# Authentication: Authorization: Bearer <key> (OpenAI SDKs) or x-api-key (Anthropic SDKs):
+#   https://brutal.ai/en/models/docs/authentication
+# Logo: the XField app icon (two corner brackets), same path data, stroked with currentColor, without its background plate.
+name = "XField"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["XFIELD_API_KEY"]
+api = "https://xfield.cloud.brutal.ai/api/v1"
+doc = "https://brutal.ai/en/models/docs/models"
