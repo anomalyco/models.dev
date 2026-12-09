@@ -26,6 +26,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync ollama-cloud` syncs Ollama Cloud catalog availability.
 - `bun models:sync nvidia` reports NVIDIA models missing from the local catalog.
 - `bun models:sync groq` syncs Groq prices and limits for existing text models.
+- `bun models:sync dothoosh` syncs DotHoosh prices, limits and long-context tiers from its two public listings, and removes models they no longer name.
 - `bun models:sync github-copilot` syncs GitHub Copilot pricing and removes models GitHub has retired.
 - `bun models:sync tinfoil` syncs only Tinfoil.
 - `bun models:sync togetherai` syncs only Together AI.
@@ -163,6 +164,15 @@ Each provider writes to a fixed provider branch like `automation/sync-models-ope
 CI automatically picks up providers registered in `providers` in `packages/core/src/sync/index.ts`. Adding a new sync provider there is enough to get a provider-specific sync branch, labels, title, and PR naming convention. The workflow only needs manual updates when a new provider requires new secrets or other environment variables.
 
 Actions are pinned by commit SHA. Keep new workflow actions pinned the same way.
+
+## DotHoosh Notes
+
+DotHoosh is implemented in `packages/core/src/sync/providers/dothoosh.ts`.
+
+- Source endpoints: `https://www.dothoosh.com/gateway/v1/models` (OpenAI routes) and `https://www.dothoosh.com/gateway/anthropic/v1/models` (Anthropic route); both are public and need no key. A model on both routes must carry the same price and limits on each, or the sync fails.
+- Owned fields: input and output prices, cache read, cache write (5m and 1h), long-context tiers (`above_input_tokens` is exclusive, written as `context gt`) and the context and output limits. A limit is written only when the file already has one or the lab's value disagrees. A null output cap keeps the file's.
+- Kept as authored: reasoning controls, `[api.*]` tables, `base_model`, modalities and header notes. The listing's `capabilities`, `protocols` and `supported_parameters` are never read: the GPT-6 models list tools on Chat Completions that OpenAI refuses, so their APIs are Responses-only by hand.
+- New models are reported as missing models instead of created, since they need hand-authored controls. Models the listings no longer name are removed. An empty, malformed or failed listing throws before any file is touched.
 
 ## Eden AI Notes
 
