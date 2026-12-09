@@ -1,19 +1,19 @@
 # https://docs.exaone.ai/en/docs/k-exaone
 # https://docs.exaone.ai/en/docs/agent-start
 # https://docs.exaone.ai/en/docs/changelog
+# Structured outputs: https://docs.exaone.ai/en/docs/models#k-exaone
+# Verified with strict response_format.json_schema on the hosted k-exaone Chat Completions API.
+# Current API pricing: https://docs.exaone.ai/en/docs/changelog#november-9-2026
 schema = 2
 base_model = "lgai-exaone/k-exaone"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"], default = { type = "effort", value = "max" } }
-# Structured outputs: https://docs.exaone.ai/en/docs/models#k-exaone
-# Verified with strict response_format.json_schema on the hosted k-exaone Chat Completions API.
 structured_output = true
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
 
-# Current API pricing: https://docs.exaone.ai/en/docs/changelog#november-9-2026
 [cost.text.input]
 price = 0
 

@@ -2,6 +2,7 @@
 # https://docs.exaone.ai/en/docs/k-exaone
 # https://docs.exaone.ai/en/docs/agent-start
 # https://docs.exaone.ai/en/docs/changelog
+# Family omitted to avoid adding values to the shared v1 ModelFamily enum.
 schema = 2
 name = "K-EXAONE"
 description = "Language model for reasoning, coding, and agentic tool use"
