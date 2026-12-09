@@ -42,10 +42,14 @@ export type SynapModel = z.infer<typeof SynapModel>;
 
 export const SynapResponse = z.object({ data: z.array(SynapModel) }).passthrough();
 
-// Routers and aliases resolve to rows the catalog already lists, and a row without a
-// text-output architecture (the embedding model) has no chat surface to catalog.
+// Routers and aliases resolve to rows the catalog already lists.
+function isCatalogRow(model: SynapModel) {
+  return model.route !== "router" && model.route !== "alias";
+}
+
+// The feed gives chat rows a text-output architecture; the embedding row has none.
 function isChatRow(model: SynapModel) {
-  return model.route !== "router" && model.route !== "alias" && model.architecture?.output_modalities.includes("text") === true;
+  return model.architecture?.output_modalities.includes("text") === true;
 }
 
 // A served row: listed as available, and not flagged as not ready.
@@ -64,7 +68,7 @@ export const synap = {
   skipCreates: true,
   trackMissingModels: false,
   sourceID(model) {
-    return isChatRow(model) && isServed(model) ? model.id : undefined;
+    return isCatalogRow(model) && isServed(model) ? model.id : undefined;
   },
   skippedNotice(ids) {
     if (ids.length === 0) return [];
@@ -80,13 +84,13 @@ export const synap = {
     return parseSynapModels(raw);
   },
   translateModel(model, context) {
-    if (!isChatRow(model) || !isServed(model)) return undefined;
+    if (!isCatalogRow(model) || !isServed(model)) return undefined;
     const existing = context.existing(model.id);
     if (existing === undefined) return undefined;
     const batch = synapBatch(model);
     return {
       id: model.id,
-      model: buildSynapModel(model, existing),
+      model: isChatRow(model) ? buildSynapModel(model, existing) : buildSynapEmbeddingModel(model, existing),
       v2Set: "factor" in batch ? batchV2Set(batch.factor) : {},
       notices: "reason" in batch ? [`${model.id}: batch price not synced: ${batch.reason}`] : undefined,
     };
@@ -109,7 +113,7 @@ export function parseSynapModels(raw: unknown) {
     if (seen.has(model.id)) throw new Error(`Synap402 feed lists ${model.id} twice`);
     seen.add(model.id);
   }
-  const chat = models.filter(isChatRow).length;
+  const chat = models.filter((model) => isCatalogRow(model) && isChatRow(model)).length;
   if (chat < MIN_CHAT_MODELS) {
     throw new Error(`Synap402 feed lists ${chat} chat models, fewer than ${MIN_CHAT_MODELS}: refusing to treat it as complete`);
   }
@@ -142,6 +146,20 @@ export function buildSynapModel(model: SynapModel, existing: ExistingModel): Syn
   return baseModel === undefined
     ? values
     : factorBaseModel(baseModel, values, limit, baseModelOmit);
+}
+
+// Embedding rows carry only an input price: no limits, and no output to bill.
+export function buildSynapEmbeddingModel(model: SynapModel, existing: ExistingModel): SyncedModel {
+  if (model.pricing === undefined) {
+    throw new Error(`Synap402 model ${model.id} is missing a price in the feed`);
+  }
+  const { base_model: baseModel, base_model_omit: baseModelOmit, ...current } = existing;
+  const cost = { ...existing.cost, input: round(model.pricing.prompt_per_million), output: 0, cache_read: undefined };
+  const values = { ...current, cost } as SyncedFullModel;
+
+  return baseModel === undefined
+    ? values
+    : factorBaseModel(baseModel, values, existing.limit, baseModelOmit);
 }
 
 /**

@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 
 import type { ExistingModel } from "../src/sync/index.js";
 import {
+  buildSynapEmbeddingModel,
   buildSynapModel,
   fetchSynapModels,
   parseSynapModels,
@@ -87,8 +88,8 @@ test("reports batch prices no ratio reproduces", () => {
   expect(synapBatch(model)).toHaveProperty("reason");
 });
 
-test("skips routers, aliases and the embedding model silently", () => {
-  for (const id of ["synap-v1", "synap-v1-pro", "team-planner", "team-worker", "qwen3-embedding-0.6b"]) {
+test("skips routers and aliases silently", () => {
+  for (const id of ["synap-v1", "synap-v1-pro", "team-planner", "team-worker"]) {
     expect(synap.sourceID(row(id))).toBeUndefined();
     expect(synap.translateModel(row(id), context({ [id]: authored() }))).toBeUndefined();
   }
@@ -110,4 +111,13 @@ test("does not create files for served models it has no file for", () => {
 test("fails on an error response", async () => {
   const fetcher = (async () => new Response("down", { status: 503, statusText: "Service Unavailable" })) as unknown as typeof fetch;
   await expect(fetchSynapModels(fetcher)).rejects.toThrow("503");
+});
+
+test("syncs the embedding model's input price and keeps its limits", () => {
+  const embedding = row("qwen3-embedding-0.6b");
+  expect(synap.sourceID(embedding)).toBe("qwen3-embedding-0.6b");
+  const built = buildSynapEmbeddingModel(embedding, authored({ limit: { context: 32_768, output: 0 } }));
+  expect(built.cost).toMatchObject({ input: 0.009, output: 0, cache_read: undefined });
+  expect(built.limit).toEqual({ context: 32_768, output: 0 });
+  expect(synap.translateModel(embedding, context({ [embedding.id]: authored() }))?.id).toBe(embedding.id);
 });
