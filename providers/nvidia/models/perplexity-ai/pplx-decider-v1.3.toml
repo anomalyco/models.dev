@@ -1,0 +1,28 @@
+# Catalog: https://build.nvidia.com/perplexity-ai/pplx-decider-v1-3 (model card https://build.nvidia.com/qc69jvmznzxy/pplx-decider-v1-3.md,
+#   published 2026-12-09, labeled Preview and Free Endpoint) and GET https://integrate.api.nvidia.com/v1/models
+#   (supported_endpoints /v1/decisions and /v1/systemone), accessed 2026-12-09.
+# API: POST https://integrate.api.nvidia.com/v1/systemone (and /v1/decisions, the same body and response) with a text `state` and a
+#   `questions` map of choice, noul and score questions (https://build.nvidia.com/qc69jvmznzxy/pplx-decider-v1-3/apireference.md).
+#   The hosted Preview API takes text state only: the model card says image input and locate questions are vendor SDK
+#   features outside the hosted contract.
+# Live 2026-12-09: a choice question on /v1/systemone and /v1/decisions returned 200 with answers and probabilities
+#   (usage input_tokens 118, output_tokens 1); on 2026-12-07 the same ID returned 404.
+# SDK: no @opencode/ai package for this host, so the generic System One entry point with this host's base_url.
+# Price: 0, NVIDIA's hosted API is a free trial with no per-token rate (see provider.toml).
+schema = 2
+v2_only = true
+base_model = "perplexity/pplx-decider-v1.3"
+
+[modalities]
+input = ["text"]
+output = ["decision"]
+
+[api.systemone]
+base_url = "https://integrate.api.nvidia.com/v1"
+sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/typesafe-ai/decisions" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
