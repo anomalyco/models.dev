@@ -1,8 +1,10 @@
 # Pricing: https://api.malibu.tech/v1/rate-card
 # Docs: https://malibu.tech/docs
+# Standalone rationale: Uncensored fine-tune has modified weights and host-specific limits/modalities that differ from the base lab model (models/moonshotai/kimi-k3.1-pro.toml).
 # Catalog & limits: Verified from https://api.malibu.tech/v1/models (2026-12-09): context_length=1048576, max_output_tokens=131072, tools=true, reasoning=true, response_format=true, vision=true.
+# Sampling: temperature/top_p/top_k = false aligned with underlying lab models/moonshotai/kimi-k3.1-pro.toml.
 # Reasoning: Verified via live probe on https://api.malibu.tech/v1/chat/completions (2026-12-09): reasoning_effort="low", "high", and "max" return HTTP 200 with reasoning_content; "none", "medium", and "xhigh" return HTTP 400 invalid_request_error.
-# Release date: 2026-12-05 (date model went live on Malibu, following providers/unrestricted/models/deepseek-v4.1-flash-uncensored.toml).
+# Release date: 2026-12-05 (Malibu catalog launch date at https://malibu.tech/models; matches peer providers/nano-gpt/models/astorias/kimi-k3.1-pro-uncensored.toml).
 schema = 2
 name = "Kimi K3.1 Pro Uncensored"
 description = "Uncensored fine-tune of Kimi K3.1 Pro served on Malibu with text and image input, tool calling, structured output, always-on reasoning (low/high/max), and 1M context."
@@ -19,6 +21,9 @@ tools = { supported = true }
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 cache = { implicit = true }
 structured_output = true
+temperature = false
+top_p = false
+top_k = false
 
 [limit]
 context = 1_048_576

@@ -1,6 +1,6 @@
 # Pricing: https://api.malibu.tech/v1/rate-card
 # Docs: https://malibu.tech/docs
-# Catalog & limits: Verified from https://api.malibu.tech/v1/models (2026-12-09, id openai/gpt-6.2-astra, also accepted as gpt-6.2-astra): context_length=200000, max_output_tokens=16384, tools=true, reasoning=true, response_format=true, vision=true.
+# Catalog & limits: Verified from https://api.malibu.tech/v1/models (2026-12-09, primary ID openai/gpt-6.2-astra): context_length=200000, max_output_tokens=16384, tools=true, reasoning=true, response_format=true, vision=true.
 # Reasoning: OpenAI-compatible reasoning_effort = low|medium|high|xhigh|max (aligned with providers/openai/models/gpt-6.2-astra.toml).
 # Custom tools / freeform: Verified via live probe on https://api.malibu.tech/v1/chat/completions (2026-12-09): type="custom" with regex grammar (ZZ[0-9]{3}) returned HTTP 400 invalid_request_error, and type="custom" plain-text returned finish_reason="stop" with no tool_calls (freeform omitted); standard type="function" tools work alongside reasoning_effort="low" (HTTP 200, finish_reason="tool_calls").
 schema = 2
