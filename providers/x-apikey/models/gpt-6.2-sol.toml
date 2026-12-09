@@ -1,0 +1,20 @@
+# Pricing: https://x-apikey.com/api/pricing (synced 2026-12-09)
+# VND->USD exchange rate: 26000 VND/USD from https://x-apikey.com/api/status (2026-12-09)
+# Effort: reasoning_effort = low|medium|high|xhigh|max
+schema = 2
+base_model = "openai/gpt-6.2-sol"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 0.09
+cache = { read = 0.0225 }
+
+[cost.text.output]
+price = 0.45
