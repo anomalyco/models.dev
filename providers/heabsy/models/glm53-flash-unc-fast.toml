@@ -1,6 +1,6 @@
 # Toggle: thinking.type = enabled|disabled
 # Effort: reasoning_effort = low|high|max
-# GLM 5.3 Flash Uncensored Fast — GLM 5.3 Flash uncensored build tuned by Heabsy for fast agent workloads, served by Heabsy on dedicated GPUs (zero data retention).
+# GLM 5.3 Flash Uncensored Fast — GLM 5.3 Flash uncensored build tuned by Heabsy for fast agent workloads, served by Heabsy on dedicated GPUs in the EEA (zero data retention).
 # Model ID: requests use model = "glm53-flash-unc-fast" (https://heabsy.com/models lists it as GLM 5.3 Flash Uncensored Fast by Heabsy).
 # API reference: https://api.heabsy.com/docs
 # Feed (accessed 2026-12-09, https://api.heabsy.com/site/v1/models, entry "glm53-flash-unc-fast"): context 1,048,576, max output 131,072; $0.1429 input, $0.0571 cached input, $0.6667 output per 1M tokens.
