@@ -14,12 +14,16 @@
 # signatures on tool calls come back in extra_content.google.thought_signature and encoded in the tool
 # call id, and are replayed from the id (same doc, "Tool calls on Gemini routes").
 # Structured output: a json_schema is passed through and Gemini applies it natively (same doc).
+# Cache: Google caches prompts implicitly (providers/google); LowRouter bills cached reads at the cache-read
+# price above and reports them as cached_tokens, and removes cache_control markers on Gemini routes
+# (same doc, "cache_control"), so only implicit caching is listed.
 schema = 2
 base_model = "google/gemini-4-carbon"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
 structured_output = true
+cache = { implicit = true }
 
 [cost.text.input]
 price = 4
