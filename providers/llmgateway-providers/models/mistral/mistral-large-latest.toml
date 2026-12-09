@@ -3,20 +3,16 @@ schema = 2
 base_model = "mistral/mistral-large-latest"
 name = "Mistral Large Latest (Mistral AI)"
 
-[modalities]
-input = ["text"]
-output = ["text"]
-
 [capabilities]
-tools = { supported = false }
 structured_output = false
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
 
 [limit]
-context = 128_000
+context = 1_000_000
 output = 128_000
 
 [cost.text.input]
-price = 4
+price = 0.7
 
 [cost.text.output]
-price = 12
+price = 2.1

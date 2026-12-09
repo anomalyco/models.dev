@@ -761,6 +761,12 @@ price = 6.6
   }).filter((model) => model.catalogId === "accounts/fireworks/routers/glm-5p3-us");
   expect(listed).toHaveLength(1);
   expect("documented" in listed[0]!).toBe(false);
+
+  const documented = fireworksAi.parseModels({
+    serverless: { object: "list", data: [fireworksModel()] },
+    inventory: [inventoryModel()],
+  }).filter((model) => "documented" in model).map((model) => model.catalogId);
+  expect(documented).toContain("accounts/fireworks/routers/glm-5p3-flash-us");
 });
 
 test("keeps a base_url on existing Responses and Messages tables", () => {

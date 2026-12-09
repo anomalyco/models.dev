@@ -10,8 +10,12 @@
 # - https://ai.google.dev/gemini-api/docs/priority-inference
 # - https://ai.google.dev/gemini-api/docs/thinking
 # Flex is 0.5x and Priority 1.8x Standard (Flex $2.00/$10.00/$0.10, Priority $7.20/$36.00/$0.36 per the pricing page, accessed 2026-12-01).
-# Mid-conversation updates: https://ai.google.dev/api/caching#Content (role is "user" or "model");
-# systemInstruction, thinking config and tools are request-level in generateContent and Interactions.
+# Mid-conversation updates: generateContent and Chat Completions have none (Content.role is "user" or "model": https://ai.google.dev/api/caching#Content), and thinking config stays request-level everywhere.
+#   Interactions (v1beta, public preview since 2026-12-03 on all Gemini 4 models, Gemini API only) takes a system_input step directly before a user_input step: text in content,
+#   function tools in added_tools/removed_tools (removals apply first, so one step can redefine a tool). Sources: https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-mid-conversation-updates/,
+#   https://aistudio.google.com/docs/mid-conversation-instructions, https://aistudio.google.com/docs/changelog. So system_updates and tools.updates sit on [api.interactions] only.
+#   Live 2026-12-03 (stateless, store false) on carbon, neon, hydrogen and argon: a text rule was followed; removing one tool and adding another, a same-name redefinition (the call used the new schema)
+#   and re-adding a removed tool in a later step all worked. The implicit cache before the step survived (hydrogen: 6,283 cached tokens with and without it; neon kept the same cache as without it), while rewriting system_instruction or tools instead gave 0 cached.
 # Grounding with Google Search: $14 per 1,000 search queries (each query the model runs is billed). Price: https://ai.google.dev/gemini-api/docs/pricing#gemini-4-carbon; support ("Search grounding: Supported"): https://ai.google.dev/gemini-api/docs/models/gemini-4-carbon
 # Token-only multipliers (object factor, so cost.web_search is unscaled): Grounding keeps its price under Priority, Flex and Batch (https://ai.google.dev/gemini-api/docs/pricing).
 # APIs: generateContent, the OpenAI-compatible Chat Completions endpoint (https://ai.google.dev/gemini-api/docs/openai) and Interactions (https://ai.google.dev/gemini-api/docs/interactions-overview); Gemini 4 Carbon confirmed live 2026-11-10: generateContent with thinkingLevel low|medium|high (minimal is rejected with a 400), the OpenAI-compatible Chat Completions endpoint with reasoning_effort, Interactions with generation_config.thinking_level, and function calling mode VALIDATED. cachedContents.create is rejected ("Explicit caching is not supported"). /v1beta/models reports outputTokenLimit 32,768 (a single synchronous segment; the model page documents 65,536, up to 1,048,576 with long decode).
@@ -42,6 +46,7 @@ sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/provider
 
 [api.interactions]
 sdk = { opencodeai = "@opencode/ai/providers/google/interactions" }
+capabilities = { system_updates = true, tools = { updates = ["add", "remove", "replace"] } }
 
 [cost.text.input]
 price = 4

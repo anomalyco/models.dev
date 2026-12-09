@@ -15,6 +15,9 @@ const IGNORED_IDS = new Set([
   "openai/gpt-6.2-sol-es",
   // Same as zai-org/glm-5.3-flash routed to Z.ai's own API: same prices, limits and description (2026-12-03).
   "zai-org/glm-5.3-flash-z-ai",
+  // deepseek/deepseek-v4-pro-0813 served by BytePlus: same prices, limits and endpoints; Novita's model page lists it as a
+  // third-party SKU of deepseek/deepseek-v4-pro-0813 (2026-12-03).
+  "deepseek/deepseek-v4-pro-0813-byteplus",
   "bunny",
   "dev/glm46",
   "deepseek/deepseek-r1/community",

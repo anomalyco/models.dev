@@ -2,7 +2,7 @@
 # Keys and docs: https://notebooks.amd.com/tokenlab (sign in with the AMD AI Developer Program).
 # Verified live against https://api.tokenlab.amd.com/v1: /v1/models and
 # /v1/chat/completions; invalid keys return OpenAI-style errors ("Invalid Token Lab API key.").
-name = "AMD Token Lab"
+name = "AMD Token Lab (Global)"
 env = ["AMD_TOKENLAB_API_KEY"]
 npm = "@ai-sdk/openai-compatible"
 opencodeai = "@opencode/ai/providers/openai-compatible"

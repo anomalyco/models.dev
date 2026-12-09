@@ -292,7 +292,7 @@ OpenRouter is implemented in `packages/core/src/sync/providers/openrouter.ts`.
 OpenRouter (`<id>:batch`) and Vercel AI Gateway (`<id>-batch`) list batch prices as separate model variants. Both syncs fold them in with `packages/core/src/sync/batch.ts`:
 
 - A variant is paired with the base model of the same ID in the same response. One without a base model is skipped with a notice.
-- Every token price the sync writes (input, output, cache read and write per TTL, reasoning, and on OpenRouter image and audio) gets ratio = batch price / base price, at the fewest decimals from 4 that reproduce the batch price at the 6 decimals prices are rounded to. Prices sharing one ratio collapse into it (`{ text = 0.5 }`); the factor names sections, never a plain number, so web search keeps its price.
+- Every token price the sync writes (input, output, cache read and write per TTL, reasoning, and on OpenRouter image and audio), and on Vercel an image model's per-image price (`image.output`, with its size and quality prices), gets ratio = batch price / base price, at the fewest decimals from 4 that reproduce the batch price at the 6 decimals prices are rounded to. Prices sharing one ratio collapse into it (`{ text = 0.5 }`); the factor names sections, never a plain number, so web search keeps its price.
 - A multiplier applies after context tiers and time windows, so every tier must give the same ratio as the base price.
 - The variant's data is skipped, with a notice, when a price is listed on one side only, a free base price is priced in batch, a batch price is above the base price, a tier's ratio differs, or a non-token price (web search, per-request fee) listed on both sides differs. An existing file keeps its batch data then, and a new file doesn't inherit it from its predecessor.
 - The syncs own `capabilities.batch` and the `when = { batch = { equals = true } }` multiplier on these providers: a model whose variant disappears loses both, and other multipliers are kept. Batch data is v2-only; v1 output doesn't change.
@@ -591,6 +591,19 @@ engy is implemented in `packages/core/src/sync/providers/engy.ts`.
   - Point `base_model` at the lab entry for the exact id, adding it under `models/` if it is missing. Pointing at a sibling is not a substitute: because an authored `base_model` wins, the sync never corrects it later.
 - Per-token USD string prices become per-1M, rounded to six decimals; two would carry float error otherwise.
 - Modalities are sorted into catalogue order; wire order is arbitrary.
+
+## SayGM Notes
+
+SayGM is implemented in `packages/core/src/sync/providers/saygm.ts`.
+
+- Run it with `bun models:sync saygm`.
+- Source endpoint: `https://api.saygm.com/v1/models`; no auth required.
+- SayGM routes each request to one of several operators, so a call settles anywhere between `price_range.floor` and `price_range.route_ceiling`. The sync publishes `route_ceiling` (`basis: "highest_eligible_offer"`), the most a request can cost; the headline `pricing` is the cheapest offer and is not read. Nano-dollars per MTok are divided by 1e9.
+- The endpoint owns only the prices the file already authors: text input and output, cache read and write (one write price is the 5-minute rate; `"5m"`/`"1h"` when the file has both), the context override at SayGM's `long_context_threshold_tokens`, and audio and image prices. A dimension the list omits keeps its authored value, and a price the file does not author is never added. A context override at another threshold is left as authored and reported.
+- Everything else is hand-authored from the lab entry and live probes: reasoning controls, cache kinds, limits, modalities, API tables and header comments.
+- `skipCreates` and `trackMissingModels` are set: a created file would guess the reasoning controls. Unseen available ids open deduped `[missing-model]` issues; rows with `available: false` are ignored.
+- `deleteMissing` is `false`: the list is unauthenticated and `{"data":[]}` passes the schema. A model that leaves the list or is listed as unavailable is retained and reported.
+- A `price_range` in another currency fails the run.
 
 ## Standalone Generators
 

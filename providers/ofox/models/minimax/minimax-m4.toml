@@ -1,0 +1,28 @@
+# Sources (accessed 2026-12-07):
+# - Catalog row minimax/minimax-m4: https://api.ofox.ai/v2/models/catalog?include=provider_price&limit=500
+#   ($0.80 in / $3.10 out / $0.05 cache read per 1M tokens, no provider_price override; served by provider_type minimax;
+#   vision, function_calling, reasoning, prompt_caching true; pdf_input false; endpoints /v1/chat/completions, /v1/responses).
+# - Limits: the catalog's context_window 1,262,144 is the lab's 1,000,000-token context plus its 262,144 max output (as
+#   minimax-m3's 1,131,000 is 1M plus 131K), so the lab limits are kept. max_output_tokens 262,144 matches the lab.
+# Effort: reasoning_effort = low|medium|high|xhigh|max, default max, relayed to MiniMax's API (provider_type minimax),
+#   the same controls as providers/minimax/models/MiniMax-M4.toml. Thinking cannot be disabled on MiniMax-M4
+#   (https://platform.minimax.io/docs/guides/text-generation). Not re-tested on Ofox (no Ofox key here).
+# Mid-conversation (Ofox Chat Completions, https://ofox.ai/docs/api/openai/chat-completions): reasoning and tools are per-request fields with no per-turn change mechanism (effort_updates = false, tools.updates = false).
+# system_updates unset: Ofox relays to the upstream cloud and doesn't document where a later system message goes.
+# Cache: automatic prefix caching (https://ofox.ai/docs/develop/models/minimax).
+# structured_output = false: "passing a json_schema in response_format still produced plain text" (https://ofox.ai/docs/develop/models/minimax);
+#   MiniMax's own API doesn't document response_format either.
+schema = 2
+base_model = "minimax/MiniMax-M4"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = false
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.8
+cache = { read = 0.05 }
+
+[cost.text.output]
+price = 3.1

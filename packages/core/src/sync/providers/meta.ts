@@ -40,10 +40,10 @@ function cells(line: string) {
   return line.trim().split("|").slice(1, -1).map((cell) => cell.trim());
 }
 
-// Returns the rows of every table whose header satisfies `matches`.
+// Returns the rows of every table whose header satisfies `matches`, with the paragraph just above it as its label.
 function tables(markdown: string, matches: (header: string[]) => boolean) {
   const lines = markdown.split("\n");
-  const found: { header: string[]; rows: string[][] }[] = [];
+  const found: { header: string[]; rows: string[][]; label: string }[] = [];
   for (const [index, line] of lines.entries()) {
     const header = cells(line);
     if (!line.trim().startsWith("|") || !matches(header)) continue;
@@ -59,7 +59,11 @@ function tables(markdown: string, matches: (header: string[]) => boolean) {
       rows.push(values);
     }
     if (rows.length === 0) throw new Error("Meta docs table is empty");
-    found.push({ header, rows });
+    let end = index;
+    while (end > 0 && lines[end - 1]!.trim() === "") end--;
+    let start = end;
+    while (start > 0 && lines[start - 1]!.trim() !== "") start--;
+    found.push({ header, rows, label: lines.slice(start, end).join("\n") });
   }
   return found;
 }
@@ -86,7 +90,8 @@ function familyModels(section: string) {
   if (found.length > 1) throw new Error(`Meta docs have multiple ${sectionID(section)} availability tables`);
   return (found[0]?.rows ?? []).flatMap(([variant, api]) => {
     if (api === "Not available") return [];
-    const id = variant!.match(/\(`([^`]+)`\)$/)?.[1];
+    // `Muse Spark 1.3 (\`muse-spark-1.3\`)` or a bare `\`muse-ember-1.0\``.
+    const id = variant!.match(/\(`([^`]+)`\)$/)?.[1] ?? variant!.match(/^`([^`]+)`$/)?.[1];
     const mode = API_MODES.get(api!);
     if (id === undefined || mode === undefined || id.endsWith("-contributor") !== (mode === "contributor")) {
       throw new Error("Meta docs have an unsupported model availability row");
@@ -137,19 +142,40 @@ function tableCost(table: { header: string[]; rows: string[][] }, column: number
   };
 }
 
-function familyCost(pricing: string, family: string, mode: Mode) {
+// A mode-column table names each column it has once: both modes, or only Standard mode.
+function modeColumns(header: string[]) {
+  const [usage, ...rest] = header;
+  const columns = Object.values(PRICE_COLUMNS);
+  return usage === "Usage" && rest.length > 0 && new Set(rest).size === rest.length && rest.every((column) => columns.includes(column));
+}
+
+// One table prices every model in the family. When a family has several, each is labeled by the paragraph above it
+// (`Muse Ember 1.1 (\`muse-ember-1.1\`) rates:`), which must name exactly one of the family's model IDs.
+function priceTable(found: ReturnType<typeof tables>, family: string, id: string, ids: string[]) {
+  if (found.length === 1) return found[0]!;
+  if (found.length === 0) throw new Error(`Meta docs need a ${family} token price table`);
+  const labeled = found.map((table) => {
+    const named = new Set([...table.label.matchAll(/`([^`]+)`/g)].map((match) => match[1]!).filter((name) => ids.includes(name)));
+    if (named.size !== 1) throw new Error(`Meta docs have a ${family} price table not labeled with one model ID`);
+    return { table, id: [...named][0]! };
+  });
+  const matches = labeled.filter((entry) => entry.id === id);
+  if (matches.length !== 1) throw new Error(`Meta docs need exactly one ${family} token price table for ${id}`);
+  return matches[0]!.table;
+}
+
+function familyCost(pricing: string, family: string, id: string, mode: Mode, ids: string[]) {
   const matches = sections(pricing, "###").filter((section) => sectionID(section) === family);
   if (matches.length !== 1) throw new Error(`Meta docs need exactly one pricing section for ${family}`);
   // Meta has reordered the mode columns before, so match them by name.
-  const columns = Object.values(PRICE_COLUMNS).sort();
-  const found = tables(
-    matches[0]!,
-    (header) => tierColumns(header) !== undefined || (header[0] === "Usage" && same(header.slice(1).sort(), columns)),
-  );
-  if (found.length !== 1) throw new Error(`Meta docs need exactly one ${family} token price table`);
-  const table = found[0]!;
+  const found = tables(matches[0]!, (header) => tierColumns(header) !== undefined || modeColumns(header));
+  const table = priceTable(found, family, id, ids);
   const size = tierColumns(table.header);
-  if (size === undefined) return tableCost(table, table.header.indexOf(PRICE_COLUMNS[mode]), `${family} ${mode} mode`);
+  if (size === undefined) {
+    const column = table.header.indexOf(PRICE_COLUMNS[mode]);
+    if (column < 1) throw new Error(`Meta docs have no ${family} ${mode} mode prices`);
+    return tableCost(table, column, `${family} ${mode} mode`);
+  }
   // A tiered table has no mode columns; Meta documents it for Standard-mode models only.
   if (mode !== "standard") throw new Error(`Meta docs have tiered pricing for ${family} ${mode} mode`);
   // Requests over the threshold are billed at the long-context rates in full.
@@ -169,10 +195,11 @@ export function parseMetaModels(raw: unknown): MetaModel[] {
     if (documented.length === 0) return [];
     const family = sectionID(section);
     const context = familyContext(section);
+    const familyIDs = documented.map(({ id }) => id);
     return documented.map(({ id, mode }) => {
       if (ids.has(id)) throw new Error(`Meta docs have a duplicate model: ${id}`);
       ids.add(id);
-      const parsed = MetaModel.safeParse({ id, context, cost: familyCost(response.pricing, family, mode) });
+      const parsed = MetaModel.safeParse({ id, context, cost: familyCost(response.pricing, family, id, mode, familyIDs) });
       if (!parsed.success) {
         parsed.error.cause = { provider: "meta", model: id };
         throw parsed.error;

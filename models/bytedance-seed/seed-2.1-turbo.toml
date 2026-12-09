@@ -7,6 +7,9 @@
 # Video formats: Volcengine Ark video understanding, 视频格式说明 table (MP4 video/mp4, AVI video/x-msvideo,
 #   MOV video/quicktime): https://www.volcengine.com/docs/82379/1895586
 # Sampling: the Ark Chat API takes temperature and top_p and has no top_k: https://www.volcengine.com/docs/82379/1494384
+# Limits: exact token counts from the public Ark Docs MCP ark_get_model (https://ark.volcengine.com/region:cn-beijing/docs/tutorials-mcp.md, server https://mcp.ark-doc-resources.cn/mcp/), accessed 2026-12-08:
+#   doubao-seed-2-1-turbo-260628 specifications.token_limits = context_window 262144, max_input_token_length 262144,
+#   max_output_token_length 262144.
 schema = 2
 name = "Seed 2.1 Turbo"
 description = "Faster ByteDance Seed 2.1 model for multimodal reasoning and latency-sensitive agent workflows"
@@ -42,5 +45,5 @@ top_p = true
 top_k = false
 
 [limit]
-context = 256_000
-output = 256_000
+context = 262_144
+output = 262_144

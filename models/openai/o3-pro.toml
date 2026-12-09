@@ -1,9 +1,10 @@
+# Knowledge cutoff: Jun 01, 2024: https://developers.openai.com/api/docs/models/o3-pro
 schema = 2
 name = "o3-pro"
 description = "High-effort o3 tier for difficult technical reasoning and careful answers"
 family = "o-pro"
 open_weights = false
-knowledge = "2024-05"
+knowledge = "2024-06"
 release_date = "2025-06-10"
 
 [modalities]
