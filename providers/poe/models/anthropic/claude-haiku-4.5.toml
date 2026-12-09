@@ -11,7 +11,7 @@ base_model = "anthropic/claude-haiku-4-5"
 name = "Claude-Haiku-4.5"
 
 [capabilities]
-reasoning = { supported = true, budget = { min = 0, max = 63_999 } }
+reasoning = { supported = true, toggle = true, budget = { min = 1_024 } }
 temperature = false
 
 [limit]

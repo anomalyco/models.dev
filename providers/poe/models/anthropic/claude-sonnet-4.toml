@@ -8,7 +8,7 @@ name = "Claude-Sonnet-4"
 status = "deprecated"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, toggle = true, budget = { min = 1_024, max = 63_999 } }
 temperature = false
 
 [limit]

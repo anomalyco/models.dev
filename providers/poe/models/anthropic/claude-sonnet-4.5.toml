@@ -11,7 +11,7 @@ base_model = "anthropic/claude-sonnet-4-5"
 name = "Claude-Sonnet-4.5"
 
 [capabilities]
-reasoning = { supported = true, budget = { min = 0, max = 31_999 } }
+reasoning = { supported = true, toggle = true, budget = { min = 1_024, max = 63_999 } }
 temperature = false
 
 [limit]
