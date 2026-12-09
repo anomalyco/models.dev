@@ -1,14 +1,28 @@
 # Pricing: https://api.malibu.tech/v1/rate-card
 # Docs: https://malibu.tech/docs
-# Reasoning: OpenAI-compatible reasoning_effort = none|low|high|max.
+# Catalog & limits: Verified from https://api.malibu.tech/v1/models (2026-12-09): context_length=131072, max_output_tokens=16384, tools=true, reasoning=true, response_format=true, vision=true.
+# Reasoning: Verified via live probe on https://api.malibu.tech/v1/chat/completions (2026-12-09): reasoning_effort="none" returns HTTP 200 with reasoning disabled; "low", "medium", and "high" return HTTP 200 with reasoning_content.
 schema = 2
-base_model = "deepseek/deepseek-v4.1-flash"
 name = "DeepSeek V4.1 Flash Uncensored (TEE)"
+description = "Uncensored fine-tune of DeepSeek V4.1 Flash routed to upstream confidential-compute GPU inference on Malibu with text and image input, tool calling, structured output, and optional reasoning (128K context)."
+family = "deepseek"
+open_weights = true
+release_date = "2026-10-01"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
 cache = { implicit = true }
 structured_output = true
+
+[limit]
+context = 131_072
+input = 131_072
+output = 16_384
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

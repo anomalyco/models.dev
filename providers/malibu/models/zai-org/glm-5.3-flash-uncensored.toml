@@ -1,14 +1,27 @@
 # Pricing: https://api.malibu.tech/v1/rate-card
 # Docs: https://malibu.tech/docs
-# Reasoning: OpenAI-compatible reasoning_effort = low|high|max.
+# Surface & limits: Text-only uncensored fine-tune of GLM 5.3 Flash served on Malibu's OpenAI-compatible Chat Completions endpoint (131,072 context, 32,768 max output, tool calling, structured output, reasoning_content).
 schema = 2
-base_model = "zhipuai/glm-5.3-flash"
 name = "GLM 5.3 Flash Uncensored"
+description = "Uncensored fine-tune of GLM 5.3 Flash served on Malibu for chat, coding, tool calling, and reasoning."
+family = "glm-flash"
+open_weights = true
+release_date = "2026-07-29"
+
+[modalities]
+input = ["text"]
+output = ["text"]
 
 [capabilities]
+tools = { supported = true }
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 cache = { implicit = true }
 structured_output = true
+
+[limit]
+context = 131_072
+input = 131_072
+output = 32_768
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
