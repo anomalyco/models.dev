@@ -6,7 +6,7 @@
 # Context 512,000 on this host (base model file lists 1,048,576), so limit.context is overridden.
 # Max output 80,000 on this host (base model file lists 524,288), so limit.output is overridden.
 # The feed lists text and the three image formats image/png, image/jpeg, image/webp; the base model file lists more formats, so modalities.input is overridden.
-# Reasoning controls: probed live on api.heabsy.com on 2026-12-09: no reasoning by default; thinking.type has no effect here (unlike the lab's toggle); reasoning_effort=high turns it on, none keeps it off. Only these two levels were probed, so only they are listed.
+# Reasoning controls: probed live on api.heabsy.com on 2026-12-09: no reasoning by default; thinking.type has no effect here (unlike the lab's toggle); reasoning_effort=high turns it on, none keeps it off. The gateway's validation also accepts minimal|low|medium|xhigh|max, but the lab entry has no effort levels, so only the two probed levels are listed.
 # Reasoning text comes back in message.reasoning. reasoning_field = "reasoning" is valid in v2, but v1's
 # interleaved.field only takes reasoning_content|reasoning_details, so no reasoning_field is set.
 # Cache: automatic prefix cache, billed at the cached-input price.

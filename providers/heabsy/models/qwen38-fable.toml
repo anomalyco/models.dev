@@ -1,40 +1,32 @@
 # Effort: reasoning_effort = none|low|medium|xhigh
-# Qwen3.8 27B Fable — Qwen3.8 27B Fable distill applied as a LoRA adapter (TeichAI), served by Heabsy on dedicated GPUs in the EEA (zero data retention).
+# Qwen3.8 27B Fable — served by Heabsy on dedicated GPUs in the EEA (zero data retention).
 # Model ID: requests use model = "qwen38-fable" (https://heabsy.com/models lists it as Qwen3.8 27B Fable).
 # API reference: https://api.heabsy.com/docs
+# Weights: https://huggingface.co/TeichAI/Qwen3.8-27B-Fable-Distill (community build; its card names Qwen/Qwen3.8-27B as the base).
+# Dates are the base model file's: the build is a relay of third-party weights, so only real deltas are set here.
 # Feed (accessed 2026-12-09, https://api.heabsy.com/site/v1/models, entry "qwen38-fable"): context 1,048,576, max output 32,768; $0.1 input, $0.05 cached input, $0.61 output per 1M tokens.
-# Weights: https://huggingface.co/TeichAI/Qwen3.8-27B-Fable-Distill
-# release_date / last_updated: createdAt / lastModified of that Hugging Face repo (read 2026-11-30).
-# Tools and reasoning: the feed description says "reasoning returned separately, tool calling enabled".
-# Modalities: text and the three image formats the feed lists.
-# Sampling: temperature/top_p/top_k as the feed's supported_parameters for this entry list them (temperature listed, top_p listed, top_k not listed).
+# Context 1,048,576 on this host (base model file lists 262,144), so limit.context is overridden.
+# Max output 32,768 on this host (base model file lists 131,072), so limit.output is overridden.
+# The feed lists text and the three image formats image/png, image/jpeg, image/webp; the base model file lists more formats, so modalities.input is overridden.
 # Reasoning controls: probed live on api.heabsy.com on 2026-12-09: no reasoning without controls or with reasoning_effort=none; low|medium|xhigh turn it on.
 # Reasoning text comes back in message.reasoning. reasoning_field = "reasoning" is valid in v2, but v1's
 # interleaved.field only takes reasoning_content|reasoning_details, so no reasoning_field is set.
 # Cache: automatic prefix cache, billed at the cached-input price.
 schema = 2
+base_model = "alibaba/qwen3.8-27b"
 name = "Qwen3.8 27B Fable"
-description = "Qwen3.8 27B Fable distill fine-tune, vision input, separate reasoning and tool calling"
-family = "qwen"
-open_weights = true
-release_date = "2026-08-15"
-last_updated = "2026-08-16"
 
 [modalities]
 input = ["text", "image/png", "image/jpeg", "image/webp"]
 output = ["text"]
 
-[capabilities]
-tools = { supported = true }
-reasoning = { supported = true, default = { type = "effort", value = "none" }, effort = ["none", "low", "medium", "xhigh"] }
-temperature = true
-top_p = true
-top_k = false
-cache = { implicit = true }
-
 [limit]
 context = 1_048_576
 output = 32_768
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "none" }, effort = ["none", "low", "medium", "xhigh"] }
+cache = { implicit = true }
 
 [cost.text.input]
 price = 0.1

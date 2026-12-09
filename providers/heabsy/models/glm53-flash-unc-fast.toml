@@ -4,8 +4,8 @@
 # Model ID: requests use model = "glm53-flash-unc-fast" (https://heabsy.com/models lists it as GLM 5.3 Flash Uncensored Fast by Heabsy).
 # API reference: https://api.heabsy.com/docs
 # Feed (accessed 2026-12-09, https://api.heabsy.com/site/v1/models, entry "glm53-flash-unc-fast"): context 1,048,576, max output 131,072; $0.1429 input, $0.0571 cached input, $0.6667 output per 1M tokens.
-# Weights: https://huggingface.co/heabsy/GLM-5.3-Flash-Uncensored-Fast
-# release_date / last_updated: createdAt / lastModified of that Hugging Face repo (read 2026-11-30).
+# Model card: https://huggingface.co/heabsy/GLM-5.3-Flash-Uncensored-Fast (card and license only, no weight files published, so open_weights = false).
+# release_date / last_updated: createdAt / lastModified of that Hugging Face repo (read 2026-12-09).
 # Tools and reasoning: the feed description says "reasoning returned separately, tool calling enabled".
 # Modalities: text and the three image formats the feed lists.
 # Sampling: temperature/top_p/top_k as the feed's supported_parameters for this entry list them (temperature listed, top_p listed, top_k not listed).
@@ -17,7 +17,7 @@ schema = 2
 name = "GLM 5.3 Flash Uncensored Fast"
 description = "Heabsy-tuned uncensored GLM 5.3 Flash for fast agent loops, vision input, separate reasoning and tool calling"
 family = "glm-flash"
-open_weights = true
+open_weights = false
 release_date = "2026-12-02"
 last_updated = "2026-12-02"
 

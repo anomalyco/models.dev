@@ -5,7 +5,7 @@
 # Feed (accessed 2026-12-09, https://api.heabsy.com/site/v1/models, entry "deepseek-v3.2"): context 163,000, max output 65,536; $0.56 input, $0.42 cached input, $0.84 output per 1M tokens.
 # Context 163,000 on this host (base model file lists 128,000), so limit.context is overridden.
 # Max output 65,536 on this host (base model file lists 64,000), so limit.output is overridden.
-# Reasoning controls: probed live on api.heabsy.com on 2026-12-09: no reasoning by default; thinking.type has no effect; reasoning_effort=high turns it on, none keeps it off. Only these two levels were probed, so only they are listed (the gateway's validation also accepts minimal|low|medium|xhigh|max).
+# Reasoning controls: probed live on api.heabsy.com on 2026-12-09: no reasoning by default; thinking.type has no effect; reasoning_effort=high turns it on, none keeps it off. The gateway's validation also accepts minimal|low|medium|xhigh|max, but neither the lab nor peers author effort levels for this model (peers are toggle-only), so unlike deepseek-v4-flash, where max comes from the lab entry, only the two probed levels are listed.
 # Reasoning text comes back in message.reasoning. reasoning_field = "reasoning" is valid in v2, but v1's
 # interleaved.field only takes reasoning_content|reasoning_details, so no reasoning_field is set.
 # Cache: automatic prefix cache, billed at the cached-input price.

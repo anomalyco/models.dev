@@ -1,40 +1,25 @@
 # Effort: reasoning_effort = low|high|max
-# GLM 5.3 Uncensored — GLM 5.3 with weight-level refusal removal (dealignai NVFP4 build), relayed by Heabsy (OpenAI-compatible gateway, partner-hosted upstream).
+# GLM 5.3 Uncensored — relayed by Heabsy (OpenAI-compatible gateway, partner-hosted upstream).
 # Model ID: requests use model = "glm-5.3-uncensored" (https://heabsy.com/models lists it as GLM 5.3 Uncensored).
 # API reference: https://api.heabsy.com/docs
+# Weights: https://huggingface.co/dealignai/GLM-5.3-UNCENSORED-NVFP4 (community build; its card names zai-org/GLM-5.3 as the base).
+# Dates are the base model file's: the build is a relay of third-party weights, so only real deltas are set here.
 # Feed (accessed 2026-12-09, https://api.heabsy.com/site/v1/models, entry "glm-5.3-uncensored"): context 1,048,576, max output 131,072; $1.575 input, $0.378 cached input, $2.835 output per 1M tokens.
-# Weights: https://huggingface.co/dealignai/GLM-5.3-UNCENSORED-NVFP4
-# release_date / last_updated: createdAt / lastModified of that Hugging Face repo (read 2026-11-30).
-# Tools and reasoning: the feed description says "reasoning returned separately, tool calling enabled".
-# Modalities: text only, per the feed.
-# Sampling: temperature/top_p/top_k as the feed's supported_parameters for this entry list them (temperature not listed, top_p not listed, top_k not listed).
+# Context 1,048,576 on this host (base model file lists 1,000,000), so limit.context is overridden.
 # Reasoning controls: probed live on api.heabsy.com on 2026-12-09: always reasons; disabling is rejected (HTTP 400).
 # Reasoning text comes back in message.reasoning. reasoning_field = "reasoning" is valid in v2, but v1's
 # interleaved.field only takes reasoning_content|reasoning_details, so no reasoning_field is set.
 # Cache: automatic prefix cache, billed at the cached-input price.
 schema = 2
+base_model = "zhipuai/glm-5.3"
 name = "GLM 5.3 Uncensored"
-description = "GLM 5.3 with refusal removal baked into the weights, separate reasoning and tool calling"
-family = "glm"
-open_weights = true
-release_date = "2026-08-29"
-last_updated = "2026-09-08"
-
-[modalities]
-input = ["text"]
-output = ["text"]
-
-[capabilities]
-tools = { supported = true }
-reasoning = { supported = true, effort = ["low", "high", "max"] }
-temperature = false
-top_p = false
-top_k = false
-cache = { implicit = true }
 
 [limit]
 context = 1_048_576
-output = 131_072
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
 
 [cost.text.input]
 price = 1.575

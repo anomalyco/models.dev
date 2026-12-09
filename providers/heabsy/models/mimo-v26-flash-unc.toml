@@ -1,40 +1,30 @@
 # Toggle: thinking.type = enabled|disabled
-# MiMo V2.6 Flash Uncensored — MiMo V2.6 Flash MOPD with weight-level refusal removal (dealignai build), served by Heabsy on dedicated GPUs in the EEA (zero data retention).
+# MiMo V2.6 Flash Uncensored — served by Heabsy on dedicated GPUs in the EEA (zero data retention).
 # Model ID: requests use model = "mimo-v26-flash-unc" (https://heabsy.com/models lists it as MiMo V2.6 Flash Uncensored).
 # API reference: https://api.heabsy.com/docs
+# Weights: https://huggingface.co/dealignai/MiMo-V2.6-Flash-RL-UNCENSORED (community build; its card names XiaomiMiMo/MiMo-V2.6-Flash-RL as the base).
+# Dates are the base model file's: the build is a relay of third-party weights, so only real deltas are set here.
 # Feed (accessed 2026-12-09, https://api.heabsy.com/site/v1/models, entry "mimo-v26-flash-unc"): context 1,048,576, max output 65,536; $0.4624 input, $0.1474 cached input, $1.4999 output per 1M tokens.
-# Weights: https://huggingface.co/dealignai/MiMo-V2.6-Flash-RL-UNCENSORED
-# release_date / last_updated: createdAt / lastModified of that Hugging Face repo (read 2026-11-30).
-# Tools and reasoning: the feed description says "reasoning returned separately, tool calling enabled".
-# Modalities: text and the three image formats the feed lists.
-# Sampling: temperature/top_p/top_k as the feed's supported_parameters for this entry list them (temperature listed, top_p listed, top_k not listed).
+# Max output 65,536 on this host (base model file lists 131,072), so limit.output is overridden.
+# The feed lists text and the three image formats image/png, image/jpeg, image/webp; the base model file lists more formats, so modalities.input is overridden.
 # Reasoning controls: probed live on api.heabsy.com on 2026-12-09: no reasoning without controls; thinking.type=enabled or chat_template_kwargs.enable_thinking=true turns it on.
 # Reasoning text comes back in message.reasoning. reasoning_field = "reasoning" is valid in v2, but v1's
 # interleaved.field only takes reasoning_content|reasoning_details, so no reasoning_field is set.
 # Cache: automatic prefix cache, billed at the cached-input price.
 schema = 2
+base_model = "xiaomi/mimo-v2.6-flash"
 name = "MiMo V2.6 Flash Uncensored"
-description = "MiMo V2.6 Flash with refusal removal baked into the weights, vision input, separate reasoning and tool calling"
-family = "mimo-flash"
-open_weights = true
-release_date = "2026-09-22"
-last_updated = "2026-09-22"
 
 [modalities]
 input = ["text", "image/png", "image/jpeg", "image/webp"]
 output = ["text"]
 
-[capabilities]
-tools = { supported = true }
-reasoning = { supported = true, default = { type = "toggle", value = false }, toggle = true }
-temperature = true
-top_p = true
-top_k = false
-cache = { implicit = true }
-
 [limit]
-context = 1_048_576
 output = 65_536
+
+[capabilities]
+reasoning = { supported = true, default = { type = "toggle", value = false }, toggle = true }
+cache = { implicit = true }
 
 [cost.text.input]
 price = 0.4624
