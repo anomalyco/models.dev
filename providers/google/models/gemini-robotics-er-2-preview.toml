@@ -1,5 +1,5 @@
 # Sources:
-# - https://ai.google.dev/gemini-api/docs/models/gemini-robotics-er-2-preview
+# - https://ai.google.dev/gemini-api/docs/models/gemini-robotics-er-2-preview (Versions: "Preview: gemini-robotics-er-2-preview", accessed 2026-12-09; status beta)
 # - https://ai.google.dev/gemini-api/docs/pricing
 # - https://ai.google.dev/gemini-api/docs/thinking (default high)
 # - https://ai.google.dev/gemini-api/docs/generate-content/caching
@@ -18,6 +18,7 @@ schema = 2
 recommended_api = "interactions"
 v2_only = true
 base_model = "google/gemini-robotics-er-2-preview"
+status = "beta"
 
 [capabilities]
 tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"] }
