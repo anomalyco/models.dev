@@ -1,30 +1,15 @@
-# API Brother serves DeepSeek V4.1 Flash 1017 through its own key. The model is
-# the lab's own weights, so the lab entry is the base and only host differences
-# are set here.
+# API Brother serves DeepSeek V4.1 Flash 1017 on its own key.
 #
-# Model id: the gateway answers `deepseek-v4.1-flash` (public catalogue
-# https://ai.apibrother.com/v1/models). The lab's `-1017` id is not a route; a
-# request naming it returns 400. The file is named for the id a client sends.
+# Clients send `deepseek-v4.1-flash`. The lab's `-1017` id isn't a route, it
+# returns 400, so this file is named for the id that works. The weights are the
+# lab's, so the lab entry is the base and only our differences are written here.
 #
-# Evidence:
-#   https://ai.apibrother.com/v1/models     (public, live 2026-12-09)
-#   https://apibrother.com/docs             (ids, limits, prices, errors)
+# Sources, both public: https://ai.apibrother.com/v1/models and
+# https://apibrother.com/docs. The limits and prices below match what's on them.
 #
-# Context: the full 1M window is served. Prompts of ~160k, ~400k, ~800k and
-# ~1,000,000 tokens returned 200 end to end on 2026-12-03.
-# Output: 384k is inherited from the lab, which documents it.
-#
-# Images: accepted. OpenAI-style image parts are translated to the messages
-# format and are part of every request's input modalities.
-#
-# Cache: implicit. Prompts are cached without `cache_control` markers and cached
-# input is priced at 0.007 per MTok.
-#
-# Reasoning: the host exposes graded effort levels low, medium and high.
-#
-# Pricing is what a customer pays, published at https://apibrother.com/docs
-# (0.30 in / 1.20 out / 0.007 cache read per MTok). Plans sell a dollar allowance
-# drawn down at these rates, so this is the resale rate.
+# The 1M context is used end to end. Output stays at the lab's 384k. Images
+# work. Caching is implicit and cached input is 0.007. Reasoning exposes low,
+# medium and high.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 
