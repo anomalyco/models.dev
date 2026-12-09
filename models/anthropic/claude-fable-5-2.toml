@@ -18,6 +18,7 @@ output = ["text"]
 [capabilities]
 tools = { supported = true, choice = ["auto", "none"] }
 reasoning = { supported = true }
+citations = true
 temperature = false
 top_p = false
 top_k = false

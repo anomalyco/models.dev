@@ -12,6 +12,7 @@ description = "Fast Claude lane for lightweight agents, office tasks, and respon
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, toggle = true, budget = { min = 1_024 } }
+citations = true
 structured_output = true
 cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 4_096 } }
 batch = true
