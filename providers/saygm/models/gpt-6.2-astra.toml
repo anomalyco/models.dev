@@ -29,7 +29,7 @@ cache = { read = 0.39964, write = 9.991 }
 [[cost.text.input.overrides]]
 when = { context = { gt = 272_000 } }
 price = 15.9856
-cache = { read = 1.9982, write = 19.982 }
+cache = { read = 0.79928, write = 19.982 }
 
 [cost.text.output]
 price = 39.964
