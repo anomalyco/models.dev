@@ -1,12 +1,11 @@
-# Toggle: thinking.type = enabled|disabled
-# Effort: reasoning_effort = none|minimal|low|medium|high|xhigh|max
+# Effort: reasoning_effort = none|low|medium|xhigh
 # Qwen3.8 Max — relayed by Heabsy (OpenAI-compatible gateway, partner-hosted upstream).
 # Model ID: requests use model = "qwen3.8-max" (https://heabsy.com/models lists it as Qwen3.8 Max).
 # API reference: https://api.heabsy.com/docs
 # Feed (accessed 2026-12-09, https://api.heabsy.com/site/v1/models, entry "qwen3.8-max"): context 1,000,000, max output 65,536; $2.31 input, $0.462 cached input, $6.9314 output per 1M tokens.
 # Max output 65,536 on this host (base model file lists 131,072), so limit.output is overridden.
 # The feed lists text input only, so modalities.input is overridden to text.
-# Reasoning controls: probed live on api.heabsy.com on 2026-12-09: reasons without controls; thinking.type=disabled or reasoning_effort=none turns it off.
+# Reasoning controls: probed live on api.heabsy.com on 2026-12-09: reasons without controls; reasoning_effort=none turns it off, high turns it on. Graded levels are the lab's low|medium|xhigh (all accepted by the gateway's validation), plus none.
 # Reasoning text comes back in message.reasoning. reasoning_field = "reasoning" is valid in v2, but v1's
 # interleaved.field only takes reasoning_content|reasoning_details, so no reasoning_field is set.
 # Cache: automatic prefix cache, billed at the cached-input price.
@@ -21,7 +20,7 @@ output = ["text"]
 output = 65_536
 
 [capabilities]
-reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "medium", "xhigh"] }
 cache = { implicit = true }
 
 [cost.text.input]

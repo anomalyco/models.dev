@@ -5,17 +5,12 @@
 # Feed (accessed 2026-12-09, https://api.heabsy.com/site/v1/models, entry "gpt-oss-120b"): context 128,000, max output 16,384; $0.7 input, $0.525 cached input, $1.5 output per 1M tokens.
 # Context 128,000 on this host (base model file lists 131,072), so limit.context is overridden.
 # Max output 16,384 on this host (base model file lists 131,072), so limit.output is overridden.
-# The feed lists text input only, so modalities.input is overridden to text.
 # Reasoning controls: probed live on api.heabsy.com on 2026-12-09: always reasons (none and minimal are accepted but still reason), levels as in the openai lab entry.
 # Reasoning text comes back in message.reasoning. reasoning_field = "reasoning" is valid in v2, but v1's
 # interleaved.field only takes reasoning_content|reasoning_details, so no reasoning_field is set.
 # Cache: automatic prefix cache, billed at the cached-input price.
 schema = 2
 base_model = "openai/gpt-oss-120b"
-
-[modalities]
-input = ["text"]
-output = ["text"]
 
 [limit]
 context = 128_000

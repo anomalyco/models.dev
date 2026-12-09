@@ -5,7 +5,7 @@
 # max_context_length 1,048,576; max_tokens 32,768; image formats image/png, image/jpeg, image/webp;
 # prices $1.05 input, $0.08 cached input, $3.15 output per 1M tokens (same on https://heabsy.com/models/qwen38).
 # Context: 1,048,576 tokens on this host per the feed, so limit.context is overridden; the base model file lists 262,144.
-# Max output 32,768 is the same as the base model and is inherited.
+# Max output 32,768 per the feed (max_tokens); the base model file lists 131,072, so limit.output is overridden.
 # Modalities: text and the three image formats the feed lists (image input checked live on 2026-10-29).
 # Video is not listed for this endpoint, so the inherited video MIME types are overridden.
 # Effort: reasoning_effort = none|low|medium|xhigh; thinking is off unless reasoning_effort asks for it.
@@ -27,6 +27,7 @@ output = ["text"]
 
 [limit]
 context = 1_048_576
+output = 32_768
 
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "none" }, effort = ["none", "low", "medium", "xhigh"] }

@@ -1,5 +1,4 @@
 # Toggle: thinking.type = enabled|disabled
-# Effort: reasoning_effort = none|minimal|low|medium|high|xhigh
 # Qwen3.7 Plus — relayed by Heabsy (OpenAI-compatible gateway, partner-hosted upstream).
 # Model ID: requests use model = "qwen3.7-plus" (https://heabsy.com/models lists it as Qwen3.7 Plus).
 # API reference: https://api.heabsy.com/docs
@@ -7,7 +6,7 @@
 # Context 262,144 on this host (base model file lists 1,000,000), so limit.context is overridden.
 # Max output 32,768 on this host (base model file lists 131,072), so limit.output is overridden.
 # The feed lists text input only, so modalities.input is overridden to text.
-# Reasoning controls: probed live on api.heabsy.com on 2026-12-09: reasons without controls; thinking.type=disabled or reasoning_effort=none turns it off.
+# Reasoning controls: probed live on api.heabsy.com on 2026-12-09: reasons without controls; thinking.type=disabled turns it off, enabled keeps it on (as the lab entry: toggle, default on).
 # Reasoning text comes back in message.reasoning. reasoning_field = "reasoning" is valid in v2, but v1's
 # interleaved.field only takes reasoning_content|reasoning_details, so no reasoning_field is set.
 # Cache: automatic prefix cache, billed at the cached-input price.
@@ -23,7 +22,7 @@ context = 262_144
 output = 32_768
 
 [capabilities]
-reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh"] }
+reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true }
 cache = { implicit = true }
 
 [cost.text.input]
