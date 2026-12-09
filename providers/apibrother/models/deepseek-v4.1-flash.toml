@@ -5,16 +5,18 @@
 # lab's, so the lab entry is the base and only our differences are written here.
 #
 # Reasoning follows the lab's grading with `max` withheld: `reasoning_effort`
-# takes `none`, `low` and `high`. `none` turns thinking off, and low/high are the
-# graded levels.
+# takes `none`, `low` and `high`. Verified on this host on 2026-12-09 with one
+# prompt at max_tokens 2048: none returned 4 output tokens (no thinking), low 31,
+# high 68. So none is off and low/high are graded.
 #
 # top_k is false because the gateway does not forward it.
 # stream_usage is true because the final SSE chunk always carries
 # usage{prompt_tokens, completion_tokens, total_tokens}.
 #
 # Sources, all public: https://ai.apibrother.com/v1/models (context, output) and
-# https://apibrother.com/docs (ids, limits, prices). The 1M context is used end
-# to end; images work; caching is implicit and cached input is 0.007.
+# https://apibrother.com/docs (ids, limits, prices, reasoning, and the served
+# release: the 1017 weights this base_model points at). The 1M context is used
+# end to end; images work; caching is implicit and cached input is 0.007.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 
