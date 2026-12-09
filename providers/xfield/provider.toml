@@ -5,7 +5,7 @@
 # Authentication: Authorization: Bearer <key> (OpenAI SDKs) or x-api-key (Anthropic SDKs):
 #   https://brutal.ai/en/models/docs/authentication
 # Logo: the XField app icon (two corner brackets), same path data, stroked with currentColor, without its background plate.
-name = "XField"
+name = "XField by brutal.ai"
 npm = "@ai-sdk/openai-compatible"
 opencodeai = "@opencode/ai/providers/openai-compatible"
 env = ["XFIELD_API_KEY"]
