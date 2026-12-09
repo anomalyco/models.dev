@@ -10,11 +10,10 @@
 # Modalities: text, image, audio and video input, text output. Audio and video must be a data: URL or a public HTTPS
 # URL; raw base64 is rejected. The OpenCode client sends audio and video only on Gemini-style APIs, so sessions are
 # text and image while API keys reach every modality.
-# Toggle: enable_thinking = true|false (false disables thinking; live 2026-12-09)
-# Effort: reasoning_effort = none|minimal|low|medium|high|xhigh|max, default xhigh per Model Studio (minimal reads as
-# low and high or max as xhigh; none disables thinking; all seven accepted live 2026-12-09)
-# Budget: thinking_budget = integer reasoning tokens, an alternate control: never combine it with reasoning_effort,
-# which errors; no bounds are claimed
+# Effort: reasoning_effort = none|low|medium|xhigh, default xhigh per Model Studio (minimal reads as low, high or
+# max as xhigh; none disables thinking; accepted live 2026-12-09)
+# Budget: thinking_budget = integer reasoning tokens, accepted live 2026-12-09 (512 verified), an alternate control:
+# never combine it with reasoning_effort, which errors; no bounds are claimed
 # JSON: json_object works and structured_output is advertised; JSON Schema mode is unsupported.
 # Tools: tool_choice auto|none|named (required is rejected by Qwen); a recorded tool-call round trip passed on 2026-12-09.
 # Reasoning field: choices[].message.reasoning_content and streaming delta.reasoning_content (live 2026-12-09).
@@ -23,7 +22,7 @@ base_model = "alibaba/qwen3.8-omni-flash"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "tool"] }
-reasoning = { supported = true, toggle = true, default = { type = "effort", value = "xhigh" }, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"], budget = {} }
+reasoning = { supported = true, default = { type = "effort", value = "xhigh" }, effort = ["none", "low", "medium", "xhigh"], budget = {} }
 structured_output = true
 stream_usage = true
 cache = { implicit = { min_tokens = 1_024 } }
