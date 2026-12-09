@@ -1,6 +1,6 @@
 # Toggle: thinking.type = enabled|disabled
 # Effort: reasoning_effort = low|high|max
-# DeepSeek V4.1 Flash 1017 — served by Heabsy on dedicated GPUs (zero data retention).
+# DeepSeek V4.1 Flash 1017 — served by Heabsy on dedicated GPUs in the EEA (zero data retention).
 # Model ID: requests use model = "deepseek-v4.1-flash-1017" (https://heabsy.com/models lists it as DeepSeek V4.1 Flash 1017).
 # API reference: https://api.heabsy.com/docs
 # Feed (accessed 2026-12-09, https://api.heabsy.com/site/v1/models, entry "deepseek-v4.1-flash-1017"): context 1,048,576, max output 65,536; $0.2583 input, $0.0052 cached input, $1.033 output per 1M tokens.
