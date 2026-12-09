@@ -1,0 +1,40 @@
+# Source: https://synap402.com/v1/models (verified 2026-12-09): available=true, USD 0.04 input / 0.21 output per 1M tokens,
+# top_provider context 131072 / max_completion_tokens 131072; context_note "128K context."
+# Live: a 1-token POST /v1/chat/completions with this exact id returned HTTP 200 on 2026-12-09.
+# Input: the feed lists text input only (architecture.input_modalities), so image input is not inherited.
+# The feed's supported_parameters: max_tokens, response_format, stop, structured_outputs, temperature, tool_choice, tools, top_p.
+# No reasoning_effort or reasoning toggle is listed: reasoning is supported with no caller controls
+# on this host surface (same as this host's gpt-oss-20b entry).
+# The feed does not list top_k, so it is not inherited. Host output equals host context, so limit.output = context.
+# Batch: the feed's batch object (eligible=true, endpoint /v1/batches, completion_window 24h, discount 0.5) and
+# batch_prompt/batch_completion prices 0.02 / 0.105 (exactly half). No batch cached-input
+# price is published, so the multiplier names input and output prices only. GET /v1/batches answers 200 (2026-12-09).
+schema = 2
+base_model = "google/gemma-4-26b-a4b-it"
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+top_k = false
+batch = true
+
+[limit]
+context = 131_072
+output = 131_072
+
+[cost.text.input]
+price = 0.04
+
+[cost.text.output]
+price = 0.21
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = { price = 0.5 }, output = 0.5 } }

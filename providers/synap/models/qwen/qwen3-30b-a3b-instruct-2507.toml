@@ -1,9 +1,12 @@
-# Source: https://synap402.com/v1/models (verified 2026-12-08).
+# Source: https://synap402.com/v1/models (verified 2026-12-09).
 # Exact host ID from the feed; included only while available=true and is_ready=true.
 # USD per 1M tokens and host limits are from pricing and top_provider (131072 context, 131072 max_completion_tokens).
 # The host feed explicitly enumerates supported_parameters as max_tokens, stop, temperature,
 # tool_choice, tools, top_p: no response_format/structured_outputs (structured_output = false)
 # and no top_k, so do not inherit it. The lab model is non-thinking; no reasoning controls apply.
+# Batch: the feed's batch object (eligible=true, endpoint /v1/batches, completion_window 24h, discount 0.5) and
+# batch_prompt/batch_completion prices 0.040634 / 0.1219 (exactly half). No batch cached-input
+# price is published, so the multiplier names input and output prices only. GET /v1/batches answers 200 (2026-12-09).
 schema = 2
 base_model = "alibaba/qwen3-30b-a3b-instruct-2507"
 
@@ -14,6 +17,7 @@ compatibility = { max_tokens_field = "max_tokens" }
 structured_output = false
 top_k = false
 cache = { implicit = true }
+batch = true
 
 [limit]
 context = 131072
@@ -25,3 +29,7 @@ cache = { read = 0.040634 }
 
 [cost.text.output]
 price = 0.2438
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = { price = 0.5 }, output = 0.5 } }

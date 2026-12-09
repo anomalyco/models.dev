@@ -1,0 +1,35 @@
+# Source: https://synap402.com/v1/models (verified 2026-12-09): available=true, is_ready=true, route fleet (served on Synap's
+# own GPUs), USD 0.14 input / 2.15 output per 1M tokens, top_provider context 65536 / max_completion_tokens 65536.
+# Weights: https://huggingface.co/huihui-ai (abliterated variant of Qwen3.8 27B), so base_model is the Qwen lab entry,
+# as for providers/uncensuredai/models/glm-5.3-abliterated.toml.
+# Live: a 1-token POST /v1/chat/completions with this exact id returned HTTP 200 on 2026-12-09.
+# Input: the feed lists image input, but the host accepts images only from paid-credit accounts and our probe
+# key was refused (image_input_requires_paid_account), so only text is listed here.
+# The feed's supported_parameters: max_tokens, stop, temperature, tool_choice, tools, top_p: no reasoning_effort or toggle, no response_format, no top_k.
+# Cached input bills at the full input rate, so no cache is asserted.
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+name = "Qwen3.8 27B Abliterated"
+description = "Reduced-refusal abliterated variant of Qwen3.8 27B, served by Synap402 over Chat Completions."
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = false
+top_k = false
+
+[limit]
+context = 65_536
+output = 65_536
+
+[cost.text.input]
+price = 0.14
+
+[cost.text.output]
+price = 2.15

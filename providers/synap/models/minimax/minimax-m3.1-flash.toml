@@ -1,0 +1,34 @@
+# Source: https://synap402.com/v1/models (verified 2026-12-09): available=true, route upstream (brokered),
+# USD 0.1485 input / 0.594 output per 1M tokens, top_provider context
+# 1000000 / max_completion_tokens 524288. No cached-input price is published, so no cache is asserted.
+# Live: a 1-token POST /v1/chat/completions with this exact id returned HTTP 200 on 2026-12-09.
+# Feed metadata provenance: https://openrouter.ai/api/v1/models/minimax/minimax-m3.1-flash/endpoints
+# Input: the feed lists text input only, so image/video input is not inherited.
+# The feed's supported_parameters: include_reasoning, max_tokens, reasoning, reasoning_effort, response_format, structured_outputs, temperature, tool_choice, tools, top_p.
+# Effort: reasoning_effort levels as authored for the same upstream in providers/openrouter/models/minimax/minimax-m3.1-flash.toml.
+# max_tokens is the only output-cap field the feed lists.
+# The feed does not list top_k, so it is not inherited.
+schema = 2
+base_model = "minimax/MiniMax-M3.1-Flash"
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+top_k = false
+
+[limit]
+context = 1_000_000
+output = 524_288
+
+[cost.text.input]
+price = 0.1485
+
+[cost.text.output]
+price = 0.594
