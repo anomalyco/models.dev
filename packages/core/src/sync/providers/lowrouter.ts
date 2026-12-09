@@ -12,9 +12,12 @@ const API_ENDPOINT = "https://api.lowrouter.ai/v1/models?currency=usd";
 // truncated or broken response, not a catalog change.
 const MIN_AUTO_MODELS = 100;
 
-// The cost lines of a file's header are regenerated when its price moves. These
-// paragraphs record wire paths (Toggle and Budget, which AGENTS.md requires at the
-// top of the file) and live evidence for reasoning, replay and limits, and are kept.
+// The cost paragraph of a file's header is regenerated when its price moves. It
+// starts at its source line (or a Mistral-style Routes or Cost line) and runs to
+// the next evidence paragraph. Everything else is kept in place: wire paths
+// (Toggle and Budget, which AGENTS.md requires at the top of the file) and live
+// evidence for reasoning, replay and limits.
+const COST_START = /^# (Source|Routes|Cost)\b/;
 const EVIDENCE = /^# (Toggle|Budget|Effort|Reasoning|Limit|Anthropic|LowRouter exposes)\b/;
 // Says where a tier was copied from; synced tiers come from the route instead.
 const COPIED_TIER = /^# Long-context tier /;
@@ -283,20 +286,24 @@ export function buildLowRouterModel(
 
 /** Fresh cost lines for a route, followed by the existing header's evidence paragraphs. */
 export function costHeader(model: LowRouterModel, route: LowRouterRoute, header: string | undefined, today: string) {
-  const lines = (header ?? "").split("\n").filter((line) => line.startsWith("#"));
-  const start = lines.findIndex((line) => EVIDENCE.test(line));
-  const evidence = start === -1 ? [] : lines.slice(start).filter((line) => !COPIED_TIER.test(line));
+  const lines = (header ?? "").split("\n").filter((line) => line.startsWith("#") && !COPIED_TIER.test(line));
+  const start = lines.findIndex((line) => COST_START.test(line));
+  const end = start === -1 ? -1 : lines.findIndex((line, index) => index > start && EVIDENCE.test(line));
+  // Without a cost paragraph, every line is kept ahead of the new one.
+  const before = start === -1 ? lines : lines.slice(0, start);
+  const after = start === -1 || end === -1 ? [] : lines.slice(end);
   const count = model.candidates.length;
   const fx = route.fx;
   const billing = fx === undefined
     ? "that route bills in USD, so this is its USD quote as the API returns it, with no currency conversion."
     : `that route bills in EUR, converted by LowRouter at ${fx.rate} USD/EUR (ECB ${fx.fixing ?? "monthly"} fixing, ${fx.as_of ?? "date not stated"}).`;
   return [
+    ...before,
     `# Source: ${API_ENDPOINT} (synced ${today}): this ID has ${count} route${count === 1 ? "" : "s"}.`,
     `# Cost is the default route, ${route.id} (routing_reason ${model.routingReason ?? "not stated"});`,
     `# ${billing}`,
     "# Another route can serve a request (the key's routing policy, or a failover); usage.cost on the",
     "# response carries the amount debited.",
-    ...evidence,
+    ...after,
   ].join("\n") + "\n";
 }

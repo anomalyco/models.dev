@@ -200,6 +200,30 @@ test("keeps Toggle and Budget wire-path lines when the cost lines are regenerate
   expect(built.header).not.toContain("USD 0.1695 in");
 });
 
+test("keeps leading Toggle and Budget lines first and drops the stale cost lines after them", () => {
+  const header = [
+    "# Toggle: thinking.type = enabled|disabled",
+    "# Budget: thinking.budget_tokens (integer reasoning tokens)",
+    "# Source: https://api.lowrouter.ai/v1/models?currency=usd (read 2026-10-12): this ID has 2 routes.",
+    "# Cost is the route a plain request resolved to on 2026-10-12 under the default routing profile:",
+    "# USD 0.1695 in / 0.6779 out per MTok.",
+    "# Effort: reasoning_effort = low|medium|high.",
+    "",
+  ].join("\n");
+  const built = buildLowRouterModel(model("auto/openai/gpt-oss-120b", gptOss), overlay(), header, TODAY);
+  expect(built.header).toBe([
+    "# Toggle: thinking.type = enabled|disabled",
+    "# Budget: thinking.budget_tokens (integer reasoning tokens)",
+    "# Source: https://api.lowrouter.ai/v1/models?currency=usd (synced 2026-12-09): this ID has 2 routes.",
+    "# Cost is the default route, evroc/openai/gpt-oss-120b/se-sto (routing_reason lowest_carbon_intensity);",
+    "# that route bills in EUR, converted by LowRouter at 1.0907 USD/EUR (ECB monthly fixing, 2026-12-01).",
+    "# Another route can serve a request (the key's routing policy, or a failover); usage.cost on the",
+    "# response carries the amount debited.",
+    "# Effort: reasoning_effort = low|medium|high.",
+    "",
+  ].join("\n"));
+});
+
 test("never creates a file, and patches the authored overlay rather than the merged model", () => {
   const source = model("auto/openai/gpt-oss-120b", gptOss);
   const none = { existing: () => undefined, authored: () => undefined, header: () => undefined };
