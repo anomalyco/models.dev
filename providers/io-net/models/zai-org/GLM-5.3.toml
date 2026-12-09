@@ -1,0 +1,23 @@
+# Effort: reasoning.effort = low|high|max
+# Live check 2026-10-13: reasoning.effort = "none" is rejected with HTTP 400 and reasoning.enabled = false is ignored; reasoning_tokens low 41-157, high 91-139, max 301-339.
+# Prices, limits, input modalities, tools and cache are synced by bun models:sync io-net from GET https://api.intelligence.io.solutions/api/v1/models.
+# Reasoning controls were verified live against POST /chat/completions on 2026-10-13; provider.toml describes the method.
+schema = 2
+base_model = "zhipuai/glm-5.3"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[limit]
+context = 262_144
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.796
+cache = { read = 0.898 }
+
+[cost.text.output]
+price = 5.816

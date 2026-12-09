@@ -1,0 +1,24 @@
+# Toggle: reasoning.enabled = true|false (reasoning.effort = "none" also switches thinking off)
+# Live check 2026-10-13: effort levels are accepted but did not change the trace (reasoning_tokens low 695-945, high 1054-1086, max 910-1175); off gives 0.
+# Prices, limits, input modalities, tools and cache are synced by bun models:sync io-net from GET https://api.intelligence.io.solutions/api/v1/models.
+# Reasoning controls were verified live against POST /chat/completions on 2026-10-13; provider.toml describes the method.
+schema = 2
+base_model = "zhipuai/glm-5.1"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true }
+cache = { implicit = true }
+
+[limit]
+context = 202_750
+output = 32_768
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.34428
+cache = { read = 0.67214 }
+
+[cost.text.output]
+price = 4.22488
