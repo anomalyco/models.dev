@@ -1,5 +1,8 @@
 # Deepgram speech APIs: transcription POST /v1/listen and text-to-speech
-# /v1/speak at https://api.deepgram.com/v1 (EU endpoint api.eu.deepgram.com).
+# POST /v1/speak (/v2/speak for Flux TTS in @ai-sdk/deepgram) at the host
+# root https://api.deepgram.com (EU endpoint api.eu.deepgram.com). Both
+# @ai-sdk/deepgram and @opencode/ai/providers/deepgram/transcriptions append
+# the versioned path themselves, so model tables set base_url to the root.
 # Models/pricing: https://deepgram.com/pricing and
 # https://developers.deepgram.com/docs/models-languages-overview (accessed 2026-12-09)
 name = "Deepgram"
