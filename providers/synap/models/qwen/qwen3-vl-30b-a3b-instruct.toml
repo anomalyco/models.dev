@@ -1,0 +1,39 @@
+# Source: https://synap402.com/v1/models (read 2026-12-09 16:48 UTC): available=true, is_ready=true, route=fleet
+# (Synap402's own GPUs), USD 0.14 input / 0.55 output / 0.07 cached input per 1M tokens, top_provider context and
+# max_completion_tokens 262144.
+# Live 2026-12-09: a text 1-token request returned HTTP 200; an 8x8 PNG and the same image as JPEG in image_url
+# data URLs both returned "Red." (78 prompt tokens). Other image formats and video were not tested, so they are not listed.
+# The feed's supported_parameters: max_tokens, stop, temperature, tool_choice, tools, top_p: no response_format (structured_output = false) and no top_k.
+# Cache: implicit, as on Synap402's other fleet models that publish a cached-input price.
+# Batch: the feed's batch object (eligible=true, endpoint /v1/batches, completion_window 24h, discount 0.5) and
+# batch_prompt/batch_completion prices 0.07 / 0.275 (exactly half). No batch cached-input
+# price is published, so the multiplier names input and output prices only. GET /v1/batches answers 200 (2026-12-09).
+schema = 2
+base_model = "alibaba/qwen3-vl-30b-a3b-instruct"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+structured_output = false
+top_k = false
+cache = { implicit = true }
+batch = true
+
+[limit]
+output = 262_144
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 0.14
+cache = { read = 0.07 }
+
+[cost.text.output]
+price = 0.55
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = { price = 0.5 }, output = 0.5 } }
