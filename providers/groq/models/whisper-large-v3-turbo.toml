@@ -14,7 +14,7 @@ name = "Whisper Large V3 Turbo"
 batch = true
 
 [api.transcriptions]
-sdk = { opencodeai = "@opencode/ai/protocols/openai-transcription" }
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/transcriptions" }
 
 [cost.audio.input]
 unit = "minute"

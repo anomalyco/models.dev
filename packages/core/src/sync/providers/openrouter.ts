@@ -611,10 +611,11 @@ const BASE_URL = "https://openrouter.ai/api/v1";
 // OpenAI's audio API ("compatible with the OpenAI SDK"), and the OpenRouter AI
 // SDK provider implements embeddings. Rerank takes and returns Cohere's rerank
 // shape, so @ai-sdk/cohere works against it. Images also answer OpenAI's
-// /images/generations, so OpenCode uses its OpenAI media protocols for images,
-// speech and transcription, and its OpenRouter provider for embeddings and video
-// (providers/openrouter/videos, added in anomalyco/opencode#63681); it has none
-// for rerank.
+// /images/generations, so OpenCode uses its OpenAI speech protocol for speech,
+// its OpenAI-compatible provider for transcription
+// (providers/openai-compatible/transcriptions), and its OpenRouter provider for
+// images, embeddings and video (providers/openrouter/videos, added in
+// anomalyco/opencode#63681); it has none for rerank.
 // https://openrouter.ai/docs/api/api-reference/tts/create-speech (POST /audio/speech)
 // https://openrouter.ai/docs/api/api-reference/stt/create-transcription (POST /audio/transcriptions)
 // https://openrouter.ai/docs/api/api-reference/embeddings/submit-an-embedding-request (POST /embeddings)
@@ -628,7 +629,7 @@ const MEDIA_APIS: Record<MediaType, { protocol: string; aisdk: string; opencodea
   transcription: {
     protocol: "transcriptions",
     aisdk: "@ai-sdk/openai",
-    opencodeai: "@opencode/ai/protocols/openai-transcription",
+    opencodeai: "@opencode/ai/providers/openai-compatible/transcriptions",
   },
   embedding: { protocol: "embeddings", aisdk: "@openrouter/ai-sdk-provider", opencodeai: "@opencode/ai/providers/openrouter/embeddings" },
   reranking: { protocol: "rerank", aisdk: "@ai-sdk/cohere", opencodeai: "none" },
