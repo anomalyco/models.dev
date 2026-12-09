@@ -5,8 +5,11 @@
 # - Name, image input, reasoning levels, context length (1,048,576),
 #   per-million-token prices (input 0.60, cached input 0.06, output 2.10 USD):
 #   https://orrevan.com/api/v1/models and https://orrevan.com/api/mcp (list_models)
-# - API behaviour (tool calls, reasoning_effort, images as PNG/JPEG/WebP data URLs, up to 8 per request):
+# - API behaviour (tool calls, reasoning_effort, images as PNG/JPEG/WebP data URLs):
 #   https://orrevan.com/docs
+# Image cap: https://orrevan.com/docs (accessed 2026-12-09): "Images as base64 data URL (PNG, JPEG,
+#   WebP) in the image_url field, at most 8 per request." GET https://orrevan.com/api/v1/models
+#   publishes capabilities.max_images = 8 for this model.
 # Base model: Orrevan hosts a refusal-removed variant of DeepSeek V4.1 Flash; Orrevan does not
 # document which snapshot the checkpoint derives from, so base_model points at the lab's
 # deepseek/deepseek-v4.1-flash entry.
@@ -29,6 +32,7 @@ cache = { implicit = true }
 
 [limit]
 context = 1_048_576
+image = { max_per_request = 8 }
 
 [cost.text.input]
 price = 0.6
