@@ -27,6 +27,7 @@ family = "voxtral-transcribe"
 open_weights = false
 release_date = "2026-02-04"
 status = "deprecated"
+deprecation_date = "2027-04-30"
 
 [modalities]
 input = ["audio/wav", "audio/mpeg", "audio/flac", "audio/ogg", "audio/webm"]

@@ -144,6 +144,8 @@ describe("v2 catalog generation", () => {
     // deprecation_date authored on the provider file is published on the resolved v2 model.
     expect(providersV2.mistral?.models["codestral-2508"]?.deprecation_date).toBe("2026-12-31");
     expect(providersV2.mistral?.models["mistral-medium-2604"]?.deprecation_date).toBe("2027-04-30");
+    expect(providersV2.mistral?.models["voxtral-mini-latest"]?.deprecation_date).toBe("2027-04-30");
+    expect(providersV2.mistral?.models["voxtral-mini-tts-latest"]?.deprecation_date).toBe("2027-04-30");
     expect(providersV2.mistral?.models["mistral-large-4"]?.deprecation_date).toBeUndefined();
     expect(providersV2.opencode?.models["jev-1.13"]?.api).toEqual({
       systemone: {
