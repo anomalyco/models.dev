@@ -256,6 +256,26 @@ bun validate      # schema, required fields, TOML syntax; rejects non-v2 model f
 bun run v1:check  # lists any change to the published v1 API output
 ```
 
+### Working on Windows
+
+Some model IDs contain `:` (for example Bedrock's `-v1:0` suffixes, which are part of the real model IDs), and NTFS forbids `:` in filenames, so a full checkout fails on Windows with `invalid path ...` errors. The repo also contains symlinked model files, which check out as plain text files unless Developer Mode is enabled (Settings → Privacy & security → For developers) with `git config core.symlinks true` set before cloning.
+
+The easiest option is to clone and work inside WSL2. If you want a native partial checkout containing only the directories you are editing:
+
+```bash
+git clone --no-checkout --branch dev https://github.com/anomalyco/models.dev.git
+cd models.dev
+git sparse-checkout init --cone
+git sparse-checkout set providers/<provider-id> models/<lab-id> packages
+git checkout HEAD -- providers/<provider-id> models/<lab-id> packages
+```
+
+Notes:
+
+- Check out by pathspec as above. A bare `git checkout dev` still tries to materialize files outside the cone and fails on the colon paths.
+- Include the `models/<lab-id>` and `packages` directories your entries reference (`base_model` targets are resolved across the whole tree).
+- `bun validate` in a partial checkout only sees the files present, so treat CI's full validation (or a WSL run) as authoritative before opening a PR.
+
 ### API Reference
 
 These are the fields of each model in the generated `api.json` (the v1 API). They are API response fields, not file fields: they are derived from the v2 files above (for example `attachment` comes from non-text input modalities, `reasoning_options` from `capabilities.reasoning`, and `cost.input` from `cost.text.input.price`).
