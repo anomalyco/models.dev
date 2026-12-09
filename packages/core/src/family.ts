@@ -203,6 +203,9 @@ export const ModelFamilyValues = [
   // Amazon Ergo
   "ergo",
 
+  // Amazon Rerank
+  "amazon-rerank",
+
   // AWS Nova
   "nova",
   "nova-pro",
