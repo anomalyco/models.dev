@@ -199,3 +199,32 @@ test("Bedrock prices Pegasus 1.5's US and Global profiles from their own rows", 
     ["global.twelvelabs.pegasus-1-5-v1:0", { "cost.video.input.price": 0.00045, "cost.text.output.price": 7 }, 0],
   ]);
 });
+
+test("Bedrock prices Stability AI image models per image from their own usage types", () => {
+  const rows: [string, string, string, string][] = [
+    ["A", "SI-Ultra-V1", "USW2-MP:USW2_created_image_stable_image_ultra-Units", "0.14"],
+    ["B", "SI-Ultra-V1", "USW2-MP:USW2_Created_image-Units", "0.14"],
+    ["C", "SD3.5LargeV1", "USW2-MP:USW2_created_image-Units", "0.08"],
+    ["D", "SD3LargeV1", "USW2-MP:USW2_created_image-Units", "0.07"],
+    ["E", "Stability AI Image Services", "USE1-MP:USE1_created_image_inpaint-Units", "0.07"],
+    ["F", "Stability AI Image Services", "USE1-MP:USE1_created_image_outpaint-Units", "0.06"],
+    ["G", "Stability AI Image Services", "USE1-MP:USE1_CreatedImageOutpaint-Units", "0.06"],
+  ];
+  const offer = (prefix: string) => ({
+    products: Object.fromEntries(rows.filter(([, , usage]) => usage.startsWith(prefix)).map(([sku, model, usagetype]) => [sku, { sku, attributes: { model, usagetype } }])),
+    terms: { OnDemand: Object.fromEntries(rows.map(([sku, , , usd]) => [sku, { t: { priceDimensions: { d: { unit: "image", pricePerUnit: { USD: usd } } } } }])) },
+  });
+  const ids = ["stability.stable-image-ultra-v1:1", "stability.sd3-5-large-v1:0", "us.stability.stable-image-inpaint-v1:0", "us.stability.stable-outpaint-v1:0"];
+  const models = mediaModels(
+    new Map([["AmazonBedrockFoundationModels/us-west-2", offerRows(offer("USW2"))], ["AmazonBedrockFoundationModels/us-east-1", offerRows(offer("USE1"))]]),
+    Object.fromEntries(ids.map((id) => [id, MEDIA_FILES[id]!])),
+  );
+  expect(models.map(({ id, prices, missing }) => [id, prices, missing.length])).toEqual([
+    ["stability.stable-image-ultra-v1:1", { "cost.image.output.price": 0.14 }, 0],
+    ["stability.sd3-5-large-v1:0", { "cost.image.output.price": 0.08 }, 0],
+    ["us.stability.stable-image-inpaint-v1:0", { "cost.image.output.price": 0.07 }, 0],
+    ["us.stability.stable-outpaint-v1:0", { "cost.image.output.price": 0.06 }, 0],
+  ]);
+  const file = { schema: 2, v2_only: true, base_model: "stabilityai/stable-image-ultra", cost: { image: { output: { unit: "image", price: 1 } } } };
+  expect(buildMediaModel(models[0]!, file)?.v2).toEqual({ ...file, cost: { image: { output: { unit: "image", price: 0.14 } } } });
+});
