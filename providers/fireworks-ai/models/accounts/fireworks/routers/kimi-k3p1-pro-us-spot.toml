@@ -10,6 +10,8 @@
 # Live 2026-12-09 on us.api.fireworks.ai: Chat Completions on this ID answered (HTTP 200, reasoning_content returned) and echoed accounts/fireworks/models/kimi-k3p1-pro.
 # Reasoning controls, modalities, limits, structured output, cache and mid-conversation flags follow accounts/fireworks/routers/kimi-k3p1-pro-us
 #   (same model, host and API; see that file for its sources and live tests, not re-run on this route). No Priority mode on Spot.
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|medium|high|max
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 name = "Kimi K3.1 Pro Spot (US)"
