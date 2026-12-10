@@ -1,6 +1,10 @@
+# Structured output: response_format json_schema live probed 2026-12-10 against POST https://neurorouters.com/api/v1/chat/completions (returned valid JSON).
 # Pricing from https://neurorouters.com/models/openai/gpt-4o (accessed 2026-12-09).
 schema = 2
 base_model = "openai/gpt-4o"
+
+[capabilities]
+structured_output = true
 
 [cost.text.input]
 price = 2.5

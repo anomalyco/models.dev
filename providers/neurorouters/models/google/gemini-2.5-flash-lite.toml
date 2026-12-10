@@ -1,9 +1,11 @@
+# Structured output: response_format json_schema live probed 2026-12-10 against POST https://neurorouters.com/api/v1/chat/completions (returned valid JSON).
 # Toggle: reasoning.enabled = true|false (live probed 2026-12-10 against POST https://neurorouters.com/api/v1/chat/completions: reasoning.enabled=false returned reasoning_tokens=0; reasoning.enabled=true returned reasoning_tokens=58).
 # Pricing from https://neurorouters.com/models/google/gemini-2.5-flash-lite (accessed 2026-12-09).
 schema = 2
 base_model = "google/gemini-2.5-flash-lite"
 
 [capabilities]
+structured_output = true
 reasoning = { supported = true, toggle = true }
 
 [cost.text.input]
