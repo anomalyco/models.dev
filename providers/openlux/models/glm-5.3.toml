@@ -2,6 +2,8 @@
 # https://www.openlux.ai/console/models?view=table; `bun models:sync openlux` refreshes it from the public pricing API.
 # Effort: reasoning_effort on /v1/chat/completions, mapped by OpenLux to the upstream native control.
 # Reasoning field: returned in reasoning_content on /v1/chat/completions (checked live 2026-12-09).
+# Structured output: response_format json_schema is not enforced on /v1/chat/completions (4 of 4 calls
+# returned JSON with other keys, checked live 2026-12-10), so structured_output is not set.
 schema = 2
 base_model = "zhipuai/glm-5.3"
 

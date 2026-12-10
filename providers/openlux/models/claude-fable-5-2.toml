@@ -6,6 +6,8 @@
 # system block marked with cache_control was read from cache on the next request on all 15 Claude IDs; ttl 1h was accepted too.
 # Effort: reasoning_effort on /v1/chat/completions, mapped by OpenLux to the upstream native control.
 # Reasoning field: returned in reasoning_content on /v1/chat/completions (checked live 2026-12-09).
+# Structured output: response_format json_schema is ignored on /v1/chat/completions (plain text on
+# 2 of 2 calls, checked live 2026-12-10), so structured_output is not set.
 schema = 2
 base_model = "anthropic/claude-fable-5-2"
 
