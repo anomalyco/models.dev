@@ -1,13 +1,10 @@
 # Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
-# Rolling alias: https://openrouter.ai/~google/gemini-hydrogen-latest
+# Alias target: google/gemini-4-hydrogen (2026-12-10). https://openrouter.ai/~google/gemini-hydrogen-latest/providers
 # Effort: reasoning.effort on Chat Completions.
 # Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-10).
 schema = 2
+base_model = "google/gemini-4-hydrogen"
 name = "Gemini Hydrogen Latest"
-description = "This model always redirects to the latest model in the Gemini Hydrogen family."
-family = "gemini"
-open_weights = false
-release_date = "2026-11-30"
 
 [modalities]
 input = ["text"]
@@ -19,7 +16,6 @@ tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 structured_output = true
 temperature = true
 top_p = true
-top_k = false
 cache = { implicit = true, explicit = { ttl = ["5m"], max_breakpoints = 1 } }
 
 [limit]

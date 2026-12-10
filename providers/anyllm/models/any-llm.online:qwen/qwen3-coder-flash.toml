@@ -25,12 +25,12 @@ price = 0.31887375
 cache = { read = 0.06377475, write = 0.3985921875 }
 
 [[cost.text.input.overrides]]
-when = { context = { gte = 32_000 } }
+when = { context = { gt = 32_000 } }
 price = 0.53145625
 cache = { read = 0.10629125, write = 0.6643203125 }
 
 [[cost.text.input.overrides]]
-when = { context = { gte = 128_000 } }
+when = { context = { gt = 128_000 } }
 price = 0.85033
 cache = { read = 0.170066, write = 1.0629125 }
 
@@ -38,9 +38,9 @@ cache = { read = 0.170066, write = 1.0629125 }
 price = 1.59436875
 
 [[cost.text.output.overrides]]
-when = { context = { gte = 32_000 } }
+when = { context = { gt = 32_000 } }
 price = 2.65728125
 
 [[cost.text.output.overrides]]
-when = { context = { gte = 128_000 } }
+when = { context = { gt = 128_000 } }
 price = 4.25165

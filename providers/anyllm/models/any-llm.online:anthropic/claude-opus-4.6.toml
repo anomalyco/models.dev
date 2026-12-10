@@ -1,6 +1,7 @@
 # Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
-# Budget: reasoning.max_tokens on Chat Completions.
-# Effort: reasoning.effort on Chat Completions.
+# Effort: output_config.effort on Messages; reasoning_effort on Chat Completions.
+# Budget: thinking.budget_tokens on Messages.
+# Toggle: thinking.type on Messages (disabled to turn thinking off).
 # Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-10).
 schema = 2
 base_model = "anthropic/claude-opus-4-6"
@@ -11,7 +12,7 @@ input = ["text", "image/jpeg", "image/png", "image/webp"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"], budget = {} }
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "max"], budget = { min = 1_024 } }
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 structured_output = true
 top_k = false

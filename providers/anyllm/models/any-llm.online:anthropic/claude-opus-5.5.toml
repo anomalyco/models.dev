@@ -1,5 +1,5 @@
 # Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
-# Effort: reasoning.effort on Chat Completions.
+# Effort: output_config.effort on Messages; reasoning_effort on Chat Completions.
 # Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-10).
 schema = 2
 base_model = "anthropic/claude-opus-5-5"
@@ -11,7 +11,6 @@ output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
-tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 structured_output = true
 cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, min_tokens = 512 } }
 

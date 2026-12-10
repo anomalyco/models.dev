@@ -71,20 +71,25 @@ function tokenCosts(id: string, rate: z.infer<typeof rates>, factor: number) {
       "30m": convert(rate.input_cache_write ?? rate.prompt * 1.25),
       "12h": convert(rate.input_cache_write_12h ?? rate.prompt * 2.5),
     };
-  } else if (rate.input_cache_write_1h !== undefined || (id.startsWith("anthropic/") && rate.prompt !== undefined)) {
-    const short = rate.input_cache_write ?? rate.prompt;
-    const long = rate.input_cache_write_1h ?? (rate.prompt !== undefined ? rate.prompt * 2 : undefined);
-    if (short === undefined || long === undefined) throw new Error("Incomplete cache write tariff");
-    cache.write = { "5m": convert(short), "1h": convert(long) };
-  } else if (rate.input_cache_write !== undefined) {
+  } else if (id.replace(/^~/, "").startsWith("anthropic/") || rate.input_cache_write_1h !== undefined) {
+    const write: Record<string, number> = {};
+    if (rate.input_cache_write !== undefined) write["5m"] = convert(rate.input_cache_write);
+    if (rate.input_cache_write_1h !== undefined) write["1h"] = convert(rate.input_cache_write_1h);
+    if (Object.keys(write).length) cache.write = write;
+  } else if (rate.input_cache_write !== undefined && (rate.input_cache_write !== 0 || !/^~?x-ai\//.test(id))) {
     cache.write = convert(rate.input_cache_write);
   }
   if (Object.keys(cache).length) input.cache = cache;
   return { input, output };
 }
 
-function condition(rate: z.infer<typeof band>): CostWhenV2 {
-  if (rate.min_prompt_tokens !== undefined && rate.utc_start === undefined) return { context: { gte: rate.min_prompt_tokens } };
+function condition(id: string, rate: z.infer<typeof band>): CostWhenV2 {
+  if (rate.min_prompt_tokens !== undefined && rate.utc_start === undefined && rate.utc_end === undefined) {
+    // xAI's Grok long-context tier starts at 200K. Other OpenRouter bands start above the threshold.
+    const threshold = rate.min_prompt_tokens;
+    const inclusive = /^~?x-ai\//.test(id) && threshold === 200_000;
+    return { context: inclusive ? { gte: threshold } : { gt: threshold } };
+  }
   if (rate.utc_start === undefined || rate.utc_end === undefined || rate.min_prompt_tokens !== undefined) {
     throw new Error("Unrecognized Any LLM tariff condition");
   }
@@ -150,7 +155,7 @@ export const anyllm = {
       if (Object.keys(tier).some((k) => k.startsWith("utc_") && k !== "utc_start" && k !== "utc_end")) {
         throw new Error("Unknown time condition in upstream tariff");
       }
-      const when = condition(tier);
+      const when = condition(id, tier);
       const next = tokenCosts(id, tier, 1e6 * walletFactor);
       if (Object.entries(next.input).some(([k, v]) => !isDeepStrictEqual(input[k as keyof InputCostV2], v))) {
         (input.overrides ??= []).push({ when, ...next.input });

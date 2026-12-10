@@ -1,4 +1,5 @@
 # Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
+# Host omits temperature, top_p from this ID's anyllm.supported_parameters: https://any-llm.online/api/v1/api/config
 # Effort: reasoning.effort on Chat Completions.
 # Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-10).
 schema = 2

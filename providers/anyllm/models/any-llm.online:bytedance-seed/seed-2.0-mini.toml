@@ -25,12 +25,12 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthro
 price = 0.163525
 
 [[cost.text.input.overrides]]
-when = { context = { gte = 128_000 } }
+when = { context = { gt = 128_000 } }
 price = 0.32705
 
 [cost.text.output]
 price = 0.6541
 
 [[cost.text.output.overrides]]
-when = { context = { gte = 128_000 } }
+when = { context = { gt = 128_000 } }
 price = 1.3082

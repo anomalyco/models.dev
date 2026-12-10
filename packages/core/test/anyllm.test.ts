@@ -23,14 +23,27 @@ test("uses retail USD, includes both cache-write lifetimes and skips unreachable
   });
 });
 
-test("keeps inclusive token thresholds and overnight UTC discounts", () => {
+test("applies OpenRouter long-context rates above the threshold and preserves overnight UTC discounts", () => {
   const text = anyllm.translateModel({ ...model, paidLimit: 300_000, upstream: {
     ...upstream, overrides: [tier, { utc_start: 1500, utc_end: 100, completion: "0.000005" }],
   } }, context)?.v2.cost.text;
   expect(text?.output.overrides).toEqual([
-    { when: { context: { gte: 272_000 } }, price: 24.52875 },
+    { when: { context: { gt: 272_000 } }, price: 24.52875 },
     { when: { any: [{ utc_hours: { gte: "15:00" } }, { utc_hours: { lt: "01:00" } }] }, price: 8.17625 },
   ]);
+});
+
+test("uses xAI's inclusive 200K boundary and omits unavailable cache writes", () => {
+  const grok = anyllm.translateModel({ ...model, id: "any-llm.online:~x-ai/grok-latest", anyllm: {
+    ...host, extra_token_rates_rub_per_million: { input_cache_read: "13.899625", input_cache_write: "0" },
+  }, upstream: { ...upstream, overrides: [{ ...tier, min_prompt_tokens: 200_000 }] } }, context)?.v2.cost.text;
+  expect(grok?.input.cache).toEqual({ read: 0.163525 });
+  expect(grok?.output.overrides?.[0]?.when).toEqual({ context: { gte: 200_000 } });
+
+  const claude = anyllm.translateModel({ ...model, id: "any-llm.online:anthropic/claude-opus-5.5", anyllm: {
+    ...host, extra_token_rates_rub_per_million: { input_cache_write_1h: "555.985" },
+  } }, context)?.v2.cost.text;
+  expect(claude?.input.cache?.write).toEqual({ "1h": 6.541 });
 });
 
 test("checks the billing basis and only uses upstream bands when host prices agree", () => {

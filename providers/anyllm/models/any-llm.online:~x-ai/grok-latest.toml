@@ -1,24 +1,15 @@
 # Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
-# Rolling alias: https://openrouter.ai/~x-ai/grok-latest
+# Alias target: xai/grok-4.7 (2026-12-10). https://openrouter.ai/~x-ai/grok-latest/providers
 # Effort: reasoning.effort on Chat Completions.
 # Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-10).
 schema = 2
+base_model = "xai/grok-4.7"
 name = "Grok Latest"
-description = "This model always redirects to the latest Grok model from xAI."
-family = "grok"
-open_weights = false
-release_date = "2026-07-08"
-
-[modalities]
-input = ["text", "image/jpeg", "image/png", "image/webp"]
-output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 structured_output = true
-temperature = true
-top_p = true
 top_k = false
 cache = { implicit = true }
 
@@ -36,12 +27,12 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthro
 
 [cost.text.input]
 price = 3.2705
-cache = { read = 0.817625, write = 0 }
+cache = { read = 0.817625 }
 
 [[cost.text.input.overrides]]
 when = { context = { gte = 200_000 } }
 price = 6.541
-cache = { read = 1.63525, write = 0 }
+cache = { read = 1.63525 }
 
 [cost.text.output]
 price = 9.8115
