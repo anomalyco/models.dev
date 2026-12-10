@@ -9,6 +9,8 @@
 #   renders in a browser, so a limited-time discount like Ling-3.1-flash's couldn't be confirmed; the list price is recorded.
 # CNY→USD rate: 6.68555, 2026-12-10, source: https://open.er-api.com/v6/latest/USD
 # Toggle: enable_thinking = true|false (default true). No effort or budget control.
+# Model ID: Model Studio lists this model lowercase, antdigital/ling-3.2-air, on the model page, the API guide and the release
+#   list above, unlike the capitalized antdigital/Ling-3.1-flash, so the file name follows the host's lowercase ID.
 # Controls, tools, API layout and base URL follow providers/alibaba-cn/models/antdigital/Ling-3.1-flash.toml.
 # Not probed live (the available key is international-only), so system_updates and effort_updates are left unset.
 schema = 2
