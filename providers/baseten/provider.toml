@@ -6,8 +6,10 @@ opencodeai = "@opencode/ai/providers/baseten"
 # chat_template_args.enable_thinking = true for documented opt-in models and
 # top-level reasoning_effort for DeepSeek V4 Pro and GPT OSS 120B. No explicit
 # false toggle behavior is documented. reasoning.max_tokens is a reasoning-token
-# budget on the DeepSeek V4 Flash 0731 and V4.1 Flash models only; other models
-# ignore it (reasoning guide, accessed 2026-12-10).
+# budget (budget = {}) on DeepSeek V4.1 Flash 1017 and 1017 Fast; other models
+# ignore it (reasoning guide, accessed 2026-12-10). The guide also lists it for
+# DeepSeek V4 Flash 0731, V4.1 Flash and V4.1 Flash Fast, which shut down on
+# 2026-12-23, so their files aren't updated.
 # The strict OpenAPI omits reasoning_effort but allows chat_template_args;
 # model support is established by the model-specific reasoning guide, not schema.
 # https://docs.baseten.co/inference/model-apis/reasoning
