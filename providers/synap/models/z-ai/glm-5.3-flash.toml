@@ -1,5 +1,6 @@
+# Price-only refresh: https://synap402.com/v1/models read 2026-12-10; no fresh inference test.
 # Source: https://synap402.com/v1/models (read 2026-12-09): available=true, route upstream (brokered),
-# USD 0.03916 input / 0.08965 output per 1M tokens, top_provider context 1048576 / max_completion_tokens 131072.
+# USD 0.04389 input / 0.08624 output per 1M tokens, top_provider context 1048576 / max_completion_tokens 131072.
 # No cached-input or batch price is published, so neither is asserted.
 # Served: confirmed by the operator (Synap402) on 2026-12-09.
 # Feed metadata provenance: https://openrouter.ai/api/v1/models/z-ai/glm-5.3-flash/endpoints
@@ -26,7 +27,7 @@ structured_output = true
 context = 1_048_576
 
 [cost.text.input]
-price = 0.03916
+price = 0.04389
 
 [cost.text.output]
-price = 0.08965
+price = 0.08624
