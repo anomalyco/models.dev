@@ -1,0 +1,17 @@
+# Catalog: https://inferenceport.ai/marketplace.html
+# Pricing: https://inferenceport.ai/pricing.html
+schema = 2
+v2_only = true
+base_model = "openai/gpt-image-2.6-sunburst"
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+
+[cost.text.input]
+price = 5
+
+[cost.image.input]
+price = 8
+
+[cost.image.output]
+price = 30

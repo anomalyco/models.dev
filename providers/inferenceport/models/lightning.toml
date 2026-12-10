@@ -1,0 +1,30 @@
+# Catalog: https://inferenceport.ai/marketplace.html
+# Pricing: https://inferenceport.ai/pricing.html
+# The v2.1 catalog entry was introduced 2026-10-01; v2 exact release day is not documented.
+schema = 2
+name = "InferencePort AI Lightning-Text v2 (Router)"
+description = "Lightning-Text v2 is InferencePort's adaptive text and vision model selector. A single model ID covers routine questions, reasoning, coding, and tool calls while automatically choosing an appropriate model for each request."
+open_weights = false
+release_date = "2026-10"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = false
+top_k = false
+structured_output = true
+
+[limit]
+context = 128000
+output = 32000
+
+[cost.text.input]
+price = 0.75
+
+[cost.text.output]
+price = 0.75

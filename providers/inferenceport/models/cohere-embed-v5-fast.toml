@@ -1,0 +1,22 @@
+# Catalog: https://inferenceport.ai/marketplace.html
+# Pricing: https://inferenceport.ai/pricing.html
+schema = 2
+v2_only = true
+base_model = "cohere/embed-v5.0-fast"
+
+[modalities]
+input = ["text"]
+output = ["embedding"]
+
+[limit]
+context = 128000
+output = 2048
+
+[api.embeddings]
+sdk = { opencodeai = "none" }
+
+[cost.text.input]
+price = 0.08
+
+[cost.text.output]
+price = 0
