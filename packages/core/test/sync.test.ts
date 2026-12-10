@@ -8589,6 +8589,36 @@ test("prices OpenRouter video models per second with resolution overrides", () =
   });
 });
 
+test("prices OpenRouter video quality tiers and reference SKUs per second", () => {
+  // FLUX 3.1 Video: quality (low, high) by resolution, and reference-to-video rates.
+  expect(videoCostOf({
+    cents_per_second_output_low_720p: "10",
+    cents_per_second_output_high_720p: "12",
+    cents_per_second_output_low_4k: "39",
+    cents_per_second_reference_low_720p: "11",
+    cents_per_second_reference_high_4k: "44",
+  })).toEqual({
+    video: {
+      output: {
+        unit: "second",
+        price: 0.1,
+        overrides: [
+          { when: { quality: { equals: "high" }, resolution: { equals: "720p" } }, price: 0.12 },
+          { when: { quality: { equals: "low" }, resolution: { equals: "4K" } }, price: 0.39 },
+          {
+            when: { quality: { equals: "low" }, resolution: { equals: "720p" }, mode: { equals: "reference-to-video" } },
+            price: 0.11,
+          },
+          {
+            when: { quality: { equals: "high" }, resolution: { equals: "4K" }, mode: { equals: "reference-to-video" } },
+            price: 0.44,
+          },
+        ],
+      },
+    },
+  });
+});
+
 test("prices OpenRouter input video seconds as video input with resolution overrides", () => {
   // HappyWan Prime: input and output video billed per second, tiered by output resolution.
   expect(videoCostOf({

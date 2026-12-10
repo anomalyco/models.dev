@@ -6,6 +6,10 @@ name = "Flint 1.1 (free)"
 [capabilities]
 reasoning = { supported = true }
 structured_output = false
+top_k = false
+
+[limit]
+output = 235_929
 
 [api.chat-completions]
 
