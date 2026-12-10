@@ -1,11 +1,12 @@
-# Toggle: chat_template_kwargs.thinking = false disables reasoning (verified live 2026-11-04);
-# chat_template_kwargs.enable_thinking is ignored. reasoning_effort "none" also returns no reasoning.
-# Source: live probes, 2026-11-04. The older TensorX reasoning page still says Kimi cannot toggle; the probes settle it.
+# Effort: reasoning_effort = none|low|high|max (reasons by default; none disables).
+# Also: chat_template_kwargs.thinking = false disables reasoning; enable_thinking is ignored.
+# Live probe on api.tensorx.ai (2026-12-10, 200): none -> 0 reasoning_tokens (no reasoning_content);
+# low -> 105 / 343, high -> 212 / 974, max -> 209 / 755 (default -> 833) on two prompts.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
 [capabilities]
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 
 [limit]

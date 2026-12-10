@@ -1,12 +1,10 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import { z } from "zod";
 import { describeModel } from "../../describe.js";
 import { inferKimiFamily } from "../../family.js";
 import { toV1Modality } from "../../translate.js";
 import type { ExistingModel, SyncProvider, SyncedFullModel, SyncedModel } from "../index.js";
 import { MissingReasoningOptionsError } from "../missing-reasoning-options.js";
-import { factorBaseModel, resolveCanonicalBaseModel } from "./openrouter.js";
+import { factorBaseModel, modelMetadata, resolveCanonicalBaseModel } from "./openrouter.js";
 
 const API_ENDPOINT = "https://api.tensorx.ai/v1/model/info";
 
@@ -75,10 +73,15 @@ export const tensorx = {
   // against the sync report's missing notices.
   deleteMissing: false,
   async fetchModels() {
-    const headers = process.env.TENSORX_API_KEY
-      ? { Authorization: `Bearer ${process.env.TENSORX_API_KEY}` }
-      : undefined;
-    const response = await fetch(API_ENDPOINT, { headers });
+    const key = process.env.TENSORX_API_KEY;
+    if (!key) {
+      throw new Error(
+        "TensorX sync requires TENSORX_API_KEY (a key with access to every served model).",
+      );
+    }
+    const response = await fetch(API_ENDPOINT, {
+      headers: { Authorization: `Bearer ${key}` },
+    });
     if (!response.ok) {
       throw new Error(
         `TensorX request failed: ${response.status} ${response.statusText}. ` +
@@ -134,13 +137,12 @@ export const tensorx = {
 
     // Embedding files declare their wire endpoint explicitly: without an
     // [api.embeddings] section they would inherit the provider's
-    // chat-completions default. New files stay v2_only, like every synced
-    // embedding model in this repo. Written as a raw v2 body, matching how
+    // chat-completions default. Written as a raw v2 body, matching how
     // baseten/nearai/vercel create typed models.
     if (mode === "embedding") {
       return buildEmbeddingModel(model, existing, context.authored(id));
     }
-    return buildTensorXBundle(model, existing, context.authored(id));
+    return buildTensorXBundle(model, existing, context.authored(id), context.v2?.(id));
   },
   skippedNotice(ids) {
     if (ids.length === 0) return [];
@@ -181,7 +183,8 @@ function booleanMerge(values: Array<boolean | null | undefined>, onConflict: fal
 }
 
 function mergeModelInfo(id: string, infos: TensorXModelInfo[]): TensorXModelInfo {
-  if (infos.length === 1) return infos[0];
+  const first = infos[0]!;
+  if (infos.length === 1) return first;
   const pick = <K extends keyof TensorXModelInfo>(key: K) =>
     infos.map((info) => info[key]);
   for (const key of [
@@ -213,9 +216,9 @@ function mergeModelInfo(id: string, infos: TensorXModelInfo[]): TensorXModelInfo
   for (const mode of modes) counts.set(mode, (counts.get(mode) ?? 0) + 1);
   const mode = [...counts.entries()]
     .sort(([a, x], [b, y]) => y - x || a.localeCompare(b))
-    .at(0)?.[0] ?? infos[0].mode;
+    .at(0)?.[0] ?? first.mode;
   return {
-    ...infos[0],
+    ...first,
     mode,
     max_input_tokens: minimum(pick("max_input_tokens")),
     max_output_tokens: minimum(pick("max_output_tokens")),
@@ -243,11 +246,26 @@ function price(perToken: number | null | undefined) {
 }
 
 type Modality = "text" | "audio" | "image" | "video" | "pdf";
+type ModalitiesPair = { input?: string[]; output?: string[] };
 
-const MODELS_DIR = path.join(import.meta.dirname, "..", "..", "..", "..", "..", "models");
+function modalityKind(entry: string): Modality {
+  return (entry === "pdf" ? "pdf" : toV1Modality(entry)) as Modality;
+}
 
-// Subtract only the denied kinds from the lab card. v1 carries generic
-// modalities; read the raw lab TOML to also preserve exact MIME types in v2.
+function filterV2Modalities(current: string[] | undefined, allowedV1: Modality[]): string[] {
+  if (current === undefined) return allowedV1.map((k) => (k === "pdf" ? "application/pdf" : k));
+  const out: string[] = [];
+  for (const kind of allowedV1) {
+    const matched = current.filter((entry) => modalityKind(entry) === kind);
+    if (matched.length > 0) out.push(...matched);
+    else out.push(kind === "pdf" ? "application/pdf" : kind);
+  }
+  return out;
+}
+
+// Subtract only the denied kinds from the lab card. Uses openrouter's cached
+// modelMetadata (no direct TOML/fs IO in this module) and preserves exact MIME
+// detail from the existing provider file's v2 modalities (via context.v2).
 // Outputs keep the lab's `output` list, except for audio-only denials; text is
 // always retained because the gateway has no text flag. Vision denial also
 // removes video, since video input decodes frames into the same image path.
@@ -255,53 +273,56 @@ const MODELS_DIR = path.join(import.meta.dirname, "..", "..", "..", "..", "..", 
 export function narrowLabModalities(
   canonical: string,
   info: TensorXModelInfo,
-  labOverride?: { input?: string[]; output?: string[] },
+  currentV2?: ModalitiesPair,
+  labOverride?: ModalitiesPair,
 ): {
-  v1: { input: string[]; output: string[] } | undefined;
+  v1: { input: Modality[]; output: Modality[] } | undefined;
   v2Set: Record<string, unknown> | undefined;
 } {
   const noFalse = info.supports_vision !== false && info.supports_pdf_input !== false && info.supports_audio_input !== false && info.supports_audio_output !== false;
   if (noFalse) return { v1: undefined, v2Set: undefined };
-  const file = path.join(MODELS_DIR, `${canonical}.toml`);
-  let lab: { input?: string[]; output?: string[] };
+  let lab: ModalitiesPair;
   if (labOverride !== undefined) lab = labOverride;
   else {
     try {
-      lab = (Bun.TOML.parse(readFileSync(file, "utf8")).modalities as typeof lab) ?? {};
+      lab = (modelMetadata(canonical).modalities as ModalitiesPair) ?? {};
     } catch {
       // factorBaseModel surfaces the same missing lab file as its own error.
       lab = {};
     }
   }
-  const input = (lab.input ?? []).filter((entry) => {
-    const kind = toV1Modality(entry);
+  const labV1Input = [...new Set((lab.input ?? []).map(modalityKind))];
+  const labV1Output = [...new Set((lab.output ?? []).map(modalityKind))];
+
+  const v1Input = labV1Input.filter((kind) => {
     if (info.supports_vision === false && (kind === "image" || kind === "video")) return false;
     if (info.supports_pdf_input === false && kind === "pdf") return false;
     if (info.supports_audio_input === false && kind === "audio") return false;
     return true;
   });
-  if (!input.includes("text")) input.unshift("text");
-  const output = (lab.output ?? []).filter((entry) => !(info.supports_audio_output === false && toV1Modality(entry) === "audio"));
-  if (!output.includes("text")) output.unshift("text");
+  if (!v1Input.includes("text")) v1Input.unshift("text");
+  const v1Output = labV1Output.filter((kind) => !(info.supports_audio_output === false && kind === "audio"));
+  if (!v1Output.includes("text")) v1Output.unshift("text");
 
   // No-op when the denial hit a kind the lab card doesn't have (a typical
   // LiteLLM `supports_audio_output:false` on a text-only model would otherwise
   // write a `[modalities]` block that's identical to the lab — forcing the sync
   // to rewrite the file every hour without ever changing its v1 view).
-  if (JSON.stringify(input) === JSON.stringify(lab.input ?? []) && JSON.stringify(output) === JSON.stringify(lab.output ?? [])) {
+  if (JSON.stringify(v1Input) === JSON.stringify(labV1Input) && JSON.stringify(v1Output) === JSON.stringify(labV1Output)) {
     return { v1: undefined, v2Set: undefined };
   }
 
-  const v1Input = [...new Set(input.map(toV1Modality))];
-  const v1Output = [...new Set(output.map(toV1Modality))];
-  // Emit BOTH sides in v2Set whenever any denial changed the list, even
-  // the side whose list didn't shrink. factorBaseModel drops the unchanged
-  // side from the v1 override, and sync/index.ts then fills it back from the
-  // lab's generic v1 view — if v2Set only carried the changed side, the other
-  // side's MIME detail would be lost on the wire.
-  const v2Set: Record<string, unknown> = {};
-  v2Set["modalities.input"] = input;
-  v2Set["modalities.output"] = output;
+  // ModalitiesV2 requires both `input` and `output` in provider TOMLs
+  // (schema-v2.ts:80-85, 924). When exact MIME lists exist on the provider file
+  // (or test fixture), carry both filtered sides via v2Set so unchanged sides
+  // never lose MIME detail when factorBaseModel drops them from the v1 override.
+  const mimeSource = currentV2 ?? labOverride;
+  const v2Set = mimeSource === undefined
+    ? undefined
+    : {
+        "modalities.input": filterV2Modalities(mimeSource.input, v1Input),
+        "modalities.output": filterV2Modalities(mimeSource.output, v1Output),
+      };
   return { v1: { input: v1Input, output: v1Output }, v2Set };
 }
 
@@ -318,12 +339,16 @@ function buildEmbeddingModel(
     return undefined;
   }
   const canonical = existing?.base_model ?? authored?.base_model ?? resolveCanonicalBaseModel(id);
+  if (canonical === undefined) {
+    // No canonical lab file to inherit type/name/modalities from: leave to hand authoring.
+    return undefined;
+  }
   const contextLimit = info.max_input_tokens ?? existing?.limit?.context;
   const v2: Record<string, unknown> = {
     schema: 2,
-    v2_only: true,
-    ...(canonical !== undefined ? { base_model: canonical } : {}),
+    base_model: canonical,
     ...(existing?.base_model_omit !== undefined ? { base_model_omit: existing.base_model_omit } : {}),
+    ...(existing?.status !== undefined ? { status: existing.status } : {}),
     limit: contextLimit !== undefined ? { context: contextLimit } : undefined,
     api: {
       embeddings: {
@@ -344,6 +369,7 @@ function buildTensorXBundle(
   model: TensorXModel,
   existing: ExistingModel | undefined,
   authored: ExistingModel | undefined,
+  currentV2?: Record<string, unknown>,
 ): { id: string; model: SyncedModel; v2Set?: Record<string, unknown> } {
   const id = model.model_name;
   const info = model.model_info;
@@ -396,9 +422,11 @@ function buildTensorXBundle(
   const canonical = existing?.base_model ?? authored?.base_model ?? resolveCanonicalBaseModel(id);
 
   if (canonical !== undefined) {
-    // Subtract only explicitly denied kinds. v1 stays generic; v2Set carries
-    // the lab's exact MIME strings so narrowing never loses format detail.
-    const narrowed = narrowLabModalities(canonical, info);
+    // Subtract only explicitly denied kinds. v1 stays generic; v2Set preserves
+    // the authored v2 MIME strings (from context.v2) so narrowing never drops
+    // format detail.
+    const currentV2Modalities = currentV2?.modalities as ModalitiesPair | undefined;
+    const narrowed = narrowLabModalities(canonical, info, currentV2Modalities);
     return {
       id,
       model: factorBaseModel(
@@ -438,32 +466,36 @@ function buildTensorXBundle(
     id,
     model: {
       type: existing?.type,
-    name,
-    description: existing?.description ?? describeModel({
-      id,
       name,
+      description: existing?.description ?? describeModel({
+        id,
+        name,
+        family,
+        reasoning: reasoning ?? false,
+        tool_call: toolCall ?? false,
+        structured_output: structuredOutput,
+        open_weights: existing?.open_weights ?? false,
+        limit,
+        modalities,
+      }),
       family,
+      release_date: releaseDate,
+      last_updated: existing?.last_updated ?? releaseDate,
+      attachment: modalities.input.length > 1,
       reasoning: reasoning ?? false,
+      reasoning_options: undefined,
+      temperature,
       tool_call: toolCall ?? false,
       structured_output: structuredOutput,
+      status: existing?.status,
+      interleaved: existing?.interleaved,
       open_weights: existing?.open_weights ?? false,
-      limit,
-      modalities,
-    }),
-    family,
-    release_date: releaseDate,
-    last_updated: existing?.last_updated ?? releaseDate,
-    attachment: modalities.input.length > 1,
-    reasoning,
-    reasoning_options: undefined,
-    temperature,
-    tool_call: toolCall,
-    structured_output: structuredOutput,
-    status: existing?.status,
-    interleaved: existing?.interleaved,
-    open_weights: existing?.open_weights ?? false,
-    cost,
-    limit,
+      cost,
+      limit: {
+        context: limit.context ?? 0,
+        input: limit.input,
+        output: limit.output ?? 0,
+      },
       modalities,
     } satisfies SyncedFullModel,
   };
