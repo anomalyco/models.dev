@@ -10,7 +10,8 @@ opencodeai = "@opencode/ai/providers/baseten"
 # models it doesn't list ignore it (accessed 2026-12-10). Files with budget = {}:
 # DeepSeek V4.1 Flash 1017 and 1017 Fast. The table also lists DeepSeek V4 Flash
 # 0731, V4.1 Flash and V4.1 Flash Fast, which shut down on 2026-12-23, so their
-# files aren't updated.
+# reasoning controls (effort and budget) are left as they were; only tool search
+# was added to the V4.1 Flash pair.
 # The strict OpenAPI omits reasoning_effort but allows chat_template_args;
 # model support is established by the model-specific reasoning guide, not schema.
 # https://docs.baseten.co/inference/model-apis/reasoning
