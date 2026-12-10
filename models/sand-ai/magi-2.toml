@@ -1,0 +1,38 @@
+# Release and capabilities: https://sand.ai/blog/magi-2
+# Media formats: https://www.sandbase.ai/docs/api-reference/magi-2#media-limits
+schema = 2
+v2_only = true
+type = "video"
+name = "MAGI-2"
+description = "Sand AI video model for multimodal reference generation and editing with native 1080p audio-video output."
+open_weights = false
+release_date = "2026-11-24"
+
+[modalities]
+input = [
+  "text",
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/bmp",
+  "image/tiff",
+  "image/gif",
+  "image/heic",
+  "image/heif",
+  "video/mp4",
+  "video/quicktime",
+  "audio/mpeg",
+  "audio/wav",
+]
+output = ["video/mp4"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0
