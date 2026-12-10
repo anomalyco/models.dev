@@ -64,7 +64,8 @@ function tokenCosts(id: string, rate: z.infer<typeof rates>, factor: number) {
   if (rate.internal_reasoning !== undefined) output.reasoning = convert(rate.internal_reasoning);
   if (rate.input_cache_read !== undefined) cache.read = convert(rate.input_cache_read);
   const gpt = /^~?openai\/gpt-(\d+)(?:\.(\d+))?(?=[-:]|$)/.exec(id);
-  const extended = gpt && (+gpt[1] > 5 || (+gpt[1] === 5 && Number(gpt[2] ?? 0) >= 6));
+  const major = Number(gpt?.[1]);
+  const extended = major > 5 || (major === 5 && Number(gpt?.[2] ?? 0) >= 6);
   if (extended && rate.prompt !== undefined) {
     cache.write = {
       "30m": convert(rate.input_cache_write ?? rate.prompt * 1.25),
