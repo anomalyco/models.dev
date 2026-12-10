@@ -1,0 +1,37 @@
+# Sources (accessed 2026-12-10):
+# - Munito model page (preview, text+image, 16,384-token context, 14,745-token output):
+#   https://docs.munito.ai/models/xiaofengalg-mechvl-4b-rl
+# - Model card, release date and Apache-2.0 license: https://huggingface.co/XiaofengAlg/MechVL-4B-RL
+# - MechVQA paper: https://huggingface.co/papers/2605.30794
+schema = 2
+v2_only = true
+name = "MechVL 4B RL"
+description = "Vision-language model specialized for mechanical engineering drawing understanding, trained with reinforcement learning on MechVQA"
+family = "mechvl"
+open_weights = true
+release_date = "2026-06-25"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 16_384
+output = 14_745
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/XiaofengAlg/MechVL-4B-RL"
+
+[[links]]
+label = "Paper"
+url = "https://huggingface.co/papers/2605.30794"
+type = "paper"
