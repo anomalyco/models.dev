@@ -4,9 +4,12 @@
 #   model page's curl example). The request schema has only model, state and questions: no sampling fields and no
 #   documented image field.
 # Price: $0.06 per 1M input tokens. Output tokens are not billed.
+# Deprecated: the catalog sets deprecated = 1797364935 (2026-12-15T20:02:15Z) for nace-ai/drex-v2.0
+#   (https://api.deepinfra.com/models/list, accessed 2026-12-10).
 schema = 2
 v2_only = true
 base_model = "nace-ai/drex-v2.0"
+status = "deprecated"
 
 [capabilities]
 structured_output = true
