@@ -1,3 +1,5 @@
+# Retired on Munito: absent from both feed and inventory endpoints (accessed 2026-12-10);
+# retained as deprecated for v1 compatibility.
 # Sources (accessed 2026-10-24):
 # Prices, context and maximum output: https://docs.munito.ai/models/qwen-qwen3-8-27b
 # Input formats: https://docs.munito.ai/vision
@@ -7,6 +9,7 @@
 # Off is reasoning_effort = none (or chat_template_kwargs.enable_thinking = false). Graded levels, no toggle.
 schema = 2
 base_model = "alibaba/qwen3.8-27b"
+status = "deprecated"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp", "image/tiff", "image/avif", "video/mp4", "video/webm", "video/quicktime", "video/x-matroska", "video/x-msvideo"]

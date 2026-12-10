@@ -203,6 +203,10 @@ async function fetchInventory(): Promise<unknown[]> {
   return payloads;
 }
 
+function catalogued(id: string) {
+  return Object.keys(FEEDS).some((host) => existsSync(path.join(PROVIDERS_DIR, host, "models", `${id}.toml`)));
+}
+
 function inventoryRows(raw: unknown, known: Set<string>): InventoryRow[] {
   const rows: InventoryRow[] = [];
   for (const payload of (raw as { inventory?: unknown }).inventory ?? []) {
@@ -514,12 +518,10 @@ function provider(id: keyof typeof FEEDS, name: string): SyncProvider<SourceMode
       return [`Retained ${paths.length} local model(s) absent from the feed (v1 compatibility): ${paths.join(", ")}`];
     },
     missingModelID(model) {
-      if ("inventory" in model) {
-        // A cached entry on either host means the ID is catalogued; no issue is needed.
-        return [id, ...Object.keys(FEEDS)].some((host) => existsSync(path.join(PROVIDERS_DIR, host, "models", `${model.id}.toml`)))
-          ? undefined
-          : model.id;
-      }
+      // A catalogued ID on either host is never a missing model, whether it came from
+      // the inventory or from the feed (a hand-authored chat model can appear there).
+      if (catalogued(model.id)) return undefined;
+      if ("inventory" in model) return model.id;
       return REGIONAL_ALIAS.test(model.id) || BASE_MODELS[model.id] !== undefined ? undefined : model.id;
     },
     async fetchModels() {
