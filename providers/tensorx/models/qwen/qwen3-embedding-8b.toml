@@ -5,7 +5,7 @@ base_model = "alibaba/qwen3-embedding-8b"
 context = 40_960
 
 [api.embeddings]
-sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "none" }
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/embeddings" }
 
 [cost.text.input]
 price = 0.02
