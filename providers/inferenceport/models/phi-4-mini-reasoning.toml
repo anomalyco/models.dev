@@ -1,0 +1,14 @@
+# Provider catalog: https://inferenceport.ai/marketplace.html
+# API: https://docs.inferenceport.ai/en/latest/api/p2g-api.html
+schema = 2
+base_model = "microsoft/phi-4-mini-reasoning"
+
+[limit]
+context = 128000
+output = 4096
+
+[cost.text.input]
+price = 0.075
+
+[cost.text.output]
+price = 0.3

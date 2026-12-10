@@ -1,0 +1,20 @@
+# Provider catalog: https://inferenceport.ai/marketplace.html
+# API: https://docs.inferenceport.ai/en/latest/api/p2g-api.html
+schema = 2
+base_model = "anthropic/claude-fable-5-1"
+
+[modalities]
+input = ["text","image/jpeg","image/png","image/gif","image/webp"]
+
+[capabilities]
+structured_output = true
+
+[limit]
+context = 128000
+output = 32000
+
+[cost.text.input]
+price = 12.5
+
+[cost.text.output]
+price = 50

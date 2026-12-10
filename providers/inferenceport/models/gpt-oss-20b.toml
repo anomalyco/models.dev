@@ -1,0 +1,18 @@
+# Provider catalog: https://inferenceport.ai/marketplace.html
+# API: https://docs.inferenceport.ai/en/latest/api/p2g-api.html
+schema = 2
+base_model = "openai/gpt-oss-20b"
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+
+[limit]
+context = 8000
+output = 8000
+
+[cost.text.input]
+price = 0.03
+
+[cost.text.output]
+price = 0.14
