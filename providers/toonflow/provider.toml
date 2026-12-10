@@ -1,0 +1,11 @@
+# Official model platform: https://github.com/HBAI-Ltd/Toonflow-app/blob/4c38a988cf15864603b322baa1cf23be2e4f1bad/README.md#L151-L155
+# GET https://api.toonflow.net/v1/models lists the public model IDs (checked 2026-12-10).
+# POST /v1/chat/completions returns the platform's missing-key error without credentials.
+# The public catalog has no pricing, capability or lifecycle metadata for syncing.
+# The account console supplies prices; it is also where users create API keys.
+name = "Toonflow"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["TOONFLOW_API_KEY"]
+api = "https://api.toonflow.net/v1"
+doc = "https://api.toonflow.net/console/apiKey"
