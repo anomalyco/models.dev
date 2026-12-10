@@ -1,0 +1,40 @@
+schema = 2
+base_model = "openai/gpt-6-luna"
+description = "GPT model for general reasoning, writing, coding, and tool-assisted tasks"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+prompt_cache_key = true
+
+[api.chat-completions]
+
+[api.responses]
+base_url = "https://api.tokentide.app/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+capabilities = { tools = { freeform = ["text", "lark", "regex"] } }
+
+# Tokentide Standard opening price (0.77x list at 00:00 UTC); falls through the UTC day on the published tide table (https://tokentide.app/pricing).
+[cost.text.input]
+price = 0.0771
+
+[cost.text.output]
+price = 0.385
+
+[[cost.multipliers]]
+when = { all = [{ utc_hours = { gte = "12:00" } }, { utc_hours = { lt = "16:00" } }] }
+factor = 0.97
+
+[[cost.multipliers]]
+when = { all = [{ utc_hours = { gte = "16:00" } }, { utc_hours = { lt = "20:00" } }] }
+factor = 0.92
+
+[[cost.multipliers]]
+when = { utc_hours = { gte = "20:00" } }
+factor = 0.83
