@@ -1,5 +1,3 @@
-# Context 1,024: xAI publishes no prompt cap for video models (GET https://api.x.ai/v1/video-generation-models has no max_prompt_length);
-#   1,024 matches grok-imagine-video-1.5 and -1.5-lite and the value xAI's own provider entry carried, so every Imagine Video file agrees.
 # Released 2026-01-28 with the Grok Imagine API: https://x.ai/news/grok-imagine-api
 # Generation, editing and extension: https://docs.x.ai/developers/model-capabilities/video/editing , https://docs.x.ai/developers/model-capabilities/video/extension
 # Image and video MIME types: https://docs.x.ai/developers/rest-api-reference/inference/videos (image inputs JPEG, PNG or WebP; video inputs and generated videos are .mp4)
@@ -24,5 +22,5 @@ top_p = false
 top_k = false
 
 [limit]
-context = 1_024
+context = 0
 output = 0
