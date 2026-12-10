@@ -1,6 +1,8 @@
 # Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
 # Effort: reasoning.effort on Chat Completions.
 # Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-10).
+# top_p: the host lists this parameter in anyllm.supported_parameters for this ID.
+# https://any-llm.online/api/v1/api/config
 schema = 2
 base_model = "aion-labs/aion-3.5"
 
@@ -8,6 +10,7 @@ base_model = "aion-labs/aion-3.5"
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 structured_output = false
+top_p = true
 cache = { implicit = true }
 
 [api.chat-completions]
