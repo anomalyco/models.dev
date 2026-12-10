@@ -83,12 +83,9 @@ function tokenCosts(id: string, rate: z.infer<typeof rates>, factor: number) {
   return { input, output };
 }
 
-function condition(id: string, rate: z.infer<typeof band>): CostWhenV2 {
+function condition(rate: z.infer<typeof band>): CostWhenV2 {
   if (rate.min_prompt_tokens !== undefined && rate.utc_start === undefined && rate.utc_end === undefined) {
-    // xAI's Grok long-context tier starts at 200K. Other OpenRouter bands start above the threshold.
-    const threshold = rate.min_prompt_tokens;
-    const inclusive = /^~?x-ai\//.test(id) && threshold === 200_000;
-    return { context: inclusive ? { gte: threshold } : { gt: threshold } };
+    return { context: { gt: rate.min_prompt_tokens } };
   }
   if (rate.utc_start === undefined || rate.utc_end === undefined || rate.min_prompt_tokens !== undefined) {
     throw new Error("Unrecognized Any LLM tariff condition");
@@ -155,7 +152,7 @@ export const anyllm = {
       if (Object.keys(tier).some((k) => k.startsWith("utc_") && k !== "utc_start" && k !== "utc_end")) {
         throw new Error("Unknown time condition in upstream tariff");
       }
-      const when = condition(id, tier);
+      const when = condition(tier);
       const next = tokenCosts(id, tier, 1e6 * walletFactor);
       if (Object.entries(next.input).some(([k, v]) => !isDeepStrictEqual(input[k as keyof InputCostV2], v))) {
         (input.overrides ??= []).push({ when, ...next.input });

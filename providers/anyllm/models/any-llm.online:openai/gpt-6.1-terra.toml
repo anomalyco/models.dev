@@ -1,3 +1,5 @@
+# Freeform: Any LLM forwards custom tool formats on Responses. Chat Completions and Messages accept function tools only.
+# Responses formats for this route: providers/openrouter/models/openai/gpt-6.1-terra.toml.
 # Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
 # Host omits temperature, top_p from this ID's anyllm.supported_parameters: https://any-llm.online/api/v1/api/config
 # Effort: reasoning.effort on Chat Completions.
@@ -25,6 +27,7 @@ input = 262_144
 [api.chat-completions]
 
 [api.responses]
+capabilities = { tools = { freeform = ["text", "lark", "regex"] } }
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [api.messages]

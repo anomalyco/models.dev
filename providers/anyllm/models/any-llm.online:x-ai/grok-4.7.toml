@@ -28,7 +28,7 @@ price = 3.2705
 cache = { read = 0.817625 }
 
 [[cost.text.input.overrides]]
-when = { context = { gte = 200_000 } }
+when = { context = { gt = 200_000 } }
 price = 6.541
 cache = { read = 1.63525 }
 
@@ -36,5 +36,5 @@ cache = { read = 1.63525 }
 price = 9.8115
 
 [[cost.text.output.overrides]]
-when = { context = { gte = 200_000 } }
+when = { context = { gt = 200_000 } }
 price = 19.623

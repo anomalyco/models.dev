@@ -1,3 +1,5 @@
+# Freeform: Any LLM forwards custom tool formats on Responses. Chat Completions and Messages accept function tools only.
+# Responses formats for this route: providers/openrouter/models/openai/gpt-6-astra.toml.
 # Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
 # Effort: reasoning.effort on Chat Completions.
 # Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-10).
@@ -22,6 +24,7 @@ input = 262_144
 [api.chat-completions]
 
 [api.responses]
+capabilities = { tools = { freeform = ["text", "lark", "regex"] } }
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [api.messages]

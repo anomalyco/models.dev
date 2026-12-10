@@ -33,12 +33,12 @@ test("applies OpenRouter long-context rates above the threshold and preserves ov
   ]);
 });
 
-test("uses xAI's inclusive 200K boundary and omits unavailable cache writes", () => {
+test("uses the OpenRouter 200K boundary for Grok and omits unavailable cache writes", () => {
   const grok = anyllm.translateModel({ ...model, id: "any-llm.online:~x-ai/grok-latest", anyllm: {
     ...host, extra_token_rates_rub_per_million: { input_cache_read: "13.899625", input_cache_write: "0" },
   }, upstream: { ...upstream, overrides: [{ ...tier, min_prompt_tokens: 200_000 }] } }, context)?.v2.cost.text;
   expect(grok?.input.cache).toEqual({ read: 0.163525 });
-  expect(grok?.output.overrides?.[0]?.when).toEqual({ context: { gte: 200_000 } });
+  expect(grok?.output.overrides?.[0]?.when).toEqual({ context: { gt: 200_000 } });
 
   const claude = anyllm.translateModel({ ...model, id: "any-llm.online:anthropic/claude-opus-5.5", anyllm: {
     ...host, extra_token_rates_rub_per_million: { input_cache_write_1h: "555.985" },
