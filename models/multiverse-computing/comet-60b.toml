@@ -1,0 +1,23 @@
+# Model metadata at https://multiversecomputing.com/papers/comet-60b-the-new-open-source-model-from-multiverse-computing
+# Model metadata at https://huggingface.co/MultiverseComputingCAI/Comet_60B_A12B_BF16
+# The model card documents the evaluated 262,144-token shared context.
+schema = 2
+name = "CompactifAI Comet 60B"
+description = "An open-weight multimodal model compressed by Multiverse Computing from NVIDIA Nemotron 3.5 Super VL 120B."
+open_weights = true
+release_date = "2026-10-15"
+license = "OpenMDW-1.1"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "video/mp4"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 262_144

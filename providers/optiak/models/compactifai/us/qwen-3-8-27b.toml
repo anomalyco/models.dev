@@ -1,0 +1,18 @@
+# Optiak gateway contract: https://docs.optiak.dev/openapi.json
+# Model and reasoning controls: https://docs.compactif.ai/models/qwen_3_8_27b/
+# Regional limits: https://docs.compactif.ai/models/#context-length-by-region
+# Media input: https://docs.compactif.ai/features/multi-modality/
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "video/mp4"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "xhigh" }, effort = ["none", "low", "medium", "xhigh"] }
+structured_output = true
+
+[limit]
+input = 262_000
+context = 262_000

@@ -1,0 +1,9 @@
+# Optiak gateway contract: https://docs.optiak.dev/openapi.json
+# Model and limits: https://aistudio.google.com/docs/models/gemini-4-neon
+# Optiak request mapping verified on 2026-12-10 converts reasoning_effort=xhigh to Gemini thinkingLevel=xhigh.
+schema = 2
+base_model = "google/gemini-4-neon"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true

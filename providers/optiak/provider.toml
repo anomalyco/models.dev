@@ -1,0 +1,6 @@
+name = "Optiak"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["OPTIAK_API_KEY"]
+api = "https://api.optiak.dev/v1"
+doc = "https://docs.optiak.dev/getting-started/quickstart"

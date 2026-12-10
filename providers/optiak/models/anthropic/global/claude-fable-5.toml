@@ -1,0 +1,10 @@
+# Optiak gateway contract: https://docs.optiak.dev/openapi.json
+# Model routing and available fields: https://docs.optiak.dev/gateway/models-and-routing#model-ids
+# Upstream model metadata: https://github.com/anomalyco/models.dev/blob/dev/providers/anthropic/models/claude-fable-5.toml
+# Upstream thinking controls at https://platform.claude.com/docs/en/build-with-claude/effort
+schema = 2
+base_model = "anthropic/claude-fable-5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true

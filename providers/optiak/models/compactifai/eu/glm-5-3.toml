@@ -1,0 +1,14 @@
+# Optiak gateway contract: https://docs.optiak.dev/openapi.json
+# Model and reasoning controls: https://docs.compactif.ai/models/glm_5_3/
+# Regional limits: https://docs.compactif.ai/models/#context-length-by-region
+schema = 2
+base_model = "zhipuai/glm-5.3"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
+
+[limit]
+input = 500_000
+context = 500_000
+output = 128_000
