@@ -164,14 +164,6 @@ CI automatically picks up providers registered in `providers` in `packages/core/
 
 Actions are pinned by commit SHA. Keep new workflow actions pinned the same way.
 
-## Any LLM Notes
-
-Run `bun models:sync anyllm` to refresh token prices. The [public catalog](https://any-llm.online/api/v1/api/config) identifies the models and their protocols, modalities, limits and wallet prices in RUB per million tokens. The [service configuration](https://any-llm.online/api/v1/config) gives the context limits for paying accounts. Free models have their own limits. The bearer-authenticated [model list](https://api.any-llm.online/v1/models) reflects the caller's key restrictions.
-
-The price basis is the pay-as-you-go wallet. Divide retail RUB by the host's billing rate of 85 RUB/USD as of December 10, 2026. The USD fields in the public catalog contain base rates. For conditional prices the sync reads the [upstream tariff bands](https://openrouter.ai/api/v1/models) after checking the host and upstream base rates agree. It skips bands above the host's context window. The published prices include cache reads, writes by lifetime, separately priced reasoning tokens and time-of-day discounts where applicable. [Wallet pricing example](https://any-llm.online/en/articles/api-price-comparison)
-
-Each filename is the complete API model ID, including its `any-llm.online:` prefix. Fixed models use the lab's `base_model`. Rolling aliases such as `~openai/gpt-sol-latest` have their own record because the lab model behind them can change. The sync reports new IDs for metadata review and retains files when an ID temporarily disappears.
-
 ## Eden AI Notes
 
 - Source endpoint: `https://api.edenai.run/v3/models?view=models`; no authentication required. It lists one entry per routable model name (`claude-sonnet-5.5`), which Eden AI routes to one of the providers nested under `endpoints` (https://www.edenai.co/docs/v3/llms/provider-routing).
