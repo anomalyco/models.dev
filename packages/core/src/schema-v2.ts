@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { ModelFamily } from "./family.js";
+import { ModelFamilyValues, V2OnlyModelFamilyValues } from "./family.js";
 import {
   BenchmarkResult,
   DateString,
@@ -86,7 +86,7 @@ export const ModalitiesV2 = z
 
 export type ModalitiesV2 = z.infer<typeof ModalitiesV2>;
 
-export const ModelFamilyV2 = ModelFamily;
+export const ModelFamilyV2 = z.enum([...ModelFamilyValues, ...V2OnlyModelFamilyValues] as const);
 export type ModelFamilyV2 = z.infer<typeof ModelFamilyV2>;
 
 export const ToolChoiceV2 = z.enum(["auto", "none", "required", "tool"]);

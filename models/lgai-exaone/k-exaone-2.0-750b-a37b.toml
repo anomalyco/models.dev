@@ -1,9 +1,9 @@
 # https://github.com/LG-AI-EXAONE/K-EXAONE-2.0
 # https://huggingface.co/LGAI-EXAONE/K-EXAONE-2.0-750B-A37B
-# Family omitted to avoid adding values to the shared v1 ModelFamily enum.
 schema = 2
 name = "K-EXAONE 2.0 750B A37B"
 description = "Multilingual mixture-of-experts language model with reasoning and tool use"
+family = "k-exaone"
 open_weights = true
 release_date = "2026-07-31"
 license = "Apache-2.0"

@@ -1,9 +1,9 @@
 # https://github.com/LG-AI-EXAONE/EXAONE-4.5
 # https://huggingface.co/LGAI-EXAONE/EXAONE-4.5-33B
-# Family omitted to avoid adding values to the shared v1 ModelFamily enum.
 schema = 2
 name = "EXAONE 4.5 33B"
 description = "Vision-language model with reasoning and tool use"
+family = "exaone"
 open_weights = true
 knowledge = "2024-12"
 release_date = "2026-04-09"
