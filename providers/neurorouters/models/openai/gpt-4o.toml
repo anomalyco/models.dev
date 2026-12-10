@@ -1,6 +1,6 @@
 # Pricing from https://neurorouters.com/models/openai/gpt-4o (accessed 2026-12-09).
 schema = 2
-base_model = "openai/gpt-4o-2024-08-06"
+base_model = "openai/gpt-4o"
 
 [cost.text.input]
 price = 2.5

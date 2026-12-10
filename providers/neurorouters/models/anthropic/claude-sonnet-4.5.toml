@@ -1,4 +1,4 @@
-# Toggle: reasoning.enabled = true|false (OpenAI-compatible passthrough).
+# Toggle: reasoning.enabled = true|false (live probed 2026-12-10 against POST https://neurorouters.com/api/v1/chat/completions with max_tokens=2048: reasoning.enabled=false returned reasoning_tokens=0; reasoning.enabled=true returned reasoning_tokens=54).
 # Pricing from https://neurorouters.com/models/anthropic/claude-sonnet-4.5 (accessed 2026-12-09).
 schema = 2
 base_model = "anthropic/claude-sonnet-4-5"
