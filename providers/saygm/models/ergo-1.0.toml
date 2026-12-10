@@ -1,13 +1,16 @@
 # Prices: SayGM route_ceiling, the highest eligible offer and so the most a request can
 # settle at (https://api.saygm.com/v1/models, nano-dollars / 1e9, read 2026-12-09).
-# Effort: reasoning_effort = low|medium|high|xhigh|max, Ergo's levels on Chat Completions
-# (https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0-coding-tools.html; "none" returns 400).
+# Reasoning: effort levels and default copied from the first-party Bedrock entry
+# (providers/amazon-bedrock/models/global.amazon.ergo-1.0.toml) — low|medium|high|xhigh|max,
+# default medium, always on ("none" is rejected, so no toggle).
+# Cache: implicit only here; the Bedrock entry's explicit 30m cache_control is Converse-specific.
+# Modalities, limits, and sampling flags inherit from the base model.
 schema = 2
 base_model = "amazon/ergo-1.0"
 
 [capabilities]
 structured_output = true
-reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
 cache = { implicit = true }
 
 [cost.text.input]
