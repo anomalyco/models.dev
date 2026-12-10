@@ -1,6 +1,8 @@
-# DeepSeek V4 reasons off by default. Effort: reasoning_effort = none|high|max (none disables);
-# "low"/"medium" map to "high". Also: chat_template_kwargs.thinking = true|false (off default).
-# https://docs.tensorx.ai/api-reference/reasoning (accessed 2026-11-04)
+# DeepSeek V4 reasons off by default on TensorX. Effort: reasoning_effort = none|high|max (none disables);
+# "low"/"medium" map to "high" (live probe on api.tensorx.ai, 2026-12-10:
+# default/none -> 0 reasoning_tokens; low -> 279 / 1001 vs high -> 272 / 1012 on two prompts).
+# Also: chat_template_kwargs.thinking = true|false (off default).
+# https://docs.tensorx.ai/api-reference/reasoning (DeepSeek V4 section).
 schema = 2
 base_model = "deepseek/deepseek-v4-pro-0813"
 

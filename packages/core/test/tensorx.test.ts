@@ -47,9 +47,13 @@ const existingGlm: ExistingModel = {
   limit: { context: 1_048_576, output: 64_000 },
 };
 
-const context = (models: Record<string, ExistingModel>) => ({
+const context = (
+  models: Record<string, ExistingModel>,
+  v2Docs: Record<string, Record<string, unknown>> = {},
+) => ({
   existing: (id: string) => models[id],
   authored: (id: string) => models[id],
+  v2: (id: string) => v2Docs[id],
 });
 
 test("TensorX sync is registered for direct and hourly runs", () => {
@@ -80,7 +84,7 @@ test("a null reasoning flag on a new model is withheld like a true one", () => {
   ).toThrow(MissingReasoningOptionsError);
 });
 
-test("embeddings sync as v2-only models with the embeddings wire API", () => {
+test("embeddings sync with the embeddings wire API and match lab/peer visibility", () => {
   const result = tensorx.translateModel(
     model("qwen/qwen3-embedding-8b", {
       mode: "embedding",
@@ -89,9 +93,9 @@ test("embeddings sync as v2-only models with the embeddings wire API", () => {
     }),
     context({}),
   );
-  expect(result && "v2" in result ? result.v2 : undefined).toMatchObject({
+  const v2 = result && "v2" in result ? result.v2 : undefined;
+  expect(v2).toMatchObject({
     schema: 2,
-    v2_only: true,
     base_model: "alibaba/qwen3-embedding-8b",
     limit: { context: 262_144 },
     api: {
@@ -101,15 +105,37 @@ test("embeddings sync as v2-only models with the embeddings wire API", () => {
     },
     cost: { text: { input: { price: 1.5 }, output: { price: 0 } } },
   });
+  expect(v2 && "v2_only" in v2).toBe(false);
 });
 
-test("an embedding without a token price is left to hand authoring", () => {
+test("an embedding without a canonical base model or token price is left to hand authoring", () => {
   expect(
     tensorx.translateModel(
       model("qwen/qwen3-embedding-8b", { mode: "embedding", input_cost_per_token: null }),
       context({}),
     ),
   ).toBeUndefined();
+  expect(
+    tensorx.translateModel(
+      model("acme/unknown-embedding-v1", { mode: "embedding" }),
+      context({}),
+    ),
+  ).toBeUndefined();
+});
+
+test("embeddings preserve authored status", () => {
+  const result = tensorx.translateModel(
+    model("qwen/qwen3-embedding-8b", { mode: "embedding", output_cost_per_token: null }),
+    context({
+      "qwen/qwen3-embedding-8b": {
+        base_model: "alibaba/qwen3-embedding-8b",
+        status: "deprecated",
+      },
+    }),
+  );
+  expect(result && "v2" in result ? result.v2 : undefined).toMatchObject({
+    status: "deprecated",
+  });
 });
 
 test("authored cache prices survive gateway-null cache flags", () => {
@@ -130,13 +156,13 @@ test("parseModels merges per-deployment rows deterministically", () => {
     ],
   });
   expect(merged).toHaveLength(1);
-  expect(merged[0].model_info.max_output_tokens).toBe(32_768);
+  expect(merged[0]!.model_info.max_output_tokens).toBe(32_768);
   // Priced at the highest charging deployment: the catalog must not
   // under-report what a request can cost.
-  expect(merged[0].model_info.input_cost_per_token).toBe(2e-6);
+  expect(merged[0]!.model_info.input_cost_per_token).toBe(2e-6);
   // Deployments disagree on vision: the sync stays conservative (no image
   // support advertised) and reports the conflict via sourceNotices.
-  expect(merged[0].model_info.supports_vision).toBe(false);
+  expect(merged[0]!.model_info.supports_vision).toBe(false);
   expect(tensorx.sourceNotices!()).toEqual(
     expect.arrayContaining([expect.stringMatching(/z-ai\/glm-5\.3.*supports_vision/)]),
   );
@@ -148,7 +174,7 @@ test("reasoning-control conflicts keep authored controls and keep the notice", (
       { model_name: "z-ai/glm-5.3", model_info: info({ supports_reasoning: true }) },
       { model_name: "z-ai/glm-5.3", model_info: info({ supports_reasoning: false }) },
     ],
-  })[0];
+  })[0]!;
   const synced = buildTensorXModel(merged, existingGlm, undefined);
   expect(synced).toMatchObject({ reasoning_options: existingGlm.reasoning_options });
   if ("reasoning" in synced) expect(synced.reasoning).not.toBe(false);
@@ -165,7 +191,7 @@ test("mode conflicts resolve by majority with a deterministic tie-break", () => 
       { model_name: "moonshotai/kimi-k3", model_info: info({ mode: "chat" }) },
     ],
   });
-  expect(merged[0].model_info.mode).toBe("chat");
+  expect(merged[0]!.model_info.mode).toBe("chat");
 });
 
 test("parseModels resets conflict notices between calls", () => {
@@ -294,13 +320,24 @@ test("a denial that later flips back to null stops narrowing", () => {
   expect(reverted.modalities).toBeUndefined();
 });
 
-test("narrowing keeps the lab's exact MIME types in v2", () => {
+test("narrowing keeps the authored v2 exact MIME types via context.v2", () => {
   const result = tensorx.translateModel(
     model("z-ai/glm-5.3-flash", { supports_vision: true, supports_pdf_input: false }),
-    context({ ["z-ai/glm-5.3-flash"]: existingGlmFlash }),
+    context(
+      { ["z-ai/glm-5.3-flash"]: existingGlmFlash },
+      {
+        ["z-ai/glm-5.3-flash"]: {
+          modalities: {
+            input: ["text", "image/jpeg", "image/png", "video/mp4", "video/x-matroska", "video/quicktime"],
+            output: ["text"],
+          },
+        },
+      },
+    ),
   );
   expect(result && "v2Set" in result ? result.v2Set : undefined).toMatchObject({
     "modalities.input": ["text", "image/jpeg", "image/png", "video/mp4", "video/x-matroska", "video/quicktime"],
+    "modalities.output": ["text"],
   });
 });
 
@@ -328,6 +365,7 @@ test("a denial of a kind not on the lab card is a no-op, not a rewrite", () => {
   const narrowed = narrowLabModalities(
     "zhipuai/glm-5.2",
     { ...info({}), supports_vision: false, supports_audio_output: false },
+    undefined,
     { input: ["text"], output: ["text"] },
   );
   expect(narrowed.v1).toBeUndefined();
@@ -345,9 +383,20 @@ test("output-only denial keeps the input list's full MIME detail", () => {
     "whatever/lab-with-audio-out",
     { ...info({}), supports_audio_output: false },
     lab,
+    lab,
   );
   expect(narrowed.v2Set).toMatchObject({
     "modalities.input": ["text", "image/png", "audio/wav"],
     "modalities.output": ["text"],
   });
+});
+
+test("fetchModels fails closed when TENSORX_API_KEY is unset", async () => {
+  const prev = process.env.TENSORX_API_KEY;
+  delete process.env.TENSORX_API_KEY;
+  try {
+    await expect(tensorx.fetchModels()).rejects.toThrow("TENSORX_API_KEY");
+  } finally {
+    if (prev !== undefined) process.env.TENSORX_API_KEY = prev;
+  }
 });

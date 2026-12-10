@@ -1,6 +1,8 @@
-# Effort: reasoning_effort = none|low|medium|high|xhigh|max (none disables; verified live 2026-11-04).
+# Effort: reasoning_effort = none|low|medium|high|xhigh|max (none disables on TensorX, unlike MiniMax's own API).
+# Live probe on api.tensorx.ai (2026-12-10, 200): none -> 0 reasoning_tokens (no reasoning_content),
+# low -> 10, max -> 94.
 # Other off switches: chat_template_kwargs.thinking_mode = enabled|adaptive|disabled (default adaptive).
-# https://docs.tensorx.ai/api-reference/reasoning (accessed 2026-11-04), MiniMax M3.1 Flash section.
+# https://docs.tensorx.ai/api-reference/reasoning (MiniMax M3.1 Flash section).
 schema = 2
 base_model = "minimax/MiniMax-M3.1-Flash"
 
