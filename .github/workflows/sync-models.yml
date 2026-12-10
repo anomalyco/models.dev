@@ -64,6 +64,7 @@ jobs:
             NOVITA_AI_API_KEY,models.dev/release/NOVITA_AI_API_KEY
             OPENAI_API_KEY,models.dev/release/OPENAI_API_KEY
             OPENROUTER_API_KEY,models.dev/release/OPENROUTER_API_KEY
+            TENSORX_API_KEY,models.dev/release/TENSORX_API_KEY
             TOGETHER_API_KEY,models.dev/release/TOGETHER_API_KEY
             XAI_API_KEY,models.dev/release/XAI_API_KEY
           parse-json-secrets: false
@@ -99,10 +100,10 @@ jobs:
           MOONSHOT_API_KEY: ${{ env.MOONSHOT_API_KEY }}
           NOVITA_AI_API_KEY: ${{ env.NOVITA_AI_API_KEY }}
           KILO_API_KEY: ${{ secrets.KILO_API_KEY }}
-          TENSORX_API_KEY: ${{ secrets.TENSORX_API_KEY }}
           GOOGLE_API_KEY: ${{ env.GOOGLE_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GOOGLE_GENERATIVE_AI_API_KEY: ${{ secrets.GOOGLE_GENERATIVE_AI_API_KEY }}
+          TENSORX_API_KEY: ${{ env.TENSORX_API_KEY }}
           TOGETHER_API_KEY: ${{ env.TOGETHER_API_KEY }}
           XAI_API_KEY: ${{ env.XAI_API_KEY }}
           CLOUDFLARE_API_TOKEN: ${{ env.CLOUDFLARE_WORKERS_AI_SYNC_API_TOKEN }}
