@@ -1,0 +1,18 @@
+# Source: https://api.lowrouter.ai/v1/models?currency=usd (synced 2026-12-10): this ID has 9 routes.
+# Cost is the default route, aws-bedrock/mistralai/mistral-large-3-675b-instruct-2512/br-gru (routing_reason lowest_carbon_intensity);
+# that route bills in USD, so this is its USD quote as the API returns it, with no currency conversion.
+# Another route can serve a request (the key's routing policy, or a failover); usage.cost on the
+# response carries the amount debited.
+# Limit: context_length 256000 and max_output_tokens 8192 in https://api.lowrouter.ai/v1/models (read 2026-12-10).
+schema = 2
+base_model = "mistral/mistral-large-2512"
+
+[limit]
+context = 256_000
+output = 8_192
+
+[cost.text.input]
+price = 0.61
+
+[cost.text.output]
+price = 1.82
