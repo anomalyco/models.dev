@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 
+import { MissingReasoningOptionsError } from "../src/sync/missing-reasoning-options.js";
 import { munito } from "../src/sync/providers/munito.js";
 
 function row(id: string, serviceTier?: "flex" | "priority") {
@@ -66,9 +67,10 @@ test("Munito Gemma 4 uses the documented thinking toggle and exact audio formats
   expect(translated.model).toMatchObject({ reasoning_options: [{ type: "toggle" }] });
   expect(translated.v2Set).toMatchObject({
     modalities: { input: ["text", "audio/wav"], output: ["text"] },
-    "capabilities.cache": { implicit: true },
     "api.chat-completions.compatibility.reasoning_field": "reasoning_content",
   });
+  const setCache = translated.v2Set["capabilities.cache"] as (current: unknown) => unknown;
+  expect(setCache(undefined)).toEqual({ implicit: true });
 });
 
 test("Munito inventory only reports IDs absent from both hosts", () => {
@@ -155,6 +157,32 @@ test("Munito does not restate modalities that only differ in order from the lab"
   if ("v2" in translated) throw new Error("expected a v1-shaped model");
   expect(translated.model.modalities).toBeUndefined();
   expect(translated.v2Set.modalities).toBeUndefined();
+});
+
+test("Munito fails closed when reasoning has no derivable controls", () => {
+  const base = row("google/gemma-4-12b");
+  const models = munito.parseModels({
+    data: [{
+      ...base,
+      output_modalities: [{
+        ...base.output_modalities[0],
+        supported_parameters: { reasoning: { type: "boolean" } },
+      }],
+      passthrough_parameters: { chat_template_kwargs: { properties: {} } },
+    }],
+  });
+  expect(() => munito.translateModel(models[0]!, { existing: () => undefined, authored: () => undefined }))
+    .toThrow(MissingReasoningOptionsError);
+});
+
+test("Munito preserves hand-authored cache details", () => {
+  const model = munito.parseModels({ data: [row("google/gemma-4-12b")] })[0]!;
+  const translated = munito.translateModel(model, { existing: () => undefined, authored: () => undefined })!;
+  if ("v2" in translated) throw new Error("expected a v1-shaped model");
+  const setCache = translated.v2Set["capabilities.cache"] as (current: unknown) => unknown;
+  const authored = { implicit: { ttl: ["5m"], min_tokens: 512 } };
+  expect(setCache(authored)).toEqual(authored);
+  expect(setCache(undefined)).toEqual({ implicit: true });
 });
 
 test("Munito sorts effort values low to high", () => {

@@ -3,6 +3,7 @@ import path from "node:path";
 import { z } from "zod";
 
 import type { ExistingModel, SyncedFullModel, SyncedModel, SyncProvider, SyncedV2Model } from "../index.js";
+import { MissingReasoningOptionsError } from "../missing-reasoning-options.js";
 import { factorBaseModel } from "./openrouter.js";
 
 // Munito's public OpenRouter-format feed is authoritative for prices, limits, input formats
@@ -317,7 +318,12 @@ function reasoningOf(model: MunitoModel): Reasoning {
   // chat_template_kwargs.enable_thinking true/false (https://docs.munito.ai/reasoning).
   const properties = model.standard.passthrough_parameters?.chat_template_kwargs.properties ?? {};
   const toggle = Object.keys(properties).find((key) => key === "enable_thinking" || key === "thinking");
-  return { supported: true, options: toggle === undefined ? undefined : [{ type: "toggle" }], toggle };
+  if (toggle === undefined) {
+    // No derived control: fail closed so a researcher authors the controls instead of
+    // publishing "always on, no caller control" from absent feed data.
+    throw new MissingReasoningOptionsError(model.id, "Munito declares reasoning but the feed lists no effort levels or thinking toggle; author the controls before syncing this model");
+  }
+  return { supported: true, options: [{ type: "toggle" }], toggle };
 }
 
 function ratio(tier: number | undefined, base: number | undefined) {
@@ -432,7 +438,8 @@ function translateChat(model: MunitoModel, context: {
     header: header(model, feed, reasoning),
     v2Set: {
       ...(ownModalities ? { modalities: exact } : {}),
-      "capabilities.cache": { implicit: true },
+      // Keep hand-authored cache details (TTLs, targets) the feed does not own.
+      "capabilities.cache": (current: unknown) => (current !== null && typeof current === "object" && !Array.isArray(current) ? current : { implicit: true }),
       ...(reasoning.supported ? { "api.chat-completions.compatibility.reasoning_field": "reasoning_content" } : {}),
       ...tierV2Set(model),
     },
