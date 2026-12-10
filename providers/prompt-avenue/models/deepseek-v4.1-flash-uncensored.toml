@@ -1,12 +1,18 @@
 # Pricing and limits: https://promptavenue.com/pricing and https://promptavenue.com/models/deepseek/deepseek-v4.1-flash-uncensored (checked 2026-12-10).
+# Base model: the PromptAvenue model page explicitly states "Based on DeepSeek V4.1 Flash." without naming the 1017 checkpoint, so base_model stays on deepseek/deepseek-v4.1-flash.
+# Modalities: https://promptavenue.com/docs and the model page document text-only Chat Completions (verified text in/out); lab image modalities are outside the documented surface (both keys required by schema).
 # Cache: prompt cache read pricing is published without explicit cache-control syntax (implicit caching).
 # Toggle: thinking.type = enabled|disabled
 # Effort: reasoning_effort = low|high|max
-# Relay baseline follows providers/deepseek/models/deepseek-flash.toml; no custom reasoning_field is documented by PromptAvenue, and top_k = false follows DeepSeek's Chat Completions API.
+# Relay baseline follows DeepSeek's thinking_mode guide and providers/deepseek/models/deepseek-flash.toml; no custom reasoning_field is documented by PromptAvenue, and top_k = false follows DeepSeek's Chat Completions API.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 name = "DeepSeek V4.1 Flash Uncensored"
 description = "Use the abliterated DeepSeek V4.1 Flash Uncensored model through the PromptAvenue API."
+
+[modalities]
+input = ["text"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
