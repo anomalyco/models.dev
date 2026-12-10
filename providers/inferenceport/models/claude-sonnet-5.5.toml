@@ -1,0 +1,23 @@
+# Catalog: https://inferenceport.ai/marketplace.html
+# Pricing: https://inferenceport.ai/pricing.html
+schema = 2
+base_model = "anthropic/claude-sonnet-5-5"
+base_model_omit = ["limit.input"]
+
+[modalities]
+input = ["text","image/jpeg","image/png"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+structured_output = true
+
+[limit]
+context = 1000000
+output = 128000
+
+[cost.text.input]
+price = 2
+
+[cost.text.output]
+price = 10
