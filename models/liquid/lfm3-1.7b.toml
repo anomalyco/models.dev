@@ -1,0 +1,25 @@
+schema = 2
+name = "LFM3-1.7B"
+description = "Liquid AI LFM3 text model for local agents. ~1.7B parameters, 256K context, open weights under LFM Open License. Part of the multimodal LFM3 family."
+family = "lfm3"
+open_weights = true
+release_date = "2026-10-27"
+license = "LFM Open License v1.0"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 262144
+output = 65536
+
+[links]
+weights = "https://huggingface.co/LiquidAI/LFM3-1.7B"
