@@ -1,0 +1,23 @@
+# Catalog: https://inferenceport.ai/marketplace.html
+# Pricing: https://inferenceport.ai/pricing.html
+schema = 2
+base_model = "nvidia/nemotron-3-super-120b-a12b"
+base_model_omit = ["limit.input"]
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+structured_output = true
+
+[limit]
+context = 128000
+output = 32000
+
+[cost.text.input]
+price = 0.15
+
+[cost.text.output]
+price = 0.65

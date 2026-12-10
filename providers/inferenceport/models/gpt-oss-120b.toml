@@ -1,0 +1,23 @@
+# Catalog: https://inferenceport.ai/marketplace.html
+# Pricing: https://inferenceport.ai/pricing.html
+schema = 2
+base_model = "openai/gpt-oss-120b"
+base_model_omit = ["limit.input"]
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+structured_output = true
+
+[limit]
+context = 256000
+output = 256000
+
+[cost.text.input]
+price = 0.3
+
+[cost.text.output]
+price = 0.3
