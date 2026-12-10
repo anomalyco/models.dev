@@ -7,6 +7,12 @@ export const ModelFamilyValues = [
   // Arcee
   "trinity-mini",
 
+  // Ai2
+  "molmo",
+
+  // XiaofengAlg
+  "mechvl",
+
   // OpenAI/GPT style
   "gpt",
   "gpt-codex",
