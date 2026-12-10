@@ -9,6 +9,8 @@
 #   (an unknown ID returns 404 "Model not found"), so the route exists; Spot capacity is best-effort and was empty at the time.
 # Reasoning controls, modalities, limits, structured output, cache and mid-conversation flags follow accounts/fireworks/routers/deepseek-v4p1-flash-1017-flex
 #   (same model, host and API; see that file for its sources and live tests, not re-run on this route). No Priority mode on Spot.
+# Toggle: thinking.type = enabled|disabled (reasoning_effort = "none" or false also disables)
+# Effort: reasoning_effort = low|high|max
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 name = "DeepSeek V4.1 Flash 1017 Flex Spot"

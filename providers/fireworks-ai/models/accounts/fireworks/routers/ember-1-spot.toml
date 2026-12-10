@@ -9,6 +9,8 @@
 # Live 2026-12-09 on api.fireworks.ai: Chat Completions on this ID answered (HTTP 200, reasoning_content returned) and echoed accounts/fireworks/models/ember-1.
 # Reasoning controls, modalities, limits, structured output, cache and mid-conversation flags follow accounts/fireworks/models/ember-1
 #   (same model, host and API; see that file for its sources and live tests, not re-run on this route). No Priority mode on Spot.
+# Toggle: thinking.type = enabled|disabled (reasoning_effort = none|false also disables)
+# Effort: reasoning_effort = low|medium|high|max; medium promotes to high, xhigh promotes to max
 schema = 2
 base_model = "fireworks/ember-1"
 name = "Ember-1 Spot"

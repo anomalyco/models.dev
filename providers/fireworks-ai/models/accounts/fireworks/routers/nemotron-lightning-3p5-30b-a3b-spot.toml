@@ -9,6 +9,7 @@
 # Deprecated like accounts/fireworks/models/nemotron-lightning-3p5-30b-a3b: List Models (GET /v1/accounts/fireworks/models) gives accounts/fireworks/models/nemotron-lightning-3p5-30b-a3b a deprecationDate, but still flags it supportsServerless = true (2026-12-09).
 # Reasoning controls, modalities, limits, structured output, cache and mid-conversation flags follow accounts/fireworks/models/nemotron-lightning-3p5-30b-a3b
 #   (same model, host and API; see that file for its sources and live tests, not re-run on this route). No Priority mode on Spot.
+# Toggle: reasoning_effort = "none" or thinking.type = "disabled" (also chat_template_kwargs.enable_thinking = false) turn reasoning off; no graded effort.
 schema = 2
 base_model = "nvidia/nemotron-3.5-lightning"
 name = "Nemotron 3.5 Lightning 30B A3B Spot"
