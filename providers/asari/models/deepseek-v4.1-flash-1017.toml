@@ -4,10 +4,6 @@
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 
-[modalities]
-input = ["text"]
-output = ["text"]
-
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
