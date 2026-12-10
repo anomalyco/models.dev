@@ -5,6 +5,7 @@ v2_only = true
 type = "video"
 name = "MAGI-2"
 description = "Sand AI video model for multimodal reference generation and editing with native 1080p audio-video output."
+family = "magi"
 open_weights = false
 release_date = "2026-11-24"
 
