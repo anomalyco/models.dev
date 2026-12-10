@@ -1,0 +1,43 @@
+# Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
+# Effort: reasoning.effort on Chat Completions.
+# Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-10).
+schema = 2
+base_model = "minimax/MiniMax-M3.1-Flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 262_144
+output = 262_144
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.2452875
+cache = { read = 0.02452875 }
+
+[[cost.text.input.overrides]]
+when = { any = [{ utc_hours = { gte = "15:00" } }, { utc_hours = { lt = "01:00" } }] }
+price = 0.12264375
+cache = { read = 0.012264375 }
+
+[cost.text.output]
+price = 0.98115
+
+[[cost.text.output.overrides]]
+when = { any = [{ utc_hours = { gte = "15:00" } }, { utc_hours = { lt = "01:00" } }] }
+price = 0.490575

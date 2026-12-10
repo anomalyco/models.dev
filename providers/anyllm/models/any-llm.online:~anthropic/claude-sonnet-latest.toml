@@ -1,0 +1,43 @@
+# Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
+# Rolling alias: https://openrouter.ai/~anthropic/claude-sonnet-latest
+# Effort: reasoning.effort on Chat Completions.
+# Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-10).
+schema = 2
+name = "Claude Sonnet Latest"
+description = "This model always redirects to the latest model in the Claude Sonnet family."
+family = "claude-sonnet"
+open_weights = false
+release_date = "2026-04-27"
+recommended_api = "messages"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+structured_output = true
+temperature = false
+top_p = false
+top_k = false
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, min_tokens = 512 } }
+
+[limit]
+context = 262_144
+output = 128_000
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 3.2705
+cache = { read = 0.163525, write = { "5m" = 4.088125, "1h" = 6.541 } }
+
+[cost.text.output]
+price = 16.3525

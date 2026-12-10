@@ -1,0 +1,29 @@
+# Model and release metadata: https://openrouter.ai/recursive/flint-v1.1:free
+# Model card: https://huggingface.co/RecursiveSI/flint-v1.1
+schema = 2
+name = "Flint 1.1"
+description = "Recursive’s Flint 1.1 is an open-weight coding model with 39.8B total and about 2.5B active parameters."
+family = "flint"
+open_weights = true
+knowledge = "2026-06"
+release_date = "2026-12-02"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 262_144
+output = 235_929
+
+[[weights]]
+label = "Model weights"
+url = "https://huggingface.co/RecursiveSI/flint-v1.1"
+format = "safetensors"

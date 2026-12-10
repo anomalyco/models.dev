@@ -1,0 +1,42 @@
+# Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
+# Rolling alias: https://openrouter.ai/~deepseek/deepseek-v4-flash-latest
+# Effort: reasoning.effort on Chat Completions.
+# Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-10).
+schema = 2
+name = "DeepSeek V4 Flash Latest"
+description = "This model always redirects to the latest model in the DeepSeek V4 Flash family."
+family = "deepseek"
+open_weights = false
+release_date = "2026-08-01"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+structured_output = true
+temperature = true
+top_p = true
+top_k = false
+cache = { implicit = true }
+
+[limit]
+context = 262_144
+output = 262_144
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.07489445
+cache = { read = 0.05723375 }
+
+[cost.text.output]
+price = 0.4415175
