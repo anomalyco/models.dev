@@ -40,9 +40,6 @@ price = 180
 when = { context = { gt = 272_000 } }
 price = 270
 
-[cost.web_search]
-price = 10
-
 [[cost.multipliers]]
 when = { batch = { equals = true } }
 factor = { text = 0.5 }
