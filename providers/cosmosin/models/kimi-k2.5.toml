@@ -1,9 +1,10 @@
 # Prices, limits and capabilities: https://cosmosin.io/models/kimi-k2.5 (2026-12-10)
+# On CosmosIn this model answers without a thinking phase: reasoning_tokens stay at 1 for every reasoning_effort and for thinking.type = disabled. Tested through https://api.cosmosin.io/v1 on 2026-12-10.
 schema = 2
 base_model = "moonshotai/kimi-k2.5"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = false }
 structured_output = true
 cache = { implicit = true }
 stream_usage = true

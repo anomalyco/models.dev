@@ -1,5 +1,7 @@
 # Prices, limits and capabilities: https://cosmosin.io/models/kimi-k3.1-pro-abliterated (2026-12-10)
 # Effort: reasoning_effort = low|high|max
+# medium is rejected with HTTP 400.
+# Thinking cannot be turned off on CosmosIn: reasoning_effort = none and thinking.type = disabled both still return reasoning. Tested through https://api.cosmosin.io/v1 on 2026-12-10.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 name = "Kimi K3.1 Pro Abliterated"

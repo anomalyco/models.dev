@@ -1,4 +1,5 @@
 # Prices, limits and capabilities: https://cosmosin.io/models/kimi-k2.7-code (2026-12-10)
+# Always-on reasoning (as on Moonshot's own entry); reasoning_effort does not change it. Tested through https://api.cosmosin.io/v1 on 2026-12-10.
 schema = 2
 base_model = "moonshotai/kimi-k2.7-code"
 

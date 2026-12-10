@@ -1,12 +1,12 @@
 # Prices, limits and capabilities: https://cosmosin.io/models/deepseek-v4.1-flash:netra (2026-12-10)
-# Effort: reasoning_effort = low|high|max
+# Effort: reasoning_effort = none|low|high|max; none turns thinking off (thinking.type = disabled works too). Thinking is off by default. Tested through https://api.cosmosin.io/v1 on 2026-12-10.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 name = "DeepSeek V4.1 Flash (Netra)"
 description = "DeepSeek V4.1 Flash served by CosmosIn partner Netra, with zero data retention."
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
 stream_usage = true

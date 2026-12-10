@@ -1,10 +1,11 @@
 # Prices, limits and capabilities: https://cosmosin.io/models/minimax-m3 (2026-12-10)
+# Toggle: thinking.type = disabled turns thinking off; thinking is on by default on CosmosIn (any reasoning_effort value also turns it off). Tested through https://api.cosmosin.io/v1 on 2026-12-10.
+# structured_output left out: MiniMax does not enforce the schema on M3.
 schema = 2
 base_model = "minimax/MiniMax-M3"
 
 [capabilities]
-reasoning = { supported = true }
-structured_output = true
+reasoning = { supported = true, toggle = true, default = { type = "toggle", value = true } }
 cache = { implicit = true }
 stream_usage = true
 

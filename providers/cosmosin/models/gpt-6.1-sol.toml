@@ -1,6 +1,6 @@
 # Prices, limits and capabilities: https://cosmosin.io/models/gpt-6.1-sol (2026-12-10)
 # Regular price. A 30% promotion runs until 2026-12-13 and is not listed here.
-# Effort: reasoning_effort = low|medium|high|xhigh|max
+# Effort: reasoning_effort = low|medium|high|xhigh|max (OpenAI's set for this model; every level is accepted, minimal is rejected with HTTP 400). Tested through https://api.cosmosin.io/v1 on 2026-12-10.
 schema = 2
 base_model = "openai/gpt-6.1-sol"
 
