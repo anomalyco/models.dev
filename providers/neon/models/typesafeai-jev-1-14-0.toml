@@ -1,0 +1,24 @@
+# New in v2 only: System One decision model served only on POST `/typesafe/v1/systemone`
+# (https://neon.com/docs/ai-gateway/decisions, accessed 2026-12-09).
+# Modalities: inherited text, PNG, and JPEG input (sent via top-level `assets` with `TypeSafe-Danger-Zone-Images: true`)
+# and `decision` output.
+# Limit: Neon publishes a 65,536-token context window (https://neon.com/models.json and
+# https://neon.com/docs/ai-gateway/decisions#models, accessed 2026-12-09).
+# Cost: https://neon.com/models.json typesafeai-jev-1-14-0 (USD 0.042 / 1M input tokens, output free, accessed 2026-12-09).
+# Verified live 2026-12-09 on POST `/typesafe/v1/systemone`.
+schema = 2
+v2_only = true
+base_model = "typesafe/jev-1.14.0"
+
+[limit]
+context = 65_536
+
+[api.systemone]
+base_url = "${NEON_AI_GATEWAY_BASE_URL}/typesafe/v1"
+sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/typesafe-ai/decisions" }
+
+[cost.text.input]
+price = 0.042
+
+[cost.text.output]
+price = 0
