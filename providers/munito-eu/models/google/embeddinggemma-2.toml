@@ -1,0 +1,30 @@
+# Prices (USD/MTok input) and limits: https://docs.munito.ai/models/google-embeddinggemma-2
+# and https://docs.munito.ai/pricing (accessed 2026-12-10). The EU host keeps requests in the EU.
+# The embeddings API takes text only; there is no cached input and no output (https://docs.munito.ai/features/embeddings).
+schema = 2
+v2_only = true
+base_model = "google/embeddinggemma-2"
+
+[modalities]
+input = ["text"]
+output = ["embedding"]
+
+[capabilities]
+service_tier = ["flex", "priority"]
+
+[api.embeddings]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/embeddings" }
+
+[cost.text.input]
+price = 0.01
+
+[cost.text.output]
+price = 0
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "flex" } }
+factor = 0.5
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = 1.8
