@@ -1,8 +1,10 @@
 # Off is effort "none" (thinking.type = disabled asks for it); graded levels, no toggle
-# Effort: output_config.effort = low|medium|high|xhigh|max
+# Effort: output_config.effort = low|medium|high|xhigh|max; "none" via thinking.type = disabled
 # Reasoning effort (Features table): Inkling 2 Small, Inkling 2 Mini take "none", "minimal", "low", "medium", "high", "xhigh",
 #   "max" (default "high"); turn reasoning off: "No. \"none\" is the lowest level, and the model can still reason." "xhigh" and
-#   "max" are the same level. "minimal" is left out: the Anthropic API's effort is a named level from low to max.
+#   "max" are the same level. "minimal" (and the 0.0-0.99 number) are left out: the Anthropic-compatible page says
+#   "output_config.effort is a named level: \"low\", \"medium\", \"high\", \"xhigh\", or \"max\"", and thinking.type = disabled
+#   "asks for the level \"none\"", so those six are the levels this API can send.
 # Tinker models.json https://tinker-docs.thinkingmachines.ai/tinker/models.json (accessed 2026-12-10): type Hybrid + Vision,
 #   context 256K train / 1M sample. The pricing page: "Inkling 2 Small and Inkling 2 Mini sample up to 1M tokens on
 #   both training options" (https://tinker-docs.thinkingmachines.ai/tinker/models/), matching the lab's 1M context.
