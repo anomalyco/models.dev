@@ -4,6 +4,7 @@
 # Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-10).
 schema = 2
 base_model = "alibaba/qwen3.7-flash"
+base_model_omit = ["limit.input"]
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/webp"]
@@ -19,7 +20,6 @@ cache = { implicit = true }
 [limit]
 context = 262_144
 output = 65_536
-input = 262_144
 
 [api.chat-completions]
 

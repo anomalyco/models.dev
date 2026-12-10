@@ -6,6 +6,7 @@
 # Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-10).
 schema = 2
 base_model = "openai/gpt-6.2-sol"
+base_model_omit = ["limit.input"]
 name = "GPT Sol Latest"
 
 [modalities]
@@ -20,7 +21,6 @@ cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["30m"], min_tok
 
 [limit]
 context = 262_144
-input = 262_144
 
 [api.chat-completions]
 

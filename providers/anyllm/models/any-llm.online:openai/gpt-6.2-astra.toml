@@ -5,6 +5,7 @@
 # Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-10).
 schema = 2
 base_model = "openai/gpt-6.2-astra"
+base_model_omit = ["limit.input"]
 recommended_api = "responses"
 
 [modalities]
@@ -19,7 +20,6 @@ cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["30m", "12h"] }
 
 [limit]
 context = 262_144
-input = 262_144
 
 [api.chat-completions]
 
