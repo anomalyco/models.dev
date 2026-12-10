@@ -2,14 +2,19 @@
 # none and minimal run at low. Reasoning is returned in reasoning_content (live, 2026-11-24).
 # https://docs.baseten.co/inference/model-apis/reasoning
 # No structured outputs or JSON mode on this model; sampling temperature, top_p, top_k, stop, presence_penalty,
-# frequency_penalty (https://docs.baseten.co/inference/model-apis/overview). The overview also lists audio input, but
-# GET https://inference.baseten.co/v1/models lists text and image only, which the sync follows.
+# frequency_penalty (https://docs.baseten.co/inference/model-apis/overview).
+# Media: "Muse Spark Open accepts JPEG, PNG, WebP, GIF, BMP, and TIFF images" and "MP4, MOV, MKV, and WebM videos",
+#   up to 8 images and 2 videos per request (https://docs.baseten.co/inference/model-apis/vision, accessed 2026-12-10).
+#   Live 2026-12-10: a base64 MP4 (solid red clip) sent as a video_url part was described correctly ("Red").
+# Audio is left out: https://docs.baseten.co/inference/model-apis/audio lists it, but /v1/models lists text and image
+#   only, and live 2026-12-10 WAV and FLAC audio_url parts (base64) were dropped (prompt tokens barely moved; the model
+#   said no audio was attached).
 # Price: $1.25 input, $0.15 cached input, $4.25 output per 1M tokens (https://www.baseten.co/pricing/, accessed 2026-11-24).
 schema = 2
 base_model = "meta/muse-spark-open"
 
 [modalities]
-input = ["text", "image"]
+input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp", "image/tiff", "video/mp4", "video/quicktime", "video/x-matroska", "video/webm"]
 output = ["text"]
 
 [capabilities]
