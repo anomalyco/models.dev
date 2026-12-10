@@ -9,8 +9,12 @@
 # Peak is Monday–Friday at 09:00–12:00 and 14:00–18:00 Beijing time (UTC+08:00).
 # USD converted at CNY 6.7053 per USD, SAFE midpoint of 2026-12-10:
 # https://www.safe.gov.cn/AppStructured/hlw/RMBQuery.do
-# Effort: reasoning_effort = low|high|max (baseline from DeepSeek Chat Completions
-# and the same-model Vancine/Together AI entries; pending an authenticated Toonflow check).
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|high|max
+# Authenticated Chat Completions checks (2026-12-10): thinking.type=disabled returned text with
+# no reasoning; enabled with low, high and max returned text and reasoning_content.
+# Cache: the console lists read and write prices but does not describe a mechanism; cataloged as implicit.
+# AuthoredModelV2 requires both input and output when overriding modalities.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 v2_only = true
@@ -20,7 +24,11 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0.149135758
