@@ -164,6 +164,9 @@ export const ModelFamilyValues = [
   // Microsoft Phi
   "phi",
 
+  // Microsoft Harrier
+  "harrier-oss",
+
   // Moonshot Kimi
   "kimi",
   "kimi-code",
