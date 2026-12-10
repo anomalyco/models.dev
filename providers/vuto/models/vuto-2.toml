@@ -2,15 +2,17 @@
 # - Pricing & limits: https://vuto.ai/llms.txt and https://vuto.ai/developers
 #   ($1.00 input, $0.03 cached input, $4.00 output per 1M tokens; 524,288 context; 16,384 max output)
 # - OpenAPI 3.1.0 spec: https://vuto.ai/.well-known/openapi.json
-#   POST /v2/chat/completions (reasoning_effort: none|low|medium|high|max, max_completion_tokens,
-#   response_format: text|json_object|json_schema, tools, tool_choice) and POST /v2/messages.
-# Off is effort=none; graded levels low|medium|high|max, no separate toggle.
+#   - POST /v2/chat/completions: reasoning_effort = none|low|medium|high|max (none disables reasoning),
+#     max_completion_tokens, temperature, response_format (text|json_object|json_schema), tools, tool_choice.
+#   - POST /v2/messages: output_config.effort = none|low|medium|high|max (none disables reasoning),
+#     output_config.format (json_schema), temperature, top_p, tools, tool_choice (auto|any|none|tool).
+# Both listed APIs support the same graded effort ladder (none|low|medium|high|max) and JSON Schema structured outputs.
+# Off is effort=none; no separate toggle field is required.
 schema = 2
 name = "Vuto 2"
 description = "Uncensored multimodal reasoning and coding model with 524K context, tool calling, structured outputs, and prompt caching."
 open_weights = false
 release_date = "2026-11-25"
-last_updated = "2026-12-10"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]
@@ -23,7 +25,6 @@ structured_output = true
 temperature = true
 top_p = true
 top_k = false
-stream_usage = true
 cache = { implicit = true }
 
 [limit]
@@ -31,7 +32,6 @@ context = 524_288
 output = 16_384
 
 [api.chat-completions]
-compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_completion_tokens" }
 
 [api.messages]
 base_url = "https://vuto.ai/v2"

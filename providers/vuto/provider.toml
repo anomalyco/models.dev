@@ -2,9 +2,13 @@
 # - Public reference: https://vuto.ai/llms.txt
 # - Developer docs: https://vuto.ai/developers
 # - OpenAPI 3.1.0 spec: https://vuto.ai/.well-known/openapi.json
-# APIs: OpenAI-compatible POST /v2/chat/completions and Anthropic-compatible POST /v2/messages.
-# Reasoning control: POST /v2/chat/completions accepts top-level reasoning_effort = none|low|medium|high|max
-# (none disables reasoning).
+# APIs:
+# - OpenAI-compatible POST /v2/chat/completions: top-level reasoning_effort = none|low|medium|high|max
+#   (none disables reasoning), max_completion_tokens, response_format (text|json_object|json_schema),
+#   tools, and tool_choice.
+# - Anthropic-compatible POST /v2/messages: output_config.effort = none|low|medium|high|max
+#   (none disables reasoning), output_config.format (type = json_schema, schema), thinking,
+#   tools (with strict), and tool_choice (auto|any|none|tool).
 name = "Vuto"
 env = ["VUTO_API_KEY"]
 npm = "@ai-sdk/openai-compatible"
