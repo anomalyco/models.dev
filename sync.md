@@ -164,6 +164,12 @@ CI automatically picks up providers registered in `providers` in `packages/core/
 
 Actions are pinned by commit SHA. Keep new workflow actions pinned the same way.
 
+## Any LLM Notes
+
+Run `bun models:sync anyllm` to refresh wallet token prices for the reviewed models. The public [API catalog](https://any-llm.online/api/v1/api/config) gives retail prices in RUB per million tokens, including cache reads. Its USD fields describe the base rates. At the 2026-12-10 billing rate, divide the wallet prices by 85 to express them in USD. The sync checks the relationship between both sets of prices and reports a change in the billing basis for review. [Wallet pricing example](https://any-llm.online/en/articles/api-price-comparison)
+
+New model IDs and capabilities are reviewed against the authenticated `GET /v1/models` and the native client. A temporarily missing model stays in the catalog.
+
 ## Eden AI Notes
 
 - Source endpoint: `https://api.edenai.run/v3/models?view=models`; no authentication required. It lists one entry per routable model name (`claude-sonnet-5.5`), which Eden AI routes to one of the providers nested under `endpoints` (https://www.edenai.co/docs/v3/llms/provider-routing).

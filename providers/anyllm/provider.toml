@@ -1,0 +1,6 @@
+name = "Any LLM"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["ANYLLM_API_KEY"]
+api = "https://api.any-llm.online/v1"
+doc = "https://any-llm.online/en/developers"

@@ -1,0 +1,30 @@
+# Host catalog: https://any-llm.online/api/v1/api/config
+# Effort: reasoning.effort = none|medium|high. Budget: reasoning.max_tokens.
+# Controls: https://openrouter.ai/nvidia/nemotron-3-ultra-550b-a55b:free
+schema = 2
+base_model = "nvidia/nemotron-3-ultra-550b-a55b"
+name = "Nemotron 3 Ultra 550B A55B (free)"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["none", "medium", "high"], budget = {} }
+structured_output = false
+top_k = false
+
+[limit]
+output = 65_536
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_details" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
