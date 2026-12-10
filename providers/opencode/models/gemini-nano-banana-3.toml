@@ -15,6 +15,9 @@ base_model = "google/gemini-nano-banana-3"
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["minimal", "medium", "high"] }
 structured_output = false
+temperature = true
+top_p = true
+top_k = true
 cache = false
 batch = true
 
