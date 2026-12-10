@@ -14,11 +14,13 @@
 #   (https://openrouter.ai/api/v1/models/thinkingmachines/inkling-2-small/endpoints) is 90% of the 1M context, and DeepInfra's
 #   max_tokens equals the context, so neither is a cap.
 # Input: the model card lists "any pixel-based image input" without naming formats, so the generic image modality is used.
+# Knowledge: "Post-training knowledge cutoff September 15, 2026" (https://thinkingmachines.ai/model-card/inkling-2-small/, accessed 2026-12-10).
 schema = 2
 name = "Inkling 2 Small"
 description = "Multimodal MoE reasoning model (594B total, 17B active) for agentic coding, vision, and knowledge work"
 family = "inkling-small"
 open_weights = true
+knowledge = "2026-09"
 release_date = "2026-11-05"
 last_updated = "2026-11-12"
 license = "Apache-2.0"
