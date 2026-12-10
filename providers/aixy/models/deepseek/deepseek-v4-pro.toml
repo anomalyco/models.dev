@@ -1,0 +1,35 @@
+# DeepSeek API prices in USD per million tokens, off-peak; checked 2026-12-10.
+# https://api-docs.deepseek.com/quick_start/pricing
+# Serving metadata: providers/deepseek/models/deepseek-v4-pro.toml (deepseek-v4-pro serves DeepSeek-V4-Pro-0813).
+# Peak is 01:00-04:00 and 06:00-10:00 UTC, Monday to Friday, excluding Chinese public holidays; peak rates are 2x.
+# Reasoning tokens are billed at the output rate. Cache hits use DeepSeek's automatic disk cache (no write price).
+# Aixy's deepseek route uses OpenAI Chat Completions.
+# Toggle: thinking.type = enabled|disabled (default enabled)
+# Effort: reasoning_effort = low|high|max (default high; minimal maps to low, medium and xhigh to high)
+# https://api-docs.deepseek.com/guides/thinking_mode
+schema = 2
+base_model = "deepseek/deepseek-v4-pro-0813"
+name = "DeepSeek V4 Pro"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[limit]
+context = 1_048_576
+output = 393_216
+
+[cost.text.input]
+price = 0.66
+cache = { read = 0.022 }
+
+[cost.text.output]
+price = 1.98
+reasoning = 1.98
+
+[[cost.multipliers]]
+when = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, not = { holiday = { equals = "CN" } }, any = [{ all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }, { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }] }
+factor = 2

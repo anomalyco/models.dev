@@ -1,0 +1,30 @@
+# QwenCloud list prices in USD per million tokens (Singapore); checked 2026-12-10.
+# https://www.qwencloud.com/models/qwen4-max
+# https://www.alibabacloud.com/help/en/model-studio/qwen4-max
+# Serving metadata: providers/alibaba/models/qwen4-max.toml
+# Aixy's alibaba route uses OpenAI Chat Completions on Model Studio's compatible mode.
+# Cache writes: 5-minute and 1-hour explicit creation rates; reads use the implicit and explicit hit price.
+# Effort: reasoning_effort = none|low|high|xhigh (default high); none disables thinking, so there is no separate toggle.
+# https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions
+# Budget: thinking_budget 1..262144 (positive integer) cannot be combined with reasoning_effort.
+# https://docs.qwencloud.com/developer-guides/text-generation/thinking
+schema = 2
+base_model = "alibaba/qwen4-max"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "xhigh"], budget = { min = 1, max = 262_144 } }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[limit]
+context = 1_000_000
+input = 991_808
+
+[cost.text.input]
+price = 1.5
+cache = { read = 0.075, write = { "5m" = 1.875, "1h" = 3 } }
+
+[cost.text.output]
+price = 4.5
