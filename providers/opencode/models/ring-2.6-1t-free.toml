@@ -9,7 +9,7 @@ knowledge = "2025-06"
 status = "deprecated"
 
 [capabilities]
-reasoning = { supported = true, effort = ["high", "xhigh"] }
+reasoning = { supported = true, effort = ["high", "xhigh"], default = { type = "effort", value = "high" } }
 
 [limit]
 context = 262_000

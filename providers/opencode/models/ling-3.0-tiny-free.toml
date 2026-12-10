@@ -1,3 +1,4 @@
+# Toggle: thinking.type = enabled|disabled
 # Thinking toggle follows the first-party providers/bailing/models/Ling-3.0-tiny.toml (3.0 series: thinking on by default, can be
 #   disabled); Zen passes requests through (not re-verified: deprecated).
 # Context: Zen serves the 256K YaRN window the model card's evals use; the lab file keeps the native 131,072.
