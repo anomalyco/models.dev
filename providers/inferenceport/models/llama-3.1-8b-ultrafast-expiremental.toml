@@ -1,0 +1,23 @@
+# Catalog: https://inferenceport.ai/marketplace.html
+# Pricing: https://inferenceport.ai/pricing.html
+schema = 2
+base_model = "meta/llama-3.1-8b-instruct"
+base_model_omit = ["limit.input"]
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+structured_output = false
+
+[limit]
+context = 6144
+output = 2048
+
+[cost.text.input]
+price = 0.2
+
+[cost.text.output]
+price = 0.2

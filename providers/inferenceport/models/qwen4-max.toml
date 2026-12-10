@@ -1,0 +1,23 @@
+# Catalog: https://inferenceport.ai/marketplace.html
+# Pricing: https://inferenceport.ai/pricing.html
+schema = 2
+base_model = "alibaba/qwen4-max"
+base_model_omit = ["limit.input"]
+
+[modalities]
+input = ["text","image/jpeg","image/png","video/mp4"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+structured_output = true
+
+[limit]
+context = 1048576
+output = 262144
+
+[cost.text.input]
+price = 1.425
+
+[cost.text.output]
+price = 4.275

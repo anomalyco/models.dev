@@ -1,0 +1,23 @@
+# Catalog: https://inferenceport.ai/marketplace.html
+# Pricing: https://inferenceport.ai/pricing.html
+schema = 2
+base_model = "xai/grok-4.1-fast"
+base_model_omit = ["limit.input"]
+
+[modalities]
+input = ["text","image/jpeg","image/png"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+structured_output = true
+
+[limit]
+context = 1000000
+output = 131072
+
+[cost.text.input]
+price = 0.2
+
+[cost.text.output]
+price = 0.5
