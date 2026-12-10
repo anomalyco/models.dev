@@ -1,0 +1,25 @@
+# Released 2024-03-21 with the Stable Image services ("the Creative Upscaler"): https://docs.stability.ai/release-notes
+# API reference (inputs jpeg/png/webp, output_format jpeg/png/webp): https://docs.stability.ai/api-reference/upscale/creative-upscale-async
+# Hosted API only (no published weights). Prompts are not chat tokens, so context and output are 0.
+schema = 2
+v2_only = true
+type = "image"
+name = "Stable Image Creative Upscale"
+description = "Upscales degraded images to 4K, adding creative detail"
+open_weights = false
+release_date = "2024-03-21"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["image/jpeg", "image/png", "image/webp"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

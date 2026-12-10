@@ -52,9 +52,6 @@ skip = [
   # release date and the upstream API's formats before it can be synced.
   "black-forest-labs/flux-2-pro-preview",
   "alibaba/wan-2.6-image",
-  "alibaba/wan-2.7-i2v",
-  "alibaba/wan-3.0",
-  "alibaba/wan-3.0-prime",
   "bytedance/seedream-4.0",
   "lightricks/ltx-2-5-fast",
   "lightricks/ltx-2-3-fast",
@@ -697,6 +694,9 @@ note = ["output_tokens is the image output price (Gemini 3.1 Flash-Lite Image bi
 [models."google/nano-banana-2.1"]
 base_model = "google/gemini-nano-banana-2.1"
 
+[models."google/nano-banana-3"]
+base_model = "google/gemini-nano-banana-3"
+
 [models."google/nano-banana-pro"]
 base_model = "google/gemini-3-pro-image"
 output_tokens = "image"
@@ -1023,3 +1023,13 @@ base_model = "alibaba/happyhorse-1.1"
 
 [models."alibaba/hh1.1-r2v"]
 base_model = "alibaba/happyhorse-1.1"
+
+# Wan: Cloudflare ids differ from the lab files (models/alibaba/wan3.0-video.toml, wan3.0-video-prime.toml, wan2.7.toml).
+[models."alibaba/wan-3.0"]
+base_model = "alibaba/wan3.0-video"
+
+[models."alibaba/wan-3.0-prime"]
+base_model = "alibaba/wan3.0-video-prime"
+
+[models."alibaba/wan-2.7-i2v"]
+base_model = "alibaba/wan2.7"

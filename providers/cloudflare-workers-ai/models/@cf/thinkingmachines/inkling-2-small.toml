@@ -1,22 +1,16 @@
+# Lab facts (name, description, family, dates, modalities, sampling, context) come from models/thinkingmachines/inkling-2-small.toml.
+# Workers AI overrides from Search (GET /accounts/{id}/ai/models/search?format=openrouter, accessed 2026-12-09):
+# max_output_length 1,048,576; prompt $0.30, input_cache_read $0.10, completion $1.00 per 1M tokens, matching
+# https://developers.cloudflare.com/workers-ai/platform/pricing/ (accessed 2026-12-09).
 schema = 2
-name = "Inkling 2 Small"
-description = "Multimodal reasoning model for visual analysis, planning, and tool use"
-family = "inkling"
-open_weights = true
-release_date = "2026-11-09"
-
-[modalities]
-input = ["text", "image"]
-output = ["text"]
+base_model = "thinkingmachines/inkling-2-small"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "max"] }
 structured_output = true
-temperature = true
 
 [limit]
-context = 1_048_576
 output = 1_048_576
 
 [cost.text.input]

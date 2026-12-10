@@ -6,6 +6,7 @@
 # APIs: /v1/chat/completions, /v1/responses, /v1/messages, /v1beta/models/seed-2-0-pro:generateContent
 schema = 2
 base_model = "bytedance-seed/seed-2.0-pro"
+base_model_omit = ["limit.input"]
 
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high"] }
@@ -14,6 +15,7 @@ cache = { implicit = true }
 
 [limit]
 context = 229_096
+output = 128_000
 
 [cost.text.input]
 price = 0.55

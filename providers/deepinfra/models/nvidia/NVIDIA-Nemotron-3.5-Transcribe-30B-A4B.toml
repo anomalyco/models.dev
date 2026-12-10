@@ -24,7 +24,7 @@ top_p = false
 
 [api.transcriptions]
 base_url = "https://api.deepinfra.com/v1/openai"
-sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/protocols/openai-transcription" }
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/transcriptions" }
 
 [cost.audio.input]
 unit = "minute"

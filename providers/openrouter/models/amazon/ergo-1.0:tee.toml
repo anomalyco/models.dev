@@ -1,23 +1,13 @@
 schema = 2
+base_model = "amazon/ergo-1.0"
 name = "Amazon Ergo (TEE)"
 description = "Reasoning model for deliberate analysis, multi-step problem solving, and tool use"
-family = "ergo"
-open_weights = true
-release_date = "2026-12-01"
-
-[modalities]
-input = ["text"]
-output = ["text"]
 
 [capabilities]
-tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 temperature = true
-
-[limit]
-context = 1_048_576
-output = 131_072
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 
 [api.chat-completions]
 
@@ -29,7 +19,7 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthro
 
 [cost.text.input]
 price = 0.765
-cache = { read = 0.027005 }
+cache = { read = 0.029453 }
 
 [cost.text.output]
 price = 2.385

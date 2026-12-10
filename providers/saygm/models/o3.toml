@@ -15,8 +15,8 @@ base_url = "https://api.saygm.com/v1"
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
-price = 1.74894
-cache = { read = 0.437235 }
+price = 1.9982
+cache = { read = 0.49955 }
 
 [cost.text.output]
-price = 6.99576
+price = 7.9928

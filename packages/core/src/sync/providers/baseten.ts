@@ -123,28 +123,42 @@ export const baseten = {
       // at the catalog's input_cache_read price.
       v2Set: {
         ...basetenV2Set(built.cost?.cache_read, context.v2?.(model.id)),
-        api: chatApis,
+        api: chatApis(model.id),
         "modalities.input": basetenInputTypes(baseModel),
       },
     };
   },
 } satisfies SyncProvider<BasetenModel>;
 
-// Model APIs also serve the Anthropic Messages API (beta) at POST /v1/messages,
-// for the same model slugs: https://docs.baseten.co/inference/model-apis/overview
+// Model APIs also serve the Anthropic Messages API at POST /v1/messages and a
+// stateless OpenAI Responses API at POST /v1/responses, for the same model slugs:
+// https://docs.baseten.co/inference/model-apis/overview,
+// https://docs.baseten.co/reference/inference-api/responses
 const MESSAGES_API = {
   sdk: { aisdk: "@ai-sdk/anthropic", opencodeai: "@opencode/ai/providers/anthropic-compatible" },
 };
+const RESPONSES_API = {
+  sdk: { aisdk: "@ai-sdk/openai", opencodeai: "@opencode/ai/providers/openai-compatible/responses" },
+};
+
+// Responses maps reasoning.effort to the same reasoning_effort values as Chat
+// Completions on every chat model but GPT OSS 120B, whose Responses endpoint
+// rejects effort "max" (accepts none..xhigh only) and returns no reasoning
+// items (live, 2026-12-08). It lists Chat Completions and Messages only.
+const NO_RESPONSES_API = new Set(["openai/gpt-oss-120b"]);
 
 // A chat model's APIs: its own first table (what v1 reads; an empty table takes
-// the provider's Chat Completions API), then Messages.
-export function chatApis(current: unknown): Record<string, unknown> {
-  const { messages: _messages, ...own } = current !== null && typeof current === "object" && !Array.isArray(current)
-    ? current as Record<string, unknown>
-    : {};
-  return {
-    ...(Object.keys(own).length > 0 ? own : { "chat-completions": {} }),
-    messages: structuredClone(MESSAGES_API),
+// the provider's Chat Completions API), then Messages, then Responses.
+export function chatApis(id: string) {
+  return (current: unknown): Record<string, unknown> => {
+    const { messages: _messages, responses: _responses, ...own } = current !== null && typeof current === "object" && !Array.isArray(current)
+      ? current as Record<string, unknown>
+      : {};
+    return {
+      ...(Object.keys(own).length > 0 ? own : { "chat-completions": {} }),
+      messages: structuredClone(MESSAGES_API),
+      ...(NO_RESPONSES_API.has(id) ? {} : { responses: structuredClone(RESPONSES_API) }),
+    };
   };
 }
 

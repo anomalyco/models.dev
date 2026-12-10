@@ -34,7 +34,7 @@ sdk = { opencodeai = "@opencode/ai/providers/openai/chat" }
 capabilities = { system_updates = true, tools = { strict = true, choice = ["auto", "none", "required", "tool"], freeform = ["text", "lark", "regex"] } }
 
 [api.decisions]
-sdk = { opencodeai = "@opencode/ai/protocols/openai-decisions" }
+sdk = { opencodeai = "@opencode/ai/providers/openai/decisions" }
 
 [cost.text.input]
 price = 0.1
