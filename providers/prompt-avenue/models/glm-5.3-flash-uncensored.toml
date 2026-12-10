@@ -1,0 +1,33 @@
+# Pricing and limits: https://promptavenue.com/pricing and https://promptavenue.com/models/zai/glm-5.3-flash-uncensored (checked 2026-12-10).
+# Plain text Chat Completions interface; prompt cache read pricing is published without explicit cache-control syntax (implicit caching).
+# Lab weights and benchmarks are omitted because this host serves a modified uncensored build.
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+base_model_omit = ["weights", "benchmarks"]
+name = "GLM-5.3-Flash Uncensored"
+description = "Use GLM-5.3-Flash Uncensored through the PromptAvenue API."
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+cache = { implicit = true }
+
+[limit]
+context = 100000
+output = 16000
+
+[cost.text.input]
+price = 0.143
+cache = { read = 0.05 }
+
+[cost.text.output]
+price = 0.475
+
+[api.chat-completions]
