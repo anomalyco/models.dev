@@ -1,0 +1,19 @@
+# Prices, limits and capabilities: https://cosmosin.io/models/glm-5.3-abliterated (2026-12-10)
+# Effort: reasoning_effort = low|high|max
+schema = 2
+base_model = "zhipuai/glm-5.3"
+name = "GLM-5.3 Abliterated"
+description = "Abliterated variant of GLM-5.3 hosted by CosmosIn."
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+stream_usage = true
+
+[cost.text.input]
+price = 1.25
+cache = { read = 0.19 }
+
+[cost.text.output]
+price = 2.5

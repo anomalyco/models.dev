@@ -1,0 +1,16 @@
+# Prices, limits and capabilities: https://cosmosin.io/models/kimi-k2.6 (2026-12-10)
+schema = 2
+base_model = "moonshotai/kimi-k2.6"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+cache = { implicit = true }
+stream_usage = true
+
+[cost.text.input]
+price = 0.054
+cache = { read = 0.014 }
+
+[cost.text.output]
+price = 0.16

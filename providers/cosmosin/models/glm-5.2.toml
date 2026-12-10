@@ -1,0 +1,17 @@
+# Prices, limits and capabilities: https://cosmosin.io/models/glm-5.2 (2026-12-10)
+# Effort: reasoning_effort = high|max
+schema = 2
+base_model = "zhipuai/glm-5.2"
+
+[capabilities]
+reasoning = { supported = true, effort = ["high", "max"] }
+structured_output = true
+cache = { implicit = true }
+stream_usage = true
+
+[cost.text.input]
+price = 0.071
+cache = { read = 0.018 }
+
+[cost.text.output]
+price = 0.21

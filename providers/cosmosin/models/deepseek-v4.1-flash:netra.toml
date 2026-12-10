@@ -1,0 +1,19 @@
+# Prices, limits and capabilities: https://cosmosin.io/models/deepseek-v4.1-flash:netra (2026-12-10)
+# Effort: reasoning_effort = low|high|max
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+name = "DeepSeek V4.1 Flash (Netra)"
+description = "DeepSeek V4.1 Flash served by CosmosIn partner Netra, with zero data retention."
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+stream_usage = true
+
+[cost.text.input]
+price = 0.255
+cache = { read = 0.0425 }
+
+[cost.text.output]
+price = 1.02

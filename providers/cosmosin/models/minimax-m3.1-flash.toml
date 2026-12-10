@@ -1,0 +1,16 @@
+# Prices, limits and capabilities: https://cosmosin.io/models/minimax-m3.1-flash (2026-12-10)
+# Effort: reasoning_effort = low|medium|high|xhigh|max
+schema = 2
+base_model = "minimax/MiniMax-M3.1-Flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+stream_usage = true
+
+[cost.text.input]
+price = 0.041
+cache = { read = 0.01 }
+
+[cost.text.output]
+price = 0.12

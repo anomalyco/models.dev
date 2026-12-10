@@ -1,0 +1,16 @@
+# Prices, limits and capabilities: https://cosmosin.io/models/minimax-m3 (2026-12-10)
+schema = 2
+base_model = "minimax/MiniMax-M3"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+cache = { implicit = true }
+stream_usage = true
+
+[cost.text.input]
+price = 0.049
+cache = { read = 0.012 }
+
+[cost.text.output]
+price = 0.15
