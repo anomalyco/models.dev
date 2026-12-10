@@ -1,32 +1,10 @@
-# New in v2 only: open-weights System One decision model based on Qwen3.5 4B, served only on POST
-# `/typesafe/v1/systemone` (https://neon.com/docs/ai-gateway/decisions, accessed 2026-12-09).
-# Modalities: text, PNG, and JPEG input (sent via top-level `assets`) and `decision` output
-# (https://neon.com/docs/ai-gateway/decisions#ask-about-an-image, accessed 2026-12-09).
-# Limit: Neon publishes a 131,072-token context window (https://neon.com/models.json and
-# https://neon.com/docs/ai-gateway/decisions#models, accessed 2026-12-09); no text output (output = 0).
+# New in v2 only: System One decision model served only on POST `/typesafe/v1/systemone`
+# (https://neon.com/docs/ai-gateway/decisions, accessed 2026-12-09).
 # Cost: https://neon.com/models.json openjev-qwen35-4b (USD 0.042 / 1M input tokens, output free, accessed 2026-12-09).
-# Verified live 2026-12-09 on POST `/typesafe/v1/systemone`.
+# Verified live 2026-12-09 on POST `/typesafe/v1/systemone` (text and PNG `assets` without `TypeSafe-Danger-Zone-Images` header).
 schema = 2
 v2_only = true
-base_model = "alibaba/qwen3.5-4b"
-type = "decision"
-name = "OpenJev (Qwen 3.5 4B)"
-description = "Open-weights System One decision model based on Qwen3.5 4B that returns probabilities and confidence for typed yes/no, choice, and score questions"
-
-[modalities]
-input = ["text", "image/png", "image/jpeg"]
-output = ["decision"]
-
-[capabilities]
-tools = { supported = false }
-reasoning = { supported = false }
-temperature = false
-top_p = false
-top_k = false
-
-[limit]
-context = 131_072
-output = 0
+base_model = "databricks/openjev-qwen35-4b"
 
 [api.systemone]
 base_url = "${NEON_AI_GATEWAY_BASE_URL}/typesafe/v1"

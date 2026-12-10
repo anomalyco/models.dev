@@ -1,0 +1,31 @@
+# Sources (accessed 2026-12-09):
+# - https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/supported-models#openjev-qwen35-4b
+# - https://docs.databricks.com/aws/en/machine-learning/model-serving/query-systemone-models
+# - https://docs.databricks.com/aws/en/machine-learning/model-serving/acceptable-use-models (Apache 2.0 license)
+# - https://neon.com/models.json and https://neon.com/docs/ai-gateway/decisions (release_date 2026-10-01, 131,072-token
+#   context window, PNG/JPEG image input via top-level `assets`; PNG asset verified live 2026-12-09).
+# Output: typed decision probabilities in one forward pass, no generated text, tools, reasoning, or sampling.
+schema = 2
+v2_only = true
+type = "decision"
+name = "OpenJev (Qwen 3.5 4B)"
+family = "openjev"
+description = "Open-weights System One decision model based on Qwen3.5 4B that returns probabilities and confidence for typed yes/no, choice, and score questions"
+open_weights = true
+release_date = "2026-10-01"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg"]
+output = ["decision"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 131_072
+output = 0
