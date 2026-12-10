@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 
@@ -17,6 +17,16 @@ const FEEDS = {
   munito: "https://api.munito.ai/inference/v1/models/openrouter",
   "munito-eu": "https://api.eu.munito.ai/inference/v1/models/openrouter",
 } as const;
+
+// The OpenRouter-format feed omits embeddings, OCR and other non-chat models. The plain
+// /models endpoints list every served ID but only as {id, object, created, owned_by},
+// so they can only flag uncatalogued IDs for a maintainer to research. Both regions are
+// checked: the global and EU hosts serve the same inventory today, but that may change.
+// https://docs.munito.ai/models, https://docs.munito.ai/document-ai
+const INVENTORY_FEEDS = [
+  "https://api.munito.ai/inference/v1/models?view=all",
+  "https://api.eu.munito.ai/inference/v1/models?view=all",
+] as const;
 
 const INFERENCE_BASES = {
   munito: { v1: "https://api.munito.ai/inference/v1", root: "https://api.munito.ai/inference" },
@@ -41,6 +51,7 @@ const REGIONAL_ALIAS = /@(eu|us)$/;
 const EFFORTS = ["none", "minimal", "low", "medium", "high", "xhigh", "max"];
 const TIERS = ["flex", "priority"] as const;
 const MODELS_DIR = path.resolve(import.meta.dir, "../../../../../models");
+const PROVIDERS_DIR = path.join(MODELS_DIR, "..", "providers");
 
 const Price = z.object({
   type: z.enum(["prompt", "cached_prompt", "completion"]),
@@ -81,6 +92,18 @@ const Row = z.object({
 }).passthrough();
 
 const Feed = z.object({ data: z.array(Row) }).passthrough();
+
+const Inventory = z.object({
+  data: z.array(z.object({ id: z.string().min(1), object: z.literal("model") }).passthrough()),
+}).passthrough();
+
+// Inventory-only rows carry no metadata; they are reported as missing models, never created.
+interface InventoryRow {
+  id: string;
+  inventory: true;
+}
+
+type SourceModel = MunitoModel | InventoryRow;
 
 interface Prices {
   input: number;
@@ -146,6 +169,40 @@ function groupModels(raw: unknown): MunitoModel[] {
     }
   }
   return models;
+}
+
+async function fetchInventory(): Promise<unknown[]> {
+  const results = await Promise.allSettled(INVENTORY_FEEDS.map(async (url) => {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+    return response.json();
+  }));
+  const payloads: unknown[] = [];
+  for (const [index, result] of results.entries()) {
+    if (result.status === "fulfilled") payloads.push(result.value);
+    else console.warn(`Munito inventory ${INVENTORY_FEEDS[index]} unavailable: ${result.reason}`);
+  }
+  return payloads;
+}
+
+function inventoryRows(raw: unknown, known: Set<string>): InventoryRow[] {
+  const rows: InventoryRow[] = [];
+  for (const payload of (raw as { inventory?: unknown }).inventory ?? []) {
+    let data: Array<{ id: string }>;
+    // A changed inventory schema is advisory; warn and keep the other payloads.
+    try {
+      data = Inventory.parse(payload).data;
+    } catch (error) {
+      console.warn(`Munito inventory payload skipped: ${error instanceof Error ? error.message : error}`);
+      continue;
+    }
+    for (const row of data) {
+      if (known.has(row.id) || REGIONAL_ALIAS.test(row.id)) continue;
+      known.add(row.id);
+      rows.push({ id: row.id, inventory: true });
+    }
+  }
+  return rows;
 }
 
 function costOf(prices: Prices) {
@@ -411,7 +468,7 @@ function translateDecision(model: MunitoModel, feed: string): { id: string; v2: 
   };
 }
 
-function provider(id: keyof typeof FEEDS, name: string): SyncProvider<MunitoModel> {
+function provider(id: keyof typeof FEEDS, name: string): SyncProvider<SourceModel> {
   const feed = FEEDS[id];
   return {
     id,
@@ -424,17 +481,26 @@ function provider(id: keyof typeof FEEDS, name: string): SyncProvider<MunitoMode
       return [`Retained ${paths.length} local model(s) absent from the feed (v1 compatibility): ${paths.join(", ")}`];
     },
     missingModelID(model) {
+      if ("inventory" in model) {
+        // A cached entry on either host means the ID is catalogued; no issue is needed.
+        return [id, ...Object.keys(FEEDS)].some((host) => existsSync(path.join(PROVIDERS_DIR, host, "models", `${model.id}.toml`)))
+          ? undefined
+          : model.id;
+      }
       return REGIONAL_ALIAS.test(model.id) || BASE_MODELS[model.id] !== undefined ? undefined : model.id;
     },
     async fetchModels() {
-      const response = await fetch(feed);
+      const [response, inventory] = await Promise.all([fetch(feed), fetchInventory()]);
       if (!response.ok) throw new Error(`Munito models request failed: ${response.status} ${response.statusText}`);
-      return response.json();
+      return { ...await response.json(), inventory };
     },
     parseModels(raw) {
-      return groupModels(raw).filter((model) => !REGIONAL_ALIAS.test(model.id));
+      const models = groupModels(raw).filter((model) => !REGIONAL_ALIAS.test(model.id)) as SourceModel[];
+      const known = new Set(models.map((model) => model.id));
+      return [...models, ...inventoryRows(raw, known)];
     },
     translateModel(model, context) {
+      if ("inventory" in model) return undefined;
       if (BASE_MODELS[model.id] === undefined) return undefined;
       return DECISION_MODELS.has(model.id)
         ? translateDecision(model, feed)

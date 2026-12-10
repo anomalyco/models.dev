@@ -71,6 +71,23 @@ test("Munito Gemma 4 uses the documented thinking toggle and exact audio formats
   });
 });
 
+test("Munito inventory only reports IDs absent from both hosts", () => {
+  const models = munito.parseModels({
+    data: [],
+    inventory: [{
+      data: [
+        { id: "lightonai/lightonocr-3-4b", object: "model" },
+        { id: "newlab/future-model", object: "model" },
+      ],
+    }],
+  });
+  expect(models.map((model) => model.id)).toEqual(["lightonai/lightonocr-3-4b", "newlab/future-model"]);
+  const context = { existing: () => undefined, authored: () => undefined };
+  expect(munito.translateModel(models[0]!, context)).toBeUndefined();
+  expect(munito.missingModelID?.(models[0]!)).toBeUndefined();
+  expect(munito.missingModelID?.(models[1]!)).toBe("newlab/future-model");
+});
+
 test("Munito publishes the decision model as v2-only on both decision protocols", () => {
   const model = munito.parseModels({ data: [decision("perplexity-ai/pplx-decider-v1.3")] })[0]!;
   const translated = munito.translateModel(model, { existing: () => undefined, authored: () => undefined })!;
@@ -175,4 +192,12 @@ test("Munito skips a feed row without prices instead of failing", () => {
     data: [{ id: "broken/model", name: "broken", input_modalities: [], output_modalities: [] }, row("google/gemma-4-12b")],
   });
   expect(models.map((model) => model.id)).toEqual(["google/gemma-4-12b"]);
+});
+
+test("Munito skips a malformed inventory payload instead of failing", () => {
+  const models = munito.parseModels({
+    data: [],
+    inventory: [{ data: [{ id: "lightonai/lightonocr-3-4b", object: "model" }] }, { data: "not-a-list" }],
+  });
+  expect(models.map((model) => model.id)).toEqual(["lightonai/lightonocr-3-4b"]);
 });
