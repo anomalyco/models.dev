@@ -1,3 +1,5 @@
+# Thinking toggle follows the first-party providers/bailing/models/Ling-3.0-tiny.toml (3.0 series: thinking on by default, can be
+#   disabled); Zen passes requests through (not re-verified: deprecated).
 # Context: Zen serves the 256K YaRN window the model card's evals use; the lab file keeps the native 131,072.
 schema = 2
 base_model = "inclusionai/ling-3.0-tiny"
@@ -7,7 +9,7 @@ family = "ling-tiny-free"
 status = "deprecated"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, toggle = true, default = { type = "toggle", value = true } }
 structured_output = false
 
 [limit]

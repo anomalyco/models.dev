@@ -2,8 +2,8 @@
 #   104B total / 7.4B active parameters, hybrid linear architecture.
 # release_date: Hugging Face repo created 2026-04-28 (https://huggingface.co/api/models/inclusionAI/Ling-2.6-flash);
 #   the open-source release was reported 2026-04-29 China time (https://www.ithome.com/0/944/768.htm).
-# Context: config.json's native max_position_embeddings is 131,072; the card's SGLang deployment serves
-#   262,144 with YaRN (factor 2.0).
+# Context: config.json's native max_position_embeddings, 131,072. The card's SGLang deployment serves 262,144 with YaRN
+#   (factor 2.0); hosts serving that window set it as their own limit, as with ling-3.0-tiny.
 # Output: no documented model max; output = 32_768 follows this repo's Ling family convention.
 # Sampling: open weights, so temperature, top_p and top_k are runtime sampler settings on any host.
 schema = 2
@@ -26,7 +26,7 @@ top_p = true
 top_k = true
 
 [limit]
-context = 262_144
+context = 131_072
 output = 32_768
 
 [[weights]]

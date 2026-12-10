@@ -1,3 +1,5 @@
+# Effort: reasoning_effort = high|xhigh on Chat Completions, default high (https://developer.ant-ling.com/en/docs/tutorials/effort/);
+#   Zen passes requests through (not re-verified: deprecated, and the free tier only serves OpenCode clients).
 schema = 2
 base_model = "inclusionai/ring-2.6-1t"
 name = "Ring 2.6 1T Free"
@@ -7,7 +9,7 @@ knowledge = "2025-06"
 status = "deprecated"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["high", "xhigh"] }
 
 [limit]
 context = 262_000
