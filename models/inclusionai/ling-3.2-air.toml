@@ -1,0 +1,27 @@
+# Model and release metadata: https://openrouter.ai/inclusionai/ling-3.2-air
+# Model card: https://huggingface.co/inclusionAI/Ling-3.2-air
+schema = 2
+name = "Ling 3.2 Air"
+description = "An open-weight multimodal model from inclusionAI for text and visual reasoning."
+open_weights = true
+release_date = "2026-11-25"
+
+[modalities]
+input = ["text", "image/png", "video"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 262_144
+output = 32_768
+
+[[weights]]
+label = "Model weights"
+url = "https://huggingface.co/inclusionAI/Ling-3.2-air"
+format = "safetensors"

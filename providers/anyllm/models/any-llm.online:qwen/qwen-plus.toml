@@ -1,0 +1,38 @@
+# Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
+# Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-10).
+schema = 2
+base_model = "alibaba/qwen-plus"
+
+[capabilities]
+reasoning = { supported = false }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+structured_output = true
+top_k = false
+cache = { implicit = true }
+
+[limit]
+context = 262_144
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.425165
+cache = { read = 0.085033, write = 0.53145625 }
+
+[[cost.text.input.overrides]]
+when = { context = { gte = 256_000 } }
+price = 1.275495
+cache = { read = 0.255099, write = 1.59436875 }
+
+[cost.text.output]
+price = 1.275495
+
+[[cost.text.output.overrides]]
+when = { context = { gte = 256_000 } }
+price = 3.826485

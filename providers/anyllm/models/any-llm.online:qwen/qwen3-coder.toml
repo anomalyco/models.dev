@@ -1,7 +1,8 @@
-# Host catalog: https://any-llm.online/api/v1/api/config
-# Wallet RUB per million tokens / 85 RUB per USD (Any LLM billing rate, 2026-12-10).
+# Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
+# Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-10).
 schema = 2
 base_model = "alibaba/qwen3-coder-480b-a35b-instruct"
+name = "Qwen3 Coder 480B A35B"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }

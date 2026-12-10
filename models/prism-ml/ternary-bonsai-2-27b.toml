@@ -1,0 +1,27 @@
+# Model and release metadata: https://openrouter.ai/prism-ml/ternary-bonsai-2-27b
+# Model card: https://huggingface.co/prism-ml/Ternary-Bonsai-2-27B-gguf
+schema = 2
+name = "Ternary Bonsai 2 27B"
+description = "PrismML’s 27B model in the second-generation Ternary Bonsai family uses ternary weights."
+open_weights = true
+release_date = "2026-09-18"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 262_144
+output = 32_768
+
+[[weights]]
+label = "Model weights"
+url = "https://huggingface.co/prism-ml/Ternary-Bonsai-2-27B-gguf"
+format = "gguf"

@@ -1,0 +1,37 @@
+# Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
+# Rolling alias: https://openrouter.ai/~recursive/flint-latest:free
+schema = 2
+name = "Flint Latest (free)"
+description = "This model always redirects to the latest model in the Flint family."
+open_weights = false
+release_date = "2026-12-02"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+tools = { supported = true }
+structured_output = false
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 262_144
+output = 235_929
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

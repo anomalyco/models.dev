@@ -1,0 +1,27 @@
+# Model and release metadata: https://openrouter.ai/prism-ml/ternary-bonsai-2-9b
+# Model card: https://huggingface.co/prism-ml/Ternary-Bonsai-2-9B-gguf
+schema = 2
+name = "Ternary Bonsai 2 9B"
+description = "PrismML’s 9B Ternary Bonsai 2 model pairs a ternary language model with a vision encoder."
+open_weights = true
+release_date = "2026-10-16"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 262_144
+output = 65_536
+
+[[weights]]
+label = "Model weights"
+url = "https://huggingface.co/prism-ml/Ternary-Bonsai-2-9B-gguf"
+format = "gguf"

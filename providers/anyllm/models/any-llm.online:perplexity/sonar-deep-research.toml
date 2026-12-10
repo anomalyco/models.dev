@@ -1,0 +1,29 @@
+# Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
+# Toggle: reasoning.enabled = true|false on Chat Completions.
+# Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-10).
+schema = 2
+base_model = "perplexity/sonar-deep-research"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = false
+temperature = true
+top_p = true
+
+[limit]
+output = 115_200
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 3.2705
+
+[cost.text.output]
+price = 13.082
+reasoning = 4.90575

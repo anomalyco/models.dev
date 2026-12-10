@@ -1,14 +1,12 @@
-# Host catalog: https://any-llm.online/api/v1/api/config
+# Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
 # Toggle: reasoning.enabled = true|false on Chat Completions.
-# Chat streams carry reasoning_details as an array. OpenCode 1.x replays a string
-# when interleaved.field is set, which this endpoint rejects on the next tool turn.
 schema = 2
 base_model = "nvidia/nemotron-3.5-lightning"
-name = "Nemotron 3.5 Lightning 30B A3B (free)"
+name = "Nemotron 3.5 Lightning (free)"
 
 [capabilities]
-tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, toggle = true }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 structured_output = false
 top_k = false
 

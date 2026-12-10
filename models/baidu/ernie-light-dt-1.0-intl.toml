@@ -1,0 +1,22 @@
+# Model and release metadata: https://openrouter.ai/baidu/ernie-light-dt-1.0-intl
+schema = 2
+name = "ERNIE-Light-DT-1.0"
+description = "Baidu’s ERNIE Light DT combines a GLM foundation with its Lightning inference research."
+family = "ernie"
+open_weights = false
+release_date = "2026-11-10"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 1_024_000
+output = 131_072

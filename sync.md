@@ -166,9 +166,11 @@ Actions are pinned by commit SHA. Keep new workflow actions pinned the same way.
 
 ## Any LLM Notes
 
-Run `bun models:sync anyllm` to refresh wallet token prices for the reviewed models. The public [API catalog](https://any-llm.online/api/v1/api/config) gives retail prices in RUB per million tokens, including cache reads. Its USD fields describe the base rates. At the 2026-12-10 billing rate, divide the wallet prices by 85 to express them in USD. The sync checks the relationship between both sets of prices and reports a change in the billing basis for review. [Wallet pricing example](https://any-llm.online/en/articles/api-price-comparison)
+Run `bun models:sync anyllm` to refresh token prices. The [public catalog](https://any-llm.online/api/v1/api/config) identifies the models and their protocols, modalities, limits and wallet prices in RUB per million tokens. The [service configuration](https://any-llm.online/api/v1/config) gives the context limits for paying accounts. Free models have their own limits. The bearer-authenticated [model list](https://api.any-llm.online/v1/models) reflects the caller's key restrictions.
 
-New model IDs and capabilities are reviewed against the authenticated `GET /v1/models` and the native client. A temporarily missing model stays in the catalog.
+The price basis is the pay-as-you-go wallet. Divide retail RUB by the host's billing rate of 85 RUB/USD as of December 10, 2026. The USD fields in the public catalog contain base rates. For conditional prices the sync reads the [upstream tariff bands](https://openrouter.ai/api/v1/models) after checking the host and upstream base rates agree. It skips bands above the host's context window. The published prices include cache reads, writes by lifetime, separately priced reasoning tokens and time-of-day discounts where applicable. [Wallet pricing example](https://any-llm.online/en/articles/api-price-comparison)
+
+Each filename is the complete API model ID, including its `any-llm.online:` prefix. Fixed models use the lab's `base_model`. Rolling aliases such as `~openai/gpt-sol-latest` have their own record because the lab model behind them can change. The sync reports new IDs for metadata review and retains files when an ID temporarily disappears.
 
 ## Eden AI Notes
 

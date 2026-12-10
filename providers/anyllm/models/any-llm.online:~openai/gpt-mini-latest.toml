@@ -1,0 +1,42 @@
+# Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
+# Rolling alias: https://openrouter.ai/~openai/gpt-mini-latest
+# Effort: reasoning.effort on Chat Completions.
+# Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-10).
+schema = 2
+name = "GPT Mini Latest"
+description = "This model always redirects to the latest model in the GPT Mini family."
+family = "gpt-mini"
+open_weights = false
+release_date = "2026-04-27"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+structured_output = true
+temperature = false
+top_p = false
+top_k = false
+cache = { implicit = { min_tokens = 1_024 } }
+
+[limit]
+context = 262_144
+output = 128_000
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1.2264375
+cache = { read = 0.12264375 }
+
+[cost.text.output]
+price = 7.358625

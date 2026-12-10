@@ -1,0 +1,52 @@
+# Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
+# Rolling alias: https://openrouter.ai/~anthropic/claude-haiku-latest
+# Effort: reasoning.effort on Chat Completions.
+# Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-10).
+schema = 2
+name = "Claude Haiku Latest"
+description = "This model always redirects to the latest model in the Claude Haiku family."
+family = "claude-haiku"
+open_weights = false
+release_date = "2026-04-27"
+recommended_api = "messages"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+structured_output = true
+temperature = false
+top_p = false
+top_k = false
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, min_tokens = 512 } }
+
+[limit]
+context = 262_144
+output = 128_000
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.163525
+cache = { read = 0.0163525, write = { "5m" = 0.20440625, "1h" = 0.32705 } }
+
+[[cost.text.input.overrides]]
+when = { context = { gte = 100_000 } }
+price = 0.817625
+cache = { read = 0.0817625, write = { "5m" = 1.02203125, "1h" = 1.63525 } }
+
+[cost.text.output]
+price = 0.817625
+
+[[cost.text.output.overrides]]
+when = { context = { gte = 100_000 } }
+price = 4.088125

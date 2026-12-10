@@ -1,0 +1,43 @@
+# Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
+# Rolling alias: https://openrouter.ai/~google/gemini-flash-latest
+# Effort: reasoning.effort on Chat Completions.
+# Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-10).
+schema = 2
+name = "Gemini Flash Latest"
+description = "This model always redirects to the latest model in the Gemini Flash family."
+family = "gemini-flash"
+open_weights = false
+release_date = "2026-04-27"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+structured_output = true
+temperature = true
+top_p = true
+top_k = false
+cache = { implicit = true, explicit = { ttl = ["5m"], max_breakpoints = 1 } }
+
+[limit]
+context = 262_144
+output = 262_144
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 2.452875
+cache = { read = 0.12264375, write = 0.136270833333 }
+
+[cost.text.output]
+price = 12.264375
+reasoning = 12.264375

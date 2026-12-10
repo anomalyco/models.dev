@@ -1,13 +1,11 @@
-# Host catalog: https://any-llm.online/api/v1/api/config
-# Chat streams carry reasoning_details as an array. OpenCode 1.x replays a string
-# when interleaved.field is set, which this endpoint rejects on the next tool turn.
+# Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
 schema = 2
 base_model = "liquid/lfm3-1.7b"
 name = "LFM3-1.7B (free)"
 
 [capabilities]
-tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 structured_output = true
 top_k = false
 
