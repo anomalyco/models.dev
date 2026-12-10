@@ -1,6 +1,7 @@
 # Effort: reasoning_effort = none|low|high|max (reasons by default; none disables).
 # Also: chat_template_kwargs.thinking = false disables reasoning; enable_thinking is ignored.
-# Redirects to moonshotai/kimi-k3.1-pro on TensorX; controls verified live 2026-12-10.
+# Redirects to moonshotai/kimi-k3.1-pro on TensorX (live 200 on 2026-12-10); served and billed at
+# K3.1 Pro's limits (1M inherited / 64K) and tariff ($3 / $15, $0.75 cache read) on TensorX's gateway.
 # Keeps base_model = "moonshotai/kimi-k3" so the published v1 entry keeps its existing name, description, and canonical_model_id.
 schema = 2
 base_model = "moonshotai/kimi-k3"
