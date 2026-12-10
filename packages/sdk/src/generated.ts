@@ -373,6 +373,8 @@ export type ModelFamily =
   | "morph-reflex"
   | "motif"
   | "mpnet"
+  | "munito-ocr"
+  | "munito-ocr-fast"
   | "muse-ember"
   | "muse-ember-free"
   | "muse-glimmer"

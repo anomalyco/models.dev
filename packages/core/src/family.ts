@@ -10,6 +10,10 @@ export const ModelFamilyValues = [
   // XiaofengAlg
   "mechvl",
 
+  // Munito OCR routes
+  "munito-ocr",
+  "munito-ocr-fast",
+
   // OpenAI/GPT style
   "gpt",
   "gpt-codex",
