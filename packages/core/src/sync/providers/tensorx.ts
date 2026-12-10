@@ -352,7 +352,7 @@ function buildEmbeddingModel(
     limit: contextLimit !== undefined ? { context: contextLimit } : undefined,
     api: {
       embeddings: {
-        sdk: { aisdk: "@ai-sdk/openai-compatible", opencodeai: "none" },
+        sdk: { opencodeai: "@opencode/ai/providers/openai-compatible/embeddings" },
       },
     },
     cost: {

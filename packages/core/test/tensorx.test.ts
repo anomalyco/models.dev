@@ -100,7 +100,7 @@ test("embeddings sync with the embeddings wire API and match lab/peer visibility
     limit: { context: 262_144 },
     api: {
       embeddings: {
-        sdk: { aisdk: "@ai-sdk/openai-compatible", opencodeai: "none" },
+        sdk: { opencodeai: "@opencode/ai/providers/openai-compatible/embeddings" },
       },
     },
     cost: { text: { input: { price: 1.5 }, output: { price: 0 } } },
