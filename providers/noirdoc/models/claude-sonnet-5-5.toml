@@ -1,0 +1,24 @@
+# Source: https://api.noirdoc.de/v1/prices
+# FX: 1 EUR = 1.0855 USD (fx_date: 2026-12-10)
+# Selected primary route: anthropic-gcp (input=2.02 EUR, output=10.09 EUR per 1M tokens)
+schema = 2
+base_model = "anthropic/claude-sonnet-5-5"
+recommended_api = "messages"
+
+[cost.text.input]
+price = 2.19271
+cache = { read = 0.119405, write = { 5m = 2.746315, 1h = 4.38542 } }
+
+[cost.text.output]
+price = 10.952695
+
+[capabilities.reasoning]
+supported = true
+effort = ["low", "medium", "high", "xhigh", "max"]
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.messages]
+base_url = "https://api.noirdoc.de/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }

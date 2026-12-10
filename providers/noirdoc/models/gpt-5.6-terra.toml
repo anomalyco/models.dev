@@ -1,0 +1,33 @@
+# Source: https://api.noirdoc.de/v1/prices
+# FX: 1 EUR = 1.0855 USD (fx_date: 2026-12-10)
+# Selected primary route: azure (input=1.98 EUR, output=11.85 EUR per 1M tokens)
+schema = 2
+base_model = "openai/gpt-5.6-terra"
+recommended_api = "responses"
+
+[cost.text.input]
+price = 2.14929
+cache = { read = 0.214929, write = 2.681185 }
+
+[[cost.text.input.overrides]]
+when = { context = { gte = 272000 } }
+price = 4.36371
+cache = { read = 0.445055, write = 5.441612 }
+
+[cost.text.output]
+price = 12.863175
+
+[[cost.text.output.overrides]]
+when = { context = { gte = 272000 } }
+price = 19.549855
+
+[capabilities.reasoning]
+supported = true
+effort = ["none", "low", "medium", "high", "xhigh", "max"]
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+base_url = "https://api.noirdoc.de/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
