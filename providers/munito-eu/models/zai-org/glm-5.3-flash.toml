@@ -9,7 +9,7 @@ schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 
 [modalities]
-input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif", "video/mp4", "video/webm"]
+input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp", "image/tiff", "image/avif", "video/mp4", "video/webm", "video/quicktime", "video/x-matroska", "video/x-msvideo"]
 output = ["text"]
 
 [capabilities]

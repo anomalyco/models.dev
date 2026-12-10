@@ -1,3 +1,5 @@
+# Retired on Munito: absent from both feed and inventory endpoints (accessed 2026-12-10);
+# retained as deprecated for v1 compatibility.
 # Sources (accessed 2026-10-24):
 # Prices, context and maximum output: https://docs.munito.ai/models/aleph-alpha-kolibri-1
 # Reasoning: https://docs.munito.ai/reasoning. The reasoning is in message.reasoning and delta.reasoning,
@@ -6,6 +8,7 @@
 # Off is reasoning_effort = none (or chat_template_kwargs.enable_thinking = false). Graded levels, no toggle.
 schema = 2
 base_model = "aleph-alpha/kolibri-1"
+status = "deprecated"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }

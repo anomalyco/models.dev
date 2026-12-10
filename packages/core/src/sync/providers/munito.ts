@@ -35,6 +35,9 @@ const INFERENCE_BASES = {
 
 // Model IDs are the feed's wire IDs; every one is made by another lab and has a lab file.
 // A new ID without an entry here is reported as a missing model instead of being guessed.
+// The two locally catalogued IDs absent from both feeds and inventories (qwen3.8-27b and
+// kolibri-1) are retained with `status = "deprecated"` for v1 compatibility.
+// Gemma 4 12B is audio-only on this host (https://docs.munito.ai/features/vision).
 const BASE_MODELS: Record<string, string> = {
   "deepseek-ai/deepseek-v4-flash": "deepseek/deepseek-v4-flash-0731",
   "deepseek-ai/deepseek-v4.1-flash-1017": "deepseek/deepseek-v4.1-flash-1017",
@@ -50,6 +53,19 @@ const BETA_MODELS = new Set(["deepseek-ai/deepseek-v4.1-flash-1017"]);
 const REGIONAL_ALIAS = /@(eu|us)$/;
 const EFFORTS = ["none", "minimal", "low", "medium", "high", "xhigh", "max"];
 const TIERS = ["flex", "priority"] as const;
+
+// Munito's vision docs list more image and video formats than the OpenRouter-format
+// feed reports for these models (https://docs.munito.ai/features/vision). Keep the
+// documented list so sync does not silently narrow the host's input formats.
+const DOCUMENTED_FORMATS: Record<string, string[]> = {
+  "zai-org/glm-5.3-flash": [
+    "image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp", "image/tiff", "image/avif",
+    "video/mp4", "video/webm", "video/quicktime", "video/x-matroska", "video/x-msvideo",
+  ],
+  "deepseek-ai/deepseek-v4.1-flash-1017": [
+    "image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp", "image/tiff", "image/avif",
+  ],
+};
 const MODELS_DIR = path.resolve(import.meta.dir, "../../../../../models");
 const PROVIDERS_DIR = path.join(MODELS_DIR, "..", "providers");
 
@@ -185,6 +201,10 @@ async function fetchInventory(): Promise<unknown[]> {
   return payloads;
 }
 
+function catalogued(id: string) {
+  return Object.keys(FEEDS).some((host) => existsSync(path.join(PROVIDERS_DIR, host, "models", `${id}.toml`)));
+}
+
 function inventoryRows(raw: unknown, known: Set<string>): InventoryRow[] {
   const rows: InventoryRow[] = [];
   for (const payload of (raw as { inventory?: unknown }).inventory ?? []) {
@@ -222,9 +242,9 @@ function modalitiesOf(row: z.infer<typeof Row>) {
 
 // v1 carries only the generic kinds; the feed's exact formats go into the v2 file.
 // A modality without MIME formats keeps its generic kind, so v2 never claims less than v1.
-function exactModalitiesOf(row: z.infer<typeof Row>) {
+function exactModalitiesOf(model: MunitoModel) {
   const formatsByKind = new Map<string, string[]>();
-  for (const modality of row.input_modalities) {
+  for (const modality of model.standard.input_modalities) {
     if (modality.type === "text") continue;
     const formats = (modality.supported_inputs?.formats?.values ?? [])
       .filter((format) => /^(image|audio|video)\//.test(format));
@@ -232,7 +252,8 @@ function exactModalitiesOf(row: z.infer<typeof Row>) {
     list.push(...formats);
     formatsByKind.set(modality.type, list);
   }
-  const kinds = [...formatsByKind.entries()].flatMap(([kind, formats]) => (formats.length > 0 ? formats : [kind]));
+  const kinds = DOCUMENTED_FORMATS[model.id]
+    ?? [...formatsByKind.entries()].flatMap(([kind, formats]) => (formats.length > 0 ? formats : [kind]));
   return { input: ["text", ...new Set(kinds)], output: ["text"] };
 }
 
@@ -286,7 +307,9 @@ interface Reasoning {
 function reasoningOf(model: MunitoModel): Reasoning {
   const params = model.standard.output_modalities[0]?.supported_parameters;
   if (params?.reasoning === undefined) return { supported: false, options: undefined };
-  const efforts = params.reasoning_effort?.values.filter((value: string) => EFFORTS.includes(value)) ?? [];
+  const efforts = params.reasoning_effort?.values
+    .filter((value: string) => EFFORTS.includes(value))
+    .sort((a: string, b: string) => EFFORTS.indexOf(a) - EFFORTS.indexOf(b)) ?? [];
   if (efforts.length > 0) {
     return { supported: true, options: [{ type: "effort", values: efforts }] as SyncedFullModel["reasoning_options"] };
   }
@@ -395,7 +418,7 @@ function translateChat(model: MunitoModel, context: {
     limit,
     modalities,
   };
-  const exact = exactModalitiesOf(model.standard);
+  const exact = exactModalitiesOf(model);
   const lab = labModalities(base);
   // Only restate modalities when Munito's formats differ from the lab's: adding them
   // to a base_model file that already matches the lab is not an override.
@@ -481,12 +504,10 @@ function provider(id: keyof typeof FEEDS, name: string): SyncProvider<SourceMode
       return [`Retained ${paths.length} local model(s) absent from the feed (v1 compatibility): ${paths.join(", ")}`];
     },
     missingModelID(model) {
-      if ("inventory" in model) {
-        // A cached entry on either host means the ID is catalogued; no issue is needed.
-        return [id, ...Object.keys(FEEDS)].some((host) => existsSync(path.join(PROVIDERS_DIR, host, "models", `${model.id}.toml`)))
-          ? undefined
-          : model.id;
-      }
+      // A catalogued ID on either host is never a missing model, whether it came from
+      // the inventory or from the feed (a hand-authored chat model can appear there).
+      if (catalogued(model.id)) return undefined;
+      if ("inventory" in model) return model.id;
       return REGIONAL_ALIAS.test(model.id) || BASE_MODELS[model.id] !== undefined ? undefined : model.id;
     },
     async fetchModels() {

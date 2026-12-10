@@ -4,6 +4,10 @@ schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 status = "beta"
 
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp", "image/tiff", "image/avif"]
+output = ["text"]
+
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true

@@ -137,16 +137,16 @@ test("Munito decision model derives service tiers and multipliers from the feed"
 test("Munito does not restate modalities that only differ in order from the lab", () => {
   const models = munito.parseModels({
     data: [{
-      ...row("deepseek-ai/deepseek-v4.1-flash-1017"),
+      ...row("google/gemma-4-12b"),
       input_modalities: [
         {
           type: "text",
-          supported_inputs: { max_context_length: { value: 1_048_576 } },
-          pricing: [{ type: "prompt", unit: "token", cost_usd: "0.00000027" }],
+          supported_inputs: { max_context_length: { value: 32_768 } },
+          pricing: [{ type: "prompt", unit: "token", cost_usd: "0.0000001" }],
         },
         {
           type: "image",
-          supported_inputs: { formats: { values: ["image/png", "image/jpeg", "image/webp", "image/gif"] } },
+          supported_inputs: { formats: { values: ["image/png", "image/jpeg"] } },
         },
       ],
     }],
@@ -157,15 +157,53 @@ test("Munito does not restate modalities that only differ in order from the lab"
   expect(translated.v2Set.modalities).toBeUndefined();
 });
 
+test("Munito sorts effort values low to high", () => {
+  const base = row("google/gemma-4-12b");
+  const models = munito.parseModels({
+    data: [{
+      ...base,
+      output_modalities: [{
+        ...base.output_modalities[0],
+        supported_parameters: {
+          reasoning: { type: "boolean" },
+          reasoning_effort: { values: ["max", "low", "none", "unknown"] },
+        },
+      }],
+    }],
+  });
+  const translated = munito.translateModel(models[0]!, { existing: () => undefined, authored: () => undefined })!;
+  if ("v2" in translated) throw new Error("expected a v1-shaped model");
+  expect(translated.model.reasoning_options).toEqual([{ type: "effort", values: ["none", "low", "max"] }]);
+  expect(translated.v2Set["api.chat-completions.compatibility.reasoning_field"]).toBe("reasoning_content");
+});
+
+test("Munito keeps documented input formats the feed omits", () => {
+  for (const [id, formats] of [
+    ["zai-org/glm-5.3-flash", ["image/bmp", "image/avif", "video/quicktime", "video/x-msvideo"]],
+    ["deepseek-ai/deepseek-v4.1-flash-1017", ["image/bmp", "image/avif"]],
+  ] as const) {
+    const models = munito.parseModels({ data: [row(id)] });
+    const translated = munito.translateModel(models[0]!, { existing: () => undefined, authored: () => undefined })!;
+    if ("v2" in translated) throw new Error("expected a v1-shaped model");
+    expect(translated.v2Set).toMatchObject({ modalities: { input: expect.arrayContaining(formats) } });
+  }
+});
+
+test("Munito does not report a catalogued feed model as missing", () => {
+  const models = munito.parseModels({ data: [row("qwen/qwen3.8-27b"), row("newlab/unknown-chat")] });
+  expect(munito.missingModelID?.(models[0]!)).toBeUndefined();
+  expect(munito.missingModelID?.(models[1]!)).toBe("newlab/unknown-chat");
+});
+
 test("Munito keeps a generic kind for a modality without MIME formats", () => {
   const models = munito.parseModels({
     data: [{
-      ...row("deepseek-ai/deepseek-v4.1-flash-1017"),
+      ...row("google/gemma-4-12b"),
       input_modalities: [
         {
           type: "text",
-          supported_inputs: { max_context_length: { value: 1_048_576 } },
-          pricing: [{ type: "prompt", unit: "token", cost_usd: "0.00000027" }],
+          supported_inputs: { max_context_length: { value: 32_768 } },
+          pricing: [{ type: "prompt", unit: "token", cost_usd: "0.0000001" }],
         },
         { type: "image" },
       ],
