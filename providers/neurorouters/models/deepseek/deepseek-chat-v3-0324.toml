@@ -1,13 +1,6 @@
+# Pricing from https://neurorouters.com/models/deepseek/deepseek-chat-v3-0324 (accessed 2026-12-09).
 schema = 2
 base_model = "deepseek/deepseek-chat-v3-0324"
-
-[capabilities]
-tools = { supported = true }
-structured_output = true
-
-[limit]
-context = 163_840
-output = 16_384
 
 [cost.text.input]
 price = 0.25

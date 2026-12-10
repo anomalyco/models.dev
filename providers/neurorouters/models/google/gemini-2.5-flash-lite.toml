@@ -1,14 +1,10 @@
+# Toggle: reasoning.enabled = true|false (OpenAI-compatible passthrough).
+# Pricing from https://neurorouters.com/models/google/gemini-2.5-flash-lite (accessed 2026-12-09).
 schema = 2
 base_model = "google/gemini-2.5-flash-lite"
 
 [capabilities]
-tools = { supported = true }
-reasoning = { supported = true }
-structured_output = true
-
-[limit]
-context = 1_048_576
-output = 65_536
+reasoning = { supported = true, toggle = true }
 
 [cost.text.input]
 price = 0.1

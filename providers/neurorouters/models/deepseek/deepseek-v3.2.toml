@@ -1,14 +1,13 @@
+# Toggle: reasoning.enabled = true|false (OpenAI-compatible passthrough).
+# Context (163,840) and pricing from https://neurorouters.com/models/deepseek/deepseek-v3.2 (accessed 2026-12-09).
 schema = 2
 base_model = "deepseek/deepseek-v3.2"
 
 [capabilities]
-tools = { supported = true }
-reasoning = { supported = true }
-structured_output = true
+reasoning = { supported = true, toggle = true }
 
 [limit]
 context = 163_840
-output = 65_536
 
 [cost.text.input]
 price = 0.28

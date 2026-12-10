@@ -1,14 +1,10 @@
+# Toggle: reasoning.enabled = true|false (OpenAI-compatible passthrough).
+# Pricing from https://neurorouters.com/models/anthropic/claude-sonnet-4.5 (accessed 2026-12-09).
 schema = 2
 base_model = "anthropic/claude-sonnet-4-5"
 
 [capabilities]
-tools = { supported = true }
-reasoning = { supported = true }
-structured_output = true
-
-[limit]
-context = 200_000
-output = 64_000
+reasoning = { supported = true, toggle = true }
 
 [cost.text.input]
 price = 3.0
