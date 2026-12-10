@@ -4,6 +4,8 @@
 # API: https://github.com/HBAI-Ltd/TF-Router/blob/dac0ea0bfc151fa8b517a0e4e800129698967461/packages/server_api/src/routes/v1/image/generateImage.ts
 # The Toonflow media adapter v3.2 uses this exact model ID; the official client maps the G family to OpenAI.
 # https://github.com/HBAI-Ltd/Toonflow-app/blob/ca1953ff46d6c1e3e757e48ff9aa0cbbe5521dd6/packages/modelIcons/src/getModelIcon.ts#L25-L29
+# GPT-Image-2 is inferred from the G-2.0 alias version. Toonflow confirms the OpenAI family,
+# but the cited client mapping does not identify the exact upstream model.
 # Console CNY per output image: 1K 0.10; 2K 0.20; 4K 0.25.
 # USD conversion: CNY 6.7053/USD, 2026-12-10 SAFE midpoint: https://www.safe.gov.cn/AppStructured/hlw/RMBQuery.do
 schema = 2

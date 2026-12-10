@@ -6,7 +6,9 @@
 # Console CNY per second, 720p: without video 0.72; with video 0.90–1.20.
 # Console CNY per second, 1080p: without video 1.776; with video 2.10–2.40.
 # The catalog uses the upper end of each displayed range.
-# Uses the discounted values displayed in the console; the undiscounted figures are omitted.
+# The signed-in console copy lists a separate plain `Seedance 2.5` row with the same current
+# displayed prices as `Seedance 2.5（48折）`, at all three resolutions and with/without video input.
+# The catalog records the current prices shown on the plain row; its reference prices are omitted.
 # USD conversion: CNY 6.7053/USD, 2026-12-10 SAFE midpoint: https://www.safe.gov.cn/AppStructured/hlw/RMBQuery.do
 schema = 2
 v2_only = true
