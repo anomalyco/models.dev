@@ -11,6 +11,7 @@ base_model = "deepseek/deepseek-v4-flash-0731"
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
+service_tier = ["flex", "priority"]
 
 [limit]
 context = 1_048_576
@@ -25,3 +26,11 @@ cache = { read = 0.019 }
 
 [cost.text.output]
 price = 0.25
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "flex" } }
+factor = { text = { input = { price = 0.505051, cache = { read = 0.5 } }, output = 0.52 } }
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = { text = { input = { price = 1.717172, cache = { read = 1.736842 } }, output = 1.76 } }

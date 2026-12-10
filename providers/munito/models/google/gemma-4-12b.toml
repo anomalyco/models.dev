@@ -1,0 +1,37 @@
+# Synced from https://api.munito.ai/inference/v1/models/openrouter: prices (USD/MTok), limits, input formats and reasoning levels.
+# Sources: https://docs.munito.ai/models, https://docs.munito.ai/service-tiers, https://docs.munito.ai/reasoning
+# Toggle: chat_template_kwargs.enable_thinking = true|false
+schema = 2
+base_model = "google/gemma-4-12b-it"
+
+[modalities]
+input = ["text", "audio/wav", "audio/mpeg"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+cache = { implicit = true }
+service_tier = ["flex", "priority"]
+
+[limit]
+context = 32_768
+output = 29_491
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.1
+cache = { read = 0.1 }
+
+[cost.text.output]
+price = 0.3
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "flex" } }
+factor = 0.5
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = { text = { input = { price = 1.8, cache = { read = 1.8 } }, output = 1.766667 } }

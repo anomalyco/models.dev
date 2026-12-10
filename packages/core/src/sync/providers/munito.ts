@@ -1,0 +1,447 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { z } from "zod";
+
+import type { ExistingModel, SyncedFullModel, SyncedModel, SyncProvider, SyncedV2Model } from "../index.js";
+import { factorBaseModel } from "./openrouter.js";
+
+// Munito's public OpenRouter-format feed is authoritative for prices, limits, input formats
+// and reasoning levels. It has one row per model per service tier (no `service_tier` means
+// standard). The regional host's feed uses the same wire IDs with regional prices; the global
+// feed also lists `@eu` aliases, which this provider deliberately does not catalogue.
+// Munito's model pages document the maximum output as 90% of the context on large-context
+// models (e.g. 943,718 on the 1M models), so the feed's max_length is a documented cap.
+// https://docs.munito.ai/models, https://docs.munito.ai/service-tiers,
+// https://docs.munito.ai/reasoning, https://docs.munito.ai/models/perplexity-ai-pplx-decider-v1-3
+const FEEDS = {
+  munito: "https://api.munito.ai/inference/v1/models/openrouter",
+  "munito-eu": "https://api.eu.munito.ai/inference/v1/models/openrouter",
+} as const;
+
+const INFERENCE_BASES = {
+  munito: { v1: "https://api.munito.ai/inference/v1", root: "https://api.munito.ai/inference" },
+  "munito-eu": { v1: "https://api.eu.munito.ai/inference/v1", root: "https://api.eu.munito.ai/inference" },
+} as const;
+
+// Model IDs are the feed's wire IDs; every one is made by another lab and has a lab file.
+// A new ID without an entry here is reported as a missing model instead of being guessed.
+const BASE_MODELS: Record<string, string> = {
+  "deepseek-ai/deepseek-v4-flash": "deepseek/deepseek-v4-flash-0731",
+  "deepseek-ai/deepseek-v4.1-flash-1017": "deepseek/deepseek-v4.1-flash-1017",
+  "google/gemma-4-12b": "google/gemma-4-12b-it",
+  "perplexity-ai/pplx-decider-v1.3": "perplexity/pplx-decider-v1.3",
+  "thinkingmachines/inkling-2-mini": "thinkingmachines/inkling-2-mini",
+  "zai-org/glm-5.3-flash": "zhipuai/glm-5.3-flash",
+};
+
+const DECISION_MODELS = new Set(["perplexity-ai/pplx-decider-v1.3"]);
+// The global provider's original entry marks this checkpoint beta; the feed has no lifecycle field.
+const BETA_MODELS = new Set(["deepseek-ai/deepseek-v4.1-flash-1017"]);
+const REGIONAL_ALIAS = /@(eu|us)$/;
+const EFFORTS = ["none", "minimal", "low", "medium", "high", "xhigh", "max"];
+const TIERS = ["flex", "priority"] as const;
+const MODELS_DIR = path.resolve(import.meta.dir, "../../../../../models");
+
+const Price = z.object({
+  type: z.enum(["prompt", "cached_prompt", "completion"]),
+  unit: z.literal("token"),
+  cost_usd: z.string(),
+});
+
+const SupportedInputs = z.object({
+  max_context_length: z.object({ value: z.number().positive() }).optional(),
+  max_length: z.object({ value: z.number().positive() }).optional(),
+  formats: z.object({ values: z.array(z.string()) }).passthrough().optional(),
+}).passthrough();
+
+const Parameters = z.object({
+  reasoning: z.unknown().optional(),
+  reasoning_effort: z.object({ values: z.array(z.string()) }).passthrough().optional(),
+  max_tokens: z.object({ max: z.number() }).passthrough().optional(),
+  tools: z.unknown().optional(),
+  structured_outputs: z.unknown().optional(),
+}).passthrough();
+
+const Modality = z.object({
+  type: z.enum(["text", "image", "video", "audio"]),
+  supported_inputs: SupportedInputs.optional(),
+  supported_parameters: Parameters.optional(),
+  pricing: z.array(Price).optional(),
+}).passthrough();
+
+const Row = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  service_tier: z.enum(TIERS).optional(),
+  input_modalities: z.array(Modality),
+  output_modalities: z.array(Modality),
+  passthrough_parameters: z.object({
+    chat_template_kwargs: z.object({ properties: z.record(z.unknown()) }).passthrough(),
+  }).passthrough().optional(),
+}).passthrough();
+
+const Feed = z.object({ data: z.array(Row) }).passthrough();
+
+interface Prices {
+  input: number;
+  cached: number | undefined;
+  output: number;
+}
+
+interface MunitoModel {
+  id: string;
+  name: string;
+  standard: z.infer<typeof Row>;
+  tiers: Partial<Record<(typeof TIERS)[number], Prices>>;
+  prices: Prices;
+}
+
+function priceUSD(price: z.infer<typeof Price>) {
+  return Math.round(Number(price.cost_usd) * 1e12) / 1e6;
+}
+
+function pricesOf(row: z.infer<typeof Row>): Prices {
+  // The first prompt/completion price across all modalities is the text price; Munito
+  // prices every modality at the same rate today (https://docs.munito.ai/pricing).
+  const input = row.input_modalities.flatMap((modality) => modality.pricing ?? []).find((price) => price.type === "prompt");
+  const cached = row.input_modalities.flatMap((modality) => modality.pricing ?? []).find((price) => price.type === "cached_prompt");
+  const output = row.output_modalities.flatMap((modality) => modality.pricing ?? []).find((price) => price.type === "completion");
+  if (input === undefined || output === undefined) {
+    throw new Error(`Munito model ${row.id} has no prompt/completion price in the feed`);
+  }
+  // Munito bills a cache hit at the normal input price on models without a separate
+  // cached_prompt row (Gemma 4 and the decision model): https://docs.munito.ai/models.
+  return {
+    input: priceUSD(input),
+    cached: priceUSD(cached ?? input),
+    output: priceUSD(output),
+  };
+}
+
+function groupModels(raw: unknown): MunitoModel[] {
+  // A service tier can be listed before its standard row, so base prices come from the
+  // standard row only. A model with tier rows but no standard row has no base price to
+  // factor against and is skipped; the inventory feed still reports it as missing.
+  // A row without a usable price is skipped with a warning instead of failing the run.
+  const standard = new Map<string, z.infer<typeof Row>>();
+  const tiers = new Map<string, Partial<Record<(typeof TIERS)[number], Prices>>>();
+  for (const row of Feed.parse(raw).data) {
+    try {
+      if (row.service_tier === undefined) standard.set(row.id, row);
+      else {
+        const group = tiers.get(row.id) ?? {};
+        group[row.service_tier] = pricesOf(row);
+        tiers.set(row.id, group);
+      }
+    } catch (error) {
+      console.warn(`Munito row ${row.id} (${row.service_tier ?? "standard"}) skipped: ${error instanceof Error ? error.message : error}`);
+    }
+  }
+  const models: MunitoModel[] = [];
+  for (const [id, row] of standard) {
+    try {
+      models.push({ id, name: row.name, standard: row, tiers: tiers.get(id) ?? {}, prices: pricesOf(row) });
+    } catch (error) {
+      console.warn(`Munito model ${id} skipped: ${error instanceof Error ? error.message : error}`);
+    }
+  }
+  return models;
+}
+
+function costOf(prices: Prices) {
+  return {
+    input: prices.input,
+    ...(prices.cached === undefined ? {} : { cache_read: prices.cached }),
+    output: prices.output,
+  };
+}
+
+function modalitiesOf(row: z.infer<typeof Row>) {
+  const kinds = ["text", ...row.input_modalities
+    .filter((modality) => modality.type !== "text")
+    .map((modality) => modality.type)];
+  return { input: [...new Set(kinds)], output: ["text"] } as SyncedFullModel["modalities"];
+}
+
+// v1 carries only the generic kinds; the feed's exact formats go into the v2 file.
+// A modality without MIME formats keeps its generic kind, so v2 never claims less than v1.
+function exactModalitiesOf(row: z.infer<typeof Row>) {
+  const formatsByKind = new Map<string, string[]>();
+  for (const modality of row.input_modalities) {
+    if (modality.type === "text") continue;
+    const formats = (modality.supported_inputs?.formats?.values ?? [])
+      .filter((format) => /^(image|audio|video)\//.test(format));
+    const list = formatsByKind.get(modality.type) ?? [];
+    list.push(...formats);
+    formatsByKind.set(modality.type, list);
+  }
+  const kinds = [...formatsByKind.entries()].flatMap(([kind, formats]) => (formats.length > 0 ? formats : [kind]));
+  return { input: ["text", ...new Set(kinds)], output: ["text"] };
+}
+
+function labModalities(base: string) {
+  try {
+    const raw = Bun.TOML.parse(readFileSync(path.join(MODELS_DIR, `${base}.toml`), "utf8")) as {
+      modalities?: { input?: string[]; output?: string[] };
+    };
+    return raw.modalities;
+  } catch {
+    return undefined;
+  }
+}
+
+function labLimit(base: string) {
+  try {
+    const raw = Bun.TOML.parse(readFileSync(path.join(MODELS_DIR, `${base}.toml`), "utf8")) as {
+      limit?: { context?: number; output?: number };
+    };
+    return raw.limit;
+  } catch {
+    return undefined;
+  }
+}
+
+// The feed and the lab can list the same formats in a different order; that is
+// not a host override, so a reordered list must not re-emit [modalities].
+function sameSet(a: string[] | undefined, b: string[] | undefined) {
+  if (a === undefined || b === undefined || a.length !== b.length) return false;
+  const sortedA = [...a].sort();
+  const sortedB = [...b].sort();
+  return sortedA.every((value, index) => value === sortedB[index]);
+}
+
+function limitsOf(row: z.infer<typeof Row>) {
+  const context = row.input_modalities.find((modality) => modality.type === "text")?.supported_inputs?.max_context_length?.value;
+  const output = row.output_modalities[0]?.supported_inputs?.max_length?.value
+    ?? row.output_modalities[0]?.supported_parameters?.max_tokens?.max;
+  if (context === undefined || output === undefined) {
+    throw new Error(`Munito model ${row.id} has no context/output limit in the feed`);
+  }
+  return { context, output };
+}
+
+interface Reasoning {
+  supported: boolean;
+  options: SyncedFullModel["reasoning_options"];
+  toggle?: string;
+}
+
+function reasoningOf(model: MunitoModel): Reasoning {
+  const params = model.standard.output_modalities[0]?.supported_parameters;
+  if (params?.reasoning === undefined) return { supported: false, options: undefined };
+  const efforts = params.reasoning_effort?.values.filter((value: string) => EFFORTS.includes(value)) ?? [];
+  if (efforts.length > 0) {
+    return { supported: true, options: [{ type: "effort", values: efforts }] as SyncedFullModel["reasoning_options"] };
+  }
+  // Gemma 4 has no effort levels: the documented off switch is the same model ID with
+  // chat_template_kwargs.enable_thinking true/false (https://docs.munito.ai/reasoning).
+  const properties = model.standard.passthrough_parameters?.chat_template_kwargs.properties ?? {};
+  const toggle = Object.keys(properties).find((key) => key === "enable_thinking" || key === "thinking");
+  return { supported: true, options: toggle === undefined ? undefined : [{ type: "toggle" }], toggle };
+}
+
+function ratio(tier: number | undefined, base: number | undefined) {
+  if (tier === undefined || base === undefined || base <= 0) return undefined;
+  return Math.round((tier / base) * 1e6) / 1e6;
+}
+
+function factorOf(tier: Prices, base: Prices) {
+  const input = ratio(tier.input, base.input);
+  const cached = ratio(tier.cached, base.cached);
+  const output = ratio(tier.output, base.output);
+  const values = [input, cached, output].filter((value): value is number => value !== undefined);
+  if (values.length === 0) return 1;
+  if (values.every((value) => value === values[0])) return values[0]!;
+  return {
+    text: {
+      input: {
+        ...(input === undefined ? {} : { price: input }),
+        ...(cached === undefined ? {} : { cache: { read: cached } }),
+      },
+      ...(output === undefined ? {} : { output }),
+    },
+  };
+}
+
+function tierRules(model: MunitoModel) {
+  const rules: Array<{ when: { service_tier: { equals: string } }; factor: unknown }> = [];
+  for (const tier of TIERS) {
+    const prices = model.tiers[tier];
+    if (prices === undefined) continue;
+    rules.push({ when: { service_tier: { equals: tier } }, factor: factorOf(prices, model.prices) });
+  }
+  return rules;
+}
+
+function tierV2Set(model: MunitoModel): Record<string, unknown> {
+  const rules = tierRules(model);
+  if (rules.length === 0) return {};
+  return {
+    "capabilities.service_tier": (current: unknown) => {
+      const authored = Array.isArray(current) ? current as string[] : [];
+      const order = (tier: string) => {
+        const index = TIERS.indexOf(tier as (typeof TIERS)[number]);
+        return index === -1 ? TIERS.length : index;
+      };
+      return [...new Set([...authored, ...rules.map((rule) => rule.when.service_tier.equals)])]
+        .sort((a, b) => order(a) - order(b));
+    },
+    "cost.multipliers": (current: unknown) => {
+      const list = Array.isArray(current) ? [...current] as Array<Record<string, unknown>> : [];
+      for (const rule of rules) {
+        const index = list.findIndex((entry) => {
+          const equals = (entry.when as { service_tier?: { equals?: unknown } } | undefined)?.service_tier?.equals;
+          return equals === rule.when.service_tier.equals;
+        });
+        if (index === -1) list.push(rule);
+        else list[index] = { ...list[index], factor: rule.factor };
+      }
+      return list;
+    },
+  };
+}
+
+function header(model: MunitoModel, feed: string, reasoning: Reasoning, decision = false) {
+  const lines = decision
+    ? [
+      `# Synced from ${feed}: prices (USD/MTok) and service tiers.`,
+      "# Sources: https://docs.munito.ai/models, https://docs.munito.ai/service-tiers,",
+      "# https://docs.munito.ai/api/createDecision, https://docs.munito.ai/api/createOpenAIDecision",
+    ]
+    : [
+      `# Synced from ${feed}: prices (USD/MTok), limits, input formats and reasoning levels.`,
+      "# Sources: https://docs.munito.ai/models, https://docs.munito.ai/service-tiers, https://docs.munito.ai/reasoning",
+    ];
+  if (reasoning.toggle !== undefined) lines.push(`# Toggle: chat_template_kwargs.${reasoning.toggle} = true|false`);
+  return `${lines.join("\n")}\n`;
+}
+
+function translateChat(model: MunitoModel, context: {
+  existing(id: string): ExistingModel | undefined;
+}, feed: string): { id: string; model: SyncedModel; header: string; v2Set: Record<string, unknown> } {
+  const base = BASE_MODELS[model.id]!;
+  const existing = context.existing(model.id);
+  const params = model.standard.output_modalities[0]?.supported_parameters;
+  const modalities = modalitiesOf(model.standard);
+  const reasoning = reasoningOf(model);
+  const limit = limitsOf(model.standard);
+  const values: Parameters<typeof factorBaseModel>[1] = {
+    name: existing?.name,
+    attachment: modalities.input.some((value) => value !== "text"),
+    reasoning: reasoning.supported,
+    reasoning_options: reasoning.options,
+    tool_call: params?.tools !== undefined,
+    structured_output: params?.structured_outputs !== undefined,
+    interleaved: reasoning.supported ? { field: "reasoning_content" } : undefined,
+    status: existing?.status ?? (BETA_MODELS.has(model.id) ? "beta" : undefined),
+    cost: costOf(model.prices),
+    limit,
+    modalities,
+  };
+  const exact = exactModalitiesOf(model.standard);
+  const lab = labModalities(base);
+  // Only restate modalities when Munito's formats differ from the lab's: adding them
+  // to a base_model file that already matches the lab is not an override.
+  const ownModalities = lab === undefined
+    || !sameSet(lab.input, exact.input)
+    || !sameSet(lab.output, exact.output);
+  const factored = factorBaseModel(base, values, limit, existing?.base_model_omit);
+  return {
+    id: model.id,
+    model: ownModalities ? { ...factored, modalities } : factored,
+    header: header(model, feed, reasoning),
+    v2Set: {
+      ...(ownModalities ? { modalities: exact } : {}),
+      "capabilities.cache": { implicit: true },
+      ...(reasoning.supported ? { "api.chat-completions.compatibility.reasoning_field": "reasoning_content" } : {}),
+      ...tierV2Set(model),
+    },
+  };
+}
+
+function translateDecision(model: MunitoModel, feed: string): { id: string; v2: SyncedV2Model["v2"]; header: string } {
+  const base = INFERENCE_BASES[feed === FEEDS.munito ? "munito" : "munito-eu"];
+  const baseModel = BASE_MODELS[model.id]!;
+  const inherited = labLimit(baseModel);
+  const feedLimit = limitsOf(model.standard);
+  // A decision route has no text output. Keep only limits that differ from the lab
+  // (the feed's 1-token completion cap is not a real output limit here).
+  const limit = {
+    ...(inherited?.context === feedLimit.context ? {} : { context: feedLimit.context }),
+    ...(inherited?.output === 0 ? {} : { output: 0 }),
+  };
+  const rules = tierRules(model);
+  // Images go into System One's top-level `images` list, not TypeSafe's `assets` map.
+  // https://docs.munito.ai/api/createDecision. The OpenAI Decisions format has no
+  // @opencode/ai entry point on an OpenAI-compatible host (https://docs.munito.ai/api/createOpenAIDecision),
+  // like tinfoil's decision routes. The answer shape lives in each question's criteria,
+  // so there is no structured_output flag; cached input is billed at the input price
+  // (https://docs.munito.ai/pricing#perplexity-ai-pplx-decider-v1-3).
+  return {
+    id: model.id,
+    header: header(model, feed, { supported: false, options: undefined }, true),
+    v2: {
+      schema: 2,
+      v2_only: true,
+      base_model: baseModel,
+      capabilities: {
+        cache: { implicit: true },
+        ...(rules.length > 0 ? { service_tier: rules.map((rule) => rule.when.service_tier.equals) } : {}),
+      },
+      ...(Object.keys(limit).length > 0 ? { limit } : {}),
+      api: {
+        systemone: {
+          base_url: base.root,
+          sdk: { aisdk: "@ai-sdk/typesafe-ai", opencodeai: "@opencode/ai/providers/typesafe-ai/decisions" },
+          compatibility: { media_input: "root" },
+        },
+        decisions: {
+          base_url: base.v1,
+          sdk: { aisdk: "@ai-sdk/openai", opencodeai: "none" },
+        },
+      },
+      cost: {
+        text: {
+          input: { price: model.prices.input, cache: { read: model.prices.cached ?? model.prices.input } },
+          output: { price: model.prices.output },
+        },
+        ...(rules.length > 0 ? { multipliers: rules } : {}),
+      },
+    },
+  };
+}
+
+function provider(id: keyof typeof FEEDS, name: string): SyncProvider<MunitoModel> {
+  const feed = FEEDS[id];
+  return {
+    id,
+    name,
+    modelsDir: `providers/${id}/models`,
+    // Retired lab models stay in the catalog: removing them would break the published v1 API.
+    deleteMissing: false,
+    missingNotice(paths) {
+      if (paths.length === 0) return [];
+      return [`Retained ${paths.length} local model(s) absent from the feed (v1 compatibility): ${paths.join(", ")}`];
+    },
+    missingModelID(model) {
+      return REGIONAL_ALIAS.test(model.id) || BASE_MODELS[model.id] !== undefined ? undefined : model.id;
+    },
+    async fetchModels() {
+      const response = await fetch(feed);
+      if (!response.ok) throw new Error(`Munito models request failed: ${response.status} ${response.statusText}`);
+      return response.json();
+    },
+    parseModels(raw) {
+      return groupModels(raw).filter((model) => !REGIONAL_ALIAS.test(model.id));
+    },
+    translateModel(model, context) {
+      if (BASE_MODELS[model.id] === undefined) return undefined;
+      return DECISION_MODELS.has(model.id)
+        ? translateDecision(model, feed)
+        : translateChat(model, context, feed);
+    },
+  };
+}
+
+export const munito = provider("munito", "Munito AI");
+export const munitoEu = provider("munito-eu", "Munito AI (EU)");

@@ -1,0 +1,178 @@
+import { expect, test } from "bun:test";
+
+import { munito } from "../src/sync/providers/munito.js";
+
+function row(id: string, serviceTier?: "flex" | "priority") {
+  return {
+    id,
+    name: id,
+    ...(serviceTier === undefined ? {} : { service_tier: serviceTier }),
+    input_modalities: [{
+      type: "text",
+      supported_inputs: { max_context_length: { value: 32_768 } },
+      pricing: [
+        { type: "prompt", unit: "token", cost_usd: "0.0000001" },
+        { type: "cached_prompt", unit: "token", cost_usd: "0.00000005" },
+      ],
+    }, {
+      type: "audio",
+      supported_inputs: { formats: { values: ["audio/wav"] } },
+    }],
+    output_modalities: [{
+      type: "text",
+      supported_inputs: { max_length: { value: 29_491 } },
+      supported_parameters: {
+        reasoning: { type: "boolean" },
+        tools: { type: "boolean" },
+        structured_outputs: { type: "boolean" },
+        max_tokens: { max: 29_491 },
+      },
+      pricing: [{ type: "completion", unit: "token", cost_usd: "0.0000003" }],
+    }],
+    passthrough_parameters: { chat_template_kwargs: { properties: { enable_thinking: { type: "boolean" } } } },
+  };
+}
+
+function decision(id: string) {
+  return {
+    ...row(id),
+    input_modalities: [{
+      type: "text",
+      supported_inputs: { max_context_length: { value: 262_144 } },
+      pricing: [{ type: "prompt", unit: "token", cost_usd: "0.000000018" }],
+    }],
+    output_modalities: [{
+      type: "text",
+      supported_inputs: { max_length: { value: 1 } },
+      supported_parameters: { structured_outputs: { type: "boolean" }, max_tokens: { max: 1 } },
+      pricing: [{ type: "completion", unit: "token", cost_usd: "0" }],
+    }],
+  };
+}
+
+test("Munito groups service tiers and skips regional aliases", () => {
+  const models = munito.parseModels({
+    data: [row("google/gemma-4-12b"), row("google/gemma-4-12b", "flex"), decision("perplexity-ai/pplx-decider-v1.3"), row("google/gemma-4-12b@eu")],
+  });
+  expect(models.map((model) => model.id)).toEqual(["google/gemma-4-12b", "perplexity-ai/pplx-decider-v1.3"]);
+  expect(models[0]!.prices).toEqual({ input: 0.1, cached: 0.05, output: 0.3 });
+  expect(models[0]!.tiers.flex).toBeDefined();
+});
+
+test("Munito Gemma 4 uses the documented thinking toggle and exact audio formats", () => {
+  const model = munito.parseModels({ data: [row("google/gemma-4-12b")] })[0]!;
+  const translated = munito.translateModel(model, { existing: () => undefined, authored: () => undefined })!;
+  if ("v2" in translated) throw new Error("expected a v1-shaped model");
+  expect(translated.model).toMatchObject({ reasoning_options: [{ type: "toggle" }] });
+  expect(translated.v2Set).toMatchObject({
+    modalities: { input: ["text", "audio/wav"], output: ["text"] },
+    "capabilities.cache": { implicit: true },
+    "api.chat-completions.compatibility.reasoning_field": "reasoning_content",
+  });
+});
+
+test("Munito publishes the decision model as v2-only on both decision protocols", () => {
+  const model = munito.parseModels({ data: [decision("perplexity-ai/pplx-decider-v1.3")] })[0]!;
+  const translated = munito.translateModel(model, { existing: () => undefined, authored: () => undefined })!;
+  if (!("v2" in translated)) throw new Error("expected a v2-only model");
+  expect(translated.v2).toMatchObject({
+    v2_only: true,
+    base_model: "perplexity/pplx-decider-v1.3",
+    api: {
+      systemone: { base_url: "https://api.munito.ai/inference", compatibility: { media_input: "root" } },
+      decisions: {
+        base_url: "https://api.munito.ai/inference/v1",
+        sdk: { aisdk: "@ai-sdk/openai", opencodeai: "none" },
+      },
+    },
+    cost: { text: { input: { price: 0.018, cache: { read: 0.018 } }, output: { price: 0 } } },
+  });
+  // The lab already has context 262,144 and no output, so there is no delta to publish.
+  expect(translated.v2.limit).toBeUndefined();
+  // The answer shape lives in each question's criteria, and the fixture has no tier rows,
+  // so there is no structured_output flag, service tiers or multipliers to publish.
+  expect(translated.v2.capabilities).toEqual({ cache: { implicit: true } });
+  expect(translated.v2.cost).toEqual({
+    text: { input: { price: 0.018, cache: { read: 0.018 } }, output: { price: 0 } },
+  });
+});
+
+test("Munito decision model derives service tiers and multipliers from the feed", () => {
+  const standard = decision("perplexity-ai/pplx-decider-v1.3");
+  const flex = {
+    ...standard,
+    service_tier: "flex",
+    input_modalities: [{
+      ...standard.input_modalities[0],
+      pricing: [{ type: "prompt", unit: "token", cost_usd: "0.000000009" }],
+    }],
+  };
+  const model = munito.parseModels({ data: [standard, flex] })[0]!;
+  const translated = munito.translateModel(model, { existing: () => undefined, authored: () => undefined })!;
+  if (!("v2" in translated)) throw new Error("expected a v2-only model");
+  expect(translated.v2.capabilities).toEqual({ cache: { implicit: true }, service_tier: ["flex"] });
+  expect(translated.v2.cost).toEqual({
+    text: { input: { price: 0.018, cache: { read: 0.018 } }, output: { price: 0 } },
+    multipliers: [{ when: { service_tier: { equals: "flex" } }, factor: 0.5 }],
+  });
+});
+
+test("Munito does not restate modalities that only differ in order from the lab", () => {
+  const models = munito.parseModels({
+    data: [{
+      ...row("deepseek-ai/deepseek-v4.1-flash-1017"),
+      input_modalities: [
+        {
+          type: "text",
+          supported_inputs: { max_context_length: { value: 1_048_576 } },
+          pricing: [{ type: "prompt", unit: "token", cost_usd: "0.00000027" }],
+        },
+        {
+          type: "image",
+          supported_inputs: { formats: { values: ["image/png", "image/jpeg", "image/webp", "image/gif"] } },
+        },
+      ],
+    }],
+  });
+  const translated = munito.translateModel(models[0]!, { existing: () => undefined, authored: () => undefined })!;
+  if ("v2" in translated) throw new Error("expected a v1-shaped model");
+  expect(translated.model.modalities).toBeUndefined();
+  expect(translated.v2Set.modalities).toBeUndefined();
+});
+
+test("Munito keeps a generic kind for a modality without MIME formats", () => {
+  const models = munito.parseModels({
+    data: [{
+      ...row("deepseek-ai/deepseek-v4.1-flash-1017"),
+      input_modalities: [
+        {
+          type: "text",
+          supported_inputs: { max_context_length: { value: 1_048_576 } },
+          pricing: [{ type: "prompt", unit: "token", cost_usd: "0.00000027" }],
+        },
+        { type: "image" },
+      ],
+    }],
+  });
+  const translated = munito.translateModel(models[0]!, { existing: () => undefined, authored: () => undefined })!;
+  if ("v2" in translated) throw new Error("expected a v1-shaped model");
+  expect(translated.v2Set.modalities).toEqual({ input: ["text", "image"], output: ["text"] });
+});
+
+test("Munito records a tier listed before the standard row and reports unknown IDs", () => {
+  const models = munito.parseModels({
+    data: [row("newlab/future-chat", "flex"), row("newlab/future-chat"), row("google/gemma-4-12b", "flex"), row("google/gemma-4-12b")],
+  });
+  expect(models.map((model) => model.id)).toEqual(["newlab/future-chat", "google/gemma-4-12b"]);
+  // Base prices come from the standard row even when its tier row came first.
+  expect(models[1]!.prices).toEqual({ input: 0.1, cached: 0.05, output: 0.3 });
+  expect(models[1]!.tiers.flex).toEqual({ input: 0.1, cached: 0.05, output: 0.3 });
+  expect(munito.missingModelID?.(models[0]!)).toBe("newlab/future-chat");
+});
+
+test("Munito skips a feed row without prices instead of failing", () => {
+  const models = munito.parseModels({
+    data: [{ id: "broken/model", name: "broken", input_modalities: [], output_modalities: [] }, row("google/gemma-4-12b")],
+  });
+  expect(models.map((model) => model.id)).toEqual(["google/gemma-4-12b"]);
+});
