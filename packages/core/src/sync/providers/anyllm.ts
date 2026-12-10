@@ -1,8 +1,9 @@
 import { z } from "zod";
 import { isDeepStrictEqual } from "node:util";
 
-import { CostV2, type CacheCostV2, type CostWhenV2, type InputCostV2, type OutputCostV2 } from "../../schema-v2.js";
+import { CostV2, CostWhenV2, type CacheCostV2, type InputCostV2, type OutputCostV2 } from "../../schema-v2.js";
 import type { SyncProvider } from "../index.js";
+import { overrideWhen } from "./openrouter.js";
 
 const host = "https://any-llm.online/api/v1";
 // Published wallet tariff, verified 2026-12-10.
@@ -84,18 +85,13 @@ function tokenCosts(id: string, rate: z.infer<typeof rates>, factor: number) {
 }
 
 function condition(rate: z.infer<typeof band>): CostWhenV2 {
-  if (rate.min_prompt_tokens !== undefined && rate.utc_start === undefined && rate.utc_end === undefined) {
-    return { context: { gt: rate.min_prompt_tokens } };
+  const { min_prompt_tokens, utc_start, utc_end, utc_days } = rate;
+  if ([min_prompt_tokens, utc_start, utc_end, utc_days].every((field) => field === undefined)) {
+    throw new Error("Missing OpenRouter tariff condition");
   }
-  if (rate.utc_start === undefined || rate.utc_end === undefined || rate.min_prompt_tokens !== undefined) {
-    throw new Error("Unrecognized Any LLM tariff condition");
-  }
-  const clock = (n: number) => `${String(Math.floor(n / 100)).padStart(2, "0")}:${String(n % 100).padStart(2, "0")}`;
-  const start = { utc_hours: { gte: clock(rate.utc_start) } };
-  const end = { utc_hours: { lt: clock(rate.utc_end) } };
-  if (rate.utc_start === 0) return end;
-  if (rate.utc_end === 0) return start;
-  return rate.utc_start < rate.utc_end ? { all: [start, end] } : { any: [start, end] };
+  const when = overrideWhen({ min_prompt_tokens, utc_start, utc_end, utc_days });
+  if (typeof when === "string") throw new Error(when);
+  return CostWhenV2.parse(when);
 }
 
 async function fetchJSON(url: string) {
@@ -141,15 +137,20 @@ export const anyllm = {
     }, 1 / rubPerUsd);
     input.price = walletPrice(h.input_rub_per_million, h.input_usd_per_million);
     output.price = walletPrice(h.output_rub_per_million, h.output_usd_per_million);
-    const remote = upstreamRates.parse(model.upstream);
+    const previous = CostV2.parse(entry.cost);
+    const remote = upstreamRates.optional().parse(model.upstream);
+    if (!remote) {
+      if (previous.text?.input?.overrides) input.overrides = previous.text.input.overrides;
+      if (previous.text?.output?.overrides) output.overrides = previous.text.output.overrides;
+    }
     const limit = h.free ? h.context_window : Math.min(model.paidLimit, h.context_window);
-    for (const tier of remote.overrides ?? []) {
+    for (const tier of remote?.overrides ?? []) {
       if (tier.min_prompt_tokens !== undefined && tier.min_prompt_tokens >= limit) continue;
-      if (rounded((remote.prompt ?? -1) * 1e6) !== rounded(h.input_usd_per_million) ||
-          rounded((remote.completion ?? -1) * 1e6) !== rounded(h.output_usd_per_million)) {
+      if (rounded((remote?.prompt ?? -1) * 1e6) !== rounded(h.input_usd_per_million) ||
+          rounded((remote?.completion ?? -1) * 1e6) !== rounded(h.output_usd_per_million)) {
         throw new Error("Upstream and host prices differ on a tiered model; review its tariff");
       }
-      if (Object.keys(tier).some((k) => k.startsWith("utc_") && k !== "utc_start" && k !== "utc_end")) {
+      if (Object.keys(tier).some((k) => k.startsWith("utc_") && k !== "utc_start" && k !== "utc_end" && k !== "utc_days")) {
         throw new Error("Unknown time condition in upstream tariff");
       }
       const when = condition(tier);
@@ -161,7 +162,6 @@ export const anyllm = {
         (output.overrides ??= []).push({ when, ...next.output });
       }
     }
-    const previous = CostV2.parse(entry.cost);
     return { id: model.id, v2: { ...entry, cost: { ...previous, text: { ...previous.text, input, output } } } };
   },
 } satisfies SyncProvider<Row>;

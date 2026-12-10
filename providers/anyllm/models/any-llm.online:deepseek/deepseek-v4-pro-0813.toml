@@ -1,3 +1,4 @@
+# Prices use this exact host ID: input_rub_per_million, output_rub_per_million and extra_token_rates_rub_per_million.input_cache_read, each divided by 85.
 # Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
 # Effort: reasoning.effort on Chat Completions.
 # Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-10).
@@ -24,8 +25,8 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.485178675
-cache = { read = 0.490575 }
+price = 0.203915675
+cache = { read = 0.19623 }
 
 [cost.text.output]
 price = 7.1951

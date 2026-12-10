@@ -27,17 +27,17 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.2452875
-cache = { read = 0.02452875 }
-
-[[cost.text.input.overrides]]
-when = { any = [{ utc_hours = { gte = "15:00" } }, { utc_hours = { lt = "01:00" } }] }
 price = 0.12264375
 cache = { read = 0.012264375 }
 
+[[cost.text.input.overrides]]
+when = { all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "15:00" } }] }
+price = 0.2452875
+cache = { read = 0.02452875 }
+
 [cost.text.output]
-price = 0.98115
+price = 0.490575
 
 [[cost.text.output.overrides]]
-when = { any = [{ utc_hours = { gte = "15:00" } }, { utc_hours = { lt = "01:00" } }] }
-price = 0.490575
+when = { all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "15:00" } }] }
+price = 0.98115

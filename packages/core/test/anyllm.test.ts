@@ -64,3 +64,32 @@ test("rejects incomplete catalogs, reports new IDs and keeps missing files", () 
   expect(anyllm.skippedNotice(["new-id"])).toEqual(["Any LLM IDs outside the curated catalog: 1"]);
   expect(anyllm.deleteMissing).toBe(false);
 });
+
+test("a missing upstream row keeps known bands while retail base rates refresh", () => {
+  const when = { context: { gt: 100_000 } };
+  const inputBand = { when, price: 6 };
+  const outputBand = { when, price: 25 };
+  const saved = { ...entry, cost: { text: {
+    input: { price: 1, overrides: [inputBand] }, output: { price: 2, overrides: [outputBand] },
+  } } };
+  const ctx = { ...context, v2: () => saved };
+  const result = anyllm.translateModel({ ...model, upstream: undefined }, ctx)?.v2.cost.text;
+  expect(result?.input.price).toBe(3.2705);
+  expect(result?.output.price).toBe(16.3525);
+  expect(result?.input.overrides).toEqual([inputBand]);
+  expect(result?.output.overrides).toEqual([outputBand]);
+  const published = anyllm.translateModel({ ...model, upstream: { ...upstream, overrides: [] } }, ctx)?.v2.cost.text;
+  expect(published?.input.overrides).toBeUndefined();
+  expect(published?.output.overrides).toBeUndefined();
+});
+
+test("combines a token threshold and UTC schedule using the OpenRouter rules", () => {
+  const rate = { ...tier, utc_days: ["monday"], utc_start: 0, utc_end: 0 };
+  const text = anyllm.translateModel({ ...model, paidLimit: 300_000, upstream: {
+    ...upstream, overrides: [rate],
+  } }, context)?.v2.cost.text;
+  expect(text?.output.overrides?.[0]?.when).toEqual({ context: { gt: 272_000 }, utc_days: { in: ["mon"] } });
+  expect(() => anyllm.translateModel({ ...model, paidLimit: 300_000, upstream: {
+    ...upstream, overrides: [{ ...rate, utc_start: 2575 }],
+  } }, context)).toThrow();
+});
