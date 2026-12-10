@@ -1,13 +1,20 @@
 schema = 2
-base_model = "meituan/longcat-2.5-preview"
-name = "LongCat 2.5 Preview"
+base_model = "meituan/longcat-2.5"
+name = "LongCat 2.5"
+
+[modalities]
+input = ["text"]
+output = ["text"]
 
 [capabilities]
+tools = { supported = false }
 reasoning = { supported = true }
 structured_output = false
 
 [limit]
-input = 1_000_000
+context = 1_048_576
+input = 1_048_576
+output = 131_072
 
 [cost.text.input]
 price = 0.7875
