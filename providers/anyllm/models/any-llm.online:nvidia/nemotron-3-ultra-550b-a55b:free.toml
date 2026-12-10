@@ -1,6 +1,8 @@
 # Host catalog: https://any-llm.online/api/v1/api/config
 # Effort: reasoning.effort = none|medium|high. Budget: reasoning.max_tokens.
 # Controls: https://openrouter.ai/nvidia/nemotron-3-ultra-550b-a55b:free
+# Chat streams carry reasoning_details as an array. OpenCode 1.x replays a string
+# when interleaved.field is set, which this endpoint rejects on the next tool turn.
 schema = 2
 base_model = "nvidia/nemotron-3-ultra-550b-a55b"
 name = "Nemotron 3 Ultra 550B A55B (free)"
@@ -15,7 +17,6 @@ top_k = false
 output = 65_536
 
 [api.chat-completions]
-compatibility = { reasoning_field = "reasoning_details" }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
