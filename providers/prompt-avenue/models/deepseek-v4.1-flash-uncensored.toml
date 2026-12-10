@@ -1,21 +1,15 @@
 # Pricing and limits: https://promptavenue.com/pricing and https://promptavenue.com/models/deepseek/deepseek-v4.1-flash-uncensored (checked 2026-12-10).
-# Plain text Chat Completions interface; prompt cache read pricing is published without explicit cache-control syntax (implicit caching).
-# Lab weights and benchmarks are omitted because this host serves an abliterated uncensored variant.
+# Cache: prompt cache read pricing is published without explicit cache-control syntax (implicit caching).
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|high|max
+# Relay baseline follows providers/deepseek/models/deepseek-flash.toml; no custom reasoning_field is documented by PromptAvenue, and top_k = false follows DeepSeek's Chat Completions API.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
-base_model_omit = ["weights", "benchmarks"]
 name = "DeepSeek V4.1 Flash Uncensored"
 description = "Use the abliterated DeepSeek V4.1 Flash Uncensored model through the PromptAvenue API."
 
-[modalities]
-input = ["text"]
-output = ["text"]
-
 [capabilities]
-tools = { supported = false }
-reasoning = { supported = false }
-temperature = false
-top_p = false
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 top_k = false
 cache = { implicit = true }
 

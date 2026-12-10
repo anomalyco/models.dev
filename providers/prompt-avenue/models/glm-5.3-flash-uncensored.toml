@@ -1,21 +1,14 @@
 # Pricing and limits: https://promptavenue.com/pricing and https://promptavenue.com/models/zai/glm-5.3-flash-uncensored (checked 2026-12-10).
-# Plain text Chat Completions interface; prompt cache read pricing is published without explicit cache-control syntax (implicit caching).
-# Lab weights and benchmarks are omitted because this host serves a modified uncensored build.
+# Cache: prompt cache read pricing is published without explicit cache-control syntax (implicit caching).
+# Effort: reasoning_effort = low|high|max (Z.ai always-on thinking baseline, no toggle).
+# Relay baseline follows providers/zhipuai/models/glm-5.3-flash.toml; no custom reasoning_field is documented by PromptAvenue, and top_k = false follows Z.ai's Chat API.
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
-base_model_omit = ["weights", "benchmarks"]
 name = "GLM-5.3-Flash Uncensored"
 description = "Use GLM-5.3-Flash Uncensored through the PromptAvenue API."
 
-[modalities]
-input = ["text"]
-output = ["text"]
-
 [capabilities]
-tools = { supported = false }
-reasoning = { supported = false }
-temperature = false
-top_p = false
+reasoning = { supported = true, effort = ["low", "high", "max"] }
 top_k = false
 cache = { implicit = true }
 
