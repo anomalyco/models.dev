@@ -451,6 +451,7 @@ export const ModelFamilyValues = [
 
   // Ling & Ring (InclusionAI)
   "ling-flash",
+  "ling-air",
   "inkling",
   "inkling-small",
   "inkling-mini",
