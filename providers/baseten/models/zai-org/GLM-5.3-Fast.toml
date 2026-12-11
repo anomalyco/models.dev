@@ -10,6 +10,8 @@
 # Image formats (live, 2026-10-21, notes/deepinfra-baseten-v2-2026-10-21/imgprobe.ts): PNG, JPEG, GIF, WebP and BMP are read; TIFF is not seen and HEIC rejected (400). Vision support: https://docs.baseten.co/inference/model-apis/vision
 # Mid-conversation on Responses (live probe, POST /v1/responses, 2026-12-08): a system or developer input message after turn 1
 #   is kept in place (cached prefix survives, French instruction followed) [cached/input tokens, control 0/15709 -> system 15680/15719, developer 15680/15719]
+# Tool search: deferred tool loading is tested on Chat Completions only for this model (defer_loading + tool_reference);
+#   the other APIs are "Not supported" (https://docs.baseten.co/inference/model-apis/deferred-tool-loading, accessed 2026-12-10).
 schema = 2
 base_model = "zhipuai/glm-5.3"
 name = "GLM 5.3 Fast"
@@ -32,6 +34,7 @@ output = 262_144
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { tools = { search = true } }
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }

@@ -357,7 +357,11 @@ export function expandFireworksModels(models: FireworksModel[]): FireworksCatalo
     const defaultRow = rows.find((model) =>
       model.usage_identifier === undefined && model.service_tier === undefined
     );
-    const flagModes = rows.filter((model) => model.service_tier !== undefined);
+    // A row with its own usage identifier is selected by that ID, even when
+    // Fireworks also reports a service tier for it (Spot on some models).
+    const flagModes = rows.filter((model) =>
+      model.service_tier !== undefined && model.usage_identifier === undefined
+    );
 
     // A default row owns the base model ID and exposes flag-based paths such as
     // Priority as experimental modes. A priority-only model still needs to be
@@ -425,7 +429,7 @@ function provider(
   model: FireworksCatalogModel,
   existing: ExistingModel["provider"],
 ): ExistingModel["provider"] {
-  if (model.service_tier !== undefined) {
+  if (model.service_tier !== undefined && model.catalogId !== model.usage_identifier) {
     return {
       ...existing,
       body: {

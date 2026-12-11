@@ -1,0 +1,17 @@
+# Endpoint: https://gateway.respan.ai/v1 (OpenAI-compatible; GET /v1/models lists
+# the model IDs, API key required).
+# Pricing: USD per million tokens. Input and output prices are synced from the public list
+# https://api.respan.ai/api/v1/models (bun models:sync respan), the price Respan bills for the
+# route serving the model; cache prices, tiers and multipliers are the lab's, cited per file.
+# Reasoning HTTP format (live on the gateway 2026-11-23): POST /chat/completions
+# accepts top-level `reasoning_effort` (the values listed per model) and, where a
+# model file says so, Anthropic's `thinking` object.
+# Sources:
+# https://respan.ai/docs/gateway/overview
+# https://respan.ai/docs/documentation/features/gateway/respan-params
+name = "Respan"
+env = ["RESPAN_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://gateway.respan.ai/v1"
+doc = "https://respan.ai/docs/gateway/overview"
