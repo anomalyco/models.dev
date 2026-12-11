@@ -6,6 +6,7 @@ base_model = "alibaba/qwen4-35b-a3b"
 
 [modalities]
 input = ["text"]
+output = ["text"]
 
 [capabilities]
 structured_output = false
