@@ -15,16 +15,19 @@
 # system_updates: a developer message mid-conversation was followed on Responses (cache kept) and Chat Completions, live 2026-12-11.
 # Live 2026-12-11: reasoning.mode "pro" and service_tier "ultrafast" / "flex" return 400; audio input is rejected on Chat Completions.
 # video_read tool (Responses API): https://developers.openai.com/api/docs/guides/tools-video-understanding. Not modeled.
-# Pricing (Standard, per 1M): $8 input, $0.40 cached, $10 30m / $20 12h cache writes, $40 output; above 272K input tokens the whole
-#   request is $16 / $0.80 / $20 / $40 / $60. Fast mode (service_tier "priority") is 2x; Batch is 0.5x; Flex is not offered.
+# Text pricing (Standard, per 1M): $8 input, $0.40 cached, $10 30m / $20 12h cache writes, $40 output; above 272K input tokens the whole
+#   request is $16 / $0.80 / $20 / $40 / $60. Fast mode (service_tier "priority") is 2x; Batch is 0.5x; Flex is not offered. These are the
+#   text token tables; the multipliers below scale text only (see Audio input).
 # Audio input (Responses API only; Chat Completions returns 400, live 2026-12-11): the pricing page's Audio understanding table
 #   lists only $8 input and $0.40 cached per 1M tokens, "at the Standard rate for short context"; 1,200 billed tokens per minute.
 #   https://developers.openai.com/api/docs/pricing#audio-understanding, https://developers.openai.com/api/docs/guides/audio-understanding
-#   No long-context, cache-write, Fast, Batch or regional audio rates are published, so audio has no overrides or cache writes
-#   and the multipliers stay text-only.
+#   Only those two figures are published: the Fast, Batch, long-context and regional tables list text token rates, and the audio
+#   guide's caching section reports cache_write_tokens without giving an audio cache-write price (accessed 2026-12-11). This file
+#   publishes just the documented audio figures (maintainer decision, 2026-12-11) rather than deriving unpublished audio rates from
+#   the text multipliers: no audio cache writes, no >272K audio band, and the Fast / Batch / regional factors name text only.
 # Web search: $10 per 1,000 web_search tool calls (all models): https://developers.openai.com/api/docs/pricing#built-in-tools
-# Regional processing (data residency) endpoints: +10% on token prices (10% total when FedRAMP also applies). Token-only factors,
-#   so cost.web_search is unscaled.
+# Regional processing (data residency) endpoints: +10% on token prices (10% total when FedRAMP also applies). Applied to text only
+#   (see Audio input); cost.web_search is unscaled.
 # Cache writes: 30m (default) is 1.25x input; 12h (Responses API) is 2.5x. https://developers.openai.com/api/docs/guides/prompt-caching
 schema = 2
 base_model = "openai/gpt-6.3-astra"
