@@ -1,5 +1,6 @@
 # Pricing: https://x-apikey.com/api/pricing (synced 2026-12-11)
-# VND->USD exchange rate: 26000 VND/USD from https://x-apikey.com/api/status (2026-12-11)
+# Prices are quoted in USD by the gateway (/api/status: display_currency = USD, usd_exchange_rate = 1), so the published numbers are used verbatim with no conversion.
+# Endpoint: the host advertises `/v1/systemone` in `/api/pricing` (`supported_endpoint.systemone`, method POST) and this model lists `supported_endpoints = ["/v1/systemone"]`.
 schema = 2
 base_model = "typesafe/jev-1.13.0"
 
