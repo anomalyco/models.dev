@@ -1,0 +1,27 @@
+# Effort: reasoning_effort = low|medium|high
+# Gemini 4 Argon — relayed by Heabsy (OpenAI-compatible gateway, partner-hosted upstream).
+# Model ID: requests use model = "gemini-4-argon" (https://heabsy.com/models lists it as Gemini 4 Argon).
+# API reference: https://api.heabsy.com/docs
+# Feed (accessed 2026-12-09, https://api.heabsy.com/site/v1/models, entry "gemini-4-argon"): context 1,048,576, max output 65,536; $2.4 input, $0.12 cached input, $12 output per 1M tokens.
+# The feed lists text and the three image formats image/png, image/jpeg, image/webp; the base model file lists more formats, so modalities.input is overridden.
+# Reasoning controls: probed live on api.heabsy.com on 2026-12-09: none is rejected (HTTP 400).
+# Reasoning text comes back in message.reasoning. reasoning_field = "reasoning" is valid in v2, but v1's
+# interleaved.field only takes reasoning_content|reasoning_details, so no reasoning_field is set.
+# Cache: automatic prefix cache, billed at the cached-input price.
+schema = 2
+base_model = "google/gemini-4-argon"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 2.4
+cache = { read = 0.12 }
+
+[cost.text.output]
+price = 12
