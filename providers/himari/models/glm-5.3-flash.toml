@@ -1,0 +1,22 @@
+# Listed with tools, image input and reasoning at https://himari.cc/en/models (accessed 2026-12-05).
+# Input limited to text and images: https://himari.cc/en/models lists only "Reads images" (accessed 2026-12-05).
+# Effort: reasoning_effort = low|high|max (default max), passed through unchanged.
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.195
+cache = { read = 0.039 }
+
+[cost.text.output]
+price = 0.65
