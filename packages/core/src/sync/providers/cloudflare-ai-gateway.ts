@@ -396,12 +396,17 @@ export function buildCloudflareAiGatewayModel(
   if (curated.interleaved !== undefined) model.interleaved = curated.interleaved;
 
   if (baseReasoning(baseModel)) {
-    const derived = deriveReasoningOptions(schemaInput);
-    const reasoningOptions = curated.reasoning_options ?? (derived.length > 0 ? derived : undefined);
+    const effort = schemaEffort(schemaInput);
+    const derived = effort.values !== undefined
+      ? [{ type: "effort" as const, values: effort.values }]
+      : effort.generic ? firstPartyEffort(baseModel) : undefined;
+    const reasoningOptions = curated.reasoning_options ?? derived;
     if (reasoningOptions === undefined) {
       throw new MissingReasoningOptionsError(
         id,
-        `base ${baseModel} reasons but the catalog schema and curation provide no reasoning_options`,
+        effort.generic
+          ? `base ${baseModel} reasons, the catalog schema only has Cloudflare's generic model-dependent effort list, and neither the first-party provider file nor curation provides reasoning_options`
+          : `base ${baseModel} reasons but the catalog schema and curation provide no reasoning_options`,
       );
     }
     model.reasoning_options = reasoningOptions;
@@ -962,22 +967,43 @@ function resolveMediaBaseModel(id: string) {
   return matches.length === 1 ? `${lab}/${matches[0]!.slice(0, -5)}` : undefined;
 }
 
+const EffortValues = z.array(z.enum([
+  "none",
+  "minimal",
+  "low",
+  "medium",
+  "high",
+  "xhigh",
+  "max",
+  "default",
+]));
+type EffortValues = z.infer<typeof EffortValues>;
+
+// Cloudflare's Responses and Messages request schemas carry this enum for every model, described as
+// "Reasoning effort; availability and accepted values are model-dependent." It says nothing about what
+// a given model accepts (e.g. Muse Ember and Claude Fable 5.2 reject none), so it isn't read as the
+// model's effort list.
+const GENERIC_EFFORT = ["none", "low", "medium", "high", "xhigh", "max"];
+
+function isGenericEffort(schema: Record<string, unknown>, values: EffortValues) {
+  return JSON.stringify(values) === JSON.stringify(GENERIC_EFFORT)
+    && typeof schema.description === "string"
+    && schema.description.includes("model-dependent");
+}
+
 export function deriveReasoningOptions(
   schemaInput: unknown,
 ): NonNullable<SyncedBaseModel["reasoning_options"]> {
-  let effortValues: Array<"none" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max" | "default">
-    | undefined;
+  const { values } = schemaEffort(schemaInput);
+  // A thinking field describes an accepted input shape, not proof that this route
+  // supports disabling thinking. Toggle support is curated per model instead.
+  return values === undefined ? [] : [{ type: "effort", values }];
+}
 
-  const EffortValues = z.array(z.enum([
-    "none",
-    "minimal",
-    "low",
-    "medium",
-    "high",
-    "xhigh",
-    "max",
-    "default",
-  ]));
+// The schema's effort enum, unless it is only Cloudflare's generic list (generic = true).
+function schemaEffort(schemaInput: unknown): { values?: EffortValues; generic: boolean } {
+  let effortValues: EffortValues | undefined;
+  let generic = false;
 
   const visit = (node: unknown) => {
     if (Array.isArray(node)) {
@@ -998,7 +1024,9 @@ export function deriveReasoningOptions(
           const candidates = [propertySchema, ...arrayValue(propertySchema.anyOf), ...arrayValue(propertySchema.oneOf)];
           for (const candidate of candidates) {
             const parsed = EffortValues.safeParse(candidate.enum);
-            if (parsed.success) effortValues = parsed.data;
+            if (!parsed.success) continue;
+            if (isGenericEffort(candidate, parsed.data)) generic = true;
+            else effortValues = parsed.data;
           }
         }
         visit(rawSchema);
@@ -1006,10 +1034,23 @@ export function deriveReasoningOptions(
     }
   };
   visit(schemaInput);
+  return { values: effortValues, generic };
+}
 
-  // A thinking field describes an accepted input shape, not proof that this route
-  // supports disabling thinking. Toggle support is curated per model instead.
-  return effortValues === undefined ? [] : [{ type: "effort", values: effortValues }];
+// The effort list the base model's first-party provider file publishes (providers/<lab>/models/<model>.toml).
+// Effort-only controls only: when the lab also has a toggle or a budget, an effort list alone would drop
+// that control, so it's left to curation (which documents the wire path) instead.
+function firstPartyEffort(base: string): NonNullable<SyncedBaseModel["reasoning_options"]> | undefined {
+  const [lab, ...rest] = base.split("/");
+  const file = path.join(path.dirname(PROVIDER_DIR), lab!, "models", `${rest.join("/")}.toml`);
+  if (!existsSync(file)) return undefined;
+  const doc = Bun.TOML.parse(readFileSync(file, "utf8")) as {
+    capabilities?: { reasoning?: { effort?: unknown; toggle?: unknown; budget?: unknown } };
+  };
+  const reasoning = doc.capabilities?.reasoning;
+  if (reasoning?.toggle !== undefined || reasoning?.budget !== undefined) return undefined;
+  const parsed = EffortValues.min(1).safeParse(reasoning?.effort);
+  return parsed.success ? [{ type: "effort", values: parsed.data }] : undefined;
 }
 
 function arrayValue(value: unknown): Array<Record<string, unknown>> {
