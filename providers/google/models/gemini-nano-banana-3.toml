@@ -8,11 +8,10 @@
 #   Layered SVG output is billed at the same text and image output rates.
 # - https://ai.google.dev/gemini-api/docs/image-generation (thinking minimal|medium|high, default medium)
 # - https://ai.google.dev/gemini-api/docs/changelog#12-08-2026 (Interactions API and generateContent).
-# recommended_api: Google recommends Interactions for all new projects (https://ai.google.dev/gemini-api/docs/interactions-overview); live background create, poll, image output and cancel verified 2026-12-11.
+# Live background Interactions create, poll, image output and cancel verified 2026-12-11.
 schema = 2
 v2_only = true
 base_model = "google/gemini-nano-banana-3"
-recommended_api = "interactions"
 
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["minimal", "medium", "high"] }

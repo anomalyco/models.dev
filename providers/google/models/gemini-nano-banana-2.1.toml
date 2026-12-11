@@ -9,7 +9,6 @@
 schema = 2
 v2_only = true
 base_model = "google/gemini-nano-banana-2.1"
-recommended_api = "interactions"
 
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["minimal", "medium", "high"] }
