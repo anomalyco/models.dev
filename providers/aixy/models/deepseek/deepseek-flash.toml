@@ -10,6 +10,8 @@
 # Aixy forwards the Chat Completions body to DeepSeek unchanged, so the DeepSeek API surface applies:
 # output is capped with max_tokens only (max_completion_tokens is ignored) and there is no top_k.
 # https://api-docs.deepseek.com/api/create-chat-completion
+# system_updates follows providers/deepseek/models/deepseek-flash.toml (a late system message is kept in place and
+# keeps the cache, live-checked there); Aixy forwards the messages unchanged.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 name = "DeepSeek V4.1 Flash"
@@ -18,6 +20,7 @@ name = "DeepSeek V4.1 Flash"
 reasoning = { supported = true, default = { type = "effort", value = "high" }, toggle = true, effort = ["low", "high", "max"] }
 structured_output = true
 top_k = false
+system_updates = true
 cache = { implicit = true }
 
 [api.chat-completions]

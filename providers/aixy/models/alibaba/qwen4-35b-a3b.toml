@@ -2,7 +2,8 @@
 # https://www.qwencloud.com/models/qwen4-35b-a3b
 # Serving metadata: providers/alibaba/models/qwen4-35b-a3b.toml
 # Aixy's alibaba route uses OpenAI Chat Completions on Model Studio's compatible mode.
-# Cache writes: 5-minute and 1-hour explicit creation rates; reads use the implicit and explicit hit price.
+# Cache: implicit hits, 5-minute and 1-hour explicit creation, and explicit hits ($0.003) are all on the model page.
+# system_updates follows providers/alibaba (live-checked there); Aixy forwards the messages unchanged.
 # Effort: reasoning_effort = none|low|high|xhigh (default high); none disables thinking, so there is no separate toggle.
 # Model card: https://huggingface.co/Qwen/Qwen4-35B-A3B
 # Budget: thinking_budget 1..262144 (positive integer) cannot be combined with reasoning_effort.
@@ -17,6 +18,7 @@ cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["5m", "1h"], ma
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
 
 [limit]
 context = 1_000_000
