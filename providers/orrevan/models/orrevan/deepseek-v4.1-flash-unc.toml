@@ -1,0 +1,52 @@
+# Sources (accessed 2026-12-02; model id, prices and context rechecked 2026-12-09):
+# - Model ID: orrevan/deepseek-v4.1-flash-unc, the literal "id" in the public
+#   GET https://orrevan.com/api/v1/models (no key). https://orrevan.com/docs:
+#   "Model IDs start with orrevan/." The orrevan/ subdirectory matches that id.
+# - Name, image input, reasoning levels, context length (1,048,576),
+#   per-million-token prices (input 0.60, cached input 0.06, output 2.10 USD):
+#   https://orrevan.com/api/v1/models and https://orrevan.com/api/mcp (list_models)
+# - API behaviour (tool calls, reasoning_effort, images as PNG/JPEG/WebP data URLs):
+#   https://orrevan.com/docs
+# Image cap: https://orrevan.com/docs (accessed 2026-12-09): "Images as base64 data URL (PNG, JPEG,
+#   WebP) in the image_url field, at most 8 per request." GET https://orrevan.com/api/v1/models
+#   publishes capabilities.max_images = 8 for this model.
+# Base model: Orrevan hosts a refusal-removed variant of DeepSeek V4.1 Flash; Orrevan does not
+# document which snapshot the checkpoint derives from, so base_model points at the lab's
+# deepseek/deepseek-v4.1-flash entry.
+# The API publishes no separate output cap, so limit.output is omitted and inherits the base model's value.
+# Reasoning: reasoning_effort accepts "none" (off), "low" and "high" for this model; "auto" sends nothing.
+# top_k: the documented chat-completions parameters on https://orrevan.com/docs (accessed 2026-12-09)
+#   are "temperature, top_p, max_tokens, stop, seed" (plus tools, reasoning_effort, response_format);
+#   top_k is not among them, so the lab's top_k = true is overridden with top_k = false.
+# Output-cap field: max_tokens_field is left unset. Orrevan accepts both max_tokens and
+#   max_completion_tokens. The docs name only max_tokens and say "Same as OpenAI" for these parameters
+#   (https://orrevan.com/docs, accessed 2026-12-09), so neither field needs to be declared.
+# Structured output: the docs list "response_format JSON output where the model supports it"
+#   (https://orrevan.com/docs, accessed 2026-12-09) but do not document json_schema, so
+#   structured_output is left unset.
+# Cache: the host catalog publishes a cached-input price (0.06 USD per 1M tokens), and neither the
+# docs nor the catalog describe cache_control-style markers, so caching is recorded as implicit (AGENTS.md).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+name = "DeepSeek V4.1 Flash Uncensored"
+description = "DeepSeek V4.1 Flash with refusal behaviour removed, served by Orrevan's OpenAI-compatible API"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high"] }
+cache = { implicit = true }
+top_k = false
+
+[limit]
+context = 1_048_576
+image = { max_per_request = 8 }
+
+[cost.text.input]
+price = 0.6
+cache = { read = 0.06 }
+
+[cost.text.output]
+price = 2.1
