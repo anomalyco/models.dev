@@ -1,3 +1,4 @@
+# tools.async: on [api.responses] only. Live 2026-12-11 on /api/v1/responses (openai-gpt-6-luna, openai-gpt-6-astra-pro, openai-gpt-61-sol-ultrafast, openai-gpt-62-sol): a tool with async: true gets a call back with async: true, and a replay that leaves the call unanswered returns 200 (400 without the marker). Mechanism: https://developers.openai.com/api/docs/guides/async-tool-calling
 schema = 2
 base_model = "openai/gpt-6.2-astra"
 
@@ -14,6 +15,7 @@ structured_output = true
 [api.responses]
 base_url = "https://api.venice.ai/api/v1"
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+capabilities = { tools = { async = true } }
 
 [cost.text.input]
 price = 8
