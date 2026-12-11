@@ -1,0 +1,21 @@
+# airub.ru: claude-sonnet-5-5. Prices are the rouble prices from https://airub.ru/models converted at the Bank of Russia
+# USD rate of the day; clients pay in roubles. USD per 1M tokens.
+schema = 2
+base_model = "anthropic/claude-sonnet-5-5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { explicit = { ttl = ["5m", "1h"] } }
+structured_output = true
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 1.312
+cache = { read = 0.0656, write = { "5m" = 1.64, "1h" = 2.624 } }
+
+[cost.text.output]
+price = 6.56
