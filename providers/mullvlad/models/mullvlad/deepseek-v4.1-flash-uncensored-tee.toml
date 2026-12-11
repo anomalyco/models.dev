@@ -1,0 +1,25 @@
+schema = 2
+name = "mullvlad/deepseek-v4.1-flash-uncensored-tee"
+description = "Dev, coding, agents, reasoning"
+open_weights = false
+release_date = "2026-01-01"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+structured_output = true
+temperature = true
+
+[cost.text.input]
+price = 0.5
+
+[cost.text.output]
+price = 2.2
+
+[limit]
+context = 1048576
+output = 131072

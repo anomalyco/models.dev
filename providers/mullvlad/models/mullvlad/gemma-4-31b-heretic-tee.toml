@@ -1,0 +1,25 @@
+schema = 2
+name = "mullvlad/gemma-4-31b-heretic-tee"
+description = "Cheap, small, high volume"
+open_weights = false
+release_date = "2026-01-01"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+structured_output = true
+temperature = true
+
+[cost.text.input]
+price = 0.3
+
+[cost.text.output]
+price = 0.9
+
+[limit]
+context = 131072
+output = 131072
