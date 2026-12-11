@@ -1,5 +1,7 @@
 # airub.ru: grok-4.7. Prices are the rouble prices from https://airub.ru/models converted at the Bank of Russia
-# USD rate of the day; clients pay in roubles. USD per 1M tokens.
+# rate of 2026-12-11 (82.7717 RUB per USD); clients pay in roubles. USD per 1M tokens.
+# Long context: airub bills the whole request at the higher tier when the prompt is over 200,000 tokens
+# (https://airub.ru/models/grok-4.7: "больше 200 тыс. входящих токенов"), so the boundary is gt, not xAI's gte.
 schema = 2
 base_model = "xai/grok-4.7"
 
