@@ -4,13 +4,16 @@
 # (accessed 2026-12-11).
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
+name = "Qwen4 35B-A3B Uncensored (Free)"
+description = "Free tier of the uncensored Qwen4 35B-A3B build: 1M tokens/day per account, no card required"
+base_model_omit = ["weights"]
 
 [modalities]
 input = ["text"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "xhigh"], budget = { min = 1, max = 262_144 } }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "xhigh"] }
 structured_output = false
 
 [limit]
