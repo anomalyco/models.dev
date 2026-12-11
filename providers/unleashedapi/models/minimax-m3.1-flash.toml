@@ -1,0 +1,23 @@
+# IDs and USD-equivalent credit rates: https://api.unleashedapi.com/v1/pricing
+# Model context, image support, and effort: UnleashedAPI /v1/models metadata and model documentation.
+# Costs are credit draw per million tokens at one credit per USD, NOT separate per-token customer charges.
+schema = 2
+base_model = "minimax/MiniMax-M3.1-Flash"
+name = "MiniMax M3.1 Flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 0.05
+cache = { read = 0.005 }
+
+[cost.text.output]
+price = 0.2
