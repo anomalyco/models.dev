@@ -1008,6 +1008,7 @@ test("NanoGPT sync drops stale descriptions while first factoring existing model
     "[capabilities]",
     "reasoning = { supported = false }",
     "structured_output = true",
+    "citations = true",
     "",
     "[limit]",
     "context = 1_000_000",
@@ -1061,6 +1062,7 @@ test("NanoGPT sync drops stale descriptions while first factoring existing model
     expect(content).not.toContain("Stale provider description");
     expect(content).toContain("reasoning = { supported = false }");
     expect(content).toContain("structured_output = true");
+    expect(content).toContain("citations = true");
     expect(content).toContain("output = 96_000");
   } finally {
     await rm(dir, { recursive: true, force: true });
