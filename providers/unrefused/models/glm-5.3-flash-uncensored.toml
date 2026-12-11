@@ -1,0 +1,26 @@
+# Sources: https://unrefused.com/models/glm-5.3-flash, https://unrefused.com/pricing
+# Served alias and context verified using the authenticated Unrefused /v1/models.
+# Chat Completions streaming and a read-tool call verified in OpenCode 2.0.28.
+# Unrefused forwards reasoning_effort on Chat Completions; lab levels: low, high, max.
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+name = "GLM 5.3 Flash (Unrefused)"
+description = "Unrefused's hosted GLM 5.3 Flash variant for text chat and function tools"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 0.375
+cache = { read = 0.15 }
+
+[cost.text.output]
+price = 1.5
