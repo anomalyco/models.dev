@@ -1,5 +1,8 @@
 # airub.ru: gpt-6.2-sol. Prices are the rouble prices from https://airub.ru/models converted at the Bank of Russia
 # rate of 2026-12-11 (82.7717 RUB per USD); clients pay in roubles. USD per 1M tokens.
+# Custom tools (live probe on api.airub.ru, 2026-12-11, reasoning effort low): text custom tools work on
+#  /v1/responses; neither the regex nor the lark grammar was enforced, so only text is listed. Custom tools sent to
+#  /v1/chat/completions produced no custom tool call (or 400), so Chat Completions lists no freeform.
 schema = 2
 base_model = "openai/gpt-6.2-sol"
 
@@ -13,6 +16,7 @@ structured_output = true
 [api.responses]
 base_url = "https://api.airub.ru/v1"
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+capabilities = { tools = { freeform = ["text"] } }
 
 [cost.text.input]
 price = 0.3286
