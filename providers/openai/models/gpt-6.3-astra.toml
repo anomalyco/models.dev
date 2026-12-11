@@ -10,7 +10,9 @@
 # tools.updates / effort_updates: additional_tools and configuration_update on the Responses API, as on gpt-6.2-astra.
 # Pricing (Standard, per 1M): $8 input, $0.40 cached, $10 30m / $20 12h cache writes, $40 output; above 272K input tokens the whole
 #   request is $16 / $0.80 / $20 / $40 / $60. Fast mode (service_tier "priority") is 2x; Batch is 0.5x; Flex is not offered.
-# Audio input (Responses API only): $8 input, $0.40 cached per 1M audio tokens, billed at 1,200 tokens per minute:
+# Audio input (Responses API only): billed as input tokens at the text rates, 1,200 tokens per minute. The pricing page lists
+#   $8 input, $0.40 cached as "the Standard rate for short context", so audio takes the same long-context, cache-write
+#   ("cache_write_tokens counts tokens billed at the cache-write rate"), Fast, Batch and regional rates as text:
 #   https://developers.openai.com/api/docs/pricing#audio-understanding, https://developers.openai.com/api/docs/guides/audio-understanding
 # Web search: $10 per 1,000 web_search tool calls (all models): https://developers.openai.com/api/docs/pricing#built-in-tools
 # Regional processing (data residency) endpoints: +10% on token prices (10% total when FedRAMP also applies). Token-only factors,
@@ -54,22 +56,27 @@ price = 60
 
 [cost.audio.input]
 price = 8
-cache = { read = 0.4 }
+cache = { read = 0.4, write = { "30m" = 10, "12h" = 20 } }
+
+[[cost.audio.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 16
+cache = { read = 0.8, write = { "30m" = 20, "12h" = 40 } }
 
 [cost.web_search]
 price = 10
 
 [[cost.multipliers]]
 when = { service_tier = { equals = "priority" } }
-factor = { text = 2 }
+factor = { text = 2, audio = 2 }
 
 [[cost.multipliers]]
 when = { not = { region = { equals = "global" } } }
-factor = { text = 1.1 }
+factor = { text = 1.1, audio = 1.1 }
 
 [[cost.multipliers]]
 when = { batch = { equals = true } }
-factor = { text = 0.5 }
+factor = { text = 0.5, audio = 0.5 }
 
 [experimental.modes.fast]
 service_tier = "priority"
