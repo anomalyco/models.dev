@@ -1,0 +1,30 @@
+# Catalog: https://api.anonrouter.ai/v1/models, id=nvidia/nvidia-nemotron-3.5-super-vl (2026-12-01).
+# Source fields: provider_routes[].capabilities.reasoning and callable plaintext routes.
+# Catalog route controls: deepinfra: supported=true; efforts=low|medium|high; can_disable=false; surplusintelligence: supported=true; efforts=none; can_disable=false
+# Reasoning effort is a preference; provider.require_parameters=true requires a capable route.
+# Disabling reasoning is strict. https://docs.anonrouter.ai/reasoning.
+# Prices and reviewed limits describe the default callable plaintext route; explicit routing can differ.
+# Chat input is text/image_url (PNG/JPEG/WebP/GIF); tools are functions. https://docs.anonrouter.ai/compatibility.
+# Effort wire: reasoning_effort=low|medium|high.
+schema = 2
+base_model = "nvidia/nemotron-3.5-super-vl-120b-a12b"
+name = "NVIDIA Nemotron 3.5 Super VL"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+
+[limit]
+context = 262_144
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.173
+
+[cost.text.output]
+price = 0.58

@@ -243,6 +243,18 @@ EmpirioLabs is implemented in `packages/core/src/sync/providers/empiriolabs.ts`.
 - A `cache` or `prompt_cache` feature sets `capabilities.cache = { implicit = true }` in v2 files that have no cache kinds yet. Authored `implicit` / `explicit` details are kept.
 - `base_model` files never carry model facts (dates, `family`, `knowledge`, `open_weights`); they come from the lab. Only standalone files keep them.
 
+## AnonRouter Notes
+
+- Run with `bun models:sync anonrouter` or `bun anonrouter:sync`.
+- With `ANONROUTER_API_KEY`, the sync reads `https://api.anonrouter.ai/v1/models` and updates authored models' default-route prices and serving limits while keeping curated caps. Positive authored context/output caps take precedence, otherwise the positive lab caps apply. A larger catalog figure never raises those reviewed limits, and text output stays within the resolved context. Prices are already USD per million tokens. Image prices are per image; speech prices are per million characters, matching Models.dev's `character` unit.
+- Without a key, the public `https://control.anonrouter.ai/v1/catalog/models` feed is used for discovery only. Only `callable` models and the separately listed routers are included. Its preferred route can differ from the authenticated API's default, so its prices, limits and capabilities never replace authored values.
+- Reasoning effort is a preference by default. Callers that need a chosen effort honored must set `provider.require_parameters = true`; disabling is always strict. The files describe the controls available on callable plaintext routes, not a promise that every route honors every level.
+- Existing lab pointers, reviewed reasoning controls, exact modalities, APIs, cache settings and other authored metadata are preserved. A promoted Latest alias is retained for review until its target has a matching authored lab pointer. Variable router prices remain absent; an unquoted price never becomes zero.
+- Context pricing tiers are written only when `in_effect` is true, using a strict `context > above_input_tokens` condition. Inactive context tiers are removed while other price conditions are retained.
+- Authenticated sync can create text entries only when an exact canonical lab ID exists, complete callable plaintext capabilities are published, and reasoning controls agree with an existing first-party entry. Routers, Latest aliases, ambiguous identities and unmatched controls require authored review and use the existing deduplicated missing-model issue workflow. The public fallback never creates files or research issues. Missing local IDs are reported and retained; the sync never deletes files. Empty, malformed and duplicate-ID inventories fail before writes, including case-insensitive duplicates and invalid paths. A stale public feed is reported and remains discovery-only.
+- AnonRouter is not added to the reviewed reasoning provider allowlist. Reasoning-bearing sync changes remain subject to the existing manual review policy; any later allowlist request is separate from catalog acceptance.
+- The six-hour workflow forwards the optional `ANONROUTER_API_KEY` Actions secret. A maintainer must configure that secret (repository or release environment) to enable authenticated price updates. No mandatory AWS secret lookup is added, so an absent AnonRouter key cannot prevent the other providers from syncing. Without the key, this provider reports discovery notices and preserves the reviewed catalog; that mode does not update prices.
+
 ## Keln Notes
 
 - Run with `bun models:sync keln` or `bun keln:sync`. Registration enables the hourly provider-specific workflow; no API key or new workflow secret is required.
