@@ -1,0 +1,30 @@
+# airub.ru: gpt-5.5. Prices are the rouble prices from https://airub.ru/models converted at the Bank of Russia
+# USD rate of the day; clients pay in roubles. USD per 1M tokens.
+schema = 2
+base_model = "openai/gpt-5.5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
+cache = { implicit = true }
+structured_output = true
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 2.207
+cache = { read = 0.2207 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 4.414
+cache = { read = 0.4414 }
+
+[cost.text.output]
+price = 13.24
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 19.86
