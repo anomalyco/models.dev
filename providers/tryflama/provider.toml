@@ -1,0 +1,7 @@
+# Free, unlimited OpenAI-compatible gateway. All models are served at USD $0 per token.
+name = "AI By TryFlama"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["TRYFLAMA_API_KEY"]
+api = "https://ai.tryflama.com/v1"
+doc = "https://ai.tryflama.com/llms.txt"
