@@ -1,0 +1,27 @@
+# Model ID: GET https://inference.eu-west-3.impossibleapi.net/openai/v1/models (2026-11-26).
+# Limits and reasoning behaviour: provided by Impossible Cloud for its inference API (2026-11-27).
+# Effort: reasoning_effort none|low|medium|xhigh (none = off).
+# Cost: https://www.impossiblecloud.com/pricing#prices (accessed 2026-11-30): EUR 0.36 in / EUR 2.16 out per 1M tokens,
+#   converted at the ECB reference rate of 1.0957 USD/EUR (2026-11-27). No cached-input price is listed.
+# Modalities: text and images only; the lab's video input isn't offered (Impossible Cloud serving configuration, 2026-11-27; listed under Vision on https://www.impossiblecloud.com/en-us/managed-inference).
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "xhigh"] }
+
+[limit]
+output = 65_536
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.3945
+
+[cost.text.output]
+price = 2.3667
