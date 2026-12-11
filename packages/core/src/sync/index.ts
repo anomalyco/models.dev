@@ -67,6 +67,7 @@ import { nvidia } from "./providers/nvidia.js";
 import { ollamaCloud } from "./providers/ollama-cloud.js";
 import { openai } from "./providers/openai.js";
 import { ofox } from "./providers/ofox.js";
+import { openlux } from "./providers/openlux.js";
 import { obscurify } from "./providers/obscurify.js";
 import { orcarouter } from "./providers/orcarouter.js";
 import { openrouter } from "./providers/openrouter.js";
@@ -267,6 +268,7 @@ export const providers: {
   nvidia: SyncProvider<any>;
   obscurify: SyncProvider<any>;
   ofox: SyncProvider<any>;
+  openlux: SyncProvider<any>;
   "ollama-cloud": SyncProvider<any>;
   openai: SyncProvider<any>;
   orcarouter: SyncProvider<any>;
@@ -334,6 +336,7 @@ export const providers: {
   nvidia,
   obscurify,
   ofox,
+  openlux,
   "ollama-cloud": ollamaCloud,
   openai,
   orcarouter,
@@ -376,6 +379,7 @@ export const groups = {
     "nano-gpt",
     "novita-ai",
     "ofox",
+    "openlux",
     "requesty",
     "orcarouter",
     "openrouter",

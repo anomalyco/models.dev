@@ -1,0 +1,23 @@
+# Price: OpenLux pay-as-you-go list price in USD per 1M tokens for the lowest-priced group, as shown by default on
+# https://www.openlux.ai/console/models?view=table; `bun models:sync openlux` refreshes it from the public pricing API.
+# Custom tools: tools[].custom is rejected (400) or ignored on OpenLux /v1/chat/completions
+# (live 2026-11-26, regex/lark/text formats), so no freeform.
+# Effort: reasoning_effort on /v1/chat/completions, mapped by OpenLux to the upstream native control.
+# Reasoning field: returned in reasoning_content on /v1/chat/completions (checked live 2026-12-09).
+schema = 2
+base_model = "openai/gpt-6.2-astra"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = { min_tokens = 1_024 } }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.29416
+cache = { read = 0.014708 }
+
+[cost.text.output]
+price = 1.4708
