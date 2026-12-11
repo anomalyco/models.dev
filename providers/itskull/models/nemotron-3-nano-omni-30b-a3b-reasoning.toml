@@ -1,5 +1,7 @@
-# ITSKULL serves NVIDIA Nemotron 3 Nano Omni 30B A3B (reasoning) via its OpenAI-compatible gateway.
-# Free tier on ITSKULL.
+# ITSKULL serves NVIDIA Nemotron 3 Nano Omni 30B A3B (reasoning) via its OpenAI-compatible gateway (https://itskulluae.com/v1).
+# Pricing: ITSKULL gateway catalog https://itskulluae.com/v1/models (USD per million tokens); free tier ($0/$0) on ITSKULL.
+# Toggle: chat_template_kwargs.enable_thinking = true|false (NVIDIA NIM). /think and /no_think also supported via system message.
+# Budget: reasoning_budget = -1..32768 (NVIDIA NIM; -1 means no budget enforcement).
 schema = 2
 base_model = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
 

@@ -1,4 +1,6 @@
-# ITSKULL serves Thinking Machines Inkling 2 Mini via its OpenAI-compatible gateway.
+# ITSKULL serves Thinking Machines Inkling 2 Mini via its OpenAI-compatible gateway (https://itskulluae.com/v1).
+# Pricing: ITSKULL gateway catalog https://itskulluae.com/v1/models (USD per million tokens).
+# Reasoning: reasoning_effort = minimal|low|medium|high|xhigh|max (Thinking Machines Inkling 2 Mini on NVIDIA NIM / same-surface peers; no off switch confirmed).
 schema = 2
 base_model = "thinkingmachines/inkling-2-mini"
 
