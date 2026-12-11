@@ -1,4 +1,5 @@
-# Reasoning effort: reasoning_effort (Chat Completions); option set follows same-generation relay entries.
+# Reasoning option source: https://github.com/anomalyco/models.dev/blob/dev/providers/openrouter/models/z-ai/glm-5.3-flash.toml
+# Effort: reasoning_effort for OpenAI-compatible requests, with relay-specific option set as cited.
 # Catalog: https://inferenceport.ai/marketplace.html
 # Pricing: https://inferenceport.ai/pricing.html
 schema = 2
@@ -9,7 +10,7 @@ input = ["text","image/jpeg","image/png"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["low","high","max"] }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
 
 [cost.text.input]

@@ -1,4 +1,5 @@
-# Peer toggle: reasoning.enabled = true|false (OpenRouter Chat Completions); not live-tested on InferencePort.
+# Reasoning option source: https://github.com/anomalyco/models.dev/blob/dev/providers/openrouter/models/deepseek/deepseek-v3.2.toml
+# Toggle: reasoning.enabled = true|false on the referenced relay; not live-tested on this host.
 # Provider catalog: https://inferenceport.ai/marketplace.html
 # API: https://docs.inferenceport.ai/en/latest/api/p2g-api.html
 schema = 2
