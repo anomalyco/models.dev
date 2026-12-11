@@ -1,6 +1,6 @@
 # airub.ru: claude-haiku-5-5. Prices are the rouble prices from https://airub.ru/models converted at the Bank of Russia
 # rate of 2026-12-11 (82.7717 RUB per USD); clients pay in roubles. USD per 1M tokens.
-# Toggle: thinking.type = adaptive|disabled on the Messages API, forwarded unchanged to the lab; as on Anthropic's API,
+# Toggle: thinking.type = adaptive|disabled is accepted on airub's Messages API; as on Anthropic's API,
 # disabled is accepted at high effort or below and xhigh/max reject it.
 schema = 2
 base_model = "anthropic/claude-haiku-5-5"
