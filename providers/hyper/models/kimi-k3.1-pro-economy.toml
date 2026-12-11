@@ -1,0 +1,25 @@
+schema = 2
+name = "Kimi K3.1 Pro (Economy)"
+description = "Kimi multimodal agent model for visual understanding, coding, and planning"
+open_weights = false
+release_date = "1970-01-01"
+last_updated = "2026-12-11"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+
+[limit]
+context = 1_048_576
+output = 131_072
+
+[cost.text.input]
+price = 1.5
+cache = { read = 0.15 }
+
+[cost.text.output]
+price = 7.5

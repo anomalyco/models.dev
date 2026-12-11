@@ -1,0 +1,30 @@
+# Pricing and endpoint (Responses): https://opencode.ai/v2/docs/console/models/.
+# Effort: reasoning.effort = minimal|low|medium|high|xhigh|max (https://dev.meta.ai/docs/muse-ember).
+# Input modalities and output limit follow providers/opencode/models/muse-ember-1.0.toml on the same Meta API.
+schema = 2
+base_model = "meta/muse-ember-1.1"
+family = "muse-ember-free"
+name = "Muse Ember 1.1 Free"
+description = "Muse Ember 1.1 is Meta's efficient reasoning model for agent work, free for a limited time"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "video/mp4", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[limit]
+output = 270_000
+
+[api.responses]
+base_url = "https://opencode.ai/inference/openai/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai/responses" }
+
+[cost.text.input]
+price = 0
+cache = { read = 0 }
+
+[cost.text.output]
+price = 0

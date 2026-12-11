@@ -1,0 +1,23 @@
+# Token Plan supports decision-model on Individual and Team Edition since 2026-12-02 (calls consume Credits):
+#   https://docs.qwencloud.com/token-plan/token-plan-product-updates.md
+# API: System One body ({model, state, questions}) at POST https://token-plan.maas.qwencloudapi.com/compatible-mode/v1/systemone,
+#   Authorization: Bearer <Token Plan key, sk-sp- prefix> (https://docs.qwencloud.com/token-plan/best-practices/decision-model.md, accessed 2026-12-08).
+#   Same layout as the pay-as-you-go providers/alibaba*/models/decision-model.toml: @opencode/ai's alibaba package has no
+#   decisions entry point, so the TypeSafe decisions entry point is used with the plan's base_url (AGENTS.md).
+# Images: a top-level `image` object or `images` list (URL or Base64 data URL) next to `state`, at most 4 per
+#   question and 16 per request (same doc), so media_input = "root".
+# Cost is prepaid Credits subscription with no published per-token rate, so price = 0, as on the plan's other models.
+schema = 2
+v2_only = true
+base_model = "alibaba/decision-model"
+
+[api.systemone]
+base_url = "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1"
+sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/typesafe-ai/decisions" }
+compatibility = { media_input = "root" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

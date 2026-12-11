@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import type { ExistingModel, SyncProvider, SyncedFullModel, SyncedModel } from "../index.js";
 import { MissingReasoningOptionsError } from "../missing-reasoning-options.js";
+import { weightsIndex, weightsMatch } from "../weights.js";
 import { factorBaseModel, modelMetadata, resolveCanonicalBaseModel, resolveModelMetadataBaseModel } from "./openrouter.js";
 
 // Public DeepInfra deploy catalog. Richer than the OpenAI-compatible
@@ -31,6 +32,9 @@ export const DeepInfraModel = z.object({
     rate_per_service_tier_flex: z.number().nullish(),
     // Free-text breakdown of context-based pricing tiers, when the model has them.
     full: z.string().nullish(),
+    // A promotion as a fraction off every price above (0.25 = 25% off), and when it ends.
+    discount: z.number().nullish(),
+    discount_ends_at: z.union([z.number(), z.string()]).nullish(),
   }).passthrough().nullish(),
   // DeepInfra's `max_tokens` is the served context window, not a completion cap.
   max_tokens: z.number().int().positive().nullish(),
@@ -70,7 +74,10 @@ export const deepinfra = {
       ...ids.map((id) => `\`${id}\`: ${skipReasons.get(id) ?? "skipped"}`),
     ];
   },
-  missingNotice(paths) {
+  missingNotice(all) {
+    // Hand-maintained files for catalog models the sync doesn't manage (image,
+    // speech, decision models, excluded passthroughs) aren't missing.
+    const paths = all.filter((item) => !unmanagedIDs.has(item.replace(/\.toml$/, "")));
     if (paths.length === 0) return [];
     return [
       `${paths.length} local Deep Infra models were absent from the live API and were retained for manual lifecycle review.`,
@@ -81,11 +88,18 @@ export const deepinfra = {
     return fetchDeepInfraModels(process.env.DEEPINFRA_API_KEY);
   },
   parseModels(raw) {
-    return DeepInfraResponse.parse(raw).filter((model) =>
+    const models = DeepInfraResponse.parse(raw);
+    const managed = models.filter((model) =>
       (model.type === "text-generation" || model.type === "embeddings")
       && !model.private
       && !isExcluded(model.model_name),
     );
+    unmanagedIDs.clear();
+    // A private row isn't public, so a local file for it still counts as missing.
+    for (const model of models) {
+      if (!managed.includes(model) && !model.private) unmanagedIDs.add(model.model_name);
+    }
+    return managed;
   },
   translateModel(model, context) {
     const id = model.model_name;
@@ -255,6 +269,9 @@ function isDeprecated(model: DeepInfraModel) {
 
 const skipReasons = new Map<string, string>();
 
+// Catalog models parseModels leaves out, so their local files count as listed.
+const unmanagedIDs = new Set<string>();
+
 function skip(id: string, reason: string) {
   skipReasons.set(id, reason);
   console.warn(`Deep Infra: skipped ${id}: ${reason}`);
@@ -314,12 +331,23 @@ function firstRetentionRate(model: DeepInfraModel) {
     .find(([ttl, rate]) => /^\d+(ms|s|m|h|d)$/.test(ttl) && Number.isFinite(rate) && rate >= 0)?.[1];
 }
 
+// The catalog lists regular prices next to a discount. A discount with no end
+// date is the price people pay, so it's recorded; a dated promotion isn't.
+function discountFactor(model: DeepInfraModel) {
+  const discount = model.pricing?.discount;
+  if (discount == null || !(discount > 0 && discount < 1) || model.pricing?.discount_ends_at != null) return 1;
+  return 1 - discount;
+}
+
 function buildCost(
   model: DeepInfraModel,
   existing: ExistingModel | undefined,
 ): SyncedFullModel["cost"] | undefined {
-  const inputCost = perMillion(model.pricing?.cents_per_input_token);
-  const outputCost = perMillion(model.pricing?.cents_per_output_token);
+  const factor = discountFactor(model);
+  const listInput = perMillion(model.pricing?.cents_per_input_token);
+  const listOutput = perMillion(model.pricing?.cents_per_output_token);
+  const inputCost = listInput === undefined ? undefined : round(listInput * factor);
+  const outputCost = listOutput === undefined ? undefined : round(listOutput * factor);
   // No usable API price — leave the curated cost untouched.
   if (inputCost === undefined || outputCost === undefined) return existing?.cost;
 
@@ -329,16 +357,16 @@ function buildCost(
   if (tiered !== undefined) {
     const base = tiered.base;
     return {
-      input: round(base.input),
-      output: round(base.output),
+      input: round(base.input * factor),
+      output: round(base.output * factor),
       reasoning: existing?.cost?.reasoning,
-      cache_read: base.cache_read === undefined ? undefined : round(base.cache_read),
-      cache_write: cacheWriteRate == null ? undefined : round(base.input * cacheWriteRate),
+      cache_read: base.cache_read === undefined ? undefined : round(base.cache_read * factor),
+      cache_write: cacheWriteRate == null ? undefined : round(base.input * factor * cacheWriteRate),
       tiers: tiered.tiers.map((tier) => ({
         tier: { type: "context" as const, size: tier.size },
-        input: round(tier.input),
-        output: round(tier.output),
-        cache_read: tier.cache_read === undefined ? undefined : round(tier.cache_read),
+        input: round(tier.input * factor),
+        output: round(tier.output * factor),
+        cache_read: tier.cache_read === undefined ? undefined : round(tier.cache_read * factor),
       })),
     };
   }
@@ -606,13 +634,33 @@ function combinations<T>(items: T[], size: number): T[][] {
     combinations(items.slice(index + 1), size - 1).map((rest) => [item, ...rest]));
 }
 
-export function resolveDeepInfraBaseModel(id: string) {
+// Deep Infra IDs that neither a lab file name nor its weights repo matches.
+const BASE_MODEL_ALIASES: Record<string, string> = {
+  // Deep Infra drops the size from the repo name: its model page describes the
+  // 120B MoE with 12B active (https://api.deepinfra.com/models/nvidia/NVIDIA-Nemotron-3.5-Super-VL).
+  "nvidia/NVIDIA-Nemotron-3.5-Super-VL": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+};
+
+export function resolveDeepInfraBaseModel(id: string, weights = weightsIndex()) {
+  const alias = BASE_MODEL_ALIASES[id];
+  if (alias !== undefined) return alias;
   const [prefix, ...parts] = id.split("/");
   if (prefix === undefined || parts.length === 0) return undefined;
   const canonicalPrefix = DEEPINFRA_PREFIXES[prefix];
-  if (canonicalPrefix === undefined) return resolveCanonicalBaseModel(id);
-  for (const name of nameCandidates(parts.join("/"))) {
-    const match = resolveModelMetadataBaseModel(`${canonicalPrefix}/${name.toLowerCase()}`);
+  const candidates = nameCandidates(parts.join("/"));
+  if (canonicalPrefix === undefined) {
+    const match = resolveCanonicalBaseModel(id);
+    if (match !== undefined) return match;
+  } else {
+    for (const name of candidates) {
+      const match = resolveModelMetadataBaseModel(`${canonicalPrefix}/${name.toLowerCase()}`);
+      if (match !== undefined) return match;
+    }
+  }
+  // Deep Infra IDs are Hugging Face repos, so a lab file listing that repo as its
+  // weights is the model (Sao10K/L3.1-70B-Euryale-v2.2 -> sao10k/l3.1-euryale-70b).
+  for (const name of candidates) {
+    const match = weightsMatch(`${prefix}/${name}`, weights);
     if (match !== undefined) return match;
   }
   return undefined;

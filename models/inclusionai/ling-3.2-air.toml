@@ -1,0 +1,38 @@
+# Sources (accessed 2026-12-10):
+# - Release: 2026-11-24, open-sourced in Ant Ling platform changelog v2.0.7
+#   (https://developer.ant-ling.com/zh-CN/docs/getting-started/changelog/): 124B total / 5.5B active, 1M context,
+#   text, image and video input.
+# - Model card (MIT license, same native multimodal architecture as Ling-3.0-flash-VL, image_url and video_url input,
+#   recommended temperature=1.0, top_p=0.95, top_k=20, enable_thinking): https://huggingface.co/inclusionAI/Ling-3.2-air
+# - Model family page: https://developer.ant-ling.com/zh-CN/docs/models/ling/
+# Family: ling-air, its own tier, so it doesn't share a family with Ling-3.2-flash (560B / 25B active).
+# Limits: the checkpoint's config.json has max_position_embeddings 262,144 and the card's serving recipe uses a
+#   262,144-token context, so the lab file keeps the Ling convention (context 262,144, output 32,768); hosts that serve
+#   the 1M window set their own limits.
+# Input stays generic `image`/`video`: the card names no formats.
+schema = 2
+name = "Ling 3.2 Air"
+description = "Open-weight native multimodal MoE model with 124B total and 5.5B active parameters for coding, agent workflows, and document reasoning"
+family = "ling-air"
+open_weights = true
+release_date = "2026-11-24"
+license = "MIT"
+
+[modalities]
+input = ["text", "image", "video"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 262_144
+output = 32_768
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/inclusionAI/Ling-3.2-air"

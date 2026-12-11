@@ -1,0 +1,31 @@
+# https://developers.cloudflare.com/ai/models/@cf/moondream/moondream3.1-9B-A2B/ (task Image-to-Text; $0.30 per M input
+#   tokens, $1.00 per M output tokens, the same as Moondream Cloud: https://moondream.ai/blog/moondream-3-1-beyond-benchmarks).
+# API: POST /accounts/{ACCOUNT_ID}/ai/run/@cf/moondream/moondream3.1-9B-A2B with Moondream's own body (task =
+#   query|caption|point|detect, image, question, caption_length, target, ...), per
+#   https://developers.cloudflare.com/ai/models/@cf/moondream/moondream3.1-9B-A2B/schema-input.json. The schema has no
+#   messages, so the model isn't on the OpenAI-compatible Chat Completions route; the layout follows Clairic, the other
+#   Workers AI image-to-text model served only on /ai/run. Not checked live.
+# Toggle: reasoning = true|false (query task, default true; same schema).
+# Output: max_tokens 1 to 28,672 (same schema).
+# Cache: none. The model page lists no cached-input price.
+# Workers AI search's OpenRouter format leaves out Image-to-Text models, so the sync retains this file as written.
+schema = 2
+v2_only = true
+base_model = "moondream/moondream3.1-9b-a2b"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+cache = false
+
+[limit]
+output = 28_672
+
+[api.workers-ai-run]
+base_url = "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/run"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.text.input]
+price = 0.3
+
+[cost.text.output]
+price = 1

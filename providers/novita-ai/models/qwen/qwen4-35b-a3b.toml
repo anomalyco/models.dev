@@ -1,0 +1,44 @@
+# https://novita.ai/models/model-detail/qwen-qwen4-35b-a3b
+# GET https://api.novita.ai/openai/v1/models (2026-12-07): $0.057 input / $0.339 output / $0.02 cache read /
+#   $0.071 cache write per MTok (the inventory also lists a 1h write price of $0.113; no request field to select it
+#   was found, so only the base write price is published, as on qwen/qwen4-max), context_size 1_000_000,
+#   max_output_tokens 128_000, input text + image + video, endpoints chat/completions, anthropic, responses.
+# Effort: reasoning_effort = none|low|high|xhigh (live 2026-12-07). none (also enable_thinking = false or
+#   thinking.type = disabled) suppresses reasoning, so there is no separate toggle. Native set follows the lab
+#   (https://huggingface.co/Qwen/Qwen4-35B-A3B: off|low|high|xhigh) as on qwen/qwen4-max; minimal, medium and max are
+#   accepted aliases and an unknown value is rejected with a 400.
+# Budget: thinking_budget caps reasoning tokens (64 -> 64 and 200 -> 200 reasoning tokens, live 2026-12-07); combining it
+#   with reasoning_effort is rejected with a 400.
+# Cache: implicit prefix cache (15,872 of 15,927 prompt tokens cached on a follow-up, live 2026-12-07).
+# system_updates = true (Chat Completions only, the API tested): cache hit right after a mid-conversation system message,
+#   two trials (15,872 of 15,940 prompt tokens cached, live 2026-12-07).
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"], budget = {} }
+cache = { implicit = true }
+structured_output = true
+
+[limit]
+context = 1_000_000
+output = 128_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
+
+[api.messages]
+base_url = "https://api.novita.ai/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.responses]
+base_url = "https://api.novita.ai/openai/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.057
+cache = { read = 0.02, write = 0.071 }
+
+[cost.text.output]
+price = 0.339

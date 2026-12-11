@@ -9,6 +9,7 @@ reasoning = { supported = true, effort = ["low", "medium", "high"] }
 structured_output = true
 temperature = true
 cache = { implicit = true, explicit = { ttl = ["5m"], max_breakpoints = 1 } }
+batch = true
 
 [api.chat-completions]
 
@@ -19,19 +20,23 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 2
-cache = { read = 0.1, write = 0.1875 }
+price = 4
+cache = { read = 0.2, write = 0.375 }
 
 [cost.text.output]
-price = 10
-reasoning = 10
+price = 20
+reasoning = 20
 
 [cost.audio.input]
-price = 2
-cache = { read = 0.1 }
+price = 4
+cache = { read = 0.2 }
 
 [cost.image.input]
-price = 2
+price = 4
 
 [cost.web_search]
 price = 14
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = { price = 0.5, cache = { read = 0.5, write = 1 } }, output = 0.5 }, image = 0.5, audio = 0.5 }

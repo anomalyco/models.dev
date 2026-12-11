@@ -1,0 +1,35 @@
+# Deep Infra catalog (accessed 2026-12-02): https://api.deepinfra.com/models/list (type "decision") and
+#   https://api.deepinfra.com/models/Cloudflare/clef-flash
+# Decision API: POST https://api.deepinfra.com/v1/decisions with System One's {model, state, questions} body (the
+#   model page's curl example). The request schema has only model, state and questions: no sampling fields and no
+#   documented image field, so input is text only here.
+# Price: $0.038 per 1M input tokens list, with an open-ended 10% discount (pricing.discount = 0.1,
+#   discount_ends_at null; catalog accessed 2026-12-10, down from 50%), so the discounted $0.0342 is recorded. Output tokens are not billed.
+# Context: max_tokens 24576 in the catalog (Deep Infra's served window).
+schema = 2
+v2_only = true
+base_model = "cloudflare/clef-flash"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+structured_output = true
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 24_576
+
+[api.systemone]
+base_url = "https://api.deepinfra.com/v1"
+path = "/decisions"
+sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/typesafe-ai/decisions" }
+
+[cost.text.input]
+price = 0.0342
+
+[cost.text.output]
+price = 0

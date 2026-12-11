@@ -1,0 +1,27 @@
+schema = 2
+name = "DeepSeek V4.1 Flash Abliterated (CoralBricks)"
+description = "An abliterated DeepSeek V4.1 Flash deployment with text and image input, tool calling, parallel tools, structured JSON output and optional reasoning. Reasoning effort can be set to none, low, high or max. Input and output share a 1,048,576-token context window. This deployment has a separate identity from other abliterated DeepSeek offerings; identical weights have not been established."
+family = "deepseek"
+open_weights = false
+release_date = "2026-12-09"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+output = 1_048_576
+
+[cost.text.input]
+price = 0.29
+cache = { read = 0.029 }
+
+[cost.text.output]
+price = 0.99

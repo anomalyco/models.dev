@@ -1,0 +1,44 @@
+# Chat API stream usage: https://docs.bailian.console.aliyun.com/en/model-studio/qwen-api-via-openai-chat-completions (stream_options.include_usage).
+# The deployment guide lists tool_choice auto|none|required for these IDs; named-tool choice is not listed.
+# Deployment guide: https://help.aliyun.com/zh/model-studio/kimi-api-by-moonshot-ai (accessed 2026-11-29).
+# Effort: no caller control on this host. The API guide's parameter defaults table (https://help.aliyun.com/zh/model-studio/kimi-api-by-moonshot-ai,
+#   accessed 2026-12-05) gives reasoning_effort = max for kimi/kimi-k3, kimi/kimi-k3.1-pro and kimi/kimi-k3.1-pro-highspeed, and the Chat API
+#   reference says "仅支持 max" (max only). Moonshot's own API takes low|high|max (providers/moonshotai/models/kimi-k3.toml), but
+#   low/high aren't offered here, and the probe below found an invalid value ignored. Thinking can't be turned off, as on Moonshot (no toggle).
+#   Same as providers/alibaba-cn/models/kimi/kimi-k3.1-pro-highspeed.toml.
+# Live Beijing Chat Completions (2026-11-29): invalid reasoning_effort accepted; response contained reasoning_content. Effort behavior was not further tested.
+# Live Beijing Chat Completions (2026-11-30): max_tokens=16 and max_completion_tokens=16 each returned 16 completion tokens and finish_reason=length. Use max_tokens per the Chat API reference for third-party-direct models.
+# enable_thinking=false returned "invalid temperature: only 0.6 is allowed" with omitted temperature, temperature=0.6 and temperature=1.0 (live Beijing Chat Completions 2026-11-29).
+# Input formats: BMP, HEIC, HEIF and MP4 follow the related kimi/kimi-k3.1-pro deployment; BMP and MP4 were verified there, and HEIC was accepted (2026-11-30).
+# Model page: https://help.aliyun.com/zh/model-studio/kimi-k3-by-moonshot (accessed 2026-12-05: text, image and video in; context, input and output 1,048,576;
+#   ¥20 input, ¥100 output, ¥2 cache hit per 1M).
+# Beijing catalog API: /api/v1/models (accessed 2026-11-29).
+# Inference provider: moonshot-ai. Prices are CNY per million tokens.
+# The model page lists 1,048,576 context and output; the catalog API lists 1,000,000 context.
+# CNY→USD rate: 6.68063, 2026-12-05, source: https://open.er-api.com/v6/latest/USD
+# Base URL: the docs show the workspace domain https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com; the existing
+#   https://dashscope.aliyuncs.com domain still works (https://help.aliyun.com/zh/model-studio/glm-zhipu), so the provider default is kept.
+# Mid-conversation behavior wasn't probed, so system_updates and effort_updates are left unset.
+schema = 2
+base_model = "moonshotai/kimi-k3"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif", "video/mp4"]
+output = ["text"]
+
+[capabilities]
+stream_usage = true
+tools = { supported = true, choice = ["auto", "none", "required"] }
+reasoning = { supported = true }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 2.99373
+cache = { read = 0.299373 }
+
+[cost.text.output]
+price = 14.968648

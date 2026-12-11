@@ -6,6 +6,7 @@
 # Cache: automatic from 1,024 tokens (https://openrouter.ai/docs/guides/best-practices/prompt-caching#openai)
 schema = 2
 base_model = "openai/o3"
+status = "deprecated"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
@@ -13,6 +14,7 @@ reasoning = { supported = true, toggle = true }
 structured_output = true
 system_updates = true
 cache = { implicit = { min_tokens = 1_024 } }
+batch = true
 
 [api.chat-completions]
 
@@ -31,3 +33,7 @@ price = 8
 
 [cost.web_search]
 price = 10
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

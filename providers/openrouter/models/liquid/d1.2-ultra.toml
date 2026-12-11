@@ -5,6 +5,7 @@ description = "Decision model for typed evaluation of shared state"
 family = "liquid"
 open_weights = false
 release_date = "2026-11-16"
+status = "deprecated"
 
 [modalities]
 input = ["text", "image"]
