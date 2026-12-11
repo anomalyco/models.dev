@@ -1,4 +1,6 @@
 import { describe, expect, test } from "bun:test";
+import { mkdir, mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 
 import {
@@ -162,6 +164,8 @@ describe("v2 catalog generation", () => {
     expect(providersV2["cloudflare-workers-ai"]?.models["@cf/cloudflare/clairic"]?.type).toBe("extraction");
     // Without its own recommended_api, a model recommends its first API.
     expect(providersV2.openai?.models["gpt-5.5"]?.recommended_api).toBe("responses");
+    // A model that authors no transport leaves the key out of its API entries.
+    expect(providersV2.openai?.models["gpt-5.5"]?.api.responses).not.toHaveProperty("transport");
     // An explicit one wins, and the table order (the default) is unchanged.
     const gemini = providersV2.google?.models["gemini-3.8-flash"];
     expect(gemini?.recommended_api).toBe("interactions");
@@ -189,6 +193,33 @@ describe("v2 catalog generation", () => {
       },
     });
   }, 15_000);
+
+  test("emits an API's transport only when the model authors it", async () => {
+    const root = await mkdtemp(path.join(tmpdir(), "models-dev-transport-"));
+    const providersDir = path.join(root, "providers");
+    const modelsDir = path.join(providersDir, "openai", "models");
+    const repo = path.join(import.meta.dir, "..", "..", "..");
+    try {
+      await mkdir(modelsDir, { recursive: true });
+      await Bun.write(
+        path.join(providersDir, "openai", "provider.toml"),
+        Bun.file(path.join(repo, "providers/openai/provider.toml")),
+      );
+      const model = await Bun.file(path.join(repo, "providers/openai/models/gpt-5.5.toml")).text();
+      await Bun.write(
+        path.join(modelsDir, "gpt-5.5.toml"),
+        model.replace("\n[api.responses]\n", '\n[api.responses]\ntransport = "websocket"\n'),
+      );
+
+      const providersV2 = await generateV2(providersDir);
+      const api = providersV2.openai?.models["gpt-5.5"]?.api;
+
+      expect(api?.responses).toMatchObject({ transport: "websocket" });
+      expect(api?.["chat-completions"]).not.toHaveProperty("transport");
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
 
   test("validates cache capabilities and duration strings", () => {
     expect(DurationStringV2.safeParse("5m").success).toBe(true);

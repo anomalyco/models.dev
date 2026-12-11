@@ -203,15 +203,23 @@ function patchApis(first: Doc | undefined, current: Doc) {
   const { opencodeai, aisdk } = current[protocol]?.sdk ?? {};
   const v2Only = { ...(opencodeai !== undefined ? { opencodeai } : {}), ...(aisdk === "none" ? { aisdk } : {}) };
   const path = current[protocol]?.path;
+  const transport = current[protocol]?.transport;
   const capabilities = current[protocol]?.capabilities;
   let head = first;
-  if (Object.keys(v2Only).length > 0 || path !== undefined || capabilities !== undefined || rest.length > 0) {
+  if (
+    Object.keys(v2Only).length > 0 ||
+    path !== undefined ||
+    transport !== undefined ||
+    capabilities !== undefined ||
+    rest.length > 0
+  ) {
     const [key, entry] = Object.entries<Doc>(first ?? { [protocol]: {} })[0]!;
     const same = key === protocol;
     const { base_url, ...others } = entry;
     const withPath =
       same && path !== undefined ? { ...(base_url !== undefined ? { base_url } : {}), path, ...others } : entry;
-    const withSdk = same && Object.keys(v2Only).length > 0 ? { ...withPath, sdk: { ...v2Only, ...entry.sdk } } : withPath;
+    const withTransport = same && transport !== undefined ? { ...withPath, transport } : withPath;
+    const withSdk = same && Object.keys(v2Only).length > 0 ? { ...withTransport, sdk: { ...v2Only, ...entry.sdk } } : withTransport;
     head = {
       [key]: same && capabilities !== undefined ? { ...withSdk, capabilities } : withSdk,
     };

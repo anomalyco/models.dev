@@ -110,7 +110,12 @@ test("legacy_shape must name the protocol of its [api.<protocol>] table", () => 
 
 test("patchModelV2 keeps legacy_shape", () => {
   const api = {
-    responses: { base_url: "https://example.com/v1", sdk: { aisdk: "@ai-sdk/openai" }, legacy_shape: "responses" },
+    responses: {
+      base_url: "https://example.com/v1",
+      sdk: { aisdk: "@ai-sdk/openai" },
+      transport: "websocket",
+      legacy_shape: "responses",
+    },
   };
   const doc = { schema: 2, base_model: "openai/gpt-5.5", api, cost: { text: { input: { price: 1 }, output: { price: 2 } } } };
   const before = modelV2ToV1({ ...doc, id: "m" });
