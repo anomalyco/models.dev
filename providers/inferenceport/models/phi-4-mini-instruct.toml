@@ -10,14 +10,7 @@ output = ["text"]
 [capabilities]
 tools = { supported = true }
 
-
 structured_output = true
-
-[limit]
-output = NaN
-
-
-output = 4096
 
 [cost.text.input]
 price = 0.075

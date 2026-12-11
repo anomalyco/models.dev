@@ -6,6 +6,7 @@ base_model = "anthropic/claude-opus-4-7"
 
 [modalities]
 input = ["text","image/jpeg","image/png","image/gif","image/webp"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["low","medium","high","xhigh","max"] }

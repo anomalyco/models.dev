@@ -1,4 +1,4 @@
-# Toggle: reasoning.enabled = true|false (OpenRouter peer; host not live-tested).
+# Effort: reasoning_effort = none|high, following the native Mistral model entry.
 # Catalog: https://inferenceport.ai/marketplace.html
 # Pricing: https://inferenceport.ai/pricing.html
 schema = 2
@@ -9,16 +9,12 @@ input = ["text","image/jpeg","image/png"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true, effort = ["none", "high"] }
 tools = { supported = true }
-
 
 structured_output = true
 
 [limit]
-output = NaN
-
-
 output = 32000
 
 [cost.text.input]

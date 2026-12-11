@@ -13,14 +13,7 @@ output = ["text"]
 reasoning = { supported = true, effort = ["none","minimal","low","medium","high","xhigh","max"] }
 tools = { supported = true }
 
-
 structured_output = true
-
-[limit]
-output = NaN
-
-
-output = 131072
 
 [cost.text.input]
 price = 0.1
