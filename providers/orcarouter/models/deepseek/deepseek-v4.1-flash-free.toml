@@ -1,0 +1,24 @@
+# Source: https://api.orcarouter.ai/api/pricing (deepseek/deepseek-v4.1-flash-free, is_free_tier=true,
+#   free_base_model=deepseek/deepseek-v4.1-flash, max output 384_000, zero cost; 2026-11-28).
+# Toggle: thinking.type = enabled|disabled; a boolean `thinking` is a 400 (live probe 2026-11-28).
+# Effort: reasoning_effort = low|high|max. No `none` effort level: the alias lists `thinking` and `reasoning_effort`
+#   in supported_parameters and its description names non-thinking mode plus selectable effort low/high/max
+#   (https://api.orcarouter.ai/api/pricing, 2026-12-08) - off is thinking.type, not an effort value.
+# Structured output: live strict json_schema probe 2026-11-28 returned {"answer":4}.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+family = "deepseek-flash-free"
+name = "DeepSeek V4.1 Flash (free)"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

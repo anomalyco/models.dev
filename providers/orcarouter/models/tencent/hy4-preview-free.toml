@@ -1,0 +1,22 @@
+# Source: https://api.orcarouter.ai/api/pricing (tencent/hy4-preview-free, is_free_tier=true,
+#   free_base_model=tencent/hy4-preview, context 1_048_576, max output 64_000, zero cost; 2026-11-28).
+# Structured output: this alias's supported_parameters list `structured_outputs` (2026-12-08).
+# Effort: reasoning_effort = none|low|high; the host description names three levels (high, low, none), and a
+#   live probe 2026-11-28 measured none = 0, low = 31, high = 94 reasoning tokens on the same prompt.
+schema = 2
+base_model = "tencent/hy4-preview"
+family = "hy-free"
+name = "Hy4 preview (free)"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high"] }
+structured_output = true
+
+[limit]
+output = 64_000
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

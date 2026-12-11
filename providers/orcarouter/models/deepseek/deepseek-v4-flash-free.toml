@@ -1,4 +1,6 @@
-# Toggle: thinking true|false
+# Toggle: thinking.type = enabled|disabled. On this free alias a boolean `thinking: false` / `true` is a 400 (live probe 2026-11-28).
+# Effort: reasoning_effort = low|high|max; the host lists `thinking` for this alias in supported_parameters and does not
+#   publish a `none` effort level, so off is thinking.type (https://api.orcarouter.ai/api/pricing, 2026-12-08).
 schema = 2
 base_model = "deepseek/deepseek-v4-flash"
 family = "deepseek-flash-free"
