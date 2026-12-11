@@ -1038,12 +1038,18 @@ function schemaEffort(schemaInput: unknown): { values?: EffortValues; generic: b
 }
 
 // The effort list the base model's first-party provider file publishes (providers/<lab>/models/<model>.toml).
+// Effort-only controls only: when the lab also has a toggle or a budget, an effort list alone would drop
+// that control, so it's left to curation (which documents the wire path) instead.
 function firstPartyEffort(base: string): NonNullable<SyncedBaseModel["reasoning_options"]> | undefined {
   const [lab, ...rest] = base.split("/");
   const file = path.join(path.dirname(PROVIDER_DIR), lab!, "models", `${rest.join("/")}.toml`);
   if (!existsSync(file)) return undefined;
-  const doc = Bun.TOML.parse(readFileSync(file, "utf8")) as { capabilities?: { reasoning?: { effort?: unknown } } };
-  const parsed = EffortValues.min(1).safeParse(doc.capabilities?.reasoning?.effort);
+  const doc = Bun.TOML.parse(readFileSync(file, "utf8")) as {
+    capabilities?: { reasoning?: { effort?: unknown; toggle?: unknown; budget?: unknown } };
+  };
+  const reasoning = doc.capabilities?.reasoning;
+  if (reasoning?.toggle !== undefined || reasoning?.budget !== undefined) return undefined;
+  const parsed = EffortValues.min(1).safeParse(reasoning?.effort);
   return parsed.success ? [{ type: "effort", values: parsed.data }] : undefined;
 }
 

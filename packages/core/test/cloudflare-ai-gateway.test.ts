@@ -269,6 +269,8 @@ test("falls back to the first-party provider's effort list when the schema only 
   // No providers/deepreinforce file and no curation: needs curation instead of the generic list.
   expect(() => build("deepreinforce/ornith-1.0-9b")).toThrow(MissingReasoningOptionsError);
   expect(() => build("deepreinforce/ornith-1.0-9b")).toThrow(/generic model-dependent effort list/);
+  // providers/anthropic/models/claude-opus-4-6.toml also has a toggle and a budget, which an effort list alone would drop.
+  expect(() => build("anthropic/claude-opus-4.6")).toThrow(MissingReasoningOptionsError);
 });
 
 test("requires curation rather than inferring a toggle from a thinking field", () => {
