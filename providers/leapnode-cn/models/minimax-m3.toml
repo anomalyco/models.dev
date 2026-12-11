@@ -1,0 +1,33 @@
+# Prices: LeapNode Chinese Models (国产模型) group, https://leapnode.ai/pricing (CNY per 1M tokens), checked 2026-12-06.
+# CNY (input up to 512,000 tokens): input 0.42, cache read 0.084, output 1.68.
+# CNY (above 512,000 input tokens): input 0.84, cache read 0.168, output 3.36.
+# USD = CNY / 6.6859 (CNY per USD, open.er-api.com 06 Dec 2026), 4 significant digits.
+# Reasoning controls and structured output follow providers/minimax/models/MiniMax-M3.toml: LeapNode relays the request body unchanged.
+# Toggle: thinking.type = enabled|disabled (default enabled; disabled turns it off, probed on LeapNode Chat Completions 2026-12-06)
+# API: Chat Completions at https://api.leapnode.ai/v1/chat/completions.
+schema = 2
+base_model = "minimax/MiniMax-M3"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = false
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.06282
+cache = { read = 0.01256 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 512_000 } }
+price = 0.1256
+cache = { read = 0.02513 }
+
+[cost.text.output]
+price = 0.2513
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 512_000 } }
+price = 0.5025
