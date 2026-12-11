@@ -1,15 +1,27 @@
 # Pricing source: CloudWise MaaS public model catalog
-#   GET https://api-us.cloudwise.ai/api/v1/models (accessed 2026-12-09)
+#   GET https://api-us.cloudwise.ai/api/v1/models (accessed 2026-12-11)
 #   list price per 1M tokens: input $0.3 / output $1.2 / cache read $0.006.
 #   The catalog is the same public endpoint any account reads, so these
 #   numbers are reproducible without internal access.
-# Toggle: thinking.type = enabled|disabled
-# Effort: reasoning_effort = low|high|max
+# Toggle: thinking.type = enabled|disabled (probed 2026-12-11: disabled returns
+#   reasoning_tokens = 0 and no reasoning_content)
+# Effort: reasoning_effort = low|high|max (probed 2026-12-11: reasoning tokens 269 at low, 832 at max)
+# structured_output: `response_format` json_schema is enforced (strict sentinel
+#   schema with name = "ZZQ-SENTINEL" / age = 999 returned exactly that object).
+# top_k: not authored. The Chat Completions surface takes no top_k; the base
+#   model inherits top_k = false from the lab file.
+# cache: billed with a cache-read price and observed working (two identical
+#   requests over a 1.3k-token prefix -> cached_tokens = 1280 on the repeat).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "high" }, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0.3
