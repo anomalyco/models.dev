@@ -2,6 +2,7 @@
 # input modalities, supported parameters and prices. Prices are USD per token
 # (`currency: "pollen"` is the API's name for US dollars, https://gen.pollinations.ai/docs),
 # converted to USD per million tokens.
+# Modalities: the catalog lists text, image input, the same kinds as the lab file, so its list is inherited.
 # Reasoning: `reasoning_effort` is passed to the upstream; controls from providers/azure/models/gpt-5.4-nano.toml.
 # Chat Completions returns reasoning in `reasoning_content` (checked live on z-ai/glm-5.3-flash, 2026-12-11).
 schema = 2
