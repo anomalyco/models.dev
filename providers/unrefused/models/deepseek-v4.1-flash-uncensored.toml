@@ -2,6 +2,7 @@
 # Alias, context and tools verified against Unrefused's production API.
 # OpenCode 2.0.28 passed a production streaming read-tool round trip.
 # Output cap is conservative: 8,192 worked in OpenCode; 384,000 returned HTTP 400.
+# The v1 catalog does not accept the hosted reasoning field; verified OpenCode tool replay without an interleaved override.
 # Effort: reasoning_effort = low|high|max (native and relay levels).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
@@ -19,9 +20,6 @@ cache = { implicit = true }
 [limit]
 context = 1_048_576
 output = 8_192
-
-[api.chat-completions]
-compatibility = { reasoning_field = "reasoning" }
 
 [cost.text.input]
 price = 0.555
