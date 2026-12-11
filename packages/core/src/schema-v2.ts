@@ -274,7 +274,8 @@ export const ServiceTierV2Values = [
 export const ServiceTierV2 = z.enum(ServiceTierV2Values);
 export type ServiceTierV2 = z.infer<typeof ServiceTierV2>;
 
-// Files may leave `system_updates` / `effort_updates` out, which means false.
+// Files may leave `system_updates` / `effort_updates` / `message_threads` out,
+// which means false.
 // The API always states them.
 export const AuthoredCapabilitiesV2 = z
   .object({
@@ -287,6 +288,10 @@ export const AuthoredCapabilitiesV2 = z
     top_k: z.boolean().optional(),
     system_updates: z.boolean().optional(),
     effort_updates: z.boolean().optional(),
+    // The API keeps the conversation server-side between requests: a request starts
+    // a thread and later ones send only the new messages (Anthropic's
+    // `message-threads-2026-08-12` beta, `thread = { type = "create" | "continue" }`).
+    message_threads: z.boolean().optional(),
     store: z.boolean().optional(),
     stream_usage: z.boolean().optional(),
     prompt_cache_key: z.boolean().optional(),
@@ -302,6 +307,7 @@ export const CapabilitiesV2 = AuthoredCapabilitiesV2.extend({
   tools: ToolsSupportV2,
   system_updates: z.boolean(),
   effort_updates: z.boolean(),
+  message_threads: z.boolean(),
 }).strict();
 
 export type CapabilitiesV2 = z.infer<typeof CapabilitiesV2>;
@@ -398,6 +404,7 @@ export const AuthoredApiCapabilitiesV2 = z
   .object({
     system_updates: z.boolean().optional(),
     effort_updates: z.boolean().optional(),
+    message_threads: z.boolean().optional(),
     tools: ToolDetailsV2.optional(),
   })
   .strict();

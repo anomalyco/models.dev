@@ -32,6 +32,7 @@ export function explicitFalseFlags(toml: Record<string, unknown>): string[] {
     return [
       caps.system_updates === false ? `${at}.system_updates` : undefined,
       caps.effort_updates === false ? `${at}.effort_updates` : undefined,
+      caps.message_threads === false ? `${at}.message_threads` : undefined,
       Array.isArray(updates) && updates.length === 0 ? `${at}.tools.updates` : undefined,
     ].filter((flag) => flag !== undefined);
   };

@@ -228,6 +228,7 @@ export function toModelV2(model: Model, provider: Provider): ModelV2 {
       // An update flag that isn't authored means the host doesn't support it.
       system_updates: false,
       effort_updates: false,
+      message_threads: false,
       reasoning: toReasoningSupportV2(model),
       ...(model.structured_output !== undefined && type !== "decision"
         ? { structured_output: model.structured_output }

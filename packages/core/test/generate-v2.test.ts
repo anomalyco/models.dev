@@ -101,6 +101,7 @@ describe("v2 catalog generation", () => {
       temperature: true,
       system_updates: false,
       effort_updates: false,
+      message_threads: false,
     });
     expect(translated.api).toEqual({
       responses: {
