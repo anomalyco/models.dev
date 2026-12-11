@@ -1,0 +1,31 @@
+schema = 2
+name = "Google: Gemini Carbon Latest"
+description = "This model always redirects to the latest model in the Gemini Carbon family. This alias currently points to Google: Gemini 4 Carbon (`google/gemini-4-carbon`)."
+family = "gemini"
+open_weights = false
+release_date = "2026-11-30"
+
+[modalities]
+input = ["audio", "application/pdf", "image", "text", "video"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
+temperature = true
+
+[limit]
+context = 1_048_576
+output = 943_718
+
+[cost.text.input]
+price = 4
+cache = { read = 0.2, write = 0.1875 }
+
+[cost.text.output]
+price = 20
+reasoning = 10
+
+[cost.web_search]
+price = 14

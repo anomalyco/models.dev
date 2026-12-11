@@ -10,9 +10,10 @@ base_model = "minimax/MiniMax-M3"
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, toggle = true }
 structured_output = true
+batch = true
 
 [limit]
-output = 262_144
+output = 512_000
 
 [api.chat-completions]
 
@@ -23,8 +24,12 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.23
-cache = { read = 0.05 }
+price = 0.3
+cache = { read = 0.06 }
 
 [cost.text.output]
-price = 0.96
+price = 1.2
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = 0.746667, output = 0.733333 } }

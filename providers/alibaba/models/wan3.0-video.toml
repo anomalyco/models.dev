@@ -1,9 +1,10 @@
-# Sources (accessed 2026-11-12):
-# - Pricing (Singapore, USD): https://www.alibabacloud.com/help/en/model-studio/model-pricing
+# Sources (accessed 2026-11-12; prices re-checked 2026-12-07):
+# - Pricing (Singapore, International deployment scope, USD): https://www.alibabacloud.com/help/en/model-studio/model-pricing
 #   per second of output video: 1080P $0.2, 720P $0.1, 480P $0.05
 #   base price is 1080P, the default resolution in the API reference below
 #   input video is billed per second at the same rate as output
-#   list price; a limited-time 30% discount is not recorded
+#   The limited-time 30% discount recorded on 2026-11-30 ($0.14 / $0.07 / $0.035) has ended: on 2026-12-07 the price page
+#   lists only the regular prices above, with no discount note.
 # - API: POST https://dashscope-intl.aliyuncs.com/api/v1/services/aigc/video-generation/video-synthesis with `X-DashScope-Async: enable`,
 #   then poll GET /api/v1/tasks/{task_id} (https://www.alibabacloud.com/help/en/model-studio/wan3-video-generation-api-reference)
 # base_url is passed as @ai-sdk/alibaba's videoBaseURL. No @opencode/ai package covers this API.

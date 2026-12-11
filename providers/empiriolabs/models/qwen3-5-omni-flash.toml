@@ -1,0 +1,17 @@
+schema = 2
+base_model = "alibaba/qwen3.5-omni-flash"
+base_model_omit = ["limit.input"]
+
+[capabilities]
+structured_output = false
+
+[limit]
+context = 196_608
+output = 32_768
+
+[cost.text.input]
+price = 0.4
+cache = { read = 0.4 }
+
+[cost.text.output]
+price = 2.2

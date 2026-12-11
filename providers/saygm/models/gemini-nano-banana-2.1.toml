@@ -1,0 +1,22 @@
+# Prices: SayGM route_ceiling, the highest eligible offer and so the most a request can
+# settle at (https://api.saygm.com/v1/models, nano-dollars / 1e9, read 2026-12-09).
+# Thinking levels: minimal|medium|high, default medium (https://ai.google.dev/gemini-api/docs/image-generation).
+schema = 2
+base_model = "google/gemini-nano-banana-2.1"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["minimal", "medium", "high"] }
+cache = false
+
+[api.generate-content]
+base_url = "https://api.saygm.com/v1beta"
+sdk = { aisdk = "@ai-sdk/google", opencodeai = "@opencode/ai/providers/google" }
+
+[cost.text.input]
+price = 1.236
+
+[cost.text.output]
+price = 6.18
+
+[cost.image.output]
+price = 24.72

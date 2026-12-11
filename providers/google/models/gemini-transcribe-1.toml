@@ -1,0 +1,23 @@
+# Sources:
+# - https://ai.google.dev/gemini-api/docs/models/gemini-transcribe-1
+# - https://ai.google.dev/gemini-api/docs/pricing#gemini-transcribe-1
+# - Pricing lists only audio input ($1.25) and text output ($7.50); text input repeats the audio rate
+#   (same as gemini-3.5-transcribe).
+schema = 2
+v2_only = true
+base_model = "google/gemini-transcribe-1"
+
+[capabilities]
+cache = false
+
+[api.transcriptions]
+sdk = { opencodeai = "@opencode/ai/providers/google/transcriptions" }
+
+[cost.text.input]
+price = 1.25
+
+[cost.text.output]
+price = 7.5
+
+[cost.audio.input]
+price = 1.25

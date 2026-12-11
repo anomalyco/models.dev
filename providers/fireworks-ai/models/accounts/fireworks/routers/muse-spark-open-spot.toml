@@ -1,0 +1,39 @@
+# Spot serving route for Muse Spark Open: same model and API as accounts/fireworks/models/muse-spark-open, selected by model ID.
+#   Spot is best-effort with no availability guarantee and no automatic fallback to Standard; Tier 3+ and Enterprise accounts only
+#   (other accounts get HTTP 403). https://docs.fireworks.ai/guides/spot-serverless, https://docs.fireworks.ai/serverless/serverless-modes (accessed 2026-12-09)
+# Pricing: GET https://api.fireworks.ai/v1/serverless/models (serverless_mode "spot", usage_identifier = this ID, 2026-12-09):
+#   $0.625 / $0.075 / $2.125 per 1M (input / cached input / output), 50% of the Standard model accounts/fireworks/models/muse-spark-open ($1.25 / $0.15 / $4.25,
+#   https://docs.fireworks.ai/serverless/pricing), matching the documented "Spot is 50% of the Standard price".
+#   The pricing page doesn't list this Spot row yet.
+# Live 2026-12-09 on api.fireworks.ai: Chat Completions on this ID answered (HTTP 200, reasoning_content returned) and echoed accounts/fireworks/models/muse-spark-open.
+# Reasoning controls, modalities, limits, structured output, cache and mid-conversation flags follow accounts/fireworks/models/muse-spark-open
+#   (same model, host and API; see that file for its sources and live tests, not re-run on this route). No Priority mode on Spot.
+schema = 2
+base_model = "meta/muse-spark-open"
+name = "Muse Spark Open Spot"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/gif", "image/bmp", "image/tiff", "image/x-portable-pixmap", "image/webp", "image/avif"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+system_updates = true
+cache = { implicit = true }
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.625
+cache = { read = 0.075 }
+
+[cost.text.output]
+price = 2.125

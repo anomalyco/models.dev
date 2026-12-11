@@ -14,9 +14,6 @@ tools = { supported = true }
 reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high"] }
 structured_output = true
 
-[limit]
-context = 262_144
-
 [cost.text.input]
 price = 0.25
 

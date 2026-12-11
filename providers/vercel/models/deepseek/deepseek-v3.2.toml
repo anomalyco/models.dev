@@ -4,10 +4,10 @@ base_model = "deepseek/deepseek-v3.2"
 description = "DeepSeek chat model for instruction following, coding, and analysis"
 
 [capabilities]
-tools = { supported = false }
 reasoning = { supported = false }
 structured_output = true
 cache = { implicit = true }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 
 [limit]
 output = 8_000

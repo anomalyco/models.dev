@@ -1,0 +1,22 @@
+# Prices: SayGM route_ceiling, the highest eligible offer and so the most a request can
+# settle at (https://api.saygm.com/v1/models, nano-dollars / 1e9, read 2026-12-09).
+# Thinking levels: low|high, as on Google's own entry (providers/google/models/gemini-3-pro-image.toml).
+schema = 2
+base_model = "google/gemini-3-pro-image"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high"] }
+cache = false
+
+[api.generate-content]
+base_url = "https://api.saygm.com/v1beta"
+sdk = { aisdk = "@ai-sdk/google", opencodeai = "@opencode/ai/providers/google" }
+
+[cost.text.input]
+price = 1.648
+
+[cost.text.output]
+price = 9.888
+
+[cost.image.output]
+price = 98.88

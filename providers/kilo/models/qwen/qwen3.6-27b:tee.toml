@@ -1,0 +1,15 @@
+schema = 2
+base_model = "alibaba/qwen3.6-27b"
+name = "Qwen: Qwen3.6 27B (TEE)"
+description = "Qwen3.6 27B is a dense 27-billion-parameter language model from the Qwen Team at Alibaba, released in April 2026. It features hybrid multimodal capabilities — accepting text, image, and video inputs..."
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "high"] }
+structured_output = true
+
+[cost.text.input]
+price = 0.249
+cache = { read = 0.09462 }
+
+[cost.text.output]
+price = 2.43

@@ -11,6 +11,9 @@ reasoning = { supported = true, toggle = true }
 cache = { implicit = true }
 structured_output = true
 
+[limit]
+context = 204_800
+
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
 

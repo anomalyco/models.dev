@@ -2,6 +2,7 @@
 # Effort: reasoning_effort = none|high, as on Tencent TokenHub (https://cloud.tencent.com/document/product/1823/131208),
 #   which Go proxies; none and high verified through opencode.ai/inference on 2026-11-04.
 # Mid-conversation flags left out: tencent-tokenhub/hy4 sets none.
+# Reasoning field (live 2026-12-07, Go Chat Completions): choices[].message.reasoning_content and streaming delta.reasoning_content.
 schema = 2
 base_model = "tencent/hy4"
 
@@ -10,6 +11,7 @@ reasoning = { supported = true, effort = ["none", "high"] }
 
 [api.chat-completions]
 base_url = "https://opencode.ai/inference/go/openai/v1"
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0.834

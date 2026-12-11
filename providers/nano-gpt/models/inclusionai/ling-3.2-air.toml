@@ -1,0 +1,20 @@
+schema = 2
+base_model = "inclusionai/ling-3.2-air"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+structured_output = true
+
+[limit]
+input = 262_144
+
+[cost.text.input]
+price = 0.5275
+cache = { read = 0.05275 }
+
+[cost.text.output]
+price = 1.055

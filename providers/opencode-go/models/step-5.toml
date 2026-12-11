@@ -1,0 +1,22 @@
+# Pricing and endpoint (Chat Completions): https://opencode.ai/v2/docs/console/go/.
+# Customer prices match step-5-preview: $1 input, $2.70 output, $0.10 cache read per 1M tokens; no cache-write price.
+# Reasoning is returned at choices[].message.reasoning_content, as on step-5-preview.
+# Effort and structured_output follow providers/stepfun/models/step-5.toml (reasoning_effort = low|medium|high|xhigh|max on Chat Completions,
+#   JSON Mode and JSON Schema): Go is a passthrough of the same upstreams, as step-5-preview's header notes.
+schema = 2
+base_model = "stepfun/step-5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[api.chat-completions]
+base_url = "https://opencode.ai/inference/go/openai/v1"
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1
+cache = { read = 0.1 }
+
+[cost.text.output]
+price = 2.7

@@ -11,6 +11,7 @@ base_model = "alibaba/qwen3.7-max"
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"], budget = { min = 1, max = 262_144 } }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 context = 983_616
@@ -18,7 +19,7 @@ output = 65_536
 
 [cost.text.input]
 price = 2.5
-cache = { read = 2.5 }
+cache = { read = 0.55 }
 
 [cost.text.output]
 price = 7.5

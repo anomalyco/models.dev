@@ -1,0 +1,12 @@
+# Pricing (USD/MTok): https://tokenrouter-backend-api.tokenrouter.com/backend-api/api/pricing, accessed 2026-12-01
+#   input = model_ratio x 2; output and cache scale off input
+# TokenRouter id omits the vendor patch suffix; maps to typesafe/jev-1.13.0
+schema = 2
+v2_only = true
+base_model = "typesafe/jev-1.13.0"
+
+[cost.text.input]
+price = 0.042
+
+[cost.text.output]
+price = 0
