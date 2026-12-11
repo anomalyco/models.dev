@@ -13,6 +13,7 @@ base_model = "alibaba/qwen4-35b-a3b"
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "xhigh"], budget = { min = 1, max = 262_144 } }
 structured_output = true
+cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["system", "messages"], min_tokens = 1_024 } }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
@@ -23,7 +24,7 @@ input = 991_808
 
 [cost.text.input]
 price = 0.06
-cache = { read = 0.003, write = { "5m" = 0.075, "1h" = 0.12 } }
+cache = { read = 0.003, explicit = { read = 0.003, write = { "5m" = 0.075, "1h" = 0.12 } } }
 
 [cost.text.output]
 price = 0.36
