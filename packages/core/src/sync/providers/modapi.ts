@@ -139,6 +139,8 @@ function updatedFile(model: Model, file: Doc): Doc {
   const usd = (value: number) => Number((value * model.factor).toFixed(6));
   function entry(rates: Rates, side: "input" | "output") {
     if (side === "output") return { price: usd(rates.c) };
+    // A price in the public catalog does not establish cache support on this host.
+    if (!file.capabilities?.cache?.implicit && !file.capabilities?.cache?.explicit) return { price: usd(rates.p) };
     const cache: Doc = {};
     if (rates.cr !== undefined) cache.read = usd(rates.cr);
     if (rates.cc1h !== undefined) {

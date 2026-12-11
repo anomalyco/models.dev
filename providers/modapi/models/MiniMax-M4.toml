@@ -1,0 +1,17 @@
+# Price: https://modapi.ai/api/pricing (model MiniMax-M4), USD per 1M tokens, lowest-priced channel group open to every account (groups that need a ModPass membership are left out), accessed 2026-12-11.
+# Reasoning: values from providers/minimax/models/MiniMax-M4.toml (native entry; ModAPI relays the lab's API (AGENTS.md Evidence 2)); ModAPI Chat Completions check on 2026-12-11: effort low HTTP 200; effort medium HTTP 200 on retest; effort high HTTP 200 on retest; effort xhigh HTTP 200; effort max HTTP 200.
+# Cache: ModAPI Chat Completions, 2026-12-11. Family sample MiniMax-M3 read 5,607 cached tokens on an identical repeat with no cache parameters; the usage and billed token counts matched.
+schema = 2
+v2_only = true
+base_model = "minimax/MiniMax-M4"
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+
+[cost.text.input]
+price = 0.48
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 1.86

@@ -8,11 +8,9 @@ base_model = "google/gemini-4-neon"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
-cache = { implicit = true }
 
 [cost.text.input]
 price = 0.9
-cache = { read = 0.045 }
 
 [cost.text.output]
 price = 4.5

@@ -1,0 +1,17 @@
+# Price: https://modapi.ai/api/pricing (model claude-opus-5-5), USD per 1M tokens, lowest-priced channel group open to every account (groups that need a ModPass membership are left out), accessed 2026-12-11.
+# Reasoning: values from providers/anthropic/models/claude-opus-5-5.toml (native entry; ModAPI relays the lab's API (AGENTS.md Evidence 2)); ModAPI Chat Completions check on 2026-12-11: effort low HTTP 200; effort medium HTTP 200; effort high HTTP 200; effort xhigh HTTP 200; effort max HTTP 200.
+# Cache: ModAPI Chat Completions, 2026-12-11. Family sample claude-haiku-5-5 wrote 8,351 tokens with an ephemeral cache_control marker and read the same 8,351 on repeat; both were billed.
+schema = 2
+v2_only = true
+base_model = "anthropic/claude-opus-5-5"
+
+[capabilities]
+cache = { explicit = true }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+
+[cost.text.input]
+price = 0.4
+cache = { read = 0.02, write = { "5m" = 0.5, "1h" = 0.8 } }
+
+[cost.text.output]
+price = 2

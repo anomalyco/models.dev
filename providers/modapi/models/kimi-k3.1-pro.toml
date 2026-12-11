@@ -8,11 +8,9 @@ base_model = "moonshotai/kimi-k3.1-pro"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
-cache = { implicit = true }
 
 [cost.text.input]
 price = 1.2
-cache = { read = 0.12, write = { "5m" = 1.2, "1h" = 2.4 } }
 
 [cost.text.output]
 price = 6

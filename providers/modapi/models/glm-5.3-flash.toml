@@ -2,6 +2,7 @@
 # Effort: reasoning_effort = low|high|max
 # Values from providers/zhipuai/models/glm-5.3-flash.toml; each value accepted (HTTP 200) by ModAPI POST /v1/chat/completions on or before 2026-11-26;
 # effect per value not verified.
+# Cache: tested on ModAPI POST /v1/chat/completions on 2026-12-11 with a representative model of the same family (glm-5.3): with no cache parameters, the second identical request read the cached prefix, billed at the cache read price.
 schema = 2
 v2_only = true
 base_model = "zhipuai/glm-5.3-flash"
