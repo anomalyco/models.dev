@@ -62,6 +62,7 @@ import { mistral } from "./providers/mistral.js";
 import { nanoGpt } from "./providers/nano-gpt.js";
 import { nearai } from "./providers/nearai.js";
 import { nebius } from "./providers/nebius.js";
+import { noirdoc } from "./providers/noirdoc.js";
 import { novitaAi } from "./providers/novita-ai.js";
 import { nvidia } from "./providers/nvidia.js";
 import { ollamaCloud } from "./providers/ollama-cloud.js";
@@ -263,6 +264,7 @@ export const providers: {
   "nano-gpt": SyncProvider<any>;
   nearai: SyncProvider<any>;
   nebius: SyncProvider<any>;
+  noirdoc: SyncProvider<any>;
   "novita-ai": SyncProvider<any>;
   nvidia: SyncProvider<any>;
   obscurify: SyncProvider<any>;
@@ -330,6 +332,7 @@ export const providers: {
   "nano-gpt": nanoGpt,
   nearai,
   nebius,
+  noirdoc,
   "novita-ai": novitaAi,
   nvidia,
   obscurify,
@@ -374,6 +377,7 @@ export const groups = {
     "llmgateway-providers",
     "merge-gateway",
     "nano-gpt",
+    "noirdoc",
     "novita-ai",
     "ofox",
     "requesty",
