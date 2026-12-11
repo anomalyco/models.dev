@@ -1,5 +1,9 @@
 # Nagiport pricing per https://nagiport.com/en/models/ (accessed 2026-12-11).
 # Text-only serving: the gateway does not accept image input or json_schema.
+# Reasoning on this host: controlled only via reasoning_effort = none|low|medium|high
+# (default on; "none" disables reasoning). enable_thinking and thinking_budget are
+# rejected by the gateway (400 unsupported_parameter).
+# JPY list prices per 1M tokens: input ¥4, cache read ¥0.75, output ¥30. JPY→USD rate: 160, accessed 2026-12-11.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 
@@ -8,7 +12,7 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
 structured_output = false
 cache = { implicit = true }
 
