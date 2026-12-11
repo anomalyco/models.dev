@@ -10,6 +10,7 @@
 # Web search: $10 per 1,000 searches; Foundry bills Claude in CCUs at Anthropic's standard per-feature rates: https://platform.claude.com/docs/en/about-claude/pricing#claude-in-microsoft-foundry-pricing
 # Status: beta. The retirement schedule lists claude-fable-5-1 (version 1) as "Preview", retiring 2027-12-07 (Foundry Models from partners, Anthropic; accessed 2026-11-27):
 # https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule
+# tools.async: Anthropic lists async tools for this model on Microsoft Foundry (hosted on Anthropic): https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools#api-support. Fable is hosted on Anthropic only on Foundry, and both hosting options use the same {resource}.services.ai.azure.com/anthropic/v1 endpoint (https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry#hosting-options). Not tested on Foundry.
 schema = 2
 base_model = "anthropic/claude-fable-5-1"
 status = "beta"
@@ -23,6 +24,7 @@ cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tool
 [api.messages]
 base_url = "https://${AZURE_RESOURCE_NAME}.services.ai.azure.com/anthropic/v1"
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { tools = { async = true } }
 
 [cost.text.input]
 price = 10

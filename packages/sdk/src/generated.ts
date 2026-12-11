@@ -283,6 +283,7 @@ export type ModelFamily =
   | "lfm-embedding"
   | "lfm-free"
   | "lightonocr"
+  | "ling-air"
   | "ling-flash"
   | "ling-flash-free"
   | "ling-tiny"

@@ -1,7 +1,7 @@
 # Reasoning is off by default; opt in with chat_template_args.enable_thinking=true.
-# Baseten documents reasoning_effort = none | low | high | max for GLM 5.2, each
-# run as sent, honored top-level and inside chat_template_args. No
-# reasoning-token budget is documented.
+# Effort: reasoning_effort = none (default) | high | max; minimal, low and medium run at high and xhigh at max
+# (reasoning guide, accessed 2026-12-10). Honored top-level and inside chat_template_args. GLM 5.2 isn't in the
+# guide's reasoning.max_tokens table, so no reasoning-token budget.
 # https://docs.baseten.co/inference/model-apis/reasoning
 # Mid-conversation (live probe, Chat Completions, 2026-10-21; notes/deepinfra-baseten-v2-2026-10-21/probe.ts):
 #   a system message after turn 1 is kept in place (cached prefix survives, instruction followed) [cached/prompt tokens, control -> test: 12224/12299 -> 12288/12313; 12544/12619 -> 12608/12633]
@@ -10,6 +10,8 @@
 # Image input: listed in Baseten's vision guide (https://docs.baseten.co/inference/model-apis/vision) and the catalog's input_modalities, but every image request returned 403 "Media could not be processed ... Authentication failed" on 2026-10-21, so no formats could be confirmed.
 # Mid-conversation on Responses (live probe, POST /v1/responses, 2026-12-08): a system or developer input message after turn 1
 #   is kept in place (cached prefix survives, French instruction followed) [cached/input tokens, control 15680/15705 -> system 15680/15715, developer 15680/15715]
+# Tool search: deferred tool loading is tested on Responses only for this model (client-side tool_search);
+#   the other APIs are "Not supported" (https://docs.baseten.co/inference/model-apis/deferred-tool-loading, accessed 2026-12-10).
 schema = 2
 base_model = "zhipuai/glm-5.2"
 name = "GLM 5.2"
@@ -20,7 +22,7 @@ output = ["text"]
 
 [capabilities]
 tools = { supported = true }
-reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+reasoning = { supported = true, effort = ["none", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
 system_updates = true
@@ -37,6 +39,7 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthro
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+capabilities = { tools = { search = true } }
 
 [cost.text.input]
 price = 1.4

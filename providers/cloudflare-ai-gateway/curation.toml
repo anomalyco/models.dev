@@ -52,9 +52,6 @@ skip = [
   # release date and the upstream API's formats before it can be synced.
   "black-forest-labs/flux-2-pro-preview",
   "alibaba/wan-2.6-image",
-  "alibaba/wan-2.7-i2v",
-  "alibaba/wan-3.0",
-  "alibaba/wan-3.0-prime",
   "bytedance/seedream-4.0",
   "lightricks/ltx-2-5-fast",
   "lightricks/ltx-2-3-fast",
@@ -1026,3 +1023,13 @@ base_model = "alibaba/happyhorse-1.1"
 
 [models."alibaba/hh1.1-r2v"]
 base_model = "alibaba/happyhorse-1.1"
+
+# Wan: Cloudflare ids differ from the lab files (models/alibaba/wan3.0-video.toml, wan3.0-video-prime.toml, wan2.7.toml).
+[models."alibaba/wan-3.0"]
+base_model = "alibaba/wan3.0-video"
+
+[models."alibaba/wan-3.0-prime"]
+base_model = "alibaba/wan3.0-video-prime"
+
+[models."alibaba/wan-2.7-i2v"]
+base_model = "alibaba/wan2.7"

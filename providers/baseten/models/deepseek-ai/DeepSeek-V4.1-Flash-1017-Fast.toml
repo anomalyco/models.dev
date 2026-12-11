@@ -1,9 +1,10 @@
-# Baseten's Fast variants use the same weights as their base models. Baseten
-# documents top-level reasoning_effort = none | low | medium | high (default) |
-# xhigh | max for DeepSeek V4.1 Flash 1017 Fast. medium runs at high and the
-# rest run as sent, so the distinct levels are none | low | high | xhigh | max
-# (reasoning guide, accessed 2026-11-24). Reasoning output is returned in
-# reasoning_content.
+# Baseten's Fast variants use the same weights as their base models.
+# Effort: top-level reasoning_effort = none | low | high (default) | max. minimal runs at low, and medium and
+# xhigh at high, so the distinct levels are none | low | high | max (reasoning guide, accessed 2026-12-10).
+# Budget: reasoning.max_tokens caps reasoning tokens alone; with no budget Baseten applies 75% of the request's
+# max output tokens. No minimum is documented. The guide lists this model; the live check ran on the base slug (DeepSeek V4.1 Flash 1017, Chat Completions,
+# reasoning_effort high): reasoning.max_tokens = 40 cut reasoning to 54 tokens (2/2 runs) against 215-243 without it.
+# Reasoning output is returned in reasoning_content.
 # https://docs.baseten.co/inference/model-apis/reasoning
 # https://www.baseten.co/library/deepseek-v41-flash-1017/
 # Mid-conversation (live probe, Chat Completions, 2026-10-21; notes/deepinfra-baseten-v2-2026-10-21/probe.ts):
@@ -12,14 +13,16 @@
 #   adding a tool between turns drops the cached prefix [cached/prompt tokens, control -> test: 16384/16650 -> 0/16701; 16384/16650 -> 0/16701]
 # Mid-conversation on Responses (live probe, POST /v1/responses, 2026-12-08): a system or developer input message after turn 1
 #   is kept in place (cached prefix survives, French instruction followed) [cached/input tokens, control 14336/14465 -> system 14336/14475, developer 14336/14475]
+# Tool search: deferred tool loading (defer_loading + tool_reference on Chat Completions and Messages, client-side
+#   tool_search on Responses) is tested on all three APIs for this model (https://docs.baseten.co/inference/model-apis/deferred-tool-loading, accessed 2026-12-10).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 name = "DeepSeek V4.1 Flash 1017 Fast"
 description = "Fast DeepSeek model for efficient chat, coding help, and agent loops"
 
 [capabilities]
-tools = { supported = true }
-reasoning = { supported = true, effort = ["none", "low", "high", "xhigh", "max"] }
+tools = { supported = true, search = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"], budget = {} }
 structured_output = true
 cache = { implicit = true }
 system_updates = true

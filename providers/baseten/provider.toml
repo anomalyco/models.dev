@@ -5,7 +5,13 @@ opencodeai = "@opencode/ai/providers/baseten"
 # POST https://inference.baseten.co/v1/chat/completions uses top-level
 # chat_template_args.enable_thinking = true for documented opt-in models and
 # top-level reasoning_effort for DeepSeek V4 Pro and GPT OSS 120B. No explicit
-# false toggle behavior or reasoning-token budget field/bounds are documented.
+# false toggle behavior is documented. reasoning.max_tokens is a reasoning-token
+# budget on the models the reasoning guide's reasoning.max_tokens table lists;
+# models it doesn't list ignore it (accessed 2026-12-10). Files with budget = {}:
+# DeepSeek V4.1 Flash 1017 and 1017 Fast. The table also lists DeepSeek V4 Flash
+# 0731, V4.1 Flash and V4.1 Flash Fast, which shut down on 2026-12-23, so their
+# reasoning controls (effort and budget) are left as they were; only tool search
+# was added to the V4.1 Flash pair.
 # The strict OpenAPI omits reasoning_effort but allows chat_template_args;
 # model support is established by the model-specific reasoning guide, not schema.
 # https://docs.baseten.co/inference/model-apis/reasoning

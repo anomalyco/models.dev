@@ -9,17 +9,19 @@
 #   adding a tool between turns drops the cached prefix [cached/prompt tokens, control -> test: 12352/12403 -> 0/12447; 128/12403 -> 64/12447; 12352/12403 -> 0/12447]
 # Re-checked live 2026-10-27: a late system message was obeyed and kept the cache [control -> test: 8192/8228 -> 8192/8247; 0/7968 -> 7936/7987].
 # Per API: system_updates sits on [api.chat-completions] only, where it was tested; Messages is untested.
-# Image formats (live, 2026-10-21, notes/deepinfra-baseten-v2-2026-10-21/imgprobe.ts): PNG, JPEG, GIF, WebP, BMP and TIFF are read; HEIC rejected (400). Video is left out: the vision guide allows 12 videos per request, but the catalog's input_modalities (which the sync follows) list text and image only.
+# Image formats (live, 2026-10-21, notes/deepinfra-baseten-v2-2026-10-21/imgprobe.ts): PNG, JPEG, GIF, WebP, BMP and TIFF are read; HEIC rejected (400). Video: the vision guide allows 16 videos per request (https://docs.baseten.co/inference/model-apis/vision, accessed 2026-12-10); /v1/models lists text and image only, and the sync keeps hand-added kinds. Live 2026-12-10: a base64 MP4 (solid red clip) sent as a video_url part was described correctly ("Red"). Only MP4 is listed: no other container was tested.
+# Tool search: deferred tool loading (defer_loading + tool_reference on Chat Completions and Messages, client-side
+#   tool_search on Responses) is tested on all three APIs for this model (https://docs.baseten.co/inference/model-apis/deferred-tool-loading, accessed 2026-12-10).
 schema = 2
 base_model = "moonshotai/kimi-k3"
 description = "Kimi multimodal agent model for visual understanding, coding, and planning"
 
 [modalities]
-input = ["text", "image/png", "image/jpeg", "image/gif", "image/webp", "image/bmp", "image/tiff"]
+input = ["text", "image/png", "image/jpeg", "image/gif", "image/webp", "image/bmp", "image/tiff", "video/mp4"]
 output = ["text"]
 
 [capabilities]
-tools = { supported = true }
+tools = { supported = true, search = true }
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 temperature = true

@@ -27,4 +27,4 @@ price = 3
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 256_000 } }
-price = 6
+price = 7.2
