@@ -1,0 +1,662 @@
+{
+  "data": {
+    "channels": [
+      {
+        "channel_id": 5,
+        "name": "Tencent/GLM-5.3",
+        "type": 23,
+        "groups": [
+          "default"
+        ]
+      },
+      {
+        "channel_id": 6,
+        "name": "Tencent/GLM-5.3-FlashX",
+        "type": 23,
+        "groups": [
+          "default"
+        ]
+      },
+      {
+        "channel_id": 7,
+        "name": "Tencent/GLM-5.3-Flash",
+        "type": 23,
+        "groups": [
+          "default"
+        ]
+      },
+      {
+        "channel_id": 9,
+        "name": "Tencent/DeepSeek-V4.1-Flash",
+        "type": 23,
+        "groups": [
+          "default",
+          "tencent/tokenhub/DeepSeek-V4.1-Flash"
+        ]
+      },
+      {
+        "channel_id": 10,
+        "name": "Tencent/DeepSeek-V4-Pro",
+        "type": 23,
+        "groups": [
+          "default",
+          "tencent/tokenhub/DeepSeek-V4-Pro"
+        ]
+      },
+      {
+        "channel_id": 17,
+        "name": "Tencent/WAND-Vega-Video-1.0-Lite",
+        "type": 61,
+        "groups": [
+          "default",
+          "tencent/tokenhub/WAND-Vega-Video-1.0-Lite"
+        ]
+      },
+      {
+        "channel_id": 23,
+        "name": "Ksyun/Kimi-K3",
+        "type": 60,
+        "groups": [
+          "default",
+          "ksyun/starflow/Kimi-K3"
+        ]
+      },
+      {
+        "channel_id": 24,
+        "name": "Ksyun/GLM-5.3-Flash",
+        "type": 60,
+        "groups": [
+          "default",
+          "ksyun/starflow/GLM-5.3-Flash"
+        ]
+      },
+      {
+        "channel_id": 25,
+        "name": "Tencent/Hy4",
+        "type": 60,
+        "groups": [
+          "default",
+          "tencent/tokenhub/Hy4"
+        ]
+      },
+      {
+        "channel_id": 26,
+        "name": "Tencent/Hy4-Flash",
+        "type": 60,
+        "groups": [
+          "default",
+          "tencent/tokenhub/Hy4-Flash"
+        ]
+      },
+      {
+        "channel_id": 28,
+        "name": "k01/claude-fable-5-1",
+        "type": 14,
+        "groups": [
+          "k01/claude"
+        ]
+      },
+      {
+        "channel_id": 29,
+        "name": "k01/claude-sonnet-5-5",
+        "type": 14,
+        "groups": [
+          "k01/claude"
+        ]
+      },
+      {
+        "channel_id": 30,
+        "name": "k01/claude-opus-5-5",
+        "type": 14,
+        "groups": [
+          "k01/claude"
+        ]
+      }
+    ],
+    "models": [
+      {
+        "model_name": "claude-fable-5-1",
+        "vendor_id": 6,
+        "quota_type": 0,
+        "model_ratio": 5,
+        "model_price": 0,
+        "owner_by": "",
+        "completion_ratio": 5,
+        "cache_ratio": 0.025,
+        "create_cache_ratio": 1.25,
+        "enable_groups": [
+          "k01/claude"
+        ],
+        "supported_endpoint_types": [
+          "anthropic",
+          "openai",
+          "openai-response",
+          "openai-response-compact",
+          "gemini",
+          "openai-alpha-search"
+        ],
+        "is_task_plugin": false,
+        "category": "text",
+        "channel_ids": [
+          28
+        ]
+      },
+      {
+        "model_name": "claude-opus-5-5",
+        "vendor_id": 6,
+        "quota_type": 0,
+        "model_ratio": 37.5,
+        "model_price": 0,
+        "owner_by": "",
+        "completion_ratio": 1,
+        "enable_groups": [
+          "k01/claude"
+        ],
+        "supported_endpoint_types": [
+          "openai",
+          "openai-response",
+          "openai-response-compact",
+          "anthropic",
+          "gemini",
+          "openai-alpha-search"
+        ],
+        "billing_mode": "tiered_expr",
+        "billing_expr": "tier(\"base\", p * 4 + c * 20 + cr * 0.2 + cc * 5 + cc1h * 8)",
+        "ordinary_pricing": true,
+        "is_task_plugin": false,
+        "category": "text",
+        "channel_ids": [
+          30
+        ]
+      },
+      {
+        "model_name": "claude-sonnet-5-5",
+        "vendor_id": 6,
+        "quota_type": 0,
+        "model_ratio": 37.5,
+        "model_price": 0,
+        "owner_by": "",
+        "completion_ratio": 1,
+        "enable_groups": [
+          "k01/claude"
+        ],
+        "supported_endpoint_types": [
+          "openai",
+          "openai-response",
+          "openai-response-compact",
+          "anthropic",
+          "gemini",
+          "openai-alpha-search"
+        ],
+        "billing_mode": "tiered_expr",
+        "billing_expr": "tier(\"base\", p * 2 + c * 10 + cc * 2.5 + cc1h * 4 + cr * 0.1)",
+        "ordinary_pricing": true,
+        "is_task_plugin": false,
+        "category": "text",
+        "channel_ids": [
+          29
+        ]
+      },
+      {
+        "model_name": "deepseek-v4-pro",
+        "vendor_id": 5,
+        "quota_type": 0,
+        "model_ratio": 37.5,
+        "model_price": 0,
+        "owner_by": "",
+        "completion_ratio": 1,
+        "enable_groups": [
+          "default",
+          "tencent/tokenhub/DeepSeek-V4-Pro"
+        ],
+        "supported_endpoint_types": [
+          "openai"
+        ],
+        "billing_mode": "tiered_expr",
+        "billing_expr": "tier(\"base\", p * 0.66 + c * 1.98 + cr * 0.022)",
+        "ordinary_pricing": true,
+        "is_task_plugin": false,
+        "category": "text",
+        "channel_ids": [
+          10
+        ]
+      },
+      {
+        "model_name": "deepseek-v4.1-flash",
+        "vendor_id": 5,
+        "quota_type": 0,
+        "model_ratio": 37.5,
+        "model_price": 0,
+        "owner_by": "",
+        "completion_ratio": 1,
+        "enable_groups": [
+          "default",
+          "tencent/tokenhub/DeepSeek-V4.1-Flash"
+        ],
+        "supported_endpoint_types": [
+          "openai"
+        ],
+        "billing_mode": "tiered_expr",
+        "billing_expr": "(tier(\"base\", p * 0.15 + c * 0.6 + cr * 0.003)) * (hour(\"Asia/Shanghai\") >= 9 && hour(\"Asia/Shanghai\") < 12 && weekday(\"Asia/Shanghai\") >= 1 && weekday(\"Asia/Shanghai\") < 6 ? 2 : 1) * (hour(\"Asia/Shanghai\") >= 14 && hour(\"Asia/Shanghai\") < 18 && weekday(\"Asia/Shanghai\") >= 1 && weekday(\"Asia/Shanghai\") < 6 ? 2 : 1)",
+        "ordinary_pricing": true,
+        "is_task_plugin": false,
+        "category": "text",
+        "channel_ids": [
+          9
+        ]
+      },
+      {
+        "model_name": "glm-5.3",
+        "vendor_id": 4,
+        "quota_type": 0,
+        "model_ratio": 37.5,
+        "model_price": 0,
+        "owner_by": "",
+        "completion_ratio": 1,
+        "enable_groups": [
+          "default"
+        ],
+        "supported_endpoint_types": [
+          "openai"
+        ],
+        "billing_mode": "tiered_expr",
+        "billing_expr": "v1:tier(\"flat\", p * 1.4 + c * 4.4 + cr * 0.26)",
+        "ordinary_pricing": true,
+        "is_task_plugin": false,
+        "category": "text",
+        "channel_ids": [
+          5
+        ]
+      },
+      {
+        "model_name": "glm-5.3-flash",
+        "vendor_id": 4,
+        "quota_type": 0,
+        "model_ratio": 37.5,
+        "model_price": 0,
+        "owner_by": "",
+        "completion_ratio": 1,
+        "enable_groups": [
+          "default",
+          "ksyun/starflow/GLM-5.3-Flash"
+        ],
+        "supported_endpoint_types": [
+          "openai",
+          "openai-response",
+          "openai-response-compact",
+          "anthropic",
+          "gemini",
+          "openai-alpha-search"
+        ],
+        "billing_mode": "tiered_expr",
+        "billing_expr": "v1:tier(\"flat\", p * 0.15 + c * 0.5 + cr * 0.03)",
+        "ordinary_pricing": true,
+        "is_task_plugin": false,
+        "category": "text",
+        "channel_ids": [
+          7,
+          24
+        ]
+      },
+      {
+        "model_name": "glm-5.3-flashx",
+        "vendor_id": 4,
+        "quota_type": 0,
+        "model_ratio": 37.5,
+        "model_price": 0,
+        "owner_by": "",
+        "completion_ratio": 1,
+        "enable_groups": [
+          "default"
+        ],
+        "supported_endpoint_types": [
+          "openai"
+        ],
+        "billing_mode": "tiered_expr",
+        "billing_expr": "tier(\"base\", p * 0.37 + c * 1.25 + cr * 0.075)",
+        "ordinary_pricing": true,
+        "is_task_plugin": false,
+        "category": "text",
+        "channel_ids": [
+          6
+        ]
+      },
+      {
+        "model_name": "hy4",
+        "vendor_id": 8,
+        "quota_type": 0,
+        "model_ratio": 37.5,
+        "model_price": 0,
+        "owner_by": "",
+        "completion_ratio": 1,
+        "enable_groups": [
+          "default",
+          "tencent/tokenhub/Hy4"
+        ],
+        "supported_endpoint_types": [
+          "openai",
+          "openai-response",
+          "openai-response-compact",
+          "anthropic",
+          "gemini",
+          "openai-alpha-search"
+        ],
+        "billing_mode": "tiered_expr",
+        "billing_expr": "tier(\"base\", p * 0.834 + c * 2.501 + cr * 0.042)",
+        "ordinary_pricing": true,
+        "is_task_plugin": false,
+        "category": "text",
+        "channel_ids": [
+          25
+        ]
+      },
+      {
+        "model_name": "hy4-flash",
+        "vendor_id": 8,
+        "quota_type": 0,
+        "model_ratio": 37.5,
+        "model_price": 0,
+        "owner_by": "",
+        "completion_ratio": 1,
+        "enable_groups": [
+          "default",
+          "tencent/tokenhub/Hy4-Flash"
+        ],
+        "supported_endpoint_types": [
+          "openai",
+          "openai-response",
+          "openai-response-compact",
+          "anthropic",
+          "gemini",
+          "openai-alpha-search"
+        ],
+        "billing_mode": "tiered_expr",
+        "billing_expr": "tier(\"base\", p * 0.07 + c * 0.281 + cr * 0.003)",
+        "ordinary_pricing": true,
+        "is_task_plugin": false,
+        "category": "text",
+        "channel_ids": [
+          26
+        ]
+      },
+      {
+        "model_name": "kimi-k3",
+        "vendor_id": 9,
+        "quota_type": 0,
+        "model_ratio": 1.5,
+        "model_price": 0,
+        "owner_by": "",
+        "completion_ratio": 5,
+        "create_cache_ratio": 0.1,
+        "enable_groups": [
+          "default",
+          "ksyun/starflow/Kimi-K3"
+        ],
+        "supported_endpoint_types": [
+          "openai",
+          "openai-response",
+          "openai-response-compact",
+          "anthropic",
+          "gemini",
+          "openai-alpha-search"
+        ],
+        "billing_mode": "tiered_expr",
+        "billing_expr": "tier(\"base\", p * 3 + c * 15 + cr * 0.3 + cc * 3 + cc1h * 6)",
+        "ordinary_pricing": true,
+        "is_task_plugin": false,
+        "category": "text",
+        "channel_ids": [
+          23
+        ]
+      },
+      {
+        "model_name": "wand-vega-video-1.0-lite",
+        "tags": "video,Image to video,Prompt to video,Audio to video,Video to video",
+        "vendor_id": 3,
+        "quota_type": 0,
+        "model_ratio": 37.5,
+        "model_price": 0,
+        "owner_by": "",
+        "completion_ratio": 1,
+        "enable_groups": [
+          "default",
+          "tencent/tokenhub/WAND-Vega-Video-1.0-Lite"
+        ],
+        "supported_endpoint_types": [
+          "openai"
+        ],
+        "billing_mode": "tiered_expr",
+        "billing_expr": "u(\"resolution\") == \"480P\" ? tier(\"480P\", u(\"extra_images\") * 0.03 + u(\"input_seconds\") * 0.0457 + u(\"seconds\") * 0.0457 + u(\"tokens\") * 0 / 1000000) : u(\"resolution\") == \"768P\" ? tier(\"768P\", u(\"extra_images\") * 0.03 + u(\"input_seconds\") * 0.0577 + u(\"seconds\") * 0.0577 + u(\"tokens\") * 0 / 1000000) : u(\"resolution\") == \"1080P\" ? tier(\"1080P\", u(\"extra_images\") * 0.03 + u(\"input_seconds\") * 0.0769 + u(\"seconds\") * 0.0769 + u(\"tokens\") * 0 / 1000000) : u(\"resolution\") == \"2K\" ? tier(\"2K\", u(\"extra_images\") * 0.03 + u(\"input_seconds\") * 0.0962 + u(\"seconds\") * 0.0962 + u(\"tokens\") * 0 / 1000000) : tier(\"4K\", u(\"extra_images\") * 0.03 + u(\"input_seconds\") * 0.1154 + u(\"seconds\") * 0.1154 + u(\"tokens\") * 0 / 1000000)",
+        "billing_usage_schema": {
+          "extra_images": {
+            "type": "number",
+            "unit": "count",
+            "unitLabel": {
+              "en": "image",
+              "fr": "image",
+              "ja": "枚",
+              "ru": "изображение",
+              "vi": "ảnh",
+              "zh": "张",
+              "zh-TW": "張"
+            },
+            "description": {
+              "en": "Images beyond the first 5 free images",
+              "zh": "超过前 5 张免费额度的图片数量"
+            }
+          },
+          "input_seconds": {
+            "type": "number",
+            "unit": "second",
+            "description": {
+              "en": "Reference video input duration, if supplied",
+              "zh": "参考视频输入时长（如有）"
+            }
+          },
+          "resolution": {
+            "enum": [
+              "480P",
+              "768P",
+              "1080P",
+              "2K",
+              "4K"
+            ],
+            "description": {
+              "en": "Output video resolution",
+              "zh": "输出视频分辨率"
+            },
+            "enumLabels": {
+              "1080P": {
+                "en": "1080P",
+                "zh": "1080P"
+              },
+              "2K": {
+                "en": "2K",
+                "zh": "2K"
+              },
+              "480P": {
+                "en": "480P",
+                "zh": "480P"
+              },
+              "4K": {
+                "en": "4K",
+                "zh": "4K"
+              },
+              "768P": {
+                "en": "768P",
+                "zh": "768P"
+              }
+            }
+          },
+          "seconds": {
+            "type": "number",
+            "unit": "second",
+            "description": {
+              "en": "Requested output video duration",
+              "zh": "请求的输出视频时长"
+            }
+          },
+          "tokens": {
+            "type": "number",
+            "unit": "token",
+            "description": {
+              "en": "Upstream TokenHub billing tokens (estimated at submit, actual on completion)",
+              "zh": "上游 TokenHub 计费 token（提交时估算，完成时按实际）"
+            }
+          }
+        },
+        "billing_usage_examples": [
+          {
+            "label": "5s × 768P",
+            "facts": {
+              "extra_images": 0,
+              "input_seconds": 0,
+              "resolution": "768P",
+              "seconds": 5,
+              "tokens": 180312
+            }
+          },
+          {
+            "label": "5s × 1080P",
+            "facts": {
+              "extra_images": 0,
+              "input_seconds": 0,
+              "resolution": "1080P",
+              "seconds": 5,
+              "tokens": 240312
+            }
+          },
+          {
+            "label": "5s × 2K",
+            "facts": {
+              "extra_images": 0,
+              "input_seconds": 0,
+              "resolution": "2K",
+              "seconds": 5,
+              "tokens": 300625
+            }
+          },
+          {
+            "label": "5s × 4K",
+            "facts": {
+              "extra_images": 0,
+              "input_seconds": 0,
+              "resolution": "4K",
+              "seconds": 5,
+              "tokens": 360625
+            }
+          }
+        ],
+        "is_task_plugin": true,
+        "category": "video",
+        "channel_ids": [
+          17
+        ]
+      }
+    ]
+  },
+  "group_ratio": {
+    "auto": 1,
+    "default": 0.9,
+    "k01/claude": 1,
+    "ksyun/starflow/GLM-5.3-Flash": 0.506,
+    "ksyun/starflow/Kimi-K3": 0.88,
+    "tencent/tokenhub/DeepSeek-V4-Pro": 0.88,
+    "tencent/tokenhub/DeepSeek-V4.1-Flash": 0.44,
+    "tencent/tokenhub/Hy4": 0.55,
+    "tencent/tokenhub/Hy4-Flash": 0.55,
+    "tencent/tokenhub/WAND-Vega-Video-1.0-Lite": 0.77
+  },
+  "message": "",
+  "success": true,
+  "supported_endpoint": {
+    "anthropic": {
+      "path": "/v1/messages",
+      "method": "POST"
+    },
+    "gemini": {
+      "path": "/v1beta/models/{model}:generateContent",
+      "method": "POST"
+    },
+    "openai": {
+      "path": "/v1/chat/completions",
+      "method": "POST"
+    },
+    "openai-alpha-search": {
+      "path": "/v1/alpha/search",
+      "method": "POST"
+    },
+    "openai-response": {
+      "path": "/v1/responses",
+      "method": "POST"
+    },
+    "openai-response-compact": {
+      "path": "/v1/responses/compact",
+      "method": "POST"
+    }
+  },
+  "usable_group": {
+    "auto": "",
+    "default": "",
+    "k01/claude": "",
+    "ksyun/starflow/GLM-5.3-Flash": "",
+    "ksyun/starflow/Kimi-K3": "",
+    "tencent/tokenhub/DeepSeek-V4-Pro": "",
+    "tencent/tokenhub/DeepSeek-V4.1-Flash": "",
+    "tencent/tokenhub/Hy4": "",
+    "tencent/tokenhub/Hy4-Flash": "",
+    "tencent/tokenhub/WAND-Vega-Video-1.0-Lite": ""
+  },
+  "vendors": [
+    {
+      "id": 10,
+      "name": "BytePlus",
+      "icon": "ByteDance.Color"
+    },
+    {
+      "id": 4,
+      "name": "Z.ai",
+      "icon": "ZAI"
+    },
+    {
+      "id": 5,
+      "name": "DeepSeek",
+      "icon": "DeepSeek.Color"
+    },
+    {
+      "id": 7,
+      "name": "OpenAI",
+      "icon": "OpenAI"
+    },
+    {
+      "id": 9,
+      "name": "Moonshot AI",
+      "icon": "Moonshot"
+    },
+    {
+      "id": 1,
+      "name": "Alibaba Cloud",
+      "icon": "AlibabaCloud.Color"
+    },
+    {
+      "id": 2,
+      "name": "Qwen",
+      "icon": "Qwen.Color"
+    },
+    {
+      "id": 3,
+      "name": "Tencent Cloud",
+      "icon": "TencentCloud.Color"
+    },
+    {
+      "id": 6,
+      "name": "Anthropic",
+      "icon": "Claude.Color"
+    },
+    {
+      "id": 8,
+      "name": "Hunyuan",
+      "icon": "Hunyuan.Color"
+    }
+  ]
+}

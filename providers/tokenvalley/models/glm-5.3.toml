@@ -1,0 +1,31 @@
+# BEGIN TOKENVALLEY PRICING
+# Source: https://tokenvalley.ai/api/model_directory; USD per million text tokens or per video second.
+# Public group: "default"; multiplier: 0.9.
+# The website's lowest selectable channel is used; other groups/failover routes can cost more.
+# Billing expression: v1:tier("flat", p * 1.4 + c * 4.4 + cr * 0.26)
+# This source expression bills flat token rates, with no peak/off-peak multiplier.
+# END TOKENVALLEY PRICING
+# API: https://docs.tokenvalley.ai/01-Getting-Started-and-API-Reference.html#_3-1-endpoints
+# Effort: reasoning_effort = low|high|max; thinking is always enabled (no toggle or token budget).
+# Controls/cache baseline: providers/zhipuai/models/glm-5.3.toml and providers/zai/models/glm-5.3.toml.
+# Sampling baseline: models/zhipuai/glm-5.3.toml and providers/novita-ai/models/zai-org/glm-5.3.toml.
+# top_k is inherited from the lab, as on that Chat Completions relay;
+# no TokenValley-specific top_k restriction has been established.
+# Live 2026-11-30: Chat Completions accepted reasoning_effort=low and returned a text answer.
+schema = 2
+base_model = "zhipuai/glm-5.3"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.26
+cache = { read = 0.234 }
+
+[cost.text.output]
+price = 3.96
