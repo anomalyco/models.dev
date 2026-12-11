@@ -5,6 +5,10 @@ base_model = "minimax/MiniMax-M3.1-Flash"
 [capabilities]
 structured_output = true
 
+[capabilities.reasoning]
+supported = true
+effort = ["low", "medium", "high", "xhigh", "max"]
+
 [cost.text.input]
 price = 0.225
 

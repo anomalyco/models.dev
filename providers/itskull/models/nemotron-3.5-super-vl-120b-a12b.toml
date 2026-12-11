@@ -5,6 +5,10 @@ base_model = "nvidia/nemotron-3.5-super-vl-120b-a12b"
 [capabilities]
 structured_output = true
 
+[capabilities.reasoning]
+supported = true
+toggle = true
+
 [cost.text.input]
 price = 2.7
 

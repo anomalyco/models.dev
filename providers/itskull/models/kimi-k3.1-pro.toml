@@ -6,6 +6,11 @@ base_model = "moonshotai/kimi-k3.1-pro"
 [capabilities]
 structured_output = true
 
+[capabilities.reasoning]
+supported = true
+effort = ["low", "high", "max"]
+default = { type = "effort", value = "low" }
+
 [cost.text.input]
 price = 0.759
 

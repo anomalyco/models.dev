@@ -2,6 +2,10 @@
 schema = 2
 base_model = "nvidia/nemotron-3.5-bolt-e4b"
 
+[capabilities.reasoning]
+supported = true
+toggle = true
+
 [cost.text.input]
 price = 0.15
 

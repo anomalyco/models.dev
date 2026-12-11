@@ -3,6 +3,11 @@
 schema = 2
 base_model = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
 
+[capabilities.reasoning]
+supported = true
+toggle = true
+budget = { min = -1, max = 32768 }
+
 [cost.text.input]
 price = 0
 

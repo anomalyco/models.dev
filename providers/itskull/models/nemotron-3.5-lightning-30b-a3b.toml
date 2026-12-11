@@ -5,6 +5,10 @@ base_model = "nvidia/nemotron-3.5-lightning"
 [capabilities]
 structured_output = true
 
+[capabilities.reasoning]
+supported = true
+effort = ["none", "low", "medium", "high"]
+
 [cost.text.input]
 price = 0.0345
 
