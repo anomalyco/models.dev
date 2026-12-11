@@ -5,6 +5,7 @@ base_model = "moonshotai/kimi-k3.1-pro"
 
 [modalities]
 input = ["text"]
+output = ["text"]
 
 [capabilities]
 structured_output = false
