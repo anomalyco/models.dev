@@ -1,0 +1,30 @@
+# airub.ru: claude-haiku-5-5. Prices are the rouble prices from https://airub.ru/models converted at the Bank of Russia
+# USD rate of the day; clients pay in roubles. USD per 1M tokens.
+schema = 2
+base_model = "anthropic/claude-haiku-5-5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { explicit = { ttl = ["5m", "1h"] } }
+structured_output = true
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.09496
+cache = { read = 0.009496, write = { "5m" = 0.1187, "1h" = 0.1899 } }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 100_000 } }
+price = 0.4748
+cache = { read = 0.04748, write = { "5m" = 0.5935, "1h" = 0.9496 } }
+
+[cost.text.output]
+price = 0.4748
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 100_000 } }
+price = 2.374
