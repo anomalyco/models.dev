@@ -8,9 +8,10 @@ on:
 
 permissions: {}
 
-# fix runs the agent on the issue with no write token and uploads its changes as a patch. publish applies the patch to a
-# fresh checkout of the same commit on a new runner and pushes and opens the pull request, so nothing the agent wrote
-# (including .git/config or files outside the repository) is around when the write token is.
+# fix runs the agent on the issue with no write token and uploads the catalog files it changed. Nothing after the agent
+# runs git in its checkout or reads its .git, so hooks or config the agent writes there never run. publish copies the
+# files into a fresh checkout of the same commit on a new runner and pushes and opens the pull request, so nothing the
+# agent wrote (including .git/config or files outside the repository) is around when the write token is.
 concurrency: issue-fixer-${{ github.event.issue.number || github.event.client_payload.issue_number }}
 
 jobs:
@@ -33,7 +34,7 @@ jobs:
     env:
       ISSUE_NUMBER: ${{ github.event.issue.number || github.event.client_payload.issue_number }}
     outputs:
-      base: ${{ steps.changes.outputs.base }}
+      base: ${{ steps.base.outputs.base }}
 
     steps:
       - name: Checkout code
@@ -41,6 +42,15 @@ jobs:
         with:
           ref: dev
           persist-credentials: false
+
+      # Before the agent runs: the commit and a copy of the tree (without .git) to compare its changes with.
+      - name: Snapshot base
+        id: base
+        run: |
+          set -euo pipefail
+          echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          mkdir "$RUNNER_TEMP/base"
+          tar --exclude=./.git -cf - . | tar -xf - -C "$RUNNER_TEMP/base"
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
@@ -96,30 +106,64 @@ jobs:
             exit 1
           fi
 
-      - name: Check changed paths
-        if: success()
-        run: |
-          while IFS= read -r line; do
-            path="${line:3}"
-            case "$path" in
-              models/*.toml|providers/*.toml) ;;
-              *) exit 1 ;;
-            esac
-          done < <(git status --porcelain)
-
+      # Plain shell only: git would read the .git the agent could have changed (hooks, core.fsmonitor, ...).
       - name: Prepare changes
-        id: changes
         env:
+          BASE_TREE: ${{ runner.temp }}/base
           OUT: ${{ runner.temp }}/issue-fixer
         run: |
           set -euo pipefail
+          fail() { echo "::error::$1"; exit 1; }
+          catalog() { [[ "$1" =~ ^(models|providers)/[^[:cntrl:]]+\.toml$ && ! "/$1/" =~ /\.\.?/ ]]; }
+          links() { (cd "$1" && find models providers -type l -printf '%p -> %l\0' | sort -z | sha256sum); }
+
           mkdir -p "$OUT"
           cp "$ISSUE_FILE" "$OUT/issue.json"
           cp "$RESPONSE_FILE" "$OUT/response.md"
-          echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          if [ -n "$(git status --porcelain)" ]; then
-            git add -A
-            git diff --cached --binary > "$OUT/changes.patch"
+
+          for dir in models providers; do
+            [[ -d "$dir" && ! -L "$dir" ]] || fail "$dir is not a directory"
+          done
+          [[ "$(links .)" == "$(links "$BASE_TREE")" ]] || fail "Symlinks under models/ or providers/ changed"
+          [[ -z "$(find models providers ! -type d ! -type f ! -type l -print -quit)" ]] || fail "Unexpected file type"
+
+          changed="$RUNNER_TEMP/changed"
+          : > "$changed"
+          : > "$OUT/deleted"
+          size=0
+          while IFS= read -r -d '' path; do
+            if [[ -f "$BASE_TREE/$path" && ! -L "$BASE_TREE/$path" ]] && cmp -s -- "$path" "$BASE_TREE/$path"; then
+              continue
+            fi
+            catalog "$path" || fail "Unexpected changed path: $path"
+            size=$((size + $(stat -c %s -- "$path")))
+            printf '%s\0' "$path" >> "$changed"
+          done < <(find models providers -type f -print0)
+
+          while IFS= read -r -d '' path; do
+            if [[ ! -f "$path" ]]; then
+              catalog "$path" || fail "Unexpected deleted path: $path"
+              size=$((size + $(stat -c %s -- "$BASE_TREE/$path")))
+              printf '%s\0' "$path" >> "$OUT/deleted"
+            fi
+          done < <(cd "$BASE_TREE" && find models providers -type f -print0)
+          # Changed, new and deleted files together, as the 1 MiB patch limit counted them.
+          [[ "$size" -le 1048576 ]] || fail "Changes are larger than 1 MiB"
+
+          # Files outside models/ and providers/ that the agent changed or deleted fail the run, as before. New files
+          # there are never carried over.
+          while IFS= read -r -d '' path; do
+            if [[ -L "$BASE_TREE/$path" ]]; then
+              if [[ ! -L "$path" || "$(readlink -- "$path")" != "$(readlink -- "$BASE_TREE/$path")" ]]; then
+                fail "Unexpected changed path: $path"
+              fi
+            elif [[ ! -f "$path" || -L "$path" ]] || ! cmp -s -- "$path" "$BASE_TREE/$path"; then
+              fail "Unexpected changed path: $path"
+            fi
+          done < <(cd "$BASE_TREE" && find . -path ./models -prune -o -path ./providers -prune -o \( -type f -o -type l \) -printf '%P\0')
+
+          if [[ -s "$changed" ]]; then
+            tar --null --no-recursion -T "$changed" -cf "$OUT/changes.tar"
           fi
 
       - name: Upload changes
@@ -180,7 +224,51 @@ jobs:
           ISSUE_TITLE="$(jq -r .title "$IN/issue.json")"
           RESPONSE_FILE="$IN/response.md"
 
-          if [ ! -s "$IN/changes.patch" ]; then
+          fail() { echo "$1"; exit 1; }
+          catalog() { [[ "$1" =~ ^(models|providers)/[^[:cntrl:]]+\.toml$ && ! "/$1/" =~ /\.\.?/ ]]; }
+
+          # Changed, new and deleted files together may be at most 1 MiB, as the patch limit counted them.
+          size=0
+          if [ -s "$IN/changes.tar" ]; then
+            if [ "$(stat -c %s "$IN/changes.tar")" -gt 2097152 ]; then
+              fail "Changes are larger than 1 MiB"
+            fi
+            # Only regular files and directories, so extracting can't follow a symlink from the archive.
+            if tar -tvf "$IN/changes.tar" | cut -c1 | grep -qv '^[-d]$'; then
+              fail "Changes contain something other than regular files"
+            fi
+            files="$RUNNER_TEMP/issue-fixer-files"
+            mkdir "$files"
+            tar -xf "$IN/changes.tar" -C "$files" --no-same-owner --no-same-permissions
+            if [ -n "$(find "$files" -mindepth 1 ! -type d ! -type f -print -quit)" ]; then
+              fail "Changes contain something other than regular files"
+            fi
+            while IFS= read -r -d '' path; do
+              catalog "$path" || fail "Unexpected changed path: $path"
+              dir="$(dirname -- "$path")"
+              mkdir -p -- "$dir"
+              # Never write through a symlink in the checkout.
+              if [ "$(realpath -- "$dir")" != "$PWD/$dir" ] || [ -L "$path" ]; then
+                fail "Unexpected symlink at $path"
+              fi
+              size=$((size + $(stat -c %s -- "$files/$path")))
+              cp -- "$files/$path" "$path"
+            done < <(cd "$files" && find . -type f -printf '%P\0')
+          fi
+          while IFS= read -r -d '' path; do
+            catalog "$path" || fail "Unexpected deleted path: $path"
+            if [ ! -f "$path" ] || [ -L "$path" ]; then
+              fail "Deleted path is not a file: $path"
+            fi
+            size=$((size + $(stat -c %s -- "$path")))
+            rm -- "$path"
+          done < "$IN/deleted"
+          if [ "$size" -gt 1048576 ]; then
+            fail "Changes are larger than 1 MiB"
+          fi
+
+          git add -A -- models providers
+          if git diff --cached --quiet; then
             if [ -s "$RESPONSE_FILE" ]; then
               gh issue comment "$ISSUE_NUMBER" --body-file "$RESPONSE_FILE"
             fi
@@ -190,11 +278,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$BRANCH"
-          if [ "$(stat -c %s "$IN/changes.patch")" -gt 1048576 ]; then
-            echo "Patch is larger than 1 MiB"
-            exit 1
-          fi
-          git apply --index "$IN/changes.patch"
 
           while IFS=$'\t' read -r meta path; do
             read -r old_mode new_mode _ <<< "${meta#:}"
