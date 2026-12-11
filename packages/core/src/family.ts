@@ -702,6 +702,7 @@ export const ModelFamilyValues = [
   "elevenlabs-turbo",
   "ember",
   "euryale",
+  "faber",
   "fibo",
   "fish-drama",
   "fish-s",
