@@ -1,0 +1,10 @@
+name = "OutrCore"
+env = ["OUTRCORE_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+# Sources (accessed 2026-12-05):
+# - https://api.outrcore.com/v1/models
+# - https://api.outrcore.com/v1/pricing
+# - https://api.outrcore.com/.well-known/agent.json
+api = "https://api.outrcore.com/v1"
+doc = "https://outrcore.com/cloud"
