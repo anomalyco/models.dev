@@ -12,7 +12,7 @@ reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"], budge
 
 [cost.text.input]
 price = 0.9
-cache = { read = 0.045 }
+cache = { read = 0.045, write = { "5m" = 1.125, "1h" = 1.8 } }
 
 [cost.text.output]
 price = 2.7
