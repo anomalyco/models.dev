@@ -1,0 +1,17 @@
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro-highspeed"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = { ttl = ["5m", "1h"] } }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 3.8
+cache = { read = 0.19, write = { "5m" = 3.8, "1h" = 7.6 } }
+
+[cost.text.output]
+price = 19

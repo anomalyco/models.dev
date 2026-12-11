@@ -25,6 +25,7 @@ import { alibaba } from "./providers/alibaba.js";
 import { aimlapi } from "./providers/aimlapi.js";
 import { ambient } from "./providers/ambient.js";
 import { amazonBedrock } from "./providers/amazon-bedrock.js";
+import { amuxai } from "./providers/amuxai.js";
 import { cerebras } from "./providers/cerebras.js";
 import { anthropic } from "./providers/anthropic.js";
 import { azure } from "./providers/azure.js";
@@ -226,6 +227,7 @@ export const providers: {
   aimlapi: SyncProvider<any>;
   ambient: SyncProvider<any>;
   "amazon-bedrock": SyncProvider<any>;
+  amuxai: SyncProvider<any>;
   azure: SyncProvider<any>;
   cerebras: SyncProvider<any>;
   anthropic: SyncProvider<any>;
@@ -293,6 +295,7 @@ export const providers: {
   aimlapi,
   ambient,
   "amazon-bedrock": amazonBedrock,
+  amuxai,
   azure,
   cerebras,
   anthropic,
@@ -359,6 +362,7 @@ export const providers: {
 export const groups = {
   aggregators: [
     "aimlapi",
+    "amuxai",
     "concentrate",
     "crossmodel",
     "edenai",
