@@ -1,0 +1,34 @@
+# Pricing source: CloudWise MaaS public model catalog
+#   GET https://api-us.cloudwise.ai/api/v1/models (accessed 2026-12-11)
+#   list price per 1M tokens: input $1.4 / output $4.4 / cache read $0.26.
+#   The catalog is the same public endpoint any account reads, so these
+#   numbers are reproducible without internal access.
+# Toggle: none. `thinking.type = disabled` is rejected ("must be one of enabled"),
+#   so thinking is always on for this model and only effort moves.
+# Effort: reasoning_effort = low|high|max (probed 2026-12-11: reasoning tokens
+#   57 / 318 / 356 for low / default / max)
+# structured_output: `response_format` json_schema is enforced. A strict schema
+#   whose only legal values were name = "ZZQ-SENTINEL" and age = 999 returned
+#   exactly that object, so the host validates rather than merely suggesting.
+# top_k: not authored. The Chat Completions surface takes no top_k; the base
+#   model inherits top_k = false from the lab file.
+# cache: billed with a cache-read price and observed working. Two identical
+#   requests over a 1.3k-token prefix returned prompt_tokens_details.cached_tokens
+#   = 1280 on the repeat, so the host caches implicitly.
+schema = 2
+base_model = "zhipuai/glm-5.3"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.4
+cache = { read = 0.26 }
+
+[cost.text.output]
+price = 4.4

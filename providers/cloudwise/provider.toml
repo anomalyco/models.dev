@@ -1,0 +1,9 @@
+# CloudWise MaaS is an OpenAI-compatible relay serving third-party lab models
+# (Zhipu GLM, DeepSeek, Moonshot Kimi, Alibaba Qwen, Anthropic Claude, OpenAI GPT, xAI Grok, MiniMax).
+# Endpoint: https://api-us.cloudwise.ai/api/v1 (US region; the HK region is api.cloudwise.ai).
+name = "CloudWise MaaS"
+env = ["CLOUDWISE_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api-us.cloudwise.ai/api/v1"
+doc = "https://maas-us.cloudwise.ai/ai-agents/opencode/"
