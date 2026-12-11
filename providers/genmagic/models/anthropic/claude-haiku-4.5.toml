@@ -1,0 +1,14 @@
+# Live pricing and capabilities from https://genmagic.co/api/v1/models (verified 2026-12-04).
+schema = 2
+base_model = "anthropic/claude-haiku-4-5"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+
+[cost.text.input]
+price = 1.5
+cache = { read = 0.15, write = 1.875 }
+
+[cost.text.output]
+price = 7.5
