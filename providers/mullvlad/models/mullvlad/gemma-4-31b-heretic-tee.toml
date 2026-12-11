@@ -3,6 +3,7 @@
 # Reasoning toggle: chat_template_kwargs.enable_thinking = true|false.
 # Controls follow the Gemma 4 TEE peers, e.g. providers/saygm/models/gemma-4-31b-turbo-tee.toml.
 # structured_output: response_format is forwarded by the relay.
+# The lab serves 262k context; this route serves 131k, so only the lower context cap is set.
 schema = 2
 base_model = "google/gemma-4-31b-it"
 name = "Gemma 4 31B Heretic"
@@ -13,7 +14,6 @@ structured_output = true
 
 [limit]
 context = 131_072
-output = 131_072
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

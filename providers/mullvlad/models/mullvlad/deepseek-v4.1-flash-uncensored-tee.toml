@@ -3,6 +3,7 @@
 # Reasoning: thinking.type = enabled|disabled (default enabled); reasoning_effort = low|high|max (default high).
 # Controls follow providers/deepseek/models/deepseek-v4-flash.toml.
 # structured_output: response_format is forwarded by the relay.
+# The lab serves 384k output; this route serves 131k, so only the lower output cap is set.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 name = "DeepSeek V4.1 Flash Uncensored"
@@ -12,7 +13,6 @@ reasoning = { supported = true, default = { type = "effort", value = "high" }, t
 structured_output = true
 
 [limit]
-context = 1_048_576
 output = 131_072
 
 [api.chat-completions]
