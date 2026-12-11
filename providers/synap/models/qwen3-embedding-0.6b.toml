@@ -1,0 +1,24 @@
+# Source: https://synap402.com/v1/models (read 2026-12-09): available=true, route fleet (Synap402's own GPUs),
+# USD 0.009 per 1M input tokens. The feed publishes no context limit for this row, so the lab's is inherited.
+# Served on POST /v1/embeddings (OpenAI-shaped): confirmed by the operator (Synap402) on 2026-12-09.
+# Batch: the feed's batch object (eligible=true, endpoint /v1/batches, completion_window 24h, discount 0.5) and
+# batch_prompt price 0.0045 (exactly half).
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen3-embedding-0.6b"
+
+[capabilities]
+batch = true
+
+[api.embeddings]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/embeddings" }
+
+[cost.text.input]
+price = 0.009
+
+[cost.text.output]
+price = 0
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = { price = 0.5 }, output = 0.5 } }

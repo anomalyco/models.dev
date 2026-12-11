@@ -251,6 +251,16 @@ EmpirioLabs is implemented in `packages/core/src/sync/providers/empiriolabs.ts`.
 - Only rows whose `output_modalities` include `text` sync. Keln also lists decision-output models (e.g. `cloudflare/clef`); they cannot serve chat, so they are filtered out at parse time and their files are removed like retired models.
 - Rows without a lab base or published controls are reported and keep their files; models absent from the API are removed. Empty, malformed and duplicate-ID inventories fail before writes.
 
+## Synap402 Notes
+
+- Synap402 is implemented in `packages/core/src/sync/providers/synap.ts`. Run it with `bun models:sync synap` or `bun synap:sync`; the source is public, so no workflow secret is needed.
+- Source: `https://synap402.com/v1/models`, which lists every ID the API accepts. Routers (`route = "router"`: `synap-v1`, `synap-v1-pro`) and aliases (`route = "alias"`: `team-*`) resolve to rows the feed also lists, and both are skipped silently. A row without a text-output `architecture` is the embedding model: only its input price is synced (output is billed at 0 and its limits come from the lab, since the feed publishes none).
+- The feed is authoritative for list prices (`pricing.prompt_per_million`, `completion_per_million`, already USD per 1M tokens), the cached-input price (`cached_prompt_per_million`; a cached price equal to the list price is no discount and publishes no cache read price) and the served limits (`top_provider.context_length` and `max_completion_tokens`, capped at the context). Limits equal to the lab's are inherited through `base_model`.
+- Batch: a batch-eligible row (`batch.eligible`) with `batch_prompt_per_million` and `batch_completion_per_million` gets `capabilities.batch` and one `when = { batch = { equals = true } }` multiplier, `factor = { text = { input = { price = r }, output = r } }`. The feed publishes no batch cached-input price, so cache reads keep their own price. A row that isn't eligible loses both; batch prices no ratio reproduces keep the file's and are reported.
+- Reasoning controls, modalities and MIME types, `structured_output`, `top_k`, API tables and header comments are hand-authored from live probes and kept.
+- A row is served while `available = true` and `is_ready` is not `false` (only some rows carry `is_ready`). Files for rows the feed drops, or lists as unavailable or not ready, are removed. New IDs are not created (`skipCreates`, without missing-model issues): the host opens a hand-authored PR for them.
+- Empty, malformed, duplicate-ID and truncated (fewer than 5 chat rows) lists fail before any file is touched.
+
 ## OrcaRouter Notes
 
 OrcaRouter is implemented in `packages/core/src/sync/providers/orcarouter.ts`.

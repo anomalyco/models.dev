@@ -1,0 +1,35 @@
+# Source: https://synap402.com/v1/models (verified 2026-12-09): available=true, route fleet,
+# USD 0.029 input / 0.175 output / 0.0145 cached input per 1M tokens, top_provider context
+# 1000000 / max_completion_tokens 65536. The entry does not expose an is_ready flag, so none is asserted.
+# Feed metadata provenance: https://openrouter.ai/api/v1/models/qwen/qwen4-35b-a3b/endpoints
+# Input: the feed lists text input only (architecture.input_modalities), so image/video input is not inherited.
+# The feed's supported_parameters include reasoning_effort, response_format, structured_outputs,
+# tools, tool_choice and top_k (top_k is inherited); max_tokens is the only output-cap field.
+# Effort: reasoning_effort = none|low|high|xhigh, the levels from Qwen's model card
+# (https://huggingface.co/Qwen/Qwen4-35B-A3B, "Thinking Control") also authored by the OpenRouter,
+# Kilo and Cortecs entries for this model. Off is effort none, so no separate toggle.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1000000
+output = 65536
+
+[cost.text.input]
+price = 0.029
+cache = { read = 0.0145 }
+
+[cost.text.output]
+price = 0.175

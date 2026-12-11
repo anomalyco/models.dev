@@ -1,0 +1,27 @@
+# Source: https://synap402.com/v1/models (verified 2026-12-09): available=true, route upstream (brokered),
+# USD 0.08624 input / 0.25872 output per 1M tokens, top_provider context
+# 1048576 / max_completion_tokens 384000. No cached-input price is published, so no cache is asserted.
+# Live: a 1-token POST /v1/chat/completions with this exact id returned HTTP 200 on 2026-12-09.
+# Feed metadata provenance: https://openrouter.ai/api/v1/models/deepseek/deepseek-v4.1-flash-1017/endpoints
+# Input: the feed lists text input only, so image/video input is not inherited.
+# The feed's supported_parameters: include_reasoning, max_tokens, reasoning, reasoning_effort, response_format, seed, stop, temperature, tool_choice, tools, top_k, top_p.
+# Effort: reasoning_effort levels as authored for the same upstream in providers/openrouter/models/deepseek/deepseek-v4.1-flash-1017.toml.
+# max_tokens is the only output-cap field the feed lists.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 0.08624
+
+[cost.text.output]
+price = 0.25872
