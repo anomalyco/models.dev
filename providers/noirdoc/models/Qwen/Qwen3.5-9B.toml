@@ -1,7 +1,7 @@
 # Source: https://api.noirdoc.de/v1/prices
 # FX: 1 EUR = 1.0855 USD (fx_date: 2026-12-10)
 # Selected primary route: regolo (input=0.1 EUR, output=0.2 EUR per 1M tokens)
-# Reasoning: always-on on upstream Regolo AI (no caller control)
+# Reasoning: always-on on upstream Regolo AI (no caller control; see providers/regolo-ai/models/qwen3.5-9b.toml)
 schema = 2
 base_model = "alibaba/qwen3.5-9b"
 
