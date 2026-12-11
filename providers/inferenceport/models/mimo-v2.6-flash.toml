@@ -1,4 +1,5 @@
-# Peer toggle: reasoning.enabled = true|false (OpenRouter Chat Completions); not live-tested on InferencePort.
+# Reasoning option source: https://github.com/anomalyco/models.dev/blob/dev/providers/openrouter/models/xiaomi/mimo-v2.6-flash.toml
+# Toggle: reasoning.enabled = true|false on the referenced relay; not live-tested on this host.
 # Catalog: https://inferenceport.ai/marketplace.html
 # Pricing: https://inferenceport.ai/pricing.html
 schema = 2

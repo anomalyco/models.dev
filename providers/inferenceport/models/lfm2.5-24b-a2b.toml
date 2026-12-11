@@ -1,4 +1,4 @@
-# Effort: reasoning_effort; option set follows the corresponding relay peer.
+# Reasoning option source: https://github.com/anomalyco/models.dev/blob/dev/providers/openrouter/models/liquid/lfm-2.5-24b-a2b.toml
 # Catalog: https://inferenceport.ai/marketplace.html
 # Pricing: https://inferenceport.ai/pricing.html
 # Chat Completions; custom free-form tool formats are not documented in the catalog.
@@ -6,7 +6,7 @@ schema = 2
 base_model = "liquid/lfm2.5-24b-a2b"
 
 [capabilities]
-reasoning = { supported = true, effort = ["minimal","low","medium","high","xhigh","max"] }
+reasoning = { supported = true }
 structured_output = true
 
 [limit]

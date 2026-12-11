@@ -1,4 +1,5 @@
-# Reasoning effort: reasoning_effort (Chat Completions); option set follows same-generation relay entries.
+# Reasoning option source: https://github.com/anomalyco/models.dev/blob/dev/providers/openrouter/models/moonshotai/kimi-k3.toml
+# Effort: reasoning_effort for OpenAI-compatible requests, with relay-specific option set as cited.
 # Provider catalog: https://inferenceport.ai/marketplace.html
 # API: https://docs.inferenceport.ai/en/latest/api/p2g-api.html
 schema = 2
@@ -6,7 +7,7 @@ base_model = "moonshotai/kimi-k3"
 
 [capabilities]
 structured_output = true
-reasoning = { supported = true, effort = ["none","low","high","max"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 
 [limit]
 context = 1000000

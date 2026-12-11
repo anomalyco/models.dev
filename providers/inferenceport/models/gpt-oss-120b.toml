@@ -1,11 +1,12 @@
-# Reasoning effort: reasoning_effort (Chat Completions); option set follows same-generation relay entries.
+# Reasoning option source: https://github.com/anomalyco/models.dev/blob/dev/providers/openrouter/models/openai/gpt-oss-120b.toml
+# Effort: reasoning_effort for OpenAI-compatible requests, with relay-specific option set as cited.
 # Catalog: https://inferenceport.ai/marketplace.html
 # Pricing: https://inferenceport.ai/pricing.html
 schema = 2
 base_model = "openai/gpt-oss-120b"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low","medium","high"] }
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
 structured_output = true
 
 [cost.text.input]

@@ -1,4 +1,5 @@
-# Effort: reasoning_effort = none|high, following the native Mistral model entry.
+# Reasoning option source: https://github.com/anomalyco/models.dev/blob/dev/providers/openrouter/models/mistralai/mistral-small-2603.toml
+# Effort: reasoning_effort for OpenAI-compatible requests, with relay-specific option set as cited.
 # Catalog: https://inferenceport.ai/marketplace.html
 # Pricing: https://inferenceport.ai/pricing.html
 schema = 2
