@@ -1,0 +1,17 @@
+# Model page: https://inpherio.co.uk/models/nomic-embed-text-v1.5.Q4_K_M ; live catalogue https://inpherio.co.uk/api/public/marketplace (accessed 2026-12-05).
+# Cost: the highest current host price, GBP 0.03 per 1M input tokens, converted at GBP 1 = USD 1.2949 (2026-12-04).
+# Context: the window hosts run it with (usable_context in the catalogue).
+# max_completion_tokens is honoured (live probe 2026-12-05: capped at the requested 8 tokens, finish_reason "length").
+# Embeddings: OpenAI-compatible POST https://inpherio.co.uk/v1/embeddings (live probe 2026-12-05).
+schema = 2
+v2_only = true
+base_model = "nomic-ai/nomic-embed-text-v1.5"
+
+[api.embeddings]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/embeddings" }
+
+[cost.text.input]
+price = 0.0388
+
+[cost.text.output]
+price = 0

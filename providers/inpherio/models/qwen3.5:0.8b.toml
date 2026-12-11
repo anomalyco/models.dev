@@ -1,0 +1,18 @@
+# Effort: reasoning_effort = none|low|medium|high, passed to the host's Ollama engine; none turns thinking off
+#   (live probe 2026-12-05: none → no reasoning_content; low/high → reasoning_content returned).
+# Model page: https://inpherio.co.uk/models/qwen3.5:0.8b ; live catalogue https://inpherio.co.uk/api/public/marketplace (accessed 2026-12-05).
+# Cost: the highest current host price, GBP 0.05 in / 0.20 out per 1M tokens, converted at GBP 1 = USD 1.2949 (2026-12-04).
+# Context: the window hosts run it with (usable_context in the catalogue).
+# max_completion_tokens is honoured (live probe 2026-12-05: capped at the requested 8 tokens, finish_reason "length").
+# Free within limits for any account with a verified email (https://inpherio.co.uk/free-models); past them, billed at the price below.
+schema = 2
+base_model = "alibaba/qwen3.5-0.8b"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+
+[cost.text.input]
+price = 0.0647
+
+[cost.text.output]
+price = 0.259
