@@ -1,25 +1,25 @@
+# Served by Mullvlad (https://mullvlad.com). Pricing and host caps: https://api.mullvlad.com/v1/models (read 2026-12-11).
+# Mullvlad is an OpenAI-compatible relay; request-body fields are forwarded to Chutes. Model facts inherit from the base lab file.
+# Reasoning: thinking.type = enabled|disabled (default enabled); reasoning_effort = low|high|max (default high).
+# Controls follow providers/deepseek/models/deepseek-v4-flash.toml.
+# structured_output: response_format is forwarded by the relay.
 schema = 2
-name = "mullvlad/deepseek-v4.1-flash-uncensored-tee"
-description = "Dev, coding, agents, reasoning"
-open_weights = false
-release_date = "2026-01-01"
-
-[modalities]
-input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
-output = ["text"]
+base_model = "deepseek/deepseek-v4.1-flash"
+name = "DeepSeek V4.1 Flash Uncensored"
 
 [capabilities]
-tools = { supported = true }
-reasoning = { supported = true }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, toggle = true, effort = ["low", "high", "max"] }
 structured_output = true
-temperature = true
+
+[limit]
+context = 1_048_576
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0.5
 
 [cost.text.output]
 price = 2.2
-
-[limit]
-context = 1048576
-output = 131072
