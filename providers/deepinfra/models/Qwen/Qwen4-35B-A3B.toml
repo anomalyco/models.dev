@@ -1,0 +1,23 @@
+# https://deepinfra.com/Qwen/Qwen4-35B-A3B
+# GET https://api.deepinfra.com/models/list (read 2026-12-11): $0.06 input / $0.36 output per MTok, cached input rate 0.05
+#   ($0.003), max_tokens (context) 1_048_576, tags reasoning, can-disable-reasoning, tools, json, structured-output,
+#   multimodal, input-video; no service tiers.
+# Effort: reasoning_effort = none|low|high|xhigh. The model page (Tips) says thinking is on by default and its depth is set
+#   with reasoning_effort: low, high, xhigh, and none to turn thinking off, so no separate toggle. Same levels as the lab
+#   (providers/alibaba/models/qwen4-35b-a3b.toml) and Deep Infra's Qwen4-Max. Live via OpenRouter pinned to Deep Infra (provider.only = ["deepinfra"], 2026-12-11):
+#   none gave 0 reasoning tokens; low, high and xhigh were accepted and returned reasoning.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+prompt_cache_key = true
+
+[cost.text.input]
+price = 0.06
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.36
