@@ -1,0 +1,30 @@
+# airub.ru: grok-4.7. Prices are the rouble prices from https://airub.ru/models converted at the Bank of Russia
+# USD rate of the day; clients pay in roubles. USD per 1M tokens.
+schema = 2
+base_model = "xai/grok-4.7"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+cache = { implicit = true }
+structured_output = true
+
+[api.chat-completions]
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.4132
+cache = { read = 0.1033 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 200_000 } }
+price = 0.8264
+cache = { read = 0.2066 }
+
+[cost.text.output]
+price = 1.24
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 200_000 } }
+price = 2.479
