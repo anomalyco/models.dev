@@ -3,15 +3,9 @@
 # Pricing: https://inferenceport.ai/pricing.html
 schema = 2
 base_model = "zhipuai/glm-5.2"
-base_model_omit = ["limit.input"]
-
-[modalities]
-input = ["text"]
-output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["low","high","max"] }
-tools = { supported = true }
 structured_output = true
 
 [limit]

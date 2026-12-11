@@ -2,19 +2,9 @@
 # Pricing: https://inferenceport.ai/pricing.html
 schema = 2
 base_model = "meta/llama-prompt-guard-2-86m"
-base_model_omit = ["limit.input"]
-
-[modalities]
-input = ["text"]
-output = ["text"]
 
 [capabilities]
-tools = { supported = false }
 structured_output = false
-
-[limit]
-context = 512
-output = 512
 
 [cost.text.input]
 price = 0.05

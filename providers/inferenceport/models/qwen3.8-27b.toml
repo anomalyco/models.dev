@@ -3,7 +3,6 @@
 # Pricing: https://inferenceport.ai/pricing.html
 schema = 2
 base_model = "alibaba/qwen3.8-27b"
-base_model_omit = ["limit.input"]
 
 [modalities]
 input = ["text","image/jpeg","image/png"]
@@ -11,12 +10,7 @@ output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["none","low","medium","xhigh"] }
-tools = { supported = true }
 structured_output = true
-
-[limit]
-context = 262144
-output = 131072
 
 [cost.text.input]
 price = 2.9

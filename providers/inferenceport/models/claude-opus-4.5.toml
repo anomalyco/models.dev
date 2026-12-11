@@ -3,7 +3,6 @@
 # Pricing: https://inferenceport.ai/pricing.html
 schema = 2
 base_model = "anthropic/claude-opus-4-5"
-base_model_omit = ["limit.input"]
 
 [modalities]
 input = ["text","image/jpeg","image/png","application/pdf"]
@@ -11,12 +10,7 @@ output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, toggle = true }
-tools = { supported = true }
 structured_output = true
-
-[limit]
-context = 200000
-output = 64000
 
 [cost.text.input]
 price = 5

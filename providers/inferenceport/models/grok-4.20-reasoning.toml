@@ -2,7 +2,6 @@
 # Pricing: https://inferenceport.ai/pricing.html
 schema = 2
 base_model = "xai/grok-4.20-0309-reasoning"
-base_model_omit = ["limit.input"]
 
 [modalities]
 input = ["text","image/jpeg","image/png"]
@@ -10,12 +9,7 @@ output = ["text"]
 
 [capabilities]
 reasoning = { supported = true }
-tools = { supported = true }
 structured_output = true
-
-[limit]
-context = 1000000
-output = 30000
 
 [cost.text.input]
 price = 1.25

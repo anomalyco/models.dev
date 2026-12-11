@@ -3,7 +3,6 @@
 # Pricing: https://inferenceport.ai/pricing.html
 schema = 2
 base_model = "perplexity/sonar-reasoning-pro"
-base_model_omit = ["limit.input"]
 
 [modalities]
 input = ["text"]
@@ -11,12 +10,7 @@ output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, toggle = true }
-tools = { supported = true }
 structured_output = true
-
-[limit]
-context = 128000
-output = 32000
 
 [cost.text.input]
 price = 3.75

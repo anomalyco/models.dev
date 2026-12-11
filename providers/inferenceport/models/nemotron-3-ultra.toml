@@ -4,15 +4,9 @@
 # Pricing: https://inferenceport.ai/pricing.html
 schema = 2
 base_model = "nvidia/nemotron-3-ultra-550b-a55b"
-base_model_omit = ["limit.input"]
-
-[modalities]
-input = ["text"]
-output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "medium", "high"], budget = {} }
-tools = { supported = true }
 structured_output = true
 
 [limit]

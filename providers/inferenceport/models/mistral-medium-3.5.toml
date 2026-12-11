@@ -5,7 +5,6 @@
 # Chat Completions; custom free-form tool formats are not documented in the catalog.
 schema = 2
 base_model = "mistral/mistral-medium-3-5"
-base_model_omit = ["limit.input"]
 
 [modalities]
 input = ["text","image/jpeg","image/png"]

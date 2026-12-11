@@ -4,15 +4,9 @@
 # Chat Completions; custom free-form tool formats are not documented in the catalog.
 schema = 2
 base_model = "liquid/lfm2.5-24b-a2b"
-base_model_omit = ["limit.input"]
-
-[modalities]
-input = ["text"]
-output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["minimal","low","medium","high","xhigh","max"] }
-tools = { supported = true }
 structured_output = true
 
 [limit]

@@ -4,7 +4,6 @@
 # Chat Completions; custom free-form tool formats are not documented in the catalog.
 schema = 2
 base_model = "google/gemini-4-neon"
-base_model_omit = ["limit.input"]
 
 [modalities]
 input = ["text","image/jpeg","image/png","video/mp4","audio/wav","audio/mpeg","application/pdf"]
@@ -12,12 +11,7 @@ output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["low","medium","high"] }
-tools = { supported = true }
 structured_output = true
-
-[limit]
-context = 1048576
-output = 131072
 
 [cost.text.input]
 price = 2.5

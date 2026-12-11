@@ -3,20 +3,10 @@
 # Pricing: https://inferenceport.ai/pricing.html
 schema = 2
 base_model = "deepseek/deepseek-v4-flash-0731"
-base_model_omit = ["limit.input"]
-
-[modalities]
-input = ["text"]
-output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["none","high","xhigh"] }
-tools = { supported = true }
 structured_output = true
-
-[limit]
-context = 1000000
-output = 384000
 
 [cost.text.input]
 price = 0.33
