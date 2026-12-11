@@ -138,6 +138,9 @@ export const ModelFamilyValues = [
   "qwen-tts",
   "qwen-decision",
 
+  // Bhajanlal
+  "bhajanlal",
+
   // DeepReinforce
   "ornith",
 
