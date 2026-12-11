@@ -11,7 +11,8 @@
 # Effort: additionalModelRequestFields.reasoning_effort = low|high|max, default max, per the model card as corrected
 #   2026-12-09 (https://docs.aws.amazon.com/bedrock/latest/userguide/doc-history.html), matching Z.ai's own API
 #   (providers/zai/models/glm-5.4.toml). Reasoning is always on. The live API also accepts medium and xhigh (Converse
-#   2026-12-07, us-east-1; the lab maps them onto its three levels), and rejects highest, none and minimal.
+#   2026-12-07, us-east-1), and rejects highest, none and minimal; what Bedrock does with medium and xhigh is undocumented
+#   (Z.ai's own API rejects both).
 # Live Converse 2026-12-07: maxTokens 131072 accepted, 131073 rejected ("exceeds the model limit of 131072"), so the lab's
 #   131,072 output limit stands. A PNG image block was answered.
 # Cache: a 31.5K-token system prompt with a cachePoint wrote then read 31,581 cached tokens, and the same prompt without a
