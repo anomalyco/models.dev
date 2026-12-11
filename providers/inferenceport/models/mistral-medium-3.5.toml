@@ -1,5 +1,5 @@
+# Effort: reasoning_effort; option set follows the corresponding relay peer.
 # Host restrictions: InferencePort marketplace catalog lists the reduced limits and/or supported features.
-# Peer toggle: reasoning.enabled = true|false (OpenRouter Chat Completions); not live-tested on InferencePort.
 # Catalog: https://inferenceport.ai/marketplace.html
 # Pricing: https://inferenceport.ai/pricing.html
 # Chat Completions; custom free-form tool formats are not documented in the catalog.
@@ -12,7 +12,7 @@ input = ["text","image/jpeg","image/png"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true, effort = ["none","high"] }
 tools = { supported = false }
 structured_output = false
 
