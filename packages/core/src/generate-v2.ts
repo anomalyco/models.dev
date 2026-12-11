@@ -416,6 +416,8 @@ const DEFAULT_NPM_BASE_URLS: Record<string, string> = {
   "@qvac/ai-sdk-provider": "http://127.0.0.1:11434/v1",
   "@jerome-benoit/sap-ai-provider-v2": "${AICORE_DEPLOYMENT_URL}",
   "gitlab-ai-provider": "https://gitlab.com/api/v4",
+  // Default agent/auth host (cursor-opencode-provider CURSOR_API_HOST); account routing may use other *.cursor.sh origins.
+  "cursor-opencode-provider": "https://api2.cursor.sh",
 };
 
 function toApiV2(model: Model, provider: Provider): ApiV2 {
