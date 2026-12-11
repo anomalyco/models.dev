@@ -10,7 +10,6 @@ output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["low","medium","high","xhigh","max"] }
-tools = { supported = true }
 structured_output = true
 
 [cost.text.input]

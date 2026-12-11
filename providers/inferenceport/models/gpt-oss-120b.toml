@@ -3,20 +3,10 @@
 # Pricing: https://inferenceport.ai/pricing.html
 schema = 2
 base_model = "openai/gpt-oss-120b"
-base_model_omit = ["limit.input"]
-
-[modalities]
-input = ["text"]
-output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["low","medium","high"] }
-tools = { supported = true }
 structured_output = true
-
-[limit]
-context = 131072
-output = 131072
 
 [cost.text.input]
 price = 0.3
