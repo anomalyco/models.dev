@@ -1,0 +1,8 @@
+# Docs: https://wylon.cn/zh/docs
+# Catalog: GET https://api.wylon.cn/v1/models (https://wylon.cn/zh/api/models)
+name = "Wylon"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["WYLON_API_KEY"]
+api = "https://api.wylon.cn/v1"
+doc = "https://wylon.cn/zh/docs"

@@ -1,0 +1,49 @@
+# Prices: https://wylon.cn/zh/models#pricing (accessed 2026-12-07).
+# CNY -> USD: divide by 6.674023 CNY/USD, dated 2026-12-07,
+# source: https://open.er-api.com/v6/latest/USD; rounded to six decimals.
+# List prices: CNY 2 input / 0.04 cache read / 8 output per million tokens.
+# Wylon lists fixed prices; DeepSeek's own off-peak discounts do not apply.
+# Limits: GET https://api.wylon.cn/v1/models (context_length 1048576, max_output_tokens 393216).
+# The dashboard announcement confirms this alias serves the 1017 update; no dated ID is listed.
+# APIs: https://wylon.cn/zh/api/chat-completions, https://wylon.cn/zh/api/messages
+# Cache: system-level prefix cache billed at the cache price (https://wylon.cn/zh/docs/inference/chat).
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|high|max
+# Live checks on https://api.wylon.cn/v1, 2026-12-07:
+# - thinking.type = disabled returns no reasoning; low/high/max are accepted, an unknown level
+#   returns 400. Levels follow the first-party DeepSeek V4 set.
+# - max_completion_tokens caps output (finish_reason length), so no max_tokens_field.
+# - tool_choice auto, none, required and a named function work on Chat Completions, and
+#   auto, none, any and tool on Messages (also https://wylon.cn/zh/docs/inference/functions).
+# - Strict json_schema returns schema-valid JSON against a conflicting prompt.
+# - JPEG, PNG, GIF and WebP image input is understood (the lab's list).
+# - Chat Completions returns reasoning in message.reasoning (streamed as delta.reasoning).
+#   reasoning_field = "reasoning" is valid in v2, but validation still checks v1's interleaved.field,
+#   which only allows reasoning_content|reasoning_details, so none is set.
+# v2_only: new host entries stay out of v1.
+schema = 2
+v2_only = true
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+name = "DeepSeek V4.1 Flash"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 393_216
+
+[api.chat-completions]
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.299669
+cache = { read = 0.005993 }
+
+[cost.text.output]
+price = 1.198677
