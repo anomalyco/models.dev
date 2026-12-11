@@ -1,0 +1,31 @@
+# Sources: https://unrefused.com/models/deepseek-v4-1-flash, https://unrefused.com/pricing
+# Alias, context and tools verified against Unrefused's production API.
+# OpenCode 2.0.28 passed a production streaming read-tool round trip.
+# Output cap is conservative: 8,192 worked in OpenCode; 384,000 returned HTTP 400.
+# Effort: reasoning_effort = low|high|max (native and relay levels).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+name = "DeepSeek V4.1 Flash (Unrefused)"
+description = "Unrefused's hosted DeepSeek V4.1 Flash 1017 variant for text chat and function tools"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 8_192
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning" }
+
+[cost.text.input]
+price = 0.555
+cache = { read = 0.0675 }
+
+[cost.text.output]
+price = 1.65
