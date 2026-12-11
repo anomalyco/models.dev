@@ -7,6 +7,7 @@
 # Live 2026-12-11 through Zen (Responses): stream, a function call and reasoning at high effort all passed.
 # No Ultrafast mode on GPT-6.3 Astra (model page; providers/openai/models/gpt-6.3-astra.toml), so only the priority tier is listed.
 # Audio input (Responses API) is billed as input tokens at the text rates, as providers/openai/models/gpt-6.3-astra.toml; Zen passes requests through.
+# Tools follow OpenAI's Responses API: https://developers.openai.com/api/docs/guides/function-calling (strict, tool_choice, custom tools with text, lark or regex format), as providers/openai/models/gpt-6.3-astra.toml and this host's gpt-6.2-astra; tool_search per https://developers.openai.com/api/docs/models/gpt-6.3-astra; Zen passes requests through.
 # Mid-conversation flags (system_updates, effort_updates, tools.updates) follow providers/openai/models/gpt-6.3-astra.toml.
 # Batch: OpenCode's batch API (POST /inference/v1/batches) runs it on the lab's own batch API and bills it at 50% of every token price, as the lab does.
 schema = 2
