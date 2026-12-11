@@ -9,6 +9,8 @@
 # Promo: -5% on every text price until 2027-01-04T21:59Z, per the offer window Verda's public
 # catalog publishes (pricing.offer.*.valid_until; no start, so it applies from the first price):
 # https://api.verda.com/v1/inference/catalog?currency=usd (accessed 2026-12-11).
+# Context window: Verda public catalog context_length 1048576, https://api.verda.com/v1/inference/catalog?currency=usd (accessed 2026-12-11).
+# Maximum output: Verda public catalog max_output_length 131072, https://api.verda.com/v1/inference/catalog?currency=usd (accessed 2026-12-11).
 
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
@@ -19,6 +21,10 @@ output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+
+[limit]
+context = 1_048_576
+output = 131_072
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
