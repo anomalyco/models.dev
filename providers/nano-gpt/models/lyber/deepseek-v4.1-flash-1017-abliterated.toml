@@ -1,21 +1,22 @@
+# Keep v1 temperature unspecified, as in NanoGPT's pre-factoring entry.
+# NanoGPT host overrides, checked 2026-12-11:
+# https://nano-gpt.com/api/v1/models?detailed=true reports max_output_tokens=126976
+# and capabilities.structured_output=false for this exact ID. These are NanoGPT
+# endpoint limits, not Lyber direct API limits (262144 and JSON-schema support).
+# Effort: reasoning_effort=low|high|max, from the same NanoGPT catalog.
+# Family and release date inherit the canonical Lyber derivative; the explicit
+# output/structured-output overrides survive factoring and future sync.
 schema = 2
+base_model = "lyber/deepseek-v4.1-flash-1017-abliterated"
+base_model_omit = ["temperature"]
 name = "DeepSeek V4.1 Flash 1017 Abliterated (Lyber)"
 description = "DeepSeek V4.1 Flash 1017 Abliterated served by Lyber.ai."
-family = "deepseek"
-open_weights = false
-release_date = "2026-11-16"
-
-[modalities]
-input = ["text", "image"]
-output = ["text"]
 
 [capabilities]
-tools = { supported = true }
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = false
 
 [limit]
-context = 1_048_576
 input = 1_048_576
 output = 126_976
 
