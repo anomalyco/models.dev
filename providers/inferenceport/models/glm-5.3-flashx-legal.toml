@@ -1,3 +1,4 @@
+# Reasoning effort: reasoning_effort (Chat Completions); option set follows same-generation relay entries.
 # Catalog: https://inferenceport.ai/marketplace.html
 # Pricing: https://inferenceport.ai/pricing.html
 schema = 2
@@ -9,11 +10,12 @@ input = ["text","image/jpeg","image/png","video/mp4"]
 output = ["text"]
 
 [capabilities]
+reasoning = { supported = true, effort = ["low","high","max"] }
 tools = { supported = true }
 structured_output = true
 
 [limit]
-context = 1048576
+context = 1000000
 output = 131072
 
 [cost.text.input]

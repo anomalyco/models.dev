@@ -1,3 +1,4 @@
+# Reasoning effort: reasoning_effort (Chat Completions); option set follows same-generation relay entries.
 # Catalog: https://inferenceport.ai/marketplace.html
 # Pricing: https://inferenceport.ai/pricing.html
 schema = 2
@@ -9,6 +10,7 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
+reasoning = { supported = true, effort = ["none","low","high","xhigh"] }
 tools = { supported = true }
 structured_output = true
 

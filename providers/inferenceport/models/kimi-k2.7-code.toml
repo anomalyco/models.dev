@@ -9,6 +9,7 @@ input = ["text","image/jpeg","image/png","video/mp4"]
 output = ["text"]
 
 [capabilities]
+reasoning = { supported = true }
 tools = { supported = true }
 structured_output = true
 

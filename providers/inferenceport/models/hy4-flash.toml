@@ -1,20 +1,18 @@
+# Peer toggle: reasoning.enabled = true|false (OpenRouter Chat Completions); not live-tested on InferencePort.
 # Catalog: https://inferenceport.ai/marketplace.html
 # Pricing: https://inferenceport.ai/pricing.html
 schema = 2
 base_model = "tencent/hy4-flash"
-base_model_omit = ["limit.input"]
 
 [modalities]
 input = ["text","image/jpeg","image/png"]
 output = ["text"]
 
 [capabilities]
+reasoning = { supported = true, toggle = true }
 tools = { supported = true }
 structured_output = true
 
-[limit]
-context = 1048576
-output = 65536
 
 [cost.text.input]
 price = 0.035

@@ -1,9 +1,11 @@
+# Peer toggle: reasoning.enabled = true|false (OpenRouter Chat Completions); not live-tested on InferencePort.
 # Provider catalog: https://inferenceport.ai/marketplace.html
 # API: https://docs.inferenceport.ai/en/latest/api/p2g-api.html
 schema = 2
 base_model = "reflection/beam-1.0-501b-a23b"
 
 [capabilities]
+reasoning = { supported = true, toggle = true }
 structured_output = true
 
 [cost.text.input]

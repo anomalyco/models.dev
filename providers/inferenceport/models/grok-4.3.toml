@@ -1,3 +1,4 @@
+# Reasoning effort: reasoning_effort (Chat Completions); option set follows same-generation relay entries.
 # Catalog: https://inferenceport.ai/marketplace.html
 # Pricing: https://inferenceport.ai/pricing.html
 schema = 2
@@ -5,16 +6,17 @@ base_model = "xai/grok-4.3"
 base_model_omit = ["limit.input"]
 
 [modalities]
-input = ["text","image/jpeg","image/png","video/mp4"]
+input = ["text","image/jpeg","image/png"]
 output = ["text"]
 
 [capabilities]
+reasoning = { supported = true, effort = ["low","medium","high","xhigh"] }
 tools = { supported = true }
 structured_output = true
 
 [limit]
 context = 1000000
-output = 131072
+output = 30000
 
 [cost.text.input]
 price = 1.25

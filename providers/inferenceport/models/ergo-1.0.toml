@@ -1,3 +1,4 @@
+# Peer toggle: reasoning.enabled = true|false (OpenRouter Chat Completions); not live-tested on InferencePort.
 # Catalog: https://inferenceport.ai/marketplace.html
 # Pricing: https://inferenceport.ai/pricing.html
 schema = 2
@@ -9,6 +10,7 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
+reasoning = { supported = true, toggle = true }
 tools = { supported = false }
 structured_output = false
 

@@ -1,3 +1,5 @@
+# Host restrictions: InferencePort marketplace catalog lists the reduced limits and/or supported features.
+# Reasoning effort: reasoning_effort (Chat Completions); option set follows same-generation relay entries.
 # Provider catalog: https://inferenceport.ai/marketplace.html
 # API: https://docs.inferenceport.ai/en/latest/api/p2g-api.html
 schema = 2
@@ -5,7 +7,7 @@ base_model = "openai/gpt-oss-20b"
 
 [capabilities]
 tools = { supported = false }
-reasoning = { supported = true, effort = ["low", "medium", "high"] }
+reasoning = { supported = true, effort = ["low","medium","high"] }
 
 [limit]
 context = 8000

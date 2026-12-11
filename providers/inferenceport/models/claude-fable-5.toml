@@ -1,3 +1,4 @@
+# Reasoning effort: reasoning_effort (Chat Completions); option set follows same-generation relay entries.
 # Provider catalog: https://inferenceport.ai/marketplace.html
 # API: https://docs.inferenceport.ai/en/latest/api/p2g-api.html
 schema = 2
@@ -7,6 +8,7 @@ base_model = "anthropic/claude-fable-5"
 input = ["text","image/jpeg","image/png","image/gif","image/webp"]
 
 [capabilities]
+reasoning = { supported = true, effort = ["low","medium","high","xhigh","max"] }
 structured_output = true
 
 [limit]
