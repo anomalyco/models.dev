@@ -3,7 +3,7 @@ base_model = "alibaba/qwen3.5-9b"
 name = "Qwen3.5 9B (DeepInfra)"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 
 [limit]
