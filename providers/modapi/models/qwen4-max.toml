@@ -3,12 +3,14 @@
 # Budget: thinking_budget
 # Values from providers/alibaba/models/qwen4-max.toml; each value accepted (HTTP 200) by ModAPI POST /v1/chat/completions on or before 2026-11-26;
 # effect per value not verified.
+# Cache: kinds as in the base_model entry; tested on ModAPI POST /v1/chat/completions on 2026-12-11 with this model. cache_control ephemeral markers created cache entries and the writes were billed.
 schema = 2
 v2_only = true
 base_model = "alibaba/qwen4-max"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"], budget = { min = 1, max = 262_144 } }
+cache = { implicit = true, explicit = true }
 
 [cost.text.input]
 price = 0.9

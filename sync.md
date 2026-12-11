@@ -254,7 +254,7 @@ EmpirioLabs is implemented in `packages/core/src/sync/providers/empiriolabs.ts`.
 
 ## ModAPI
 
-The sync reads https://modapi.ai/api/pricing and updates existing model files using the lowest group ratio among public Tier groups. Membership groups listed in locked_groups are excluded. The sync updates text input, output, cache read and cache write prices, including context-length bands. Alibaba models use default implicit-cache prices. Models that lose all public Tier groups are removed. Time-of-day prices remain manually maintained. New models, reasoning controls, API settings and header comments stay hand-authored.
+The sync reads https://modapi.ai/api/pricing and updates existing model files using the lowest group ratio among public Tier groups. Membership groups listed in locked_groups are excluded. The sync updates text input, output, cache read and cache write prices, including context-length bands. Alibaba models use default implicit-cache prices. Models that lose all public Tier groups are removed. The sync stops before writing anything if the catalog lists fewer than 80 public models, or if 20% or more of the existing model files are missing from it. Time-of-day prices remain manually maintained. New models, reasoning controls, API settings and header comments stay hand-authored.
 
 ## OrcaRouter Notes
 

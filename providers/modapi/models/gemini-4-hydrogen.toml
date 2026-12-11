@@ -8,6 +8,7 @@ base_model = "google/gemini-4-hydrogen"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+cache = { implicit = true }
 
 [cost.text.input]
 price = 0.45

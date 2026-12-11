@@ -8,6 +8,7 @@ base_model = "minimax/MiniMax-M3"
 
 [capabilities]
 reasoning = { supported = true, toggle = true }
+cache = { implicit = true }
 
 [cost.text.input]
 price = 0.18

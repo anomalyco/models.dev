@@ -3,6 +3,9 @@ schema = 2
 v2_only = true
 base_model = "openai/gpt-4o-2024-08-06"
 
+[capabilities]
+cache = { implicit = true }
+
 [cost.text.input]
 price = 0.75
 cache = { read = 0.375 }

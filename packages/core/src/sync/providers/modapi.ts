@@ -1,8 +1,13 @@
 import { isDeepStrictEqual } from "node:util";
+import { readdirSync } from "node:fs";
+import { join, relative, sep } from "node:path";
 import { z } from "zod";
 import type { SyncProvider, SyncedModel } from "../index.js";
 
 const endpoint = "https://modapi.ai/api/pricing";
+const modelsDir = "providers/modapi/models";
+const MIN_PUBLIC_MODELS = 80;
+const MAX_MISSING_PERCENT = 20;
 const rate = z.number().finite().nonnegative();
 const row = z.object({
   model_name: z.string().min(1), enable_groups: z.array(z.string()),
@@ -34,7 +39,9 @@ export function publicModels(raw: unknown): Model[] {
     if (!Number.isFinite(factor)) throw new Error("Missing public group ratio for " + row.model_name);
     result.push({ row, factor });
   }
-  if (!result.length) throw new Error("Empty public Tier catalog");
+  if (result.length < MIN_PUBLIC_MODELS) {
+    throw new Error(`ModAPI public Tier catalog looks truncated: ${result.length} models, minimum ${MIN_PUBLIC_MODELS}`);
+  }
   return result;
 }
 
@@ -155,14 +162,28 @@ function updatedFile(model: Model, file: Doc): Doc {
 }
 
 export const modapi = {
-  id: "modapi", name: "ModAPI", modelsDir: "providers/modapi/models",
+  id: "modapi", name: "ModAPI", modelsDir,
   skipCreates: true, trackMissingModels: false, deleteMissing: true,
   async fetchModels() {
     const response = await fetch(endpoint, { signal: AbortSignal.timeout(30_000) });
     if (!response.ok) throw new Error("ModAPI pricing returned " + response.status);
     return response.json();
   },
-  parseModels: publicModels,
+  parseModels(raw) {
+    const models = publicModels(raw);
+    const publicIDs = new Set(models.map(({ row }) => row.model_name));
+    // Remote-only IDs cannot offset the loss of curated files: skipCreates is enabled.
+    const files = readdirSync(modelsDir, { recursive: true, withFileTypes: true })
+      .filter(entry => entry.name.endsWith(".toml") && (entry.isFile() || entry.isSymbolicLink()));
+    const missing = files.filter(entry => {
+      const id = relative(modelsDir, join(entry.parentPath, entry.name)).split(sep).join("/").slice(0, -5);
+      return !publicIDs.has(id);
+    });
+    if (files.length && missing.length * 100 >= files.length * MAX_MISSING_PERCENT) {
+      throw new Error(`ModAPI catalog is missing ${missing.length}/${files.length} local models (limit ${MAX_MISSING_PERCENT}%); refusing to sync`);
+    }
+    return models;
+  },
   translateModel(model, context) {
     const id = model.row.model_name;
     const file = context.v2?.(id);

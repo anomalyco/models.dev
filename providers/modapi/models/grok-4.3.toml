@@ -8,6 +8,7 @@ base_model = "xai/grok-4.3"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
+cache = { implicit = true }
 
 [cost.text.input]
 price = 0.75
