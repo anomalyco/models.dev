@@ -1,21 +1,25 @@
-# Peer toggle: reasoning.enabled = true|false (OpenRouter Chat Completions); not live-tested on InferencePort.
+# Reasoning effort: reasoning_effort; levels follow lab/relay peer metadata.
 # Catalog: https://inferenceport.ai/marketplace.html
 # Pricing: https://inferenceport.ai/pricing.html
 schema = 2
 base_model = "fireworks/ember-1"
-base_model_omit = ["limit.input"]
 
 [modalities]
 input = ["text","image/jpeg","image/png"]
 output = ["text"]
 
 [capabilities]
+reasoning = { supported = true, effort = ["none","low","high","max"] }
 reasoning = { supported = true, toggle = true }
+
+
 tools = { supported = true }
 structured_output = true
 
 [limit]
-context = 1048576
+output = NaN
+
+
 output = 131072
 
 [cost.text.input]

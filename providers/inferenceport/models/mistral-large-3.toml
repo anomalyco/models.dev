@@ -2,7 +2,6 @@
 # Pricing: https://inferenceport.ai/pricing.html
 schema = 2
 base_model = "mistral/mistral-large-2512"
-base_model_omit = ["limit.input"]
 
 [modalities]
 input = ["text","image/jpeg","image/png"]
@@ -10,10 +9,15 @@ output = ["text"]
 
 [capabilities]
 tools = { supported = true }
+
+
 structured_output = true
 
 [limit]
 context = 256000
+output = NaN
+
+
 output = 32000
 
 [cost.text.input]
