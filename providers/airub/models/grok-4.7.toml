@@ -13,6 +13,7 @@ structured_output = true
 [api.chat-completions]
 
 [api.messages]
+base_url = "https://api.airub.ru/v1"
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]

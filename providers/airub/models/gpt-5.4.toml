@@ -9,6 +9,7 @@ cache = { implicit = true }
 structured_output = true
 
 [api.responses]
+base_url = "https://api.airub.ru/v1"
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
