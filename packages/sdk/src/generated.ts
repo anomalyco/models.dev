@@ -111,6 +111,7 @@ export type ModelFamily =
   | "euryale"
   | "eva"
   | "evon"
+  | "faber"
   | "falcon"
   | "fibo"
   | "fish-drama"

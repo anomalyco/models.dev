@@ -1,0 +1,54 @@
+# Sources (accessed 2026-12-11):
+# - Model card: https://huggingface.co/praex/Velox-IV (Apache-2.0 LoRA adapter on Qwen/Qwen4-35B-A3B,
+#   base_model_relation finetune, repo created 2026-12-09 per https://huggingface.co/api/models/praex/Velox-IV;
+#   post-trained with SFT + verifiable-reward GRPO and 5/5 bit-exact native Qwen4 chat-template parity across
+#   off/low/high/xhigh effort levels).
+# - Technical write-up: https://praex.ai/blog/gen-3-faber-iii-velox-iv
+# - Context, output, and modalities follow its base architecture Qwen/Qwen4-35B-A3B
+#   (models/alibaba/qwen4-35b-a3b.toml: 1,048,576 context, 262,144 output), since Velox IV is an unmerged LoRA
+#   adapter keeping the exact Qwen4 chat template. Praex's hosted endpoint overrides serving limits to 131,072
+#   context and 8,192 output in providers/praex/models/velox-iv.toml.
+# - Sampling: https://praex.ai/console/docs lists temperature, top_p and top_k for /v1/chat/completions, and
+#   GET https://api.praex.ai/v1/pricing lists them under supported_sampling_parameters for velox-iv.
+schema = 2
+name = "Velox IV"
+description = "Praex's fast open-weight coding-agent model (Apache-2.0 LoRA on Qwen4 35B-A3B, SFT + verifiable-reward GRPO)"
+family = "velox"
+open_weights = true
+release_date = "2026-12-09"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic", "video/mp4", "video/x-msvideo", "video/x-matroska", "video/quicktime", "video/x-flv", "video/x-ms-wmv"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 1_048_576
+output = 262_144
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/praex/Velox-IV"
+format = "safetensors"
+
+[[links]]
+label = "Model card"
+url = "https://huggingface.co/praex/Velox-IV"
+type = "model_card"
+
+[[links]]
+label = "Technical write-up"
+url = "https://praex.ai/blog/gen-3-faber-iii-velox-iv"
+type = "blog"
+
+[[links]]
+label = "API reference"
+url = "https://praex.ai/console/docs"
+type = "docs"
