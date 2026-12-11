@@ -1,7 +1,7 @@
 # Source: https://api.noirdoc.de/v1/prices
 # FX: 1 EUR = 1.0855 USD (fx_date: 2026-12-10)
 # Selected primary route: anthropic-gcp (input=0.099 EUR, output=0.499 EUR per 1M tokens)
-# Long-context tier: inclusive >= 100000 input tokens (https://www.noirdoc.de/en/docs/reference/models-pricing/)
+# Long-context tier: Noirdoc bills inclusively from threshold (>= 100000; model pages state "from 100K input tokens" / "ab 100.000 Token" and docs state "input tokens from which the *_long prices apply": https://www.noirdoc.de/en/docs/reference/models-pricing/)
 # Toggle: thinking.type = enabled|disabled (Messages); reasoning.enabled = true|false (Chat Completions)
 # Effort: output_config.effort (Messages); reasoning_effort (Chat Completions)
 schema = 2
@@ -30,7 +30,6 @@ toggle = true
 effort = ["low", "medium", "high", "xhigh", "max"]
 
 [api.chat-completions]
-compatibility = { reasoning_field = "reasoning_content" }
 
 [api.messages]
 base_url = "https://api.noirdoc.de/v1"

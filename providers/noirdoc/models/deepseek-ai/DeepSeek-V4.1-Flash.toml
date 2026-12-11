@@ -1,6 +1,7 @@
 # Source: https://api.noirdoc.de/v1/prices
 # FX: 1 EUR = 1.0855 USD (fx_date: 2026-12-10)
 # Selected primary route: aki-io (input=0.25 EUR, output=1.0 EUR per 1M tokens)
+# Reasoning effort: primary upstream aki-io exposes five discrete levels none|low|medium|high|max (0/25/50/75/100; see providers/aki-io/models/deepseek-v4.1-flash-552b.toml).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 

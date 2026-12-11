@@ -18,7 +18,6 @@ supported = true
 effort = ["none", "low", "medium", "high", "xhigh"]
 
 [api.chat-completions]
-compatibility = { reasoning_field = "reasoning_content" }
 
 [api.responses]
 base_url = "https://api.noirdoc.de/v1"

@@ -20,7 +20,6 @@ toggle = true
 budget = { min = 1024 }
 
 [api.chat-completions]
-compatibility = { reasoning_field = "reasoning_content" }
 
 [api.messages]
 base_url = "https://api.noirdoc.de/v1"

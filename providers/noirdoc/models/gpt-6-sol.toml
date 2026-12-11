@@ -1,7 +1,7 @@
 # Source: https://api.noirdoc.de/v1/prices
 # FX: 1 EUR = 1.0855 USD (fx_date: 2026-12-10)
 # Selected primary route: azure (input=2.16 EUR, output=10.78 EUR per 1M tokens)
-# Long-context tier: inclusive >= 272000 input tokens (https://www.noirdoc.de/en/docs/reference/models-pricing/)
+# Long-context tier: Noirdoc bills inclusively from threshold (>= 272000; model pages state "from 272K input tokens" / "ab 272.000 Token" and docs state "input tokens from which the *_long prices apply": https://www.noirdoc.de/en/docs/reference/models-pricing/)
 # tools.freeform: /v1/responses passes custom tools (text, lark, regex) through to Azure OpenAI (see providers/azure); /v1/chat/completions accepts function tools only.
 schema = 2
 base_model = "openai/gpt-6-sol"
@@ -28,7 +28,6 @@ supported = true
 effort = ["none", "low", "medium", "high", "xhigh", "max"]
 
 [api.chat-completions]
-compatibility = { reasoning_field = "reasoning_content" }
 
 [api.responses]
 base_url = "https://api.noirdoc.de/v1"
