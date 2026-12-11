@@ -1,0 +1,16 @@
+# Served id is this filename. Alias `phi-4-mini-instruct@1.0`, verified, served
+# as GGUF Q4_K by Autarcho:
+# https://api.autarcho.com/observe/model/88c00229914083cd112853aab84ed51b87bdf6b9ce42f532d8c85c7c63b1730a
+#
+# Prices come from the same resolver that bills the request:
+# https://api.autarcho.com/model/88c00229914083cd112853aab84ed51b87bdf6b9ce42f532d8c85c7c63b1730a/price?for_client=true
+# The gateway bills 2000 micro-USDC per million input tokens and 10000 per
+# million output tokens, so 0.002 and 0.01 USD per million.
+schema = 2
+base_model = "microsoft/phi-4-mini"
+
+[cost.text.input]
+price = 0.002
+
+[cost.text.output]
+price = 0.01
