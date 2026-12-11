@@ -4,19 +4,9 @@ schema = 2
 v2_only = true
 base_model = "openai/text-embedding-3-large"
 
-[modalities]
-input = ["text"]
-output = ["embedding"]
-
-[limit]
-context = 8192
-output = 3072
-
 [api.embeddings]
 sdk = { opencodeai = "none" }
 
 [cost.text.input]
 price = 0.13
 
-[cost.text.output]
-price = 0

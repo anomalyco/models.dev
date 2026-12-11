@@ -1,3 +1,5 @@
+# Host-specific restriction: the InferencePort catalog row for claude-fable-5 reports context_length=128000, max_output_length=32000, input_modalities=[text,image] (no file/PDF).
+# Catalog endpoint documented at https://docs.inferenceport.ai/en/latest/api/p2g-api.html#model-listing ; GET https://api.inferenceport.ai/v1/models (authenticated).
 # Reasoning effort: reasoning_effort (Chat Completions); option set follows same-generation relay entries.
 # Provider catalog: https://inferenceport.ai/marketplace.html
 # API: https://docs.inferenceport.ai/en/latest/api/p2g-api.html

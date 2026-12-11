@@ -1,4 +1,7 @@
-# Reasoning effort: reasoning_effort (Chat Completions); option set follows same-generation relay entries.
+# Host-specific restriction: the InferencePort catalog row for claude-sonnet-5 reports context_length=128000, max_output_length=32000, input_modalities=[text,image] (no file/PDF).
+# Catalog endpoint documented at https://docs.inferenceport.ai/en/latest/api/p2g-api.html#model-listing ; GET https://api.inferenceport.ai/v1/models (authenticated).
+# Effort baseline: https://github.com/anomalyco/models.dev/blob/dev/providers/openrouter/models/anthropic/claude-sonnet-5.toml
+# Chat Completions reasoning_effort; the option set is sourced from the matching relay, not a live host probe.
 # Provider catalog: https://inferenceport.ai/marketplace.html
 # API: https://docs.inferenceport.ai/en/latest/api/p2g-api.html
 schema = 2
@@ -9,7 +12,7 @@ input = ["text","image/jpeg","image/png","image/gif","image/webp"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["low","medium","high","xhigh","max"] }
+reasoning = { supported = true, effort = ["none","low","medium","high","xhigh","max"] }
 structured_output = true
 
 [limit]

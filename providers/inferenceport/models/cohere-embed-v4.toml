@@ -8,15 +8,9 @@ base_model = "cohere/embed-v4.0"
 input = ["text"]
 output = ["embedding"]
 
-[limit]
-context = 128000
-output = 1536
-
 [api.embeddings]
 sdk = { opencodeai = "none" }
 
 [cost.text.input]
 price = 0.12
 
-[cost.text.output]
-price = 0

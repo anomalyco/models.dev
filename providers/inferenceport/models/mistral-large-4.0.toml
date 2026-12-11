@@ -1,4 +1,5 @@
-# Effort: reasoning_effort; option set follows the corresponding relay peer.
+# Effort baseline: https://github.com/anomalyco/models.dev/blob/dev/providers/openrouter/models/mistralai/mistral-large-4-0.toml
+# Chat Completions reasoning_effort; the option set is sourced from the matching relay, not a live host probe.
 # Catalog: https://inferenceport.ai/marketplace.html
 # Pricing: https://inferenceport.ai/pricing.html
 # Chat Completions; custom free-form tool formats are not documented in the catalog.
@@ -10,7 +11,7 @@ input = ["text","image/jpeg","image/png"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["none","high"] }
+reasoning = { supported = true, effort = ["low","medium","high"] }
 structured_output = true
 
 [limit]
