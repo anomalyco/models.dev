@@ -18,17 +18,7 @@ cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["30m"], max_bre
 tools = { supported = true, freeform = ["text", "lark", "regex"] }
 
 [cost.text.input]
-price = 0.1
-cache = { read = 0.01, write = 0.125 }
-
-[[cost.text.input.overrides]]
-when = { context = { gt = 272_000 } }
-price = 0.2
-cache = { read = 0.02, write = 0.25 }
+price = 0.09
 
 [cost.text.output]
-price = 0.5
-
-[[cost.text.output.overrides]]
-when = { context = { gt = 272_000 } }
-price = 0.75
+price = 0.45
