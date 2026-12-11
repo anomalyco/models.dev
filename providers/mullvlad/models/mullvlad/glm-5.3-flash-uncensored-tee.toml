@@ -10,6 +10,7 @@ name = "GLM-5.3-Flash Uncensored"
 
 [modalities]
 input = ["text"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
