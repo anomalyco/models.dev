@@ -1,5 +1,12 @@
 name = "Nagiport"
 npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
 api = "https://api.nagiport.com/v1"
 env = ["NAGIPORT_API_KEY"]
 doc = "https://nagiport.com/en/models/"
+
+
+
+
+
+
