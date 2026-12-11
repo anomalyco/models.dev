@@ -1,0 +1,26 @@
+# Source: GET https://gen.pollinations.ai/models (accessed 2026-12-11): context length,
+# input modalities, supported parameters and prices. Prices are USD per token
+# (`currency: "pollen"` is the API's name for US dollars, https://gen.pollinations.ai/docs),
+# converted to USD per million tokens.
+# Reasoning: `reasoning_effort` is passed to the upstream; controls from providers/mistral/models/mistral-large-4.toml.
+# Chat Completions returns reasoning in `reasoning_content` (checked live on z-ai/glm-5.3-flash, 2026-12-11).
+schema = 2
+base_model = "mistral/mistral-large-4"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "medium", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 524_288
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.525
+cache = { read = 0.0525 }
+
+[cost.text.output]
+price = 1.575
