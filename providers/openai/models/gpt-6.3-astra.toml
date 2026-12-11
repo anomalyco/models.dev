@@ -7,7 +7,14 @@
 #   https://developers.openai.com/api/docs/guides/function-calling. tool_search is in the model page's Supported tools (Responses only).
 # tools.strict sits on [api.responses] as on gpt-6.2-astra (function tools with reasoning effort aren't supported on Chat Completions).
 # tools.async: "GPT-6 Astra and later": https://developers.openai.com/api/docs/guides/async-tool-calling (Responses only).
-# tools.updates / effort_updates: additional_tools and configuration_update on the Responses API, as on gpt-6.2-astra.
+# tools.updates / effort_updates: additional_tools and configuration_update on the Responses API, as on gpt-6.2-astra. Live 2026-12-11 on
+#   /v1/responses with a ~5.6K-token cached prefix: additional_tools adding a tool got a call to it (5,525 tokens cached); a non-strict
+#   redefinition was called with the new schema's argument (control without it: {}), while a strict tool keeps its original grammar (same on
+#   gpt-6.2-astra and gpt-6-astra); removal announced in a developer message was honored (5,648 cached). A configuration_update to xhigh with
+#   request-level effort low raised reasoning tokens from 25 to 74-83 and kept the cache (5,620 cached).
+# system_updates: a developer message mid-conversation was followed on Responses (cache kept) and Chat Completions, live 2026-12-11.
+# Live 2026-12-11: reasoning.mode "pro" and service_tier "ultrafast" / "flex" return 400; audio input is rejected on Chat Completions.
+# video_read tool (Responses API): https://developers.openai.com/api/docs/guides/tools-video-understanding. Not modeled.
 # Pricing (Standard, per 1M): $8 input, $0.40 cached, $10 30m / $20 12h cache writes, $40 output; above 272K input tokens the whole
 #   request is $16 / $0.80 / $20 / $40 / $60. Fast mode (service_tier "priority") is 2x; Batch is 0.5x; Flex is not offered.
 # Audio input (Responses API only): billed as input tokens at the text rates, 1,200 tokens per minute. The pricing page lists
