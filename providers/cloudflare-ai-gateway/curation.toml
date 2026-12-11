@@ -213,6 +213,14 @@ structured_output = false
 note = ["Effort: reasoning_effort = minimal|low|medium|high|xhigh|max (POST /ai/v1/chat/completions, translated to reasoning.effort; values from Cloudflare's validation error; none rejected; live 2026-10-19: low 456 / high 676 reasoning tokens)."]
 reasoning_options = [{ type = "effort", values = ["minimal", "low", "medium", "high", "xhigh", "max"] }]
 
+[models."meta/muse-ember-1.0"]
+note = ["Effort: reasoning_effort = minimal|low|medium|high|xhigh|max (Meta's API rejects none: \"Supported values: [minimal, low, medium, high, xhigh, max]\"; default max). Cloudflare's schema enum (none..max) is a generic list marked model-dependent; not checked live on the gateway. Sources: https://dev.meta.ai/docs/reasoning ; providers/meta/models/muse-ember-1.0.toml"]
+reasoning_options = [{ type = "effort", values = ["minimal", "low", "medium", "high", "xhigh", "max"] }]
+
+[models."meta/muse-ember-1.1"]
+note = ["Effort: reasoning_effort = minimal|low|medium|high|xhigh|max (Meta's API rejects none: \"Supported values: [minimal, low, medium, high, xhigh, max]\"; default max). Cloudflare's schema enum (none..max) is a generic list marked model-dependent; not checked live on the gateway. Sources: https://dev.meta.ai/docs/reasoning ; providers/meta/models/muse-ember-1.1.toml"]
+reasoning_options = [{ type = "effort", values = ["minimal", "low", "medium", "high", "xhigh", "max"] }]
+
 [models."anthropic/claude-opus-5.5"]
 structured_output = true
 
@@ -229,6 +237,14 @@ structured_output = true
 note = [
   "Effort: output_config.effort = low|medium|high|xhigh|max (Anthropic Messages API; adaptive thinking always on).",
   "Sources: https://platform.claude.com/docs/en/build-with-claude/effort ; https://platform.claude.com/docs/en/about-claude/pricing",
+]
+reasoning_options = [{ type = "effort", values = ["low", "medium", "high", "xhigh", "max"] }]
+
+# Claude Fable 5.2: adaptive thinking always on; effort only, no none (Anthropic returns 400 for none and minimal).
+[models."anthropic/claude-fable-5.2"]
+note = [
+  "Effort: output_config.effort = low|medium|high|xhigh|max (Anthropic Messages API; adaptive thinking always on; none and minimal rejected upstream). Cloudflare's schema enum (none..max) is a generic list marked model-dependent; not checked live on the gateway.",
+  "Sources: https://platform.claude.com/docs/en/models/fable-5-2/whats-new-fable-5-2#feature-support ; providers/anthropic/models/claude-fable-5-2.toml",
 ]
 reasoning_options = [{ type = "effort", values = ["low", "medium", "high", "xhigh", "max"] }]
 
@@ -321,9 +337,19 @@ structured_output = true
 
 [models."openai/gpt-6.1-sol"]
 structured_output = true
+note = ["Effort: reasoning.effort = low|medium|high|xhigh|max, OpenAI's own list for gpt-6.1-sol (providers/openai/models/gpt-6.1-sol.toml; https://developers.openai.com/api/docs/guides/latest-model). Cloudflare's schema enum (none..max) is a generic list marked model-dependent; not checked live on the gateway."]
+reasoning_options = [{ type = "effort", values = ["low", "medium", "high", "xhigh", "max"] }]
 
 [models."openai/gpt-6.1-terra"]
 structured_output = true
+
+[models."openai/gpt-6.2-sol"]
+note = ["Effort: reasoning.effort = low|medium|high|xhigh|max, OpenAI's own list for gpt-6.2-sol (providers/openai/models/gpt-6.2-sol.toml; https://developers.openai.com/api/docs/guides/latest-model). Cloudflare's schema enum (none..max) is a generic list marked model-dependent; not checked live on the gateway."]
+reasoning_options = [{ type = "effort", values = ["low", "medium", "high", "xhigh", "max"] }]
+
+[models."openai/gpt-6.2-astra"]
+note = ["Effort: reasoning.effort = low|medium|high|xhigh|max, OpenAI's own list for gpt-6.2-astra (providers/openai/models/gpt-6.2-astra.toml; https://developers.openai.com/api/docs/guides/latest-model). Cloudflare's schema enum (none..max) is a generic list marked model-dependent; not checked live on the gateway."]
+reasoning_options = [{ type = "effort", values = ["low", "medium", "high", "xhigh", "max"] }]
 
 [models."openai/gpt-5"]
 structured_output = true
@@ -819,7 +845,8 @@ output_tokens = "text"
 note = ["output_tokens is the text output price; image output tokens are priced apart (output_image_tokens), as on OpenAI: https://developers.openai.com/api/docs/pricing"]
 
 [models."openai/gpt-image-1.5"]
-note = ["provider_details lists only input_tokens, input_cached_tokens and output_tokens; the image-token prices the catalog's display pricing shows (input 8, cached 2, output 32 per 1M) aren't in it."]
+output_tokens = "text"
+note = ["output_tokens is the text output price; image tokens are priced apart (input_image_tokens 8, input_cached_image_tokens 2, output_image_tokens 32 per 1M in provider_details, checked 2026-12-11), as on OpenAI: https://developers.openai.com/api/docs/pricing"]
 
 # Kimi K3.1 Pro always thinks: Cloudflare's model page lists reasoning_effort low, high or max
 # (https://developers.cloudflare.com/ai/models/moonshotai/kimi-k3.1-pro/), same as Moonshot's own
