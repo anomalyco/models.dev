@@ -15,6 +15,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync cloudflare-workers-ai` syncs only Cloudflare Workers AI.
 - `bun models:sync cloudflare-ai-gateway` syncs only Cloudflare AI Gateway's proxied catalog.
 - `bun models:sync cloudflare` syncs the Cloudflare sync group.
+- `bun models:sync commandcode` syncs Command Code prices for existing models.
 - `bun models:sync direct` syncs every provider in the `direct` group.
 - `bun models:sync google` syncs only Google.
 - `bun models:sync digitalocean` syncs only DigitalOcean.
@@ -176,6 +177,13 @@ Actions are pinned by commit SHA. Keep new workflow actions pinned the same way.
 - When the effort mapper cannot resolve controls, preserve the existing file's authored reasoning controls (`capabilities.reasoning`) while syncing other authoritative fields. Do not replace authored toggle, effort, or budget controls with `[]`.
 - New reasoning models with neither a resolved mapping nor authored controls remain skipped for manual authoring. No empty placeholder is generated, so the normal auto-merge policy remains unchanged; legitimate always-on `[]` entries are not blanket-blocked.
 - IDs absent from the upstream catalog are removed. A response that is not the routable-name listing fails the sync before any file is touched.
+
+## Command Code Notes
+
+- Source endpoints: `https://commandcode.ai/models.data` for prices (the React Router data payload behind https://commandcode.ai/models, decoded from turbo-stream) and `GET https://api.commandcode.ai/provider/v1/models` for the served IDs; no authentication required. The payload has no stability promise, so a failed request, an unknown turbo-stream entry, a missing `routes/models/index` route or fewer than 80 models on either side fails the sync before any file is touched.
+- Update-only for text token prices: input, output, cache read and cache write, plus context tiers. Prices are the billed `rates`, discounts included, not the undiscounted `listRates`. Tier labels (`≤ 256K`, `> 256K`) are decimal (256K is `gt = 256_000`, as in the lab files); a tier with the same rates as the band below it, or one starting at or past the model's context window, is left out. Limits, capabilities and reasoning controls stay hand-authored.
+- Time-of-day models list off-peak rates; the peak factor stays in the file's `cost.multipliers`. The report flags a model whose peak/off-peak ratio no longer matches its multiplier, or that has time-of-day prices but no multiplier. Future `scheduledChange` prices are reported, never applied early.
+- Only IDs the API serves are synced: priced IDs the API doesn't list are ignored, and served IDs without a price are named in the report. New remote IDs are listed in the report instead of opening missing-model issues, since their reasoning controls need research. Nothing is deleted when a model drops out of the API; the report names it for review.
 
 ## Concentrate Notes
 
