@@ -763,6 +763,7 @@ export const ModelFamilyValues = [
   "mai-voice",
   "mai-voice-flash",
   "mammoth",
+  "mark",
   "mercury-coder",
   "mercury-decide",
   "mercury-edit",
