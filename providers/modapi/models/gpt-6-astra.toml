@@ -1,4 +1,4 @@
-# Price: https://modapi.ai/api/pricing (model gpt-6-astra), USD per 1M tokens, lowest-priced LLM channel group, accessed by generate.py.
+# Price: https://modapi.ai/api/pricing (model gpt-6-astra), USD per 1M tokens, lowest-priced channel group open to every account (groups that need a ModPass membership are left out), accessed 2026-12-10.
 # Effort: reasoning_effort = low|medium|high|xhigh|max
 # Values from providers/openai/models/gpt-6-astra.toml; each value accepted (HTTP 200) by ModAPI POST /v1/chat/completions on or before 2026-11-26;
 # effect per value not verified.
@@ -11,17 +11,17 @@ base_model = "openai/gpt-6-astra"
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 
 [cost.text.input]
-price = 10
-cache = { read = 1 }
+price = 1
+cache = { read = 0.1, write = 1.25 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 272_000 } }
-price = 20
-cache = { read = 2 }
+price = 2
+cache = { read = 0.2, write = 2.5 }
 
 [cost.text.output]
-price = 50
+price = 5
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 272_000 } }
-price = 75
+price = 7.5

@@ -1,4 +1,4 @@
-# Price: https://modapi.ai/api/pricing (model glm-5.2), USD per 1M tokens, lowest-priced LLM channel group, accessed by generate.py.
+# Price: https://modapi.ai/api/pricing (model glm-5.2), USD per 1M tokens, lowest-priced channel group open to every account (groups that need a ModPass membership are left out), accessed 2026-12-10.
 # Toggle: thinking.type = enabled|disabled
 # Effort: reasoning_effort = high|max
 # Values from providers/zhipuai/models/glm-5.2.toml; each value accepted (HTTP 200) by ModAPI POST /v1/chat/completions on or before 2026-11-26;
@@ -11,8 +11,8 @@ base_model = "zhipuai/glm-5.2"
 reasoning = { supported = true, effort = ["high", "max"], toggle = true }
 
 [cost.text.input]
-price = 1.4
-cache = { read = 0.26 }
+price = 0.84
+cache = { read = 0.156 }
 
 [cost.text.output]
-price = 4.4
+price = 2.64

@@ -1,4 +1,4 @@
-# Price: https://modapi.ai/api/pricing (model gpt-5.6-luna), USD per 1M tokens, lowest-priced LLM channel group, accessed by generate.py.
+# Price: https://modapi.ai/api/pricing (model gpt-5.6-luna), USD per 1M tokens, lowest-priced channel group open to every account (groups that need a ModPass membership are left out), accessed 2026-12-10.
 # Effort: reasoning_effort = none|low|medium|high|xhigh
 # Values from providers/openai/models/gpt-5.6-luna.toml; each value accepted (HTTP 200) by ModAPI POST /v1/chat/completions on or before 2026-11-26;
 # effect per value not verified. max rejected (HTTP 400).
@@ -11,17 +11,17 @@ base_model = "openai/gpt-5.6-luna"
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
 
 [cost.text.input]
-price = 0.2
-cache = { read = 0.02 }
+price = 0.12
+cache = { read = 0.012, write = 0.15 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 272_000 } }
-price = 0.4
-cache = { read = 0.04 }
+price = 0.24
+cache = { read = 0.024, write = 0.3 }
 
 [cost.text.output]
-price = 1.2
+price = 0.72
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 272_000 } }
-price = 1.8
+price = 1.08

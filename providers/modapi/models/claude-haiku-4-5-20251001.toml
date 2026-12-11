@@ -1,4 +1,4 @@
-# Price: https://modapi.ai/api/pricing (model claude-haiku-4-5-20251001), USD per 1M tokens, lowest-priced LLM channel group, accessed by generate.py.
+# Price: https://modapi.ai/api/pricing (model claude-haiku-4-5-20251001), USD per 1M tokens, lowest-priced channel group open to every account (groups that need a ModPass membership are left out), accessed 2026-12-10.
 # Toggle: thinking.type = enabled|disabled
 # Budget: thinking.budget_tokens
 # Values from providers/anthropic/models/claude-haiku-4-5-20251001.toml; each value accepted (HTTP 200) by ModAPI POST /v1/chat/completions on or before 2026-11-26;
@@ -11,8 +11,8 @@ base_model = "anthropic/claude-haiku-4-5-20251001"
 reasoning = { supported = true, toggle = true, budget = { min = 1024 } }
 
 [cost.text.input]
-price = 1
-cache = { read = 0.1 }
+price = 0.3
+cache = { read = 0.03, write = { "5m" = 0.375, "1h" = 0.6 } }
 
 [cost.text.output]
-price = 5
+price = 1.5

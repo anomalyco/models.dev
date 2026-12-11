@@ -1,4 +1,4 @@
-# Price: https://modapi.ai/api/pricing (model MiniMax-M2.5), USD per 1M tokens, lowest-priced LLM channel group, accessed by generate.py.
+# Price: https://modapi.ai/api/pricing (model MiniMax-M2.5), USD per 1M tokens, lowest-priced channel group open to every account (groups that need a ModPass membership are left out), accessed 2026-12-10.
 # No caller control, matching the vendor's native entry providers/minimax/models/MiniMax-M2.5.toml.
 schema = 2
 v2_only = true
@@ -8,8 +8,8 @@ base_model = "minimax/MiniMax-M2.5"
 reasoning = { supported = true }
 
 [cost.text.input]
-price = 0.63
-cache = { read = 0.063 }
+price = 0.18
+cache = { read = 0.018, write = { "5m" = 0.225, "1h" = 0.36 } }
 
 [cost.text.output]
-price = 2.52
+price = 0.72

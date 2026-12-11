@@ -1,4 +1,4 @@
-# Price: https://modapi.ai/api/pricing (model gemini-3.1-flash-lite-preview), USD per 1M tokens, lowest-priced LLM channel group, accessed by generate.py.
+# Price: https://modapi.ai/api/pricing (model gemini-3.1-flash-lite-preview), USD per 1M tokens, lowest-priced channel group open to every account (groups that need a ModPass membership are left out), accessed 2026-12-10.
 # Effort: reasoning_effort = minimal|low|medium|high
 # Values from providers/302ai/models/gemini-3.1-flash-lite-preview.toml; each value accepted (HTTP 200) by ModAPI POST /v1/chat/completions on or before 2026-11-26;
 # effect per value not verified.
@@ -10,8 +10,8 @@ base_model = "google/gemini-3.1-flash-lite-preview"
 reasoning = { supported = true, effort = ["minimal", "low", "medium", "high"] }
 
 [cost.text.input]
-price = 0.25
-cache = { read = 0.025 }
+price = 0.15
+cache = { read = 0.015 }
 
 [cost.text.output]
-price = 1.5
+price = 0.9

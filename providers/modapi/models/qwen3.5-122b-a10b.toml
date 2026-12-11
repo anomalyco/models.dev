@@ -1,4 +1,4 @@
-# Price: https://modapi.ai/api/pricing (model qwen3.5-122b-a10b), USD per 1M tokens, lowest-priced LLM channel group, accessed by generate.py.
+# Price: https://modapi.ai/api/pricing (model qwen3.5-122b-a10b), USD per 1M tokens, lowest-priced channel group open to every account (groups that need a ModPass membership are left out), accessed 2026-12-10.
 # Toggle: enable_thinking true|false
 # Budget: thinking_budget
 # Values from providers/alibaba/models/qwen3.5-122b-a10b.toml; each value accepted (HTTP 200) by ModAPI POST /v1/chat/completions on or before 2026-11-26;
@@ -11,15 +11,7 @@ base_model = "alibaba/qwen3.5-122b-a10b"
 reasoning = { supported = true, toggle = true, budget = {} }
 
 [cost.text.input]
-price = 0.84
-
-[[cost.text.input.overrides]]
-when = { context = { gt = 128_000 } }
-price = 2.1
+price = 0.24
 
 [cost.text.output]
-price = 6.72
-
-[[cost.text.output.overrides]]
-when = { context = { gt = 128_000 } }
-price = 16.8
+price = 1.92

@@ -1,4 +1,4 @@
-# Price: https://modapi.ai/api/pricing (model gpt-5.6-terra), USD per 1M tokens, lowest-priced LLM channel group, accessed by generate.py.
+# Price: https://modapi.ai/api/pricing (model gpt-5.6-terra), USD per 1M tokens, lowest-priced channel group open to every account (groups that need a ModPass membership are left out), accessed 2026-12-10.
 # Effort: reasoning_effort = none|low|medium|high|xhigh|max
 # Values from providers/openai/models/gpt-5.6-terra.toml; each value accepted (HTTP 200) by ModAPI POST /v1/chat/completions on or before 2026-11-26;
 # effect per value not verified.
@@ -11,17 +11,17 @@ base_model = "openai/gpt-5.6-terra"
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
 
 [cost.text.input]
-price = 2
-cache = { read = 0.2 }
+price = 0.2
+cache = { read = 0.02, write = 0.25 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 272_000 } }
-price = 4
-cache = { read = 0.4 }
+price = 0.4
+cache = { read = 0.04, write = 0.5 }
 
 [cost.text.output]
-price = 12
+price = 1.2
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 272_000 } }
-price = 18
+price = 1.8

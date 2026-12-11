@@ -1,4 +1,4 @@
-# Price: https://modapi.ai/api/pricing (model o4-mini), USD per 1M tokens, lowest-priced LLM channel group, accessed by generate.py.
+# Price: https://modapi.ai/api/pricing (model o4-mini), USD per 1M tokens, lowest-priced channel group open to every account (groups that need a ModPass membership are left out), accessed 2026-12-10.
 # Effort: reasoning_effort = low|medium|high
 # Values from providers/requesty/models/o4-mini@eu.toml; each value accepted (HTTP 200) by ModAPI POST /v1/chat/completions on or before 2026-11-26;
 # effect per value not verified. none rejected (HTTP 400); max rejected (HTTP 400).
@@ -10,8 +10,8 @@ base_model = "openai/o4-mini"
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
 
 [cost.text.input]
-price = 1.1
-cache = { read = 0.275 }
+price = 0.11
+cache = { read = 0.0275 }
 
 [cost.text.output]
-price = 4.4
+price = 0.44
