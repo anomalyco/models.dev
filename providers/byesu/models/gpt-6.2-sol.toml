@@ -1,0 +1,26 @@
+# Pricing & cache read (<=272K: $0.03 in / $0.15 out / $0.0015 cache read per 1M tokens, 0.015x tier;
+# >272K follows OpenAI's 2x input / 1.5x output step at 0.015x):
+# https://byesu.com/start#prices and https://docs.byesu.com/en/guide/prompt-caching (accessed 2026-12-07)
+schema = 2
+base_model = "openai/gpt-6.2-sol"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+cache = { implicit = { min_tokens = 1_024 } }
+
+[cost.text.input]
+price = 0.03
+cache = { read = 0.0015 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 0.06
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.15
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 0.225
