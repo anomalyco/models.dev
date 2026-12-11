@@ -1,0 +1,23 @@
+# Catalog: GET https://cloud-api.near.ai/v1/models (read 2026-12-11): google/gemini-3.5-flash-lite, $0.30 input / $2.50 output /
+#   $0.03 cache read per MTok, context_length 1_048_576, input_modalities text and image, no supported_features.
+# Reasoning: no caller-side control, following NEAR AI's other Gemini routes (gemini-3.1-flash-lite and gemini-3.8-flash, where
+#   reasoning_effort was verified live as a no-op on POST https://cloud-api.near.ai/v1/chat/completions 2026-09-11).
+#   Not probed live on this model: no NEAR AI key here.
+# Modalities: text and image only, as the catalog lists and as on gemini-3.8-flash (a type: "file" part fails on every route).
+schema = 2
+base_model = "google/gemini-3.5-flash-lite"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 2.5
