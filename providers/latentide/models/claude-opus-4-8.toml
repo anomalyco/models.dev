@@ -1,15 +1,15 @@
-# Prices: Latentide public catalog https://latentide.com/api/public/catalog (USD per 1M tokens, pricing_version 2026-11-24.2+a555, accessed 2026-11-30).
+# Prices: Latentide public catalog https://latentide.com/api/public/catalog (USD per 1M tokens, pricing_version 2026-12-11.1+a637, accessed 2026-12-12).
 # Claude is served on Anthropic Messages only (POST /v1/messages); Chat Completions and Responses return 403 client_not_supported for Claude models.
 # Reasoning (catalog per_protocol.messages.reasoning_controls, verification accepted_and_invalid_rejected): effort: output_config.effort = low|medium|high|xhigh|max; thinking.type = adaptive|enabled|disabled.
 # Toggle: thinking.type = enabled|adaptive (on) / disabled (off).
-# Cache: explicit cache_control markers; 5-minute and 1-hour writes are priced separately (catalog cache_write and cache_write_1h).
+# Cache: explicit cache_control markers; 5-minute writes are priced (catalog cache_write). 1-hour cache writes are not offered.
 # Input: the catalog lists text and image input only (no PDF).
 schema = 2
 base_model = "anthropic/claude-opus-4-8"
 
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }
-cache = { explicit = { ttl = ["5m", "1h"] } }
+cache = { explicit = { ttl = ["5m"] } }
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
@@ -20,8 +20,8 @@ base_url = "https://api.latentide.com/v1"
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.75
-cache = { read = 0.075, write = { "5m" = 0.9375, "1h" = 1.5 } }
+price = 1
+cache = { read = 0.1, write = { "5m" = 1.25 } }
 
 [cost.text.output]
-price = 3.75
+price = 5
