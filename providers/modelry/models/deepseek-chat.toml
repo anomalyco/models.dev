@@ -1,0 +1,33 @@
+# Modelry provider override for DeepSeek V4.1 Flash.
+# Display name and description are inherited from models/deepseek/deepseek-v4.1-flash.toml.
+# The id stays deepseek-chat because that is the string our API accepts; upstream names
+# (deepseek-v4-flash, deepseek-v4.1-flash) return 404 model_not_found on this endpoint.
+# Rates are USD per 1M tokens, off-peak. Peak windows (01:00-04:00 and 06:00-10:00 UTC, Mon-Fri)
+# double every rate. Source: https://tokenaimodels.com/pricing.json,
+# https://tokenaimodels.com/llms.txt (accessed 2026-12-01).
+# The multiplier shape follows providers/above/models/deepseek-v4-pro.toml, which publishes the
+# same two windows for the same model on the same wire format.
+# Reasoning: off by default on this id.
+# Toggle: thinking.type = disabled|enabled
+# Effort: reasoning_effort = low|high|max
+# Modalities: text only. The base model accepts images; this endpoint does not accept image input.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+
+[cost.text.input]
+price = 0.25
+cache = { read = 0.006 }
+
+[cost.text.output]
+price = 1.45
+
+[[cost.multipliers]]
+when = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, any = [{ all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }, { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }] }
+factor = 2
