@@ -1,4 +1,4 @@
-# Reasoning effort: reasoning_effort (Chat Completions); option set follows same-generation relay entries.
+# Effort: reasoning_effort; levels follow the matching OpenRouter Chat Completions peer.
 # Catalog: https://inferenceport.ai/marketplace.html
 # Pricing: https://inferenceport.ai/pricing.html
 schema = 2
@@ -10,7 +10,7 @@ input = ["text","image/jpeg","image/png"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["low","medium","high","xhigh","max"] }
+reasoning = { supported = true, effort = ["none","low","medium","high","xhigh","max"] }
 tools = { supported = true }
 structured_output = true
 
