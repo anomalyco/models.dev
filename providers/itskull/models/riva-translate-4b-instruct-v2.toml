@@ -1,0 +1,9 @@
+# ITSKULL serves NVIDIA Riva Translate 4B Instruct v2 via its OpenAI-compatible gateway.
+schema = 2
+base_model = "nvidia/riva-translate-4b-instruct-v2"
+
+[cost.text.input]
+price = 0.15
+
+[cost.text.output]
+price = 0.45

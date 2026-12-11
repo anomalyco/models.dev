@@ -1,0 +1,9 @@
+# ITSKULL serves StepFun Step 5 Preview via its OpenAI-compatible gateway.
+schema = 2
+base_model = "stepfun/step-5-preview"
+
+[cost.text.input]
+price = 3.0
+
+[cost.text.output]
+price = 8.1

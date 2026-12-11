@@ -1,0 +1,9 @@
+# ITSKULL serves Qwen3.8 27B via its OpenAI-compatible gateway.
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+
+[cost.text.input]
+price = 0.18
+
+[cost.text.output]
+price = 5.88

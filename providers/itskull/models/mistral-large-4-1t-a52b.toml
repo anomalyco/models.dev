@@ -1,0 +1,9 @@
+# ITSKULL serves Mistral Large 4 (1T A52B) via its OpenAI-compatible gateway.
+schema = 2
+base_model = "mistral/mistral-large-4"
+
+[cost.text.input]
+price = 1.2
+
+[cost.text.output]
+price = 3.6

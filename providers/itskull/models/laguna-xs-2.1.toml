@@ -1,0 +1,9 @@
+# ITSKULL serves Poolside Laguna XS 2.1 via its OpenAI-compatible gateway.
+schema = 2
+base_model = "poolside/laguna-xs-2.1"
+
+[cost.text.input]
+price = 0.6
+
+[cost.text.output]
+price = 1.8

@@ -1,0 +1,12 @@
+# ITSKULL serves MiniMax M3.1 Flash via its OpenAI-compatible gateway.
+schema = 2
+base_model = "minimax/MiniMax-M3.1-Flash"
+
+[capabilities]
+structured_output = true
+
+[cost.text.input]
+price = 0.225
+
+[cost.text.output]
+price = 0.9

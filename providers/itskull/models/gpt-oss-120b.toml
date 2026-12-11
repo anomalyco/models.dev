@@ -1,0 +1,9 @@
+# ITSKULL serves OpenAI gpt-oss-120b via its OpenAI-compatible gateway.
+schema = 2
+base_model = "openai/gpt-oss-120b"
+
+[cost.text.input]
+price = 0.27
+
+[cost.text.output]
+price = 1.08

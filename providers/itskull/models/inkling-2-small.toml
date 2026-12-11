@@ -1,0 +1,9 @@
+# ITSKULL serves Thinking Machines Inkling 2 Small via its OpenAI-compatible gateway.
+schema = 2
+base_model = "thinkingmachines/inkling-2-small"
+
+[cost.text.input]
+price = 0.45
+
+[cost.text.output]
+price = 1.5
