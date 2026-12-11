@@ -1,0 +1,10 @@
+# Synced from https://openrouter.ai/api/v1/models?output_modalities=rerank
+# Amazon Bedrock serves this model for $0.001/search; the v2 cost schema has no per-search unit.
+# https://openrouter.ai/docs/api/api-reference/rerank/submit-a-rerank-request
+schema = 2
+v2_only = true
+base_model = "amazon/rerank-v1"
+
+[api.rerank]
+base_url = "https://openrouter.ai/api/v1"
+sdk = { aisdk = "@ai-sdk/cohere", opencodeai = "none" }

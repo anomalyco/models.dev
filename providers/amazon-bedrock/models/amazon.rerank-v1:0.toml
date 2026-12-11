@@ -1,0 +1,9 @@
+# Bedrock model ID and regional support: https://docs.aws.amazon.com/bedrock/latest/userguide/rerank-supported.html
+# Rerank API: https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent_Rerank.html
+# Pricing: $0.001/search. The v2 cost schema has no per-search unit, so no cost is set.
+schema = 2
+v2_only = true
+base_model = "amazon/rerank-v1"
+
+[api.rerank]
+sdk = { opencodeai = "none" }
