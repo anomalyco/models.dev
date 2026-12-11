@@ -1,0 +1,18 @@
+# Nagiport pricing per https://nagiport.com/en/models/ (accessed 2026-12-11).
+# Text-only serving: the gateway does not accept image input or json_schema.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[modalities]
+input = ["text"]
+
+[capabilities]
+structured_output = false
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.875
+cache = { read = 0.375 }
+
+[cost.text.output]
+price = 5.9375
