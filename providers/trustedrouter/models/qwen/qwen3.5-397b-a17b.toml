@@ -20,6 +20,9 @@ reasoning = { supported = true, toggle = true }
 structured_output = true
 cache = { implicit = true }
 
+[limit]
+output = 81_920
+
 [cost.text.input]
 price = 0.47475
 cache = { read = 0.2321 }

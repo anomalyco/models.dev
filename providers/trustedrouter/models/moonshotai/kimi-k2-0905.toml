@@ -4,11 +4,11 @@
 schema = 2
 v2_only = true
 base_model = "moonshotai/kimi-k2-0905"
-name = "Kimi K2 0905"
 description = "Kimi model for long-context chat, coding, and agentic reasoning"
 
 [capabilities]
 structured_output = true
+temperature = false
 
 [cost.text.input]
 price = 0.633

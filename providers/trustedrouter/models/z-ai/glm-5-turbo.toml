@@ -15,9 +15,6 @@ reasoning = { supported = true, toggle = true }
 structured_output = true
 temperature = false
 
-[limit]
-context = 202_752
-
 [cost.text.input]
 price = 1.266
 

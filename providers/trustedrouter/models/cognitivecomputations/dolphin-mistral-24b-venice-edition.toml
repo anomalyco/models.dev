@@ -4,21 +4,17 @@
 # Mid-conversation: system_updates, effort_updates and tools.updates are unset; TrustedRouter documents none of them.
 schema = 2
 v2_only = true
-base_model = "mistral/codestral-2508"
-name = "Codestral 2508"
-description = "Mistral coding model for code completion, generation, and developer workflows"
+base_model = "cognitivecomputations/dolphin-mistral-24b-venice-edition"
 
 [capabilities]
-structured_output = true
+tools = { supported = true }
+structured_output = false
+temperature = false
 cache = { implicit = true }
 
-[limit]
-context = 256_000
-output = 204_800
-
 [cost.text.input]
-price = 0.3165
-cache = { read = 0.03165 }
+price = 0.7385
+cache = { read = 0.0422 }
 
 [cost.text.output]
-price = 0.9495
+price = 1.2238

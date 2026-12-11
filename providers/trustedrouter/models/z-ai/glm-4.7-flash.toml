@@ -7,7 +7,7 @@
 schema = 2
 v2_only = true
 base_model = "zhipuai/glm-4.7-flash"
-name = "GLM 4.7 Flash"
+name = "@cf/zai-org/glm-4.7-flash"
 description = "Efficient GLM model for fast reasoning, coding, and agent workflows"
 
 [capabilities]
@@ -17,6 +17,7 @@ temperature = false
 
 [limit]
 context = 131_072
+output = 128_000
 
 [cost.text.input]
 price = 0.063828

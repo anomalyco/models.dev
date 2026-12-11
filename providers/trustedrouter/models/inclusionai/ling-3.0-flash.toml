@@ -12,11 +12,9 @@ description = "Efficient model for low-latency assistance, extraction, and routi
 
 [capabilities]
 reasoning = { supported = true, toggle = true }
-structured_output = true
+structured_output = false
 cache = { implicit = true }
-
-[limit]
-context = 131_072
+temperature = false
 
 [cost.text.input]
 price = 0.0633
