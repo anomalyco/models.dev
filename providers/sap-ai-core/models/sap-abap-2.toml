@@ -5,10 +5,10 @@
 #   direct foundation-models endpoint, and SAP's SDK exposes it the same way (OrchestrationAiModel.SAP_ABAP_2,
 #   https://github.com/SAP/ai-sdk-java/pull/1163, merged 2026-11-03). SAP publishes no general-availability date for
 #   the model, so `release_date` is that merge, the earliest published appearance of the model.
-# open_weights, tools and temperature: taken from sap-abap-1 on this host; SAP documents none of the three for
-#   sap-abap-2 itself.
-# Output limit: the calculator states a context window and no output cap, so the 4_096 of sap-abap-1 on this host is
-#   carried over; a model defined without a base_model needs an output limit.
+# open_weights, tools and temperature: SAP documents none of the three for sap-abap-2 itself; the values follow
+#   sap-abap-1 on this host, before its removal as deprecated in #15081 (2026-11-30).
+# Output limit: the calculator states a context window and no output cap, so the 4_096 carried by sap-abap-1 on
+#   this host before its removal in #15081 is used; a model defined without a base_model needs an output limit.
 # Cost: none. The model has no vendor list price.
 #   SAP AI Core bills capacity units (CU): per-model GenAI-token rates (SAP Note 3437766; public calculator
 #   https://ai-core-calculator.cfapps.eu10.hana.ondemand.com/) x 1.90385 CU per GenAI token, at a CU price set by the SAP contract. There is no public USD rate.
