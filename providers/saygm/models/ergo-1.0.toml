@@ -11,8 +11,8 @@ reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max
 cache = { implicit = true }
 
 [cost.text.input]
-price = 0.9476
-cache = { read = 0.028428 }
+price = 0.9785
+cache = { read = 0.029355 }
 
 [cost.text.output]
-price = 2.8428
+price = 2.9355
