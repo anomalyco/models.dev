@@ -1,9 +1,21 @@
 # Pricing source: CloudWise MaaS public model catalog
-#   GET https://api-us.cloudwise.ai/api/v1/models (accessed 2026-12-09)
+#   GET https://api-us.cloudwise.ai/api/v1/models (accessed 2026-12-11)
 #   list price per 1M tokens: input $3.0 / output $15.0 / cache read $0.3.
 #   The catalog is the same public endpoint any account reads, so these
 #   numbers are reproducible without internal access.
-# Effort: reasoning_effort = low|high|max (no toggle; thinking is always on)
+# Toggle: thinking.type = enabled|disabled. This host DOES expose a toggle for
+#   this model, unlike the lab file where thinking is always on: probed
+#   2026-12-11, disabled returned reasoning_tokens = 0 with no
+#   reasoning_content, enabled returned 228.
+# Effort: reasoning_effort = low|high|max (probed 2026-12-11: reasoning tokens
+#   192 / 352 / 710 for low / high / max)
+# structured_output: `response_format` json_schema is enforced (strict sentinel
+#   schema with name = "ZZQ-SENTINEL" / age = 999 returned exactly that object).
+# top_k: not authored. The Chat Completions surface takes no top_k, and the
+#   lab file authors none either.
+# cache: billed with a cache-read price but no hit was observed. Three identical
+#   requests over a 1.3k-token prefix all returned cached_tokens = 0, so the
+#   kind is left implicit rather than claimed as a measured hit.
 schema = 2
 base_model = "moonshotai/kimi-k3"
 
@@ -11,7 +23,12 @@ base_model = "moonshotai/kimi-k3"
 output = 131_072
 
 [capabilities]
-reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+reasoning = { supported = true, default = { type = "effort", value = "max" }, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 3.0
