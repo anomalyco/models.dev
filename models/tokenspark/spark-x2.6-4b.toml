@@ -1,0 +1,31 @@
+# Model identity, release date and modalities: https://maas.xfyun.cn/doc/guide/2%E3%80%81%E6%A8%A1%E5%9E%8B%E4%BB%8B%E7%BB%8D/2.1.1%20Spark-X2.6.html
+# Limits and base capabilities: deployment configuration supplied for this contribution,
+# confirmed 2026-12-09 (context 1_024_000, output 262_144; top_k is unsupported).
+# Weights and license: https://huggingface.co/XHToken/Spark-X2.6-4B
+# Lab identity: tokenspark, confirmed for this contribution on 2026-12-09.
+schema = 2
+name = "Spark-X2.6-4B"
+open_weights = true
+description = "tokenspark's 4B text model with three reasoning modes for coding, agent, long-context, and multilingual workflows."
+release_date = "2026-10-21"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 1_024_000
+output = 262_144
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/XHToken/Spark-X2.6-4B"
+format = "safetensors"
