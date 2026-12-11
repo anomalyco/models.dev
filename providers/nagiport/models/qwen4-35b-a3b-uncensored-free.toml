@@ -1,0 +1,21 @@
+# Free tier of qwen4-35b-a3b-uncensored on Nagiport's Free plan:
+# 1M tokens/day per account, no card required. Input is capped at 256K tokens
+# per request on the free lane. Pricing per https://nagiport.com/en/models/
+# (accessed 2026-12-11).
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[modalities]
+input = ["text"]
+
+[capabilities]
+structured_output = false
+
+[limit]
+input = 256_000
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
