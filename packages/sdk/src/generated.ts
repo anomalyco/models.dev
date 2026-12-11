@@ -625,6 +625,7 @@ export type ModelFamily =
   | "weaver"
   | "whisper"
   | "wizardlm"
+  | "xing"
   | "yi"
   | "z-image-turbo"
   | "zephyr"
