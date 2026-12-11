@@ -1,14 +1,14 @@
 # ITSKULL serves Qwen3.8 27B via its OpenAI-compatible gateway (https://itskulluae.com/v1).
 # Pricing: ITSKULL gateway catalog https://itskulluae.com/v1/models (USD per million tokens).
 # Toggle: chat_template_kwargs.enable_thinking = true|false (Alibaba Qwen chat path).
-# Reasoning: reasoning_effort = none|low|medium|xhigh (Alibaba Qwen3.8 27B first-party / same-surface peers).
+# Reasoning: reasoning_effort = low|medium|xhigh (Alibaba Qwen3.8 27B first-party / same-surface peers).
 schema = 2
 base_model = "alibaba/qwen3.8-27b"
 
 [capabilities.reasoning]
 supported = true
 toggle = true
-effort = ["none", "low", "medium", "xhigh"]
+effort = ["low", "medium", "xhigh"]
 
 [cost.text.input]
 price = 0.18
