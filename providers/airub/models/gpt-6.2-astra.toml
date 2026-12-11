@@ -1,0 +1,30 @@
+# airub.ru: gpt-6.2-astra. Prices are the rouble prices from https://airub.ru/models converted at the Bank of Russia
+# USD rate of the day; clients pay in roubles. USD per 1M tokens.
+schema = 2
+base_model = "openai/gpt-6.2-astra"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+structured_output = true
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 1.177
+cache = { read = 0.05884 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 2.353
+cache = { read = 0.1177 }
+
+[cost.text.output]
+price = 5.884
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 8.825
