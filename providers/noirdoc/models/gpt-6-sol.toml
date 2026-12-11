@@ -1,6 +1,7 @@
 # Source: https://api.noirdoc.de/v1/prices
 # FX: 1 EUR = 1.0855 USD (fx_date: 2026-12-10)
 # Selected primary route: azure (input=2.16 EUR, output=10.78 EUR per 1M tokens)
+# Long-context tier: inclusive >= 272000 input tokens (https://www.noirdoc.de/en/docs/reference/models-pricing/)
 schema = 2
 base_model = "openai/gpt-6-sol"
 recommended_api = "responses"

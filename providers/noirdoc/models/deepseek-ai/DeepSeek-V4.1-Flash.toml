@@ -13,4 +13,4 @@ price = 1.0855
 
 [capabilities.reasoning]
 supported = true
-effort = ["none", "low", "high", "max"]
+effort = ["none", "low", "medium", "high", "max"]
