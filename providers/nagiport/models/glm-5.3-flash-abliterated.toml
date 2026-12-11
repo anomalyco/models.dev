@@ -1,7 +1,11 @@
 # Nagiport pricing per https://nagiport.com/en/models/ (accessed 2026-12-11).
 # Abliterated (uncensored) fine-tune of GLM 5.3 Flash, served text-only.
+# JPY list prices per 1M tokens: input ¥50, cache read ¥10, output ¥200. JPY→USD rate: 160, accessed 2026-12-11.
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
+name = "GLM 5.3 Flash Abliterated"
+description = "Abliterated (uncensored) fine-tune of GLM 5.3 Flash"
+base_model_omit = ["weights"]
 
 [modalities]
 input = ["text"]
