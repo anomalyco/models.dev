@@ -1,0 +1,23 @@
+# Sources:
+# - BlockRun catalog (prices per 1M tokens, context, output): https://api.blockrun.ai/v1/models (read 2026-12-07)
+# - BlockRun API reference: https://blockrun.ai/llms.txt
+# BlockRun adds a flat per-call fee ($0.001 at read time), not modeled here.
+# API: BlockRun's /v1/messages is an Anthropic-compatible Messages API (extended thinking, cache_control) relaying Claude; reasoning controls as on Anthropic's API (providers/anthropic/models/claude-fable-5.toml).
+# Cache: explicit cache_control blocks (type ephemeral), per https://blockrun.ai/llms.txt.
+schema = 2
+base_model = "anthropic/claude-fable-5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { explicit = true }
+
+[api.messages]
+base_url = "https://api.blockrun.ai/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 10
+cache = { read = 1, write = 12.5 }
+
+[cost.text.output]
+price = 50
