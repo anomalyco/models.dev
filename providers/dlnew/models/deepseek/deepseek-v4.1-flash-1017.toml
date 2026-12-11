@@ -1,0 +1,25 @@
+# Pricing: https://dl.new/pricing (accessed 2026-12-06).
+# Cost: Plus is $20/month. 300M tokens/week = 1,300M/month = $0.0154 per 1M prompt tokens at
+# the plan mix (95.5% cached / 3.8% fresh / 0.7% output, cached counted at 2%); input = output
+# = 0.0154 / 0.0641 = 0.24; cache_read = cache_write = 2% of input = 0.0048.
+# Toggle: thinking.type = enabled|disabled (default enabled)
+# Effort: reasoning_effort = low|high|max (default high; the router also sends high when tools
+#   are used and effort is unset).
+# Limits: max_output_tokens is 65,536, as GET https://api.dl.new/v1/models publishes for this
+#   id (accessed 2026-12-06); context is inherited from the lab entry.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, toggle = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[limit]
+output = 65_536
+
+[cost.text.input]
+price = 0.24
+cache = { read = 0.0048, write = 0.0048 }
+
+[cost.text.output]
+price = 0.24

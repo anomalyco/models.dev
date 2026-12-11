@@ -1,0 +1,20 @@
+# Pricing: https://dl.new/pricing (accessed 2026-12-06).
+# Cost: Plus is $20/month. 450M tokens/week = 1,950M/month = $0.0103 blended; input = output =
+# 0.16; cache_read = cache_write = 2% of input = 0.0032.
+# Effort: reasoning_effort = none|high, where none is the off level (no separate toggle); the
+#   upstreams serve the model's native set, as providers/vercel and providers/kenari list it.
+# Limits: the lab's (1,048,576 context, 65,536 output) are what GET https://api.dl.new/v1/models
+#   publishes for this id (accessed 2026-12-06), so they are inherited.
+schema = 2
+base_model = "tencent/hy4-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "high"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.16
+cache = { read = 0.0032, write = 0.0032 }
+
+[cost.text.output]
+price = 0.16
