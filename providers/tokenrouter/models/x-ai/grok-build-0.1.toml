@@ -2,7 +2,6 @@
 #   input = model_ratio x 2; output and cache scale off input; context tiers from tiered_pricing
 # Effort: relay peers fastrouter and llmgateway
 schema = 2
-v2_only = true
 base_model = "xai/grok-build-0.1"
 
 [capabilities]

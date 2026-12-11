@@ -4,7 +4,6 @@
 # Effort: reasoning_effort = low|high|max
 # Same controls were probed on this host for deepseek-v4.1-flash-1017-free (models.dev PR #14896, 2026-11-28).
 schema = 2
-v2_only = true
 base_model = "deepseek/deepseek-v4.1-flash"
 
 [capabilities]

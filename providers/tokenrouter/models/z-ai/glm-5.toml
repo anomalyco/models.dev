@@ -3,7 +3,6 @@
 # Toggle: thinking.type = enabled|disabled
 # Reasoning controls: copied from providers/zhipuai/models/glm-5.toml; not probed on this host.
 schema = 2
-v2_only = true
 base_model = "zhipuai/glm-5"
 
 [capabilities]
