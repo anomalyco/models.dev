@@ -1,0 +1,35 @@
+# Pricing and endpoint (Chat Completions, Anthropic Messages): https://opencode.ai/v2/docs/console/go/ (accessed 2026-12-03).
+# Effort: reasoning_effort (Chat Completions) and output_config.effort (Messages) = low|medium|high|xhigh|max, default
+#   max; thinking cannot be disabled. Checked live on Go 2026-12-03.
+# Cache: implicit prefix cache from 512 input tokens (https://platform.minimax.io/docs/api-reference/text-prompt-caching);
+#   cache reads reported on both endpoints (checked live on Go 2026-12-03).
+# Mid-conversation flags (system_updates, effort_updates, tools.updates) follow providers/minimax/models/MiniMax-M3.1-Flash.toml (Go is a passthrough: opencode.ai/inference/go/... proxies the same upstreams, https://opencode.ai/v2/docs/console/go/). The late system message is kept on Messages only, so system_updates sits there.
+# Tools follow MiniMax's API: https://platform.minimax.io/docs/api-reference/text-chat-anthropic (ToolChoice: only auto); Go passes requests through.
+# No structured_output: response_format is not part of MiniMax's OpenAI-compatible request schema
+#   (https://platform.minimax.io/docs/api-reference/text/api/openapi-chat-openai.json), and a strict json_schema request
+#   was answered with prose (Go, 2026-12-03).
+schema = 2
+base_model = "minimax/MiniMax-M4"
+name = "MiniMax M4"
+release_date = "2026-12-03"
+
+[capabilities]
+tools = { supported = true, choice = ["auto"] }
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = { min_tokens = 512 } }
+
+[api.chat-completions]
+base_url = "https://opencode.ai/inference/go/openai/v1"
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.messages]
+base_url = "https://opencode.ai/inference/go/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic" }
+capabilities = { system_updates = true }
+
+[cost.text.input]
+price = 0.8
+cache = { read = 0.05 }
+
+[cost.text.output]
+price = 3.1

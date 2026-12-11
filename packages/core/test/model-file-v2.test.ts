@@ -371,12 +371,16 @@ effort_updates = false
 tools = { supported = true, updates = [] }
 
 [api.messages]
-capabilities = { system_updates = false, tools = { updates = ["add", "remove", "replace"] } }
+capabilities = { system_updates = false, tools = { updates = ["add", "remove", "replace"], async = false } }
+
+[api.responses]
+capabilities = { tools = { async = true } }
 `) as Record<string, unknown>;
   expect(explicitFalseFlags(toml)).toEqual([
     "capabilities.effort_updates",
     "capabilities.tools.updates",
     "api.messages.capabilities.system_updates",
+    "api.messages.capabilities.tools.async",
   ]);
   expect(explicitFalseFlags({ schema: 2, capabilities: { tools: { supported: true } } })).toEqual([]);
 });

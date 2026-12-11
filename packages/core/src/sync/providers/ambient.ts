@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { ExistingModel, SyncProvider, SyncedModel } from "../index.js";
 import { MissingReasoningOptionsError } from "../missing-reasoning-options.js";
 import { inheritedOutput } from "./cortecs.js";
-import { buildOpenRouterModel, modelMetadata, type OpenRouterModel } from "./openrouter.js";
+import { buildOpenRouterModel, modelMetadata, resolveCanonicalBaseModel, type OpenRouterModel } from "./openrouter.js";
 
 const API_ENDPOINT = "https://api.ambient.xyz/v1/models";
 
@@ -106,6 +106,12 @@ export const ambient = {
       && modelMetadata(built0.base_model).reasoning === true;
     if (existing === undefined && (model.supported_features.includes("reasoning") || labReasons)) {
       throw new MissingReasoningOptionsError(model.id, "Ambient lists no reasoning controls; author them before creating this model");
+    }
+    // An ambient/* alias can move to another model while a file keeps the old base_model,
+    // whose controls and limits no longer apply. It's reported for re-authoring, never patched.
+    const served = model.openrouter?.slug === undefined ? undefined : resolveCanonicalBaseModel(model.openrouter.slug);
+    if (existing?.base_model !== undefined && served !== undefined && served !== existing.base_model) {
+      throw new Error(`${model.id}: Ambient now serves ${model.openrouter?.slug} (${served}) but the file's base_model is ${existing.base_model}; re-author it for the new model`);
     }
     const built = buildAmbientModel(model, existing, context.authored(model.id));
     const aliasName = ambientAliasName(model.id);

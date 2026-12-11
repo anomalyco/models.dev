@@ -5,6 +5,7 @@ import path from "node:path";
 
 import { syncProvider } from "../src/sync/index.js";
 import * as missingIssues from "../src/sync/missing-issues.js";
+import { MissingReasoningOptionsError } from "../src/sync/missing-reasoning-options.js";
 import {
   buildCloudflareAiGatewayMediaModel,
   buildCloudflareAiGatewayModel,
@@ -13,6 +14,7 @@ import {
   gatewayApis,
   gatewayTools,
   mediaCost,
+  mediaNotes,
   routeModalities,
   splitLabTools,
 } from "../src/sync/providers/cloudflare-ai-gateway.js";
@@ -50,6 +52,41 @@ test("missing reasoning controls open issues without deleting existing models or
     expect(issues).toHaveBeenCalledTimes(1);
   } finally {
     issues.mockRestore();
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("keeps a hand-set status on text and media models", async () => {
+  const dir = await mkdtemp(path.join(import.meta.dirname, "../../../providers/.status-sync-"));
+  const modelsDir = path.join(dir, "models");
+  await mkdir(modelsDir);
+  await writeFile(path.join(dir, "provider.toml"), 'name = "Test"\nnpm = "ai-gateway-provider"\nenv = []\n');
+  const provider = {
+    ...cloudflareAiGateway, modelsDir,
+    async fetchModels() {
+      return [
+        { catalog: { model_id: "openai/gpt-4.1", task: "Text Generation", provider_details: providerDetails({ input_tokens: 2, output_tokens: 8 }) } },
+        {
+          catalog: {
+            model_id: "xai/grok-imagine-image-quality",
+            task: "Text-to-Image",
+            provider_details: providerDetails({ input_image_count: 0.01, output_image_count: 0.05 }),
+          },
+        },
+      ];
+    },
+  };
+  const files = ["openai/gpt-4.1.toml", "xai/grok-imagine-image-quality.toml"].map((file) => path.join(modelsDir, file));
+  try {
+    expect(await syncProvider(provider)).toMatchObject({ created: 2, updated: 0 });
+    for (const file of files) {
+      const content = await readFile(file, "utf8");
+      expect(content).not.toContain("status =");
+      await writeFile(file, content.replace(/^(base_model = .*)$/m, '$1\nstatus = "deprecated"'));
+    }
+    expect(await syncProvider(provider)).toMatchObject({ created: 0, updated: 0, deleted: 0 });
+    for (const file of files) expect(await readFile(file, "utf8")).toContain('status = "deprecated"');
+  } finally {
     await rm(dir, { recursive: true, force: true });
   }
 });
@@ -192,6 +229,50 @@ test("does not turn Opus 5.5's adaptive-only thinking schema into an off switch"
   ]);
 });
 
+// Cloudflare's Responses/Messages schemas carry this effort enum for every model.
+const genericEffortSchema = {
+  properties: {
+    reasoning: {
+      properties: {
+        effort: {
+          type: "string",
+          enum: ["none", "low", "medium", "high", "xhigh", "max"],
+          description: "Reasoning effort; availability and accepted values are model-dependent.",
+        },
+      },
+    },
+  },
+};
+
+test("treats Cloudflare's generic model-dependent effort enum as unknown", () => {
+  expect(deriveReasoningOptions(genericEffortSchema)).toEqual([]);
+  // The same values without the generic description are a real per-model list.
+  expect(deriveReasoningOptions({
+    properties: { reasoning_effort: { enum: ["none", "low", "medium", "high", "xhigh", "max"] } },
+  })).toEqual([{ type: "effort", values: ["none", "low", "medium", "high", "xhigh", "max"] }]);
+});
+
+test("falls back to the first-party provider's effort list when the schema only has the generic enum", () => {
+  const build = (model_id: string) => buildCloudflareAiGatewayModel({
+    model_id,
+    task: "Text Generation",
+    provider_details: providerDetails({ input_tokens: 1, output_tokens: 2 }),
+  }, genericEffortSchema).reasoning_options;
+  // providers/meta/models/muse-ember-1.1.toml: Meta rejects none.
+  expect(build("meta/muse-ember-1.1")).toEqual([
+    { type: "effort", values: ["minimal", "low", "medium", "high", "xhigh", "max"] },
+  ]);
+  // providers/openai/models/gpt-6.2-sol.toml
+  expect(build("openai/gpt-6.2-sol")).toEqual([
+    { type: "effort", values: ["low", "medium", "high", "xhigh", "max"] },
+  ]);
+  // No providers/deepreinforce file and no curation: needs curation instead of the generic list.
+  expect(() => build("deepreinforce/ornith-1.0-9b")).toThrow(MissingReasoningOptionsError);
+  expect(() => build("deepreinforce/ornith-1.0-9b")).toThrow(/generic model-dependent effort list/);
+  // providers/anthropic/models/claude-opus-4-6.toml also has a toggle and a budget, which an effort list alone would drop.
+  expect(() => build("anthropic/claude-opus-4.6")).toThrow(MissingReasoningOptionsError);
+});
+
 test("requires curation rather than inferring a toggle from a thinking field", () => {
   expect(deriveReasoningOptions({
     properties: { thinking: { type: "object" } },
@@ -265,6 +346,21 @@ test("writes family prefix notes before a model's own note", () => {
   );
   expect(header("meta/muse-spark-open")).toStartWith(lines(curation.prefix_notes["meta/muse-spark-open"]!));
   expect(header("xai/grok-4.20-0309-non-reasoning")).toBe(lines(curation.prefix_notes["xai/"]!));
+});
+
+test("a curated Prices: note replaces the media header's default price sentence", () => {
+  expect(mediaNotes("image", undefined).join(" ")).toContain("passed through with no markup");
+  expect(mediaNotes("image", ["Route note."]).join(" ")).toContain("passed through with no markup");
+  const notes = mediaNotes("image", ["Prices: discounted."]);
+  expect(notes.join(" ")).not.toContain("Prices:");
+  expect(notes[1]).toEndWith("else the lab's outputs.");
+
+  const curation = Bun.TOML.parse(
+    readFileSync(path.join(import.meta.dirname, "../../../providers/cloudflare-ai-gateway/curation.toml"), "utf8"),
+  ) as { models: Record<string, { note?: string[] }> };
+  const note = curation.models["bytedance/seedream-5.5"]!.note!;
+  const file = readFileSync(path.join(import.meta.dirname, "../../../providers/cloudflare-ai-gateway/models/bytedance/seedream-5.5.toml"), "utf8");
+  expect(file).toStartWith([...mediaNotes("image", note), ...note].map((line) => `# ${line}\n`).join(""));
 });
 
 test("ignores advertised reasoning controls for non-reasoning base models", () => {
@@ -839,7 +935,51 @@ test("skips a new catalog model with no lab file instead of failing the sync", (
     catalog: { model_id, task: "Text Generation" as const, provider_details: providerDetails({ input_tokens: 1, output_tokens: 2 }) },
   }, { authored: () => authored as never, existing: () => undefined });
   expect(translate("example/unknown-model")).toBeUndefined();
+  const source = (model_id: string) => ({
+    catalog: { model_id, task: "Text Generation" as const, provider_details: providerDetails({ input_tokens: 1, output_tokens: 2 }) },
+  });
+  expect(cloudflareAiGateway.missingModelID(source("example/unknown-model"))).toBe("example/unknown-model");
+  expect(cloudflareAiGateway.missingModelID(source("openai/gpt-4.1"))).toBeUndefined();
   expect(() => translate("example/unknown-model", { base_model: "example/gone" })).toThrow("no lab file and no curated base_model");
+});
+
+test("opens missing-model issues for unmapped catalog models but not curated skips", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalToken = process.env.CLOUDFLARE_API_TOKEN;
+  const originalAccount = process.env.CLOUDFLARE_ACCOUNT_ID;
+  process.env.CLOUDFLARE_API_TOKEN = "test";
+  process.env.CLOUDFLARE_ACCOUNT_ID = "test";
+  globalThis.fetch = async (input) => {
+    if (String(input).endsWith("/schema")) return new Response(null, { status: 404 });
+    return new Response(JSON.stringify(catalogPage([
+      { model_id: "openai/gpt-4.1", task: "Text Generation", provider_details: providerDetails({ input_tokens: 2, output_tokens: 8 }) },
+      { model_id: "example/unmapped-chat", task: "Text Generation", provider_details: providerDetails({ input_tokens: 1, output_tokens: 2 }) },
+      { model_id: "example/unmapped-voice", task: "Text-to-Speech", provider_details: providerDetails({ input_characters: 0.0001 }) },
+      { model_id: "xai/grok-4.20-multi-agent-0309", task: "Text Generation", provider_details: providerDetails({ input_tokens: 2, output_tokens: 6 }) },
+    ])));
+  };
+  const dir = await mkdtemp(path.join(import.meta.dirname, "../../../providers/.gateway-missing-"));
+  const modelsDir = path.join(dir, "models");
+  await mkdir(modelsDir, { recursive: true });
+  await writeFile(path.join(dir, "provider.toml"), 'name = "Test"\nnpm = "ai-gateway-provider"\nenv = []\n');
+  const issues = spyOn(missingIssues, "openMissingModelIssues").mockResolvedValue([]);
+  const warn = spyOn(console, "warn").mockImplementation(() => {});
+  try {
+    const result = await syncProvider({ ...cloudflareAiGateway, modelsDir }, { openIssues: true });
+    expect(result).toMatchObject({ created: 1, updated: 0, deleted: 0 });
+    expect(await Bun.file(path.join(modelsDir, "openai/gpt-4.1.toml")).exists()).toBe(true);
+    expect(await Bun.file(path.join(modelsDir, "example/unmapped-chat.toml")).exists()).toBe(false);
+    expect(issues).toHaveBeenCalledTimes(1);
+    expect(issues.mock.calls[0]?.[1]).toEqual(["example/unmapped-chat", "example/unmapped-voice"]);
+    expect(result.notices).toContain("Skipped catalog IDs: `example/unmapped-chat`, `example/unmapped-voice`");
+  } finally {
+    issues.mockRestore();
+    warn.mockRestore();
+    globalThis.fetch = originalFetch;
+    restoreEnv("CLOUDFLARE_API_TOKEN", originalToken);
+    restoreEnv("CLOUDFLARE_ACCOUNT_ID", originalAccount);
+    await rm(dir, { recursive: true, force: true });
+  }
 });
 
 test("reads route modalities from the media request schema", () => {
@@ -1042,11 +1182,74 @@ test("maps video pricing patterns to per-second costs with overrides", () => {
     { when: { all: [{ resolution: { equals: "720p" } }, { generate_audio: { equals: false } }] }, price: 0.2 },
   ]);
   expect(mediaCost({ default: 0.05, "480p": 0.05 }, "video")).toEqual({ cost: { video: { output: { unit: "second", price: 0.05 } } } });
+  // A default sound price is the base when the schema's sound field defaults to on; the silent
+  // default applies only with audio off. Otherwise sound is the override.
+  expect(mediaCost({ default: 0.112, default_audio: 0.168 }, "video")).toEqual({
+    cost: {
+      video: {
+        output: {
+          unit: "second",
+          price: 0.112,
+          overrides: [{ when: { generate_audio: { equals: true } }, price: 0.168 }],
+        },
+      },
+    },
+  });
+  expect(mediaCost(
+    { default: 0.112, default_audio: 0.168 },
+    "video",
+    undefined,
+    { properties: { sound: { default: "on", type: "string", enum: ["on", "off"] } } },
+  )).toEqual({
+    cost: {
+      video: {
+        output: {
+          unit: "second",
+          price: 0.168,
+          overrides: [{ when: { generate_audio: { equals: false } }, price: 0.112 }],
+        },
+      },
+    },
+  });
+  expect(mediaCost({ default_audio: 0.168 }, "video")).toEqual({ unpriced: ["default_audio"] });
   // Without a per-second base, or with keys of unknown unit, there's no cost.
   expect(mediaCost({ hd: 0.17, fhd: 0.29 }, "video")).toEqual({ unpriced: ["hd", "fhd"] });
   expect(mediaCost({ "720p": 0.1 }, "video")).toEqual({ unpriced: ["720p"] });
   expect(mediaCost({ units: 0.12 }, "video")).toEqual({ unpriced: ["units"] });
   expect(mediaCost({ precise: 0.07, creative: 0.1 }, "video")).toEqual({ unpriced: ["precise", "creative"] });
+});
+
+test("matches resolution labels to WIDTHxHEIGHT request sizes by short side", () => {
+  // lightricks/audio-to-video: https://developers.cloudflare.com/ai/models/lightricks/audio-to-video/schema-input.json
+  const schema = {
+    properties: {
+      resolution: {
+        type: "string",
+        enum: ["1280x720", "720x1280", "1920x1080", "1080x1920", "2560x1440", "1440x2560", "3840x2160", "2160x3840"],
+      },
+    },
+  };
+  expect(mediaCost({ default: 0.06, "720p": 0.06, "1080p": 0.1, "2k": 0.18, "4k": 0.34 }, "video", undefined, schema)).toEqual({
+    cost: {
+      video: {
+        output: {
+          unit: "second",
+          price: 0.06,
+          overrides: [
+            { when: { resolution: { in: ["1920x1080", "1080x1920"] } }, price: 0.1 },
+            { when: { resolution: { in: ["2560x1440", "1440x2560"] } }, price: 0.18 },
+            { when: { resolution: { in: ["3840x2160", "2160x3840"] } }, price: 0.34 },
+          ],
+        },
+      },
+    },
+  });
+  // One size with that short side is an equals; no size keeps the label.
+  expect(mediaCost({ default: 0.1, "1080p": 0.2, "8k": 0.5 }, "video", undefined, { properties: { resolution: { enum: ["1920x1080"] } } })
+    .cost?.video?.output?.overrides).toEqual([
+    { when: { resolution: { equals: "1920x1080" } }, price: 0.2 },
+    { when: { resolution: { equals: "8k" } }, price: 0.5 },
+  ]);
 });
 
 test("reads image and video route modalities from the request schema", () => {
@@ -1064,10 +1267,37 @@ test("reads image and video route modalities from the request schema", () => {
   expect(routeModalities("video", {
     properties: { prompt: {}, reference_video: {}, reference_audio: {}, output_format: { enum: ["mp4", "mov"] } },
   }, lab)).toEqual({ input: ["text", "video/mp4", "audio/wav"], output: ["video/mp4", "video/quicktime"] });
+  // lightricks/audio-to-video takes its media as *_uri fields.
+  expect(routeModalities("video", { properties: { prompt: {}, image_uri: {}, audio_uri: {} } }, {
+    modalities: { input: lab.modalities.input, output: ["video/mp4"] },
+  })).toEqual({ input: ["text", "image/jpeg", "image/png", "audio/wav"], output: ["video/mp4"] });
   expect(() => routeModalities("video", { properties: { prompt: {}, video: {} } }, { modalities: { input: ["text"], output: ["video/mp4"] } }))
     .toThrow("the route takes video input but the lab lists no video MIME types");
   // Inputs carried in a content-parts array aren't read; the lab's modalities apply.
   expect(routeModalities("video", { properties: { content: {}, duration: {} } }, lab)).toBeUndefined();
+});
+
+test("doesn't read an enum field named like a media input as one", () => {
+  const lab = { modalities: { input: ["text", "image/jpeg", "image/png", "video/mp4", "video/quicktime"], output: ["video/mp4"] } };
+  // klingai/kling-v2-6-motion-control: https://developers.cloudflare.com/ai/models/klingai/kling-v2-6-motion-control/schema-input.json
+  const schema = {
+    type: "object",
+    properties: {
+      prompt: { description: "Optional prompt for scene and background details", type: "string", maxLength: 2500 },
+      image_url: { type: "string", format: "uri", description: "Public URL of the character image (JPG or PNG)" },
+      video_url: { type: "string", format: "uri", description: "Public URL of the motion reference video (MP4 or MOV)" },
+      character_orientation: { default: "video", description: "Match character orientation to the reference video or image", type: "string", enum: ["video", "image"] },
+      audio: { default: "original", description: "Keep the reference video audio or omit audio", type: "string", enum: ["original", "off"] },
+      resolution: { default: "720p", description: "Generated video resolution", type: "string", enum: ["720p", "1080p"] },
+    },
+  };
+  // No throw; image_url and video_url aren't read as media fields, so only the prompt counts.
+  expect(routeModalities("video", schema, lab)).toEqual({ input: ["text"], output: ["video/mp4"] });
+  // google/gemini-omni-flash's audio field is a real reference input: still needs curated modalities.
+  // https://developers.cloudflare.com/ai/models/google/gemini-omni-flash/schema-input.json
+  expect(() => routeModalities("video", {
+    properties: { text: { type: "string" }, video: { type: "string" }, audio: { description: "Reference audio input", type: "string" } },
+  }, lab)).toThrow("the route takes audio input but the lab lists no audio MIME types");
 });
 
 test("reads image output formats including gif", () => {

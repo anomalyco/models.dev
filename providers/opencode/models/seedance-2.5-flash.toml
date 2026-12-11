@@ -1,0 +1,28 @@
+# Model: https://ark.volcengine.com/region:cn-beijing/docs/model-release-announcement.md
+# API: OpenRouter's video job API (https://openrouter.ai/docs/api_reference/videos) through OpenCode's public
+#   inference endpoint: POST /videos on https://opencode.ai/inference/openrouter/api/v1, upstream model
+#   bytedance/seedance-2.5-flash. A stopgap until OpenCode serves Seedance from BytePlus directly. Zen only.
+# Pricing: https://openrouter.ai/api/v1/videos/models pricing_skus for bytedance/seedance-2.5-flash (accessed 2026-12-08), BytePlus's
+#   list rates: USD per 1M video tokens $7.00 (480p and 720p only); with an input video
+#   $4.30. Audio is priced the same with or without.
+#   OpenCode bills the tokens OpenRouter charged for at these rates, or BytePlus's own count for the requested
+#   frame and seconds (width x height x 24 fps x seconds / 1024) when no charge is reported.
+# Modalities: OpenRouter's video jobs download as MP4 only, so the lab's mov output is dropped.
+schema = 2
+v2_only = true
+base_model = "bytedance-seed/seedance-2.5-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "image/bmp", "image/tiff", "image/gif", "image/heic", "image/heif", "video/mp4", "video/quicktime", "audio/wav", "audio/mpeg"]
+output = ["video/mp4", "audio"]
+
+[api.videos]
+base_url = "https://opencode.ai/inference/openrouter/api/v1"
+sdk = { aisdk = "none", opencodeai = "@opencode/ai/providers/openrouter/videos" }
+
+[cost.video.output]
+price = 7
+
+[[cost.video.output.overrides]]
+when = { input_video = { equals = true } }
+price = 4.3

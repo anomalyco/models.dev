@@ -6,12 +6,11 @@ name = "Qwen3.6 35B A3B"
 
 [capabilities]
 reasoning = { supported = false }
-structured_output = false
+structured_output = true
 tools = { supported = true }
 
 [limit]
-context = 1_048_576
-input = 1_048_576
+input = 262_144
 
 [cost.text.input]
 price = 0.112

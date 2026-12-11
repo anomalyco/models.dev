@@ -1,0 +1,18 @@
+schema = 2
+base_model = "zhipuai/glm-5.1"
+name = "Z.ai: GLM 5.1 (TEE)"
+description = "GLM-5.1 delivers a major leap in coding capability, with particularly significant gains in handling long-horizon tasks. Unlike previous models built around minute-level interactions, GLM-5.1 can work independently and continuously on..."
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "high"] }
+structured_output = true
+
+[limit]
+output = 65_535
+
+[cost.text.input]
+price = 0.94
+cache = { read = 0.17014 }
+
+[cost.text.output]
+price = 2.95

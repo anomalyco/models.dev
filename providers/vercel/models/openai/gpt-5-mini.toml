@@ -34,13 +34,13 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/vercel
 
 [cost.text.input]
 price = 0.25
-cache = { read = 0.025 }
+cache = { read = 0.03 }
 
 [cost.text.output]
 price = 2
 
 [cost.web_search]
-price = 10
+price = 14
 
 [[cost.multipliers]]
 when = { service_tier = { equals = "priority" } }

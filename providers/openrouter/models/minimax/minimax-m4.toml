@@ -1,0 +1,31 @@
+schema = 2
+base_model = "minimax/MiniMax-M4"
+description = "MiniMax multimodal coding model for long-context reasoning and agent tasks"
+
+[modalities]
+input = ["text", "image", "video"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = false
+temperature = true
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+
+[limit]
+output = 524_288
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.8
+cache = { read = 0.05 }
+
+[cost.text.output]
+price = 3.1

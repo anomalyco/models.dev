@@ -1,0 +1,38 @@
+# Pricing: China list only, no USD row yet on the intl price list
+#   (https://intl.cloud.tencent.com/document/product/1300/78937, checked 2026-12-10); replace with the USD row once listed.
+#   CNY per million tokens, off-peak: input 0.8, output 3.2, cache hit 0.016; peak 1.6 / 6.4 / 0.032.
+#   https://cloud.tencent.com/document/product/1823/130055 (updated 2026-12-10)
+#   FX: USD 1 = CNY 6.68555, 2026-12-10, https://open.er-api.com/v6/latest/USD
+# Peak: Mon-Fri 09:00-12:00 and 14:00-18:00 Beijing time (UTC 01:00-04:00, 06:00-10:00), by request receipt time.
+# Availability and limits: https://cloud.tencent.com/document/product/1823/130051 (updated 2026-12-10): "DeepSeek V4.1
+#   Flash 经济版" (deepseek-v4.1-flash-economy), 1M context, 1M input, 384k output; thinking, structured output,
+#   function calling, cache, image understanding. Limits match the lab file.
+# Tencent names no snapshot for this id, so it points at the undated lab model like this host's deepseek-v4.1-flash.
+# Implicit cache: https://cloud.tencent.com/document/product/1823/131410; no cache-write price is published.
+# Controls copy this host's deepseek-v4.1-flash entry (the reasoning guide doesn't list the economy id yet):
+#   Toggle: thinking.type = enabled|disabled (default enabled)
+#   Effort: reasoning_effort = low|high|max
+# Reasoning guide: https://cloud.tencent.com/document/product/1823/131208 (updated 2026-12-02)
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+name = "DeepSeek V4.1 Flash Economy"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+top_k = false
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.119661
+cache = { read = 0.002393 }
+
+[cost.text.output]
+price = 0.478644
+
+[[cost.multipliers]]
+when = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, any = [{ all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }, { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }] }
+factor = 2

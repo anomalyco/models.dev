@@ -11,10 +11,14 @@
 #   for a plain-prose greeting, the reply was {"code":"ZZ417"}.
 # Fast: the catalog lists a "Fast" service tier with id "priority", which Codex sends as `service_tier`; accepted live
 #   2026-11-21.
+# temperature / top_p: not accepted on this route. Live 2026-11-25 on a ChatGPT plan (gpt-6-luna): a request
+#   with `temperature` returned 400 "Unsupported parameter: temperature", one with `top_p` returned 400
+#   "Unsupported parameter: top_p"; the same request without them completed.
 # Cost: 0, as the other subscription providers publish it: usage counts against the ChatGPT plan, with no per-token
 #   price.
 # Cache: Codex sends a prompt_cache_key per conversation; no lifetime is documented for this route, so only
 #   `implicit = true` is set.
+# tools.async: on [api.responses] only. Live 2026-12-11 on chatgpt.com/backend-api/codex/responses (gpt-6-luna, gpt-6.2-sol): a tool with async: true gets a call back with async: true, and a replay that leaves the call unanswered returns 200 (400 without the marker). Mechanism: https://developers.openai.com/api/docs/guides/async-tool-calling
 schema = 2
 v2_only = true
 base_model = "openai/gpt-6-luna"
@@ -24,12 +28,15 @@ tools = { supported = true, freeform = ["text", "lark", "regex"] }
 structured_output = true
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 prompt_cache_key = true
+temperature = false
+top_p = false
 service_tier = ["priority"]
 
 [capabilities.cache]
 implicit = true
 
 [api.responses]
+capabilities = { tools = { async = true } }
 
 [cost.text.input]
 price = 0

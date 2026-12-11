@@ -1,0 +1,30 @@
+# Chutes catalog (accessed 2026-11-30): https://llm.chutes.ai/v1/models, id dealignai/DeepSeek-V4.1-Flash-1017-UNCENSORED-TEE,
+#   root dealignai/DeepSeek-V4.1-Flash-1017-UNCENSORED-FP8: USD per 1M tokens input 0.25 / cached input 0.025 / output 1.07,
+#   context_length 1048576, max_output_length 393216, input_modalities text, image, features json_mode, structured_outputs, tools, reasoning.
+# Weights: https://huggingface.co/dealignai/DeepSeek-V4.1-Flash-1017-UNCENSORED-FP8, a fine-tune of
+#   deepseek-ai/DeepSeek-V4.1-Flash-1017 (MIT). Dates are the lab file's: the sync keeps lab facts out of base_model files.
+# Toggle: chat_template_kwargs.thinking = true|false
+# Effort: chat_template_kwargs.reasoning_effort = low|high|max
+#   The weights repo ships no chat template of its own; the base model's template
+#   (https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/blob/main/chat_template.jinja) takes thinking (alias of
+#   thinking_mode) and reasoning_effort low|high|max. The toggle matches this host's live-verified DeepSeek-V4-Flash-0731-TEE.
+#   Chutes forwards chat_template_kwargs to the model's chat template (providers/chutes/provider.toml). Controls are derived from the
+#   chat template, not live-probed on Chutes (no key here).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+name = "DeepSeek V4.1 Flash 1017 UNCENSORED TEE"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+output = 393_216
+
+[cost.text.input]
+price = 0.35
+cache = { read = 0.049 }
+
+[cost.text.output]
+price = 1.4

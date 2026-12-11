@@ -12,7 +12,7 @@ status = "beta"
 
 [api.speech]
 base_url = "https://api.groq.com/openai/v1"
-sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/protocols/openai-speech" }
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/speech" }
 
 [cost.text.input]
 unit = "character"

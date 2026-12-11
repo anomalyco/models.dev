@@ -1,0 +1,17 @@
+schema = 2
+base_model = "upstage/solar-mini-4-5"
+name = "Solar Mini 4.5 Preview Thinking"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+structured_output = true
+
+[limit]
+input = 524_288
+
+[cost.text.input]
+price = 0.01
+cache = { read = 0.001 }
+
+[cost.text.output]
+price = 0.04

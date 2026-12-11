@@ -1,3 +1,5 @@
+# Status: deprecated, shutdown 2026-12-15, no automatic rerouting (the Live Music API goes with it):
+#   https://ai.google.dev/gemini-api/docs/changelog#12-08-2026, https://ai.google.dev/gemini-api/docs/deprecations#lyria-preview-models
 # Sources:
 # - https://ai.google.dev/gemini-api/docs/models/lyria-realtime-exp (experimental model code)
 # - https://ai.google.dev/gemini-api/docs/realtime-music-generation (WebSocket session via client.live.music.connect)
@@ -7,7 +9,7 @@ schema = 2
 v2_only = true
 base_model = "google/lyria-realtime-exp"
 name = "Lyria Realtime Experimental"
-status = "alpha"
+status = "deprecated"
 
 [capabilities]
 structured_output = false

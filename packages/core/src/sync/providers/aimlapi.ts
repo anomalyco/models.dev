@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 
+import { HolidayV2, UtcDayV2 } from "../../schema-v2.js";
 import { readProviderModel } from "../../translate.js";
 import type { SyncProvider } from "../index.js";
 import {
@@ -509,6 +510,26 @@ const PricingUnit = z
   })
   .passthrough();
 
+// Time-of-day pricing. `units` beside it are the prices in force when the
+// catalog was fetched; `defaultUnits` are the regular prices, and each rule
+// replaces them while its `when` holds (highest priority first).
+const PricingSchedule = z
+  .object({
+    timezone: z.string(),
+    defaultUnits: z.array(PricingUnit),
+    rules: z.array(z.object({
+      id: z.string(),
+      priority: z.number(),
+      when: z.object({
+        calendar: z.object({ id: z.string() }).passthrough().nullish(),
+        weekdays: z.array(z.string()).nullish(),
+        windows: z.array(z.object({ start: z.string(), end: z.string() })).nullish(),
+      }).passthrough(),
+      units: z.array(PricingUnit),
+    }).passthrough()),
+  })
+  .passthrough();
+
 const Info = z
   .object({
     name: z.string().nullish(),
@@ -532,6 +553,7 @@ export const AimlapiModel = z
     pricing: z
       .object({
         units: z.array(PricingUnit).nullish(),
+        schedule: PricingSchedule.nullish(),
       })
       .passthrough()
       .nullish(),
@@ -997,6 +1019,87 @@ function cacheWritePrices(
   return { v1: base, v2: Object.fromEntries([[first, base], ...rest.map((ttl) => [ttl, byTtl.get(ttl)!])]) };
 }
 
+/**
+ * The catalog's pricing schedule as a time-of-day multiplier, or undefined when
+ * the model has none. Only the shape DeepSeek's peak pricing uses is accepted:
+ * one weekday rule over UTC windows that scales every price by the same factor,
+ * and calendar rules at a higher priority that keep the regular prices (public
+ * holidays). Anything else throws, and parseModels fails the sync run on it.
+ */
+export function peakMultiplier(
+  schedule: z.infer<typeof PricingSchedule> | null | undefined,
+): { when: Record<string, unknown>; factor: number } | undefined {
+  if (schedule == null || schedule.rules.length === 0) return undefined;
+  if (schedule.timezone !== "UTC") throw new Error(`pricing schedule in ${schedule.timezone}, not UTC`);
+  const priced = schedule.rules.filter((rule) => scheduleFactor(schedule.defaultUnits, rule.units) !== 1);
+  const peak = priced[0];
+  if (priced.length !== 1 || peak === undefined) throw new Error(`expected one priced schedule rule, found ${priced.length}`);
+  const { weekdays, windows, calendar } = peak.when;
+  if (calendar != null || !weekdays?.length || !windows?.length) throw new Error(`schedule rule ${peak.id} is not a weekday time window`);
+  const days = weekdays.map((day) => UtcDayV2.parse(day.toLowerCase()));
+  // `utc_hours` compares HH:MM strings, so an overnight or unpadded window would never match.
+  for (const window of windows) {
+    if (!/^\d{2}:\d{2}$/.test(window.start) || !/^\d{2}:\d{2}$/.test(window.end) || window.start >= window.end) {
+      throw new Error(`pricing schedule rule ${peak.id} has window ${window.start}-${window.end}, not a same-day HH:MM range`);
+    }
+  }
+
+  const holidays = schedule.rules.filter((rule) => rule !== peak).map((rule) => {
+    const code = /(?:^|-)([a-z]{2})-public-holidays$/.exec(rule.when.calendar?.id ?? "")?.[1]?.toUpperCase();
+    if (rule.priority <= peak.priority || code === undefined) throw new Error(`unsupported schedule rule ${rule.id}`);
+    return HolidayV2.parse(code);
+  });
+  if (holidays.length > 1) throw new Error("more than one holiday calendar in the pricing schedule");
+
+  return {
+    when: {
+      utc_days: { in: days },
+      ...(holidays[0] === undefined ? {} : { not: { holiday: { equals: holidays[0] } } }),
+      any: windows.map((window) => ({ all: [{ utc_hours: { gte: window.start } }, { utc_hours: { lt: window.end } }] })),
+    },
+    factor: scheduleFactor(schedule.defaultUnits, peak.units),
+  };
+}
+
+function scheduleFactor(base: readonly z.infer<typeof PricingUnit>[], units: readonly z.infer<typeof PricingUnit>[]) {
+  const key = (unit: z.infer<typeof PricingUnit>) => [unit.name, unit.content, unit.origin, unit["phase"]].join("/");
+  const regular = new Map(base.map((unit) => [key(unit), (unit.price ?? 0) / (unit.per ?? 1)]));
+  const factors = new Set(units.map((unit) => {
+    const price = regular.get(key(unit));
+    if (!price) throw new Error(`schedule unit ${key(unit)} has no regular price`);
+    return Math.round(((unit.price ?? 0) / (unit.per ?? 1) / price) * 1e6) / 1e6;
+  }));
+  if (factors.size !== 1 || units.length !== regular.size) throw new Error("schedule rule does not scale every price by one factor");
+  return [...factors][0]!;
+}
+
+// An unexpected schedule fails the whole run rather than skipping the model
+// (the runner skips models whose translation throws).
+function assertSchedules(models: readonly AimlapiModel[]) {
+  for (const model of models) {
+    if (candidateID(model) === undefined) continue;
+    try {
+      peakMultiplier(model.pricing?.schedule);
+    } catch (error) {
+      throw new Error(`${model.id}: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+}
+
+function isTimeOfDay(multiplier: unknown) {
+  return /"utc_(?:days|hours)"/.test(JSON.stringify((multiplier as { when?: unknown } | null)?.when ?? {}));
+}
+
+const HOLIDAY_NAMES: Record<string, string> = { CN: "Chinese" };
+
+function peakLine(multiplier: { when: Record<string, unknown>; factor: number }) {
+  const windows = (multiplier.when["any"] as Array<{ all: Array<{ utc_hours: { gte?: string; lt?: string } }> }>)
+    .map((window) => `${window.all[0]!.utc_hours.gte}-${window.all[1]!.utc_hours.lt}`);
+  const holiday = (multiplier.when["not"] as { holiday?: { equals: string } } | undefined)?.holiday?.equals;
+  const except = holiday === undefined ? "" : `, except ${HOLIDAY_NAMES[holiday] ?? holiday} public holidays`;
+  return `# Prices: the catalog's regular rate. Its pricing schedule charges ${multiplier.factor}x on weekdays ${windows.join(" and ")} UTC${except} (the multiplier). ${API_ENDPOINT}\n`;
+}
+
 function positive(value: number | null | undefined): number | undefined {
   return value != null && value > 0 ? value : undefined;
 }
@@ -1235,6 +1338,7 @@ function activeModels(raw: unknown) {
   });
   indexMediaOutputs(models);
   indexAliasDuplicates(models);
+  assertSchedules(models);
   return models;
 }
 
@@ -1322,7 +1426,11 @@ export const aimlapi = {
       }
     }
 
-    const units = model.pricing?.units ?? [];
+    // A scheduled row's live units are whatever applied at fetch time; the
+    // regular prices are the schedule's defaults, and the peak is a multiplier.
+    const schedule = model.pricing?.schedule;
+    const units = schedule?.defaultUnits ?? model.pricing?.units ?? [];
+    const peak = peakMultiplier(schedule);
     const info = model.info ?? {};
     const contextLimit = positive(info.contextLength);
     const outputLimit = positive(info.outputMax);
@@ -1354,8 +1462,15 @@ export const aimlapi = {
 
     return {
       id: model.id,
-      header: wireHeader(model.id, reasoningOptions, capabilities),
-      v2Set: cacheWrite === undefined ? undefined : { "cost.text.input.cache.write": cacheWrite.v2 },
+      header: [wireHeader(model.id, reasoningOptions, capabilities), peak && peakLine(peak)].filter(Boolean).join("") || undefined,
+      v2Set: {
+        ...(cacheWrite === undefined ? {} : { "cost.text.input.cache.write": cacheWrite.v2 }),
+        "cost.multipliers": (current: unknown) => {
+          const kept = (Array.isArray(current) ? current : []).filter((multiplier) => !isTimeOfDay(multiplier));
+          const next = peak === undefined ? kept : [...kept, peak];
+          return next.length > 0 ? next : undefined;
+        },
+      },
       model: factorBaseModel(
         base,
         {

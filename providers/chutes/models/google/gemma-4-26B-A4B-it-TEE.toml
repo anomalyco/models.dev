@@ -1,0 +1,24 @@
+# Chutes catalog (accessed 2026-12-05): https://llm.chutes.ai/v1/models, id google/gemma-4-26B-A4B-it-TEE,
+#   root nvidia/Gemma-4-26B-A4B-NVFP4 (fp4, sglang, confidential_compute): USD per 1M tokens input 0.04 /
+#   cached input 0.004 / output 0.15, context_length 262144, max_output_length 65536, input_modalities text, image,
+#   features json_mode, tools, structured_outputs, reasoning.
+# Toggle: chat_template_kwargs.enable_thinking = true|false, following this host's google/gemma-4-31B-turbo-TEE. The served
+#   template https://huggingface.co/nvidia/Gemma-4-26B-A4B-NVFP4/blob/main/chat_template.jinja reads enable_thinking
+#   (default off). Template-derived, not live-probed on Chutes (no key here).
+schema = 2
+base_model = "google/gemma-4-26b-a4b-it"
+name = "Gemma 4 26B A4B IT TEE"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+
+[limit]
+output = 65_536
+
+[cost.text.input]
+price = 0.032
+cache = { read = 0.00864 }
+
+[cost.text.output]
+price = 0.117
