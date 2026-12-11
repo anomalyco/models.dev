@@ -1,10 +1,8 @@
-# Id, limits and features: GET https://router.inference.ai.exchange/v1/models (accessed 2026-11-04)
-# Prices: the auction picks an offer for each request, so the charge varies, and these are a guide.
-#   Median rates of the 7 offers with tools in GET https://router.inference.ai.exchange/v1/exchange/book
-#   on 2026-11-04: input 0.0768, cache read 0.006, output 0.2. Each adds the exchange fee
-#   (https://inference.ai.exchange/docs/fees).
+# Id: GET https://router.inference.ai.exchange/v1/models. Context and structured_output: GET /v1/exchange/models.
+# Prices: the auction picks an offer for each request, so the charge varies, and these are a guide. Each is the
+#   median of one hour of samples of GET /v1/exchange/book on 2026-12-08, with the fee: providers/liquid/README.md.
 # Cache: the exchange plans caching for each job, with no buyer setting
-#   (https://inference.ai.exchange/docs/caching). Each offer quotes its own read rate.
+#   (https://liquidinference.ai/docs/caching). Each offer quotes its own read rate.
 # Effort: reasoning_effort = none|low|high|max, passed to the seller as written. Levels follow the lab's API.
 # No toggle: Chat Completions dispatch sends sellers only reasoning_effort. It drops thinking.type,
 #   enable_thinking, chat_template_kwargs and reasoning.enabled.
@@ -24,8 +22,8 @@ cache = { implicit = true }
 context = 1_048_576
 
 [cost.text.input]
-price = 0.0868
-cache = { read = 0.007 }
+price = 0.07
+cache = { read = 0.0037 }
 
 [cost.text.output]
-price = 0.21
+price = 0.252
