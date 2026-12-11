@@ -49,6 +49,14 @@ body {
   background-color: var(--color-background);
 }
 
+html {
+  /* Each tappable element has its own :active state; drop the browser's flash. */
+  -webkit-tap-highlight-color: transparent;
+  /* No font inflation when a phone rotates to landscape. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body:has(dialog[open]) {
   overscroll-behavior: none;
 }
@@ -56,6 +64,20 @@ body:has(dialog[open]) {
 input,
 button {
   font-family: inherit;
+}
+
+/* Fire taps immediately instead of waiting to rule out a double-tap zoom. */
+a,
+button,
+summary {
+  touch-action: manipulation;
+}
+
+/* Long-pressing a control should not select its label. */
+button,
+summary {
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .sr-only {
@@ -78,18 +100,16 @@ a {
   text-underline-offset: 0.1875rem;
 }
 
-a:hover {
-  color: var(--color-text);
-}
-
 header {
   top: 0;
   display: flex;
   gap: 0.5rem;
   justify-content: space-between;
   align-items: center;
-  height: var(--header-height);
-  padding: 0 0.75rem;
+  height: calc(var(--header-height) + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px)
+    calc(0.75rem + env(safe-area-inset-right, 0px)) 0
+    calc(0.75rem + env(safe-area-inset-left, 0px));
   background-color: var(--color-background);
   position: fixed;
   width: 100%;
@@ -162,7 +182,7 @@ header .slash {
   border-radius: 0.25rem;
 }
 
-.top-nav a:hover,
+.top-nav a:active,
 .top-nav a.active {
   color: var(--color-text);
   background-color: var(--color-surface);
@@ -200,8 +220,8 @@ header .search-trigger {
   color: var(--color-text-secondary);
 }
 
-header .search-trigger:hover,
-header .search-trigger:focus {
+header .search-trigger:active,
+header .search-trigger:focus-visible {
   border-color: var(--color-brand);
   color: var(--color-text);
   background-color: var(--color-surface);
@@ -252,8 +272,8 @@ header .mobile-menu-trigger {
   border: 1px solid var(--color-border);
 }
 
-header .mobile-menu-trigger:hover,
-header .mobile-menu-trigger:focus {
+header .mobile-menu-trigger:active,
+header .mobile-menu-trigger:focus-visible {
   border-color: var(--color-brand);
   background-color: var(--color-surface);
   outline: none;
@@ -264,10 +284,16 @@ header .mobile-menu-trigger svg {
 }
 
 .page-scroll {
-  height: calc(100svh - var(--header-height));
-  margin-top: var(--header-height);
+  --header-offset: calc(var(--header-height) + env(safe-area-inset-top, 0px));
+  height: calc(100svh - var(--header-offset));
+  height: calc(100dvh - var(--header-offset));
+  margin-top: var(--header-offset);
   overflow: auto;
-  padding-bottom: 4rem;
+  /* Swiping a wide table back to its start should not trigger history navigation. */
+  overscroll-behavior-x: contain;
+  padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
   scroll-padding-top: 3rem;
 }
 
@@ -604,18 +630,12 @@ tbody tr:last-child > * {
   opacity: 0.65;
 }
 
-td:hover .copy-button,
 .code-line .copy-button {
   opacity: 1;
 }
 
 .copy-button svg {
   display: block;
-}
-
-.copy-button:hover {
-  color: var(--color-text);
-  background-color: var(--color-surface);
 }
 
 .copy-button.copied {
@@ -676,10 +696,6 @@ td:hover .copy-button,
   pointer-events: none;
   transition: opacity 0.15s ease;
   z-index: 100;
-}
-
-.modality-icon:hover::after {
-  opacity: 1;
 }
 
 .empty-row {
@@ -837,8 +853,9 @@ dialog .footer a {
 .mobile-menu {
   width: min(18rem, calc(100vw - 1.5rem));
   max-width: calc(100vw - 1.5rem);
-  max-height: calc(100svh - var(--header-height) - 1rem);
-  margin: calc(var(--header-height) + 0.5rem) 0.75rem auto auto;
+  max-height: calc(100dvh - var(--header-height) - env(safe-area-inset-top, 0px) - 1rem);
+  margin: calc(var(--header-height) + env(safe-area-inset-top, 0px) + 0.5rem)
+    calc(0.75rem + env(safe-area-inset-right, 0px)) auto auto;
 }
 
 .mobile-menu .header {
@@ -871,10 +888,10 @@ dialog .footer a {
   text-decoration: none;
 }
 
-.mobile-menu-list a:hover,
-.mobile-menu-list a:focus,
-.mobile-menu-list button:hover,
-.mobile-menu-list button:focus,
+.mobile-menu-list a:active,
+.mobile-menu-list a:focus-visible,
+.mobile-menu-list button:active,
+.mobile-menu-list button:focus-visible,
 .mobile-menu-list a.active {
   background-color: var(--color-surface);
   outline: none;
@@ -889,6 +906,8 @@ dialog .footer a {
   width: calc(100vw - 1.5rem);
   max-width: 48rem;
   max-height: min(44rem, calc(100svh - 1.5rem));
+  /* Shrink with the on-screen keyboard so results are not hidden behind it. */
+  max-height: min(44rem, calc(100dvh - 10svh - 1.5rem));
   border-radius: 0.5rem;
 }
 
@@ -961,7 +980,7 @@ dialog .footer a {
   outline: none;
 }
 
-.search-result:hover,
+.search-result:active,
 .search-result.is-active {
   background-color: var(--color-surface);
 }
@@ -1068,6 +1087,78 @@ dialog .footer a {
   display: none;
 }
 
+/*
+ * Hover styles only apply to precise pointers. On touch screens the browser
+ * fakes :hover on tap and leaves it applied, so these would stick after a tap.
+ * Touch gets the matching :active press states declared above instead.
+ */
+@media (hover: hover) and (pointer: fine) {
+  .top-nav a:hover {
+    color: var(--color-text);
+    background-color: var(--color-surface);
+  }
+
+  header .search-trigger:hover,
+  header .search-trigger:focus {
+    border-color: var(--color-brand);
+    color: var(--color-text);
+    background-color: var(--color-surface);
+    outline: none;
+  }
+
+  header .mobile-menu-trigger:hover,
+  header .mobile-menu-trigger:focus {
+    border-color: var(--color-brand);
+    background-color: var(--color-surface);
+    outline: none;
+  }
+
+  td:hover .copy-button {
+    opacity: 1;
+  }
+
+  .copy-button:hover {
+    color: var(--color-text);
+    background-color: var(--color-surface);
+  }
+
+  .modality-icon:hover::after {
+    opacity: 1;
+  }
+
+  .mobile-menu-list a:hover,
+  .mobile-menu-list a:focus,
+  .mobile-menu-list button:hover,
+  .mobile-menu-list button:focus {
+    background-color: var(--color-surface);
+    outline: none;
+  }
+
+  .search-result:hover {
+    background-color: var(--color-surface);
+  }
+}
+
+.copy-button:active {
+  color: var(--color-text);
+  background-color: var(--color-surface);
+}
+
+.sort-button:active {
+  color: var(--color-text);
+}
+
+header button:not(.mobile-menu-trigger):active {
+  opacity: 0.85;
+}
+
+@media (pointer: coarse) {
+  /* There is no Esc key to press on a touch keyboard. */
+  .search-escape {
+    display: none;
+  }
+}
+
 @media (max-width: 68rem) {
   .overview {
     grid-template-columns: 1fr;
@@ -1117,6 +1208,54 @@ dialog .footer a {
 
   table {
     min-width: 62rem;
+  }
+
+  /*
+   * The page scroller also scrolls tables sideways (a nested scroller would
+   * break the sticky table headers). Size the grid track to the widest table
+   * and pin everything that isn't a table to the visible width, so headings
+   * and fact grids don't slide off-screen when a table is scrolled.
+   */
+  .page-scroll {
+    display: grid;
+    align-content: start;
+    container-type: inline-size;
+  }
+
+  .page-scroll > :not(.table-section),
+  .table-section > :not(.table-wrap) {
+    position: sticky;
+    left: env(safe-area-inset-left, 0px);
+    width: 100cqw;
+  }
+
+  /*
+   * Tables scroll sideways on narrow screens. Pin the row label so each row
+   * stays identifiable, and let it wrap so it doesn't take the whole screen.
+   */
+  thead th:first-child,
+  tbody th:first-child {
+    position: sticky;
+    left: env(safe-area-inset-left, 0px);
+    border-right: 1px solid var(--color-border);
+  }
+
+  thead th:first-child {
+    z-index: 11;
+    /* Opaque so the scrolled column labels don't show through the blur. */
+    background-color: var(--color-background);
+  }
+
+  tbody th:first-child {
+    z-index: 5;
+    min-width: min(11rem, 42vw);
+    max-width: min(13rem, 45vw);
+    white-space: normal;
+    background-color: var(--color-background);
+  }
+
+  tbody th:first-child .subtle {
+    overflow-wrap: anywhere;
   }
 }
 
