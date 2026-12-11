@@ -1,15 +1,30 @@
 # Pricing source: CloudWise MaaS public model catalog
-#   GET https://api-us.cloudwise.ai/api/v1/models (accessed 2026-12-09)
+#   GET https://api-us.cloudwise.ai/api/v1/models (accessed 2026-12-11)
 #   list price per 1M tokens: input $2.5 / output $7.5 / cache read $0.5.
 #   The catalog is the same public endpoint any account reads, so these
 #   numbers are reproducible without internal access.
-# Toggle: enable_thinking = true|false
-# Budget: thinking_budget = <int>
+# Toggle: enable_thinking = true|false (probed 2026-12-11: false returns
+#   reasoning_tokens = 0 and no reasoning_content)
+# Budget: thinking_budget = <int>. Setting thinking_budget = 64 produced exactly
+#   reasoning_tokens = 64, so the host honors the cap rather than ignoring it.
+# Effort: none authored. The lab file records a toggle plus budget, not effort.
+# structured_output: `response_format` json_schema is enforced (strict sentinel
+#   schema with name = "ZZQ-SENTINEL" / age = 999 returned exactly that object).
+# top_k: not authored. The base model inherits top_k = true from the lab file,
+#   which is what the lab own Chat Completions surface accepts for this model.
+# cache: billed with a cache-read price but no hit was observed. Three identical
+#   requests over a 1.3k-token prefix all returned cached_tokens = 0, so the
+#   kind is left implicit rather than claimed as a measured hit.
 schema = 2
 base_model = "alibaba/qwen3.7-max"
 
 [capabilities]
 reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true, budget = {} }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 2.5
