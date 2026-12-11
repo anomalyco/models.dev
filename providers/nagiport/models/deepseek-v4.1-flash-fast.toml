@@ -1,0 +1,21 @@
+# Nagiport pricing per https://nagiport.com/en/models/ (accessed 2026-12-11).
+# Text-only serving: the gateway does not accept image input or json_schema.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[modalities]
+input = ["text"]
+
+[capabilities]
+structured_output = false
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.025
+cache = { read = 0.0047 }
+
+[cost.text.output]
+price = 0.1875
