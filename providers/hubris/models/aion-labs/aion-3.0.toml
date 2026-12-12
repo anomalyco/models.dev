@@ -2,6 +2,8 @@
 # FX: Hubris bills in RUB. USD/MTok below = RUB price / Bank of Russia official rate 82.2732 RUB/USD (2026-11-28), published as `fx` in that response, rounded to 4 decimals.
 # RUB/MTok: input 378.71, output 757.42, cache read 94.68.
 # Always reasons; no request field switches it off.
+# No effort control published: probed 2026-12-13, reasoning.effort low used 161 reasoning tokens and high 247 on the same
+# prompt; the peers that list one publish only a single level.
 schema = 2
 base_model = "aion-labs/aion-3.0"
 

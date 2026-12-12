@@ -2,15 +2,14 @@
 # FX: Hubris bills in RUB. USD/MTok below = RUB price / Bank of Russia official rate 82.2732 RUB/USD (2026-11-28), published as `fx` in that response, rounded to 4 decimals.
 # RUB/MTok: input 252.48, output 1009.9.
 # Web search: 0.63 RUB per request.
-# Always reasons; no request field switches it off.
+# Effort: top-level reasoning_effort or reasoning.effort = minimal|low|medium|high (https://hubris.pro/docs/features/reasoning); always reasons, no off switch.
+# The catalogue row lists no efforts for this model; the levels are Perplexity's reasoning_effort (providers/perplexity).
+# Probed 2026-12-13 on one prompt: effort low used 11,622 completion tokens, high hit the 12,000 max_tokens cap.
 schema = 2
 base_model = "perplexity/sonar-deep-research"
 
 [capabilities]
-reasoning = { supported = true }
-
-[limit]
-output = 115_200
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high"] }
 
 [cost.text.input]
 price = 3.0688

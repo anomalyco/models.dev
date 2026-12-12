@@ -3,14 +3,13 @@
 # RUB/MTok: input 252.48, output 1009.9.
 # Web search: 0.63 RUB per request.
 # Always reasons; no request field switches it off.
+# No effort control published: probed 2026-12-13, reasoning.effort minimal, low and high gave the same answer at the same
+# cost, with no reasoning tokens reported (Perplexity documents reasoning_effort for sonar-deep-research only).
 schema = 2
 base_model = "perplexity/sonar-reasoning-pro"
 
 [capabilities]
 reasoning = { supported = true }
-
-[limit]
-output = 115_200
 
 [cost.text.input]
 price = 3.0688

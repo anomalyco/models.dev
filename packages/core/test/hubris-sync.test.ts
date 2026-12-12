@@ -138,6 +138,28 @@ test("a row that misstates its reasoning takes the documented efforts and says w
   expect(ergo.header).not.toContain("no request field switches it off");
 });
 
+test("an override also corrects an existing file's controls and reasoning line, keeping its other facts", () => {
+  const row = model({
+    id: "openai/gpt-oss-safeguard-20b",
+    owned_by: "openai",
+    supported_parameters: ["tools", "reasoning", "max_tokens"],
+    reasoning: { mandatory: true, supported_efforts: [] },
+  });
+  const existing = {
+    existing: () => undefined,
+    authored: () => ({ base_model: "openai/gpt-oss-safeguard-20b", reasoning: true }),
+    header: () => "# Always reasons; no request field switches it off.\n# Verified by hand: a fact to keep.\n",
+  };
+  const out = hubris.translateModel({ ...row, fx: FX }, existing as never) as {
+    model: { reasoning_options?: unknown };
+    header: string;
+  };
+  expect(out.model.reasoning_options).toEqual([{ type: "effort", values: ["low", "medium", "high"] }]);
+  expect(out.header).toContain("reasoning.effort = low|medium|high");
+  expect(out.header).toContain("# Verified by hand: a fact to keep.");
+  expect(out.header).not.toContain("no request field switches it off");
+});
+
 test("a model the lab keeps out of v1 is kept out on Hubris too", () => {
   const audio = translate(model({
     id: "openai/gpt-audio",
@@ -293,6 +315,33 @@ test("sync keeps hand-verified facts, updates prices, keeps skipped rows and rem
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+});
+
+test("a 90%-of-context output cap is a placeholder: the lab's output is used, a real cap is kept", () => {
+  const deepseek = (overrides: Parameters<typeof model>[0]) => translate(model({
+    id: "deepseek/deepseek-v4-pro",
+    owned_by: "deepseek",
+    context_length: 1_000_000,
+    reasoning: { mandatory: false, supported_efforts: ["none", "high", "max"] },
+    ...overrides,
+  })) as unknown as { model: { limit?: { output?: number } } };
+  // 900_000 = floor(1_000_000 × 9 / 10): inherited from the lab (384_000).
+  expect(deepseek({ max_completion_tokens: 900_000 }).model.limit?.output).toBeUndefined();
+  expect(deepseek({ max_completion_tokens: 128_000 }).model.limit?.output).toBe(128_000);
+});
+
+test("top_p is turned off only when supported_parameters omit it and the lab allows it", () => {
+  const deepseek = (supported_parameters: string[]) => translate(model({
+    id: "deepseek/deepseek-v4-pro",
+    owned_by: "deepseek",
+    supported_parameters,
+    reasoning: { mandatory: false, supported_efforts: ["none", "high", "max"] },
+  })) as { v2Set: Record<string, unknown> };
+  expect(deepseek(["tools", "reasoning", "temperature"]).v2Set["capabilities.top_p"]).toBe(false);
+  expect(deepseek(["tools", "reasoning", "temperature", "top_p"]).v2Set["capabilities.top_p"]).toBeUndefined();
+  // The Sonnet lab already has top_p = false.
+  const sonnet = translate(model()) as { v2Set: Record<string, unknown> };
+  expect(sonnet.v2Set["capabilities.top_p"]).toBeUndefined();
 });
 
 test("a model with no output limit anywhere takes its context as output, as other aggregator syncs do", () => {

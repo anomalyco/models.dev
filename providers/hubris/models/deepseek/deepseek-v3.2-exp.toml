@@ -9,9 +9,6 @@ base_model = "deepseek/deepseek-v3.2-exp"
 reasoning = { supported = true, toggle = true }
 structured_output = true
 
-[limit]
-output = 147_456
-
 [cost.text.input]
 price = 0.4144
 

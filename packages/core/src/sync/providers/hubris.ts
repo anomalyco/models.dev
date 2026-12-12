@@ -41,10 +41,54 @@ export const MODEL_NOTES: Record<string, string> = {
   "amazon/ergo-1.0":
     "# The catalogue row lists no efforts for this model; the levels are the lab's (models/amazon/ergo-1.0.toml), which Hubris forwards\n"
     + "# unchanged. Probed 2026-12-12: reasoning.effort low and high both return 200.\n",
+  "openai/gpt-oss-safeguard-20b":
+    "# The catalogue row lists no efforts for this model; the levels are the gpt-oss reasoning levels every relay of this model\n"
+    + "# publishes. Probed 2026-12-13: reasoning.effort low and high both return 200.\n",
+  "perplexity/sonar-deep-research":
+    "# The catalogue row lists no efforts for this model; the levels are Perplexity's reasoning_effort (providers/perplexity).\n"
+    + "# Probed 2026-12-13 on one prompt: effort low used 11,622 completion tokens, high hit the 12,000 max_tokens cap.\n",
+  "perplexity/sonar-reasoning-pro":
+    "# No effort control published: probed 2026-12-13, reasoning.effort minimal, low and high gave the same answer at the same\n"
+    + "# cost, with no reasoning tokens reported (Perplexity documents reasoning_effort for sonar-deep-research only).\n",
+  "deepseek/deepseek-r1-0528":
+    "# No effort control published: DeepSeek documents none for R1; probed 2026-12-13, reasoning.effort low used 2,400\n"
+    + "# reasoning tokens and high 1,632 on the same prompt.\n",
+  "rekaai/reka-flash-3":
+    "# No effort control published: probed 2026-12-13, reasoning.effort low used 1,606 reasoning tokens and high 1,379 on the\n"
+    + "# same prompt.\n",
+  "aion-labs/aion-2.0":
+    "# No effort control published: probed 2026-12-13, reasoning.effort low used 274 reasoning tokens and high 241 on the same\n"
+    + "# prompt.\n",
+  "aion-labs/aion-3.0-mini":
+    "# No effort control published: probed 2026-12-13, reasoning.effort low used 270 reasoning tokens and high 221 on the same\n"
+    + "# prompt.\n",
+  "aion-labs/aion-3.0":
+    "# No effort control published: probed 2026-12-13, reasoning.effort low used 161 reasoning tokens and high 247 on the same\n"
+    + "# prompt; the peers that list one publish only a single level.\n",
+  "moonshotai/kimi-k2.7-code":
+    "# No effort control published: relays disagree (toggle, budget, effort ladders). Probed 2026-12-13 on one prompt:\n"
+    + "# reasoning.effort low and high both reasoned to the 16,000 max_tokens cap, and effort none still reasoned.\n",
+  "minimax/minimax-m2.7":
+    "# No effort control published: probed 2026-12-13 on one prompt, reasoning.effort low and high both reasoned to the\n"
+    + "# 16,000 max_tokens cap.\n",
+  "minimax/minimax-m2.5":
+    "# No effort control published: probed 2026-12-13 on one prompt, reasoning.effort low and high both reasoned to the\n"
+    + "# 16,000 max_tokens cap.\n",
+  "google/gemini-3-pro-image":
+    "# The catalogue row lists no efforts for this model; the levels are Google's thinking levels for it\n"
+    + "# (providers/google/models/gemini-3-pro-image.toml). Probed 2026-12-13: reasoning.effort low and high both return 200.\n",
+  "google/gemini-3-pro-image-preview":
+    "# The catalogue row lists no efforts for this model; the levels are Google's thinking levels for Gemini 3 Pro Image\n"
+    + "# (providers/google/models/gemini-3-pro-image.toml). Probed 2026-12-13: reasoning.effort low and high both return 200.\n",
 };
 // Rows whose `reasoning` object misstates the model, keyed by Hubris model id.
 export const REASONING_OVERRIDES: Record<string, { mandatory: boolean; supported_efforts: string[] }> = {
   "amazon/ergo-1.0": { mandatory: true, supported_efforts: ["low", "medium", "high", "xhigh", "max"] },
+  "amazon/ergo-1.0:tee": { mandatory: true, supported_efforts: ["low", "medium", "high", "xhigh", "max"] },
+  "openai/gpt-oss-safeguard-20b": { mandatory: true, supported_efforts: ["low", "medium", "high"] },
+  "perplexity/sonar-deep-research": { mandatory: true, supported_efforts: ["minimal", "low", "medium", "high"] },
+  "google/gemini-3-pro-image": { mandatory: true, supported_efforts: ["low", "high"] },
+  "google/gemini-3-pro-image-preview": { mandatory: true, supported_efforts: ["low", "high"] },
 };
 
 const Price = z.number().nonnegative();
@@ -100,6 +144,15 @@ const MODALITY: Record<string, "text" | "image" | "audio" | "video" | "pdf"> = {
   file: "pdf",
 };
 
+/**
+ * Whether the row's output cap is the 90%-of-context placeholder the catalogue fills in when it has no
+ * real cap (943,718 of 1,048,576; 942,818 of GPT-4.1 Nano's 1,047,576, where the lab caps output at
+ * 32,768), as `isPlaceholderOutputLimit` in the OpenRouter sync. It isn't a real limit.
+ */
+export function isPlaceholderOutput(output: number, context: number): boolean {
+  return context > 0 && output === Math.floor((context * 9) / 10);
+}
+
 /** Rubles per million tokens -> USD at the published rate, 4 decimals; a paid price never rounds to 0. */
 export function rubToUsd(rub: number, rate: number): number {
   if (rub <= 0) return 0;
@@ -133,6 +186,8 @@ function reasoningControls(reasoning: HubrisModel["reasoning"]) {
 // Lines this module writes itself, and stale relay references of earlier hand-made files; every other
 // line of an existing header is a fact from a live probe and is carried over unchanged.
 const GENERATED_LINE = /^# (Generated by bun models:sync hubris|FX:|RUB\/MTok:|Web search:|Reasoning controls: as providers\/)/;
+// The reasoning lines reasoningControls writes.
+const REASONING_LINE = /^# (Always reasons;|Toggle:|Effort:)/;
 
 /** The verified facts of an existing file's header, in order; undefined for a new file. */
 export function carriedLines(existingHeader: string | undefined): string | undefined {
@@ -152,6 +207,12 @@ export function carriedLines(existingHeader: string | undefined): string | undef
 export function hubrisHeader(model: HubrisModel, fx: HubrisFx, carried?: string): string {
   const p = model.pricing;
   const note = MODEL_NOTES[model.id] ?? "";
+  // An override replaces the file's reasoning line too: the file's controls are corrected with it.
+  const overridden = REASONING_OVERRIDES[model.id] !== undefined;
+  const kept = overridden && carried !== undefined
+    ? carried.split("\n").filter((line) => line !== "" && !REASONING_LINE.test(line)).map((line) => `${line}\n`).join("")
+    : carried;
+  const reasoningLine = carried === undefined || overridden ? (reasoningControls(reasoningOf(model))?.header ?? "") : "";
   const parts = [`input ${rub(p.input_rub_per_million)}`, `output ${rub(p.output_rub_per_million)}`];
   if (p.input_cache_read_rub_per_million !== undefined) parts.push(`cache read ${rub(p.input_cache_read_rub_per_million)}`);
   if (p.input_cache_write_rub_per_million !== undefined) {
@@ -164,9 +225,10 @@ export function hubrisHeader(model: HubrisModel, fx: HubrisFx, carried?: string)
     + "published as `fx` in that response, rounded to 4 decimals.\n"
     + `# RUB/MTok: ${parts.join(", ")}.\n`
     + (p.web_search_rub_per_request === undefined ? "" : `# Web search: ${rub(p.web_search_rub_per_request)} RUB per request.\n`)
-    + (carried ?? (reasoningControls(reasoningOf(model))?.header ?? ""))
+    + reasoningLine
+    + (kept ?? "")
     // A note already carried over from the file is not written twice.
-    + (note === "" || carried?.includes(note) ? "" : note);
+    + (note === "" || kept?.includes(note) ? "" : note);
 }
 
 /** Entries that are never a file here: floating aliases and Hubris' own routes. */
@@ -214,6 +276,8 @@ export const hubris = {
     const base = modelMetadata(baseModel);
     const reasoning = reasoningOf(model);
     const controls = reasoningControls(reasoning);
+    // An override corrects an existing file's controls as well; otherwise they stay as authored.
+    const keptAuthored = REASONING_OVERRIDES[model.id] === undefined ? authored : undefined;
     // A new file needs controls it can publish; an existing file keeps its own, so its prices still update.
     if (!authored && ((reasoning !== undefined && controls === undefined) || (reasoning === undefined && base.reasoning === true))) {
       return undefined;
@@ -229,10 +293,14 @@ export const hubris = {
     const params = new Set(model.supported_parameters);
     const rate = model.fx.usd_rub;
     const p = model.pricing;
-    // Output limit: the catalogue's, else the lab's (inherited), else the context, as other aggregator syncs do.
+    // Output limit: the catalogue's real cap, else the lab's (inherited, or capped at this context), else
+    // the context, as other aggregator syncs do.
     const labOutput = (base.limit as { output?: unknown } | undefined)?.output;
-    const servedOutput = model.max_completion_tokens || undefined;
-    const output = servedOutput ?? (typeof labOutput === "number" ? undefined : model.context_length);
+    const served = model.max_completion_tokens || undefined;
+    const catalogOutput = served === undefined || isPlaceholderOutput(served, model.context_length) ? undefined : served;
+    const output = catalogOutput ?? (typeof labOutput === "number"
+      ? (labOutput > model.context_length ? model.context_length : undefined)
+      : model.context_length);
     const limit = { context: model.context_length, ...(output === undefined ? {} : { output }) };
     const cacheWrite = p.input_cache_write_rub_per_million;
     const cacheWrite1h = p.input_cache_write_1h_rub_per_million;
@@ -240,8 +308,8 @@ export const hubris = {
     const translated = factorBaseModel(baseModel, {
       attachment: input.some((value) => value !== "text"),
       // Reasoning on an existing file stays as authored: a reasoning change blocks auto-merge of the whole sync.
-      reasoning: authored ? authored.reasoning : reasoning !== undefined,
-      reasoning_options: authored ? authored.reasoning_options : controls?.options,
+      reasoning: keptAuthored ? keptAuthored.reasoning : reasoning !== undefined,
+      reasoning_options: keptAuthored ? keptAuthored.reasoning_options : controls?.options,
       ...(params.size > 0 && { tool_call: params.has("tools") }),
       ...(params.has("structured_outputs") && { structured_output: true }),
       ...(params.size > 0 && !params.has("temperature") && { temperature: false }),
@@ -261,9 +329,13 @@ export const hubris = {
       ? { explicit: { ttl: explicitTtl } }
       : p.input_cache_read_rub_per_million !== undefined ? { implicit: true } : undefined;
     const lab = labModalities(baseModel);
+    const rawLab = rawLabModel(baseModel);
+    const labTopP = (rawLab?.capabilities as { top_p?: unknown } | undefined)?.top_p;
     const v2Set: Record<string, unknown> = {
       // A model the catalog keeps out of v1 is kept out on this host too, on new and existing files alike.
-      ...(rawLabModel(baseModel)?.v2_only === true && { v2_only: true }),
+      ...(rawLab?.v2_only === true && { v2_only: true }),
+      // top_p follows supported_parameters as temperature does; the lab's own false needs no override.
+      "capabilities.top_p": params.size > 0 && !params.has("top_p") && labTopP !== false ? false : undefined,
       // Modalities that differ from the lab: the lab's exact MIME types for each kind Hubris lists.
       ...(translated.modalities !== undefined && lab.input !== undefined && { "modalities.input": exactHubrisInput(input, lab.input) }),
       ...(translated.modalities !== undefined && lab.output !== undefined && { "modalities.output": exactHubrisInput(outputKinds, lab.output) }),

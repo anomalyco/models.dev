@@ -11,6 +11,7 @@ base_model = "anthropic/claude-opus-4-5"
 reasoning = { supported = true, toggle = true }
 structured_output = true
 cache = { explicit = { ttl = ["5m", "1h"] } }
+top_p = false
 
 [cost.text.input]
 price = 7.6719

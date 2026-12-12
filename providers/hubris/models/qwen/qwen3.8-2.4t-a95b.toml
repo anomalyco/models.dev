@@ -12,7 +12,6 @@ cache = { implicit = true }
 
 [limit]
 context = 1_000_000
-output = 900_000
 
 [cost.text.input]
 price = 3.0688

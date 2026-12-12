@@ -2,6 +2,8 @@
 # FX: Hubris bills in RUB. USD/MTok below = RUB price / Bank of Russia official rate 82.2732 RUB/USD (2026-11-28), published as `fx` in that response, rounded to 4 decimals.
 # RUB/MTok: input 63.12, output 271.41, cache read 44.18.
 # Always reasons; no request field switches it off.
+# No effort control published: DeepSeek documents none for R1; probed 2026-12-13, reasoning.effort low used 2,400
+# reasoning tokens and high 1,632 on the same prompt.
 schema = 2
 base_model = "deepseek/deepseek-r1-0528"
 

@@ -4,6 +4,9 @@
 schema = 2
 base_model = "tencent/hy-mt2-1.8b"
 
+[capabilities]
+top_p = false
+
 [cost.text.input]
 price = 0.0676
 

@@ -10,9 +10,6 @@ reasoning = { supported = true, effort = ["none", "low", "medium", "xhigh"] }
 structured_output = true
 cache = { implicit = true }
 
-[limit]
-output = 235_929
-
 [cost.text.input]
 price = 0.2302
 cache = { read = 0.0575 }

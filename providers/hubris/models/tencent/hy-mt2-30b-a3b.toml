@@ -6,6 +6,7 @@ base_model = "tencent/hy-mt2-30b-a3b"
 
 [capabilities]
 structured_output = true
+top_p = false
 
 [cost.text.input]
 price = 0.1136

@@ -11,6 +11,7 @@ reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhig
 structured_output = true
 temperature = false
 cache = { implicit = true }
+top_p = false
 
 [cost.text.input]
 price = 3.0688

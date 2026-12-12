@@ -14,9 +14,6 @@ output = ["text", "image/png", "image/jpeg"]
 tools = { supported = false }
 reasoning = { supported = true, effort = ["none", "minimal", "high"] }
 
-[limit]
-output = 58_982
-
 [cost.text.input]
 price = 0.3836
 

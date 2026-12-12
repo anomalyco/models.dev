@@ -2,6 +2,8 @@
 # FX: Hubris bills in RUB. USD/MTok below = RUB price / Bank of Russia official rate 82.2732 RUB/USD (2026-11-28), published as `fx` in that response, rounded to 4 decimals.
 # RUB/MTok: input 79.53, output 441.83, cache read 18.94.
 # Always reasons; no request field switches it off.
+# No effort control published: relays disagree (toggle, budget, effort ladders). Probed 2026-12-13 on one prompt:
+# reasoning.effort low and high both reasoned to the 16,000 max_tokens cap, and effort none still reasoned.
 schema = 2
 base_model = "moonshotai/kimi-k2.7-code"
 
@@ -13,9 +15,6 @@ output = ["text"]
 reasoning = { supported = true }
 structured_output = true
 cache = { implicit = true }
-
-[limit]
-output = 235_929
 
 [cost.text.input]
 price = 0.9667
