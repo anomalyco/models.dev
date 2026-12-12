@@ -238,6 +238,31 @@ describe("experimental feature kill header", () => {
     }
   });
 
+  test("only lists committed feature keys that are safe in the header", async () => {
+    const committed = (await Bun.file(
+      new URL("../features.json", import.meta.url),
+    ).json()) as { killed: string[] };
+
+    expect(Array.isArray(committed.killed)).toBe(true);
+    for (const key of committed.killed) expect(key).toMatch(/^[a-z0-9-]+$/);
+  });
+
+  test("clears the header on a later 304 when the last key is removed", async () => {
+    killFeatures(["desktop-go-onboarding"]);
+    try {
+      const killed = await request(endpoint);
+      const etag = killed.headers.get("etag")!;
+      expect(killed.headers.get(KILLED_HEADER)).toBe("desktop-go-onboarding");
+
+      killFeatures([]);
+      const cleared = await request(endpoint, { "if-none-match": etag });
+      expect(cleared.status).toBe(304);
+      expect(cleared.headers.has(KILLED_HEADER)).toBe(false);
+    } finally {
+      killFeatures([]);
+    }
+  });
+
   test("joins keys, keeps body and caching, and treats an empty list as no header", async () => {
     const ok = addKilledHeader(
       new Response("{}", { headers: { "cache-control": "public, max-age=3600" } }),

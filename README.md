@@ -85,8 +85,11 @@ Every `/experimental/v2.0/api.json` response carries `x-opencode-killed`, a
 comma-separated list of OpenCode client feature keys that are switched off
 remotely. The header is omitted when the list is empty. The catalog body, ETag
 and caching are unchanged, so a client that revalidates with `If-None-Match`
-still receives the current list on a `304`; clients should read the header on
-every response and keep their last value when it is absent.
+still receives the current list on a `304`. On a successful response (`200` or
+`304`), an absent or empty header means nothing is killed: clients clear their
+list. Clients keep their last list only when the request fails (a network error
+or a status other than `200`/`304`). Kills and un-kills both propagate within the
+catalog's existing cache window.
 
 To switch a feature off, add its key to `killed` in
 [`packages/function/features.json`](./packages/function/features.json) and open a
