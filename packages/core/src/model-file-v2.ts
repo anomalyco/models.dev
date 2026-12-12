@@ -18,6 +18,7 @@ const IDENTITY = [
   "last_updated",
   "license",
   "status",
+  "deprecation_date",
 ] as const;
 
 // v1 fields → the v2 provider model file they stand for (without the header).
@@ -180,6 +181,7 @@ export function patchModelV2(
   if (doc.metadata !== undefined) next.metadata = doc.metadata;
   if (doc.v2_only !== undefined) next.v2_only = doc.v2_only;
   if (doc.recommended_api !== undefined) next.recommended_api = doc.recommended_api;
+  if (doc.deprecation_date !== undefined) next.deprecation_date = doc.deprecation_date;
   return next;
 }
 

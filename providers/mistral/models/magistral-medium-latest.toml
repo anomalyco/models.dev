@@ -27,6 +27,7 @@ knowledge = "2025-06"
 release_date = "2025-03-17"
 last_updated = "2025-03-20"
 status = "deprecated"
+deprecation_date = "2027-04-30"
 
 [modalities]
 input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif", "application/pdf"]

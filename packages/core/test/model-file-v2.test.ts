@@ -239,6 +239,22 @@ test("recommended_api is v2 only and survives sync patches", () => {
   expect((Bun.TOML.parse(written) as Record<string, unknown>).recommended_api).toBe("interactions");
 });
 
+test("deprecation_date is v2 only and survives sync patches", () => {
+  const doc = { schema: 2, base_model: "mistral/codestral-2508", status: "deprecated", deprecation_date: "2026-12-31", cost: { text: { input: { price: 1 }, output: { price: 2 } } } };
+  const { deprecation_date: _date, ...withoutDate } = doc;
+
+  // v1 is the same with or without it.
+  expect(modelV2ToV1({ ...doc, id: "m" })).toEqual(modelV2ToV1({ ...withoutDate, id: "m" }));
+
+  const before = modelV2ToV1({ ...doc, id: "m" });
+  const { id: _id, ...after } = { ...before, cost: { input: 3, output: 4 } };
+  const next = patchModelV2(doc, before, after);
+  expect(next.deprecation_date).toBe("2026-12-31");
+  const written = formatModelV2(next);
+  expect(written).toContain('status = "deprecated"\ndeprecation_date = "2026-12-31"');
+  expect((Bun.TOML.parse(written) as Record<string, unknown>).deprecation_date).toBe("2026-12-31");
+});
+
 test('patchModelV2 keeps aisdk = "none" when sync rewrites the first table', () => {
   const api = { systemone: { base_url: "https://example.com/v1", sdk: { aisdk: "none" } } };
   const doc = { schema: 2, base_model: "typesafe/jev-1.13", api, cost: { text: { input: { price: 1 }, output: { price: 2 } } } };
