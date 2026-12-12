@@ -31,6 +31,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync tinfoil` syncs only Tinfoil.
 - `bun models:sync togetherai` syncs only Together AI.
 - `bun models:sync morph` syncs only Morph.
+- `bun models:sync nagaai` syncs NagaAI prices and context windows for existing files.
 - `bun models:sync nearai` syncs only NEAR AI Cloud.
 - `bun models:sync obscurify` syncs only Obscurify.ai.
 - `bun models:sync aggregators --dry-run` prints changes without writing model files.
@@ -447,6 +448,15 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 - Existing Morph models are updated from the feed's input, cached-input and output prices and its context and output limits.
 - Reasoning controls, input MIME types, standby tiers, Messages API support and mid-conversation flags stay hand-authored from live probes.
 - New models are not created automatically (`skipCreates`); each missing ID opens a deduped GitHub issue. OpenRouter alias IDs (`morph-dsv4flash-0731`) and entries with `is_ready: false` are skipped silently. Files absent from the feed, such as `auto`, are kept.
+
+## NagaAI Notes
+
+- Source endpoint: `https://api.naga.ac/v1/models`, public, no key ([format](https://docs.naga.ac/get-started/models)).
+- Update-only for chat models that already have a file: no files are created and no missing-model issues are opened, since reasoning controls, cache capabilities, modalities and the `[api.*]` tables are hand-authored.
+- Owned fields: input, output, cache read and cache write prices from the unconditional `unit = "token"` rows (`input_token`, `output_token`, `cached_input_token`, `cache_write_input_token`, and `cache_write_1h_input_token` for a file that declares a `1h` write), and `limit.context` from the chat operation's `limits.context_window`. The context stays the lab's unless the listed window is smaller; a smaller window also caps `limit.output`.
+- The published price is each row's `price`, the route NagaAI tries first and the whole price of a `service_tier: "flex"` request. A row's `max_price` is the most a default request pays when a dearer route answers ([billing](https://docs.naga.ac/build/billing)); it is not written.
+- A token row with `conditions` fails that model until it is mapped to an override. A cache price the list stops stating is kept.
+- A file whose ID the catalog no longer lists is removed: the catalog keeps every served model, out of stock included. A listed model without a chat context window fails instead, so nothing is deleted that run, and a read with fewer than 200 chat models fails as truncated.
 
 ## NEAR AI Cloud Notes
 
