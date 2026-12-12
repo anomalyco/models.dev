@@ -1,0 +1,23 @@
+# Prices: https://aigrow.gg/ai-api, price table "US dollars per million input / output tokens", row "GPT Image 2.6 Flare", column "With AIGROW credit" (read 2026-12-12): $3.50 / $21.00 "per million tokens of text input / image output", and "Pictures an edit sends: $5.60". GET https://aigrow.gg/v1/pricing gives the same figures (input 3.5, output 21, image_input 5.6). These are the USD a buyer pays per 1M tokens, copied with no conversion. Cached input bills at the full input rate there, so no cache price is listed.
+# API: OpenAI Images, POST /v1/images/generations (JSON) and POST /v1/images/edits (multipart, 1 to 4 PNG, JPEG or WebP pictures), one image per request (https://aigrow.gg/ai-api/guide).
+# Probed 2026-12-12: a 1024x1024 low-quality generation returned a PNG with usage 15 text input tokens and 824 image output tokens, and an edit of one PNG returned an image with 256 image input tokens billed.
+# Modalities: input is the set the guide names for edits (PNG, JPEG or WebP), the same as the lab file; a PNG edit worked. Output: both probes returned PNG files (the default output_format); the other output formats of the lab file were not tested on this host, so they are left out.
+schema = 2
+v2_only = true
+base_model = "openai/gpt-image-2.6-flare"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["image/png"]
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+
+[cost.text.input]
+price = 3.5
+
+[cost.image.input]
+price = 5.6
+
+[cost.image.output]
+price = 21
