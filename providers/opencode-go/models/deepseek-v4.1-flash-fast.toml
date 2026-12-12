@@ -3,7 +3,9 @@
 # Go lists Off-Peak and Peak prices; Peak is 01:00-04:00 and 06:00-10:00 UTC, Monday through Friday, and every other hour is Off-Peak.
 # Base prices are Off-Peak; the multiplier doubles them at Peak.
 # Reasoning, tools and streaming verified live on the private Go row (2026-12-12).
+# Toggle: thinking.type = enabled|disabled
 # Effort: reasoning_effort = low|high|max
+# Cache: implicit (cached tokens reported without cache markers), as on DeepSeek V4.1 Flash on Go.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 name = "DeepSeek V4.1 Flash Fast"
@@ -11,8 +13,9 @@ release_date = "2026-12-12"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
-reasoning = { supported = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 structured_output = true
+cache = { implicit = true }
 system_updates = true
 
 [api.chat-completions]
