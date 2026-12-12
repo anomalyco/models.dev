@@ -1,4 +1,5 @@
-# https://www.alibabacloud.com/help/en/model-studio/embedding (dimensions 256-2560, up to 128,000 tokens per input row)
+# https://www.alibabacloud.com/help/en/model-studio/embedding (dimensions 256-2560; its table lists "Max batch tokens" 128,000 and the
+#   text calls it "128K context", a rounded figure, so limit.context uses the exact 131,072 from the model page and catalog below)
 # https://www.alibabacloud.com/help/en/model-studio/qwen3-7-text-embedding (model info page)
 # Limit: max input length and context window 131,072 tokens on https://docs.qwencloud.com/models/qwen3-7-text-embedding.md and in the
 #   catalog API (GET https://dashscope-intl.aliyuncs.com/api/v1/models, context_window 131072), accessed 2026-12-12.
