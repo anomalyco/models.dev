@@ -1,5 +1,6 @@
 # Video: POST /v1/video/generations, then GET /v1/video/generations/{task_id} (https://www.steadyrouter.com/site/guides/video.html)
 schema = 2
+v2_only = true
 base_model = "minimax/MiniMax-H3-Lite"
 
 [api.videos]

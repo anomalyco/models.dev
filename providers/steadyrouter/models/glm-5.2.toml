@@ -1,4 +1,6 @@
 # Reasoning controls from the zhipuai host entry; reasoning field as on this host's glm-5.3-flash. Not probed live.
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = high|max
 schema = 2
 base_model = "zhipuai/glm-5.2"
 
