@@ -1,6 +1,6 @@
 # Model/profile IDs, modalities and lifecycle: AWS Bedrock API (get-foundation-model, get-inference-profile), verified 2026-12-11.
 # Limits and reasoning controls: base model openai/gpt-6.3-astra; same Converse control surface as GPT-6.2 Astra on Bedrock (sibling files).
-# Pricing: OpenAI GPT-6.3 Astra standard rates (https://developers.openai.com/api/docs/pricing); Global/Geo/In-Region relationship follows the GPT-6.2 Astra Bedrock model card (10% regional premium). AWS has not published a GPT-6.3 Astra model card yet.
+# Pricing: Geo CRIS rows of https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-3-astra.html (accessed 2026-12-12).
 schema = 2
 base_model = "openai/gpt-6.3-astra"
 name = "GPT-6.3 Astra (US)"
