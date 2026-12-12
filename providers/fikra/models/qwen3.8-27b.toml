@@ -1,0 +1,32 @@
+# Sources: https://api.fikraapi.co.ke/v1/models/qwen3.8-27b (accessed 2026-12-11):
+# context 1001536, max output 32768, input $0.05 / cached $0.01875 / output $0.40 per 1M.
+# Multimodal input on the lab's JPEG/PNG/WebP/BMP types.
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen3.8-27b"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 1_001_536
+output = 32_768
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.05
+cache = { read = 0.01875 }
+
+[cost.text.output]
+price = 0.4

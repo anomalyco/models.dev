@@ -1,0 +1,24 @@
+# Sources: https://api.fikraapi.co.ke/v1/models/fikra-auto (accessed 2026-12-11).
+# The router id; capabilities are the intersection of the models it routes to.
+schema = 2
+v2_only = true
+base_model = "fikra/fikra-auto"
+
+[capabilities]
+reasoning = { supported = false }
+stream_usage = true
+
+[cost.text.input]
+price = 0.045
+
+[cost.text.output]
+price = 0.35
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }

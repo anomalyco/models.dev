@@ -1,0 +1,31 @@
+# Sources: https://api.fikraapi.co.ke/v1/models/mimo-v2.6-pro (accessed 2026-12-11):
+# context 1048576, max output 131072, input $0.5375 / cached $0.0045 / output $1.0875 per 1M.
+schema = 2
+v2_only = true
+base_model = "xiaomi/mimo-v2.6-pro"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.5375
+cache = { read = 0.0045 }
+
+[cost.text.output]
+price = 1.0875

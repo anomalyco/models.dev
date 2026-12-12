@@ -1,0 +1,31 @@
+# Sources: https://api.fikraapi.co.ke/v1/models/gemini-4-hydrogen (accessed 2026-12-11):
+# context 1048576, max output 65536, input $1.875 / cached $0.09375 / output $9.375 per 1M.
+schema = 2
+v2_only = true
+base_model = "google/gemini-4-hydrogen"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 65_536
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1.875
+cache = { read = 0.09375 }
+
+[cost.text.output]
+price = 9.375

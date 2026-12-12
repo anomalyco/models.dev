@@ -1,0 +1,28 @@
+# Fikra's own coding model: a 35B MoE tuned for terminal agent work, served by
+# Fikra API from Nairobi and listed only there. There is no public checkpoint
+# under another host, so this is a first-class lab model rather than resale.
+# Sources (accessed 2026-12-11):
+# - https://api.fikraapi.co.ke/v1/models/fikra-code-35b: context 262144,
+#   max output 65536, $0.045 input / $0.33 output per 1M.
+schema = 2
+v2_only = true
+name = "Fikra Code 35B"
+description = "Fikra's coding-tuned 35B MoE for terminal agents, with tool use and a 256k context"
+family = "qwen-coder"
+open_weights = false
+release_date = "2026-11-20"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 262_144
+output = 65_536
