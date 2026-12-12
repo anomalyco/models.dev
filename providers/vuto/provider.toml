@@ -1,0 +1,23 @@
+# Sources (accessed 2026-12-10):
+# - Public reference: https://vuto.ai/llms.txt and https://vuto.ai/llms-full.txt
+# - Developer docs: https://vuto.ai/developers
+# - OpenAPI 3.1.0 spec: https://vuto.ai/.well-known/openapi.json
+# APIs:
+# - OpenAI-compatible POST /v2/chat/completions: top-level reasoning_effort = none|low|medium|high|max
+#   (none disables reasoning), max_completion_tokens, temperature (0..2), top_p (0..1, documented in
+#   https://vuto.ai/developers Chat Completions request parameter table), response_format
+#   (text|json_object|json_schema), tools, and tool_choice.
+# - Anthropic-compatible POST /v2/messages: output_config.effort = none|low|medium|high|max
+#   (none disables reasoning), output_config.format (type = json_schema, schema), temperature (0..1),
+#   top_p (0..1), tools (with strict), and tool_choice (auto|any|none|tool).
+# - Anthropic thinking compatibility on POST /v2/messages (https://vuto.ai/developers): thinking.type =
+#   disabled|adaptive|enabled is a compatibility alias onto the same graded effort ladder (disabled -> none;
+#   adaptive -> output_config.effort; enabled with budget_tokens maps onto low/medium/high when
+#   output_config.effort is unset rather than enforcing a separate numeric reasoning-token cap), so it adds
+#   no independent caller control beyond effort.
+name = "Vuto"
+env = ["VUTO_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://vuto.ai/v2"
+doc = "https://vuto.ai/developers"

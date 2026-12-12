@@ -1,0 +1,48 @@
+# Sources (accessed 2026-12-10):
+# - Pricing & limits: https://vuto.ai/llms.txt and https://vuto.ai/developers
+#   ($1.00 input, $0.03 cached input, $4.00 output per 1M tokens; 524,288 context; 16,384 max output)
+# - OpenAPI 3.1.0 spec (https://vuto.ai/.well-known/openapi.json) & developer docs (https://vuto.ai/developers):
+#   - POST /v2/chat/completions: reasoning_effort = none|low|medium|high|max (none disables reasoning),
+#     max_completion_tokens, temperature (0..2), top_p (0..1, documented in https://vuto.ai/developers
+#     request parameters table), response_format (text|json_object|json_schema), tools, tool_choice.
+#   - POST /v2/messages: output_config.effort = none|low|medium|high|max (none disables reasoning),
+#     output_config.format (json_schema), temperature (0..1), top_p (0..1), tools, tool_choice (auto|any|none|tool).
+# - Reasoning controls: both listed APIs share the graded effort ladder none|low|medium|high|max (off is effort=none).
+#   Anthropic thinking (disabled|adaptive|enabled per https://vuto.ai/developers) maps onto that same effort ladder
+#   (disabled -> none; enabled maps budget_tokens onto low/medium/high without a separate numeric token budget),
+#   so no independent toggle or budget control is published.
+schema = 2
+name = "Vuto 2"
+description = "Uncensored multimodal reasoning and coding model with 524K context, tool calling, structured outputs, and prompt caching."
+open_weights = false
+release_date = "2026-11-25"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"] }
+structured_output = true
+temperature = true
+top_p = true
+top_k = false
+cache = { implicit = true }
+
+[limit]
+context = 524_288
+output = 16_384
+
+[api.chat-completions]
+
+[api.messages]
+base_url = "https://vuto.ai/v2"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1.0
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 4.0
