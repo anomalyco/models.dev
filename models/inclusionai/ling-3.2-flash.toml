@@ -1,21 +1,25 @@
 # Sources (accessed 2026-11-08):
 # - Release 2026-11-05 (changelog v2.0.6): https://developer.ant-ling.com/zh-CN/docs/getting-started/changelog/
 # - Model page (560B total / 25B active, 1M context): https://developer.ant-ling.com/zh-CN/docs/models/ling/
-# No documented output max exists (no model card; the Anthropic API's max_tokens default
+# No documented output max exists (the model card names none; the Anthropic API's max_tokens default
 # of 32000 is a default, not a cap). output = 32_768 follows this repo's Ling family
 # convention (every Ling lab file uses it; the official multimodal tutorial example
 # passes max_completion_tokens: 32768). Flagged for maintainer input in the PR.
 # top_k follows the sibling weights cards (temperature/top_p/top_k recommended); the
 # first-party API documents no top_k, which the bailing provider overrides to false.
-# Not open-weights as of 2026-11-08 (no checkpoint on https://huggingface.co/inclusionAI).
+# Weights published 2026-12-07 on Hugging Face under MIT, public and ungated
+# (https://huggingface.co/api/models/inclusionAI/Ling-3.2-flash, accessed 2026-12-12). The card describes the same
+# model (Ling-3.2-flash, 560B total / 25B active, text/image/video input, 1M context via YaRN):
+# https://huggingface.co/inclusionAI/Ling-3.2-flash
 # Input stays generic: the API docs name text/image/video input but no formats
 # (https://developer.ant-ling.com/zh-CN/docs/api-reference/chat/openai).
 schema = 2
 name = "Ling 3.2 Flash"
 description = "Native multimodal MoE model with 560B total and 25B active parameters for complex visual understanding, multimodal agents, 3D interaction, and medical imaging"
 family = "ling-flash"
-open_weights = false
+open_weights = true
 release_date = "2026-11-05"
+license = "MIT"
 
 [modalities]
 input = ["text", "image", "video"]
@@ -31,3 +35,12 @@ top_k = true
 [limit]
 context = 1_000_000
 output = 32_768
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/inclusionAI/Ling-3.2-flash"
+
+[[links]]
+label = "Model card"
+url = "https://huggingface.co/inclusionAI/Ling-3.2-flash"
+type = "model_card"
