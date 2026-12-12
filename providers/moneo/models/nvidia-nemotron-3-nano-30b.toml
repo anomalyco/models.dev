@@ -1,0 +1,38 @@
+# Moneo catalog row (retrieved 2026-12-12 from GET https://api.moneo.one/v1/models,
+# `jq '.data[] | select(.id=="nvidia-nemotron-3-nano-30b")'`):
+#   "id": "nvidia-nemotron-3-nano-30b",
+#   "context_tokens": 128000,
+#   "input_per_1m_usd": "1.42",
+#   "output_per_1m_usd": "2.83",
+#   "has_vision": true,
+#   "has_tools": true,
+#   "has_reasoning": false
+# An earlier 2026-12-03 read of the same endpoint quoted $0.075 / $0.30; that
+# row was replaced upstream and no longer appears in the catalog. The live
+# row today is authoritative; peer relays may price the open weights lower
+# but Moneo's own route charges what its /v1/models reports.
+# base_model follows Moneo's has_vision=true: the Omni family is the only
+# Nemotron 3 Nano 30B lab entry with vision. [modalities] is narrowed to
+# text + images because Moneo only advertises has_vision (no audio/video flag).
+# The lab base name ("Nemotron 3 Nano Omni 30B A3B Reasoning") asserts Omni
+# and Reasoning, neither of which applies on this Moneo route, so a host
+# display name is retained to match the Moneo wire id.
+schema = 2
+base_model = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
+name = "NVIDIA Nemotron 3 Nano 30B"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = false }
+
+[limit]
+context = 128_000
+
+[cost.text.input]
+price = 1.42
+
+[cost.text.output]
+price = 2.83

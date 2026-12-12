@@ -1,0 +1,14 @@
+# Moneo catalog row: GET https://api.moneo.one/v1/models (context_tokens=32000,
+# input=$0.20/M, output=$0.90/M), retrieved 2026-12-03.
+schema = 2
+base_model = "cognitivecomputations/dolphin-mistral-24b-venice-edition"
+name = "Venice Uncensored"
+
+[limit]
+context = 32_000
+
+[cost.text.input]
+price = 0.20
+
+[cost.text.output]
+price = 0.90
