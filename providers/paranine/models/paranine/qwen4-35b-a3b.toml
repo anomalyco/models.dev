@@ -1,0 +1,32 @@
+# Source: GET https://sovereign.paranine.com/v1/models (read 2026-12-09): USD prices, context_window,
+#   max_output_tokens and modalities (the list gives no supports_tools, so tools come from the lab). The file
+#   name is the list's route id, verbatim.
+# Controls: reasoning_effort only. docs.paranine.com/guides/chat-completions: a parameter outside OpenAI's chat
+#   completions API is refused with 400 unknown_parameter, so there is no budget (thinking_budget) or separate
+#   toggle (thinking, enable_thinking, reasoning, chat_template_kwargs were each refused live, 2026-12-09).
+# Effort: the lab's levels none|low|high|xhigh (providers/alibaba). Alibaba's thinking_budget is not an OpenAI parameter, so this gateway refuses it (see above).
+# Reasoning comes back in message.reasoning_content (observed live 2026-12-09).
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+cache = { implicit = true }
+
+[limit]
+context = 1_048_000
+output = 262_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.0864
+cache = { read = 0.0432 }
+
+[cost.text.output]
+price = 0.432
