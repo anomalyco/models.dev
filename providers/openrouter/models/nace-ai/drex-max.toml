@@ -1,6 +1,7 @@
 schema = 2
 base_model = "nace-ai/drex-max"
 description = "Decision model for typed evaluation of shared state"
+status = "deprecated"
 
 [capabilities]
 structured_output = false
