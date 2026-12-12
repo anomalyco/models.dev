@@ -455,6 +455,7 @@ export const ModelFamilyValues = [
   "inkling",
   "inkling-small",
   "inkling-mini",
+  "inkling-mini-base",
   "ling-tiny",
   "lingsante",
   "ming-image",

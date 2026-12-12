@@ -242,6 +242,7 @@ export type ModelFamily =
   | "indictrans"
   | "inkling"
   | "inkling-mini"
+  | "inkling-mini-base"
   | "inkling-small"
   | "inkling-small-free"
   | "intellect"
