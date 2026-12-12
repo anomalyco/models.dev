@@ -10,6 +10,7 @@ import { ServiceTierV2Values } from "../../schema-v2.js";
 import { roundPrice } from "../../translate.js";
 import { batchFactor, batchV2Set, withBatchV2Set, withBatchVariants } from "../batch.js";
 import type { ExistingModel, SyncProvider, SyncedFullModel, SyncedModel } from "../index.js";
+import { exactInputTypes } from "../mime.js";
 import { factorBaseModel, freeFamily, resolveCanonicalBaseModel } from "./openrouter.js";
 
 const API_ENDPOINT = "https://ai-gateway.vercel.sh/v1/models";
@@ -178,6 +179,8 @@ export const vercel = {
             toolChoice(model, existing, baseModel === undefined ? undefined : labToolChoice(baseModel), current),
         }
         : {}),
+      // The catalog only names kinds (vision, file-input); a kind the lab spells out takes the lab's MIME types.
+      ...(baseModel === undefined ? {} : { "modalities.input": exactInputTypes(baseModel) }),
       ...(cache === undefined ? {} : { "capabilities.cache": cache }),
       ...languageImageCost(model, type),
       ...webSearchSet(model),

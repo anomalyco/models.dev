@@ -7462,6 +7462,57 @@ test("Vercel tool_choice sets every documented tool choice for tool-calling mode
   expect(toolsSet(["tool-use"], ["tools", "tool_choice"], opus)({ supported: true, choice })).toEqual({ supported: true });
 });
 
+// openai/gpt-6.3-astra on https://ai-gateway.vercel.sh/v1/models (2026-12-12): vision and file-input tags, no audio,
+// while the lab file also lists audio input. The override drops audio and spells out the lab's image types.
+test("Vercel chat input kinds take the lab's MIME types, keeping only the kinds the catalog lists", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "models-dev-vercel-mime-"));
+  const modelsDir = path.join(root, "providers/vercel/models");
+  await mkdir(path.join(modelsDir, "openai"), { recursive: true });
+  await mkdir(path.join(root, "models/openai"), { recursive: true });
+  await copyFile(path.join(import.meta.dirname, "../../../models/openai/gpt-6.3-astra.toml"), path.join(root, "models/openai/gpt-6.3-astra.toml"));
+  await copyFile(path.join(import.meta.dirname, "../../../providers/vercel/provider.toml"), path.join(root, "providers/vercel/provider.toml"));
+  const row = {
+    id: "openai/gpt-6.3-astra",
+    name: "GPT-6.3 Astra",
+    created: 1_755_815_280,
+    released: 1_796_947_200,
+    context_window: 1_050_000,
+    max_tokens: 128_000,
+    type: "language",
+    tags: ["explicit-caching", "file-input", "implicit-caching", "reasoning", "structured-output", "tool-use", "vision"],
+    modalities: { input: ["text", "image", "pdf"], output: ["text"] },
+    supported_parameters: ["max_tokens", "tools", "tool_choice", "reasoning", "response_format"],
+    reasoning_options: [{ type: "effort", values: ["low", "medium", "high", "xhigh", "max"] }],
+    pricing: { input: "0.000008", output: "0.00004", input_cache_read: "0.0000004" },
+  };
+  const provider = { ...vercel, modelsDir, fetchModels: async () => ({ data: [row] }) };
+  const file = Bun.file(path.join(modelsDir, "openai/gpt-6.3-astra.toml"));
+  const exact = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"];
+  try {
+    expect((await syncProvider(provider, { openIssues: false })).created).toBe(1);
+    expect((Bun.TOML.parse(await file.text()) as Record<string, any>).modalities.input).toEqual(exact);
+    expect((await syncProvider(provider, { openIssues: false })).unchanged).toBe(1);
+
+    // A file the sync wrote before with generic kinds is rewritten to the exact types.
+    await Bun.write(file, (await file.text()).replace(`input = ${JSON.stringify(exact).replaceAll(",", ", ")}`, 'input = ["text", "image", "application/pdf"]'));
+    expect((Bun.TOML.parse(await file.text()) as Record<string, any>).modalities.input).toEqual(["text", "image", "application/pdf"]);
+    expect((await syncProvider(provider, { openIssues: false })).updated).toBe(1);
+    expect((Bun.TOML.parse(await file.text()) as Record<string, any>).modalities.input).toEqual(exact);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+
+  // Without a lab file the catalog's kinds stay generic.
+  const [noLab] = vercel.parseModels({
+    data: [{ id: "example/no-lab-model", name: "No Lab", created: 1_780_963_200, type: "language", tags: ["vision"] }],
+  });
+  const translated = vercel.translateModel(noLab!, { existing: () => undefined, authored: () => undefined }) as {
+    v2Set: Record<string, (current: unknown) => unknown>;
+  };
+  const input = translated.v2Set["modalities.input"];
+  expect(input === undefined ? ["text", "image"] : input(["text", "image"])).toEqual(["text", "image"]);
+});
+
 test("Vercel catalog tags turn a file's stale tools and reasoning false into true", () => {
   // Catalog row for Step 5 Preview, https://ai-gateway.vercel.sh/v1/models (2026-11-30). The file said
   // tools and reasoning were unsupported from before the catalog tagged them.
