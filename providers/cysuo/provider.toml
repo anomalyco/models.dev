@@ -1,0 +1,31 @@
+# Cysuo China site, run by Baidu AI Cloud. Prices are listed in CNY; model files convert to USD.
+# OpenAI-compatible POST /v1/chat/completions with `Authorization: Bearer <API_KEY>`.
+# Guangzhou https://api.cysuo.com serves the synchronous Chat and Images APIs; video is async on
+# https://vod.bj.baidubce.com with a separate Beijing key and isn't listed here.
+# https://cysuo.com/docs/api-reference/guide (accessed 2026-11-23)
+# Keys are managed per region (Guangzhou, Beijing) and must match the region called; use a Guangzhou key.
+# The international site (cysuo.ai) has its own accounts and keys.
+# One model ID can be served by several supplier resources; the key's resource configuration (priority and
+# weight) picks them. Model files price the cheapest resource, the "from" price the market shows.
+# https://cysuo.com/docs/userguide/apikey (accessed 2026-11-23)
+# Raw Chat: $.reasoning_effort = "low"|"medium"|"high"; responses carry message.reasoning_content.
+# Model files list the levels the lab's own API also takes (DeepSeek V4: low|high; GLM-5.2: high).
+# https://cysuo.com/docs/api-reference/chat/openai/chatcompletions (accessed 2026-11-23)
+# Models and prices: the /model-market/<id>?region=guangzhou pages, which read the web console's
+# GET https://cysuo.com/kog/v1/te/market/model/list and /model/detail. No sync module, not even one scoped to
+# availability and prices, because these endpoints can't back it:
+# - They are undocumented website endpoints, not part of the API reference, with no stability guarantee.
+# - The list gives only the cheapest input/output price, in CNY. Cache-read prices appear only in the per-supplier
+#   data embedded in each model page's HTML, so a sync would publish incomplete prices or scrape HTML.
+# - Prices are CNY; publishing USD needs a dated exchange rate, which no sync module in this repo sources.
+# - The list includes models left out on purpose (e.g. ernie-5.1), and /model/detail's maxOutput mirrors the
+#   context window on some models, so it can't drive model creation or limits either.
+# Prices are hand-authored with their CNY source, rate and access date in each model file.
+# deepseek-v4-flash is not listed: on the 2026-12-01 re-check it was missing from the Guangzhou model list and
+# /model/detail?modelId=deepseek-v4-flash&region=guangzhou returned 40402 "model not on market".
+name = "Cysuo (China)"
+env = ["CYSUO_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.cysuo.com/v1"
+doc = "https://cysuo.com/docs"
