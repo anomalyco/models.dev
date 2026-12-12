@@ -6,9 +6,9 @@
 # (providers/moonshotai, default max) and the Kimi Code docs, which say K3.1
 # Pro requests with thinking disabled are rejected
 # (https://www.kimi.com/code/docs/en/kimi-code/models.html, accessed
-# 2026-11-10). Not re-measured on this endpoint; unlike the kimi-k3 peer here,
-# no thinking.type toggle is declared because the upstream rejects off
-# requests.
+# 2026-11-10). Not re-measured on this endpoint. No thinking.type toggle is
+# declared because the upstream rejects off requests (the kimi-k3 file here has
+# no toggle either: Kimi-K3 can't turn thinking off on this plan).
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
