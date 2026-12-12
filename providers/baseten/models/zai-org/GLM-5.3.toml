@@ -9,6 +9,8 @@
 # Image formats (live, 2026-10-21, notes/deepinfra-baseten-v2-2026-10-21/imgprobe.ts): PNG, JPEG, GIF, WebP and BMP are read; TIFF is misread and HEIC rejected (400). Vision support: https://docs.baseten.co/inference/model-apis/vision
 # Mid-conversation on Responses (live probe, POST /v1/responses, 2026-12-08): a system or developer input message after turn 1
 #   is kept in place (cached prefix survives, French instruction followed) [cached/input tokens, control 15680/15711 -> system 15680/15721, developer 15680/15721]
+# Tool search: deferred tool loading (defer_loading + tool_reference on Chat Completions and Messages, client-side
+#   tool_search on Responses) is tested on all three APIs for this model (https://docs.baseten.co/inference/model-apis/deferred-tool-loading, accessed 2026-12-10).
 schema = 2
 base_model = "zhipuai/glm-5.3"
 name = "GLM 5.3"
@@ -19,7 +21,7 @@ input = ["text", "image/png", "image/jpeg", "image/gif", "image/webp", "image/bm
 output = ["text"]
 
 [capabilities]
-tools = { supported = true }
+tools = { supported = true, search = true }
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
 cache = { implicit = true }

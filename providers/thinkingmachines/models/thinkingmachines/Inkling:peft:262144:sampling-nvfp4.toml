@@ -7,8 +7,13 @@
 #   xhigh|max) is documented for Thinking Machines models and "Not all models support effort" (400), so it is listed only
 #   for those; images via base64 only (max 2 MiB), Inkling models only; no audio blocks;
 #   cache_control is ignored, prefill tokens that hit the prompt cache bill at 80% off.
+# Deprecated: the :sampling-nvfp4 serverless beta IDs are gone from every current Tinker table. serverless.json is now the
+#   Tinker Serving table (only :peft:262144:serving IDs), and neither models.json nor the Models & Pricing page lists this ID
+#   (https://tinker-docs.thinkingmachines.ai/tinker/serverless.json, https://tinker-docs.thinkingmachines.ai/tinker/models.json,
+#   https://tinker-docs.thinkingmachines.ai/tinker/models/, accessed 2026-12-09). No retirement date is published for it.
 schema = 2
 base_model = "thinkingmachines/inkling"
+status = "deprecated"
 
 [modalities]
 input = ["text", "image/png", "image/jpeg"]

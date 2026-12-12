@@ -2,25 +2,14 @@
 # Limits and capabilities from Recursive (timshi, 2026-12-08): 262,144-token context, tool calling supported, no reasoning effort controls.
 # Reasoning: on Zen (checked 2026-12-08) the reasoning text arrives in the message content, not in reasoning_content; Recursive is fixing the split on their endpoint.
 schema = 2
+base_model = "recursive/flint-v1.1"
 family = "flint-free"
 name = "Flint 1.1 Free"
 description = "Recursive's mixture-of-experts coding model, tuned for harness support and tool calling, free for a limited time"
-release_date = "2026-12-09"
-last_updated = "2026-12-09"
-open_weights = false
-
-[modalities]
-input = ["text"]
-output = ["text"]
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true }
-temperature = true
-
-[limit]
-context = 262_144
-output = 262_144
 
 [api.chat-completions]
 base_url = "https://opencode.ai/inference/openai/v1"

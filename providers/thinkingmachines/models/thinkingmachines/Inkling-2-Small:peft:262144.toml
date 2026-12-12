@@ -1,25 +1,35 @@
-# Toggle: thinking.type = disabled
-# Effort: output_config.effort = low|medium|high|xhigh|max
-# Tinker models.json https://tinker-docs.thinkingmachines.ai/tinker/models.json (accessed 2026-11-24): type Hybrid + Vision,
+# Off is effort "none" (thinking.type = disabled asks for it); graded levels, no toggle
+# Effort: output_config.effort = low|medium|high|xhigh|max; "none" via thinking.type = disabled
+# Reasoning effort (Features table): Inkling 2 Small, Inkling 2 Mini take "none", "minimal", "low", "medium", "high", "xhigh",
+#   "max" (default "high"); turn reasoning off: "No. \"none\" is the lowest level, and the model can still reason." "xhigh" and
+#   "max" are the same level. "minimal" (and the 0.0-0.99 number) are left out: the Anthropic-compatible page says
+#   "output_config.effort is a named level: \"low\", \"medium\", \"high\", \"xhigh\", or \"max\"", and thinking.type = disabled
+#   "asks for the level \"none\"", so those six are the levels this API can send.
+# Tinker models.json https://tinker-docs.thinkingmachines.ai/tinker/models.json (accessed 2026-12-10): type Hybrid + Vision,
 #   context 256K train / 1M sample. The pricing page: "Inkling 2 Small and Inkling 2 Mini sample up to 1M tokens on
 #   both training options" (https://tinker-docs.thinkingmachines.ai/tinker/models/), matching the lab's 1M context.
-# Images: "Formats: PNG and JPEG" (https://tinker-docs.thinkingmachines.ai/cookbook/inkling/images/).
-# Tinker Anthropic-compatible API (https://tinker-docs.thinkingmachines.ai/tinker/compatible-apis/anthropic/, accessed
-#   2026-11-24) serves any Tinker model: thinking.type = disabled turns reasoning off; output_config.effort (low|medium|high|
-#   xhigh|max) is documented for Thinking Machines models and "Not all models support effort" (400), so it is listed only
-#   for those; images via base64 only (max 2 MiB), Inkling models only; no audio blocks;
-#   cache_control is ignored. Cached prefill is 90% off for Inkling 2 (models.json lists $0.03 on $0.30 and $0.015 on
-#   $0.15), not the 80% off the other models on this host get.
+# Images: base64 PNG, JPEG, GIF or WebP; animated WebP is not supported and only a GIF's first frame is used
+#   (https://tinker-docs.thinkingmachines.ai/tinker/reference/anthropic/, accessed 2026-12-10). Features: "Inkling 2 Small and
+#   Inkling 2 Mini accept image input." (https://tinker-docs.thinkingmachines.ai/tinker/serving/features/#images)
+# Cached prefill is 90% off for Inkling 2 (models.json lists $0.03 on $0.30 and $0.015 on $0.15).
+# Tinker Anthropic-compatible API (https://tinker-docs.thinkingmachines.ai/tinker/reference/anthropic/, accessed 2026-12-10):
+#   output_config.effort takes one of the model's own levels (any other returns HTTP 400); thinking.type = disabled "asks for
+#   the level \"none\"" (HTTP 400 on a model with neither an off switch nor a "none" level); thinking.budget_tokens is ignored.
+#   The page points to the per-model table at https://tinker-docs.thinkingmachines.ai/tinker/serving/features/#reasoning-effort
+#   for each model's levels, default and off switch. That table is in the Tinker Serving docs and names models, not IDs; it is
+#   applied here to this training ID of the same model.
+#   tool_choice: auto, any, tool, none. Images: base64 PNG, JPEG, GIF or WebP, on the models listed in Features only.
+#   cache_control is ignored ("Tinker caches prompt prefixes automatically"); cached prefill bills at the models.json price.
 schema = 2
 base_model = "thinkingmachines/inkling-2-small"
 
 [modalities]
-input = ["text", "image/png", "image/jpeg"]
+input = ["text", "image/png", "image/jpeg", "image/gif", "image/webp"]
 output = ["text"]
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "required", "tool", "none"] }
-reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
 cache = { implicit = true }
 
 [cost.text.input]

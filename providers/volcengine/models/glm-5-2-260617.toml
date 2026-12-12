@@ -7,6 +7,12 @@
 # low/medium -> high and xhigh -> max (default max), so only these three are distinct
 # (兼容映射 table, https://ark.volcengine.com/region:cn-beijing/docs/deep-thinking.md, accessed 2026-11-24).
 # none is the off switch, so no separate toggle is declared.
+# Structured output: not supported. The Ark model list's capability cell for glm-5-2-260617 is only
+# 深度思考 / 文本生成 / 工具调用 (thinking, text, tool calling), with no 结构化输出 (structured output),
+# which every other chat model on Ark lists (https://ark.volcengine.com/region:cn-beijing/docs/model-list.md);
+# the public Ark Docs MCP ark_get_model("glm-5-2-260617") gives response_format_value " text" only
+# (https://ark.volcengine.com/region:cn-beijing/docs/tutorials-mcp.md, server https://mcp.ark-doc-resources.cn/mcp/).
+# Both accessed 2026-12-10.
 # Cache: implicit prefix caching is on by default on the Chat API (no request flag), per
 # https://ark.volcengine.com/region:cn-beijing/docs/context-cache.md and the 上下文缓存能力 table in
 # https://ark.volcengine.com/region:cn-beijing/docs/model-list.md (accessed 2026-11-24).
@@ -16,7 +22,6 @@ base_model = "zhipuai/glm-5.2"
 [capabilities]
 reasoning = { supported = true, effort = ["none", "high", "max"] }
 cache = { implicit = true }
-structured_output = true
 
 [limit]
 context = 1_048_576

@@ -6,6 +6,7 @@
 # max_tokens_field: the router's Chat Completion API documents max_tokens and not max_completion_tokens (https://huggingface.co/docs/inference-providers/tasks/chat-completion, accessed 2026-10-24)
 # Reasoning field: reasoning_content, the field Inkling's chat template reads back (https://huggingface.co/thinkingmachines/Inkling). The router's upstreams for this model (Together, Modal, Deep Infra) read it back on earlier assistant turns (Together live 2026-11-23: only reasoning_content is read, not reasoning).
 # Price and context: synced from https://router.huggingface.co/v1/models (cheapest live provider's price, largest live context).
+# Structured output: no live provider supports it (modal, together: supports_structured_output false, https://router.huggingface.co/v1/models, accessed 2026-12-10).
 schema = 2
 base_model = "thinkingmachines/inkling"
 description = "Multimodal model for analyzing text, images, documents, and rich media"
@@ -17,7 +18,6 @@ output = ["text"]
 [capabilities]
 tools = { supported = true }
 reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "max"] }
-structured_output = true
 cache = { implicit = true }
 
 [api.chat-completions]

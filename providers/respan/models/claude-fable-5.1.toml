@@ -1,0 +1,17 @@
+# Price: input and output are synced from https://api.respan.ai/api/v1/models (bun models:sync respan), the
+# price Respan bills. Cache prices, tiers and multipliers, where listed, are the lab's
+# (https://docs.anthropic.com/en/docs/about-claude/pricing) and hold while Respan bills the lab's list price;
+# the sync drops them when the price changes.
+schema = 2
+base_model = "anthropic/claude-fable-5-1"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
+
+[cost.text.input]
+price = 9.5
+
+[cost.text.output]
+price = 47.5

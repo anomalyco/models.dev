@@ -5,6 +5,7 @@
 # (https://www.edenai.co/docs/v3/llms/prompt-caching). Limits follow OpenAI's own API.
 schema = 2
 base_model = "openai/gpt-5-nano"
+base_model_omit = ["limit.input"]
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]
@@ -15,6 +16,9 @@ reasoning = { supported = true, effort = ["minimal", "low", "medium", "high"] }
 structured_output = true
 cache = { implicit = { min_tokens = 1_024 } }
 prompt_cache_key = true
+
+[limit]
+context = 272_000
 
 [cost.text.input]
 price = 0.05

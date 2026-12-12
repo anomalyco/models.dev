@@ -6,13 +6,17 @@
 # Limits: 1,048,576 context and max output (GET https://inference.baseten.co/v1/models
 # context_length and max_completion_tokens; the overview table lists 1000k / 1048k).
 # https://docs.baseten.co/inference/model-apis/overview
+# Video: the vision guide allows 1 video per request (https://docs.baseten.co/inference/model-apis/vision, accessed 2026-12-10);
+#   /v1/models lists text and image only. Live 2026-12-10: a base64 MP4 (solid red clip) sent as a video_url part was described correctly ("Red"). Only MP4 is listed: no other container was tested.
 # Sampling: temperature, stop. Price: $2 input, $0.20 cached input, $10 output per 1M tokens
 # (https://www.baseten.co/pricing/, accessed 2026-11-24).
+# Tool search: deferred tool loading is tested on Responses only for this model (client-side tool_search);
+#   the other APIs are "Not supported" (https://docs.baseten.co/inference/model-apis/deferred-tool-loading, accessed 2026-12-10).
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp"]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "video/mp4"]
 output = ["text"]
 
 [capabilities]
@@ -29,6 +33,7 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthro
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+capabilities = { tools = { search = true } }
 
 [cost.text.input]
 price = 2

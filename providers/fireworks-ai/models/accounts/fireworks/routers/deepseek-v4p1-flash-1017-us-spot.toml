@@ -1,0 +1,45 @@
+# US-only Spot serving route for DeepSeek V4.1 Flash 1017: same model and API as accounts/fireworks/routers/deepseek-v4p1-flash-1017-us, selected by model ID.
+#   Spot is best-effort with no availability guarantee and no automatic fallback to Standard; Tier 3+ and Enterprise accounts only
+#   (other accounts get HTTP 403). https://docs.fireworks.ai/guides/spot-serverless, https://docs.fireworks.ai/serverless/us-only-serverless (accessed 2026-12-09)
+#   US-only Serverless: call it on https://us.api.fireworks.ai (https://docs.fireworks.ai/serverless/us-only-serverless), like accounts/fireworks/routers/deepseek-v4p1-flash-1017-us.
+# Pricing: GET https://api.fireworks.ai/v1/serverless/models (serverless_mode "spot", usage_identifier = this ID, 2026-12-09):
+#   $0.225 / $0.0045 / $0.9 per 1M (input / cached input / output), 50% of the US-only route accounts/fireworks/routers/deepseek-v4p1-flash-1017-us ($0.45 / $0.009 / $1.8,
+#   https://docs.fireworks.ai/serverless/pricing), matching the documented "Spot is 50% of the Standard price".
+#   The pricing page doesn't list this Spot row yet.
+# Live 2026-12-09 on us.api.fireworks.ai: Chat Completions on this ID returned 503 "service_tier spot is temporarily unavailable" in 4 tries
+#   (an unknown ID returns 404 "Model not found"), so the route exists; Spot capacity is best-effort and was empty at the time.
+# Reasoning controls, modalities, limits, structured output, cache and mid-conversation flags follow accounts/fireworks/routers/deepseek-v4p1-flash-1017-us
+#   (same model, host and API; see that file for its sources and live tests, not re-run on this route). No Priority mode on Spot.
+# Toggle: thinking.type = enabled|disabled (reasoning_effort = "none" or false also disables)
+# Effort: reasoning_effort = low|high|max
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+name = "DeepSeek V4.1 Flash 1017 Spot (US)"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+system_updates = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+base_url = "https://us.api.fireworks.ai/inference/v1"
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+base_url = "https://us.api.fireworks.ai/inference/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+base_url = "https://us.api.fireworks.ai/inference/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.225
+cache = { read = 0.0045 }
+
+[cost.text.output]
+price = 0.9
