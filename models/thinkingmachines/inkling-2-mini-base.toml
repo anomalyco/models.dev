@@ -7,14 +7,16 @@
 #   (https://huggingface.co/thinkingmachines/Inkling-2-Mini-Base/blob/main/config.json).
 # Base model: "without a chat template or SFT"; no tool calling or reasoning ("precedes all post-training SFT, reasoning
 #   elicitation, and RL"), as in models/alibaba/qwen3.5-9b-base.toml.
-# Output: no separate output cap is published; the only bound is the 512K context (Tinker also samples it up to 512K:
-#   https://tinker-docs.thinkingmachines.ai/tinker/models.json, "Inkling 2 Mini Base (64K train / 512K sample)"), so output = context.
+# Output: the card and Tinker publish no output cap (models.json gives only "512K sample", the context; the Tinker API docs give
+#   no max_tokens limit). As in models/alibaba/qwen3.5-9b-base.toml and qwen3.5-35b-a3b-base.toml, whose output equals their
+#   instruct siblings' (65,536), the output follows the instruct models/thinkingmachines/inkling-2-mini.toml (65,536).
+# Family: inkling-mini-base, a separate line so pickers that show the newest model per family keep the instruct Inkling 2 Mini.
 # Knowledge: the card gives no training cutoff date.
 # Sampling: open weights, so temperature, top_p and top_k are runtime sampler settings on any host.
 schema = 2
 name = "Inkling 2 Mini Base"
 description = "Pretrained Inkling 2 Mini base checkpoint for fine-tuning and research, without post-training"
-family = "inkling-mini"
+family = "inkling-mini-base"
 open_weights = true
 release_date = "2026-12-11"
 license = "Apache-2.0"
@@ -32,7 +34,7 @@ top_k = true
 
 [limit]
 context = 524_288
-output = 524_288
+output = 65_536
 
 [[weights]]
 label = "Hugging Face"
