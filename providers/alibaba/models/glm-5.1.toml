@@ -7,9 +7,15 @@
 # effort_updates: left out. Changing enable_thinking or thinking_budget on the next request keeps the cache, but there's no in-history effort message, so it doesn't count.
 # Implicit cache read: $0.26 per 1M, 18.57% of input (https://www.qwencloud.com/models/glm-5.1 and the context-cache doc, accessed 2026-10-23; no explicit cache price is published).
 # Tools: tool_choice auto|none on every API; no strict tool mode (sources in provider.toml).
+# Limits: Alibaba lists max input length and context window 202,745 tokens (max output 131,072, thinking-mode max input 169,984):
+#   https://docs.qwencloud.com/models/glm-5-1.md (accessed 2026-12-12); the catalog API reports context_window 202745.
 schema = 2
 v2_only = true
 base_model = "zhipuai/glm-5.1"
+
+[limit]
+context = 202_745
+input = 202_745
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none"] }
