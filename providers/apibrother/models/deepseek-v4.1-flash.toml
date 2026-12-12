@@ -1,0 +1,41 @@
+# API Brother serves DeepSeek V4.1 Flash 1017 on its own key.
+#
+# Clients send `deepseek-v4.1-flash`. The lab's `-1017` id isn't a route, it
+# returns 400, so this file is named for the id that works. The weights are the
+# lab's, so the lab entry is the base and only our differences are written here.
+#
+# Reasoning, wire fields on POST /v1/chat/completions:
+#   thinking.type = disabled | enabled (with thinking.budget_tokens) is the on/off
+#   switch. reasoning_effort = low|high|max selects the graded level; `max` shares
+#   `high`'s 8192-token budget on this host, so it is a level we accept but not a
+#   higher tier. `minimal` maps to low; `medium` and `xhigh` map to high.
+# Probe 2026-12-09, one prompt at max_tokens 2048: thinking disabled returned 4
+# output tokens, enabled with a 4096 budget 67, and no thinking field 34 (the
+# model's default). So off is a real toggle here, not an effort value.
+#
+# top_k is false because the gateway does not forward it.
+# stream_usage is true because the final SSE chunk always carries
+# usage{prompt_tokens, completion_tokens, total_tokens}.
+#
+# Sources, all public: https://ai.apibrother.com/v1/models (context, output) and
+# https://apibrother.com/docs (ids, limits, prices, reasoning, and the served
+# release: the 1017 weights this base_model points at). The 1M context is used
+# end to end; images work; caching is implicit and cached input is 0.007.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+
+[limit]
+context = 1_048_576
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+top_k = false
+stream_usage = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.007 }
+
+[cost.text.output]
+price = 1.2
