@@ -17,6 +17,7 @@ output = ["text"]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
+service_tier = ["flex", "priority"]
 
 [limit]
 context = 1_048_576
@@ -30,4 +31,12 @@ price = 0.27
 cache = { read = 0.0054 }
 
 [cost.text.output]
-price = 1.0
+price = 1
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "flex" } }
+factor = { text = { input = { price = 0.518519, cache = { read = 0.5 } }, output = 0.5 } }
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = { text = { input = { price = 1.740741, cache = { read = 1.759259 } }, output = 1.8 } }

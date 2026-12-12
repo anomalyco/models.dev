@@ -1,0 +1,31 @@
+# Sources (accessed 2026-12-10):
+# - Munito model page (preview, text+image, 12,800-token context, 11,520-token output):
+#   https://docs.munito.ai/models/allenai-molmo3-4b
+# - Model card, release date and Apache-2.0 license: https://huggingface.co/allenai/Molmo3-4B
+schema = 2
+v2_only = true
+name = "Molmo 3 4B"
+description = "Open vision-language model from Ai2 for spatial understanding: pointing at, counting and locating objects in images"
+family = "molmo"
+open_weights = true
+release_date = "2026-11-24"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 12_800
+output = 11_520
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/allenai/Molmo3-4B"

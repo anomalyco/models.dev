@@ -1,0 +1,36 @@
+# Sources (accessed 2026-12-10):
+# - Munito models and Document AI: https://docs.munito.ai/models, https://docs.munito.ai/document-ai
+# - Both OCR route IDs are named in the 2026-10-24 changelog: https://docs.munito.ai/changelog
+# - Formats and 50 MiB limit: https://docs.munito.ai/recipes/pdf-to-markdown#formats-and-limits
+# - The EU host bills USD 2.20 per 1,000 pages in the standard tier, with flex at half and priority at 1.75x
+#   (https://docs.munito.ai/document-ai/pricing). A page whose text layer has no text is not billed.
+#   The cost schema has no page unit, so no [cost] is published.
+# No token context/output limit is published for this route: the zero values mean "not applicable"
+# (billing is per page), not that the route produces no text. No AI SDK or OpenCode package calls POST /ocr.
+schema = 2
+v2_only = true
+name = "Munito OCR Fast"
+description = "Document OCR route that reads only the text layer of a PDF page; pages without one return empty text"
+family = "munito-ocr-fast"
+open_weights = false
+release_date = "2026-10-24"
+
+[modalities]
+input = ["application/pdf", "image/jpeg", "image/png", "image/webp", "image/tiff", "image/heic"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+service_tier = ["flex", "priority"]
+
+[limit]
+context = 0
+output = 0
+pdf = { max_bytes = 52_428_800 }
+
+[api.ocr]
+sdk = { aisdk = "none", opencodeai = "none" }

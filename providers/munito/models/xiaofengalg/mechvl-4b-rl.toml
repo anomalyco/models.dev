@@ -1,0 +1,35 @@
+# Prices (USD/MTok), limits and preview status: https://docs.munito.ai/models/xiaofengalg-mechvl-4b-rl
+# and https://docs.munito.ai/pricing (accessed 2026-12-10). Served in the EU; the global host routes there.
+# The same model ID also works on Responses and Anthropic Messages (https://docs.munito.ai/models/xiaofengalg-mechvl-4b-rl).
+# Prompt caching is automatic with no cache-write fee: https://docs.munito.ai/features/prompt-caching
+schema = 2
+v2_only = true
+base_model = "xiaofengalg/mechvl-4b-rl"
+status = "beta"
+
+[capabilities]
+cache = { implicit = true }
+service_tier = ["flex", "priority"]
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.25
+cache = { read = 0.25 }
+
+[cost.text.output]
+price = 0.75
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "flex" } }
+factor = { text = { input = { price = 0.52, cache = { read = 0.52 } }, output = 0.506667 } }
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = { text = { input = { price = 1.76, cache = { read = 1.76 } }, output = 1.733333 } }

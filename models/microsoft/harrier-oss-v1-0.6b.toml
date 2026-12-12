@@ -1,0 +1,32 @@
+# Sources (accessed 2026-12-10):
+# - Munito model page (text embedding, 32,768-token context, 1,024 dimensions):
+#   https://docs.munito.ai/models/microsoft-harrier-oss-v1-0-6b
+# - Model card, release date and MIT license: https://huggingface.co/microsoft/harrier-oss-v1-0.6b
+schema = 2
+v2_only = true
+type = "embedding"
+name = "Harrier OSS v1 0.6B"
+description = "Multilingual text embedding model with last-token pooling and L2 normalization for retrieval, clustering and classification"
+family = "harrier-oss"
+open_weights = true
+release_date = "2026-03-30"
+license = "MIT"
+
+[modalities]
+input = ["text"]
+output = ["embedding"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 32_768
+output = 0
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/microsoft/harrier-oss-v1-0.6b"
