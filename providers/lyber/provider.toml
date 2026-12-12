@@ -1,0 +1,15 @@
+# Catalog maintenance: https://www.lyber.ai/docs/api/models/
+# GET /v1/models is scoped to the authenticated key. The anonymous public snapshot
+# at https://api.lyber.ai/v1/catalog supplies readiness and capabilities, but has
+# no retirement/deprecation field or documented absence-as-deletion guarantee.
+# ready=false describes current serving readiness, not permanent retirement.
+# Keep this catalog hand-authored until a lifecycle-complete sync source exists;
+# retirement edits require separate Lyber release/availability evidence.
+# Sources: https://www.lyber.ai/docs/quickstart/ and
+# https://www.lyber.ai/docs/agents/coding-agents/opencode/ (2026-12-10).
+name = "Lyber"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["LYBER_API_KEY"]
+api = "https://api.lyber.ai/v1"
+doc = "https://www.lyber.ai/docs/"

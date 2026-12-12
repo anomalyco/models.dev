@@ -1,0 +1,29 @@
+# Lyber release history: https://www.lyber.ai/blog/introducing-deepseek-v4-1-flash-1017/
+# Initial availability is documented as late October 2026; the exact day is approximate.
+# Output/context and JSON-schema support: https://www.lyber.ai/docs/models/#use-deepseek
+# Lyber publishes a 262144-token output maximum within 1048576 shared context tokens.
+# Images: https://www.lyber.ai/docs/capabilities/images/
+# Lyber documents image input without a complete MIME-type allowlist; use generic image.
+# Prices: https://www.lyber.ai/pricing/#models
+# Private uncensored derivative; access is through Lyber-hosted inference.
+schema = 2
+name = "DeepSeek V4.1 Flash 1017 Abliterated"
+description = "Uncensored DeepSeek V4.1 Flash 1017 derivative offered through Lyber-hosted inference for reasoning, coding and tool use."
+family = "deepseek-flash"
+open_weights = false
+release_date = "2026-10"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 1_048_576
+output = 262_144

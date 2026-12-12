@@ -1,0 +1,28 @@
+# Structured output: https://www.lyber.ai/docs/models/#use-deepseek documents
+# JSON-schema output through Chat Completions, including streaming. The verified
+# 2026-12-10 authenticated Lyber catalog lists response_format for this ID.
+# Sources (2026-12-10): https://www.lyber.ai/docs/models/
+# https://www.lyber.ai/pricing/#models
+# Reasoning API: https://www.lyber.ai/docs/capabilities/thinking/
+# Effort: reasoning_effort = none|low|high|xhigh|max
+# Budget field: thinking_token_budget; field-specific maximum is 262144.
+# https://www.lyber.ai/docs/capabilities/thinking/#thinking-budget explicitly
+# states that this reasoning cap cannot exceed 262144 or the request max_tokens.
+# It is a Lyber API control; the bound is not inferred from the lab output limit.
+schema = 2
+base_model = "lyber/deepseek-v4.1-flash-1017-abliterated"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh", "max"], budget = { max = 262_144 } }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.29
+cache = { read = 0.029 }
+
+[cost.text.output]
+price = 0.99
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
