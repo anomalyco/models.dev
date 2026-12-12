@@ -1,8 +1,8 @@
 # Sources: https://unrefused.com/models/deepseek-v4-1-flash, https://unrefused.com/pricing
 # Alias, context and tools verified against Unrefused's production API.
 # OpenCode 2.0.28 passed a production streaming read-tool round trip.
-# /v1/models does not publish an output cap. Keep the 8,192-token budget tested end-to-end in OpenCode.
-# A short live request with max_tokens = 131072 succeeded; 384000 returned HTTP 400. Neither proves a generation ceiling.
+# The serving provider catalog publishes a 131,072-token max output for this checkpoint.
+# Through Unrefused, max_tokens = 131072 returned HTTP 200; 131073 returned HTTP 400.
 # The live stream sends delta.reasoning, which v1 cannot represent; OpenCode tool replay passed without the override.
 # Three live image_url requests with PNG color swatches returned the correct colors. Other image types are not asserted.
 # Toggle: thinking.type = enabled|disabled; disabled and reasoning_effort = none both returned zero reasoning tokens.
@@ -22,7 +22,7 @@ cache = { implicit = true }
 
 [limit]
 context = 1_048_576
-output = 8_192
+output = 131_072
 
 [cost.text.input]
 price = 0.555
