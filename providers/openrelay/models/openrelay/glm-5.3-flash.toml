@@ -1,0 +1,39 @@
+# Sources (accessed 2026-11-30):
+# - https://docs.openrelay.inc/docs/inference/models (catalog: modalities, context, APIs per model)
+# - https://docs.openrelay.inc/docs/inference/pricing and GET https://api.openrelay.inc/v1/public/pricing (USD per 1M tokens)
+# - Live requests to https://inference.openrelay.inc/v1 on 2026-11-30 for every capability below (counts in the PR body).
+# Reasoning: always on, with no caller control on this host: reasoning_effort = none and chat_template_kwargs
+#   thinking/enable_thinking = false still return reasoning, and low/high/max made no consistent difference (mean
+#   completion tokens over three runs: 1,039, 557, 1,800).
+# Modalities: image/jpeg, image/png, image/gif, image/bmp and image/webp accepted; image/heic returns 400; video and PDF
+#   are not served.
+# Limit: 262,144-token context; output keeps the lab's 131,072.
+# Cache: automatic prefix cache (cached_tokens reported on repeated prompts), billed at the cached-input rate.
+# Structured output: response_format json_schema returns schema-valid content.
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 262_144
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.045
+cache = { read = 0.009 }
+
+[cost.text.output]
+price = 0.18

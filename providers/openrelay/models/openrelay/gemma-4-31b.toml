@@ -1,0 +1,35 @@
+# Sources (accessed 2026-11-30):
+# - https://docs.openrelay.inc/docs/inference/models (catalog: modalities, context, APIs per model)
+# - https://docs.openrelay.inc/docs/inference/pricing and GET https://api.openrelay.inc/v1/public/pricing (USD per 1M tokens)
+# - Live requests to https://inference.openrelay.inc/v1 on 2026-11-30 for every capability below (counts in the PR body).
+# Toggle: reasoning_effort = none (or omitted) leaves thinking off; any other value turns it on, and so does
+#   chat_template_kwargs.enable_thinking = true. Off by default. low, high and max gave 1,852, 1,374 and 1,724 reasoning
+#   characters on one prompt, so the control is binary, not graded.
+# Modalities: text only on this host (an image request returns 400).
+# Limit: 256,000-token context; output keeps the lab's 32,768.
+# Cache: automatic prefix cache (cached_tokens reported on repeated prompts), billed at the cached-input rate.
+# Structured output: response_format json_schema returns schema-valid content.
+schema = 2
+base_model = "google/gemma-4-31b-it"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true, default = { type = "toggle", value = false } }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 256_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.07
+cache = { read = 0.007 }
+
+[cost.text.output]
+price = 0.3
