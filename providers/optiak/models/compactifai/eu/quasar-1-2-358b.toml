@@ -1,0 +1,15 @@
+# Optiak gateway contract: https://docs.optiak.dev/openapi.json
+# Model and reasoning controls: https://docs.compactif.ai/models/quasar_1_2_358b/
+# Regional limits: https://docs.compactif.ai/models/#context-length-by-region
+# The Optiak catalog sets a 131,072-token output cap for this route.
+schema = 2
+base_model = "multiverse-computing/quasar-1-2-358b"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["high", "max"] }
+structured_output = true
+
+[limit]
+input = 200_000
+context = 200_000
+output = 131_072

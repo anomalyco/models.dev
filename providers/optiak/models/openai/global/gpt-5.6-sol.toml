@@ -1,0 +1,11 @@
+# Optiak gateway contract: https://docs.optiak.dev/openapi.json
+# Model routing and available fields: https://docs.optiak.dev/gateway/models-and-routing#model-ids
+# Upstream model metadata: https://github.com/anomalyco/models.dev/blob/dev/providers/openai/models/gpt-5.6-sol.toml
+# Optiak Chat Completions forwards custom.format for text, Lark, and regex tools. Upstream formats are documented at https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
+schema = 2
+base_model = "openai/gpt-5.6-sol"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+tools = { supported = true, freeform = ["text", "lark", "regex"] }

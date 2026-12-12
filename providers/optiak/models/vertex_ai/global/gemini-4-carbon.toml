@@ -1,0 +1,12 @@
+# Optiak gateway contract: https://docs.optiak.dev/openapi.json
+# Model and limits: https://docs.cloud.google.com/gemini/platform/models/gemini/4-carbon
+# Output cap for direct non-streaming requests: https://docs.cloud.google.com/gemini/platform/models/start/get-started-with-gemini-4
+schema = 2
+base_model = "google/gemini-4-carbon"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["low", "medium", "high"] }
+structured_output = true
+
+[limit]
+output = 32_768
