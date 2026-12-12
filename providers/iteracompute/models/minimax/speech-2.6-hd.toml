@@ -1,0 +1,19 @@
+# Sources (verified 2026-12-05):
+# - https://api.iteracompute.com/v1/models (exact record id = "minimax/speech-2.6-hd"; POST /v1/audio/speech)
+# - https://iteracompute.com/models/speech-2-6-hd/#pricing
+# USD 1.00 per 10,000 billable characters, or USD 100 per 1,000,000 billable characters (1 CJK character counts as 2).
+# Host exposes response_format in ["mp3", "wav", "flac", "pcm", "opus"] (no mu-law audio/basic).
+schema = 2
+v2_only = true
+base_model = "minimax/speech-2.6-hd"
+
+[modalities]
+input = ["text"]
+output = ["audio/mpeg", "audio/wav", "audio/flac", "audio/pcm", "audio/opus"]
+
+[api.speech]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/speech" }
+
+[cost.text.input]
+price = 100
+unit = "character"
