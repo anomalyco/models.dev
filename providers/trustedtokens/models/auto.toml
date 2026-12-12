@@ -1,0 +1,26 @@
+# Catalog: https://api.trustedtokens.eu/v1/models.
+# Generated from the catalog API; no lab model matches this id.
+# release_date is the host catalog listing date, not the model's publication date.
+# Router: `auto` picks an available model per request; it is not a single model.
+# Output limit: the catalog API publishes none; the served context is used as the upper bound.
+# Pricing: the host publishes EUR per 1M tokens; omitted here rather than converted to USD.
+schema = 2
+type = "chat"
+name = "auto"
+description = "auto is not a single model but a router: each request goes to whichever available model fits the task and the current load best, drawing on vision, tools, and long context where the chosen model supports them."
+open_weights = false
+release_date = "2026-12-12"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = false }
+tools = { supported = true }
+cache = { implicit = true }
+structured_output = true
+
+[limit]
+context = 1_000_000
+output = 1_000_000

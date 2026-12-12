@@ -1,0 +1,17 @@
+# Catalog: https://api.trustedtokens.eu/v1/models.
+# Pricing: the host publishes EUR per 1M tokens; omitted here rather than converted to USD.
+# Reasoning: reasoning_effort = xhigh|high|low|none, default high (from GET /v1/models).
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+cache = { implicit = true }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
