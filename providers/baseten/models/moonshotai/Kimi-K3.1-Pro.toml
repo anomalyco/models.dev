@@ -12,7 +12,8 @@
 #   the other APIs are "Not supported" (https://docs.baseten.co/inference/model-apis/deferred-tool-loading, accessed 2026-12-10).
 # Max output: 131,072, from the Model APIs supported-models table ("131k"; "Use the limits in this table when configuring
 #   requests"): https://docs.baseten.co/inference/model-apis/overview (accessed 2026-12-12). GET https://inference.baseten.co/v1/models
-#   reports a higher max_completion_tokens (1,048,576); the documented limit is kept as a hand-set output.
+#   reports a higher max_completion_tokens (1,048,576); the documented limit is kept as a hand-set output. The table's
+#   Kimi K3.1 Pro row read 1000k / 1048k (context / max output) when this file was written and lists 1000k / 131k now.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
