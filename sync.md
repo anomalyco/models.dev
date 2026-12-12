@@ -12,6 +12,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync aiand` syncs only ai&.
 - `bun models:sync openrouter` syncs only OpenRouter.
 - `bun models:sync orcarouter` syncs only OrcaRouter.
+- `bun models:sync niuron` syncs Niuron prices for existing models and removes models Niuron no longer serves.
 - `bun models:sync cloudflare-workers-ai` syncs only Cloudflare Workers AI.
 - `bun models:sync cloudflare-ai-gateway` syncs only Cloudflare AI Gateway's proxied catalog.
 - `bun models:sync cloudflare` syncs the Cloudflare sync group.
@@ -267,6 +268,18 @@ OrcaRouter is implemented in `packages/core/src/sync/providers/orcarouter.ts`.
 - A new reasoning model is created from the catalog's per-model `reasoning` object, OrcaRouter's statement of what its Chat Completions endpoint does: `mandatory` (nothing turns thinking off), `supported_efforts` (`reasoning_effort` values that change something; `none` turns thinking off), `toggle_field` (the request field that turns thinking on and off when `none` doesn't; written to the header as the toggle's wire path) and `reasoning_field` (`reasoning_content` or `reasoning_details`). A switchable model with neither `none` nor a `toggle_field`, or a model without the object, is not created and opens a missing-model issue for researched controls: `supported_parameters` lists `reasoning_effort` on every reasoner, and the host's earlier model in a family often takes other levels. Existing files keep their authored controls.
 - The object is checked per model: a missing, partial or differently shaped object (an unknown effort value, no `mandatory`) leaves that model to the missing-model path and never fails the run. `orcarouter` is not in the reasoning auto-merge allowlist, so a sync PR that creates reasoning models waits for review.
 - Models absent from the public list are kept (`deleteMissing: false`): it omits some served models, including the routers. Truncated (fewer than 20 rows), duplicate and malformed lists fail before writing.
+
+## Niuron Notes
+
+Niuron is implemented in `packages/core/src/sync/providers/niuron.ts`.
+
+- Run it with `bun models:sync niuron`. The source is public; no API key or workflow secret is needed.
+- Source: `https://api.niuron.ai/v1/pricing`, the rate card: one row per served model and upstream, in USD per million tokens, with cache read and write prices, a `long_context` tier and an `off_peak` schedule where they apply. Niuron bills each request at the lab's list price, so the card follows the labs' price changes.
+- Update-only: the sync owns every price on the card for models that already have a file (input, output, cache read and write, context tiers and time-of-day multipliers) and removes a price the card no longer lists. Reasoning controls, API tables, cache capabilities and service-tier multipliers stay hand-authored, so new IDs are listed in the notices, not created, and open no issues (the card includes legacy models the catalog doesn't carry).
+- The card is the served set: a file whose model leaves it is removed (`deleteMissing`). Truncated cards (fewer than 20 rows) fail before writing.
+- `long_context.min_prompt_tokens` is the first prompt size billed at the tier. It is written as `gt` one below it when that is a round number (100,001 → `gt = 100_000`), else as `gte` (200,000 → `gte = 200_000`).
+- `off_peak` keeps the catalog's convention for DeepSeek: base prices are the off-peak ones (the card's times `factor`) and a multiplier of `1 / factor` applies at peak. Off-peak dates given in `Asia/Shanghai` are the Chinese public holidays (`not = { holiday = { equals = "CN" } }`); dates in another timezone leave the file as authored and are reported.
+- A model listed through several upstreams at different prices (gpt-oss-120b on Cerebras and Groq) has no single price; its file is left as authored and reported.
 
 ## OpenRouter Notes
 
