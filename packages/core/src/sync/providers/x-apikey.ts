@@ -32,7 +32,11 @@ const SDK_BY_TABLE: Record<string, Record<string, string>> = {
 const XApiKeyModel = z
   .object({
     model_name: z.string().min(1),
-    supported_endpoint_types: z.array(z.string()).optional(),
+    // The feed's route-type list ('openai' | 'anthropic' | 'openai-response' | 'embeddings' |
+    // 'image-generation' | 'systemone'); `supported_endpoints` alongside it holds the paths. Required,
+    // not optional: a renamed or reshaped field would otherwise make every `[api.*]` table silently
+    // vanish instead of failing the run.
+    supported_endpoint_types: z.array(z.string()),
     input_usd_per_million: z.number().nullable().optional(),
     output_usd_per_million: z.number().nullable().optional(),
     cache_read_usd_per_million: z.number().nullable().optional(),
