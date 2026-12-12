@@ -3,7 +3,7 @@
 # Moneo exposes this model through OpenAI-compatible Chat Completions.
 schema = 2
 base_model = "openai/gpt-5.4-mini"
-name = "GPT-5.4 Mini (Moneo)"
+name = "GPT-5.4 Mini"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }

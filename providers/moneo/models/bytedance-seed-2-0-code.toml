@@ -1,10 +1,10 @@
 # Moneo catalog row: GET https://api.moneo.one/v1/models (context_tokens=128000,
 # input=$1.42/M, output=$2.83/M, has_vision=false, has_tools=true,
-# has_reasoning=false), retrieved 2026-12-03.
-# Moneo's hosted route is text-only and disables the lab model's reasoning.
+# has_reasoning=false), retrieved 2026-12-12. Moneo wire id is
+# `bytedance-seed-2-0-code`; the route is text-only.
 schema = 2
 base_model = "bytedance-seed/seed-2.0-code"
-name = "Seed 2.0 Code (Moneo)"
+name = "Seed 2.0 Code"
 
 [modalities]
 input = ["text"]
