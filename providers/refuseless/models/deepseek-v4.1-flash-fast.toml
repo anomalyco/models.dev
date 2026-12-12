@@ -6,11 +6,12 @@
 # Wire: reasoning_effort (Chat) / reasoning.effort (Responses) = none|low|high|max; default low. Medium is rejected.
 # Effort validation: https://docs.refuseless.com/guides/reasoning explicitly rejects minimal, medium and xhigh with HTTP 400.
 # Off uses the documented effort=none alias, so the catalog has no separate toggle (AGENTS.md none-in-effort rule).
+# Vision formats (PNG, JPEG, GIF, WebP): https://docs.refuseless.com/guides/vision
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 
 [modalities]
-input = ["text"]
+input = ["text", "image/png", "image/jpeg", "image/gif", "image/webp"]
 output = ["text"]
 
 [capabilities]
