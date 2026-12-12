@@ -1,0 +1,16 @@
+# ScaleMax is a prepaid AI API gateway: one key, OpenAI-compatible Chat Completions and
+# Responses at https://api.scalemax.pro/v1, and Anthropic Messages at https://api.scalemax.pro
+# (the client appends /v1/messages). It relays models it did not create, so every model file
+# uses base_model.
+# Billing: USD per 1M tokens at the published rate, debited from a prepaid balance. Credit packs
+# add bonus credit on top of what the customer pays; that does not change the per-token rate.
+# Public catalog with IDs, prices and context windows (no auth, fetched 2026-12-02):
+#   https://api.scalemax.pro/v1/models
+#   https://scalemax.pro/models  and  https://scalemax.pro/llms.txt
+# Reasoning text, where a model returns it, arrives in reasoning_content on Chat Completions.
+name = "ScaleMax"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["SCALEMAX_API_KEY"]
+api = "https://api.scalemax.pro/v1"
+doc = "https://docs.scalemax.pro/docs/models"

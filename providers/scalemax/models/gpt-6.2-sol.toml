@@ -1,0 +1,41 @@
+# Price: https://api.scalemax.pro/v1/models (public, fetched 2026-12-02) lists $2 input / $10 output per 1M tokens,
+# and $4 / $15 when the prompt is above 272,000 tokens (long_context_threshold, strictly greater than).
+# Human-readable page: https://scalemax.pro/models/gpt-6.2-sol
+# Cache: the catalog reports prompt_caching = true. Cache reads can bill below the input rate, but no fixed
+# cache-read price is published, so none is declared.
+# Effort: reasoning_effort = low|medium|high|xhigh|max, forwarded to the model.
+# Reasoning summaries are returned in reasoning_content when reasoning_effort is sent.
+# APIs: Chat Completions and Responses at https://api.scalemax.pro/v1 (the catalog reports responses = true), and
+# Anthropic Messages at https://api.scalemax.pro/v1/messages.
+# Tools: function tools are supported. Custom (freeform) tool formats have not been checked per API on this host,
+# so no freeform list is declared.
+# Source for the reasoning, API and tool lines: gateway behaviour as deployed on 2026-12-02 (I run ScaleMax).
+schema = 2
+base_model = "openai/gpt-6.2-sol"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 2
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 4
+
+[cost.text.output]
+price = 10
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 15
