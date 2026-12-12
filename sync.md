@@ -33,6 +33,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync morph` syncs only Morph.
 - `bun models:sync nearai` syncs only NEAR AI Cloud.
 - `bun models:sync obscurify` syncs only Obscurify.ai.
+- `bun models:sync phala` syncs only Phala.
 - `bun models:sync aggregators --dry-run` prints changes without writing model files.
 - `bun models:sync aggregators --new-only` creates new model files but skips updates and removals.
 - `bun models:sync <provider> --open-issues` opens GitHub issues for missing models (on by default only when `GITHUB_ACTIONS=true`).
@@ -463,6 +464,18 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 - A new model whose lab entry has `reasoning = true` is not created. The endpoint says nothing about how a route turns reasoning on, off or up, so the run opens a deduped GitHub issue asking for the route's controls to be researched and hand-authored in `capabilities.reasoning`. Once that file exists, the sync keeps it priced like any other. Reasoning is judged from the lab entry, never from `supported_features`.
 - A live model with no lab entry is not created either, and opens a missing-model issue. `openai/privacy-filter` is skipped silently because the token-cost schema cannot describe it.
 - Absence removes a model, so the fetch refuses a response carrying fewer than twenty models: a truncated list that still parses would otherwise be indistinguishable from a mass retirement. A local entry the catalog cannot price is republished unchanged rather than dropped, because dropping it would delete a route that is still served.
+
+## Phala Notes
+
+- Phala is implemented in `packages/core/src/sync/providers/phala.ts`. Run it with `bun models:sync phala` or `bun phala:sync`.
+- Source endpoint: the public `https://inference.phala.com/v1/models` (no API key). A response with fewer than 20 models, duplicate IDs or a malformed row fails before writing. Models absent from the catalog are removed.
+- `supported_endpoints` decides the model kind: chat (`/v1/chat/completions`), transcription (`/v1/audio/transcriptions`), image (`/v1/images/generations`) or System One (`/v1/systemone`).
+- Chat models: the sync owns the per-token prices (USD per token, converted exactly to per 1M), the cache-read price (which also sets `cache = { implicit = true }` on a file with no cache kinds), the context, tool calling and `structured_output` (`supported_features`), and the input kinds. Each listed kind takes the lab's MIME types; a kind the lab lists no type for is left out and reported.
+- Output limit: `max_output_length` is synced when it differs from `context_length`. When the two are equal it only repeats the window, so the file's own output (or the lab's) is kept.
+- Reasoning controls come from the per-model `reasoning` object only when it lists `supported_efforts`: the levels, plus a toggle (`reasoning.enabled`) when `mandatory` is false and no level is `none`, a budget when `supports_max_tokens` is true, and `default_effort`. Without listed levels the object doesn't say which levels work, so a file's authored (live-tested) controls are kept and a new reasoning model opens a missing-model issue.
+- Names are synced only for Phala's own `phala/` models, with the `Phala: ` prefix dropped. Other catalog names carry a `Lab: ` prefix, so those models keep the lab's name.
+- Transcription models sync `pricing.audio_transcription` (USD per started second of audio) as `cost.audio.input`; their `context_length` and `max_output_length` (4096) are the prompt field's character cap, not token limits, and are never synced. Image models sync `pricing.image_generation` (USD per image) as `cost.image.output`. New media files are created only when the lab file has the same type; a chat lab model served on the transcription endpoint (Voxtral) is authored by hand.
+- New `phala/` variants (LoRA adapters and other fine-tunes), IDs with no lab file and unknown endpoints are not created and open missing-model issues; the catalog doesn't name a variant's base model. Lab facts (dates, family, knowledge), sampling flags (`temperature`, `top_p`, `top_k`), API compatibility settings and header comments stay hand-authored.
 
 ## Obscurify.ai Notes
 

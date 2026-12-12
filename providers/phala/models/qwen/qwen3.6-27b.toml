@@ -1,6 +1,7 @@
 # Source (accessed 2026-12-12): https://inference.phala.com/v1/models
 # Off ignored on this host: reasoning.enabled=false and reasoning_effort=none returned non-empty reasoning_content and 256 reasoning tokens on 3/3 prompts (2026-10-25).
 # Budget: requests with reasoning.max_tokens=64 were rejected with HTTP 400 (3/3, 2026-10-25); no budget field is accepted.
+# Limits: catalog max_output_length 262140
 # Cache: catalog pricing.input_cache_read
 schema = 2
 base_model = "alibaba/qwen3.6-27b"
@@ -9,6 +10,9 @@ base_model = "alibaba/qwen3.6-27b"
 reasoning = { supported = true }
 structured_output = true
 cache = { implicit = true }
+
+[limit]
+output = 262_140
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

@@ -9,6 +9,7 @@ base_model = "paddlepaddle/paddleocr-vl-1.6"
 [capabilities]
 cache = { implicit = true }
 top_k = false
+structured_output = false
 
 [limit]
 context = 8_192

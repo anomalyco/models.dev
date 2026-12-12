@@ -3,6 +3,7 @@
 #   (an NVFP4 build of zai-org/GLM-5.3) served unmerged and selected per request (model card).
 # Effort: reasoning_effort = low|high|max, default high (catalog reasoning.supported_efforts, default_effort);
 #   reasoning.mandatory = true, so no off switch.
+# Budget: reasoning.max_tokens (catalog reasoning.supports_max_tokens)
 # Limits: catalog context_length 1048576, max_output_length 131072
 # Cache: catalog pricing.input_cache_read
 schema = 2
@@ -10,7 +11,7 @@ base_model = "zhipuai/glm-5.3"
 name = "GLM 5.3 Uncensored"
 
 [capabilities]
-reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "high", "max"] }
+reasoning = { supported = true, effort = ["low", "high", "max"], budget = {}, default = { type = "effort", value = "high" } }
 structured_output = true
 cache = { implicit = true }
 
