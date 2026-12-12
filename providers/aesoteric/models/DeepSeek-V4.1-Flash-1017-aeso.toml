@@ -1,0 +1,69 @@
+# Standalone entry, not base_model: DeepSeek-V4.1-Flash-1017-aeso is Aesoteric's host-specific
+# abliterated derivative of DeepSeek V4.1 Flash 1017. Weights for this derivative are not published
+# (open_weights = false), so it does not inherit the unmodified lab checkpoint's weights or benchmarks
+# (matching providers/nearai/models/deepseek-ai/DeepSeek-V4.1-Flash-1017-abliterated.toml and
+# providers/unrestricted/models/deepseek-v4.1-flash-uncensored.toml).
+# Sources:
+# - Public catalog (unauthenticated): GET https://api.aesoteric.ai/models
+#   Model ID, description, context_length (1,048,576), max_completion_tokens (1,048,576),
+#   architecture.input_modalities (text, image), supported_parameters (temperature, top_p, tools,
+#   tool_choice, structured_outputs, stream_options, reasoning_effort), reasoning
+#   (supported_efforts: none|low|medium|high|xhigh|max, default_effort: none, mandatory: false),
+#   and USD per-token pricing converted to USD/MTok (input 0.32, cache read 0.008, output 1.31).
+# - API formats, image MIME types (JPEG, PNG, WebP, GIF, BMP, TIFF, AVIF), streaming usage chunks,
+#   reasoning_budget_tokens, and Responses store = false: https://docs.aesoteric.ai/api-formats
+# - Reasoning controls: reasoning_effort accepts none|low|medium|high|xhigh|max with default none
+#   (none turns thinking off, so no separate toggle is authored); reasoning_budget_tokens caps
+#   thinking tokens on Chat Completions, Responses, and Messages (0 for no cap; thinking.budget_tokens
+#   also works on Messages), authored as budget = {} with no fixed min/max bounds.
+# - Prompt caching: automatic in-memory prefix caching on all three formats with a 60-minute TTL
+#   (cache_control is accepted and ignored): https://docs.aesoteric.ai/prompt-caching
+# - Priority service tier (same published token rates, no multiplier): https://docs.aesoteric.ai/billing
+# - Shared context/output limit (input + output <= context, no separate lower output cap):
+#   https://docs.aesoteric.ai/errors
+# - family and knowledge cutoff from the base model models/deepseek/deepseek-v4.1-flash-1017.toml.
+# - release_date: 2026-11-07, the day DeepSeek-V4.1-Flash-1017-aeso went live on Aesoteric's API
+#   (first-party provider attestation; GET https://api.aesoteric.ai/models does not publish a
+#   per-model created timestamp, and its current price_book_version is 2026-11-10-v1).
+schema = 2
+name = "DeepSeek V4.1 Flash 1017 Abliterated"
+description = "Abliterated reasoning model with tool calling and image input. Built on DeepSeek V4.1 Flash for coding agents and apps that need unrestricted answers."
+family = "deepseek-flash"
+open_weights = false
+knowledge = "2025-05"
+release_date = "2026-11-07"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp", "image/tiff", "image/avif"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, default = { type = "effort", value = "none" }, effort = ["none", "low", "medium", "high", "xhigh", "max"], budget = {} }
+structured_output = true
+temperature = true
+top_p = true
+cache = { implicit = { ttl = ["1h"] } }
+stream_usage = true
+store = false
+service_tier = ["priority"]
+
+[limit]
+context = 1_048_576
+output = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.32
+cache = { read = 0.008 }
+
+[cost.text.output]
+price = 1.31
