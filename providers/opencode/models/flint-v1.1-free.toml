@@ -1,0 +1,23 @@
+# Free endpoint (Chat Completions) and free pricing follow providers/opencode/models/flint-40b-free.toml, which this replaces.
+# Limits and capabilities from Recursive (timshi, 2026-12-08): 262,144-token context, tool calling supported, no reasoning effort controls.
+# Reasoning: on Zen (checked 2026-12-08) the reasoning text arrives in the message content, not in reasoning_content; Recursive is fixing the split on their endpoint.
+schema = 2
+base_model = "recursive/flint-v1.1"
+family = "flint-free"
+name = "Flint 1.1 Free"
+description = "Recursive's mixture-of-experts coding model, tuned for harness support and tool calling, free for a limited time"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true }
+
+[api.chat-completions]
+base_url = "https://opencode.ai/inference/openai/v1"
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0
+cache = { read = 0 }
+
+[cost.text.output]
+price = 0

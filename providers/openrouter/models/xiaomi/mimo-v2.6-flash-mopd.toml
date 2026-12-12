@@ -7,7 +7,7 @@ description = "MiMo flash model for fast multimodal assistance and agent workflo
 
 [capabilities]
 reasoning = { supported = true, toggle = true }
-structured_output = true
+structured_output = false
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 
 [limit]
@@ -23,8 +23,8 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.25
-cache = { read = 0.025 }
+price = 0.5
+cache = { read = 0.05 }
 
 [cost.text.output]
-price = 0.5
+price = 1

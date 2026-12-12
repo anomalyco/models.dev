@@ -1,6 +1,6 @@
 # Effort: reasoning_effort = low|high|max (model-native tiers, matching providers/zhipuai/models/glm-5.3.toml)
-# Public 2026-12-05: GET https://api.sambanova.ai/v1/models returns context_length/max_completion_tokens
-#   131072 (was 1048576 on 2026-11-11; output now inherits the lab's 131072) and
+# Public 2026-12-07: GET https://api.sambanova.ai/v1/models returns context_length/max_completion_tokens
+#   1048576 (it briefly returned 131072 on 2026-12-05; back to 1048576 by 2026-12-07) and
 #   https://cloud.sambanova.ai/plans/pricing lists 2.80 input / 8.80 output / 0.14 cached input.
 # The gateway also accepts the generic medium/xhigh enum values (its 400 lists low|medium|high|xhigh|max),
 #   but those are not GLM-5.3 tiers, so only the three native levels are exposed here.
@@ -18,7 +18,8 @@ cache = { implicit = true }
 structured_output = true
 
 [limit]
-context = 131_072
+context = 1_048_576
+output = 1_048_576
 
 [cost.text.input]
 price = 2.8

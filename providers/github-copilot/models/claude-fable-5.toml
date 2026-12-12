@@ -7,8 +7,12 @@
 #   (extensions/copilot/src/platform/endpoint/node/chatEndpoint.ts:313-333 and messagesApi.ts:310 at
 #   https://github.com/microsoft/vscode/tree/bb29884).
 # APIs: GET /models supported_endpoints lists /v1/messages and /chat/completions for Claude models (authenticated, 2026-10-21; see provider.toml).
+# Deprecated: GitHub retires this model from all Copilot experiences on 2026-12-14 (suggested alternative: Claude Fable 5.2):
+#   https://github.blog/changelog/2026-11-13-upcoming-deprecation-of-selected-github-copilot-models-in-december
+# tools.async: on [api.messages] only (tool_result status "running" plus the wait_20261101 tool: https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools#api-support). Live 2026-12-11 on api.individual.githubcopilot.com/v1/messages (claude-haiku-5.5, claude-fable-5.2, claude-opus-5.5): a running result, then a late result, both returned 200.
 schema = 2
 base_model = "anthropic/claude-fable-5"
+status = "deprecated"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
@@ -21,7 +25,7 @@ output = 128_000
 [api.messages]
 base_url = "https://api.githubcopilot.com/v1"
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic" }
-capabilities = { system_updates = true }
+capabilities = { system_updates = true, tools = { async = true } }
 
 [api.chat-completions]
 

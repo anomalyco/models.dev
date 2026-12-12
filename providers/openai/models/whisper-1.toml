@@ -8,7 +8,7 @@ base_model = "openai/whisper-1"
 status = "deprecated"
 
 [api.transcriptions]
-sdk = { opencodeai = "@opencode/ai/protocols/openai-transcription" }
+sdk = { opencodeai = "@opencode/ai/providers/openai/transcriptions" }
 
 [cost.audio.input]
 unit = "minute"

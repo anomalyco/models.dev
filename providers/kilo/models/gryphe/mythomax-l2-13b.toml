@@ -9,9 +9,6 @@ description = "Open-weight instruction model for adaptable chat and self-hosted 
 [capabilities]
 structured_output = true
 
-[limit]
-output = 3_686
-
 [cost.text.input]
 price = 0.08
 

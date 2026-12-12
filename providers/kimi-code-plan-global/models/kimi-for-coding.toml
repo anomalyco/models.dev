@@ -18,7 +18,6 @@
 # https://platform.kimi.ai/docs/guide/use-dynamic-tool-loading; the Responses and Messages endpoints document neither.
 schema = 2
 base_model = "moonshotai/kimi-k2.8-preview"
-name = "kimi-for-coding"
 
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["none", "low", "high", "max"] }

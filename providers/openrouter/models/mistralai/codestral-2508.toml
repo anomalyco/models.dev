@@ -4,6 +4,7 @@
 schema = 2
 base_model = "mistral/codestral-2508"
 description = "Mistral coding model for code completion, generation, and developer workflows"
+status = "deprecated"
 
 [modalities]
 input = ["text", "application/pdf"]

@@ -1,24 +1,17 @@
 # Toggle: reasoning.enabled = true|false
 # https://openrouter.ai/docs/guides/best-practices/reasoning-tokens
 schema = 2
-name = "Ling 3.2 Air"
+base_model = "inclusionai/ling-3.2-air"
 description = "Multimodal reasoning model for visual analysis, planning, and tool use"
-open_weights = true
-release_date = "2026-11-25"
 
 [modalities]
 input = ["text", "image"]
 output = ["text"]
 
 [capabilities]
-tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, toggle = true }
 structured_output = false
-temperature = true
-
-[limit]
-context = 262_144
-output = 32_768
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 
 [api.chat-completions]
 

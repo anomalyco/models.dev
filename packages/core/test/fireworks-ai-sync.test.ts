@@ -321,6 +321,24 @@ test("expands usage identifiers and aliases and attaches flag-only modes", () =>
   expect(models[1]?.flagModes).toHaveLength(1);
 });
 
+test("keeps a Spot route with a service tier on its own ID, not as a mode of the base model", () => {
+  const models = expandFireworksModels([
+    fireworksModel(),
+    fireworksModel({
+      serverless_mode: "spot",
+      service_tier: "spot",
+      usage_identifier: "accounts/fireworks/routers/example-spot",
+    }),
+  ]);
+
+  expect(models.map((model) => model.catalogId)).toEqual([
+    "accounts/fireworks/models/example",
+    "accounts/fireworks/routers/example-spot",
+  ]);
+  expect(models[0]?.flagModes).toEqual([]);
+  expect(buildFireworksModel(models[1]!, existingModel()).provider).toBeUndefined();
+});
+
 test("updates Fireworks pricing and modalities while preserving authored facts", () => {
   const model = buildFireworksModel(
     catalogModel(),

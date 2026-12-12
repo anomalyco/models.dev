@@ -1,3 +1,6 @@
+# structured_output: the catalog tags this model structured-output and lists response_format and structured_outputs in supported_parameters (https://ai-gateway.vercel.sh/v1/models, alibaba/qwen4-35b-a3b, accessed 2026-12-07)
+# Mid-conversation (@ai-sdk/gateway chat completions, live 2026-12-07, default route): a system message after the first turn kept the cache prefix (9,216 of 9,490 prompt tokens cached, same as the turn without it) and was obeyed. Same result as alibaba/qwen3.8-27b, this host's previous model in the family.
+# Per API: system_updates on [api.chat-completions] only, where it was tested; /v1/responses and /v1/messages are untested.
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
 name = "Qwen 4 35B A3B"
@@ -11,11 +14,13 @@ output = ["text"]
 reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"], budget = {} }
 cache = { implicit = true, explicit = true }
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+structured_output = true
 
 [limit]
 context = 1_000_000
 
 [api.chat-completions]
+capabilities = { system_updates = true }
 
 [api.responses]
 base_url = "https://ai-gateway.vercel.sh/v1"

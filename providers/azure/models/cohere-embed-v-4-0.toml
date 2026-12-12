@@ -2,6 +2,7 @@
 # Foundry models endpoint: POST https://<resource>.services.ai.azure.com/models/embeddings?api-version=2024-05-01-preview
 # with an OpenAI-shaped body (input, dimensions, encoding_format, model) and response (data[].embedding, usage).
 # https://learn.microsoft.com/en-us/rest/api/microsoftfoundry/model-inference/get-embeddings/get-embeddings
+# Image price: $0.47 per 1M image tokens, meter "Embed v4 Img Glbl" (0.00047/1K) in the Cohere Models product: https://prices.azure.com/api/retail/prices?$filter=productName eq 'Cohere Models' (accessed 2026-12-11)
 # Cohere Embed on Foundry: https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure#cohere-models-sold-by-azure
 schema = 2
 type = "embedding"
@@ -33,3 +34,6 @@ price = 0.12
 
 [cost.text.output]
 price = 0
+
+[cost.image.input]
+price = 0.47
