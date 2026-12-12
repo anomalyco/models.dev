@@ -1,3 +1,5 @@
+import { existsSync, readFileSync } from "node:fs";
+
 import { z } from "zod";
 
 import type { SyncProvider } from "../index.js";
@@ -59,8 +61,9 @@ function apiTables(model: XApiKeyEntry): Record<string, Record<string, unknown>>
 }
 
 /**
- * Token prices, or a per-image price. An output price of 0 means the host does not bill output tokens
- * (embeddings, decisions), so it is omitted rather than published as a free tier.
+ * Prices, exactly as the feed states them. A null output price is omitted; a stated 0 is published,
+ * because peers for the same lab model publish `price = 0` too and v1 needs input and output together
+ * before it publishes a cost at all.
  */
 function cost(model: XApiKeyEntry): Record<string, unknown> | undefined {
   if (model.image_usd_per_call != null) {
@@ -72,17 +75,27 @@ function cost(model: XApiKeyEntry): Record<string, unknown> | undefined {
   if (model.cache_read_usd_per_million != null && model.cache_read_usd_per_million > 0) {
     text.input = { price: input, cache: { read: model.cache_read_usd_per_million } };
   }
-  if (model.output_usd_per_million != null && model.output_usd_per_million > 0) {
+  if (model.output_usd_per_million != null) {
     text.output = { price: model.output_usd_per_million };
   }
   return { text };
+}
+
+/** The lab entry's context window, to tell an inherited value from a host delta. */
+function labContext(baseModel: string, root: string | undefined): number | undefined {
+  if (root === undefined) return undefined;
+  const path = `${root}/models/${baseModel}.toml`;
+  if (!existsSync(path)) return undefined;
+  const lab = Bun.TOML.parse(readFileSync(path, "utf8")) as { limit?: { context?: number } };
+  return lab.limit?.context;
 }
 
 export const xapikey = {
   id: "x-apikey",
   name: "X-APIKEY",
   modelsDir: "providers/x-apikey/models",
-  // A new model needs a hand-picked lab `base_model`, so a remote-only ID is reported, never created.
+  // A new model needs a hand-picked lab `base_model` and its reasoning/modality facts, so a remote-only
+  // ID is reported as a missing-model issue instead of being written blind.
   skipCreates: true,
   deleteMissing: true,
   sourceID(model) {
@@ -105,10 +118,14 @@ export const xapikey = {
   },
   parseModels(raw) {
     const rows = XApiKeyPricing.parse(raw).data;
-    // A malformed row must not take the whole feed down; skip it and let the notice report the count.
-    return rows.flatMap((row) => {
+    // Under deleteMissing a row that never becomes a source model would look retired and lose its file,
+    // so an unparseable row fails the run instead. A truncated feed must never delete anything.
+    return rows.map((row, index) => {
       const parsed = XApiKeyModel.safeParse(row);
-      return parsed.success ? [{ ...parsed.data, id: parsed.data.model_name }] : [];
+      if (!parsed.success) {
+        throw new Error(`X-APIKEY pricing row ${index} does not match the feed schema: ${parsed.error.message}`);
+      }
+      return { ...parsed.data, id: parsed.data.model_name };
     });
   },
   translateModel(model, context) {
@@ -123,9 +140,13 @@ export const xapikey = {
     };
     const prices = cost(model);
     if (prices !== undefined) v2.cost = prices;
-    // The context window stays inherited from the lab `base_model`: the host restates the lab value,
-    // so writing it here would only duplicate it.
-    delete v2.limit;
+    // This host advertises a context window that differs from the lab's (1_048_576 vs GPT-6's
+    // 1_050_000 and DeepSeek's 1_000_000), so the feed value is published. It is only written when it
+    // differs, and any authored output cap or other limit key is kept.
+    const lab = labContext(baseModel, context.catalogRoot);
+    if (model.context_length != null && model.context_length !== lab) {
+      v2.limit = { ...((previous.limit as Record<string, unknown>) ?? {}), context: model.context_length };
+    }
     const tables = apiTables(model);
     if (Object.keys(tables).length > 0) {
       const authored = (previous.api as Record<string, Record<string, unknown>>) ?? {};
