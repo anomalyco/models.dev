@@ -1,0 +1,27 @@
+# Effort: output_config.effort = low|medium|high|xhigh|max, default high (Router One catalog, POST https://api.router.one/api/v1/models, read 2026-12-07).
+# Endpoint: Messages only. https://router.one/models/claude-fable-5-2.md lists POST /v1/chat/completions and POST /v1/messages; the
+# Messages table is used because Chat Completions does not carry every Claude control here (api-compatibility facts:
+# response_format is not a reliable way to get JSON from Claude-family ids on Chat Completions). Claude-family ids are
+# rejected on POST /v1/responses.
+# Input: the catalog lists text and image input for this id, so PDF input is left out.
+# Prices (USD per 1M tokens): https://router.one/models.md, read 2026-12-07 (input 4.8, cache write 6, cached input 0.12, output 24).
+schema = 2
+base_model = "anthropic/claude-fable-5-2"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "high" } }
+
+[api.messages]
+base_url = "https://api.router.one/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 4.8
+cache = { read = 0.12, write = 6 }
+
+[cost.text.output]
+price = 24

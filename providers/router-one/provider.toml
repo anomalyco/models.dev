@@ -1,0 +1,13 @@
+# Router One is a hosted, OpenAI-compatible LLM API gateway: one key for GPT, Claude, Gemini, Grok and DeepSeek models.
+# Endpoints, per https://router.one/facts/api-compatibility.md (read 2026-12-07):
+# - POST https://api.router.one/v1/chat/completions serves every chat model in the catalog.
+# - POST https://api.router.one/v1/responses serves the GPT chat models, DeepSeek ids and Grok chat models.
+# - POST https://api.router.one/v1/messages (Anthropic wire format) serves the Claude-family models and DeepSeek ids.
+# Catalog with prices, limits and reasoning-effort levels: https://router.one/models.md and
+# POST https://api.router.one/api/v1/models (public, no key), both read 2026-12-07.
+name = "Router One"
+env = ["ROUTER_ONE_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.router.one/v1"
+doc = "https://router.one/docs"
