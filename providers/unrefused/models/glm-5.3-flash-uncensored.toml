@@ -11,6 +11,7 @@ description = "Unrefused's hosted GLM 5.3 Flash variant for text and image input
 
 [modalities]
 input = ["text", "image/png"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
