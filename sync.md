@@ -10,6 +10,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 
 - `bun models:sync aggregators` syncs every provider in the `aggregators` group.
 - `bun models:sync abacus` syncs only Abacus.
+- `bun models:sync aesoteric` syncs only Aesoteric.
 - `bun models:sync aiand` syncs only ai&.
 - `bun models:sync openrouter` syncs only OpenRouter.
 - `bun models:sync nodecode` syncs only Nodecode.
@@ -761,3 +762,14 @@ Nodecode is implemented in `packages/core/src/sync/providers/nodecode.ts`.
 - The long-context band comes from `/v1/models` `pricing.long_context`: cached input over `over_tokens` costs `cached_input_times` the cached price, while input and output keep the base price, so the file's context override stays cache-only. A `long_context` field the sync can't price fails the sync.
 - A chat model with no `pricing.md` row, or no pricing on `/v1/models`, keeps its file's prices and is named in the sync's notices.
 - Non-chat models (`nodecode-image-v1`) and classifier models (`nodecode-decide-v1`) are skipped; new chat models are reported rather than auto-created (`skipCreates: true`, `deleteMissing: false`) so reasoning probes, APIs, and `base_model` links stay hand-authored.
+
+## Aesoteric Notes
+
+Aesoteric is implemented in `packages/core/src/sync/providers/aesoteric.ts`.
+
+- Run it with `bun models:sync aesoteric`.
+- Source endpoint: `https://api.aesoteric.ai/models`; no auth required.
+- Syncs existing provider models in place: per-token USD string prices (`prompt`, `completion`, `input_cache_read`) converted to USD/MTok, `context_length` and `max_completion_tokens` (capped at `context_length`), `supported_parameters` capabilities (`tools`, `structured_outputs`, `temperature`, `top_p`, `stream_options`), and `reasoning.supported_efforts` / `reasoning.default_effort` (preserving other authored controls such as `budget`, and dropping `toggle` when `"none"` is in `effort`).
+- Hand-authored v2 fields not in the catalog (image MIME types, cache TTL, `store = false`, `service_tier`, `[api.*]` tables, `release_date`, and leading header comments) and `base_model` pointers are preserved.
+- `skipCreates: true`: unseen remote IDs open deduped `[missing-model]` issues rather than auto-creating incomplete files, because the catalog omits release dates, families, open-weights status, and image MIME types.
+- Authoritative deletions apply to models absent from the catalog; an empty `data` array or non-2xx response fails the run before touching local files.
