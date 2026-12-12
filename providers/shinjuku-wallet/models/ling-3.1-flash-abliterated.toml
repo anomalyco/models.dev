@@ -1,0 +1,34 @@
+# Uncensored variant of inclusionai/ling-3.1-flash, served by Lyber: https://www.lyber.ai/models/ling-3-1-flash/ (accessed 2026-12-03)
+# Rates: GET https://pay.shinjukustaition.com/api/x402/ai/v1/models (read 2026-12-03 10:37 UTC), the row
+# ling-3.1-flash-abliterated: USDC per 1M tokens 0.232 input, 0.792 output.
+# An answer paid on its own is priced before it runs, on the whole answer limit. The unused part is not paid back.
+# An answer paid from the wallet's AI credit (beta) is charged for what it used.
+# Paid on its own, tool definitions are counted in UTF-8 bytes, so they cost more than the listed input rate.
+# Output 4,096: the wallet takes longer answers, but the user pays for the whole limit, so a long one costs more.
+# Context 200,000: the model takes 1,048,576 tokens on this host, but the wallet takes a request body of 1 MiB at most.
+# 200,000 tokens is our estimate of what fits.
+# Text only. At most 32 tools in one request. top_p and top_k are not passed on.
+# Effort: reasoning_effort = none|high
+# Tools need thinking off: in a request with tools, the service sets reasoning_effort to none, whatever was asked.
+schema = 2
+base_model = "inclusionai/ling-3.1-flash"
+base_model_omit = ["benchmarks", "weights"]
+name = "Ling 3.1 Flash Uncensored"
+description = "Uncensored variant of Ling 3.1 Flash, paid in USDC by the user's own wallet"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "high"] }
+top_p = false
+top_k = false
+
+[limit]
+context = 200_000
+output = 4_096
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.232
+
+[cost.text.output]
+price = 0.792
