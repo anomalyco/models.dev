@@ -1,0 +1,10 @@
+# PromptAvenue OpenAI-compatible API: https://api.promptavenue.com/v1
+# Docs: https://promptavenue.com/docs (checked 2026-12-10)
+# Pricing: https://promptavenue.com/pricing (checked 2026-12-10)
+# Hand-authored: GET /v1/models requires an API key and only lists model IDs without pricing, limits, or modalities.
+name = "PromptAvenue"
+env = ["PROMPTAVENUE_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.promptavenue.com/v1"
+doc = "https://promptavenue.com/docs?utm_source=models_dev&utm_medium=directory&utm_campaign=pa-launch-dsglm&utm_content=provider-toml"
