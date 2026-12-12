@@ -1,0 +1,32 @@
+# Model ID and request format: Toonflow official media adapter v3.2, distributed through the Toonflow app.
+# The adapter posts to /v1/video/generateVideo and polls /v1/video/getVideoStatus.
+# The status endpoint reached parameter validation in an authenticated, read-only probe (2026-12-10).
+# Prices: signed-in Toonflow Model Catalog, Seedance 2.0 fast (supplied 2026-12-10).
+# Console: https://api.toonflow.net/web/web/model/getModelData?type=video (account login required).
+# CNY per second, without video input: 480p 0.31–0.34; 720p 0.66–0.71.
+# CNY per second, with video input: 480p 0.32–0.38; 720p 0.68–0.85.
+# Scalar prices use the upper end of each displayed range. USD at CNY 6.7053 per USD (2026-12-10):
+# https://www.safe.gov.cn/AppStructured/hlw/RMBQuery.do
+schema = 2
+v2_only = true
+base_model = "bytedance-seed/seedance-2.0-fast"
+
+[api.videos]
+path = "/video/generateVideo"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.video.output]
+unit = "second"
+price = 0.050706158
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "720p" }, not = { input_video = { equals = true } } }
+price = 0.105886388
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "480p" }, input_video = { equals = true } }
+price = 0.056671588
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "720p" }, input_video = { equals = true } }
+price = 0.126765395

@@ -1,0 +1,23 @@
+# Toonflow signed-in Model Catalog (supplied 2026-12-10).
+# https://api.toonflow.net/web/web/model/getModelData?type=image
+# Model IDs are the console codeName: https://github.com/HBAI-Ltd/TF-Router/blob/dac0ea0bfc151fa8b517a0e4e800129698967461/packages/api_web/src/views/modelList/index.vue#L37-L44
+# API: https://github.com/HBAI-Ltd/TF-Router/blob/dac0ea0bfc151fa8b517a0e4e800129698967461/packages/server_api/src/routes/v1/image/generateImage.ts
+# Console CNY per output image: 1K and 2K 0.30; 4K 0.60.
+# Input images are free for the first and CNY 0.02 each thereafter. The catalog schema cannot
+# express a first-unit allowance as a scalar per-image price, so it only records the output price.
+# USD conversion: CNY 6.7053/USD, 2026-12-10 SAFE midpoint: https://www.safe.gov.cn/AppStructured/hlw/RMBQuery.do
+schema = 2
+v2_only = true
+base_model = "bytedance-seed/seedream-5.0-pro"
+
+[api.images]
+path = "/image/generateImage"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.image.output]
+unit = "image"
+price = 0.044740727
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "4K" } }
+price = 0.089481455

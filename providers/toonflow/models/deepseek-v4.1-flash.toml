@@ -1,0 +1,48 @@
+# Model ID: https://api.toonflow.net/v1/models (checked 2026-12-10).
+# Toonflow's client maps this ID to the DeepSeek V4.1 Flash family:
+# https://github.com/HBAI-Ltd/Toonflow-app/blob/4c38a988cf15864603b322baa1cf23be2e4f1bad/apps/server/src/utils/ai/modelContextLimits.ts#L5-L12
+# The public catalog does not identify the exact upstream snapshot.
+# Toonflow lists this route as text; image input is not documented for this ID.
+# Pricing: Toonflow signed-in console, 模型大全 → deepseek-v4.1-flash (supplied 2026-12-10).
+# Console billing source: https://api.toonflow.net/web/web/model/getModelData?type=text (sign-in required).
+# CNY per 1M tokens, input/output/cache read/cache write: idle 1/4/0.02/0.02; peak 2/8/0.04/0.04.
+# Peak is Monday–Friday at 09:00–12:00 and 14:00–18:00 Beijing time (UTC+08:00).
+# USD converted at CNY 6.7053 per USD, SAFE midpoint of 2026-12-10:
+# https://www.safe.gov.cn/AppStructured/hlw/RMBQuery.do
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|high|max
+# Authenticated Chat Completions checks (2026-12-10): thinking.type=disabled returned text with
+# no reasoning; enabled with low, high and max returned text and reasoning_content.
+# Cache: the console lists read and write prices but does not describe a mechanism; cataloged as implicit.
+# AuthoredModelV2 requires both input and output when overriding modalities.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+v2_only = true
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.149135758
+cache = { read = 0.002982715, write = 0.002982715 }
+
+[cost.text.output]
+price = 0.596543033
+
+[[cost.multipliers]]
+factor = 2
+
+[cost.multipliers.when]
+utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }
+any = [
+  { all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] },
+  { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] },
+]

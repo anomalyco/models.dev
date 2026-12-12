@@ -308,6 +308,7 @@ export type ModelFamily =
   | "m2m"
   | "macaron-tall"
   | "macaron-venti"
+  | "magi"
   | "magistral-medium"
   | "magistral-small"
   | "magnum"

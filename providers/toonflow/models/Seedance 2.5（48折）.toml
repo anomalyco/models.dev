@@ -1,0 +1,41 @@
+# Toonflow signed-in Model Catalog (supplied 2026-12-10).
+# https://api.toonflow.net/web/web/model/getModelData?type=video
+# Model IDs are the console codeName: https://github.com/HBAI-Ltd/TF-Router/blob/dac0ea0bfc151fa8b517a0e4e800129698967461/packages/api_web/src/views/modelList/index.vue#L37-L44
+# API: https://github.com/HBAI-Ltd/TF-Router/blob/dac0ea0bfc151fa8b517a0e4e800129698967461/packages/server_api/src/routes/v1/video/generateVideo.ts
+# Console CNY per second, 480p: without video 0.336; with video 0.40–0.60.
+# Console CNY per second, 720p: without video 0.72; with video 0.90–1.20.
+# Console CNY per second, 1080p: without video 1.776; with video 2.10–2.40.
+# The catalog uses the upper end of each displayed range.
+# This row records the discounted rates shown on the separate `Seedance 2.5（48折）` console listing.
+# USD conversion: CNY 6.7053/USD, 2026-12-10 SAFE midpoint: https://www.safe.gov.cn/AppStructured/hlw/RMBQuery.do
+schema = 2
+v2_only = true
+base_model = "bytedance-seed/seedance-2.5"
+
+[api.videos]
+path = "/video/generateVideo"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.video.output]
+unit = "second"
+price = 0.050109615
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "720p" }, not = { input_video = { equals = true } } }
+price = 0.107377746
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "1080p" }, not = { input_video = { equals = true } } }
+price = 0.264865107
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "480p" }, input_video = { equals = true } }
+price = 0.089481455
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "720p" }, input_video = { equals = true } }
+price = 0.178962910
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "1080p" }, input_video = { equals = true } }
+price = 0.357925820
