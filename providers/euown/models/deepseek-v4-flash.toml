@@ -5,6 +5,9 @@
 # - Effort: reasoning_effort = low|high|max (DeepSeek V4 Flash's levels, per the lab's Chat Completions API).
 # Reasoning arrives in message.reasoning; reasoning_field = "reasoning" is valid in v2 but v1's
 #   interleaved.field only allows reasoning_content|reasoning_details, so no reasoning_field is set.
+# - Structured output: the catalog (https://docs.euown.eu/llm/models, accessed 2026-12-12) lists
+#   "JSON / structured output" for this model; JSON mode is response_format = {"type": "json_object"}
+#   on /v1/chat/completions (https://docs.euown.eu/llm/chat#json-mode).
 # - Pricing (EUR per 1M tokens: 0.037 input / 0.0015 cache read / 0.254 output) from euown's published EUR price list (https://www.euown.ai/pricing, prices in effect 2026-11-16);
 #   converted at the ECB euro reference rate 1 EUR = 1.0894 USD (2026-11-30).
 schema = 2
