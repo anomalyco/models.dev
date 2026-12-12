@@ -1,0 +1,28 @@
+# Tinker models.json https://tinker-docs.thinkingmachines.ai/tinker/models.json (accessed 2026-12-12): type Base,
+#   "Inkling 2 Mini Base (256K train / 512K sample)": $0.15 prefill, $0.015 cached prefill, $0.50 sample per MTok (train $1.50).
+#   Sampling context 512K matches the lab file's 524,288.
+# The model card: available on Tinker "for LoRA fine-tuning and raw completion sampling (/v1/completions and token-level
+#   sampling via the Python SDK)" (https://huggingface.co/thinkingmachines/Inkling-2-Mini-Base).
+# Tinker Anthropic-compatible API (https://tinker-docs.thinkingmachines.ai/tinker/compatible-apis/anthropic/, accessed
+#   2026-11-24) serves any Tinker model: thinking.type = disabled turns reasoning off; output_config.effort (low|medium|high|
+#   xhigh|max) is documented for Thinking Machines models and "Not all models support effort" (400), so it is listed only
+#   for those; cache_control is ignored, prefill tokens that hit the prompt cache bill at the cached prefill price.
+# Text only: "Inkling 2 Small and Inkling 2 Mini accept image input. The other serving models return a 400 error."
+#   (https://tinker-docs.thinkingmachines.ai/tinker/serving/features/#images); the base model's Tinker type is "Base", not Vision.
+# No tool calling or reasoning: base checkpoint (lab file), as on this host's Qwen3.5-9B-Base.
+schema = 2
+base_model = "thinkingmachines/inkling-2-mini-base"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.015 }
+
+[cost.text.output]
+price = 0.5
