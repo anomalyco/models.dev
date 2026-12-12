@@ -29,6 +29,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync groq` syncs Groq prices and limits for existing text models.
 - `bun models:sync github-copilot` syncs GitHub Copilot pricing and removes models GitHub has retired.
 - `bun models:sync tinfoil` syncs only Tinfoil.
+- `bun models:sync tokenrouter` syncs TokenRouter prices for existing models.
 - `bun models:sync togetherai` syncs only Together AI.
 - `bun models:sync morph` syncs only Morph.
 - `bun models:sync nearai` syncs only NEAR AI Cloud.
@@ -636,3 +637,9 @@ Some provider scripts in `packages/core/script/generate-*.ts` are not wired into
 - Update-only for priced text models that already have a file: prices, the `input_cache_read` rate, `context_window` and `max_completion_tokens` come from the list. Reasoning efforts, service tiers, the Responses API and web search fees stay hand-authored, and new remote IDs open missing-model issues.
 - The list gives every model a cache rate at half its input price, even models Groq's [prompt caching page](https://console.groq.com/docs/prompt-caching) doesn't support, so the sync only updates a cache price the file already has.
 - Speech, transcription and unpriced models are left alone, and nothing is deleted when a model drops out of the list; mark it `status = "deprecated"` by hand.
+
+## TokenRouter Notes
+
+- Source endpoint: `https://tokenrouter-backend-api.tokenrouter.com/backend-api/api/pricing`; no authentication required. It backs TokenRouter's public models page and lists the same IDs as `GET https://api.tokenrouter.com/v1/models`, which has no prices. It is a console endpoint without a stability promise, so a failed request, a changed shape, a default group ratio other than 1 or fewer than 50 models fails the sync before any file is touched.
+- Update-only for text token prices: input is `model_ratio` x 2 USD per million tokens, output and cache scale off input, and `tiered_pricing` gives the context tiers. Limits, capabilities and reasoning controls stay hand-authored, and new remote IDs are listed in the report.
+- Per-request models (`quota_type` 1), free tiers (`model_ratio` 0), embeddings and audio prices are left alone. Nothing is deleted when a model drops out of the list; the report names it for review.
