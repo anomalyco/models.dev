@@ -1,0 +1,30 @@
+# Pricing: https://x-apikey.com/api/pricing (USD, quoted natively by the gateway)
+# Prices are quoted in USD by the gateway (https://x-apikey.com/api/status: display_currency = USD, usd_exchange_rate = 1), so the published numbers are used verbatim with no conversion.
+# Effort: reasoning_effort = none|low|medium|high|xhigh|max
+# tools.freeform: /v1/responses accepted a custom tool with a regex grammar and enforced it (regex ZZ[0-9]{3} returned ZZ000; live 2026-12-10 with gpt-6-luna); text passes through verbatim. lark was accepted but its grammar enforcement was never probed, so it is not published. /v1/chat/completions ignored type=custom tools (live 2026-12-10).
+schema = 2
+base_model = "openai/gpt-6-luna"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+capabilities = { tools = { freeform = ["text", "regex"] } }
+
+[cost.text.input]
+price = 0.01
+cache = { read = 0.001 }
+
+[cost.text.output]
+price = 0.05

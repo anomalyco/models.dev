@@ -1,0 +1,8 @@
+# OpenAI-compatible gateway: https://x-apikey.com/docs
+# Live public pricing (USD-native, no conversion) and gateway status: https://x-apikey.com/api/pricing, https://x-apikey.com/api/status
+name = "X-APIKEY"
+env = ["XAPIKEY_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.x-apikey.com/v1"
+doc = "https://x-apikey.com/docs"
