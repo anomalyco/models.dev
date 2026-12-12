@@ -1,0 +1,32 @@
+# Prices: Latentide public catalog https://latentide.com/api/public/catalog (USD per 1M tokens, pricing_version 2026-11-24.2+a555, accessed 2026-11-30).
+# APIs: Chat Completions, Responses and Anthropic Messages are all listed for this model in the catalog (latentide_capabilities.protocols).
+# Effort (catalog per_protocol.*.reasoning_controls, verification page_declared): reasoning_effort (Chat Completions), reasoning.effort (Responses), output_config.effort (Messages) = low|high|max.
+# Cache: automatic prompt caching; cached input billed at the catalog cache_read price.
+# Peak pricing: the catalog bills 2x the base price every day during 09:00-12:00 and 14:00-18:00 Asia/Shanghai
+#   (peak_windows, peak_timezone; [start, end)), i.e. 01:00-04:00 and 06:00-10:00 UTC. Base prices below are off-peak.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+base_url = "https://api.latentide.com/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.075
+cache = { read = 0.0015 }
+
+[cost.text.output]
+price = 0.3
+
+[[cost.multipliers]]
+when = { any = [{ all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }, { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }] }
+factor = 2
