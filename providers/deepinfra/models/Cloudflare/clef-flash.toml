@@ -6,9 +6,12 @@
 # Price: $0.038 per 1M input tokens list, with an open-ended 10% discount (pricing.discount = 0.1,
 #   discount_ends_at null; catalog accessed 2026-12-10, down from 50%), so the discounted $0.0342 is recorded. Output tokens are not billed.
 # Context: max_tokens 24576 in the catalog (Deep Infra's served window).
+# Deprecated: the catalog sets deprecated = 1797662326 (2026-12-19T06:38:46Z) and replaced_by = "Cloudflare/clef" for Cloudflare/clef-flash
+#   (https://api.deepinfra.com/models/Cloudflare/clef-flash, accessed 2026-12-12).
 schema = 2
 v2_only = true
 base_model = "cloudflare/clef-flash"
+status = "deprecated"
 
 [modalities]
 input = ["text"]
