@@ -1,0 +1,6 @@
+name = "Tokentide"
+env = ["TOKENTIDE_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible/chat"
+api = "https://api.tokentide.app/v1"
+doc = "https://tokentide.app/docs/quickstart"
