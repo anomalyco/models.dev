@@ -639,11 +639,8 @@ Some provider scripts in `packages/core/script/generate-*.ts` are not wired into
 
 ## Hostlinku Notes
 
-Hostlinku is implemented in `packages/core/src/sync/providers/hostlinku.ts`.
+Hostlinku uses one API key for all models. The sync reads the [catalog](https://api.hostlinku.com/api/public/models) and [USD prices](https://api.hostlinku.com/api/public/pricing) without authentication.
 
-- Source endpoints: `https://api.hostlinku.com/api/public/models` (catalog membership) and `https://api.hostlinku.com/api/public/pricing` (per-mode USD pricing), both public with no auth required.
-- To verify catalog parity for a provider change, compare the tracked TOML filename stems under `providers/hostlinku/models/` with the paginated catalog `data.items[].id` and the pricing feed `data.items[].modelId`. Compare unique IDs in each source and count a model once even when it has multiple service modes.
-- Updates existing models' default-mode prices and Economy overrides from `/api/public/pricing`, including text, cache, long-context tiers, and web search. In the catalog verified on 2026-11-26, all 16 multi-mode models default to Performance with Economy as the secondary mode, and all seven Dedicated models are Dedicated-only. Removes local files that leave `/api/public/models`.
-- `skipCreates: true` and `trackMissingModels: false`: lab `base_model` mappings, API surface tables (`[api.messages]`, `[api.responses]`), and live-probed reasoning controls are hand-authored.
-- Syncs 5m and 1h cache-write rates wherever the public pricing feed lists them, including implicit caches. Hostlinku bills cache writes when the upstream reports write tokens and the service mode has a write rate (https://docs.hostlinku.com/en/prompt-caching). The presence of a rate does not advertise a request parameter or guarantee that a request writes to cache.
-- Listed catalog entries in `/api/public/models` that are absent from `/api/public/pricing` or lack any priceable mode retain their existing TOML unchanged and emit a notice instead of deleting the local file.
+- Each model's `defaultMode` selects its prices, including cache writes, web search and long-context thresholds. Users do not select a mode.
+- We maintain lab mappings, protocols and reasoning controls by hand. The sync only updates prices and removes delisted models.
+- If a listed model has no price, the sync keeps its file and reports a notice. An incomplete catalog stops the sync before any files change.

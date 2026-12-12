@@ -1,11 +1,13 @@
+# Inputs: https://api.hostlinku.com/api/public/models/kimi-k3
 # Pricing source: https://hostlinku.com/models/kimi-k3 and https://api.hostlinku.com/api/public/models/kimi-k3/pricing
 # Limits source: GET https://api.hostlinku.com/api/public/models/kimi-k3 and GET /v1/models (maxOutputTokens / max_output_tokens = 131_072, below the lab default).
-# Service mode: offered in "performance" (runtime pricing & availability via GET /v1/models).
 # Effort: reasoning_effort = low|high|max
-# Cache billing: Hostlinku Performance lists 5m and 1h cache-write rates. The gateway bills write tokens when reported by the upstream.
-# See https://docs.hostlinku.com/en/prompt-caching and the model pricing endpoint above.
 schema = 2
 base_model = "moonshotai/kimi-k3"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
@@ -20,7 +22,7 @@ compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 2.88
-cache = { read = 0.288, write = { "5m" = 3.6, "1h" = 5.76 } }
+cache = { read = 0.288, write = { "5m" = 0, "1h" = 0 } }
 
 [cost.text.output]
 price = 14.4

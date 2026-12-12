@@ -1,5 +1,4 @@
 # Pricing source: https://hostlinku.com/models/claude-fable-5-1 and https://api.hostlinku.com/api/public/models/claude-fable-5-1/pricing
-# Service mode: offered in "performance" (runtime pricing & availability via GET /v1/models).
 # APIs: /v1/messages (native Anthropic Messages) and /v1/chat/completions; cache breakpoints follow Anthropic explicit caching.
 # Effort: $.output_config.effort = "low"|"medium"|"high"|"xhigh"|"max" on /v1/messages
 schema = 2

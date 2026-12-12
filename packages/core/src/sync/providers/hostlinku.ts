@@ -33,14 +33,9 @@ const HostlinkuMode = z.object({
 
 export const HostlinkuModel = z.object({
   modelId: z.string().min(1),
-  slug: z.string().min(1).optional(),
-  defaultMode: z.enum(["performance", "economy", "dedicated"]),
-  modes: z.object({
-    performance: HostlinkuMode.nullable().optional(),
-    economy: HostlinkuMode.nullable().optional(),
-    dedicated: HostlinkuMode.nullable().optional(),
-  }).passthrough(),
-}).passthrough();
+  defaultMode: z.string().min(1).optional(),
+  modes: z.record(HostlinkuMode.nullable()),
+});
 
 const HostlinkuCatalogItem = z.object({
   id: z.string().min(1),
@@ -64,8 +59,6 @@ export const HostlinkuPricingResponse = z.object({
   }).passthrough(),
 }).passthrough();
 
-export const HostlinkuResponse = HostlinkuPricingResponse;
-
 const HostlinkuSyncPayload = z.object({
   catalog: HostlinkuCatalogResponse,
   pricing: HostlinkuPricingResponse,
@@ -75,11 +68,7 @@ export type HostlinkuModel = z.infer<typeof HostlinkuModel>;
 type HostlinkuPriceFields = z.infer<typeof HostlinkuPrices>;
 type HostlinkuTierFields = z.infer<typeof HostlinkuTier>;
 
-/**
- * Syncs default-mode USD prices and Economy overrides from `/api/public/pricing`
- * endpoint and removes local files that leave `/api/public/models`. Lab `base_model`
- * pointers, API surface blocks, and live-probed reasoning controls stay hand-authored.
- */
+// One key covers the catalog. Each model publishes its own rate schedule.
 export const hostlinku = {
   id: "hostlinku",
   name: "Hostlinku",
@@ -90,33 +79,14 @@ export const hostlinku = {
     return fetchHostlinkuModels();
   },
   parseModels(raw) {
-    if (isRecord(raw) && "catalog" in raw && "pricing" in raw) {
-      const { catalog, pricing } = HostlinkuSyncPayload.parse(raw);
-      const catalogItems = catalog.data.items;
-      if (catalogItems.length < MIN_EXPECTED_MODELS) {
-        throw new Error(`Hostlinku returned too few models (${catalogItems.length}); refusing to sync a truncated catalog`);
-      }
-      const pricingByModelId = new Map(
-        pricing.data.items.map((item) => [item.modelId, item] as const),
-      );
-      return catalogItems.map((item): HostlinkuModel => (
-        pricingByModelId.get(item.id) ?? {
-          modelId: item.id,
-          defaultMode: "performance",
-          modes: {
-            performance: null,
-            economy: null,
-            dedicated: null,
-          },
-        }
-      ));
+    const { catalog, pricing } = HostlinkuSyncPayload.parse(raw);
+    const { items, total } = catalog.data;
+    if (items.length < MIN_EXPECTED_MODELS || (total !== undefined && total !== items.length)
+      || new Set(items.map(item => item.id)).size !== items.length) {
+      throw new Error("Hostlinku returned an incomplete catalog; refusing to remove models");
     }
-
-    const models = HostlinkuPricingResponse.parse(raw).data.items;
-    if (models.length < MIN_EXPECTED_MODELS) {
-      throw new Error(`Hostlinku returned too few models (${models.length}); refusing to sync a truncated catalog`);
-    }
-    return models;
+    const rates = new Map(pricing.data.items.map(item => [item.modelId, item]));
+    return items.map(({ id }) => rates.get(id) ?? { modelId: id, modes: {} });
   },
   translateModel(model, context) {
     const current = context.v2?.(model.modelId);
@@ -128,7 +98,7 @@ export const hostlinku = {
       return {
         id: model.modelId,
         v2: current,
-        notices: [`Retained ${model.modelId}: public catalog row has no priceable mode.`],
+        notices: [`Retained ${model.modelId}: missing catalog price.`],
       } satisfies SyncedV2Model;
     }
 
@@ -191,6 +161,7 @@ function buildCacheEntry(
 
 function isCatalogOwnedOverride(entry: unknown): boolean {
   if (!isRecord(entry) || !isRecord(entry.when)) return false;
+  // Drop stale Economy overrides from files generated before the unified catalog.
   const keys = Object.keys(entry.when);
   if (keys.length === 0 || keys.some((key) => key !== "context" && key !== "mode")) {
     return false;
@@ -264,11 +235,7 @@ function buildOutputOverride(
 }
 
 export function buildHostlinkuCost(model: HostlinkuModel, current: Record<string, unknown>) {
-  const baseMode =
-    model.modes[model.defaultMode]
-    ?? model.modes.performance
-    ?? model.modes.dedicated
-    ?? model.modes.economy;
+  const baseMode = model.defaultMode ? model.modes[model.defaultMode] : undefined;
   if (!baseMode) return undefined;
 
   const currentCost = isRecord(current.cost) ? current.cost : undefined;
@@ -288,19 +255,6 @@ export function buildHostlinkuCost(model: HostlinkuModel, current: Record<string
     const when = { context: { gte: tier.minTokens } };
     inputOverrides.push(buildInputOverride(currentInput?.overrides, when, tier));
     outputOverrides.push(buildOutputOverride(currentOutput?.overrides, when, tier.output));
-  }
-
-  const economy = model.defaultMode !== "economy" ? (model.modes.economy ?? undefined) : undefined;
-  if (economy !== undefined) {
-    const modeWhen = { mode: { equals: "economy" } };
-    inputOverrides.push(buildInputOverride(currentInput?.overrides, modeWhen, economy.prices));
-    outputOverrides.push(buildOutputOverride(currentOutput?.overrides, modeWhen, economy.prices.output));
-
-    for (const tier of sortedTiers(economy.tiers)) {
-      const tierModeWhen = { context: { gte: tier.minTokens }, mode: { equals: "economy" } };
-      inputOverrides.push(buildInputOverride(currentInput?.overrides, tierModeWhen, tier));
-      outputOverrides.push(buildOutputOverride(currentOutput?.overrides, tierModeWhen, tier.output));
-    }
   }
 
   const allInputOverrides = [...inputOverrides, ...preservedOverrides(currentInput?.overrides)];
@@ -325,14 +279,7 @@ export function buildHostlinkuCost(model: HostlinkuModel, current: Record<string
   };
 
   const baseWeb = baseMode.prices.webSearchPer1k ?? undefined;
-  const webOverrides: Array<Record<string, unknown>> = [];
-  if (economy?.prices.webSearchPer1k != null) {
-    webOverrides.push({
-      when: { mode: { equals: "economy" } },
-      price: economy.prices.webSearchPer1k,
-    });
-  }
-  const allWebOverrides = [...webOverrides, ...preservedOverrides(currentWebSearch?.overrides)];
+  const allWebOverrides = preservedOverrides(currentWebSearch?.overrides);
   const { price: _webPrice, overrides: _webOverrides, ...restWebSearch } = currentWebSearch ?? {};
   const webSearch = baseWeb !== undefined
     ? {

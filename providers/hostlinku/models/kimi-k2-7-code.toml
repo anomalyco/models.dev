@@ -1,8 +1,12 @@
+# Inputs: https://api.hostlinku.com/api/public/models/kimi-k2-7-code
 # Pricing source: https://hostlinku.com/models/kimi-k2-7-code and https://api.hostlinku.com/api/public/models/kimi-k2-7-code/pricing
 # Limits source: GET https://api.hostlinku.com/api/public/models/kimi-k2-7-code and GET /v1/models report context_window = 262_144 and max_output_tokens = 262_144, matching base_model.
-# Service mode: offered in "performance" (runtime pricing & availability via GET /v1/models).
 schema = 2
 base_model = "moonshotai/kimi-k2.7-code"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true }
@@ -14,7 +18,7 @@ compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0.912
-cache = { read = 0.1824, write = { "5m" = 1.14, "1h" = 1.824 } }
+cache = { read = 0.1824, write = { "5m" = 0, "1h" = 0 } }
 
 [cost.text.output]
 price = 3.84

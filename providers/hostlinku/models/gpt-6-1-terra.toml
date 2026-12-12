@@ -1,5 +1,4 @@
 # Pricing source: https://hostlinku.com/models/gpt-6-1-terra and https://api.hostlinku.com/api/public/models/gpt-6-1-terra/pricing
-# Service mode: offered in "performance" (runtime pricing & availability via GET /v1/models).
 # Freeform probe (2026-11-17, live on https://api.hostlinku.com): /v1/responses and /v1/chat/completions
 # were probed with custom tool grammar (syntax "regex" ZZ[0-9]{3} against prompt "APPLE" and syntax
 # "lark" LK[0-9]{3} against prompt "BANANA"). Grammar constraints are not consistently enforced across
@@ -22,10 +21,19 @@ base_url = "https://api.hostlinku.com/v1"
 
 [cost.text.input]
 price = 0.368
-cache = { read = 0.0368, write = { "5m" = 0.46, "1h" = 0.736 } }
+cache = { read = 0.0184, write = { "5m" = 0.46, "1h" = 0.736 } }
+
+[[cost.text.input.overrides]]
+when = { context = { gte = 272_001 } }
+price = 0.736
+cache = { read = 0.0368 }
 
 [cost.text.output]
 price = 1.84
+
+[[cost.text.output.overrides]]
+when = { context = { gte = 272_001 } }
+price = 2.76
 
 [cost.web_search]
 price = 3.68
