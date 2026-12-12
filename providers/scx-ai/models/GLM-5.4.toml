@@ -2,7 +2,9 @@
 # Pricing: prompt 0.0000014, cached_prompt 0.00000026, completion 0.0000044 USD per token,
 #   i.e. $1.40 input, $0.26 cache read, $4.40 output per 1M tokens.
 # Modalities: input_modalities lists text and image only (no video or PDF), so the lab's
-#   video/PDF inputs are dropped here.
+#   video/PDF inputs are dropped here. `output` is restated only because the schema requires both
+#   keys whenever [modalities] is present (ModalitiesV2, packages/core/src/schema-v2.ts): an
+#   input-only table fails `bun validate`.
 # Context: max_context_length is 1048576 tokens. Output max_length is 131072, as the lab entry.
 # Structured output: response_format lists json_object only (no json_schema), so not declared.
 # Reasoning effort: low|high|max, matching the same host's GLM-5.3 and GLM-5.3-Flash entries
