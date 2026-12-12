@@ -641,6 +641,6 @@ Some provider scripts in `packages/core/script/generate-*.ts` are not wired into
 
 Hostlinku uses one API key for all models. The sync reads the [catalog](https://api.hostlinku.com/api/public/models) and [USD prices](https://api.hostlinku.com/api/public/pricing) without authentication.
 
-- Each model's `defaultMode` selects its prices, including cache writes, web search and long-context thresholds. Users do not select a mode.
+- Each model's `defaultMode` selects its prices, including published cache rates and long-context thresholds. Users do not select a mode.
 - Add a TOML file under `providers/hostlinku/models/` for each model you want to list. The sync skips unmapped IDs, updates prices on existing entries and removes delisted models. Lab mappings, protocols and reasoning controls stay manual.
 - If a listed model has no price, the sync keeps its file and reports a notice. An incomplete catalog stops the sync before any files change.

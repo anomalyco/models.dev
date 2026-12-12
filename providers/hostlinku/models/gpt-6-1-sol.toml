@@ -34,6 +34,3 @@ price = 3.68
 [[cost.text.output.overrides]]
 when = { context = { gte = 272_001 } }
 price = 5.52
-
-[cost.web_search]
-price = 16

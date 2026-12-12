@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import type { SyncProvider, SyncedV2Model } from "../index.js";
 
-// Public Hostlinku catalog and pricing endpoints (unauthenticated; USD per 1M tokens for text/cache, per 1k queries for web search).
+// Public Hostlinku catalog and pricing endpoints (unauthenticated; USD per 1M tokens for text/cache).
 const MODELS_ENDPOINT = "https://api.hostlinku.com/api/public/models";
 const PRICING_ENDPOINT = "https://api.hostlinku.com/api/public/pricing";
 const MIN_EXPECTED_MODELS = 10;
@@ -13,7 +13,6 @@ const HostlinkuPrices = z.object({
   cacheRead: z.number().nonnegative().nullable().optional(),
   cacheWrite5m: z.number().nonnegative().nullable().optional(),
   cacheWrite1h: z.number().nonnegative().nullable().optional(),
-  webSearchPer1k: z.number().nonnegative().nullable().optional(),
 }).passthrough();
 
 const HostlinkuTier = z.object({
@@ -242,7 +241,6 @@ export function buildHostlinkuCost(model: HostlinkuModel, current: Record<string
   const currentText = isRecord(currentCost?.text) ? currentCost.text : undefined;
   const currentInput = isRecord(currentText?.input) ? currentText.input : undefined;
   const currentOutput = isRecord(currentText?.output) ? currentText.output : undefined;
-  const currentWebSearch = isRecord(currentCost?.web_search) ? currentCost.web_search : undefined;
   const currentCache = isRecord(currentInput?.cache) ? currentInput.cache : undefined;
 
   const sortedTiers = (tiers: readonly HostlinkuTierFields[]) =>
@@ -278,17 +276,6 @@ export function buildHostlinkuCost(model: HostlinkuModel, current: Record<string
     ...(allOutputOverrides.length > 0 ? { overrides: allOutputOverrides } : {}),
   };
 
-  const baseWeb = baseMode.prices.webSearchPer1k ?? undefined;
-  const allWebOverrides = preservedOverrides(currentWebSearch?.overrides);
-  const { price: _webPrice, overrides: _webOverrides, ...restWebSearch } = currentWebSearch ?? {};
-  const webSearch = baseWeb !== undefined
-    ? {
-        ...restWebSearch,
-        price: baseWeb,
-        ...(allWebOverrides.length > 0 ? { overrides: allWebOverrides } : {}),
-      }
-    : undefined;
-
   return {
     ...restCost,
     text: {
@@ -296,6 +283,5 @@ export function buildHostlinkuCost(model: HostlinkuModel, current: Record<string
       input: textInput,
       output: textOutput,
     },
-    ...(webSearch !== undefined ? { web_search: webSearch } : {}),
   };
 }

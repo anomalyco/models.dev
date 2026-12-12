@@ -1,4 +1,4 @@
-# Inputs: https://api.hostlinku.com/api/public/models/gemini-4-carbon
+# Inputs and protocols: https://api.hostlinku.com/api/public/models/gemini-4-carbon
 # Pricing source: https://hostlinku.com/models/gemini-4-carbon and https://api.hostlinku.com/api/public/models/gemini-4-carbon/pricing
 # Effort: reasoning_effort = low|medium|high
 schema = 2
@@ -13,9 +13,16 @@ reasoning = { supported = true, effort = ["low", "medium", "high"] }
 structured_output = true
 cache = { implicit = true }
 
+[api.chat-completions]
+base_url = "https://api.hostlinku.com/v1"
+
+[api.generate-content]
+base_url = "https://api.hostlinku.com/v1beta"
+sdk = { aisdk = "@ai-sdk/google", opencodeai = "@opencode/ai/providers/google" }
+
 [cost.text.input]
 price = 0.96
-cache = { read = 0.048, write = { "5m" = 1.2, "1h" = 1.92 } }
+cache = { read = 0.048 }
 
 [cost.text.output]
 price = 4.8

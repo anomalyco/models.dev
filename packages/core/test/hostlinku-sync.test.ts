@@ -25,7 +25,6 @@ function makeModel(overrides: Partial<HostlinkuModel> = {}): HostlinkuModel {
           cacheRead: 0.00553,
           cacheWrite5m: 0.069125,
           cacheWrite1h: 0.1106,
-          webSearchPer1k: 15.8,
         },
         tiers: [
           {
@@ -135,9 +134,6 @@ test("buildHostlinkuCost syncs cache-write prices at the exact context threshold
         ],
       },
     },
-    web_search: {
-      price: 15.8,
-    },
   });
 });
 
@@ -151,7 +147,7 @@ test("one catalog uses each model's published rate without key-specific override
   });
   const stale = { when: { mode: { equals: "economy" } }, price: 0.1 };
   const cost = buildHostlinkuCost(model, {
-    cost: { text: { input: { overrides: [stale] }, output: { overrides: [stale] } } },
+    cost: { text: { input: { cache: { write: { "5m": 1, "1h": 2 } }, overrides: [stale] }, output: { overrides: [stale] } } },
   });
   expect(cost).toEqual({
     text: { input: { price: 0.18, cache: { read: 0.0036 } }, output: { price: 0.72 } },
@@ -182,10 +178,6 @@ test("sync preserves unrelated cost fields and overrides", () => {
           ],
         },
       },
-      web_search: {
-        price: 15.8,
-        overrides: [{ when: { service_tier: { equals: "flex" } }, price: 8 }],
-      },
     },
   });
 
@@ -204,10 +196,6 @@ test("sync preserves unrelated cost fields and overrides", () => {
   expect(preservedNonOwned?.text.output.overrides?.at(-1)).toEqual({
     when: { service_tier: { equals: "flex" } },
     price: 0.1,
-  });
-  expect(preservedNonOwned?.web_search?.overrides?.at(-1)).toEqual({
-    when: { service_tier: { equals: "flex" } },
-    price: 8,
   });
 });
 
