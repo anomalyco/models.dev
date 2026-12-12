@@ -1,0 +1,10 @@
+# Multi-model gateway. One key serves OpenAI Chat Completions and Responses at /v1 and
+# Anthropic Messages at /v1/messages (Authorization: Bearer or x-api-key). Keys are created
+# at https://owlrouter.ai/keys. Prices are public at https://owlrouter.ai/pricing and in the
+# catalog API at https://owlrouter.ai/api/pricing.
+name = "OwlRouter"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["OWLROUTER_API_KEY"]
+api = "https://owlrouter.ai/v1"
+doc = "https://owlrouter.ai/docs"
