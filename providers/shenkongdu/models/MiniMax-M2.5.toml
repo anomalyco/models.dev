@@ -1,9 +1,14 @@
 # Source: https://shenkongdu.com/models (2026-12-12)
 # Costs are USD (catalog USD fields on /models; not CNY list prices).
+# Lab MiniMax-M2.5 closed to new users 2026-10-19 and retired 2026-11-18
+#   (providers/minimax/models/MiniMax-M2.5.toml status=deprecated; open_weights=true).
+# Host still lists it via Bailian relay catalogs / llms.txt as of 2026-12-13, but the
+# underlying lab model is deprecated, so this entry mirrors status = "deprecated".
 # Thinking is always on (no caller control): matches providers/minimax/models/MiniMax-M2.5.toml
 # and same-surface peers (thinking.type = disabled accepted and ignored upstream).
 schema = 2
 base_model = "minimax/MiniMax-M2.5"
+status = "deprecated"
 
 [capabilities]
 reasoning = { supported = true }

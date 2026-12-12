@@ -1,4 +1,4 @@
-﻿name = "SinoGate"
+name = "SinoGate"
 env = ["SINOGATE_API_KEY"]
 npm = "@ai-sdk/openai-compatible"
 opencodeai = "@opencode/ai/providers/openai-compatible"

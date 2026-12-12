@@ -1,12 +1,13 @@
 # Source: https://sinogate.ai/models (2026-12-12)
 # Off is effort=none; graded levels, no toggle
 # Effort: reasoning_effort = none|low|high|xhigh
+# Budget: thinking_budget (integer reasoning tokens; cannot combine with reasoning_effort)
 # OpenAI-compat relay: same surface as alibaba/qwen4-max peers.
 schema = 2
 base_model = "alibaba/qwen4-max"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"], budget = { min = 1, max = 262_144 } }
 structured_output = true
 cache = { implicit = true }
 

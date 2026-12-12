@@ -1,4 +1,4 @@
-﻿name = "Shenkongdu (China)"
+name = "Shenkongdu (China)"
 env = ["SHENKONGDU_API_KEY"]
 npm = "@ai-sdk/openai-compatible"
 opencodeai = "@opencode/ai/providers/openai-compatible"
