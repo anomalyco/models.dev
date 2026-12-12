@@ -1,0 +1,38 @@
+# Catalog entry and prices: https://api.refuseless.com/v1/models/qwen4-35b-abliterated (2026-12-07).
+# Limits: GET /v1/models reports context 1,048,576 and output 131,072.
+# Efforts: GET /v1/models lists off|low|medium|high|xhigh|max, but the wire rejects medium with HTTP 400
+# ("unsupported reasoning_effort value: 'medium', expected one of ('xhigh', 'high', 'low', 'off')");
+# off, low, high, xhigh and max were accepted live, so medium is left out.
+# Off uses the documented effort=none alias, so the catalog has no separate toggle (AGENTS.md none-in-effort rule).
+# Vision: https://docs.refuseless.com/guides/vision (inline base64 images); a PNG data URL probe returned the image content.
+# MIME types follow the base lab; the lab's video inputs are outside the host's documented surface.
+# Base id: the catalog serves qwen4-35b-abliterated and models.dev names the only Qwen 4 35B checkpoint qwen4-35b-a3b.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+name = "Qwen4 35B-A3B Abliterated"
+description = "Qwen4 35B-A3B with refusals removed, hosted by Refuseless."
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh", "max"], default = { type = "effort", value = "low" } }
+cache = { implicit = true }
+stream_usage = true
+
+[limit]
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.05
+cache = { read = 0.0075 }
+
+[cost.text.output]
+price = 0.16

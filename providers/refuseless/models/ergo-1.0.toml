@@ -1,0 +1,28 @@
+# Catalog entry and prices: https://api.refuseless.com/v1/models/ergo-1.0 (2026-12-07).
+# Limits: GET /v1/models reports context 1,048,576 and output 131,072, the same as the lab file, so they are not repeated here.
+# Efforts: GET /v1/models lists off|low|medium|high|xhigh|max and all six were accepted live; default low.
+# Off uses the documented effort=none alias, so the catalog has no separate toggle (AGENTS.md none-in-effort rule).
+# Vision: the catalog reports vision true, but a PNG data URL probe answered "Unknown" and the lab model card is text-only,
+# so input stays text.
+# Same host, same API surface as the other Refuseless ids: chat completions, responses.
+schema = 2
+base_model = "amazon/ergo-1.0"
+description = "Ergo 1.0 on standard weights, hosted by Refuseless."
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "low" } }
+cache = { implicit = true }
+stream_usage = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.8
+cache = { read = 0.02 }
+
+[cost.text.output]
+price = 1.5
