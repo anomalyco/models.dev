@@ -1,0 +1,19 @@
+# Source: https://api.lowrouter.ai/v1/models?currency=usd (synced 2026-12-10): this ID has 5 routes.
+# Cost is the default route, regolo/mistralai/mistral-small-4-119b-2603/it-fro (routing_reason eu_sovereign_preferred);
+# that route bills in EUR, converted by LowRouter at 1.0907 USD/EUR (ECB monthly fixing, 2026-12-01).
+# Another route can serve a request (the key's routing policy, or a failover); usage.cost on the
+# response carries the amount debited.
+# Effort: reasoning_effort = none|high, forwarded unchanged to Mistral
+# (https://lowrouter.ai/docs/guides/request-parameters). Same values as
+# providers/mistral for this model.
+schema = 2
+base_model = "mistral/mistral-small-2603"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "high"] }
+
+[cost.text.input]
+price = 0.2181
+
+[cost.text.output]
+price = 0.7635

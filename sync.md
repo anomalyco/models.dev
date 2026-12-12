@@ -32,6 +32,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync togetherai` syncs only Together AI.
 - `bun models:sync morph` syncs only Morph.
 - `bun models:sync nearai` syncs only NEAR AI Cloud.
+- `bun models:sync lowrouter` syncs LowRouter prices and lifecycle for existing models.
 - `bun models:sync obscurify` syncs only Obscurify.ai.
 - `bun models:sync aggregators --dry-run` prints changes without writing model files.
 - `bun models:sync aggregators --new-only` creates new model files but skips updates and removals.
@@ -463,6 +464,17 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 - A new model whose lab entry has `reasoning = true` is not created. The endpoint says nothing about how a route turns reasoning on, off or up, so the run opens a deduped GitHub issue asking for the route's controls to be researched and hand-authored in `capabilities.reasoning`. Once that file exists, the sync keeps it priced like any other. Reasoning is judged from the lab entry, never from `supported_features`.
 - A live model with no lab entry is not created either, and opens a missing-model issue. `openai/privacy-filter` is skipped silently because the token-cost schema cannot describe it.
 - Absence removes a model, so the fetch refuses a response carrying fewer than twenty models: a truncated list that still parses would otherwise be indistinguishable from a mass retirement. A local entry the catalog cannot price is republished unchanged rather than dropped, because dropping it would delete a route that is still served.
+
+## LowRouter Notes
+
+- LowRouter is implemented in `packages/core/src/sync/providers/lowrouter.ts`.
+- Source endpoint: the public `https://api.lowrouter.ai/v1/models?currency=usd`; no authentication is required. Only unscoped `auto/<creator>/<model>` IDs are synced. Their routes (`auto_routing.candidates`, `default_routes`) are resolved against the pinned `provider/creator/model` entries' `regions`.
+- Update-only: existing files get their price and lifecycle status. New IDs are never created (`skipCreates`) and no missing-model issues are opened (`trackMissingModels: false`), because reasoning controls, the replay field and limits are hand-authored from live probes. Files whose ID the list no longer carries are kept (`deleteMissing: false`) and named in the sync notices.
+- Price is the default route's region quote: input, output, cache read and write, and `context_tiers` as context tiers. `?currency=usd` returns USD-billed routes as stored and converts EUR-billed routes at LowRouter's monthly ECB fixing, stated in the route's `fx` entry. A file keeps its price while any of the ID's routes still bills exactly that price: LowRouter picks the default route by grid carbon intensity, so it can move between routes with different prices, and only a price that no route bills any more moves the file. A quote is authoritative only for the fields it states: an authored cache price or context tier the route does not quote is kept, and a regenerated header names it.
+- `lifecycle = "deprecated"` sets `status = "deprecated"`; otherwise the authored status is kept.
+- The authored file is patched, not re-factored against the lab entry, so overrides the sync does not own stay as written. `context_length` and `max_output_tokens` are not synced: on several relayed routes they disagree with the lab's figures (`auto/openai/gpt-5.4` lists 128,000 context against OpenAI's 1,050,000), and the endpoint does not say which limit LowRouter enforces.
+- When a price moves, only the header's cost paragraph (from its `# Source:` line to the next evidence paragraph) is regenerated. Every other line stays where it was: leading `# Toggle:` / `# Budget:` wire paths and evidence paragraphs (`# Effort`, `# Reasoning`, `# Limit`, …). Other headers are left unchanged.
+- The fetch refuses a list with fewer than 100 auto IDs, and a route quoted in a currency other than USD. A default route converted from any pair but EURUSD also fails, because the header can only describe that conversion.
 
 ## Obscurify.ai Notes
 
