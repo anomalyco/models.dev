@@ -1,0 +1,30 @@
+# Model: Kimi K3.1 Pro (id kimi-k3-1-pro).
+# Effort: chat completions reasoning_effort. low|high|max, per the Moonshot
+# K3.1 Pro baseline (AGENTS.md -> Reasoning controls).
+# Cache: implicit, same host and first-party entry both declare it; Neon
+# publishes a cache_read price for this id.
+# structured_output: true, matching same-host kimi-k3 and the first-party
+# moonshotai/kimi-k3.1-pro entry.
+# Pricing: $2 input / $10 output, cache read $0.20 per 1M tokens.
+# Context: 1M. Output: Neon publishes no output cap; set to the context
+# ceiling to satisfy output <= context after base_model merge.
+# Catalog: https://neon.com/models and
+# https://neon.com/docs/ai-gateway/models/kimi-k3-1-pro
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_000_000
+output = 1_000_000
+
+[cost.text.input]
+price = 2
+cache = { read = 0.2 }
+
+[cost.text.output]
+price = 10
