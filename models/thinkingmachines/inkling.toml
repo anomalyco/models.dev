@@ -6,11 +6,13 @@
 # Input formats: https://tinker-docs.thinkingmachines.ai/cookbook/inkling/images/ ("Formats: PNG and JPEG") and
 #   https://tinker-docs.thinkingmachines.ai/cookbook/inkling/audio/ (WAV); the model card lists 16kHz WAV audio.
 # Sampling: open weights, so temperature, top_p and top_k are runtime sampler settings on any host.
+# Knowledge: "Post-training knowledge cutoff April 2026" (https://thinkingmachines.ai/model-card/inkling/, accessed 2026-12-10).
 schema = 2
 name = "Inkling"
 description = "Multimodal MoE reasoning model (975B total, 41B active) for text, image, and audio"
 family = "inkling"
 open_weights = true
+knowledge = "2026-04"
 release_date = "2026-07-15"
 license = "Apache-2.0"
 

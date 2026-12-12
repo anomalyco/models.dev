@@ -36,6 +36,8 @@ const Route = z.object({
 const Supported = z.object({ supported: z.boolean() }).passthrough();
 export const ConcentrateModel = z.object({
   id: z.string(),
+  name: z.string().optional(),
+  aliases: z.array(z.string()).optional(),
   author: z.object({ slug: z.string() }),
   max_input_tokens: z.number().int().positive(),
   max_tokens: z.number().int().positive(),
@@ -55,10 +57,11 @@ const BASE_MODEL_ALIASES: Record<string, string> = {
   "deepseek-r1-distill-32b": "deepseek/deepseek-r1-distill-qwen-32b",
   "deepseek-v4-1-fast": "deepseek/deepseek-v4.1-flash-1017",
   "deepseek-v4-1-flash-fast": "deepseek/deepseek-v4.1-flash",
+  "gpt-6-luna-decisions": "openai/gpt-6-luna",
   "gemma-4-26b": "google/gemma-4-26b-a4b-it",
   "grok-4.20-non-reasoning": "xai/grok-4.20-0309-non-reasoning",
   "ibm-granite-micro": "ibm/granite-4-h-micro",
-  "kimi-k3-1-pro-highspeed": "moonshotai/kimi-k3.1-pro",
+  "kimi-k3-1-pro-highspeed": "moonshotai/kimi-k3.1-pro-highspeed",
   "llama-4-maverick": "meta/llama-4-maverick-17b-instruct",
   "llama-4-scout": "meta/llama-4-scout-17b-instruct",
   "minimax-m2-1-highspeed": "minimax/MiniMax-M2.1",
@@ -156,7 +159,7 @@ export function buildConcentrateModel(model: ConcentrateModel): SyncedV2Model | 
   const labFile = readToml(path.join(ROOT, "models", `${base}.toml`));
   // A relay serves no more than the model takes; the catalog can over-report a route's limit.
   const limit = { context: capped(model.max_input_tokens, labFile?.limit?.context), output: capped(model.max_tokens, labFile?.limit?.output) };
-  const firstParty = labCapabilities(base);
+  const firstParty = labCapabilities(base, lab === "anthropic" ? routes.map(([slug]) => slug) : [], model.aliases ?? []);
   const thresholds = [...new Set(routes.flatMap(([, route]) => tiers(route).map((tier) => Number(tier.condition!.input_gte))))];
   const price = chosen && cost(chosen, thresholds.filter((size) => size < limit.context).sort((a, b) => a - b).map((size) => [size, top(size)!] as const), firstParty?.cache?.explicit?.ttl ?? firstParty?.cache?.implicit?.ttl);
 
@@ -166,8 +169,33 @@ export function buildConcentrateModel(model: ConcentrateModel): SyncedV2Model | 
     // System One takes model, state and questions only (no sampling parameters), and answers are structured.
     const sampling = Object.fromEntries(["temperature", "top_p", "top_k"].filter((key) => labFile?.capabilities?.[key] === true).map((key) => [key, false]));
     const capabilities = { structured_output: true, ...sampling };
-    const decisionLimit = clean({ context: limit.context === labFile?.limit?.context ? undefined : limit.context });
-    return { id: model.id, v2: clean({ schema: 2, v2_only: labFile?.v2_only, base_model: base, modalities: modalities(routes.map(([, route]) => route.supports), labFile, false), capabilities, limit: decisionLimit, api: { systemone }, cost: price }), ...(Object.keys(decisionLimit).length ? { header: `# Limit: max_input_tokens ${model.max_input_tokens} at ${API_ENDPOINT}, capped at the lab's` } : {}) };
+    const decisionLimit: Record<string, number> = clean({ context: limit.context === labFile?.limit?.context ? undefined : limit.context });
+    // A chat model listed again on decision routes only (OpenAI's gpt-6-luna on OpenAI's Decisions API, listed as
+    // gpt-6-luna-decisions) is published as a decision model of its own, under the catalog's name.
+    // It generates no text, so its output limit is 0, and the chat model's input limit can't exceed this context.
+    const chatLab = labFile?.type === undefined || labFile.type === "chat";
+    if (chatLab) decisionLimit.output = 0;
+    const omit = chatLab && typeof labFile?.limit?.input === "number" && labFile.limit.input > limit.context ? ["limit.input"] : undefined;
+    const input = modalities(routes.map(([, route]) => route.supports), chatLab ? undefined : labFile, false)?.input;
+    const decision = chatLab ? {
+      v2_only: true,
+      type: "decision",
+      name: model.name,
+      modalities: { input, output: ["decision"] },
+      tools: { supported: false },
+      reasoning: { supported: false },
+      // System One has no cache markers, so a cache-priced route caches the prefix implicitly.
+      cache: chosen?.tokens?.cache?.read === undefined ? undefined : implicitCache(firstParty?.cache),
+    } : undefined;
+    const header = [
+      ...(decisionLimit.context === undefined ? [] : [`# Limit: max_input_tokens ${model.max_input_tokens} at ${API_ENDPOINT}, capped at the lab's`]),
+      ...(chatLab ? [
+        "# Decision model: Concentrate lists the chat model on OpenAI's Decisions API as a model of its own",
+        "#   (https://concentrate.ai/docs/api-reference/endpoint/decisions). Decisions generates no text and bills no output",
+        "#   tokens, and caches a shared prefix of 1,024+ tokens implicitly (https://developers.openai.com/api/docs/guides/decisions).",
+      ] : []),
+    ];
+    return { id: model.id, v2: clean({ schema: 2, v2_only: decision?.v2_only ?? labFile?.v2_only, base_model: base, base_model_omit: omit, type: decision?.type, name: decision?.name, modalities: decision?.modalities ?? modalities(routes.map(([, route]) => route.supports), labFile, false), capabilities: decision ? clean({ ...capabilities, tools: decision.tools, reasoning: decision.reasoning, cache: decision.cache }) : capabilities, limit: decisionLimit, api: { systemone }, cost: price }), ...(header.length ? { header: header.join("\n") } : {}) };
   }
 
   // Concentrate routes each request to a route serving the features it uses, so a capability holds if any route serves it.
@@ -231,6 +259,11 @@ function cacheCapability(lab: unknown, routes: Route[]) {
   return Object.keys(implicit).length > 0 ? implicit : { implicit: true };
 }
 
+function implicitCache(lab: unknown) {
+  const implicit = lab !== null && typeof lab === "object" ? (lab as Record<string, unknown>).implicit : undefined;
+  return { implicit: implicit ?? true };
+}
+
 // The lab's controls on the levels this host accepts, never the full list the routes take: a lab toggle becomes
 // `none`, and Claude keeps Anthropic's fields.
 function reasoning(lab: Record<string, any> | undefined, efforts: string[], claude: boolean) {
@@ -246,10 +279,22 @@ function reasoning(lab: Record<string, any> | undefined, efforts: string[], clau
   });
 }
 
+// Concentrate's Claude route slugs, as models.dev provider directories.
+const CLAUDE_ROUTE_PROVIDERS: Record<string, string> = {
+  anthropic: "anthropic",
+  azure: "azure",
+  bedrock: "amazon-bedrock",
+  vertex: "google-vertex-anthropic",
+};
+
 // Capabilities (reasoning, cache, tools) from the lab's own provider file, else OpenRouter's, else another peer's.
+// Claude's toggle, budget and cache are copied as they are, so when Anthropic's file is gone (a retired model still served
+// on a cloud) they come from a cloud Concentrate routes it to, which serves Anthropic's own fields, under the lab ID or
+// one of the catalog's aliases (Bedrock lists Claude by dated snapshot).
+let peerFiles: { file: string; toml: Record<string, any> }[] | undefined;
 let peerCapabilities: Map<string, Record<string, any>> | undefined;
-function labCapabilities(base: string) {
-  if (peerCapabilities === undefined) {
+function labCapabilities(base: string, claudeRoutes: string[], aliases: string[]) {
+  if (peerCapabilities === undefined || peerFiles === undefined) {
     peerCapabilities = new Map();
     const dir = path.join(ROOT, "providers");
     const files = (readdirSync(dir, { recursive: true }) as string[]).filter((file) => file.endsWith(".toml") && file.includes("/models/") && !file.startsWith("concentrate/"));
@@ -269,9 +314,15 @@ function labCapabilities(base: string) {
       || votes.get(key(b.toml!))! - votes.get(key(a.toml!))!
       || a.file.localeCompare(b.file));
     for (const { toml } of peers) if (!peerCapabilities.has(toml!.base_model)) peerCapabilities.set(toml!.base_model, capabilitiesOf(toml));
+    peerFiles = peers as { file: string; toml: Record<string, any> }[];
   }
   const [lab, ...rest] = base.split("/");
-  return capabilitiesOf(readToml(path.join(ROOT, "providers", lab!, "models", `${rest.join("/")}.toml`))) ?? peerCapabilities.get(base);
+  const own = capabilitiesOf(readToml(path.join(ROOT, "providers", lab!, "models", `${rest.join("/")}.toml`)));
+  if (own !== undefined) return own;
+  const hosts = claudeRoutes.flatMap((slug) => (CLAUDE_ROUTE_PROVIDERS[slug] ? [`${CLAUDE_ROUTE_PROVIDERS[slug]}/`] : []));
+  const ids = new Set([base, ...aliases.map((alias) => `${lab}/${alias}`)]);
+  const routed = peerFiles.find(({ file, toml }) => hosts.some((host) => file.startsWith(host)) && ids.has(toml.base_model));
+  return routed ? capabilitiesOf(routed.toml) : peerCapabilities.get(base);
 }
 const hasControls = (toml: Record<string, any>) => {
   const reasoning = toml.capabilities?.reasoning ?? {};

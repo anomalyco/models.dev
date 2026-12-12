@@ -8,7 +8,6 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
-tools = { supported = false }
 structured_output = false
 
 [limit]

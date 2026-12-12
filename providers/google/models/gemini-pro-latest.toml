@@ -2,7 +2,11 @@
 # Target: generateContent on gemini-pro-latest returns modelVersion "gemini-3.1-pro-preview" (checked 2026-10-20);
 # the last documented switch was to gemini-3-pro-preview (https://ai.google.dev/gemini-api/docs/changelog, 2026-01-21),
 # which shut down 2026-03-09 (https://ai.google.dev/gemini-api/docs/deprecations).
-# Keep capabilities and cost in sync with gemini-3.1-pro-preview. Flex/Priority are not listed for the alias.
+# Keep capabilities and cost in sync with gemini-3.1-pro-preview.
+# Flex, Priority and Batch: the flex/priority docs and the pricing page don't list the alias, so tiers and rates follow the model it serves
+#   (https://ai.google.dev/gemini-api/docs/pricing#gemini-3.1-pro-preview, https://ai.google.dev/gemini-api/docs/flex-inference, https://ai.google.dev/gemini-api/docs/priority-inference, accessed 2026-12-02),
+#   as on gemini-flash-latest. gemini-pro-latest lists batchGenerateContent in https://generativelanguage.googleapis.com/v1beta/models (checked 2026-12-02).
+#   Flex halves input/output only; Batch halves input/output in both context tiers; cache reads ("Same as Standard"), cache storage and grounding keep their price.
 # Sources:
 # - https://ai.google.dev/gemini-api/docs/models (latest aliases)
 # - https://ai.google.dev/gemini-api/docs/models/gemini-3.1-pro-preview
@@ -29,6 +33,8 @@ tools = { supported = true, strict = true, choice = ["auto", "none", "required",
 reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "medium", "high"] }
 structured_output = true
 cache = { implicit = { min_tokens = 4_096 }, explicit = true }
+service_tier = ["flex", "priority"]
+batch = true
 
 [api.generate-content]
 
@@ -57,3 +63,15 @@ price = 18
 
 [cost.web_search]
 price = 14
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = { text = 1.8 }
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "flex" } }
+factor = { text = { input = { price = 0.5 }, output = { price = 0.5 } } }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = { price = 0.5 }, output = 0.5 } }

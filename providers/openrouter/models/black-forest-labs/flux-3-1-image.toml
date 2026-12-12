@@ -1,0 +1,66 @@
+# Synced from https://openrouter.ai/api/v1/models?output_modalities=image. Prices are the Images API
+# endpoint pricing lines (/api/v1/images/models/{id}/endpoints): per image, per megapixel or per token.
+# Resolution and quality tiers are overrides on the first line; a request that omits them is billed at
+# the provider's default tier. Opt-in surcharge lines (style references, moodboards, high thinking) are
+# left out: the plain line prices a request without them. No [cost] when a price has no CostV2 form
+# (per-request or font fees, unlisted or per-job pricing).
+# https://openrouter.ai/docs/guides/overview/multimodal/image-generation
+# These are BFL's launch prices, 50% off list until 2026-12-17, then 25% off until 2026-12-31
+# (https://docs.bfl.ml/release-notes, December 3, 2026). List prices per image, fast (low) / quality (high):
+# 1MP $0.015 / $0.030, 2MP $0.024 / $0.042, 4MP $0.040 / $0.060, 8MP $0.066 / $0.130, 12MP $0.089 / $0.203,
+# 16MP $0.110 / $0.280. The sync follows OpenRouter's endpoint prices as they change.
+schema = 2
+v2_only = true
+base_model = "black-forest-labs/flux-3.1-image"
+
+[api.images]
+base_url = "https://openrouter.ai/api/v1"
+sdk = { aisdk = "@openrouter/ai-sdk-provider", opencodeai = "@opencode/ai/providers/openrouter/images" }
+
+[cost.image.output]
+unit = "image"
+price = 0.0075
+
+[[cost.image.output.overrides]]
+when = { quality = { equals = "low" }, resolution = { equals = "1.5K" } }
+price = 0.012
+
+[[cost.image.output.overrides]]
+when = { quality = { equals = "low" }, resolution = { equals = "2K" } }
+price = 0.02
+
+[[cost.image.output.overrides]]
+when = { quality = { equals = "low" }, resolution = { equals = "2.5K" } }
+price = 0.033
+
+[[cost.image.output.overrides]]
+when = { quality = { equals = "low" }, resolution = { equals = "3.5K" } }
+price = 0.0445
+
+[[cost.image.output.overrides]]
+when = { quality = { equals = "low" }, resolution = { equals = "4K" } }
+price = 0.055
+
+[[cost.image.output.overrides]]
+when = { quality = { equals = "high" }, resolution = { equals = "1K" } }
+price = 0.015
+
+[[cost.image.output.overrides]]
+when = { quality = { equals = "high" }, resolution = { equals = "1.5K" } }
+price = 0.021
+
+[[cost.image.output.overrides]]
+when = { quality = { equals = "high" }, resolution = { equals = "2K" } }
+price = 0.03
+
+[[cost.image.output.overrides]]
+when = { quality = { equals = "high" }, resolution = { equals = "2.5K" } }
+price = 0.065
+
+[[cost.image.output.overrides]]
+when = { quality = { equals = "high" }, resolution = { equals = "3.5K" } }
+price = 0.1015
+
+[[cost.image.output.overrides]]
+when = { quality = { equals = "high" }, resolution = { equals = "4K" } }
+price = 0.14

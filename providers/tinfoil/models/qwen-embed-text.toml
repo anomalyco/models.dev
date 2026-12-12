@@ -1,0 +1,21 @@
+# Catalog and price: https://inference.tinfoil.sh/v1/models (qwen-embed-text, "Qwen3 Embedding 0.6B", type embedding,
+#   endpoint /v1/embeddings, context_window 4096, inputTokenPricePer1M 0.02; accessed 2026-12-08). Pricing page:
+#   https://tinfoil.sh/pricing (Qwen3 Embedding, In $0.02/M).
+# Checkpoint: Qwen/Qwen3-Embedding-0.6B in Tinfoil's deployment config
+#   (https://github.com/tinfoilsh/inference/blob/main/model-configs/small-models.json).
+# Context: Tinfoil serves 4,096 tokens of the model's 32K.
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen3-embedding-0.6b"
+
+[limit]
+context = 4_096
+
+[api.embeddings]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/embeddings" }
+
+[cost.text.input]
+price = 0.02
+
+[cost.text.output]
+price = 0

@@ -13,7 +13,7 @@ const api = { "chat-completions": {}, responses: {} };
 const previous = {
   base_model: "openai/gpt-6.1-sol",
   capabilities: { reasoning: { supported: true, effort: ["low"] }, system_updates: true, tools: { supported: true, updates: ["add"] } },
-  api: { "chat-completions": {}, responses: { capabilities: { tools: { freeform: ["text"] } } } },
+  api: { "chat-completions": {}, responses: { capabilities: { tools: { freeform: ["text"], async: true } } } },
 };
 const existing: [string, Record<string, unknown>][] = [
   ["openai/gpt-6.toml", { base_model: "openai/gpt-6", api }],
@@ -36,9 +36,26 @@ test("only missing hand-set capabilities are copied, never reasoning controls", 
   } as Record<string, any>;
   expect(inheritCapabilities(doc, previous)).toEqual([
     "capabilities.system_updates", "capabilities.tools.updates", "api.responses.capabilities.tools.freeform",
+    "api.responses.capabilities.tools.async",
   ]);
   expect(doc.capabilities.reasoning.effort).toEqual(["low", "max"]);
   expect(doc.api.responses.capabilities.tools.freeform).toEqual(["text"]);
+  expect(doc.api.responses.capabilities.tools.async).toBe(true);
+});
+
+test("capabilities the catalog states unsupported are not copied", () => {
+  const doc = { base_model: "openai/gpt-6.2-sol", api: structuredClone(api) } as Record<string, any>;
+  expect(inheritCapabilities(doc, previous, undefined, false, ["capabilities.system_updates"])).toEqual([
+    "capabilities.tools.updates", "api.responses.capabilities.tools.freeform", "api.responses.capabilities.tools.async",
+  ]);
+  expect(doc.capabilities.system_updates).toBeUndefined();
+});
+
+test("a new file doesn't inherit capabilities the catalog states unsupported", () => {
+  const content = 'schema = 2\nbase_model = "openai/gpt-6.2-sol"\n\n[api.chat-completions]\n\n[api.responses]\n';
+  const out = withPredecessorCapabilities(content, existing, labs, undefined, ["capabilities.system_updates"]);
+  expect(out).not.toContain("system_updates");
+  expect(out).toContain("(capabilities.tools.updates, api.responses.capabilities.tools.freeform, api.responses.capabilities.tools.async) come from openai/gpt-6.1-sol");
 });
 
 test("a new file gets a header line naming where its capabilities came from", () => {
@@ -86,4 +103,28 @@ test("a file without API tables matches a predecessor whose only table is the pr
     "capabilities.system_updates", "api.chat-completions.compatibility.reasoning_field",
   ]);
   expect(doc.api).toEqual({ "chat-completions": { compatibility: { reasoning_field: "reasoning_content" } } });
+});
+
+test("batch support comes with the predecessor's batch multiplier, unless the catalog states it unsupported", () => {
+  const batch = { when: { batch: { equals: true } }, factor: { text: 0.5 } };
+  const flex = { when: { service_tier: { equals: "flex" } }, factor: { text: 0.5 } };
+  const batched = { ...previous, capabilities: { ...previous.capabilities, batch: true }, cost: { multipliers: [flex, batch] } };
+  const doc = { base_model: "openai/gpt-6.2-sol", api: structuredClone(api), cost: { text: { input: { price: 2 } } } } as Record<string, any>;
+  expect(inheritCapabilities(doc, batched)).toContain("capabilities.batch");
+  expect(doc.capabilities.batch).toBe(true);
+  expect(doc.cost).toEqual({ text: { input: { price: 2 } }, multipliers: [batch] });
+
+  const refused = { base_model: "openai/gpt-6.2-sol", api: structuredClone(api) } as Record<string, any>;
+  expect(inheritCapabilities(refused, batched, undefined, false, ["capabilities.batch"])).not.toContain("capabilities.batch");
+  expect(refused.capabilities.batch).toBeUndefined();
+  expect(refused.cost).toBeUndefined();
+
+  const overridden = { base_model: "openai/gpt-6.2-sol", api: structuredClone(api) } as Record<string, any>;
+  const withOverride = { ...batched, cost: { text: { input: { price: 1, cache: { read: 0.1 }, overrides: [{ when: { batch: { equals: true } }, cache: { read: 1 } }] } }, multipliers: [batch] } };
+  inheritCapabilities(overridden, withOverride);
+  expect(overridden.capabilities.batch).toBeUndefined();
+
+  const unpriced = { base_model: "openai/gpt-6.2-sol", api: structuredClone(api) } as Record<string, any>;
+  inheritCapabilities(unpriced, { ...batched, cost: { multipliers: [flex] } });
+  expect(unpriced.capabilities.batch).toBeUndefined();
 });

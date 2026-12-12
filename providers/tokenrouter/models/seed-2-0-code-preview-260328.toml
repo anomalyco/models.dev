@@ -1,0 +1,26 @@
+# Pricing (USD/MTok): https://tokenrouter-backend-api.tokenrouter.com/backend-api/api/pricing, accessed 2026-12-01
+#   input = model_ratio x 2; output and cache scale off input; context tiers from tiered_pricing
+# Effort: copied from providers/byteplus/models/seed-2-0-pro-260328.toml; not probed on this host
+schema = 2
+v2_only = true
+base_model = "bytedance-seed/seed-2.0-code"
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+
+[cost.text.input]
+price = 0.5
+cache = { read = 0.1, write = 0.008333 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 128_000 } }
+price = 1
+cache = { read = 0.2, write = 0.008333 }
+
+[cost.text.output]
+price = 3
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 128_000 } }
+price = 6

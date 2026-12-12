@@ -1,5 +1,7 @@
 # Description from the catalog entry (https://build.nvidia.com/models.md, accessed 2026-10-21); the earlier one
 # described Gemini.
+# Limits: catalog page https://build.nvidia.com/google/google-paligemma.md (accessed 2026-12-11) lists
+# "Context Length: 8,192 tokens" and no separate output limit, so output is capped at the context.
 schema = 2
 name = "paligemma"
 description = "Vision-language model for answering questions about images and text"
@@ -17,7 +19,7 @@ reasoning = { supported = false }
 temperature = true
 
 [limit]
-context = 128_000
+context = 8_192
 output = 8_192
 
 [cost.text.input]

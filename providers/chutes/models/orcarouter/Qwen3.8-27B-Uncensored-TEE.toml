@@ -1,0 +1,34 @@
+# Chutes catalog (accessed 2026-11-30): https://llm.chutes.ai/v1/models, id orcarouter/Qwen3.8-27B-Uncensored-TEE,
+#   root cxmplex/Qwen3.8-27B-Uncensored-FP8: USD per 1M tokens input 0.039 / cached input 0.0039 / output 1.25,
+#   context_length 262144, max_output_length 65536, input_modalities text and image, features json_mode, tools,
+#   structured_outputs, reasoning.
+# Weights: https://huggingface.co/orcarouter/Qwen3.8-27B-Uncensored, a fine-tune of Qwen/Qwen3.8-27B (Apache-2.0),
+#   served as the FP8 build https://huggingface.co/cxmplex/Qwen3.8-27B-Uncensored-FP8. Dates are the lab file's.
+# Input MIME types: the image list of this host's Qwen/Qwen3.8-27B-TEE; the catalog reports image input without formats.
+# Toggle: chat_template_kwargs.enable_thinking = true|false
+# Effort: chat_template_kwargs.reasoning_effort = low|medium|xhigh (default xhigh)
+#   From the served template https://huggingface.co/cxmplex/Qwen3.8-27B-Uncensored-FP8/blob/main/chat_template.jinja
+#   (same switches as Qwen/Qwen3.8-27B's). The toggle matches this host's live-verified Qwen3.5-27B-TEE and Qwen3.6-27B-TEE.
+#   Chutes forwards chat_template_kwargs to the model's chat template (providers/chutes/provider.toml). Controls are derived from the
+#   chat template, not live-probed on Chutes (no key here).
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+name = "Qwen3.8 27B Uncensored TEE"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"] }
+structured_output = true
+
+[limit]
+output = 65_536
+
+[cost.text.input]
+price = 0.06
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 1.5

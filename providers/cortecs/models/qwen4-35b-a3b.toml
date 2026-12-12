@@ -1,0 +1,27 @@
+# Effort: reasoning_effort = none|low|high|xhigh. Qwen's model card lists off|low|high|xhigh (default high; https://huggingface.co/Qwen/Qwen4-35B-A3B, "Thinking Control"). Cortecs takes reasoning_effort none|minimal|low|medium|high|xhigh|max, turns thinking off for none where the model allows it, and maps a level the model lacks to the next lower one it has (https://docs.cortecs.ai/routing/reasoning, "Controlling reasoning" and "How Cortecs maps effort"). Same lab-level approach as Cortecs' Qwen3.8 files; OpenRouter and Kilo author the same levels. Off is effort none, so no separate toggle. Not probed live: no Cortecs key here.
+# Mid-conversation: Cortecs serves this model on POST https://api.cortecs.ai/v1/chat/completions; reasoning_effort and tools are per-request fields with no per-turn effort or tool-change mechanism (effort_updates = false, tools.updates = false). https://docs.cortecs.ai/api/chat-completions
+# Cache: automatic prefix caching on every routed provider (tensorix, arkane); the catalog lists a cache read price. https://docs.cortecs.ai/routing/prompt-caching
+# Input MIME types: the lab's types for each kind the Cortecs catalog lists (text and image; no video). https://api.cortecs.ai/v1/models input_modalities
+# Limit: the catalog's max_output_tokens is 65,536; its context (1,048,576) matches the lab.
+# Prices: catalog EUR (0.055 input, 0.33 output, 0.003 cache read) converted at 1.114 USD per EUR, the sync's rate as of 2026-07-30 (https://api.cortecs.ai/v1/models, accessed 2026-12-05).
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+cache = { implicit = true }
+structured_output = true
+
+[limit]
+output = 65_536
+
+[cost.text.input]
+price = 0.055
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.333

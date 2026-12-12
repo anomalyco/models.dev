@@ -1,0 +1,34 @@
+# Model: the lab model OpenRouter's versionless google/veo-3.1-fast route maps to, as providers/openrouter does.
+# API: OpenRouter's video job API (https://openrouter.ai/docs/api_reference/videos) through OpenCode's public
+#   inference endpoint: POST /videos on https://opencode.ai/inference/openrouter/api/v1, upstream model
+#   google/veo-3.1-fast. A stopgap until OpenCode serves Veo from Vertex directly. Zen only.
+# Pricing: https://openrouter.ai/api/v1/videos/models pricing_skus for google/veo-3.1-fast (accessed 2026-12-08):
+#   USD per second of video with audio: 720p $0.10, 1080p $0.12, 4K $0.30. OpenCode always generates audio, so the
+#   without-audio rates are not offered. OpenCode bills the requested duration (4, 6 or 8 s; 8 when unset) at the
+#   requested resolution (720p when unset), so the base price is the 720p rate.
+# Modalities: https://openrouter.ai/api/v1/videos/models (accessed 2026-12-08) lists input_modalities text and image
+#   (first_frame, last_frame) for google/veo-3.1-fast, with no video input, so the lab's video/mp4 input is dropped.
+schema = 2
+v2_only = true
+base_model = "google/veo-3.1-fast-generate-preview"
+name = "Veo 3.1 Fast"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["video/mp4"]
+
+[api.videos]
+base_url = "https://opencode.ai/inference/openrouter/api/v1"
+sdk = { aisdk = "none", opencodeai = "@opencode/ai/providers/openrouter/videos" }
+
+[cost.video.output]
+unit = "second"
+price = 0.1
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "1080p" } }
+price = 0.12
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "4K" } }
+price = 0.3

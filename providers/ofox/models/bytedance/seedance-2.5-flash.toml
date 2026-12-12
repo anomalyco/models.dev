@@ -1,0 +1,20 @@
+# Sources (accessed 2026-12-07):
+# - Ofox model page: https://ofox.ai/models/bytedance/seedance-2.5-flash ("Billed by tokens, the same way as the official pricing:
+#   tokens = (reference video seconds + output seconds) x width x height x 24 / 1024"; $7 per 1M tokens text/image to video,
+#   $4.3 per 1M tokens video to video, at 480p and 720p; POST https://api.ofox.ai/v1/videos, then poll the task).
+# - Ofox catalog API: https://api.ofox.ai/v2/models/catalog?include=provider_price&limit=500 (mode video_generation; video_pricing tiers token_price 7 for t2v and 4.3 for v2v
+#   at both resolutions; endpoint /v1/videos; provider_price matches, is_override false).
+# API: no AI SDK or @opencode/ai package targets Ofox's /v1/videos task API, so both are "none".
+schema = 2
+v2_only = true
+base_model = "bytedance-seed/seedance-2.5-flash"
+
+[api.videos]
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.video.output]
+price = 7
+
+[[cost.video.output.overrides]]
+when = { input_video = { equals = true } }
+price = 4.3

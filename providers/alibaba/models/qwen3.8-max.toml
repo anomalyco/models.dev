@@ -17,6 +17,7 @@
 # Web search: $10 per 1,000 calls in Singapore (agent policy, also the Responses and Anthropic web_search tool rate): https://www.alibabacloud.com/help/en/model-studio/web-search (accessed 2026-10-23).
 # Per-API flags: system_updates sits on [api.chat-completions] only. The late system message was only checked on Chat Completions (2026-10-23 audit); the Responses and Anthropic-compatible Messages endpoints have no documented or tested in-place system message.
 # Tools: tool_choice auto|none|named on every API, plus required (`any`) on Anthropic Messages; no strict tool mode (sources in provider.toml).
+# Batch: Model Studio batch inference (Singapore) serves it and bills input and output at 50%: https://www.alibabacloud.com/help/en/model-studio/batch-inference and the Batch File prices on https://www.qwencloud.com/models/qwen3.8-max (accessed 2026-11-30). Batch requests cap at 256K context. Batch doesn't use the context cache, so the halved cache prices never apply. Token-only factor, so cost.web_search is unscaled.
 schema = 2
 base_model = "alibaba/qwen3.8-max"
 
@@ -26,6 +27,7 @@ reasoning = { supported = true, default = { type = "effort", value = "xhigh" }, 
 structured_output = true
 stream_usage = true
 cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["system", "messages"], min_tokens = 1_024 } }
+batch = true
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
@@ -48,3 +50,7 @@ price = 6
 
 [cost.web_search]
 price = 10
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

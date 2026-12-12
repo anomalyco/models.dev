@@ -10,10 +10,13 @@
 // (bun currently over-shakes re-export-only entrypoints of sideEffects:false
 // packages, so bundling them directly would test nothing).
 
-import { expect, test } from "bun:test"
+import { beforeAll, expect, test } from "bun:test"
 import path from "node:path"
+import { ensureSnapshot, snapshotPath } from "./snapshot-file.js"
 
 const src = path.join(import.meta.dirname, "..", "src")
+
+beforeAll(ensureSnapshot)
 
 // A string that only ever appears in the snapshot payload.
 const SNAPSHOT_SENTINEL = '\\"302ai\\"'
@@ -52,7 +55,7 @@ test("root barrel only re-exports zero-dependency local modules", async () => {
 })
 
 test("snapshot entrypoint is self-contained", async () => {
-  const { imports } = await bundle(path.join(src, "snapshot.js"))
+  const { imports } = await bundle(snapshotPath)
   expect(imports).toEqual([])
 })
 
