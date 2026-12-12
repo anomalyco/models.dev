@@ -1,0 +1,38 @@
+# Sources (accessed 2026-12-09):
+# - Catalog API: GET https://cloud.hemmingway.io/v1/models (hemmingway-1.5: 262,144 context, 32,768 max output, text + image, $0.72/1M in, $0.072/1M cached, $2.70/1M out)
+# - Platform API docs: https://cloud.hemmingway.io/platform/ and https://cloud.hemmingway.io/llms-full.txt (enable_thinking = true|false, reasoning_effort = low|medium|high, tools, response_format, automatic prefix caching)
+# - Model page & weights: https://cloud.hemmingway.io/models/hemmingway-1-5/ and https://huggingface.co/HemmingwayAI/Hemmingway-1.5 (CC-BY-NC-4.0, released 2026-10-25)
+# Toggle: enable_thinking = true|false
+# Effort: reasoning_effort = low|medium|high
+schema = 2
+name = "Hemmingway-1.5"
+description = "Specialist 27B writing model for emails, articles, dialogue, and fiction."
+open_weights = true
+release_date = "2026-10-25"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high"] }
+structured_output = true
+temperature = true
+top_p = true
+top_k = false
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[limit]
+context = 262_144
+output = 32_768
+
+[cost.text.input]
+price = 0.72
+cache = { read = 0.072 }
+
+[cost.text.output]
+price = 2.7
