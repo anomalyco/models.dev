@@ -243,6 +243,14 @@ EmpirioLabs is implemented in `packages/core/src/sync/providers/empiriolabs.ts`.
 - A `cache` or `prompt_cache` feature sets `capabilities.cache = { implicit = true }` in v2 files that have no cache kinds yet. Authored `implicit` / `explicit` details are kept.
 - `base_model` files never carry model facts (dates, `family`, `knowledge`, `open_weights`); they come from the lab. Only standalone files keep them.
 
+## Hubris Notes
+
+- Run with `bun models:sync hubris` or `bun hubris:sync`. Registration enables the scheduled provider-specific workflow; no API key or new workflow secret is required.
+- Source: the public `https://api.hubris.pro/v1/models` endpoint. Hubris bills in RUB: prices are rubles per million tokens (`input_rub_per_million`, `output_rub_per_million`, `input_cache_read_rub_per_million`, `input_cache_write_rub_per_million`, `input_cache_write_1h_rub_per_million`) and rubles per request for web search (`web_search_rub_per_request`). The same response publishes the Bank of Russia rate it converts by (`fx.usd_rub`, `fx.date`); every USD price is the ruble price divided by that rate, rounded to 4 decimals (web search: per 1,000 requests, 2 decimals). Hubris republishes the rate only when the Bank of Russia rate moves by more than 2 %, so rate-driven rewrites are rare. The header of each file names the rate and its date.
+- Model IDs take the `vendor/model` form and resolve to metadata labs with `resolveModelMetadataBaseModel`; lab facts are inherited via `base_model`. `context_length`, `max_completion_tokens`, `input_modalities`, `supported_parameters` (tools, `structured_outputs`, `temperature`) and the per-model `reasoning` object (`mandatory`, `supported_efforts` low to high, `none` first when thinking can be switched off) are API-authoritative.
+- Skipped without notice: floating aliases (`~vendor/...-latest`), Hubris' own `hubris/...` and `route/...` entries, free rows (`pricing.is_free` or `:free`), rows not priced per token (`pricing.unit` other than `token`) and rows without text output. Rows without a lab base or with reasoning controls the module cannot express are reported and keep their files; models absent from the API are removed. Responses without `fx`, with fewer than 30 models or with duplicate IDs fail before writes.
+- Existing files keep their reasoning controls, `capabilities.cache` and `[api.*]` tables (hand-verified facts such as OpenAI explicit cache breakpoints and Responses grammars); new files get `capabilities.cache` from the prices: Anthropic models with a cache-write price get `explicit` with the TTLs that have a price, others with a cache-read price get `implicit = true`.
+
 ## Keln Notes
 
 - Run with `bun models:sync keln` or `bun keln:sync`. Registration enables the hourly provider-specific workflow; no API key or new workflow secret is required.
