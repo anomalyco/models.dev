@@ -1,0 +1,38 @@
+# Source: GET https://gen.pollinations.ai/models (accessed 2026-12-11): context length,
+# input modalities, supported parameters and prices. Prices are USD per token
+# (`currency: "pollen"` is the API's name for US dollars, https://gen.pollinations.ai/docs),
+# converted to USD per million tokens.
+# Modalities: the catalog lists text, image input; other lab inputs are left out.
+# Reasoning: `reasoning_effort` is passed to the upstream; controls from providers/azure/models/gpt-6-luna.toml.
+# Chat Completions returns reasoning in `reasoning_content` (checked live on z-ai/glm-5.3-flash, 2026-12-11).
+# Long context: More than 272,000 prompt tokens; the higher rates apply to the full request.
+schema = 2
+base_model = "openai/gpt-6-luna"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.075
+cache = { read = 0.0075 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 0.15
+cache = { read = 0.015 }
+
+[cost.text.output]
+price = 0.375
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 0.5625
