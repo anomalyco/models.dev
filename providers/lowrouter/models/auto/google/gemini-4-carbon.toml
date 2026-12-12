@@ -1,0 +1,33 @@
+# Source: https://api.lowrouter.ai/v1/models?currency=usd (read 2026-12-09): this ID has 2 routes on google and vertex.
+# Cost is the listing's default route (auto_routing.default_routes): Google AI Studio, global endpoint;
+# that route bills in USD, so this is its USD quote as the API returns it, with no currency conversion.
+# USD 4 in / 20 out / 0.2 cache read per MTok, Google's list price (same as providers/google).
+# Another route can serve a request (the key's routing policy, or a failover); usage.cost on the
+# response carries the amount debited.
+# Effort: reasoning_effort = low|medium|high, sent to Gemini as thinking_level of the same name
+# (reasoning_mode = thinking_level; https://lowrouter.ai/docs/guides/request-parameters). These are the levels the listing
+# publishes for this route and the vertex one (regions[].reasoning_effort: the levels LowRouter's probes
+# found accepted as sent), the same set as providers/google.
+# reasoning_toggle = false: there is no separate on/off field.
+# Reasoning: Gemini routes return no reasoning trace on chat completions (same doc, "The reasoning
+# trace"), so no reasoning_field is set; thinking tokens are billed as output tokens. Gemini's thought
+# signatures on tool calls come back in extra_content.google.thought_signature and encoded in the tool
+# call id, and are replayed from the id (same doc, "Tool calls on Gemini routes").
+# Structured output: a json_schema is passed through and Gemini applies it natively (same doc).
+# Cache: Google caches prompts implicitly (providers/google); LowRouter bills cached reads at the cache-read
+# price above and reports them as cached_tokens, and removes cache_control markers on Gemini routes
+# (same doc, "cache_control"), so only implicit caching is listed.
+schema = 2
+base_model = "google/gemini-4-carbon"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 4
+cache = { read = 0.2 }
+
+[cost.text.output]
+price = 20
