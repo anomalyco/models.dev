@@ -2,7 +2,9 @@
 #   every other level -> on, so no graded effort is authored)
 # Sources (Xiaomi MiMo docs, accessed 2026-10-21):
 # - Overseas prices, USD per 1M tokens (https://mimo.mi.com/docs/en-US/price/pay-as-you-go.md). Cache writes are free for a limited
-#   time (no write surcharge). The Batch API (half price, separate base URL) is not modeled.
+#   time (no write surcharge). No batch price: the Batch API doesn't serve this model ("Not support batch API:
+#   mimo-v2.6-pro-ultraspeed" on the pricing page; https://mimo.mi.com/docs/en-US/quick-start/usage-guide/text-generation/batch-api.md
+#   lists only mimo-v2.6-pro and mimo-v2.6-flash, accessed 2026-12-12).
 # - Models (1M context, 128K max output): https://mimo.mi.com/docs/en-US/quick-start/summary/model.md
 # - Chat Completions (https://mimo.mi.com/docs/en-US/api/chat/openai-api-post.md): thinking.type = enabled|disabled, default enabled;
 #   max_completion_tokens <= 131072; tool_choice only "auto" (other values are dropped); function `strict` is a
