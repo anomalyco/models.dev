@@ -4,13 +4,15 @@
 #   (0.07 / 0.281 / 0.003) are what the host passes through, matching the peer entries.
 # Reasoning: Tencent's native set is high|no_think. CommandCode accepts reasoning_effort = off and
 #   returns zero reasoning tokens; low/medium/xhigh/max are accepted aliases with no distinct
-#   reasoning behavior (live 2026-12-08), so only the native none/high levels are published.
+#   reasoning behavior (live 2026-12-08). none/minimal are rejected (provider.toml), so off is the
+#   toggle and high the only level, as on this host's DeepSeek entries.
 # Structured output: json_schema response_format honored (verified 2026-12-08).
+# Toggle: reasoning_effort = off|high
 schema = 2
 base_model = "tencent/hy4-flash"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "high"] }
+reasoning = { supported = true, toggle = true, effort = ["high"] }
 structured_output = true
 
 [cost.text.input]
