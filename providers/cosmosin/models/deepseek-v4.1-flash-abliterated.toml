@@ -1,0 +1,20 @@
+# Prices, limits and capabilities: https://cosmosin.io/models/deepseek-v4.1-flash-abliterated (2026-12-10)
+# Effort: reasoning_effort = low|high|max
+# Thinking cannot be turned off on CosmosIn: reasoning_effort = none and thinking.type = disabled both still return reasoning. Tested through https://api.cosmosin.io/v1 on 2026-12-10.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+name = "DeepSeek V4.1 Flash Abliterated"
+description = "Abliterated variant of DeepSeek V4.1 Flash hosted by CosmosIn."
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+stream_usage = true
+
+[cost.text.input]
+price = 0.21
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 0.76

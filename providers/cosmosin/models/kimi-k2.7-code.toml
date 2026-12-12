@@ -1,0 +1,17 @@
+# Prices, limits and capabilities: https://cosmosin.io/models/kimi-k2.7-code (2026-12-10)
+# Always-on reasoning (as on Moonshot's own entry); reasoning_effort does not change it. Tested through https://api.cosmosin.io/v1 on 2026-12-10.
+schema = 2
+base_model = "moonshotai/kimi-k2.7-code"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+cache = { implicit = true }
+stream_usage = true
+
+[cost.text.input]
+price = 0.065
+cache = { read = 0.016 }
+
+[cost.text.output]
+price = 0.2

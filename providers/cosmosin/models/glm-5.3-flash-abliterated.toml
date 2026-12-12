@@ -1,0 +1,20 @@
+# Prices, limits and capabilities: https://cosmosin.io/models/glm-5.3-flash-abliterated (2026-12-10)
+# Effort: reasoning_effort = low|high|max
+# Thinking cannot be turned off on CosmosIn: reasoning_effort = none and thinking.type = disabled both still return reasoning. Tested through https://api.cosmosin.io/v1 on 2026-12-10.
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+name = "GLM-5.3 Flash Abliterated"
+description = "Abliterated variant of GLM-5.3 Flash hosted by CosmosIn."
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+stream_usage = true
+
+[cost.text.input]
+price = 0.17
+cache = { read = 0.036 }
+
+[cost.text.output]
+price = 0.68
