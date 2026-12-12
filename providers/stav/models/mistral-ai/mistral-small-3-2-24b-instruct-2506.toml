@@ -1,0 +1,21 @@
+# Source (2026-12-01): https://api.stav.ai/v1/public/models/mistral-ai/mistral-small-3-2-24b-instruct-2506 (public, no key).
+# Prices: Stav's catalogue price for this model, 0.0695 EUR input / 0.1852 EUR output per 1M tokens,
+#   converted at the ECB rate 1 EUR = 1.0907 USD (2026-12-01). Stav bills in the workspace's currency (EUR, USD, NOK, SEK, DKK);
+#   the catalogue price is the lowest of the model's Provider Endpoints. A workspace policy that keeps requests in the EU
+#   or EEA can route to a dearer endpoint.
+# Limits: context_window 131,072 and max_output_tokens unset in the same response (the largest any endpoint serves; Stav lowers max_tokens to the serving endpoint's cap).
+# structured_output: capabilities.structured_output = true in the same response (Stav's own capability probe).
+schema = 2
+base_model = "mistral/mistral-small-2506"
+
+[capabilities]
+structured_output = true
+
+[limit]
+context = 131_072
+
+[cost.text.input]
+price = 0.0758
+
+[cost.text.output]
+price = 0.202
