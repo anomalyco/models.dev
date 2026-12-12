@@ -134,7 +134,7 @@ test("a row that misstates its reasoning takes the documented efforts and says w
   expect(ergo.model.reasoning_options).toEqual([{ type: "effort", values: ["low", "medium", "high", "xhigh", "max"] }]);
   expect(ergo.header).toContain("reasoning.effort = low|medium|high|xhigh|max");
   expect(ergo.header).toContain("always reasons, no off switch");
-  expect(ergo.header).toContain("models/amazon/ergo-1.0.toml");
+  expect(ergo.header).toContain("providers/amazon-bedrock/models/us.amazon.ergo-1.0.toml");
   expect(ergo.header).not.toContain("no request field switches it off");
 });
 

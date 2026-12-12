@@ -3,8 +3,9 @@
 # RUB/MTok: input 126.24, output 378.71, cache read 3.79.
 # Web search: 1.51 RUB per request.
 # Effort: top-level reasoning_effort or reasoning.effort = low|medium|high|xhigh|max (https://hubris.pro/docs/features/reasoning); always reasons, no off switch.
-# The catalogue row lists no efforts for this model; the levels are the lab's (models/amazon/ergo-1.0.toml), which Hubris forwards
-# unchanged. Probed 2026-12-12: reasoning.effort low and high both return 200.
+# The catalogue row lists no efforts for this model; the levels are the ones AWS documents and the first-party Bedrock
+# entry probed live (providers/amazon-bedrock/models/us.amazon.ergo-1.0.toml). Probed 2026-12-12 through Hubris:
+# reasoning.effort low and high both return 200.
 schema = 2
 base_model = "amazon/ergo-1.0"
 

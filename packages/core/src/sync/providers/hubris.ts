@@ -39,8 +39,9 @@ export const MIN_LIVE_MODELS = 30;
 // Facts Hubris states outside its catalogue row (live probes), keyed by Hubris model id.
 export const MODEL_NOTES: Record<string, string> = {
   "amazon/ergo-1.0":
-    "# The catalogue row lists no efforts for this model; the levels are the lab's (models/amazon/ergo-1.0.toml), which Hubris forwards\n"
-    + "# unchanged. Probed 2026-12-12: reasoning.effort low and high both return 200.\n",
+    "# The catalogue row lists no efforts for this model; the levels are the ones AWS documents and the first-party Bedrock\n"
+    + "# entry probed live (providers/amazon-bedrock/models/us.amazon.ergo-1.0.toml). Probed 2026-12-12 through Hubris:\n"
+    + "# reasoning.effort low and high both return 200.\n",
   "openai/gpt-oss-safeguard-20b":
     "# The catalogue row lists no efforts for this model; the levels are the gpt-oss reasoning levels every relay of this model\n"
     + "# publishes. Probed 2026-12-13: reasoning.effort low and high both return 200.\n",
@@ -84,7 +85,6 @@ export const MODEL_NOTES: Record<string, string> = {
 // Rows whose `reasoning` object misstates the model, keyed by Hubris model id.
 export const REASONING_OVERRIDES: Record<string, { mandatory: boolean; supported_efforts: string[] }> = {
   "amazon/ergo-1.0": { mandatory: true, supported_efforts: ["low", "medium", "high", "xhigh", "max"] },
-  "amazon/ergo-1.0:tee": { mandatory: true, supported_efforts: ["low", "medium", "high", "xhigh", "max"] },
   "openai/gpt-oss-safeguard-20b": { mandatory: true, supported_efforts: ["low", "medium", "high"] },
   "perplexity/sonar-deep-research": { mandatory: true, supported_efforts: ["minimal", "low", "medium", "high"] },
   "google/gemini-3-pro-image": { mandatory: true, supported_efforts: ["low", "high"] },
