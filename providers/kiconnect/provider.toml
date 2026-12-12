@@ -1,0 +1,9 @@
+# KI:connect NRW: OpenAI-compatible API hosted by the universities of North Rhine-Westphalia.
+# API reference: https://chat.kiconnect.nrw/app/api-docs/ (OpenAPI: https://chat.kiconnect.nrw/app/openapi/v1.json)
+# Endpoints (live, 2026-12-11): GET /v1/models, POST /v1/chat/completions, /v1/responses, /v1/embeddings; Bearer auth.
+name = "KI:connect"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://chat.kiconnect.nrw/api/v1"
+env = ["KICONNECT_API_KEY"]
+doc = "https://chat.kiconnect.nrw/app/api-docs/"
