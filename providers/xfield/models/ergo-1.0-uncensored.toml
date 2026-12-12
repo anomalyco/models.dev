@@ -1,0 +1,61 @@
+# Sources (accessed 2026-12-09):
+# - https://xfield.cloud.brutal.ai/api/v1/models/ergo-1.0-uncensored: name, created 2026-12-06 (release_date: first listed on this API),
+#   context_length 1048576, input_modalities text, pricing USD per token prompt 0.0000013 / input_cache_read 0.0000004 / completion 0.0000039
+#   (USD per 1M tokens: input 1.3 / cached input 0.4 / output 3.9). No charge for cache writes.
+# - Model page: https://brutal.ai/en/models/amazon-ergo-uncensored-api
+# - Max output: 512K (https://brutal.ai/en/models/amazon-ergo-uncensored-api, Max output);
+#   production check 2026-12-06: max_tokens 524288 accepted, 524289 refused with 400.
+# - Chat Completions, Responses and Messages on the same base URL: https://brutal.ai/en/models/docs/openai-and-anthropic
+# - Reasoning arrives in message.reasoning / delta.reasoning; every stream ends with a usage chunk without stream_options:
+#   https://brutal.ai/en/models/docs/streaming, https://brutal.ai/en/models/docs/reasoning (both checked live 2026-12-09).
+#   reasoning_field = "reasoning" is valid in v2, but v1's interleaved.field only allows reasoning_content|reasoning_details,
+#   so no reasoning_field is set rather than a wrong one.
+# - Prompt caching is automatic (https://brutal.ai/en/models/docs/models); tools on every model and protocol
+#   (https://brutal.ai/en/models/docs/tool-calling).
+# - Live 2026-12-09: response_format json_schema (strict) answered with the schema's keys.
+# Sampling: temperature and top_p accepted live 2026-12-09; top_k is accepted but not passed to this model, so top_k = false.
+# Lineage: Uncensored (abliterated) build of Amazon's open-weights Ergo 1.0; the served checkpoint is not named on the site.
+#   Knowledge cutoff from models/amazon/ergo-1.0.toml.
+#   Standalone definition (no base_model): the weights served differ from the lab's.
+# Reasoning: always on, no caller control ("Always on" on the model page). /models lists supported_efforts none|high, but
+#   every effort, none included, runs at the same level, so no effort list is published here.
+schema = 2
+name = "Ergo 1.0 Uncensored"
+description = "Uncensored (abliterated) build of Amazon's Ergo 1.0 (1.1T parameters, 55B active) with refusals removed, for security research and agentic coding"
+family = "ergo"
+open_weights = false
+knowledge = "2026-05"
+release_date = "2026-12-06"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+structured_output = true
+stream_usage = true
+cache = { implicit = true }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 1_048_576
+output = 524_288
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1.3
+cache = { read = 0.4 }
+
+[cost.text.output]
+price = 3.9
