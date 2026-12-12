@@ -27,6 +27,7 @@ import { ambient } from "./providers/ambient.js";
 import { amazonBedrock } from "./providers/amazon-bedrock.js";
 import { cerebras } from "./providers/cerebras.js";
 import { anthropic } from "./providers/anthropic.js";
+import { anyapi } from "./providers/anyapi.js";
 import { azure } from "./providers/azure.js";
 import { baseten } from "./providers/baseten.js";
 import { chutes } from "./providers/chutes.js";
@@ -229,6 +230,7 @@ export const providers: {
   azure: SyncProvider<any>;
   cerebras: SyncProvider<any>;
   anthropic: SyncProvider<any>;
+  anyapi: SyncProvider<any>;
   baseten: SyncProvider<any>;
   chutes: SyncProvider<any>;
   "cloudflare-ai-gateway": SyncProvider<any>;
@@ -296,6 +298,7 @@ export const providers: {
   azure,
   cerebras,
   anthropic,
+  anyapi,
   baseten,
   chutes,
   "cloudflare-ai-gateway": cloudflareAiGateway,
@@ -359,6 +362,7 @@ export const providers: {
 export const groups = {
   aggregators: [
     "aimlapi",
+    "anyapi",
     "concentrate",
     "crossmodel",
     "edenai",
