@@ -1,0 +1,11 @@
+# OpenAI-compatible POST /v1/chat/completions with bearer-key auth; the same models are also served on
+# /v1/responses (OpenAI Responses) and /v1/messages (Anthropic Messages). Anthropic's own SDKs take
+# https://api.aesoteric.ai (they append /v1/messages); @ai-sdk/anthropic takes .../v1, which the model files'
+# [api.messages] tables inherit from `api`.
+# Sources: https://docs.aesoteric.ai/api-formats and https://docs.aesoteric.ai/models
+name = "Aesoteric"
+env = ["AESOTERIC_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.aesoteric.ai/v1"
+doc = "https://docs.aesoteric.ai/models"
