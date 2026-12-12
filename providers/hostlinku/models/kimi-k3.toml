@@ -12,7 +12,7 @@ output = ["text"]
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
-cache = { implicit = { ttl = ["5m", "1h"] } }
+cache = { implicit = true }
 
 [limit]
 output = 131_072
