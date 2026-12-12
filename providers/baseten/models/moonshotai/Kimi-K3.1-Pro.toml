@@ -3,15 +3,17 @@
 # low and xhigh at max; the rest run as sent. No reasoning-token budget is
 # documented. Reasoning output is returned in reasoning_content (as on Kimi K3).
 # https://docs.baseten.co/inference/model-apis/reasoning
-# Limits: 1,048,576 context and max output (GET https://inference.baseten.co/v1/models
-# context_length and max_completion_tokens; the overview table lists 1000k / 1048k).
-# https://docs.baseten.co/inference/model-apis/overview
+# Context: 1,048,576 (GET https://inference.baseten.co/v1/models context_length; the overview table lists 1000k).
 # Video: the vision guide allows 1 video per request (https://docs.baseten.co/inference/model-apis/vision, accessed 2026-12-10);
 #   /v1/models lists text and image only. Live 2026-12-10: a base64 MP4 (solid red clip) sent as a video_url part was described correctly ("Red"). Only MP4 is listed: no other container was tested.
 # Sampling: temperature, stop. Price: $2 input, $0.20 cached input, $10 output per 1M tokens
 # (https://www.baseten.co/pricing/, accessed 2026-11-24).
 # Tool search: deferred tool loading is tested on Responses only for this model (client-side tool_search);
 #   the other APIs are "Not supported" (https://docs.baseten.co/inference/model-apis/deferred-tool-loading, accessed 2026-12-10).
+# Max output: 131,072, from the Model APIs supported-models table ("131k"; "Use the limits in this table when configuring
+#   requests"): https://docs.baseten.co/inference/model-apis/overview (accessed 2026-12-12). GET https://inference.baseten.co/v1/models
+#   reports a higher max_completion_tokens (1,048,576); the documented limit is kept as a hand-set output. The table's
+#   Kimi K3.1 Pro row read 1000k / 1048k (context / max output) when this file was written and lists 1000k / 131k now.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
@@ -24,6 +26,9 @@ reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"
 structured_output = true
 temperature = true
 cache = { implicit = true }
+
+[limit]
+output = 131_072
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
