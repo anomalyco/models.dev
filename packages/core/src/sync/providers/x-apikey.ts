@@ -65,33 +65,51 @@ function apiTables(model: XApiKeyEntry): Record<string, Record<string, unknown>>
 }
 
 /**
- * Feed prices merged into the existing `[cost]` tree, per section. Anything the feed cannot express -
- * `[[cost.multipliers]]`, `[[cost.text.input.overrides]]`, `cost.web_search`, cache-write TTLs,
- * `cost.text.output.reasoning` - is hand-authored and must survive every scheduled run.
+ * Feed prices merged into the existing `[cost]` tree. The feed owns exactly four values - input,
+ * output, cache read, and the per-image price - so those are written when stated and removed when it
+ * stops stating them; leaving a dropped cache read behind would publish a phantom discount on every
+ * 6-hourly run. Everything else (`[[cost.multipliers]]`, `[[cost.text.input.overrides]]`,
+ * `cost.web_search`, cache-write TTLs, `cost.text.output.reasoning`) is hand-authored and survives.
  */
 function mergeCost(model: XApiKeyEntry, previous: Record<string, unknown> | undefined): Record<string, unknown> | undefined {
-  const prev = (previous ?? {}) as Record<string, Record<string, unknown> | undefined>;
+  const next = { ...(previous ?? {}) } as Record<string, Record<string, unknown> | undefined>;
+
   if (model.image_usd_per_call != null) {
-    const image = { ...(prev.image ?? {}) };
+    // Per-call billing: the token tree is a different shape and cannot coexist with it.
+    const image = { ...(next.image ?? {}) };
     image.output = { ...((image.output as Record<string, unknown>) ?? {}), unit: "image", price: model.image_usd_per_call };
-    return { ...prev, image };
+    next.image = image;
+    delete next.text;
+    return next;
   }
-  const input = model.input_usd_per_million;
-  if (input == null) return undefined;
-  const text = { ...(prev.text ?? {}) } as Record<string, Record<string, unknown> | undefined>;
-  const inputBlock: Record<string, unknown> = { ...(text.input ?? {}), price: input };
+  delete next.image;
+
+  const text = { ...(next.text ?? {}) } as Record<string, Record<string, unknown> | undefined>;
+  const input = { ...(text.input ?? {}) } as Record<string, unknown>;
+  if (model.input_usd_per_million != null) input.price = model.input_usd_per_million;
+  else delete input.price;
+
   if (model.cache_read_usd_per_million != null && model.cache_read_usd_per_million > 0) {
-    inputBlock.cache = {
-      ...((inputBlock.cache as Record<string, unknown>) ?? {}),
-      read: model.cache_read_usd_per_million,
-    };
+    input.cache = { ...((input.cache as Record<string, unknown>) ?? {}), read: model.cache_read_usd_per_million };
+  } else if (input.cache !== undefined) {
+    // Keep a hand-authored cache write price; drop only the read the feed no longer states.
+    const { read: _read, ...kept } = input.cache as Record<string, unknown>;
+    if (Object.keys(kept).length === 0) delete input.cache;
+    else input.cache = kept;
   }
-  text.input = inputBlock;
-  // A stated 0 is published: peers for the same lab model do the same and v1 needs both prices.
+  text.input = input;
+
   if (model.output_usd_per_million != null) {
+    // A stated 0 is published: peers for the same lab model do the same and v1 needs both prices.
     text.output = { ...(text.output ?? {}), price: model.output_usd_per_million };
+  } else if (text.output !== undefined) {
+    const { price: _price, reasoning, ...kept } = text.output as Record<string, unknown>;
+    text.output = { ...kept, ...(reasoning === undefined ? {} : { reasoning }) };
+    if (Object.keys(text.output).length === 0) delete text.output;
   }
-  return { ...prev, text };
+  next.text = text;
+
+  return Object.keys(next).length === 0 ? undefined : next;
 }
 
 /** The lab entry's context window, to tell an inherited value from a host delta. */
