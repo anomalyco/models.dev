@@ -1,0 +1,15 @@
+# ITSKULL serves MoonshotAI Kimi K3.1 Pro via its OpenAI-compatible gateway (https://itskulluae.com/v1).
+# Pricing: ITSKULL gateway catalog https://itskulluae.com/v1/models (USD per million tokens).
+# Reasoning: reasoning_effort = low|high|max (Moonshot Kimi K3.1 Pro first-party; always thinks, no toggle/off).
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[capabilities.reasoning]
+supported = true
+effort = ["low", "high", "max"]
+
+[cost.text.input]
+price = 0.759
+
+[cost.text.output]
+price = 26.4

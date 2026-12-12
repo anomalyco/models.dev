@@ -1,0 +1,10 @@
+# ITSKULL serves NVIDIA Ising Calibration 1.5 31B via its OpenAI-compatible gateway (https://itskulluae.com/v1).
+# Pricing: ITSKULL gateway catalog https://itskulluae.com/v1/models (USD per million tokens).
+schema = 2
+base_model = "nvidia/ising-calibration-1.5-31b"
+
+[cost.text.input]
+price = 0.45
+
+[cost.text.output]
+price = 1.35

@@ -1,0 +1,15 @@
+# ITSKULL serves OpenAI gpt-oss-20b via its OpenAI-compatible gateway (https://itskulluae.com/v1).
+# Pricing: ITSKULL gateway catalog https://itskulluae.com/v1/models (USD per million tokens). gpt-oss-20b is priced higher than gpt-oss-120b on ITSKULL.
+# Reasoning: reasoning_effort = low|medium|high (same as OpenAI gpt-oss peers on OpenAI-compatible relays, e.g. vercel/aiand).
+schema = 2
+base_model = "openai/gpt-oss-20b"
+
+[capabilities.reasoning]
+supported = true
+effort = ["low", "medium", "high"]
+
+[cost.text.input]
+price = 0.51
+
+[cost.text.output]
+price = 1.08
