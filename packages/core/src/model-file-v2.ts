@@ -153,6 +153,11 @@ export function patchModelV2(
     if (next.capabilities?.[key] === undefined) delete capabilities[key];
     else capabilities[key] = next.capabilities[key];
   }
+  // v1 has no reasoning display, so a resynced reasoning table keeps the file's.
+  const display = doc.capabilities?.reasoning?.display;
+  if (display !== undefined && capabilities.reasoning?.supported === true && capabilities.reasoning.display === undefined) {
+    capabilities.reasoning = { ...capabilities.reasoning, display };
+  }
   if (Object.keys(capabilities).length > 0) next.capabilities = capabilities;
   else delete next.capabilities;
 
