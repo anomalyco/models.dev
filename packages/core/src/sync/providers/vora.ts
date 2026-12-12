@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { ReasoningEffortV2, ReasoningEffortV2Values } from "../../schema-v2.js";
 import type { SyncProvider } from "../index.js";
 
 const endpoint = "https://api.voracompute.com/v1/models";
@@ -23,8 +24,9 @@ const live = model.extend({
   reasoning: z.object({
     supported: z.literal(true),
     control: z.literal("effort"),
-    supported_efforts: z.array(z.string().min(1)).nonempty(),
-    default_effort: z.string().min(1),
+    supported_efforts: z.array(ReasoningEffortV2).nonempty()
+      .transform(values => ReasoningEffortV2Values.filter(value => values.includes(value))),
+    default_effort: ReasoningEffortV2,
   }),
   pricing: z.object({ type: z.literal("subscription"), input_per_m_tokens: z.literal(0), output_per_m_tokens: z.literal(0) }),
 }).refine(m => m.max_output_tokens <= m.context_window && m.modalities.includes("text") &&

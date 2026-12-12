@@ -41,6 +41,8 @@ test("Vora refreshes live limits and effort settings while retaining MIME restri
   });
   expect(current.limit.output).toBe(1);
   expect(translate(catalog, next)!.v2).toEqual(next);
+  const reordered = { ...model.reasoning, supported_efforts: ["high", "low", "none", "medium", "low"] };
+  expect(translate({ ...catalog, data: [{ ...model, reasoning: reordered }] }, next)!.v2).toEqual(next);
   expect(translate(catalog, undefined)).toBeUndefined();
 });
 
@@ -65,6 +67,8 @@ test("Vora only retires explicitly replaced or retired IDs outside the current c
 test("Vora refuses empty, malformed and inconsistent public catalogs", () => {
   for (const data of [[], [model, model], [{ ...model, deployment: "staged" }], [{ ...model, context_window: 1 }],
     [{ ...model, pricing: { ...model.pricing, input_per_m_tokens: 1 } }],
+    [{ ...model, reasoning: { ...model.reasoning, default_effort: "minimal" } }],
+    [{ ...model, reasoning: { ...model.reasoning, supported_efforts: ["medium", "unknown"] } }],
     [{ ...model, reasoning: { ...model.reasoning, default_effort: "unknown" } }]]) {
     expect(() => parseVoraModels({ object: "list", data })).toThrow();
   }
