@@ -1,14 +1,16 @@
+# Knowledge cutoff: Oct 01, 2023 on https://developers.openai.com/api/docs/models/gpt-4o, which lists gpt-4o-2024-11-20 among its snapshots (no separate snapshot page).
 # Deprecated: OpenAI shuts this model down on 2027-01-14 (https://developers.openai.com/api/docs/deprecations, accessed 2026-11-23).
 # tools: function calling (strict mode, tool_choice auto/none/required/named) and custom tools (free-form text, or lark/regex grammars; GPT-5 and later): https://developers.openai.com/api/docs/guides/function-calling
 # APIs: the Endpoints table on https://developers.openai.com/api/docs/models/gpt-4o
 # Per-API flags: additional_tools (and configuration_update, where set) exist only on the Responses API, so tools.updates / effort_updates sit on [api.responses]. Developer messages mid-conversation are documented on both Chat Completions and Responses, so system_updates stays top-level.
 # tools.updates is left out: on GPT-5.5 and earlier, calls to tools added through additional_tools come back namespaced and replaying them without the namespace fails ("Missing namespace for function_call", live 2026-11-16), so callers fold tool changes into the top-level tools list.
+# Batch: the Batch API (v1/batch, Supported on the model page) bills input and output at 50%: Batch pricing on https://developers.openai.com/api/docs/pricing (accessed 2026-11-30). Token-only factor, so cost.web_search is unscaled. The Batch table lists no cached input price for this model; the factor halves the standard one.
 schema = 2
 name = "GPT-4o (2024-11-20)"
 description = "GPT model for general reasoning, writing, coding, and tool-assisted tasks"
 family = "gpt"
 open_weights = false
-knowledge = "2023-09"
+knowledge = "2023-10"
 release_date = "2024-11-20"
 status = "deprecated"
 
@@ -25,6 +27,7 @@ system_updates = true
 store = true
 cache = { implicit = { min_tokens = 1_024 } }
 prompt_cache_key = true
+batch = true
 
 [limit]
 context = 128_000
@@ -41,3 +44,7 @@ cache = { read = 1.25 }
 
 [cost.text.output]
 price = 10
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

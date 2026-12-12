@@ -15,9 +15,6 @@ cache = { implicit = true }
 prompt_cache_key = true
 service_tier = ["flex"]
 
-[limit]
-context = 202_752
-
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
 

@@ -13,8 +13,8 @@ system_updates = true
 context = 1_048_576
 
 [cost.text.input]
-price = 0.8
-cache = { read = 0.16 }
+price = 1.2
+cache = { read = 0.26 }
 
 [cost.text.output]
-price = 2.55
+price = 4.2

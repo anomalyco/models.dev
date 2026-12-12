@@ -1,3 +1,5 @@
+# Exact limits: public Ark Docs MCP ark_get_model (https://ark.volcengine.com/region:cn-beijing/docs/tutorials-mcp.md, server https://mcp.ark-doc-resources.cn/mcp/), accessed 2026-12-08:
+# glm-5-3-flash-260828 specifications.token_limits = context_window 1048576, max_input_token_length 1048576, max_output_token_length 131072 (output inherited from the lab).
 # Model ID verified against POST /api/v3/chat/completions (2026-09-16): `glm-5-3-flash-260828`
 # CNY→USD rate: 6.737012, 2026-08-26, source: https://open.er-api.com/v6/latest/USD
 # CNY list price source: https://docs.volcengine.com/docs/82379/1449737 (深度思考) + 智谱官方价目表
@@ -13,6 +15,10 @@ base_model = "zhipuai/glm-5.3-flash"
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 cache = { implicit = true }
 structured_output = true
+
+[limit]
+context = 1_048_576
+input = 1_048_576
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

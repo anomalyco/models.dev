@@ -1,0 +1,44 @@
+# Sources (accessed 2026-12-08):
+# - Model page and price (Singapore, International, USD): https://docs.qwencloud.com/models/happywan-prime.md
+#   fast version of HappyWan
+#   per second, input and output priced by the output video's resolution:
+#   input video 1080P $0.168, 720P $0.084, 480P $0.0408; output video 1080P $0.28, 720P $0.14, 480P $0.068
+#   (https://docs.qwencloud.com/developer-guides/getting-started/model-prices.md#happywan-video-pricing; the Model Studio
+#   catalog API, GET https://dashscope-intl.aliyuncs.com/api/v1/models, lists the same 480P/720P/1080P_input/_output prices).
+#   No free quota. base price is 1080P, matching the provider's wan3.0-video files.
+# - Released 2026-12-07 (International): https://www.alibabacloud.com/help/en/model-studio/newly-released-models
+# - API: POST https://dashscope-intl.aliyuncs.com/api/v1/services/aigc/video-generation/video-synthesis with `X-DashScope-Async: enable`,
+#   then poll GET /api/v1/tasks/{task_id} (https://docs.qwencloud.com/api-reference/video-generation/happywan-video/create-task.md).
+#   The model is accepted on dashscope-intl.aliyuncs.com (a task request on 2026-12-08 was queued, not rejected as an unknown model).
+# base_url is passed as @ai-sdk/alibaba's videoBaseURL. No @opencode/ai package covers this API.
+schema = 2
+v2_only = true
+base_model = "alibaba/happywan-prime"
+
+[api.videos]
+base_url = "https://dashscope-intl.aliyuncs.com"
+sdk = { aisdk = "@ai-sdk/alibaba", opencodeai = "none" }
+
+[cost.video.output]
+unit = "second"
+price = 0.28
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "720P" } }
+price = 0.14
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "480P" } }
+price = 0.068
+
+[cost.video.input]
+unit = "second"
+price = 0.168
+
+[[cost.video.input.overrides]]
+when = { resolution = { equals = "720P" } }
+price = 0.084
+
+[[cost.video.input.overrides]]
+when = { resolution = { equals = "480P" } }
+price = 0.0408

@@ -8,9 +8,7 @@ description = "Flagship GLM model for hybrid reasoning, coding, and agentic engi
 [capabilities]
 tools = { supported = true }
 reasoning = { supported = true }
-
-[limit]
-context = 202_752
+cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
@@ -20,6 +18,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 
 [cost.text.input]
 price = 0.4
+cache = { read = 0.08 }
 
 [cost.text.output]
 price = 1.75

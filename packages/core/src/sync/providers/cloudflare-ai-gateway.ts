@@ -328,13 +328,13 @@ export const cloudflareAiGateway = {
     if (!isText) {
       const catalog = source.catalog as MediaCatalogModel;
       const type = MEDIA_TASKS[catalog.task]!;
-      const { doc, unpriced } = buildCloudflareAiGatewayMediaModel(catalog, source.schemaInput, curated);
+      const { doc, unpriced } = buildCloudflareAiGatewayMediaModel(catalog, source.schemaInput, curated, context.authored(id)?.status);
       if (unpriced !== undefined) console.warn(`warning: ${id}: no [cost], catalog pricing can't be expressed: ${unpriced.join(", ")}`);
       return {
         id,
         v2: doc,
         header: noteHeader([
-          ...MEDIA_NOTES[type],
+          ...mediaNotes(type, curated.note),
           ...(unpriced === undefined ? [] : [`No [cost]: catalog pricing keys ${unpriced.join(", ")} have no cost unit or condition to express them.`]),
           ...curated.note ?? [],
         ]),
@@ -388,18 +388,25 @@ export function buildCloudflareAiGatewayModel(
   }
 
   const model: SyncedBaseModel = { base_model: baseModel };
+  // The catalog has no lifecycle field, so a hand-set status (e.g. deprecated) is kept.
+  if (existing?.status !== undefined) model.status = existing.status;
   if (curated.structured_output !== undefined) {
     model.structured_output = curated.structured_output;
   }
   if (curated.interleaved !== undefined) model.interleaved = curated.interleaved;
 
   if (baseReasoning(baseModel)) {
-    const derived = deriveReasoningOptions(schemaInput);
-    const reasoningOptions = curated.reasoning_options ?? (derived.length > 0 ? derived : undefined);
+    const effort = schemaEffort(schemaInput);
+    const derived = effort.values !== undefined
+      ? [{ type: "effort" as const, values: effort.values }]
+      : effort.generic ? firstPartyEffort(baseModel) : undefined;
+    const reasoningOptions = curated.reasoning_options ?? derived;
     if (reasoningOptions === undefined) {
       throw new MissingReasoningOptionsError(
         id,
-        `base ${baseModel} reasons but the catalog schema and curation provide no reasoning_options`,
+        effort.generic
+          ? `base ${baseModel} reasons, the catalog schema only has Cloudflare's generic model-dependent effort list, and neither the first-party provider file nor curation provides reasoning_options`
+          : `base ${baseModel} reasons but the catalog schema and curation provide no reasoning_options`,
       );
     }
     model.reasoning_options = reasoningOptions;
@@ -472,6 +479,12 @@ const MEDIA_NOTES: Record<MediaType, string[]> = {
   ],
 };
 
+// A curated `Prices:` note replaces the default price sentence (e.g. a catalog discount).
+export function mediaNotes(type: MediaType, note: string[] | undefined) {
+  if (!note?.some((line) => line.startsWith("Prices:"))) return MEDIA_NOTES[type];
+  return MEDIA_NOTES[type].map((line) => line.replace(/ Prices: .*$/, ""));
+}
+
 const IMAGE_FORMATS: Record<string, string> = {
   jpeg: "image/jpeg",
   jpg: "image/jpeg",
@@ -489,7 +502,7 @@ const VIDEO_FORMATS: Record<string, string> = {
 const TEXT_FIELD = /^(prompt|instruction|structured_instruction|voice_script)$/;
 const IMAGE_FIELD = /^(image|images|image_input|image_uri|image_urls|input_image|input_images|person_image|garment_images|reference_images|prompt_images|image_style_references|start_image|end_image|first_frame_image|last_frame_image)$/;
 const VIDEO_FIELD = /^(video|video_uri|input_video|reference_video|reference_videos)$/;
-const AUDIO_FIELD = /^(audio|reference_audio|reference_audios)$/;
+const AUDIO_FIELD = /^(audio|audio_uri|reference_audio|reference_audios)$/;
 
 // Format names in the request schemas → MIME candidates. The lab's spelling wins when
 // it lists one of them (Ogg Opus is audio/ogg for some labs, audio/opus for others).
@@ -523,6 +536,7 @@ export function buildCloudflareAiGatewayMediaModel(
   catalog: MediaCatalogModel,
   schemaInput: unknown,
   curated: CuratedModel = {},
+  status?: string,
 ): { doc: Record<string, unknown>; unpriced?: string[] } {
   const id = catalog.model_id;
   const type = MEDIA_TASKS[catalog.task]!;
@@ -536,6 +550,8 @@ export function buildCloudflareAiGatewayMediaModel(
   }
 
   const doc: Record<string, unknown> = { schema: 2, v2_only: true, base_model: base };
+  // The catalog has no lifecycle field, so a hand-set status (e.g. deprecated) is kept.
+  if (status !== undefined) doc.status = status;
   // Cloudflare's name for an alias, unless it's just the lab's name with a vendor prefix
   // ("MiniMax Hailuo 2.3" for "Hailuo 2.3").
   if (
@@ -690,7 +706,7 @@ export function mediaCost(
     if (unit !== undefined) entry.unit = unit;
     entry.price = value;
   };
-  const resolution = requestValue(schemaInput, ["resolution", "quality"]);
+  const resolution = resolutionCondition(schemaInput, ["resolution", "quality"]);
 
   for (const [key, value] of Object.entries(pricing)) {
     const minuteFeature = /^input_audio_minutes_(\w+)$/.exec(key)?.[1];
@@ -720,11 +736,21 @@ export function mediaCost(
       megapixels[key] = value;
     } else if (key === "input_megapixel") {
       set(side("image", "input"), "megapixel", value, key);
+    } else if (type === "video" && key === "default" && pricing.default_audio !== undefined) {
+      // The base is what a request that leaves audio unset is billed: the sound price when the
+      // schema's sound field defaults to on, else the silent one.
+      const soundOn = soundDefaultOn(schemaInput);
+      set(side("video", "output"), "second", soundOn ? pricing.default_audio : value, soundOn ? "default_audio" : key);
+      videoOverrides.push(soundOn
+        ? { when: [{ generate_audio: { equals: false } }], price: value, key }
+        : { when: [{ generate_audio: { equals: true } }], price: pricing.default_audio, key: "default_audio" });
     } else if (type === "video" && key === "default") {
       set(side("video", "output"), "second", value, key);
+    } else if (type === "video" && key === "default_audio" && pricing.default !== undefined) {
+      continue;
     } else if (clip !== null) {
       const [, res, seconds, flag] = clip;
-      const when: CostWhenV2[] = [{ resolution: { equals: resolution(res!) } }];
+      const when: CostWhenV2[] = [{ resolution: resolution(res!) }];
       if (seconds !== undefined) when.push({ duration: { equals: Number(seconds) } });
       if (flag === "audio") when.push({ generate_audio: { equals: true } });
       // A silent price next to an audio one applies only when audio is turned off, so an
@@ -855,6 +881,11 @@ export function mediaCost(
   return { cost: cost as CostV2 };
 }
 
+function soundDefaultOn(schemaInput: unknown) {
+  const { sound, generate_audio } = schemaProperties(schemaInput) as Record<string, { default?: unknown } | undefined>;
+  return sound?.default === "on" || generate_audio?.default === true;
+}
+
 // The request's own spelling of a catalog pricing label (720p → "720P"), from the
 // first listed field whose enum has it; otherwise the label itself.
 function requestValue(schemaInput: unknown, fields: string[]) {
@@ -865,6 +896,35 @@ function requestValue(schemaInput: unknown, fields: string[]) {
       if (match !== undefined) return match;
     }
     return label;
+  };
+}
+
+// Short sides of the catalog's named resolution labels. "2k" is 1440p on the rows that use it
+// with WIDTHxHEIGHT sizes (lightricks/audio-to-video bills "2k" for 2560x1440 and 1440x2560:
+// https://developers.cloudflare.com/ai/models/lightricks/audio-to-video/).
+const LABEL_SHORT_SIDE: Record<string, number> = { "2k": 1440, "4k": 2160 };
+
+// The request condition for a catalog resolution label: the request's own spelling when an
+// enum has it, else every WIDTHxHEIGHT size in the enum with that short side (LTX takes
+// 1920x1080 and 1080x1920 for "1080p"), else the label itself.
+function resolutionCondition(schemaInput: unknown, fields: string[]) {
+  const properties = schemaProperties(schemaInput);
+  const spelled = requestValue(schemaInput, fields);
+  return (label: string): { equals: string } | { in: string[] } => {
+    const lower = label.toLowerCase();
+    if (fields.some((field) => enumValues(properties[field])?.some((value) => value.toLowerCase() === lower))) {
+      return { equals: spelled(label) };
+    }
+    const side = LABEL_SHORT_SIDE[lower] ?? Number(/^(\d+)p$/.exec(lower)?.[1] ?? Number.NaN);
+    for (const field of fields) {
+      const sizes = enumValues(properties[field])?.filter((value) => {
+        const size = /^(\d+)x(\d+)$/.exec(value);
+        return size !== null && Math.min(Number(size[1]), Number(size[2])) === side;
+      }) ?? [];
+      if (sizes.length === 1) return { equals: sizes[0]! };
+      if (sizes.length > 1) return { in: sizes };
+    }
+    return { equals: label };
   };
 }
 
@@ -907,22 +967,43 @@ function resolveMediaBaseModel(id: string) {
   return matches.length === 1 ? `${lab}/${matches[0]!.slice(0, -5)}` : undefined;
 }
 
+const EffortValues = z.array(z.enum([
+  "none",
+  "minimal",
+  "low",
+  "medium",
+  "high",
+  "xhigh",
+  "max",
+  "default",
+]));
+type EffortValues = z.infer<typeof EffortValues>;
+
+// Cloudflare's Responses and Messages request schemas carry this enum for every model, described as
+// "Reasoning effort; availability and accepted values are model-dependent." It says nothing about what
+// a given model accepts (e.g. Muse Ember and Claude Fable 5.2 reject none), so it isn't read as the
+// model's effort list.
+const GENERIC_EFFORT = ["none", "low", "medium", "high", "xhigh", "max"];
+
+function isGenericEffort(schema: Record<string, unknown>, values: EffortValues) {
+  return JSON.stringify(values) === JSON.stringify(GENERIC_EFFORT)
+    && typeof schema.description === "string"
+    && schema.description.includes("model-dependent");
+}
+
 export function deriveReasoningOptions(
   schemaInput: unknown,
 ): NonNullable<SyncedBaseModel["reasoning_options"]> {
-  let effortValues: Array<"none" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max" | "default">
-    | undefined;
+  const { values } = schemaEffort(schemaInput);
+  // A thinking field describes an accepted input shape, not proof that this route
+  // supports disabling thinking. Toggle support is curated per model instead.
+  return values === undefined ? [] : [{ type: "effort", values }];
+}
 
-  const EffortValues = z.array(z.enum([
-    "none",
-    "minimal",
-    "low",
-    "medium",
-    "high",
-    "xhigh",
-    "max",
-    "default",
-  ]));
+// The schema's effort enum, unless it is only Cloudflare's generic list (generic = true).
+function schemaEffort(schemaInput: unknown): { values?: EffortValues; generic: boolean } {
+  let effortValues: EffortValues | undefined;
+  let generic = false;
 
   const visit = (node: unknown) => {
     if (Array.isArray(node)) {
@@ -943,7 +1024,9 @@ export function deriveReasoningOptions(
           const candidates = [propertySchema, ...arrayValue(propertySchema.anyOf), ...arrayValue(propertySchema.oneOf)];
           for (const candidate of candidates) {
             const parsed = EffortValues.safeParse(candidate.enum);
-            if (parsed.success) effortValues = parsed.data;
+            if (!parsed.success) continue;
+            if (isGenericEffort(candidate, parsed.data)) generic = true;
+            else effortValues = parsed.data;
           }
         }
         visit(rawSchema);
@@ -951,10 +1034,23 @@ export function deriveReasoningOptions(
     }
   };
   visit(schemaInput);
+  return { values: effortValues, generic };
+}
 
-  // A thinking field describes an accepted input shape, not proof that this route
-  // supports disabling thinking. Toggle support is curated per model instead.
-  return effortValues === undefined ? [] : [{ type: "effort", values: effortValues }];
+// The effort list the base model's first-party provider file publishes (providers/<lab>/models/<model>.toml).
+// Effort-only controls only: when the lab also has a toggle or a budget, an effort list alone would drop
+// that control, so it's left to curation (which documents the wire path) instead.
+function firstPartyEffort(base: string): NonNullable<SyncedBaseModel["reasoning_options"]> | undefined {
+  const [lab, ...rest] = base.split("/");
+  const file = path.join(path.dirname(PROVIDER_DIR), lab!, "models", `${rest.join("/")}.toml`);
+  if (!existsSync(file)) return undefined;
+  const doc = Bun.TOML.parse(readFileSync(file, "utf8")) as {
+    capabilities?: { reasoning?: { effort?: unknown; toggle?: unknown; budget?: unknown } };
+  };
+  const reasoning = doc.capabilities?.reasoning;
+  if (reasoning?.toggle !== undefined || reasoning?.budget !== undefined) return undefined;
+  const parsed = EffortValues.min(1).safeParse(reasoning?.effort);
+  return parsed.success ? [{ type: "effort", values: parsed.data }] : undefined;
 }
 
 function arrayValue(value: unknown): Array<Record<string, unknown>> {

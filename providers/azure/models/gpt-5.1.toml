@@ -11,6 +11,7 @@
 # APIs: Responses (https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/responses, Supported models) and Chat Completions (API and feature support tables at https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/reasoning).
 # Per-API flags: additional_tools (and configuration_update, where set) exist only on the Responses API, so tools.updates / effort_updates sit on [api.responses]. Mid-conversation developer messages work on both Responses and Chat Completions (OpenAI documents both; Azure Chat kept the cache live on 2026-10-23), so system_updates stays top-level.
 # tools.updates is left out: on GPT-5.5 and earlier, calls to tools added through additional_tools come back namespaced and replaying them without the namespace fails ("Missing namespace for function_call", live 2026-11-16), so callers fold tool changes into the top-level tools list.
+# Batch: Global Batch and Data Zone Batch (US data zone only) serve gpt-5.1 2025-11-13 (Batch support on https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/batch) and bill input, cached input and output at 50%: the 'GPT 5.1 Batch' meters on https://prices.azure.com/api/retail/prices (accessed 2026-11-30); the pricing page shows no batch column for GPT-5.1. Token-only factor, so cost.web_search is unscaled.
 schema = 2
 name = "GPT-5.1"
 description = "Sharper GPT-5 generation for coding, product work, and tool-assisted tasks"
@@ -32,6 +33,7 @@ store = true
 cache = { implicit = { ttl = ["24h"], min_tokens = 1_024 } }
 service_tier = ["priority"]
 system_updates = true
+batch = true
 
 [limit]
 context = 400_000
@@ -60,6 +62,10 @@ factor = { text = 2 }
 [[cost.multipliers]]
 when = { region = { in = ["us", "eu"] } }
 factor = { text = 1.1 }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }
 
 [experimental.modes.fast]
 service_tier = "priority"

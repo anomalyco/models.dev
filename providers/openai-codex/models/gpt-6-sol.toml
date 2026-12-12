@@ -19,6 +19,7 @@
 #   price.
 # Cache: Codex sends a prompt_cache_key per conversation; no lifetime is documented for this route, so only
 #   `implicit = true` is set.
+# tools.async: on [api.responses] only. Live 2026-12-11 on chatgpt.com/backend-api/codex/responses (gpt-6-luna, gpt-6.2-sol): a tool with async: true gets a call back with async: true, and a replay that leaves the call unanswered returns 200 (400 without the marker). Mechanism: https://developers.openai.com/api/docs/guides/async-tool-calling
 schema = 2
 v2_only = true
 base_model = "openai/gpt-6-sol"
@@ -36,6 +37,7 @@ service_tier = ["priority"]
 implicit = true
 
 [api.responses]
+capabilities = { tools = { async = true } }
 
 [cost.text.input]
 price = 0

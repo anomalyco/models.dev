@@ -1,6 +1,9 @@
 # Input MIME types: capabilities.limits.vision.supported_media_types from authenticated GET https://api.githubcopilot.com/models (2026-10-21).
+# Deprecated: GitHub retires this model from all Copilot experiences on 2026-12-14 (suggested alternative: to be announced):
+#   https://github.blog/changelog/2026-11-13-upcoming-deprecation-of-selected-github-copilot-models-in-december
 schema = 2
 base_model = "moonshotai/kimi-k3"
+status = "deprecated"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif"]

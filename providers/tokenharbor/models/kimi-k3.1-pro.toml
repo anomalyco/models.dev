@@ -1,0 +1,26 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/kimi-k3.1-pro (accessed 2026-11-28)
+# Effort: reasoning_effort = low|high|max; the catalog reports no effort levels for
+# this id, so the levels follow the first-party Moonshot host entry
+# (providers/moonshotai/models/kimi-k3.1-pro.toml); the lab file carries only
+# reasoning = { supported = true }.
+# Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
+# price on the model page); no per-host minimum or TTL is published, so none is
+# claimed.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[limit]
+context = 1000000
+output = 128_000
+
+[cost.text.input]
+price = 2
+cache = { read = 0.2, write = 2 }
+
+[cost.text.output]
+price = 10

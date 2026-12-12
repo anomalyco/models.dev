@@ -19,17 +19,17 @@ context = 258_048
 output = 64_000
 
 [cost.text.input]
-price = 0.172
-cache = { read = 0.172 }
+price = 0.25
+cache = { read = 0.25 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 128_000 } }
-price = 0.43
-cache = { read = 0.43 }
+price = 0.55
+cache = { read = 0.55 }
 
 [cost.text.output]
-price = 1.032
+price = 1.5
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 128_000 } }
-price = 2.58
+price = 3.3

@@ -1,0 +1,13 @@
+# Token Harbor is an OpenAI- and Anthropic-compatible multi-model gateway.
+# Docs: https://tokenharbor.ai/docs (accessed 2026-11-28)
+# Chat APIs: https://tokenharbor.ai/docs/api/curl (accessed 2026-11-28)
+# Catalog: https://tokenharbor.ai/models (accessed 2026-11-28)
+# Hand-authored, no sync module: GET https://tokenharbor.ai/v1/models needs an API key, is
+# scoped to that key and has no lifecycle field, output caps, modalities or cache details, so
+# it can't own these files or decide removals. The public model pages are the price source.
+name = "Token Harbor"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://tokenharbor.ai/v1"
+env = ["TOKENHARBOR_API_KEY"]
+doc = "https://tokenharbor.ai/docs"

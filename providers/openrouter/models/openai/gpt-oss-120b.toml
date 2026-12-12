@@ -8,6 +8,7 @@ base_model = "openai/gpt-oss-120b"
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
 structured_output = true
+batch = true
 
 [api.chat-completions]
 
@@ -18,8 +19,11 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.05
-cache = { read = 0.05 }
+price = 0.09
 
 [cost.text.output]
-price = 0.25
+price = 0.36
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = 0.32889, output = 0.377778 } }

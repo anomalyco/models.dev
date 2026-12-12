@@ -1,9 +1,12 @@
+# Release date 2026-06-16 (accessed 2026-12-10): Z.AI release notes (https://docs.z.ai/release-notes/new-released),
+# Zhipu release log (https://docs.bigmodel.cn/cn/update/new-releases), Hugging Face repo created 2026-06-16
+# (https://huggingface.co/zai-org/GLM-5.2), api.z.ai /models created 2026-06-16.
 schema = 2
 name = "GLM-5.2"
 description = "Open flagship GLM for long-horizon coding agents and million-token context work"
 family = "glm"
 open_weights = true
-release_date = "2026-06-13"
+release_date = "2026-06-16"
 
 [modalities]
 input = ["text"]

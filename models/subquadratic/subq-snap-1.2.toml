@@ -1,0 +1,30 @@
+# Sources (accessed 2026-12-02):
+# - https://docs.subq.ai/using-the-api/models/#subq-snap-12: Decisions endpoint, text and image input, output free.
+# - https://docs.subq.ai/endpoints/decisions-api/: POST /v1/systemone answers typed noul, choice and score questions
+#   about a shared state with probabilities; images as a top-level images list (mediaType image/png, image/jpeg or
+#   image/webp; up to 4). The request must fit the 384K-token (393,216) context window. No sampling parameters.
+# - Released 2026-11-11: https://subq.ai/subq-snap-1-2, https://docs.subq.ai/using-the-api/release-notes/
+#   No weights published.
+schema = 2
+v2_only = true
+type = "decision"
+name = "SubQ Snap 1.2"
+description = "Subquadratic's long-context decision model that returns calibrated probabilities for typed yes/no, choice and score questions about text and images"
+family = "subq-snap"
+open_weights = false
+release_date = "2026-11-11"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["decision"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 393_216
+output = 0

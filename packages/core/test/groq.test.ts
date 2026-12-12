@@ -96,3 +96,17 @@ test("keeps the file's exact input formats", () => {
   } as never);
   expect(translated?.v2Set).toEqual({ modalities });
 });
+
+test("keeps a batch override's cache price at the synced input price", () => {
+  const file = authored({ cost: { input: 0.1, output: 0.1, cache_read: 0.05 } });
+  const context = (v2: Record<string, unknown>) => ({ existing: () => file, authored: () => file, v2: () => v2 });
+  const tiers = { when: { service_tier: { equals: "flex" as const } }, price: 0.2 };
+  const batch = { when: { batch: { equals: true } }, cache: { read: 0.1 } };
+  const v2 = { cost: { text: { input: { price: 0.1, cache: { read: 0.05 }, overrides: [tiers, batch] } } } };
+  expect(groq.translateModel(groqModel(), context(v2))?.v2Set).toEqual({
+    "cost.text.input.overrides": [tiers, { ...batch, cache: { read: 0.8 } }],
+  });
+  // Without a batch override, nothing is set.
+  expect(groq.translateModel(groqModel(), context({ cost: { text: { input: { price: 0.1, overrides: [tiers] } } } }))?.v2Set)
+    .toBeUndefined();
+});

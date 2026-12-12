@@ -9,6 +9,7 @@ base_model = "inclusionai/lingsante-3.1-air-vl"
 tools = { supported = true }
 reasoning = { supported = true, toggle = true }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 context = 131_072
@@ -20,7 +21,8 @@ compatibility = { max_tokens_field = "max_tokens" }
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
-price = 0.06
+price = 0.12
+cache = { read = 0.024 }
 
 [cost.text.output]
-price = 0.18
+price = 0.36
