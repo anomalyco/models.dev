@@ -1,13 +1,12 @@
-# Output ceiling: https://www.lyber.ai/models/qwen4-35b-a3b/ (Model facts / Output)
-# Lyber documents "262,144 default / 524,288 maximum tokens, including reasoning"
-# and a 1,048,576-token shared context for this distinct derivative. This is the
-# published API ceiling, not a claim of completed full-budget generation or the
-# unmodified Alibaba checkpoint's output cap.
-# Vision MIME types follow the unchanged base-model front-end: models/alibaba/qwen4-35b-a3b.toml.
-# Sources (2026-12-10): https://www.lyber.ai/docs/models/
-# https://www.lyber.ai/pricing/#models
-# This is a distinct uncensored derivative; the unmodified base model is not interchangeable.
-# Weights are private; access is through hosted inference.
+# Lyber model facts: https://www.lyber.ai/models/qwen4-35b-a3b/
+# Lyber documents 262144 default / 524288 maximum output tokens, including reasoning,
+# and 1048576 shared context tokens. This is the published API ceiling.
+# Media: https://www.lyber.ai/docs/models/qwen4-35b-a3b-abliterated/
+# https://www.lyber.ai/docs/capabilities/images/
+# Lyber documents image/video input without a complete MIME-type allowlist.
+# Release: https://www.lyber.ai/blog/introducing-qwen4-35b-a3b/
+# Prices: https://www.lyber.ai/pricing/#models
+# Private uncensored derivative; access is through Lyber-hosted inference.
 schema = 2
 name = "Qwen4 35B A3B Abliterated"
 description = "Uncensored Qwen4 35B A3B derivative offered through Lyber-hosted inference for reasoning, coding and tool use."
@@ -16,7 +15,7 @@ open_weights = false
 release_date = "2026-12-04"
 
 [modalities]
-input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic", "video/mp4", "video/x-msvideo", "video/x-matroska", "video/quicktime", "video/x-flv", "video/x-ms-wmv"]
+input = ["text", "image", "video"]
 output = ["text"]
 
 [capabilities]

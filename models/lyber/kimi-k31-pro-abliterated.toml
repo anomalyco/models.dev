@@ -1,3 +1,4 @@
+# Release: https://www.lyber.ai/blog/introducing-kimi-k3-1-pro/ (November 7, 2026).
 # Sources (2026-12-10): https://www.lyber.ai/docs/models/
 # https://www.lyber.ai/pricing/#models
 # This is a distinct uncensored derivative; the unmodified base model is not interchangeable.
@@ -7,7 +8,7 @@ name = "Kimi K3.1 Pro Abliterated"
 description = "Uncensored Kimi K3.1 Pro derivative offered through Lyber-hosted inference for reasoning, coding and tool use."
 family = "kimi-pro"
 open_weights = false
-release_date = "2026-11"
+release_date = "2026-11-07"
 
 [modalities]
 input = ["text"]

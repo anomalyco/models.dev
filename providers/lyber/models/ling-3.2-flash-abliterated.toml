@@ -3,7 +3,7 @@
 # Reasoning API: https://www.lyber.ai/docs/capabilities/thinking/
 # Effort: reasoning_effort = none|high
 # Lyber API contract checked 2026-12-10: response_format supports json_object
-# and json_schema, matching providers/nano-gpt/models/lyber/ling-3.2-flash-abliterated.toml.
+# and json_schema. Source: https://www.lyber.ai/docs/models/ling-3-2-flash/
 # Images: https://www.lyber.ai/docs/models/ling-3-2-flash/ (16 per request).
 schema = 2
 base_model = "lyber/ling-3.2-flash-abliterated"
