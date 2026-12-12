@@ -1,19 +1,27 @@
-# Moneo catalog row: GET https://api.moneo.one/v1/models (context_tokens=128000,
-# input=$1.42/M, output=$2.83/M, has_tools=true, has_reasoning=false),
-# retrieved 2026-12-12. Pricing cross-checked against Morpheus Venice
-# metadata at https://active.mor.org/status/api.json.
-# Morpheus maps the Moneo wire ID to nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-NVFP4,
-# the text-only Nemotron 3 Nano 30B A3B.
+# Moneo catalog row (retrieved 2026-12-12 from GET https://api.moneo.one/v1/models):
+#   id/model=`nvidia-nemotron-3-nano-30b`, context_tokens=128000,
+#   input_per_1m_usd="1.42", output_per_1m_usd="2.83",
+#   has_vision=true, has_tools=true, has_reasoning=false.
+# An earlier 2026-12-03 read of the same endpoint quoted $0.075 / $0.30; that
+# row was replaced upstream and no longer appears in the catalog. The live
+# row is the authority.
+# base_model follows Moneo's has_vision=true: the Omni family is the only
+# Nemotron 3 Nano 30B lab entry with vision. [modalities] is narrowed to
+# text + images because Moneo only advertises has_vision (no audio/video flag).
+# Moneo also disables native reasoning on this route (has_reasoning=false).
 schema = 2
-base_model = "nvidia/nemotron-3-nano-30b-a3b"
-name = "NVIDIA Nemotron 3 Nano 30B"
+base_model = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = false }
 
 [limit]
 context = 128_000
-output = 128_000
+output = 65_536
 
 [cost.text.input]
 price = 1.42

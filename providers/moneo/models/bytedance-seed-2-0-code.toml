@@ -1,10 +1,10 @@
-# Moneo catalog row: GET https://api.moneo.one/v1/models (context_tokens=128000,
-# input=$1.42/M, output=$2.83/M, has_vision=false, has_tools=true,
-# has_reasoning=false), retrieved 2026-12-12. Moneo wire id is
-# `bytedance-seed-2-0-code`; the route is text-only.
+# Moneo catalog row (retrieved 2026-12-12 from GET https://api.moneo.one/v1/models):
+#   id/model=`bytedance-seed-2-0-code`, context_tokens=128000,
+#   input_per_1m_usd="1.42", output_per_1m_usd="2.83",
+#   has_vision=false, has_tools=true, has_reasoning=false.
+# Moneo's hosted route is text-only (base model advertises multimodal input).
 schema = 2
 base_model = "bytedance-seed/seed-2.0-code"
-name = "Seed 2.0 Code"
 
 [modalities]
 input = ["text"]
