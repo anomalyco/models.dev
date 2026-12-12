@@ -95,11 +95,11 @@ test("an empty intersection is unresolved, not the host enum", () => {
 });
 
 test("a base with no lab entry falls back to the OpenRouter peer's ladder, intersected", () => {
-  // No `providers/tencent/models/hy3.toml`; OpenRouter lists none/low/high.
-  expect(labLadder("tencent/hy3")).toEqual({ kind: "effort", values: ["none", "low", "high"], source: "peer" });
-  expect(resolveLadder("tencent/hy3", "tencent/hy3", ["low", "medium", "high"])).toEqual(["low", "high"]);
+  // No `providers/tencent/models/hy4.toml`; OpenRouter lists none/low/high.
+  expect(labLadder("tencent/hy4")).toEqual({ kind: "effort", values: ["none", "low", "high"], source: "peer" });
+  expect(resolveLadder("tencent/hy4", "tencent/hy4", ["low", "medium", "high"])).toEqual(["low", "high"]);
   // A peer-listed `none` is not taken on trust the way a lab-listed one is.
-  expect(resolveLadder("tencent/hy3", "tencent/hy3", ["none", "low", "medium", "high"])).toEqual(["low", "high"]);
+  expect(resolveLadder("tencent/hy4", "tencent/hy4", ["none", "low", "medium", "high"])).toEqual(["low", "high"]);
   // OpenRouter files Alibaba under `qwen/` (no providers/alibaba/models/qwen3.8-max-prime.toml).
   expect(labLadder("alibaba/qwen3.8-max-prime")).toEqual({ kind: "effort", values: ["minimal", "low", "medium", "high", "xhigh"], source: "peer" });
   // Once Alibaba's own file exists, it wins over the peer.
