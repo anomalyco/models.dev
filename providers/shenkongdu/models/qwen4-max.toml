@@ -1,0 +1,17 @@
+﻿# Source: https://shenkongdu.com/models (2026-12-12)
+schema = 2
+base_model = "alibaba/qwen4-max"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.38
+cache = { read = 0.07 }
+
+[cost.text.output]
+price = 4.14
