@@ -9,6 +9,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 ## Commands
 
 - `bun models:sync aggregators` syncs every provider in the `aggregators` group.
+- `bun models:sync aesoteric` syncs only Aesoteric.
 - `bun models:sync aiand` syncs only ai&.
 - `bun models:sync openrouter` syncs only OpenRouter.
 - `bun models:sync orcarouter` syncs only OrcaRouter.
@@ -636,3 +637,14 @@ Some provider scripts in `packages/core/script/generate-*.ts` are not wired into
 - Update-only for priced text models that already have a file: prices, the `input_cache_read` rate, `context_window` and `max_completion_tokens` come from the list. Reasoning efforts, service tiers, the Responses API and web search fees stay hand-authored, and new remote IDs open missing-model issues.
 - The list gives every model a cache rate at half its input price, even models Groq's [prompt caching page](https://console.groq.com/docs/prompt-caching) doesn't support, so the sync only updates a cache price the file already has.
 - Speech, transcription and unpriced models are left alone, and nothing is deleted when a model drops out of the list; mark it `status = "deprecated"` by hand.
+
+## Aesoteric Notes
+
+Aesoteric is implemented in `packages/core/src/sync/providers/aesoteric.ts`.
+
+- Run it with `bun models:sync aesoteric`.
+- Source endpoint: `https://api.aesoteric.ai/models`; no auth required.
+- Syncs existing provider models in place: per-token USD string prices (`prompt`, `completion`, `input_cache_read`) converted to USD/MTok, `context_length` and `max_completion_tokens` (capped at `context_length`), `supported_parameters` capabilities (`tools`, `structured_outputs`, `temperature`, `top_p`, `stream_options`), and `reasoning.supported_efforts` / `reasoning.default_effort` (preserving other authored controls such as `budget`, and dropping `toggle` when `"none"` is in `effort`).
+- Hand-authored v2 fields not in the catalog (image MIME types, cache TTL, `store = false`, `service_tier`, `[api.*]` tables, `release_date`, and leading header comments) and `base_model` pointers are preserved.
+- `skipCreates: true`: unseen remote IDs open deduped `[missing-model]` issues rather than auto-creating incomplete files, because the catalog omits release dates, families, open-weights status, and image MIME types.
+- Authoritative deletions apply to models absent from the catalog; an empty `data` array or non-2xx response fails the run before touching local files.
