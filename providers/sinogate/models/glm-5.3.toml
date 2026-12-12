@@ -1,10 +1,14 @@
-﻿# Source: https://sinogate.ai/models (2026-12-12)
+# Source: https://sinogate.ai/models (2026-12-12)
+# Thinking always on; no off switch on this host
+# Effort: reasoning_effort = low|high|max
+# OpenAI-compat relay: same surface as alibaba/glm-5.x (enable_thinking restricted to true).
 schema = 2
 base_model = "zhipuai/glm-5.3"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
+cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

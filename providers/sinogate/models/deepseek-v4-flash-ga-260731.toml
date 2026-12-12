@@ -1,10 +1,14 @@
-﻿# Source: https://sinogate.ai/models (2026-12-12)
+# Source: https://sinogate.ai/models (2026-12-12)
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|high|max
+# OpenAI-compat relay: forwards lab thinking controls (providers/deepseek + novita peers).
 schema = 2
 base_model = "deepseek/deepseek-v4-flash-0731"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 structured_output = true
+cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

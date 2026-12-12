@@ -1,10 +1,15 @@
-﻿# Source: https://shenkongdu.com/models (2026-12-12)
+# Source: https://shenkongdu.com/models (2026-12-12)
+# Costs are USD (catalog USD fields on /models; not CNY list prices).
+# Off is effort=none; graded levels, no toggle
+# Effort: reasoning_effort = none|low|high|xhigh
+# OpenAI-compat relay: same surface as alibaba/qwen4-max peers.
 schema = 2
 base_model = "alibaba/qwen4-max"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
 structured_output = true
+cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

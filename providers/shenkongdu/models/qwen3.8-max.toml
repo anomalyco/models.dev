@@ -1,10 +1,16 @@
-﻿# Source: https://shenkongdu.com/models (2026-12-12)
+# Source: https://shenkongdu.com/models (2026-12-12)
+# Costs are USD (catalog USD fields on /models; not CNY list prices).
+# Toggle: enable_thinking true|false
+# Effort: reasoning_effort = low|medium|xhigh
+# Budget: thinking_budget (integer reasoning tokens)
+# OpenAI-compat relay: same surface as alibaba/qwen3.8-max.
 schema = 2
 base_model = "alibaba/qwen3.8-max"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"], budget = {} }
 structured_output = true
+cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

@@ -1,10 +1,14 @@
-﻿# Source: https://sinogate.ai/models (2026-12-12)
+# Source: https://sinogate.ai/models (2026-12-12)
+# Thinking always on; no off switch on this host
+# Effort: reasoning_effort = low|high|max
+# OpenAI-compat relay: graded effort per lab/peer surface (no toggle).
 schema = 2
 base_model = "moonshotai/kimi-k3"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
+cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
