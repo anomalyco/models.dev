@@ -1,3 +1,5 @@
+# Release date: https://www.lyber.ai/blog/introducing-ergo-uncensored/
+# Lyber's model-release heading and publication date state December 3, 2026.
 # Sources (2026-12-10): https://www.lyber.ai/docs/models/
 # https://www.lyber.ai/pricing/#models
 # This is a distinct uncensored derivative; the unmodified base model is not interchangeable.
@@ -7,7 +9,7 @@ name = "Ergo Uncensored"
 description = "Uncensored Ergo derivative offered through Lyber-hosted inference for reasoning, coding and tool use."
 family = "ergo"
 open_weights = false
-release_date = "2026-12-02"
+release_date = "2026-12-03"
 
 [modalities]
 input = ["text"]
