@@ -1,0 +1,43 @@
+# Cost: https://neon.com/models.json gemini-nano-banana-2-1 (USD / 1M tokens: 1.5 text input, 0.15 cache read,
+# 7.5 text output, 30 image output, accessed 2026-12-09).
+# Modalities: Neon publishes text and image input only (no video or PDF), matching Databricks' hosted endpoint.
+# Effort: `generationConfig.thinkingConfig.thinkingLevel` = minimal|medium|high (default medium) on `/gemini/v1beta`,
+# matching Google's and Databricks' documented levels. `/v1/chat/completions` rejects `reasoning_effort`.
+# Tools & structured output: both return 200 on `/v1/chat/completions` and `/gemini/v1beta` (overriding lab `tools.supported = false`).
+# Temperature: inherited false from lab (returns 400 "Model gemini-nano-banana-2.1 does not support the temperature parameter.").
+# Measured live 2026-12-09.
+# Cache: implicit. neon.com/models.json publishes a cache_read price for this model (accessed 2026-12-09).
+# Catalog: https://neon.com/models.json and https://neon.com/docs/ai-gateway/overview (accessed 2026-12-09).
+schema = 2
+base_model = "google/gemini-nano-banana-2.1"
+name = "Gemini Nano Banana 2.1"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["text", "image/png", "image/jpeg"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["minimal", "medium", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+
+[api.generate-content]
+base_url = "${NEON_AI_GATEWAY_BASE_URL}/gemini/v1beta"
+sdk = { aisdk = "@ai-sdk/google", opencodeai = "@opencode/ai/providers/google" }
+
+[api.images]
+base_url = "${NEON_AI_GATEWAY_BASE_URL}/gemini/v1beta"
+sdk = { aisdk = "@ai-sdk/google", opencodeai = "@opencode/ai/providers/google/images" }
+
+[cost.text.input]
+price = 1.5
+cache = { read = 0.15 }
+
+[cost.text.output]
+price = 7.5
+
+[cost.image.output]
+price = 30

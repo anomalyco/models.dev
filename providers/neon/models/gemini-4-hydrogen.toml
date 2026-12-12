@@ -1,0 +1,32 @@
+# Cost: https://neon.com/models.json gemini-4-hydrogen and https://neon.com/docs/ai-gateway/overview (listed as Free,
+# USD 0 / 1M tokens for input, output, and cache_read, accessed 2026-12-09).
+# Modalities: text input only on Neon (matches Databricks' hosted endpoint).
+# Limit: `input = 983_040` from https://neon.com/models.json.
+# APIs: `/v1/chat/completions` only; `/gemini/v1beta` returns 400 ("not available on the gemini_generate_content endpoint").
+# Reasoning: always on with no caller control (`/v1/chat/completions` rejects `reasoning_effort` with 400).
+# Temperature: inherited false from lab (returns 400 "Model gemini-4-hydrogen does not support the temperature parameter.").
+# Structured output: `response_format: json_schema` returns 200.
+# Measured live 2026-12-09.
+# Cache: implicit. neon.com/models.json publishes a cache_read field for this model (accessed 2026-12-09).
+# Catalog: https://neon.com/models.json and https://neon.com/docs/ai-gateway/overview (accessed 2026-12-09).
+schema = 2
+base_model = "google/gemini-4-hydrogen"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+input = 983_040
+
+[cost.text.input]
+price = 0
+cache = { read = 0 }
+
+[cost.text.output]
+price = 0
