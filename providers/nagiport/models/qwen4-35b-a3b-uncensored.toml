@@ -1,0 +1,28 @@
+# Nagiport pricing per https://nagiport.com/en/models/ (accessed 2026-12-11).
+# Uncensored NVFP4 build of Qwen4 35B-A3B, self-hosted and served text-only
+# (the gateway does not accept image input or json_schema).
+# Reasoning on this host: reasoning_effort = none|low|high|xhigh; thinking_budget is
+# rejected by the gateway (400). Reasoning text is returned inline in content
+# (no separate reasoning_content field).
+# JPY list prices per 1M tokens: input ¥20, cache read ¥1, output ¥120. JPY→USD rate: 160, accessed 2026-12-11.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+name = "Qwen4 35B-A3B Uncensored"
+description = "Uncensored NVFP4 build of Qwen4 35B-A3B"
+base_model_omit = ["weights"]
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "xhigh"] }
+structured_output = false
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.125
+cache = { read = 0.0063 }
+
+[cost.text.output]
+price = 0.75

@@ -1,0 +1,30 @@
+# Nagiport pricing per https://nagiport.com/en/models/ (accessed 2026-12-11).
+# Abliterated (uncensored) fine-tune of Qwen3.8 27B, served text-only.
+# Reasoning on this host: controlled only via reasoning_effort = none|low|medium|high
+# (default off; low or higher enables reasoning, returned as reasoning_content).
+# enable_thinking and thinking_budget are rejected by the gateway (400).
+# JPY list prices per 1M tokens: input ¥200, cache read ¥25, output ¥900. JPY→USD rate: 160, accessed 2026-12-11.
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+name = "Qwen3.8 27B Abliterated"
+description = "Abliterated (uncensored) fine-tune of Qwen3.8 27B"
+base_model_omit = ["weights"]
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+structured_output = false
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.25
+cache = { read = 0.1563 }
+
+[cost.text.output]
+price = 5.625

@@ -1,0 +1,24 @@
+# Nagiport pricing per https://nagiport.com/en/models/ (accessed 2026-12-11).
+# Text-only serving: the gateway does not accept image input or json_schema.
+# JPY list prices per 1M tokens: input ¥140, cache read ¥60, output ¥950. JPY→USD rate: 160, accessed 2026-12-11.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = false
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.875
+cache = { read = 0.375 }
+
+[cost.text.output]
+price = 5.9375
