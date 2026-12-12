@@ -8,7 +8,8 @@
 #   rejected, per provider.toml), so it is published as the `none` effort level, matching
 #   providers/tencent-tokenhub/models/hy4-flash.toml and peer hosts; there is no separate toggle.
 # Structured output: json_schema response_format honored (verified 2026-12-08).
-# Effort: reasoning_effort = off|high (off is the none level)schema = 2
+# Effort: reasoning_effort = off|high (off is the none level)
+schema = 2
 base_model = "tencent/hy4-flash"
 
 [capabilities]
