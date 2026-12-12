@@ -1,0 +1,23 @@
+schema = 2
+name = "Qwen 2.5 Coder 7B"
+description = "7.6B parameter code-specialized model for code generation, reasoning, and fixing"
+family = "qwen"
+open_weights = true
+knowledge = "2024-09"
+release_date = "2024-11-12"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = false }
+tools = { supported = true, choice = ["auto", "none", "tool"] }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 32_768
+output = 8_192
