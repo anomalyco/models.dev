@@ -1,0 +1,25 @@
+# Sources: https://unrefused.com/models/glm-5.3, https://unrefused.com/pricing
+# Alias, context and tools verified against Unrefused's production API.
+# OpenCode 2.0.28 passed a production streaming read-tool round trip.
+# Effort: reasoning_effort = low|high|max (native and relay levels).
+schema = 2
+base_model = "zhipuai/glm-5.3"
+name = "GLM 5.3 (Unrefused)"
+description = "Unrefused's hosted GLM 5.3 variant for text chat and function tools"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 3.75
+cache = { read = 0.90 }
+
+[cost.text.output]
+price = 6.75
