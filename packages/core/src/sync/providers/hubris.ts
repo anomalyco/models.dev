@@ -5,7 +5,7 @@ import { z } from "zod";
 import { ReasoningOption } from "../../schema.js";
 import type { SyncProvider } from "../index.js";
 import { exactInput } from "./keln.js";
-import { factorBaseModel, modelMetadata, resolveModelMetadataBaseModel } from "./openrouter.js";
+import { factorBaseModel, modelMetadata, rawLabModel, resolveModelMetadataBaseModel } from "./openrouter.js";
 
 const MODELS_DIR = path.join(import.meta.dirname, "..", "..", "..", "..", "..", "models");
 
@@ -37,7 +37,15 @@ const REASONING_DOCS = "https://hubris.pro/docs/features/reasoning";
 // Fewer rows than this is a broken response, not a smaller catalogue: refuse to sync rather than delete.
 export const MIN_LIVE_MODELS = 30;
 // Facts Hubris states outside its catalogue row (live probes), keyed by Hubris model id.
-export const MODEL_NOTES: Record<string, string> = {};
+export const MODEL_NOTES: Record<string, string> = {
+  "amazon/ergo-1.0":
+    "# The catalogue row lists no efforts for this model; the levels are the lab's (models/amazon/ergo-1.0.toml), which Hubris forwards\n"
+    + "# unchanged. Probed 2026-12-12: reasoning.effort low and high both return 200.\n",
+};
+// Rows whose `reasoning` object misstates the model, keyed by Hubris model id.
+export const REASONING_OVERRIDES: Record<string, { mandatory: boolean; supported_efforts: string[] }> = {
+  "amazon/ergo-1.0": { mandatory: true, supported_efforts: ["low", "medium", "high", "xhigh", "max"] },
+};
 
 const Price = z.number().nonnegative();
 
@@ -101,6 +109,9 @@ export function rubToUsd(rub: number, rate: number): number {
 
 const rub = (value: number) => String(value);
 
+/** The row's reasoning object, or its correction when the catalogue misstates the model. */
+const reasoningOf = (model: HubrisModel) => REASONING_OVERRIDES[model.id] ?? model.reasoning;
+
 function reasoningControls(reasoning: HubrisModel["reasoning"]) {
   if (reasoning === undefined) return undefined;
   const efforts = reasoning.supported_efforts;
@@ -153,7 +164,7 @@ export function hubrisHeader(model: HubrisModel, fx: HubrisFx, carried?: string)
     + "published as `fx` in that response, rounded to 4 decimals.\n"
     + `# RUB/MTok: ${parts.join(", ")}.\n`
     + (p.web_search_rub_per_request === undefined ? "" : `# Web search: ${rub(p.web_search_rub_per_request)} RUB per request.\n`)
-    + (carried ?? (reasoningControls(model.reasoning)?.header ?? ""))
+    + (carried ?? (reasoningControls(reasoningOf(model))?.header ?? ""))
     // A note already carried over from the file is not written twice.
     + (note === "" || carried?.includes(note) ? "" : note);
 }
@@ -201,9 +212,10 @@ export const hubris = {
     const baseModel = authored?.base_model ?? resolveModelMetadataBaseModel(model.id);
     if (baseModel === undefined) return undefined;
     const base = modelMetadata(baseModel);
-    const controls = reasoningControls(model.reasoning);
+    const reasoning = reasoningOf(model);
+    const controls = reasoningControls(reasoning);
     // A new file needs controls it can publish; an existing file keeps its own, so its prices still update.
-    if (!authored && ((model.reasoning !== undefined && controls === undefined) || (model.reasoning === undefined && base.reasoning === true))) {
+    if (!authored && ((reasoning !== undefined && controls === undefined) || (reasoning === undefined && base.reasoning === true))) {
       return undefined;
     }
 
@@ -228,7 +240,7 @@ export const hubris = {
     const translated = factorBaseModel(baseModel, {
       attachment: input.some((value) => value !== "text"),
       // Reasoning on an existing file stays as authored: a reasoning change blocks auto-merge of the whole sync.
-      reasoning: authored ? authored.reasoning : model.reasoning !== undefined,
+      reasoning: authored ? authored.reasoning : reasoning !== undefined,
       reasoning_options: authored ? authored.reasoning_options : controls?.options,
       ...(params.size > 0 && { tool_call: params.has("tools") }),
       ...(params.has("structured_outputs") && { structured_output: true }),
@@ -250,6 +262,8 @@ export const hubris = {
       : p.input_cache_read_rub_per_million !== undefined ? { implicit: true } : undefined;
     const lab = labModalities(baseModel);
     const v2Set: Record<string, unknown> = {
+      // A model the catalog keeps out of v1 is kept out on this host too, on new and existing files alike.
+      ...(rawLabModel(baseModel)?.v2_only === true && { v2_only: true }),
       // Modalities that differ from the lab: the lab's exact MIME types for each kind Hubris lists.
       ...(translated.modalities !== undefined && lab.input !== undefined && { "modalities.input": exactHubrisInput(input, lab.input) }),
       ...(translated.modalities !== undefined && lab.output !== undefined && { "modalities.output": exactHubrisInput(outputKinds, lab.output) }),

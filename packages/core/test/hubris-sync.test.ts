@@ -123,6 +123,36 @@ test("reasoning controls come from the feed for a new file", () => {
   expect(sonnet.model.reasoning_options).toEqual([{ type: "effort", values: ["low", "medium", "high", "xhigh", "max"] }]);
 });
 
+test("a row that misstates its reasoning takes the documented efforts and says where they come from", () => {
+  const row = model({
+    id: "amazon/ergo-1.0",
+    owned_by: "amazon",
+    supported_parameters: ["tools", "reasoning", "structured_outputs", "max_tokens"],
+    reasoning: { mandatory: true, supported_efforts: [] },
+  });
+  const ergo = translate(row) as { model: { reasoning_options?: unknown }; header: string };
+  expect(ergo.model.reasoning_options).toEqual([{ type: "effort", values: ["low", "medium", "high", "xhigh", "max"] }]);
+  expect(ergo.header).toContain("reasoning.effort = low|medium|high|xhigh|max");
+  expect(ergo.header).toContain("always reasons, no off switch");
+  expect(ergo.header).toContain("models/amazon/ergo-1.0.toml");
+  expect(ergo.header).not.toContain("no request field switches it off");
+});
+
+test("a model the lab keeps out of v1 is kept out on Hubris too", () => {
+  const audio = translate(model({
+    id: "openai/gpt-audio",
+    owned_by: "openai",
+    input_modalities: ["text", "audio"],
+    output_modalities: ["text", "audio"],
+    supported_parameters: ["structured_outputs", "max_tokens"],
+    reasoning: undefined,
+  })) as { v2Set: Record<string, unknown> };
+  expect(audio.v2Set.v2_only).toBe(true);
+
+  const sonnet = translate(model()) as { v2Set: Record<string, unknown> };
+  expect("v2_only" in sonnet.v2Set).toBe(false);
+});
+
 test("tools, structured output and temperature follow supported_parameters", () => {
   const out = translate(model({ id: "openai/gpt-6-luna", owned_by: "openai" })) as { model: Record<string, unknown> };
   expect(out.model.temperature).toBe(false);

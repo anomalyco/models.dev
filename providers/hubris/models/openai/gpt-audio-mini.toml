@@ -2,6 +2,7 @@
 # FX: Hubris bills in RUB. USD/MTok below = RUB price / Bank of Russia official rate 82.2732 RUB/USD (2026-11-28), published as `fx` in that response, rounded to 4 decimals.
 # RUB/MTok: input 75.75, output 302.97.
 schema = 2
+v2_only = true
 base_model = "openai/gpt-audio-mini"
 
 [capabilities]
