@@ -21,12 +21,12 @@ base_url = "https://api.hostlinku.com/v1"
 
 [cost.text.input]
 price = 0.8
-cache = { read = 0.04, write = { "5m" = 4, "1h" = 6.4 } }
+cache = { read = 0.04, write = { "5m" = 1 } }
 
 [[cost.text.input.overrides]]
 when = { context = { gte = 272_001 } }
 price = 1.6
-cache = { read = 0.08 }
+cache = { read = 0.08, write = { "5m" = 2 } }
 
 [cost.text.output]
 price = 4
