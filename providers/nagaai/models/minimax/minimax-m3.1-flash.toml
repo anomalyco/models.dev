@@ -6,13 +6,13 @@
 schema = 2
 base_model = "minimax/MiniMax-M3.1-Flash"
 
-[capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
-cache = { implicit = true }
-
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
 output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
 
 [api.responses]
 
@@ -24,8 +24,8 @@ compatibility = { reasoning_field = "reasoning_details" }
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.0675
-cache = { read = 0.00675 }
+price = 0.065625
+cache = { read = 0.0065625 }
 
 [cost.text.output]
-price = 0.27
+price = 0.2625

@@ -8,14 +8,14 @@
 schema = 2
 base_model = "xiaomi/mimo-v2.6-flash"
 
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp"]
+output = ["text"]
+
 [capabilities]
 reasoning = { supported = true, toggle = true }
 structured_output = true
 cache = { implicit = true }
-
-[modalities]
-input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp"]
-output = ["text"]
 
 [api.responses]
 
@@ -27,7 +27,7 @@ compatibility = { reasoning_field = "reasoning_details" }
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.05
+price = 0.07
 cache = { read = 0.0014 }
 
 [cost.text.output]

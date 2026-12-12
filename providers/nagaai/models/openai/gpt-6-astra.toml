@@ -21,8 +21,8 @@ compatibility = { reasoning_field = "reasoning_details" }
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 2.5
-cache = { read = 0.25, write = 3.125 }
+price = 5
+cache = { read = 0.5, write = 6.25 }
 
 [cost.text.output]
-price = 12.5
+price = 25
