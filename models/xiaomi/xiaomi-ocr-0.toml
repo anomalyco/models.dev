@@ -1,0 +1,34 @@
+# Sources (accessed 2026-12-12):
+# - Model card: https://huggingface.co/xiaomi-research/Xiaomi-OCR-0 (0.8B, built on Qwen3.5-0.8B-Base, Apache-2.0;
+#   weights and technical report released 2026-09-30 per the card's news)
+# - Technical report: https://arxiv.org/abs/2609.36136
+# Context: text_config.max_position_embeddings 262,144 in config.json. No output token limit is published, so output is 0
+#   (as on models/zhipuai/glm-ocr.toml).
+# Image input: the card lists no image formats, so the input stays generic `image`.
+# Sampling: open weights, so temperature, top_p and top_k are runtime sampler settings on any host.
+schema = 2
+name = "Xiaomi-OCR-0"
+description = "Compact 0.8B model for document parsing, OCR-centric question answering and key information extraction"
+family = "xiaomi-ocr"
+open_weights = true
+release_date = "2026-09-30"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 262_144
+output = 0
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/xiaomi-research/Xiaomi-OCR-0"

@@ -812,6 +812,7 @@ export const ModelFamilyValues = [
   "orion-plus",
   "orion-pro",
   "orpheus",
+  "ovisocr",
   "p-image-edit",
   "paddleocr",
   "pangu-flash",
@@ -874,6 +875,7 @@ export const ModelFamilyValues = [
   "voyage-rerank-lite",
   "weaver",
   "wizardlm",
+  "xiaomi-ocr",
 ] as const;
 
 export const ModelFamily = z.enum(ModelFamilyValues);

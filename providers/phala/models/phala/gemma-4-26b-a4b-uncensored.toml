@@ -1,0 +1,27 @@
+# Source (accessed 2026-12-12): https://inference.phala.com/v1/models
+# Weights: the catalog description names a Heretic v1.2.0 (Arbitrary-Rank Ablation) variant of google/gemma-4-26B-A4B-it
+#   with cloud19's FP8-Static quantization: https://huggingface.co/cloud19/gemma-4-26B-A4B-it-heretic-FP8-Static
+#   (of https://huggingface.co/coder3101/gemma-4-26B-A4B-it-heretic). The catalog entry has no hugging_face_id.
+# Toggle: reasoning.enabled = true|false (catalog reasoning.mandatory = false, default_enabled = false), as on this host's
+#   google/gemma-4-31b-it.
+# Limits: catalog context_length 262144; max_output_length 262144 echoes the context, so output inherits the lab.
+# Modalities: catalog input_modalities text,image.
+# Cache: catalog pricing.input_cache_read
+schema = 2
+base_model = "google/gemma-4-26b-a4b-it"
+name = "Gemma-4 26B-A4B Uncensored (Heretic)"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.05 }
+
+[cost.text.output]
+price = 0.7

@@ -1,8 +1,11 @@
-# Source (accessed 2026-10-25): https://inference.phala.com/v1/models
+# Source (accessed 2026-12-12): https://inference.phala.com/v1/models
 # Context: catalog context_length 32768; context-equal output inherits the lab.
 # Pricing: catalog pricing.prompt/completion (USD/token).
 schema = 2
 base_model = "alibaba/qwen2.5-7b-instruct"
+
+[capabilities]
+structured_output = true
 
 [limit]
 context = 32_768
