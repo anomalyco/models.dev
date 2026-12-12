@@ -1,0 +1,23 @@
+# Prices: https://you.com/product/inference-router/models (accessed 2026-12-08)
+# Effort: reasoning_effort = none|low|high|xhigh
+# Alibaba's levels (low/high/xhigh); none disables thinking (0 reasoning tokens). Tested live 2026-12-08.
+# Output: GET https://api.you.com/v1/models reports max_tokens = 131072 for qwen4-max (checked 2026-12-08), below the lab's own 262144.
+# Controls: reasoning_effort is the only documented reasoning parameter (https://you.com/docs/api-reference/inference-router/create-chat-completion);
+# thinking, enable_thinking and thinking_budget are not part of the public API, so no toggle or budget is authored.
+# Cache: automatic prefix caching, no markers; a repeated ~13k-token prompt returned usage.prompt_tokens_details.cached_tokens on the next request (tested live 2026-12-08).
+schema = 2
+base_model = "alibaba/qwen4-max"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+cache = { implicit = true }
+
+[limit]
+output = 131_072
+
+[cost.text.input]
+price = 1.35
+cache = { read = 0.068 }
+
+[cost.text.output]
+price = 4.05
