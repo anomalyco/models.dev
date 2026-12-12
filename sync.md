@@ -223,6 +223,12 @@ Hugging Face is implemented in `packages/core/src/sync/providers/huggingface.ts`
 - Deprecated rows get the feed's deprecation time, shutdown time and replacement in their header.
 - The checked-in fixture proves clean generation, idempotence, malformed/truncated-feed rejection and preservation of authored status/protocol/cost details. Unexpected reasoner mappings fail closed rather than publishing no-control.
 
+## PPIO Notes
+
+- Run `bun models:sync ppio --dry-run --no-issues` to preview changes from the [public model list](https://api.ppio.com/openai/v1/models). No API key is needed.
+- The sync updates published context and output limits. New Chat Completions IDs are reported for curation: the list does not establish the lab mapping, accepted reasoning controls, or USD conversion for PPIO's CNY prices.
+- Before removing a model missing from the active chat list, the sync checks its individual record. A still-active model is kept; a PPIO `MODEL_NOT_FOUND` response or a record that no longer serves chat confirms removal. A failed lookup is not a retirement.
+
 ## Prime Inference Notes
 
 - Run with `bun models:sync prime` or `bun prime:sync`. Registration enables the hourly provider-specific workflow; no API key or new workflow secret is required.
