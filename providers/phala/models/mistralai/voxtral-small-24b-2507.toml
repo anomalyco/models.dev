@@ -3,8 +3,7 @@
 #   transcription), so the overrides follow that endpoint: audio in, text out, no tools, temperature only
 #   (https://docs.phala.com/phala-cloud/confidential-ai/confidential-model/api-reference/audio). Audio formats are the lab's.
 # Price: catalog pricing.audio_transcription, USD per started second of input audio.
-# Limits: the catalog's context_length/max_output_length 4096 are the prompt field's character cap, not token limits;
-#   0 as on providers/openrouter/models/mistralai/voxtral-small-24b-2507-stt.toml.
+# Limits: the catalog states none; 0 as on providers/openrouter/models/mistralai/voxtral-small-24b-2507-stt.toml.
 schema = 2
 v2_only = true
 base_model = "mistral/voxtral-small-24b-2507"

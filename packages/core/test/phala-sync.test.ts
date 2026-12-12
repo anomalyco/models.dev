@@ -6,10 +6,10 @@ import path from "node:path";
 import { generate } from "../src/generate.js";
 import { syncProvider, syncProviderMatrix } from "../src/sync/index.js";
 import {
-  chatLimit,
   fetchPhalaModels,
   phala,
   phalaBaseModel,
+  phalaLimit,
   phalaReasoningControls,
   PhalaResponse,
   type PhalaModel,
@@ -37,8 +37,8 @@ function transcription(overrides: Partial<PhalaModel> = {}): PhalaModel {
     name: "OpenAI: Whisper Large v3",
     input_modalities: ["audio"],
     output_modalities: ["transcription"],
-    context_length: 4096,
-    max_output_length: 4096,
+    context_length: undefined,
+    max_output_length: undefined,
     pricing: { prompt: "0", completion: "0", audio_transcription: "0.0001" },
     supported_features: [],
     supported_endpoints: ["/v1/audio/transcriptions"],
@@ -106,11 +106,14 @@ test("reasoning controls follow the published effort levels and are never invent
   expect(() => phala.translateModel(model({ reasoning: { mandatory: false } }), context)).toThrow("supported_efforts");
 });
 
-test("an output limit equal to the context is not a cap of its own", () => {
-  const echoed = model({ context_length: 262_144, max_output_length: 262_144 });
-  expect(chatLimit(echoed, undefined)).toEqual({ context: 262_144, output: undefined });
-  expect(chatLimit(echoed, { limit: { context: 262_144, output: 8_192 } } as never).output).toBe(8_192);
-  expect(chatLimit(model(), undefined)).toEqual({ context: 1_048_576, output: 131_072 });
+test("limits are copied as stated, and a field the catalog leaves out keeps the file's value", () => {
+  // Input and output share the context, so an output equal to it is a real cap.
+  const shared = model({ context_length: 262_144, max_output_length: 262_144 });
+  expect(phalaLimit(shared, { limit: { context: 128_000, output: 8_192 } } as never)).toEqual({ context: 262_144, output: 262_144 });
+  expect(phalaLimit(model(), undefined)).toEqual({ context: 1_048_576, output: 131_072 });
+  const unstated = model({ context_length: undefined, max_output_length: undefined });
+  expect(phalaLimit(unstated, { limit: { context: 448, output: 448 } } as never)).toEqual({ context: 448, output: 448 });
+  expect(phalaLimit(unstated, undefined)).toEqual({ context: undefined, output: undefined });
 });
 
 test("chat rows convert prices exactly and take the lab's MIME types for each listed kind", () => {
@@ -145,7 +148,7 @@ test("chat rows convert prices exactly and take the lab's MIME types for each li
   expect(ocr.v2Set?.["modalities.input"]).toEqual(["text", "image/jpeg", "image/png"]);
 });
 
-test("transcription rows sync the per-second price and never the 4096 prompt cap", () => {
+test("transcription rows sync the per-second price and keep limits the catalog leaves out", () => {
   const created = phala.translateModel(transcription(), context) as unknown as { v2: Record<string, unknown> };
   expect(created.v2).toEqual({
     schema: 2,
@@ -159,8 +162,14 @@ test("transcription rows sync the per-second price and never the 4096 prompt cap
     transcription({ id: "mistralai/voxtral-small-24b-2507", pricing: { prompt: "0", completion: "0", audio_transcription: "0.00005" } }),
     { existing: () => authored as never, authored: () => authored as never },
   );
-  expect(existing.model).toEqual(authored);
+  expect(existing.model).toMatchObject({ base_model: "mistral/voxtral-small-24b-2507", limit: { context: 0, output: 0 } });
   expect(existing.v2Set).toEqual({ "cost.audio.input": { unit: "second", price: 0.00005 } });
+  // Stated limits are synced like any other model's; these equal the lab's, so they are inherited.
+  const stated = translate(
+    transcription({ id: "mistralai/voxtral-small-24b-2507", context_length: 32_768, max_output_length: 32_768 }),
+    { existing: () => authored as never, authored: () => authored as never },
+  );
+  expect(stated.model.limit).toBeUndefined();
   // a chat lab model on the transcription endpoint needs hand-authored overrides
   expect(phala.translateModel(transcription({ id: "mistralai/voxtral-small-24b-2507" }), context)).toBeUndefined();
 });
