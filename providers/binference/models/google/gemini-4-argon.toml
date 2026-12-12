@@ -1,0 +1,36 @@
+# bInference relays this model: each request is forwarded as sent to the host serving it.
+# Reasoning levels: reasoning.effort, as GET https://binference.io/api/v1/models lists them
+# (reasoning.supported_efforts, 2026-11-30, mandatory: true). Always reasons, no off switch.
+# Chat Completions returns reasoning in message.reasoning and honors max_completion_tokens
+# (checked live 2026-11-30), so no compatibility fields are set.
+# Limits and prices: GET https://binference.io/api/v1/models (2026-11-30). Cache prices are what bInference
+# bills for cached tokens on this model.
+schema = 2
+base_model = "google/gemini-4-argon"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1.6
+cache = { read = 0.08 }
+
+[cost.text.output]
+price = 8
+
+[cost.image.input]
+price = 1.6
+
+[cost.audio.input]
+price = 1.6
+cache = { read = 0.08 }

@@ -1,0 +1,10 @@
+# One key for every model: OpenAI Chat Completions and Responses, and Anthropic Messages, at the same base URL.
+# Docs: https://docs.binference.io/quickstart . Model list with prices and limits: GET https://binference.io/api/v1/models
+# Reasoning: reasoning.effort (and reasoning.enabled where a model has an off switch) on Chat Completions and
+# Responses; output_config.effort and thinking on Messages. Requests are forwarded unchanged to the model's host.
+name = "bInference"
+env = ["BINF_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://binference.io/api/v1"
+doc = "https://docs.binference.io/quickstart"
