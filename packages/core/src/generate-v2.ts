@@ -179,6 +179,8 @@ function withV2Fields(
   if (type !== undefined && v1ModelType(type, authored.v2_only, { modelPath, toml: rawModel }) === undefined) {
     result.type = type;
   }
+  const family = authored.family ?? (omit.includes("family") ? undefined : lab?.family);
+  if (family !== undefined) result.family = family;
   if (authored.cost !== undefined) result.cost = authored.cost;
   if (authored.experimental !== undefined) result.experimental = authored.experimental;
   if (authored.metadata !== undefined) result.metadata = authored.metadata;
