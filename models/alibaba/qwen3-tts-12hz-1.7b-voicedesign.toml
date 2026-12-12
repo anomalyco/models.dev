@@ -1,0 +1,32 @@
+# Model card: https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign (Apache-2.0; voice design from a user-provided
+#   description; 10 languages; generation kwargs of Hugging Face model.generate, e.g. top_p, are accepted).
+# Released 2026-01-22: "2026.1.22: We have released Qwen3-TTS series (0.6B/1.7B)" (https://github.com/QwenLM/Qwen3-TTS#news).
+# Input is limited by characters, not tokens, so limits are left at 0. Output format depends on the host.
+schema = 2
+v2_only = true
+type = "speech"
+name = "Qwen3-TTS 1.7B VoiceDesign"
+family = "qwen-tts"
+description = "1.7B text-to-speech model that designs a voice from a natural-language description, in 10 languages"
+open_weights = true
+release_date = "2026-01-22"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text"]
+output = ["audio"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 0
+output = 0
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign"

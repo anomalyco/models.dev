@@ -1,0 +1,20 @@
+# Sources (accessed 2026-12-01):
+# - https://docs.deapi.ai/openai-compatibility (POST /v1/images/generations; per-model limits and rejected fields)
+# - GET https://oai.deapi.ai/v1/models (lists this ID) and GET https://api.deapi.ai/api/v2/models (display name)
+# Output: always PNG (output_format jpeg/webp is rejected), per the Image generation section.
+# Sizes 512x512 to 1024x1024, n up to 4. INT8 weights: https://huggingface.co/deAPI-ai/zanime-distill-8step-int8
+#   (credits SeeSee21's Z-Anime as the source model).
+# Cost: not represented. deAPI prices media per request from its parameters (resolution and steps, clip length,
+#   audio or input length) and quotes it on the native /price endpoints; https://docs.deapi.ai/pricing gives only
+#   example rates.
+schema = 2
+v2_only = true
+base_model = "seesee21/z-anime-distill-8-step"
+name = "Z-Anime Distill 8-Step INT8"
+
+[modalities]
+input = ["text"]
+output = ["image/png"]
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
