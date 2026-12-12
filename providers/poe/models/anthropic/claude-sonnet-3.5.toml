@@ -1,3 +1,6 @@
+# Messages API: Poe's Anthropic-compatible endpoint proxies Anthropic's Messages API
+# (POST https://api.poe.com/v1/messages; inherited base https://api.poe.com/v1 + /messages):
+# https://creator.poe.com/docs/external-applications/anthropic-compatible-api (accessed 2026-12-09)
 schema = 2
 base_model = "anthropic/claude-3-5-sonnet-20241022"
 name = "Claude-Sonnet-3.5"
@@ -8,6 +11,11 @@ temperature = false
 
 [limit]
 context = 189_096
+
+[api.chat-completions]
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
 price = 2.6
