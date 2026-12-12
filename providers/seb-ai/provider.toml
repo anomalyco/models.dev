@@ -1,0 +1,17 @@
+# Seb AI — first-party provider (Seb AI Inc hosts its own models).
+# Sources: https://sebaioffical.lovable.app/docs (accessed 2026-11-30).
+# Chat: POST /chat/completions, OpenAI-compatible; model list GET /models
+# (no key needed) returns the 7 model ids in models/.
+# Auth: Seb AI docs say the key is sent as `X-API-Key` for direct API calls,
+# and as `Authorization: Bearer` for OpenAI-compatible clients (the "Use with
+# other apps" section of /docs). That Bearer acceptance is docs-stated only and
+# has NOT been live-tested with a real key — verify before relying on it in
+# OpenCode / Kilo Code, which send Bearer via the openai-compatible SDK.
+# If Bearer is rejected, the fix is Seb-AI-side (accept Bearer) or a custom
+# header in the client, not a models.dev change.
+name = "Seb AI"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["SEB_AI_API_KEY"]
+api = "https://sebaioffical.lovable.app/api/sebaiapi"
+doc = "https://sebaioffical.lovable.app/docs"
