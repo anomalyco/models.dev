@@ -3,6 +3,7 @@
 # Release date: Sonar and Sonar Pro launched on the API on 2025-01-21
 #   (https://www.perplexity.ai/hub/blog/introducing-the-sonar-pro-api; changelog "January 2025: Build with Perplexity's
 #   new APIs", https://docs.perplexity.ai/docs/resources/changelog).
+# Citations: Sonar always returns top-level citations/search_results (https://docs.perplexity.ai/docs/sonar/prompt-guide; response schema https://docs.perplexity.ai/api-reference/sonar-post, accessed 2026-12-09).
 schema = 2
 name = "Sonar"
 description = "Fast web-grounded Sonar for current answers, citations, and lightweight retrieval"
@@ -19,6 +20,7 @@ output = ["text"]
 [capabilities]
 tools = { supported = false }
 reasoning = { supported = false }
+citations = true
 temperature = true
 top_p = true
 top_k = false

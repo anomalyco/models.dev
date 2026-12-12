@@ -141,6 +141,13 @@ describe("v2 catalog generation", () => {
     expect(Object.keys(providersV2).length).toBeGreaterThan(0);
     expect(providersV2["azure-cognitive-services"]).toBeUndefined();
     expect(providersV2["google-vertex-anthropic"]).toBeUndefined();
+    // citations authored on the full-definition Anthropic provider file publishes on its resolved v2 model.
+    expect(providersV2.anthropic?.models["claude-sonnet-4-6"]?.capabilities.citations).toBe(true);
+    // citations authored only on the lab file (the Bedrock file restates no citations) inherits through base_model.
+    expect(
+      providersV2["amazon-bedrock"]?.models["anthropic.claude-sonnet-4-6"]?.capabilities.citations,
+    ).toBe(true);
+    expect(providersV2.mistral?.models["mistral-large-4"]?.capabilities.citations).toBeUndefined();
     expect(providersV2.opencode?.models["jev-1.13"]?.api).toEqual({
       systemone: {
         base_url: "https://opencode.ai/inference/systemone/v1",
