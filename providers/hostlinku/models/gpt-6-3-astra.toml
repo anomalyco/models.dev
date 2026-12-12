@@ -1,0 +1,37 @@
+# Hostlinku accepts text and images: https://api.hostlinku.com/api/public/models/gpt-6-3-astra
+# Rates: https://api.hostlinku.com/api/public/models/gpt-6-3-astra/pricing
+# Reasoning efforts follow GPT-6.2 Astra on the same Responses endpoint.
+schema = 2
+base_model = "openai/gpt-6.3-astra"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.responses]
+base_url = "https://api.hostlinku.com/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.chat-completions]
+base_url = "https://api.hostlinku.com/v1"
+
+[cost.text.input]
+price = 3.2
+cache = { read = 0.16, write = { "5m" = 4 } }
+
+[[cost.text.input.overrides]]
+when = { context = { gte = 272_001 } }
+price = 6.4
+cache = { read = 0.32, write = { "5m" = 8 } }
+
+[cost.text.output]
+price = 16
+
+[[cost.text.output.overrides]]
+when = { context = { gte = 272_001 } }
+price = 24

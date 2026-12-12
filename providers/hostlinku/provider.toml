@@ -1,0 +1,8 @@
+# One API key gives access to all models listed by GET https://api.hostlinku.com/v1/models.
+# Catalog and rates: https://hostlinku.com/models
+name = "Hostlinku"
+env = ["HOSTLINKU_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.hostlinku.com/v1"
+doc = "https://docs.hostlinku.com"

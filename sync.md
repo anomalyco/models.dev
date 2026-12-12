@@ -636,3 +636,11 @@ Some provider scripts in `packages/core/script/generate-*.ts` are not wired into
 - Update-only for priced text models that already have a file: prices, the `input_cache_read` rate, `context_window` and `max_completion_tokens` come from the list. Reasoning efforts, service tiers, the Responses API and web search fees stay hand-authored, and new remote IDs open missing-model issues.
 - The list gives every model a cache rate at half its input price, even models Groq's [prompt caching page](https://console.groq.com/docs/prompt-caching) doesn't support, so the sync only updates a cache price the file already has.
 - Speech, transcription and unpriced models are left alone, and nothing is deleted when a model drops out of the list; mark it `status = "deprecated"` by hand.
+
+## Hostlinku Notes
+
+Hostlinku uses one API key for all models. The sync reads the [catalog](https://api.hostlinku.com/api/public/models) and [USD prices](https://api.hostlinku.com/api/public/pricing) without authentication.
+
+- Each model's `defaultMode` selects its prices, including published cache rates and long-context thresholds. Users do not select a mode.
+- Add a TOML file under `providers/hostlinku/models/` for each model you want to list. The sync skips unmapped IDs, updates prices on existing entries and removes delisted models. Lab mappings, protocols and reasoning controls stay manual.
+- If a listed model has no price, the sync keeps its file and reports a notice. An incomplete catalog stops the sync before any files change.

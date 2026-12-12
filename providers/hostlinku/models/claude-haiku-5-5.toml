@@ -1,0 +1,39 @@
+# Inputs: https://api.hostlinku.com/api/public/models/claude-haiku-5-5
+# Pricing source: https://hostlinku.com/models/claude-haiku-5-5 and https://api.hostlinku.com/api/public/models/claude-haiku-5-5/pricing
+# APIs: /v1/messages (native Anthropic Messages) and /v1/chat/completions; cache breakpoints follow Anthropic explicit caching.
+# Toggle: $.thinking.type = "adaptive"|"disabled"
+# Effort: $.output_config.effort = "low"|"medium"|"high"|"xhigh"|"max"
+schema = 2
+base_model = "anthropic/claude-haiku-5-5"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
+
+[api.messages]
+base_url = "https://api.hostlinku.com/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.chat-completions]
+base_url = "https://api.hostlinku.com/v1"
+
+[cost.text.input]
+price = 0.056
+cache = { read = 0.0056, write = { "5m" = 0.07, "1h" = 0.112 } }
+
+[[cost.text.input.overrides]]
+when = { context = { gte = 100_001 } }
+price = 0.28
+cache = { read = 0.028, write = { "5m" = 0.35, "1h" = 0.56 } }
+
+[cost.text.output]
+price = 0.28
+
+[[cost.text.output.overrides]]
+when = { context = { gte = 100_001 } }
+price = 1.4
