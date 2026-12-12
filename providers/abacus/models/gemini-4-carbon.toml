@@ -5,10 +5,11 @@
 # RouteLLM output_modalities: ["text"]
 # RouteLLM context_length: 1048576
 # RouteLLM max_completion_tokens: 65536
-# RouteLLM input_token_rate: 0.000002
-# RouteLLM output_token_rate: 0.00001
-# RouteLLM cached_input_token_rate: 0.0000001
+# RouteLLM input_token_rate: 0.000004
+# RouteLLM output_token_rate: 0.00002
+# RouteLLM cached_input_token_rate: 0.0000002
 # RouteLLM thinking: None
+# Prices refreshed from https://routellm.abacus.ai/v1/models (accessed 2026-12-12).
 schema = 2
 base_model = "google/gemini-4-carbon"
 

@@ -14,6 +14,7 @@ base_model = "alibaba/qwen3.8-27b"
 
 [capabilities]
 reasoning = { supported = true }
+structured_output = true
 
 [cost.text.input]
 price = 0.45
