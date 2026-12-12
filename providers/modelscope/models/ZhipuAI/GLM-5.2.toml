@@ -1,0 +1,31 @@
+# ModelScope API inference.
+# Sources (live-checked 2026-12-01 on https://api-inference.modelscope.cn/v1):
+# - Toggle: enable_thinking true|false (default on; off stops reasoning)
+# - Reasoning streams as `reasoning_content`; replay it on multi-turn requests
+# - Only the "none" (off) reasoning_effort value works; no gradations observed
+# - tool_choice auto|none|named, response_format json_object and
+#   stream_options.include_usage usage chunk (checked live on this model)
+# Cost is free-tier quota (no public USD per-token rate).
+schema = 2
+base_model = "zhipuai/glm-5.2"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "tool"] }
+reasoning = { supported = true, toggle = true }
+structured_output = true
+stream_usage = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+# The OpenAI Responses API is also served (checked live 2026-12-01:
+# POST /v1/responses with input, max_output_tokens, reasoning_text blocks).
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

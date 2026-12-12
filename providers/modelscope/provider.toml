@@ -2,8 +2,14 @@ name = "ModelScope"
 env = ["MODELSCOPE_API_KEY"]
 npm = "@ai-sdk/openai-compatible"
 opencodeai = "@opencode/ai/providers/openai-compatible"
-# Raw HTTP is POST `/v1/chat/completions`. ModelScope's API Inference docs do
-# not document a shared reasoning toggle, effort, or token-budget field.
-# https://modelscope.cn/docs/model-service/API-Inference/intro (accessed 2026-06-25)
+# Raw HTTP is POST `/v1/chat/completions`. The API Inference docs do not
+# document reasoning controls, but live tests (2026-12-01) show the gateway
+# accepts the Qwen-family controls per model: `enable_thinking` (toggle),
+# `reasoning_effort` (low|medium|xhigh on the Qwen3.8 models; low|high|max on
+# the DeepSeek V4 checkpoints it routes, per DeepSeek's native levels), and
+# `thinking_budget` (the Qwen3.5 and Qwen3.8 models); thinking models stream
+# `reasoning_content`, which must be replayed on multi-turn requests.
+# DeepSeek's native `thinking.type` does not route through this gateway.
+# https://modelscope.cn/docs/model-service/API-Inference/intro
 api = "https://api-inference.modelscope.cn/v1"
 doc = "https://modelscope.cn/docs/model-service/API-Inference/intro"
