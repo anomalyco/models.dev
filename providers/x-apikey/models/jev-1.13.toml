@@ -1,4 +1,4 @@
-# Pricing: https://x-apikey.com/api/pricing (synced 2026-12-12)
+# Pricing: https://x-apikey.com/api/pricing (USD, quoted natively by the gateway)
 # Prices are quoted in USD by the gateway (https://x-apikey.com/api/status: display_currency = USD, usd_exchange_rate = 1), so the published numbers are used verbatim with no conversion.
 schema = 2
 base_model = "typesafe/jev-1.13.0"

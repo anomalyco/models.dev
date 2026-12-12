@@ -61,24 +61,33 @@ function apiTables(model: XApiKeyEntry): Record<string, Record<string, unknown>>
 }
 
 /**
- * Prices, exactly as the feed states them. A null output price is omitted; a stated 0 is published,
- * because peers for the same lab model publish `price = 0` too and v1 needs input and output together
- * before it publishes a cost at all.
+ * Feed prices merged into the existing `[cost]` tree, per section. Anything the feed cannot express -
+ * `[[cost.multipliers]]`, `[[cost.text.input.overrides]]`, `cost.web_search`, cache-write TTLs,
+ * `cost.text.output.reasoning` - is hand-authored and must survive every scheduled run.
  */
-function cost(model: XApiKeyEntry): Record<string, unknown> | undefined {
+function mergeCost(model: XApiKeyEntry, previous: Record<string, unknown> | undefined): Record<string, unknown> | undefined {
+  const prev = (previous ?? {}) as Record<string, Record<string, unknown> | undefined>;
   if (model.image_usd_per_call != null) {
-    return { image: { output: { unit: "image", price: model.image_usd_per_call } } };
+    const image = { ...(prev.image ?? {}) };
+    image.output = { ...((image.output as Record<string, unknown>) ?? {}), unit: "image", price: model.image_usd_per_call };
+    return { ...prev, image };
   }
   const input = model.input_usd_per_million;
   if (input == null) return undefined;
-  const text: Record<string, unknown> = { input: { price: input } };
+  const text = { ...(prev.text ?? {}) } as Record<string, Record<string, unknown> | undefined>;
+  const inputBlock: Record<string, unknown> = { ...(text.input ?? {}), price: input };
   if (model.cache_read_usd_per_million != null && model.cache_read_usd_per_million > 0) {
-    text.input = { price: input, cache: { read: model.cache_read_usd_per_million } };
+    inputBlock.cache = {
+      ...((inputBlock.cache as Record<string, unknown>) ?? {}),
+      read: model.cache_read_usd_per_million,
+    };
   }
+  text.input = inputBlock;
+  // A stated 0 is published: peers for the same lab model do the same and v1 needs both prices.
   if (model.output_usd_per_million != null) {
-    text.output = { price: model.output_usd_per_million };
+    text.output = { ...(text.output ?? {}), price: model.output_usd_per_million };
   }
-  return { text };
+  return { ...prev, text };
 }
 
 /** The lab entry's context window, to tell an inherited value from a host delta. */
@@ -138,7 +147,7 @@ export const xapikey = {
       schema: 2,
       base_model: baseModel,
     };
-    const prices = cost(model);
+    const prices = mergeCost(model, previous.cost as Record<string, unknown> | undefined);
     if (prices !== undefined) v2.cost = prices;
     // This host advertises a context window that differs from the lab's (1_048_576 vs GPT-6's
     // 1_050_000 and DeepSeek's 1_000_000), so the feed value is published. It is only written when it
@@ -161,8 +170,11 @@ export const xapikey = {
     return {
       id: model.id,
       v2,
+      // No run date: existing headers win (authoritativeHeaders is off so the hand-authored
+      // `# Toggle:` / `# tools.freeform:` wire comments survive), so a date here would go stale on
+      // exactly the files the automation updates.
       header:
-        `# Pricing: ${PRICING_ENDPOINT} (synced ${new Date().toISOString().slice(0, 10)})\n` +
+        `# Pricing: ${PRICING_ENDPOINT} (USD, quoted natively by the gateway)\n` +
         "# Prices are quoted in USD by the gateway (https://x-apikey.com/api/status: display_currency = USD, usd_exchange_rate = 1), so the published numbers are used verbatim with no conversion.",
     };
   },
