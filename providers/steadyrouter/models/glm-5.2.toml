@@ -1,0 +1,9 @@
+# Reasoning controls from the zhipuai host entry; reasoning field as on this host's glm-5.3-flash. Not probed live.
+schema = 2
+base_model = "zhipuai/glm-5.2"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["high", "max"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
