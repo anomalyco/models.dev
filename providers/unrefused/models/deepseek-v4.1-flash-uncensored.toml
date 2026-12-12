@@ -1,20 +1,22 @@
 # Sources: https://unrefused.com/models/deepseek-v4-1-flash, https://unrefused.com/pricing
 # Alias, context and tools verified against Unrefused's production API.
 # OpenCode 2.0.28 passed a production streaming read-tool round trip.
-# Output cap is conservative: 8,192 worked in OpenCode; 384,000 returned HTTP 400.
-# The v1 catalog does not accept the hosted reasoning field; verified OpenCode tool replay without an interleaved override.
+# /v1/models does not publish an output cap. Keep the 8,192-token budget tested end-to-end in OpenCode.
+# A short live request with max_tokens = 131072 succeeded; 384000 returned HTTP 400. Neither proves a generation ceiling.
+# The live stream sends delta.reasoning, which v1 cannot represent; OpenCode tool replay passed without the override.
+# Three live image_url requests with PNG color swatches returned the correct colors. Other image types are not asserted.
+# Toggle: thinking.type = enabled|disabled; disabled and reasoning_effort = none both returned zero reasoning tokens.
 # Effort: reasoning_effort = low|high|max (native and relay levels).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 name = "DeepSeek V4.1 Flash (Unrefused)"
-description = "Unrefused's hosted DeepSeek V4.1 Flash 1017 variant for text chat and function tools"
+description = "Unrefused's hosted DeepSeek V4.1 Flash 1017 variant for text and image input with function tools"
 
 [modalities]
-input = ["text"]
-output = ["text"]
+input = ["text", "image/png"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 cache = { implicit = true }
 
 [limit]
