@@ -1,0 +1,20 @@
+# Reasoning option source: https://github.com/anomalyco/models.dev/blob/dev/providers/openrouter/models/liquid/lfm-2.5-24b-a2b.toml
+# Catalog: https://inferenceport.ai/marketplace.html
+# Pricing: https://inferenceport.ai/pricing.html
+# Chat Completions; custom free-form tool formats are not documented in the catalog.
+schema = 2
+base_model = "liquid/lfm2.5-24b-a2b"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+context = 128000
+output = 8192
+
+[cost.text.input]
+price = 0.05
+
+[cost.text.output]
+price = 0.7

@@ -1,0 +1,23 @@
+# Toggle: reasoning.enabled = true|false (relay peer; not live-tested on InferencePort).
+# Budget: reasoning.max_tokens (relay peer; not live-tested on InferencePort).
+# Catalog: https://inferenceport.ai/marketplace.html
+# Pricing: https://inferenceport.ai/pricing.html
+schema = 2
+base_model = "alibaba/qwen3.8-max"
+
+[modalities]
+input = ["text","image/jpeg","image/png","video/mp4"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"], budget = { min = 0, max = 262144 } }
+structured_output = true
+
+[limit]
+output = 32000
+
+[cost.text.input]
+price = 3
+
+[cost.text.output]
+price = 3

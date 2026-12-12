@@ -1,0 +1,16 @@
+# Reasoning option source: https://github.com/anomalyco/models.dev/blob/dev/providers/openrouter/models/deepseek/deepseek-v3.2.toml
+# Toggle: reasoning.enabled = true|false on the referenced relay; not live-tested on this host.
+# Provider catalog: https://inferenceport.ai/marketplace.html
+# API: https://docs.inferenceport.ai/en/latest/api/p2g-api.html
+schema = 2
+base_model = "deepseek/deepseek-v3.2"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+
+[cost.text.input]
+price = 0.6
+
+[cost.text.output]
+price = 1.7

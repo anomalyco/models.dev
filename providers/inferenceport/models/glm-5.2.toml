@@ -1,0 +1,20 @@
+# Reasoning option source: https://github.com/anomalyco/models.dev/blob/dev/providers/openrouter/models/z-ai/glm-5.2.toml
+# Effort: reasoning_effort for OpenAI-compatible requests, with relay-specific option set as cited.
+# Catalog: https://inferenceport.ai/marketplace.html
+# Pricing: https://inferenceport.ai/pricing.html
+schema = 2
+base_model = "zhipuai/glm-5.2"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "high", "xhigh"] }
+structured_output = true
+
+[limit]
+context = 128000
+output = 32000
+
+[cost.text.input]
+price = 1.54
+
+[cost.text.output]
+price = 4.84

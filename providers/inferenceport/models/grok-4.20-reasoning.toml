@@ -1,0 +1,18 @@
+# Catalog: https://inferenceport.ai/marketplace.html
+# Pricing: https://inferenceport.ai/pricing.html
+schema = 2
+base_model = "xai/grok-4.20-0309-reasoning"
+
+[modalities]
+input = ["text","image/jpeg","image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[cost.text.input]
+price = 1.25
+
+[cost.text.output]
+price = 2.5

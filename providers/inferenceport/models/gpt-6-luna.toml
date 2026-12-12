@@ -1,0 +1,20 @@
+# Effort: reasoning_effort; levels follow the matching OpenRouter Chat Completions peer.
+# Catalog: https://inferenceport.ai/marketplace.html
+# Pricing: https://inferenceport.ai/pricing.html
+# Chat Completions; custom free-form tool formats are not documented in the catalog.
+schema = 2
+base_model = "openai/gpt-6-luna"
+
+[modalities]
+input = ["text","image/jpeg","image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none","low","medium","high","xhigh","max"] }
+structured_output = true
+
+[cost.text.input]
+price = 0.1
+
+[cost.text.output]
+price = 0.5

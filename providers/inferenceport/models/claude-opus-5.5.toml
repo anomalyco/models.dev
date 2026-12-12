@@ -1,0 +1,19 @@
+# Reasoning effort: reasoning_effort (Chat Completions); option set follows same-generation relay entries.
+# Catalog: https://inferenceport.ai/marketplace.html
+# Pricing: https://inferenceport.ai/pricing.html
+schema = 2
+base_model = "anthropic/claude-opus-5-5"
+
+[modalities]
+input = ["text","image/jpeg","image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low","medium","high","xhigh","max"] }
+structured_output = true
+
+[cost.text.input]
+price = 4
+
+[cost.text.output]
+price = 20

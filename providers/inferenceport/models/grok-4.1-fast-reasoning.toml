@@ -1,0 +1,17 @@
+# Catalog: https://inferenceport.ai/marketplace.html
+# Pricing: https://inferenceport.ai/pricing.html
+schema = 2
+base_model = "xai/grok-4.1-fast-reasoning"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+context = 1000000
+
+[cost.text.input]
+price = 0.2
+
+[cost.text.output]
+price = 0.5

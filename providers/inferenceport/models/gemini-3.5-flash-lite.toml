@@ -1,0 +1,22 @@
+# Effort: reasoning_effort; levels follow the matching OpenRouter Chat Completions peer.
+# Catalog: https://inferenceport.ai/marketplace.html
+# Pricing: https://inferenceport.ai/pricing.html
+schema = 2
+base_model = "google/gemini-3.5-flash-lite"
+
+[modalities]
+input = ["image/jpeg","image/png","text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal","low","medium","high"] }
+structured_output = true
+
+[limit]
+context = 1000000
+
+[cost.text.input]
+price = 6
+
+[cost.text.output]
+price = 6

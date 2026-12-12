@@ -1,0 +1,20 @@
+# Effort: reasoning_effort; option set follows the corresponding relay peer.
+# Budget: reasoning.max_tokens (relay peer; not live-tested on InferencePort).
+# Catalog: https://inferenceport.ai/marketplace.html
+# Pricing: https://inferenceport.ai/pricing.html
+schema = 2
+base_model = "anthropic/claude-opus-4-6"
+
+[modalities]
+input = ["text","image/jpeg","image/png","application/pdf"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"], budget = {} }
+structured_output = true
+
+[cost.text.input]
+price = 6.25
+
+[cost.text.output]
+price = 25

@@ -1,0 +1,23 @@
+# Effort: reasoning_effort; levels follow the matching OpenRouter Chat Completions peer.
+# Host restrictions: InferencePort marketplace catalog lists the reduced limits and/or supported features.
+# Catalog: https://inferenceport.ai/marketplace.html
+# Pricing: https://inferenceport.ai/pricing.html
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[modalities]
+input = ["text","image/jpeg","image/png","video/mp4"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none","low","high","xhigh"] }
+structured_output = false
+
+[limit]
+context = 1000000
+
+[cost.text.input]
+price = 0.06
+
+[cost.text.output]
+price = 0.36

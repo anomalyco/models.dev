@@ -1,0 +1,19 @@
+# Peer toggle: reasoning.enabled = true|false (OpenRouter Chat Completions); not live-tested on InferencePort.
+# Catalog: https://inferenceport.ai/marketplace.html
+# Pricing: https://inferenceport.ai/pricing.html
+schema = 2
+base_model = "anthropic/claude-sonnet-4-5"
+
+[modalities]
+input = ["text","image/jpeg","image/png","application/pdf"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+
+[cost.text.input]
+price = 3
+
+[cost.text.output]
+price = 15

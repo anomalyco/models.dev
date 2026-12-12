@@ -1,0 +1,26 @@
+# Effort: reasoning_effort; option set follows the corresponding relay peer.
+# Host restrictions: InferencePort marketplace catalog lists the reduced limits and/or supported features.
+# Catalog: https://inferenceport.ai/marketplace.html
+# Pricing: https://inferenceport.ai/pricing.html
+# Chat Completions; custom free-form tool formats are not documented in the catalog.
+schema = 2
+base_model = "mistral/mistral-medium-3-5"
+
+[modalities]
+input = ["text","image/jpeg","image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none","high"] }
+tools = { supported = false }
+structured_output = false
+
+[limit]
+context = 128000
+output = 128000
+
+[cost.text.input]
+price = 1.5
+
+[cost.text.output]
+price = 7.5

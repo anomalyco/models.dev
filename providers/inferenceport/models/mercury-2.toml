@@ -1,0 +1,24 @@
+# Reasoning effort: reasoning_effort; levels follow lab/relay peer metadata.
+# Catalog: https://inferenceport.ai/marketplace.html
+# Pricing: https://inferenceport.ai/pricing.html
+schema = 2
+base_model = "inception/mercury-2"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low","medium","high"] }
+tools = { supported = true }
+
+structured_output = true
+
+[limit]
+output = 32000
+
+[cost.text.input]
+price = 0.38
+
+[cost.text.output]
+price = 0.38

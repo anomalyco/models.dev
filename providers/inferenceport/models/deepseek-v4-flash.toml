@@ -1,0 +1,15 @@
+# Reasoning effort: reasoning_effort (Chat Completions); option set follows same-generation relay entries.
+# Provider catalog: https://inferenceport.ai/marketplace.html
+# API: https://docs.inferenceport.ai/en/latest/api/p2g-api.html
+schema = 2
+base_model = "deepseek/deepseek-v4-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none","high","xhigh"] }
+structured_output = true
+
+[cost.text.input]
+price = 0.33
+
+[cost.text.output]
+price = 1.32

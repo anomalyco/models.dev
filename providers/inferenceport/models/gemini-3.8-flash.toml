@@ -1,0 +1,22 @@
+# Reasoning effort: reasoning_effort (Chat Completions); option set follows same-generation relay entries.
+# Catalog: https://inferenceport.ai/marketplace.html
+# Pricing: https://inferenceport.ai/pricing.html
+schema = 2
+base_model = "google/gemini-3.8-flash"
+
+[modalities]
+input = ["text","image/jpeg","image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low","medium","high"] }
+structured_output = true
+
+[limit]
+output = 32000
+
+[cost.text.input]
+price = 1.69
+
+[cost.text.output]
+price = 1.69

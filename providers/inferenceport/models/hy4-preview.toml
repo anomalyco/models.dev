@@ -1,0 +1,18 @@
+# Effort: reasoning_effort; option set follows the corresponding relay peer.
+# Catalog: https://inferenceport.ai/marketplace.html
+# Pricing: https://inferenceport.ai/pricing.html
+schema = 2
+base_model = "tencent/hy4-preview"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none","high"] }
+structured_output = true
+
+[limit]
+output = 64000
+
+[cost.text.input]
+price = 0.88
+
+[cost.text.output]
+price = 2.64

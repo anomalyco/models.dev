@@ -1,0 +1,22 @@
+# Reasoning effort: reasoning_effort; levels follow lab/relay peer metadata.
+# Catalog: https://inferenceport.ai/marketplace.html
+# Pricing: https://inferenceport.ai/pricing.html
+# Chat Completions; custom free-form tool formats are not documented in the catalog.
+schema = 2
+base_model = "upstage/solar-pro4"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none","minimal","low","medium","high","xhigh","max"] }
+tools = { supported = true }
+
+structured_output = true
+
+[cost.text.input]
+price = 0.3
+
+[cost.text.output]
+price = 1.2

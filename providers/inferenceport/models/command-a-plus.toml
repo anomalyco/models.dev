@@ -1,0 +1,24 @@
+# Toggle: reasoning.enabled = true|false (OpenRouter peer; host not live-tested).
+# Catalog: https://inferenceport.ai/marketplace.html
+# Pricing: https://inferenceport.ai/pricing.html
+schema = 2
+base_model = "cohere/command-a-plus-05-2026"
+
+[modalities]
+input = ["text","image/jpeg","image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+tools = { supported = true }
+
+structured_output = true
+
+[limit]
+output = 32000
+
+[cost.text.input]
+price = 0.6
+
+[cost.text.output]
+price = 2.4

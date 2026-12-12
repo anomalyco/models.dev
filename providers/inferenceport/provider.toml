@@ -1,0 +1,6 @@
+name = "InferencePort AI"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["INFERENCEPORT_API_KEY"]
+api = "https://api.inferenceport.ai/v1"
+doc = "https://docs.inferenceport.ai/en/latest/api/p2g-api.html"
