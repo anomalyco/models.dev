@@ -1,0 +1,21 @@
+# Source (accessed 2026-12-12): https://inference.phala.com/v1/models
+# Effort: reasoning_effort = low|high|max (catalog reasoning.supported_efforts); reasoning.mandatory = true, so no off switch.
+# Limits: catalog context_length 1048576, max_output_length 1048576 (same as the lab).
+# Cache: catalog pricing.input_cache_read
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.2 }
+
+[cost.text.output]
+price = 10

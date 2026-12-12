@@ -1,0 +1,29 @@
+# Source (accessed 2026-12-12): https://inference.phala.com/v1/models
+# Weights: https://huggingface.co/PhalaCloud/GLM-5.3-NVFP4-Uncensored-LoRA, a rank-1 LoRA on nvidia/GLM-5.3-NVFP4
+#   (an NVFP4 build of zai-org/GLM-5.3) served unmerged and selected per request (model card).
+# Effort: reasoning_effort = low|high|max, default high (catalog reasoning.supported_efforts, default_effort);
+#   reasoning.mandatory = true, so no off switch.
+# Budget: reasoning.max_tokens (catalog reasoning.supports_max_tokens)
+# Limits: catalog context_length 1048576, max_output_length 131072
+# Cache: catalog pricing.input_cache_read
+schema = 2
+base_model = "zhipuai/glm-5.3"
+name = "GLM 5.3 Uncensored"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"], budget = {}, default = { type = "effort", value = "high" } }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.4
+cache = { read = 0.26 }
+
+[cost.text.output]
+price = 4.4

@@ -1,0 +1,15 @@
+# Source (accessed 2026-12-12): https://inference.phala.com/v1/models
+# Served on POST /v1/images/generations and /v1/images/edits (catalog supported_endpoints).
+# Price: catalog pricing.image_generation, USD per returned image
+#   (https://docs.phala.com/phala-cloud/confidential-ai/confidential-model/api-reference/images); the catalog's
+#   per-token prices are 0.
+schema = 2
+v2_only = true
+base_model = "black-forest-labs/flux-2-klein-4b"
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+
+[cost.image.output]
+unit = "image"
+price = 0.015
