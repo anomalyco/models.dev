@@ -104,18 +104,21 @@ export function buildEngyModel(model: EngyModel, existing: ExistingModel | undef
   const context = apiContext > 0 ? apiContext : existing?.limit?.context ?? 0;
   const authoredInput = existing?.limit?.input;
   const authoredOutput = existing?.limit?.output;
-  if (apiContext > 0 && authoredInput !== undefined && authoredOutput !== undefined
-    && apiContext !== authoredInput + authoredOutput) {
-    // The new window means the authored split is stale, and the public list cannot
-    // say which half moved. Leave the file alone and open an issue for a human.
+  // engy's context_length is the shared prompt + max_tokens window; max_input and
+  // max_output are separate per-request caps that need not add up to it (2026-12-06).
+  const overCap = [["limit.input", authoredInput], ["limit.output", authoredOutput]]
+    .filter(([, cap]) => cap !== undefined && (cap as number) > apiContext);
+  if (apiContext > 0 && overCap.length > 0) {
+    // A window below an authored cap means the caps are stale, and the public list
+    // cannot say what they are now. Leave the file alone and open an issue for a human.
     throw new MissingReasoningOptionsError(
       model.id,
-      `engy's context_length is now ${apiContext}, but the authored limit.input + limit.output is ${authoredInput + authoredOutput}; re-read max_input_tokens and max_output_tokens from the authenticated https://engy.ai/api/v1/models`,
+      `engy's context_length is now ${apiContext}, below the authored ${overCap.map(([k, v]) => `${k} ${v}`).join(" and ")}; re-read max_input_tokens and max_output_tokens from the authenticated https://engy.ai/api/v1/models`,
     );
   }
   const limit = {
     context,
-    // engy's context is max_input + max_output, so the split stays hand-authored.
+    // The caps live behind auth, so they stay hand-authored.
     input: existing?.limit?.input,
     output: existing?.limit?.output ?? 0,
   };
