@@ -115,6 +115,28 @@ test("an empty or missing effort list is on/off only, never an empty effort cont
   }
 });
 
+test("a listed row without a context length or prices keeps its file and is never created", () => {
+  const authored = { base_model: "anthropic/claude-sonnet-4-5", cost: { input: 3, output: 15 } };
+  const kept = { existing: () => authored, authored: () => authored };
+  for (const source of [model({ context_length: null }), model({ pricing: {} }), model({ pricing: { prompt: "0.000003" } })]) {
+    // Without a file the row is skipped, not created.
+    expect(trustedrouter.translateModel(source, none)).toBeUndefined();
+    // With a file the row keeps it untouched, so the runner does not delete it.
+    const translated = trustedrouter.translateModel(source, kept as never)!;
+    expect(translated).toMatchObject({ id: source.id, keepHeader: true });
+    expect(translated.model).toBe(authored as never);
+    expect(translated.v2Set).toBeUndefined();
+    expect(translated.notices?.[0]).toContain(source.id);
+  }
+  // A row that is hidden, or no longer a tool-capable text model, is not kept.
+  for (const source of [
+    model({ context_length: null, trustedrouter: { internal_only: true } }),
+    model({ context_length: null, supported_parameters: ["temperature"] }),
+  ]) {
+    expect(trustedrouter.translateModel(source, kept as never)).toBeUndefined();
+  }
+});
+
 test("trustedrouter/* routes keep their authored files and are never generated", () => {
   const route = model({ id: "trustedrouter/zdr", supported_parameters: [], trustedrouter: { route_kind: "zdr_pool" } });
   expect(trustedrouter.sourceID!(route)).toBe("trustedrouter/zdr");

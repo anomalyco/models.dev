@@ -67,12 +67,21 @@ export type TrustedRouterModel = z.infer<typeof TrustedRouterModel>;
 // Public, tool-capable text models. Internal, hidden and monitor rows are not
 // for customers.
 function publicChatModel(model: TrustedRouterModel) {
+  return publicChatRow(model) && !incompleteRow(model);
+}
+
+function publicChatRow(model: TrustedRouterModel) {
   const meta = model.trustedrouter;
   if (meta?.internal_only || meta?.configuration_hidden || meta?.synthetic_monitor) return false;
-  if (model.context_length == null || model.pricing.prompt === undefined || model.pricing.completion === undefined) return false;
   return model.supported_parameters.includes("tools")
     && model.architecture.input_modalities.includes("text")
     && model.architecture.output_modalities.includes("text");
+}
+
+// A row the catalog still lists but without a context length or a token price.
+// That is missing metadata, not a retirement, so it never deletes a file.
+function incompleteRow(model: TrustedRouterModel) {
+  return model.context_length == null || model.pricing.prompt === undefined || model.pricing.completion === undefined;
 }
 
 function toOpenRouterShape(model: TrustedRouterModel, baseModel: string): OpenRouterModel {
@@ -329,7 +338,18 @@ export const trustedrouter = {
       const authored = context.authored(model.id);
       return authored === undefined ? undefined : { id: model.id, model: authored, keepHeader: true };
     }
-    if (!publicChatModel(model)) return undefined;
+    if (!publicChatRow(model)) return undefined;
+    if (incompleteRow(model)) {
+      // Still listed, so the model is served: an existing file is kept as
+      // written, header included, and reported. No file is created from the row.
+      const authored = context.authored(model.id);
+      return authored === undefined ? undefined : {
+        id: model.id,
+        model: authored,
+        keepHeader: true,
+        notices: [`${model.id}: TrustedRouter lists this model without a context length or token prices; its file is kept as written`],
+      };
+    }
     const existing = context.existing(model.id);
     const baseModel = existing?.base_model ?? resolveModelMetadataBaseModel(model.id) ?? openRouterBaseModel(model.id);
     if (baseModel === undefined) return undefined;
