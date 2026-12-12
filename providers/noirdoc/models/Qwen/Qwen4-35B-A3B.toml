@@ -1,0 +1,16 @@
+# Source: https://api.noirdoc.de/v1/prices
+# FX: 1 EUR = 1.0855 USD (fx_date: 2026-12-10)
+# Selected primary route: tensorx (input=0.056 EUR, output=0.334 EUR per 1M tokens)
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[cost.text.input]
+price = 0.060788
+cache = { read = 0.003039 }
+
+[cost.text.output]
+price = 0.362557
+
+[capabilities.reasoning]
+supported = true
+effort = ["none", "low", "high", "xhigh"]

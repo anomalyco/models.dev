@@ -636,3 +636,16 @@ Some provider scripts in `packages/core/script/generate-*.ts` are not wired into
 - Update-only for priced text models that already have a file: prices, the `input_cache_read` rate, `context_window` and `max_completion_tokens` come from the list. Reasoning efforts, service tiers, the Responses API and web search fees stay hand-authored, and new remote IDs open missing-model issues.
 - The list gives every model a cache rate at half its input price, even models Groq's [prompt caching page](https://console.groq.com/docs/prompt-caching) doesn't support, so the sync only updates a cache price the file already has.
 - Speech, transcription and unpriced models are left alone, and nothing is deleted when a model drops out of the list; mark it `status = "deprecated"` by hand.
+
+## Noirdoc Notes
+
+Noirdoc is implemented in `packages/core/src/sync/providers/noirdoc.ts`.
+
+- Run it with `bun models:sync noirdoc` or `bun noirdoc:sync`.
+- Source endpoint: `https://api.noirdoc.de/v1/prices` (public, no authentication required).
+- Only `endpoint_family === "chat"` rows sync; EUR prices per 1M tokens are converted to USD at `1.0855` (ECB daily reference rate as of `2026-12-10`, rounded half-up to 6 decimal places). Non-EUR or non-`per1MTokens` chat rows fail the run before writing.
+- When multiple upstream providers serve the same `public_id`, the sync selects the cheapest standing route by `3 * price_input + 1 * price_output` (breaking ties by `price_input`, `price_output`, then `provider_slug`) and ignores promotional `effective_price_*` campaign discounts.
+- Cache write TTLs (`5m` and `1h` when `price_cache_write_1h` is present, otherwise scalar `cache.write`) and inclusive long-context overrides (`when = { context = { gte = <threshold> } }` when `long_context_threshold > 0` and any long-tier price is set) are owned by the sync.
+- The 4 lowercase preset aliases (`qwen/qwen3.8-27b-{low,medium,no-thinking,xhigh}`) are excluded to prevent case-insensitive path collisions with `Qwen/*`.
+- `skipCreates` and `trackMissingModels` are enabled because `/v1/prices` omits `base_model`, reasoning controls, and multi-API routing tables (`[api.messages]`/`[api.responses]`); `deleteMissing` is enabled and guarded by a minimum chat model count (`>= 10`), duplicate route checks, and case-collision checks.
+- Hand-authored `base_model`, `recommended_api`, `[capabilities.*]`, `[api.*]`, and leading header comments are preserved.

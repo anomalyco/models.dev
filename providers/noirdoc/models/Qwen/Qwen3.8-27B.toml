@@ -1,0 +1,17 @@
+# Source: https://api.noirdoc.de/v1/prices
+# FX: 1 EUR = 1.0855 USD (fx_date: 2026-12-10)
+# Selected primary route: aki-io (input=0.15 EUR, output=0.65 EUR per 1M tokens)
+# Reasoning effort: primary upstream aki-io exposes effort = ["none", "low", "medium", "xhigh"] without a separate toggle (see providers/aki-io/models/qwen3.8-27b.toml).
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+
+[cost.text.input]
+price = 0.162825
+cache = { read = 0.081413 }
+
+[cost.text.output]
+price = 0.705575
+
+[capabilities.reasoning]
+supported = true
+effort = ["none", "low", "medium", "xhigh"]

@@ -1,0 +1,26 @@
+# Source: https://api.noirdoc.de/v1/prices
+# FX: 1 EUR = 1.0855 USD (fx_date: 2026-12-10)
+# Selected primary route: anthropic-gcp (input=1.0 EUR, output=5.0 EUR per 1M tokens)
+# Toggle: thinking.type = enabled|disabled (Messages); reasoning.enabled = true|false (Chat Completions)
+# Budget: thinking.budget_tokens >= 1024 (Messages); reasoning.max_tokens (Chat Completions)
+schema = 2
+base_model = "anthropic/claude-haiku-4-5"
+recommended_api = "messages"
+
+[cost.text.input]
+price = 1.0855
+cache = { read = 0.10855, write = { 5m = 1.356875, 1h = 2.160145 } }
+
+[cost.text.output]
+price = 5.4275
+
+[capabilities.reasoning]
+supported = true
+toggle = true
+budget = { min = 1024 }
+
+[api.chat-completions]
+
+[api.messages]
+base_url = "https://api.noirdoc.de/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
