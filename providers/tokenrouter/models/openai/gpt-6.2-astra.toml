@@ -1,0 +1,27 @@
+# Pricing (USD/MTok): https://tokenrouter-backend-api.tokenrouter.com/backend-api/api/pricing, accessed 2026-12-01
+#   input = model_ratio x 2; output and cache scale off input; context tiers from tiered_pricing
+# Controls: providers/openai/models/gpt-6.2-astra.toml
+schema = 2
+v2_only = true
+base_model = "openai/gpt-6.2-astra"
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[cost.text.input]
+price = 8
+cache = { read = 0.4, write = 10 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 16
+cache = { read = 0.8, write = 20 }
+
+[cost.text.output]
+price = 40
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 60

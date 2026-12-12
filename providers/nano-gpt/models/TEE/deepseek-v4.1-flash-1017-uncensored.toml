@@ -1,0 +1,27 @@
+schema = 2
+name = "DeepSeek V4.1 Flash 1017 Uncensored TEE"
+description = "DeepSeek V4.1 Flash 1017 Uncensored TEE is dealignai's uncensored build of DeepSeek V4.1 Flash 1017, running inside a TEE (Trusted Execution Environment). It uses the same weights as DeepSeek V4.1 Flash 1017 Uncensored but is a separate private model. Text only, with a 1M-token context, tool calling, JSON output and optional reasoning (off by default; choose low, high or max effort). Its TEE status rests on the host's own hardware attestation, which is checked for each instance before a request is sent; the enclave measurement has not been independently verified."
+family = "deepseek"
+open_weights = true
+release_date = "2026-11-29"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+output = 65_536
+
+[cost.text.input]
+price = 0.35
+cache = { read = 0.049 }
+
+[cost.text.output]
+price = 1.4

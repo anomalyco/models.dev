@@ -2,8 +2,7 @@
 # List prices are $4/$20/$0.20; the 0.5 multiplier applies the introductory 50% discount ($2/$10/$0.10) through November 30, 2026.
 # Effort: generationConfig.thinkingConfig.thinkingLevel = low|medium|high
 # Cache (live): implicit (cached tokens reported without cache markers).
-# Mid-conversation flags (system_updates, effort_updates, tools.updates) follow providers/google/models/gemini-4-argon.toml (Zen passes requests through).
-#   system_updates left out: undocumented. Google's generateContent spec lists only "user" and "model" for Content.role (https://ai.google.dev/api/caching#Content). A contents entry with role system kept the cache and was followed on Zen (live 2026-10-23), but server behavior alone is not a documented mechanism.
+# Mid-conversation updates (live 2026-12-03 on Zen: text, add/remove, redefinition and re-add all worked): system_updates and tools.updates on [api.interactions] follow providers/google/models/gemini-4-argon.toml (system_input steps; Zen passes them through).
 # Tools follow Google's Gemini API: https://ai.google.dev/gemini-api/docs/function-calling#function-calling-modes (auto/any/none, allowed function names); Zen passes requests through.
 # recommended_api: Zen serves this model on Google's Interactions API (/inference/google/v1beta/interactions), verified 2026-11-20 with streamed tool calls.
 # Batch: OpenCode's batch API (POST /inference/v1/batches) runs it on the lab's own batch API and bills input, output and cache reads at 50%, as the lab does (providers/google/models/gemini-4-argon.toml).
@@ -25,6 +24,7 @@ sdk = { aisdk = "@ai-sdk/google", opencodeai = "@opencode/ai/providers/google" }
 [api.interactions]
 base_url = "https://opencode.ai/inference/google/v1beta"
 sdk = { aisdk = "@ai-sdk/google", opencodeai = "@opencode/ai/providers/google/interactions" }
+capabilities = { system_updates = true, tools = { updates = ["add", "remove", "replace"] } }
 
 [cost.text.input]
 price = 4

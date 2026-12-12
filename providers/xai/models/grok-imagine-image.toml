@@ -7,8 +7,12 @@
 # API: POST https://api.x.ai/v1/images/generations (https://docs.x.ai/developers/rest-api-reference/inference/images.md).
 # Pricing (accessed 2026-11-12): https://docs.x.ai/developers/pricing ($0.02 / image)
 # Input image $0.002 per image: Cloudflare AI Gateway no-markup passthrough of the xAI catalog.
+# Batch: "Batch API: Supported" on https://docs.x.ai/developers/models/grok-imagine-image; image and video generation run in the Batch API at standard rates, with no discount (https://docs.x.ai/developers/pricing#batch-api-pricing, accessed 2026-12-07), so no batch multiplier.
 schema = 2
 base_model = "xai/grok-imagine-image"
+
+[capabilities]
+batch = true
 
 [api.images]
 sdk = { opencodeai = "@opencode/ai/providers/xai/images" }

@@ -1,0 +1,35 @@
+# Model card (https://huggingface.co/LiquidAI/LFM3-1.7B) and docs (https://docs.liquid.ai/lfm/models/lfm3-1.7b),
+#   accessed 2026-12-06: 1.73B dense text-only model for local agents, tool calling and structured outputs, 256K-token
+#   context (input + output; config max_position_embeddings 262,144), LFM Open License v1.0. No knowledge cutoff and no
+#   separate output cap are published, so knowledge is left out and output = context.
+# Reasoning: "Reasoning is enabled by default"; enable_thinking=False in the chat template asks for direct answers, but
+#   "the model may still emit reasoning" (docs above). Whether a caller can turn it off depends on the host.
+# Release: Liquid's announcement, https://www.liquid.ai/blog/lfm3 (OCT 27, 2026). The Hugging Face repo was created 2026-10-23.
+# Name: Liquid's own spelling, "LFM3-1.7B", from the model card and docs above.
+# Sampling: open weights, so temperature/top_p/top_k are runtime features of the host.
+schema = 2
+name = "LFM3-1.7B"
+description = "Small open Liquid reasoning model for local agents, tool calling and structured outputs"
+family = "lfm"
+open_weights = true
+release_date = "2026-10-27"
+license = "LFM Open License v1.0"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 262_144
+output = 262_144
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/LiquidAI/LFM3-1.7B"

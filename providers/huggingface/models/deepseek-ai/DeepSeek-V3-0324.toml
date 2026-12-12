@@ -1,0 +1,27 @@
+# Created by the Hugging Face sync.
+# Price and context: synced from https://router.huggingface.co/v1/models (cheapest live provider's price, largest live context).
+# Tools: no live provider supports tools (featherless-ai: supports_tools false, "tools" not in supported_parameters, https://router.huggingface.co/v1/models, accessed 2026-12-10).
+# Structured output: no live provider supports it (featherless-ai: supports_structured_output false, https://router.huggingface.co/v1/models, accessed 2026-12-10).
+schema = 2
+base_model = "deepseek/deepseek-v3-0324"
+
+[capabilities]
+tools = { supported = false }
+cache = { implicit = true }
+
+[limit]
+context = 131_072
+output = 131_072
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 1
+cache = { read = 0.02 }
+
+[cost.text.output]
+price = 2.625

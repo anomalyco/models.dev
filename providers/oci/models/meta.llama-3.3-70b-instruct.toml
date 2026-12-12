@@ -10,12 +10,17 @@
 # Deprecated: OCI's on-demand retirement table lists Meta Llama 3.3 70B with retirement "P1" (at least one month after
 # the first replacement) and names Llama 4 Maverick and Scout as replacements, so retirement is scheduled.
 # https://docs.oracle.com/en-us/iaas/Content/generative-ai/deprecating-on-demand.htm (checked 2026-10-21)
+# Output: "For on-demand inferencing, the response length is capped at 4,000 tokens for each run"
+# (https://docs.oracle.com/en-us/iaas/Content/generative-ai/meta-llama-3-3-70b.htm, checked 2026-12-11).
 schema = 2
 base_model = "meta/llama-3.3-70b-instruct"
 status = "deprecated"
 
 [capabilities]
 tools = { supported = false }
+
+[limit]
+output = 4_000
 
 [cost.text.input]
 price = 0.72

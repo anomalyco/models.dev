@@ -45,12 +45,12 @@ export interface GitHubCopilotPricingModel {
 }
 
 const IGNORED_ROWS = new Set([
-  // Goes in [experimental.modes.fast] under claude-opus-4.8
+  // Retired 2026-11-30; it was never a separate catalog file
   "claude-opus-4.8-fast-mode-preview",
 ]);
 
 // Retired, but GitHub keeps them for individual subscribers on annual plans (footnotes on the retirement table).
-const ANNUAL_PLAN_MODELS = new Set(["claude-sonnet-4.6", "claude-opus-4.8"]);
+const ANNUAL_PLAN_MODELS = new Set(["claude-sonnet-4.6", "claude-opus-4.8", "claude-haiku-4.5"]);
 
 export function githubCopilotModelSlug(name: string) {
   return name

@@ -17,17 +17,17 @@ cache = { implicit = true }
 output = 131_072
 
 [cost.text.input]
-price = 7.5
-cache = { read = 1.5 }
+price = 5
+cache = { read = 0.5 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 272_000 } }
-price = 15
-cache = { read = 3 }
+price = 10
+cache = { read = 1 }
 
 [cost.text.output]
-price = 45
+price = 30
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 272_000 } }
-price = 67.5
+price = 45

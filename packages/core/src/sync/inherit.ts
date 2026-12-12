@@ -9,7 +9,7 @@ type Lab = Record<string, unknown>;
 // never copied; batch support comes with the predecessor's batch multiplier, a factor on the new model's own prices,
 // but not from a predecessor whose batch price also overrides prices, which are its own.
 const CAPABILITY_KEYS = ["system_updates", "effort_updates", "structured_output", "cache", "prompt_cache_key", "store", "stream_usage"];
-const TOOL_KEYS = ["updates", "strict", "choice", "search", "freeform"];
+const TOOL_KEYS = ["updates", "strict", "choice", "search", "freeform", "async"];
 
 const INHERITED_NOTE = "# Capabilities the catalog doesn't state";
 

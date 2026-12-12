@@ -1,3 +1,4 @@
+# Cache: implicit on Gemini 2.5+; cache_control uses only the last breakpoint, 5m TTL (https://openrouter.ai/docs/guides/best-practices/prompt-caching#google-gemini). Backfilled from ~google/gemini-flash-latest and ~google/gemini-pro-latest on this host; the Gemini 4 models these aliases serve (google/gemini-4-carbon, -hydrogen, -neon) carry the same cache table here.
 schema = 2
 name = "Gemini Hydrogen Latest"
 description = "Gemini multimodal model for text, image, audio, video, and document tasks"
@@ -14,6 +15,7 @@ tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 structured_output = true
 temperature = true
+cache = { implicit = true, explicit = { ttl = ["5m"], max_breakpoints = 1 } }
 
 [limit]
 context = 1_048_576
