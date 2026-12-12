@@ -1,0 +1,6 @@
+﻿name = "SinoGate"
+env = ["SINOGATE_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.sinogate.ai/v1"
+doc = "https://sinogate.ai/docs/quickstart"

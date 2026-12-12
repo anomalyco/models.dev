@@ -1,0 +1,20 @@
+# Source: https://sinogate.ai/models (2026-12-12)
+# Thinking is always on (no caller control): matches providers/minimax/models/MiniMax-M2.5.toml
+# and same-surface peers (thinking.type = disabled accepted and ignored upstream).
+schema = 2
+base_model = "minimax/MiniMax-M2.5"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.27
+cache = { read = 0.05 }
+
+[cost.text.output]
+price = 1.09

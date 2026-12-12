@@ -1,0 +1,6 @@
+﻿name = "Shenkongdu (China)"
+env = ["SHENKONGDU_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.shenkongdu.com/v1"
+doc = "https://shenkongdu.com/docs/quickstart"
