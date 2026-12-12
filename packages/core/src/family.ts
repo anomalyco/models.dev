@@ -137,6 +137,7 @@ export const ModelFamilyValues = [
   "qwen-livetranslate",
   "qwen-tts",
   "qwen-decision",
+  "qwen3guard",
 
   // DeepReinforce
   "ornith",
@@ -808,6 +809,8 @@ export const ModelFamilyValues = [
   "north-mini",
   "north-small",
   "nova-premier",
+  // NuMind
+  "nuextract",
   "olmocr",
   "omnivoice",
   "orion-plus",

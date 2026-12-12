@@ -1,0 +1,16 @@
+# Sources (accessed 2026-12-01):
+# - Catalog: https://docs.euown.eu/llm/models — transcription via POST /v1/audio/transcriptions;
+#   audio input only (no context window listed).
+# - Priced per audio minute (EUR 0.0005/min) from euown's published EUR price list (https://www.euown.ai/pricing, prices in effect 2026-11-16); converted at the ECB euro
+#   reference rate 1 EUR = 1.0894 USD (2026-11-30): USD 0.0005447/minute.
+# - v1 has no per-minute price, so v1 shows no cost (same treatment as providers/scaleway/models/whisper-large-v3.toml).
+schema = 2
+v2_only = true
+base_model = "openai/whisper-large-v3-turbo"
+
+[api.transcriptions]
+sdk = { aisdk = "none", opencodeai = "@opencode/ai/providers/openai-compatible/transcriptions" }
+
+[cost.audio.input]
+unit = "minute"
+price = 0.0005447
