@@ -1,0 +1,48 @@
+# Sources (accessed 2026-12-11):
+# - Model card: https://huggingface.co/praex/Faber-III (MIT LoRA adapter on deepseek-ai/DeepSeek-V4.1-Flash-1017,
+#   base_model_relation finetune, repo created 2026-12-09 per https://huggingface.co/api/models/praex/Faber-III;
+#   post-trained for coding and terminal agents).
+# - Technical write-up: https://praex.ai/blog/gen-3-faber-iii-velox-iv
+# - Context, output, modalities, and sampling follow its base model deepseek-ai/DeepSeek-V4.1-Flash-1017
+#   (models/deepseek/deepseek-v4.1-flash-1017.toml: 1,000,000 context, 384,000 output), since Faber III is an
+#   unmerged LoRA adapter served directly on top of the stock DeepSeek-V4.1-Flash-1017 checkpoint with its chat
+#   template. Benchmarks in the model card were run at a 131K serving context cap inside Harbor 0.28.0 / Praex CLI.
+# No provider file: Praex serves Faber III on its Pro app tier, and API keys cannot call it yet
+# (GET https://api.praex.ai/v1/pricing does not expose a ready API entry for faber-iii).
+schema = 2
+name = "Faber III"
+description = "Praex's open-weight coding and terminal agent model (MIT LoRA on DeepSeek-V4.1-Flash-1017)"
+family = "faber"
+open_weights = true
+release_date = "2026-12-09"
+license = "MIT"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 1_000_000
+output = 384_000
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/praex/Faber-III"
+format = "safetensors"
+
+[[links]]
+label = "Model card"
+url = "https://huggingface.co/praex/Faber-III"
+type = "model_card"
+
+[[links]]
+label = "Technical write-up"
+url = "https://praex.ai/blog/gen-3-faber-iii-velox-iv"
+type = "blog"
