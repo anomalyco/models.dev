@@ -1,0 +1,25 @@
+# Served by Mullvlad (https://mullvlad.com). Pricing and host caps: https://api.mullvlad.com/v1/models (read 2026-12-11).
+# Mullvlad is an OpenAI-compatible relay; request-body fields are forwarded to Chutes. Model facts inherit from the base lab file.
+# Reasoning toggle: chat_template_kwargs.enable_thinking = true|false.
+# Controls follow the Gemma 4 TEE peers, e.g. providers/saygm/models/gemma-4-31b-turbo-tee.toml.
+# structured_output: response_format is forwarded by the relay.
+# The lab serves 262k context; this route serves 131k, so only the lower context cap is set.
+schema = 2
+base_model = "google/gemma-4-31b-it"
+name = "Gemma 4 31B Heretic"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+
+[limit]
+context = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.3
+
+[cost.text.output]
+price = 0.9
