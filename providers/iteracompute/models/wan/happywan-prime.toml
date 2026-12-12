@@ -1,0 +1,33 @@
+# https://iteracompute.com/models/happywan-prime/#pricing
+# https://api.iteracompute.com/v1/models lists this exact ID on /v1/videos.
+# Output and reference input video seconds are billed at distinct rates by output resolution (480P input exact USD 0.0408/s).
+schema = 2
+v2_only = true
+base_model = "alibaba/happywan-prime"
+
+[api.videos]
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.video.output]
+unit = "second"
+price = 0.068
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "720P" } }
+price = 0.14
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "1080P" } }
+price = 0.28
+
+[cost.video.input]
+unit = "second"
+price = 0.0408
+
+[[cost.video.input.overrides]]
+when = { resolution = { equals = "720P" } }
+price = 0.084
+
+[[cost.video.input.overrides]]
+when = { resolution = { equals = "1080P" } }
+price = 0.168
