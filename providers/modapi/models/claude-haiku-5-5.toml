@@ -1,0 +1,29 @@
+# Price: https://modapi.ai/api/pricing (model claude-haiku-5-5), USD per 1M tokens, lowest-priced channel group open to every account (groups that need a ModPass membership are left out), accessed 2026-12-10.
+# Toggle: thinking.type = adaptive|disabled (both tested on ModAPI; enabled with budget_tokens=1024 also returned HTTP 200 but is not in the native entry, so it is not listed)
+# Effort: reasoning_effort = low|medium|high|xhigh|max
+# Values from providers/anthropic/models/claude-haiku-5-5.toml; each value accepted (HTTP 200) by ModAPI POST /v1/chat/completions on or before 2026-11-26;
+# effect per value not verified.
+# Cache: kinds as in the base_model entry; tested on ModAPI POST /v1/chat/completions on 2026-12-11 with this model. cache_control markers were written and then read, both billed.
+schema = 2
+v2_only = true
+base_model = "anthropic/claude-haiku-5-5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], toggle = true }
+cache = { explicit = true }
+
+[cost.text.input]
+price = 0.03
+cache = { read = 0.003, write = { "5m" = 0.0375, "1h" = 0.06 } }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 100_000 } }
+price = 0.15
+cache = { read = 0.015, write = { "5m" = 0.1875, "1h" = 0.3 } }
+
+[cost.text.output]
+price = 0.15
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 100_000 } }
+price = 0.75

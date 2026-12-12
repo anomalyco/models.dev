@@ -1,0 +1,16 @@
+# Price: https://modapi.ai/api/pricing (model gemini-4-hydrogen), USD per 1M tokens, lowest-priced channel group open to every account (groups that need a ModPass membership are left out), accessed 2026-12-10.
+# Effort: reasoning_effort = low|medium|high|xhigh
+# Values from providers/google/models/gemini-4-hydrogen.toml; each value accepted (HTTP 200) by ModAPI POST /v1/chat/completions on or before 2026-11-26;
+# effect per value not verified.
+schema = 2
+v2_only = true
+base_model = "google/gemini-4-hydrogen"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+
+[cost.text.input]
+price = 0.45
+
+[cost.text.output]
+price = 2.25

@@ -1,0 +1,21 @@
+# Price: https://modapi.ai/api/pricing (model claude-sonnet-4-6), USD per 1M tokens, lowest-priced channel group open to every account (groups that need a ModPass membership are left out), accessed 2026-12-10.
+# Toggle: thinking.type = enabled|disabled (the values tested on ModAPI; the native entry also documents adaptive, not tested here)
+# Effort: reasoning_effort = low|medium|high|max
+# Budget: thinking.budget_tokens
+# Values from providers/anthropic/models/claude-sonnet-4-6.toml; each value accepted (HTTP 200) by ModAPI POST /v1/chat/completions on or before 2026-11-26;
+# effect per value not verified.
+# Cache: kinds as in the base_model entry; tested on ModAPI POST /v1/chat/completions on 2026-12-11 with a representative model of the same family (claude-haiku-5-5). cache_control markers were written and then read, both billed.
+schema = 2
+v2_only = true
+base_model = "anthropic/claude-sonnet-4-6"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "max"], toggle = true, budget = { min = 1024 } }
+cache = { explicit = true }
+
+[cost.text.input]
+price = 0.9
+cache = { read = 0.09, write = { "5m" = 1.125, "1h" = 1.8 } }
+
+[cost.text.output]
+price = 4.5

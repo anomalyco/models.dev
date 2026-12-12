@@ -1,0 +1,26 @@
+# Price: https://modapi.ai/api/pricing (model grok-4.7), USD per 1M tokens, lowest-priced channel group open to every account (groups that need a ModPass membership are left out), accessed 2026-12-11.
+# Reasoning: values from providers/xai/models/grok-4.7.toml (native entry; ModAPI relays the lab's API (AGENTS.md Evidence 2)); ModAPI Chat Completions check on 2026-12-11: effort low HTTP 200; effort medium HTTP 200; effort high HTTP 200; effort xhigh HTTP 200.
+# Cache: ModAPI Chat Completions, 2026-12-11. Family sample grok-4.3 read 5,504 cached tokens on an identical repeat with no cache parameters; the usage and billed token counts matched.
+schema = 2
+v2_only = true
+base_model = "xai/grok-4.7"
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+
+[cost.text.input]
+price = 0.2
+cache = { read = 0.05 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 199_999 } }
+price = 0.4
+cache = { read = 0.1 }
+
+[cost.text.output]
+price = 0.6
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 199_999 } }
+price = 1.2

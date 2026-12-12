@@ -1,0 +1,29 @@
+# Price: https://modapi.ai/api/pricing (model grok-4.7-fast), USD per 1M tokens at the lowest public non-member rate, accessed 2026-12-11.
+# Model: xAI describes Fast as Grok 4.7 on faster infrastructure: https://docs.grok.com/developers/pricing
+# Reasoning: reasoning_effort = low|medium|high|xhigh (providers/xai/models/grok-4.7.toml).
+# Cache: ModAPI Chat Completions, 2026-12-11. Family sample grok-4.3 read 5,504 cached tokens on an identical repeat with no cache parameters; the usage and billed token counts matched.
+# ModAPI Chat Completions accepted effort=low, effort=medium, effort=high, effort=xhigh for this exact ID on 2026-12-11.
+schema = 2
+v2_only = true
+base_model = "xai/grok-4.7"
+name = "Grok 4.7 Fast"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.4
+cache = { read = 0.1 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 200_000 } }
+price = 0.6
+cache = { read = 0.15 }
+
+[cost.text.output]
+price = 1.2
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 200_000 } }
+price = 1.8

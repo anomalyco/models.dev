@@ -1,0 +1,38 @@
+# Price: https://modapi.ai/api/pricing (model deepseek-v4.1-flash-1017-ultrafast), USD per 1M tokens at the lowest public non-member rate, accessed 2026-12-11.
+# Model: Accelerated serving of the October 17 checkpoint: https://vercel.com/changelog/deepseek-v4-1-flash-1017-ultrafast-now-available-on-ai-gateway
+# Reasoning: reasoning_effort = low|high|max; thinking.type = enabled|disabled (same controls as ModAPI deepseek-v4.1-flash-1017).
+# Cache: ModAPI Chat Completions, 2026-12-11. Family sample deepseek-v4.1-flash read 5,376 cached tokens on an identical repeat with no cache parameters; the usage and billed token counts matched.
+# ModAPI Chat Completions accepted effort=low, effort=high, effort=max, toggle=on, toggle=off for this exact ID on 2026-12-11.
+# Rates below are off-peak. The UTC band at request completion applies to all tokens. Above 256,000 input tokens, including cache reads, the higher rates apply to the whole request.
+schema = 2
+v2_only = true
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+name = "DeepSeek V4.1 Flash 1017 UltraFast"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.18
+cache = { read = 0.0036 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 256_000 } }
+price = 0.36
+cache = { read = 0.0072 }
+
+[cost.text.output]
+price = 0.72
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 256_000 } }
+price = 1.44
+
+[[cost.multipliers]]
+when = { any = [{ all = [{ utc_hours = { gte = "04:00" } }, { utc_hours = { lt = "06:00" } }] }, { all = [{ utc_hours = { gte = "10:00" } }, { utc_hours = { lt = "15:00" } }] }] }
+factor = { text = 1.25 }
+
+[[cost.multipliers]]
+when = { any = [{ all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }, { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }] }
+factor = { text = 1.5 }
