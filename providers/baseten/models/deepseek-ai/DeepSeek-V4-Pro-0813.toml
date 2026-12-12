@@ -7,6 +7,8 @@
 #   adding a tool between turns drops the cached prefix [cached/prompt tokens, control -> test: 14848/15033 -> 0/15084; 14848/15033 -> 256/15084]
 # Mid-conversation on Responses (live probe, POST /v1/responses, 2026-12-08): a system or developer input message after turn 1
 #   is kept in place (cached prefix survives, French instruction followed) [cached/input tokens, control 14336/14440 -> system 14336/14449, developer 14336/14449]
+# Tool search: deferred tool loading is tested on Responses only for this model (client-side tool_search);
+#   the other APIs are "Not supported" (https://docs.baseten.co/inference/model-apis/deferred-tool-loading, accessed 2026-12-10).
 schema = 2
 base_model = "deepseek/deepseek-v4-pro-0813"
 description = "Flagship DeepSeek model for coding, reasoning, and agentic work"
@@ -30,6 +32,7 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthro
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+capabilities = { tools = { search = true } }
 
 [cost.text.input]
 price = 1.32

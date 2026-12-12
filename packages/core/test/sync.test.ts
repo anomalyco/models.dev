@@ -2506,6 +2506,7 @@ test("resolves DigitalOcean IDs to canonical model metadata", () => {
   expect(resolveDigitalOceanBaseModel("anthropic-claude-5.1-fable")).toBe("anthropic/claude-fable-5-1");
   expect(resolveDigitalOceanBaseModel("anthropic-claude-unknown-99.1")).toBeUndefined();
   expect(resolveDigitalOceanBaseModel("openai-gpt-5.6-luna")).toBe("openai/gpt-5.6-luna");
+  expect(resolveDigitalOceanBaseModel("inkling-2-small")).toBe("thinkingmachines/inkling-2-small");
 });
 
 test("new DigitalOcean Fable models emit only base metadata overrides", () => {
@@ -8583,6 +8584,36 @@ test("prices OpenRouter video models per second with resolution overrides", () =
         overrides: [
           { when: { resolution: { equals: "2K" } }, price: 0.28 },
           { when: { resolution: { equals: "2K" }, input_video: { equals: true } }, price: 0.31 },
+        ],
+      },
+    },
+  });
+});
+
+test("prices OpenRouter video quality tiers and reference SKUs per second", () => {
+  // FLUX 3.1 Video: quality (low, high) by resolution, and reference-to-video rates.
+  expect(videoCostOf({
+    cents_per_second_output_low_720p: "10",
+    cents_per_second_output_high_720p: "12",
+    cents_per_second_output_low_4k: "39",
+    cents_per_second_reference_low_720p: "11",
+    cents_per_second_reference_high_4k: "44",
+  })).toEqual({
+    video: {
+      output: {
+        unit: "second",
+        price: 0.1,
+        overrides: [
+          { when: { quality: { equals: "high" }, resolution: { equals: "720p" } }, price: 0.12 },
+          { when: { quality: { equals: "low" }, resolution: { equals: "4K" } }, price: 0.39 },
+          {
+            when: { quality: { equals: "low" }, resolution: { equals: "720p" }, mode: { equals: "reference-to-video" } },
+            price: 0.11,
+          },
+          {
+            when: { quality: { equals: "high" }, resolution: { equals: "4K" }, mode: { equals: "reference-to-video" } },
+            price: 0.44,
+          },
         ],
       },
     },

@@ -18,15 +18,15 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 capabilities = { tools = { freeform = ["text", "lark", "regex"] } }
 
 [cost.text.input]
-price = 26.2341
+price = 29.973
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 272_000 } }
-price = 52.4682
+price = 59.946
 
 [cost.text.output]
-price = 157.4046
+price = 179.838
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 272_000 } }
-price = 236.1069
+price = 269.757

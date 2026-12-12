@@ -5,6 +5,8 @@
 #   doesn't send (extensions/copilot/src/platform/endpoint/node/chatEndpoint.ts:313-333 and messagesApi.ts:310 at
 #   https://github.com/microsoft/vscode/tree/bb29884).
 # APIs: GET /models supported_endpoints lists /v1/messages and /chat/completions for Claude models (authenticated, 2026-10-21; see provider.toml).
+# GitHub retires this model from Copilot on 2026-12-14, but it stays for individual subscribers on annual plans only, so no deprecated status
+#   (footnote on https://github.blog/changelog/2026-11-13-upcoming-deprecation-of-selected-github-copilot-models-in-december).
 schema = 2
 base_model = "anthropic/claude-haiku-4-5"
 

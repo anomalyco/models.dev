@@ -7,6 +7,7 @@
 # No toggle: Copilot's /models lists only reasoning_effort for this model (no thinking on/off control), so the first-party
 #   thinking.type toggle isn't claimed here.
 # APIs: GET /models supported_endpoints lists /v1/messages and /chat/completions for Claude models (authenticated, 2026-10-21; see provider.toml).
+# tools.async: on [api.messages] only (tool_result status "running" plus the wait_20261101 tool: https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools#api-support). Live 2026-12-11 on api.individual.githubcopilot.com/v1/messages (claude-haiku-5.5, claude-fable-5.2, claude-opus-5.5): a running result, then a late result, both returned 200.
 schema = 2
 base_model = "anthropic/claude-sonnet-5"
 
@@ -21,6 +22,7 @@ output = 128_000
 [api.messages]
 base_url = "https://api.githubcopilot.com/v1"
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic" }
+capabilities = { tools = { async = true } }
 
 [api.chat-completions]
 

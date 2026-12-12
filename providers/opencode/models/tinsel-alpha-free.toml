@@ -1,10 +1,12 @@
 # Pricing and endpoint (Responses): https://opencode.ai/v2/docs/console/models/.
 # Modalities, capabilities, effort levels and limits supplied by the operator on 2026-12-04.
+# status: replaced by muse-ember-1.1-free on 2026-12-08; Zen answers tinsel-alpha-free with 410 ModelDeprecated.
 schema = 2
 name = "Tinsel Alpha Free"
 description = "Stealth reasoning model, free for a limited time"
 open_weights = false
 release_date = "2026-12-04"
+status = "deprecated"
 
 [modalities]
 input = ["text", "image", "video", "audio", "application/pdf"]

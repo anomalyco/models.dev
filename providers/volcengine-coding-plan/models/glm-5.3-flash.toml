@@ -5,6 +5,10 @@
 # Input: the Coding Plan overview's 支持模型 table lists this model with 文本、图片、视频 (text, images, video)
 # (https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-plan-overview.md, accessed 2026-12-07).
 # Types are the lab file's, minus application/pdf, which the plan overview doesn't list.
+# Exact limits: public Ark Docs MCP ark_get_model("glm-5-3-flash-260828") (https://ark.volcengine.com/region:cn-beijing/docs/tutorials-mcp.md, server https://mcp.ark-doc-resources.cn/mcp/), accessed 2026-12-09:
+# specifications.token_limits = context_window 1048576, max_input_token_length 1048576, max_output_token_length 131072 (output inherited from the lab).
+# The Coding Plan overview's 支持模型 table lists glm-5.3-flash with 上下文窗口 1024K / 最大输出 128K
+# (https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-plan-overview.md, accessed 2026-12-09).
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 
@@ -15,6 +19,10 @@ output = ["text"]
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
+
+[limit]
+context = 1_048_576
+input = 1_048_576
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

@@ -797,6 +797,7 @@ export function resolveDigitalOceanBaseModel(id: string) {
   if (id.startsWith("glm-")) candidates.push(`zai/${id}`);
   if (id.startsWith("kimi-")) candidates.push(`moonshotai/${id}`);
   if (id.startsWith("minimax-")) candidates.push(`minimax/${id}`);
+  if (id.startsWith("inkling-")) candidates.push(`thinkingmachines/${id}`);
   if (id.startsWith("mimo-")) {
     const normalized = id.replace(/^mimo-v(\d+)-(\d+)/, "mimo-v$1.$2");
     candidates.push(`xiaomi/${id}`);

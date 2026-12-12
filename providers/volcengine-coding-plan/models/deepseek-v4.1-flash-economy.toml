@@ -16,6 +16,10 @@
 # and Ark serves V4.1 Flash with video understanding, unlike DeepSeek's own API
 # (https://ark.volcengine.com/region:cn-beijing/docs/deepseek-v4-1-flash.md). Image types are the lab's;
 # video types match providers/volcengine's V4.1 Flash files. No PDF: the plan overview doesn't list it.
+# Exact limits: public Ark Docs MCP ark_get_model("deepseek-v4-1-flash-economy-261017") (https://ark.volcengine.com/region:cn-beijing/docs/tutorials-mcp.md, server https://mcp.ark-doc-resources.cn/mcp/), accessed 2026-12-09:
+# specifications.token_limits = context_window 1048576, max_input_token_length 1048576, max_output_token_length 393216.
+# The Coding Plan overview's 支持模型 table lists deepseek-v4.1-flash-economy with 上下文窗口 1024K / 最大输出 384K
+# (https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-plan-overview.md, accessed 2026-12-09).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 
@@ -35,6 +39,11 @@ output = ["text"]
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 structured_output = true
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+output = 393_216
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
