@@ -1,0 +1,41 @@
+# Served on OpenAI Responses and Chat Completions. An OpenAI-format call to OpenAI has no
+# translator in Vidai: the request body is forwarded to OpenAI as sent, on both APIs. So the
+# request-body features below are OpenAI's own, copied from providers/openai/models/gpt-6.2-sol.toml:
+# reasoning.effort, custom (freeform) tools in text, lark and regex, prompt_cache_key and the
+# explicit cache with its 30m and 12h retention. GPT-6.2 Sol takes function tools with reasoning
+# only on Responses, so Responses is listed first.
+# Effort: reasoning.effort = low|medium|high|xhigh|max (OpenAI's levels, forwarded).
+# https://docs.vidaicontrol.com/integrations/openai-api/responses/
+# Cost: OpenAI's list price, cache writes included. Vidai adds no per-token charge; the
+# organization pays its provider directly. https://developers.openai.com/api/docs/models/gpt-6.2-sol
+schema = 2
+base_model = "openai/gpt-6.2-sol"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"], freeform = ["text", "lark", "regex"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["30m", "12h"], max_breakpoints = 4, min_tokens = 1_024 } }
+prompt_cache_key = true
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+capabilities = { tools = { strict = true } }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 2
+cache = { read = 0.1, write = { "30m" = 2.5, "12h" = 5 } }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 4
+cache = { read = 0.2, write = { "30m" = 5, "12h" = 10 } }
+
+[cost.text.output]
+price = 10
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 15
