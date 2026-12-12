@@ -1,0 +1,17 @@
+# 11book — multi-model API gateway ("one key, every model") for coding agents
+# (Claude Code, Codex CLI, Cursor, OpenCode) and OpenAI SDKs. OpenAI-compatible
+# (Chat Completions + Responses) and Anthropic-compatible surfaces, pay-as-you-go
+# per-key billing, balance never expires. Prices in model files are
+# standard-account prices; see https://11book.ai/pricing.
+# Raw Chat (OpenAI-compatible, provider default surface): https://api.11book.ai/v1,
+#   $.reasoning_effort passthrough for GPT models. https://11book.ai/docs
+# Raw Messages (Anthropic-compatible, declared per Claude model via [api.messages]):
+#   base https://api.11book.ai, endpoint /v1/messages — the surface Claude Code
+#   uses via ANTHROPIC_BASE_URL=https://api.11book.ai. Reasoning controls below
+#   apply to that surface; upstream semantics follow the Anthropic API.
+name = "11book"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["BOOK_API_KEY"]
+api = "https://api.11book.ai/v1"
+doc = "https://11book.ai/docs"

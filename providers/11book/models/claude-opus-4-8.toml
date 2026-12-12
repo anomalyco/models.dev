@@ -1,0 +1,25 @@
+# Prices: 11book public pricing endpoint https://11book.ai/api/pricing (retrieved 2026-12-06).
+# Standard account group: USD per million tokens = model_ratio x 2 x 0.34 standard group ratio (claudecode);
+# output = input x completion_ratio. Cache writes bill at 1.25x input.
+# Reasoning: passthrough of the upstream Anthropic Messages controls on the /v1/messages
+# surface declared below; chat-completions (provider default) does not expose them.
+# Effort-suffixed catalog ids (e.g. claude-opus-4-8-high) mirror the effort control on the base id.
+# Toggle: $.thinking.type = "adaptive"|"disabled" (mirrors the upstream Anthropic Messages API).
+
+schema = 2
+base_model = "anthropic/claude-opus-4-8"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { explicit = true }
+
+[api.messages]
+base_url = "https://api.11book.ai/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1.7
+cache = { read = 0.17 }
+
+[cost.text.output]
+price = 8.5

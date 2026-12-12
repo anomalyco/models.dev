@@ -1,0 +1,20 @@
+# Prices: 11book public pricing endpoint https://11book.ai/api/pricing (retrieved 2026-12-06).
+# Standard account group: USD per million tokens = model_ratio x 2 x 0.065 standard group ratio (codex);
+# output = input x completion_ratio. Cache writes bill at 1.25x input (create_cache_ratio).
+# Reasoning: $.reasoning_effort passthrough on /v1/chat/completions, same as the upstream OpenAI API.
+# Cache: automatic (OpenAI-style) prompt caching; the endpoint does not publish a cache-read
+# price for this model, so none is declared.
+# Effort-suffixed catalog ids (e.g. claude-5.6-terra-high) mirror the effort control on the base id.
+
+schema = 2
+base_model = "openai/gpt-5.6-terra"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.1625
+
+[cost.text.output]
+price = 0.65
