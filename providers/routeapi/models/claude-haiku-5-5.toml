@@ -1,0 +1,38 @@
+# Prices: https://app.routeapi.ru/models (rubles per 1M tokens), checked 2026-12-03. RouteAPI bills in rubles:
+# official USD list price x Bank of Russia USD rate of the day x 1.64565 (x1.5 markup, x1.035 conversion, x1.06 tax),
+# per the public offer section 5.2 (https://app.routeapi.ru/offer). USD prices here = list price x 1.64565.
+# Served over the native Anthropic Messages API (POST https://api.routeapi.ru/v1/messages). The request body is forwarded as
+# sent (cache_control markers with their ttl, thinking, output_config including structured output), except temperature, top_p, top_k,
+# speed and service_tier, which are dropped. Mid-conversation system messages, per-message output_config and inline tool
+# changes need beta headers RouteAPI does not guarantee to forward, so those flags are left out.
+# A prompt over 100,000 tokens (cache reads and writes included) is billed entirely at the higher tier, as at Anthropic.
+# Toggle: thinking.type = adaptive|disabled (disabled only at high effort or below)
+# Effort: output_config.effort = low|medium|high|xhigh|max (forwarded unchanged).
+schema = 2
+base_model = "anthropic/claude-haiku-5-5"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
+structured_output = true
+cache = { explicit = { ttl = ["5m", "1h"] } }
+
+[api.messages]
+base_url = "https://api.routeapi.ru/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.1646
+cache = { read = 0.0165, write = { "5m" = 0.2057, "1h" = 0.3291 } }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 100_000 } }
+price = 0.8228
+cache = { read = 0.0823, write = { "5m" = 1.0285, "1h" = 1.6457 } }
+
+[cost.text.output]
+price = 0.8228
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 100_000 } }
+price = 4.1141
