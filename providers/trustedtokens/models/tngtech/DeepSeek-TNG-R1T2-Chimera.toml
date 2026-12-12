@@ -1,0 +1,17 @@
+# Catalog: https://api.trustedtokens.eu/v1/models.
+# Pricing: the host publishes EUR per 1M tokens; omitted here rather than converted to USD.
+# Reasoning: always on (from GET /v1/models).
+schema = 2
+base_model = "tngtech/deepseek-tng-r1t2-chimera"
+
+[capabilities]
+reasoning = { supported = true }
+cache = { implicit = true }
+structured_output = true
+
+[limit]
+context = 65_536
+output = 65_536
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
