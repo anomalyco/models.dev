@@ -19,7 +19,6 @@ store = true
 cache = { implicit = { min_tokens = 1_024 } }
 prompt_cache_key = true
 service_tier = ["flex"]
-batch = true
 
 [api.chat-completions]
 capabilities = { tools = { freeform = ["text", "lark", "regex"] } }
@@ -35,20 +34,16 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/vercel
 
 [cost.text.input]
 price = 0.05
-cache = { read = 0.005 }
+cache = { read = 0.01 }
 
 [cost.text.output]
 price = 0.4
 
 [cost.web_search]
-price = 10
+price = 14
 
 [[cost.multipliers]]
 when = { service_tier = { equals = "flex" } }
-factor = { text = 0.5 }
-
-[[cost.multipliers]]
-when = { batch = { equals = true } }
 factor = { text = 0.5 }
 
 [experimental.modes.flex]

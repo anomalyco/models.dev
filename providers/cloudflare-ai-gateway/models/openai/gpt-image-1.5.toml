@@ -1,7 +1,6 @@
 # Route: REST POST /ai/run with { model, input }; input per GET /ai/catalog/models/{id}/schema. https://developers.cloudflare.com/ai-gateway/usage/rest-api/
 # Modalities: the schema's prompt/image fields (the lab's MIME types) and output_format enum, else the lab's outputs. Prices: catalog provider_details, USD, passed through with no markup (https://developers.cloudflare.com/ai-gateway/features/unified-billing/).
-# No [cost]: catalog pricing keys output_tokens have no cost unit or condition to express them.
-# provider_details lists only input_tokens, input_cached_tokens and output_tokens; the image-token prices the catalog's display pricing shows (input 8, cached 2, output 32 per 1M) aren't in it.
+# output_tokens is the text output price; image tokens are priced apart (input_image_tokens 8, input_cached_image_tokens 2, output_image_tokens 32 per 1M in provider_details, checked 2026-12-11), as on OpenAI: https://developers.openai.com/api/docs/pricing
 schema = 2
 v2_only = true
 base_model = "openai/gpt-image-1.5"
@@ -13,3 +12,17 @@ output = ["image/png", "image/webp", "image/jpeg"]
 [api.workers-ai-run]
 base_url = "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai"
 sdk = { opencodeai = "none" }
+
+[cost.text.input]
+price = 5
+cache = { read = 1.25 }
+
+[cost.text.output]
+price = 10
+
+[cost.image.input]
+price = 8
+cache = { read = 2 }
+
+[cost.image.output]
+price = 32

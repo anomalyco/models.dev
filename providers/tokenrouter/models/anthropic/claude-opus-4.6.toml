@@ -1,0 +1,27 @@
+# Pricing (USD/MTok): https://tokenrouter-backend-api.tokenrouter.com/backend-api/api/pricing, accessed 2026-12-01
+#   input = model_ratio x 2; output and cache scale off input
+# Endpoint: the pricing API lists "anthropic-compatible"; TokenRouter maps reasoning_effort on
+#   /v1/chat/completions to Claude thinking with a token budget.
+# Effort (probed on claude-opus-4.6, 2026-12-02): none returns no reasoning; low, medium and high return
+#   reasoning_content; max returns no reasoning, so it is left out.
+# Budget left out: thinking.type = enabled with budget_tokens on claude-haiku-4.5 returned no reasoning
+#   content on TokenRouter chat-completions (probed 2026-12-01, rechecked 2026-12-02).
+# Cache: none on chat-completions. Two identical calls with a cache_control system block (about 12.5k
+#   tokens) on claude-haiku-4.5 reported 0 cached and 0 cache-write tokens (2026-12-02), so cache prices are left out.
+schema = 2
+v2_only = true
+base_model = "anthropic/claude-opus-4-6"
+
+[capabilities]
+cache = false
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 5
+
+[cost.text.output]
+price = 25

@@ -1,3 +1,5 @@
+# Exact price-band cutoffs: public Ark Docs MCP ark_get_model (https://ark.volcengine.com/region:cn-beijing/docs/tutorials-mcp.md, server https://mcp.ark-doc-resources.cn/mcp/), accessed 2026-12-08:
+# doubao-seed-2-0-pro-260215 pricing billing_condition.max_prompt_tokens = 32768 (输入32K以内) and 131072 (输入128K以内).
 # Model ID verified against POST /api/v3/chat/completions (2026-08-26): `doubao-seed-2-0-pro-260215`
 # CNY→USD rate: 6.737012, 2026-08-26, source: https://open.er-api.com/v6/latest/USD
 # CNY list price source: https://www.volcengine.com/docs/82379/1544106
@@ -51,12 +53,12 @@ price = 0.47499
 cache = { read = 0.095 }
 
 [[cost.text.input.overrides]]
-when = { context = { gt = 32_000 } }
+when = { context = { gt = 32_768 } }
 price = 0.71248
 cache = { read = 0.1425 }
 
 [[cost.text.input.overrides]]
-when = { context = { gt = 128_000 } }
+when = { context = { gt = 131_072 } }
 price = 1.42496
 cache = { read = 0.28499 }
 
@@ -64,9 +66,9 @@ cache = { read = 0.28499 }
 price = 2.37494
 
 [[cost.text.output.overrides]]
-when = { context = { gt = 32_000 } }
+when = { context = { gt = 32_768 } }
 price = 3.56241
 
 [[cost.text.output.overrides]]
-when = { context = { gt = 128_000 } }
+when = { context = { gt = 131_072 } }
 price = 7.12482

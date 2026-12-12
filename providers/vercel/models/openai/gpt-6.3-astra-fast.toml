@@ -1,0 +1,46 @@
+# Capabilities the catalog doesn't state (capabilities.system_updates, capabilities.structured_output, api.chat-completions.capabilities.effort_updates, api.chat-completions.capabilities.tools.freeform, api.chat-completions.capabilities.tools.updates, api.responses.capabilities.tools.freeform, api.responses.capabilities.tools.updates, api.responses.capabilities.tools.async) come from openai/gpt-6.2-astra, this host's previous model in the family.
+schema = 2
+base_model = "openai/gpt-6.3-astra"
+name = "GPT-6.3 Astra (Fast)"
+
+[modalities]
+input = ["text", "image", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+cache = { implicit = true, explicit = true }
+system_updates = true
+structured_output = true
+
+[api.chat-completions]
+capabilities = { effort_updates = true, tools = { freeform = ["text", "lark", "regex"], updates = ["add"] } }
+
+[api.responses]
+base_url = "https://ai-gateway.vercel.sh/v1"
+sdk = { aisdk = "@ai-sdk/open-responses", opencodeai = "@opencode/ai/providers/vercel-ai-gateway/responses" }
+capabilities = { tools = { freeform = ["text", "lark", "regex"], updates = ["add", "remove"], async = true } }
+
+[api.messages]
+base_url = "https://ai-gateway.vercel.sh/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/vercel-ai-gateway/messages" }
+
+[cost.text.input]
+price = 16
+cache = { read = 0.8, write = 20 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_001 } }
+price = 32
+cache = { read = 1.6, write = 40 }
+
+[cost.text.output]
+price = 80
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_001 } }
+price = 120
+
+[cost.web_search]
+price = 10

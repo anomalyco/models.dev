@@ -1,6 +1,6 @@
 # Model ID and release (202612, 新发布): https://www.volcengine.com/docs/82379/1159178 (updated 2026-12-02)
-# Limits: model list (https://www.volcengine.com/docs/82379/1330310) gives 1024K context/input and 128K output
-# without exact token counts, so the lab's limits are inherited (as on providers/volcengine-coding-plan/glm-5.4).
+# Exact limits: public Ark Docs MCP ark_get_model (https://ark.volcengine.com/region:cn-beijing/docs/tutorials-mcp.md, server https://mcp.ark-doc-resources.cn/mcp/), accessed 2026-12-08:
+# glm-5-4-261123 specifications.token_limits = context_window 1048576, max_input_token_length 1048576, max_output_token_length 131072 (output inherited from the lab).
 # CNY list price (元/M token, online inference): input 8.00, cache hit 2.00, output 28.00, cache storage
 # 0.017/M/hour (not modelled): https://www.volcengine.com/docs/82379/1544106 (accessed 2026-12-02)
 # CNY→USD rate: 6.677358, 2026-12-02, source: https://open.er-api.com/v6/latest/USD (the other files here use
@@ -17,6 +17,10 @@ base_model = "zhipuai/glm-5.4"
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 cache = { implicit = true }
 structured_output = true
+
+[limit]
+context = 1_048_576
+input = 1_048_576
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

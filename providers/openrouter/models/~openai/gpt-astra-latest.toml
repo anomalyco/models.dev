@@ -12,7 +12,7 @@ open_weights = false
 release_date = "2026-09-11"
 
 [modalities]
-input = ["application/pdf", "image/png", "image/jpeg", "image/webp", "image/gif", "text"]
+input = ["application/pdf", "image/png", "image/jpeg", "image/webp", "image/gif", "text", "audio"]
 output = ["text"]
 
 [capabilities]
@@ -52,3 +52,6 @@ price = 40
 [[cost.text.output.overrides]]
 when = { context = { gt = 272_000 } }
 price = 60
+
+[cost.web_search]
+price = 10

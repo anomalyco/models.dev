@@ -6,7 +6,7 @@ description = "DeepSeek-TNG-R1T2-Chimera is the second-generation Chimera model 
 [capabilities]
 tools = { supported = false }
 reasoning = { supported = true, effort = ["high"] }
-structured_output = true
+structured_output = false
 
 [limit]
 context = 131_072

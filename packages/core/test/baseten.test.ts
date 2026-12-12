@@ -201,21 +201,30 @@ test("Baseten decision models get the systemone table, new or stale", async () =
   }
 });
 
-test("Baseten chat models list the Messages API after their first table", () => {
+test("Baseten chat models list Messages, then Responses, after their first table", () => {
   const messages = { sdk: { aisdk: "@ai-sdk/anthropic", opencodeai: "@opencode/ai/providers/anthropic-compatible" } };
+  const responses = { sdk: { aisdk: "@ai-sdk/openai", opencodeai: "@opencode/ai/providers/openai-compatible/responses" } };
+  const apis = chatApis("zai-org/GLM-5.3");
   // No table: the provider's Chat Completions API comes first.
-  expect(chatApis(undefined)).toEqual({ "chat-completions": {}, messages });
+  expect(apis(undefined)).toEqual({ "chat-completions": {}, messages, responses });
   const first = { "chat-completions": { compatibility: { reasoning_field: "reasoning_content" } } };
-  const once = chatApis(first);
-  expect(Object.keys(once)).toEqual(["chat-completions", "messages"]);
-  expect(once).toEqual({ ...first, messages });
-  expect(chatApis(once)).toEqual(once);
+  const once = apis(first);
+  expect(Object.keys(once)).toEqual(["chat-completions", "messages", "responses"]);
+  expect(once).toEqual({ ...first, messages, responses });
+  expect(apis(once)).toEqual(once);
+  // GPT OSS 120B's Responses endpoint rejects effort "max", so it keeps Chat Completions and Messages only.
+  expect(chatApis("openai/gpt-oss-120b")(once)).toEqual({ ...first, messages });
   const existing: ExistingModel = { base_model: "deepseek/deepseek-v4-flash-0731", reasoning_options: [{ type: "effort", values: ["high"] }] };
   const translated = baseten.translateModel(basetenModel(), {
     existing: () => existing,
     authored: () => existing,
   });
-  expect(translated?.v2Set?.api).toBe(chatApis);
+  const api = translated?.v2Set?.api as (current: unknown) => Record<string, unknown>;
+  expect(api(first)).toEqual({ ...first, messages, responses });
+  // Per-API capabilities on Messages and Responses (tool search is tested per API) are kept; the SDKs are rewritten.
+  const search = { capabilities: { tools: { search: true } } };
+  const authored = { ...first, messages: { sdk: { aisdk: "none" }, ...search }, responses: { ...responses, ...search } };
+  expect(apis(authored)).toEqual({ ...first, messages: { ...messages, ...search }, responses: { ...responses, ...search } });
 });
 test("Baseten slugs resolve to their exact lab files", () => {
   // NVIDIA slugs repeat the lab name; the lab file doesn't.
@@ -343,6 +352,9 @@ test("Baseten keeps input kinds a file adds by hand and always writes the catalo
     "[api.messages]",
     'sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }',
     "",
+    "[api.responses]",
+    'sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }',
+    "",
     "[cost.text.input]",
     "price = 1.4",
     "cache = { read = 0.14 }",
@@ -360,6 +372,42 @@ test("Baseten keeps input kinds a file adds by hand and always writes the catalo
     const provider = { ...baseten, modelsDir, fetchModels: async () => ({ data: [glm54] }) };
     await syncProvider(provider);
     expect(await readFile(file, "utf8")).toBe(hand);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("Baseten keeps a file's own input list when its kinds match the lab's", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "sync-baseten-own-inputs-"));
+  const modelsDir = path.join(root, "providers", "baseten", "models");
+  const repo = path.join(import.meta.dirname, "..", "..", "..");
+  const id = "moonshotai/Kimi-K3.1-Pro";
+  const lab = "moonshotai/kimi-k3.1-pro";
+  try {
+    await mkdir(path.join(modelsDir, "moonshotai"), { recursive: true });
+    await mkdir(path.join(root, "models", "moonshotai"), { recursive: true });
+    await copyFile(path.join(repo, "models", `${lab}.toml`), path.join(root, "models", `${lab}.toml`));
+    const shipped = await readFile(path.join(repo, "providers", "baseten", "models", `${id}.toml`), "utf8");
+    // The file adds video by hand, so its kinds (text, image, video) are the lab's, but its list leaves out the lab's
+    // HEIC/HEIF and untested video containers; it also sets tool search on Responses only.
+    expect(shipped).toContain('"video/mp4"]');
+    expect(shipped).toContain("capabilities = { tools = { search = true } }");
+    await writeFile(path.join(modelsDir, `${id}.toml`), shipped);
+    const source = basetenModel({
+      id,
+      name: "Kimi K3.1 Pro",
+      context_length: 1_048_576,
+      max_completion_tokens: 1_048_576,
+      input_modalities: ["text", "image"],
+      pricing: { prompt: "0.000002", completion: "0.00001", input_cache_read: "0.0000002" },
+      supported_sampling_parameters: ["temperature", "stop"],
+      supported_features: ["tools", "json_mode", "structured_outputs", "reasoning"],
+    });
+    const provider = { ...baseten, modelsDir, fetchModels: async () => ({ data: [source] }) };
+    const result = await syncProvider(provider);
+    expect(result).toMatchObject({ created: 0, deleted: 0 });
+    expect(result.notices.join("\n")).not.toContain("Could not write");
+    expect(await readFile(path.join(modelsDir, `${id}.toml`), "utf8")).toBe(shipped);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

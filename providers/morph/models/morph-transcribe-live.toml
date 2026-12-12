@@ -21,7 +21,7 @@ base_url = "wss://api.morphllm.com/v1"
 sdk = { aisdk = "none", opencodeai = "none" }
 
 [api.transcriptions]
-sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/protocols/openai-transcription" }
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/transcriptions" }
 
 [cost.audio.input]
 unit = "second"
