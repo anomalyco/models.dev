@@ -1,13 +1,14 @@
 # Prices and context window: GET https://api.naga.ac/v1/models, id tencent/hy4, kept current by `bun models:sync nagaai`.
 # Reasoning controls: from providers/tencent-tokenhub; NagaAI sends the nearest level the model has (https://docs.naga.ac/guides/reasoning).
 # Prices are the catalog's `price` (the route NagaAI picks by default); a request served by another route is billed at most the catalog's `max_price`.
-# structured_output left unset, as in the lab-side entry (providers/tencent-tokenhub).
+# Structured output: as in the lab-side entry (providers/tencent-tokenhub); NagaAI's catalog lists response_format as native for tencent/hy4.
 # Cache: billed at cached_input_token when the serving provider caches the prefix by itself (https://docs.naga.ac/guides/prompt-caching).
 schema = 2
 base_model = "tencent/hy4"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "high"] }
+structured_output = true
 cache = { implicit = true }
 
 [api.responses]
