@@ -14,7 +14,7 @@
 # and 32,768 max output tokens (reasoning plus answer; 8,192 default when omitted,
 # below the lab's 262,144). Both max_tokens and max_completion_tokens are accepted.
 # Concurrency: 4 requests at a time per account across all keys and Chat; at most
-# 1 request may reserve more than 262,144 input-plus-output tokens.
+# 2 requests may each reserve more than 262,144 input-plus-output tokens.
 # Input: text and base64 data URL images (JPEG, PNG or WebP; remote URLs are not
 # fetched), at most 8 images and 10 MiB of decoded image data per request, history
 # included. Video, audio, and other image formats are not accepted (400). The
