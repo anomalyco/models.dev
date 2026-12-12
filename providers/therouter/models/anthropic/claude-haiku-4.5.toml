@@ -1,0 +1,23 @@
+# https://therouter.ai/models/anthropic--claude-haiku-4.5/ (checked 2026-12-10).
+# The authenticated GET /v1/models catalog confirms an 8,192-token output
+# limit. The advertised Chat Completions parameters omit thinking,
+# reasoning_effort and top_k. Live Chat Completions probes with
+# reasoning_effort=low and thinking={type:enabled,budget_tokens:1024}
+# returned content without a reasoning payload or reasoning token count.
+# Image and PDF support: https://therouter.ai/guides/multimodal/vision/
+schema = 2
+base_model = "anthropic/claude-haiku-4-5"
+name = "Claude Haiku 4.5"
+
+[capabilities]
+reasoning = { supported = false }
+top_k = false
+
+[limit]
+output = 8_192
+
+[cost.text.input]
+price = 1.15
+
+[cost.text.output]
+price = 5.75
