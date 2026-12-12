@@ -140,8 +140,18 @@ export const xapikey = {
   translateModel(model, context) {
     const previous = (context.v2?.(model.id) ?? {}) as Record<string, unknown>;
     const baseModel = previous.base_model;
-    // Without an authored base_model we cannot know which lab entry to inherit metadata from.
-    if (typeof baseModel !== "string") return undefined;
+    // A host-unique model may be hand-authored as a standalone file with no `base_model`. Under
+    // deleteMissing a bare `return undefined` would look like a retired model and delete that file on
+    // the next scheduled run, so an existing file without a base_model is a hard error instead: the
+    // runner keeps it and reports the failure.
+    if (typeof baseModel !== "string") {
+      if (context.existing(model.id) !== undefined) {
+        throw new Error(
+          `X-APIKEY model ${model.id} has an existing file with no base_model; add one or remove the file`,
+        );
+      }
+      return undefined;
+    }
     const v2: Record<string, unknown> = {
       ...previous,
       schema: 2,
