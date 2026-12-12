@@ -3591,8 +3591,9 @@ test("takes Eden AI reasoning options from the model's own lab entry", () => {
   expect(reasoningOptionsFor("deepseek/deepseek-v4-pro")).toEqual([
     { type: "effort", values: ["none", "low", "high", "max"] },
   ]);
-  expect(reasoningOptionsFor("openai/o3")).toEqual([
-    { type: "effort", values: ["low", "medium", "high"] },
+  // OpenAI's own file: graded effort without a toggle or `none` passes through as is.
+  expect(reasoningOptionsFor("openai/gpt-6-astra")).toEqual([
+    { type: "effort", values: ["low", "medium", "high", "xhigh", "max"] },
   ]);
 });
 
