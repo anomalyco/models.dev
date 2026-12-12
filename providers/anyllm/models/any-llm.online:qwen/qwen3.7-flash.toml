@@ -1,0 +1,55 @@
+# Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
+# Toggle: reasoning.enabled = true|false on Chat Completions.
+# Budget: reasoning.max_tokens on Chat Completions.
+# Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-10).
+schema = 2
+base_model = "alibaba/qwen3.7-flash"
+base_model_omit = ["limit.input"]
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true, budget = {} }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+structured_output = false
+top_k = false
+cache = { implicit = true }
+
+[limit]
+context = 262_144
+output = 65_536
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.0490575
+cache = { read = 0.0098115, write = 0.0621395 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 32_000 } }
+price = 0.163525
+cache = { read = 0.032705, write = 0.20440625 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 256_000 } }
+price = 0.32705
+cache = { read = 0.06541, write = 0.4088125 }
+
+[cost.text.output]
+price = 0.2125825
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 32_000 } }
+price = 0.6541
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 256_000 } }
+price = 1.3082

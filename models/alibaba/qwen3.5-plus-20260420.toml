@@ -1,0 +1,22 @@
+# Model and release metadata: https://openrouter.ai/qwen/qwen3.5-plus-20260420
+schema = 2
+name = "Qwen3.5 Plus 2026-04-20"
+description = "The April 20 snapshot of Alibaba’s Qwen3.5 Plus vision-language model."
+family = "qwen-plus"
+open_weights = false
+release_date = "2026-04-27"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif", "video/mp4", "video/mpeg", "video/mov", "video/webm"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 1_000_000
+output = 65_536

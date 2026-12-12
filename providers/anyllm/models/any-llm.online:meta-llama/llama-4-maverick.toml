@@ -1,0 +1,34 @@
+# Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
+# Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-10).
+schema = 2
+base_model = "meta/llama-4-maverick-17b-instruct"
+name = "Llama 4 Maverick"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+structured_output = true
+top_k = false
+cache = { implicit = true }
+
+[limit]
+context = 262_144
+output = 32_768
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.5723375
+cache = { read = 0.2779925 }
+
+[cost.text.output]
+price = 1.63525

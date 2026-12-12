@@ -1,0 +1,21 @@
+# Model and release metadata: https://openrouter.ai/scaledown/toolcall:free
+schema = 2
+name = "Toolcall"
+description = "ScaleDown’s constrained decoding model selects from the tools and arguments supplied by the caller."
+open_weights = false
+release_date = "2026-12-01"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 1_000_000
+output = 900_000

@@ -1,0 +1,36 @@
+# Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
+# Host omits top_p from this ID's anyllm.supported_parameters: https://any-llm.online/api/v1/api/config
+# Effort: output_config.effort on Messages; reasoning_effort on Chat Completions.
+# Budget: thinking.budget_tokens on Messages.
+# Toggle: thinking.type on Messages (disabled to turn thinking off).
+# Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-10).
+schema = 2
+base_model = "anthropic/claude-opus-4-5"
+recommended_api = "messages"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high"], budget = { min = 1_024 } }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+structured_output = true
+top_p = false
+top_k = false
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, min_tokens = 4_096 } }
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 8.17625
+cache = { read = 0.817625, write = { "5m" = 10.2203125, "1h" = 16.3525 } }
+
+[cost.text.output]
+price = 40.88125

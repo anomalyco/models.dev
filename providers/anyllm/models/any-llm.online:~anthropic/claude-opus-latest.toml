@@ -1,0 +1,35 @@
+# Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
+# Effort: output_config.effort on Messages; reasoning_effort on Chat Completions.
+# Alias target: anthropic/claude-opus-5-5 (2026-12-10). https://openrouter.ai/~anthropic/claude-opus-latest/providers
+# Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-10).
+schema = 2
+base_model = "anthropic/claude-opus-5-5"
+name = "Claude Opus Latest"
+recommended_api = "messages"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, min_tokens = 512 } }
+
+[limit]
+context = 262_144
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 6.541
+cache = { read = 0.32705, write = { "5m" = 8.17625, "1h" = 13.082 } }
+
+[cost.text.output]
+price = 32.705
