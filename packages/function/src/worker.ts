@@ -11,6 +11,8 @@ import type { ModelTypeValue } from "@models.dev/core/src/filter.js";
 import { hitEvent } from "@models.dev/core/src/hit.js";
 import { includedOptIn, optInSuffix } from "@models.dev/core/src/provider-view.js";
 
+import features from "../features.json";
+
 export interface Env {
   ASSETS: any;
   PosthogToken: string;
@@ -108,7 +110,9 @@ export default {
     }
 
     if (url.pathname === "/experimental/v2.0/api.json") {
-      return catalogResponse(url, request, env, "experimental_v2.0_api");
+      return addKilledHeader(
+        await catalogResponse(url, request, env, "experimental_v2.0_api"),
+      );
     } else if (url.pathname === "/experimental/v2.0/index.json") {
       return v2IndexResponse(url, request, env);
     } else if (url.pathname.startsWith("/experimental/v2.0/providers/")) {
@@ -150,6 +154,30 @@ export default {
     });
   },
 };
+
+// A remote kill switch for OpenCode client experiments. OpenCode reads this
+// header on every experimental catalog fetch and switches off each listed
+// feature without a client release. Flipping one is a one-line edit to
+// features.json; the committed list is empty, and an empty list omits the header.
+export const KILLED_HEADER = "x-opencode-killed";
+
+export function addKilledHeader(
+  response: Response,
+  keys: readonly string[] = features.killed,
+) {
+  if (keys.length === 0) return response;
+  const headers = new Headers(response.headers);
+  headers.set(KILLED_HEADER, keys.join(","));
+  // Rebuild the response so the header is present on 304s and on responses the
+  // assets binding returns with immutable headers. Cache-Control, ETag and the
+  // body are left alone; the header is stored with the response wherever an edge
+  // cache keeps it, so a flip reaches clients at the catalog's usual max-age.
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
 
 // Assets never need the request body, and reusing it fails once it is consumed.
 function assetRequest(url: URL, request: Request, method = request.method) {

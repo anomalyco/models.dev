@@ -1,7 +1,8 @@
 import { describe, expect, spyOn, test } from "bun:test";
 import { PREBUILT_TYPE_SETS, typeSetSuffix } from "@models.dev/core/src/filter.js";
 
-import worker, { fetchAsset, type Env } from "../src/worker.js";
+import worker, { addKilledHeader, fetchAsset, KILLED_HEADER, type Env } from "../src/worker.js";
+import features from "../features.json";
 
 const textModel = {
   id: "text-model",
@@ -184,6 +185,79 @@ describe("catalog API model type filtering", () => {
     const response = await request("/models.json?type=chat,decision,image");
 
     expect(response.headers.get("etag")).toBe('W/"all;type=chat,decision,image"');
+  });
+});
+
+describe("experimental feature kill header", () => {
+  const endpoint = "/experimental/v2.0/api.json";
+  const queries = ["", "?type=chat", "?include=openai-codex"];
+
+  // The Worker reads features.killed at request time; mutate that same array so
+  // a test can flip a key without editing the committed file.
+  function killFeatures(keys: string[]) {
+    const live: string[] = features.killed;
+    live.splice(0, live.length, ...keys);
+  }
+
+  test("is omitted from 200 and 304 responses when the list is empty", async () => {
+    killFeatures([]);
+    for (const query of queries) {
+      const response = await request(endpoint + query);
+      expect(response.status).toBe(200);
+      expect(response.headers.has(KILLED_HEADER)).toBe(false);
+
+      const again = await request(endpoint + query, {
+        "if-none-match": response.headers.get("etag")!,
+      });
+      expect(again.status).toBe(304);
+      expect(again.headers.has(KILLED_HEADER)).toBe(false);
+    }
+  });
+
+  test("is present on 200 and 304 responses when a feature is killed", async () => {
+    killFeatures(["desktop-go-onboarding"]);
+    try {
+      for (const query of queries) {
+        const response = await request(endpoint + query);
+        expect(response.status).toBe(200);
+        expect(response.headers.get(KILLED_HEADER)).toBe("desktop-go-onboarding");
+
+        const again = await request(endpoint + query, {
+          "if-none-match": response.headers.get("etag")!,
+        });
+        expect(again.status).toBe(304);
+        expect(again.headers.get(KILLED_HEADER)).toBe("desktop-go-onboarding");
+        expect(again.headers.get("etag")).toBe(response.headers.get("etag"));
+      }
+
+      const head = await request(endpoint, undefined, undefined, { method: "HEAD" });
+      expect(head.status).toBe(200);
+      expect(head.headers.get(KILLED_HEADER)).toBe("desktop-go-onboarding");
+    } finally {
+      killFeatures([]);
+    }
+  });
+
+  test("joins keys, keeps body and caching, and treats an empty list as no header", async () => {
+    const ok = addKilledHeader(
+      new Response("{}", { headers: { "cache-control": "public, max-age=3600" } }),
+      ["one", "two"],
+    );
+    expect(ok.status).toBe(200);
+    expect(ok.headers.get(KILLED_HEADER)).toBe("one,two");
+    expect(ok.headers.get("cache-control")).toBe("public, max-age=3600");
+    expect(await ok.json()).toEqual({});
+
+    const notModified = addKilledHeader(
+      new Response(null, { status: 304, headers: { etag: '"v2-all"' } }),
+      ["one", "two"],
+    );
+    expect(notModified.status).toBe(304);
+    expect(notModified.headers.get("etag")).toBe('"v2-all"');
+    expect(notModified.headers.get(KILLED_HEADER)).toBe("one,two");
+
+    const untouched = new Response("{}");
+    expect(addKilledHeader(untouched, [])).toBe(untouched);
   });
 });
 

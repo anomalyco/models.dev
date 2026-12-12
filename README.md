@@ -79,6 +79,21 @@ curl "https://models.dev/experimental/v2.0/providers/anthropic.json"
   `{ "error": "Provider not found" }`.
 - Both endpoints support `HEAD` and conditional requests (`If-None-Match` / `304`).
 
+#### Feature kill switch
+
+Every `/experimental/v2.0/api.json` response carries `x-opencode-killed`, a
+comma-separated list of OpenCode client feature keys that are switched off
+remotely. The header is omitted when the list is empty. The catalog body, ETag
+and caching are unchanged, so a client that revalidates with `If-None-Match`
+still receives the current list on a `304`; clients should read the header on
+every response and keep their last value when it is absent.
+
+To switch a feature off, add its key to `killed` in
+[`packages/function/features.json`](./packages/function/features.json) and open a
+PR; remove it to switch the feature back on. The committed list is empty by
+default. A deploy, plus the catalog's existing edge and client caches, bounds how
+quickly a change reaches a client.
+
 Use the **Model ID** field to do a lookup on any model; it's the identifier used by [AI SDK](https://ai-sdk.dev/).
 
 Provider-agnostic model metadata is available separately:
