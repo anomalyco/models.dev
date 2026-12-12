@@ -1,11 +1,18 @@
 # Prices: SayGM route_ceiling, the highest eligible offer and so the most a request can
 # settle at (https://api.saygm.com/v1/models, nano-dollars / 1e9, read 2026-12-09).
-# Thinking levels: minimal|medium|high, default medium (https://ai.google.dev/gemini-api/docs/image-generation).
+# Capabilities copied from the first-party entry for this surface
+# (providers/google/models/gemini-nano-banana-2.1.toml): reasoning effort
+# minimal|medium|high (default medium), temperature/top_p/top_k accepted,
+# structured_output unsupported, no cache. No v2_only here: the sync entry on dev already publishes this model in v1, unlike Google's first-party entry.
 schema = 2
 base_model = "google/gemini-nano-banana-2.1"
 
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["minimal", "medium", "high"] }
+structured_output = false
+temperature = true
+top_p = true
+top_k = true
 cache = false
 
 [api.generate-content]
