@@ -1,3 +1,5 @@
+# Exact 32K price-band cutoff: public Ark Docs MCP ark_get_model("doubao-seed-character-260628"), accessed 2026-12-05.
+# billing_condition.max_prompt_tokens = 32768; https://ark.volcengine.com/region:cn-beijing/docs/tutorials-mcp.md
 # Model ID verified against POST /api/v3/chat/completions (2026-08-26): `doubao-seed-character-260628`
 # CNY→USD rate: 6.737012, 2026-08-26, source: https://open.er-api.com/v6/latest/USD
 # CNY list price source: https://www.volcengine.com/docs/82379/1544106
@@ -16,6 +18,8 @@
 # for every model in the model list's 视觉理解能力 table, which includes this one; Ark splits each page
 # into images server-side. https://ark.volcengine.com/region:cn-beijing/docs/document-understanding.md
 # (accessed 2026-12-04). The other input types are the lab file's.
+# Default effort: medium (默认取值 column for doubao-seed-character-260628 in the 兼容映射 table,
+# https://ark.volcengine.com/region:cn-beijing/docs/deep-thinking.md, accessed 2026-12-12).
 schema = 2
 base_model = "bytedance-seed/seed-character"
 
@@ -41,7 +45,7 @@ input = [
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["none", "low", "medium", "high"] }
 cache = { implicit = true }
 structured_output = true
 
@@ -53,7 +57,7 @@ price = 0.11875
 cache = { read = 0.02375 }
 
 [[cost.text.input.overrides]]
-when = { context = { gt = 32_000 } }
+when = { context = { gt = 32_768 } }
 price = 0.17812
 cache = { read = 0.02375 }
 
@@ -61,5 +65,5 @@ cache = { read = 0.02375 }
 price = 0.29687
 
 [[cost.text.output.overrides]]
-when = { context = { gt = 32_000 } }
+when = { context = { gt = 32_768 } }
 price = 0.8906

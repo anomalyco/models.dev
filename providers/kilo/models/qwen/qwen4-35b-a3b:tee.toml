@@ -1,0 +1,18 @@
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+name = "Qwen: Qwen4 35B A3B (TEE)"
+description = "Qwen4-35B-A3B is an open-weight multimodal model from Alibaba's Qwen team, built on the same architecture as Qwen4 Max. It is suited for coding, tool-driven agents, and long-running knowledge work, and..."
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+structured_output = true
+
+[limit]
+output = 65_536
+
+[cost.text.input]
+price = 0.039
+cache = { read = 0.002925 }
+
+[cost.text.output]
+price = 0.29

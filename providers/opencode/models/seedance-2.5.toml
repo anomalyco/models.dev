@@ -1,0 +1,31 @@
+# Model: https://seed.bytedance.com/en/blog/one-take-creation-flexible-referencing-introducing-seedance-2-5
+# API: OpenRouter's video job API (https://openrouter.ai/docs/api_reference/videos) through OpenCode's public
+#   inference endpoint: POST /videos on https://opencode.ai/inference/openrouter/api/v1, upstream model
+#   bytedance/seedance-2.5. A stopgap until OpenCode serves Seedance from BytePlus directly. Zen only.
+# Pricing: https://openrouter.ai/api/v1/videos/models pricing_skus for bytedance/seedance-2.5 (accessed 2026-12-08), BytePlus's
+#   list rates: USD per 1M video tokens $10.70 at 480p and 720p, $11.70 at 1080p;
+#   with an input video $6.40, $7.00 at 1080p. Audio is priced the same with or without.
+#   OpenCode bills the tokens OpenRouter charged for at these rates, or BytePlus's own count for the requested
+#   frame and seconds (width x height x 24 fps x seconds / 1024) when no charge is reported.
+schema = 2
+v2_only = true
+base_model = "bytedance-seed/seedance-2.5"
+
+[api.videos]
+base_url = "https://opencode.ai/inference/openrouter/api/v1"
+sdk = { aisdk = "none", opencodeai = "@opencode/ai/providers/openrouter/videos" }
+
+[cost.video.output]
+price = 10.7
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "1080p" } }
+price = 11.7
+
+[[cost.video.output.overrides]]
+when = { input_video = { equals = true } }
+price = 6.4
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "1080p" }, input_video = { equals = true } }
+price = 7

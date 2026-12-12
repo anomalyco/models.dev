@@ -1,0 +1,18 @@
+# Price: not on https://api.respan.ai/api/v1/models yet, so the sync doesn't own it. Input and output are
+# the price Respan billed on a live call (2026-12-01: 3.2 input, 16 output per million tokens). Respan
+# publishes no cache prices for this route, so none are listed.
+# structured_output: response_format json_schema is not enforced on this route (live 2026-12-03, 4 of 4
+# calls returned plain text). cache_control breakpoints work (live 2026-12-03: 12,473 tokens written, then read).
+schema = 2
+base_model = "anthropic/claude-opus-5-5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = false
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
+
+[cost.text.input]
+price = 3.8
+
+[cost.text.output]
+price = 19

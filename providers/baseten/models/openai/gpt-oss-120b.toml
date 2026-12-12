@@ -9,6 +9,10 @@
 # No toggle or budget exists. Reasoning output is returned in reasoning_content.
 # https://docs.baseten.co/inference/model-apis/reasoning
 # Lab identity: model slug = Hugging Face repo openai/gpt-oss-120b
+# Responses: not listed. Baseten's POST /v1/responses (https://docs.baseten.co/reference/inference-api/responses) rejects
+# reasoning.effort "max" for this model ("unknown variant `max`, expected one of `none`, `minimal`, `low`, `medium`,
+# `high`, `xhigh`") and returns no reasoning items or reasoning_tokens at any level (live, 2026-12-08), so the Chat
+# Completions effort list above doesn't hold there.
 # Mid-conversation (live probe, Chat Completions, 2026-10-21; notes/deepinfra-baseten-v2-2026-10-21/probe.ts):
 #   a system message after turn 1 is moved to the front or rejected (cached prefix lost) [cached/prompt tokens, control -> test: 12256/12302 -> 64/12315; 12576/12622 -> 64/12635; 12576/12622 -> 64/12635]
 #   changing reasoning_effort between turns drops the cached prefix [cached/prompt tokens, control -> test: 12544/12601 -> 64/12601 (reasoning tokens 0 -> 0); 12224/12281 -> 64/12281 (reasoning tokens 0 -> 0)]

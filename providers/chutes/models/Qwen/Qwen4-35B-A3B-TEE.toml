@@ -25,8 +25,8 @@ structured_output = true
 output = 65_536
 
 [cost.text.input]
-price = 0.04
-cache = { read = 0.003 }
+price = 0.039
+cache = { read = 0.002925 }
 
 [cost.text.output]
-price = 0.25
+price = 0.29

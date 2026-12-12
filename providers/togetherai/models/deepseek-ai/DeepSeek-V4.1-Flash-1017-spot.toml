@@ -1,0 +1,38 @@
+# Serverless Spot deployment of DeepSeek V4.1 Flash 1017 (NVFP4): $0.20 input, $0.004 cached input, $0.80 output per 1M;
+#   context 1,048,576. Sources (accessed 2026-12-10): GET https://api.together.xyz/v1/models,
+#   https://docs.together.ai/docs/serverless-models, https://docs.together.ai/docs/changelog (2026-12-10, "now available on serverless").
+# Controls, layout and flags follow this host's DeepSeek-V4.1-Flash-1017. Live 2026-12-10 on this ID: Chat Completions
+#   reasoning_effort none returned 0 reasoning tokens and low reasoned (reasoning in message.reasoning_content); a mid-conversation
+#   system message was obeyed; a forced tool call and a json_schema enum were honored. Responses (reasoning.effort low) returned a
+#   reasoning item and a message; Messages (thinking enabled) returned thinking and text blocks.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+name = "DeepSeek V4.1 Flash 1017 Spot"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+cache = { implicit = true }
+structured_output = true
+prompt_cache_key = true
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
+
+[api.responses]
+base_url = "https://api.together.xyz/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+base_url = "https://api.together.xyz/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.2
+cache = { read = 0.004 }
+
+[cost.text.output]
+price = 0.8

@@ -1,0 +1,44 @@
+# Sources (accessed 2026-12-07):
+# - https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-zai-glm-5-4.html (launched 2026-12-04; cross-Region
+#   inference only through us.zai.glm-5.4 / global.zai.glm-5.4; 1M context, 128K output; implicit caching by default and
+#   explicit caching on bedrock-runtime with 1,024 min tokens and a 30-minute TTL; Standard/Priority/Flex tiers)
+# - Pricing: same model card, US CRIS Standard tier: $1.54 / $4.84 / $0.286 / $1.925 per 1M tokens (input / output / cache read / 30-minute cache write).
+#   The AmazonBedrock price list (2026-12-07) has no GLM 5.4 SKUs yet.
+# - Authenticated GET https://bedrock.us-east-1.amazonaws.com/foundation-models (2026-12-07): zai.glm-5.4 ACTIVE,
+#   INFERENCE_PROFILE only, input TEXT/IMAGE/VIDEO, Converse image types jpeg|png|gif|webp and video types mp4|webm,
+#   maxTokensMaximum 131072, reasoning_config enum low|medium|high|xhigh|max.
+# The model card notes access is limited to eligible customers, as on GLM 5.3; a standard account called both profiles live.
+# Effort: additionalModelRequestFields.reasoning_effort = low|high|max, default max, per the model card as corrected
+#   2026-12-09 (https://docs.aws.amazon.com/bedrock/latest/userguide/doc-history.html), matching Z.ai's own API
+#   (providers/zai/models/glm-5.4.toml). Reasoning is always on. The live API also accepts medium and xhigh (Converse
+#   2026-12-07, us-east-1), and rejects highest, none and minimal; what Bedrock does with medium and xhigh is undocumented
+#   (Z.ai's own API rejects both).
+# Live Converse 2026-12-07: maxTokens 131072 accepted, 131073 rejected ("exceeds the model limit of 131072"), so the lab's
+#   131,072 output limit stands. A PNG image block was answered.
+# Cache: a 31.5K-token system prompt with a cachePoint wrote then read 31,581 cached tokens, and the same prompt without a
+#   cachePoint wrote then read 31,582 (live Converse 2026-12-07).
+# Service tiers: serviceTier.type = priority|flex answered live 2026-12-07; AWS publishes no GLM 5.4 tier prices, so no multipliers (as on GLM 5.3).
+# Mid-conversation: a role "system" message after the first turn is rejected ("This model doesn't support system messages"), as on GLM 5.3.
+# tools.strict and structured_output follow the GLM 5.3 files on this host; the model card lists Structured outputs on
+#   bedrock-runtime, and a toolSpec with strict = true was accepted live 2026-12-07.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+name = "GLM-5.4 (US)"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "video/mp4", "video/webm"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, strict = true }
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true, explicit = { ttl = ["30m"], min_tokens = 1_024 } }
+service_tier = ["flex", "priority"]
+
+[cost.text.input]
+price = 1.54
+cache = { read = 0.286, write = { "30m" = 1.925 } }
+
+[cost.text.output]
+price = 4.84

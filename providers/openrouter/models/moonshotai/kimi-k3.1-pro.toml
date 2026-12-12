@@ -12,6 +12,9 @@ reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 temperature = true
 
+[limit]
+output = 770_000
+
 [api.chat-completions]
 capabilities = { system_updates = true }
 

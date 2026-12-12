@@ -1,17 +1,19 @@
 # Sources (checked 2026-11-08):
-# - Foundry models sold by Azure (Cohere-embed-v5-Pro, Preview, embeddings, text + image input):
+# - Foundry models sold by Azure (Cohere-embed-v5-Pro, embeddings, text + image input):
 #   https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure#cohere-models-sold-by-azure
 #   Catalog: https://ai.azure.com/catalog/models/Cohere-Embed-V5-Pro
 # - Routes: https://docs.cohere.com/docs/cohere-on-microsoft-azure (Embed v5 on Foundry, OpenAI-shaped v1/embeddings)
 # - Foundry models endpoint: POST https://<resource>.services.ai.azure.com/models/embeddings (as cohere-embed-v-4-0)
 # - Price: $0.12 per 1M text tokens (https://cohere.com/blog/embed-5; Azure AI Foundry listing via
-#   https://models.litellm.ai/models/cohere-embed-v5-pro); Azure's image token price isn't published, so only text is listed.
-# - Status: beta. The retirement schedule lists Cohere-Embed-V5-Pro (version 1) as "Preview", retiring 2027-01-23 (Foundry Models sold by Azure, Cohere; accessed 2026-11-27):
+#   https://models.litellm.ai/models/cohere-embed-v5-pro); Azure now publishes the image price (see Pricing below).
+# - Pricing: Azure Retail Prices API, Cohere Models product, Global meters "Embed V5 Pro Txt Glbl" 0.00012/1K ($0.12 per 1M text tokens) and
+#   "Embed V5 Pro Img Glbl" 0.0004/1K ($0.40 per 1M image tokens); data-zone meters are 1.1x (accessed 2026-12-09):
+#   https://prices.azure.com/api/retail/prices?$filter=productName eq 'Cohere Models'
+# - Lifecycle: GA. The retirement schedule lists Cohere-Embed-V5-Pro (version 1) as "GA", retiring 2027-08-10 (Foundry Models sold by Azure, Cohere; accessed 2026-12-09):
 #   https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule
 schema = 2
 v2_only = true
 base_model = "cohere/embed-v5.0-pro"
-status = "beta"
 
 [api.embeddings]
 base_url = "https://${AZURE_RESOURCE_NAME}.services.ai.azure.com/models"
@@ -22,3 +24,6 @@ price = 0.12
 
 [cost.text.output]
 price = 0
+
+[cost.image.input]
+price = 0.4

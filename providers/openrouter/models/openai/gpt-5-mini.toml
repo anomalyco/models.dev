@@ -19,7 +19,6 @@ reasoning = { supported = true, effort = ["minimal", "low", "medium", "high"] }
 structured_output = true
 system_updates = true
 cache = { implicit = { min_tokens = 1_024 } }
-batch = true
 
 [api.chat-completions]
 
@@ -32,14 +31,7 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthro
 
 [cost.text.input]
 price = 0.25
-cache = { read = 0.025 }
+cache = { read = 0.03 }
 
 [cost.text.output]
 price = 2
-
-[cost.web_search]
-price = 10
-
-[[cost.multipliers]]
-when = { batch = { equals = true } }
-factor = { text = 0.5 }

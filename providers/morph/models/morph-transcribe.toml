@@ -23,7 +23,7 @@ temperature = false
 top_p = false
 
 [api.transcriptions]
-sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/protocols/openai-transcription" }
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/transcriptions" }
 
 [api.realtime]
 base_url = "wss://api.morphllm.com/v1"

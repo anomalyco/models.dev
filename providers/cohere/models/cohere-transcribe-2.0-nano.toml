@@ -1,0 +1,12 @@
+# Audio Transcriptions API (POST https://api.cohere.com/v2/audio/transcriptions):
+#   https://docs.cohere.com/reference/create-audio-transcription (`language` required, ISO-639-1 or "auto"; `temperature` optional)
+# Model page: https://docs.cohere.com/docs/transcribe (maximum file size 25MB). Availability:
+#   https://docs.cohere.com/changelog (December 7, 2026): "Cohere API: Free, rate-limited access"; production use through
+#   Model Vault billed per instance-hour, so no per-token cost is set.
+# Live: GET https://api.cohere.com/v1/models lists cohere-transcribe-2.0-nano on the transcriptions endpoint (2026-12-07).
+schema = 2
+v2_only = true
+base_model = "cohere/cohere-transcribe-2.0-nano"
+
+[api.transcriptions]
+sdk = { aisdk = "none", opencodeai = "none" }

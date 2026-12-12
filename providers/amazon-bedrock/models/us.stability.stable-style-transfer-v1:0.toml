@@ -1,0 +1,15 @@
+# Model card (US geo inference profile only; in-Region invocation not supported; InvokeModel): https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-stability-ai-stable-image-style-transfer.html
+# Request reference (inputs jpeg/png/webp, output_format jpeg/png/webp): https://docs.aws.amazon.com/bedrock/latest/userguide/stable-image-services.html
+# API: InvokeModel (POST /model/{modelId}/invoke, the model's own JSON body; base64 images in the response).
+#   Neither @ai-sdk/amazon-bedrock (its image model only sends Amazon Nova Canvas request bodies) nor @opencode/ai's Bedrock provider (Converse only) supports it.
+# Pricing: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/us-east-1/index.json (Stability AI Image Services, USE1-MP:USE1_created_image_style_transfer-Units; same in us-west-2): $0.08 per image.
+schema = 2
+v2_only = true
+base_model = "stabilityai/stable-image-style-transfer"
+
+[api.invoke-model]
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.image.output]
+unit = "image"
+price = 0.08

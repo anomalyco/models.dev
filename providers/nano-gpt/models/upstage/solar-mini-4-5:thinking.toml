@@ -1,23 +1,13 @@
 schema = 2
+base_model = "upstage/solar-mini-4-5"
 name = "Solar Mini 4.5 Preview Thinking"
-description = "Solar Mini 4.5 Preview with reasoning enabled, for agentic tasks and harder analysis across a 524K-token context window."
-family = "solar-mini"
-open_weights = false
-release_date = "2026-11-25"
-
-[modalities]
-input = ["text"]
-output = ["text"]
 
 [capabilities]
-tools = { supported = true }
 reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
 structured_output = true
 
 [limit]
-context = 524_288
 input = 524_288
-output = 131_072
 
 [cost.text.input]
 price = 0.01

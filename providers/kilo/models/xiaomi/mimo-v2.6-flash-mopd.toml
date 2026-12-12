@@ -5,7 +5,7 @@ description = "MiMo-V2.6-Flash-MOPD is an updated checkpoint of Xiaomi's MiMo-V2
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "high"] }
-structured_output = true
+structured_output = false
 
 [limit]
 output = 32_768

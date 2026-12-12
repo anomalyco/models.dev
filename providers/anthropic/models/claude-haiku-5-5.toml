@@ -13,6 +13,7 @@
 # tools.updates (live 2026-11-17, tool_addition / tool_removal blocks with inline-tools-2026-09-15 on Anthropic's API, claude-opus-5-5, sonnet-5-5, haiku-5-5, opus-5, opus-4-8, fable-5, fable-5-1, fable-5-2): add, a redefinition (the call uses the new schema) and a removal all work, 3/3 each; a same-name tool_addition redefines the tool. Re-adding a removed tool works (2026-11-16).
 # Default effort: "Claude Haiku 5.5 supports all five effort levels, and `medium` is the default." https://platform.claude.com/docs/en/build-with-claude/effort
 # Batch: Message Batches gives "a 50 percent discount on both input and output tokens" (https://platform.claude.com/docs/en/about-claude/pricing#batch-processing), cache prices included ("All usage is charged at 50 percent of the standard API prices", https://platform.claude.com/docs/en/build-with-claude/batch-processing#pricing), accessed 2026-11-30. Web search runs in batches, but neither page discounts its per-search fee, so the factor is token-only and cost.web_search is unscaled.
+# tools.async: on [api.messages] only (tool_result status "running" plus the wait_20261101 tool, GA 2026-12-09): https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools#api-support. GET /v1/models reports capabilities.async_tools.supported for this model (live 2026-12-10); a running result, then a late result, both returned 200 (claude-haiku-5-5, live 2026-12-11). The OpenAI SDK compatibility layer isn't listed.
 schema = 2
 base_model = "anthropic/claude-haiku-5-5"
 
@@ -24,7 +25,7 @@ cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tool
 batch = true
 
 [api.messages]
-capabilities = { system_updates = true, effort_updates = true, tools = { updates = ["add", "remove", "replace"], strict = true, search = true } }
+capabilities = { system_updates = true, effort_updates = true, tools = { updates = ["add", "remove", "replace"], strict = true, search = true, async = true } }
 
 [api.chat-completions]
 base_url = "https://api.anthropic.com/v1"
