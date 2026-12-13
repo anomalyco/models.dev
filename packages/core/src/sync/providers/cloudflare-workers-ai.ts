@@ -5,7 +5,7 @@ import path from "node:path";
 import { ToolChoiceV2 } from "../../schema-v2.js";
 import type { ExistingModel, SyncedFullModel, SyncedModel, SyncProvider } from "../index.js";
 import { MissingReasoningOptionsError } from "../missing-reasoning-options.js";
-import { buildOpenRouterModel, OpenRouterModel } from "./openrouter.js";
+import { buildOpenRouterModel, modelMetadata, OpenRouterModel } from "./openrouter.js";
 
 const API_BASE = "https://api.cloudflare.com/client/v4/accounts";
 const TOGGLE_HEADER = "# Toggle: chat_template_kwargs.enable_thinking = true|false\n";
@@ -393,7 +393,10 @@ export function buildWorkersAiModel(
   // A scheduled retirement marks the model deprecated; otherwise the file's own status is kept.
   const lifecycle = model.deprecation_date == null ? synced : { ...synced, status: "deprecated" as const };
   const type = DECISION_MODELS.has(model.id) ? "decision" : existing?.type;
-  const decision = type === undefined ? lifecycle : { ...lifecycle, type };
+  // A base_model file inherits a type its lab file already sets, so it isn't restated as an override.
+  const inherited = "base_model" in lifecycle && lifecycle.base_model !== undefined
+    && modelMetadata(lifecycle.base_model).type === type;
+  const decision = type === undefined || inherited ? lifecycle : { ...lifecycle, type };
   // Workers AI search has no API address, so the file's own one (v1 `provider`) is kept.
   const typed = existing?.provider === undefined ? decision : { ...decision, provider: existing.provider };
   if ("base_model" in typed) return typed;

@@ -129,6 +129,13 @@ test("marks a new Clef 2 row as a decision model", () => {
   expect(translated?.model.type).toBe("decision");
 });
 
+test("leaves a Clef base_model file's decision type to its lab file", () => {
+  const [source] = cloudflareWorkersAi.parseModels({ result: { data: [searchRow("@cf/cloudflare/clef", 65_536)] } });
+  const synced = buildWorkersAiModel(source!, { base_model: "cloudflare/clef", type: "decision" });
+  expect("base_model" in synced && synced.base_model).toBe("cloudflare/clef");
+  expect(synced.type).toBeUndefined();
+});
+
 test("keeps Clairic's authored extraction type when search labels it text generation", () => {
   const doc = {
     schema: 2,
