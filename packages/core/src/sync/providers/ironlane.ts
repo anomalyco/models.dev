@@ -19,7 +19,11 @@ const CATALOG = "https://app-api.ironlane.ai/api/models";
 const HEADERS = { Accept: "application/json", "User-Agent": "models.dev-sync" };
 const PAGE_SIZE = 100;
 const MAX_PAGES = 100;
-const DETAIL_CONCURRENCY = 8;
+const DETAIL_CONCURRENCY = 4;
+// A 429 or 5xx is retried twice (after 1 s, then 4 s, or the Retry-After seconds up to 30 s);
+// a request still failing then fails the run before any write.
+const RETRY_DELAYS_MS = [1_000, 4_000];
+const MAX_RETRY_AFTER_MS = 30_000;
 // Absence removes a model, so a list this short is treated as truncated, not as a retirement.
 const MIN_MODELS = 100;
 
@@ -135,7 +139,25 @@ export const ironlane = {
   },
 } satisfies SyncProvider<IronlaneModel>;
 
-export async function fetchIronlaneModels(fetcher: typeof fetch = fetch): Promise<unknown[]> {
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/** A GET, retried on 429 and 5xx (RETRY_DELAYS_MS); the last response either way. */
+async function getWithRetry(fetcher: typeof fetch, url: string, wait: (ms: number) => Promise<void>) {
+  let response = await fetcher(url, { headers: HEADERS });
+  for (const delay of RETRY_DELAYS_MS) {
+    if (response.status !== 429 && response.status < 500) return response;
+    const retryAfter = Number(response.headers.get("retry-after"));
+    const asked = Number.isFinite(retryAfter) && retryAfter > 0;
+    await wait(asked ? Math.min(retryAfter * 1_000, MAX_RETRY_AFTER_MS) : delay);
+    response = await fetcher(url, { headers: HEADERS });
+  }
+  return response;
+}
+
+export async function fetchIronlaneModels(
+  fetcher: typeof fetch = fetch,
+  wait: (ms: number) => Promise<void> = sleep,
+): Promise<unknown[]> {
   const listing: { slug: string }[] = [];
   let cursor: string | null = null;
   let total = Number.NaN;
@@ -143,7 +165,7 @@ export async function fetchIronlaneModels(fetcher: typeof fetch = fetch): Promis
   do {
     const query = new URLSearchParams({ limit: String(PAGE_SIZE) });
     if (cursor !== null) query.set("cursor", cursor);
-    const response = await fetcher(`${CATALOG}?${query}`, { headers: HEADERS });
+    const response = await getWithRetry(fetcher, `${CATALOG}?${query}`, wait);
     if (!response.ok) {
       throw new Error(`Ironlane catalog request failed: ${response.status} ${response.statusText}`);
     }
@@ -165,7 +187,7 @@ export async function fetchIronlaneModels(fetcher: typeof fetch = fetch): Promis
 
   // The listing has no prices or default provider; each model's own page has both.
   return mapLimit(listing, DETAIL_CONCURRENCY, async ({ slug }) => {
-    const response = await fetcher(`${CATALOG}/${encodeURIComponent(slug)}`, { headers: HEADERS });
+    const response = await getWithRetry(fetcher, `${CATALOG}/${encodeURIComponent(slug)}`, wait);
     if (!response.ok) {
       throw new Error(`Ironlane catalog model ${slug} failed: ${response.status} ${response.statusText}`);
     }

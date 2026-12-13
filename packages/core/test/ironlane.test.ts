@@ -328,3 +328,43 @@ test("a listing that disagrees with X-Total-Count fails before any write", async
 test("a listing too short to tell from a truncated response fails before any write", async () => {
   await expect(fetchIronlaneModels(fakeCatalog([slugs(20)], 20))).rejects.toThrow("truncated");
 });
+
+/** fakeCatalog, with the first `failures` requests for one model's page answered `status`. */
+function flakyModelPage(slug: string, status: number, failures: number) {
+  const catalog = fakeCatalog([slugs(100)], 100);
+  const calls = { count: 0 };
+  const fetcher = (async (input: string | URL | Request) => {
+    if (new URL(String(input)).pathname === `/api/models/${slug}`) {
+      calls.count += 1;
+      if (calls.count <= failures) return new Response("busy", { status, headers: { "retry-after": "2" } });
+    }
+    return catalog(input);
+  }) as typeof fetch;
+  return { fetcher, calls };
+}
+
+test("a model page answering 503 twice is fetched on the third try, after the Retry-After waits", async () => {
+  const { fetcher, calls } = flakyModelPage("m-7", 503, 2);
+  const waits: number[] = [];
+
+  const models = await fetchIronlaneModels(fetcher, async (ms) => void waits.push(ms));
+
+  expect(models).toHaveLength(100);
+  expect(models[7]).toEqual({ slug: "m-7" });
+  expect(calls.count).toBe(3);
+  expect(waits).toEqual([2_000, 2_000]);
+});
+
+test("a model page still answering 503 after two retries fails the run before any write", async () => {
+  const { fetcher, calls } = flakyModelPage("m-7", 503, 3);
+
+  await expect(fetchIronlaneModels(fetcher, async () => {})).rejects.toThrow("m-7 failed: 503");
+  expect(calls.count).toBe(3);
+});
+
+test("a model page answering 404 is not retried", async () => {
+  const { fetcher, calls } = flakyModelPage("m-7", 404, 1);
+
+  await expect(fetchIronlaneModels(fetcher, async () => {})).rejects.toThrow("m-7 failed: 404");
+  expect(calls.count).toBe(1);
+});
