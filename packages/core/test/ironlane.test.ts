@@ -141,6 +141,41 @@ test("a model with no curated route keeps its file unchanged, with a notice", ()
   expect(result).toMatchObject({ model: existing, notices: [expect.stringContaining("no serving route")] });
 });
 
+test("a context-tier price keeps the file and its authored tiers unchanged, with a notice", () => {
+  // The catalog's long-context rate: the same text prices again, from a prompt size up.
+  const tier = { field: "prompt_tokens", gte: 128_001 };
+  const over = { context: { gte: 128_001 } };
+  const existing = authored();
+  const doc = v2Doc({
+    cost: {
+      text: {
+        input: { price: 0.5, cache: { read: 0.15 }, overrides: [{ when: over, price: 1, cache: { read: 0.3 } }] },
+        output: { price: 1.6, overrides: [{ when: over, price: 3.2 }] },
+      },
+    },
+  });
+  const result = translated(catalogModel({
+    providers: [{
+      name: "DigitalOcean",
+      isPreferred: true,
+      isFree: false,
+      prices: [
+        // The base rate moved as well: written alone, it would sit beside stale tiers.
+        price("input", "text", "prompt", 60_000_000),
+        price("input", "text", "cached_prompt", 15_000_000),
+        price("output", "text", "completion", 160_000_000),
+        { ...price("input", "text", "prompt", 100_000_000), conditions: tier },
+        { ...price("input", "text", "cached_prompt", 30_000_000), conditions: tier },
+        { ...price("output", "text", "completion", 320_000_000), conditions: tier },
+      ],
+    }],
+  }), existing, doc);
+
+  expect(result.model).toBe(existing);
+  expect(result.v2Set).toBeUndefined();
+  expect(result.notices?.[0]).toContain("a conditional price");
+});
+
 test("a cached-input price appearing on a file with no cache keeps the file, with a notice", () => {
   const existing = authored({ cost: { input: 0.5, output: 1.6 } });
   const result = translated(
