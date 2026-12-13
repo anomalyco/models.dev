@@ -202,6 +202,14 @@ test("adds Clef Omni's audio and video inputs, which search leaves out", () => {
   expect(buildWorkersAiModel(source!, undefined).modalities?.input).toEqual(["text", "image", "audio", "video"]);
 });
 
+test("adds Clairic's PDF input, which search leaves out", () => {
+  const row = searchRow("@cf/cloudflare/clairic", 65_536);
+  const [source] = cloudflareWorkersAi.parseModels({
+    result: { data: [{ ...row, architecture: { ...row.architecture, input_modalities: ["text", "image"] } }] },
+  });
+  expect(buildWorkersAiModel(source!, undefined).modalities?.input).toEqual(["text", "image", "pdf"]);
+});
+
 test("detects Workers AI request schemas that take a Responses body", () => {
   const prompt = { title: "Prompt", properties: { prompt: {}, max_tokens: {} } };
   const messages = { title: "Messages", properties: { messages: {}, tools: {} } };

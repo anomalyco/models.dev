@@ -36,8 +36,12 @@ const SERVED_CONTEXT = new Map([
   ["@cf/deepseek-ai/deepseek-v4-flash-0731", 1_048_576],
 ]);
 // Search reports only text and image input for Clef Omni, but its request schema also takes `audio` and `videos`
-// (https://developers.cloudflare.com/workers-ai/models/clef-omni/). The sync adds the kinds search leaves out.
-const EXTRA_INPUTS = new Map([["@cf/cloudflare/clef-omni", ["audio", "video"]]]);
+// (https://developers.cloudflare.com/workers-ai/models/clef-omni/), and Clairic's takes embedded PDFs in `documents`
+// (https://developers.cloudflare.com/workers-ai/models/clairic/). The sync adds the kinds search leaves out.
+const EXTRA_INPUTS = new Map([
+  ["@cf/cloudflare/clef-omni", ["audio", "video"]],
+  ["@cf/cloudflare/clairic", ["file"]],
+]);
 const ROOT_DIR = path.join(import.meta.dirname, "..", "..", "..", "..", "..");
 const MODELS_DIR = path.join(ROOT_DIR, "models");
 const metadataFilesByPublisher = new Map<string, string[]>();
