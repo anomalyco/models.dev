@@ -6,7 +6,6 @@ schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
 name = "Qwen4 35B-A3B Uncensored (Free)"
 description = "Free tier of the uncensored Qwen4 35B-A3B build: 1M tokens/day per account, no card required"
-base_model_omit = ["weights"]
 
 [modalities]
 input = ["text"]
