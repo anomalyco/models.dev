@@ -140,8 +140,12 @@ export const bladecp = {
   modelsDir: "providers/bladecp/models",
   preserveBaseModels: false,
   // `available` is false while a model's circuit breaker is open: a pause, not a removal, so it does not filter.
-  missingModelID(model) {
+  // Notices name the catalog's own ID; the retention check and the issue use the path the file is written under.
+  sourceID(model) {
     return model.id;
+  },
+  missingModelID(model) {
+    return model.fileID ?? model.id;
   },
   skippedNotice(ids) {
     if (ids.length === 0) return [];

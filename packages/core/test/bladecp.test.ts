@@ -90,6 +90,17 @@ test("BladeCP files a model under its one spelling and finds its lab by the cata
   });
 });
 
+test("BladeCP reports a skipped model by its catalog ID and keeps its file under the file spelling", () => {
+  const [, skipped] = bladecp.parseModels({
+    data: { currency: "USD", models: [model({ id: "Qwen/Qwen3-32B" }), model({ id: "qwen/qwen-with-no-lab" })] },
+  });
+  expect(bladecp.sourceID?.(skipped!)).toBe("qwen/qwen-with-no-lab");
+  expect(bladecp.missingModelID?.(skipped!)).toBe("Qwen/qwen-with-no-lab");
+  expect(bladecp.skippedNotice?.(["qwen/qwen-with-no-lab"])).toEqual([
+    "1 BladeCP models have no lab model to point at: `qwen/qwen-with-no-lab`",
+  ]);
+});
+
 test("BladeCP refuses an empty or non-USD catalog", () => {
   expect(() => bladecp.parseModels({ data: { currency: "USD", models: [] } })).toThrow();
   expect(() => bladecp.parseModels({ data: { currency: "BRL", models: [model()] } })).toThrow();
