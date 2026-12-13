@@ -1,9 +1,14 @@
 # Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
 # Served by Novita AI through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
+# Input: as Novita AI takes this model (providers/novita-ai/models/zai-org/glm-5.3-flash.toml).
 # Reasoning: on by default (live through Ironlane, 2026-12-13: a request with no reasoning field reasoned (26 reasoning_tokens in usage)), no caller control: Ironlane forwards reasoning_effort to Novita AI as sent, and it made no measurable difference (live through Ironlane, 2026-12-13: z-ai/glm-5.3-flash used 63 reasoning tokens at reasoning_effort low and 95 at high).
 # Cache: implicit; cached input bills at Novita AI's cached price (https://ironlane.ai/docs/api/chat-completions).
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "video/mp4", "video/x-matroska", "video/quicktime"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true }

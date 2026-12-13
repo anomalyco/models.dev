@@ -1,13 +1,14 @@
 # Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
 # Served by BytePlus AI through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
-# Effort: reasoning_effort = none|minimal|low|medium|high; Ironlane forwards reasoning_effort to BytePlus AI as sent (live through Ironlane, 2026-12-13: bytedance-seed/seed-2.0-mini used 948 reasoning tokens at reasoning_effort low and 4096 at high); levels from providers/openrouter/models/bytedance-seed/seed-2.0-mini.toml.
+# Effort: reasoning_effort = none|minimal|low|medium|high|xhigh; Ironlane forwards reasoning_effort to BytePlus AI as sent (live through Ironlane, 2026-12-13: bytedance-seed/seed-2.0-mini used 948 reasoning tokens at reasoning_effort low and 4096 at high); levels from providers/byteplus/models/seed-2-0-mini-260428.toml.
+# max: refused by Ironlane (400 for any reasoning_effort outside none..xhigh).
 # Cache: implicit; cached input bills at BytePlus AI's cached price (https://ironlane.ai/docs/api/chat-completions).
 # Context tiers: from 131,073 prompt tokens, BytePlus AI's prices change as the catalog lists them (when = { context = { gte = N } }).
 schema = 2
 base_model = "bytedance-seed/seed-2.0-mini"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high"] }
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh"] }
 cache = { implicit = true }
 
 [cost.text.input]

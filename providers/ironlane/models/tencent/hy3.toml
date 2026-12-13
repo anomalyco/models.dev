@@ -1,6 +1,7 @@
 # Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
 # Served by Novita AI through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
 # Effort: reasoning_effort = none|low|high; Ironlane forwards reasoning_effort to Novita AI as sent (live through Ironlane, 2026-12-13: tencent/hy3 used 479 reasoning tokens at reasoning_effort low and 1091 at high); levels from 14 of the 20 other hosts that list effort for it (aihubmix, concentrate, crossmodel, edenai, kilo, llmgateway-providers, nano-gpt, opencode-go, orcarouter, orcarouter, tencent-token-plan, tencent-token-plan, tencent-tokenhub, vercel).
+# Not used: providers/novita-ai/models/tencent/hy3.toml lists none|high, one level besides none, but low and high reasoned at different depths here.
 # Cache: implicit; cached input bills at Novita AI's cached price (https://ironlane.ai/docs/api/chat-completions).
 schema = 2
 base_model = "tencent/hy3"
