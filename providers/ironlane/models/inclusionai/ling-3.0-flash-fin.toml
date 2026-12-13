@@ -1,6 +1,6 @@
 # Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
 # Served by Novita AI through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
-# Reasoning: on by default (live through Ironlane, 2026-12-13: a request with no reasoning field reasoned (44 reasoning_tokens in usage)), no controls listed. Ironlane forwards reasoning_effort to Novita AI as sent ("Whether it has an effect depends on the model and its provider", https://ironlane.ai/docs/api/chat-completions), but a live check didn't settle its effect here: high reasoned more, but less than twice as much (live through Ironlane, 2026-12-13: inclusionai/ling-3.0-flash used 827 reasoning tokens at reasoning_effort low and 1512 at high).
+# Reasoning: on by default (live through Ironlane, 2026-12-13: a request with no reasoning field reasoned (44 reasoning_tokens in usage)), no caller control: Ironlane forwards reasoning_effort to Novita AI as sent, and it made no measurable difference (live through Ironlane, 2026-12-13: inclusionai/ling-3.0-flash-fin used 471, 460 and 436 reasoning tokens at reasoning_effort low and 635, 406 and 667 at high, 3 samples each; medians 460 at low and 635 at high).
 # Cache: implicit; cached input bills at Novita AI's cached price (https://ironlane.ai/docs/api/chat-completions).
 schema = 2
 base_model = "inclusionai/ling-3.0-flash-fin"

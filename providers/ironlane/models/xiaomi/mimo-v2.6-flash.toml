@@ -1,6 +1,7 @@
 # Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
 # Served by GMI through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
-# Reasoning: on by default (live through Ironlane, 2026-12-13: a request with no reasoning field reasoned (41 completion tokens for a 3-character answer)), no caller control: Ironlane forwards reasoning_effort to GMI as sent, and it made no measurable difference (live through Ironlane, 2026-12-13: xiaomi/mimo-v2.6-flash used 365 reasoning tokens at reasoning_effort low and 319 at high).
+# Reasoning: on by default (live through Ironlane, 2026-12-13: a request with no reasoning field reasoned (41 completion tokens for a 3-character answer)), no caller control: Ironlane forwards reasoning_effort to GMI as sent, and it made no measurable difference (live through Ironlane, 2026-12-13: xiaomi/mimo-v2.6-flash used 365, 377 and 282 reasoning tokens at reasoning_effort low and 319, 373 and 359 at high, 3 samples each; medians 365 at low and 359 at high).
+# max: not listed; Ironlane refuses it before routing (live through Ironlane, 2026-12-13: HTTP 400 invalid_request_error, "'reasoning_effort' must be one of: none, minimal, low, medium, high, xhigh.").
 # Cache: implicit; cached input bills at GMI's cached price (https://ironlane.ai/docs/api/chat-completions).
 schema = 2
 base_model = "xiaomi/mimo-v2.6-flash"

@@ -1,6 +1,7 @@
 # Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
 # Served by Z.ai through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
-# Reasoning: no caller control. Ironlane forwards reasoning_effort to Z.ai as sent, and it made no measurable difference (live through Ironlane, 2026-12-13: z-ai/glm-5 used 883 reasoning tokens at reasoning_effort low and 1178 at high).
+# Reasoning: no caller control. Ironlane forwards reasoning_effort to Z.ai as sent, and it made no measurable difference (live through Ironlane, 2026-12-13: z-ai/glm-5 used 883, 1100 and 1050 reasoning tokens at reasoning_effort low and 1178, 1016 and 927 at high, 3 samples each; medians 1050 at low and 1016 at high).
+# max: not listed; Ironlane refuses it before routing (live through Ironlane, 2026-12-13: HTTP 400 invalid_request_error, "'reasoning_effort' must be one of: none, minimal, low, medium, high, xhigh.").
 # Cache: implicit; cached input bills at Z.ai's cached price (https://ironlane.ai/docs/api/chat-completions).
 # Limits: Ironlane's catalog lists these, lower than the lab's.
 schema = 2

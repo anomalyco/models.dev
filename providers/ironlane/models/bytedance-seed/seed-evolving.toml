@@ -1,6 +1,6 @@
 # Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
 # Served by Atlas Cloud through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
-# Reasoning: on by default (live through Ironlane, 2026-12-13: a request with no reasoning field reasoned (56 reasoning_tokens in usage)), no caller control: Ironlane forwards reasoning_effort to Atlas Cloud as sent, and it made no measurable difference (live through Ironlane, 2026-12-13: bytedance-seed/seed-evolving used 195 reasoning tokens at reasoning_effort low and 328 at high).
+# Reasoning: on by default (live through Ironlane, 2026-12-13: a request with no reasoning field reasoned (56 reasoning_tokens in usage)), no caller control: Ironlane forwards reasoning_effort to Atlas Cloud as sent, and it made no measurable difference (live through Ironlane, 2026-12-13: bytedance-seed/seed-evolving used 195, 173 and 194 reasoning tokens at reasoning_effort low and 328, 355 and 204 at high, 3 samples each; medians 194 at low and 328 at high).
 # Cache: implicit; cached input bills at Atlas Cloud's cached price (https://ironlane.ai/docs/api/chat-completions).
 # Limits: Ironlane's catalog lists these, lower than the lab's.
 schema = 2

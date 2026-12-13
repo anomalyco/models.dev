@@ -1,6 +1,6 @@
 # Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
 # Served by Featherless through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
-# Reasoning: on by default (live through Ironlane, 2026-12-13: a request with no reasoning field reasoned (54 completion tokens for a 5-character answer)), no caller control: Ironlane forwards reasoning_effort to Featherless as sent, and it made no measurable difference (live through Ironlane, 2026-12-13: radixark/daisyrose-27b used 350 reasoning tokens at reasoning_effort low and 381 at high).
+# Reasoning: on by default (live through Ironlane, 2026-12-13: a request with no reasoning field reasoned (54 completion tokens for a 5-character answer)), no caller control: Ironlane forwards reasoning_effort to Featherless as sent, and it made no measurable difference (live through Ironlane, 2026-12-13: radixark/daisyrose-27b used 350, 324 and 388 reasoning tokens at reasoning_effort low and 381, 372 and 315 at high, 3 samples each; medians 350 at low and 372 at high).
 # Cache: none listed; Featherless has no cached-input price in Ironlane's catalog.
 # Limits: Ironlane's catalog lists these, lower than the lab's.
 schema = 2

@@ -1,6 +1,6 @@
 # Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
 # Served by Atlas Cloud through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
-# Reasoning: on by default (live through Ironlane, 2026-12-13: a request with no reasoning field reasoned (51 reasoning_tokens in usage)), no controls listed. Ironlane forwards reasoning_effort to Atlas Cloud as sent ("Whether it has an effect depends on the model and its provider", https://ironlane.ai/docs/api/chat-completions), but a live check didn't settle its effect here: high reasoned less than low (live through Ironlane, 2026-12-13: meituan/longcat-2.0 used 392 reasoning tokens at reasoning_effort low and 207 at high).
+# Reasoning: on by default (live through Ironlane, 2026-12-13: a request with no reasoning field reasoned (51 reasoning_tokens in usage)), no caller control: Ironlane forwards reasoning_effort to Atlas Cloud as sent, and it made no measurable difference (live through Ironlane, 2026-12-13: meituan/longcat-2.0 used 392, 283 and 277 reasoning tokens at reasoning_effort low and 207, 415 and 193 at high, 3 samples each; medians 283 at low and 207 at high).
 # Cache: implicit; cached input bills at Atlas Cloud's cached price (https://ironlane.ai/docs/api/chat-completions).
 schema = 2
 base_model = "meituan/longcat-2.0"

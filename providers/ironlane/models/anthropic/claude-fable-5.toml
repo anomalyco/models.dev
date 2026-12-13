@@ -1,6 +1,7 @@
 # Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
 # Served by LLM API through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
-# Reasoning: on by default (live through Ironlane, 2026-12-13: a request with no reasoning field reasoned (2 reasoning_tokens in usage)), no caller control: Ironlane forwards reasoning_effort to LLM API as sent, and it made no measurable difference (live through Ironlane, 2026-12-13: anthropic/claude-opus-5.5 used 260 reasoning tokens at reasoning_effort low and 155 at high).
+# Reasoning: on by default (live through Ironlane, 2026-12-13: a request with no reasoning field reasoned (2 reasoning_tokens in usage)), no caller control: Ironlane forwards reasoning_effort to LLM API as sent, and it made no measurable difference (live through Ironlane, 2026-12-13: anthropic/claude-fable-5 used 294, 233 and 207 reasoning tokens at reasoning_effort low and 239, 171 and 100 at high, 3 samples each; medians 233 at low and 171 at high).
+# max: not listed; Ironlane refuses it before routing (live through Ironlane, 2026-12-13: HTTP 400 invalid_request_error, "'reasoning_effort' must be one of: none, minimal, low, medium, high, xhigh.").
 # Cache: implicit; cached input bills at LLM API's cached price (https://ironlane.ai/docs/api/chat-completions).
 schema = 2
 base_model = "anthropic/claude-fable-5"

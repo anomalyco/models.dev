@@ -1,6 +1,6 @@
 # Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
 # Served by Greenference through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
-# Reasoning: on by default (live through Ironlane, 2026-12-13: a request with no reasoning field reasoned (255 reasoning_tokens in usage)), no controls listed. Ironlane forwards reasoning_effort to Greenference as sent ("Whether it has an effect depends on the model and its provider", https://ironlane.ai/docs/api/chat-completions), but a live check didn't settle its effect here: low already ran into the 4,096-token max_tokens cap (live through Ironlane, 2026-12-13: qwen/qwen3.5-9b used 4096 reasoning tokens at reasoning_effort low and 4096 at high).
+# Reasoning: on by default (live through Ironlane, 2026-12-13: a request with no reasoning field reasoned (255 reasoning_tokens in usage)), no caller control: Ironlane forwards reasoning_effort to Greenference as sent, and it made no measurable difference (live through Ironlane, 2026-12-13: qwen/qwen3-8b used 4317, 5252 and 4044 reasoning tokens at reasoning_effort low and 4590, 6135 and 6230 at high, 3 samples each; medians 4317 at low and 6135 at high).
 # Cache: implicit; cached input bills at Greenference's cached price (https://ironlane.ai/docs/api/chat-completions).
 schema = 2
 base_model = "alibaba/qwen3-8b"

@@ -1,7 +1,7 @@
 # Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
 # Served by DigitalOcean through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
 # Input: as DigitalOcean takes this model (providers/digitalocean/models/nemotron-3.5-super-vl.toml).
-# Reasoning: on by default (live through Ironlane, 2026-12-13: a request with no reasoning field reasoned (57 completion tokens for a 3-character answer)), no controls listed. Ironlane forwards reasoning_effort to DigitalOcean as sent ("Whether it has an effect depends on the model and its provider", https://ironlane.ai/docs/api/chat-completions), but a live check didn't settle its effect here: high reasoned more, but less than twice as much (live through Ironlane, 2026-12-13: nvidia/nemotron-3.5-super-vl used 567 reasoning tokens at reasoning_effort low and 949 at high).
+# Reasoning: on by default (live through Ironlane, 2026-12-13: a request with no reasoning field reasoned (57 completion tokens for a 3-character answer)), no caller control: Ironlane forwards reasoning_effort to DigitalOcean as sent, and it made no measurable difference (live through Ironlane, 2026-12-13: nvidia/nemotron-3.5-super-vl used 567, 1127 and 937 reasoning tokens at reasoning_effort low and 949, 888 and 954 at high, 3 samples each; medians 937 at low and 949 at high).
 # Cache: implicit; cached input bills at DigitalOcean's cached price (https://ironlane.ai/docs/api/chat-completions).
 # Limits: Ironlane's catalog lists these, lower than the lab's.
 schema = 2

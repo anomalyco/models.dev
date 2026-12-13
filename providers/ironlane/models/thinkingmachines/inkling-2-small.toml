@@ -1,6 +1,7 @@
 # Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
 # Served by Together AI through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
-# Reasoning: on by default (live through Ironlane, 2026-12-13: a request with no reasoning field reasoned (44 reasoning_tokens in usage)), no caller control: Ironlane forwards reasoning_effort to Together AI as sent, and it made no measurable difference (live through Ironlane, 2026-12-13: thinkingmachines/inkling-2-small used 300 reasoning tokens at reasoning_effort low and 417 at high).
+# Reasoning: on by default (live through Ironlane, 2026-12-13: a request with no reasoning field reasoned (44 reasoning_tokens in usage)), no caller control: Ironlane forwards reasoning_effort to Together AI as sent, and it made no measurable difference (live through Ironlane, 2026-12-13: thinkingmachines/inkling-2-small used 300, 280 and 241 reasoning tokens at reasoning_effort low and 417, 408 and 301 at high, 3 samples each; medians 280 at low and 408 at high).
+# max: not listed; Ironlane refuses it before routing (live through Ironlane, 2026-12-13: HTTP 400 invalid_request_error, "'reasoning_effort' must be one of: none, minimal, low, medium, high, xhigh.").
 # Cache: implicit; cached input bills at Together AI's cached price (https://ironlane.ai/docs/api/chat-completions).
 schema = 2
 base_model = "thinkingmachines/inkling-2-small"

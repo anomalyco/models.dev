@@ -1,6 +1,7 @@
 # Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
 # Served by Novita AI through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
-# Reasoning: on by default (live through Ironlane, 2026-12-13: a request with no reasoning field reasoned (33 reasoning_tokens in usage)), no caller control: Ironlane forwards reasoning_effort to Novita AI as sent, and it made no measurable difference (live through Ironlane, 2026-12-13: moonshotai/kimi-k3.1-pro used 89 reasoning tokens at reasoning_effort low and 141 at high).
+# Reasoning: on by default (live through Ironlane, 2026-12-13: a request with no reasoning field reasoned (33 reasoning_tokens in usage)), no caller control: Ironlane forwards reasoning_effort to Novita AI as sent, and it made no measurable difference (live through Ironlane, 2026-12-13: moonshotai/kimi-k3.1-pro used 89, 85 and 103 reasoning tokens at reasoning_effort low and 141, 121 and 133 at high, 3 samples each; medians 89 at low and 133 at high).
+# max: not listed; Ironlane refuses it before routing (live through Ironlane, 2026-12-13: HTTP 400 invalid_request_error, "'reasoning_effort' must be one of: none, minimal, low, medium, high, xhigh.").
 # Cache: implicit; cached input bills at Novita AI's cached price (https://ironlane.ai/docs/api/chat-completions).
 # Limits: Ironlane's catalog lists these, lower than the lab's.
 schema = 2
