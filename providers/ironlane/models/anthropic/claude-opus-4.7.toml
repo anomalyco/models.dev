@@ -1,12 +1,12 @@
 # Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
 # Served by LLM API through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
-# Reasoning: no caller control. Ironlane documents reasoning_effort for OpenAI models only ("other models ignore it") and passes no other field to the provider (https://ironlane.ai/docs/api/chat-completions).
+# Reasoning: off. Thinking is off by default for this model (live through Ironlane, 2026-12-13: a request with no reasoning field did not reason (6 completion tokens for a 3-character answer)), and Ironlane documents reasoning_effort for OpenAI models only ("other models ignore it") and passes no other field to the provider (https://ironlane.ai/docs/api/chat-completions): no documented field turns it on.
 # Cache: implicit; cached input bills at LLM API's cached price (https://ironlane.ai/docs/api/chat-completions).
 schema = 2
 base_model = "anthropic/claude-opus-4-7"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = false }
 cache = { implicit = true }
 
 [cost.text.input]
