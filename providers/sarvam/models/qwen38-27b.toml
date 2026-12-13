@@ -6,7 +6,7 @@
 # The docs say the levels are accepted but don't change how much it thinks, so no graded effort is listed; GET /v2/models publishes reasoning.can_disable = true, default_on = true.
 # Context: GET https://api.sarvam.ai/v2/models publishes context_length 262144 (accessed 2026-12-13).
 # Output: the docs' Limits table and a live request accept max_tokens up to 262,144 (262,145 returns 400), above the lab's 131,072, so the output cap follows the host's window.
-# max_completion_tokens is honoured (verified 2026-12-13, including values above 32,768), so no max_tokens_field.
+# max_completion_tokens is honoured (verified 2026-12-13, including values above 32,768), so no max_tokens_field; the same holds host-wide (2026-12-14), so the other Sarvam chat entries omit it too.
 # Images: base64 data URIs only; video and audio return 400 (docs, Known limitations). /v2/models publishes no MIME list; png, jpeg, gif, webp, bmp and tiff verified on POST https://api.sarvam.ai/v2/chat/completions (2026-12-13).
 # Structured output: supported with thinking off (docs, Structured output); json_schema (strict) verified with reasoning_effort = "none" (2026-12-13).
 schema = 2
