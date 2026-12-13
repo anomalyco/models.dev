@@ -1,9 +1,8 @@
-# Prices, limits, reasoning and caching: https://lunomi.io/docs and https://lunomi.io/pricing.json (prices checked 2026-12-12)
-# Lunomi's uncensored build of Qwen4 35B-A3B. The weights are not published and the lab's
-# benchmarks were measured on the original model, so both are omitted. Text-only on Lunomi.
+# Effort: reasoning_effort = none|low|high|xhigh|max (minimal maps to low and medium to high)
+# Controls: https://lunomi.io/docs#thinking
+# Prices and limits: https://lunomi.io/pricing.json (checked 2026-12-12)
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
-base_model_omit = ["weights", "benchmarks"]
 name = "Qwen4 35B A3B Uncensored"
 description = "Qwen4 35B-A3B with its refusal training removed, served by Lunomi"
 open_weights = false
@@ -13,7 +12,7 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh", "max"] }
 structured_output = true
 cache = { implicit = true }
 
@@ -25,5 +24,4 @@ cache = { read = 0.019 }
 price = 0.40
 
 [limit]
-context = 1_048_576
 output = 32_768

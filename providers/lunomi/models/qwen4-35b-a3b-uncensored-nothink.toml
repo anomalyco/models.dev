@@ -1,9 +1,8 @@
-# Same build as qwen4-35b-a3b-uncensored with reasoning always off; reasoning_effort and
-# thinking are removed from the request.
-# Prices, limits and caching: https://lunomi.io/docs and https://lunomi.io/pricing.json (prices checked 2026-12-12)
+# The -nothink endpoint keeps reasoning disabled regardless of the requested effort.
+# Controls: https://lunomi.io/docs#thinking
+# Prices and limits: https://lunomi.io/pricing.json (checked 2026-12-12)
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
-base_model_omit = ["weights", "benchmarks"]
 name = "Qwen4 35B A3B Uncensored (No Thinking)"
 description = "Qwen4 35B-A3B with its refusal training removed and reasoning off, served by Lunomi"
 open_weights = false
@@ -25,5 +24,4 @@ cache = { read = 0.019 }
 price = 0.40
 
 [limit]
-context = 1_048_576
 output = 32_768
