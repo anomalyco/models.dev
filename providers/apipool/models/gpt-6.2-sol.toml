@@ -1,0 +1,33 @@
+# Prices: APIPool Official Group, USD per 1M tokens, from the public model page
+# https://app.apipool.dev/models/gpt-6.2-sol?group=official (read 2026-12-13). Long-context rows on that page apply above 272K.
+# API: the model page lists POST /v1/responses, so this model uses the Responses API only.
+# Relay: reasoning effort and tool choice copied from providers/openai/models/gpt-6.2-sol.toml (AGENTS.md, multi-model relay rule).
+# Live probe 2026-12-13: POST /v1/responses with reasoning.effort=low and one function tool -> 200, function_call get_weather.
+schema = 2
+base_model = "openai/gpt-6.2-sol"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["30m", "12h"], max_breakpoints = 4, min_tokens = 1_024 } }
+
+[api.responses]
+base_url = "https://app.apipool.dev/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 1.6
+cache = { read = 0.08, write = { "30m" = 2, "12h" = 4 } }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 3.2
+cache = { read = 0.16, write = { "30m" = 4, "12h" = 8 } }
+
+[cost.text.output]
+price = 8
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 12

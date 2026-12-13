@@ -1,0 +1,24 @@
+# Prices: APIPool Official Group, USD per 1M tokens, from the public model page
+# https://app.apipool.dev/models/claude-sonnet-5-5?group=official (read 2026-12-13).
+# API: the model page lists POST /v1/messages (Anthropic Messages API at https://app.apipool.dev/v1).
+# Relay: effort, tool choice and cache settings copied from providers/anthropic/models/claude-sonnet-5-5.toml (AGENTS.md, multi-model relay rule).
+# Live probe 2026-12-13: POST /v1/messages with output_config.effort=low -> 200, stop_reason end_turn.
+schema = 2
+base_model = "anthropic/claude-sonnet-5-5"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "high" } }
+structured_output = true
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
+
+[api.messages]
+base_url = "https://app.apipool.dev/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1.6
+cache = { read = 0.08, write = { "5m" = 2, "1h" = 3.2 } }
+
+[cost.text.output]
+price = 8

@@ -1,0 +1,19 @@
+# Prices: APIPool Official Group, USD per 1M tokens, from the public model page
+# https://app.apipool.dev/models/gemini-4-neon?group=official (read 2026-12-13). Flat across the context window.
+# Relay: reasoning effort copied from providers/google/models/gemini-4-neon.toml (AGENTS.md, multi-model relay rule).
+# Live probe 2026-12-13: POST /v1/chat/completions with reasoning_effort=low -> 200; all 16 max_tokens went to reasoning (finish_reason length).
+schema = 2
+base_model = "google/gemini-4-neon"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = { min_tokens = 4_096 } }
+
+[cost.text.input]
+price = 2.4
+cache = { read = 0.12 }
+
+[cost.text.output]
+price = 12
