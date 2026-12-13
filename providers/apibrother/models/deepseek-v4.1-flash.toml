@@ -24,6 +24,10 @@
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
 [limit]
 context = 1_048_576
 
