@@ -1,6 +1,7 @@
 # https://apirefill.com/docs/opencode.json lists the text, tool and client limits.
 # https://apirefill.com/offer and https://apirefill.com/pricing checked 2026-12-13.
-# Cached input is billed at the standard input rate. No reasoning controls on this route.
+# https://apirefill.com/docs#gpt-6-2-sol: reasoning is inherited, no caller effort control.
+# Automatic cache hits are reported as usage.prompt_tokens_details.cached_tokens at full input price.
 schema = 2
 v2_only = true
 base_model = "openai/gpt-6.2-sol"
@@ -11,7 +12,6 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = false }
 cache = { implicit = true }
 
 [cost.text.input]
