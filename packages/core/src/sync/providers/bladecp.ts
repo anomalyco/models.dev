@@ -115,7 +115,9 @@ export function buildBladecpModel(model: BladecpModel, existing: ExistingModel |
   const vision = tags.has("vision");
   const values: Partial<SyncedFullModel> = {
     attachment: vision,
-    modalities: { input: vision ? ["text", "image"] : ["text"], output: ["text"] },
+    // The endpoint takes content parts of type `text` and `image_url` only (developers.bladecp.com/ai-models/chat-completions),
+    // so the input side is the host's. It passes the model's answer through, so the output side stays the lab's.
+    modalities: { input: vision ? ["text", "image"] : ["text"] } as SyncedFullModel["modalities"],
     tool_call: tags.has("tools"),
     reasoning: tags.has("reasoning") ? true : undefined,
     reasoning_options: reasons ? (efforts.length > 0 ? [{ type: "effort", values: efforts }] : []) : undefined,

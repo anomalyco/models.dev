@@ -36,6 +36,17 @@ test("BladeCP points at the lab model and writes only host fields", () => {
   expect(file.limit?.output).toBe(4_095);
 });
 
+test("BladeCP authors only the input side of modalities and leaves the output side to the lab", () => {
+  const vision = buildBladecpModel(model({ capabilities: ["vision"] }), undefined, "deepseek/deepseek-v4.1-flash-1017");
+  const text = buildBladecpModel(model({ capabilities: [] }), undefined, "deepseek/deepseek-v4.1-flash-1017");
+  for (const file of [vision, text] as unknown as ExistingModel[]) {
+    expect((file.modalities as { output?: string[] } | undefined)?.output).toBeUndefined();
+  }
+  const input = (file: unknown) => ((file as ExistingModel).modalities as { input?: string[] } | undefined)?.input;
+  expect(input(vision) ?? ["text", "image"]).toContain("image");
+  expect(input(text) ?? ["text"]).not.toContain("image");
+});
+
 test("BladeCP reasoning takes the catalog's reasoning_effort levels, low to high, or none at all", () => {
   expect(built(model({ reasoningEfforts: ["high", "low", "auto", "medium"] })).reasoning_options).toEqual([
     { type: "effort", values: ["low", "medium", "high"] },
