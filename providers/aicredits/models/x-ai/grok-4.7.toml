@@ -1,0 +1,22 @@
+# Prices: what AICredits charges, in USD (billed in INR). Source: https://api.aicredits.in/v1/models
+schema = 2
+base_model = "xai/grok-4.7"
+
+[cost.text.input]
+price = 2.31
+cache = { read = 0.5775 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 200_000 } }
+price = 4.62
+cache = { read = 1.155 }
+
+[cost.text.output]
+price = 6.93
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 200_000 } }
+price = 13.86
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }

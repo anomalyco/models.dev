@@ -1,0 +1,13 @@
+# Prices: what AICredits charges, in USD (billed in INR). Source: https://api.aicredits.in/v1/models
+schema = 2
+base_model = "mistral/mistral-large-4"
+
+[cost.text.input]
+price = 0.8085
+cache = { read = 0.08085 }
+
+[cost.text.output]
+price = 2.426
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }

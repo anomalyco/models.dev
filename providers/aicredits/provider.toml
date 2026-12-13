@@ -1,0 +1,5 @@
+name = "AICredits"
+env = ["AICREDITS_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+api = "https://api.aicredits.in/v1"
+doc = "https://aicredits.in/docs"
