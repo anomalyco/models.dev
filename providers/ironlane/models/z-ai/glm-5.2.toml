@@ -1,13 +1,16 @@
 # Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
 # Served by Z.ai through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
-# Reasoning: no controls listed. Ironlane forwards reasoning_effort to Z.ai as sent ("Whether it has an effect depends on the model and its provider", https://ironlane.ai/docs/api/chat-completions), but a live check didn't settle its effect here: low ran into the 8,192-token max_tokens cap (live through Ironlane, 2026-12-13: z-ai/glm-5.2 used 8190 and 1265 reasoning tokens at reasoning_effort low and 5312 and 8189 at high, 2 samples each).
+# Effort: reasoning_effort = none|minimal|low|medium|high; Ironlane forwards reasoning_effort to Z.ai as sent, and Z.ai maps it (providers/zhipuai/models/glm-5.2.toml: none and minimal skip thinking, low and medium map to high, xhigh maps to max).
+# Mapping check (live through Ironlane, 2026-12-13, number-only prompt, 2 samples a level), z-ai/glm-5.2's reasoning tokens: 0 and 0 at none, 0 and 0 at minimal, 931 and 862 at low, 1043 and 1127 at medium and 1095 and 1119 at high; none and minimal turned reasoning off (replies of 2, 2, 2 and 2 completion tokens), and low and medium made no measurable difference against high.
+# xhigh: not listed; Z.ai's file maps it to max, but it didn't reason at least twice as much as high and 200 tokens more in every sample (1955 and 977, against 1095 and 1119).
+# On round 4's counting prompt, some samples ran into the 8,192-token max_tokens cap (live through Ironlane, 2026-12-13: z-ai/glm-5.2 used 8190 and 1265 reasoning tokens at reasoning_effort low and 5312 and 8189 at high), so the mapping was checked on a short prompt.
 # max: not listed; Ironlane refuses it before routing (live through Ironlane, 2026-12-13: HTTP 400 invalid_request_error, "'reasoning_effort' must be one of: none, minimal, low, medium, high, xhigh.").
 # Cache: implicit; cached input bills at Z.ai's cached price (https://ironlane.ai/docs/api/chat-completions).
 schema = 2
 base_model = "zhipuai/glm-5.2"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high"] }
 cache = { implicit = true }
 
 [cost.text.input]

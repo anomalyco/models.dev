@@ -1,7 +1,8 @@
 # Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
 # Served by Novita AI through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
 # Input: as Novita AI takes this model (providers/novita-ai/models/zai-org/glm-5.3-flash.toml).
-# Effort: reasoning_effort = none|minimal|low|medium|high|xhigh; Ironlane forwards reasoning_effort to Novita AI as sent (live through Ironlane, 2026-12-13: z-ai/glm-5.3-flash used 122 and 161 reasoning tokens at reasoning_effort low and 448 and 404 at high, 2 samples each); Novita AI also answered medium, xhigh, none and minimal (live through Ironlane, 2026-12-13: z-ai/glm-5.3-flash used 2326, 3111, 408 and 121 reasoning tokens at medium, xhigh, none and minimal).
+# Effort: reasoning_effort = low|medium|high|xhigh; Ironlane forwards reasoning_effort to Novita AI as sent (live through Ironlane, 2026-12-13: z-ai/glm-5.3-flash used 122 and 161 reasoning tokens at reasoning_effort low and 448 and 404 at high, 2 samples each); Novita AI also answered medium and xhigh (live through Ironlane, 2026-12-13: z-ai/glm-5.3-flash used 2326 and 3111 reasoning tokens at medium and xhigh).
+# none and minimal: not listed; Novita AI accepts them, but they don't turn reasoning off (live through Ironlane, 2026-12-13: z-ai/glm-5.3-flash used 408 reasoning tokens at none and 121 reasoning tokens at minimal, of 743 and 364 completion tokens).
 # max: not listed; Ironlane refuses it before routing (live through Ironlane, 2026-12-13: HTTP 400 invalid_request_error, "'reasoning_effort' must be one of: none, minimal, low, medium, high, xhigh.").
 # Default: on with no reasoning_effort (live through Ironlane, 2026-12-13: a request with no reasoning field reasoned (26 reasoning_tokens in usage)).
 # Cache: implicit; cached input bills at Novita AI's cached price (https://ironlane.ai/docs/api/chat-completions).
@@ -13,7 +14,7 @@ input = ["text", "image/jpeg", "image/png", "video/mp4", "video/x-matroska", "vi
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 cache = { implicit = true }
 
 [cost.text.input]

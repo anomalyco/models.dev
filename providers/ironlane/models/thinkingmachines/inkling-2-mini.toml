@@ -1,6 +1,7 @@
 # Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
 # Served by Chutes through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
-# Effort: reasoning_effort = none|minimal|low|medium|high|xhigh; Ironlane forwards reasoning_effort to Chutes as sent (live through Ironlane, 2026-12-13: thinkingmachines/inkling-2-mini used 587 and 543 reasoning tokens at reasoning_effort low and 1727 and 1911 at high, 2 samples each); Chutes also answered medium, xhigh, none and minimal (live through Ironlane, 2026-12-13: thinkingmachines/inkling-2-mini used 3428 reasoning tokens at medium, 2995 reasoning tokens at xhigh, 1758 completion tokens beyond the answer (no reasoning tokens reported) at none and 616 reasoning tokens at minimal).
+# Effort: reasoning_effort = low|medium|high|xhigh; Ironlane forwards reasoning_effort to Chutes as sent (live through Ironlane, 2026-12-13: thinkingmachines/inkling-2-mini used 587 and 543 reasoning tokens at reasoning_effort low and 1727 and 1911 at high, 2 samples each); Chutes also answered medium and xhigh (live through Ironlane, 2026-12-13: thinkingmachines/inkling-2-mini used 3428 and 2995 reasoning tokens at medium and xhigh).
+# none and minimal: not listed; Chutes accepts them, but they don't turn reasoning off (live through Ironlane, 2026-12-13: thinkingmachines/inkling-2-mini used 1758 completion tokens beyond the answer at none and 616 reasoning tokens at minimal, of 2073 and 990 completion tokens).
 # max: not listed; Ironlane refuses it before routing (live through Ironlane, 2026-12-13: HTTP 400 invalid_request_error, "'reasoning_effort' must be one of: none, minimal, low, medium, high, xhigh.").
 # Default: on with no reasoning_effort (live through Ironlane, 2026-12-13: a request with no reasoning field reasoned (42 reasoning_tokens in usage)).
 # Cache: implicit; cached input bills at Chutes's cached price (https://ironlane.ai/docs/api/chat-completions).
@@ -9,7 +10,7 @@ schema = 2
 base_model = "thinkingmachines/inkling-2-mini"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 cache = { implicit = true }
 
 [limit]
