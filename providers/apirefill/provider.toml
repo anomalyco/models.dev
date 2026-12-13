@@ -1,5 +1,5 @@
 # https://apirefill.com/docs#opencode and https://apirefill.com/docs/opencode.json
-# Paid pilot for German billing addresses. https://apirefill.com/offer
+# EU VAT area. Outside Germany, personal use only. https://apirefill.com/offer#countries
 name = "APIRefill"
 npm = "@ai-sdk/openai-compatible"
 opencodeai = "@opencode/ai/providers/openai-compatible"
