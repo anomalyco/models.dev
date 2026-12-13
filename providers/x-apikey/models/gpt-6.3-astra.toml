@@ -1,0 +1,40 @@
+# Pricing: https://x-apikey.com/api/pricing (USD, quoted natively by the gateway)
+# Prices are quoted in USD by the gateway (https://x-apikey.com/api/status: display_currency = USD, usd_exchange_rate = 1), so the published numbers are used verbatim with no conversion.
+# Effort: reasoning_effort = low|medium|high
+# tools.freeform: /v1/responses accepted a custom tool with a regex grammar and enforced it (regex ZZ[0-9]{3} returned ZZ000; live 2026-12-10 with gpt-6.3-astra); text passes through verbatim. lark was accepted but its grammar enforcement was never probed, so it is not published. /v1/chat/completions ignored type=custom tools (live 2026-12-10).
+schema = 2
+name = "gpt-6.3-astra"
+description = "gpt-6.3-astra hosted on X-APIKEY"
+open_weights = false
+release_date = "2026-12-13"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 1_048_576
+output = 65_536
+
+[api.chat-completions]
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+capabilities = { tools = { freeform = ["text", "regex"] } }
+
+[cost.text.input]
+price = 0.8
+cache = { read = 0.04 }
+
+[cost.text.output]
+price = 4
