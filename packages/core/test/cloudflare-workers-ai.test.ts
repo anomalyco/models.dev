@@ -120,6 +120,15 @@ test("marks Clef routes as decisions even when Workers AI search labels them tex
   })?.model.type).toBeUndefined();
 });
 
+test("marks a new Clef 2 row as a decision model", () => {
+  const [source] = cloudflareWorkersAi.parseModels({ result: { data: [searchRow("@cf/cloudflare/clef-2", 65_536)] } });
+  const translated = cloudflareWorkersAi.translateModel(source!, {
+    existing: () => undefined,
+    authored: () => undefined,
+  });
+  expect(translated?.model.type).toBe("decision");
+});
+
 test("keeps Clairic's authored extraction type when search labels it text generation", () => {
   const doc = {
     schema: 2,
