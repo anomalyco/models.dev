@@ -1,6 +1,7 @@
 # The host returns an MP4; generated sound is an embedded track. See https://iteracompute.com/models/minimax-h3/#api
 # https://iteracompute.com/models/minimax-h3/#pricing
 # https://api.iteracompute.com/v1/models lists this exact ID on /v1/videos.
+# Resolution ("768P" or "2K") is required on /v1/videos; base price uses 768P matching sibling MiniMax-H3-* files.
 # Each input image after the fifth costs USD 0.036. The image-count threshold is separate from the video meter.
 schema = 2
 v2_only = true

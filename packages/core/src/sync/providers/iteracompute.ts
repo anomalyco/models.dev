@@ -70,8 +70,9 @@ function toPrice(value: number | string): number {
 
 function buildCache(rates: RetailRateRow[], existingCache?: Record<string, any>) {
   const readRow = rates.find((r) => r.type === "cached_prompt");
-  const read = readRow !== undefined ? toPrice(readRow.price) : undefined;
   const writes = rates.filter((r) => r.type === "cache_write");
+  // Preserve authored cache.read and cache.write symmetrically when /v1/models omits either or both.
+  const read = readRow !== undefined ? toPrice(readRow.price) : existingCache?.read;
   let write: number | Record<string, number> | undefined;
   if (writes.length > 0) {
     const keyed = writes.filter((w) => w.ttl_seconds != null);
@@ -81,7 +82,6 @@ function buildCache(rates: RetailRateRow[], existingCache?: Record<string, any>)
       write = toPrice(writes[0]!.price);
     }
   } else if (existingCache?.write !== undefined) {
-    // Preserve hand-authored TTL cache_write rates when /v1/models omits them (e.g. gpt-6.2-*).
     write = existingCache.write;
   }
   if (read === undefined && write === undefined) return undefined;

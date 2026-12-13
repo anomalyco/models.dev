@@ -185,3 +185,56 @@ test("reports skipped remote-only IDs via sourceID for missing-model tracking", 
   expect(iteracompute.translateModel(newRemote, emptyCtx)).toBeUndefined();
   expect(iteracompute.sourceID(newRemote)).toBe("openai/gpt-new-untracked");
 });
+
+test("preserves authored cache.read and cache.write symmetrically when omitted by catalog", () => {
+  const existing = {
+    schema: 2,
+    base_model: "openai/gpt-6.2-sol",
+    cost: {
+      text: {
+        input: { price: 2.0, cache: { read: 0.2, write: { "5m": 2.5, "1h": 4.0 } } },
+        output: { price: 8.0 },
+      },
+    },
+  };
+  // Catalog omits both cached_prompt and cache_write -> preserve both read and write symmetrically.
+  const neitherCache = makeModel({
+    id: "openai/gpt-6.2-sol",
+    rate_card: {
+      currency: "USD",
+      unit: "per_1m_tokens",
+      retail: {
+        rates: [
+          { type: "prompt", price: 1.5 },
+          { type: "completion", price: 6.0 },
+        ],
+        context_tiers: [],
+      },
+    },
+  });
+  expect(applyIteraComputeSync(neitherCache, existing).cost.text).toEqual({
+    input: { price: 1.5, cache: { read: 0.2, write: { "5m": 2.5, "1h": 4.0 } } },
+    output: { price: 6.0 },
+  });
+
+  // Catalog publishes cached_prompt only -> update read, preserve authored write.
+  const readOnlyCache = makeModel({
+    id: "openai/gpt-6.2-sol",
+    rate_card: {
+      currency: "USD",
+      unit: "per_1m_tokens",
+      retail: {
+        rates: [
+          { type: "prompt", price: 1.5 },
+          { type: "cached_prompt", price: 0.15 },
+          { type: "completion", price: 6.0 },
+        ],
+        context_tiers: [],
+      },
+    },
+  });
+  expect(applyIteraComputeSync(readOnlyCache, existing).cost.text).toEqual({
+    input: { price: 1.5, cache: { read: 0.15, write: { "5m": 2.5, "1h": 4.0 } } },
+    output: { price: 6.0 },
+  });
+});
