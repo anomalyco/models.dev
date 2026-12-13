@@ -7,6 +7,7 @@
 #   doubling from 2027-01-01, billed by the tokens Gemini reports, without a markup
 #   (https://ai.google.dev/gemini-api/docs/pricing, accessed 2026-12-13).
 # Modalities: the modalities table is replaced whole, so input repeats the lab's to override output.
+# Capabilities: Zen's OpenAI request has no sampling fields it forwards to Gemini, so temperature, top_p and top_k are off.
 schema = 2
 v2_only = true
 base_model = "google/gemini-3.8-flash-tts"
@@ -18,6 +19,11 @@ output = ["audio/pcm", "audio/wav"]
 [api.speech]
 base_url = "https://opencode.ai/inference/openai/v1"
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/opencode/speech" }
+
+[capabilities]
+temperature = false
+top_p = false
+top_k = false
 
 [cost.text.input]
 price = 0.5
