@@ -1,9 +1,11 @@
+# Custom tools: passthrough OpenAI-compatible endpoint supports freeform text/lark/regex tools matching providers/openai/models/gpt-6.1-terra.toml.
 # Pricing & model catalog: https://aithauma.com/pricing (accessed 2026-12-13)
 schema = 2
 base_model = "openai/gpt-6.1-terra"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+tools = { supported = true, freeform = ["text", "lark", "regex"] }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 cache = { implicit = true }
 

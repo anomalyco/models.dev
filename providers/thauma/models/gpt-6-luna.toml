@@ -1,9 +1,10 @@
+# Custom tools: upstream providers/openai/models/gpt-6-luna.toml does not publish freeform custom tools; omitted here to match upstream.
 # Pricing & model catalog: https://aithauma.com/pricing (accessed 2026-12-13)
 schema = 2
 base_model = "openai/gpt-6-luna"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 cache = { implicit = true }
 

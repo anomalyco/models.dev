@@ -3,7 +3,7 @@ schema = 2
 base_model = "google/gemini-4-hydrogen"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 structured_output = true
 cache = { implicit = true }
 

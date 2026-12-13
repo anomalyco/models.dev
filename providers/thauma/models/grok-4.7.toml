@@ -1,9 +1,10 @@
+# Long context: Thauma bills strictly above 200,000 input tokens (>200K, gt = 200_000) per https://aithauma.com/pricing.
 # Pricing & model catalog: https://aithauma.com/pricing (accessed 2026-12-13)
 schema = 2
 base_model = "xai/grok-4.7"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "high"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 structured_output = true
 cache = { implicit = true }
 
