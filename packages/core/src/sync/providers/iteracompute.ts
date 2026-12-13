@@ -209,18 +209,20 @@ export const iteracompute = {
   modelsDir: "providers/iteracompute/models",
   skipCreates: true,
   deleteMissing: true,
+  sourceID(model) {
+    return model.id;
+  },
   fetchModels: () => fetchIteraComputeModels(),
   parseModels(raw) {
     return IteraComputeResponse.parse(raw).data;
   },
   translateModel(model, context) {
-    const existingV2 = context.v2(model.id);
+    const existingV2 = context.v2?.(model.id);
     if (!existingV2) return undefined;
     if ((model.rate_card?.retail?.rates?.length ?? 0) > 0 && !hasSupportedTextRateUnit(model)) {
       console.warn(
-        `Skipping IteraCompute model ${model.id}: unsupported rate_card currency=${model.rate_card?.currency ?? "undefined"} unit=${model.rate_card?.unit ?? "undefined"}`,
+        `Preserving authored costs for IteraCompute model ${model.id}: unsupported rate_card currency=${model.rate_card?.currency ?? "undefined"} unit=${model.rate_card?.unit ?? "undefined"}`,
       );
-      return undefined;
     }
     return {
       id: model.id,

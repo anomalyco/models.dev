@@ -19,9 +19,9 @@ function makeModel(overrides: Partial<IteraComputeModel> = {}): IteraComputeMode
       unit: "per_1m_tokens",
       retail: {
         rates: [
-          { type: "prompt", price: "0.14" },
-          { type: "cached_prompt", price: "0.006" },
-          { type: "completion", price: "0.55" },
+          { type: "prompt", price: 0.14 },
+          { type: "cached_prompt", price: 0.006 },
+          { type: "completion", price: 0.55 },
         ],
         context_tiers: [],
       },
@@ -41,7 +41,7 @@ test("IteraCompute is registered for scheduled sync and fetches its public catal
   expect(requestedUrl).toBe("https://api.iteracompute.com/v1/models");
 
   const failFetcher = (async () => new Response("Unavailable", { status: 503 })) as unknown as typeof fetch;
-  expect(fetchIteraComputeModels(failFetcher)).rejects.toThrow("503");
+  await expect(fetchIteraComputeModels(failFetcher)).rejects.toThrow("503");
 });
 
 test("rejects truncated, duplicate, or invalid catalog payloads", () => {
@@ -50,7 +50,7 @@ test("rejects truncated, duplicate, or invalid catalog payloads", () => {
   expect(() => IteraComputeResponse.parse({ object: "list", data: dup })).toThrow("duplicate model IDs");
   expect(() => IteraComputeResponse.parse({
     object: "list",
-    data: Array.from({ length: 20 }, (_, i) => makeModel({ id: `m/${i}`, rate_card: { retail: { rates: [{ type: "prompt", price: "-1" }], context_tiers: [] } } })),
+    data: Array.from({ length: 20 }, (_, i) => makeModel({ id: `m/${i}`, rate_card: { retail: { rates: [{ type: "prompt", price: -1 }], context_tiers: [] } } })),
   })).toThrow();
 });
 
@@ -80,31 +80,31 @@ test("updates context tiers and TTL cache writes cleanly", () => {
     rate_card: {
       retail: {
         rates: [
-          { type: "prompt", price: "0.1" },
-          { type: "cached_prompt", price: "0.01" },
-          { type: "cache_write", price: "0.125", ttl_seconds: 300 },
-          { type: "cache_write", price: "0.2", ttl_seconds: 3600 },
-          { type: "completion", price: "0.5" },
+          { type: "prompt", price: 0.1 },
+          { type: "cached_prompt", price: 0.01 },
+          { type: "cache_write", price: 0.125, ttl_seconds: 300 },
+          { type: "cache_write", price: 0.2, ttl_seconds: 3600 },
+          { type: "completion", price: 0.5 },
         ],
         context_tiers: [
           {
             range: [0, 100_000],
             rates: [
-              { type: "prompt", price: "0.1" },
-              { type: "cached_prompt", price: "0.01" },
-              { type: "cache_write", price: "0.125", ttl_seconds: 300 },
-              { type: "cache_write", price: "0.2", ttl_seconds: 3600 },
-              { type: "completion", price: "0.5" },
+              { type: "prompt", price: 0.1 },
+              { type: "cached_prompt", price: 0.01 },
+              { type: "cache_write", price: 0.125, ttl_seconds: 300 },
+              { type: "cache_write", price: 0.2, ttl_seconds: 3600 },
+              { type: "completion", price: 0.5 },
             ],
           },
           {
             range: [100_000, 1_000_000],
             rates: [
-              { type: "prompt", price: "0.5" },
-              { type: "cached_prompt", price: "0.05" },
-              { type: "cache_write", price: "0.625", ttl_seconds: 300 },
-              { type: "cache_write", price: "1", ttl_seconds: 3600 },
-              { type: "completion", price: "2.5" },
+              { type: "prompt", price: 0.5 },
+              { type: "cached_prompt", price: 0.05 },
+              { type: "cache_write", price: 0.625, ttl_seconds: 300 },
+              { type: "cache_write", price: 1, ttl_seconds: 3600 },
+              { type: "completion", price: 2.5 },
             ],
           },
         ],
@@ -152,7 +152,7 @@ test("preserves media and character-billed models when retail.rates is empty", (
   expect(updated).toEqual(existing);
 });
 
-test("skips non-USD or non-per_1m_tokens rate cards without overwriting costs", () => {
+test("preserves existing local files and costs when rate cards are non-USD or non-per_1m_tokens", () => {
   const existing = {
     schema: 2,
     cost: { text: { input: { price: 100, unit: "character" }, output: { price: 5 } } },
@@ -173,7 +173,15 @@ test("skips non-USD or non-per_1m_tokens rate cards without overwriting costs", 
   });
   expect(applyIteraComputeSync(eurModel, existing)).toEqual(existing);
   expect(applyIteraComputeSync(charModel, existing)).toEqual(existing);
+  // Existing files must still return a translation so deleteMissing: true never removes them.
   const ctx = { v2: () => existing } as any;
-  expect(iteracompute.translateModel(eurModel, ctx)).toBeUndefined();
-  expect(iteracompute.translateModel(charModel, ctx)).toBeUndefined();
+  expect(iteracompute.translateModel(eurModel, ctx)).toEqual({ id: eurModel.id, v2: existing });
+  expect(iteracompute.translateModel(charModel, ctx)).toEqual({ id: charModel.id, v2: existing });
+});
+
+test("reports skipped remote-only IDs via sourceID for missing-model tracking", () => {
+  const newRemote = makeModel({ id: "openai/gpt-new-untracked" });
+  const emptyCtx = { v2: () => undefined } as any;
+  expect(iteracompute.translateModel(newRemote, emptyCtx)).toBeUndefined();
+  expect(iteracompute.sourceID(newRemote)).toBe("openai/gpt-new-untracked");
 });
