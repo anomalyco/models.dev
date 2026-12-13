@@ -10,6 +10,8 @@
 #   reasoning_effort accepted on every model, thinking.type ignored on every model (so no toggle).
 #   The host also serves magi-2 (image) and, as of 2026-12-13, glm-5.4 and minimax-m4; all three
 #   are outside this PR's scope.
+# Sync: the price API is machine-readable but carries no API-surface data (limits, effort sets, tools),
+# so pricing can move to a sync module later; the rest stays hand-authored from the host pages.
 # APIs per model follow the host's own pages: "OpenAI Compatible (Chat / Responses)" for all but
 # claude-haiku-5.5, which is documented as "Anthropic Messages + OpenAI Compatible". The Messages
 # endpoint answers for the other 12 too, but it is undocumented there, so only haiku lists it.

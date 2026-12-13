@@ -7,6 +7,7 @@
 # 3609 then cached_read_tokens 3609) and explicit on Messages (cache_control markers: fresh 7.6k prefix
 # returned cache_creation 7584 then cache_read 7584). The host bills a write on top of the read price.
 # TTL 1h is accepted but ignored (the 1h bucket stayed 0, the entry landed in 5m), so only 5m is listed.
+# structured_output: strict json_schema returned the exact schema keys (probe 2026-12-13).
 schema = 2
 base_model = "anthropic/claude-haiku-5-5"
 

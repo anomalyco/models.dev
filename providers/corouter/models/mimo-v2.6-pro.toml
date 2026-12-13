@@ -2,6 +2,7 @@
 # https://corouter.open-design.ai/zh/models/mimo-v2-6-pro/ (effort levels).
 # Flat rate, no long-context surcharge. reasoning_effort low/medium/high (host page, default high); the native MiMo API is a toggle, but
 # this relay accepts the graded levels (probe 2026-12-13).
+# structured_output: strict json_schema returned the exact schema keys (probe 2026-12-13).
 schema = 2
 base_model = "xiaomi/mimo-v2.6-pro"
 

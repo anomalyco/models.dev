@@ -5,6 +5,7 @@
 # Modalities: inherits the lab's text+image set; a live image request on this ID returned the color.
 # reasoning_effort: host page lists low/medium/high/max; "none" is also accepted (probe 2026-12-13,
 # 200 with no reasoning tokens).
+# structured_output: strict json_schema returned the exact schema keys (probe 2026-12-13).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 

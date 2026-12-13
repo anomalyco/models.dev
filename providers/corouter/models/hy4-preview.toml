@@ -3,6 +3,7 @@
 # The host serves the ID "hy4-preview" for Tencent Hunyuan Hy4 preview. Flat rate, no surcharge.
 # reasoning_effort low/medium/high, default high per the host page. On 2026-12-13 every level (and a
 # plain request) returned upstream_error 404, a host-side outage, so the values stay page-sourced.
+# structured_output: enforced on the 2026-12-04 probe; the 2026-12-13 outage blocked re-checking.
 schema = 2
 base_model = "tencent/hy4-preview"
 

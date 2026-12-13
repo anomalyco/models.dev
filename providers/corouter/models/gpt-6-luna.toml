@@ -3,6 +3,9 @@
 # Pricing tiers by prompt length: input over 272,000 tokens bills at 2x the list price.
 # reasoning_effort: low/medium/high/xhigh/max on the host page (default medium); "none" probed live.
 # [limit] is omitted because the lab already documents context 1,050,000 / output 128,000.
+# structured_output: strict json_schema returned the exact schema keys (probe 2026-12-13).
+# freeform: custom tools (type=custom, regex grammar ZZ[0-9]{3}) returned 400 upstream_error on both
+# chat-completions and responses (probe 2026-12-13), so no freeform formats are authored.
 schema = 2
 base_model = "openai/gpt-6-luna"
 

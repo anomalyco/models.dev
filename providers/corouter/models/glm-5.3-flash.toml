@@ -1,7 +1,9 @@
 # Sources (accessed 2026-12-04): https://amr-api.open-design.ai/api/v1/public/model-prices (list price) and
 # https://corouter.open-design.ai/zh/models/glm-5-3-flash/ (effort levels).
-# Flat rate, no long-context surcharge. reasoning_effort low/medium/high.
+# Flat rate, no long-context surcharge. reasoning_effort low/medium/high (host page, default high);
+# "max" is also accepted (probe 2026-12-13) and matches the lab's documented set.
 # The host max_tokens cap (943,717) exceeds the lab output limit, so the inherited 131,072 stands.
+# structured_output: strict json_schema returned the exact schema keys (probe 2026-12-13).
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 

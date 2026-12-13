@@ -4,6 +4,7 @@
 # reasoning_effort low/medium/high (default high per host page); "max" returned 400 on 2026-12-04 but
 # is accepted (200) on 2026-12-13, so it is listed.
 # Moonshot keeps thinking always on for this model, so no toggle is authored.
+# structured_output: strict json_schema returned the exact schema keys (probe 2026-12-13).
 schema = 2
 base_model = "moonshotai/kimi-k2.7-code"
 
