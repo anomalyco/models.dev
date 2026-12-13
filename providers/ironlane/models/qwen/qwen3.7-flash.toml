@@ -1,13 +1,13 @@
 # Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
 # Served by Alibaba Cloud (Qwen) through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
-# Reasoning: reasoning_effort changes how much it reasons (Ironlane forwards reasoning_effort to Alibaba Cloud (Qwen) as sent; live through Ironlane, 2026-12-13: qwen/qwen3.7-flash used 4157 reasoning tokens at reasoning_effort low and 8574 at high), but the 7 other host files that list levels for it (empiriolabs, kilo, llmgateway, llmgateway-providers, nano-gpt, vercel) don't agree: no set is on more than 3 of them, so none are listed.
+# Effort: reasoning_effort = none|minimal|low|medium|high|xhigh; Ironlane forwards reasoning_effort to Alibaba Cloud (Qwen) as sent (live through Ironlane, 2026-12-13: qwen/qwen3.7-flash used 4157 reasoning tokens at reasoning_effort low and 8574 at high); Alibaba Cloud (Qwen) also answered none, minimal, medium and xhigh (live through Ironlane, 2026-12-13: qwen/qwen3.7-flash used 0, 0, 13679 and 5999 reasoning tokens at none, minimal, medium and xhigh).
 # Cache: none listed; Alibaba Cloud (Qwen) has no cached-input price in Ironlane's catalog.
 # Context tiers: from 32,001 / 256,001 prompt tokens, Alibaba Cloud (Qwen)'s prices change as the catalog lists them (when = { context = { gte = N } }).
 schema = 2
 base_model = "alibaba/qwen3.7-flash"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh"] }
 
 [cost.text.input]
 price = 0.03

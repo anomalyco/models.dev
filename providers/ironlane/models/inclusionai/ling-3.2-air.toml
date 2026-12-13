@@ -1,12 +1,13 @@
 # Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
 # Served by Featherless through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
-# Reasoning: on by default (live through Ironlane, 2026-12-13: a request with no reasoning field reasoned (44 reasoning_tokens in usage)); reasoning_effort changes how much it reasons (Ironlane forwards reasoning_effort to Featherless as sent; live through Ironlane, 2026-12-13: inclusionai/ling-3.2-air used 313 reasoning tokens at reasoning_effort low and 2449 at high), but only 2 other host files list levels for it (kilo, nano-gpt), too few to go by, so none are listed.
+# Effort: reasoning_effort = none|minimal|low|medium|high|xhigh; Ironlane forwards reasoning_effort to Featherless as sent (live through Ironlane, 2026-12-13: inclusionai/ling-3.2-air used 313 reasoning tokens at reasoning_effort low and 2449 at high); Featherless also answered none, minimal, medium and xhigh (live through Ironlane, 2026-12-13: inclusionai/ling-3.2-air used 1, 230, 1195 and 316 reasoning tokens at none, minimal, medium and xhigh).
+# Default: on with no reasoning_effort (live through Ironlane, 2026-12-13: a request with no reasoning field reasoned (44 reasoning_tokens in usage)).
 # Cache: none listed; Featherless has no cached-input price in Ironlane's catalog.
 schema = 2
 base_model = "inclusionai/ling-3.2-air"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh"] }
 
 [cost.text.input]
 price = 0.5

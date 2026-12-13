@@ -1,6 +1,6 @@
 # Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
 # Served by GMI through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
-# Reasoning: on by default (live through Ironlane, 2026-12-13: a request with no reasoning field reasoned (18 reasoning_tokens in usage)), no controls listed. Ironlane forwards reasoning_effort to GMI as sent ("Whether it has an effect depends on the model and its provider", https://ironlane.ai/docs/api/chat-completions), but a live check didn't settle its effect here: another provider answered the check, not GMI (live through Ironlane, 2026-12-13).
+# Reasoning: on by default (live through Ironlane, 2026-12-13: a request with no reasoning field reasoned (18 reasoning_tokens in usage)), no caller control: Ironlane forwards reasoning_effort to GMI as sent, and it made no measurable difference (live through Ironlane, 2026-12-13: deepseek/deepseek-v4-flash-vision-exp used 177 reasoning tokens at reasoning_effort low and 294 at high).
 # Cache: implicit; cached input bills at GMI's cached price (https://ironlane.ai/docs/api/chat-completions).
 schema = 2
 base_model = "deepseek/deepseek-v4-flash-vision-exp"
