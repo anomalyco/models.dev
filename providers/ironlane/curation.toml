@@ -4,8 +4,9 @@
 #   header notes describe that route; when the catalog's default provider changes, the sync keeps
 #   the file unchanged and reports it until it is re-authored for the new route.
 # - skip: catalog ids left out on purpose, so the sync doesn't report them as missing: no lab file
-#   under models/, the same lab model as another id's file, no price from the default provider, or
-#   a model type the id's endpoint doesn't serve.
+#   under models/, the same lab model as another id's file, no price from the default provider,
+#   a model type the id's endpoint doesn't serve, or withdrawn until a live reasoning_effort check
+#   on its default provider gets an answer that settles it.
 
 [routes]
 "aisingapore/gemma-sea-lion-v4-27b-it" = "Featherless"
@@ -47,9 +48,7 @@
 "deepseek/deepseek-chat-v3-0324" = "GMI"
 "deepseek/deepseek-chat-v3.1" = "Featherless"
 "deepseek/deepseek-r1-0528" = "io.net (IO Intelligence)"
-"deepseek/deepseek-r1-distill-llama-70b" = "Featherless"
 "deepseek/deepseek-r1-distill-qwen-32b" = "Featherless"
-"deepseek/deepseek-v3.2" = "GMI"
 "deepseek/deepseek-v3.2-exp" = "Atlas Cloud"
 "deepseek/deepseek-v4-flash" = "Wafer"
 "deepseek/deepseek-v4-flash-0731" = "Relace"
@@ -122,7 +121,6 @@
 "mistralai/mistral-small-3.1-24b-instruct" = "Featherless"
 "mistralai/mistral-small-3.2-24b-instruct" = "Scaleway"
 "moonshotai/kimi-k2.5" = "Atlas Cloud"
-"moonshotai/kimi-k2.6" = "Chutes"
 "moonshotai/kimi-k2.7-code" = "Inceptron"
 "moonshotai/kimi-k3" = "Novita AI"
 "moonshotai/kimi-k3.1-pro" = "Novita AI"
@@ -181,7 +179,6 @@
 "openai/tts-1-hd" = "OpenAI"
 "openai/whisper-1" = "OpenAI"
 "openai/whisper-large-v3" = "NEAR AI Cloud"
-"prism-ml/ternary-bonsai-27b" = "Together AI"
 "qwen/qwen-2.5-7b-instruct" = "RedPill (Phala)"
 "qwen/qwen-2.5-coder-32b-instruct" = "Featherless"
 "qwen/qwen-flash" = "Alibaba Cloud (Qwen)"
@@ -264,17 +261,12 @@
 "xiaomi/mimo-v2.6-flash-mopd" = "Featherless"
 "xiaomi/mimo-v2.6-pro" = "GMI"
 "z-ai/glm-4.5" = "Z.ai"
-"z-ai/glm-4.5-air" = "Z.ai"
-"z-ai/glm-4.5-flash" = "Z.ai"
 "z-ai/glm-4.5v" = "Z.ai"
 "z-ai/glm-4.6" = "Z.ai"
 "z-ai/glm-4.6v" = "Z.ai"
 "z-ai/glm-4.6v-flashx" = "Z.ai"
 "z-ai/glm-4.7" = "Z.ai"
-"z-ai/glm-4.7-flash" = "Z.ai"
-"z-ai/glm-4.7-flashx" = "Z.ai"
 "z-ai/glm-5" = "Z.ai"
-"z-ai/glm-5.1" = "Z.ai"
 "z-ai/glm-5.2" = "Z.ai"
 "z-ai/glm-5.3" = "Novita AI"
 "z-ai/glm-5.3-flash" = "Novita AI"
@@ -318,9 +310,11 @@
 "deepcogito/cogito-v1-preview-llama-3b" = "no lab file in models/"
 "deepcogito/cogito-v1-preview-qwen-14b" = "no lab file in models/"
 "deepcogito/cogito-v1-preview-qwen-32b" = "no lab file in models/"
+"deepseek/deepseek-r1-distill-llama-70b" = "withdrawn until its default provider answers a live reasoning_effort check"
 "deepseek/deepseek-r1-distill-llama-8b" = "no lab file in models/"
 "deepseek/deepseek-r1-distill-qwen-14b" = "no lab file in models/"
 "deepseek/deepseek-r1-distill-qwen-7b" = "no lab file in models/"
+"deepseek/deepseek-v3.2" = "withdrawn until its default provider answers a live reasoning_effort check"
 "deepseek/deepseek-v4.1-flash-1017-abliterated" = "no lab file in models/"
 "elorian/glimpse" = "no lab file in models/"
 "failspy/llama-3-70b-instruct-abliterated" = "no lab file in models/"
@@ -361,6 +355,7 @@
 "mlabonne/meta-llama-3.1-8b-instruct-abliterated" = "no lab file in models/"
 "mlabonne/neuraldaredevil-8b-abliterated" = "no lab file in models/"
 "moonshotai/kimi-dev-72b" = "no lab file in models/"
+"moonshotai/kimi-k2.6" = "withdrawn until its default provider answers a live reasoning_effort check"
 "moonshotai/kimi-k3-fast" = "same lab model as moonshotai/kimi-k3"
 "moonshotai/kimi-k3.1-pro-highspeed" = "same lab model as moonshotai/kimi-k3.1-pro"
 "morph/morph-compactor" = "no lab file in models/"
@@ -395,6 +390,7 @@
 "phala/gemma-4-26b-a4b-uncensored" = "no lab file in models/"
 "phala/glm-5.3-uncensored" = "no lab file in models/"
 "phala/qwen3.8-27b-uncensored" = "no lab file in models/"
+"prism-ml/ternary-bonsai-27b" = "withdrawn until its default provider answers a live reasoning_effort check"
 "prithivmlmods/gliese-qwen3.5-9b-abliterated-caption" = "no lab file in models/"
 "prunaai/p-image-ideogram" = "no lab file in models/"
 "qwen/qwen-2.5-14b-instruct" = "no lab file in models/"
@@ -455,8 +451,13 @@
 "z-ai/glm-4-32b" = "no lab file in models/"
 "z-ai/glm-4-32b-0414" = "no lab file in models/"
 "z-ai/glm-4-9b-0414" = "no lab file in models/"
-"z-ai/glm-4.5-airx" = "same lab model as z-ai/glm-4.5-air"
+"z-ai/glm-4.5-air" = "withdrawn until its default provider answers a live reasoning_effort check"
+"z-ai/glm-4.5-airx" = "same lab model as z-ai/glm-4.5-air, withdrawn until its default provider answers a live reasoning_effort check"
+"z-ai/glm-4.5-flash" = "withdrawn until its default provider answers a live reasoning_effort check"
 "z-ai/glm-4.5-x" = "same lab model as z-ai/glm-4.5"
+"z-ai/glm-4.7-flash" = "withdrawn until its default provider answers a live reasoning_effort check"
+"z-ai/glm-4.7-flashx" = "withdrawn until a live reasoning_effort check on its default provider settles its effect"
+"z-ai/glm-5.1" = "withdrawn until a live reasoning_effort check on its default provider settles its effect"
 "z-ai/glm-5.3-flash-abliterated" = "no lab file in models/"
 "z-ai/glm-5.3-flashx" = "same lab model as z-ai/glm-5.3-flash"
 "z-ai/glm-z1-32b-0414" = "no lab file in models/"
