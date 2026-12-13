@@ -1,0 +1,26 @@
+# https://apirefill.com/docs/opencode.json lists the text, tool and client limits.
+# https://apirefill.com/offer and https://apirefill.com/pricing checked 2026-12-13.
+# Cached input is billed at the standard input rate. No reasoning controls on this route.
+schema = 2
+v2_only = true
+base_model = "openai/gpt-6.2-sol"
+base_model_omit = ["limit.input"]
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = false }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.80
+cache = { read = 0.80 }
+
+[cost.text.output]
+price = 4.00
+
+[limit]
+context = 65_536
+output = 8_192
