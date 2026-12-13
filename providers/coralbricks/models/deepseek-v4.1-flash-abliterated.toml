@@ -23,6 +23,8 @@ context = 1_048_576
 output = 131_072
 
 [api.chat-completions]
+# Coral returns reasoning as reasoning_content (checked live 2026-12-12) and takes it back between turns.
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0.29
