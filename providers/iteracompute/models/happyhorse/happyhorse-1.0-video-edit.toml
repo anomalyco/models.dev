@@ -13,18 +13,18 @@ output = ["video/mp4"]
 [api.videos]
 sdk = { aisdk = "none", opencodeai = "none" }
 
-[cost.video.output]
-unit = "second"
-price = 0.0756
-
-[[cost.video.output.overrides]]
-when = { resolution = { equals = "1080P" } }
-price = 0.1296
-
 [cost.video.input]
 unit = "second"
 price = 0.0756
 
 [[cost.video.input.overrides]]
+when = { resolution = { equals = "1080P" } }
+price = 0.1296
+
+[cost.video.output]
+unit = "second"
+price = 0.0756
+
+[[cost.video.output.overrides]]
 when = { resolution = { equals = "1080P" } }
 price = 0.1296

@@ -10,18 +10,18 @@ description = "Generates video from text and reference media. Input and output v
 [api.videos]
 sdk = { aisdk = "none", opencodeai = "none" }
 
-[cost.video.output]
-unit = "second"
-price = 0.072
-
-[[cost.video.output.overrides]]
-when = { resolution = { equals = "2K" } }
-price = 0.117
-
 [cost.video.input]
 unit = "second"
 price = 0.072
 
 [[cost.video.input.overrides]]
+when = { resolution = { equals = "2K" } }
+price = 0.117
+
+[cost.video.output]
+unit = "second"
+price = 0.072
+
+[[cost.video.output.overrides]]
 when = { resolution = { equals = "2K" } }
 price = 0.117

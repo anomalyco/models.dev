@@ -4,19 +4,19 @@
 schema = 2
 v2_only = true
 base_model = "bytedance-seed/seedance-2.0-mini"
-name = "Seedance 2.0 Mini \u00b7 260615"
+name = "Seedance 2.0 Mini · 260615"
 
 [api.videos]
 sdk = { aisdk = "none", opencodeai = "none" }
 
 [cost.video.output]
 unit = "token"
-price = 3.50
+price = 3.5
 
 [[cost.video.output.overrides]]
 when = { resolution = { equals = "480P" }, input_video = { equals = true } }
-price = 2.10
+price = 2.1
 
 [[cost.video.output.overrides]]
 when = { resolution = { equals = "720P" }, input_video = { equals = true } }
-price = 2.10
+price = 2.1

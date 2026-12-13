@@ -17,7 +17,7 @@ reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"], defau
 structured_output = true
 
 [limit]
-input = 983616
+input = 983_616
 
 [api.chat-completions]
 

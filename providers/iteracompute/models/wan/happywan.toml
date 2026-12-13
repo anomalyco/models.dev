@@ -8,18 +8,6 @@ base_model = "alibaba/happywan"
 [api.videos]
 sdk = { aisdk = "none", opencodeai = "none" }
 
-[cost.video.output]
-unit = "second"
-price = 0.048
-
-[[cost.video.output.overrides]]
-when = { resolution = { equals = "720P" } }
-price = 0.096
-
-[[cost.video.output.overrides]]
-when = { resolution = { equals = "1080P" } }
-price = 0.192
-
 [cost.video.input]
 unit = "second"
 price = 0.048
@@ -29,5 +17,17 @@ when = { resolution = { equals = "720P" } }
 price = 0.096
 
 [[cost.video.input.overrides]]
+when = { resolution = { equals = "1080P" } }
+price = 0.192
+
+[cost.video.output]
+unit = "second"
+price = 0.048
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "720P" } }
+price = 0.096
+
+[[cost.video.output.overrides]]
 when = { resolution = { equals = "1080P" } }
 price = 0.192

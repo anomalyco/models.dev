@@ -18,10 +18,10 @@ sdk = { aisdk = "none", opencodeai = "none" }
 [cost.text.input]
 price = 0.48
 
-[cost.audio.input]
+[cost.text.output]
 price = 3.84
 
-[cost.text.output]
+[cost.audio.input]
 price = 3.84
 
 [cost.audio.output]

@@ -5,35 +5,35 @@
 schema = 2
 v2_only = true
 base_model = "bytedance-seed/seedance-2.5"
-name = "Seedance 2.5 \u00b7 260628"
+name = "Seedance 2.5 · 260628"
 
 [api.videos]
 sdk = { aisdk = "none", opencodeai = "none" }
 
 [cost.video.output]
 unit = "token"
-price = 10.70
+price = 10.7
 
 [[cost.video.output.overrides]]
 when = { resolution = { equals = "480P" }, input_video = { equals = true } }
-price = 6.40
+price = 6.4
 
 [[cost.video.output.overrides]]
 when = { resolution = { equals = "720P" }, input_video = { equals = true } }
-price = 6.40
+price = 6.4
 
 [[cost.video.output.overrides]]
 when = { resolution = { equals = "1080P" }, input_video = { equals = false } }
-price = 11.70
+price = 11.7
 
 [[cost.video.output.overrides]]
 when = { resolution = { equals = "1080P" }, input_video = { equals = true } }
-price = 7.00
+price = 7
 
 [[cost.video.output.overrides]]
 when = { resolution = { equals = "4K" }, input_video = { equals = false } }
-price = 4.70
+price = 4.7
 
 [[cost.video.output.overrides]]
 when = { resolution = { equals = "4K" }, input_video = { equals = true } }
-price = 2.90
+price = 2.9

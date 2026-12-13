@@ -4,8 +4,8 @@
 schema = 2
 name = "Auto"
 description = "IteraCompute router that selects available capacity based on demand and cost"
-release_date = "2026-11-10"
 open_weights = false
+release_date = "2026-11-10"
 
 [modalities]
 input = ["text", "image/png", "image/jpeg"]
@@ -20,8 +20,8 @@ top_k = false
 structured_output = true
 
 [limit]
-context = 1000000
-output = 128000
+context = 1_000_000
+output = 128_000
 
 [api.chat-completions]
 

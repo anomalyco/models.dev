@@ -636,3 +636,12 @@ Some provider scripts in `packages/core/script/generate-*.ts` are not wired into
 - Update-only for priced text models that already have a file: prices, the `input_cache_read` rate, `context_window` and `max_completion_tokens` come from the list. Reasoning efforts, service tiers, the Responses API and web search fees stay hand-authored, and new remote IDs open missing-model issues.
 - The list gives every model a cache rate at half its input price, even models Groq's [prompt caching page](https://console.groq.com/docs/prompt-caching) doesn't support, so the sync only updates a cache price the file already has.
 - Speech, transcription and unpriced models are left alone, and nothing is deleted when a model drops out of the list; mark it `status = "deprecated"` by hand.
+
+## IteraCompute Notes
+
+IteraCompute is implemented in `packages/core/src/sync/providers/iteracompute.ts`.
+
+- Source endpoint: `https://api.iteracompute.com/v1/models` (public, no credentials required).
+- Validates non-empty, unique-ID catalogs with a minimum-size guard (`>= 20` models) before removing retired local entries (`deleteMissing: true`).
+- Updates retail text token pricing (`rate_card.retail.rates` and `rate_card.retail.context_tiers`) and authored limits (`context_window`, `max_output_tokens`) on existing v2 files while preserving `base_model`, capabilities, modalities, `[api.*]` tables, leading header comments, and hand-authored TTL `cache.write` or media/character unit costs.
+- New remote IDs are skipped for manual capability/media verification (`skipCreates: true`, `trackMissingModels: false`).

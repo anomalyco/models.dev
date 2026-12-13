@@ -10,19 +10,19 @@ base_model = "minimax/MiniMax-H3-Highspeed"
 [api.videos]
 sdk = { aisdk = "none", opencodeai = "none" }
 
-[cost.video.output]
-unit = "second"
-price = 0.06
-
-[[cost.video.output.overrides]]
-when = { resolution = { equals = "480P" } }
-price = 0.04
-
 [cost.video.input]
 unit = "second"
 price = 0.06
 
 [[cost.video.input.overrides]]
+when = { resolution = { equals = "480P" } }
+price = 0.04
+
+[cost.video.output]
+unit = "second"
+price = 0.06
+
+[[cost.video.output.overrides]]
 when = { resolution = { equals = "480P" } }
 price = 0.04
 
