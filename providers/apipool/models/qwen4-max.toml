@@ -1,14 +1,17 @@
 # Prices: APIPool Official Group, USD per 1M tokens, from the public model page
 # https://app.apipool.dev/models/qwen4-max?group=official (read 2026-12-13): $1.428571 / $0.071429 cached / $4.285714, rounded to 3 decimals.
+# Currency: the page lists and APIPool bills these in USD (80% of its own USD list price, $1.785714 / $5.357143), so no currency conversion was done here.
 # Effort: reasoning_effort = none|low|high|xhigh (default high); none disables thinking, so no separate toggle.
 # Relay: controls copied from providers/alibaba/models/qwen4-max.toml (AGENTS.md, multi-model relay rule).
 # Live probe 2026-12-13: POST /v1/chat/completions with reasoning_effort=none -> 200, answer "OK", 0 reasoning tokens.
+# Budget: thinking_budget=32 without reasoning_effort -> 200, 11 reasoning tokens, answer "391"; range copied from the lab entry.
+# Cache: implicit only. The page publishes no cache-write price for Qwen4 Max, so explicit caching (cache_control / prompt_cache_options) is not listed.
 schema = 2
 base_model = "alibaba/qwen4-max"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "tool"] }
-reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "xhigh"] }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "xhigh"], budget = { min = 1, max = 262_144 } }
 structured_output = true
 cache = { implicit = { min_tokens = 1_024 } }
 

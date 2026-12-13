@@ -2,6 +2,8 @@
 # https://app.apipool.dev/models/gemini-4-hydrogen?group=official (read 2026-12-13). Flat across the context window.
 # Relay: reasoning effort copied from providers/google/models/gemini-4-hydrogen.toml (AGENTS.md, multi-model relay rule).
 # Live probe 2026-12-13: POST /v1/chat/completions with reasoning_effort=low -> 200; all 16 max_tokens went to reasoning (finish_reason length).
+# Inputs: a 1 s WAV via input_audio -> 400 "Gemini supports text and image input. Audio, video, files and explicit caching are not available yet." (2026-12-13), so input is limited to text and images and no audio price is listed.
+# Temperature: temperature=0 -> 200 (2026-12-13).
 schema = 2
 base_model = "google/gemini-4-hydrogen"
 
@@ -10,6 +12,11 @@ tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "medium", "high", "xhigh"] }
 structured_output = true
 cache = { implicit = { min_tokens = 4_096 } }
+temperature = true
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif"]
+output = ["text"]
 
 [cost.text.input]
 price = 1.2

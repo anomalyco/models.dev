@@ -3,6 +3,7 @@
 # API: the model page lists POST /v1/responses, so this model uses the Responses API only.
 # Relay: reasoning effort and tool choice copied from providers/openai/models/gpt-6.2-sol.toml (AGENTS.md, multi-model relay rule).
 # Live probe 2026-12-13: POST /v1/responses with reasoning.effort=low and one function tool -> 200, function_call get_weather.
+# Custom tools: probed 2026-12-13 on /v1/responses with text, regex (ZZ[0-9]{3}) and lark formats -> 400 "Only function tools are supported. Built-in tools such as image generation, search and code execution are not available yet.", so freeform is not set and no built-in tools are listed.
 schema = 2
 base_model = "openai/gpt-6.2-sol"
 
