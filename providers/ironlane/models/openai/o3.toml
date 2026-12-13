@@ -1,12 +1,12 @@
 # Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
 # Served by LLM API through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
-# Reasoning: no caller control; no effort levels listed for this model by its lab or hosts.
+# Effort: reasoning_effort = low|medium|high (https://ironlane.ai/docs/api/chat-completions, request fields); levels from 12 of the 12 other hosts that list effort for it (302ai, aihubmix, anyapi, cloudflare-ai-gateway, digitalocean, helicone, impossibl, jiekou, lowrouter, merge-gateway, poe, saygm).
 # Cache: implicit; cached input bills at LLM API's cached price (https://ironlane.ai/docs/api/chat-completions).
 schema = 2
 base_model = "openai/o3"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
 cache = { implicit = true }
 
 [cost.text.input]
