@@ -1,0 +1,21 @@
+# Pricing, context and output: https://api.wowrouter.org/v1/models (id z-ai/glm-5, accessed 2026-12-13)
+# and https://wowrouter.org/models/z-ai/glm-5
+# Reasoning: WowRouter forwards reasoning_effort in the OpenAI-compatible body to the upstream;
+# levels follow providers/openrouter/models/z-ai/glm-5.toml.
+# Cache: automatic prefix caching upstream; cache-read price from the catalog.
+schema = 2
+base_model = "zhipuai/glm-5"
+
+[capabilities]
+reasoning = { supported = true }
+cache = { implicit = true }
+
+[limit]
+context = 204_800
+
+[cost.text.input]
+price = 1.1
+cache = { read = 0.22 }
+
+[cost.text.output]
+price = 3.52

@@ -1,0 +1,19 @@
+# Pricing, context and output: https://api.wowrouter.org/v1/models (id openai/gpt-6-astra-pro, accessed 2026-12-13)
+# and https://wowrouter.org/models/openai/gpt-6-astra-pro
+# Reasoning: WowRouter forwards reasoning_effort in the OpenAI-compatible body to the upstream;
+# levels follow providers/openrouter/models/openai/gpt-6-astra-pro.toml.
+# Cache: automatic prefix caching upstream; cache-read price from the catalog.
+schema = 2
+base_model = "openai/gpt-6-astra"
+name = "GPT-6 Astra Pro"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 10
+cache = { read = 1 }
+
+[cost.text.output]
+price = 50

@@ -1,0 +1,16 @@
+# Pricing, context and output: https://api.wowrouter.org/v1/models (id qwen/qwen3.6-flash, accessed 2026-12-13)
+# and https://wowrouter.org/models/qwen/qwen3.6-flash
+# Reasoning: WowRouter forwards reasoning_effort in the OpenAI-compatible body to the upstream;
+# levels follow providers/tokenharbor/models/qwen3.6-flash.toml.
+# Prices are what WowRouter charges today (17% off its list price, no end date published).
+schema = 2
+base_model = "alibaba/qwen3.6-flash"
+
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 0.187499999
+
+[cost.text.output]
+price = 1.125

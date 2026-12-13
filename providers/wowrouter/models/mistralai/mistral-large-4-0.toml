@@ -1,0 +1,18 @@
+# Pricing, context and output: https://api.wowrouter.org/v1/models (id mistralai/mistral-large-4-0, accessed 2026-12-13)
+# and https://wowrouter.org/models/mistralai/mistral-large-4-0
+# Reasoning: WowRouter forwards reasoning_effort in the OpenAI-compatible body to the upstream;
+# levels follow providers/tokenharbor/models/mistral-large-4.toml.
+# Cache: automatic prefix caching upstream; cache-read price from the catalog.
+schema = 2
+base_model = "mistral/mistral-large-4"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.77
+cache = { read = 0.077 }
+
+[cost.text.output]
+price = 2.31

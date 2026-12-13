@@ -1,0 +1,13 @@
+# WowRouter is an OpenAI-compatible multi-model router (also Anthropic Messages at /v1/messages
+# and OpenAI Responses at /v1/responses).
+# Docs: https://wowrouter.org/docs (accessed 2026-12-13)
+# Catalog: https://wowrouter.org/models and GET https://api.wowrouter.org/v1/models (public, no key
+# needed; accessed 2026-12-13). Prices in the catalog are USD per token; the model files use USD/MTok.
+# Hand-authored, no sync module yet: the catalog has prices, context and output caps but no
+# reasoning controls or lifecycle field.
+name = "WowRouter"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["WOWROUTER_API_KEY"]
+api = "https://api.wowrouter.org/v1"
+doc = "https://wowrouter.org/docs"

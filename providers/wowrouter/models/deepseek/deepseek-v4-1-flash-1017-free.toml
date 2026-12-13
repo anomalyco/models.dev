@@ -1,0 +1,20 @@
+# Pricing, context and output: https://api.wowrouter.org/v1/models (id deepseek/deepseek-v4-1-flash-1017-free, accessed 2026-12-13)
+# and https://wowrouter.org/models/deepseek/deepseek-v4-1-flash-1017-free
+# Reasoning: WowRouter forwards reasoning_effort in the OpenAI-compatible body to the upstream;
+# levels follow providers/tokenharbor/models/deepseek-v4.1-flash-1017.toml.
+# Free on WowRouter: input and output are $0.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+name = "DeepSeek V4.1 Flash 1017 (free)"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

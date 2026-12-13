@@ -1,0 +1,18 @@
+# Pricing, context and output: https://api.wowrouter.org/v1/models (id anthropic/claude-sonnet-5.5, accessed 2026-12-13)
+# and https://wowrouter.org/models/anthropic/claude-sonnet-5.5
+# Reasoning: WowRouter forwards reasoning_effort in the OpenAI-compatible body to the upstream;
+# levels follow providers/tokenharbor/models/claude-sonnet-5.5.toml.
+# Cache: Anthropic cache_control is passed through; cache-read and 5-minute cache-write prices from the catalog.
+schema = 2
+base_model = "anthropic/claude-sonnet-5-5"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { explicit = { ttl = ["5m"], max_breakpoints = 4 } }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.1, write = { "5m" = 2.5 } }
+
+[cost.text.output]
+price = 10

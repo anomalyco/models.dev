@@ -1,0 +1,18 @@
+# Pricing, context and output: https://api.wowrouter.org/v1/models (id nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free, accessed 2026-12-13)
+# and https://wowrouter.org/models/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free
+# Reasoning: WowRouter forwards reasoning_effort in the OpenAI-compatible body to the upstream;
+# levels follow providers/openrouter/models/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free.toml.
+# Free on WowRouter: input and output are $0.
+schema = 2
+base_model = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
+name = "Nemotron 3 Nano Omni (free)"
+family = "nemotron-nano-free"
+
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

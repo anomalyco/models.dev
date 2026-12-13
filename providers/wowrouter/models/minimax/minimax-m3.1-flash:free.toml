@@ -1,0 +1,20 @@
+# Pricing, context and output: https://api.wowrouter.org/v1/models (id minimax/minimax-m3.1-flash:free, accessed 2026-12-13)
+# and https://wowrouter.org/models/minimax/minimax-m3.1-flash:free
+# Reasoning: WowRouter forwards reasoning_effort in the OpenAI-compatible body to the upstream;
+# levels follow lab entry (no caller control documented).
+# Free on WowRouter: input and output are $0.
+schema = 2
+base_model = "minimax/MiniMax-M3.1-Flash"
+name = "MiniMax-M3.1-Flash (free)"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

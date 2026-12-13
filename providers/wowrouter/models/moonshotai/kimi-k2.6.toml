@@ -1,0 +1,22 @@
+# Pricing, context and output: https://api.wowrouter.org/v1/models (id moonshotai/kimi-k2.6, accessed 2026-12-13)
+# and https://wowrouter.org/models/moonshotai/kimi-k2.6
+# Reasoning: WowRouter forwards reasoning_effort in the OpenAI-compatible body to the upstream;
+# levels follow providers/tokenharbor/models/kimi-k2.6.toml.
+# Cache: automatic prefix caching upstream; cache-read price from the catalog.
+# Prices are what WowRouter charges today (3% off its list price, no end date published).
+schema = 2
+base_model = "moonshotai/kimi-k2.6"
+
+[capabilities]
+reasoning = { supported = true }
+cache = { implicit = true }
+
+[limit]
+output = 235_929
+
+[cost.text.input]
+price = 0.714999999
+cache = { read = 0.16005 }
+
+[cost.text.output]
+price = 3.750999999

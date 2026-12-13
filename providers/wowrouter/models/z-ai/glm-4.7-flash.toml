@@ -1,0 +1,19 @@
+# Pricing, context and output: https://api.wowrouter.org/v1/models (id z-ai/glm-4.7-flash, accessed 2026-12-13)
+# and https://wowrouter.org/models/z-ai/glm-4.7-flash
+# Reasoning: WowRouter forwards reasoning_effort in the OpenAI-compatible body to the upstream;
+# levels follow providers/openrouter/models/z-ai/glm-4.7-flash.toml.
+schema = 2
+base_model = "zhipuai/glm-4.7-flash"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 131_072
+output = 117_964
+
+[cost.text.input]
+price = 0.06655
+
+[cost.text.output]
+price = 0.44

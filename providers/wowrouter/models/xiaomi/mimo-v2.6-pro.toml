@@ -1,0 +1,18 @@
+# Pricing, context and output: https://api.wowrouter.org/v1/models (id xiaomi/mimo-v2.6-pro, accessed 2026-12-13)
+# and https://wowrouter.org/models/xiaomi/mimo-v2.6-pro
+# Reasoning: WowRouter forwards reasoning_effort in the OpenAI-compatible body to the upstream;
+# levels follow providers/openrouter/models/xiaomi/mimo-v2.6-pro.toml.
+# Cache: automatic prefix caching upstream; cache-read price from the catalog.
+schema = 2
+base_model = "xiaomi/mimo-v2.6-pro"
+
+[capabilities]
+reasoning = { supported = true }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.4785
+cache = { read = 0.00396 }
+
+[cost.text.output]
+price = 0.957

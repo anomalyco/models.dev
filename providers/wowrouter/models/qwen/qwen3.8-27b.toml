@@ -1,0 +1,19 @@
+# Pricing, context and output: https://api.wowrouter.org/v1/models (id qwen/qwen3.8-27b, accessed 2026-12-13)
+# and https://wowrouter.org/models/qwen/qwen3.8-27b
+# Reasoning: WowRouter forwards reasoning_effort in the OpenAI-compatible body to the upstream;
+# levels follow providers/tokenharbor/models/qwen3.8-27b.toml.
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "xhigh"] }
+
+[limit]
+context = 1_024_000
+output = 65_536
+
+[cost.text.input]
+price = 0.066
+
+[cost.text.output]
+price = 2.156

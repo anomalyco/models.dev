@@ -1,0 +1,16 @@
+# Pricing, context and output: https://api.wowrouter.org/v1/models (id qwen/qwen3.5-122b-a10b, accessed 2026-12-13)
+# and https://wowrouter.org/models/qwen/qwen3.5-122b-a10b
+# Reasoning: WowRouter forwards reasoning_effort in the OpenAI-compatible body to the upstream;
+# levels follow providers/openrouter/models/qwen/qwen3.5-122b-a10b.toml.
+# Prices are what WowRouter charges today (28% off its list price, no end date published).
+schema = 2
+base_model = "alibaba/qwen3.5-122b-a10b"
+
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 0.285999998
+
+[cost.text.output]
+price = 2.288000001
