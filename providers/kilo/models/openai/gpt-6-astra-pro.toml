@@ -4,7 +4,7 @@
 # Modalities: Kilo documents no formats; assumed to relay OpenAI's GPT-6 Astra with pro reasoning (openai/gpt-6-astra). OpenAI image inputs PNG, JPEG, WEBP, non-animated GIF: https://platform.openai.com/docs/guides/images-vision
 schema = 2
 base_model = "openai/gpt-6-astra"
-name = "OpenAI: GPT-6 Astra Pro"
+name = "OpenAI: GPT-6 Astra Pro ($$$$)"
 description = "GPT-6 Astra Pro is the same underlying model as [GPT-6 Astra](https://openrouter.ai/openai/gpt-6-astra), served with `reasoning.mode` set to `pro` for higher-quality responses on complex tasks. Learn more in OpenAI's docs: https://developers.openai.com/api/docs/guides/reasoning#reasoning-mode"
 
 [capabilities]

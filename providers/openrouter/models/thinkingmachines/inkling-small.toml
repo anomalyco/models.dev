@@ -11,6 +11,7 @@ description = "Multimodal reasoning model for visual analysis, planning, and too
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "max"] }
 structured_output = false
+batch = true
 
 [limit]
 context = 524_288
@@ -32,3 +33,7 @@ cache = { read = 0.1 }
 
 [cost.text.output]
 price = 1.2
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.8 }

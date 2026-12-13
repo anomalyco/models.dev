@@ -7,8 +7,11 @@
 #   for those; images via base64 only (max 2 MiB), Inkling models only; no audio blocks;
 #   cache_control is ignored, prefill tokens that hit the prompt cache bill at 80% off.
 # Output limit: no host-specific cap is documented, so output is capped at the context served here (the lab's raised cap would exceed it).
+# Deprecated: Tinker models.json lists retirement_date 2026-12-14
+#   (https://tinker-docs.thinkingmachines.ai/tinker/models.json, accessed 2026-12-01).
 schema = 2
 base_model = "openai/gpt-oss-20b"
+status = "deprecated"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "required", "tool", "none"] }

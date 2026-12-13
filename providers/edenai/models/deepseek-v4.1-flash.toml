@@ -11,8 +11,8 @@ cache = { implicit = true }
 context = 1_048_576
 
 [cost.text.input]
-price = 0.0975
-cache = { read = 0.00195 }
+price = 0.14
+cache = { read = 0.0042 }
 
 [cost.text.output]
-price = 0.39
+price = 0.42

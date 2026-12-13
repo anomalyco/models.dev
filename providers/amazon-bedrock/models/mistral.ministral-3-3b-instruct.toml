@@ -7,6 +7,7 @@
 # tools.strict: Converse toolSpec.strict (structured outputs: https://docs.aws.amazon.com/bedrock/latest/userguide/structured-output.html); the model card lists Structured outputs on bedrock-runtime: https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-mistral-ai-ministral-3b.html
 #   Mantle Chat Completions has no documented strict tool use: the structured outputs page lists Converse, InvokeModel and Mantle's Anthropic Messages
 #   as supported APIs, not Mantle Chat Completions, so strict sits on [api.converse] only.
+# Batch: https://docs.aws.amazon.com/bedrock/latest/userguide/batch-inference-supported.html lists mistral.ministral-3-3b-instruct for single-Region batch in us-east-1; USE1-Ministral-3-3b-Instruct-input-tokens-batch and USE1-Ministral-3-3b-Instruct-output-tokens-batch = $0.05/$0.05 per MTok, 50% of on-demand $0.1/$0.1 (https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json), accessed 2026-12-01.
 schema = 2
 base_model = "mistral/ministral-3-3b-instruct-2512"
 
@@ -18,6 +19,7 @@ output = ["text"]
 tools = { supported = true }
 structured_output = true
 service_tier = ["flex", "priority"]
+batch = true
 
 [limit]
 context = 256_000
@@ -47,3 +49,7 @@ price = 0.17
 [[cost.multipliers]]
 when = { service_tier = { equals = "flex" } }
 factor = 0.5
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

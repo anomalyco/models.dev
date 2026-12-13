@@ -11,11 +11,11 @@ reasoning = { supported = true, effort = ["low", "medium", "high"] }
 cache = { implicit = { min_tokens = 4_096 } }
 
 [cost.text.input]
-price = 2
-cache = { read = 0.1 }
+price = 4
+cache = { read = 0.2 }
 
 [cost.text.output]
-price = 10
+price = 20
 
 [cost.web_search]
 price = 14

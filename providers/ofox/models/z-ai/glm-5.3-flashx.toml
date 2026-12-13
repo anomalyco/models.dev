@@ -8,7 +8,7 @@
 # system_updates unset: Ofox relays to the upstream cloud and doesn't document where a later system message goes.
 # Cache: automatic prefix caching (https://ofox.ai/docs/develop/models/glm).
 schema = 2
-base_model = "zhipuai/glm-5.3-flash"
+base_model = "zhipuai/glm-5.3-flashx"
 name = "GLM-5.3-FlashX"
 description = "High-speed GLM-5.3-Flash serving option for coding and agent workflows"
 
@@ -19,8 +19,8 @@ structured_output = true
 cache = { implicit = true }
 
 [cost.text.input]
-price = 0.15
-cache = { read = 0.03 }
+price = 0.37
+cache = { read = 0.075 }
 
 [cost.text.output]
-price = 0.5
+price = 1.25

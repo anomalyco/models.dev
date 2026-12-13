@@ -1,4 +1,7 @@
-import { expect, test } from "bun:test"
+import { beforeAll, expect, test } from "bun:test"
+import { ensureSnapshot } from "./snapshot-file.js"
+
+beforeAll(ensureSnapshot)
 
 test("snapshot exports providers, models, generatedAt, and a default catalog", async () => {
   const snapshot = await import("../src/snapshot.js")

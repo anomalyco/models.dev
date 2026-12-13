@@ -1,3 +1,4 @@
+# License: Modified MIT, https://huggingface.co/moonshotai/Kimi-K2-Thinking/blob/main/LICENSE (accessed 2026-12-11)
 schema = 2
 name = "Kimi K2 Thinking"
 description = "Thinking Kimi model for slower research passes, planning, and hard technical questions"
@@ -5,6 +6,7 @@ family = "kimi"
 open_weights = true
 knowledge = "2024-08"
 release_date = "2025-11-06"
+license = "Modified MIT"
 
 [modalities]
 input = ["text"]

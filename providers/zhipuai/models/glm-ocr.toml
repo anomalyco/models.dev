@@ -1,0 +1,22 @@
+# Sources (accessed 2026-12-03):
+# - Pricing (CNY): https://docs.bigmodel.cn/cn/guide/start/pricing (GLM-OCR: 32K context, CNY 0.2 input / 0.2 output per 1M
+#   tokens, cache hits not supported) and https://docs.bigmodel.cn/cn/guide/models/vlm/glm-ocr (API输入输出同价，0.2 元/百万Tokens)
+# CNY→USD rate: 6.693661, 2026-10-19, source: https://open.er-api.com/v6/latest/USD (same rate as the other zhipuai files)
+# - API: POST https://open.bigmodel.cn/api/paas/v4/layout_parsing, body { model, file } (model page example). Not served on
+#   Chat Completions (Z.AI's /chat/completions returns error 1214 for glm-ocr). No SDK package calls this API.
+schema = 2
+v2_only = true
+base_model = "zhipuai/glm-ocr"
+
+[capabilities]
+cache = false
+
+[api.ocr]
+path = "/layout_parsing"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.text.input]
+price = 0.02988
+
+[cost.text.output]
+price = 0.02988

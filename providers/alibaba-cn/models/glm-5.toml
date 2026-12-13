@@ -1,3 +1,5 @@
+# Toggle: enable_thinking true|false
+# Budget: thinking_budget
 # Chinese mainland deployment is tiered on input tokens per request; every
 # token in a request bills at its tier's unit price. The 0.86/3.15 previously
 # published here is the 32K<Token<=166K band, not the model's entry rate.
@@ -6,21 +8,14 @@
 # structured output https://www.alibabacloud.com/help/en/model-studio/json-mode; context cache https://www.alibabacloud.com/help/en/model-studio/context-cache (Beijing model lists, 1,024-token minimum, explicit: cache_control ephemeral, 5-minute TTL, up to 4 markers; tool definitions count as part of the system message, so changing tools changes the prefix).
 # Not probed live (the available key is international-only), so system_updates and effort_updates are left unset where the docs are silent.
 # Tools: tool_choice auto|none on every API; no strict tool mode (sources in provider.toml).
+# Deprecated: Model Studio retires this model on 2027-03-01 (UTC+8) and new purchases close 2026-12-30 (notice https://www.alibabacloud.com/notice/detail?id=2345, listed on https://www.alibabacloud.com/help/en/model-studio/model-depreciation; accessed 2026-12-03).
 schema = 2
-name = "GLM-5"
-description = "Flagship GLM model for hybrid reasoning, coding, and agentic engineering"
-family = "glm"
-open_weights = false
-release_date = "2026-02-11"
-
-[modalities]
-input = ["text"]
-output = ["text"]
+base_model = "zhipuai/glm-5"
+status = "deprecated"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none"] }
 reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true, budget = { max = 32_768 } }
-temperature = true
 stream_usage = true
 cache = { implicit = { min_tokens = 1_024 } }
 

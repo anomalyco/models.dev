@@ -1,22 +1,13 @@
 schema = 2
-name = "LFM3-1.7B"
+base_model = "liquid/lfm3-1.7b"
 description = "Reasoning model for deliberate analysis, multi-step problem solving, and tool use"
-family = "lfm"
-open_weights = true
-release_date = "2026-11-06"
-
-[modalities]
-input = ["text"]
-output = ["text"]
 
 [capabilities]
-tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true }
 structured_output = true
-temperature = true
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 
 [limit]
-context = 262_144
 output = 8_192
 
 [api.chat-completions]

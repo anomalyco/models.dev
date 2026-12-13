@@ -1,5 +1,9 @@
 # Sources: https://docs.x.ai/developers/models/grok-4.7, https://docs.x.ai/developers/models
 # Modalities: the model page lists "text, image -> text"; PDF input is a per-host feature (xAI's own files API), set in provider files as on grok-4.5 and grok-4.6.
+# Limits: https://docs.x.ai/developers/models/grok-4.7 lists a 500,000-token context window (maxPromptLength 500,000) and no output cap.
+#   max_completion_tokens "Defaults to 128,000 when unset; set a larger value to allow longer generations"
+#   (https://docs.x.ai/developers/rest-api-reference/inference/chat-completions), with no documented maximum, so output = context, as on grok-4.5.
+# Image input types: JPEG, PNG and WebP ("Supported image file types: JPEG, PNG, WebP, and ICO", https://docs.x.ai/developers/models and https://docs.x.ai/developers/model-capabilities/images/understanding, accessed 2026-12-05). ICO is left out: it has no registered MIME type.
 schema = 2
 name = "Grok 4.7"
 description = "xAI's frontier model for long-running agents, coding, knowledge work, and visual projects"
@@ -9,7 +13,7 @@ knowledge = "2026-05"
 release_date = "2026-09-21"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png"]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
 output = ["text"]
 
 [capabilities]

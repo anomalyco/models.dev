@@ -117,6 +117,23 @@ test("reads the serverless chat table, its tool and structured output columns, a
   expect(rows.has("vision/only-in-vision-table")).toBe(false);
 });
 
+test("leaves out rows whose input and output prices are both Free", () => {
+  // The Ternary Bonsai 27B row as https://docs.together.ai/docs/serverless/models.md listed it on 2026-11-30.
+  const rows = parseServerlessChatTable(serverlessDoc(CHAT_IDS, "| Prism ML | Ternary Bonsai 27B | Prism-ML/Ternary-Bonsai-27B | 262144 | Free | - | Free | - | Yes | Yes |"));
+  expect(rows.size).toBe(CHAT_IDS.length);
+  expect(rows.has("Prism-ML/Ternary-Bonsai-27B")).toBe(false);
+
+  const sources = parseTogether({
+    models: [apiModel({ id: "Prism-ML/Ternary-Bonsai-27B", pricing: { input: 0, output: 0 } })],
+    serverless: serverlessDoc(CHAT_IDS, "| Prism ML | Ternary Bonsai 27B | Prism-ML/Ternary-Bonsai-27B | 262144 | Free | - | Free | - | Yes | Yes |"),
+    deprecations: deprecationsDoc(),
+  });
+  const bonsai = sources.find((item) => item.id === "Prism-ML/Ternary-Bonsai-27B")!;
+  expect(bonsai.serverless).toBeUndefined();
+  expect(togetherai.sourceID(bonsai)).toBeUndefined();
+  expect(togetherai.translateModel(bonsai, context({ "Prism-ML/Ternary-Bonsai-27B": authored() }))).toBeUndefined();
+});
+
 test("refuses a serverless page without the chat table or with too few rows", () => {
   expect(() => parseServerlessChatTable("# Available models\n\nNothing here")).toThrow("no chat table");
   expect(() => parseServerlessChatTable(serverlessDoc(CHAT_IDS.slice(0, 3)))).toThrow("only 3 models");
@@ -241,6 +258,7 @@ test("maps Together IDs to lab files", () => {
   expect(resolveTogetherBaseModel("zai-org/GLM-5.3")).toBe("zhipuai/glm-5.3");
   expect(resolveTogetherBaseModel("deepseek-ai/DeepSeek-V4.1-Flash-1017-fast")).toBe("deepseek/deepseek-v4.1-flash-1017");
   expect(resolveTogetherBaseModel("MiniMaxAI/MiniMax-M3.1-Flash")).toBe("minimax/MiniMax-M3.1-Flash");
+  expect(resolveTogetherBaseModel("stepfun-ai/Step-5")).toBe("stepfun/step-5");
   expect(resolveTogetherBaseModel("acme/Unknown-1B")).toBeUndefined();
 });
 

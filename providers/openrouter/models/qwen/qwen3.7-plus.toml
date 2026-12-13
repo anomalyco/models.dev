@@ -27,17 +27,17 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.32
-cache = { read = 0.064, write = 0.4 }
+price = 0.2208
+cache = { read = 0.0448, write = 0.2752 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 256_000 } }
-price = 0.96
-cache = { read = 0.192, write = 1.2 }
+price = 0.6608
+cache = { read = 0.1328, write = 0.8256 }
 
 [cost.text.output]
-price = 1.28
+price = 0.8808
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 256_000 } }
-price = 3.84
+price = 2.6408

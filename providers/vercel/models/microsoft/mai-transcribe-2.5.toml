@@ -1,0 +1,18 @@
+# Synced from https://ai-gateway.vercel.sh/v1/models (type transcription)
+# https://vercel.com/docs/ai-gateway/modalities/speech-to-text
+# Input formats: "accept WAV, MP3, FLAC, and Ogg/Opus audio, but not WebM or MP4", https://vercel.com/docs/ai-gateway/modalities/speech-to-text
+schema = 2
+v2_only = true
+base_model = "microsoft/mai-transcribe-2.5"
+
+[modalities]
+input = ["audio/wav", "audio/mpeg", "audio/flac", "audio/ogg"]
+output = ["text"]
+
+[api.transcriptions]
+base_url = "https://ai-gateway.vercel.sh/v4/ai"
+sdk = { opencodeai = "none" }
+
+[cost.audio.input]
+unit = "second"
+price = 0.00002778

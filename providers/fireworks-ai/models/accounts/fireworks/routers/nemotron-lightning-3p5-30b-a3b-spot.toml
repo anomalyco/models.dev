@@ -1,0 +1,38 @@
+# Spot serving route for Nemotron 3.5 Lightning 30B A3B: same model and API as accounts/fireworks/models/nemotron-lightning-3p5-30b-a3b, selected by model ID.
+#   Spot is best-effort with no availability guarantee and no automatic fallback to Standard; Tier 3+ and Enterprise accounts only
+#   (other accounts get HTTP 403). https://docs.fireworks.ai/guides/spot-serverless, https://docs.fireworks.ai/serverless/serverless-modes (accessed 2026-12-09)
+# Pricing: GET https://api.fireworks.ai/v1/serverless/models (serverless_mode "spot", usage_identifier = this ID, 2026-12-09):
+#   $0.025 / $0.005 / $0.1 per 1M (input / cached input / output), 50% of the Standard model accounts/fireworks/models/nemotron-lightning-3p5-30b-a3b ($0.05 / $0.01 / $0.2,
+#   https://docs.fireworks.ai/serverless/pricing), matching the documented "Spot is 50% of the Standard price".
+#   The pricing page doesn't list this Spot row yet.
+# Live 2026-12-09 on api.fireworks.ai: Chat Completions on this ID answered (HTTP 200, reasoning_content returned) and echoed accounts/fireworks/models/nemotron-lightning-3p5-30b-a3b.
+# Deprecated like accounts/fireworks/models/nemotron-lightning-3p5-30b-a3b: List Models (GET /v1/accounts/fireworks/models) gives accounts/fireworks/models/nemotron-lightning-3p5-30b-a3b a deprecationDate, but still flags it supportsServerless = true (2026-12-09).
+# Reasoning controls, modalities, limits, structured output, cache and mid-conversation flags follow accounts/fireworks/models/nemotron-lightning-3p5-30b-a3b
+#   (same model, host and API; see that file for its sources and live tests, not re-run on this route). No Priority mode on Spot.
+# Toggle: reasoning_effort = "none" or thinking.type = "disabled" (also chat_template_kwargs.enable_thinking = false) turn reasoning off; no graded effort.
+schema = 2
+base_model = "nvidia/nemotron-3.5-lightning"
+name = "Nemotron 3.5 Lightning 30B A3B Spot"
+status = "deprecated"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.025
+cache = { read = 0.005 }
+
+[cost.text.output]
+price = 0.1

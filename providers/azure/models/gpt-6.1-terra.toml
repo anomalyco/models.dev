@@ -15,6 +15,8 @@
 # APIs: Responses (https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/responses) and Chat Completions, both listed for gpt-6.1-terra on the availability page above.
 # Per-API flags: additional_tools and configuration_update exist only on the Responses API, so tools.updates / effort_updates sit on [api.responses]. Mid-conversation developer messages work on both Responses and Chat Completions, so system_updates stays top-level.
 # tools.updates follows OpenAI's own Responses API (live 2026-11-17 there: add, redefine and removal 3/3 on gpt-6-astra and gpt-5.6-sol); Azure wasn't re-tested (no key here).
+# 12-hour cache writes (prompt_cache_options.ttl = "12h", Responses and Decisions APIs, GPT-5.6 and later; billed from 2026-11-01): https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/prompt-caching
+#   Global standard meters "61terra ShCo/LoCo ... 12h" = $2.5 / $5 per 1M; flex, priority and data-zone 12h meters match the existing multipliers. https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure OpenAI GPT6' (accessed 2026-11-30)
 schema = 2
 base_model = "openai/gpt-6.1-terra"
 
@@ -23,7 +25,7 @@ tools = { supported = true, strict = true, choice = ["auto", "none", "required",
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 store = true
-cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["30m"], max_breakpoints = 4, min_tokens = 1_024 } }
+cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["30m", "12h"], max_breakpoints = 4, min_tokens = 1_024 } }
 prompt_cache_key = true
 system_updates = true
 
@@ -35,12 +37,12 @@ sdk = { opencodeai = "@opencode/ai/providers/azure/chat" }
 
 [cost.text.input]
 price = 1
-cache = { read = 0.05, write = 1.25 }
+cache = { read = 0.05, write = { "30m" = 1.25, "12h" = 2.5 } }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 272_000 } }
 price = 2
-cache = { read = 0.1, write = 2.5 }
+cache = { read = 0.1, write = { "30m" = 2.5, "12h" = 5 } }
 
 [cost.text.output]
 price = 5

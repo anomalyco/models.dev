@@ -16,8 +16,11 @@
 # APIs on this host: Anthropic Messages (/v1/messages, /v1/messages/count_tokens); an OpenAI-compatible API for
 #   tinker:// sampler checkpoints; serverless beta IDs (...:sampling-nvfp4) with their own prices are not listed here.
 # Mid-conversation behavior is undocumented and could not be probed (no key), so those flags stay unset.
+# Deprecated: Tinker models.json lists retirement_date 2026-12-14
+#   (https://tinker-docs.thinkingmachines.ai/tinker/models.json, accessed 2026-12-01).
 schema = 2
 base_model = "thinkingmachines/inkling"
+status = "deprecated"
 
 [modalities]
 input = ["text", "image/png", "image/jpeg"]

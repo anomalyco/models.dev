@@ -1,4 +1,5 @@
-# Model: https://docs.mistral.ai/models/voxtral-small-25-07 (/v1/models: voxtral-small-latest -> voxtral-small-2507; $0.1 input, $0.4 output per MTok,
+# Model: https://docs.mistral.ai/models/voxtral-small-25-07 (/v1/models: voxtral-small-latest -> voxtral-small-2507; $0.1 input, $0.3 output per MTok
+# (USD lowered from $0.4 by 2026-11-29; the page's EUR price is still 0.34),
 # plus $0.004 per minute of input audio, $0.0004 cached; the audio price is per https://docs.mistral.ai/inference/pricing, 2026-11-23).
 # https://mistral.ai/news/voxtral (2025-07-15, 24B, Apache 2.0).
 # Caching works live (cached_tokens reported) but the pricing page lists no cached text-input price for this model
@@ -22,6 +23,10 @@
 #   list none). Mistral's chat API rejects other files with "Failed to load audio file. Verify that the given file is
 #   valid mp3 or wav." (live 2026-10-19 on voxtral-small-2507: WAV and MP3 transcribed, OGG and WEBM rejected, FLAC
 #   also decoded but is not in that list).
+# Batch: Batching on https://docs.mistral.ai/models/voxtral-small-25-07; the Batch API bills 50% of every text token and per-minute audio price, cached input included: https://docs.mistral.ai/inference/batch-processing (FAQ) and the Batch tab on https://docs.mistral.ai/inference/pricing (accessed 2026-11-30).
+# Regional inference: the EU endpoint (api.eu.mistral.ai) bills 1.1x list price ("input tokens, output tokens, cached reads, and cache writes";
+#   https://docs.mistral.ai/inference/regional-inference, "Regional inference (+10%)" on https://docs.mistral.ai/inference/pricing,
+#   accessed 2026-12-08). Live GET /v1/models on api.eu.mistral.ai and api.us.mistral.ai (2026-12-08) lists voxtral-small-latest on EU only.
 schema = 2
 name = "Voxtral Small (latest)"
 description = "Instruct model with native audio input for speech understanding and tool use"
@@ -44,6 +49,7 @@ system_updates = true
 stream_usage = true
 prompt_cache_key = true
 cache = { implicit = { min_tokens = 64 } }
+batch = true
 
 [limit]
 context = 32_768
@@ -53,9 +59,17 @@ output = 32_000
 price = 0.1
 
 [cost.text.output]
-price = 0.4
+price = 0.3
 
 [cost.audio.input]
 unit = "minute"
 price = 0.004
 cache = { read = 0.0004 }
+
+[[cost.multipliers]]
+when = { region = { equals = "eu" } }
+factor = { text = 1.1, audio = 1.1 }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5, audio = 0.5 }

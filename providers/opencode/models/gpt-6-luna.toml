@@ -9,6 +9,7 @@
 # tools.updates (live 2026-11-17 through Zen, the request shapes @opencode/ai sends: gpt-6-astra, gpt-5.6-sol, claude-opus-5-5, claude-haiku-5-5): add, a redefinition (the call uses the new schema) and a removal all work, 3/3 each.
 # Fast (priority) and flex service tiers: pricing follows providers/openai/models/gpt-6-luna.toml (Zen passes requests through).
 # No experimental modes for now: the tiers work through the API, but clients don't list them as separate models.
+# Batch: OpenCode's batch API (POST /inference/v1/batches) runs it on the lab's own batch API and bills it at 50% of every token price, as the lab does.
 schema = 2
 base_model = "openai/gpt-6-luna"
 
@@ -20,6 +21,7 @@ cache = { implicit = true }
 system_updates = true
 effort_updates = true
 service_tier = ["priority", "flex"]
+batch = true
 
 [api.responses]
 base_url = "https://opencode.ai/inference/openai/v1"
@@ -47,4 +49,8 @@ factor = { text = 2 }
 
 [[cost.multipliers]]
 when = { service_tier = { equals = "flex" } }
+factor = { text = 0.5 }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
 factor = { text = 0.5 }

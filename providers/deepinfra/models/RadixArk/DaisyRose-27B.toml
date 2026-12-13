@@ -1,0 +1,21 @@
+# Reasoning controls copied from Qwen/Qwen3.8-27B, the base model on Deep Infra (DaisyRose-27B is a Qwen3.8-27B fine-tune; its catalog tags include "reasoning" and "can-disable-reasoning").
+# Toggle: reasoning.enabled = true|false (reasoning_effort = "none" also disables); https://docs.deepinfra.com/chat/reasoning
+# Effort: reasoning_effort = low|medium|xhigh; https://docs.deepinfra.com/chat/reasoning
+# Price: https://api.deepinfra.com/models/list (accessed 2026-11-30) lists $0.20 in / $2.50 out per 1M tokens, cached input at 0.25x,
+# with a 25% discount and no end date (discount_ends_at = null), so the discounted $0.15 / $1.875 (cached $0.0375) is recorded.
+# No service tiers: the catalog lists no priority/flex rates or tags for this model.
+schema = 2
+base_model = "radixark/daisyrose-27b"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+prompt_cache_key = true
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.0375 }
+
+[cost.text.output]
+price = 1.875

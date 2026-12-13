@@ -2,6 +2,7 @@
 # image_url: jpg, jpeg, png (≤5 MB, ≤6000×6000 px); video_url: mp4, mkv, mov (≤200 MB).
 # - https://docs.z.ai/api-reference/llm/chat-completion
 # - https://docs.bigmodel.cn/api-reference/模型-api/对话补全 (names the GLM-5.3-Flash, GLM-5V-Turbo, GLM-4.6V and GLM-4.5V series)
+# Context 131,072: Z.AI documents "128K" (https://docs.z.ai/guides/vlm/glm-4.6v); max_position_embeddings 131,072 in https://huggingface.co/zai-org/GLM-4.6V/blob/main/config.json; Z.AI's own endpoint reports context_length 131,072 (https://openrouter.ai/api/v1/models/z-ai/glm-4.6v/endpoints) (accessed 2026-12-01).
 schema = 2
 name = "GLM-4.6V"
 description = "GLM vision model for visual reasoning, documents, and multimodal agents"
@@ -22,7 +23,7 @@ top_p = true
 top_k = true
 
 [limit]
-context = 128_000
+context = 131_072
 output = 32_768
 
 [[weights]]

@@ -1,0 +1,37 @@
+# Kimi K3 served by Moonshot AI (Moonshot-direct) on Model Studio, Singapore (International). Sources (accessed 2026-11-30):
+# - Prices and limits: the Model Studio catalog API (GET https://dashscope-intl.aliyuncs.com/api/v1/models, read 2026-11-30): $3 input, $15 output, $0.3 implicit cache hit per 1M; features function calling, structured outputs,
+#   prefix completion and cache. The international price page doesn't list this ID yet.
+# - Release: https://www.alibabacloud.com/help/en/model-studio/newly-released-models (kimi/kimi-k3, International, 2026-08-07).
+# - Chat API: https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions ("kimi/kimi-k3, kimi/kimi-k3.1-pro,
+#   kimi/kimi-k3.1-pro-highspeed (Moonshot AI direct) (default value is max, only max is supported)"), so there is no caller control.
+# - The international docs have no Moonshot-direct guide, so input formats and tool_choice follow the China guide for the same
+#   Moonshot-direct models (https://help.aliyun.com/zh/model-studio/kimi-api-by-moonshot-ai: thinking only; tool_choice auto|none|required;
+#   images PNG, JPEG, WEBP, GIF), as in providers/alibaba-cn/models/kimi/kimi-k3.1-pro-highspeed.toml. The catalog also lists video input,
+#   which isn't documented for this route, so it is left out.
+# max_tokens_field: the Chat API reference lists max_completion_tokens for Alibaba-hosted models and Zhipu-direct GLM only, not other
+#   third-party-direct models.
+# Not probed live: Moonshot-direct models need separate activation, which our international key doesn't have, so system_updates and
+#   effort_updates are left unset.
+schema = 2
+base_model = "moonshotai/kimi-k3"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required"] }
+reasoning = { supported = true }
+structured_output = true
+stream_usage = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 3
+cache = { read = 0.3 }
+
+[cost.text.output]
+price = 15

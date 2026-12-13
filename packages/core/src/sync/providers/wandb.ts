@@ -1,5 +1,5 @@
 import path from "node:path";
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { z } from "zod";
 
 import { inferKimiFamily, ModelFamily, ModelFamilyValues } from "../../family.js";
@@ -121,9 +121,12 @@ export const wandb = {
   translateModel(model, context) {
     const existing = context.existing(model.id);
     const baseModel = existing?.base_model ?? resolveWandbBaseModel(model.id);
+    const synced = buildWandbModel(model, existing, baseModel);
+    const v2Set = baseModel === undefined ? undefined : labMimeModalities(synced.modalities, labModalities(baseModel));
     return {
       id: model.id,
-      model: buildWandbModel(model, existing, baseModel),
+      model: synced,
+      ...(v2Set && { v2Set }),
     };
   },
 } satisfies SyncProvider<WandbModel>;
@@ -235,6 +238,40 @@ function normalizeModalities(values: string[]): SupportedModality[] {
     .map((value) => modalityMap[value.toLowerCase()])
     .filter((value): value is SupportedModality => value !== undefined);
   return [...new Set(normalized)];
+}
+
+// The catalog lists modality kinds only (image, video). Each kind the file still
+// sets after factoring takes the lab's MIME types of that kind, or the generic
+// kind when the lab lists none.
+export function labMimeModalities(
+  modalities: Partial<Record<"input" | "output", string[]>> | undefined,
+  lab: Partial<Record<"input" | "output", string[]>>,
+): Record<string, string[]> | undefined {
+  const set: Record<string, string[]> = {};
+  for (const direction of ["input", "output"] as const) {
+    const kinds = modalities?.[direction];
+    if (kinds === undefined) continue;
+    set[`modalities.${direction}`] = kinds.flatMap((kind) => {
+      const exact = (lab[direction] ?? []).filter((item) => item !== kind && kindOf(item) === kind);
+      return exact.length > 0 ? exact : [kind];
+    });
+  }
+  return Object.keys(set).length > 0 ? set : undefined;
+}
+
+function kindOf(item: string) {
+  return item === "application/pdf" ? "pdf" : item.split("/")[0]!;
+}
+
+function labModalities(modelID: string): Partial<Record<"input" | "output", string[]>> {
+  try {
+    const lab = Bun.TOML.parse(readFileSync(path.join(MODELS_DIR, `${modelID}.toml`), "utf8")) as {
+      modalities?: Partial<Record<"input" | "output", string[]>>;
+    };
+    return lab.modalities ?? {};
+  } catch {
+    return {};
+  }
 }
 
 function normalizeInterleaved(

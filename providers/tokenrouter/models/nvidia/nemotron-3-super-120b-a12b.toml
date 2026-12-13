@@ -1,0 +1,18 @@
+# Pricing (USD/MTok): https://tokenrouter-backend-api.tokenrouter.com/backend-api/api/pricing, accessed 2026-12-01
+#   input = model_ratio x 2; output and cache scale off input
+# Effort: levels from providers/openrouter/models/nvidia/nemotron-3-super-120b-a12b.toml; not probed on this host.
+# Its budget is left out: that is OpenRouter's own reasoning.max_tokens field.
+schema = 2
+v2_only = true
+base_model = "nvidia/nemotron-3-super-120b-a12b"
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true, effort = ["none", "low", "medium"] }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.1 }
+
+[cost.text.output]
+price = 0.9

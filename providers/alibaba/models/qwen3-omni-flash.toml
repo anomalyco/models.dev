@@ -10,6 +10,7 @@
 #   Output: text $1.66 for text-only input, $3.06 when the input includes audio, image or video; text + audio output bills only the audio, $15.11.
 #   The $3.06 multimodal-input text price isn't recorded: cost conditions have input_images and input_video but no audio-input condition,
 #   so it can't be expressed cleanly. The $0.78 rate also applies to video input, which isn't priced here yet.
+# Deprecated: Model Studio retires this model on 2027-03-01 (UTC+8) and new purchases close 2026-12-30 (notice https://www.alibabacloud.com/notice/detail?id=2345, listed on https://www.alibabacloud.com/help/en/model-studio/model-depreciation; accessed 2026-12-03).
 schema = 2
 name = "Qwen3-Omni Flash"
 description = "Qwen omni model for text, vision, audio, and multimodal agent tasks"
@@ -17,6 +18,7 @@ family = "qwen-omni-flash"
 open_weights = false
 knowledge = "2024-04"
 release_date = "2025-09-15"
+status = "deprecated"
 
 [modalities]
 input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic", "audio/amr", "audio/wav", "audio/3gpp", "audio/aac", "audio/mpeg", "video/mp4", "video/x-msvideo", "video/x-matroska", "video/quicktime", "video/x-flv", "video/x-ms-wmv"]

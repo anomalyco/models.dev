@@ -1,5 +1,5 @@
-# low|medium|high is documented at $.reasoning.effort on /v1/responses, not on
-# this provider's configured /v1 Chat Completions surface; no budget is listed.
+# low|medium|high is documented at $.reasoning.effort on /v1/responses; the
+# /v1/chat/completions payload list has no reasoning field. No budget is listed.
 # https://lmstudio.ai/docs/developer/openai-compat/responses (accessed 2026-06-25)
 schema = 2
 base_model = "openai/gpt-oss-20b"
@@ -7,6 +7,11 @@ description = "Open-weight GPT model for self-hosted reasoning and instruction-f
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
 price = 0

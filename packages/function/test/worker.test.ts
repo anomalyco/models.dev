@@ -1,6 +1,7 @@
 import { describe, expect, spyOn, test } from "bun:test";
+import { PREBUILT_TYPE_SETS, typeSetSuffix } from "@models.dev/core/src/filter.js";
 
-import worker, { type Env } from "../src/worker.js";
+import worker, { fetchAsset, type Env } from "../src/worker.js";
 
 const textModel = {
   id: "text-model",
@@ -23,6 +24,7 @@ const v2Providers = {
   "github-copilot": { id: "github-copilot", models: { text: textModel } },
 };
 const optInProviders = {
+  "google-ai-plan": { id: "google-ai-plan", models: { text: textModel } },
   "openai-chatgpt": { id: "openai-chatgpt", models: { text: textModel } },
   "openai-codex": { id: "openai-codex", models: { text: textModel } },
 };
@@ -127,6 +129,62 @@ describe("catalog API model type filtering", () => {
     expect(response.headers.get("etag")).toBe('"v2-decision"');
     expect(Object.keys(body.example.models)).toEqual(["decision"]);
   });
+
+  test("serves the type combinations clients request from their prebuilt files", async () => {
+    // In any order, repeated params, HEAD, and for each set of opt-in providers.
+    const response = await request("/experimental/v2.0/api.json?type=image,chat,decision");
+    const repeated = await request(
+      "/experimental/v2.0/api.json?type=image&type=chat&type=decision",
+    );
+    const included = await request(
+      "/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription&include=openai-codex",
+    );
+    const head = await request(
+      "/experimental/v2.0/api.json?type=image,chat,decision",
+      undefined,
+      undefined,
+      { method: "HEAD" },
+    );
+
+    expect(response.headers.get("etag")).toBe('"v2-chat-decision-image"');
+    expect(await response.json()).toEqual({ prebuilt: "-chat-decision-image" });
+    expect(repeated.headers.get("etag")).toBe('"v2-chat-decision-image"');
+    expect(await repeated.json()).toEqual({ prebuilt: "-chat-decision-image" });
+    expect(included.headers.get("etag")).toBe(
+      '"v2-openai-codex-chat-decision-embedding-image-realtime-transcription-video"',
+    );
+    expect(head.status).toBe(200);
+    expect(head.headers.get("etag")).toBe('"v2-chat-decision-image"');
+    expect(await head.text()).toBe("");
+
+    // A client holding the old dynamically-filtered ETag receives the new file, then revalidates.
+    const stale = await request("/experimental/v2.0/api.json?type=chat,decision,image", {
+      "user-agent": "test",
+      "if-none-match": '"v2-all;type=chat,decision,image"',
+    });
+    expect(stale.status).toBe(200);
+    expect(stale.headers.get("etag")).toBe('"v2-chat-decision-image"');
+
+    const again = await request("/experimental/v2.0/api.json?type=chat,decision,image", {
+      "user-agent": "test",
+      "if-none-match": '"v2-chat-decision-image"',
+    });
+    expect(again.status).toBe(304);
+  });
+
+  test("filters other experimental v2.0 type combinations from the complete file", async () => {
+    const response = await request("/experimental/v2.0/api.json?type=chat,decision");
+    const body = (await response.json()) as { example: { models: Record<string, unknown> } };
+
+    expect(response.headers.get("etag")).toBe('"v2-all;type=chat,decision"');
+    expect(Object.keys(body.example.models)).toEqual(["text", "decision"]);
+  });
+
+  test("does not look for prebuilt combinations on the v1 endpoints", async () => {
+    const response = await request("/models.json?type=chat,decision,image");
+
+    expect(response.headers.get("etag")).toBe('W/"all;type=chat,decision,image"');
+  });
 });
 
 describe("experimental provider opt-in", () => {
@@ -142,6 +200,8 @@ describe("experimental provider opt-in", () => {
       ["include=openai-chatgpt&include=unknown", ["openai-chatgpt"]],
       ["include=openai-codex,openai-chatgpt", ["openai-chatgpt", "openai-codex"]],
       ["include= openai-chatgpt, openai-codex,openai-codex &include=unknown", ["openai-chatgpt", "openai-codex"]],
+      ["include=google-ai-plan", ["google-ai-plan"]],
+      ["include=openai-codex,google-ai-plan", ["google-ai-plan", "openai-codex"]],
     ] as const) {
       const response = await request(endpoint + "?" + query);
       expect(await response.json()).toEqual(withOptIn(ids));
@@ -166,6 +226,8 @@ describe("experimental provider opt-in", () => {
       "?include=openai-codex",
       "?include=openai-chatgpt",
       "?include=openai-chatgpt,openai-codex",
+      "?include=google-ai-plan",
+      "?include=google-ai-plan,openai-chatgpt,openai-codex",
       "?type=chat,decision",
       "?include=openai-codex&type=chat,decision",
     ];
@@ -184,11 +246,12 @@ describe("experimental provider opt-in", () => {
   test("include cannot add the provider to any v1 view, even with type=all", async () => {
     for (const path of ["/api.json", "/models.json", "/catalog.json", "/model-schema.json"]) {
       for (const query of ["", "type=all&"]) {
-        const response = await request(path + "?" + query + "include=openai-codex,openai-chatgpt");
+        const response = await request(path + "?" + query + "include=openai-codex,openai-chatgpt,google-ai-plan");
         const body = await response.text();
         expect(body).toBe(await (await request(path + "?" + query)).text());
         expect(body).not.toContain("openai-codex");
         expect(body).not.toContain("openai-chatgpt");
+        expect(body).not.toContain("google-ai-plan");
       }
     }
   });
@@ -196,8 +259,108 @@ describe("experimental provider opt-in", () => {
   test("prebuilt v2 files retain direct static access", async () => {
     const defaults = await request("/_experimental_v2.0_api.json");
     expect(await defaults.json()).toEqual(v2Providers);
-    const included = await request("/_experimental_v2.0_api-include-openai-chatgpt-openai-codex-all.json");
+    const included = await request("/_experimental_v2.0_api-include-google-ai-plan-openai-chatgpt-openai-codex-all.json");
     expect(await included.json()).toEqual(expandedProviders);
+  });
+});
+
+describe("experimental v2.0 provider shards and index", () => {
+  test("serves index.json with opt-in filtering, HEAD, and separate view ETags", async () => {
+    const defaults = await request("/experimental/v2.0/index.json");
+    expect(defaults.status).toBe(200);
+    expect(await defaults.json()).toEqual(indexFor([]));
+
+    const codex = await request("/experimental/v2.0/index.json?include=openai-codex");
+    expect(codex.status).toBe(200);
+    expect(await codex.json()).toEqual(indexFor(["openai-codex"]));
+
+    const both = await request("/experimental/v2.0/index.json?include=openai-codex,openai-chatgpt");
+    expect(both.status).toBe(200);
+    expect(await both.json()).toEqual(indexFor(["openai-chatgpt", "openai-codex"]));
+
+    const google = await request("/experimental/v2.0/index.json?include=google-ai-plan");
+    expect(google.status).toBe(200);
+    expect(await google.json()).toEqual(indexFor(["google-ai-plan"]));
+    expect(google.headers.get("etag")).not.toBe(codex.headers.get("etag"));
+
+    const etag = defaults.headers.get("etag")!;
+    const notModified = await request("/experimental/v2.0/index.json", { "if-none-match": etag });
+    expect(notModified.status).toBe(304);
+    expect(notModified.headers.get("etag")).toBe(etag);
+
+    const differentView = await request("/experimental/v2.0/index.json?include=openai-codex", {
+      "if-none-match": etag,
+    });
+    expect(differentView.status).toBe(200);
+
+    const head = await request("/experimental/v2.0/index.json?include=openai-codex", undefined, undefined, {
+      method: "HEAD",
+    });
+    expect(head.status).toBe(200);
+    expect(head.headers.get("etag")).toBe(codex.headers.get("etag"));
+    expect(await head.text()).toBe("");
+  });
+
+  test("serves per-provider shard files including dotted IDs, opt-in providers, HEAD, and 304", async () => {
+    for (const [id, expected] of [
+      ["example", v2Providers.example],
+      ["wafer.ai", { id: "wafer.ai", models: { text: textModel } }],
+      ["openai-codex", optInProviders["openai-codex"]],
+      ["google-ai-plan", optInProviders["google-ai-plan"]],
+    ] as const) {
+      const response = await request(`/experimental/v2.0/providers/${id}.json`);
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual(expected);
+
+      const etag = response.headers.get("etag")!;
+      const revalidated = await request(`/experimental/v2.0/providers/${id}.json?v=1234`, {
+        "if-none-match": etag,
+      });
+      expect(revalidated.status).toBe(304);
+
+      const head = await request(`/experimental/v2.0/providers/${id}.json`, undefined, undefined, {
+        method: "HEAD",
+      });
+      expect(head.status).toBe(200);
+      expect(head.headers.get("etag")).toBe(etag);
+      expect(await head.text()).toBe("");
+    }
+  });
+
+  test("returns JSON 404 (not a 302 redirect) for missing provider shards", async () => {
+    const get = await request("/experimental/v2.0/providers/nonexistent.json");
+    expect(get.status).toBe(404);
+    expect(get.headers.get("access-control-allow-origin")).toBe("*");
+    expect(await get.json()).toEqual({ error: "Provider not found" });
+
+    const head = await request("/experimental/v2.0/providers/nonexistent.json", undefined, undefined, {
+      method: "HEAD",
+    });
+    expect(head.status).toBe(404);
+    expect(head.headers.get("access-control-allow-origin")).toBe("*");
+    expect(await head.text()).toBe("");
+  });
+
+  test("converts asset 500s on index and provider shard routes into 503 with Retry-After", async () => {
+    const failingEnv = {
+      PosthogToken: secret("posthog-token"),
+      LakeEndpoint: secret("https://stream.example/"),
+      LakeToken: secret("lake-token"),
+      ASSETS: {
+        fetch: async () => new Response("internal", { status: 500 }),
+      },
+    } as unknown as Env;
+
+    for (const path of ["/experimental/v2.0/index.json", "/experimental/v2.0/providers/example.json"]) {
+      const response = await worker.fetch(
+        new Request(`https://models.dev${path}`, { headers: { "user-agent": "test" } }),
+        failingEnv,
+        { waitUntil: () => {} } as unknown as ExecutionContext,
+      );
+      expect(response.status).toBe(503);
+      expect(response.headers.get("retry-after")).toBe("60");
+      expect(response.headers.get("cache-control")).toBe("no-store");
+    }
   });
 });
 
@@ -248,6 +411,71 @@ describe("logos", () => {
       expect(await response.text()).toBe("<svg>default</svg>");
     }
     expect(assetBodies).toEqual([]);
+  });
+});
+
+describe("assets that do not answer", () => {
+  const catalog = new Request("https://models.dev/_api.json");
+
+  test("gives up on an asset that has not started answering by the deadline", async () => {
+    let aborted = false;
+    const assets = {
+      fetch: (input: Request) =>
+        new Promise<Response>((_, reject) => {
+          input.signal.addEventListener("abort", () => {
+            aborted = true;
+            reject(input.signal.reason);
+          });
+        }),
+    };
+    const response = await fetchAsset(assets, catalog, 10);
+
+    expect(response.status).toBe(503);
+    expect(response.headers.get("retry-after")).toBe("60");
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(aborted).toBe(true);
+  });
+
+  test("does not cut off a body that is still streaming after the deadline", async () => {
+    const assets = {
+      fetch: async () =>
+        new Response(
+          new ReadableStream({
+            async start(controller) {
+              controller.enqueue(new TextEncoder().encode("first,"));
+              await new Promise((resolve) => setTimeout(resolve, 40));
+              controller.enqueue(new TextEncoder().encode("second"));
+              controller.close();
+            },
+          }),
+        ),
+    };
+    const response = await fetchAsset(assets, catalog, 10);
+
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe("first,second");
+  });
+
+  test("answers an asset failure with 503 and a time to come back", async () => {
+    const assets = { fetch: async () => new Response("internal", { status: 500 }) };
+    const response = await fetchAsset(assets, catalog);
+
+    expect(response.status).toBe(503);
+    expect(response.headers.get("retry-after")).toBe("60");
+    expect(await response.text()).toBe("");
+  });
+
+  test("still throws a failure that is not the deadline", async () => {
+    const assets = { fetch: () => Promise.reject(new Error("binding broke")) };
+
+    expect(fetchAsset(assets, catalog)).rejects.toThrow("binding broke");
+  });
+
+  test("passes 304 and 404 through", async () => {
+    for (const status of [304, 404]) {
+      const assets = { fetch: async () => new Response(null, { status }) };
+      expect((await fetchAsset(assets, catalog)).status).toBe(status);
+    }
   });
 });
 
@@ -371,14 +599,59 @@ async function request(
   );
 }
 
+const prebuiltSuffixes = new Set(PREBUILT_TYPE_SETS.map(typeSetSuffix));
+
+function indexFor(view: readonly string[]) {
+  const source = withOptIn(view);
+  return {
+    version: 1,
+    providers: Object.fromEntries(
+      Object.keys(source).map((id) => [
+        id,
+        { id, name: id, doc: `https://${id}.example`, env: [], hash: "0123456789abcdef", bytes: 42, model_count: 1, types: ["chat"] },
+      ]),
+    ),
+  };
+}
+
+const shardProviders = new Map<string, unknown>(Object.entries({
+  ...expandedProviders,
+  "wafer.ai": { id: "wafer.ai", models: { text: textModel } },
+}));
+
 function asset(input: Request) {
   const pathname = new URL(input.url).pathname;
+  if (pathname.startsWith("/_experimental_v2.0_index")) {
+    const view = Object.keys(optInProviders).filter((id) => pathname.includes(id));
+    const etag = `"v2-index${view.map((id) => `-${id}`).join("")}"`;
+    const headers = { etag, "Cache-Control": "public, max-age=0, must-revalidate" };
+    if (input.headers.get("if-none-match")?.includes(etag)) {
+      return new Response(null, { status: 304, headers });
+    }
+    return Response.json(indexFor(view), { headers });
+  }
+  if (pathname.startsWith("/experimental/v2.0/providers/")) {
+    const rest = pathname.slice("/experimental/v2.0/providers/".length);
+    const id = rest.endsWith(".json") ? rest.slice(0, -5) : "";
+    if (!id || !shardProviders.has(id)) {
+      return new Response(null, { status: 404 });
+    }
+    const etag = `"v2-provider-${id}"`;
+    const headers = { etag, "Cache-Control": "public, max-age=0, must-revalidate" };
+    if (input.headers.get("if-none-match")?.includes(etag)) {
+      return new Response(null, { status: 304, headers });
+    }
+    return Response.json(shardProviders.get(id), { headers });
+  }
   if (pathname.startsWith("/_experimental_v2.0_api")) {
     const view = Object.keys(optInProviders).filter((id) => pathname.includes(id));
     const type = pathname
       .replace("/_experimental_v2.0_api", "")
-      .replace(/-include(-openai-(chatgpt|codex))+/, "")
+      .replace(/-include(-google-ai-plan|-openai-(chatgpt|codex))+/, "")
       .replace(".json", "");
+    if (type.lastIndexOf("-") > 0 && !prebuiltSuffixes.has(type)) {
+      return new Response(null, { status: 404 });
+    }
     const source = withOptIn(view);
     const value = type === "-decision"
       ? { example: { ...providers.example, models: { decision: decisionModel } } }
@@ -392,6 +665,7 @@ function asset(input: Request) {
     if (input.headers.get("if-none-match")?.includes(etag)) {
       return new Response(null, { status: 304, headers });
     }
+    if (prebuiltSuffixes.has(type)) return Response.json({ prebuilt: type }, { headers });
     return Response.json(value, { headers });
   }
   if (pathname === "/_api.json") {

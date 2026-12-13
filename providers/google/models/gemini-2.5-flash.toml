@@ -1,4 +1,9 @@
-# Status: deprecated, shutdown 2026-12-01 (API requests route to gemini-3.5-flash-lite at its rates from then): https://ai.google.dev/gemini-api/docs/deprecations
+# Status: deprecated, shutdown 2026-12-01: API requests now route to gemini-3.5-flash-lite and are billed at Gemini 3.5 Flash-Lite rates (https://ai.google.dev/gemini-api/docs/deprecations#gemini-2.5-flash-models,
+#   https://ai.google.dev/gemini-api/docs/pricing#gemini-3.5-flash-lite, accessed 2026-12-01). Text is unchanged ($0.30 / $0.03 cache read / $2.50), audio input is $0.30
+#   (cache read $0.03), and Priority/Flex take 3.5 Flash-Lite's factors (1.8x / 0.5x, cache reads 5/3 and 2/3).
+#   The pricing page's Gemini 2.5 Flash table still shows the old $1.00 audio rate under the routing notice. Grounding stays at $35 per 1,000 prompts: the notice names token rates only.
+# Batch: gemini-2.5-flash lists batchGenerateContent in https://generativelanguage.googleapis.com/v1beta/models (checked 2026-12-02); the rate follows the Batch tab of
+#   gemini-3.5-flash-lite (https://ai.google.dev/gemini-api/docs/pricing#gemini-3.5-flash-lite): input, output and cache reads (text and audio) are halved; cache storage and grounding keep their price.
 # v2 capabilities and prices:
 # - https://ai.google.dev/gemini-api/docs/models/gemini-2.5-flash
 # - https://ai.google.dev/gemini-api/docs/pricing
@@ -6,7 +11,6 @@
 # - https://ai.google.dev/gemini-api/docs/flex-inference
 # - https://ai.google.dev/gemini-api/docs/priority-inference
 # - https://ai.google.dev/gemini-api/docs/thinking
-# Flex halves input/output only; cache reads and storage stay at Standard rates.
 # Mid-conversation updates: https://ai.google.dev/api/caching#Content (role is "user" or "model");
 # systemInstruction, thinking config and tools are request-level in generateContent and Interactions.
 # Grounding with Google Search: $35 per 1,000 grounded prompts (one charge per prompt, however many queries it runs). Price: https://ai.google.dev/gemini-api/docs/pricing#gemini-2.5-flash; support ("Search grounding: Supported"): https://ai.google.dev/gemini-api/docs/models/gemini-2.5-flash
@@ -24,6 +28,7 @@ reasoning = { supported = true, default = { type = "toggle", value = true }, tog
 structured_output = true
 cache = { implicit = { min_tokens = 2_048 }, explicit = true }
 service_tier = ["flex", "priority"]
+batch = true
 
 [api.generate-content]
 
@@ -42,16 +47,20 @@ cache = { read = 0.03, storage = 1 }
 price = 2.5
 
 [cost.audio.input]
-price = 1
-cache = { read = 0.1, storage = 1 }
+price = 0.3
+cache = { read = 0.03, storage = 1 }
 
 [cost.web_search]
 price = 35
 
 [[cost.multipliers]]
 when = { service_tier = { equals = "priority" } }
-factor = { text = 1.8, audio = 1.8 }
+factor = { text = { input = { price = 1.8, cache = { read = 1.6666666666666667 } }, output = 1.8 }, audio = { input = { price = 1.8, cache = { read = 1.6666666666666667 } } } }
 
 [[cost.multipliers]]
 when = { service_tier = { equals = "flex" } }
-factor = { text = { input = { price = 0.5 }, output = { price = 0.5 } }, audio = { input = { price = 0.5 } } }
+factor = { text = { input = { price = 0.5, cache = { read = 0.6666666666666666 } }, output = 0.5 }, audio = { input = { price = 0.5, cache = { read = 0.6666666666666666 } } } }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = { price = 0.5, cache = { read = 0.5 } }, output = 0.5 }, audio = { input = { price = 0.5, cache = { read = 0.5 } } } }

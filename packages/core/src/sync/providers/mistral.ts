@@ -24,6 +24,9 @@ const DEPRECATED_IDS = new Set([
   "magistral-medium-latest",
   // Mistral Large 3 (https://docs.mistral.ai/models/mistral-large-3-25-12): deprecated 2026-10-31, retires 2027-04-30.
   "mistral-large-2512",
+  // Codestral 25.08 (https://docs.mistral.ai/models/codestral-25-08): deprecated 2026-11-30, retires 2026-12-31.
+  "codestral-2508",
+  "codestral-latest",
 ]);
 
 const MistralCapabilities = z.object({

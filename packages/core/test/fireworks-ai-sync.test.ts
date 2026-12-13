@@ -321,6 +321,24 @@ test("expands usage identifiers and aliases and attaches flag-only modes", () =>
   expect(models[1]?.flagModes).toHaveLength(1);
 });
 
+test("keeps a Spot route with a service tier on its own ID, not as a mode of the base model", () => {
+  const models = expandFireworksModels([
+    fireworksModel(),
+    fireworksModel({
+      serverless_mode: "spot",
+      service_tier: "spot",
+      usage_identifier: "accounts/fireworks/routers/example-spot",
+    }),
+  ]);
+
+  expect(models.map((model) => model.catalogId)).toEqual([
+    "accounts/fireworks/models/example",
+    "accounts/fireworks/routers/example-spot",
+  ]);
+  expect(models[0]?.flagModes).toEqual([]);
+  expect(buildFireworksModel(models[1]!, existingModel()).provider).toBeUndefined();
+});
+
 test("updates Fireworks pricing and modalities while preserving authored facts", () => {
   const model = buildFireworksModel(
     catalogModel(),
@@ -761,6 +779,12 @@ price = 6.6
   }).filter((model) => model.catalogId === "accounts/fireworks/routers/glm-5p3-us");
   expect(listed).toHaveLength(1);
   expect("documented" in listed[0]!).toBe(false);
+
+  const documented = fireworksAi.parseModels({
+    serverless: { object: "list", data: [fireworksModel()] },
+    inventory: [inventoryModel()],
+  }).filter((model) => "documented" in model).map((model) => model.catalogId);
+  expect(documented).toContain("accounts/fireworks/routers/glm-5p3-flash-us");
 });
 
 test("keeps a base_url on existing Responses and Messages tables", () => {

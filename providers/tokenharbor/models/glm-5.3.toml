@@ -1,0 +1,35 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/glm-5.3 (accessed 2026-11-30)
+# Context conflict: the host page prints "Context window 200,000 tokens", while the
+# lab file (models/zhipuai/glm-5.3.toml) says 1,000,000. The host's own served value
+# is kept here. The sibling glm-5.3-fast.toml keeps a different host-page value
+# (1,048,576, https://tokenharbor.ai/models/glm-5.3-fast): Z.ai documents a 1M-token
+# context window (https://docs.z.ai/guides/llm/glm-5.3), and Alibaba Cloud Model
+# Studio's ZHIPU/GLM-5.3 context-limits table gives the exact 1,048,576. Each id
+# keeps its own host-page value.
+# Effort: reasoning_effort = low|high|max; the first-party Z.ai host entry
+# (providers/zhipuai/models/glm-5.3.toml) documents these levels and notes that
+# thinking.type only accepts enabled, so there is no off switch. Token Harbor's
+# public model pages do not enumerate per-model effort levels, and the lab file
+# carries only reasoning = { supported = true }.
+# top_k: false follows Z.ai's Chat API, which takes no top_k
+# (providers/zhipuai/models/glm-5.3.toml); Token Harbor's rate-limit docs are silent
+# on top_k, so this is a model-level choice.
+schema = 2
+base_model = "zhipuai/glm-5.3"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+top_k = false
+cache = { implicit = true }
+
+[limit]
+context = 200_000
+output = 128_000
+
+[cost.text.input]
+price = 1.4
+cache = { read = 0.283 }
+
+[cost.text.output]
+price = 4.4

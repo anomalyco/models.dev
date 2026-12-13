@@ -1,8 +1,9 @@
+# Prices: the catalog's regular rate. Its pricing schedule charges 2x on weekdays 01:00-04:00 and 06:00-10:00 UTC, except Chinese public holidays (the multiplier). https://api.aimlapi.com/v1/models?include=pricing,modalities
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "high"] }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
 tools = { supported = true }
 
@@ -10,8 +11,12 @@ tools = { supported = true }
 context = 1_048_576
 
 [cost.text.input]
-price = 0.3
-cache = { read = 0.006 }
+price = 0.0675
+cache = { read = 0.00135 }
 
 [cost.text.output]
-price = 1.2
+price = 0.27
+
+[[cost.multipliers]]
+when = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, not = { holiday = { equals = "CN" } }, any = [{ all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }, { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }] }
+factor = 2

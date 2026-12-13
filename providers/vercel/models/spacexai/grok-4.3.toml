@@ -10,6 +10,7 @@ reasoning = { supported = true, effort = ["low", "medium", "high"] }
 structured_output = true
 cache = { implicit = true }
 service_tier = ["priority"]
+batch = true
 
 [api.chat-completions]
 capabilities = { system_updates = true }
@@ -44,3 +45,7 @@ price = 5
 [[cost.multipliers]]
 when = { service_tier = { equals = "priority" } }
 factor = { text = 2 }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.8 }

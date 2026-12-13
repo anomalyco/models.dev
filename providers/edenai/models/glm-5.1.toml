@@ -5,12 +5,9 @@ base_model = "zhipuai/glm-5.1"
 reasoning = { supported = true }
 structured_output = true
 
-[limit]
-context = 202_752
-
 [cost.text.input]
-price = 0.91
-cache = { read = 0.169 }
+price = 1.05
+cache = { read = 0.205 }
 
 [cost.text.output]
-price = 2.86
+price = 3.5

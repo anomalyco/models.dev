@@ -1,0 +1,20 @@
+schema = 2
+base_model = "meta/muse-ember-1.1"
+
+[modalities]
+input = ["text", "image", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[limit]
+input = 1_048_576
+
+[cost.text.input]
+price = 0.07
+cache = { read = 0.002 }
+
+[cost.text.output]
+price = 0.35

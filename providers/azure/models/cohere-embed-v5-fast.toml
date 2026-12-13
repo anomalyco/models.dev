@@ -4,13 +4,15 @@
 # - Routes: https://docs.cohere.com/docs/cohere-on-microsoft-azure (Embed v5 on Foundry, OpenAI-shaped v1/embeddings)
 # - Foundry models endpoint: POST https://<resource>.services.ai.azure.com/models/embeddings (as cohere-embed-v-4-0)
 # - Price: $0.08 per 1M text tokens, Global Standard: https://www.azurespeed.com/AzureAiModelPricing/Models/cohere-embed-v-5-fast
-#   (matches https://cohere.com/blog/embed-5); Azure's image token price isn't published, so only text is listed.
-# - Status: beta. The retirement schedule lists Cohere-Embed-V5-Fast (version 1) as "Preview", retiring 2027-01-23 (Foundry Models sold by Azure, Cohere; accessed 2026-11-27):
+#   (matches https://cohere.com/blog/embed-5); Azure now publishes the image price (see Pricing below).
+# - Pricing: Azure Retail Prices API, Cohere Models product, Global meters "Embed V5 Fast Txt Glbl" 0.00008/1K ($0.08 per 1M text tokens) and
+#   "Embed V5 Fast Img Glbl" 0.0004/1K ($0.40 per 1M image tokens); data-zone meters are 1.1x (accessed 2026-12-09):
+#   https://prices.azure.com/api/retail/prices?$filter=productName eq 'Cohere Models'
+# - Lifecycle: GA. The retirement schedule lists Cohere-Embed-V5-Fast (version 1) as "GA", retiring 2027-08-10 (Foundry Models sold by Azure, Cohere; accessed 2026-12-09):
 #   https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule
 schema = 2
 v2_only = true
 base_model = "cohere/embed-v5.0-fast"
-status = "beta"
 
 [api.embeddings]
 base_url = "https://${AZURE_RESOURCE_NAME}.services.ai.azure.com/models"
@@ -21,3 +23,6 @@ price = 0.08
 
 [cost.text.output]
 price = 0
+
+[cost.image.input]
+price = 0.4

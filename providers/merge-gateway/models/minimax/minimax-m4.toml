@@ -1,0 +1,17 @@
+schema = 2
+base_model = "minimax/MiniMax-M4"
+name = "MiniMax M4"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[limit]
+output = 128_000
+
+[cost.text.input]
+price = 0.8
+cache = { read = 0.05 }
+
+[cost.text.output]
+price = 3.1

@@ -10,6 +10,7 @@ tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
 cache = { implicit = true }
 service_tier = ["priority"]
+batch = true
 
 [limit]
 context = 2_000_000
@@ -47,3 +48,7 @@ price = 5
 [[cost.multipliers]]
 when = { service_tier = { equals = "priority" } }
 factor = { text = 2 }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.8 }

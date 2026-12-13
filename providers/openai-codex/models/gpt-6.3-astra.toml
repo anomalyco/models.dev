@@ -1,0 +1,43 @@
+# The OpenAI model (base_model) on a ChatGPT plan through Codex. Only what differs or is route-specific is set here.
+# Availability: GPT-6.3 Astra is rolling out in ChatGPT and Codex for Plus, Pro, Business, Edu and Enterprise users
+#   (https://openai.com/index/introducing-gpt-6-3-astra/, 2026-12-11); the Codex models page lists it for the Codex app and CLI
+#   (`codex -m gpt-6.3-astra`): https://developers.openai.com/codex/models. Not checked against the authenticated Codex model
+#   catalog (GET https://chatgpt.com/backend-api/codex/models) or with a live request.
+# Copied from gpt-6.2-astra on this provider, changing only what the docs say: no Ultrafast ("GPT-6.3 Astra doesn't support Pro
+#   mode or Ultrafast mode": https://developers.openai.com/api/docs/guides/latest-model).
+# Limits: same as the API. The Codex models page gives a 272,000-token default context in Codex; that is a client setting, as on
+#   gpt-6.2-astra (also 272,000 there).
+# Reasoning: the model's API efforts (low, medium, high, xhigh, max), as on gpt-6.2-astra here. Persistent mode (Codex app)
+#   is not modeled: https://learn.chatgpt.com/docs/whats-new/gpt-63-astra
+# tools.freeform, structured_output, Fast ("priority" service tier) and tools.async follow gpt-6.2-astra on this route.
+# Cost: 0, as the other subscription providers publish it: usage counts against the ChatGPT plan, with no per-token
+#   price.
+# Cache: Codex sends a prompt_cache_key per conversation; no lifetime is documented for this route, so only
+#   `implicit = true` is set.
+schema = 2
+v2_only = true
+base_model = "openai/gpt-6.3-astra"
+
+[capabilities]
+tools = { supported = true, freeform = ["text", "lark", "regex"] }
+structured_output = true
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+prompt_cache_key = true
+service_tier = ["priority"]
+
+[capabilities.cache]
+implicit = true
+
+[api.responses]
+capabilities = { tools = { async = true } }
+
+[cost.text.input]
+price = 0
+cache = { read = 0 }
+
+[cost.text.output]
+price = 0
+
+[experimental.modes.fast]
+service_tier = "priority"
+body = { service_tier = "priority" }

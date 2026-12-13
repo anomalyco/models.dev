@@ -1,0 +1,21 @@
+# Cache write: input price x create_cache_ratio 0.0555533333 from https://api.orcarouter.ai/api/pricing (accessed 2026-12-10).
+# Prices: https://api.orcarouter.ai/api/pricing and https://api.orcarouter.ai/api/v1/models (accessed 2026-12-10).
+# Reasoning: hand-authored, as the catalog has no `reasoning` object for this model, so the sync can't infer its controls (#16110).
+# Effort: reasoning_effort = low|medium|high|xhigh, high default, always on. OrcaRouter's own Hydrogen guide says the
+# OpenAI-compatible route takes reasoning_effort "low, medium, high or xhigh", high is the default and thinking can't be
+# switched off (https://www.orcarouter.ai/blog/gemini-4-hydrogen-high-vs-xhigh). OrcaRouter maps reasoning_effort to
+# Gemini's generationConfig.thinkingConfig (https://docs.orcarouter.ai/advanced/reasoning); Google lists the same four
+# levels for this model (https://ai.google.dev/gemini-api/docs/models/gemini-4-hydrogen).
+schema = 2
+base_model = "google/gemini-4-hydrogen"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+
+[cost.text.input]
+price = 1.5
+cache = { read = 0.075, write = 0.08333 }
+
+[cost.text.output]
+price = 7.5

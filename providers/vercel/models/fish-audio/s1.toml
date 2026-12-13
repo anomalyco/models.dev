@@ -5,6 +5,7 @@ name = "S1"
 description = "Speech generation model for controllable voice, narration, and audio delivery"
 open_weights = false
 release_date = "2025-10-20"
+status = "deprecated"
 
 [modalities]
 input = ["text"]

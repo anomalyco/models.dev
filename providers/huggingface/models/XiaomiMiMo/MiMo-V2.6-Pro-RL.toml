@@ -1,6 +1,9 @@
 # Created by the Hugging Face sync.
 # Price and context: synced from https://router.huggingface.co/v1/models (cheapest live provider's price, largest live context).
-# Modalities: the router catalog (https://router.huggingface.co/v1/models, 2026-11-26) lists input_modalities ["text"] and output ["text"], so the lab's image, audio and video input is left out on this host.
+# Modalities: the router catalog (https://router.huggingface.co/v1/models, 2026-11-26) lists input_modalities ["text"], but a live
+#   probe (POST /v1/chat/completions, 2026-12-01, image_url data-URL parts) was accepted (HTTP 200) and described correctly by
+#   the deployed model for both a PNG and a JPEG test image, matching the lab's record in models/xiaomi/mimo-v2.6-pro.toml.
+#   Audio and video input remain left out on this host: not probed.
 # Reasoning controls copied from this host's previous MiMo models, providers/huggingface/models/XiaomiMiMo/MiMo-V2.5.toml
 #   and MiMo-V2.5-Pro.toml, live-tested on the router (POST https://router.huggingface.co/v1/chat/completions):
 #   reasoning_effort = "none" | "low" | "medium" | "high" | "xhigh" ("none" turns reasoning off, as does
@@ -12,13 +15,14 @@ schema = 2
 base_model = "xiaomi/mimo-v2.6-pro"
 
 [modalities]
-input = ["text"]
+input = ["text", "image/jpeg", "image/png"]
 output = ["text"]
 
 [capabilities]
 tools = { supported = true }
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
 structured_output = true
+cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { max_tokens_field = "max_tokens" }
@@ -28,6 +32,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 
 [cost.text.input]
 price = 0.387
+cache = { read = 0.00324 }
 
 [cost.text.output]
 price = 0.783

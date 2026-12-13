@@ -4,8 +4,8 @@ base_model = "nvidia/nemotron-3-super-120b-a12b"
 name = "NVIDIA Nemotron 3 Super 120B A12B"
 
 [capabilities]
-tools = { supported = false }
 reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 
 [limit]
 context = 256_000

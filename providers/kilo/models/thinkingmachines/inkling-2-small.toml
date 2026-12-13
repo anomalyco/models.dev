@@ -8,9 +8,6 @@ description = "Inkling 2 Small is an open-weight multimodal mixture-of-experts r
 reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "max"] }
 structured_output = true
 
-[limit]
-output = 943_718
-
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
 

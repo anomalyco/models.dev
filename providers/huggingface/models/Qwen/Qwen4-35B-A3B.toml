@@ -1,0 +1,34 @@
+# Effort: reasoning_effort = none|low|high|xhigh; none turns reasoning off, so no toggle.
+#   Source: the router catalog's model-level `reasoning` field (https://router.huggingface.co/v1/models, accessed 2026-12-04).
+#   HF chat routing is powered by OpenRouter (https://huggingface.co/docs/inference-providers/en/index,
+#   https://huggingface.co/docs/inference-providers/en/routing).
+# Modalities: the router catalog lists ["text","image"]; exact types are the lab's (alibaba/qwen4-35b-a3b).
+# max_tokens_field: the router's Chat Completion API documents max_tokens and not max_completion_tokens (https://huggingface.co/docs/inference-providers/tasks/chat-completion, accessed 2026-10-24)
+# Cache: the price comes from Venice ($0.04/$0.30), the cheapest live provider, which lists no input_cache_read, so this file has
+#   no cache price or cache kind (the sync never mixes two providers' prices; AkashML, Morph and Prime Intellect bill 0.003
+#   cache reads at $0.06/$0.36).
+# Context: the largest live context is 1,048,576 (AkashML, Morph, Prime Intellect; Venice 500,000), the lab's, so no [limit].
+# Price and context: synced from https://router.huggingface.co/v1/models (cheapest live provider's price, largest live context).
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.04
+
+[cost.text.output]
+price = 0.3

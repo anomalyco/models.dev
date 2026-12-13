@@ -8,6 +8,7 @@ base_model = "anthropic/claude-sonnet-5"
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
 cache = { explicit = true }
+batch = true
 
 [api.chat-completions]
 capabilities = { system_updates = true }
@@ -30,3 +31,7 @@ price = 10
 
 [cost.web_search]
 price = 10
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

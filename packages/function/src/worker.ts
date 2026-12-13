@@ -5,6 +5,7 @@ import {
   InvalidModelTypeError,
   MODEL_TYPES,
   parseModelTypes,
+  prebuiltTypeSetSuffix,
 } from "@models.dev/core/src/filter.js";
 import type { ModelTypeValue } from "@models.dev/core/src/filter.js";
 import { hitEvent } from "@models.dev/core/src/hit.js";
@@ -108,6 +109,10 @@ export default {
 
     if (url.pathname === "/experimental/v2.0/api.json") {
       return catalogResponse(url, request, env, "experimental_v2.0_api");
+    } else if (url.pathname === "/experimental/v2.0/index.json") {
+      return v2IndexResponse(url, request, env);
+    } else if (url.pathname.startsWith("/experimental/v2.0/providers/")) {
+      return v2ProviderResponse(url, request, env);
     } else if (url.pathname === "/api.json") {
       return catalogResponse(url, request, env, "api");
     } else if (url.pathname === "/models.json") {
@@ -124,19 +129,19 @@ export default {
       url.pathname = htmlRouteAssetPath(url.pathname);
     } else if (url.pathname.startsWith("/logos/")) {
       // Check if the specific provider logo exists in static assets
-      const logoResponse = await env.ASSETS.fetch(assetRequest(url, request));
+      const logoResponse = await fetchAsset(env.ASSETS, assetRequest(url, request));
 
       if (logoResponse.status === 404) {
         // Fallback to default logo
         const defaultUrl = new URL(url);
         defaultUrl.pathname = "/logos/default.svg";
-        return await env.ASSETS.fetch(assetRequest(defaultUrl, request));
+        return await fetchAsset(env.ASSETS, assetRequest(defaultUrl, request));
       }
 
       return logoResponse;
     }
 
-    const response = await env.ASSETS.fetch(assetRequest(url, request));
+    const response = await fetchAsset(env.ASSETS, assetRequest(url, request));
     if (response.status !== 404) return response;
 
     return new Response(null, {
@@ -149,6 +154,45 @@ export default {
 // Assets never need the request body, and reusing it fails once it is consumed.
 function assetRequest(url: URL, request: Request, method = request.method) {
   return new Request(url.toString(), { method, headers: request.headers });
+}
+
+// How long the assets binding gets to start answering. It normally answers in milliseconds. When a
+// region cannot read assets it has held requests for a minute and then answered 500, so give up early
+// and tell the client when to come back; clients keep the catalog they already have.
+export const ASSET_DEADLINE_MS = 5_000;
+
+// Only the wait for the response to start is bounded: a body already streaming is never cut off.
+export async function fetchAsset(
+  assets: { fetch(request: Request): Promise<Response> },
+  request: Request,
+  deadline = ASSET_DEADLINE_MS,
+) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), deadline);
+  try {
+    const response = await assets.fetch(
+      new Request(request, { signal: controller.signal }),
+    );
+    if (response.status < 500) return response;
+    await response.body?.cancel();
+    return unavailable();
+  } catch (error) {
+    if (!controller.signal.aborted) throw error;
+    return unavailable();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function unavailable() {
+  return new Response(null, {
+    status: 503,
+    headers: {
+      "Retry-After": "60",
+      "Cache-Control": "no-store",
+      "Access-Control-Allow-Origin": "*",
+    },
+  });
 }
 
 async function sendHit(endpoint: string, token: string, body: string) {
@@ -172,6 +216,30 @@ async function sendHit(endpoint: string, token: string, body: string) {
       );
     await new Promise((resolve) => setTimeout(resolve, 250 * 2 ** attempt));
   }
+}
+
+function v2IndexResponse(url: URL, request: Request, env: Env) {
+  const assetUrl = new URL(url);
+  const view = optInSuffix(includedOptIn(url.searchParams));
+  assetUrl.pathname = `/_experimental_v2.0_index${view}.json`;
+  assetUrl.search = "";
+  return fetchAsset(env.ASSETS, assetRequest(assetUrl, request));
+}
+
+async function v2ProviderResponse(url: URL, request: Request, env: Env) {
+  const assetUrl = new URL(url);
+  assetUrl.search = "";
+  const response = await fetchAsset(env.ASSETS, assetRequest(assetUrl, request));
+  if (response.status !== 404) return response;
+  const body =
+    request.method === "HEAD" ? null : JSON.stringify({ error: "Provider not found" });
+  return new Response(body, {
+    status: 404,
+    headers: {
+      "Content-Type": "application/json",
+      "Access-Control-Allow-Origin": "*",
+    },
+  });
 }
 
 type CatalogEndpoint = "api" | "models" | "catalog" | "experimental_v2.0_api";
@@ -206,7 +274,9 @@ async function catalogResponse(
       ? "-all"
       : filter.length === 1
         ? `-${filter[0]}`
-        : undefined;
+        : endpoint === "experimental_v2.0_api"
+          ? prebuiltTypeSetSuffix(filter)
+          : undefined;
   const view = endpoint === "experimental_v2.0_api"
     ? optInSuffix(includedOptIn(url.searchParams))
     : "";
@@ -226,7 +296,7 @@ async function catalogResponse(
   if (tag && conditional) {
     forwarded.headers.set("If-None-Match", conditional.replaceAll(`${tag}"`, '"'));
   }
-  const assetResponse = await env.ASSETS.fetch(forwarded);
+  const assetResponse = await fetchAsset(env.ASSETS, forwarded);
   if (suffix !== undefined) return assetResponse;
   const etag = assetResponse.headers.get("ETag")?.replace(/"$/, `${tag}"`);
   if (assetResponse.status === 304) {

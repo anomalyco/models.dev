@@ -1,0 +1,43 @@
+# Sources (accessed 2026-11-29):
+# - Model card: https://huggingface.co/moondream/moondream3.1-9B-A2B (9B total / 2B active MoE vision language model;
+#   query, caption, point and detect skills; Moondream Model License 1.0; weights public and ungated).
+# - Release notes: https://moondream.ai/blog/moondream-3-1-beyond-benchmarks (launched 2026-07-07, with Cloudflare Workers AI).
+#   The license's effective date is also 2026-07-07: https://moondream.ai/licenses/model/1.0 (source-available: weights may be
+#   used, fine-tuned and redistributed; offering general-purpose hosted inference needs a separate license).
+# - Reasoning: the query skill takes reasoning = true|false (https://docs.moondream.ai/reasoning).
+# - Sampling: temperature and top-p are request settings (https://huggingface.co/moondream/moondream3-preview card; the
+#   Workers AI schema for 3.1 lists the same two). No top-k.
+# - Images: the API takes a base64 data URL (https://docs.moondream.ai/skills/query); no list of image formats is
+#   published, so input stays the generic image kind.
+# - Context: 3.1's card gives no window. Moondream 3 Preview's card says 32K, and Workers AI caps 3.1's max_tokens at
+#   28,672 (32,768 minus 4,096), which fits the same window.
+schema = 2
+name = "Moondream 3.1"
+family = "moondream"
+description = "9B mixture-of-experts vision language model (2B active) for visual question answering, captioning, OCR, pointing and open-vocabulary detection"
+open_weights = true
+release_date = "2026-07-07"
+license = "Moondream Model License 1.0"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 32_768
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/moondream/moondream3.1-9B-A2B"
+
+[[links]]
+label = "Release notes"
+url = "https://moondream.ai/blog/moondream-3-1-beyond-benchmarks"
+type = "blog"

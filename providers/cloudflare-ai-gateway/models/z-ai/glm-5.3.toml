@@ -1,0 +1,23 @@
+# Route: REST API POST /ai/v1/chat/completions (https://developers.cloudflare.com/ai-gateway/usage/rest-api/): no per-turn effort or tool-change mechanism.
+# Mid-conversation flags not checked.
+# Effort: reasoning_effort = low|high|max (as on Z.ai's API and the Subconscious upstream; not checked live).
+# Sources: https://developers.cloudflare.com/ai/models/z-ai/glm-5.3/ ; https://docs.z.ai/guides/capabilities/thinking-mode ; providers/subconscious/models/subconscious/glm-5.3-marathon.toml
+schema = 2
+base_model = "zhipuai/glm-5.3"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+base_url = "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/cloudflare-ai-gateway" }
+
+[cost.text.input]
+price = 1.4
+cache = { read = 0.26 }
+
+[cost.text.output]
+price = 4.4

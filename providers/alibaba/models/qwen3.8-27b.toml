@@ -35,7 +35,6 @@ capabilities = { tools = { choice = ["auto", "none", "required", "tool"] } }
 [limit]
 context = 1_000_000
 input = 991_808
-output = 131_072
 
 [cost.text.input]
 price = 0.5

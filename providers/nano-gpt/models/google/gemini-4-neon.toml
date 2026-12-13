@@ -2,7 +2,7 @@ schema = 2
 base_model = "google/gemini-4-neon"
 
 [modalities]
-input = ["text", "image"]
+input = ["text", "image", "application/pdf"]
 output = ["text"]
 
 [capabilities]

@@ -17,6 +17,7 @@
 # APIs: generateContent, the OpenAI-compatible Chat Completions endpoint (https://ai.google.dev/gemini-api/docs/openai) and Interactions (https://ai.google.dev/gemini-api/docs/interactions-overview); Chat Completions and Interactions confirmed live 2026-10-22.
 # tools.strict/choice: functionCallingConfig modes AUTO, ANY, NONE and VALIDATED (constrained decoding of function calls, which strict tools map to); ANY with one allowedFunctionNames entry forces that tool: https://ai.google.dev/api/caching#FunctionCallingConfig, https://ai.google.dev/gemini-api/docs/function-calling#function_calling_modes (Interactions tool_choice has the same modes). Chat Completions accepted tool_choice required/named and strict tools live on Gemini 3.8 Flash 2026-10-24.
 # recommended_api: Google recommends Interactions for all new projects (https://ai.google.dev/gemini-api/docs/interactions-overview); Interactions answered this model live 2026-11-18.
+# Batch: gemini-flash-lite-latest lists batchGenerateContent in https://generativelanguage.googleapis.com/v1beta/models (checked 2026-12-01); the pricing page doesn't list the alias, so the rate follows the Batch tab of the model it serves (https://ai.google.dev/gemini-api/docs/pricing#gemini-3.5-flash-lite, accessed 2026-12-01): input, output and cache reads (text and audio) are halved; cache storage and Grounding with Google Search keep their price.
 schema = 2
 recommended_api = "interactions"
 name = "Gemini Flash-Lite Latest"
@@ -39,6 +40,7 @@ top_p = true
 top_k = true
 cache = { implicit = true, explicit = true }
 service_tier = ["flex", "priority"]
+batch = true
 
 [limit]
 context = 1_048_576
@@ -74,3 +76,7 @@ factor = { text = { input = { price = 1.8, cache = { read = 1.6666666666666667 }
 [[cost.multipliers]]
 when = { service_tier = { equals = "flex" } }
 factor = { text = { input = { price = 0.5, cache = { read = 0.6666666666666666 } }, output = 0.5 }, audio = { input = { price = 0.5, cache = { read = 0.6666666666666666 } } } }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = { price = 0.5, cache = { read = 0.5 } }, output = 0.5 }, audio = { input = { price = 0.5, cache = { read = 0.5 } } } }

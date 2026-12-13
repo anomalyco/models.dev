@@ -13,6 +13,7 @@
 # Responses cache writes: 30m at 1.25x input, 12h at 2.5x. https://developers.openai.com/api/docs/guides/prompt-caching
 # Fast (priority) and ultrafast service tiers: pricing follows providers/openai/models/gpt-6.2-sol.toml (Zen passes requests through).
 # No experimental modes for now: the tiers work through the API, but clients don't list them as separate models.
+# Batch: OpenCode's batch API (POST /inference/v1/batches) runs it on the lab's own batch API and bills it at 50% of every token price, as the lab does.
 schema = 2
 base_model = "openai/gpt-6.2-sol"
 
@@ -24,6 +25,7 @@ cache = { implicit = true }
 system_updates = true
 effort_updates = true
 service_tier = ["priority", "ultrafast"]
+batch = true
 
 [api.responses]
 base_url = "https://opencode.ai/inference/openai/v1"
@@ -56,3 +58,7 @@ factor = { text = 3 }
 [[cost.multipliers]]
 when = { service_tier = { equals = "ultrafast" }, date = { gte = "2027-03-01" } }
 factor = { text = 6 }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

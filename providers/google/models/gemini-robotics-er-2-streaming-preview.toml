@@ -1,5 +1,5 @@
 # Sources:
-# - https://ai.google.dev/gemini-api/docs/models/gemini-robotics-er-2-streaming-preview
+# - https://ai.google.dev/gemini-api/docs/models/gemini-robotics-er-2-streaming-preview (Versions: "Preview: gemini-robotics-er-2-streaming-preview", accessed 2026-12-09; status beta)
 # - https://ai.google.dev/gemini-api/docs/pricing
 # - Introductory rates through 2026-12-31 double from 2027-01-01.
 # - Audio input: one rate for "text / image / video / audio" ($1.00): https://ai.google.dev/gemini-api/docs/pricing#gemini-robotics-er-2-streaming
@@ -10,6 +10,7 @@
 schema = 2
 v2_only = true
 base_model = "google/gemini-robotics-er-2-streaming-preview"
+status = "beta"
 
 [capabilities]
 tools = { supported = true }

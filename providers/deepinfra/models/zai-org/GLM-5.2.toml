@@ -30,11 +30,11 @@ output = 32_768
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 0.75
-cache = { read = 0.14, explicit = { write = { "5m" = 0.9375, "1h" = 1.5 } } }
+price = 0.5625
+cache = { read = 0.105, explicit = { write = { "5m" = 0.703125, "1h" = 1.125 } } }
 
 [cost.text.output]
-price = 2.4
+price = 1.8
 
 [[cost.multipliers]]
 when = { service_tier = { equals = "priority" } }

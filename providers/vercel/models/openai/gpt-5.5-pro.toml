@@ -12,6 +12,7 @@ structured_output = true
 temperature = true
 system_updates = true
 service_tier = ["flex"]
+batch = true
 
 [limit]
 context = 1_000_000
@@ -48,4 +49,8 @@ price = 14
 
 [[cost.multipliers]]
 when = { service_tier = { equals = "flex" } }
+factor = { text = 0.5 }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
 factor = { text = 0.5 }

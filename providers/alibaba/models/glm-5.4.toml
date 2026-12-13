@@ -1,0 +1,48 @@
+# GLM-5.4 on Model Studio (Singapore), model ID glm-5.4 (Zhipu AI, served by QwenCloud). Sources (accessed 2026-12-05):
+# - Model page: https://docs.qwencloud.com/models/glm-5-4.md (International: text and image in, text out; function calling,
+#   structured outputs, context caching; context and max input 1,048,576, max output 131,072, max chain of thought 131,072;
+#   $1.4 input, $4.4 output, $0.28 implicit cache hit per 1M).
+# - Catalog API: GET https://dashscope-intl.aliyuncs.com/api/v1/models (glm-5.4 published 2026-12-04; context_window 1,048,576;
+#   input_token 1.4, output_token 4.4, input_token_cache 0.28).
+# Context: 1,048,576 on Model Studio vs the lab's 1,000,000. Input: text and image only (no video or PDF on this host).
+# Live on dashscope-intl.aliyuncs.com 2026-12-05: enable_thinking=false rejected ("restricted to True"); reasoning_effort
+#   outside low|high|max rejected; a JPEG image_url answered correctly; a video_url was rejected; a late system message was
+#   accepted, obeyed and kept the implicit cache (6,912 of 7,024 prompt tokens cached).
+# Capabilities otherwise as providers/alibaba/models/glm-5.3.toml: Chat API https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions;
+#   context cache https://www.alibabacloud.com/help/en/model-studio/context-cache.
+# Per-API flags: system_updates sits on [api.chat-completions] only (only checked there).
+# Tools: tool_choice auto|none on every API; no strict tool mode (sources in provider.toml).
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none"] }
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
+stream_usage = true
+cache = { implicit = { min_tokens = 1_024 } }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/alibaba/responses" }
+
+[api.messages]
+base_url = "https://dashscope-intl.aliyuncs.com/apps/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/alibaba/messages" }
+
+[cost.text.input]
+price = 1.4
+cache = { read = 0.28 }
+
+[cost.text.output]
+price = 4.4

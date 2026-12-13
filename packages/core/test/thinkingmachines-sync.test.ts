@@ -82,6 +82,24 @@ test("updates prices and context, keeping the rest of the file", () => {
   });
 });
 
+test("marks a model with a retirement date deprecated and keeps a hand-set status", () => {
+  // Qwen/Qwen3-8B on https://tinker-docs.thinkingmachines.ai/tinker/models.json (2026-12-01).
+  const [retiring, listed] = parseTinkerModels({
+    models: [trainingRow({ retirement_date: "2026-12-14" }), trainingRow({ tinker_id: "Qwen/Qwen3.5-9B" })],
+    serverless: [],
+  });
+  expect(retiring?.retirementDate).toBe("2026-12-14");
+  expect(buildTinkerModel(retiring!, authored()).status).toBe("deprecated");
+  expect(buildTinkerModel(retiring!, authored({ status: "beta" })).status).toBe("deprecated");
+  expect(buildTinkerModel(listed!, authored()).status).toBeUndefined();
+  // A date that goes away doesn't clear a status set by hand.
+  expect(buildTinkerModel(listed!, authored({ status: "deprecated" })).status).toBe("deprecated");
+  expect(() => parseTinkerModels({ models: [trainingRow({ retirement_date: "Dec 14" })], serverless: [] })).toThrow();
+
+  const [, serverless] = parseTinkerModels({ models: [trainingRow()], serverless: [serverlessRow({ retirement_date: "2026-12-14" })] });
+  expect(buildTinkerModel(serverless!, authored()).status).toBe("deprecated");
+});
+
 test("reports IDs without a hand-authored file instead of creating one", () => {
   const [model] = parseTinkerModels({ models: [trainingRow({ tinker_id: "Qwen/Qwen9-1B" })], serverless: [] });
   expect(thinkingmachines.translateModel(model!, { existing: () => undefined, authored: () => undefined })).toBeUndefined();

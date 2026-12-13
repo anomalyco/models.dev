@@ -1,0 +1,32 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/claude-opus-4.8 (accessed 2026-11-28)
+# Effort: reasoning_effort = low|medium|high|xhigh|max; the catalog reports no
+# effort levels for this id, so the levels follow the underlying lab entry
+# (providers/anthropic/models/claude-opus-4-8.toml:
+# low|medium|high|xhigh|max) and the same-surface relay peer
+# (providers/openrouter/models/anthropic/claude-opus-4.8.toml:
+# none|low|medium|high|xhigh|max). "none" is left out: the catalog reports no
+# disable support for this id.
+# Cache: explicit cache_control (catalog supports_prompt_cache; the model page
+# lists cache-hit and cache-write prices). The 1,024-token minimum, 5-minute TTL
+# and four-breakpoint limit follow the underlying model's Anthropic host entry
+# (providers/anthropic/models/claude-opus-4-8.toml) and the same-surface peer
+# (providers/openrouter/models/anthropic/claude-opus-4.8.toml). Token Harbor's
+# ~1,200-token auto-mark is a gateway heuristic, separate from this minimum, and
+# is recorded as implicit below; it applies when the request carries no client
+# cache_control, on both /v1/chat/completions and /v1/messages, when the request
+# has tools or is at least three messages deep and the prefix is over about 1,200
+# tokens (https://tokenharbor.ai/docs/api/prompt-caching).
+schema = 2
+base_model = "anthropic/claude-opus-4-8"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = { min_tokens = 1_200 }, explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 1_024 } }
+
+[cost.text.input]
+price = 5
+cache = { read = 0.5, write = { "5m" = 6.25 } }
+
+[cost.text.output]
+price = 25

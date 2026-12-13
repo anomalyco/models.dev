@@ -1,0 +1,21 @@
+# Prices and limits: https://api.orcarouter.ai/api/v1/models (amazon/ergo-1.0: prompt 0.000001, completion 0.000003,
+#   input_cache_read 0.00000003 per token; context_length 1,048,576, max_completion_tokens 131,072; input text only;
+#   accessed 2026-12-02).
+# Reasoning: the catalog has no `reasoning` object for this model and its description says only "Reasoning is always on";
+#   OrcaRouter's reasoning docs (https://docs.orcarouter.ai/advanced/reasoning) list no levels for it. So the effort
+#   levels are Ergo's native low|medium|high|xhigh|max (no none: reasoning is mandatory), as on OpenRouter and Vercel
+#   (Bedrock model card: https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0-coding-tools.html).
+#   Not checked live on OrcaRouter.
+schema = 2
+base_model = "amazon/ergo-1.0"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[cost.text.input]
+price = 1
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 3

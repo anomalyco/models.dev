@@ -1,0 +1,27 @@
+# Released 2026-12-02: https://docs.fish.audio/developer-guide/getting-started/changelog
+# Model card: https://docs.fish.audio/developer-guide/models-pricing/models/transcribe-2
+# Same request fields and input formats as transcribe-1-pro (WAV, MP3, AAC incl. M4A/MP4, FLAC, Ogg,
+#   WebM/Matroska, MOV): https://docs.fish.audio/api-reference/endpoint/openapi-v1/speech-to-text
+schema = 2
+v2_only = true
+type = "transcription"
+name = "Transcribe 2 Pro"
+family = "fish-transcribe-pro"
+description = "Speech-to-text model with speaker markers, event cues, written or spoken numbers, and key terms"
+open_weights = false
+release_date = "2026-12-02"
+
+[modalities]
+input = ["audio/wav", "audio/mpeg", "audio/aac", "audio/mp4", "audio/flac", "audio/ogg", "audio/webm", "video/x-matroska", "video/quicktime"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

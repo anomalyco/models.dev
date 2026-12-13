@@ -1,9 +1,10 @@
+# Knowledge cutoff: Oct 01, 2023: https://developers.openai.com/api/docs/models/o1-pro
 schema = 2
 name = "o1-pro"
 description = "O-series reasoning model for hard analysis, math, coding, and planning"
 family = "o-pro"
 open_weights = false
-knowledge = "2023-09"
+knowledge = "2023-10"
 release_date = "2025-03-19"
 
 [modalities]

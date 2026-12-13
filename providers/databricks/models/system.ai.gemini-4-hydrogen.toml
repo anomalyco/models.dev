@@ -4,12 +4,12 @@
 # Reasoning (accessed 2026-11-24): https://docs.databricks.com/aws/en/machine-learning/model-serving/query-reason-models
 # Effort: Chat `reasoning_effort` = low|medium|high|xhigh. Databricks doesn't list this model in query-reason-models, so Google's own levels are used (providers/google); untested.
 # Pricing (accessed 2026-11-24): DBU rates from https://www.databricks.com/product/pricing/proprietary-foundation-model-serving x USD 0.070/DBU (`prop_model_serving` in https://www.databricks.com/en-pricing-assets/data/pricing/cards.json: Anthropic, Google, OpenAI and SpaceXAI on AWS Premium/Enterprise, every region).
-# Standard DBU per 1M input/output/cache-read/cache-write tokens: 26.786/133.929/1.339/33.482 (USD 0.09373 and 2.34374, rounded to Google's 0.09375 and 2.34375).
+# Standard DBU per 1M input/output/cache-read tokens: 26.786/133.929/1.339 (USD 0.09373 rounded to Google's 0.09375).
+# Cache write: 33.482 DBU per 1M tokens, USD 2.34375 from 2027-01-12 (the pricing page, accessed 2026-12-02, says cache-write pricing for Gemini 4 Hydrogen and Neon takes effect then); not billed before that date, so no write price is recorded yet.
 # The pricing page marks this model with a 10% DBU uplift when regional processing (data residency) is enabled: the 1.1x multiplier when region is not global.
 # Priority: the pricing page lists priority rates (1.8x), but the priority-mode page doesn't list this model, so service_tier is not recorded.
 # Batch inference is billed per DBU-hour, not per token; not modeled.
 # Cache: `cache_control` is Claude-only and no other cache control is documented; the pricing page lists cache-read rates, so caching is implicit.
-# Cache writes: the pricing page lists a cache-write rate; no Databricks cache control is documented, so only implicit caching is recorded.
 # Global endpoint: supported-models says this model requires cross geography routing to be enabled. Databricks provides it through Google Vertex AI.
 # Limits: one response segment, capped by Google at 65,536 output tokens including thinking; long decode continuation isn't supported (supported-models). That matches the lab.
 # structured_output: response_format json_schema on pay-per-token chat models (https://docs.databricks.com/aws/en/machine-learning/model-serving/structured-outputs).
@@ -33,7 +33,7 @@ compatibility = { max_tokens_field = "max_tokens" }
 
 [cost.text.input]
 price = 1.875
-cache = { read = 0.09375, write = 2.34375 }
+cache = { read = 0.09375 }
 
 [cost.text.output]
 price = 9.375
