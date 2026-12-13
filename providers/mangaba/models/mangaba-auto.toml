@@ -1,0 +1,21 @@
+# Mangaba Router branded model (host-unique alias), from the public catalog at
+# https://mangabarouter.store/modelos (accessed 2026-12-13).
+# Router alias: picks the best available Mangaba model for each request.
+schema = 2
+name = "Mangaba Auto"
+description = "Router alias that picks the best available Mangaba model for each request"
+open_weights = false
+release_date = "2026-11-01"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = false }
+temperature = true
+
+[limit]
+context = 131_072
+output = 32_768

@@ -1,0 +1,21 @@
+# Mangaba Router branded model (host-unique alias), from the public catalog at
+# https://mangabarouter.store/modelos (accessed 2026-12-13).
+# Vision and documents: images, screenshots and scanned pages.
+schema = 2
+name = "Mangaba VL"
+description = "Vision and document model that reads images, screenshots and scanned pages, with tools"
+open_weights = false
+release_date = "2026-12-05"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = false }
+temperature = true
+
+[limit]
+context = 262_144
+output = 32_768

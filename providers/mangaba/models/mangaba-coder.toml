@@ -1,0 +1,24 @@
+# Mangaba Router branded model (host-unique alias), from the public catalog at
+# https://mangabarouter.store/modelos (accessed 2026-12-13).
+# Reasoning is off by default; enable with chat_template_kwargs.enable_thinking=true.
+schema = 2
+name = "Mangaba Coder"
+description = "Coding specialist that writes, reviews and fixes code and works as a tool-calling agent"
+open_weights = false
+release_date = "2026-12-08"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, toggle = true }
+temperature = true
+
+[limit]
+context = 262_144
+output = 32_768
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
