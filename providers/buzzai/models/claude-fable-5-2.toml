@@ -1,0 +1,14 @@
+# Price: https://buzzai.cc/api/pricing (retrieved 2026-12-13), shown at the
+# public default group ratio for this vendor; USD per 1M tokens.
+schema = 2
+base_model = "anthropic/claude-fable-5-2"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "high" } }
+
+[cost.text.input]
+price = 2.16
+cache = { read = 0.054, write = { "5m" = 2.7, "1h" = 4.32 } }
+
+[cost.text.output]
+price = 10.8

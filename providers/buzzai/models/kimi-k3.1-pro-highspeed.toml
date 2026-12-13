@@ -1,0 +1,14 @@
+# Price: https://buzzai.cc/api/pricing (retrieved 2026-12-13), shown at the
+# public default group ratio for this vendor; USD per 1M tokens.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro-highspeed"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+
+[cost.text.input]
+price = 4
+cache = { read = 0.2, write = { "5m" = 4, "1h" = 8 } }
+
+[cost.text.output]
+price = 20

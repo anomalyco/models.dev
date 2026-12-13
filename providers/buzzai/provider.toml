@@ -1,0 +1,10 @@
+# Prices and model list: https://buzzai.cc/api/pricing (retrieved 2026-12-13).
+# OpenAI-compatible gateway; also serves Anthropic Messages and Gemini native
+# protocols on the same key, but this entry describes the default
+# Chat Completions API only.
+name = "Buzz"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["BUZZAI_API_KEY"]
+api = "https://buzzai.cc/v1"
+doc = "https://buzzai.cc/docs"

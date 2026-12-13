@@ -1,0 +1,14 @@
+# Price: https://buzzai.cc/api/pricing (retrieved 2026-12-13), shown at the
+# public default group ratio for this vendor; USD per 1M tokens.
+schema = 2
+base_model = "google/gemini-4-hydrogen"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "medium", "high", "xhigh"] }
+
+[cost.text.input]
+price = 0.225
+cache = { read = 0.01125 }
+
+[cost.text.output]
+price = 1.125

@@ -1,0 +1,23 @@
+# Price: https://buzzai.cc/api/pricing (retrieved 2026-12-13), shown at the
+# public default group ratio for this vendor; USD per 1M tokens.
+schema = 2
+base_model = "anthropic/claude-haiku-5-5"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
+
+[cost.text.input]
+price = 0.027
+cache = { read = 0.0027, write = { "5m" = 0.03375, "1h" = 0.054 } }
+
+[cost.text.output]
+price = 0.135
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 100000 } }
+price = 0.135
+cache = { read = 0.0135, write = { "5m" = 0.16875, "1h" = 0.27 } }
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 100000 } }
+price = 0.54
