@@ -1,0 +1,14 @@
+schema = 2
+base_model = "sakana/fugu-ultra"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+output = 4_095
+
+[cost.text.input]
+price = 6.71875
+
+[cost.text.output]
+price = 40.3125

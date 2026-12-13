@@ -1,0 +1,11 @@
+schema = 2
+base_model = "relace/relace-search"
+
+[limit]
+output = 4_095
+
+[cost.text.input]
+price = 1.34375
+
+[cost.text.output]
+price = 4.03125

@@ -1,0 +1,19 @@
+schema = 2
+base_model = "zhipuai/glm-5.3-flashx"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 1_048_576
+output = 4_095
+
+[cost.text.input]
+price = 0.497188
+
+[cost.text.output]
+price = 1.679688

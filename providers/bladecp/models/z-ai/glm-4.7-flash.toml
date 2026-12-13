@@ -1,0 +1,15 @@
+schema = 2
+base_model = "zhipuai/glm-4.7-flash"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 131_072
+output = 4_095
+
+[cost.text.input]
+price = 0.081298
+
+[cost.text.output]
+price = 0.5375

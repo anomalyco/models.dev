@@ -1,0 +1,15 @@
+schema = 2
+base_model = "deepseek/deepseek-v3.1"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 163_840
+output = 4_095
+
+[cost.text.input]
+price = 0.31875
+
+[cost.text.output]
+price = 1.21125

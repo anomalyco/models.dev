@@ -1,0 +1,16 @@
+schema = 2
+base_model = "google/gemini-2.5-flash-image"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[limit]
+context = 32_768
+output = 4_095
+
+[cost.text.input]
+price = 0.403125
+
+[cost.text.output]
+price = 3.359375

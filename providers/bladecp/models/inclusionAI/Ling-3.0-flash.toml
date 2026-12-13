@@ -1,0 +1,15 @@
+schema = 2
+base_model = "inclusionai/ling-3.0-flash"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 131_072
+output = 4_095
+
+[cost.text.input]
+price = 0.0765
+
+[cost.text.output]
+price = 0.2295

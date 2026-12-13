@@ -1,0 +1,11 @@
+schema = 2
+base_model = "morph/morph-v3-large"
+
+[limit]
+output = 4_095
+
+[cost.text.input]
+price = 1.209375
+
+[cost.text.output]
+price = 2.553125

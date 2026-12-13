@@ -1,0 +1,15 @@
+schema = 2
+base_model = "openai/gpt-4o-mini"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[limit]
+output = 4_095
+
+[cost.text.input]
+price = 0.201563
+
+[cost.text.output]
+price = 0.80625

@@ -1,0 +1,18 @@
+schema = 2
+base_model = "anthropic/claude-opus-5"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+output = 4_095
+
+[cost.text.input]
+price = 6.71875
+
+[cost.text.output]
+price = 33.59375

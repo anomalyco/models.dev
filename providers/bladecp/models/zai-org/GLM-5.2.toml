@@ -1,0 +1,15 @@
+schema = 2
+base_model = "zhipuai/glm-5.2"
+
+[capabilities]
+reasoning = { supported = true, effort = ["high"] }
+
+[limit]
+context = 1_048_576
+output = 4_095
+
+[cost.text.input]
+price = 0.995285
+
+[cost.text.output]
+price = 3.18491

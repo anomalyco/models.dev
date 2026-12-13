@@ -1,0 +1,12 @@
+schema = 2
+base_model = "deepseek/deepseek-v3"
+
+[limit]
+context = 163_840
+output = 4_095
+
+[cost.text.input]
+price = 0.408
+
+[cost.text.output]
+price = 1.13475

@@ -1,0 +1,18 @@
+schema = 2
+base_model = "google/gemini-3.1-pro-preview-customtools"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+output = 4_095
+
+[cost.text.input]
+price = 2.6875
+
+[cost.text.output]
+price = 16.125

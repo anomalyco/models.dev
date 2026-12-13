@@ -1,0 +1,18 @@
+schema = 2
+base_model = "openai/gpt-5.5"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+output = 4_095
+
+[cost.text.input]
+price = 4.199219
+
+[cost.text.output]
+price = 25.195313

@@ -1,0 +1,14 @@
+schema = 2
+base_model = "openai/gpt-5.4-nano"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+output = 4_095
+
+[cost.text.input]
+price = 0.26875
+
+[cost.text.output]
+price = 1.679688

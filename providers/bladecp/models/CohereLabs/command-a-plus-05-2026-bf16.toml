@@ -1,0 +1,15 @@
+schema = 2
+base_model = "cohere/command-a-plus-05-2026"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none"] }
+
+[limit]
+context = 192_000
+output = 4_095
+
+[cost.text.input]
+price = 0.3825
+
+[cost.text.output]
+price = 1.9125

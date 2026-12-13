@@ -1,0 +1,14 @@
+schema = 2
+base_model = "alibaba/qwen3.7-max"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+output = 4_095
+
+[cost.text.input]
+price = 1.982038
+
+[cost.text.output]
+price = 5.946088

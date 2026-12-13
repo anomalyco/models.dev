@@ -1,0 +1,11 @@
+schema = 2
+base_model = "google/gemma-2-27b-it"
+
+[limit]
+output = 4_095
+
+[cost.text.input]
+price = 0.873438
+
+[cost.text.output]
+price = 0.873438

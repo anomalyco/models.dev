@@ -1,0 +1,19 @@
+schema = 2
+base_model = "minimax/MiniMax-M3.1-Flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 1_048_576
+output = 4_095
+
+[cost.text.input]
+price = 0.16125
+
+[cost.text.output]
+price = 0.69875

@@ -1,0 +1,11 @@
+schema = 2
+base_model = "openai/gpt-4o-2024-08-06"
+
+[limit]
+output = 4_095
+
+[cost.text.input]
+price = 3.359375
+
+[cost.text.output]
+price = 13.4375

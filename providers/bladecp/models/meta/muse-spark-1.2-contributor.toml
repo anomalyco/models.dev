@@ -1,0 +1,18 @@
+schema = 2
+base_model = "meta/muse-spark-1.2"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+output = 4_095
+
+[cost.text.input]
+price = 0.134375
+
+[cost.text.output]
+price = 0.26875

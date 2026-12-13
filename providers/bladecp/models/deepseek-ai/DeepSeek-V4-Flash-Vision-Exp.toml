@@ -1,0 +1,15 @@
+schema = 2
+base_model = "deepseek/deepseek-v4-flash-vision-exp"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 1_048_576
+output = 4_095
+
+[cost.text.input]
+price = 0.27489
+
+[cost.text.output]
+price = 0.82467

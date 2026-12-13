@@ -1,0 +1,14 @@
+schema = 2
+base_model = "openai/gpt-5.4-pro"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+output = 4_095
+
+[cost.text.input]
+price = 40.3125
+
+[cost.text.output]
+price = 241.875

@@ -1,0 +1,18 @@
+schema = 2
+base_model = "xai/grok-4.3"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+output = 4_095
+
+[cost.text.input]
+price = 1.679688
+
+[cost.text.output]
+price = 3.359375

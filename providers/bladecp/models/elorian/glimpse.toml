@@ -1,0 +1,18 @@
+schema = 2
+base_model = "elorian-labs/glimpse-1.0"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+output = 4_095
+
+[cost.text.input]
+price = 0.80625
+
+[cost.text.output]
+price = 4.03125
