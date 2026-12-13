@@ -1,0 +1,17 @@
+# Endpoint (OpenAI Speech): POST https://opencode.ai/inference/openai/v1/audio/speech, OpenAI's JSON body, served through
+#   Zen's Mistral speech endpoint (POST https://api.mistral.ai/v1/audio/speech, model voxtral-mini-tts-3-0, streamed).
+#   voice is Mistral's voice_id. Formats: mp3, wav, pcm, flac and opus; the audio streams back as bytes or, with
+#   stream_format sse, OpenAI's speech.audio.* events. speed isn't taken.
+# Pricing: Mistral's global price, $13.00 per 1M characters, billed by the characters of input, without a markup
+#   (https://docs.mistral.ai/inference/pricing, accessed 2026-12-13).
+schema = 2
+v2_only = true
+base_model = "mistral/voxtral-mini-tts-3-0"
+
+[api.speech]
+base_url = "https://opencode.ai/inference/openai/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/opencode/speech" }
+
+[cost.text.input]
+unit = "character"
+price = 13
