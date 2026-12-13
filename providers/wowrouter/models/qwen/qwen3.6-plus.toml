@@ -3,11 +3,13 @@
 # Reasoning: WowRouter forwards reasoning_effort in the OpenAI-compatible body to the upstream;
 # levels follow providers/openrouter/models/qwen/qwen3.6-plus.toml.
 # Prices are what WowRouter charges today (28% off its list price, no end date published).
+# Toggle: enable_thinking = true|false
+# Budget: thinking_budget (integer reasoning tokens)
 schema = 2
 base_model = "alibaba/qwen3.6-plus"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, toggle = true, budget = {} }
 
 [cost.text.input]
 price = 0.325

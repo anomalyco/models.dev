@@ -4,11 +4,12 @@
 # levels follow providers/tokenharbor/models/kimi-k2.6.toml.
 # Cache: automatic prefix caching upstream; cache-read price from the catalog.
 # Prices are what WowRouter charges today (3% off its list price, no end date published).
+# Toggle: thinking.type = enabled|disabled
 schema = 2
 base_model = "moonshotai/kimi-k2.6"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, toggle = true }
 cache = { implicit = true }
 
 [limit]

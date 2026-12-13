@@ -3,11 +3,13 @@
 # Reasoning: WowRouter forwards reasoning_effort in the OpenAI-compatible body to the upstream;
 # levels follow providers/tokenharbor/models/deepseek-v4.1-flash.toml.
 # Cache: automatic prefix caching upstream; cache-read price from the catalog.
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|high|max
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 cache = { implicit = true }
 
 [limit]

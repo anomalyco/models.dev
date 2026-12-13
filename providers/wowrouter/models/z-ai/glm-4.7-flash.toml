@@ -2,11 +2,12 @@
 # and https://wowrouter.org/models/z-ai/glm-4.7-flash
 # Reasoning: WowRouter forwards reasoning_effort in the OpenAI-compatible body to the upstream;
 # levels follow providers/openrouter/models/z-ai/glm-4.7-flash.toml.
+# Toggle: thinking.type = enabled|disabled
 schema = 2
 base_model = "zhipuai/glm-4.7-flash"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, toggle = true }
 
 [limit]
 context = 131_072

@@ -2,11 +2,14 @@
 # and https://wowrouter.org/models/qwen/qwen3.8-27b
 # Reasoning: WowRouter forwards reasoning_effort in the OpenAI-compatible body to the upstream;
 # levels follow providers/tokenharbor/models/qwen3.8-27b.toml.
+# Toggle: enable_thinking = true|false
+# Budget: thinking_budget (integer reasoning tokens)
+# Effort: reasoning_effort = low|medium|xhigh
 schema = 2
 base_model = "alibaba/qwen3.8-27b"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "xhigh"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"], budget = { min = 0, max = 262_144 } }
 
 [limit]
 context = 1_024_000

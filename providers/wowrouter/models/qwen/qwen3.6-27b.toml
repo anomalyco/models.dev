@@ -4,11 +4,13 @@
 # levels follow providers/openrouter/models/qwen/qwen3.6-27b.toml.
 # Cache: automatic prefix caching upstream; cache-read price from the catalog.
 # Prices are what WowRouter charges today (2% off its list price, no end date published).
+# Toggle: enable_thinking = true|false
+# Budget: thinking_budget (integer reasoning tokens)
 schema = 2
 base_model = "alibaba/qwen3.6-27b"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, toggle = true, budget = {} }
 cache = { implicit = true }
 
 [cost.text.input]

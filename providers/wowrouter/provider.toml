@@ -3,8 +3,11 @@
 # Docs: https://wowrouter.org/docs (accessed 2026-12-13)
 # Catalog: https://wowrouter.org/models and GET https://api.wowrouter.org/v1/models (public, no key
 # needed; accessed 2026-12-13). Prices in the catalog are USD per token; the model files use USD/MTok.
-# Hand-authored, no sync module yet: the catalog has prices, context and output caps but no
-# reasoning controls or lifecycle field.
+# Hand-authored, no sync module yet: the catalog owns prices, context and output caps, but it
+# has no reasoning controls, modalities, lifecycle/status field or base_model mapping, so a
+# sync module cannot yet authoritatively populate or retire these entries; it is a follow-up
+# once the catalog exposes those fields. Until then prices are re-checked against the catalog
+# by hand (accessed date in each model file).
 name = "WowRouter"
 npm = "@ai-sdk/openai-compatible"
 opencodeai = "@opencode/ai/providers/openai-compatible"

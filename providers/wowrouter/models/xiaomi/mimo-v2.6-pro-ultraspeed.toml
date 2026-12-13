@@ -3,11 +3,12 @@
 # Reasoning: WowRouter forwards reasoning_effort in the OpenAI-compatible body to the upstream;
 # levels follow providers/openrouter/models/xiaomi/mimo-v2.6-pro-ultraspeed.toml.
 # Cache: automatic prefix caching upstream; cache-read price from the catalog.
+# Toggle: thinking.type = enabled|disabled
 schema = 2
 base_model = "xiaomi/mimo-v2.6-pro-ultraspeed"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, toggle = true }
 cache = { implicit = true }
 
 [cost.text.input]

@@ -3,11 +3,13 @@
 # Reasoning: WowRouter forwards reasoning_effort in the OpenAI-compatible body to the upstream;
 # levels follow providers/tokenharbor/models/glm-5.2.toml.
 # Cache: automatic prefix caching upstream; cache-read price from the catalog.
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = high|max
 schema = 2
 base_model = "zhipuai/glm-5.2"
 
 [capabilities]
-reasoning = { supported = true, effort = ["high", "max"] }
+reasoning = { supported = true, toggle = true, effort = ["high", "max"] }
 cache = { implicit = true }
 
 [limit]
