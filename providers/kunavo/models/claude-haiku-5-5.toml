@@ -2,7 +2,9 @@
 # Cache: read 0.1x and write 1.25x input, the vendor's structure at Kunavo's rate.
 # Long context: past 100_000 input tokens the whole request bills at
 # 5x input (cache too) and 5x output, as the vendor bills it.
-# Reasoning: no caller control on this surface. For a Claude id Kunavo builds
+# https://kunavo.com/docs/messages lists this ID for POST /v1/messages.
+# Messages can pass native thinking settings. They cannot be shared with
+# the default Chat Completions API. For Claude, Kunavo builds
 # the Anthropic request on /v1/chat/completions from a fixed field list, so
 # reasoning_effort, reasoning and thinking are dropped, never forwarded:
 # https://kunavo.com/docs/chat#reasoning (the Claude row).
@@ -11,6 +13,11 @@ base_model = "anthropic/claude-haiku-5-5"
 
 [capabilities]
 reasoning = { supported = true }
+
+[api.chat-completions]
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
 price = 0.07
