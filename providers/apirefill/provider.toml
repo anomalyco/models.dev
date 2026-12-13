@@ -1,0 +1,8 @@
+# https://apirefill.com/docs#opencode and https://apirefill.com/docs/opencode.json
+# Paid pilot for German billing addresses. https://apirefill.com/offer
+name = "APIRefill"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["APIREFILL_API_KEY"]
+api = "https://apirefill.com/v1"
+doc = "https://apirefill.com/docs#opencode"
