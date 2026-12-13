@@ -1,4 +1,4 @@
-# Sources (accessed 2026-12-13): GET https://grid.x402compute.cc/v1/models lists qwen-2.5-32b with
+# Sources (read 2026-12-14): GET https://grid.x402compute.cc/v1/models lists qwen-2.5-32b with
 # context_window 32768; GET https://grid.x402compute.cc/v1/providers?model=qwen-2.5-32b lists the buyer price
 # (Grid fee included) as USD 0.011 / 0.022 per 1M input / output tokens. Served by Grid nodes running
 # Qwen2.5-32B-Instruct (Q4_K_M GGUF) on llama.cpp with --jinja and a Qwen2.5 tools template, so OpenAI

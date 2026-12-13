@@ -1,0 +1,22 @@
+# Sources (read 2026-12-14): GET https://grid.x402compute.cc/v1/models lists google/gemma-3-27b-it as a chat model with
+# context_window 110000 and max_completion_tokens 32768; GET https://grid.x402compute.cc/v1/providers?model=google/gemma-3-27b-it
+# lists the cheapest online buyer price (Grid fee included, launch pricing) as USD 0.0638 / 0.1276
+# per 1M input / output tokens.
+# Tools: OpenAI `tools` / `tool_choice` are passed through to the serving node, and `tool_calls` come back.
+# Input is text only here: the Grid accepts images only on models it marks as vision models, and never on streams.
+schema = 2
+base_model = "google/gemma-3-27b-it"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[limit]
+context = 110_000
+output = 32_768
+
+[cost.text.input]
+price = 0.0638
+
+[cost.text.output]
+price = 0.1276

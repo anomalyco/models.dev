@@ -1,6 +1,6 @@
 # Host-unique: Singularity Layer trains and serves MARC (no other host), so this is a full definition.
 # Weights (Apache 2.0): https://huggingface.co/singularity-layer/Singularity-MARC-0.8B
-# Sources (accessed 2026-12-13): model card https://huggingface.co/singularity-layer/Singularity-MARC-0.8B-GGUF
+# Sources (read 2026-12-14): model card https://huggingface.co/singularity-layer/Singularity-MARC-0.8B-GGUF
 # (Apache 2.0, created 2026-12-08, a compact decision model that chooses services for software agents and
 # answers with one JSON decision per request); GET https://grid.x402compute.cc/v1/models lists it as a chat
 # model with context_window 8192; GET /v1/providers?model=singularity-layer/Singularity-MARC-0.8B lists the
