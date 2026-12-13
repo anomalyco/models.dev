@@ -8,6 +8,8 @@
 # Web search: billed as Grounding with Bing Search, $14 per 1,000 Bing search requests (https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/web-search#web-search-usage-and-billing): https://www.microsoft.com/en-us/bing/apis/grounding-pricing
 # Token-only multipliers (object factor, so cost.web_search is unscaled): web search is billed separately as Grounding with Bing Search (https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/web-search#web-search-usage-and-billing).
 # tools.updates is left out: on GPT-5.5 and earlier, calls to tools added through additional_tools come back namespaced and replaying them without the namespace fails ("Missing namespace for function_call", live 2026-11-16), so callers fold tool changes into the top-level tools list.
+# Data zone (Azure Retail Prices API, Azure OpenAI GPT5 product, accessed 2026-12-13): "5.3 codex inp / cd inp / opt Dz" US and EU 1.925 / 0.1925 / 15.4 per 1M (1.1x), APAC 2.1 / 0.21 / 16.8 (1.2x) in 9 APAC regions (japaneast/west, koreacentral, australiaeast, eastasia, southeastasia, centralindia, southindia, jioindiawest). The priority DZ meters are 1.1x in APAC too, but this file lists no priority tier.
+#   So US and EU DZ = 1.1x global, APAC DZ = 1.2x: https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure OpenAI GPT5'
 schema = 2
 name = "GPT-5.3 Codex"
 description = "Coding-optimized GPT model for repository edits, reviews, and agentic software work"
@@ -47,3 +49,7 @@ price = 14
 [[cost.multipliers]]
 when = { region = { in = ["us", "eu"] } }
 factor = { text = 1.1 }
+
+[[cost.multipliers]]
+when = { region = { equals = "apac" } }
+factor = { text = 1.2 }
