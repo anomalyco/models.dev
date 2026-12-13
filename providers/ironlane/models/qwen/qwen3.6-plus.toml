@@ -1,14 +1,10 @@
 # Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
-# Served by Together AI through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
-# Input: as Together AI takes this model (providers/togetherai/models/Qwen/Qwen3.6-Plus.toml).
+# Served by Alibaba Cloud (Qwen) through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
 # Reasoning: no caller control. Ironlane documents reasoning_effort for OpenAI models only ("other models ignore it") and passes no other field to the provider (https://ironlane.ai/docs/api/chat-completions).
-# Cache: none listed; Together AI has no cached-input price in Ironlane's catalog.
+# Cache: none listed; Alibaba Cloud (Qwen) has no cached-input price in Ironlane's catalog.
+# Context tiers: from 256,001 prompt tokens, Alibaba Cloud (Qwen)'s prices change as the catalog lists them (when = { context = { gte = N } }).
 schema = 2
 base_model = "alibaba/qwen3.6-plus"
-
-[modalities]
-input = ["text"]
-output = ["text"]
 
 [capabilities]
 reasoning = { supported = true }
@@ -16,5 +12,13 @@ reasoning = { supported = true }
 [cost.text.input]
 price = 0.5
 
+[[cost.text.input.overrides]]
+when = { context = { gte = 256_001 } }
+price = 2
+
 [cost.text.output]
 price = 3
+
+[[cost.text.output.overrides]]
+when = { context = { gte = 256_001 } }
+price = 6

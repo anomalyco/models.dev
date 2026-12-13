@@ -1,7 +1,7 @@
 # Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
-# Served by Featherless through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
-# Cache: none listed; Featherless has no cached-input price in Ironlane's catalog.
-# Limits: Ironlane's catalog lists these, lower than the lab's.
+# Served by RedPill (Phala) through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
+# Cache: none listed; RedPill (Phala) has no cached-input price in Ironlane's catalog.
+# Limits: the lower of Ironlane's catalog and RedPill (Phala)'s own entry (providers/phala/models/qwen/qwen-2.5-7b-instruct.toml); a request past the host's cap fails there.
 schema = 2
 base_model = "alibaba/qwen2.5-7b-instruct"
 
@@ -9,7 +9,7 @@ base_model = "alibaba/qwen2.5-7b-instruct"
 context = 32_768
 
 [cost.text.input]
-price = 0.17
+price = 0.1
 
 [cost.text.output]
 price = 0.2

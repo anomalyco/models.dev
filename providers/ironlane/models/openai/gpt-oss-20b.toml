@@ -1,8 +1,8 @@
 # Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
-# Served by io.net (IO Intelligence) through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
-# Effort: reasoning_effort = low|medium|high (https://ironlane.ai/docs/api/chat-completions, request fields); levels from providers/io-net/models/openai/gpt-oss-20b.toml.
-# Cache: implicit; cached input bills at io.net (IO Intelligence)'s cached price (https://ironlane.ai/docs/api/chat-completions).
-# Limits: the lower of Ironlane's catalog and io.net (IO Intelligence)'s own entry (providers/io-net/models/openai/gpt-oss-20b.toml); a request past the host's cap fails there.
+# Served by Greenference through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
+# Effort: reasoning_effort = low|medium|high (https://ironlane.ai/docs/api/chat-completions, request fields); levels from providers/openrouter/models/openai/gpt-oss-20b.toml.
+# Cache: implicit; cached input bills at Greenference's cached price (https://ironlane.ai/docs/api/chat-completions).
+# Limits: Ironlane's catalog lists these, lower than the lab's.
 schema = 2
 base_model = "openai/gpt-oss-20b"
 
@@ -11,12 +11,12 @@ reasoning = { supported = true, effort = ["low", "medium", "high"] }
 cache = { implicit = true }
 
 [limit]
-context = 64_000
-output = 4096
+context = 128_000
+output = 117_964
 
 [cost.text.input]
-price = 0.055
-cache = { read = 0.0275 }
+price = 0.009
+cache = { read = 0.0045 }
 
 [cost.text.output]
-price = 0.176
+price = 0.045

@@ -1,5 +1,6 @@
 # Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
 # Input: text only. Ironlane serves POST /v1/images/generations (a text prompt), not image edits.
+# Image output: priced per 1M image tokens, as Ironlane's catalog lists this model (not per image).
 schema = 2
 base_model = "google/gemini-2.5-flash-image"
 
@@ -10,6 +11,11 @@ output = ["text", "image/png", "image/jpeg"]
 [api.images]
 sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
 
+[cost.text.input]
+price = 0.3
+
+[cost.text.output]
+price = 2.5
+
 [cost.image.output]
-unit = "image"
-price = 0.039
+price = 30

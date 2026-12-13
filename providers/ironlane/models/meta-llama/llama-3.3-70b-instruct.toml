@@ -1,15 +1,15 @@
 # Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
-# Served by io.net (IO Intelligence) through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
-# Cache: implicit; cached input bills at io.net (IO Intelligence)'s cached price (https://ironlane.ai/docs/api/chat-completions).
+# Served by STACKIT AI Model Serving through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
+# Cache: none listed; STACKIT AI Model Serving has no cached-input price in Ironlane's catalog.
+# Limits: Ironlane's catalog lists these, lower than the lab's.
 schema = 2
 base_model = "meta/llama-3.3-70b-instruct"
 
-[capabilities]
-cache = { implicit = true }
+[limit]
+output = 16_384
 
 [cost.text.input]
-price = 0.4786
-cache = { read = 0.2393 }
+price = 0.49
 
 [cost.text.output]
-price = 1.0946
+price = 0.71

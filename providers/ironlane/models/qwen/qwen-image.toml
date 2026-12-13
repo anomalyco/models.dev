@@ -8,4 +8,4 @@ sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
 
 [cost.image.output]
 unit = "image"
-price = 0.0061
+price = 0.0058

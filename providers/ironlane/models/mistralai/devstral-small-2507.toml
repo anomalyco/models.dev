@@ -1,0 +1,16 @@
+# Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
+# Served by Featherless through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
+# Cache: none listed; Featherless has no cached-input price in Ironlane's catalog.
+# Limits: Ironlane's catalog lists these, lower than the lab's.
+schema = 2
+base_model = "mistral/devstral-small-2507"
+
+[limit]
+context = 32_768
+output = 32_768
+
+[cost.text.input]
+price = 0.7
+
+[cost.text.output]
+price = 1.16

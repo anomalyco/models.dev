@@ -1,7 +1,9 @@
 # Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
-# Served by io.net (IO Intelligence) through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
+# Served by Z.ai through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
 # Reasoning: no caller control. Ironlane documents reasoning_effort for OpenAI models only ("other models ignore it") and passes no other field to the provider (https://ironlane.ai/docs/api/chat-completions).
-# Cache: implicit; cached input bills at io.net (IO Intelligence)'s cached price (https://ironlane.ai/docs/api/chat-completions).
+# Cache: implicit; cached input bills at Z.ai's cached price (https://ironlane.ai/docs/api/chat-completions).
+# Limits: Ironlane's catalog lists these, lower than the lab's.
+# Free: the catalog lists explicit 0 prices and marks this model and its default provider (Z.ai) isFree.
 schema = 2
 base_model = "zhipuai/glm-4.7-flash"
 
@@ -9,9 +11,13 @@ base_model = "zhipuai/glm-4.7-flash"
 reasoning = { supported = true }
 cache = { implicit = true }
 
+[limit]
+context = 200_000
+output = 128_000
+
 [cost.text.input]
-price = 0.06525
-cache = { read = 0.032625 }
+price = 0
+cache = { read = 0 }
 
 [cost.text.output]
-price = 0.4
+price = 0

@@ -8,4 +8,4 @@ sdk = { opencodeai = "@opencode/ai/protocols/openai-transcription" }
 
 [cost.audio.input]
 unit = "minute"
-price = 0.00004
+price = 0.0024

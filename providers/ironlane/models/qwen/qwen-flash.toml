@@ -3,6 +3,7 @@
 # Reasoning: off. Thinking is off by default for this model (providers/alibaba/models/qwen-flash.toml), and Ironlane documents reasoning_effort for OpenAI models only ("other models ignore it") and passes no other field to the provider (https://ironlane.ai/docs/api/chat-completions): no documented field turns it on.
 # Cache: none listed; Alibaba Cloud (Qwen) has no cached-input price in Ironlane's catalog.
 # Limits: Ironlane's catalog lists these, lower than the lab's.
+# Context tiers: from 256,001 prompt tokens, Alibaba Cloud (Qwen)'s prices change as the catalog lists them (when = { context = { gte = N } }).
 schema = 2
 base_model = "alibaba/qwen-flash"
 
@@ -15,5 +16,13 @@ context = 256_000
 [cost.text.input]
 price = 0.05
 
+[[cost.text.input.overrides]]
+when = { context = { gte = 256_001 } }
+price = 0.25
+
 [cost.text.output]
 price = 0.4
+
+[[cost.text.output.overrides]]
+when = { context = { gte = 256_001 } }
+price = 2

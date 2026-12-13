@@ -1,16 +1,17 @@
 # Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
-# Input: text only. Ironlane's request to this model's provider carries message text, not image or file parts.
-# Reasoning: no caller control. Ironlane sends no thinkingConfig.
+# Input: text and images (png, jpeg, webp, heic, heif), as data URIs or https URLs; Ironlane refuses audio, video and file parts for Gemini with a 400 unsupported_content_part.
+# Effort: reasoning_effort = minimal|low|medium|high, sent to Google as thinkingLevel; any other value is sent as the nearest of these (none as the lowest), so thinking can't be turned off.
+# Default: with no reasoning_effort Ironlane sends no thinkingConfig, so Google's default applies (providers/google/models/gemini-3-flash-preview.toml).
 # Cache: implicit; cached input bills at Google's cached price (https://ironlane.ai/docs/api/chat-completions).
 schema = 2
 base_model = "google/gemini-3-flash-preview"
 
 [modalities]
-input = ["text"]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["minimal", "low", "medium", "high"] }
 cache = { implicit = true }
 
 [cost.text.input]

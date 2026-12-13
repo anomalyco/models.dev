@@ -1,0 +1,11 @@
+# Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
+# Served by Alibaba Cloud (Qwen) through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
+# Cache: none listed; Alibaba Cloud (Qwen) has no cached-input price in Ironlane's catalog.
+schema = 2
+base_model = "alibaba/qwen3.5-omni-plus"
+
+[cost.text.input]
+price = 1.4
+
+[cost.text.output]
+price = 8.3
