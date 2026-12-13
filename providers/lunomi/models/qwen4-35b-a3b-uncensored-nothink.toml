@@ -1,6 +1,8 @@
 # The -nothink endpoint keeps reasoning disabled regardless of the requested effort.
 # Controls: https://lunomi.io/docs#thinking
 # Prices and limits: https://lunomi.io/pricing.json (checked 2026-12-12)
+# JSON Schema via response_format: https://lunomi.io/docs#openai
+# Automatic prefix caching: https://lunomi.io/docs#caching
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
 name = "Qwen4 35B A3B Uncensored (No Thinking)"
