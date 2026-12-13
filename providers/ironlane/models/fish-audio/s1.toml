@@ -4,7 +4,7 @@ v2_only = true
 base_model = "fish-audio/s1"
 
 [api.speech]
-sdk = { opencodeai = "@opencode/ai/protocols/openai-speech" }
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/speech" }
 
 [cost.text.input]
 unit = "character"
