@@ -183,9 +183,9 @@ test("a curated deprecated status survives a feed hit", () => {
 
 test("a feed limit above the lab cap is not overridden", () => {
   const built = buildAbacusModel(abacusModel({
-    id: "Qwen/Qwen3.8-27B",
-    context_length: 262_144,
-    max_completion_tokens: 131_072,
+    id: "grok-4.3",
+    context_length: 1_000_000,
+    max_completion_tokens: 32_768,
   }));
   expect(built?.model).not.toHaveProperty("limit.output");
 });
