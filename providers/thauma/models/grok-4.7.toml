@@ -1,0 +1,27 @@
+# Pricing & model catalog: https://aithauma.com/pricing (accessed 2026-12-13)
+schema = 2
+base_model = "xai/grok-4.7"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 1.6
+cache = { read = 0.4 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 200_000 } }
+price = 3.2
+cache = { read = 0.8 }
+
+[cost.text.output]
+price = 4.8
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 200_000 } }
+price = 9.6
+
+[cost.web_search]
+price = 5

@@ -1,0 +1,8 @@
+# OpenAI-compatible unified API endpoint (POST /v1/chat/completions, POST /v1/responses).
+# Docs & pricing: https://aithauma.com/help/api and https://aithauma.com/pricing
+name = "Thauma"
+env = ["THAUMA_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.aithauma.com/v1"
+doc = "https://aithauma.com/help/api"
