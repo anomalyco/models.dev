@@ -1,5 +1,5 @@
-# Public rates verified 2026-12-03: https://www.coralbricks.ai/api/public/models (slug
-# amazon-ergo-1.0-value: input $0.60, cache read $0.018, output $1.80 per 1M tokens, no
+# Public rates verified 2026-12-12: https://www.coralbricks.ai/api/public/models (slug
+# amazon-ergo-1.0-value: input $0.30, cache read $0.009, output $0.90 per 1M tokens, no
 # cache-write surcharge) and https://inference.coralbricks.ai/v1/models (context 1,048,576,
 # max_output_tokens 131,072, text input only). Cache write is the total written-token price
 # (input rate, no surcharge), as on the DeepSeek entries.
@@ -17,8 +17,8 @@ structured_output = true
 [api.chat-completions]
 
 [cost.text.input]
-price = 0.6
-cache = { read = 0.018, write = 0.6 }
+price = 0.3
+cache = { read = 0.009, write = 0.3 }
 
 [cost.text.output]
-price = 1.8
+price = 0.9

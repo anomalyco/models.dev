@@ -1,0 +1,32 @@
+# Public rates verified 2026-12-12: https://www.coralbricks.ai/api/public/models (slug
+# deepseek-v4.1-flash-abliterated-value: input $0.10, cache read $0.013, output $0.40 per 1M
+# tokens, no cache-write surcharge) and https://inference.coralbricks.ai/v1/models (context 1,048,576,
+# max_output_tokens 131,072, text and image input, tools, structured output, reasoning).
+# Cache write is the total written-token price (input rate, no surcharge).
+# Model page: https://www.coralbricks.ai/models/deepseek-v4.1-flash-abliterated
+# An abliterated (refusal-removed) variant of the open DeepSeek V4.1 Flash 1017 weights, with
+# the same architecture and modalities, so it uses the 1017 lab model as base_model (as the
+# Hopper and UncensuredAI abliterated entries do) and overrides name and description.
+# Value tier of the abliterated model: the same model at lower rates.
+# reasoning_effort accepts none|low|high|max, as on the other CoralBricks DeepSeek tiers.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+name = "DeepSeek V4.1 Flash Abliterated Value"
+description = "Abliterated variant of DeepSeek V4.1 Flash 1017 with refusal behavior removed"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+output = 131_072
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.1
+cache = { read = 0.013, write = 0.1 }
+
+[cost.text.output]
+price = 0.4
