@@ -1,12 +1,11 @@
 schema = 2
-base_model = "meta/llama-4-maverick-17b-instruct"
+base_model = "alibaba/qwen3-coder-480b-a35b-instruct"
 
 [limit]
-context = 524_288
 output = 4_095
 
 [cost.text.input]
-price = 0.44625
+price = 0.3825
 
 [cost.text.output]
 price = 1.275
