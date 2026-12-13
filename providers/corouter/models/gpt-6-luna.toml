@@ -2,6 +2,7 @@
 # and https://corouter.open-design.ai/zh/models/gpt-6-luna/ (tiers, effort levels).
 # Pricing tiers by prompt length: input over 272,000 tokens bills at 2x the list price.
 # reasoning_effort: low/medium/high/xhigh/max on the host page (default medium); "none" probed live.
+# [limit] is omitted because the lab already documents context 1,050,000 / output 128,000.
 schema = 2
 base_model = "openai/gpt-6-luna"
 
@@ -10,10 +11,6 @@ reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhig
 cache = { implicit = true }
 stream_usage = true
 structured_output = true
-
-[limit]
-context = 1_050_000
-output = 128_000
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_details" }

@@ -1,13 +1,14 @@
 # Sources (accessed 2026-12-04): https://amr-api.open-design.ai/api/v1/public/model-prices (list price) and
 # https://corouter.open-design.ai/zh/models/kimi-k2-7-code/ (effort levels).
 # Flat rate, no long-context surcharge. Host max_tokens cap 235,929 sits below the lab's 262,144.
-# reasoning_effort low/medium/high: "max" returns 400 invalid_request_error (live 2026-12-04).
+# reasoning_effort low/medium/high (default high per host page); "max" returned 400 on 2026-12-04 but
+# is accepted (200) on 2026-12-13, so it is listed.
 # Moonshot keeps thinking always on for this model, so no toggle is authored.
 schema = 2
 base_model = "moonshotai/kimi-k2.7-code"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "max"], default = { type = "effort", value = "high" } }
 cache = { implicit = true }
 stream_usage = true
 structured_output = true

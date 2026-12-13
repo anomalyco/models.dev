@@ -1,6 +1,7 @@
 # Sources (accessed 2026-12-04): https://amr-api.open-design.ai/api/v1/public/model-prices (list price) and
 # https://corouter.open-design.ai/zh/models/mimo-v2-6-flash/ (effort levels).
-# Flat rate, no long-context surcharge. reasoning_effort low/medium/high.
+# Flat rate, no long-context surcharge. reasoning_effort low/medium/high (host page, default high); the native MiMo API is a toggle, but
+# this relay accepts the graded levels (probe 2026-12-13).
 # structured_output is left out: response_format json_schema with strict=true returns 400
 # upstream_error on 3/3 live attempts, while plain json_object returns 200. The schema has a
 # single boolean, so the strict-json_schema result decides it.

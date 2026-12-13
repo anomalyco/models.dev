@@ -6,7 +6,7 @@ schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high"], default = { type = "effort", value = "high" } }
+reasoning = { supported = true, effort = ["low", "medium", "high", "max"], default = { type = "effort", value = "high" } }
 cache = { implicit = true }
 stream_usage = true
 structured_output = true

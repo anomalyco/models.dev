@@ -1,12 +1,13 @@
 # Sources (accessed 2026-12-04): https://amr-api.open-design.ai/api/v1/public/model-prices (list price) and
 # https://corouter.open-design.ai/zh/models/minimax-m3-1-flash/ (effort levels).
 # Flat rate, no long-context surcharge. Effort is low/medium/high; "none" returns 400
-# upstream_error (live probe 2026-12-04), so it is not authored.
+# upstream_error (live probe 2026-12-04), so it is not authored. "xhigh"/"max" are accepted (probe
+# 2026-12-13, 200) and match the lab set; the host page still documents default high.
 schema = 2
 base_model = "minimax/MiniMax-M3.1-Flash"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high"], default = { type = "effort", value = "high" } }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "high" } }
 cache = { implicit = true }
 stream_usage = true
 structured_output = true

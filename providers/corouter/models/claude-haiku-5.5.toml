@@ -1,7 +1,8 @@
 # Sources (accessed 2026-12-04): https://amr-api.open-design.ai/api/v1/public/model-prices (list price, input/output/cacheRead/cacheWrite)
 # and https://corouter.open-design.ai/zh/models/claude-haiku-5-5/ (tiers, effort levels).
 # Pricing tiers by prompt length: input over 100,000 tokens bills at 5x the list price.
-# reasoning_effort: low/medium/high/xhigh/max; this relay forwards it, thinking.type is ignored, so no toggle.
+# reasoning_effort: low/medium/high/xhigh/max, default high per the host page (Anthropic's lab default is
+# medium); this relay forwards it, thinking.type is ignored, so no toggle.
 # Cache: implicit on Chat Completions (a repeat request with no markers returned cached_write_tokens
 # 3609 then cached_read_tokens 3609) and explicit on Messages (cache_control markers: fresh 7.6k prefix
 # returned cache_creation 7584 then cache_read 7584). The host bills a write on top of the read price.
