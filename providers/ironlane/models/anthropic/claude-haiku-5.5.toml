@@ -1,6 +1,6 @@
 # Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
 # Served by LLM API through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
-# Reasoning: on by default, no caller control: Ironlane forwards reasoning_effort to LLM API as sent, and it made no measurable difference (live through Ironlane, 2026-12-13: anthropic/claude-haiku-5.5 used 197 reasoning tokens with no reasoning_effort, 191 at reasoning_effort low and 165 at high); a one-line prompt got no reasoning (live through Ironlane, 2026-12-13: a request with no reasoning field did not reason (3 completion tokens for a 3-character answer)).
+# Reasoning: on by default (live through Ironlane, 2026-12-13: a request with no reasoning field reasoned (197 reasoning tokens on a multi-step prompt; 3 completion tokens for a 3-character answer on a one-line prompt)), no caller control: Ironlane forwards reasoning_effort to LLM API as sent, and it made no measurable difference (live through Ironlane, 2026-12-13: anthropic/claude-opus-5.5 used 260 reasoning tokens at reasoning_effort low and 155 at high).
 # Cache: implicit; cached input bills at LLM API's cached price (https://ironlane.ai/docs/api/chat-completions).
 # Context tiers: from 100,001 prompt tokens, LLM API's prices change as the catalog lists them (when = { context = { gte = N } }).
 schema = 2
