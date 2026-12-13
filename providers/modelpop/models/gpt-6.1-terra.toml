@@ -1,0 +1,10 @@
+# Pricing verified against https://modelpop.dev/api/pricing and https://modelpop.dev/pricing/gpt-6.1-terra (2026-12-13)
+schema = 2
+base_model = "openai/gpt-6.1-terra"
+
+[cost.text.input]
+price = 0.19
+cache = { read = 0.0095 }
+
+[cost.text.output]
+price = 0.95

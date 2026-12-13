@@ -1,0 +1,10 @@
+# Pricing verified against https://modelpop.dev/api/pricing and https://modelpop.dev/pricing/gemini-4-neon (2026-12-13)
+schema = 2
+base_model = "google/gemini-4-neon"
+
+[cost.text.input]
+price = 1.4
+cache = { read = 0.07 }
+
+[cost.text.output]
+price = 7

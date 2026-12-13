@@ -1,0 +1,10 @@
+# Pricing verified against https://modelpop.dev/api/pricing and https://modelpop.dev/pricing/gpt-6.2-sol (2026-12-13)
+schema = 2
+base_model = "openai/gpt-6.2-sol"
+
+[cost.text.input]
+price = 0.44
+cache = { read = 0.022 }
+
+[cost.text.output]
+price = 2.2
