@@ -1,0 +1,8 @@
+name = "Singularity Layer"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["SGL_API_KEY"]
+# Singularity Layer Grid: OpenAI-compatible Chat Completions at /v1/chat/completions, model list at GET /v1/models.
+# Auth: "Authorization: Bearer x402c_..." (a Grid API key, billed to prepaid credits).
+api = "https://grid.x402compute.cc/v1"
+doc = "https://docs.x402layer.cc/cloud/grid/api"
