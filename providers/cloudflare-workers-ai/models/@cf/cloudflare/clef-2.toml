@@ -6,7 +6,6 @@
 # Price: $0.24 per 1M input tokens, no output charge (model page; Search pricing.prompt 0.00000024, completion 0).
 schema = 2
 base_model = "cloudflare/clef-2"
-type = "decision"
 
 [capabilities]
 structured_output = true
