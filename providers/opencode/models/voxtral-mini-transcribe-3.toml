@@ -6,7 +6,6 @@
 schema = 2
 v2_only = true
 base_model = "mistral/voxtral-mini-transcribe-3-0"
-name = "Voxtral Mini Transcribe 3"
 
 [api.transcriptions]
 base_url = "https://opencode.ai/inference/openai/v1"

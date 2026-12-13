@@ -9,10 +9,8 @@
 schema = 2
 v2_only = true
 base_model = "google/gemini-3.8-flash-lite-tts"
-name = "Gemini 3.8 Flash-Lite TTS"
 
 [modalities]
-input = ["text"]
 output = ["audio/pcm", "audio/wav"]
 
 [api.speech]
