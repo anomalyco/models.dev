@@ -6,11 +6,11 @@
 # Pricing: Google's Standard price, $0.50 per 1M text input tokens and $9 per 1M audio output tokens through 2026-12-31,
 #   doubling from 2027-01-01, billed by the tokens Gemini reports, without a markup
 #   (https://ai.google.dev/gemini-api/docs/pricing, accessed 2026-12-13).
+# Modalities: the modalities table is replaced whole, so input repeats the lab's to override output.
 schema = 2
 v2_only = true
 base_model = "google/gemini-3.8-flash-tts"
 
-# The modalities table is replaced whole, so input repeats the lab's to override output.
 [modalities]
 input = ["text"]
 output = ["audio/pcm", "audio/wav"]
