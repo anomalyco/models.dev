@@ -1,0 +1,8 @@
+# ModelPop AI unified OpenAI-compatible gateway (also supports native Anthropic /v1/messages and Google /v1beta)
+# Live machine-readable catalog & pricing: https://modelpop.dev/api/pricing (and https://modelpop.dev/llms.txt)
+name = "ModelPop AI"
+env = ["MODELPOP_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+doc = "https://modelpop.dev/docs/"
+api = "https://modelpop.dev/v1"
