@@ -1,4 +1,4 @@
-# Synced from Atlara's public catalogue, https://api.atlara.ai/v1/model-catalogue (accessed 2026-11-27):
+# Synced from Atlara's public catalogue, https://api.atlara.ai/v1/model-catalogue:
 # hosted prices (price_in_hosted / price_out_hosted, USD per 1M tokens), context window, reasoning efforts.
 # Reasoning: Atlara accepts reasoning_effort and forwards only the levels listed for the model
 # (supported_reasoning_efforts); with none listed it drops the field, so the caller has no control.
@@ -12,7 +12,7 @@ reasoning = { supported = true, effort = ["none", "medium", "high"] }
 context = 256_000
 
 [cost.text.input]
-price = 0.52
+price = 0.525
 
 [cost.text.output]
-price = 2.288
+price = 2.31

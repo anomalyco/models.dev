@@ -1,4 +1,4 @@
-# Synced from Atlara's public catalogue, https://api.atlara.ai/v1/model-catalogue (accessed 2026-11-27):
+# Synced from Atlara's public catalogue, https://api.atlara.ai/v1/model-catalogue:
 # hosted prices (price_in_hosted / price_out_hosted, USD per 1M tokens), context window, reasoning efforts.
 # Reasoning: Atlara accepts reasoning_effort and forwards only the levels listed for the model
 # (supported_reasoning_efforts); with none listed it drops the field, so the caller has no control.
@@ -8,8 +8,11 @@ base_model = "google/gemini-3.1-pro-preview"
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
 
+[limit]
+context = 1_000_000
+
 [cost.text.input]
-price = 2.08
+price = 2
 
 [cost.text.output]
-price = 12.48
+price = 12

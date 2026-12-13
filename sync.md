@@ -252,6 +252,15 @@ EmpirioLabs is implemented in `packages/core/src/sync/providers/empiriolabs.ts`.
 - Only rows whose `output_modalities` include `text` sync. Keln also lists decision-output models (e.g. `cloudflare/clef`); they cannot serve chat, so they are filtered out at parse time and their files are removed like retired models.
 - Rows without a lab base or published controls are reported and keep their files; models absent from the API are removed. Empty, malformed and duplicate-ID inventories fail before writes.
 
+## Atlara Cloud Notes
+
+- Run with `bun models:sync atlara-cloud`. No API key is needed: the source is the public `https://api.atlara.ai/v1/model-catalogue` (`ATLARA_MODELS_URL` overrides it for testing).
+- Only models a coding agent can use are listed: not deprecated, `chat` and `tool_use` capabilities, a hosted price (`price_in_hosted` / `price_out_hosted`, USD per million tokens) and Atlara's coding score `task_fit.coding >= 0.6`. Each file sits on its lab `base_model` (`models_dev_id`, else the module's table); a listed row without one opens a missing-model issue.
+- The catalogue's `context_window` is capped at the lab's; Atlara states no output limit, so the lab's applies, capped at a smaller context by the runner.
+- `supported_reasoning_efforts` becomes the effort list (Atlara clamps `reasoning_effort` to it and drops it for a model with none, so a `reasoning` model without levels gets `[]`). A level outside Atlara's ladder (`none` … `max`) fails that model with `MissingReasoningOptionsError`: its file is kept and it is reported, never published as no caller control.
+- `auto` (the router) is not a catalogue row and is written as a full file: no reasoning control (it clamps to whichever model it picks), context the largest and output the smallest among the listed models.
+- Models absent from the listed set are removed. An empty catalogue, fewer than 20 rows, fewer than 5 listed models or duplicate `model_id`s fail before any write.
+
 ## OrcaRouter Notes
 
 OrcaRouter is implemented in `packages/core/src/sync/providers/orcarouter.ts`.
