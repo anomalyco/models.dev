@@ -1,3 +1,4 @@
+# Web search: not listed or billed for qwen4-max on https://aithauma.com/pricing.
 # Pricing & model catalog: https://aithauma.com/pricing (accessed 2026-12-13)
 schema = 2
 base_model = "alibaba/qwen4-max"
@@ -5,7 +6,7 @@ base_model = "alibaba/qwen4-max"
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"], budget = { min = 1, max = 262_144 } }
 structured_output = true
-cache = { implicit = true }
+cache = { implicit = true, explicit = { ttl = ["5m", "1h"] } }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
