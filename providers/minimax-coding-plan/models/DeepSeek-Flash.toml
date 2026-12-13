@@ -1,0 +1,36 @@
+# Sources (accessed 2026-12-13):
+# - Plan: https://platform.minimax.io/docs/token-plan/intro (DeepSeek-Flash on Token Plan / M Plan;
+#   subscription quota, no per-token price).
+# - API id: DeepSeek-Flash (never DeepSeek-Flash[1m]).
+# - Effort: none|low|medium|high|xhigh|max, default max. Thinking can be disabled
+#   (thinking.type = disabled / effort none accepted).
+# - Caching: automatic prefix cache from 512 input tokens; cache_control is not supported.
+# - Live CN Token Plan check on api.minimax.cn, 2026-12-13.
+# Token Plan / M Plan only; not listed on pay-as-you-go.
+schema = 2
+base_model = "minimax/DeepSeek-Flash"
+
+[capabilities]
+tools = { supported = true, choice = ["auto"] }
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = false
+cache = { implicit = { min_tokens = 512 } }
+
+[api.messages]
+capabilities = { system_updates = true }
+
+[api.chat-completions]
+base_url = "https://api.minimax.io/v1"
+sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/providers/minimax/chat" }
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+base_url = "https://api.minimax.io/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/minimax/responses" }
+
+[cost.text.input]
+price = 0
+cache = { read = 0, write = 0 }
+
+[cost.text.output]
+price = 0
