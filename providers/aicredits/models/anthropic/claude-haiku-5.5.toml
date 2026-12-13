@@ -1,3 +1,5 @@
+# Toggle: thinking.type = adaptive|disabled (disabled only at high effort or below)
+# Effort: reasoning_effort = low|medium|high|xhigh|max
 # Prices: what AICredits charges, in USD (billed in INR). Source: https://api.aicredits.in/v1/models
 schema = 2
 base_model = "anthropic/claude-haiku-5-5"
@@ -19,4 +21,4 @@ when = { context = { gt = 100_000 } }
 price = 2.888
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }

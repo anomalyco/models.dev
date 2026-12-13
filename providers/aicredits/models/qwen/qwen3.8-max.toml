@@ -1,3 +1,6 @@
+# Toggle: enable_thinking true|false
+# Effort: reasoning_effort = low|medium|xhigh (high is an alias for xhigh)
+# Budget: thinking_budget (0..262144), not combinable with reasoning_effort
 # Prices: what AICredits charges, in USD (billed in INR). Source: https://api.aicredits.in/v1/models
 schema = 2
 base_model = "alibaba/qwen3.8-max"
@@ -9,4 +12,4 @@ price = 2.31
 price = 6.93
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"], budget = { min = 0, max = 262_144 } }

@@ -10,4 +10,4 @@ cache = { read = 0.3003 }
 price = 5.082
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high"] }
+reasoning = { supported = true, effort = ["low", "high", "max"] }

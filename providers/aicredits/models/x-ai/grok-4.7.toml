@@ -19,4 +19,4 @@ when = { context = { gt = 200_000 } }
 price = 13.86
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }

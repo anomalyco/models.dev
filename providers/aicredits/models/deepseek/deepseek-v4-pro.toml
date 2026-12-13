@@ -1,3 +1,5 @@
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|high|max
 # Prices: what AICredits charges, in USD (billed in INR). Source: https://api.aicredits.in/v1/models
 schema = 2
 base_model = "deepseek/deepseek-v4-pro"
@@ -10,4 +12,4 @@ cache = { read = 0.231 }
 price = 3.061
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
