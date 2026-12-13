@@ -13,11 +13,11 @@ base_url = "https://api.saygm.com/v1beta"
 sdk = { aisdk = "@ai-sdk/google", opencodeai = "@opencode/ai/providers/google" }
 
 [cost.text.input]
-price = 3.296
-cache = { read = 0.1648 }
+price = 3.09
+cache = { read = 0.1545 }
 
 [cost.text.output]
-price = 16.48
+price = 15.45
 
 [cost.audio.input]
-price = 3.296
+price = 3.09
