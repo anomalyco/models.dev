@@ -5,6 +5,11 @@
 # `minimal` is left out because GPT-5.4 mini does not list it.
 # structured_output: response_format json_schema (strict) returned schema-valid
 # JSON live 2026-12-13; strict function tools with tool_choice=required also worked.
+# Custom (freeform) tools: not accepted on this route, so `freeform` is left out.
+# Probed live 2026-12-13 with tools=[{type:"custom"}] and tool_choice=required,
+# in three forms: plain text, regex grammar `ZZ[0-9]{3}`, and a lark grammar.
+# All three returned 502 provider_error (upstream_5xx), while the same request
+# with a function tool returned 200 in the same minute.
 # Cost: left out. Katonic passes through the operator's own provider contract,
 # so per-token prices differ by platform.
 # https://www.katonic.ai/public-api (accessed 2026-12-13)
