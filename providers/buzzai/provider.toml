@@ -1,4 +1,6 @@
-# Prices and model list: https://buzzai.cc/api/pricing (retrieved 2026-12-13).
+# Prices and model list are maintained by hand from the public live pricing
+# API: https://buzzai.cc/api/pricing (retrieved 2026-12-13). Re-check that
+# endpoint when prices or the model list change; there is no sync module.
 # OpenAI-compatible gateway; also serves Anthropic Messages and Gemini native
 # protocols on the same key, but this entry describes the default
 # Chat Completions API only.

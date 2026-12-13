@@ -5,6 +5,7 @@ base_model = "google/gemini-4-neon"
 
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "medium", "high", "xhigh"] }
+cache = { implicit = { min_tokens = 4_096 } }
 
 [cost.text.input]
 price = 0.45

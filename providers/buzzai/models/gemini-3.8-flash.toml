@@ -5,6 +5,7 @@ base_model = "google/gemini-3.8-flash"
 
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["low", "medium", "high"] }
+cache = { implicit = { min_tokens = 4_096 } }
 
 [cost.text.input]
 price = 0.1125

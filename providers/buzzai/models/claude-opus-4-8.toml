@@ -1,10 +1,18 @@
 # Price: https://buzzai.cc/api/pricing (retrieved 2026-12-13), shown at the
 # public default group ratio for this vendor; USD per 1M tokens.
+# Toggle: reasoning_effort = none (or omitted) leaves thinking off; any value
+#   outside low|medium|high also sends no thinking block. The Chat Completions
+#   thinking/enable_thinking fields are not read on this Claude path.
+# Effort: reasoning_effort = low|medium|high -> thinking.type = enabled with
+#   thinking.budget_tokens 1280/2048/4096.
+# Budget: reasoning.max_tokens = N -> thinking.budget_tokens = N (overrides effort).
+# xhigh/max have no reasoning_effort mapping on this Chat Completions path.
 schema = 2
 base_model = "anthropic/claude-opus-4-8"
 
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 1_024 } }
 
 [cost.text.input]
 price = 1.35

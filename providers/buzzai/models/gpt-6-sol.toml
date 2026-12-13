@@ -1,14 +1,19 @@
 # Price: https://buzzai.cc/api/pricing (retrieved 2026-12-13), shown at the
 # public default group ratio for this vendor; USD per 1M tokens.
+# Cache writes: Buzz bills OpenAI's 30m write (cc) and 12h write (cc12h) at
+#   2x the 30m price. gpt-6.1-terra's billing expression shows it directly
+#   (cc 1.25 -> cc12h 2.5, cc 2.5 -> cc12h 5); the other GPT expressions use
+#   the host's 2x 12h multiplier fallback.
 schema = 2
 base_model = "openai/gpt-6-sol"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["30m", "12h"], max_breakpoints = 4, min_tokens = 1_024 } }
 
 [cost.text.input]
 price = 0.082
-cache = { read = 0.0082, write = { "5m" = 0.1025 } }
+cache = { read = 0.0082, write = { "30m" = 0.1025, "12h" = 0.205 } }
 
 [cost.text.output]
 price = 0.41
@@ -16,7 +21,7 @@ price = 0.41
 [[cost.text.input.overrides]]
 when = { context = { gt = 272000 } }
 price = 0.164
-cache = { read = 0.0164, write = { "5m" = 0.205 } }
+cache = { read = 0.0164, write = { "30m" = 0.205, "12h" = 0.41 } }
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 272000 } }
