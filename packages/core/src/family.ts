@@ -736,6 +736,7 @@ export const ModelFamilyValues = [
   "jev",
   "kev",
   "kokoro",
+  "sonic",
   "kolibri",
   "krea",
   "krea-large",
