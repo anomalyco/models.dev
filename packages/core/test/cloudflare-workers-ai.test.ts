@@ -120,6 +120,22 @@ test("marks Clef routes as decisions even when Workers AI search labels them tex
   })?.model.type).toBeUndefined();
 });
 
+test("marks a new Clef 2 row as a decision model", () => {
+  const [source] = cloudflareWorkersAi.parseModels({ result: { data: [searchRow("@cf/cloudflare/clef-2", 65_536)] } });
+  const translated = cloudflareWorkersAi.translateModel(source!, {
+    existing: () => undefined,
+    authored: () => undefined,
+  });
+  expect(translated?.model.type).toBe("decision");
+});
+
+test("leaves a Clef base_model file's decision type to its lab file", () => {
+  const [source] = cloudflareWorkersAi.parseModels({ result: { data: [searchRow("@cf/cloudflare/clef", 65_536)] } });
+  const synced = buildWorkersAiModel(source!, { base_model: "cloudflare/clef", type: "decision" });
+  expect("base_model" in synced && synced.base_model).toBe("cloudflare/clef");
+  expect(synced.type).toBeUndefined();
+});
+
 test("keeps Clairic's authored extraction type when search labels it text generation", () => {
   const doc = {
     schema: 2,
@@ -191,6 +207,14 @@ test("adds Clef Omni's audio and video inputs, which search leaves out", () => {
     result: { data: [{ ...row, architecture: { ...row.architecture, input_modalities: ["text", "image"] } }] },
   });
   expect(buildWorkersAiModel(source!, undefined).modalities?.input).toEqual(["text", "image", "audio", "video"]);
+});
+
+test("adds Clairic's PDF input, which search leaves out", () => {
+  const row = searchRow("@cf/cloudflare/clairic", 65_536);
+  const [source] = cloudflareWorkersAi.parseModels({
+    result: { data: [{ ...row, architecture: { ...row.architecture, input_modalities: ["text", "image"] } }] },
+  });
+  expect(buildWorkersAiModel(source!, undefined).modalities?.input).toEqual(["text", "image", "pdf"]);
 });
 
 test("detects Workers AI request schemas that take a Responses body", () => {

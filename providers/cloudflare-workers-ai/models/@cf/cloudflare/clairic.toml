@@ -1,7 +1,9 @@
 # https://developers.cloudflare.com/workers-ai/models/clairic/ (accessed 2026-10-19)
 # System One-style extraction model: /ai/run takes model + state + typed fields and returns
 # typed answers with confidence; chat completions are rejected (live 2026-10-19, code 5006).
-# Images: embedded PNG, JPEG or WebP (model page).
+# Images: embedded PNG, JPEG or WebP (model page). PDFs: optional `documents[]` of embedded PDFs, up to 32 images and PDF
+# pages combined, 4 MiB each (https://developers.cloudflare.com/workers-ai/models/clairic/, accessed 2026-12-13;
+# https://developers.cloudflare.com/changelog/post/2026-12-09-clairic-faster-more-images/).
 # API: POST /accounts/{ACCOUNT_ID}/ai/run/@cf/cloudflare/clairic (https://developers.cloudflare.com/workers-ai/models/clairic/).
 # type = "extraction" is deliberately not a known schema type: only Cloudflare's Clairic uses it (typed field
 # extraction, not a decision model). Promote it to a known type if other hosts adopt it, or drop it. v1 has no such
@@ -15,7 +17,7 @@ open_weights = true
 release_date = "2026-10-14"
 
 [modalities]
-input = ["text", "image/png", "image/jpeg", "image/webp"]
+input = ["text", "image/png", "image/jpeg", "image/webp", "application/pdf"]
 output = ["text"]
 
 [capabilities]
