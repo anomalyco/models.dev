@@ -107,6 +107,14 @@ function buildTextBand(rates: RetailRateRow[], existingCache?: Record<string, an
   };
 }
 
+export function hasSupportedTextRateUnit(model: IteraComputeModel): boolean {
+  const currency = model.rate_card?.currency;
+  const unit = model.rate_card?.unit;
+  const isUsd = currency === undefined || currency.toUpperCase() === "USD";
+  const isPer1MTokens = unit === undefined || unit === "per_1m_tokens";
+  return isUsd && isPer1MTokens;
+}
+
 export function applyIteraComputeSync(model: IteraComputeModel, existingV2: Record<string, any>) {
   const retail = model.rate_card?.retail;
   const rates = retail?.rates ?? [];
@@ -116,7 +124,7 @@ export function applyIteraComputeSync(model: IteraComputeModel, existingV2: Reco
 
   // Sync text rates when the catalog publishes retail token rates.
   // Models with empty retail.rates (media/TTS/realtime) keep their authored unit costs verbatim.
-  if (rates.length > 0 && next.cost?.text) {
+  if (rates.length > 0 && next.cost?.text && hasSupportedTextRateUnit(model)) {
     const baseRates = tiers.length > 0 && tiers[0]!.range[0] === 0 ? tiers[0]!.rates : rates;
     const existingInput = next.cost.text.input ?? {};
     const existingOutput = next.cost.text.output;
@@ -200,7 +208,6 @@ export const iteracompute = {
   name: "IteraCompute",
   modelsDir: "providers/iteracompute/models",
   skipCreates: true,
-  trackMissingModels: false,
   deleteMissing: true,
   fetchModels: () => fetchIteraComputeModels(),
   parseModels(raw) {
@@ -209,6 +216,12 @@ export const iteracompute = {
   translateModel(model, context) {
     const existingV2 = context.v2(model.id);
     if (!existingV2) return undefined;
+    if ((model.rate_card?.retail?.rates?.length ?? 0) > 0 && !hasSupportedTextRateUnit(model)) {
+      console.warn(
+        `Skipping IteraCompute model ${model.id}: unsupported rate_card currency=${model.rate_card?.currency ?? "undefined"} unit=${model.rate_card?.unit ?? "undefined"}`,
+      );
+      return undefined;
+    }
     return {
       id: model.id,
       v2: applyIteraComputeSync(model, existingV2),

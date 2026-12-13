@@ -151,3 +151,29 @@ test("preserves media and character-billed models when retail.rates is empty", (
   const updated = applyIteraComputeSync(makeModel({ id: "minimax/speech-02-hd", rate_card: { retail: { rates: [], context_tiers: [] } } }), existing);
   expect(updated).toEqual(existing);
 });
+
+test("skips non-USD or non-per_1m_tokens rate cards without overwriting costs", () => {
+  const existing = {
+    schema: 2,
+    cost: { text: { input: { price: 100, unit: "character" }, output: { price: 5 } } },
+  };
+  const eurModel = makeModel({
+    rate_card: {
+      currency: "EUR",
+      unit: "per_1m_tokens",
+      retail: { rates: [{ type: "prompt", price: 0.9 }, { type: "completion", price: 2.0 }], context_tiers: [] },
+    },
+  });
+  const charModel = makeModel({
+    rate_card: {
+      currency: "USD",
+      unit: "per_10k_characters",
+      retail: { rates: [{ type: "prompt", price: 0.09 }], context_tiers: [] },
+    },
+  });
+  expect(applyIteraComputeSync(eurModel, existing)).toEqual(existing);
+  expect(applyIteraComputeSync(charModel, existing)).toEqual(existing);
+  const ctx = { v2: () => existing } as any;
+  expect(iteracompute.translateModel(eurModel, ctx)).toBeUndefined();
+  expect(iteracompute.translateModel(charModel, ctx)).toBeUndefined();
+});

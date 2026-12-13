@@ -2,8 +2,12 @@
 # /v1/models sets data[id].reasoning = null, model_disclosure.parameter_state = "configured",
 # model_parameters.reasoning = null, and model_parameters.parameters = ["max_tokens", "cache_control",
 # "prompt_cache_options", "prompt_cache_retention", "prompt_cache_breakpoint"] (no reasoning or reasoning_effort selector).
-# https://iteracompute.com/models/gpt-6-1-terra/#parameters explicitly states "Official reasoning efforts are none, low,
-# medium, high, xhigh and max; use only the values shown as accepted by this route" and lists no reasoning effort parameter.
+# https://iteracompute.com/models/gpt-6-1-terra/#parameters (revision 3639a78d335e) explicitly states
+# "Official reasoning efforts are none, low, medium, high, xhigh and max; use only the values shown as accepted by this route",
+# and its Parameters table contains only max_tokens (Accepted) plus four Unsupported cache fields with zero accepted
+# reasoning or reasoning_effort selector rows (unlike sibling gpt-6.1-sol which populates model_parameters.reasoning).
+# Because neither data[].reasoning, model_parameters.reasoning, nor #parameters advertises an accepted effort selector,
+# no unverified effort values are published here.
 # The model page identifies 922,000 as the input budget of the 1,050,000-token context, with 128,000 output.
 # /v1/models sets model_parameters.features = { tools: true, vision: true, json_mode: true, reasoning: true, streaming: true }.
 # Chat Completions, Responses and Messages are listed on https://iteracompute.com/models/gpt-6-1-terra/#interface-contract
