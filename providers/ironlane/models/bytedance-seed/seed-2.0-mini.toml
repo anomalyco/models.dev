@@ -1,0 +1,27 @@
+# Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
+# Served by BytePlus AI through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
+# Reasoning: no caller control. Ironlane documents reasoning_effort for OpenAI models only ("other models ignore it") and passes no other field to the provider (https://ironlane.ai/docs/api/chat-completions).
+# Cache: implicit; cached input bills at BytePlus AI's cached price (https://ironlane.ai/docs/api/chat-completions).
+# Context tiers: from 131,073 prompt tokens, BytePlus AI's prices change as the catalog lists them (when = { context = { gte = N } }).
+schema = 2
+base_model = "bytedance-seed/seed-2.0-mini"
+
+[capabilities]
+reasoning = { supported = true }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.1
+cache = { read = 0.02 }
+
+[[cost.text.input.overrides]]
+when = { context = { gte = 131_073 } }
+price = 0.2
+cache = { read = 0.04 }
+
+[cost.text.output]
+price = 0.4
+
+[[cost.text.output.overrides]]
+when = { context = { gte = 131_073 } }
+price = 0.8
