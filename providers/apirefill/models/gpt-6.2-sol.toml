@@ -1,6 +1,6 @@
 # https://apirefill.com/docs/opencode.json lists the text, tool and client limits.
 # https://apirefill.com/offer and https://apirefill.com/pricing checked 2026-12-13.
-# https://apirefill.com/docs#gpt-6-2-sol: reasoning is inherited, no caller effort control.
+# https://apirefill.com/docs#gpt-6-2-sol: reasoning is supported, no caller effort control.
 # Automatic cache hits are reported as usage.prompt_tokens_details.cached_tokens at full input price.
 schema = 2
 v2_only = true
@@ -12,6 +12,7 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
+reasoning = { supported = true }
 cache = { implicit = true }
 
 [cost.text.input]
