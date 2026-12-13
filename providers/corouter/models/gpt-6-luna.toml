@@ -6,6 +6,8 @@
 # structured_output: strict json_schema returned the exact schema keys (probe 2026-12-13).
 # freeform: custom tools (type=custom, regex grammar ZZ[0-9]{3}) returned 400 upstream_error on both
 # chat-completions and responses (probe 2026-12-13), so no freeform formats are authored.
+# Chat Completions reasoning: gpt-6-luna returns only encrypted reasoning_details (2026-12-13), so that is the
+# authored field; `stream_options.include_usage` returned a usage chunk on 2026-12-04.
 schema = 2
 base_model = "openai/gpt-6-luna"
 

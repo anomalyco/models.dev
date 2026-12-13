@@ -5,6 +5,9 @@
 # 2026-12-13, 200) and match the lab set; the host page still documents default high.
 # structured_output is left out: strict json_schema returned plain prose, not JSON (probe 2026-12-13);
 # this matches the lab, which does not enforce the schema either.
+# Chat Completions reasoning: reasoning_details observed on 2026-12-13; the non-OpenAI labs also return
+# reasoning_content, while gpt-6-luna only returns encrypted reasoning_details. `stream_options.include_usage`
+# returned a usage chunk on 2026-12-04.
 schema = 2
 base_model = "minimax/MiniMax-M3.1-Flash"
 

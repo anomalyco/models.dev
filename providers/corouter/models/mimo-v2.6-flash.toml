@@ -5,6 +5,9 @@
 # structured_output is left out: response_format json_schema with strict=true returns 400
 # upstream_error on 3/3 live attempts, while plain json_object returns 200. The schema has a
 # single boolean, so the strict-json_schema result decides it.
+# Chat Completions reasoning: reasoning_details observed on 2026-12-13; the non-OpenAI labs also return
+# reasoning_content, while gpt-6-luna only returns encrypted reasoning_details. `stream_options.include_usage`
+# returned a usage chunk on 2026-12-04.
 schema = 2
 base_model = "xiaomi/mimo-v2.6-flash"
 

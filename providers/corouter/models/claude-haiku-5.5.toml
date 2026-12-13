@@ -8,6 +8,9 @@
 # returned cache_creation 7584 then cache_read 7584). The host bills a write on top of the read price.
 # TTL 1h is accepted but ignored (the 1h bucket stayed 0, the entry landed in 5m), so only 5m is listed.
 # structured_output: strict json_schema returned the exact schema keys (probe 2026-12-13).
+# Chat Completions reasoning: reasoning_details observed on 2026-12-13; the non-OpenAI labs also return
+# reasoning_content, while gpt-6-luna only returns encrypted reasoning_details. `stream_options.include_usage`
+# returned a usage chunk on 2026-12-04.
 schema = 2
 base_model = "anthropic/claude-haiku-5-5"
 
