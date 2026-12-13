@@ -1,6 +1,8 @@
 # Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
 # Served by Z.ai through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
-# Reasoning: no caller control. Ironlane forwards reasoning_effort to Z.ai as sent, and it made no measurable difference (live through Ironlane, 2026-12-13: z-ai/glm-5.3-flashx-legal used 71 reasoning tokens at reasoning_effort low and 156 at high).
+# Reasoning: no caller control. Ironlane forwards reasoning_effort to Z.ai as sent, and it made no measurable difference (live through Ironlane, 2026-12-13: z-ai/glm-5.3-flashx-legal used 192 and 185 reasoning tokens at reasoning_effort low and 153 and 199 at high, 2 samples each).
+# max: not listed; Ironlane refuses it before routing (live through Ironlane, 2026-12-13: HTTP 400 invalid_request_error, "'reasoning_effort' must be one of: none, minimal, low, medium, high, xhigh.").
+# medium, xhigh, none, minimal: refused by Z.ai (live through Ironlane, 2026-12-13: z-ai/glm-5.3-flashx-legal got HTTP 400 at each, "This model always engages in thinking and cannot be disabled; please use low, high, or max").
 # Cache: implicit; cached input bills at Z.ai's cached price (https://ironlane.ai/docs/api/chat-completions).
 schema = 2
 base_model = "zhipuai/glm-5.3-flashx-legal"

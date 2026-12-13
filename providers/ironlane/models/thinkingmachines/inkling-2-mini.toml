@@ -1,13 +1,15 @@
 # Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
 # Served by Chutes through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
-# Reasoning: on by default (live through Ironlane, 2026-12-13: a request with no reasoning field reasoned (42 reasoning_tokens in usage)), no controls listed. Ironlane forwards reasoning_effort to Chutes as sent ("Whether it has an effect depends on the model and its provider", https://ironlane.ai/docs/api/chat-completions), but a live check didn't settle its effect here: high reasoned more, but less than twice as much (live through Ironlane, 2026-12-13: thinkingmachines/inkling-2-mini used 295 reasoning tokens at reasoning_effort low and 552 at high).
+# Effort: reasoning_effort = none|minimal|low|medium|high|xhigh; Ironlane forwards reasoning_effort to Chutes as sent (live through Ironlane, 2026-12-13: thinkingmachines/inkling-2-mini used 587 and 543 reasoning tokens at reasoning_effort low and 1727 and 1911 at high, 2 samples each); Chutes also answered medium, xhigh, none and minimal (live through Ironlane, 2026-12-13: thinkingmachines/inkling-2-mini used 3428 reasoning tokens at medium, 2995 reasoning tokens at xhigh, 1758 completion tokens beyond the answer (no reasoning tokens reported) at none and 616 reasoning tokens at minimal).
+# max: not listed; Ironlane refuses it before routing (live through Ironlane, 2026-12-13: HTTP 400 invalid_request_error, "'reasoning_effort' must be one of: none, minimal, low, medium, high, xhigh.").
+# Default: on with no reasoning_effort (live through Ironlane, 2026-12-13: a request with no reasoning field reasoned (42 reasoning_tokens in usage)).
 # Cache: implicit; cached input bills at Chutes's cached price (https://ironlane.ai/docs/api/chat-completions).
 # Limits: the lower of Ironlane's catalog and Chutes's own entry (providers/chutes/models/thinkingmachines/Inkling-2-Mini-TEE.toml); a request past the host's cap fails there.
 schema = 2
 base_model = "thinkingmachines/inkling-2-mini"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh"] }
 cache = { implicit = true }
 
 [limit]
