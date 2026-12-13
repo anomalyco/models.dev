@@ -1,6 +1,9 @@
-# https://apirefill.com/docs/opencode.json lists the text, tool and client limits.
+# https://apirefill.com/docs/opencode.json lists the client limits and image input.
+# https://apirefill.com/docs#images limits inline images to JPEG, PNG and WebP.
 # https://apirefill.com/offer and https://apirefill.com/pricing checked 2026-12-13.
-# https://apirefill.com/docs#gpt-6-2-sol: reasoning is supported, no caller effort control.
+# https://apirefill.com/docs#gpt-6-2-sol (Chat Completions, 2026-12-13):
+# "This reasoning model has no client-selectable effort setting on APIRefill."
+# Function tools only. The route rejects custom tools (text, Lark, regex).
 # Automatic cache hits are reported as usage.prompt_tokens_details.cached_tokens at full input price.
 schema = 2
 v2_only = true
@@ -8,7 +11,8 @@ base_model = "openai/gpt-6.2-sol"
 base_model_omit = ["limit.input"]
 
 [modalities]
-input = ["text"]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+# The schema requires output whenever the host overrides input.
 output = ["text"]
 
 [capabilities]
