@@ -1,8 +1,9 @@
 # WormGPT V7 is WormGPT's own line; the provider-agnostic entry lives in
 # `models/wormgpt/wormgpt-v7.toml`. This file carries only what the host serves differently from
-# that entry: the retail price it publishes, its API surface, and the reasoning controls its
-# reasoning table documents. Everything else is inherited, including name, description,
-# limits and modalities — the model appears under WormGPT's own name, "WormGPT V7".
+# that entry: the retail price it publishes, its API surface, the host capabilities and the
+# reasoning controls its reasoning table documents. Everything else is inherited — name,
+# description, modalities, limits and dates — so the model appears under WormGPT's own name,
+# "WormGPT V7", and a cap equal to the catalog entry's is never restated here.
 # Sources (accessed 2026-12-14):
 # - https://wormgpt.app/models — public API price table "سعر API / مليون توكن"
 #   (retail USD per 1M tokens, input / output) for every published line.
@@ -17,11 +18,6 @@
 # (columns: reasoning_effort, default, thinking). V3 and V4 are listed as effort = passthrough with
 # default = auto, so no enumerated ladder is published or authored for them; V5, V6 and V8 list
 # levels, and V1, V2, V7 and Vision take neither field.
-# release_date: no date exists to cite. The host publishes no launch date for V1–V8 or Vision on
-# /models, /api-pricing or /api-docs.html, its sitemap carries only page lastmod values, and the
-# Wayback Machine has no snapshot of /models or /api-pricing. The value below is the placeholder
-# this entry uses to satisfy the schema's required field: it is not sourced, and it is not this
-# line's launch date. Earlier per-line guesses in this PR were withdrawn rather than kept.
 # structured_output: the gateway accepts response_format (json_object and json_schema),
 # turns the schema into a strict instruction block, and normalizes the reply to
 # schema-shaped JSON, so a caller always receives schema-valid output.
@@ -34,11 +30,6 @@ base_model = "wormgpt/wormgpt-v7"
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
-
-[limit]
-context = 64_000
-output = 4_096
-image = { max_per_request = 1 }
 
 [cost.text.input]
 price = 2.45
