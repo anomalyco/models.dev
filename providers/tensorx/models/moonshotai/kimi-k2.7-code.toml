@@ -1,15 +1,22 @@
-# Reasoning is always on: Kimi models "cannot be toggled off" on TensorX and take no reasoning_effort.
-# https://docs.tensorx.ai/api-reference/reasoning (accessed 2026-10-21)
+# Effort: reasoning_effort = none|low|high|max (reasons by default; none disables).
+# Also: chat_template_kwargs.thinking = false disables reasoning; enable_thinking is ignored.
+# Redirects to moonshotai/kimi-k3.1-pro on TensorX (live 200 on 2026-12-10); served and billed at
+# K3.1 Pro's limits (1M / 64K) and tariff ($3 / $15, $0.75 cache read) on TensorX's gateway.
+# Keeps base_model = "moonshotai/kimi-k2.7-code" so the published v1 entry keeps its existing name, description, and canonical_model_id.
 schema = 2
 base_model = "moonshotai/kimi-k2.7-code"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 
+[limit]
+context = 1_048_576
+output = 64_000
+
 [cost.text.input]
-price = 1.25
-cache = { read = 0.3125 }
+price = 3
+cache = { read = 0.75 }
 
 [cost.text.output]
-price = 4.5
+price = 15

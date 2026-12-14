@@ -1,0 +1,21 @@
+# Effort: reasoning_effort = none|low|high|max (reasons by default; none disables).
+# Also: chat_template_kwargs.thinking = false disables reasoning; enable_thinking is ignored.
+# Live probe on api.tensorx.ai (2026-12-10, HTTP 200): none -> 0 reasoning_tokens (no reasoning_content);
+# on a 2-run hard math prompt: low -> 557 / 307, high -> 794 / 635, max -> 1030 / 1947.
+# Matches Moonshot's low|high|max ladder (providers/moonshotai/models/kimi-k3.1-pro.toml) plus TensorX's none off switch.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+
+[limit]
+output = 64_000
+
+[cost.text.input]
+price = 3
+cache = { read = 0.75 }
+
+[cost.text.output]
+price = 15
