@@ -27,6 +27,17 @@ const perMillion = (value: string) => Number((Number(value) * 1_000_000).toFixed
 // tiers get 131,072), so limits, controls and capabilities stay hand-written. Cached input is billed at the input
 // rate (https://inference-docs.cerebras.ai/capabilities/prompt-caching), so a listed cache read follows the input price.
 export function buildCerebrasModel(model: CerebrasModel, authored: ExistingModel): SyncedModel {
+  // The public feed reports a zero pair for this preview even though the Developer tier is paid.
+  // https://inference-docs.cerebras.ai/models/inkling-2-small
+  if (
+    model.id === "inkling-2-small" &&
+    Number(model.pricing.prompt) === 0 &&
+    Number(model.pricing.completion) === 0 &&
+    ((authored.cost?.input ?? 0) > 0 || (authored.cost?.output ?? 0) > 0)
+  ) {
+    return authored as SyncedModel;
+  }
+
   const input = perMillion(model.pricing.prompt);
   const output = perMillion(model.pricing.completion);
   const cost = {
