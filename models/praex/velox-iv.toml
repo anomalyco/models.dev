@@ -7,7 +7,7 @@
 # - Context, output, and modalities follow its base architecture Qwen/Qwen4-35B-A3B
 #   (models/alibaba/qwen4-35b-a3b.toml: 1,048,576 context, 262,144 output), since Velox IV is an unmerged LoRA
 #   adapter keeping the exact Qwen4 chat template. Praex's hosted endpoint overrides serving limits to 131,072
-#   context and 8,192 output in providers/praex/models/velox-iv.toml.
+#   context and 16,384 output in providers/praex/models/velox-iv.toml.
 # - Sampling: https://praex.ai/console/docs lists temperature, top_p and top_k for /v1/chat/completions, and
 #   GET https://api.praex.ai/v1/pricing lists them under supported_sampling_parameters for velox-iv.
 schema = 2
