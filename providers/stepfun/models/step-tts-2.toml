@@ -6,7 +6,10 @@
 #   One Chinese character counts as 1 character; 2 English letters or 2 punctuation marks count as 1.
 #   Voice cloning (CNY 9.9 / USD 1.50 per voice) has no v2 field.
 # release_date is unsourced.
+# Deprecated: StepFun retires step-tts-2 on 2026-12-24 (replacement stepaudio-3-tts or stepaudio-2.5-tts):
+#   https://platform.stepfun.com/docs/zh/guides/models/deprecations (accessed 2026-12-10)
 schema = 2
+status = "deprecated"
 type = "speech"
 name = "Step TTS 2"
 description = "Speech generation model for controllable voice, narration, and audio delivery"

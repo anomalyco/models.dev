@@ -148,18 +148,31 @@ const RESPONSES_API = {
 const NO_RESPONSES_API = new Set(["openai/gpt-oss-120b"]);
 
 // A chat model's APIs: its own first table (what v1 reads; an empty table takes
-// the provider's Chat Completions API), then Messages, then Responses.
+// the provider's Chat Completions API), then Messages, then Responses. Messages
+// and Responses keep their hand-authored per-API capabilities (tool search is
+// tested per model and API: https://docs.baseten.co/inference/model-apis/deferred-tool-loading).
 export function chatApis(id: string) {
   return (current: unknown): Record<string, unknown> => {
-    const { messages: _messages, responses: _responses, ...own } = current !== null && typeof current === "object" && !Array.isArray(current)
-      ? current as Record<string, unknown>
-      : {};
+    const { messages, responses, ...own } = record(current) ?? {};
     return {
       ...(Object.keys(own).length > 0 ? own : { "chat-completions": {} }),
-      messages: structuredClone(MESSAGES_API),
-      ...(NO_RESPONSES_API.has(id) ? {} : { responses: structuredClone(RESPONSES_API) }),
+      messages: withOwnCapabilities(MESSAGES_API, messages),
+      ...(NO_RESPONSES_API.has(id) ? {} : { responses: withOwnCapabilities(RESPONSES_API, responses) }),
     };
   };
+}
+
+function withOwnCapabilities(api: Record<string, unknown>, current: unknown) {
+  const capabilities = record(current)?.capabilities;
+  return capabilities === undefined
+    ? structuredClone(api)
+    : { ...structuredClone(api), capabilities: structuredClone(capabilities) };
+}
+
+function record(value: unknown) {
+  return value !== null && typeof value === "object" && !Array.isArray(value)
+    ? value as Record<string, unknown>
+    : undefined;
 }
 
 // Model APIs cache prompt prefixes automatically ("Caching is automatic and
@@ -345,10 +358,15 @@ export function buildBasetenModel(
       limit,
       existing?.base_model_omit,
     ) as SyncedBaseModel;
-    if (authored?.limit?.output === undefined) return factored;
+    // A file that lists its own inputs keeps them even when its kinds match the lab's: the lab's exact list can
+    // name formats Baseten rejects (HEIC) or never tested, so dropping the table would widen the inputs.
+    const kept = authored?.modalities !== undefined && factored.modalities === undefined
+      ? { ...factored, modalities: { input, output } }
+      : factored;
+    if (authored?.limit?.output === undefined) return kept;
 
     return {
-      ...factored,
+      ...kept,
       limit: {
         ...factored.limit,
         output: authored.limit.output,

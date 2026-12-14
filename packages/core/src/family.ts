@@ -451,9 +451,11 @@ export const ModelFamilyValues = [
 
   // Ling & Ring (InclusionAI)
   "ling-flash",
+  "ling-air",
   "inkling",
   "inkling-small",
   "inkling-mini",
+  "inkling-mini-base",
   "ling-tiny",
   "lingsante",
   "ming-image",
@@ -846,6 +848,7 @@ export const ModelFamilyValues = [
   "sea-lion",
   "skyfall",
   "sonar-reasoning-pro",
+  "sonic",
   "span",
   "subq-savant",
   "subq-snap",

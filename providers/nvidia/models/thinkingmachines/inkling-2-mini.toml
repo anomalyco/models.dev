@@ -1,0 +1,36 @@
+# NVIDIA NIM (integrate.api.nvidia.com/v1) serves Thinking Machines' Inkling 2 Mini as thinkingmachines/inkling-2-mini
+# (https://build.nvidia.com/thinkingmachines/inkling-2-mini.md, updated 2026-12-09: context 1,048,576 tokens, function calling,
+#   structured output and reasoning supported; Apache 2.0).
+# API reference: https://build.nvidia.com/thinkingmachines/inkling-2-mini/apireference.md (accessed 2026-12-09): Chat Completions only;
+#   tool_choice auto|none|required or a named function; response_format json_object and json_schema; reasoning_effort
+#   none|minimal|low|medium|high|xhigh|max (default high), "a hint", which "does not ... disable the model's internal three-pass
+#   computation". max_tokens has no documented maximum; the server rejects values above 1,048,576 (the context), so no output override.
+# Effort (live 2026-12-09): an unknown value returns 400 "expected one of none, minimal, low, medium, high, xhigh, max". none is accepted
+#   but still returned reasoning_content (27 reasoning tokens on "Say hi"), so reasoning can't be turned off here and none is left
+#   out (unlike inkling-2-small on this host); same as Fireworks' Inkling 2 Mini.
+# Reasoning field: returned in message.reasoning_content (live 2026-12-09). Structured output: a strict json_schema request returned
+#   conforming JSON; a named tool_choice returned a call to that function (live 2026-12-09).
+# Input: the card lists text and image input, but every image request on this ID failed live (2026-12-09): base64 PNG and JPEG data URLs
+#   returned 400 "Invalid request" while the same PNG request on thinkingmachines/inkling-2-small answered. Text only until images work.
+# Mid-conversation flags unset: not probed on this host.
+# Pricing: NVIDIA API Trial Terms of Service, every model is a free trial, so no per-token rate is published and prices are 0.
+schema = 2
+base_model = "thinkingmachines/inkling-2-mini"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

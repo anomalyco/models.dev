@@ -11,12 +11,21 @@
 # Base model: the plan's release notes say the `deepseek-v4-pro` Model Name serves the 正式版 (GA) release
 # since 2026-08-26 (https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-model-release.md,
 # accessed 2026-11-24), the same weights as Ark's pay-as-you-go deepseek-v4-pro-ga snapshot.
+# Exact limits: public Ark Docs MCP ark_get_model("deepseek-v4-pro-ga-260813") (https://ark.volcengine.com/region:cn-beijing/docs/tutorials-mcp.md, server https://mcp.ark-doc-resources.cn/mcp/), accessed 2026-12-09:
+# specifications.token_limits = context_window 1048576, max_input_token_length 1048576, max_output_token_length 393216.
+# The Coding Plan overview's 支持模型 table lists deepseek-v4-pro with 上下文窗口 1024K / 最大输出 384K
+# (https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-plan-overview.md, accessed 2026-12-09).
 schema = 2
 base_model = "deepseek/deepseek-v4-pro-0813"
 
 [capabilities]
 reasoning = { supported = true, toggle = true }
 structured_output = true
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+output = 393_216
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

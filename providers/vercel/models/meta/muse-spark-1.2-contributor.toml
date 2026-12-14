@@ -14,6 +14,7 @@ description = "Muse Spark 1.2 at Contributor pricing: the same model, with input
 family = "muse-spark"
 open_weights = false
 release_date = "2026-08-05"
+status = "deprecated"
 
 [modalities]
 input = ["text", "image/png", "image/jpeg", "image/gif", "image/webp", "application/pdf"]

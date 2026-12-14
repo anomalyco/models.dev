@@ -1,0 +1,29 @@
+# QwenCloud list prices in USD per million tokens (Singapore); checked 2026-12-10.
+# https://www.qwencloud.com/models/qwen3.8-max
+# Serving metadata: providers/alibaba/models/qwen3.8-max.toml
+# Aixy's alibaba route uses OpenAI Chat Completions on Model Studio's compatible mode.
+# Cache: implicit hits ($0.25), explicit hits ($0.17) and 5-minute explicit creation are all on the model page.
+# system_updates follows providers/alibaba (live-checked there); Aixy forwards the messages unchanged.
+# Toggle: enable_thinking true|false (hybrid)
+# Effort: reasoning_effort = low|medium|xhigh (default xhigh); high is accepted as an alias of xhigh
+# Budget: thinking_budget (0..262144) cannot be combined with reasoning_effort
+# https://docs.qwencloud.com/developer-guides/text-generation/thinking
+# https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions
+schema = 2
+base_model = "alibaba/qwen3.8-max"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "xhigh" }, toggle = true, effort = ["low", "medium", "xhigh"], budget = { min = 0, max = 262_144 } }
+structured_output = true
+cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["system", "messages"], min_tokens = 1_024 } }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.25, explicit = { read = 0.17, write = 2.5 } }
+
+[cost.text.output]
+price = 6

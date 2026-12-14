@@ -121,6 +121,10 @@ export const ToolDetailsV2 = z
     search: z.boolean().optional(),
     freeform: z.array(ToolFreeformV2).optional(),
     updates: z.array(ToolUpdateV2).optional(),
+    // The API lets the model keep working past a client tool call and takes the
+    // call's result in a later request: OpenAI Responses `async: true` tools,
+    // Anthropic Messages `tool_result.status: "running"` plus the wait tool.
+    async: z.boolean().optional(),
   })
   .strict();
 
@@ -129,7 +133,7 @@ export type ToolDetailsV2 = z.infer<typeof ToolDetailsV2>;
 // A file's top-level tool details hold on every API the model lists; an
 // `[api.<protocol>]` table can replace any of them for that API. Files may leave
 // `updates` out, which means none (callers fold every change into the leading
-// tool list).
+// tool list), and `async`, which means false.
 export const AuthoredToolsSupportV2 = z.discriminatedUnion("supported", [
   z.object({ supported: z.literal(false) }).strict(),
   z.object({ supported: z.literal(true), ...ToolDetailsV2.shape }).strict(),
@@ -405,10 +409,11 @@ export const AuthoredApiCapabilitiesV2 = z
 export type AuthoredApiCapabilitiesV2 = z.infer<typeof AuthoredApiCapabilitiesV2>;
 
 // `tools` is set on every API of a model that supports tools: the model's
-// top-level tool details merged with the API table's, with `updates` always stated
-// (`[]` when the API accepts no tool changes).
+// top-level tool details merged with the API table's, with `updates` and `async`
+// always stated (`[]` when the API accepts no tool changes, `false` when it has no
+// async tool calls).
 export const ApiCapabilitiesV2 = AuthoredApiCapabilitiesV2.extend({
-  tools: ToolDetailsV2.extend({ updates: z.array(ToolUpdateV2) }).strict().optional(),
+  tools: ToolDetailsV2.extend({ updates: z.array(ToolUpdateV2), async: z.boolean() }).strict().optional(),
 }).strict();
 
 export type ApiCapabilitiesV2 = z.infer<typeof ApiCapabilitiesV2>;

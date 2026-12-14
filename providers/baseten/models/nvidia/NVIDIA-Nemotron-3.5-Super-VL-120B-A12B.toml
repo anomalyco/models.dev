@@ -4,6 +4,9 @@
 # Responses toggle: reasoning.effort = "none" (default, off) | "high" (on) on POST /v1/responses; live 2026-12-08: default and
 #   none returned no reasoning items (0 reasoning tokens), high returned a reasoning item (308 and 560 reasoning tokens).
 # Limits: 1,048,576 context and max output (GET https://inference.baseten.co/v1/models, overview table).
+# Video: "Nemotron 3.5 Super VL accepts text, image, and video inputs", up to 12 videos per request
+#   (https://docs.baseten.co/inference/model-apis/vision, accessed 2026-12-10); /v1/models lists text and image only.
+#   Live 2026-12-10: a base64 MP4 (solid red clip) sent as a video_url part was described correctly ("Red"). MP4 is also the lab's only video format.
 # Sampling: temperature, top_p, stop (https://docs.baseten.co/inference/model-apis/overview).
 # Price: $0.20 input, $0.04 cached input, $0.50 output per 1M tokens (https://www.baseten.co/pricing/, accessed 2026-11-24).
 schema = 2
@@ -11,7 +14,7 @@ base_model = "nvidia/nemotron-3.5-super-vl-120b-a12b"
 name = "Nemotron 3.5 Super VL"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png"]
+input = ["text", "image/jpeg", "image/png", "video/mp4"]
 output = ["text"]
 
 [capabilities]

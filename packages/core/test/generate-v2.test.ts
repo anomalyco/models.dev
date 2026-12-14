@@ -106,7 +106,7 @@ describe("v2 catalog generation", () => {
       responses: {
         base_url: "https://api.openai.com/v1",
         sdk: { aisdk: "@ai-sdk/openai" },
-        capabilities: { tools: { updates: [] } },
+        capabilities: { tools: { updates: [], async: false } },
       },
     });
     expect(translated.recommended_api).toBe("responses");

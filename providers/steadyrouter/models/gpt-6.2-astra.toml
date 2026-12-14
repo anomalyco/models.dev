@@ -1,0 +1,7 @@
+# Reasoning controls as on this host's gpt-6-astra (probed 2026-11-06) and the openai host entry for gpt-6.2-astra; not probed live.
+# tools.freeform left out, as on this host's gpt-6-astra, where a forced custom tool was not called (2026-11-06).
+schema = 2
+base_model = "openai/gpt-6.2-astra"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }

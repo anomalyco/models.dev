@@ -1,0 +1,23 @@
+# Endpoint (OpenAI Speech): POST https://opencode.ai/inference/openai/v1/audio/speech, OpenAI's JSON body, served through
+#   Zen's xAI text-to-speech endpoint (POST https://api.x.ai/v1/tts). voice is xAI's voice_id (eve when absent),
+#   language its language (auto when absent), and the format its output_format codec: mp3, wav or pcm (24 kHz). Inline
+#   speech tags such as [laugh] pass through. The audio streams back as bytes or, with stream_format sse, OpenAI's
+#   speech.audio.* events.
+# Pricing: xAI's price, $15.00 per 1M characters, billed by the characters of input, without a markup
+#   (https://docs.x.ai/developers/pricing, accessed 2026-12-11).
+schema = 2
+v2_only = true
+base_model = "xai/grok-tts"
+name = "Grok Voice TTS 1.0"
+
+[modalities]
+input = ["text"]
+output = ["audio/mpeg", "audio/wav", "audio/pcm"]
+
+[api.speech]
+base_url = "https://opencode.ai/inference/openai/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/opencode/speech" }
+
+[cost.text.input]
+unit = "character"
+price = 15

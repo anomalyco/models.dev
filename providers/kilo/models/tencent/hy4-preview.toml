@@ -7,11 +7,12 @@ description = "Tencent: Hy4 preview is a mixture-of-experts model from Tencent, 
 
 [capabilities]
 tools = { supported = true }
-reasoning = { supported = true, effort = ["none", "low", "high"] }
-structured_output = true
+reasoning = { supported = true, effort = ["none", "high"] }
+structured_output = false
 
 [limit]
-output = 262_144
+context = 1_024_000
+output = 64_000
 
 [cost.text.input]
 price = 0.834
@@ -19,3 +20,4 @@ cache = { read = 0.042 }
 
 [cost.text.output]
 price = 2.501
+reasoning = 0

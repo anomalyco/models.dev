@@ -5,9 +5,12 @@
 #   documented image field.
 # Price: $0.04 per 1M input tokens. Output tokens are not billed.
 # Context: max_tokens 131072 in the catalog (Deep Infra's served window).
+# Deprecated: the catalog sets deprecated = 1797364935 (2026-12-15T20:02:15Z) for nace-ai/drex-v1.5
+#   (https://api.deepinfra.com/models/list, accessed 2026-12-10).
 schema = 2
 v2_only = true
 base_model = "nace-ai/drex-v1.5"
+status = "deprecated"
 
 [capabilities]
 structured_output = true

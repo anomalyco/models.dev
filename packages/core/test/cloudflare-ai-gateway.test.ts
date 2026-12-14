@@ -5,6 +5,7 @@ import path from "node:path";
 
 import { syncProvider } from "../src/sync/index.js";
 import * as missingIssues from "../src/sync/missing-issues.js";
+import { MissingReasoningOptionsError } from "../src/sync/missing-reasoning-options.js";
 import {
   buildCloudflareAiGatewayMediaModel,
   buildCloudflareAiGatewayModel,
@@ -226,6 +227,50 @@ test("does not turn Opus 5.5's adaptive-only thinking schema into an off switch"
   }, schema).reasoning_options).toEqual([
     { type: "effort", values: ["low", "medium", "high", "xhigh", "max"] },
   ]);
+});
+
+// Cloudflare's Responses/Messages schemas carry this effort enum for every model.
+const genericEffortSchema = {
+  properties: {
+    reasoning: {
+      properties: {
+        effort: {
+          type: "string",
+          enum: ["none", "low", "medium", "high", "xhigh", "max"],
+          description: "Reasoning effort; availability and accepted values are model-dependent.",
+        },
+      },
+    },
+  },
+};
+
+test("treats Cloudflare's generic model-dependent effort enum as unknown", () => {
+  expect(deriveReasoningOptions(genericEffortSchema)).toEqual([]);
+  // The same values without the generic description are a real per-model list.
+  expect(deriveReasoningOptions({
+    properties: { reasoning_effort: { enum: ["none", "low", "medium", "high", "xhigh", "max"] } },
+  })).toEqual([{ type: "effort", values: ["none", "low", "medium", "high", "xhigh", "max"] }]);
+});
+
+test("falls back to the first-party provider's effort list when the schema only has the generic enum", () => {
+  const build = (model_id: string) => buildCloudflareAiGatewayModel({
+    model_id,
+    task: "Text Generation",
+    provider_details: providerDetails({ input_tokens: 1, output_tokens: 2 }),
+  }, genericEffortSchema).reasoning_options;
+  // providers/meta/models/muse-ember-1.1.toml: Meta rejects none.
+  expect(build("meta/muse-ember-1.1")).toEqual([
+    { type: "effort", values: ["minimal", "low", "medium", "high", "xhigh", "max"] },
+  ]);
+  // providers/openai/models/gpt-6.2-sol.toml
+  expect(build("openai/gpt-6.2-sol")).toEqual([
+    { type: "effort", values: ["low", "medium", "high", "xhigh", "max"] },
+  ]);
+  // No providers/deepreinforce file and no curation: needs curation instead of the generic list.
+  expect(() => build("deepreinforce/ornith-1.0-9b")).toThrow(MissingReasoningOptionsError);
+  expect(() => build("deepreinforce/ornith-1.0-9b")).toThrow(/generic model-dependent effort list/);
+  // providers/anthropic/models/claude-opus-4-6.toml also has a toggle and a budget, which an effort list alone would drop.
+  expect(() => build("anthropic/claude-opus-4.6")).toThrow(MissingReasoningOptionsError);
 });
 
 test("requires curation rather than inferring a toggle from a thinking field", () => {
