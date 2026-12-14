@@ -34,6 +34,8 @@ async function root() {
   const modelsDir = path.join(dir, "providers/wormgpt/models");
   await mkdir(path.join(dir, "providers"), { recursive: true });
   await cp(path.join(import.meta.dirname, "../../../providers/wormgpt"), path.join(dir, "providers/wormgpt"), { recursive: true });
+  // Each provider file is a `base_model` override, so the catalog entries it points at must be there too.
+  await cp(path.join(import.meta.dirname, "../../../models/wormgpt"), path.join(dir, "models/wormgpt"), { recursive: true });
   return { dir, modelsDir };
 }
 
@@ -136,9 +138,11 @@ test("prices and limits refresh in place, and a per-credit line drops its token 
     expect(generated.reasoning_options).toEqual([{ type: "toggle" }, { type: "effort", values: ["low", "high"] }]);
     // The v2-only default follows the catalog's published default.
     expect(v5.capabilities.reasoning).toMatchObject({ supported: true, default: { type: "effort", value: "low" } });
-    // Everything the catalog does not own is left exactly as authored.
-    expect(v5.capabilities.tools).toEqual({ supported: true });
-    expect(v5.capabilities.structured_output).toBe(true);
+    // Host deltas only: the provider file inherits name, description, tools and modalities from
+    // `models/wormgpt/*`, so nothing the catalog does not own is authored here.
+    expect(v5.name).toBeUndefined();
+    expect(v5.capabilities.tools).toBeUndefined();
+    expect(v5.base_model).toBe("wormgpt/wormgpt-v5");
     // The hand-written wire note survives the rewrite because it lives in the header block, not beside `reasoning`.
     expect(await file.text()).toContain("# Wire (line-owned): thinking = true|false");
 
