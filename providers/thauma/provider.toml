@@ -1,4 +1,5 @@
-# OpenAI-compatible unified API endpoint (POST /v1/chat/completions, POST /v1/responses).
+# OpenAI-compatible unified API endpoint (POST /v1/chat/completions).
+# /v1/responses also exists; it is not listed per model until checked live for each model.
 # Docs & pricing: https://aithauma.com/help/api and https://aithauma.com/pricing
 name = "Thauma"
 env = ["THAUMA_API_KEY"]
