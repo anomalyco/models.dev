@@ -17,6 +17,7 @@ output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
+cache = { implicit = { min_tokens = 4_096 } }
 
 [cost.text.input]
 price = 0.75
@@ -27,6 +28,7 @@ price = 3.75
 
 [cost.audio.input]
 price = 0.75
+cache = { read = 0.075 }
 
 [[cost.multipliers]]
 when = { date = { gte = "2027-01-01" } }

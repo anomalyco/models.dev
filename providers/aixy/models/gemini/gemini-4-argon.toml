@@ -24,6 +24,7 @@ output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
+cache = { implicit = { min_tokens = 4_096 } }
 
 [limit]
 output = 32_768
