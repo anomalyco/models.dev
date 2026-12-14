@@ -1,29 +1,35 @@
-# Sources (accessed 2026-12-10):
-# - https://wormgpt.app/.well-known/opencode exposes the public provider metadata:
-#   env WORMGPT_API_KEY, openai-compatible baseURL https://wormgpt.app/v1, and the
-#   canonical model ids wormgpt-line-v1 .. wormgpt-line-v8 plus wormgpt-vision.
-# - https://wormgpt.app/api-docs.html documents POST /chat/completions, POST /responses,
-#   GET /models, GET /models/{id}: OpenAI Chat Completions wire format, streaming SSE,
-#   function calling, response_format json_object/json_schema, web_search and reasoning_effort.
-# - https://wormgpt.app/models/v1 .. /models/v8 publish each line's context and output cap.
-# - Retail API prices (USD per 1M tokens) verified against wormgpt_api_price_catalog() on
-#   the gateway (retail floor per line, not the upstream provider cost).
-# - Vision lines route image bytes to a first-party vision pipeline; the text model receives
-#   a textual analysis. wormgpt-vision is metered per image credit, so its token prices are 0.
+# Sources (accessed 2026-12-14):
+# - https://wormgpt.app/models — public API price table "سعر API / مليون توكن"
+#   (retail USD per 1M tokens, input / output) for every published line.
+# - https://wormgpt.app/api-pricing — machine-checkable restatement of the same table
+#   plus each line's reasoning effort levels and default.
+# - https://wormgpt.app/api-docs.html — OpenAI-compatible surface: POST /chat/completions,
+#   POST /responses, GET /models, GET /models/{id}, SSE streaming, function calling,
+#   response_format json_object/json_schema, reasoning_effort, thinking, web_search.
+# - https://wormgpt.app/.well-known/opencode — env WORMGPT_API_KEY and
+#   baseURL https://wormgpt.app/v1 for the canonical model ids used here.
+# release_date: the public catalog publishes V1–V8 and Vision together, so every line
+# carries the catalog's first public publication date (2026-06-01) rather than a
+# per-line launch date.
+# structured_output: the gateway accepts response_format (json_object and json_schema),
+# turns the schema into a strict instruction block, and normalizes the reply so the
+# caller receives schema-shaped JSON even when the upstream provider ignores the field.
 schema = 2
 name = "WormGPT V5"
-description = "WormGPT V5 — 200k context with strong reasoning per request."
+description = "WormGPT V5 — 200k context with graded reasoning effort."
 open_weights = false
-release_date = "2026-07-01"
-last_updated = "2026-12-10"
+release_date = "2026-06-01"
+last_updated = "2026-12-14"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png", "image/webp"]
+input = ["text"]
 output = ["text"]
 
 [capabilities]
 tools = { supported = true }
-reasoning = { supported = true }
+# Toggle: thinking = true|false
+# Effort: reasoning_effort = low|medium|high   (catalog default: low)
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high"], default = { type = "effort", value = "low" } }
 structured_output = true
 stream_usage = true
 
