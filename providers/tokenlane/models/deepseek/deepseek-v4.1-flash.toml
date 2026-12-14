@@ -1,11 +1,13 @@
+# https://api.tokenlane.de/v1/models (2026-12-14) — deepseek/deepseek-v4.1-flash
+# The floating ID currently resolves to canonical_slug deepseek/deepseek-v4.1-flash-1017.
+# Prices use pricing.original in USD per million tokens.
+# Effort: reasoning_effort = none|low|medium|high|xhigh|max (default low).
+# Tokenlane publishes reasoning.supported_efforts and default_effort per model.
+# reasoning.mandatory is false. Use none to disable reasoning on eligible routes.
+# https://tokenlane.de/docs/guides/reasoning
 schema = 2
-# Tokenlane canonical_slug for the floating ID on 2026-12-14.
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 name = "DeepSeek V4.1 Flash"
-
-[modalities]
-input = ["image", "text"]
-output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "low" }, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
@@ -13,9 +15,6 @@ structured_output = true
 
 [limit]
 context = 1_048_576
-output = 384_000
-
-[api.chat-completions]
 
 [cost.text.input]
 price = 0.2
