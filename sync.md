@@ -33,6 +33,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync morph` syncs only Morph.
 - `bun models:sync nearai` syncs only NEAR AI Cloud.
 - `bun models:sync obscurify` syncs only Obscurify.ai.
+- `bun models:sync praex` syncs only Praex.
 - `bun models:sync aggregators --dry-run` prints changes without writing model files.
 - `bun models:sync aggregators --new-only` creates new model files but skips updates and removals.
 - `bun models:sync <provider> --open-issues` opens GitHub issues for missing models (on by default only when `GITHUB_ACTIONS=true`).
@@ -636,3 +637,14 @@ Some provider scripts in `packages/core/script/generate-*.ts` are not wired into
 - Update-only for priced text models that already have a file: prices, the `input_cache_read` rate, `context_window` and `max_completion_tokens` come from the list. Reasoning efforts, service tiers, the Responses API and web search fees stay hand-authored, and new remote IDs open missing-model issues.
 - The list gives every model a cache rate at half its input price, even models Groq's [prompt caching page](https://console.groq.com/docs/prompt-caching) doesn't support, so the sync only updates a cache price the file already has.
 - Speech, transcription and unpriced models are left alone, and nothing is deleted when a model drops out of the list; mark it `status = "deprecated"` by hand.
+
+## Praex Notes
+
+Praex is implemented in `packages/core/src/sync/providers/praex.ts`.
+
+- Run it with `bun models:sync praex`.
+- Source endpoint: `GET https://api.praex.ai/v1/pricing`; public, no auth required. Requires `currency: "USD"` and `unit: "token"`.
+- Only entries with `is_ready: true` are synced. Entries with `is_ready: false` are ignored (neither created nor opened as missing-model issues). If the feed returns zero ready models, parsing fails closed so a temporary outage cannot delete local catalog files.
+- The endpoint owns ready-set membership, `limit.context` / `limit.output`, per-token `prompt` / `completion` prices (converted to USD per 1M tokens rounded to six decimals), coarse `input_modalities` / `output_modalities`, and `tools` / `reasoning` / `temperature` capability flags.
+- Reasoning effort controls (`capabilities.reasoning`), `[api.chat-completions]` compatibility, exact image MIME lists (kept verbatim while coarse modality kinds still match the feed), and header evidence comments stay hand-authored.
+- `skipCreates: true` keeps new ready IDs out of automatic creation and opens deduped `[missing-model]` issues instead. `deleteMissing: true` removes local files that disappear from the ready set.
