@@ -95,6 +95,12 @@ test("translation writes v1 reasoning_options and the v2-only default, and nothi
   // A line whose catalog publishes no ladder keeps the effort ladder its file already carries.
   expect(wormgpt.translateModel(row({ reasoning_effort: null }), { authored: () => authored } as never)!.model)
     .toMatchObject({ reasoning_options: [{ type: "toggle" }, { type: "effort", values: ["low", "medium", "high", "xhigh", "max"] }] });
+  // A row that omits `thinking_toggle` says nothing about the toggle, so the authored one stays.
+  expect(wormgpt.translateModel(row({ thinking_toggle: undefined }), { authored: () => authored } as never)!.model)
+    .toMatchObject({ reasoning_options: [{ type: "toggle" }, { type: "effort", values: ["low", "high", "max"] }] });
+  // An explicit `false` does remove it.
+  expect(wormgpt.translateModel(row({ thinking_toggle: false }), { authored: () => authored } as never)!.model)
+    .toMatchObject({ reasoning_options: [{ type: "effort", values: ["low", "high", "max"] }] });
   // A catalog ladder with no value the schema can carry does not clear the authored one either.
   expect(wormgpt.translateModel(row({ reasoning_effort: ["auto"] }), { authored: () => authored } as never)!.model)
     .toMatchObject({ reasoning_options: [{ type: "toggle" }, { type: "effort", values: ["low", "medium", "high", "xhigh", "max"] }] });
@@ -173,11 +179,8 @@ test("the committed files already match what sync writes", async () => {
       { type: "effort", values: ["low", "high", "max"] },
     ]);
     expect(generated["wormgpt-line-v8"]!.cost).toEqual({ input: 2.45, output: 4.9 });
-    // v3/v4 publish a thinking toggle and no ladder, so the documented wire ladder is kept.
-    expect(generated["wormgpt-line-v3"]!.reasoning_options).toEqual([
-      { type: "toggle" },
-      { type: "effort", values: ["low", "medium", "high", "xhigh", "max"] },
-    ]);
+    // v3/v4 publish `passthrough` effort: a toggle and no enumerated ladder.
+    expect(generated["wormgpt-line-v3"]!.reasoning_options).toEqual([{ type: "toggle" }]);
     expect(generated["wormgpt-vision"]!.cost).toBeUndefined();
   } finally {
     await rm(dir, { recursive: true, force: true });
