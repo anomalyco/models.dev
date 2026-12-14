@@ -6,6 +6,8 @@
 #   providers/alibaba-token-plan-cn/models/deepseek-v4.1-flash-1017.toml): toggle plus low|high|max.
 #   thinking.type = disabled returns no thinking block (checked live 2026-12-14).
 # - Caching: automatic prefix cache from 512 input tokens; cache_control is not supported.
+# - Output limit: Chat Completions accepts max_tokens 393216 and rejects 393217
+#   ("does not support max tokens > 393216"), checked live on api.minimax.cn 2026-12-14.
 # - Live CN Token Plan check on api.minimax.cn, 2026-12-14.
 # China Token Plan host api.minimax.cn.
 schema = 2
@@ -17,6 +19,9 @@ reasoning = { supported = true, default = { type = "effort", value = "high" }, t
 structured_output = false
 top_k = false
 cache = { implicit = { min_tokens = 512 } }
+
+[limit]
+output = 393_216
 
 [api.messages]
 capabilities = { system_updates = true }
