@@ -1,3 +1,8 @@
+# WormGPT Vision is WormGPT's own line; the provider-agnostic entry lives in
+# `models/wormgpt/wormgpt-vision.toml`. This file carries only what the host serves differently from
+# that entry: the retail price it publishes, its API surface, and the reasoning controls its
+# reasoning table documents. Everything else is inherited, including name, description,
+# limits and modalities — the model appears under WormGPT's own name, "WormGPT Vision".
 # Sources (accessed 2026-12-14):
 # - https://wormgpt.app/models — public API price table "سعر API / مليون توكن"
 #   (retail USD per 1M tokens, input / output) for every published line.
@@ -29,31 +34,13 @@
 # USD (https://wormgpt.app/api-pricing lists token prices only), so it cannot be encoded
 # as [cost.image.input] with a cited amount.
 schema = 2
-name = "WormGPT Vision"
-description = "WormGPT Vision — image understanding, metered per image credit rather than per token."
-open_weights = false
-release_date = "2026-06-01"
-last_updated = "2026-12-14"
-
-[modalities]
-input = ["text", "image/jpeg", "image/png", "image/webp"]
-output = ["text"]
-
-[capabilities]
-tools = { supported = false }
-reasoning = { supported = false }
-structured_output = true
-stream_usage = true
-temperature = true
-top_p = true
-top_k = false
-
-[limit]
-context = 128_000
-output = 4_096
-image = { max_per_request = 1 }
+base_model = "wormgpt/wormgpt-vision"
 
 [api.chat-completions]
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[limit]
+context = 128_000
+output = 4_096
