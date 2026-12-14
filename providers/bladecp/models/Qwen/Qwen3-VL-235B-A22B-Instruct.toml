@@ -3,7 +3,6 @@ base_model = "alibaba/qwen3-vl-235b-a22b-instruct"
 
 [limit]
 context = 262_144
-output = 4_095
 
 [cost.text.input]
 price = 0.255

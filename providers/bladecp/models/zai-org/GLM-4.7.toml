@@ -4,9 +4,6 @@ base_model = "zhipuai/glm-4.7"
 [capabilities]
 reasoning = { supported = true }
 
-[limit]
-output = 4_095
-
 [cost.text.input]
 price = 0.51
 

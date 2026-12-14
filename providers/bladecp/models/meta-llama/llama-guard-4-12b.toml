@@ -1,9 +1,6 @@
 schema = 2
 base_model = "meta/llama-guard-4-12b"
 
-[limit]
-output = 4_095
-
 [cost.text.input]
 price = 0.1935
 

@@ -4,9 +4,6 @@ base_model = "thinkingmachines/inkling-2-mini"
 [capabilities]
 reasoning = { supported = true }
 
-[limit]
-output = 4_095
-
 [cost.text.input]
 price = 0.035623
 

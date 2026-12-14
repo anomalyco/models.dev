@@ -1,9 +1,6 @@
 schema = 2
 base_model = "amazon/nova-pro-v1"
 
-[limit]
-output = 4_095
-
 [cost.text.input]
 price = 1.075
 

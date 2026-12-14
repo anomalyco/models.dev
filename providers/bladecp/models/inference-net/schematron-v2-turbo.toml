@@ -1,9 +1,6 @@
 schema = 2
 base_model = "inference-net/schematron-v2-turbo"
 
-[limit]
-output = 4_095
-
 [cost.text.input]
 price = 0.040313
 

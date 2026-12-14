@@ -6,7 +6,6 @@ reasoning = { supported = true }
 
 [limit]
 context = 1_048_568
-output = 4_095
 
 [cost.text.input]
 price = 1.027969

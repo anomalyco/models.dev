@@ -4,9 +4,6 @@ base_model = "google/gemini-3-pro-image-preview"
 [capabilities]
 reasoning = { supported = true }
 
-[limit]
-output = 4_095
-
 [cost.text.input]
 price = 1.34375
 

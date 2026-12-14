@@ -4,9 +4,6 @@ base_model = "reflection/beam-1.0-501b-a23b"
 [capabilities]
 reasoning = { supported = true }
 
-[limit]
-output = 4_095
-
 [cost.text.input]
 price = 0.335938
 

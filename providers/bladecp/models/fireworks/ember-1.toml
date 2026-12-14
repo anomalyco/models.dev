@@ -4,9 +4,6 @@ base_model = "fireworks/ember-1"
 [capabilities]
 reasoning = { supported = true }
 
-[limit]
-output = 4_095
-
 [cost.text.input]
 price = 4.03125
 

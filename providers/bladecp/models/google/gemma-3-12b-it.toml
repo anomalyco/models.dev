@@ -1,9 +1,6 @@
 schema = 2
 base_model = "google/gemma-3-12b-it"
 
-[limit]
-output = 4_095
-
 [cost.text.input]
 price = 0.06375
 

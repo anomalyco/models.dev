@@ -5,9 +5,6 @@ base_model = "mistral/voxtral-small-24b-2507"
 input = ["text"]
 output = ["text"]
 
-[limit]
-output = 4_095
-
 [cost.text.input]
 price = 0.134375
 

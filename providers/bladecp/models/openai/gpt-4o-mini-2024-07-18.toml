@@ -5,9 +5,6 @@ base_model = "openai/gpt-4o-mini"
 input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
 output = ["text"]
 
-[limit]
-output = 4_095
-
 [cost.text.input]
 price = 0.201563
 

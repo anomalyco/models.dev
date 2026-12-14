@@ -3,7 +3,7 @@ base_model = "deepseek/deepseek-chat"
 
 [limit]
 context = 163_840
-output = 4_095
+output = 163_840
 
 [cost.text.input]
 price = 0.344

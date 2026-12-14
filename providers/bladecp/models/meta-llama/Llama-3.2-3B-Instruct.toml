@@ -1,15 +1,14 @@
 schema = 2
-base_model = "alibaba/qwen2-5-vl-72b-instruct"
+base_model = "meta/llama-3.2-3b-instruct"
 
 [capabilities]
 tools = { supported = false }
 
 [limit]
-context = 128_000
 output = 4_095
 
 [cost.text.input]
-price = 1.02
+price = 0.06375
 
 [cost.text.output]
-price = 1.275
+price = 0.42075

@@ -4,9 +4,6 @@ base_model = "minimax/MiniMax-M4"
 [capabilities]
 reasoning = { supported = true }
 
-[limit]
-output = 4_095
-
 [cost.text.input]
 price = 1.075
 

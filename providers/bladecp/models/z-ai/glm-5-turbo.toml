@@ -4,9 +4,6 @@ base_model = "zhipuai/glm-5-turbo"
 [capabilities]
 reasoning = { supported = true }
 
-[limit]
-output = 4_095
-
 [cost.text.input]
 price = 1.6125
 

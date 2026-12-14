@@ -6,7 +6,6 @@ tools = { supported = false }
 
 [limit]
 context = 327_680
-output = 4_095
 
 [cost.text.input]
 price = 0.1275

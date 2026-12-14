@@ -4,9 +4,6 @@ base_model = "liquid/lfm3-1.7b"
 [capabilities]
 reasoning = { supported = true }
 
-[limit]
-output = 4_095
-
 [cost.text.input]
 price = 0.102
 

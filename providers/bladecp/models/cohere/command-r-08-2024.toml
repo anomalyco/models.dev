@@ -1,9 +1,6 @@
 schema = 2
 base_model = "cohere/command-r-08-2024"
 
-[limit]
-output = 4_095
-
 [cost.text.input]
 price = 0.201563
 

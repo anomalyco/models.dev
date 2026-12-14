@@ -4,9 +4,6 @@ base_model = "aion-labs/aion-3.0-mini"
 [capabilities]
 reasoning = { supported = true }
 
-[limit]
-output = 4_095
-
 [cost.text.input]
 price = 0.940625
 

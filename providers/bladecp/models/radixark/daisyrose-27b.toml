@@ -4,9 +4,6 @@ base_model = "radixark/daisyrose-27b"
 [capabilities]
 reasoning = { supported = true }
 
-[limit]
-output = 4_095
-
 [cost.text.input]
 price = 0.201563
 

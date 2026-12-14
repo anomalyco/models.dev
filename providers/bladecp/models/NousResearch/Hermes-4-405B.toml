@@ -5,9 +5,6 @@ base_model = "nousresearch/hermes-4-405b"
 tools = { supported = false }
 reasoning = { supported = true }
 
-[limit]
-output = 4_095
-
 [cost.text.input]
 price = 1.275
 

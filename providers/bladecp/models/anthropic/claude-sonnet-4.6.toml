@@ -8,9 +8,6 @@ output = ["text"]
 [capabilities]
 reasoning = { supported = true }
 
-[limit]
-output = 4_095
-
 [cost.text.input]
 price = 4.03125
 

@@ -5,11 +5,11 @@ base_model = "deepseek/deepseek-v4-flash-vision-exp"
 reasoning = { supported = true }
 
 [limit]
-context = 1_048_576
+context = 1_048_575
 output = 4_095
 
 [cost.text.input]
-price = 0.27489
+price = 0.23177
 
 [cost.text.output]
-price = 0.82467
+price = 0.69531

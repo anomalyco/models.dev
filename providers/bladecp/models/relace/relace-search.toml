@@ -1,9 +1,6 @@
 schema = 2
 base_model = "relace/relace-search"
 
-[limit]
-output = 4_095
-
 [cost.text.input]
 price = 1.34375
 

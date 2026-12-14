@@ -1,9 +1,6 @@
 schema = 2
 base_model = "alibaba/qwen3-next-80b-a3b-instruct"
 
-[limit]
-output = 4_095
-
 [cost.text.input]
 price = 0.11475
 

@@ -5,9 +5,6 @@ base_model = "ricursiveai/ripple-65b-preview"
 tools = { supported = false }
 reasoning = { supported = true }
 
-[limit]
-output = 4_095
-
 [cost.text.input]
 price = 0.26875
 

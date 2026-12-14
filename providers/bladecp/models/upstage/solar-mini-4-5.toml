@@ -4,9 +4,6 @@ base_model = "upstage/solar-mini-4-5"
 [capabilities]
 reasoning = { supported = true }
 
-[limit]
-output = 4_095
-
 [cost.text.input]
 price = 0.013438
 

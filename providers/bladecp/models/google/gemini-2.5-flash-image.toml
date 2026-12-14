@@ -3,7 +3,6 @@ base_model = "google/gemini-2.5-flash-image"
 
 [limit]
 context = 32_768
-output = 4_095
 
 [cost.text.input]
 price = 0.403125

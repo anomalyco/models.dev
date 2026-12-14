@@ -5,9 +5,6 @@ base_model = "alibaba/qwen3-vl-30b-a3b-instruct"
 input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
 output = ["text"]
 
-[limit]
-output = 4_095
-
 [cost.text.input]
 price = 0.19125
 

@@ -4,9 +4,6 @@ base_model = "xai/grok-4.7"
 [capabilities]
 reasoning = { supported = true }
 
-[limit]
-output = 4_095
-
 [cost.text.input]
 price = 2.6875
 
