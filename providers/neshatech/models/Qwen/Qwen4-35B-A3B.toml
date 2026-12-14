@@ -2,6 +2,10 @@
 # https://api.neshatech.com/api/v1/models/Qwen/Qwen4-35B-A3B
 # Chat Completions contract: https://api.neshatech.com/docs/openapi.yaml
 # This deployment accepts reasoning_effort=none or omission only (HTTP 400 for other efforts).
+# The production worker sets reasoning_effort=none on the Strata request even when omitted by the caller.
+# Live plain chat (2026-12-14), with reasoning_effort omitted and no response_format: HTTP 200,
+# answer "323" in 4 completion tokens, with no reasoning fields or thinking markup.
+# Repeating with explicit reasoning_effort=none returned the same answer and token count.
 # It uses greedy decoding and supports object-root JSON Schema without active tools.
 # The authored modalities override requires both input and output.
 schema = 2
