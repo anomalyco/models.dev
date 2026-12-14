@@ -76,7 +76,7 @@ test("translation writes v1 reasoning_options and the v2-only default, and nothi
     reasoning: true,
     limit: { context: 1, output: 1 },
     cost: { input: 9, output: 9 },
-    reasoning_options: [{ type: "toggle" }],
+    reasoning_options: [{ type: "toggle" }, { type: "effort", values: ["low", "medium", "high", "xhigh", "max"] }],
     modalities: { input: ["text"], output: ["text"] },
   } as never;
   const translated = wormgpt.translateModel(row(), { authored: () => authored } as never)!;
@@ -92,9 +92,12 @@ test("translation writes v1 reasoning_options and the v2-only default, and nothi
   expect(set["capabilities.reasoning.default"]!()).toEqual({ type: "effort", value: "high" });
   // "auto" is the gateway default, not an effort level, so it is never written as one.
   expect(wormgpt.translateModel(row({ reasoning_default: "auto" }), { authored: () => authored } as never)!.v2Set).toBeUndefined();
-  // A line whose catalog publishes no ladder keeps the controls its file already carries.
-  expect(wormgpt.translateModel(row({ reasoning_effort: null, thinking_toggle: false }), { authored: () => authored } as never)!.model)
-    .toMatchObject({ reasoning_options: [{ type: "toggle" }] });
+  // A line whose catalog publishes no ladder keeps the effort ladder its file already carries.
+  expect(wormgpt.translateModel(row({ reasoning_effort: null }), { authored: () => authored } as never)!.model)
+    .toMatchObject({ reasoning_options: [{ type: "toggle" }, { type: "effort", values: ["low", "medium", "high", "xhigh", "max"] }] });
+  // A catalog ladder with no value the schema can carry does not clear the authored one either.
+  expect(wormgpt.translateModel(row({ reasoning_effort: ["auto"] }), { authored: () => authored } as never)!.model)
+    .toMatchObject({ reasoning_options: [{ type: "toggle" }, { type: "effort", values: ["low", "medium", "high", "xhigh", "max"] }] });
 });
 
 test("prices and limits refresh in place, and a per-credit line drops its token cost", async () => {
@@ -106,7 +109,10 @@ test("prices and limits refresh in place, and a per-credit line drops its token 
   ];
   const provider = { ...wormgpt, modelsDir, fetchModels: async () => catalog(data) };
   try {
-    expect(await syncProvider(provider, { openIssues: false })).toMatchObject({ created: 0, updated: 1, deleted: 7, unchanged: 1 });
+    // Lines the catalog drops are retained and reported, never deleted.
+    const first = await syncProvider(provider, { openIssues: false });
+    expect(first).toMatchObject({ created: 0, updated: 1, deleted: 0 });
+    expect(first.notices.join(" ")).toContain("were kept");
 
     const file = Bun.file(path.join(modelsDir, "wormgpt-line-v5.toml"));
     const v5 = Bun.TOML.parse(await file.text()) as Record<string, any>;
@@ -127,7 +133,7 @@ test("prices and limits refresh in place, and a per-credit line drops its token 
     expect(vision.limit.context).toBe(128_000);
 
     // Nothing the catalog publishes changed: no writes at all.
-    expect(await syncProvider(provider, { openIssues: false })).toMatchObject({ created: 0, updated: 0, deleted: 0, unchanged: 2 });
+    expect(await syncProvider(provider, { openIssues: false })).toMatchObject({ created: 0, updated: 0, deleted: 0, unchanged: 9 });
     const previous = await file.text();
 
     // An empty catalog is refused and the files are left alone.
@@ -135,10 +141,11 @@ test("prices and limits refresh in place, and a per-credit line drops its token 
     await expect(syncProvider(provider, { openIssues: false })).rejects.toThrow("empty catalog");
     expect(await file.text()).toBe(previous);
 
-    // A retired line is removed.
+    // A line the catalog stops listing keeps its file.
     data = [row({ id: "wormgpt-line-v5", input: 1.5, output: 3, context: 128_000, max_output: 8192, reasoning_effort: ["low", "high"], reasoning_default: "low" })];
-    expect((await syncProvider(provider, { openIssues: false })).deleted).toBe(1);
-    expect(await Bun.file(path.join(modelsDir, "wormgpt-vision.toml")).exists()).toBe(false);
+    const dropped = await syncProvider(provider, { openIssues: false });
+    expect(dropped.deleted).toBe(0);
+    expect(await Bun.file(path.join(modelsDir, "wormgpt-vision.toml")).exists()).toBe(true);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
@@ -166,8 +173,11 @@ test("the committed files already match what sync writes", async () => {
       { type: "effort", values: ["low", "high", "max"] },
     ]);
     expect(generated["wormgpt-line-v8"]!.cost).toEqual({ input: 2.45, output: 4.9 });
-    // v3/v4 publish a thinking toggle and no effort ladder.
-    expect(generated["wormgpt-line-v3"]!.reasoning_options).toEqual([{ type: "toggle" }]);
+    // v3/v4 publish a thinking toggle and no ladder, so the documented wire ladder is kept.
+    expect(generated["wormgpt-line-v3"]!.reasoning_options).toEqual([
+      { type: "toggle" },
+      { type: "effort", values: ["low", "medium", "high", "xhigh", "max"] },
+    ]);
     expect(generated["wormgpt-vision"]!.cost).toBeUndefined();
   } finally {
     await rm(dir, { recursive: true, force: true });
