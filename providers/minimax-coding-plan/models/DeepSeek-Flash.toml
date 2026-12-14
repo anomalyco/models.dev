@@ -1,19 +1,21 @@
-# Sources (accessed 2026-12-13):
-# - Plan: https://platform.minimax.io/docs/token-plan/intro (DeepSeek-Flash on Token Plan / M Plan;
+# Sources (accessed 2026-12-14):
+# - Plan: https://platform.minimax.io/docs/token-plan/intro (lists DeepSeek V4.1 Flash on every M Plan tier;
 #   subscription quota, no per-token price).
-# - API id: DeepSeek-Flash (never DeepSeek-Flash[1m]).
-# - Effort: none|low|medium|high|xhigh|max, default max. Thinking can be disabled
-#   (thinking.type = disabled / effort none accepted).
+# - API id: DeepSeek-Flash, accepted by the plan Messages endpoint (checked live 2026-12-14).
+# - Reasoning follows the DeepSeek entries (providers/deepseek/models/deepseek-flash.toml,
+#   providers/alibaba-token-plan-cn/models/deepseek-v4.1-flash-1017.toml): toggle plus low|high|max.
+#   thinking.type = disabled returns no thinking block (checked live 2026-12-14).
 # - Caching: automatic prefix cache from 512 input tokens; cache_control is not supported.
-# - Live CN Token Plan check on api.minimax.cn, 2026-12-13.
+# - Live CN Token Plan check on api.minimax.cn, 2026-12-14.
 # Token Plan / M Plan only; not listed on pay-as-you-go.
 schema = 2
-base_model = "minimax/DeepSeek-Flash"
+base_model = "deepseek/deepseek-v4.1-flash-1017"
 
 [capabilities]
 tools = { supported = true, choice = ["auto"] }
-reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, toggle = true, effort = ["low", "high", "max"] }
 structured_output = false
+top_k = false
 cache = { implicit = { min_tokens = 512 } }
 
 [api.messages]
