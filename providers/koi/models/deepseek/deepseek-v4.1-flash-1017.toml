@@ -1,0 +1,26 @@
+# Pricing, context and capabilities: GET https://api.koicompute.co/v1/models (public, no key; prices under koi.pricing)
+# Docs: https://koicompute.co/docs#stream
+# Effort: reasoning_effort = none,low,high,max on /v1/chat/completions (passed through; the same levels as other relays of this model). Default when unset: high.
+# Reasoning side channel: message.reasoning_content
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"], default = { type = "effort", value = "high" } }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.02
+cache = { read = 0.001 }
+
+[cost.text.output]
+price = 0.12

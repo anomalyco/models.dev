@@ -1,0 +1,22 @@
+# Pricing, context and capabilities: GET https://api.koicompute.co/v1/models (public, no key; prices under koi.pricing)
+# Docs: https://koicompute.co/docs#stream
+# Effort: reasoning_effort = low,high,max on /v1/chat/completions (passed through; the same levels as other relays of this model). Default when unset: max.
+# Reasoning side channel: message.reasoning_content
+schema = 2
+base_model = "zhipuai/glm-5.3"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["low", "high", "max"], default = { type = "effort", value = "max" } }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.13
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 0.48
