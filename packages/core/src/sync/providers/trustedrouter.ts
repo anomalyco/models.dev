@@ -64,8 +64,9 @@ export const TrustedRouterResponse = z.object({
 
 export type TrustedRouterModel = z.infer<typeof TrustedRouterModel>;
 
-// Safety-removed derivatives (abliterated, uncensored and similar fine-tunes)
-// are served on request but not listed in the catalog here.
+// TrustedRouter's listing here leaves out safety-removed derivatives
+// (abliterated, uncensored and similar fine-tunes): no file is created and an
+// existing file is removed. They are reported in sourceNotices, never dropped silently.
 const SAFETY_REMOVED = /abliterat|uncensor|heretic|venice-edition/i;
 export function safetyRemovedModel(model: Pick<TrustedRouterModel, "id" | "name">) {
   return SAFETY_REMOVED.test(model.id) || SAFETY_REMOVED.test(model.name);
@@ -78,9 +79,12 @@ function publicChatModel(model: TrustedRouterModel) {
 }
 
 function publicChatRow(model: TrustedRouterModel) {
+  return listedChatRow(model) && !safetyRemovedModel(model);
+}
+
+function listedChatRow(model: TrustedRouterModel) {
   const meta = model.trustedrouter;
   if (meta?.internal_only || meta?.configuration_hidden || meta?.synthetic_monitor) return false;
-  if (safetyRemovedModel(model)) return false;
   return model.supported_parameters.includes("tools")
     && model.architecture.input_modalities.includes("text")
     && model.architecture.output_modalities.includes("text");
@@ -339,9 +343,18 @@ export const trustedrouter = {
     const ids = models
       .filter((model) => !model.id.startsWith(ROUTE_PREFIX) && publicChatRow(model) && incompleteRow(model))
       .map((model) => model.id);
-    return ids.length === 0 ? [] : [
-      `${ids.length} TrustedRouter models are listed without a context length or token prices: no file is created from such a row, and an existing file is kept as written.`,
-      `Incomplete remote IDs: ${ids.map((id) => `\`${id}\``).join(", ")}`,
+    const excluded = models
+      .filter((model) => !model.id.startsWith(ROUTE_PREFIX) && listedChatRow(model) && safetyRemovedModel(model))
+      .map((model) => model.id);
+    return [
+      ...(ids.length === 0 ? [] : [
+        `${ids.length} TrustedRouter models are listed without a context length or token prices: no file is created from such a row, and an existing file is kept as written.`,
+        `Incomplete remote IDs: ${ids.map((id) => `\`${id}\``).join(", ")}`,
+      ]),
+      ...(excluded.length === 0 ? [] : [
+        `${excluded.length} TrustedRouter models are safety-removed derivatives (abliterated, uncensored and similar) and are left out of this listing: no file is created and an existing file is removed.`,
+        `Excluded remote IDs: ${excluded.map((id) => `\`${id}\``).join(", ")}`,
+      ]),
     ];
   },
   skippedNotice(ids) {

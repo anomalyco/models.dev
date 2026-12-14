@@ -54,6 +54,16 @@ test("abliterated and uncensored derivatives are never synced, by id or by name"
   expect(trustedrouter.sourceID!(model())).toBe("anthropic/claude-sonnet-4.5");
 });
 
+test("excluded safety-removed rows are reported in the notices, not dropped silently", () => {
+  const notices = trustedrouter.sourceNotices!([
+    model(),
+    model({ id: "huihui-ai/qwen3-32b-abliterated", name: "Qwen3 32B Abliterated" }),
+    model({ id: "openuncensored/inkling-2-mini-uncensored", name: "Inkling 2 Mini Uncensored", trustedrouter: { internal_only: true } }),
+  ]);
+  expect(notices).toHaveLength(2);
+  expect(notices[1]).toBe("Excluded remote IDs: `huihui-ai/qwen3-32b-abliterated`");
+});
+
 test("TrustedRouter is registered for scheduled sync and fetches its public catalog without credentials", async () => {
   expect(syncProviderMatrix().include.some((entry) => entry.provider === trustedrouter.id)).toBe(true);
   let request: Request | undefined;
