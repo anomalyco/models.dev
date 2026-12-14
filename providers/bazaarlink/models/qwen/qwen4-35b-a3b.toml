@@ -1,0 +1,14 @@
+# Source: https://bazaarlink.ai/models (public catalog, 2026-12-14); the list shows the lowest price per model, USD per 1M tokens.
+# Reasoning levels: GET https://api.bazaarlink.ai/v1/models (reasoning.supported_efforts); parameters: https://bazaarlink.ai/api/models/qwen-qwen4-35b-a3b.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+
+[cost.text.input]
+price = 0.044
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.154

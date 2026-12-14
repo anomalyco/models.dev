@@ -1,0 +1,23 @@
+# Source: https://bazaarlink.ai/models (public catalog, 2026-12-14); the list shows the lowest price per model, USD per 1M tokens.
+# Reasoning levels: GET https://api.bazaarlink.ai/v1/models (reasoning.supported_efforts); parameters: https://bazaarlink.ai/api/models/anthropic-claude-haiku-5.5.
+schema = 2
+base_model = "anthropic/claude-haiku-5-5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+
+[cost.text.input]
+price = 0.1
+cache = { read = 0.01, write = 0.125 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 100_000 } }
+price = 0.5
+cache = { read = 0.05, write = 0.625 }
+
+[cost.text.output]
+price = 0.5
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 100_000 } }
+price = 2.5

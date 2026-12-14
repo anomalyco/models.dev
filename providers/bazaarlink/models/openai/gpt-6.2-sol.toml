@@ -1,0 +1,22 @@
+# Source: https://bazaarlink.ai/models (public catalog, 2026-12-14); the list shows the lowest price per model, USD per 1M tokens.
+# Reasoning levels: GET https://api.bazaarlink.ai/v1/models (reasoning.supported_efforts); parameters: https://bazaarlink.ai/api/models/openai-gpt-6.2-sol.
+schema = 2
+base_model = "openai/gpt-6.2-sol"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+
+[cost.text.input]
+price = 1.8
+cache = { read = 0.09, write = 2.25 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 3.6
+
+[cost.text.output]
+price = 9
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 13.5

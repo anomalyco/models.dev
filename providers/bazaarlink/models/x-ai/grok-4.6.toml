@@ -1,0 +1,24 @@
+# Source: https://bazaarlink.ai/models (public catalog, 2026-12-14); the list shows the lowest price per model, USD per 1M tokens.
+# Reasoning levels: GET https://api.bazaarlink.ai/v1/models (reasoning.supported_efforts); parameters: https://bazaarlink.ai/api/models/x-ai-grok-4.6.
+schema = 2
+base_model = "xai/grok-4.6"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+
+[cost.text.input]
+price = 1.8
+cache = { read = 0.45 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 200_000 } }
+price = 3.6
+cache = { read = 0.9 }
+
+[cost.text.output]
+price = 5.4
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 200_000 } }
+price = 10.8
