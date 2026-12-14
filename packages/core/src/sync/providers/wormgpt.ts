@@ -10,6 +10,12 @@ const API_ENDPOINT = process.env.WORMGPT_PRICING_URL ?? "https://wormgpt.app/api
 // `null` marks a line that is not priced per token (image-credit metering).
 const TokenPrice = z.number().nonnegative().nullable();
 
+// A `reasoning_options` effort list must use the schema enum; anything else is dropped rather than written.
+// `auto` is the gateway's own default and is not an effort level, so it never becomes a value here.
+type EffortValue = "none" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max" | "default";
+const EFFORT_VALUES: EffortValue[] = ["none", "minimal", "low", "medium", "high", "xhigh", "max", "default"];
+const ReasoningDefault = z.enum(EFFORT_VALUES);
+
 export const WormGPTModel = z
   .object({
     id: z.string().min(1),
@@ -35,40 +41,47 @@ export const WormGPTPricing = z
 
 export type WormGPTModel = z.infer<typeof WormGPTModel>;
 
-// Prices are already USD per 1M tokens, so they are copied as-is. Limits, effort ladders and the thinking toggle are
-// synced because the catalog publishes them; capabilities the catalog does not own (tools, structured_output,
-// stream_usage, sampling controls, modalities, api tables) stay hand-written and are preserved from the authored file.
+// Reasoning travels through the runner's v1 contract (`reasoning_options`), not through `capabilities`: the authored
+// model handed to a translate function is v1-shaped and has no `capabilities` key. An effort list that already carries
+// `none` needs no separate toggle (AGENTS.md → Reasoning controls).
+export function reasoningOptions(model: WormGPTModel): NonNullable<ExistingModel["reasoning_options"]> {
+  const effort = (model.reasoning_effort ?? [])
+    .filter((value): value is EffortValue => (EFFORT_VALUES as string[]).includes(value))
+    .sort((a, b) => EFFORT_VALUES.indexOf(a) - EFFORT_VALUES.indexOf(b));
+  const options: NonNullable<ExistingModel["reasoning_options"]> = [];
+  if (model.thinking_toggle === true) options.push({ type: "toggle" });
+  if (effort.length > 0) options.push({ type: "effort", values: effort });
+  if (options.some((option) => option.type === "effort" && option.values.includes("none"))) {
+    return options.filter((option) => option.type !== "toggle");
+  }
+  return options;
+}
+
+// The catalog's `reasoning_default` is v2-only, so it is written through `v2Set` rather than the v1 contract.
+function defaultEffort(model: WormGPTModel): EffortValue | undefined {
+  const parsed = ReasoningDefault.safeParse(model.reasoning_default);
+  return parsed.success ? parsed.data : undefined;
+}
+
+// Prices are already USD per 1M tokens, so they are copied as-is. Limits, the effort ladder and the thinking toggle are
+// synced because the catalog publishes them. Capabilities the catalog does not own (tools, structured_output,
+// stream_usage, sampling controls), modalities and `[api.*]` tables stay hand-written and are carried over untouched.
 export function buildWormGPTModel(model: WormGPTModel, authored: ExistingModel): SyncedModel {
   const next: Record<string, unknown> = { ...authored };
 
   if (model.input !== null && model.output !== null) {
     next.cost = { ...authored.cost, input: model.input, output: model.output };
+  } else {
+    // A per-credit line publishes no token price; keeping a 0.00 pair would publish it as free.
+    delete next.cost;
   }
 
-  next.limit = {
-    ...authored.limit,
-    context: model.context,
-    output: model.max_output,
-  };
+  next.limit = { ...authored.limit, context: model.context, output: model.max_output };
 
-  const existingReasoning = authored.capabilities?.reasoning;
-  if (existingReasoning?.supported === true) {
-    next.capabilities = {
-      ...authored.capabilities,
-      reasoning: {
-        supported: true,
-        ...(model.thinking_toggle === true ? { toggle: true } : {}),
-        ...(model.reasoning_effort && model.reasoning_effort.length > 0
-          ? { effort: model.reasoning_effort }
-          : {}),
-        ...(model.reasoning_default
-          ? { default: { type: "effort" as const, value: model.reasoning_default } }
-          : {}),
-      },
-    };
-  }
+  const options = reasoningOptions(model);
+  if (options.length > 0) next.reasoning_options = options;
 
-  return next as SyncedModel;
+  return next as unknown as SyncedModel;
 }
 
 export const wormgpt = {
@@ -107,6 +120,17 @@ export const wormgpt = {
   translateModel(model, context) {
     const authored = context.authored(model.id);
     if (authored === undefined) return undefined;
-    return { id: model.id, model: buildWormGPTModel(model, authored) };
+    const defaultValue = defaultEffort(model);
+    return {
+      id: model.id,
+      model: buildWormGPTModel(model, authored),
+      ...(defaultValue === undefined
+        ? {}
+        : {
+            v2Set: {
+              "capabilities.reasoning.default": () => ({ type: "effort" as const, value: defaultValue }),
+            },
+          }),
+    };
   },
 } satisfies SyncProvider<WormGPTModel>;
