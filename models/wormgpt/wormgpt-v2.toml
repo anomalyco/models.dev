@@ -12,6 +12,8 @@
 # /models or /api-pricing). It is the first observable publication date, not a claimed launch date.
 # reasoning: this line takes no reasoning control on the host's API (reasoning_effort and
 # thinking appear in the reasoning table as "—"), so reasoning is false here.
+# vision: the same page says "النماذج النصية V1–V8 نصية فقط" — V1–V8 are text-only on the
+# host's API, so no image modality and no image limit are declared for this line.
 schema = 2
 name = "WormGPT V2"
 description = "WormGPT V2 — general-purpose fast chat line with a larger output cap, 128k context."
