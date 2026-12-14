@@ -9,8 +9,15 @@
 #   https://platform.minimax.io/docs/api-reference/text/api/openapi-chat-openai.json): recommended 131,072, maximum
 #   262,144 for MiniMax-M4.
 # - Input: images JPEG, PNG, GIF, WEBP; video MP4, AVI, MOV, MKV (Input Limits in
-#   https://platform.minimax.io/docs/api-reference/text-anthropic-api). No file/PDF input. Video is documented but not
-#   verified here yet, so it is not listed.
+#   https://platform.minimax.io/docs/api-reference/text-anthropic-api). No file/PDF input.
+#   Update (accessed 2026-12-14): video input is now verified in MiniMax's official API
+#   docs on both protocols: OpenAI-compatible `video_url` content parts
+#   (https://platform.minimax.io/docs/api-reference/text-openai-api, "Multimodal Input",
+#   with a MiniMax-M4 example) and Anthropic-compatible `type = "video"` blocks
+#   (https://platform.minimax.io/docs/api-reference/text-anthropic-api, "Messages Field
+#   Support": type="video" supported, MP4/AVI/MOV/MKV). Limits there: <=50MB by URL/base64
+#   (<=512MB via Files API), <=30min, <=20 videos per request. CN docs mirror this
+#   (platform.minimax.cn text-openai-api). Listed below, matching MiniMax-M3.
 # - Sampling: temperature is fixed at 1, top_p at 0.95, and top_k is ignored
 #   (https://platform.minimax.io/docs/api-reference/text-anthropic-api).
 # - Thinking: always on and cannot be disabled; effort low|medium|high|xhigh|max, default max
@@ -23,7 +30,7 @@ open_weights = false
 release_date = "2026-12-03"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "video/mp4", "video/x-msvideo", "video/quicktime", "video/x-matroska"]
 output = ["text"]
 
 [capabilities]
