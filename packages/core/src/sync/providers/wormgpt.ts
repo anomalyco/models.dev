@@ -1,0 +1,112 @@
+import { z } from "zod";
+
+import type { ExistingModel, SyncProvider, SyncedModel } from "../index.js";
+
+// Public catalog, no key: https://wormgpt.app/api-pricing.json
+// It is the same table the human page (https://wormgpt.app/api-pricing) renders, and it owns exactly the fields these
+// files hand-carry: retail token prices, context/output caps and the reasoning effort ladder per line.
+const API_ENDPOINT = process.env.WORMGPT_PRICING_URL ?? "https://wormgpt.app/api-pricing.json";
+
+// `null` marks a line that is not priced per token (image-credit metering).
+const TokenPrice = z.number().nonnegative().nullable();
+
+export const WormGPTModel = z
+  .object({
+    id: z.string().min(1),
+    name: z.string().min(1),
+    input: TokenPrice,
+    output: TokenPrice,
+    context: z.number().int().nonnegative(),
+    max_output: z.number().int().nonnegative(),
+    reasoning_effort: z.array(z.string().min(1)).nullable().optional(),
+    reasoning_default: z.string().min(1).nullable().optional(),
+    thinking_toggle: z.boolean().optional(),
+  })
+  .passthrough();
+
+export const WormGPTPricing = z
+  .object({
+    schema: z.literal("wormgpt.api-pricing/1"),
+    currency: z.literal("USD"),
+    unit: z.literal("per_1m_tokens"),
+    models: z.array(WormGPTModel).min(1),
+  })
+  .passthrough();
+
+export type WormGPTModel = z.infer<typeof WormGPTModel>;
+
+// Prices are already USD per 1M tokens, so they are copied as-is. Limits, effort ladders and the thinking toggle are
+// synced because the catalog publishes them; capabilities the catalog does not own (tools, structured_output,
+// stream_usage, sampling controls, modalities, api tables) stay hand-written and are preserved from the authored file.
+export function buildWormGPTModel(model: WormGPTModel, authored: ExistingModel): SyncedModel {
+  const next: Record<string, unknown> = { ...authored };
+
+  if (model.input !== null && model.output !== null) {
+    next.cost = { ...authored.cost, input: model.input, output: model.output };
+  }
+
+  next.limit = {
+    ...authored.limit,
+    context: model.context,
+    output: model.max_output,
+  };
+
+  const existingReasoning = authored.capabilities?.reasoning;
+  if (existingReasoning?.supported === true) {
+    next.capabilities = {
+      ...authored.capabilities,
+      reasoning: {
+        supported: true,
+        ...(model.thinking_toggle === true ? { toggle: true } : {}),
+        ...(model.reasoning_effort && model.reasoning_effort.length > 0
+          ? { effort: model.reasoning_effort }
+          : {}),
+        ...(model.reasoning_default
+          ? { default: { type: "effort" as const, value: model.reasoning_default } }
+          : {}),
+      },
+    };
+  }
+
+  return next as SyncedModel;
+}
+
+export const wormgpt = {
+  id: "wormgpt",
+  name: "WormGPT",
+  modelsDir: "providers/wormgpt/models",
+  // A new model needs hand-written capabilities, modalities and API tables, so it is reported instead of created.
+  skipCreates: true,
+  // The catalog can retire a line; deleting on that signal is safe because every id it lists is callable.
+  deleteMissing: true,
+  sourceID(model) {
+    return model.id;
+  },
+  skippedNotice(ids) {
+    if (ids.length === 0) return [];
+    return [`${ids.length} WormGPT catalog models have no local file: ${ids.map((id) => `\`${id}\``).join(", ")}`];
+  },
+  missingNotice(paths) {
+    if (paths.length === 0) return [];
+    return [
+      `${paths.length} local WormGPT models are missing from the public catalog and were removed: ${paths.map((path) => `\`${path}\``).join(", ")}`,
+    ];
+  },
+  async fetchModels() {
+    const response = await fetch(API_ENDPOINT, {
+      headers: { "user-agent": "models.dev sync (wormgpt)" },
+    });
+    if (!response.ok) throw new Error(`WormGPT pricing request failed: ${response.status} ${response.statusText}`);
+    return response.json();
+  },
+  parseModels(raw) {
+    const models = WormGPTPricing.parse(raw).models;
+    if (models.length === 0) throw new Error("WormGPT returned no models; refusing to sync an empty catalog");
+    return models;
+  },
+  translateModel(model, context) {
+    const authored = context.authored(model.id);
+    if (authored === undefined) return undefined;
+    return { id: model.id, model: buildWormGPTModel(model, authored) };
+  },
+} satisfies SyncProvider<WormGPTModel>;
