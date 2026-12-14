@@ -10,8 +10,8 @@
 # for this line at all: https://wormgpt.app/models/v7 carries <lastmod>2026-11-16</lastmod> in
 # https://wormgpt.app/sitemap.xml, and no earlier snapshot exists (the Wayback Machine has none of
 # /models or /api-pricing). It is the first observable publication date, not a claimed launch date.
-# reasoning: the lab entry only records that the line reasons; the per-line controls the host
-# documents live in the provider file.
+# reasoning: this line takes no reasoning control on the host's API (reasoning_effort and
+# thinking appear in the reasoning table as "—"), so reasoning is false here.
 schema = 2
 name = "WormGPT V7"
 description = "WormGPT V7 — compact Plus-tier line for short structured answers, 64k context."
@@ -33,4 +33,3 @@ top_k = false
 [limit]
 context = 64_000
 output = 4_096
-image = { max_per_request = 1 }
