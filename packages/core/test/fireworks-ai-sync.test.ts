@@ -249,6 +249,49 @@ test("keeps GLM 5.2 deprecated from its documented retirement while Fireworks st
     .toEqual([[retired.name, true], [live.name, undefined]]);
 });
 
+test("ignores the stale List Models deprecation date of Nemotron models whose deprecation Fireworks withdrew", () => {
+  const ultra = {
+    ...inventoryModel({ name: "accounts/fireworks/models/nemotron-3-ultra-nvfp4" }),
+    deprecationDate: { year: 2026, month: 11, day: 7 },
+  };
+  const retiring = {
+    ...inventoryModel({ name: "accounts/fireworks/models/retiring" }),
+    deprecationDate: { year: 2026, month: 11, day: 7 },
+  };
+  const lightning = {
+    ...inventoryModel({ name: "accounts/fireworks/models/nemotron-lightning-3p5-30b-a3b" }),
+    deprecationDate: { year: 2026, month: 11, day: 7 },
+  };
+  const models = mergeFireworksModels(
+    [
+      fireworksModel({ id: ultra.name }),
+      fireworksModel({
+        id: ultra.name,
+        serverless_mode: "spot",
+        service_tier: "spot",
+        usage_identifier: "accounts/fireworks/routers/nemotron-3-ultra-nvfp4-spot",
+      }),
+      fireworksModel({ id: retiring.name }),
+    ],
+    [ultra, retiring, lightning],
+  );
+
+  expect(models.map((model) => [model.catalogId, model.deprecated])).toEqual([
+    [ultra.name, undefined],
+    ["accounts/fireworks/routers/nemotron-3-ultra-nvfp4-spot", undefined],
+    [retiring.name, true],
+    [lightning.name, undefined],
+  ]);
+  expect(buildFireworksModel(models[0] as FireworksCatalogModel, {
+    ...existingModel(),
+    status: "deprecated",
+  }).status).toBeUndefined();
+
+  const redeprecated = { ...ultra, deprecationDate: { year: 2027, month: 2, day: 1 } };
+  expect(mergeFireworksModels([fireworksModel({ id: ultra.name })], [redeprecated])
+    .map((model) => [model.catalogId, model.deprecated])).toEqual([[ultra.name, true]]);
+});
+
 test("refuses destructive sync when either Fireworks source is empty", () => {
   expect(() => mergeFireworksModels([], [inventoryModel()])).toThrow("empty serverless source");
   expect(() => mergeFireworksModels([fireworksModel()], [])).toThrow("empty serverless source");
