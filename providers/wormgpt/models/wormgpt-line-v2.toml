@@ -1,3 +1,8 @@
+# WormGPT V2 is WormGPT's own line; the provider-agnostic entry lives in
+# `models/wormgpt/wormgpt-v2.toml`. This file carries only what the host serves differently from
+# that entry: the retail price it publishes, its API surface, and the reasoning controls its
+# reasoning table documents. Everything else is inherited, including name, description,
+# limits and modalities — the model appears under WormGPT's own name, "WormGPT V2".
 # Sources (accessed 2026-12-14):
 # - https://wormgpt.app/models — public API price table "سعر API / مليون توكن"
 #   (retail USD per 1M tokens, input / output) for every published line.
@@ -23,34 +28,17 @@
 # Sampling controls: api-docs.html documents temperature (0-2) and top_p (0-1) on
 # /chat/completions; top_k is not accepted on any endpoint, so it is false.
 schema = 2
-name = "WormGPT V2"
-description = "WormGPT V2 — general-purpose fast chat line with a larger output cap, 128k context."
-open_weights = false
-release_date = "2026-06-01"
-last_updated = "2026-12-14"
-
-[modalities]
-input = ["text", "image/jpeg", "image/png", "image/webp"]
-output = ["text"]
-
-[capabilities]
-tools = { supported = true }
-reasoning = { supported = false }
-structured_output = true
-stream_usage = true
-temperature = true
-top_p = true
-top_k = false
-
-[limit]
-context = 128_000
-output = 8_192
-image = { max_per_request = 1 }
+base_model = "wormgpt/wormgpt-v2"
 
 [api.chat-completions]
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[limit]
+context = 128_000
+output = 8_192
+image = { max_per_request = 1 }
 
 [cost.text.input]
 price = 0.35
