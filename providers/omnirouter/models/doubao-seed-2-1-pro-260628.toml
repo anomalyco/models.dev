@@ -1,7 +1,8 @@
 # https://omnirouter.omniailabg.com/api/developer/catalog (2026-12-14). sitePer1k input/cache/output: 0.06/0.012/0.3 points.
 # USD per million at 10 points/CNY and 6.7057 CNY/USD (CFETS, 2026-12-14).
-# Chat Completions only. Function tools only, no freeform tools. Output capped by the host.
-# Efforts follow the model family on this reasoning_effort passthrough. No toggle or budget.
+# Host contract checked 2026-12-14: Chat Completions accepts function tools and reasoning_effort.
+# The host filters out thinking.type and thinking_budget. Cache reads require no client markers.
+# Efforts and limits follow providers/volcengine/models/doubao-seed-2-1-pro-260628.toml for the June snapshot.
 schema = 2
 base_model = "bytedance-seed/seed-2.1-pro"
 
@@ -10,9 +11,12 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true }
+cache = { implicit = true }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
 
 [limit]
+context = 262_144
+input = 262_144
 output = 32000
 
 [cost.text.input]

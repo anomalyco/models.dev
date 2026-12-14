@@ -1,7 +1,8 @@
 # https://omnirouter.omniailabg.com/api/developer/catalog (2026-12-14). sitePer1k input/cache/output: 0.011/0.000022/0.044 points.
 # USD per million at 10 points/CNY and 6.7057 CNY/USD (CFETS, 2026-12-14).
-# Chat Completions only. Function tools only, no freeform tools. Output capped by the host.
-# Efforts follow the model family on this reasoning_effort passthrough. No toggle or budget.
+# Host contract checked 2026-12-14: Chat Completions accepts function tools and reasoning_effort.
+# The host filters out thinking.type and thinking_budget. Cache reads require no client markers.
+# Effort: none disables thinking via reasoning_effort, as in the DeepSeek V4 family.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 
@@ -10,8 +11,9 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
+cache = { implicit = true }
 top_k = false
-reasoning = { supported = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 
 [limit]
 output = 32000

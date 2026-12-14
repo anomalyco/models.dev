@@ -1,7 +1,7 @@
 # https://omnirouter.omniailabg.com/api/developer/catalog (2026-12-14). sitePer1k input/cache/output: 0.1092/0.00546/0.546 points.
 # USD per million at 10 points/CNY and 6.7057 CNY/USD (CFETS, 2026-12-14).
-# Chat Completions only. Function tools only, no freeform tools. Output capped by the host.
-# Efforts follow the model family on this reasoning_effort passthrough. No toggle or budget.
+# Host contract checked 2026-12-14: Chat Completions accepts function tools and reasoning_effort.
+# The host filters out thinking.type and thinking_budget. Cache reads require no client markers.
 schema = 2
 base_model = "google/gemini-4-hydrogen"
 
@@ -10,6 +10,7 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 
 [limit]
