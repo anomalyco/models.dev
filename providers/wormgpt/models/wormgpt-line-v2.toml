@@ -12,6 +12,10 @@
 #   a textual analysis. wormgpt-vision is metered per image credit, so its token prices are 0.
 schema = 2
 name = "WormGPT V2"
+description = "WormGPT V2 — general-purpose fast chat line, 128k context."
+open_weights = false
+release_date = "2026-06-01"
+last_updated = "2026-12-10"
 
 [modalities]
 input = ["text"]
@@ -20,7 +24,7 @@ output = ["text"]
 [capabilities]
 tools = { supported = true }
 reasoning = { supported = false }
-structured_output = true
+structured_output = false
 stream_usage = true
 
 [limit]
