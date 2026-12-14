@@ -1,0 +1,14 @@
+# Price, context, output cap and input types: https://api.farsirouter.ir/v1/models (id claude-fable-5.2), accessed 2026-12-15.
+# Prices are USD per million tokens, the price FarsiRouter bills.
+# Effort: reasoning_effort = low|medium|high|xhigh|max, the levels listed on https://farsirouter.ir/models/claude-fable-5.2 (accessed 2026-12-15).
+schema = 2
+base_model = "anthropic/claude-fable-5-2"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+
+[cost.text.input]
+price = 6.132
+
+[cost.text.output]
+price = 30.66

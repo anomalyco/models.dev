@@ -1,0 +1,20 @@
+# Price, context, output cap and input types: https://api.farsirouter.ir/v1/models (id deepseek-v4-pro), accessed 2026-12-15.
+# Prices are USD per million tokens, the price FarsiRouter bills.
+# Effort: reasoning_effort = none|high|xhigh, the levels listed on https://farsirouter.ir/models/deepseek-v4-pro (accessed 2026-12-15).
+# Off is reasoning_effort=none; no separate toggle.
+# FarsiRouter names this id "DeepSeek V4 Pro 0423"; its reasoning levels (none|high|xhigh) and id match
+# providers/openrouter/models/deepseek/deepseek-v4-pro.toml, so the base is deepseek/deepseek-v4-pro like that peer.
+schema = 2
+base_model = "deepseek/deepseek-v4-pro"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "high", "xhigh"] }
+
+[limit]
+output = 128_000
+
+[cost.text.input]
+price = 0.85995
+
+[cost.text.output]
+price = 1.7199

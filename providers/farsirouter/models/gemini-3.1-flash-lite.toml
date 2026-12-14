@@ -1,0 +1,20 @@
+# Price, context, output cap and input types: https://api.farsirouter.ir/v1/models (id gemini-3.1-flash-lite), accessed 2026-12-15.
+# Prices are USD per million tokens, the price FarsiRouter bills.
+# Effort: reasoning_effort = none|minimal|low|medium|high, the levels listed on https://farsirouter.ir/models/gemini-3.1-flash-lite (accessed 2026-12-15).
+# Off is reasoning_effort=none; no separate toggle.
+# Input: the catalog lists text, image (features: streaming, tools, vision, reasoning), so audio, pdf, video input is left out.
+schema = 2
+base_model = "google/gemini-3.1-flash-lite"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high"] }
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif"]
+output = ["text"]
+
+[cost.text.input]
+price = 0.15747375
+
+[cost.text.output]
+price = 0.9448425

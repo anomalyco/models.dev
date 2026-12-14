@@ -1,0 +1,22 @@
+# Price, context, output cap and input types: https://api.farsirouter.ir/v1/models (id glm-5.3-flash), accessed 2026-12-15.
+# Prices are USD per million tokens, the price FarsiRouter bills.
+# Effort: reasoning_effort = low|high|max, the levels listed on https://farsirouter.ir/models/glm-5.3-flash (accessed 2026-12-15).
+# Input: the catalog lists text, image, video (features: streaming, vision, tools, reasoning, json_mode), so pdf input is left out.
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "video/mp4", "video/x-matroska", "video/quicktime"]
+output = ["text"]
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 0.0567
+
+[cost.text.output]
+price = 0.23625

@@ -1,0 +1,21 @@
+# Price, context, output cap and input types: https://api.farsirouter.ir/v1/models (id gpt-6-astra), accessed 2026-12-15.
+# Prices are USD per million tokens, the price FarsiRouter bills.
+# Effort: reasoning_effort = low|medium|high|xhigh|max, the levels listed on https://farsirouter.ir/models/gpt-6-astra (accessed 2026-12-15).
+# structured_output: the catalog lists structured_outputs for this id.
+# Input: the catalog lists text, image (features: streaming, tools, vision, reasoning, prompt_caching, structured_outputs), so pdf input is left out.
+schema = 2
+base_model = "openai/gpt-6-astra"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[cost.text.input]
+price = 3.045
+
+[cost.text.output]
+price = 15.225

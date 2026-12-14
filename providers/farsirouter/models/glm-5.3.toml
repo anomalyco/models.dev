@@ -1,0 +1,14 @@
+# Price, context, output cap and input types: https://api.farsirouter.ir/v1/models (id glm-5.3), accessed 2026-12-15.
+# Prices are USD per million tokens, the price FarsiRouter bills.
+# Effort: reasoning_effort = low|high|max, the levels listed on https://farsirouter.ir/models/glm-5.3 (accessed 2026-12-15).
+schema = 2
+base_model = "zhipuai/glm-5.3"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+
+[cost.text.input]
+price = 0.4725
+
+[cost.text.output]
+price = 1.65375

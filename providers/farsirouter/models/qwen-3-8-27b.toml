@@ -1,0 +1,18 @@
+# Price, context, output cap and input types: https://api.farsirouter.ir/v1/models (id qwen-3-8-27b), accessed 2026-12-15.
+# Prices are USD per million tokens, the price FarsiRouter bills.
+# Effort: reasoning_effort = none|low|medium|xhigh, the levels listed on https://farsirouter.ir/models/qwen-3-8-27b (accessed 2026-12-15).
+# Off is reasoning_effort=none; no separate toggle.
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "xhigh"] }
+
+[limit]
+output = 65_536
+
+[cost.text.input]
+price = 0.0638381463
+
+[cost.text.output]
+price = 0.631997648
