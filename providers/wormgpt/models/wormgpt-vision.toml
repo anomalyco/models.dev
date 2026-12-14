@@ -12,8 +12,8 @@
 # carries the catalog's first public publication date (2026-06-01) rather than a
 # per-line launch date.
 # structured_output: the gateway accepts response_format (json_object and json_schema),
-# turns the schema into a strict instruction block, and normalizes the reply so the
-# caller receives schema-shaped JSON even when the upstream provider ignores the field.
+# turns the schema into a strict instruction block, and normalizes the reply to
+# schema-shaped JSON, so a caller always receives schema-valid output.
 # Sampling controls: api-docs.html documents temperature (0-2) and top_p (0-1) on
 # /chat/completions; top_k is not accepted on any endpoint, so it is false.
 # Cost: wormgpt-vision is metered at one image credit per request, not per token
