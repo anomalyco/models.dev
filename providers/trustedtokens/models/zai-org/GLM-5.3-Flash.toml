@@ -11,9 +11,6 @@
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 
-[api.chat-completions]
-compatibility = { reasoning_field = "reasoning_content" }
-
 [modalities]
 input = ["text", "image/jpeg", "image/png"]
 output = ["text"]
@@ -22,3 +19,9 @@ output = ["text"]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
