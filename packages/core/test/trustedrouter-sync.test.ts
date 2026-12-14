@@ -126,7 +126,6 @@ test("a listed row without a context length or prices keeps its file and is neve
     expect(translated).toMatchObject({ id: source.id, keepHeader: true });
     expect(translated.model).toBe(authored as never);
     expect(translated.v2Set).toBeUndefined();
-    expect(translated.notices?.[0]).toContain(source.id);
   }
   // A row that is hidden, or no longer a tool-capable text model, is not kept.
   for (const source of [
@@ -134,6 +133,41 @@ test("a listed row without a context length or prices keeps its file and is neve
     model({ context_length: null, supported_parameters: ["temperature"] }),
   ]) {
     expect(trustedrouter.translateModel(source, kept as never)).toBeUndefined();
+  }
+});
+
+test("every listed row without a context length or prices is reported, with or without a file", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "sync-trustedrouter-incomplete-"));
+  const dir = path.join(root, "providers", "trustedrouter", "models");
+  try {
+    // The runner resolves base_model against the models/ next to providers/.
+    await mkdir(path.join(root, "models", "openai"), { recursive: true });
+    await copyFile(path.join(import.meta.dir, "../../../models/openai/gpt-5-mini.toml"), path.join(root, "models/openai/gpt-5-mini.toml"));
+    const file = path.join(dir, "openai/gpt-5-mini.toml");
+    const authored = await readFile(path.join(import.meta.dir, "../../../providers/trustedrouter/models/openai/gpt-5-mini.toml"), "utf8");
+    await mkdir(path.join(dir, "openai"), { recursive: true });
+    await Bun.write(file, authored);
+    const listed = [
+      model({ id: "openai/gpt-5-mini", context_length: null }),
+      // No file: skipped, and still reported rather than dropped silently.
+      model({ id: "openai/gpt-5-nano", pricing: {} }),
+      // Hidden and route rows are not reported as incomplete.
+      model({ id: "openai/gpt-5-pro", context_length: null, trustedrouter: { configuration_hidden: true } }),
+      model({ id: "trustedrouter/zdr", context_length: null, trustedrouter: { route_kind: "zdr_pool" } }),
+    ];
+    expect(trustedrouter.sourceNotices!(listed)).toEqual([
+      "2 TrustedRouter models are listed without a context length or token prices: no file is created from such a row, and an existing file is kept as written.",
+      "Incomplete remote IDs: `openai/gpt-5-mini`, `openai/gpt-5-nano`",
+    ]);
+    const result = await syncProvider({ ...trustedrouter, modelsDir: dir, async fetchModels() { return { data: listed }; } });
+    expect(result).toMatchObject({ created: 0, deleted: 0 });
+    expect(result.notices).toContain("Incomplete remote IDs: `openai/gpt-5-mini`, `openai/gpt-5-nano`");
+    // The incomplete rows are not listed under the lab-metadata skip reason.
+    expect(result.notices.join("\n")).not.toContain("Skipped remote IDs: `openai/gpt-5-nano`");
+    expect(await readFile(file, "utf8")).toBe(authored);
+    expect(trustedrouter.sourceNotices!([model()])).toEqual([]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
   }
 });
 

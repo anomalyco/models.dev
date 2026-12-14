@@ -323,6 +323,19 @@ export const trustedrouter = {
   sourceID(model) {
     return model.id.startsWith(ROUTE_PREFIX) || publicChatModel(model) ? model.id : undefined;
   },
+  // A listed row without a context length or token prices is never created and
+  // keeps an existing file as written. It is reported here, file or not, so a row
+  // with no file is not skipped silently (sourceID leaves it out of the skip list,
+  // whose reasons do not apply to it).
+  sourceNotices(models) {
+    const ids = models
+      .filter((model) => !model.id.startsWith(ROUTE_PREFIX) && publicChatRow(model) && incompleteRow(model))
+      .map((model) => model.id);
+    return ids.length === 0 ? [] : [
+      `${ids.length} TrustedRouter models are listed without a context length or token prices: no file is created from such a row, and an existing file is kept as written.`,
+      `Incomplete remote IDs: ${ids.map((id) => `\`${id}\``).join(", ")}`,
+    ];
+  },
   skippedNotice(ids) {
     return ids.length === 0 ? [] : [
       `${ids.length} TrustedRouter models were skipped: no lab metadata in models/ to use as base_model, or a TrustedRouter route without an authored file.`,
@@ -341,14 +354,10 @@ export const trustedrouter = {
     if (!publicChatRow(model)) return undefined;
     if (incompleteRow(model)) {
       // Still listed, so the model is served: an existing file is kept as
-      // written, header included, and reported. No file is created from the row.
+      // written, header included. No file is created from the row. Both cases
+      // are reported in sourceNotices.
       const authored = context.authored(model.id);
-      return authored === undefined ? undefined : {
-        id: model.id,
-        model: authored,
-        keepHeader: true,
-        notices: [`${model.id}: TrustedRouter lists this model without a context length or token prices; its file is kept as written`],
-      };
+      return authored === undefined ? undefined : { id: model.id, model: authored, keepHeader: true };
     }
     const existing = context.existing(model.id);
     const baseModel = existing?.base_model ?? resolveModelMetadataBaseModel(model.id) ?? openRouterBaseModel(model.id);
