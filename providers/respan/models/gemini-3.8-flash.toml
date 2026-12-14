@@ -13,7 +13,7 @@ structured_output = true
 cache = { implicit = { min_tokens = 4_096 } }
 
 [cost.text.input]
-price = 0.375
+price = 0.75
 
 [cost.text.output]
-price = 1.875
+price = 3.75
