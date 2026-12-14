@@ -1,0 +1,23 @@
+schema = 2
+base_model = "zhipuai/glm-5.3"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "low" }, effort = ["none", "low", "high", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+output = 131_072
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.9738
+cache = { read = 0.9738 }
+
+[cost.text.output]
+price = 1.9476

@@ -1,0 +1,23 @@
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+
+[modalities]
+input = ["image", "text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "low" }, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+output = 384_000
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.2
+cache = { read = 0.006 }
+
+[cost.text.output]
+price = 0.8

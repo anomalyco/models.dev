@@ -1,0 +1,10 @@
+# Business accounts only. Model metadata: https://api.tokenlane.de/v1/models
+# USD estimates per million tokens, before platform fees. Billing is in EUR.
+# Use pricing.original where available. EUR-only rows use the catalog's
+# ECB rate of 1.082 USD/EUR (2026-12-11), retrieved 2026-12-14.
+name = "Tokenlane"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["TOKENLANE_API_KEY"]
+api = "https://api.tokenlane.de/v1"
+doc = "https://tokenlane.de/docs"

@@ -1,0 +1,23 @@
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[modalities]
+input = ["image", "text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "low" }, effort = ["none", "low", "medium", "high", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+output = 65_536
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 1.93678
+cache = { read = 0.19476 }
+
+[cost.text.output]
+price = 9.6839
