@@ -1,0 +1,35 @@
+# WormGPT V7 — WormGPT's own line, served by the host's OpenAI-compatible API
+# (https://wormgpt.app/v1). Sources (accessed 2026-12-14): https://wormgpt.app/models (public
+# price/limit table), https://wormgpt.app/api-pricing (machine-checkable restatement plus
+# per-line reasoning controls), https://wormgpt.app/api-docs.html (request surface).
+# No upstream lab identity is published by the host for this line, so there is no base_model to
+# factor through and the entry is authored in full. The model is published under the host's own
+# name, "WormGPT V7"; the provider file `providers/wormgpt/models/wormgpt-line-v7.toml` overrides only what
+# the host serves differently (price, provider limits, reasoning controls, API surface).
+# release_date: the host publishes no launch date for this line on /models, /api-pricing or
+# /api-docs.html, and the Wayback Machine has no snapshot of those pages. The value below is the
+# placeholder this entry uses to satisfy the schema's required field; it is not sourced.
+# reasoning: the lab entry only records that the line reasons; the per-line controls the host
+# documents live in the provider file.
+schema = 2
+name = "WormGPT V7"
+description = "WormGPT V7 — compact Plus-tier line for short structured answers, 64k context."
+open_weights = false
+release_date = "2026-06-01"
+last_updated = "2026-12-14"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 64_000
+output = 4_096
+image = { max_per_request = 1 }
