@@ -6,7 +6,7 @@
 # - Public sitemap date: https://cloud.hemmingway.io/sitemap.xml (`lastmod` 2026-12-09 for `/models/hemmingway-script/`)
 schema = 2
 name = "Hemmingway-Script"
-family = "hemmingway"
+family = "hemmingway-script"
 description = "Screenplay and dialogue model outputting clean standard Fountain pages"
 open_weights = false
 release_date = "2026-12-09"

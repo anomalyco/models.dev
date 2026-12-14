@@ -225,6 +225,7 @@ export type ModelFamily =
   | "happyhorse"
   | "happywan"
   | "hemmingway"
+  | "hemmingway-script"
   | "hermes"
   | "heygen-avatar"
   | "heygen-video"

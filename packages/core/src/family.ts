@@ -202,6 +202,7 @@ export const ModelFamilyValues = [
 
   // Hemmingway
   "hemmingway",
+  "hemmingway-script",
 
   // Amazon Ergo
   "ergo",

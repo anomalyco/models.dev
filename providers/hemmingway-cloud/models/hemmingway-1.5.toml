@@ -11,7 +11,6 @@ base_model = "hemmingway/hemmingway-1.5"
 
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["minimal", "low", "medium", "high", "xhigh"] }
-structured_output = true
 cache = { implicit = true }
 
 [cost.text.input]

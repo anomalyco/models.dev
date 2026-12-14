@@ -2,13 +2,14 @@
 # - Structured catalog & parameter spec: https://hemmingway.io/v1/models?format=openrouter
 #   (documents 262,144 context, 32,768 max output, temperature, top_p, top_k, tools, reasoning, reasoning_effort, enable_thinking, text+image)
 # - First-party Cloud catalog: https://cloud.hemmingway.io/v1/models
-# - Open weights & release date: https://huggingface.co/HemmingwayAI/Hemmingway-1.5
-#   (HF API https://huggingface.co/api/models/HemmingwayAI/Hemmingway-1.5 createdAt: 2026-10-24T21:01:56.000Z)
+# - Open weights, license & release date: https://huggingface.co/HemmingwayAI/Hemmingway-1.5
+#   (HF API https://huggingface.co/api/models/HemmingwayAI/Hemmingway-1.5 createdAt: 2026-10-24T21:01:56.000Z; cardData.license: cc-by-nc-4.0)
 schema = 2
 name = "Hemmingway-1.5"
 family = "hemmingway"
 description = "Specialist human-sounding writing model for emails, articles, dialogue, and fiction"
 open_weights = true
+license = "CC-BY-NC-4.0"
 release_date = "2026-10-24"
 
 [modalities]

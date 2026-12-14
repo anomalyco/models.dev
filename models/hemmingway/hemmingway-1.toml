@@ -2,13 +2,14 @@
 # - Structured catalog & parameter spec: https://hemmingway.io/v1/models?format=openrouter
 #   (documents 262,144 context, 32,768 max output, temperature, top_p, top_k, tools, reasoning, reasoning_effort, enable_thinking, text+image)
 # - First-party Cloud catalog: https://cloud.hemmingway.io/v1/models
-# - Open weights & release date: https://huggingface.co/HemmingwayAI/Hemmingway-1
-#   (HF API https://huggingface.co/api/models/HemmingwayAI/Hemmingway-1 createdAt: 2026-09-20T12:10:31.000Z)
+# - Open weights, license & release date: https://huggingface.co/HemmingwayAI/Hemmingway-1
+#   (HF API https://huggingface.co/api/models/HemmingwayAI/Hemmingway-1 createdAt: 2026-09-20T12:10:31.000Z; cardData.license: cc-by-nc-4.0)
 schema = 2
 name = "Hemmingway-1"
 family = "hemmingway"
 description = "Specialist 27B prose and everyday communication model for messages, emails, dialogue, and fiction"
 open_weights = true
+license = "CC-BY-NC-4.0"
 release_date = "2026-09-20"
 
 [modalities]
