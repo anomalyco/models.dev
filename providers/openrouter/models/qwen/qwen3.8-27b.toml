@@ -11,6 +11,7 @@ description = "Qwen vision-language model for visual reasoning, documents, and a
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["none", "low", "medium", "xhigh"] }
 structured_output = true
+batch = true
 
 [limit]
 context = 1_024_000
@@ -24,8 +25,12 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.06
-cache = { read = 0.059 }
+price = 0.45
+cache = { read = 0.1 }
 
 [cost.text.output]
-price = 1.96
+price = 3
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = { price = 0.355556, cache = { read = 0.4 } }, output = 0.6666667 } }
