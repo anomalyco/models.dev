@@ -53,11 +53,15 @@ function tier(id: string, model: ExistingModel, official = id.endsWith(":officia
     cached_input_per_million_usd: model.cost?.cache_read ?? 0,
     cache_write_per_million_usd: model.cost?.cache_write ?? 0,
     output_per_million_usd: model.cost?.output ?? 0,
+    request_usd: 0,
     generation: null,
     // Discount routes publish no limits of their own; Official routes do.
     runtime: {
       max_context_tokens: official ? model.limit?.context : null,
       max_output_tokens: official ? model.limit?.output : null,
+      status: "operational",
+      tools: true,
+      streaming: true,
       vision: official,
       files: official,
       audio: false,
@@ -86,7 +90,7 @@ function catalog(edit: (models: Map<string, CatalogModel>) => void = () => {}) {
     models.set(slug, entry);
   }
   edit(models);
-  return { currency: "USD", environment: "live", simulated: false, live_available: true, models: [...models.values()] };
+  return { currency: "USD", unit: "per_million_tokens", environment: "live", simulated: false, live_available: true, models: [...models.values()] };
 }
 
 function route(id: string, overrides: Record<string, unknown> = {}, modelRuntime: Record<string, unknown> | null = null): InferRoute {
@@ -133,6 +137,33 @@ test("empty, degraded, duplicate and malformed catalogs fail before any writes",
       Object.assign(models.get("gpt-6-astra")!.tiers["low-cost"] as object, { input_per_million_usd });
     }))).toThrow();
   }
+});
+
+test("rejects an unexpected currency or unit before publishing any token rates", () => {
+  for (const units of [{ currency: "EUR" }, { unit: "per_token" }, { unit: undefined }]) {
+    expect(() => InferCatalog.parse({ ...catalog(), ...units })).toThrow();
+  }
+});
+
+test("does not price a per-request charge as token-only or list a route with incomplete rates", () => {
+  const id = "infer/gpt-6-astra:low-cost";
+  for (const change of [{ request_usd: 0.01 }, { input_per_million_usd: 0 }, { output_per_million_usd: 0 }]) {
+    expect(infer.translateModel(route(id, change), none)).toBeUndefined();
+    expect(infer.translateModel(route(id, change), listed(id))).toBeUndefined();
+  }
+});
+
+test("a new coding route waits for working tools and streaming even when the lab supports both", () => {
+  const id = "infer/gpt-6-astra:low-cost";
+  const runtime = route(id).tier!.runtime;
+  for (const change of [{ streaming: false }, { tools: false }, { tools: undefined }, { status: "degraded" }]) {
+    const source = route(id, { runtime: { ...runtime, ...change } });
+    expect(infer.translateModel(source, none)).toBeUndefined();
+    expect(infer.sourceID(source)).toBe(id);
+    // A temporary status change does not retire an existing model.
+    expect(infer.translateModel(source, listed(id))).toBeDefined();
+  }
+  expect(infer.translateModel(route(id), none)).toBeDefined();
 });
 
 test("reads each text model's Low cost and Official routes, listed or not, and leaves out video models", () => {

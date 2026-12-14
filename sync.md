@@ -274,7 +274,8 @@ OrcaRouter is implemented in `packages/core/src/sync/providers/orcarouter.ts`.
 - Run with `bun models:sync infer` or `bun infer:sync`. Registration enables the scheduled provider-specific workflow; no API key or new workflow secret is required.
 - Source: the public `https://infer.flow7.org/api/public/catalog`. Each model lists its routes as tiers (`low-cost`, `balanced`, `stable`, `official`), and a tier's `selector` (`infer/gpt-6-astra:low-cost`) is the file id under `providers/infer/models`. Prices are already USD per 1M tokens. A cache price of `0` means none is quoted, so it is left out rather than written as free.
 - A text model gets a `:low-cost` file when its Low cost tier:
-  - takes Responses requests;
+  - is operational and supports Responses, tools and streaming
+  - has positive input and output token rates without an additional per-request charge
   - is priced below the lab's own list price on both input and output (`market.discounts.input_percent` and `output_percent` above 0);
   - has a lab model to base the file on. The lab comes from the id's prefix (`claude-`, `gpt-`, `grok-` and `gemini-` for `anthropic`, `openai`, `xai` and `google`), and both `models/<lab>/<model>.toml` and the lab's own `providers/<lab>/models/<model>.toml` must exist.
 - The new file overrides the lab model:
@@ -293,7 +294,7 @@ OrcaRouter is implemented in `packages/core/src/sync/providers/orcarouter.ts`.
   - Names, modalities, reasoning controls, APIs and header comments stay as each file has them.
 - An existing Low cost file keeps its prices synced when the catalog stops showing it below list, and the report names it.
 - Nothing is removed (`deleteMissing: false`). The catalog lists only routes passing Infer's health checks at that moment, so a route or model missing from it is kept and named in the report. A person removes it once Infer has stopped serving it.
-- These fail the run before any write: an empty or non-live catalog, duplicate slugs, and a selector that doesn't match its tier.
+- The sync rejects empty or non-live catalogs, unexpected currency or units, duplicate slugs and selectors that do not match their tier. It expects USD per million tokens.
 
 ## OpenRouter Notes
 

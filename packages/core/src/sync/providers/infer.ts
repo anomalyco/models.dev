@@ -35,9 +35,13 @@ const Tier = z.object({
   cached_input_per_million_usd: Price,
   cache_write_per_million_usd: Price,
   output_per_million_usd: Price,
+  request_usd: Price,
   // Image and video tiers are priced per image or generated second, which a token price can't hold.
   generation: z.unknown().nullish(),
   runtime: Runtime.extend({
+    status: z.string().optional(),
+    tools: z.boolean().optional(),
+    streaming: z.boolean().optional(),
     vision: z.boolean().optional(),
     files: z.boolean().optional(),
     audio: z.boolean().optional(),
@@ -62,6 +66,8 @@ const CatalogModel = z.object({
 }).passthrough();
 
 export const InferCatalog = z.object({
+  currency: z.literal("USD"),
+  unit: z.literal("per_million_tokens"),
   environment: z.string(),
   simulated: z.boolean(),
   live_available: z.boolean(),
@@ -119,7 +125,7 @@ export const infer = {
   },
   skippedNotice(ids) {
     return ids.length === 0 ? [] : [
-      `Infer Low cost routes awaiting a lab model to base them on, or reasoning controls authored by hand: ${ids.join(", ")}`,
+      `Infer Low cost routes awaiting confirmed tool and streaming support, a lab model or hand-authored reasoning controls: ${ids.join(", ")}`,
     ];
   },
   translateModel(route, context) {
@@ -164,7 +170,9 @@ export function parseInferCatalog(raw: unknown): InferRoute[] {
 
 // A token-priced route that takes Responses requests, as provider.toml's @ai-sdk/openai sends them.
 function servable(tier: InferTier) {
-  return tier.available && tier.generation == null && tier.runtime.responses_api === true;
+  // The token rates alone cannot represent an additional per-request charge.
+  return tier.available && tier.generation == null && tier.runtime.responses_api === true
+    && tier.request_usd === 0 && tier.input_per_million_usd > 0 && tier.output_per_million_usd > 0;
 }
 
 // Input and output both priced below the lab's own list price, as the catalog's market data shows.
@@ -211,6 +219,8 @@ export function buildInferModel(route: InferRoute, tier: InferTier, existing: Ex
 
 /** A new Low cost file, written the way the hand-written ones were. */
 export function createLowCostModel(route: InferRoute, tier: InferTier) {
+  // A new listing inherits tool support from its base model. Verify the route first.
+  if (tier.runtime.status !== "operational" || tier.runtime.tools !== true || tier.runtime.streaming !== true) return undefined;
   const lab = LABS.find(([prefix]) => route.model.slug.startsWith(prefix))?.[1];
   if (lab === undefined) return undefined;
   const baseModel = `${lab}/${route.model.slug}`;
