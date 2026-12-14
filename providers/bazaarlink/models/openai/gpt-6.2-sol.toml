@@ -1,6 +1,7 @@
 # Source: https://bazaarlink.ai/models (public catalog, 2026-12-14); the list shows the lowest price per model, USD per 1M tokens.
 # Modalities / parameters: https://bazaarlink.ai/api/models/openai-gpt-6.2-sol.
-# Reasoning controls and structured outputs: providers/openai/models/gpt-6.2-sol.toml (the lab's own API); BazaarLink passes reasoning_effort through to the serving model.
+# Reasoning levels and structured outputs: providers/openai/models/gpt-6.2-sol.toml (the lab's own API).
+# Effort: reasoning_effort = low|medium|high|xhigh|max on POST /v1/chat/completions (BazaarLink passes it through to the serving model).
 # Long-context tier: BazaarLink bills it for prompts strictly above the threshold (gt); a tier field left out (e.g. cache) keeps the base price.
 schema = 2
 base_model = "openai/gpt-6.2-sol"

@@ -1,6 +1,7 @@
 # Source: https://bazaarlink.ai/models (public catalog, 2026-12-14); the list shows the lowest price per model, USD per 1M tokens.
 # Modalities / parameters: https://bazaarlink.ai/api/models/deepseek-deepseek-v4-flash-0731.
-# Reasoning controls and structured outputs: the most common setting among 84 other hosts relaying deepseek/deepseek-v4-flash-0731; BazaarLink passes reasoning_effort through to the serving model.
+# Reasoning levels and structured outputs: the most common setting among 84 other hosts relaying deepseek/deepseek-v4-flash-0731.
+# Effort: reasoning_effort = none|low|high|max on POST /v1/chat/completions (BazaarLink passes it through to the serving model); none turns thinking off.
 schema = 2
 base_model = "deepseek/deepseek-v4-flash-0731"
 

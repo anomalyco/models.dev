@@ -1,6 +1,7 @@
 # Source: https://bazaarlink.ai/models (public catalog, 2026-12-14); the list shows the lowest price per model, USD per 1M tokens.
 # Modalities / parameters: https://bazaarlink.ai/api/models/qwen-qwen4-max.
-# Reasoning controls and structured outputs: providers/alibaba/models/qwen4-max.toml (the lab's own API); BazaarLink passes reasoning_effort through to the serving model.
+# Reasoning levels and structured outputs: providers/alibaba/models/qwen4-max.toml (the lab's own API).
+# Effort: reasoning_effort = none|low|high|xhigh on POST /v1/chat/completions (BazaarLink passes it through to the serving model); none turns thinking off.
 schema = 2
 base_model = "alibaba/qwen4-max"
 

@@ -1,6 +1,7 @@
 # Source: https://bazaarlink.ai/models (public catalog, 2026-12-14); the list shows the lowest price per model, USD per 1M tokens.
 # Modalities / parameters: https://bazaarlink.ai/api/models/google-gemini-4-neon.
-# Reasoning controls and structured outputs: providers/google/models/gemini-4-neon.toml (the lab's own API); BazaarLink passes reasoning_effort through to the serving model.
+# Reasoning levels and structured outputs: providers/google/models/gemini-4-neon.toml (the lab's own API).
+# Effort: reasoning_effort = low|medium|high|xhigh on POST /v1/chat/completions (BazaarLink passes it through to the serving model).
 schema = 2
 base_model = "google/gemini-4-neon"
 
