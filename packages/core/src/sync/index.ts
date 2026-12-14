@@ -50,6 +50,7 @@ import { groq } from "./providers/groq.js";
 import { hyper } from "./providers/hyper.js";
 import { hostingerRouter } from "./providers/hostinger-router.js";
 import { huggingface } from "./providers/huggingface.js";
+import { ide } from "./providers/ide.js";
 import { inceptron } from "./providers/inceptron.js";
 import { keln } from "./providers/keln.js";
 import { kenari } from "./providers/kenari.js";
@@ -250,6 +251,7 @@ export const providers: {
   hyper: SyncProvider<any>;
   "hostinger-router": SyncProvider<any>;
   huggingface: SyncProvider<any>;
+  ide: SyncProvider<any>;
   inceptron: SyncProvider<any>;
   keln: SyncProvider<any>;
   kenari: SyncProvider<any>;
@@ -317,6 +319,7 @@ export const providers: {
   hyper,
   "hostinger-router": hostingerRouter,
   huggingface,
+  ide,
   inceptron,
   keln,
   kenari,
@@ -384,7 +387,7 @@ export const groups = {
     "vercel",
   ],
   cloudflare: ["cloudflare-ai-gateway", "cloudflare-workers-ai"],
-  direct: ["aiand", "alibaba", "amazon-bedrock", "ambient", "anthropic", "azure", "baseten", "cerebras", "chutes", "cortecs", "deepinfra", "deepseek", "digitalocean", "engy", "fireworks-ai", "friendli", "github-copilot", "google", "groq", "hyper", "meta", "mistral", "moonshotai", "morph", "nearai", "nebius", "nvidia", "obscurify", "ollama-cloud", "openai", "ovhcloud", "pioneer", "sambanova", "saygm", "thinkingmachines", "tinfoil", "togetherai", "venice", "wandb", "xai"],
+  direct: ["aiand", "alibaba", "amazon-bedrock", "ambient", "anthropic", "azure", "baseten", "cerebras", "chutes", "cortecs", "deepinfra", "deepseek", "digitalocean", "engy", "fireworks-ai", "friendli", "github-copilot", "google", "groq", "hyper", "ide", "meta", "mistral", "moonshotai", "morph", "nearai", "nebius", "nvidia", "obscurify", "ollama-cloud", "openai", "ovhcloud", "pioneer", "sambanova", "saygm", "thinkingmachines", "tinfoil", "togetherai", "venice", "wandb", "xai"],
 } as const;
 
 type ProviderID = keyof typeof providers;

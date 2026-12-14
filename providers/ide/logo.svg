@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 232 232" fill="currentColor">
+  <g transform="translate(16 41)">
+    <path d="M0 0h25A25 25 0 0 1 0 25Z"/>
+    <rect x="50" y="0" width="50" height="50"/>
+    <rect x="0" y="50" width="50" height="50"/>
+    <rect x="100" y="50" width="50" height="50"/>
+    <rect x="50" y="100" width="50" height="50"/>
+    <path d="M150 50V0A50 50 0 0 1 200 50Z"/>
+    <path d="M150 100h50A50 50 0 0 1 150 150Z"/>
+    <path d="M50 25v25H25A25 25 0 0 0 50 25Z"/>
+    <path d="M50 75V50h25A25 25 0 0 0 50 75Z"/>
+    <path d="M100 75v25H75A25 25 0 0 0 100 75Z"/>
+    <path d="M100 125v-25h25A25 25 0 0 0 100 125Z"/>
+    <path d="M150 25v25h-25A25 25 0 0 0 150 25Z"/>
+    <path d="M150 75V50h25A25 25 0 0 0 150 75Z"/>
+  </g>
+</svg>

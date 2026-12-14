@@ -1,0 +1,29 @@
+# Host: Industrial Data Inference serves Qwen/Qwen3.6-35B-A3B (int4) on POST https://infer.industrialdata.ca/v1/chat/completions.
+# Catalog: https://infer.industrialdata.ca/v1/models (accessed 2026-12-14): context 262,144, prompt 260,096, output 131,072;
+# image input base64 image/png|jpeg|webp only (no video); tools, structured_outputs and reasoning listed.
+# Toggle: reasoning.enabled = true|false (reasoning_effort = "none" also turns it off). Thinking is on by default; the chat
+# template only switches thinking on or off. Probed live 2026-12-14: enabled=false returned 0 reasoning tokens.
+# Cache: automatic prefix caching; usage.prompt_tokens_details.cached_tokens is reported and the catalog prices cached_prompt.
+# Prices: catalog per-token USD (prompt 0.000000264, cached_prompt 0.000000238, completion 0.00000198).
+schema = 2
+base_model = "alibaba/qwen3.6-35b-a3b"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+cache = { implicit = true }
+structured_output = true
+
+[limit]
+input = 260_096
+output = 131_072
+
+[cost.text.input]
+price = 0.264
+cache = { read = 0.238 }
+
+[cost.text.output]
+price = 1.98

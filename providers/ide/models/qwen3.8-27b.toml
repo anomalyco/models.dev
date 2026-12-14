@@ -1,0 +1,31 @@
+# Host: Industrial Data Inference serves Qwen/Qwen3.8-27B (int4) on POST https://infer.industrialdata.ca/v1/chat/completions.
+# Catalog: https://infer.industrialdata.ca/v1/models (accessed 2026-12-14): context 65,536, prompt 63,488, output 32,768;
+# image input base64 image/png|jpeg|webp only (no video); tools, structured_outputs and reasoning listed.
+# Effort: reasoning_effort = none|low|medium|xhigh. The API passes reasoning_effort to the model's chat template, whose
+# levels are low, medium and xhigh (default xhigh; Qwen/Qwen3.8-27B chat_template.jinja). Probed live 2026-12-14:
+# none returned 0 reasoning tokens, so off is effort none and there is no separate toggle.
+# Cache: automatic prefix caching; usage.prompt_tokens_details.cached_tokens is reported and the catalog prices cached_prompt.
+# Prices: catalog per-token USD (prompt 0.000001089, cached_prompt 0.000001089, completion 0.00000352).
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "xhigh"] }
+cache = { implicit = true }
+structured_output = true
+
+[limit]
+context = 65_536
+input = 63_488
+output = 32_768
+
+[cost.text.input]
+price = 1.089
+cache = { read = 1.089 }
+
+[cost.text.output]
+price = 3.52
