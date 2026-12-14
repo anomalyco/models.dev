@@ -1,6 +1,13 @@
-# Source: https://aichat.fyi/v1/models (accessed 2026-12-14)
+# Sources: https://aichat.fyi/v1/models and https://aichat.fyi/proxy.mjs (accessed 2026-12-14)
 # Served via llama-server GGUF (-c 65536, IQ4_NL) text-only chat completions;
 # free tier uses client-side SHA-256 micro-PoW ($0/M tokens).
+# No caller reasoning control over http://127.0.0.1:4141/v1: proxy.mjs
+# _handleOpenAIChatCompletions (lines 1717-1734) builds an allow-listed openAIReq
+# (model, messages, stream, max_tokens, temperature, top_p, stop, tools,
+# tool_choice, response_format, stream_options) and drops chat_template_kwargs,
+# enable_thinking, thinking, reasoning_effort, reasoning, and top_k before
+# forwarding upstream. Reasoning output is mapped to reasoning_content
+# (proxy.mjs lines 1765-1776, 1855).
 schema = 2
 base_model = "alibaba/qwen3.5-9b"
 name = "Qwen3.5 9B (aichat.fyi)"
@@ -11,10 +18,14 @@ output = ["text"]
 
 [capabilities]
 reasoning = { supported = true }
+top_k = false
 
 [limit]
 context = 65_536
 output = 16_384
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0

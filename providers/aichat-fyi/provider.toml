@@ -1,15 +1,21 @@
 # Sources (accessed 2026-12-14):
 # https://aichat.fyi/llms.txt
 # https://aichat.fyi/v1/models
+# https://aichat.fyi/proxy.mjs
 # Direct hosted POST https://aichat.fyi/v1/chat/completions accepts keyless
-# micro-PoW (X-Qwencoin-Work header) or x402 v2 USDC / Lightning L402.
+# micro-PoW (X-Qwencoin-Work header) or x402 v2 USDC.
 # Standard OpenAI-compatible SDKs connect to the zero-dependency localhost
 # proxy (`curl -fsSL https://aichat.fyi/proxy.mjs | node --input-type=module -`)
 # on http://127.0.0.1:4141/v1, which auto-solves free micro-PoW per request
 # and forwards OpenAI /v1/chat/completions and Anthropic /v1/messages.
-# Reasoning controls: llama-server GGUF backend inherits model default chat
-# templates; no provider-specific reasoning toggle or effort parameter is
-# published on the live host surface.
+# Request forwarding in proxy.mjs (_handleOpenAIChatCompletions, lines 1717-1734):
+# constructs an allow-listed openAIReq with only model, messages, stream,
+# max_tokens (or max_completion_tokens), temperature, top_p, stop, tools,
+# tool_choice, response_format, and stream_options. Caller reasoning controls
+# (chat_template_kwargs, enable_thinking, thinking, reasoning_effort, reasoning)
+# and top_k are dropped before _dispatchOpenAIChat forwards upstream.
+# Upstream thinking chunks are emitted as delta.reasoning_content and
+# message.reasoning_content (proxy.mjs lines 1765-1776, 1855).
 name = "aichat.fyi"
 env = ["AICHAT_FYI_API_KEY"]
 npm = "@ai-sdk/openai-compatible"
