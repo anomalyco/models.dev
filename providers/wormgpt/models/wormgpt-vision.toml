@@ -4,6 +4,7 @@
 # reasoning controls its reasoning table documents. Everything else is inherited — name,
 # description, modalities, limits and dates — so the model appears under WormGPT's own name,
 # "WormGPT Vision", and a cap equal to the catalog entry's is never restated here.
+# vision: this line takes one image per request (https://wormgpt.app/api-docs.html → الصور).
 # Sources (accessed 2026-12-14):
 # - https://wormgpt.app/models — public API price table "سعر API / مليون توكن"
 #   (retail USD per 1M tokens, input / output) for every published line.
