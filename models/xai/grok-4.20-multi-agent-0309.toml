@@ -4,6 +4,7 @@
 # - Models/pricing: https://docs.x.ai/developers/models, https://docs.x.ai/developers/pricing (long context: prompts ≥ 200k tokens)
 # Client-side function tools need beta access ("Client-side tools for multi-agent models require
 # beta access", live API 2026-10-19), so tools stay off for general access.
+# Image input types: JPEG, PNG and WebP ("Supported image file types: JPEG, PNG, WebP, and ICO", https://docs.x.ai/developers/models and https://docs.x.ai/developers/model-capabilities/images/understanding, accessed 2026-12-05). ICO is left out: it has no registered MIME type.
 schema = 2
 name = "Grok 4.20 Multi-Agent"
 description = "Grok model that runs several agents in parallel for research, reasoning and long tasks"
@@ -12,7 +13,7 @@ open_weights = false
 release_date = "2026-03-09"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png", "application/pdf"]
+input = ["text", "image/jpeg", "image/png", "image/webp", "application/pdf"]
 output = ["text"]
 
 [capabilities]

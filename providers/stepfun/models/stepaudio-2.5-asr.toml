@@ -30,7 +30,7 @@ context = 0
 output = 0
 
 [api.transcriptions]
-sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/protocols/openai-transcription" }
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/transcriptions" }
 
 [cost.audio.input]
 unit = "minute"

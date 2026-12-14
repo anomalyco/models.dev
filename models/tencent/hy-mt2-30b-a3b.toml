@@ -6,12 +6,14 @@
 #   (https://huggingface.co/tencent/Hy-MT2-30B-A3B).
 # Description: model card Model Introduction ("fast-thinking" multilingual translation models, 33 languages,
 #   following translation instructions) and model table ("Hy 30B-A3B translation model"), https://huggingface.co/tencent/Hy-MT2-30B-A3B
+# License: https://huggingface.co/tencent/Hy-MT2-30B-A3B (card metadata license: apache-2.0, checked 2026-12-12).
 schema = 2
 name = "Hy-MT2-30B-A3B"
 description = "Tencent Hy 30B-total, 3B-active mixture-of-experts fast-thinking translation model covering 33 languages, with support for translation instructions"
 family = "hy-mt"
 open_weights = true
 release_date = "2026-05-21"
+license = "Apache-2.0"
 
 [modalities]
 input = ["text"]

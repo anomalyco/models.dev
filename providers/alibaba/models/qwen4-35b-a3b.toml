@@ -1,0 +1,50 @@
+# Sources (accessed 2026-12-04):
+# https://docs.qwencloud.com/models/qwen4-35b-a3b.md (Singapore: $0.06 input, $0.36 output, $0.003 cache hit, explicit cache creation $0.075 (5m) / $0.12 (1h), explicit cache hit $0.003 per 1M; batch is Beijing only)
+# Prices also in the catalog API GET https://dashscope-intl.aliyuncs.com/api/v1/models (published 2026-12-04, accessed 2026-12-04).
+# Effort: reasoning_effort = none|low|high|xhigh (default high), from Qwen's model card https://huggingface.co/Qwen/Qwen4-35B-A3B
+#   (levels off|low|high|xhigh, default high; enable_thinking=false equals off). Model Studio takes none for off, as on qwen4-max;
+#   live on dashscope-intl 2026-12-04, none and enable_thinking=false both returned no reasoning. Off is effort none, so no separate toggle.
+# Budget: thinking_budget 1..262144 (positive integer, not 0), not combinable with reasoning_effort
+#   (https://docs.qwencloud.com/developer-guides/text-generation/thinking.md; live on dashscope-intl 2026-12-04: 0 rejected, both together rejected).
+# Limits: 1,000,000 context; 991,808 max input (983,616 with thinking); 131,072 max output (262,144 with thinking), from the model page and catalog API.
+# Cache: implicit and explicit (https://docs.qwencloud.com/developer-guides/run-and-scale/explicit-cache-qwen4): prompt_cache_options
+#   lists qwen4-35b-a3b; TTL 5m or 1h, up to 4 breakpoints, 1,024-token minimum, as on qwen4-max.
+# Tools: tool_choice auto|none|named on every API, plus required (`any`) on Anthropic Messages; no strict tool mode (sources in provider.toml).
+# system_updates on Chat Completions: live on dashscope-intl 2026-12-04, a system message after the first turn was obeyed and
+#   kept the implicit cache (5,888 of 6,126 prompt tokens cached). effort_updates is left unset as on qwen4-max.
+# Web search: $10 per 1,000 calls in Singapore (agent policy, also the Responses and Anthropic web_search tool rate): https://www.alibabacloud.com/help/en/model-studio/web-search (accessed 2026-10-23).
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "tool"] }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "xhigh"], budget = { min = 1, max = 262_144 } }
+structured_output = true
+stream_usage = true
+cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["system", "messages"], min_tokens = 1_024 } }
+
+[limit]
+context = 1_000_000
+input = 991_808
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/alibaba/responses" }
+
+[api.messages]
+base_url = "https://dashscope-intl.aliyuncs.com/apps/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/alibaba/messages" }
+capabilities = { tools = { choice = ["auto", "none", "required", "tool"] } }
+
+[cost.text.input]
+price = 0.06
+cache = { read = 0.003, explicit = { read = 0.003, write = { "5m" = 0.075, "1h" = 0.12 } } }
+
+[cost.text.output]
+price = 0.36
+
+[cost.web_search]
+price = 10

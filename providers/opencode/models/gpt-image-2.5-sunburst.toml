@@ -4,9 +4,13 @@
 #   (partial previews are free).
 # No cached price: OpenAI applies cached input pricing for GPT Image 2.5 only to the Responses API's image generation
 #   tool, not to Images API requests, edits included (https://developers.openai.com/api/docs/guides/image-generation#cached-input-pricing).
+# Batch: OpenCode's batch API (POST /inference/v1/batches, /v1/images/generations) runs it on OpenAI's batch API and bills it at 50% of every price, as OpenAI halves its token prices (https://developers.openai.com/api/docs/pricing, Batch).
 schema = 2
 v2_only = true
 base_model = "openai/gpt-image-2.5-sunburst"
+
+[capabilities]
+batch = true
 
 [api.images]
 base_url = "https://opencode.ai/inference/openai/v1"
@@ -24,3 +28,7 @@ price = 8
 [cost.image.output]
 unit = "image"
 price = 1
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5, image = 0.5 }

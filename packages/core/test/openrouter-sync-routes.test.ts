@@ -182,3 +182,7 @@ test("Particle AI routes link to the lab's Particle-1", () => {
   expect(resolveCanonicalBaseModel("particle-ai/particle-1")).toBe("particle-ai/particle-1");
   expect(resolveCanonicalBaseModel("particle-ai/particle-1:free")).toBe("particle-ai/particle-1");
 });
+
+test("TNG's R1T2 Chimera route links to the lab file despite the different slug", () => {
+  expect(resolveCanonicalBaseModel("tngtech/deepseek-r1t2-chimera")).toBe("tngtech/deepseek-tng-r1t2-chimera");
+});

@@ -1,17 +1,20 @@
-# Toggle: thinking.type = disabled ("forces reasoning off regardless of output_config"). Tinker type Reasoning models
-#   "Always produce chain-of-thought" by default; no effort control for non-Thinking Machines models.
-# Tinker models.json https://tinker-docs.thinkingmachines.ai/tinker/models.json (accessed 2026-10-21): type Reasoning, context 256K.
-# Tinker Anthropic-compatible API (https://tinker-docs.thinkingmachines.ai/tinker/compatible-apis/anthropic/, accessed
-#   2026-11-24) serves any Tinker model: thinking.type = disabled turns reasoning off; output_config.effort (low|medium|high|
-#   xhigh|max) is documented for Thinking Machines models and "Not all models support effort" (400), so it is listed only
-#   for those; images via base64 only (max 2 MiB), Inkling models only; no audio blocks;
-#   cache_control is ignored, prefill tokens that hit the prompt cache bill at 80% off.
+# Effort: output_config.effort = low|high|max (no off switch)
+# Reasoning effort (Features table): GLM-5.3, GLM-5.3-Flash take "low", "high", "max" (default "max"); turn reasoning off: "No".
+# Tinker models.json https://tinker-docs.thinkingmachines.ai/tinker/models.json (accessed 2026-12-10): type Reasoning, context 256K.
+# Tinker Anthropic-compatible API (https://tinker-docs.thinkingmachines.ai/tinker/reference/anthropic/, accessed 2026-12-10):
+#   output_config.effort takes one of the model's own levels (any other returns HTTP 400); thinking.type = disabled "asks for
+#   the level \"none\"" (HTTP 400 on a model with neither an off switch nor a "none" level); thinking.budget_tokens is ignored.
+#   The page points to the per-model table at https://tinker-docs.thinkingmachines.ai/tinker/serving/features/#reasoning-effort
+#   for each model's levels, default and off switch. That table is in the Tinker Serving docs and names models, not IDs; it is
+#   applied here to this training ID of the same model.
+#   tool_choice: auto, any, tool, none. Images: base64 PNG, JPEG, GIF or WebP, on the models listed in Features only.
+#   cache_control is ignored ("Tinker caches prompt prefixes automatically"); cached prefill bills at the models.json price.
 schema = 2
 base_model = "zhipuai/glm-5.3"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "required", "tool", "none"] }
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
 cache = { implicit = true }
 
 [limit]

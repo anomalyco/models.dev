@@ -36,15 +36,15 @@ base_url = "https://dashscope-intl.aliyuncs.com/apps/anthropic/v1"
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/alibaba/messages" }
 
 [cost.text.input]
-price = 0.3
+price = 0.283
 cache = { read = 0.006 }
 
 [cost.text.output]
-price = 1.2
+price = 1.131
+
+[cost.web_search]
+price = 10
 
 [[cost.multipliers]]
 when = { utc_hours = { gte = "14:00" } }
 factor = { text = 0.5 }
-
-[cost.web_search]
-price = 10

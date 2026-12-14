@@ -2,7 +2,7 @@
 # Inputs: supported-models lists text and image, so video is dropped; image formats follow the lab. query-vision-models doesn't list this endpoint, so no image limit is recorded.
 # Availability: pay-per-token in us-east-1 only (supported-models).
 # Reasoning (accessed 2026-11-24): https://docs.databricks.com/aws/en/machine-learning/model-serving/query-reason-models
-# Effort: Chat `reasoning_effort` = low|high|max (default max), always thinking. supported-models says the model supports adjustable effort but query-reason-models doesn't list its values, so Moonshot's own controls are used (providers/moonshotai); untested.
+# Effort (query-reason-models, accessed 2026-12-06): hybrid; Chat `reasoning_effort` (Responses `reasoning.effort`) = none|low|high|max, default max. `none` disables reasoning; minimal, medium and xhigh fall back to max. Untested (no Databricks key).
 # Pricing (accessed 2026-11-24): DBU rates from https://www.databricks.com/product/pricing/foundation-model-serving x USD 0.070/DBU (`foundation_model_apis` in https://www.databricks.com/en-pricing-assets/data/pricing/cards.json, AWS US East (N. Virginia); other regions are USD 0.070-0.112/DBU, not modeled).
 # Standard DBU per 1M input/output/cache-read tokens: 28.571/142.857/2.857.
 # The pricing page marks this model with a 10% DBU uplift when regional processing (data residency) is enabled: the 1.1x multiplier when region is not global.
@@ -21,7 +21,7 @@ input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bm
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
 

@@ -15,6 +15,9 @@
 #   keeps the cached prefix and is obeyed. Adding or removing tools between requests
 #   drops the cache after the system prompt (live 2026-10-22).
 # Batch: Batching on https://docs.mistral.ai/models/ministral-3-8b-25-12; the Batch API bills 50% of every token price, cached input included: https://docs.mistral.ai/inference/batch-processing (FAQ) and the Batch tab on https://docs.mistral.ai/inference/pricing (accessed 2026-11-30).
+# Regional inference: the EU endpoint (api.eu.mistral.ai) bills 1.1x list price ("input tokens, output tokens, cached reads, and cache writes";
+#   https://docs.mistral.ai/inference/regional-inference, "Regional inference (+10%)" on https://docs.mistral.ai/inference/pricing,
+#   accessed 2026-12-08). Live GET /v1/models on api.eu.mistral.ai and api.us.mistral.ai (2026-12-08) lists ministral-8b-2512 on EU only.
 schema = 2
 base_model = "mistral/ministral-3-8b-instruct-2512"
 
@@ -38,6 +41,10 @@ cache = { read = 0.015 }
 
 [cost.text.output]
 price = 0.15
+
+[[cost.multipliers]]
+when = { region = { equals = "eu" } }
+factor = { text = 1.1 }
 
 [[cost.multipliers]]
 when = { batch = { equals = true } }

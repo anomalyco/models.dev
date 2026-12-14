@@ -94,8 +94,9 @@ jobs:
           fi
 
           # The status lives on the commit, so the commit must be the head of this pull request only. Pull requests
-          # that merely contain the commit (stacked branches) don't count.
-          if ! gh api --paginate "repos/$GITHUB_REPOSITORY/commits/$RUN_HEAD_SHA/pulls?per_page=100" |
+          # that merely contain the commit (stacked branches) don't count. The open pull requests are listed here
+          # because commits/<sha>/pulls on this repository returns nothing for a commit that only exists in a fork.
+          if ! gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&base=dev&per_page=100" |
             jq -se --arg sha "$RUN_HEAD_SHA" --argjson number "$number" '
               [add[] | select(.state == "open" and .base.ref == "dev" and .head.sha == $sha) | .number] == [$number]
             ' > /dev/null; then

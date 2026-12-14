@@ -1,0 +1,44 @@
+# Alibaba Token Plan (China / Beijing) lists model ID glm-5.4 (Zhipu AI), available on Individual and Team Edition
+# from 2026-12-04 ("Reasoning, vision understanding, text generation"): https://platform.qianwenai.com/docs/token-plan/token-plan-product-updates.md
+# Subscription plan: no per-token USD price (Credits billing).
+# Always-on thinking; effort via reasoning_effort = low|high|max (default max), the same control surface as
+# pay-as-you-go glm-5.4 (live on dashscope-intl.aliyuncs.com 2026-12-05: enable_thinking=false rejected, effort outside
+# low|high|max rejected) and this plan's glm-5.3.toml. No toggle. Interleaved reasoning on reasoning_content.
+# Input: text and image (https://docs.qwencloud.com/models/glm-5-4.md lists text and image in; the lab file also lists
+# video and PDF). Context 1,048,576 on Model Studio vs the lab's 1,000,000 (same page).
+# https://platform.qianwenai.com/docs/token-plan/personal/token-plan-personal-overview.md
+# https://platform.qianwenai.com/docs/token-plan/team/token-plan-team-overview.md
+# https://docs.z.ai/guides/llm/glm-5.4
+# Mid-conversation: not probed live (no plan key), so system_updates and effort_updates are left unset. Chat API: https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions.
+# Tools: tool_choice auto|none on every API; no strict tool mode (sources in provider.toml).
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none"] }
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/alibaba/responses" }
+
+[api.messages]
+base_url = "https://token-plan.maas.qianwenaiapi.com/apps/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/alibaba/messages" }
+
+[cost.text.input]
+price = 0
+cache = { read = 0, write = 0 }
+
+[cost.text.output]
+price = 0

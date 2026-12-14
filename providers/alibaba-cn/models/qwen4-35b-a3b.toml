@@ -1,0 +1,54 @@
+# Sources (accessed 2026-12-04):
+# https://platform.qianwenai.com/docs/models/qwen4-35b-a3b.md (China (Beijing): ¥0.4 input, ¥2.4 output, ¥0.02 cache hit, explicit cache creation ¥0.5 (5m) / ¥0.8 (1h), explicit cache hit ¥0.02 per 1M; batch half price)
+# https://help.aliyun.com/zh/model-studio/model-pricing (¥0.4 / ¥2.4, 0<Token≤1M, batch half price)
+# CNY→USD rate: 6.673478, 2026-12-04, source: https://open.er-api.com/v6/latest/USD
+# Effort: reasoning_effort = none|low|high|xhigh (default high), from Qwen's model card https://huggingface.co/Qwen/Qwen4-35B-A3B
+#   (levels off|low|high|xhigh, default high; enable_thinking=false equals off). Model Studio takes none for off, as on qwen4-max;
+#   live on dashscope-intl 2026-12-04, none and enable_thinking=false both returned no reasoning. Off is effort none, so no separate toggle.
+# Budget: thinking_budget 1..262144 (positive integer, not 0), not combinable with reasoning_effort
+#   (https://platform.qianwenai.com/docs/developer-guides/text-generation/thinking; checked live on dashscope-intl 2026-12-04).
+# Limits: 1,000,000 context; 991,808 max input (983,616 with thinking); 131,072 max output (262,144 with thinking), from the model page.
+# Cache: implicit and explicit (https://help.aliyun.com/zh/model-studio/explicit-cache-qwen4): TTL 5m or 1h, up to 4 breakpoints, 1,024-token minimum, as on qwen4-max.
+# Tools: tool_choice auto|none|named on every API, plus required (`any`) on Anthropic Messages; no strict tool mode (sources in provider.toml).
+# Not probed live on Beijing (the available key is international-only), so system_updates and effort_updates are left unset.
+# Web search: $0.573411 per 1,000 calls in China (Beijing) (agent policy, also the Responses and Anthropic web_search tool rate): https://www.alibabacloud.com/help/en/model-studio/web-search (accessed 2026-10-23).
+# Batch: Bailian batch inference (Beijing) bills input and output at 50% (model page). Batch doesn't use the context cache, so the halved cache prices never apply. Token-only factor, so cost.web_search is unscaled.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "tool"] }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "xhigh"], budget = { min = 1, max = 262_144 } }
+structured_output = true
+stream_usage = true
+cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["system", "messages"], min_tokens = 1_024 } }
+batch = true
+
+[limit]
+context = 1_000_000
+input = 991_808
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/alibaba/responses" }
+
+[api.messages]
+base_url = "https://dashscope.aliyuncs.com/apps/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/alibaba/messages" }
+capabilities = { tools = { choice = ["auto", "none", "required", "tool"] } }
+
+[cost.text.input]
+price = 0.059939
+cache = { read = 0.002997, explicit = { read = 0.002997, write = { "5m" = 0.074923, "1h" = 0.119878 } } }
+
+[cost.text.output]
+price = 0.359633
+
+[cost.web_search]
+price = 0.573411
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

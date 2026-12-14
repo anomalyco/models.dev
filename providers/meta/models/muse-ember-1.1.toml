@@ -1,0 +1,50 @@
+# Sources:
+# https://dev.meta.ai/docs/muse-ember (model ID muse-ember-1.1, Standard mode only on Model API; context 1,048,576;
+#   max output 524,288; reasoning effort "minimal" to "max", default "max"; Responses, Chat Completions and Messages;
+#   same request body as muse-ember-1.0)
+# GET https://api.meta.ai/v1/models lists muse-ember-1.1 (verified 2026-12-08)
+# Effort values from the API's own validation error for reasoning_effort = "none" (Chat Completions, 2026-12-08):
+# "Supported values: [minimal, low, medium, high, xhigh, max]"; a reasoning_effort = "minimal" request succeeds.
+# https://dev.meta.ai/docs/reasoning (default "max" on every Muse Ember version)
+# Pricing: https://dev.meta.ai/docs/pricing-rate-limits#muse-ember-pricing ($0.07 input, $0.002 cached input,
+#   $0.35 output per 1M tokens; no long-context rates, unlike muse-ember-1.0).
+#   Free on Model API from 2026-12-08 until 11:59pm PT on 2026-12-15 (rate limited to 150 RPM, 3M TPM); the
+#   regular rates above apply after that, so they are recorded here.
+# Web search: $2.50 per 1,000 search queries on top of token costs (https://dev.meta.ai/docs/pricing-rate-limits, "Token pricing notes").
+# v2 capabilities, APIs and per-API flags follow muse-ember-1.0, which takes the same request body
+#   (https://dev.meta.ai/docs/muse-ember, "Versions"; https://dev.meta.ai/docs/structured-output,
+#   https://dev.meta.ai/docs/prompt-caching, https://dev.meta.ai/docs/tool-calling#tool-search). Live on muse-ember-1.1
+#   (2026-12-08): tool_choice "required" returns 400 ("only \"auto\" is supported"); a mid-conversation developer
+#   message on Responses is obeyed in place; tool_search + defer_loading on Responses loads and calls the deferred
+#   function; Messages answers. Tool search on Messages follows 1.0 (not re-tested).
+schema = 2
+base_model = "meta/muse-ember-1.1"
+
+[capabilities]
+tools = { supported = true, choice = ["auto"] }
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "max" } }
+structured_output = true
+store = true
+stream_usage = true
+prompt_cache_key = true
+cache = { implicit = true }
+
+[api.responses]
+capabilities = { system_updates = true, tools = { search = true } }
+
+[api.chat-completions]
+sdk = { opencodeai = "@opencode/ai/providers/meta/chat" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/meta/messages" }
+capabilities = { tools = { search = true } }
+
+[cost.text.input]
+price = 0.07
+cache = { read = 0.002 }
+
+[cost.text.output]
+price = 0.35
+
+[cost.web_search]
+price = 2.5

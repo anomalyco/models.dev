@@ -10,7 +10,7 @@ schema = 2
 base_model = "amazon/ergo-1.0"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "max"] }
+reasoning = { supported = true, effort = ["max"] }
 cache = { implicit = true }
 structured_output = true
 temperature = true

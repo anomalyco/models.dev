@@ -30,6 +30,8 @@ type Catalog = {
   images?: string[];
   missing?: Set<string>;
   key?: string;
+  // Replaces every chat model's endpoints page body.
+  endpointsBody?: unknown;
 };
 
 async function fetchWith(catalog: Catalog, requests: { url: string; auth: boolean }[] = []) {
@@ -45,6 +47,7 @@ async function fetchWith(catalog: Catalog, requests: { url: string; auth: boolea
     if (url.includes("/videos/models")) return json({ data: [] });
     if (url.includes("output_modalities=speech")) return json({ data: (catalog.images ?? []).map(imageModel) });
     if (url.includes("/api/v1/models/") && url.endsWith("/endpoints")) {
+      if (catalog.endpointsBody !== undefined) return json(catalog.endpointsBody);
       const id = decodeURIComponent(url.split("/api/v1/models/")[1]!.replace(/\/endpoints$/, ""));
       return json({ data: { endpoints: Array(catalog.endpoints?.[id] ?? 1).fill({}) } });
     }
@@ -106,12 +109,12 @@ test("keyed rows win; rows hidden from the keyed list come from the unkeyed one 
     .toEqual([{ url: "https://openrouter.ai/api/v1/models/a/hidden/endpoints", auth: false }]);
 });
 
-test("a public-only chat model no endpoint serves is skipped; keyed models aren't checked", async () => {
+test("a public-only chat model no endpoint serves is skipped; keyed models aren't flagged", async () => {
   const raw = await fetchWith({
     key: "sk-or-test",
     keyed: [textModel("a/listed")],
     open: [textModel("a/listed"), textModel("a/byok"), textModel("~a/alias")],
-    endpoints: { "a/listed": 0, "a/byok": 0, "~a/alias": 0 },
+    endpoints: { "a/byok": 0, "~a/alias": 0 },
   });
   const models = openrouter.parseModels(raw);
   const byok = models.find((model) => model.id === "a/byok")!;
@@ -119,15 +122,48 @@ test("a public-only chat model no endpoint serves is skipped; keyed models aren'
   expect(models.find((model) => model.id === "a/listed")?.no_endpoints).toBeUndefined();
   expect(models.find((model) => model.id === "~a/alias")?.no_endpoints).toBeUndefined();
   expect(openrouter.translateModel(byok, {} as Parameters<typeof openrouter.translateModel>[1])).toBeUndefined();
-  expect(openrouter.sourceNotices(models)).toContain("a/byok: no endpoint serves it (BYOK-only), so it's skipped");
+  expect(openrouter.sourceNotices(models)).toContain("a/byok: no shared endpoint serves it (BYOK-only or restricted access), so it's skipped");
 });
 
-test("most public-only chat models without endpoints fails the fetch", async () => {
+test("every public-only chat model unserved is fine while a keyed control model lists endpoints", async () => {
+  const hidden = ["a/1", "a/2", "a/3", "a/4", "a/5"];
+  const requests: { url: string; auth: boolean }[] = [];
+  const raw = await fetchWith({
+    key: "sk-or-test",
+    keyed: [textModel("a/served")],
+    open: [textModel("a/served"), ...hidden.map((id) => textModel(id))],
+    endpoints: Object.fromEntries(hidden.map((id) => [id, 0])),
+  }, requests);
+  const models = openrouter.parseModels(raw);
+  expect(hidden.map((id) => models.find((model) => model.id === id)?.no_endpoints)).toEqual(hidden.map(() => true));
+  expect(models.find((model) => model.id === "a/served")?.no_endpoints).toBeUndefined();
+  expect(requests.map((request) => request.url)).toContain("https://openrouter.ai/api/v1/models/a/served/endpoints");
+});
+
+test("public-only chat models without endpoints fail the fetch when the control models list none either", async () => {
   const hidden = ["a/1", "a/2", "a/3", "a/4", "a/5"];
   expect(fetchWith({
     key: "sk-or-test",
+    keyed: [textModel("a/served")],
+    open: [textModel("a/served"), ...hidden.map((id) => textModel(id))],
+    endpoints: Object.fromEntries([...hidden, "a/served"].map((id) => [id, 0])),
+  })).rejects.toThrow("listed no endpoints for 5 of 5 public-only models, nor for 1 served control models");
+});
+
+test("an unserved public-only chat model fails the fetch when there's no control model to check", async () => {
+  expect(fetchWith({
+    key: "sk-or-test",
     keyed: [],
-    open: hidden.map((id) => textModel(id)),
-    endpoints: Object.fromEntries(hidden.map((id) => [id, 0])),
-  })).rejects.toThrow("listed no endpoints for 5 of 5 models");
+    open: [textModel("a/byok")],
+    endpoints: { "a/byok": 0 },
+  })).rejects.toThrow("listed no endpoints for 1 of 1 public-only models, nor for 0 served control models");
+});
+
+test("a malformed endpoints response fails the fetch", async () => {
+  expect(fetchWith({
+    key: "sk-or-test",
+    keyed: [textModel("a/served")],
+    open: [textModel("a/served"), textModel("a/byok")],
+    endpointsBody: { endpoints: [] },
+  })).rejects.toThrow();
 });

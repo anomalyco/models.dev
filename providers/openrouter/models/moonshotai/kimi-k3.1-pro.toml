@@ -12,6 +12,9 @@ reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 temperature = true
 
+[limit]
+output = 770_000
+
 [api.chat-completions]
 capabilities = { system_updates = true }
 
@@ -26,4 +29,4 @@ price = 0.253
 cache = { read = 0.18 }
 
 [cost.text.output]
-price = 8.8
+price = 8.1

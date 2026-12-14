@@ -10,8 +10,8 @@ sdk = { opencodeai = "none" }
 
 [cost.image.input]
 unit = "image"
-price = 0.003
+price = 0.0009
 
 [cost.image.output]
 unit = "image"
-price = 0.063
+price = 0.0189

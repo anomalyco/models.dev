@@ -1,8 +1,11 @@
 # Sources:
 # - https://github.blog/changelog/2026-08-14-grok-4-6-is-now-available-in-github-copilot/
 # - https://docs.x.ai/developers/pricing
+# Deprecated: GitHub retires this model from all Copilot experiences on 2026-12-14 (suggested alternative: Grok 4.7):
+#   https://github.blog/changelog/2026-11-13-upcoming-deprecation-of-selected-github-copilot-models-in-december
 schema = 2
 base_model = "xai/grok-4.6"
+status = "deprecated"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
