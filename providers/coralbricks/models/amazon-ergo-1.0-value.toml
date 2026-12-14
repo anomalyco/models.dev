@@ -13,6 +13,7 @@ base_model = "amazon/ergo-1.0"
 [capabilities]
 reasoning = { supported = true, effort = ["none", "high"], default = { type = "effort", value = "high" } }
 structured_output = true
+cache = { implicit = true }
 
 [api.chat-completions]
 

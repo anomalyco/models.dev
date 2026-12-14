@@ -5,6 +5,7 @@ import {
   buildCoralBricksModel,
   coralbricks,
   CoralBricksResponse,
+  crossChecked,
   fetchCoralBricksModels,
   type CoralBricksModel,
 } from "../src/sync/providers/coralbricks.js";
@@ -96,4 +97,24 @@ test("rejects an empty list, duplicate IDs and unprefixed IDs before any write",
 test("fails on a non-OK response", async () => {
   const fetcher = (async () => new Response("nope", { status: 503, statusText: "Service Unavailable" })) as unknown as typeof fetch;
   await expect(fetchCoralBricksModels(fetcher)).rejects.toThrow("503");
+});
+
+test("syncs only when the website catalog names the same models", () => {
+  const list = { data: [source(), source({ id: "coralbricks/amazon-ergo-1.0" })] };
+  const catalog = { models: [{ slug: "amazon-ergo-1.0-value" }, { slug: "amazon-ergo-1.0" }] };
+  expect(crossChecked({ list, catalog }).map((model) => model.id)).toEqual([
+    "coralbricks/amazon-ergo-1.0-value",
+    "coralbricks/amazon-ergo-1.0",
+  ]);
+});
+
+test("a truncated list cannot delete files: disagreement fails before any write", () => {
+  const catalog = { models: [{ slug: "amazon-ergo-1.0-value" }, { slug: "amazon-ergo-1.0" }] };
+  expect(() => crossChecked({ list: { data: [source()] }, catalog })).toThrow(
+    "only in the website catalog: amazon-ergo-1.0",
+  );
+  const list = { data: [source(), source({ id: "coralbricks/amazon-ergo-1.0" })] };
+  expect(() => crossChecked({ list, catalog: { models: [{ slug: "amazon-ergo-1.0-value" }] } })).toThrow(
+    "only in /v1/models: amazon-ergo-1.0",
+  );
 });

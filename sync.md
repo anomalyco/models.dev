@@ -444,9 +444,9 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 
 - CoralBricks is implemented in `packages/core/src/sync/providers/coralbricks.ts`.
 - Source endpoint: the public `https://inference.coralbricks.ai/v1/models` (no API key; the same list a key sees). IDs carry a `coralbricks/` prefix that the sync strips. Prices are USD per 1M tokens as decimal strings.
-- Existing models are updated from the list's input, output and cached-input prices, cache write (the input price plus the listed `cache_write` surcharge, since the catalog's write price is the full price of a written token), `context_length` and `max_output_tokens`. A `lifecycle.status` of `deprecated` sets `status = "deprecated"`.
-- Reasoning controls, `base_model`, modalities, `[api.*]` tables and comments stay hand-authored.
-- Only `type = "chat"` rows sync. The list is the full public catalog, so a model absent from it, listed with `lifecycle.status = "retired"`, or listed with any other `type` is removed silently (`deleteMissing: true`), with no notice or missing-model issue. An empty list, duplicate IDs or an unprefixed ID fail the run before any write.
+- Existing models are updated from the list's input, output and cached-input prices, `context_length` and `max_output_tokens`. The list's `pricing.cache_write` is a surcharge on top of the input price (`"0.00"` when writes bill at the input rate), while models.dev's `cache.write` is the full price of a written token, so the sync writes input + surcharge. A `lifecycle.status` of `deprecated` sets `status = "deprecated"`.
+- Reasoning controls, `base_model`, modalities, `capabilities.cache` (`implicit`: automatic prefix caching), `[api.*]` tables and comments stay hand-authored.
+- Only `type = "chat"` rows sync. The list is the full public catalog, so a model absent from it, listed with `lifecycle.status = "retired"`, or listed with any other `type` is removed silently (`deleteMissing: true`), with no notice or missing-model issue. An empty list, duplicate IDs or an unprefixed ID fail the run before any write, and so does any disagreement with the website catalog (`https://www.coralbricks.ai/api/public/models`, served by a different system) about which chat models exist: a truncated response from either one cannot delete files.
 - New IDs are not created (`skipCreates`); each opens a missing-model issue for its reasoning controls and base model.
 
 ## Morph Notes

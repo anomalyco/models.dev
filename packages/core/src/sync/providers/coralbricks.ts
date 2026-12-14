@@ -6,6 +6,10 @@ import { factorBaseModel } from "./openrouter.js";
 // The public model list: no key needed, and the same list an API key sees.
 // Prices are USD per 1M tokens as decimal strings.
 const API_ENDPOINT = "https://inference.coralbricks.ai/v1/models";
+// The website's catalog, served by a different system. A model absent from the
+// list deletes its file, so the run only proceeds when both name the same
+// models: a truncated 200 from either one fails before any write.
+const CATALOG_ENDPOINT = "https://www.coralbricks.ai/api/public/models";
 const PREFIX = "coralbricks/";
 
 const Price = z.string().regex(/^\d+(\.\d+)?$/);
@@ -21,7 +25,8 @@ export const CoralBricksModel = z.object({
     input: Price,
     output: Price,
     cached_input: Price.optional(),
-    // The surcharge for writing a token to the cache, on top of the input price.
+    // The surcharge for writing a token to the cache, on top of the input price
+    // ("0.00" when writes bill at the input rate). Not the full write price.
     cache_write: Price.optional(),
   }).passthrough(),
   lifecycle: z.object({
@@ -40,12 +45,34 @@ export const CoralBricksResponse = z.object({
 
 export type CoralBricksModel = z.infer<typeof CoralBricksModel>;
 
+export const CoralBricksCatalog = z.object({
+  models: z.array(z.object({ slug: z.string().min(1) }).passthrough()).min(1),
+}).passthrough();
+
+/** The list's models, after checking the website catalog names exactly the same ones. */
+export function crossChecked(raw: unknown) {
+  const { list, catalog } = z.object({ list: z.unknown(), catalog: z.unknown() }).parse(raw);
+  const models = CoralBricksResponse.parse(list).data;
+  const listed = new Set(models.filter((model) => model.type === "chat").map(localID));
+  const published = new Set(CoralBricksCatalog.parse(catalog).models.map((model) => model.slug));
+  const onlyListed = [...listed].filter((id) => !published.has(id));
+  const onlyPublished = [...published].filter((id) => !listed.has(id));
+  if (onlyListed.length > 0 || onlyPublished.length > 0) {
+    throw new Error(
+      `CoralBricks sources disagree (only in /v1/models: ${onlyListed.join(", ") || "none"}; ` +
+        `only in the website catalog: ${onlyPublished.join(", ") || "none"}); refusing to sync`,
+    );
+  }
+  return models;
+}
+
 export const coralbricks = {
   id: "coralbricks",
   name: "CoralBricks",
   modelsDir: "providers/coralbricks/models",
   // The list is the full public catalog, so a model it drops (or marks retired)
-  // is no longer served and its file goes.
+  // is no longer served and its file goes. crossChecked() guards against a
+  // truncated response deleting files.
   deleteMissing: true,
   // Reasoning controls, the lab base_model and API compatibility are
   // hand-authored, so a new ID opens an issue instead of a guessed file.
@@ -61,10 +88,11 @@ export const coralbricks = {
     ];
   },
   async fetchModels() {
-    return fetchCoralBricksModels();
+    const [list, catalog] = await Promise.all([fetchCoralBricksModels(), fetchJSON(CATALOG_ENDPOINT)]);
+    return { list, catalog };
   },
   parseModels(raw) {
-    return CoralBricksResponse.parse(raw).data;
+    return crossChecked(raw);
   },
   translateModel(model, context) {
     const id = localID(model);
@@ -75,11 +103,15 @@ export const coralbricks = {
 } satisfies SyncProvider<CoralBricksModel>;
 
 export async function fetchCoralBricksModels(fetcher: typeof fetch = fetch) {
-  const response = await fetcher(API_ENDPOINT);
+  return CoralBricksResponse.parse(await fetchJSON(API_ENDPOINT, fetcher));
+}
+
+async function fetchJSON(url: string, fetcher: typeof fetch = fetch) {
+  const response = await fetcher(url);
   if (!response.ok) {
-    throw new Error(`CoralBricks models request failed: ${response.status} ${response.statusText}`);
+    throw new Error(`CoralBricks request to ${url} failed: ${response.status} ${response.statusText}`);
   }
-  return CoralBricksResponse.parse(await response.json());
+  return response.json();
 }
 
 // The list states prices, context, output limit and lifecycle; reasoning
@@ -93,7 +125,8 @@ export function buildCoralBricksModel(model: CoralBricksModel, existing: Existin
     input,
     output: perMillion(model.pricing.output),
     cache_read: model.pricing.cached_input === undefined ? undefined : perMillion(model.pricing.cached_input),
-    // The catalog's cache write is the full price of a written token: input plus the surcharge.
+    // models.dev's cache write is the full price of a written token, so it is the
+    // input price plus the list's surcharge.
     cache_write: round(input + perMillion(model.pricing.cache_write ?? "0")),
   };
   const limit = { ...existing.limit, context: model.context_length, output: model.max_output_tokens };

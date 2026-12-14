@@ -19,6 +19,7 @@ description = "Abliterated variant of DeepSeek V4.1 Flash 1017 with refusal beha
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 context = 1_048_576
