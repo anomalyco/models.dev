@@ -14,6 +14,14 @@
 # structured_output: the gateway accepts response_format (json_object and json_schema),
 # turns the schema into a strict instruction block, and normalizes the reply so the
 # caller receives schema-shaped JSON even when the upstream provider ignores the field.
+# Sampling controls: api-docs.html documents temperature (0-2) and top_p (0-1) on
+# /chat/completions; top_k is not accepted on any endpoint, so it is false.
+# Cost: wormgpt-vision is metered at one image credit per request, not per token
+# (https://wormgpt.app/pricing — credits are included in the paid plans' monthly image
+# allowance), so this file publishes no [cost.*] block. A 0.00 token price would instead
+# publish the model as free in v1 output. No per-request credit price is published in
+# USD (https://wormgpt.app/api-pricing lists token prices only), so it cannot be encoded
+# as [cost.image.input] with a cited amount.
 schema = 2
 name = "WormGPT Vision"
 description = "WormGPT Vision — image understanding, metered per image credit rather than per token."
@@ -30,16 +38,16 @@ tools = { supported = false }
 reasoning = { supported = false }
 structured_output = true
 stream_usage = true
+temperature = true
+top_p = true
+top_k = false
 
 [limit]
 context = 128_000
 output = 4_096
+image = { max_per_request = 1 }
 
 [api.chat-completions]
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
-
-# No [cost.*] block on purpose: wormgpt-vision is metered at one image credit per
-# request (https://wormgpt.app/pricing), not per token. A 0.00 token price would
-# publish the model as free in v1 output.
