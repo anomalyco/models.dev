@@ -1,0 +1,24 @@
+# Effort: reasoning_effort is passed through to the lab (any value returns 200 on HiAPI); values follow providers/zhipuai (Zhipu first-party).
+# Verified live 2026-12-14 on https://api.hiapi.sh/v1: POST /chat/completions returns 200; tool calls returned; a 64x64 PNG via image_url is accepted; responses carry reasoning_content.
+# Prices: https://hiapi.ai/docs/models.json `pricing` (unit usd_per_1m_tokens, accessed 2026-12-14), copied as listed; no currency conversion.
+# Request controls: https://hiapi.ai/docs/models.json (accessed 2026-12-14).
+# Limits: https://hiapi.ai/docs/models.json lists context 1,048,576 / output 131,072 (accessed 2026-12-14); the [limit] override below sets the values that differ from the lab entry.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[limit]
+context = 1_048_576
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.177
+cache = { read = 0.26 }
+
+[cost.text.output]
+price = 4.118
