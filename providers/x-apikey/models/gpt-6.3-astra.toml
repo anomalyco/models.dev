@@ -6,7 +6,7 @@ schema = 2
 name = "gpt-6.3-astra"
 description = "gpt-6.3-astra hosted on X-APIKEY"
 open_weights = false
-release_date = "2026-12-13"
+release_date = "2026-12-14"
 
 [modalities]
 input = ["text"]
