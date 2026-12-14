@@ -105,13 +105,13 @@ test("updates limits, modalities, and reasoning efforts while preserving pricing
 test("keeps shipped Zro v2 files byte-identical when catalog matches and deletes retired models", async () => {
   const dir = await mkdtemp(path.join(tmpdir(), "zro-sync-"));
   const modelsDir = path.join(dir, "providers/zro/models");
-  const kept = ["deepseek-v4.1-flash", "glm-5.3", "dolly2-security", "abyss1"];
+  const kept = ["deepseek-v4.1-flash", "glm-5.3", "ergo", "dolly2-security", "abyss1"];
   await mkdir(modelsDir, { recursive: true });
   for (const id of kept) {
     await Bun.write(path.join(modelsDir, `${id}.toml`), Bun.file(path.join(REPO, "providers/zro/models", `${id}.toml`)));
   }
   await Bun.write(path.join(modelsDir, "retired-model.toml"), Bun.file(path.join(REPO, "providers/zro/models/abyss1.toml")));
-  for (const lab of ["deepseek/deepseek-v4.1-flash", "zhipuai/glm-5.3"]) {
+  for (const lab of ["deepseek/deepseek-v4.1-flash", "zhipuai/glm-5.3", "amazon/ergo-1.0"]) {
     await mkdir(path.dirname(path.join(dir, "models", lab)), { recursive: true });
     await Bun.write(path.join(dir, "models", `${lab}.toml`), Bun.file(path.join(REPO, "models", `${lab}.toml`)));
   }
@@ -133,6 +133,13 @@ test("keeps shipped Zro v2 files byte-identical when catalog matches and deletes
                 maxOutputTokens: 131_000,
                 modalities: { input: ["text"], output: ["text"] },
                 reasoning: { defaultLevel: "high", levels: [{ id: "low" }, { id: "high" }, { id: "max" }] },
+              }),
+              zroModel({
+                id: "ergo",
+                displayName: "Ergo",
+                maxOutputTokens: 128_000,
+                modalities: { input: ["text"], output: ["text"] },
+                reasoning: { defaultLevel: "high", levels: [{ id: "none" }, { id: "high" }] },
               }),
               zroModel({
                 id: "dolly2-security",

@@ -1,0 +1,23 @@
+# Prices: https://zro.moonmath.ai/pricing (API tab, USD per 1M tokens, list price).
+# Limits and modalities: https://zro.moonmath.ai/models and https://zro.moonmath.ai/api/cli/models/public (context 1,048,576 inherited from lab; host output cap is 128,000 tokens vs lab 131,072).
+# Cache: repeated prompt prefixes are cached automatically, no cache_control markers.
+# Effort: reasoning_effort = none|high on /v1/chat/completions; none turns thinking off, high (and other non-none efforts) runs Ergo's fixed reasoning effort, so no toggle.
+schema = 2
+base_model = "amazon/ergo-1.0"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "high"] }
+cache = { implicit = true }
+
+[limit]
+output = 128_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.00
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 3.00
