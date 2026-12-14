@@ -58,6 +58,31 @@ const DECISION_MODELS = new Set(["perplexity-ai/pplx-decider-v1.3"]);
 // the feed has no lifecycle field.
 const BETA_MODELS = new Set(["deepseek-ai/deepseek-v4.1-flash-1017", "deepseek-ai/deepseek-v4.1-flash-1214", "qwen/qwen4-35b-a3b"]);
 const REGIONAL_ALIAS = /@(eu|us)$/;
+const RESPONSES_SDK = { aisdk: "@ai-sdk/openai", opencodeai: "@opencode/ai/providers/openai-compatible/responses" };
+const MESSAGES_SDK = { aisdk: "@ai-sdk/anthropic", opencodeai: "@opencode/ai/providers/anthropic-compatible" };
+// APIs a model page documents that the feed does not carry; sync re-emits them on
+// recreated files (existing files already have them, and sync keeps hand-authored
+// fields it does not own).
+const DOCUMENTED_APIS: Record<string, string[]> = {
+  "deepseek-ai/deepseek-v4.1-flash-1214": ["responses", "messages"],
+  "qwen/qwen4-35b-a3b": ["responses", "messages"],
+};
+// Host facts from the model page that a recreated file must keep: the header note
+// and, where the route differs from the lab, a description override.
+const MODEL_PAGE_NOTES: Record<string, string[]> = {
+  "deepseek-ai/deepseek-v4.1-flash-1214": [
+    "# The model page (https://docs.munito.ai/models/deepseek-ai-deepseek-v4-1-flash-1214) documents Responses and",
+    "# Anthropic Messages, the 943,718-token maximum output, and the preview status the feed does not carry.",
+  ],
+  "qwen/qwen4-35b-a3b": [
+    "# The model page (https://docs.munito.ai/models/qwen-qwen4-35b-a3b) documents Responses and",
+    "# Anthropic Messages, text-only input (the lab is a VLM, but this route takes text), the",
+    "# 943,718-token maximum output, and the preview status the feed does not carry.",
+  ],
+};
+const HOST_DESCRIPTIONS: Record<string, string> = {
+  "qwen/qwen4-35b-a3b": "Qwen 4 small MoE (35B total, 3B active) with tool calling and reasoning; text-only on this host",
+};
 const EFFORTS = ["none", "minimal", "low", "medium", "high", "xhigh", "max"];
 const TIERS = ["flex", "priority"] as const;
 
@@ -408,6 +433,7 @@ function header(model: MunitoModel, feed: string, reasoning: Reasoning, decision
     : [
       `# Synced from ${feed}: prices (USD/MTok), limits, input formats and reasoning levels.`,
       "# Sources: https://docs.munito.ai/models, https://docs.munito.ai/service-tiers, https://docs.munito.ai/features/reasoning",
+      ...(MODEL_PAGE_NOTES[model.id] ?? []),
     ];
   if (reasoning.toggle !== undefined) lines.push(`# Toggle: chat_template_kwargs.${reasoning.toggle} = true|false`);
   return `${lines.join("\n")}\n`;
@@ -425,6 +451,7 @@ function translateChat(model: MunitoModel, context: {
   const limit = limitsOf(model.standard);
   const values: Parameters<typeof factorBaseModel>[1] = {
     name: existing?.name,
+    description: existing?.description ?? HOST_DESCRIPTIONS[model.id],
     attachment: modalities.input.some((value) => value !== "text"),
     reasoning: reasoning.supported,
     reasoning_options: reasoning.options,
@@ -454,6 +481,8 @@ function translateChat(model: MunitoModel, context: {
       // Keep hand-authored cache details (TTLs, targets) the feed does not own.
       "capabilities.cache": (current: unknown) => (current !== null && typeof current === "object" && !Array.isArray(current) ? current : { implicit: true }),
       ...(reasoning.supported ? { "api.chat-completions.compatibility.reasoning_field": "reasoning_content" } : {}),
+      ...(DOCUMENTED_APIS[model.id]?.includes("responses") ? { "api.responses": { sdk: RESPONSES_SDK } } : {}),
+      ...(DOCUMENTED_APIS[model.id]?.includes("messages") ? { "api.messages": { sdk: MESSAGES_SDK } } : {}),
       ...tierV2Set(model),
     },
   };
