@@ -3,9 +3,12 @@
 # Modalities: Neon publishes text, image, and PDF input (no video).
 # Effort: `generationConfig.thinkingConfig.thinkingLevel` = minimal|high on `/gemini/v1beta`, matching Google's and
 # Databricks' documented levels (`MINIMAL` emits 0 thought tokens, `HIGH` thinks).
-# Tools & structured output: both return 200 on `/v1/chat/completions` and `/gemini/v1beta` (overriding lab `tools.supported = false`).
+# Tools & structured output: live-probed 2026-12-14 on Neon AI Gateway (overriding lab `tools.supported = false`):
+#   - `/v1/chat/completions` tools (`tool_choice` function `get_weather`): 200, emits `tool_calls` with `function.name = "get_weather"`, `arguments = '{"city":"Tokyo"}'`.
+#   - `/gemini/v1beta/models/gemini-3-1-flash-image:generateContent` tools (`functionCallingConfig.mode = "ANY"`): 200, emits `functionCall` `{name: "get_weather", args: {city: "Tokyo"}}`.
+#   - `/v1/chat/completions` `response_format: {type: "json_schema", strict: true}` and `/gemini/v1beta` `responseMimeType: "application/json"` + `responseSchema`: both 200, emit schema-conforming JSON `{"city": "Paris", "country": "France"}`.
 # Temperature: inherited true from lab (temperature=0.5 returns 200).
-# Measured live 2026-12-09.
+# Measured live 2026-12-09 (tools and structured_output re-verified 2026-12-14).
 # Catalog: https://neon.com/models.json and https://neon.com/docs/ai-gateway/overview (accessed 2026-12-09).
 schema = 2
 base_model = "google/gemini-3.1-flash-image"
