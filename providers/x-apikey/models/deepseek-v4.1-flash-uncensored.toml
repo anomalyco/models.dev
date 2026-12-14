@@ -6,7 +6,7 @@ schema = 2
 name = "deepseek-v4.1-flash-uncensored"
 description = "deepseek-v4.1-flash-uncensored hosted on X-APIKEY"
 open_weights = false
-release_date = "2026-12-13"
+release_date = "2026-12-14"
 
 [modalities]
 input = ["text"]
