@@ -1,13 +1,16 @@
-schema = 2
-v2_only = true
-base_model = "alibaba/qwen3.8-max"
-
 # Source: https://www.miaoyun.net.cn/api/model/models/qwen3.8-max (accessed 2026-12-14)
 # Public CNY list per MTok: 12 input / 1.5 cache read / 36 output
 # Cache writes: 15
+# Toggle: enable_thinking true|false
+# Effort: reasoning_effort = low|medium|xhigh
+# Budget: thinking_budget (0..262144)
 # CNY->USD = 6.687954 (2026-12-14, https://open.er-api.com/v6/latest/USD)
+schema = 2
+base_model = "alibaba/qwen3.8-max"
+
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "xhigh" }, toggle = true, effort = ["low", "medium", "xhigh"], budget = { min = 0, max = 262_144 } }
+cache = { implicit = true }
 
 [cost.text.input]
 price = 1.79427

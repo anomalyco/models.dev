@@ -1,13 +1,19 @@
-schema = 2
-v2_only = true
-base_model = "deepseek/deepseek-v4.1-flash-1017"
-
 # Source: https://www.miaoyun.net.cn/api/model/models/deepseek-v4.1-flash-1017 (accessed 2026-12-14)
 # Public CNY list per MTok: 2 input / 0.04 cache read / 8 output
-# Off-peak 50% discount is time-based and cannot be expressed as a models.dev service tier.
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|high|max
+# Off-peak 50% (Asia/Shanghai, UTC+8): Mon-Fri 00:00-09:00, 12:00-14:00,
+# 18:00-24:00; Sat/Sun all day; Chinese holidays all day.
+# In UTC, Mon-Fri 00:00-09:00 spans the previous UTC day 16:00-24:00 plus
+# 00:00-01:00 on the same UTC weekday; the other windows stay on the same
+# UTC weekday. Weekend and holiday windows are encoded separately below.
 # CNY->USD = 6.687954 (2026-12-14, https://open.er-api.com/v6/latest/USD)
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "high" }, toggle = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
 
 [cost.text.input]
 price = 0.29905
@@ -15,3 +21,11 @@ cache = { read = 0.00598 }
 
 [cost.text.output]
 price = 1.19618
+
+[[cost.multipliers]]
+when = { not = { holiday = { equals = "CN" } }, any = [{ all = [{ utc_days = { in = ["sun", "mon", "tue", "wed", "thu"] } }, { utc_hours = { gte = "16:00" } }] }, { all = [{ utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] } }, { utc_hours = { lt = "01:00" } }] }, { all = [{ utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] } }, { utc_hours = { gte = "04:00" } }, { utc_hours = { lt = "06:00" } }] }, { all = [{ utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] } }, { utc_hours = { gte = "10:00" } }, { utc_hours = { lt = "16:00" } }] }, { all = [{ utc_days = { in = ["fri"] } }, { utc_hours = { gte = "16:00" } }] }, { utc_days = { in = ["sat"] } }, { all = [{ utc_days = { in = ["sun"] } }, { utc_hours = { lt = "16:00" } }] }] }
+factor = 0.5
+
+[[cost.multipliers]]
+when = { holiday = { equals = "CN" } }
+factor = 0.5

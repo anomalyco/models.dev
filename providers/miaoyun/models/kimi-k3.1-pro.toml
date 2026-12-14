@@ -1,13 +1,13 @@
-schema = 2
-v2_only = true
-base_model = "moonshotai/kimi-k3.1-pro"
-
 # Source: https://www.miaoyun.net.cn/api/model/models/kimi-k3.1-pro (accessed 2026-12-14)
 # Public CNY list per MTok: 13 input / 1.3 cache read / 68 output
 # Cache writes: 13 (5m) / 26 (1h)
 # CNY->USD = 6.687954 (2026-12-14, https://open.er-api.com/v6/latest/USD)
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+cache = { implicit = { ttl = ["5m", "1h"] } }
 
 [cost.text.input]
 price = 1.94379
