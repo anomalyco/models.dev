@@ -35,9 +35,12 @@ export const WormGPTPricing = z
     schema: z.literal("wormgpt.api-pricing/1"),
     currency: z.literal("USD"),
     unit: z.literal("per_1m_tokens"),
-    models: z.array(WormGPTModel).min(1),
+    models: z.array(WormGPTModel),
   })
-  .passthrough();
+  .passthrough()
+  .refine((raw) => new Set(raw.models.map((model) => model.id)).size === raw.models.length, {
+    message: "duplicate model IDs",
+  });
 
 export type WormGPTModel = z.infer<typeof WormGPTModel>;
 
@@ -84,6 +87,14 @@ export function buildWormGPTModel(model: WormGPTModel, authored: ExistingModel):
   return next as unknown as SyncedModel;
 }
 
+export async function fetchWormGPTModels(fetcher: typeof fetch = fetch): Promise<unknown> {
+  const response = await fetcher(API_ENDPOINT, {
+    headers: { "user-agent": "models.dev sync (wormgpt)" },
+  });
+  if (!response.ok) throw new Error(`WormGPT pricing request failed: ${response.status} ${response.text ? response.statusText : ""}`.trim());
+  return response.json();
+}
+
 export const wormgpt = {
   id: "wormgpt",
   name: "WormGPT",
@@ -105,12 +116,8 @@ export const wormgpt = {
       `${paths.length} local WormGPT models are missing from the public catalog and were removed: ${paths.map((path) => `\`${path}\``).join(", ")}`,
     ];
   },
-  async fetchModels() {
-    const response = await fetch(API_ENDPOINT, {
-      headers: { "user-agent": "models.dev sync (wormgpt)" },
-    });
-    if (!response.ok) throw new Error(`WormGPT pricing request failed: ${response.status} ${response.statusText}`);
-    return response.json();
+  fetchModels() {
+    return fetchWormGPTModels();
   },
   parseModels(raw) {
     const models = WormGPTPricing.parse(raw).models;
@@ -120,7 +127,9 @@ export const wormgpt = {
   translateModel(model, context) {
     const authored = context.authored(model.id);
     if (authored === undefined) return undefined;
-    const defaultValue = defaultEffort(model);
+    // A default is only written for a line whose file already says it reasons; `capabilities.reasoning` is strict and
+    // would reject a `default` next to `supported = false`.
+    const defaultValue = authored.reasoning === true ? defaultEffort(model) : undefined;
     return {
       id: model.id,
       model: buildWormGPTModel(model, authored),
