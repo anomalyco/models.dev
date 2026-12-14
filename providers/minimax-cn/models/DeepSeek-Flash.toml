@@ -16,8 +16,10 @@
 #   (providers/deepseek/models/deepseek-flash.toml), where medium/xhigh map to high.
 # APIs: Messages, Chat Completions and Responses all answered DeepSeek-Flash live (2026-12-14).
 # Caching: automatic prefix caching (https://platform.minimax.io/docs/api-reference/text-prompt-caching); cache read
-#   price on the pricing page. The caching doc states no minimum prompt length (accessed 2026-12-14), so min_tokens is
-#   not set; a ~3,800-token prompt was read from cache live on 2026-12-14.
+#   price on the pricing page. The caching doc (English and Chinese, accessed 2026-12-14) no longer states a minimum
+#   prompt length; the "from 512 input tokens" in the older MiniMax files is from earlier versions of that page.
+#   min_tokens is not set because 512 is not a minimum for DeepSeek-Flash: a 491-token prompt returned
+#   cache_read_input_tokens 384 on its second call (Messages, live 2026-12-14).
 # Mid-conversation flags are left out. The Create Message schema's mid_conv_system block
 #   (https://platform.minimax.io/docs/api-reference/text-chat-anthropic) is silently dropped for DeepSeek-Flash: input
 #   tokens did not change and the instruction was not followed (live 2026-12-14). A role "system" message mid-history
