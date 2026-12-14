@@ -8,17 +8,19 @@
 #   response_format json_object/json_schema, reasoning_effort, thinking, web_search.
 # - https://wormgpt.app/.well-known/opencode — env WORMGPT_API_KEY and
 #   baseURL https://wormgpt.app/v1 for the canonical model ids used here.
-# release_date: the public catalog publishes V1–V8 and Vision together, so every line
-# carries the catalog's first public publication date (2026-06-01) rather than a
-# per-line launch date.
+# release_date: required by the schema, not published per line by the host — /models and
+# /api-pricing list lines and prices only, with no launch date. Every line therefore carries
+# the shared catalog date 2026-06-01 used for this entry; it is not claimed to be that line's
+# launch date, and the earlier per-line guesses in this PR were withdrawn rather than kept.
 # structured_output: the gateway accepts response_format (json_object and json_schema),
 # turns the schema into a strict instruction block, and normalizes the reply to
 # schema-shaped JSON, so a caller always receives schema-valid output.
 # Sampling controls: api-docs.html documents temperature (0-2) and top_p (0-1) on
 # /chat/completions; top_k is not accepted on any endpoint, so it is false.
-# Wire (line-owned): thinking = true|false · reasoning_effort = low|medium|high|xhigh|max (host default: auto).
-# api-pricing.json publishes no effort ladder for this line, so the ladder above is the
-# documented wire surface (api-docs.html) and sync leaves it untouched rather than clearing it.
+# Wire (line-owned): thinking = true|false · reasoning_effort is passed through to the line
+# (https://wormgpt.app/api-pricing reasoning table: effort = passthrough, default = auto), so no
+# ladder is published for it and none is authored here. Unsupported values are rejected with
+# 400 invalid_reasoning_effort.
 schema = 2
 name = "WormGPT V4"
 description = "WormGPT V4 — deeper reasoning Plus-tier line, 32,768-token output."
@@ -32,7 +34,7 @@ output = ["text"]
 
 [capabilities]
 tools = { supported = true }
-reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, toggle = true }
 structured_output = true
 stream_usage = true
 temperature = true
