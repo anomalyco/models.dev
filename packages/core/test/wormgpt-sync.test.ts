@@ -98,9 +98,17 @@ test("translation writes v1 reasoning_options and the v2-only default, and nothi
   // A row that omits `thinking_toggle` says nothing about the toggle, so the authored one stays.
   expect(wormgpt.translateModel(row({ thinking_toggle: undefined }), { authored: () => authored } as never)!.model)
     .toMatchObject({ reasoning_options: [{ type: "toggle" }, { type: "effort", values: ["low", "high", "max"] }] });
+  // An explicit `false` clears it, and a line that then publishes no ladder is left with no caller control rather
+  // than a control the catalog says is gone or an authored ladder kept as a non-host control.
+  expect(wormgpt.translateModel(row({ thinking_toggle: false, reasoning_effort: null }), { authored: () => authored } as never)!.model)
+    .toMatchObject({ reasoning_options: [] });
   // An explicit `false` does remove it.
   expect(wormgpt.translateModel(row({ thinking_toggle: false }), { authored: () => authored } as never)!.model)
     .toMatchObject({ reasoning_options: [{ type: "effort", values: ["low", "high", "max"] }] });
+  // The budget control is the only one left when a line reasons without a published ladder and a toggle.
+  const budgeted = { ...authored, reasoning_options: [{ type: "budget_tokens", min: 128, max: 4096 }] } as never;
+  expect(wormgpt.translateModel(row({ thinking_toggle: false, reasoning_effort: null }), { authored: () => budgeted } as never)!.model)
+    .toMatchObject({ reasoning_options: [{ type: "budget_tokens", min: 128, max: 4096 }] });
   // A catalog ladder with no value the schema can carry does not clear the authored one either.
   expect(wormgpt.translateModel(row({ reasoning_effort: ["auto"] }), { authored: () => authored } as never)!.model)
     .toMatchObject({ reasoning_options: [{ type: "toggle" }, { type: "effort", values: ["low", "medium", "high", "xhigh", "max"] }] });
