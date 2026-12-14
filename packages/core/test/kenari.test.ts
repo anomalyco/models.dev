@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 
 import type { ExistingModel } from "../src/sync/index.js";
-import { isRetired, kenari, resolveReasoningOptions, unitCosts, type KenariCatalogModel, type KenariPricingLine } from "../src/sync/providers/kenari.js";
+import { freeLaneFamily, freeLaneName, isRetired, kenari, resolveReasoningOptions, unitCosts, type KenariCatalogModel, type KenariPricingLine } from "../src/sync/providers/kenari.js";
 
 const RATE = 17_500;
 
@@ -95,4 +95,49 @@ test("reasoning_toggle joins effort levels unless they already include none", ()
   const levels = (values: string[]) => resolveReasoningOptions("example-model", "example/none", values, true, true);
   expect(levels(["low", "medium", "high"])).toEqual([{ type: "toggle" }, { type: "effort", values: ["low", "medium", "high"] }]);
   expect(levels(["none", "low", "high"])).toEqual([{ type: "effort", values: ["none", "low", "high"] }]);
+});
+
+// Muse Ember 1.1 as kenari's feed lists it: a paid lane and a free one on the same lab entry.
+const museEmber = (id: string, free: boolean) =>
+  catalog({
+    id,
+    owned_by: "meta",
+    endpoints: ["chat"],
+    context_length: 1_048_576,
+    reasoning: true,
+    reasoning_options: ["minimal", "low", "medium", "high", "xhigh", "max"],
+    reasoning_toggle: false,
+    pricing: free
+      ? { currency: "IDR", unit: "micro_idr_per_1m_tokens", free: true, input: null, output: null }
+      : { currency: "IDR", unit: "micro_idr_per_1m_tokens", free: false, input: 750_000_000, output: 2_750_000_000 },
+  });
+
+test("a free lane is named and grouped apart from its paid sibling", () => {
+  const free = translate(museEmber("muse-ember-1-1:free", true), undefined);
+  expect(free?.model).toMatchObject({
+    base_model: "meta/muse-ember-1.1",
+    name: "Muse Ember 1.1 (Free)",
+    family: "muse-ember-free",
+  });
+  const paid = translate(museEmber("muse-ember-1-1", false), undefined);
+  expect(paid?.model).toMatchObject({ base_model: "meta/muse-ember-1.1" });
+  expect(paid?.model).not.toHaveProperty("name");
+  expect(paid?.model).not.toHaveProperty("family");
+});
+
+test("an authored name and free family on a free lane are kept", () => {
+  const authored = {
+    base_model: "meta/muse-ember-1.1",
+    name: "Muse Ember 1.1 Free Tier",
+    family: "muse-ember-free",
+  } as ExistingModel;
+  expect(translate(museEmber("muse-ember-1-1:free", true), undefined, authored)?.model)
+    .toMatchObject({ name: "Muse Ember 1.1 Free Tier", family: "muse-ember-free" });
+});
+
+test("free-lane naming only applies to :free ids", () => {
+  expect(freeLaneName("muse-ember-1-1", "meta/muse-ember-1.1", undefined)).toBeUndefined();
+  expect(freeLaneName("muse-ember-1-1", "meta/muse-ember-1.1", "Custom")).toBe("Custom");
+  expect(freeLaneFamily("muse-ember-1-1", "meta/muse-ember-1.1", undefined)).toBeUndefined();
+  expect(freeLaneFamily("muse-ember-1-1:free", "meta/muse-ember-1.1", undefined)).toBe("muse-ember-free");
 });

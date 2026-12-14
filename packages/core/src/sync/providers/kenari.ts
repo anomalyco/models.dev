@@ -2,13 +2,14 @@ import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 
+import { ModelFamily } from "../../family.js";
 import { ReasoningOption as CatalogReasoningOption } from "../../schema.js";
 
 type CatalogReasoningOption = z.infer<typeof CatalogReasoningOption>;
 type EffortLevel = NonNullable<Extract<CatalogReasoningOption, { type: "effort" }>["values"][number]>;
 import type { ExistingModel, SyncProvider, SyncedFullModel, SyncedModel } from "../index.js";
 import { MissingReasoningOptionsError } from "../missing-reasoning-options.js";
-import { factorBaseModel, freeFamily } from "./openrouter.js";
+import { factorBaseModel, freeFamily, modelMetadata } from "./openrouter.js";
 
 const ROOT = path.join(import.meta.dirname, "..", "..", "..", "..", "..");
 const MODELS_DIR = path.join(ROOT, "models");
@@ -480,6 +481,33 @@ function fileHeader(model: SyncedModel, rate: number): string {
   return `${lines.join("\n")}\n`;
 }
 
+/**
+ * A `:free` id is its own route (zero price, kenari's own limits) beside a paid sibling on the
+ * same `base_model`. With the lab's name inherited, both read "Muse Ember 1.1", so a client keyed
+ * on `name` cannot tell them apart. A free lane the file does not name yet takes the lab's name
+ * plus " (Free)", the spelling kenari's hand-named free lanes already use. An authored name wins.
+ */
+export function freeLaneName(id: string, baseModel: string, authored: unknown): string | undefined {
+  if (typeof authored === "string" && authored.trim() !== "") return authored;
+  if (!id.endsWith(":free")) return undefined;
+  const lab = modelMetadata(baseModel).name;
+  return typeof lab === "string" && lab.trim() !== "" ? `${lab} (Free)` : undefined;
+}
+
+/**
+ * The family a free lane carries: an authored "<lab family>-free" is kept as before, and a free
+ * lane without one gets it when `ModelFamily` lists it, so the family stays apart from the paid
+ * sibling's the same way its name does. An unknown free family is left to the lab.
+ */
+export function freeLaneFamily(id: string, baseModel: string, authored: unknown) {
+  const kept = freeFamily(baseModel, authored);
+  if (kept !== undefined || !id.endsWith(":free")) return kept;
+  const lab = modelMetadata(baseModel).family;
+  if (typeof lab !== "string") return undefined;
+  const free = ModelFamily.safeParse(`${lab}-free`);
+  return free.success ? free.data : undefined;
+}
+
 /** An id kenari has already retired; it is dropped so the runner removes the stale file. */
 export function isRetired(sunsetAt: string | number | null | undefined): boolean {
   if (sunsetAt === null || sunsetAt === undefined) return false;
@@ -619,8 +647,8 @@ export const kenari = {
       baseModel,
       {
         ...host,
-        name: deltas?.name,
-        family: freeFamily(baseModel, deltas?.family),
+        name: freeLaneName(model.id, baseModel, deltas?.name),
+        family: freeLaneFamily(model.id, baseModel, deltas?.family),
         description: deltas?.description,
         release_date: deltas?.release_date,
         last_updated: deltas?.last_updated,
