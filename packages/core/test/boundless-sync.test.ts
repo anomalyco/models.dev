@@ -1,4 +1,7 @@
 import { expect, test } from "bun:test";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 
 import type { ExistingModel } from "../src/sync/index.js";
 import { boundless, buildBoundlessModel, listed, type BoundlessModel } from "../src/sync/providers/boundless.js";
@@ -89,4 +92,17 @@ test("Boundless refuses a catalog with nothing listed", () => {
   expect(() => boundless.parseModels({ data: [] })).toThrow();
   expect(() => boundless.parseModels({ data: [row({ serving: false })] })).toThrow();
   expect(boundless.parseModels({ data: [row()] })).toHaveLength(1);
+});
+
+test("Boundless resolves the lab file from the catalog root it is given", () => {
+  const root = mkdtempSync(path.join(tmpdir(), "boundless-root-"));
+  mkdirSync(path.join(root, "models", "acme"), { recursive: true });
+  writeFileSync(path.join(root, "models", "acme", "model.toml"), "[limit]\ncontext = 1_048_576\n");
+  const own = { base_model: "acme/model", cost: { input: 3, output: 12 }, limit: { context: 1_048_576 } } as unknown as ExistingModel;
+  const result = boundless.translateModel(row(), {
+    catalogRoot: root,
+    existing: () => ({ limit: { context: 1_048_576 } }) as unknown as ExistingModel,
+    authored: () => own,
+  });
+  expect((result?.model as unknown as ExistingModel).limit).toBeUndefined();
 });

@@ -37,10 +37,12 @@ export function listed(model: BoundlessModel, now = Date.now()) {
     && model.supports.includes("tool-use");
 }
 
-function labLimit(baseModel: string | undefined): { context?: number; input?: number } {
+// `catalogRoot` is the catalog directory being synced (it holds `models/`); without it the path relative to this file is used.
+function labLimit(baseModel: string | undefined, catalogRoot?: string): { context?: number; input?: number } {
   if (baseModel === undefined) return {};
+  const modelsDir = catalogRoot === undefined ? MODELS_DIR : path.join(catalogRoot, "models");
   try {
-    const lab = Bun.TOML.parse(readFileSync(path.join(MODELS_DIR, `${baseModel}.toml`), "utf8")) as { limit?: Record<string, unknown> };
+    const lab = Bun.TOML.parse(readFileSync(path.join(modelsDir, `${baseModel}.toml`), "utf8")) as { limit?: Record<string, unknown> };
     const number = (value: unknown) => (typeof value === "number" ? value : undefined);
     return { context: number(lab.limit?.context), input: number(lab.limit?.input) };
   } catch {
@@ -123,6 +125,7 @@ export const boundless = {
     if (!listed(model)) return undefined;
     const authored = context.authored(model.id);
     if (authored === undefined) return undefined;
-    return { id: model.id, model: buildBoundlessModel(model, authored, context.existing(model.id)?.limit?.context) };
+    const lab = labLimit(authored.base_model, context.catalogRoot);
+    return { id: model.id, model: buildBoundlessModel(model, authored, context.existing(model.id)?.limit?.context, lab) };
   },
 } satisfies SyncProvider<BoundlessModel>;

@@ -10,6 +10,7 @@
 #   /v1/chat/completions: function tools work with every listed effort; custom tools get a 400 `custom_tools_unsupported` that points to /v1/responses.
 #   Responses is therefore the recommended API. Chat Completions stays first for v1 compatibility.
 # Cache: OpenRouter's OpenAI route caches prompt prefixes automatically; cached input is billed at the catalog's cached-input price.
+# Cache: implicit only. The gateway's /v1/responses bridge (LiteLLM 1.106.7) drops an input part's `prompt_cache_breakpoint`, and passthrough on Chat Completions is not verified, so only implicit caching is declared.
 schema = 2
 recommended_api = "responses"
 base_model = "openai/gpt-6.2-astra"
