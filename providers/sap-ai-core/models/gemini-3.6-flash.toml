@@ -1,4 +1,6 @@
-# Not deployed: absent on all production landscapes.
+# Not deployed in production (canary-only); deprecated under this catalog's availability policy.
+# SAP production availability checked 2026-12-14. The public SAP Cloud SDK for AI model list also omits this model:
+# https://github.com/SAP/ai-sdk-js/pull/2749 (scripts/sap-models.json, packages/core/src/model-types.ts).
 # Cost: none, as the SAP maintainers left it: CU prices aren't comparable to USD prices.
 #   SAP AI Core bills capacity units (CU): per-model GenAI-token rates (SAP Note 3437766; public calculator
 #   https://ai-core-calculator.cfapps.eu10.hana.ondemand.com/) x 1.90385 CU per GenAI token, at a CU price set by the SAP contract. There is no public USD rate.
