@@ -8,8 +8,10 @@
 # tools.strict: Converse toolSpec.strict (structured outputs: https://docs.aws.amazon.com/bedrock/latest/userguide/structured-output.html); the model card lists Structured outputs on bedrock-runtime: https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-zai-glm-5.html
 #   Mantle Chat Completions has no documented strict tool use: the structured outputs page lists Converse, InvokeModel and Mantle's Anthropic Messages
 #   as supported APIs, not Mantle Chat Completions, so strict sits on [api.converse] only.
+# Status: Legacy 2026-10-25, EOL 2027-04-25 per https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-zai-glm-5.html (accessed 2026-12-13).
 schema = 2
 base_model = "zhipuai/glm-5"
+status = "deprecated"
 last_updated = "2026-03-18"
 
 [capabilities]

@@ -5,8 +5,11 @@
 # Pricing: Gemini 3.8 Flash promo $0.75/$0.075/$3.75 per 1M tokens through 2026-12-31
 # Reasoning: effort low|medium|high (matches lab + github-copilot gemini-3.7-flash peer)
 # Input MIME types: capabilities.limits.vision.supported_media_types from authenticated GET https://api.githubcopilot.com/models (2026-10-21).
+# Deprecated: GitHub retires this model from all Copilot experiences on 2026-12-14 (suggested alternative: Gemini 4 Hydrogen):
+#   https://github.blog/changelog/2026-11-13-upcoming-deprecation-of-selected-github-copilot-models-in-december
 schema = 2
 base_model = "google/gemini-3.8-flash"
+status = "deprecated"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "application/pdf"]

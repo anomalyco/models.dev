@@ -7,7 +7,6 @@ reasoning = { supported = false }
 structured_output = false
 
 [limit]
-context = 131_072
 output = 32_000
 
 [cost.text.input]

@@ -1,0 +1,46 @@
+# GLM-5.4 on Model Studio, China (Beijing), model ID glm-5.4 (Zhipu AI model, inference by Alibaba Cloud Model Studio, not the
+#   Zhipu-direct ZHIPU/GLM-5.4). Released in Beijing 2026-12-04: https://help.aliyun.com/zh/model-studio/newly-released-models
+# Sources (accessed 2026-12-09):
+# - Model page: https://help.aliyun.com/zh/model-studio/glm-5-4 (China (Beijing): text and image in, text out; function calling,
+#   structured output and cache supported, web search not; context and max input 1,048,576, max output 131,072, max chain of
+#   thought 131,072; ¥8 input, ¥28 output, ¥2 cache hit per 1M). Also https://docs.qwencloud.com/models/glm-5-4.md (Beijing tab).
+# CNY→USD rate: 6.684937, 2026-12-09, source: https://open.er-api.com/v6/latest/USD
+# Context: 1,048,576 on Model Studio vs the lab's 1,000,000. Input: text and image only.
+# Controls, APIs and tool choice follow providers/alibaba/models/glm-5.4.toml (same model on the Singapore endpoint, live-checked
+#   there 2026-12-05: thinking can't be turned off, reasoning_effort low|high|max, default max) and providers/alibaba-cn/models/glm-5.3.toml.
+# Cache: implicit with a 1,024-token minimum (https://www.alibabacloud.com/help/en/model-studio/context-cache).
+# Not probed live (the available key is international-only), so system_updates and effort_updates are left unset.
+# Tools: tool_choice auto|none on every API; no strict tool mode (sources in provider.toml).
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none"] }
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
+stream_usage = true
+cache = { implicit = { min_tokens = 1_024 } }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/alibaba/responses" }
+
+[api.messages]
+base_url = "https://dashscope.aliyuncs.com/apps/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/alibaba/messages" }
+
+[cost.text.input]
+price = 1.19672
+cache = { read = 0.29918 }
+
+[cost.text.output]
+price = 4.188521

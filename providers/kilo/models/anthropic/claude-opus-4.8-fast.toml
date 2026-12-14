@@ -1,0 +1,22 @@
+# Capabilities the catalog doesn't state (capabilities.cache) come from anthropic/claude-opus-4.7, this host's previous model in the family.
+schema = 2
+base_model = "anthropic/claude-opus-4-8"
+name = "Anthropic: Claude Opus 4.8 (Fast)"
+description = "Opus 4.8 is a focused upgrade to Opus 4.7 and is Anthropic's best generally available model for coding, agentic tasks, and enterprise workflows. It builds on the strengths of previous Opus models with stronger performance on complex, multi-step coding tasks. Anthropic recommends using it on long-horizon coding and agentic tasks. It is also stronger on professional work, including document drafting, data analysis, and presentations."
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+temperature = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 10
+cache = { read = 1, write = 12.5 }
+
+[cost.text.output]
+price = 50
+reasoning = 0
+
+[cost.web_search]
+price = 10

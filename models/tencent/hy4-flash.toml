@@ -3,12 +3,14 @@
 # Released 2026-11-16 (Tencent Hy announcement). Image formats follow tencent/hy4.
 # Open weights under the Tencent Hy License (public, not gated, published 2026-11-17):
 #   https://huggingface.co/tencent/Hy4-flash
+# License: https://huggingface.co/tencent/Hy4-flash (card metadata license: other, license_name: tencent-hy-license; LICENSE file title "Tencent Hy License, Version 1.0" (https://huggingface.co/tencent/Hy4-flash/blob/main/LICENSE), checked 2026-12-12).
 schema = 2
 name = "Hy4 flash"
 description = "Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window."
 family = "hy-flash"
 open_weights = true
 release_date = "2026-11-16"
+license = "Tencent Hy License, Version 1.0"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif"]

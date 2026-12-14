@@ -6,14 +6,15 @@ base_model = "mistral/mistral-large-latest"
 
 [capabilities]
 tools = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
 structured_output = false
 
 [limit]
-context = 128_000
+context = 1_000_000
 output = 128_000
 
 [cost.text.input]
-price = 4
+price = 0.7
 
 [cost.text.output]
-price = 12
+price = 2.1

@@ -1,3 +1,6 @@
+# Deprecated: Step 5 Preview (step-5-preview) goes offline on 2027-01-03 00:00 Beijing time; from then requests
+#   are auto-switched to the latest Step model on TokenHub (step-5 when announced) for users with pay-as-you-go
+#   enabled for it (notice dated 2026-12-04): https://cloud.tencent.com/announce/detail/2606
 # Pricing (USD per million tokens, intl list price, accessed 2026-11-24):
 #   https://intl.cloud.tencent.com/document/product/1300/78937 (input 1, output 2.7, cache hit 0.05;
 #   cache price as adjusted by the 2026-11-04 notice).
@@ -8,6 +11,7 @@
 #   controls follow the StepFun entry for this model.
 schema = 2
 base_model = "stepfun/step-5-preview"
+status = "deprecated"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high"] }

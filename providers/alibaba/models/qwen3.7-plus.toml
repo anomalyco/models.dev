@@ -57,20 +57,20 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/alibab
 capabilities = { tools = { choice = ["auto", "none", "required", "tool"] } }
 
 [cost.text.input]
-price = 0.4
-cache = { read = 0.08, explicit = { read = 0.04, write = 0.5 } }
+price = 0.276
+cache = { read = 0.056, explicit = { read = 0.028, write = 0.344 } }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 256_000 } }
-price = 1.2
-cache = { read = 0.24, explicit = { read = 0.12, write = 1.5 } }
+price = 0.826
+cache = { read = 0.166, explicit = { read = 0.083, write = 1.032 } }
 
 [cost.text.output]
-price = 1.6
+price = 1.101
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 256_000 } }
-price = 4.8
+price = 3.301
 
 [cost.web_search]
 price = 10

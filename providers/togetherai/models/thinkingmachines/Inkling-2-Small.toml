@@ -2,6 +2,8 @@
 # Effort: reasoning_effort = minimal|low|medium|high|max, as Eden AI lists for this same Together route
 #   (providers/edenai/models/together_ai/thinkingmachines/Inkling-2-Small.toml), and OpenRouter and Kilo. Not probed live here. This host has no earlier inkling-small model; flags follow its Inkling entry (structured output, implicit cache).
 # Reasoning field: returned in message.reasoning_content, and reasoning sent back in reasoning_content on an earlier assistant turn is read by the model (live 2026-11-23).
+# system_updates = true (live 2026-12-07, cache probe per provider.toml): after a warmed ~9k-token prefix, a late system message
+#   ("answer only in French") was followed and kept the cache like the control turn (9216 of 9472 prompt tokens cached).
 schema = 2
 base_model = "thinkingmachines/inkling-2-small"
 
@@ -9,6 +11,7 @@ base_model = "thinkingmachines/inkling-2-small"
 reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "max"] }
 cache = { implicit = true }
 structured_output = true
+system_updates = true
 prompt_cache_key = true
 
 [api.chat-completions]

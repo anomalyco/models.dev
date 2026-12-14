@@ -1,0 +1,21 @@
+# Effort: reasoning_effort = none|low|high|xhigh (off by default on TensorX; none disables).
+# Also: chat_template_kwargs.enable_thinking = false disables reasoning.
+# Live probe on api.tensorx.ai (2026-12-10, 200): default/none/enable_thinking=false -> 0 reasoning_tokens
+# (no reasoning_content); low -> 656 (medium -> 631), high -> 1390, xhigh -> 2084 (max -> 1174).
+# Prices and limits synced from GET https://api.tensorx.ai/v1/model/info (2026-12-10).
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+structured_output = true
+
+[limit]
+output = 64_000
+
+[cost.text.input]
+price = 0.06
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.36

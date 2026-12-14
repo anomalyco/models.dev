@@ -1,5 +1,6 @@
 # Output limit: max_completion_tokens defaults to 131072 and "can be set up to 1048576" for the K3-series models, listed as kimi-k3.1-pro, kimi-k3.1-pro-highspeed and kimi-k3 (https://platform.kimi.ai/docs/api/chat, accessed 2026-11-13). The limit is the maximum, not the default.
 # Sources:
+# - License: Kimi K3 License, https://huggingface.co/moonshotai/Kimi-K3 (model card license_name "kimi-k3", accessed 2026-12-10)
 # - Release: https://www.kimi.com/blog/kimi-k3, https://platform.kimi.ai/docs/guide/kimi-k3-quickstart
 # - 1M context, max_completion_tokens default 131072: https://platform.kimi.ai/docs/api/chat
 # - Input formats: https://platform.kimi.ai/docs/guide/use-kimi-vision-model#supported-image-and-video-formats lists them
@@ -18,6 +19,7 @@ description = "Multimodal Kimi model with 1M context and always-on thinking for 
 family = "kimi"
 open_weights = true
 release_date = "2026-07-16"
+license = "Kimi K3 License"
 
 [modalities]
 input = [

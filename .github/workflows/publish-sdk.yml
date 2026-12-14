@@ -12,6 +12,8 @@ on:
     # Daily data release, after the scheduled model syncs have merged.
     - cron: "23 5 * * *"
 
+permissions: {}
+
 concurrency: publish-sdk
 
 jobs:
@@ -19,13 +21,14 @@ jobs:
     if: github.repository == 'anomalyco/models.dev'
     runs-on: ubuntu-latest
     permissions:
-      contents: write # push sdk-v* tags on manual releases
+      contents: write # push sdk-v* tags on manual releases (Tag release only; not persisted for the other steps)
       id-token: write # npm trusted publishing (OIDC) + provenance
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
         with:
           ref: dev
+          persist-credentials: false
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
@@ -58,6 +61,9 @@ jobs:
 
       - name: Tag release
         if: github.event_name == 'workflow_dispatch' && steps.publish.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.publish.outputs.version }}
         run: |
-          git tag "sdk-v${{ steps.publish.outputs.version }}"
-          git push origin "sdk-v${{ steps.publish.outputs.version }}"
+          git tag "sdk-v$VERSION"
+          git push "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" "refs/tags/sdk-v$VERSION"
