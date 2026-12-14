@@ -446,7 +446,7 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 - Source endpoint: the public `https://inference.coralbricks.ai/v1/models` (no API key; the same list a key sees). IDs carry a `coralbricks/` prefix that the sync strips. Prices are USD per 1M tokens as decimal strings.
 - Existing models are updated from the list's input, output and cached-input prices, cache write (the input price plus the listed `cache_write` surcharge, since the catalog's write price is the full price of a written token), `context_length` and `max_output_tokens`. A `lifecycle.status` of `deprecated` sets `status = "deprecated"`.
 - Reasoning controls, `base_model`, modalities, `[api.*]` tables and comments stay hand-authored.
-- The list is the full public catalog, so models absent from it, or listed with `lifecycle.status = "retired"`, are removed (`deleteMissing: true`). An empty list, duplicate IDs or an unprefixed ID fail the run before any write.
+- Only `type = "chat"` rows sync. The list is the full public catalog, so a model absent from it, listed with `lifecycle.status = "retired"`, or listed with any other `type` is removed silently (`deleteMissing: true`), with no notice or missing-model issue. An empty list, duplicate IDs or an unprefixed ID fail the run before any write.
 - New IDs are not created (`skipCreates`); each opens a missing-model issue for its reasoning controls and base model.
 
 ## Morph Notes

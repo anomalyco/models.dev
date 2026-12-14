@@ -9,6 +9,8 @@
 # Hopper and UncensuredAI abliterated entries do) and overrides name and description.
 # Standard tier of the abliterated model.
 # reasoning_effort accepts none|low|high|max, as on the other CoralBricks DeepSeek tiers.
+# Coral returns reasoning as reasoning_content and takes it back between turns (checked live
+# 2026-12-12), hence compatibility.reasoning_field on the chat-completions table.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 name = "DeepSeek V4.1 Flash Abliterated"
@@ -23,7 +25,6 @@ context = 1_048_576
 output = 131_072
 
 [api.chat-completions]
-# Coral returns reasoning as reasoning_content (checked live 2026-12-12) and takes it back between turns.
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
