@@ -19,6 +19,7 @@
 # Cache: Google caches prompts implicitly (providers/google); LowRouter bills cached reads at the cache-read
 # price above and reports them as cached_tokens, and removes cache_control markers on Gemini routes
 # (same doc, "cache_control"), so only implicit caching is listed.
+# Cache writes: LowRouter bills Gemini 4 cache writes at the input rate (the listing's auto_routing.pricing_range.cache_write_per_1m_tokens equals the input price, read 2026-12-14), so no separate cache-write price or Google's 2027-01-12 write rate is set here.
 schema = 2
 base_model = "google/gemini-4-neon"
 
