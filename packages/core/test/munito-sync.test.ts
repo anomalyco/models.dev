@@ -197,8 +197,11 @@ test("Munito EU decision routes use the EU base URLs", () => {
 
 test("Munito resolves lab files from the provided catalog root", () => {
   const root = mkdtempSync(path.join(tmpdir(), "munito-sync-"));
-  mkdirSync(path.join(root, "alibaba"), { recursive: true });
-  writeFileSync(path.join(root, "alibaba", "qwen4-35b-a3b.toml"), 'schema = 2\nname = "t"\n[modalities]\ninput = ["text", "image/png"]\n');
+  mkdirSync(path.join(root, "models", "alibaba"), { recursive: true });
+  writeFileSync(
+    path.join(root, "models", "alibaba", "qwen4-35b-a3b.toml"),
+    'schema = 2\nname = "t"\ndescription = "t"\nopen_weights = true\nrelease_date = "2026-01-01"\n[modalities]\ninput = ["text", "image/png"]\noutput = ["text"]\n[capabilities]\ntools = { supported = true }\nreasoning = { supported = true }\ntemperature = true\ntop_p = true\ntop_k = true\n[limit]\ncontext = 1_000\noutput = 500\n',
+  );
   const model = munito.parseModels({ data: [row("qwen/qwen4-35b-a3b")] })[0]!;
   const translated = munito.translateModel(model, {
     existing: () => undefined,
@@ -206,8 +209,8 @@ test("Munito resolves lab files from the provided catalog root", () => {
     catalogRoot: root,
   })!;
   if ("v2" in translated) throw new Error("expected a v1-shaped model");
-  // The temp lab differs from the feed row, so the file keeps the feed modalities
-  // (text and the audio the fixture row carries) instead of the temp lab image.
+  // The temp lab differs from the feed row, so the file restates the feed
+  // modalities (text and the audio the fixture row carries) over the lab's image.
   expect(translated.model.modalities).toEqual({ input: ["text", "audio"], output: ["text"] });
 });
 test("Munito re-emits documented APIs, page notes and host descriptions", () => {
@@ -215,16 +218,22 @@ test("Munito re-emits documented APIs, page notes and host descriptions", () => 
   const translated = munito.translateModel(qwen, { existing: () => undefined, authored: () => undefined })!;
   if ("v2" in translated) throw new Error("expected a v1-shaped model");
   expect(translated.header).toContain("https://docs.munito.ai/models/qwen-qwen4-35b-a3b");
+  expect(translated.header).toContain("preview status the feed does not carry");
   expect(translated.v2Set).toMatchObject({
-    "api.responses": { sdk: { opencodeai: "@opencode/ai/providers/openai-compatible/responses" } },
-    "api.messages": { sdk: { opencodeai: "@opencode/ai/providers/anthropic-compatible" } },
+    "api.responses.sdk.aisdk": "@ai-sdk/openai",
+    "api.responses.sdk.opencodeai": "@opencode/ai/providers/openai-compatible/responses",
+    "api.messages.sdk.aisdk": "@ai-sdk/anthropic",
+    "api.messages.sdk.opencodeai": "@opencode/ai/providers/anthropic-compatible",
   });
   expect(translated.model.description).toContain("text-only on this host");
   const deepseek = munito.parseModels({ data: [effortRow("deepseek-ai/deepseek-v4.1-flash-1214", ["none", "low", "high", "max"])] })[0]!;
   const deepseekTranslated = munito.translateModel(deepseek, { existing: () => undefined, authored: () => undefined })!;
   if ("v2" in deepseekTranslated) throw new Error("expected a v1-shaped model");
   expect(deepseekTranslated.header).toContain("docs.munito.ai/models/deepseek-ai-deepseek-v4-1-flash-1214");
-  expect(deepseekTranslated.v2Set).toMatchObject({ "api.responses": {}, "api.messages": {} });
+  expect(deepseekTranslated.v2Set).toMatchObject({
+    "api.responses.sdk.opencodeai": "@opencode/ai/providers/openai-compatible/responses",
+    "api.messages.sdk.opencodeai": "@opencode/ai/providers/anthropic-compatible",
+  });
   expect(deepseekTranslated.model.description).toBeUndefined();
 });
 

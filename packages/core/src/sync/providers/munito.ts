@@ -36,8 +36,8 @@ const INFERENCE_BASES = {
 
 // Model IDs are the feed's wire IDs; every one is made by another lab and has a lab file.
 // A new ID without an entry here is reported as a missing model instead of being guessed.
-// The two locally catalogued IDs absent from both feeds and inventories (qwen3.8-27b and
-// kolibri-1) are retained with `status = "deprecated"` for v1 compatibility.
+// The locally catalogued IDs absent from both feeds and inventories (qwen3.8-27b and
+// kolibri-1, both retired) are retained with `status = "deprecated"` for v1 compatibility.
 // Gemma 4 12B is audio-only on this host (https://docs.munito.ai/features/vision).
 // Qwen4 35B-A3B is text-only on this host although the lab is a VLM; its model page
 // lists Input: text (https://docs.munito.ai/models/qwen-qwen4-35b-a3b).
@@ -53,31 +53,56 @@ const BASE_MODELS: Record<string, string> = {
 };
 
 const DECISION_MODELS = new Set(["perplexity-ai/pplx-decider-v1.3"]);
-// Beta status per host: the DeepSeek checkpoint beta comes from the global provider's
-// original entry, the Qwen4 and DeepSeek-V4.1-Flash-1214 previews from their model pages;
-// the feed has no lifecycle field.
-const BETA_MODELS = new Set(["deepseek-ai/deepseek-v4.1-flash-1017", "deepseek-ai/deepseek-v4.1-flash-1214", "qwen/qwen4-35b-a3b"]);
+// Beta status: the DeepSeek-V4.1-Flash-1214 and Qwen4 previews come from their
+// model pages and the changelog; the feed has no lifecycle field. Applies to both
+// hosts. (1017 left preview on 2026-11-10.)
+const BETA_MODELS = new Set(["deepseek-ai/deepseek-v4.1-flash-1214", "qwen/qwen4-35b-a3b"]);
+// Deprecated status the feed does not carry (https://docs.munito.ai/changelog):
+// DeepSeek-V4-Flash deprecated 2026-12-12, its ID aliasing V4.1-Flash-1017 from
+// 2026-12-26 and billing at the old prices until 2027-01-08.
+const DEPRECATED_MODELS = new Set(["deepseek-ai/deepseek-v4-flash"]);
+// A forced tool_choice answers 400 on Gemma 4 12B (https://docs.munito.ai/changelog,
+// 2026-10-24); every other choice form works.
+const TOOL_CHOICE: Record<string, string[]> = {
+  "google/gemma-4-12b": ["auto", "none", "required"],
+};
 const REGIONAL_ALIAS = /@(eu|us)$/;
 const RESPONSES_SDK = { aisdk: "@ai-sdk/openai", opencodeai: "@opencode/ai/providers/openai-compatible/responses" };
 const MESSAGES_SDK = { aisdk: "@ai-sdk/anthropic", opencodeai: "@opencode/ai/providers/anthropic-compatible" };
-// APIs a model page documents that the feed does not carry; sync re-emits them on
-// recreated files (existing files already have them, and sync keeps hand-authored
-// fields it does not own).
+// APIs a model page documents that the feed does not carry; sync re-emits the sdk
+// entries on recreated files (existing files already have them, and sync keeps
+// hand-authored fields it does not own). Dotted paths so a merge keeps any other
+// fields under the same API table.
 const DOCUMENTED_APIS: Record<string, string[]> = {
+  "deepseek-ai/deepseek-v4.1-flash-1017": ["responses", "messages"],
   "deepseek-ai/deepseek-v4.1-flash-1214": ["responses", "messages"],
   "qwen/qwen4-35b-a3b": ["responses", "messages"],
 };
-// Host facts from the model page that a recreated file must keep: the header note
-// and, where the route differs from the lab, a description override.
+// Host facts from the model page that a recreated file must keep in the header;
+// description overrides live in HOST_DESCRIPTIONS.
 const MODEL_PAGE_NOTES: Record<string, string[]> = {
+  "deepseek-ai/deepseek-v4.1-flash-1017": [
+    "# Input formats: https://docs.munito.ai/features/vision",
+    "# The model page (https://docs.munito.ai/models/deepseek-ai-deepseek-v4-1-flash-1017) documents Responses and",
+    "# Anthropic Messages, which the feed does not carry.",
+  ],
   "deepseek-ai/deepseek-v4.1-flash-1214": [
+    "# Input formats: https://docs.munito.ai/features/vision",
     "# The model page (https://docs.munito.ai/models/deepseek-ai-deepseek-v4-1-flash-1214) documents Responses and",
-    "# Anthropic Messages, the 943,718-token maximum output, and the preview status the feed does not carry.",
+    "# Anthropic Messages and the preview status the feed does not carry.",
   ],
   "qwen/qwen4-35b-a3b": [
     "# The model page (https://docs.munito.ai/models/qwen-qwen4-35b-a3b) documents Responses and",
-    "# Anthropic Messages, text-only input (the lab is a VLM, but this route takes text), the",
-    "# 943,718-token maximum output, and the preview status the feed does not carry.",
+    "# Anthropic Messages, text-only input (the lab is a VLM, but this route takes text), and the",
+    "# preview status the feed does not carry.",
+  ],
+  "deepseek-ai/deepseek-v4-flash": [
+    "# Deprecated 2026-12-12 (https://docs.munito.ai/changelog); from 2026-12-26 the ID aliases",
+    "# DeepSeek-V4.1-Flash-1017 and bills at these prices until 2027-01-08.",
+  ],
+  "google/gemma-4-12b": [
+    "# Images are not accepted on this route; audio-only input (https://docs.munito.ai/features/vision).",
+    "# A forced tool_choice answers 400 on this route (https://docs.munito.ai/changelog, 2026-10-24).",
   ],
 };
 const HOST_DESCRIPTIONS: Record<string, string> = {
@@ -95,6 +120,9 @@ const DOCUMENTED_FORMATS: Record<string, string[]> = {
     "video/mp4", "video/webm", "video/quicktime", "video/x-matroska", "video/x-msvideo",
   ],
   "deepseek-ai/deepseek-v4.1-flash-1017": [
+    "image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp", "image/tiff", "image/avif",
+  ],
+  "deepseek-ai/deepseek-v4.1-flash-1214": [
     "image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp", "image/tiff", "image/avif",
   ],
 };
@@ -240,7 +268,7 @@ function catalogued(id: string) {
 
 function inventoryRows(raw: unknown, known: Set<string>): InventoryRow[] {
   const rows: InventoryRow[] = [];
-  for (const payload of (raw as { inventory?: unknown }).inventory ?? []) {
+  for (const payload of (raw as { inventory?: unknown[] }).inventory ?? []) {
     let data: Array<{ id: string }>;
     // A changed inventory schema is advisory; warn and keep the other payloads.
     try {
@@ -458,7 +486,7 @@ function translateChat(model: MunitoModel, context: {
     tool_call: params?.tools !== undefined,
     structured_output: params?.structured_outputs !== undefined,
     interleaved: reasoning.supported ? { field: "reasoning_content" } : undefined,
-    status: existing?.status ?? (BETA_MODELS.has(model.id) ? "beta" : undefined),
+    status: existing?.status ?? (BETA_MODELS.has(model.id) ? "beta" : DEPRECATED_MODELS.has(model.id) ? "deprecated" : undefined),
     cost: costOf(model.prices),
     limit,
     modalities,
@@ -471,7 +499,13 @@ function translateChat(model: MunitoModel, context: {
   const ownModalities = lab === undefined
     || !sameSet(lab.input, exact.input)
     || !sameSet(lab.output, exact.output);
-  const factored = factorBaseModel(base, values, limit, existing?.base_model_omit);
+  const factored = factorBaseModel(
+    base,
+    values,
+    limit,
+    existing?.base_model_omit,
+    context.catalogRoot === undefined ? undefined : path.join(context.catalogRoot, "models"),
+  );
   return {
     id: model.id,
     model: ownModalities ? { ...factored, modalities } : factored,
@@ -481,8 +515,13 @@ function translateChat(model: MunitoModel, context: {
       // Keep hand-authored cache details (TTLs, targets) the feed does not own.
       "capabilities.cache": (current: unknown) => (current !== null && typeof current === "object" && !Array.isArray(current) ? current : { implicit: true }),
       ...(reasoning.supported ? { "api.chat-completions.compatibility.reasoning_field": "reasoning_content" } : {}),
-      ...(DOCUMENTED_APIS[model.id]?.includes("responses") ? { "api.responses": { sdk: RESPONSES_SDK } } : {}),
-      ...(DOCUMENTED_APIS[model.id]?.includes("messages") ? { "api.messages": { sdk: MESSAGES_SDK } } : {}),
+      ...Object.fromEntries(
+        (DOCUMENTED_APIS[model.id] ?? []).flatMap((api) => {
+          const sdk = api === "responses" ? RESPONSES_SDK : MESSAGES_SDK;
+          return [[`api.${api}.sdk.aisdk`, sdk.aisdk], [`api.${api}.sdk.opencodeai`, sdk.opencodeai]];
+        }),
+      ),
+      ...(TOOL_CHOICE[model.id] ? { "capabilities.tools.choice": TOOL_CHOICE[model.id] } : {}),
       ...tierV2Set(model),
     },
   };
@@ -562,7 +601,7 @@ function provider(id: keyof typeof FEEDS, name: string): SyncProvider<SourceMode
     async fetchModels() {
       const [response, inventory] = await Promise.all([fetch(feed), fetchInventory()]);
       if (!response.ok) throw new Error(`Munito models request failed: ${response.status} ${response.statusText}`);
-      return { ...await response.json(), inventory };
+      return { ...(await response.json() as Record<string, unknown>), inventory };
     },
     parseModels(raw) {
       const models = groupModels(raw).filter((model) => !REGIONAL_ALIAS.test(model.id)) as SourceModel[];
