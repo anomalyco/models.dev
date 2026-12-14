@@ -31,6 +31,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync tinfoil` syncs only Tinfoil.
 - `bun models:sync togetherai` syncs only Together AI.
 - `bun models:sync morph` syncs only Morph.
+- `bun models:sync coralbricks` syncs only CoralBricks.
 - `bun models:sync nearai` syncs only NEAR AI Cloud.
 - `bun models:sync obscurify` syncs only Obscurify.ai.
 - `bun models:sync aggregators --dry-run` prints changes without writing model files.
@@ -438,6 +439,15 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 - New models are created as `base_model` overlays carrying the price, context, `structured_output` from the docs' "Structured outputs" column, and `tools = false` when "Function calling" says no. Hugging Face organisations map to lab directories in `LAB_PREFIXES`. A model without a lab file opens a missing-model issue. A reasoning model is never created: neither source states how a route turns reasoning on, off or up, so it opens an issue for its controls to be probed and authored.
 - Reasoning controls, modalities (exact MIME types), tools, `structured_output`, mid-conversation flags, limits other than context, display names and header comments are hand-authored and kept.
 - Image, video, audio, transcription, embedding, rerank and base (`language`, `code`) rows are ignored. `/v1/models` labels their types clearly, but their prices are estimates or free text (`example_price`, "0.006 - 0.165 per image"), and the catalog has no Together media models.
+
+## CoralBricks Notes
+
+- CoralBricks is implemented in `packages/core/src/sync/providers/coralbricks.ts`.
+- Source endpoint: the public `https://inference.coralbricks.ai/v1/models` (no API key; the same list a key sees). IDs carry a `coralbricks/` prefix that the sync strips. Prices are USD per 1M tokens as decimal strings.
+- Existing models are updated from the list's input, output and cached-input prices, cache write (the input price plus the listed `cache_write` surcharge, since the catalog's write price is the full price of a written token), `context_length` and `max_output_tokens`. A `lifecycle.status` of `deprecated` sets `status = "deprecated"`.
+- Reasoning controls, `base_model`, modalities, `[api.*]` tables and comments stay hand-authored.
+- The list is the full public catalog, so models absent from it, or listed with `lifecycle.status = "retired"`, are removed (`deleteMissing: true`). An empty list, duplicate IDs or an unprefixed ID fail the run before any write.
+- New IDs are not created (`skipCreates`); each opens a missing-model issue for its reasoning controls and base model.
 
 ## Morph Notes
 
