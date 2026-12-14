@@ -1,0 +1,11 @@
+# Sources (accessed 2026-12-14):
+# - https://36524api.top/api/pricing — public host model ID, limits, modalities and reasoning capabilities.
+# - https://36524api.top/pricing — public model directory.
+# 36524 API is an OpenAI-compatible multi-model relay; base_model names the underlying lab model.
+# The host also exposes 'ultra'; models.dev v2 does not define that effort value, so it is omitted.
+schema = 2
+base_model = "anthropic/claude-sonnet-5"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true

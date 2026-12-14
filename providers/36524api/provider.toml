@@ -1,0 +1,9 @@
+# Sources (accessed 2026-12-14):
+# - https://36524api.top/api/pricing — public 36524 API language-model catalog.
+# - https://36524api.top/pricing — public model directory.
+name = "36524 API"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["36524_API_KEY"]
+api = "https://36524api.top/v1"
+doc = "https://36524api.top/pricing"

@@ -1,0 +1,18 @@
+# Sources (accessed 2026-12-14):
+# - https://36524api.top/api/pricing — public host model ID, limits, modalities and reasoning capabilities.
+# - https://36524api.top/pricing — public model directory.
+# 36524 API is an OpenAI-compatible multi-model relay; base_model names the underlying lab model.
+# Host alias mapped to the existing underlying lab model; only documented host differences are overridden.
+# The host also exposes 'ultra'; models.dev v2 does not define that effort value, so it is omitted.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+name = "deepseek-v4.1-flash-expires-on-0910"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+
+[limit]
+context = 1048576
+input = 983040
+output = 65536

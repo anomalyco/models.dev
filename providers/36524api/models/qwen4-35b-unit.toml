@@ -1,0 +1,20 @@
+# Sources (accessed 2026-12-14):
+# - https://36524api.top/api/pricing — public host model ID, limits, modalities and reasoning capabilities.
+# - https://36524api.top/pricing — public model directory.
+# 36524 API is an OpenAI-compatible multi-model relay; base_model names the underlying lab model.
+# Host alias mapped to the existing underlying lab model; only documented host differences are overridden.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+name = "qwen4-35b-unit"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = false }
+structured_output = true
+
+[limit]
+context = 1000000
+output = 65536
