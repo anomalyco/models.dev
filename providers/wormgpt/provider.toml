@@ -1,7 +1,14 @@
-# Public metadata source: https://wormgpt.app/.well-known/opencode (accessed 2026-12-10)
-# OpenAI-compatible gateway: chat/completions, responses, models, models/{id}, images/*.
-# Authentication: Authorization: Bearer wg_live_... or X-API-Key (https://wormgpt.app/api-docs.html)
-# Model access is gated by the key's plan (Free / Plus / Pro / Ultra).
+# Public metadata source: https://wormgpt.app/api-pricing (accessed 2026-12-14)
+# OpenAI-compatible gateway: POST /chat/completions, POST /responses, GET /models,
+# GET /models/{id}, image endpoints — https://wormgpt.app/api-docs.html
+# Authentication: Authorization: Bearer wg_live_... or X-API-Key.
+# Every model id below is callable with a self-serve key: keys are created from the
+# account dashboard on any plan, and the plan only sets the monthly allowance — it does
+# not gate which line a key can call (free keys reach V1/V2, paid plans add the rest).
+# Catalog stays hand-authored: the model ids, prices and limits are published at
+# https://wormgpt.app/api-pricing and matched by hand in each file; a sync module is not
+# shipped because GET /models requires an API key, so a sync run could not authenticate
+# from CI without storing a key in this public repository.
 name = "WormGPT"
 npm = "@ai-sdk/openai-compatible"
 opencodeai = "@opencode/ai/providers/openai-compatible"
