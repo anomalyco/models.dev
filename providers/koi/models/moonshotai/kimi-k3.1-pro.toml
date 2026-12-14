@@ -10,7 +10,7 @@ input = ["text", "image/jpeg", "image/png"]
 output = ["text"]
 
 [capabilities]
-tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+tools = { supported = true, choice = ["auto", "none", "required"] }
 reasoning = { supported = true, effort = ["none", "low", "high", "max"], default = { type = "effort", value = "max" } }
 structured_output = true
 cache = { implicit = true }

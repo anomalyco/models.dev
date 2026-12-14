@@ -38,9 +38,12 @@ test("Koi keeps the local cache price when the list has none", () => {
   expect(built.cost?.cache_read).toBe(0.001);
 });
 
-test("Koi skips models with no local file", () => {
+test("Koi skips models with no local file and reports them", () => {
   const context = { existing: () => undefined } as never;
-  expect(koi.translateModel(listed(), context)).toBeUndefined();
+  const model = listed();
+  expect(koi.translateModel(model, context)).toBeUndefined();
+  expect(koi.sourceID?.(model)).toBe("deepseek/deepseek-v4.1-flash-1017");
+  expect(koi.skippedNotice?.([model.id])).toEqual([`1 Koi models have no local file: \`${model.id}\``]);
 });
 
 test("Koi refuses an empty catalog", () => {

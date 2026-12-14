@@ -6,7 +6,7 @@ schema = 2
 base_model = "zhipuai/glm-5.3"
 
 [capabilities]
-tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+tools = { supported = true, choice = ["auto"] }
 reasoning = { supported = true, effort = ["low", "high", "max"], default = { type = "effort", value = "max" } }
 structured_output = true
 cache = { implicit = true }

@@ -61,6 +61,9 @@ export const koi = {
   name: "Koi",
   modelsDir: "providers/koi/models",
   skipCreates: true,
+  sourceID(model) {
+    return model.id;
+  },
   skippedNotice(ids) {
     if (ids.length === 0) return [];
     return [`${ids.length} Koi models have no local file: ${ids.map((id) => `\`${id}\``).join(", ")}`];
