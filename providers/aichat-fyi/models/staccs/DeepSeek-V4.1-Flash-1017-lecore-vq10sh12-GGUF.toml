@@ -1,0 +1,23 @@
+# Source: https://aichat.fyi/v1/models (accessed 2026-12-14)
+# Served via llama-server GGUF (-c 65536) text-only chat completions;
+# free tier uses client-side SHA-256 micro-PoW ($0/M tokens).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+name = "DeepSeek V4.1 Flash 1017 (aichat.fyi)"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 65_536
+output = 16_384
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

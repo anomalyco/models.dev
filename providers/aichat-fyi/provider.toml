@@ -1,0 +1,18 @@
+# Sources (accessed 2026-12-14):
+# https://aichat.fyi/llms.txt
+# https://aichat.fyi/v1/models
+# Direct hosted POST https://aichat.fyi/v1/chat/completions accepts keyless
+# micro-PoW (X-Qwencoin-Work header) or x402 v2 USDC / Lightning L402.
+# Standard OpenAI-compatible SDKs connect to the zero-dependency localhost
+# proxy (`curl -fsSL https://aichat.fyi/proxy.mjs | node --input-type=module -`)
+# on http://127.0.0.1:4141/v1, which auto-solves free micro-PoW per request
+# and forwards OpenAI /v1/chat/completions and Anthropic /v1/messages.
+# Reasoning controls: llama-server GGUF backend inherits model default chat
+# templates; no provider-specific reasoning toggle or effort parameter is
+# published on the live host surface.
+name = "aichat.fyi"
+env = ["AICHAT_FYI_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "http://127.0.0.1:4141/v1"
+doc = "https://aichat.fyi/llms.txt"
