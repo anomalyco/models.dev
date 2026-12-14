@@ -1,3 +1,8 @@
+# WormGPT V3 is WormGPT's own line; the provider-agnostic entry lives in
+# `models/wormgpt/wormgpt-v3.toml`. This file carries only what the host serves differently from
+# that entry: the retail price it publishes, its API surface, and the reasoning controls its
+# reasoning table documents. Everything else is inherited, including name, description,
+# limits and modalities — the model appears under WormGPT's own name, "WormGPT V3".
 # Sources (accessed 2026-12-14):
 # - https://wormgpt.app/models — public API price table "سعر API / مليون توكن"
 #   (retail USD per 1M tokens, input / output) for every published line.
@@ -27,37 +32,24 @@
 # reasoning_effort is forwarded unchanged and the host publishes no set of accepted values for it,
 # so no effort ladder is authored here. Which values a given deployment accepts is not published.
 schema = 2
-name = "WormGPT V3"
-description = "WormGPT V3 — balanced Plus-tier line with 32,768-token output."
-open_weights = false
-release_date = "2026-06-01"
-last_updated = "2026-12-14"
-
-[modalities]
-input = ["text", "image/jpeg", "image/png", "image/webp"]
-output = ["text"]
-
-[capabilities]
-tools = { supported = true }
-reasoning = { supported = true, toggle = true }
-structured_output = true
-stream_usage = true
-temperature = true
-top_p = true
-top_k = false
-
-[limit]
-context = 128_000
-output = 32_768
-image = { max_per_request = 1 }
+base_model = "wormgpt/wormgpt-v3"
 
 [api.chat-completions]
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
+[limit]
+context = 128_000
+output = 32_768
+image = { max_per_request = 1 }
+
 [cost.text.input]
 price = 1.25
 
 [cost.text.output]
 price = 2.6
+
+[capabilities.reasoning]
+supported = true
+toggle = true
