@@ -45,3 +45,7 @@ price = 0.35
 
 [cost.text.output]
 price = 1.35
+
+[capabilities]
+structured_output = true
+stream_usage = true
