@@ -9,7 +9,7 @@ base_model = "anthropic/claude-haiku-5-5"
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
 
 [cost.text.input]
-price = 0.07665
+price = 0.07875
 
 [cost.text.output]
-price = 0.38325
+price = 0.39375

@@ -8,7 +8,7 @@ base_model = "openai/gpt-6.2-astra"
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 
 [cost.text.input]
-price = 2.436
+price = 2.394
 
 [cost.text.output]
-price = 12.18
+price = 11.97

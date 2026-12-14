@@ -15,7 +15,7 @@ input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/we
 output = ["text"]
 
 [cost.text.input]
-price = 1.18951875
+price = 1.197
 
 [cost.text.output]
-price = 3.56855625
+price = 3.591

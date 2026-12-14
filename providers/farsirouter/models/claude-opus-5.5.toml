@@ -8,7 +8,7 @@ base_model = "anthropic/claude-opus-5-5"
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 
 [cost.text.input]
-price = 2.94
+price = 2.93958
 
 [cost.text.output]
-price = 14.7
+price = 14.6979

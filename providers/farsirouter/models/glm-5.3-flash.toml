@@ -16,7 +16,7 @@ output = ["text"]
 context = 1_048_576
 
 [cost.text.input]
-price = 0.0567
+price = 0.05544
 
 [cost.text.output]
-price = 0.23625
+price = 0.231

@@ -8,7 +8,7 @@ base_model = "zhipuai/glm-5.3"
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 
 [cost.text.input]
-price = 0.4725
+price = 0.462
 
 [cost.text.output]
-price = 1.65375
+price = 1.617

@@ -12,7 +12,7 @@ reasoning = { supported = true, effort = ["none", "high", "xhigh"] }
 context = 1_048_576
 
 [cost.text.input]
-price = 0.4928175
+price = 0.481866
 
 [cost.text.output]
-price = 2.079
+price = 2.0328

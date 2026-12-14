@@ -14,7 +14,7 @@ input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
 output = ["text"]
 
 [cost.text.input]
-price = 3.8325
+price = 3.9375
 
 [cost.text.output]
-price = 19.1625
+price = 19.6875
