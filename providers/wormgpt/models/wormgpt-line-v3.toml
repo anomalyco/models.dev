@@ -12,6 +12,10 @@
 #   a textual analysis. wormgpt-vision is metered per image credit, so its token prices are 0.
 schema = 2
 name = "WormGPT V3"
+description = "WormGPT V3 — balanced Plus-tier line with 32,768-token output."
+open_weights = false
+release_date = "2026-07-01"
+last_updated = "2026-12-10"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/webp"]
