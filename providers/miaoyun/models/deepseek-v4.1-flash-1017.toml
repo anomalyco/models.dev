@@ -29,3 +29,6 @@ factor = 0.5
 [[cost.multipliers]]
 when = { holiday = { equals = "CN" } }
 factor = 0.5
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
