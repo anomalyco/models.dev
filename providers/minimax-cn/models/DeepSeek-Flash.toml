@@ -16,7 +16,12 @@
 #   (providers/deepseek/models/deepseek-flash.toml), where medium/xhigh map to high.
 # APIs: Messages, Chat Completions and Responses all answered DeepSeek-Flash live (2026-12-14).
 # Caching: automatic prefix caching (https://platform.minimax.io/docs/api-reference/text-prompt-caching); cache read
-#   price on the pricing page.
+#   price on the pricing page. The caching doc states no minimum prompt length (accessed 2026-12-14), so min_tokens is
+#   not set; a ~3,800-token prompt was read from cache live on 2026-12-14.
+# Mid-conversation flags are left out. The Create Message schema's mid_conv_system block
+#   (https://platform.minimax.io/docs/api-reference/text-chat-anthropic) is silently dropped for DeepSeek-Flash: input
+#   tokens did not change and the instruction was not followed (live 2026-12-14). A role "system" message mid-history
+#   was followed, but no MiniMax doc covers it for this model.
 # Pricing: CNY per 1M tokens, peak 2.00 in / 8.00 out / 0.04 cache read, off-peak 1.00 / 4.00 / 0.02 (half price).
 #   CNY→USD rate: 6.674984, 2026-12-03 (https://open.er-api.com/v6/latest/USD), the rate the newest minimax-cn file
 #   (MiniMax-M4) uses; older minimax-cn files use other dated rates.
