@@ -1,5 +1,5 @@
-name = "BazaarLink"
 # OpenAI-compatible relay. Model list and prices: https://bazaarlink.ai/models ; OpenAI-compatible model list: https://api.bazaarlink.ai/v1/models
+name = "BazaarLink"
 env = ["BAZAARLINK_API_KEY"]
 npm = "@ai-sdk/openai-compatible"
 opencodeai = "@opencode/ai/providers/openai-compatible"
