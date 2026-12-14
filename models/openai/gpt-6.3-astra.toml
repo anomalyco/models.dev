@@ -4,6 +4,7 @@
 # https://developers.openai.com/api/docs/guides/audio-understanding. Video is read through the video_read tool
 # (https://developers.openai.com/api/docs/guides/tools-video-understanding), not as a message input, so it isn't listed.
 # Sampling: same as gpt-6.2-astra (reasoning-only, effort none unsupported per the model page), so temperature and top_p stay false.
+# Live 2026-12-11: effort none returns 400 (supported: low, medium, high, xhigh, max) and temperature returns 400 "Unsupported parameter".
 schema = 2
 name = "GPT-6.3 Astra"
 description = "OpenAI's flagship reasoning model for complex coding, visual design, research and professional work, with native audio understanding."

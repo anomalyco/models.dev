@@ -2,7 +2,7 @@ schema = 2
 base_model = "meta/muse-ember-1.0"
 
 [modalities]
-input = ["text", "image", "application/pdf"]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]
 output = ["text"]
 
 [capabilities]

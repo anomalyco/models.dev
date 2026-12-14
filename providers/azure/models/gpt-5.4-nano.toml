@@ -9,6 +9,8 @@
 # APIs: Responses (https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/responses, Supported models) and Chat Completions (API and feature support tables at https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/reasoning).
 # Per-API flags: additional_tools (and configuration_update, where set) exist only on the Responses API, so tools.updates / effort_updates sit on [api.responses]. Mid-conversation developer messages work on both Responses and Chat Completions (OpenAI documents both; Azure Chat kept the cache live on 2026-10-23), so system_updates stays top-level.
 # tools.updates is left out: on GPT-5.5 and earlier, calls to tools added through additional_tools come back namespaced and replaying them without the namespace fails ("Missing namespace for function_call", live 2026-11-16), so callers fold tool changes into the top-level tools list.
+# Data zone (Azure Retail Prices API, Azure OpenAI GPT5 product, accessed 2026-12-13): "5.4 nano Inp / cd Inp / Opt Dz" US and EU 0.22 / 0.022 / 1.375 per 1M (1.1x), APAC 0.24 / 0.024 / 1.5 (1.2x) in 9 APAC regions (japaneast/west, koreacentral, australiaeast, eastasia, southeastasia, centralindia, southindia, jioindiawest); batch DZ meters are US/EU only.
+#   So US and EU DZ = 1.1x global, APAC DZ = 1.2x: https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure OpenAI GPT5'
 schema = 2
 base_model = "openai/gpt-5.4-nano"
 name = "GPT-5.4 Nano"
@@ -43,3 +45,7 @@ price = 14
 [[cost.multipliers]]
 when = { region = { in = ["us", "eu"] } }
 factor = { text = 1.1 }
+
+[[cost.multipliers]]
+when = { region = { equals = "apac" } }
+factor = { text = 1.2 }

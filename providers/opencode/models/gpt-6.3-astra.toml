@@ -10,11 +10,12 @@
 # Tools follow OpenAI's Responses API: https://developers.openai.com/api/docs/guides/function-calling (strict, tool_choice, custom tools with text, lark or regex format), as providers/openai/models/gpt-6.3-astra.toml and this host's gpt-6.2-astra; tool_search per https://developers.openai.com/api/docs/models/gpt-6.3-astra; Zen passes requests through.
 # Mid-conversation flags (system_updates, effort_updates, tools.updates) follow providers/openai/models/gpt-6.3-astra.toml.
 # Batch: OpenCode's batch API (POST /inference/v1/batches) runs it on the lab's own batch API and bills it at 50% of every token price, as the lab does.
+# tools.async (live 2026-12-12 through Zen /inference/openai/v1/responses, HTTP + WebSocket on gpt-6-luna, HTTP on all 7 GPT-6.x models, after https://github.com/anomalyco/opencode-console/pull/11640): async: true passes through on tools and calls, unanswered replay returns 200 (400 without async: true), late function_call_output returns 200. Mechanism: https://developers.openai.com/api/docs/guides/async-tool-calling
 schema = 2
 base_model = "openai/gpt-6.3-astra"
 
 [capabilities]
-tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"], search = true, freeform = ["text", "lark", "regex"], updates = ["add", "remove", "replace"] }
+tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"], search = true, freeform = ["text", "lark", "regex"], updates = ["add", "remove", "replace"], async = true }
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 cache = { implicit = true }
