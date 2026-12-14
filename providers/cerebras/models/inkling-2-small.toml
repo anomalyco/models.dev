@@ -1,0 +1,39 @@
+# Cerebras Shared Inference, Developer tier (accessed 2026-12-14):
+# - https://inference-docs.cerebras.ai/models/inkling-2-small.md: public limited preview, PNG/JPEG,
+#   10 images per 10 MiB request, strict tools, structured outputs and named reasoning efforts
+#   (high by default; none disables reasoning; xhigh and max select the same setting).
+# - https://api.cerebras.ai/public/v1/models: exact context and completion limits. The public feed
+#   reports zero prices; use the Developer rates from the model page and https://www.cerebras.ai/pricing.
+# - https://inference-docs.cerebras.ai/api-reference/chat-completions: tool choices. Infer no top_k
+#   from its absence in the request schema and public supported_parameters, as on Cerebras peers.
+# - https://inference-docs.cerebras.ai/capabilities/prompt-caching: automatic 128-token blocks,
+#   guaranteed 5-minute TTL, prompt_cache_key and standard input pricing for cached reads.
+schema = 2
+base_model = "thinkingmachines/inkling-2-small"
+status = "beta"
+v2_only = true
+
+[modalities]
+input = ["text", "image/png", "image/jpeg"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+top_k = false
+prompt_cache_key = true
+cache = { implicit = { ttl = ["5m"], min_tokens = 128 } }
+
+[limit]
+context = 262_144
+output = 40_960
+request_bytes = 10_485_760
+image = { max_per_request = 10 }
+
+[cost.text.input]
+price = 0.19
+cache = { read = 0.19 }
+
+[cost.text.output]
+price = 1.50
