@@ -6,20 +6,21 @@
 # factor through and the entry is authored in full. The model is published under the host's own
 # name, "WormGPT V4"; the provider file `providers/wormgpt/models/wormgpt-line-v4.toml` overrides only what
 # the host serves differently (price, provider limits, reasoning controls, API surface).
-# release_date: the host publishes no launch date for this line on /models, /api-pricing or
-# /api-docs.html, and the Wayback Machine has no snapshot of those pages. The value below is the
-# placeholder this entry uses to satisfy the schema's required field; it is not sourced.
+# release_date: the host publishes no launch date. 2026-11-16 is the earliest date it publishes
+# for this line at all: https://wormgpt.app/models/v4 carries <lastmod>2026-11-16</lastmod> in
+# https://wormgpt.app/sitemap.xml, and no earlier snapshot exists (the Wayback Machine has none of
+# /models or /api-pricing). It is the first observable publication date, not a claimed launch date.
 # reasoning: the lab entry only records that the line reasons; the per-line controls the host
 # documents live in the provider file.
 schema = 2
 name = "WormGPT V4"
 description = "WormGPT V4 — deeper reasoning Plus-tier line, 32,768-token output."
 open_weights = false
-release_date = "2026-06-01"
+release_date = "2026-11-16"
 last_updated = "2026-12-14"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png", "image/webp"]
+input = ["text"]
 output = ["text"]
 
 [capabilities]
