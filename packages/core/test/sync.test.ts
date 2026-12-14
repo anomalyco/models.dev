@@ -110,7 +110,7 @@ import { pioneer } from "../src/sync/providers/pioneer.js";
 import { buildGoogleModel, google, shouldTrackGoogleModel } from "../src/sync/providers/google.js";
 import { buildTinfoilModel, tinfoil, type TinfoilModel } from "../src/sync/providers/tinfoil.js";
 import { buildVeniceModel, resolveVeniceBaseModel, veniceV2Set, withResponsesApi, type VeniceModel } from "../src/sync/providers/venice.js";
-import { buildVercelMediaModel, buildVercelModel, chatApis, realtimePriceNote, contextOutput, peakPricing, serviceTierCost, tierMultipliers, vercel, vercelCache, vercelMediaCost, webSearchCost } from "../src/sync/providers/vercel.js";
+import { buildVercelMediaModel, buildVercelModel, chatApis, realtimePriceNote, contextOutput, peakPricing, serviceTierCost, tierMultipliers, vercel, vercelCache, vercelMediaCost, webSearchCost, withVideoInputVariants } from "../src/sync/providers/vercel.js";
 import { buildKiloModel, kilo } from "../src/sync/providers/kilo.js";
 import { formatModelV2, patchModelV2, sameV1Model } from "../src/model-file-v2.js";
 import { modelV2ToV1 } from "../src/translate.js";
@@ -10332,6 +10332,107 @@ test("Hugging Face caps a new file's output at a served context below the lab's 
     providers: [{ provider: "only", status: "live", context_length: 80_000, pricing: { input: 0.02, output: 0.02 }, throughput: 50 }],
   }), "meta/llama-3.2-3b-instruct");
   expect(doc.limit).toEqual({ context: 80_000, output: 80_000 });
+});
+
+// Rows from https://ai-gateway.vercel.sh/v1/models and the models' /endpoints pages (2026-12-14). The listing drops
+// has_video_input, so prices with and without an input video share the same conditions.
+const fluxVideoRow = () => ({
+  id: "bfl/flux-3.1-video", name: "FLUX 3.1 Video", created: 1_780_963_200, type: "video", context_window: 0, max_tokens: 0,
+  pricing: { video_duration_pricing: [
+    { resolution: "720p", cost_per_second: "0.06" }, { resolution: "1080p", cost_per_second: "0.11" },
+    { resolution: "2k", cost_per_second: "0.14" }, { resolution: "4k", cost_per_second: "0.205" },
+    { resolution: "720p", cost_per_second: "0.065" }, { resolution: "1080p", cost_per_second: "0.115" },
+    { resolution: "2k", cost_per_second: "0.15" }, { resolution: "4k", cost_per_second: "0.22" },
+  ] },
+});
+const klingVideoRow = () => ({
+  id: "klingai/kling-4.0", name: "Kling 4.0", created: 1_755_815_280, released: 1_793_145_600, type: "video", context_window: 0, max_tokens: 0,
+  modalities: { input: ["text"], output: ["video"] },
+  pricing: { video_duration_pricing: [
+    { resolution: "720p", cost_per_second: "0.157" }, { resolution: "1080p", cost_per_second: "0.235" },
+    { resolution: "4k", cost_per_second: "0.549" }, { resolution: "720p", cost_per_second: "0.094" },
+    { resolution: "1080p", cost_per_second: "0.141" }, { resolution: "4k", cost_per_second: "0.329" },
+  ] },
+});
+const videoEndpoints: Record<string, Record<string, unknown>[]> = {
+  "bfl/flux-3.1-video": [
+    { resolution: "720p", cost_per_second_usd: "0.06" }, { resolution: "1080p", cost_per_second_usd: "0.11" },
+    { resolution: "2k", cost_per_second_usd: "0.14" }, { resolution: "4k", cost_per_second_usd: "0.205" },
+    { resolution: "720p", has_video_input: true, cost_per_second_usd: "0.065" }, { resolution: "1080p", has_video_input: true, cost_per_second_usd: "0.115" },
+    { resolution: "2k", has_video_input: true, cost_per_second_usd: "0.15" }, { resolution: "4k", has_video_input: true, cost_per_second_usd: "0.22" },
+  ],
+  "klingai/kling-4.0": [
+    { resolution: "720p", cost_per_second_usd: "0.157" }, { resolution: "1080p", cost_per_second_usd: "0.235" },
+    { resolution: "4k", cost_per_second_usd: "0.549" }, { resolution: "720p", has_video_input: true, cost_per_second_usd: "0.094" },
+    { resolution: "1080p", has_video_input: true, cost_per_second_usd: "0.141" }, { resolution: "4k", has_video_input: true, cost_per_second_usd: "0.329" },
+  ],
+};
+const endpointsFetcher = (pages: Record<string, unknown>, requested: string[] = []) => async (url: string | URL) => {
+  const id = String(url).replace("https://ai-gateway.vercel.sh/v1/models/", "").replace(/\/endpoints$/, "");
+  requested.push(id);
+  const variants = pages[id];
+  if (variants === undefined) return { response: new Response(null, { status: 404 }) };
+  return { response: new Response("{}"), json: { data: { id, capabilities: { pricing: { variants } } } } };
+};
+
+test("Vercel reads input-video prices from the endpoints page when the listing can't tell them apart", async () => {
+  const heygen = { id: "heygen/heygen-video-1", name: "HeyGen", created: 0, type: "video", pricing: { video_duration_pricing: [{ resolution: "480p", cost_per_second: "0.01" }] } };
+  const chat = { id: "example/chat", name: "Chat", created: 0, type: "language", pricing: { input: "0.000001", output: "0.000002" } };
+  const requested: string[] = [];
+  const raw = await withVideoInputVariants({ data: [fluxVideoRow(), klingVideoRow(), heygen, chat] }, endpointsFetcher(videoEndpoints, requested));
+  // Only the models whose prices clash are looked up.
+  expect(requested).toEqual(["bfl/flux-3.1-video", "klingai/kling-4.0"]);
+  const models = vercel.parseModels(raw);
+  const flux = vercelMediaCost(models[0]!, "video");
+  expect(flux).toEqual({ cost: { video: { output: { unit: "second", price: 0.06, overrides: [
+    { when: { resolution: { equals: "1080p" } }, price: 0.11 },
+    { when: { resolution: { equals: "2k" } }, price: 0.14 },
+    { when: { resolution: { equals: "4k" } }, price: 0.205 },
+    { when: { resolution: { equals: "720p" }, input_video: { equals: true } }, price: 0.065 },
+    { when: { resolution: { equals: "1080p" }, input_video: { equals: true } }, price: 0.115 },
+    { when: { resolution: { equals: "2k" }, input_video: { equals: true } }, price: 0.15 },
+    { when: { resolution: { equals: "4k" }, input_video: { equals: true } }, price: 0.22 },
+  ] } } } });
+  expect(vercelMediaCost(models[1]!, "video").cost?.video?.output).toEqual({ unit: "second", price: 0.157, overrides: [
+    { when: { resolution: { equals: "1080p" } }, price: 0.235 },
+    { when: { resolution: { equals: "4k" } }, price: 0.549 },
+    { when: { resolution: { equals: "720p" }, input_video: { equals: true } }, price: 0.094 },
+    { when: { resolution: { equals: "1080p" }, input_video: { equals: true } }, price: 0.141 },
+    { when: { resolution: { equals: "4k" }, input_video: { equals: true } }, price: 0.329 },
+  ] });
+  const translated = vercel.translateModel(models[1]!, { existing: () => undefined, authored: () => undefined, v2: () => undefined }) as { notices?: string[] };
+  expect(translated.notices).toBeUndefined();
+});
+
+test("Vercel keeps a video file's cost when the endpoints page can't tell its prices apart", async () => {
+  const kept = { video: { output: { unit: "second", price: 0.06, overrides: [{ when: { resolution: { equals: "4k" } }, price: 0.205 }] } } };
+  const failures: [string, Parameters<typeof withVideoInputVariants>[1], string][] = [
+    ["404", endpointsFetcher({}), "returned 404"],
+    ["network error", async () => { throw new Error("socket hang up"); }, "failed: socket hang up"],
+    ["no variants", endpointsFetcher({ "bfl/flux-3.1-video": [] }), "lists no price variants"],
+    ["no has_video_input", endpointsFetcher({ "bfl/flux-3.1-video": videoEndpoints["bfl/flux-3.1-video"]!.map(({ has_video_input, ...rest }) => rest) }), "doesn't tell them apart either"],
+    ["other prices", endpointsFetcher({ "bfl/flux-3.1-video": videoEndpoints["klingai/kling-4.0"]! }), "prices differ from the listing's"],
+  ];
+  for (const [, fetcher, reason] of failures) {
+    const [model] = vercel.parseModels(await withVideoInputVariants({ data: [fluxVideoRow()] }, fetcher));
+    expect(model!.video_pricing_issue).toContain(reason);
+    // No overrides with the same conditions are ever written.
+    expect(vercelMediaCost(model!, "video")).toEqual({ conflict: expect.stringContaining("video_duration_pricing has 0.06 and 0.065 under the same conditions") });
+    const current = { schema: 2, v2_only: true, type: "video", name: "FLUX 3.1 Video", cost: structuredClone(kept) };
+    const translated = vercel.translateModel(model!, { existing: () => undefined, authored: () => undefined, v2: () => current }) as { v2: Record<string, any>; notices?: string[] };
+    expect(translated.v2.cost).toEqual(kept);
+    expect(translated.notices).toEqual([expect.stringMatching(/^bfl\/flux-3\.1-video: prices not synced, .*; the file keeps its cost$/)]);
+    expect(translated.notices![0]).toContain(reason);
+    // A new file gets no cost.
+    const created = vercel.translateModel(model!, { existing: () => undefined, authored: () => undefined, v2: () => undefined }) as { v2: Record<string, any> };
+    expect(created.v2.cost).toBeUndefined();
+  }
+  // Clashing prices reached without the lookup (e.g. a test feed) are refused the same way.
+  const [direct] = vercel.parseModels({ data: [klingVideoRow()] });
+  expect(vercelMediaCost(direct!, "video").conflict).toContain("video_duration_pricing has 0.157 and 0.094");
+  expect(vercelMediaCost(vercelMedia({ id: "x/img", type: "image", pricing: { image_dimension_quality_pricing: [
+    { size: "1024x1024", cost: "0.04" }, { size: "1024x1024", cost: "0.08" },
+  ] } }), "image").conflict).toContain("image_dimension_quality_pricing has 0.04 and 0.08");
 });
 
 test("Vercel writes pixel and duration bands as range conditions", () => {
