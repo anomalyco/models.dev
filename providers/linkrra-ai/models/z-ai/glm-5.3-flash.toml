@@ -5,6 +5,7 @@
 # Effort levels as authored for the same upstream in providers/openrouter/models/z-ai/glm-5.3-flash.toml;
 # the feed lists reasoning and reasoning_effort without enumerating levels.
 # Input: the feed lists text and image input, so the lab's image formats are kept and video/PDF are not inherited.
+# The feed lists top_k for this id, so the lab value is kept.
 # The feed publishes context only; the output cap is inherited from base_model.
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"

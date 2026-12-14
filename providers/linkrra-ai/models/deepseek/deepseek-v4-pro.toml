@@ -4,18 +4,14 @@
 # Live: a POST /v1/chat/completions with this exact id returned HTTP 200 on 2026-12-14 (22:52 UTC).
 # Effort levels as authored for the same upstream in providers/openrouter/models/deepseek/deepseek-v4-pro.toml;
 # the feed lists reasoning and reasoning_effort without enumerating levels.
-# Input: the feed lists text input only, so non-text input is not inherited.
 # The feed lists neither response_format nor structured_outputs, so structured_output = false.
+# The feed lists top_k for this id, so the lab value is kept.
 # The feed publishes context only; the output cap is inherited from base_model.
 schema = 2
 base_model = "deepseek/deepseek-v4-pro"
 
 [api.chat-completions]
 compatibility = { max_tokens_field = "max_tokens" }
-
-[modalities]
-input = ["text"]
-output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "high", "xhigh"] }
