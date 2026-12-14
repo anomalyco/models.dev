@@ -1,0 +1,15 @@
+# Bridge (by Wekoya) is an OpenAI-compatible gateway for builders in Nigeria: one key for
+# Claude, GPT, Gemini, DeepSeek, Kimi, GLM, Qwen and other models, paid from a naira balance.
+# Docs: https://bridge.wekoya.tech/docs (accessed 2026-12-14)
+# Prices: GET https://wekoya-api.wekoya.tech/v1/pricing (public, no key; accessed 2026-12-14).
+# Prices are billed in NGN; each model file converts them to USD at Bridge's own rate.
+# Hand-authored, no sync module: the pricing endpoint has no release dates, modalities beyond
+# a vision flag, or lifecycle field, so it can't own these files or decide removals.
+# The same host also serves the Anthropic Messages API at https://wekoya-api.wekoya.tech
+# and the Responses API at /v1/responses.
+name = "Bridge"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["BRIDGE_API_KEY"]
+api = "https://wekoya-api.wekoya.tech/v1"
+doc = "https://bridge.wekoya.tech/docs"

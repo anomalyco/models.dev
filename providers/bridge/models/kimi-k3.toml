@@ -1,0 +1,22 @@
+# Output cap: /v1/chat/completions takes max_tokens (up to 200,000), or max_completion_tokens; max_tokens is sent.
+# Price: https://wekoya-api.wekoya.tech/v1/pricing (read 2026-12-14), billed in naira (NGN).
+# USD = NGN / 1430, the rate Bridge bills at (NGN 1,430 per USD since 2026-11-27).
+# NGN per MTok: 5298.15 in / 26490.75 out / 529.82 cache read / 6623.62 cache write.
+# Effort: reasoning_effort = low|high|max. Bridge takes this one field and translates it for whichever upstream serves the request; levels follow the model maker's own API entry in this repo.
+# Cache: automatic prefix caching; Bridge bills cached input at the cache read price.
+schema = 2
+base_model = "moonshotai/kimi-k3"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 3.7
+cache = { read = 0.3705, write = 4.63 }
+
+[cost.text.output]
+price = 18.52
