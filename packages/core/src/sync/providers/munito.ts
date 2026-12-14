@@ -44,6 +44,7 @@ const INFERENCE_BASES = {
 const BASE_MODELS: Record<string, string> = {
   "deepseek-ai/deepseek-v4-flash": "deepseek/deepseek-v4-flash-0731",
   "deepseek-ai/deepseek-v4.1-flash-1017": "deepseek/deepseek-v4.1-flash-1017",
+  "deepseek-ai/deepseek-v4.1-flash-1214": "deepseek/deepseek-v4.1-flash-1214",
   "google/gemma-4-12b": "google/gemma-4-12b-it",
   "perplexity-ai/pplx-decider-v1.3": "perplexity/pplx-decider-v1.3",
   "qwen/qwen4-35b-a3b": "alibaba/qwen4-35b-a3b",
@@ -53,8 +54,9 @@ const BASE_MODELS: Record<string, string> = {
 
 const DECISION_MODELS = new Set(["perplexity-ai/pplx-decider-v1.3"]);
 // Beta status per host: the DeepSeek checkpoint beta comes from the global provider's
-// original entry, the Qwen4 preview from its model page; the feed has no lifecycle field.
-const BETA_MODELS = new Set(["deepseek-ai/deepseek-v4.1-flash-1017", "qwen/qwen4-35b-a3b"]);
+// original entry, the Qwen4 and DeepSeek-V4.1-Flash-1214 previews from their model pages;
+// the feed has no lifecycle field.
+const BETA_MODELS = new Set(["deepseek-ai/deepseek-v4.1-flash-1017", "deepseek-ai/deepseek-v4.1-flash-1214", "qwen/qwen4-35b-a3b"]);
 const REGIONAL_ALIAS = /@(eu|us)$/;
 const EFFORTS = ["none", "minimal", "low", "medium", "high", "xhigh", "max"];
 const TIERS = ["flex", "priority"] as const;
