@@ -286,6 +286,10 @@ test("ignores the stale List Models deprecation date of Nemotron models whose de
     ...existingModel(),
     status: "deprecated",
   }).status).toBeUndefined();
+
+  const redeprecated = { ...ultra, deprecationDate: { year: 2027, month: 2, day: 1 } };
+  expect(mergeFireworksModels([fireworksModel({ id: ultra.name })], [redeprecated])
+    .map((model) => [model.catalogId, model.deprecated])).toEqual([[ultra.name, true]]);
 });
 
 test("refuses destructive sync when either Fireworks source is empty", () => {
