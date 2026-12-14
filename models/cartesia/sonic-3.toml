@@ -1,0 +1,30 @@
+# Model ID and snapshots: https://docs.cartesia.ai/build-with-cartesia/tts-models/older-models.md (accessed 2026-12-13):
+#   sonic-3 points at the latest stable snapshot, sonic-3-2026-01-12; sonic-3-2025-10-27 was the first and sunsets 2026-10-20.
+# Launch: https://docs.cartesia.ai/changelog/2025.md ("Sonic 3 launch (Oct 27)": 42 languages; volume, speed and emotion controls).
+# Output formats: raw PCM (pcm_s16le, pcm_f32le, pcm_mulaw, pcm_alaw), WAV and MP3 via output_format.container:
+#   https://docs.cartesia.ai/build-with-cartesia/capability-guides/tts-output-audio-format.md,
+#   https://docs.cartesia.ai/api-reference/tts/bytes.md
+schema = 2
+v2_only = true
+type = "speech"
+name = "Sonic 3"
+family = "sonic"
+description = "Real-time text-to-speech model in 42 languages with volume, speed and emotion controls"
+open_weights = false
+release_date = "2025-10-27"
+last_updated = "2026-01-12"
+
+[modalities]
+input = ["text"]
+output = ["audio/pcm", "audio/wav", "audio/mpeg", "audio/basic", "audio/alaw"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

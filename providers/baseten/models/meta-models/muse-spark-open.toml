@@ -10,6 +10,9 @@
 #   only, and live 2026-12-10 WAV and FLAC audio_url parts (base64) were dropped (prompt tokens barely moved; the model
 #   said no audio was attached).
 # Price: $1.25 input, $0.15 cached input, $4.25 output per 1M tokens (https://www.baseten.co/pricing/, accessed 2026-11-24).
+# Max output: 131,072, from the Model APIs supported-models table ("131k"; "Use the limits in this table when configuring
+#   requests"): https://docs.baseten.co/inference/model-apis/overview (accessed 2026-12-12). GET https://inference.baseten.co/v1/models
+#   reports a higher max_completion_tokens (1,048,576); the documented limit is kept as a hand-set output.
 schema = 2
 base_model = "meta/muse-spark-open"
 
@@ -22,7 +25,7 @@ reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 cache = { implicit = true }
 
 [limit]
-output = 1_048_576
+output = 131_072
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
