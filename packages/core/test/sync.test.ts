@@ -10211,6 +10211,84 @@ test("Vercel peak pricing becomes a utc_hours multiplier, split at midnight", ()
   expect(flat.set([batch, stale])).toEqual([batch, stale]);
 });
 
+test("Vercel peak pricing with weekdays and a holiday calendar (DeepSeek V4.1 Flash 1214)", () => {
+  // https://ai-gateway.vercel.sh/v1/models, deepseek/deepseek-v4.1-flash-1214 (2026-12-14)
+  const pricing = {
+    input: "0.00000015",
+    output: "0.0000006",
+    input_cache_read: "0.000000003",
+    peak_pricing: {
+      multiplier: 2,
+      windows: [
+        { start_minute_utc: 60, end_minute_utc: 240, days_of_week: [1, 2, 3, 4, 5] },
+        { start_minute_utc: 360, end_minute_utc: 600, days_of_week: [1, 2, 3, 4, 5] },
+      ],
+      holiday_calendar: "cn",
+    },
+  };
+  // Same rule as providers/deepseek/models/deepseek-v4-flash.toml.
+  const peak = {
+    when: {
+      utc_days: { in: ["mon", "tue", "wed", "thu", "fri"] },
+      any: [
+        { all: [{ utc_hours: { gte: "01:00" } }, { utc_hours: { lt: "04:00" } }] },
+        { all: [{ utc_hours: { gte: "06:00" } }, { utc_hours: { lt: "10:00" } }] },
+      ],
+      not: { holiday: { equals: "CN" } },
+    },
+    factor: { text: 2 },
+  };
+  const batch = { when: { batch: { equals: true } }, factor: { text: 0.5 } };
+  const deepseek = peakPricing({ id: "deepseek/deepseek-v4.1-flash-1214", pricing });
+  expect(deepseek.notices).toEqual([]);
+  expect(deepseek.set(undefined)).toEqual([peak]);
+  // The sync owns the rule it wrote: it's replaced, then removed once the catalog drops the surcharge.
+  const stale = { ...peak, factor: { text: 1.5 } };
+  expect(deepseek.set([batch, stale])).toEqual([batch, peak]);
+  expect(peakPricing({ id: "x", pricing: { ...pricing, peak_pricing: undefined } }).set([peak, batch])).toEqual([batch]);
+
+  // Days that differ by window go on each window; every day of the week needs no utc_days. 0 and 7 are Sunday.
+  expect(peakPricing({
+    id: "x",
+    pricing: {
+      ...pricing,
+      peak_pricing: {
+        multiplier: 2,
+        windows: [
+          { start_minute_utc: 60, end_minute_utc: 240, days_of_week: [6, 0] },
+          { start_minute_utc: 360, end_minute_utc: 600, days_of_week: [0, 1, 2, 3, 4, 5, 6] },
+        ],
+      },
+    },
+  }).set(undefined)).toEqual([{
+    when: {
+      any: [
+        { all: [{ utc_days: { in: ["sat", "sun"] } }, { all: [{ utc_hours: { gte: "01:00" } }, { utc_hours: { lt: "04:00" } }] }] },
+        { all: [{ utc_hours: { gte: "06:00" } }, { utc_hours: { lt: "10:00" } }] },
+      ],
+    },
+    factor: { text: 2 },
+  }]);
+  expect(peakPricing({
+    id: "x",
+    pricing: { ...pricing, peak_pricing: { multiplier: 2, windows: [{ start_minute_utc: 60, end_minute_utc: 240, days_of_week: [7] }] } },
+  }).set(undefined)).toEqual([{
+    when: { utc_days: { in: ["sun"] }, all: [{ utc_hours: { gte: "01:00" } }, { utc_hours: { lt: "04:00" } }] },
+    factor: { text: 2 },
+  }]);
+
+  // A calendar CostV2 has no holiday for, or days on a window that crosses midnight (which day's hours?), keep the
+  // file's multipliers and give a notice.
+  for (const [peak_pricing, reason] of [
+    [{ ...pricing.peak_pricing, holiday_calendar: "jp" }, "unknown holiday calendar jp"],
+    [{ multiplier: 2, windows: [{ start_minute_utc: 1320, end_minute_utc: 120, days_of_week: [1] }] }, "a window with days_of_week crosses midnight"],
+  ] as const) {
+    const result = peakPricing({ id: "x", pricing: { ...pricing, peak_pricing } });
+    expect(result.notices).toEqual([`x: peak pricing not synced, ${reason}: ${JSON.stringify(peak_pricing)}`]);
+    expect(result.set([stale])).toEqual([stale]);
+  }
+});
+
 test("Vercel media models with peak pricing keep their base prices and are reported", () => {
   const [model] = vercel.parseModels({
     data: [{ id: "x/img", name: "Img", created: 0, type: "image", pricing: { image: "0.04", peak_pricing: { multiplier: 2, windows: [{ start_minute_utc: 540, end_minute_utc: 90 }] } } }],
