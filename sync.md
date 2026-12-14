@@ -21,6 +21,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync xai` syncs only xAI.
 - `bun models:sync respan` syncs Respan's input and output prices for existing models.
 - `bun models:sync kilo` syncs only Kilo.
+- `bun models:sync linkrra-ai` syncs Linkrra AI's prices and limits for existing models.
 - `bun models:sync merge-gateway` syncs only Merge Gateway.
 - `bun models:sync mistral` syncs only Mistral.
 - `bun models:sync openai` syncs only OpenAI catalog availability.
@@ -309,6 +310,17 @@ Kilo Gateway is implemented in `packages/core/src/sync/providers/kilo.ts`.
 - Existing `status`, `interleaved`, `knowledge`, `limit.input`, and `cost.tiers` may be preserved when Kilo is not authoritative enough for those fields.
 - Canonical Kilo model IDs should emit `base_model` references to model metadata when a matching `models/` entry exists.
 - `reasoning_options` is derived from `opencode.variants` when present.
+
+## Linkrra AI Notes
+
+Linkrra AI is implemented in `packages/core/src/sync/providers/linkrra-ai.ts`.
+
+- Run it with `bun models:sync linkrra-ai`. Source endpoint: the public `https://ai.linkrra.com/v1/models`; no auth required.
+- The feed owns list input/output prices, the cached-input price (omitted when absent or equal to the list price) and `context_length`. Rows served on the host's own GPUs also state max_tokens (`output_modalities[].max_length`); a row without it keeps the file's output limit, capped at the context.
+- Batch prices in the feed are not synced: the host serves no batch API (`GET /v1/batches` returns 404).
+- Reasoning controls, modalities, `top_k` and API tables are hand-authored from live probes and kept.
+- `skipCreates` and `trackMissingModels: false`: a listed ID without a file is reported, not created, because the feed's context is not checked against what is served. The embedding row (no text output) is skipped silently.
+- `deleteMissing` is `true`: a model that leaves the list is removed. Empty, truncated (fewer than five chat rows) and duplicate-ID lists fail before writes.
 
 ## Merge Gateway Notes
 
