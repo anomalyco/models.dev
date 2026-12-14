@@ -237,7 +237,7 @@ max_per_request = 4
         request_bytes: 4096,
         image: { max_per_request: 4, max_bytes: 1024 },
       });
-      expect(v2.provider?.models.model?.limit.pdf).toEqual({ max_per_request: 3 });
+      expect(v2.provider?.models.model?.limit?.pdf).toEqual({ max_per_request: 3 });
 
       const v1 = await generate(providersDir);
       const limit = v1.provider?.models.model?.limit;
