@@ -1,0 +1,20 @@
+# https://omnirouter.omniailabg.com/api/developer/catalog (2026-12-14). sitePer1k input/cache/output: 0.052/0.013/0.182 points.
+# USD per million at 10 points/CNY and 6.7057 CNY/USD (CFETS, 2026-12-14).
+# Chat Completions only. Function tools only, no freeform tools. Output capped by the host.
+# Efforts follow the model family on this reasoning_effort passthrough. No toggle or budget.
+schema = 2
+base_model = "zhipuai/glm-5.3"
+
+[capabilities]
+top_k = false
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+
+[limit]
+output = 32000
+
+[cost.text.input]
+price = 0.77545968
+cache = { read = 0.19386492 }
+
+[cost.text.output]
+price = 2.71410889

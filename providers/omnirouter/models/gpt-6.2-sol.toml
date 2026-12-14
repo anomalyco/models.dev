@@ -1,0 +1,23 @@
+# https://omnirouter.omniailabg.com/api/developer/catalog (2026-12-14). sitePer1k input/cache/output: 0.1456/0.00728/0.728 points.
+# USD per million at 10 points/CNY and 6.7057 CNY/USD (CFETS, 2026-12-14).
+# Chat Completions only. Function tools only, no freeform tools. Output capped by the host.
+# Efforts follow the model family on this reasoning_effort passthrough. No toggle or budget.
+schema = 2
+base_model = "openai/gpt-6.2-sol"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+
+[limit]
+output = 32000
+
+[cost.text.input]
+price = 2.17128711
+cache = { read = 0.10856436 }
+
+[cost.text.output]
+price = 10.85643557
