@@ -21,13 +21,13 @@ const FEEDS = {
 
 // The OpenRouter-format feed omits embeddings, OCR and other non-chat models. The plain
 // /models endpoints list every served ID but only as {id, object, created, owned_by},
-// so they can only flag uncatalogued IDs for a maintainer to research. Both regions are
-// checked: the global and EU hosts serve the same inventory today, but that may change.
+// so they can only flag uncatalogued IDs for a maintainer to research. Each host checks
+// only its own inventory: the two inventories happen to match today, but may diverge.
 // https://docs.munito.ai/models, https://docs.munito.ai/document-ai
-const INVENTORY_FEEDS = [
-  "https://api.munito.ai/inference/v1/models?view=all",
-  "https://api.eu.munito.ai/inference/v1/models?view=all",
-] as const;
+const INVENTORY_FEEDS = {
+  munito: "https://api.munito.ai/inference/v1/models?view=all",
+  "munito-eu": "https://api.eu.munito.ai/inference/v1/models?view=all",
+} as const;
 
 const INFERENCE_BASES = {
   munito: { v1: "https://api.munito.ai/inference/v1", root: "https://api.munito.ai/inference" },
@@ -36,8 +36,8 @@ const INFERENCE_BASES = {
 
 // Model IDs are the feed's wire IDs; every one is made by another lab and has a lab file.
 // A new ID without an entry here is reported as a missing model instead of being guessed.
-// The two locally catalogued IDs absent from both feeds and inventories (qwen3.8-27b and
-// kolibri-1) are retained with `status = "deprecated"` for v1 compatibility.
+// The locally catalogued IDs absent from both feeds and inventories (qwen3.8-27b and
+// kolibri-1, both retired) are retained with `status = "deprecated"` for v1 compatibility.
 // Gemma 4 12B is audio-only on this host (https://docs.munito.ai/features/vision).
 // Qwen4 35B-A3B is text-only on this host although the lab is a VLM; its model page
 // lists Input: text (https://docs.munito.ai/models/qwen-qwen4-35b-a3b).
@@ -53,24 +53,42 @@ const BASE_MODELS: Record<string, string> = {
 };
 
 const DECISION_MODELS = new Set(["perplexity-ai/pplx-decider-v1.3"]);
-// Beta status per host: the DeepSeek checkpoint beta comes from the global provider's
-// original entry, the Qwen4 and DeepSeek-V4.1-Flash-1214 previews from their model pages;
-// the feed has no lifecycle field.
-const BETA_MODELS = new Set(["deepseek-ai/deepseek-v4.1-flash-1017", "deepseek-ai/deepseek-v4.1-flash-1214", "qwen/qwen4-35b-a3b"]);
+// Beta status: the DeepSeek-V4.1-Flash-1214 and Qwen4 previews come from their
+// model pages and the changelog; the feed has no lifecycle field. Applies to both
+// hosts. (1017 left preview on 2026-11-10.)
+const BETA_MODELS = new Set(["deepseek-ai/deepseek-v4.1-flash-1214", "qwen/qwen4-35b-a3b"]);
+// Deprecated status the feed does not carry (https://docs.munito.ai/changelog):
+// DeepSeek-V4-Flash deprecated 2026-12-12, its ID aliasing V4.1-Flash-1017 from
+// 2026-12-26 and billing at the old prices until 2027-01-08; GLM-5.3-Flash
+// deprecated 2026-12-15, aliasing V4.1-Flash-1214 from 2026-12-29 until 2027-01-11.
+const DEPRECATED_MODELS = new Set(["deepseek-ai/deepseek-v4-flash", "zai-org/glm-5.3-flash"]);
+// A forced tool_choice answers 400 on Gemma 4 12B (https://docs.munito.ai/changelog,
+// 2026-10-24); every other choice form works.
+const TOOL_CHOICE: Record<string, string[]> = {
+  "google/gemma-4-12b": ["auto", "none", "required"],
+};
 const REGIONAL_ALIAS = /@(eu|us)$/;
 const RESPONSES_SDK = { aisdk: "@ai-sdk/openai", opencodeai: "@opencode/ai/providers/openai-compatible/responses" };
 const MESSAGES_SDK = { aisdk: "@ai-sdk/anthropic", opencodeai: "@opencode/ai/providers/anthropic-compatible" };
-// APIs a model page documents that the feed does not carry; sync re-emits them on
-// recreated files (existing files already have them, and sync keeps hand-authored
-// fields it does not own).
+// APIs a model page documents that the feed does not carry; sync re-emits the sdk
+// entries on recreated files (existing files already have them, and sync keeps
+// hand-authored fields it does not own). Dotted paths so a merge keeps any other
+// fields under the same API table.
 const DOCUMENTED_APIS: Record<string, string[]> = {
+  "deepseek-ai/deepseek-v4.1-flash-1017": ["responses", "messages"],
   "deepseek-ai/deepseek-v4.1-flash-1214": ["responses", "messages"],
   "qwen/qwen4-35b-a3b": ["responses", "messages"],
 };
-// Host facts from the model page that a recreated file must keep: the header note
-// and, where the route differs from the lab, a description override.
+// Host facts from the model page that a recreated file must keep in the header;
+// description overrides live in HOST_DESCRIPTIONS.
 const MODEL_PAGE_NOTES: Record<string, string[]> = {
+  "deepseek-ai/deepseek-v4.1-flash-1017": [
+    "# Input formats: https://docs.munito.ai/features/vision",
+    "# The model page (https://docs.munito.ai/models/deepseek-ai-deepseek-v4-1-flash-1017) documents Responses and",
+    "# Anthropic Messages, which the feed does not carry.",
+  ],
   "deepseek-ai/deepseek-v4.1-flash-1214": [
+    "# Input formats: https://docs.munito.ai/features/vision",
     "# The model page (https://docs.munito.ai/models/deepseek-ai-deepseek-v4-1-flash-1214) documents Responses and",
     "# Anthropic Messages, the 943,718-token maximum output, and the preview status the feed does not carry.",
   ],
@@ -78,6 +96,18 @@ const MODEL_PAGE_NOTES: Record<string, string[]> = {
     "# The model page (https://docs.munito.ai/models/qwen-qwen4-35b-a3b) documents Responses and",
     "# Anthropic Messages, text-only input (the lab is a VLM, but this route takes text), the",
     "# 943,718-token maximum output, and the preview status the feed does not carry.",
+  ],
+  "deepseek-ai/deepseek-v4-flash": [
+    "# Deprecated 2026-12-12 (https://docs.munito.ai/changelog); from 2026-12-26 the ID aliases",
+    "# DeepSeek-V4.1-Flash-1017 and bills at these prices until 2027-01-08.",
+  ],
+  "zai-org/glm-5.3-flash": [
+    "# Deprecated 2026-12-15 (https://docs.munito.ai/changelog); from 2026-12-29 the ID aliases",
+    "# DeepSeek-V4.1-Flash-1214 and bills at these prices until 2027-01-11; video and clear_thinking then fail.",
+  ],
+  "google/gemma-4-12b": [
+    "# Images are not accepted on this route; audio-only input (https://docs.munito.ai/features/vision).",
+    "# A forced tool_choice answers 400 on this route (https://docs.munito.ai/changelog, 2026-10-24).",
   ],
 };
 const HOST_DESCRIPTIONS: Record<string, string> = {
@@ -95,6 +125,9 @@ const DOCUMENTED_FORMATS: Record<string, string[]> = {
     "video/mp4", "video/webm", "video/quicktime", "video/x-matroska", "video/x-msvideo",
   ],
   "deepseek-ai/deepseek-v4.1-flash-1017": [
+    "image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp", "image/tiff", "image/avif",
+  ],
+  "deepseek-ai/deepseek-v4.1-flash-1214": [
     "image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp", "image/tiff", "image/avif",
   ],
 };
@@ -220,27 +253,25 @@ function groupModels(raw: unknown): MunitoModel[] {
   return models;
 }
 
-async function fetchInventory(): Promise<unknown[]> {
-  const results = await Promise.allSettled(INVENTORY_FEEDS.map(async (url) => {
+async function fetchInventory(url: string): Promise<unknown | undefined> {
+  try {
     const response = await fetch(url);
     if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
-    return response.json();
-  }));
-  const payloads: unknown[] = [];
-  for (const [index, result] of results.entries()) {
-    if (result.status === "fulfilled") payloads.push(result.value);
-    else console.warn(`Munito inventory ${INVENTORY_FEEDS[index]} unavailable: ${result.reason}`);
+    return await response.json();
+  } catch (error) {
+    // A changed or unavailable inventory is advisory: the feed still syncs.
+    console.warn(`Munito inventory ${url} unavailable: ${error}`);
+    return undefined;
   }
-  return payloads;
 }
 
-function catalogued(id: string) {
-  return Object.keys(FEEDS).some((host) => existsSync(path.join(PROVIDERS_DIR, host, "models", `${id}.toml`)));
+function catalogued(host: string, id: string) {
+  return existsSync(path.join(PROVIDERS_DIR, host, "models", `${id}.toml`));
 }
 
 function inventoryRows(raw: unknown, known: Set<string>): InventoryRow[] {
   const rows: InventoryRow[] = [];
-  for (const payload of (raw as { inventory?: unknown }).inventory ?? []) {
+  for (const payload of (raw as { inventory?: unknown[] }).inventory ?? []) {
     let data: Array<{ id: string }>;
     // A changed inventory schema is advisory; warn and keep the other payloads.
     try {
@@ -385,8 +416,56 @@ function factorOf(tier: Prices, base: Prices) {
   };
 }
 
-function tierRules(model: MunitoModel) {
-  const rules: Array<{ when: { service_tier: { equals: string } }; factor: unknown }> = [];
+interface TierRule {
+  when: { service_tier: { equals: string } };
+  factor: unknown;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function tierEquals(entry: unknown): string | undefined {
+  if (!isRecord(entry) || !isRecord(entry.when) || !isRecord(entry.when.service_tier)) return undefined;
+  const equals = entry.when.service_tier.equals;
+  return typeof equals === "string" ? equals : undefined;
+}
+
+const isFeedTier = (tier: string) => (TIERS as readonly string[]).includes(tier);
+
+// Only feed-owned tiers and their multipliers are replaced; other rules (batch,
+// time-of-day, etc.) are hand-authored and must survive even when a tier disappears.
+function mergeTierMultipliers(current: unknown, rules: TierRule[]) {
+  const feed = new Set(rules.map((rule) => rule.when.service_tier.equals));
+  const list: Array<Record<string, unknown> | TierRule> = Array.isArray(current)
+    ? [...current] as Array<Record<string, unknown>>
+    : [];
+  const kept = list.filter((entry) => {
+    const tier = tierEquals(entry);
+    return tier === undefined || !isFeedTier(tier) || feed.has(tier);
+  });
+  for (const rule of rules) {
+    const index = kept.findIndex((entry) => tierEquals(entry) === rule.when.service_tier.equals);
+    if (index === -1) kept.push(rule);
+    else kept[index] = { ...kept[index], factor: rule.factor };
+  }
+  return kept;
+}
+
+function mergeServiceTiers(current: unknown, rules: TierRule[]) {
+  const authored = Array.isArray(current)
+    ? current.filter((tier): tier is string => typeof tier === "string" && !isFeedTier(tier))
+    : [];
+  const order = (tier: string) => {
+    const index = TIERS.indexOf(tier as (typeof TIERS)[number]);
+    return index === -1 ? TIERS.length : index;
+  };
+  return [...new Set([...authored, ...rules.map((rule) => rule.when.service_tier.equals)])]
+    .sort((a, b) => order(a) - order(b));
+}
+
+function tierRules(model: MunitoModel): TierRule[] {
+  const rules: TierRule[] = [];
   for (const tier of TIERS) {
     const prices = model.tiers[tier];
     if (prices === undefined) continue;
@@ -397,28 +476,14 @@ function tierRules(model: MunitoModel) {
 
 function tierV2Set(model: MunitoModel): Record<string, unknown> {
   const rules = tierRules(model);
-  if (rules.length === 0) return {};
   return {
     "capabilities.service_tier": (current: unknown) => {
-      const authored = Array.isArray(current) ? current as string[] : [];
-      const order = (tier: string) => {
-        const index = TIERS.indexOf(tier as (typeof TIERS)[number]);
-        return index === -1 ? TIERS.length : index;
-      };
-      return [...new Set([...authored, ...rules.map((rule) => rule.when.service_tier.equals)])]
-        .sort((a, b) => order(a) - order(b));
+      const tiers = mergeServiceTiers(current, rules);
+      return tiers.length > 0 ? tiers : undefined;
     },
     "cost.multipliers": (current: unknown) => {
-      const list = Array.isArray(current) ? [...current] as Array<Record<string, unknown>> : [];
-      for (const rule of rules) {
-        const index = list.findIndex((entry) => {
-          const equals = (entry.when as { service_tier?: { equals?: unknown } } | undefined)?.service_tier?.equals;
-          return equals === rule.when.service_tier.equals;
-        });
-        if (index === -1) list.push(rule);
-        else list[index] = { ...list[index], factor: rule.factor };
-      }
-      return list;
+      const multipliers = mergeTierMultipliers(current, rules);
+      return multipliers.length > 0 ? multipliers : undefined;
     },
   };
 }
@@ -458,7 +523,7 @@ function translateChat(model: MunitoModel, context: {
     tool_call: params?.tools !== undefined,
     structured_output: params?.structured_outputs !== undefined,
     interleaved: reasoning.supported ? { field: "reasoning_content" } : undefined,
-    status: existing?.status ?? (BETA_MODELS.has(model.id) ? "beta" : undefined),
+    status: existing?.status ?? (BETA_MODELS.has(model.id) ? "beta" : DEPRECATED_MODELS.has(model.id) ? "deprecated" : undefined),
     cost: costOf(model.prices),
     limit,
     modalities,
@@ -471,7 +536,13 @@ function translateChat(model: MunitoModel, context: {
   const ownModalities = lab === undefined
     || !sameSet(lab.input, exact.input)
     || !sameSet(lab.output, exact.output);
-  const factored = factorBaseModel(base, values, limit, existing?.base_model_omit);
+  const factored = factorBaseModel(
+    base,
+    values,
+    limit,
+    existing?.base_model_omit,
+    context.catalogRoot === undefined ? undefined : path.join(context.catalogRoot, "models"),
+  );
   return {
     id: model.id,
     model: ownModalities ? { ...factored, modalities } : factored,
@@ -481,14 +552,23 @@ function translateChat(model: MunitoModel, context: {
       // Keep hand-authored cache details (TTLs, targets) the feed does not own.
       "capabilities.cache": (current: unknown) => (current !== null && typeof current === "object" && !Array.isArray(current) ? current : { implicit: true }),
       ...(reasoning.supported ? { "api.chat-completions.compatibility.reasoning_field": "reasoning_content" } : {}),
-      ...(DOCUMENTED_APIS[model.id]?.includes("responses") ? { "api.responses": { sdk: RESPONSES_SDK } } : {}),
-      ...(DOCUMENTED_APIS[model.id]?.includes("messages") ? { "api.messages": { sdk: MESSAGES_SDK } } : {}),
+      ...Object.fromEntries(
+        (DOCUMENTED_APIS[model.id] ?? []).flatMap((api) => {
+          const sdk = api === "responses" ? RESPONSES_SDK : MESSAGES_SDK;
+          return [[`api.${api}.sdk.aisdk`, sdk.aisdk], [`api.${api}.sdk.opencodeai`, sdk.opencodeai]];
+        }),
+      ),
+      ...(TOOL_CHOICE[model.id] ? { "capabilities.tools.choice": TOOL_CHOICE[model.id] } : {}),
       ...tierV2Set(model),
     },
   };
 }
 
-function translateDecision(model: MunitoModel, feed: string, context: { catalogRoot?: string }): { id: string; v2: SyncedV2Model["v2"]; header: string } {
+function translateDecision(
+  model: MunitoModel,
+  feed: string,
+  context: { catalogRoot?: string; v2?(id: string): Record<string, unknown> | undefined },
+): { id: string; v2: SyncedV2Model["v2"]; header: string } {
   const base = INFERENCE_BASES[feed === FEEDS.munito ? "munito" : "munito-eu"];
   const baseModel = BASE_MODELS[model.id]!;
   const inherited = labLimit(baseModel, context.catalogRoot ?? CATALOG_ROOT);
@@ -500,43 +580,65 @@ function translateDecision(model: MunitoModel, feed: string, context: { catalogR
     ...(inherited?.output === 0 ? {} : { output: 0 }),
   };
   const rules = tierRules(model);
+  // A v2 file is written wholesale, so start from the existing document and replace
+  // only feed-owned paths. Hand-authored status, modalities and other properties must
+  // survive later sync runs (AGENTS.md: sync keeps everything it does not own).
+  const current = context.v2?.(model.id) ?? {};
+  const currentCapabilities = isRecord(current.capabilities) ? current.capabilities : {};
+  const currentCost = isRecord(current.cost) ? current.cost : {};
+  const currentApi = isRecord(current.api) ? current.api : {};
+  const tiers = mergeServiceTiers(currentCapabilities.service_tier, rules);
+  const capabilities = {
+    ...currentCapabilities,
+    cache: isRecord(currentCapabilities.cache) ? currentCapabilities.cache : { implicit: true },
+    ...(tiers.length > 0 ? { service_tier: tiers } : {}),
+  };
+  if (tiers.length === 0) delete capabilities.service_tier;
+  const multipliers = mergeTierMultipliers(currentCost.multipliers, rules);
+  const cost = {
+    ...currentCost,
+    text: {
+      ...(isRecord(currentCost.text) ? currentCost.text : {}),
+      input: { price: model.prices.input, cache: { read: model.prices.cached ?? model.prices.input } },
+      output: { price: model.prices.output },
+    },
+    ...(multipliers.length > 0 ? { multipliers } : {}),
+  };
+  if (multipliers.length === 0) delete cost.multipliers;
   // Images go into System One's top-level `images` list, not TypeSafe's `assets` map.
   // https://docs.munito.ai/api/createDecision. The OpenAI Decisions format has no
   // @opencode/ai entry point on an OpenAI-compatible host (https://docs.munito.ai/api/createOpenAIDecision),
   // like tinfoil's decision routes. The answer shape lives in each question's criteria,
   // so there is no structured_output flag; cached input is billed at the input price
   // (https://docs.munito.ai/pricing#perplexity-ai-pplx-decider-v1-3).
+  const api = {
+    systemone: {
+      ...(isRecord(currentApi.systemone) ? currentApi.systemone : {}),
+      base_url: base.root,
+      sdk: { aisdk: "@ai-sdk/typesafe-ai", opencodeai: "@opencode/ai/providers/typesafe-ai/decisions" },
+      compatibility: { media_input: "root" },
+    },
+    decisions: {
+      ...(isRecord(currentApi.decisions) ? currentApi.decisions : {}),
+      base_url: base.v1,
+      sdk: { aisdk: "@ai-sdk/openai", opencodeai: "none" },
+    },
+  };
+  const v2: SyncedV2Model["v2"] = {
+    ...current,
+    schema: 2,
+    v2_only: true,
+    base_model: baseModel,
+    capabilities,
+    ...(Object.keys(limit).length > 0 ? { limit } : {}),
+    api,
+    cost,
+  };
+  if (Object.keys(limit).length === 0) delete v2.limit;
   return {
     id: model.id,
     header: header(model, feed, { supported: false, options: undefined }, true),
-    v2: {
-      schema: 2,
-      v2_only: true,
-      base_model: baseModel,
-      capabilities: {
-        cache: { implicit: true },
-        ...(rules.length > 0 ? { service_tier: rules.map((rule) => rule.when.service_tier.equals) } : {}),
-      },
-      ...(Object.keys(limit).length > 0 ? { limit } : {}),
-      api: {
-        systemone: {
-          base_url: base.root,
-          sdk: { aisdk: "@ai-sdk/typesafe-ai", opencodeai: "@opencode/ai/providers/typesafe-ai/decisions" },
-          compatibility: { media_input: "root" },
-        },
-        decisions: {
-          base_url: base.v1,
-          sdk: { aisdk: "@ai-sdk/openai", opencodeai: "none" },
-        },
-      },
-      cost: {
-        text: {
-          input: { price: model.prices.input, cache: { read: model.prices.cached ?? model.prices.input } },
-          output: { price: model.prices.output },
-        },
-        ...(rules.length > 0 ? { multipliers: rules } : {}),
-      },
-    },
+    v2,
   };
 }
 
@@ -550,19 +652,22 @@ function provider(id: keyof typeof FEEDS, name: string): SyncProvider<SourceMode
     deleteMissing: false,
     missingNotice(paths) {
       if (paths.length === 0) return [];
-      return [`Retained ${paths.length} local model(s) absent from the feed (v1 compatibility): ${paths.join(", ")}`];
+      return [`Retained ${paths.length} local model(s) absent from this host's feed: ${paths.join(", ")}`];
     },
     missingModelID(model) {
-      // A catalogued ID on either host is never a missing model, whether it came from
+      // A catalogued ID on this host is never a missing model, whether it came from
       // the inventory or from the feed (a hand-authored chat model can appear there).
-      if (catalogued(model.id)) return undefined;
+      if (catalogued(id, model.id)) return undefined;
       if ("inventory" in model) return model.id;
       return REGIONAL_ALIAS.test(model.id) || BASE_MODELS[model.id] !== undefined ? undefined : model.id;
     },
     async fetchModels() {
-      const [response, inventory] = await Promise.all([fetch(feed), fetchInventory()]);
+      const [response, inventory] = await Promise.all([fetch(feed), fetchInventory(INVENTORY_FEEDS[id])]);
       if (!response.ok) throw new Error(`Munito models request failed: ${response.status} ${response.statusText}`);
-      return { ...await response.json(), inventory };
+      return {
+        ...(await response.json() as Record<string, unknown>),
+        ...(inventory === undefined ? {} : { inventory: [inventory] }),
+      };
     },
     parseModels(raw) {
       const models = groupModels(raw).filter((model) => !REGIONAL_ALIAS.test(model.id)) as SourceModel[];

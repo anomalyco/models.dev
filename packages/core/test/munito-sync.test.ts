@@ -122,7 +122,7 @@ test("Munito fails closed when no effort levels and no thinking toggle are decla
     .toThrow(MissingReasoningOptionsError);
 });
 
-test("Munito inventory only reports IDs absent from both hosts", () => {
+test("Munito inventory only reports IDs absent from this host", () => {
   const models = munito.parseModels({
     data: [],
     inventory: [{
@@ -137,6 +137,30 @@ test("Munito inventory only reports IDs absent from both hosts", () => {
   expect(munito.translateModel(models[0]!, context)).toBeUndefined();
   expect(munito.missingModelID?.(models[0]!)).toBeUndefined();
   expect(munito.missingModelID?.(models[1]!)).toBe("newlab/future-model");
+});
+
+test("Munito fetches only its own region's inventory", async () => {
+  const originalFetch = globalThis.fetch;
+  const urls: string[] = [];
+  globalThis.fetch = (async (input: string | URL | Request) => {
+    urls.push(String(input));
+    return new Response(JSON.stringify({ data: [] }), { status: 200 });
+  }) as typeof fetch;
+  try {
+    await munito.fetchModels();
+    expect(urls).toEqual([
+      "https://api.munito.ai/inference/v1/models/openrouter",
+      "https://api.munito.ai/inference/v1/models?view=all",
+    ]);
+    urls.length = 0;
+    await munitoEu.fetchModels();
+    expect(urls).toEqual([
+      "https://api.eu.munito.ai/inference/v1/models/openrouter",
+      "https://api.eu.munito.ai/inference/v1/models?view=all",
+    ]);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
 
 test("Munito publishes the decision model as v2-only on both decision protocols", () => {
@@ -195,10 +219,67 @@ test("Munito EU decision routes use the EU base URLs", () => {
   });
 });
 
+test("Munito decision sync keeps hand-authored fields and drops retired tiers", () => {
+  const model = munito.parseModels({ data: [decision("perplexity-ai/pplx-decider-v1.3")] })[0]!;
+  const existing = {
+    schema: 2,
+    v2_only: true,
+    base_model: "perplexity/pplx-decider-v1.3",
+    status: "deprecated",
+    modalities: { input: ["text"], output: ["text"] },
+    capabilities: {
+      cache: { implicit: { ttl: ["5m"], min_tokens: 512 } },
+      service_tier: ["flex", "priority"],
+    },
+    cost: {
+      text: { input: { price: 0.018, cache: { read: 0.018 } }, output: { price: 0 } },
+      multipliers: [
+        { when: { service_tier: { equals: "flex" } }, factor: 0.5 },
+        { when: { service_tier: { equals: "priority" } }, factor: 1.8 },
+        { when: { batch: { equals: true } }, factor: 0.5 },
+      ],
+    },
+    api: {
+      systemone: { base_url: "https://api.munito.ai/inference", extra: true },
+      decisions: { base_url: "https://api.munito.ai/inference/v1" },
+    },
+  };
+  const translated = munito.translateModel(model, {
+    existing: () => undefined,
+    authored: () => undefined,
+    v2: () => structuredClone(existing),
+  })!;
+  if (!("v2" in translated)) throw new Error("expected a v2-only model");
+  expect(translated.v2.status).toBe("deprecated");
+  expect(translated.v2.modalities).toEqual({ input: ["text"], output: ["text"] });
+  expect(translated.v2.capabilities).toEqual({ cache: { implicit: { ttl: ["5m"], min_tokens: 512 } } });
+  expect((translated.v2.api as Record<string, Record<string, unknown>>).systemone.extra).toBe(true);
+  expect((translated.v2.cost as Record<string, unknown>).multipliers).toEqual([
+    { when: { batch: { equals: true } }, factor: 0.5 },
+  ]);
+  expect(translated.v2.limit).toBeUndefined();
+});
+
+test("Munito chat sync removes a service tier the feed no longer publishes", () => {
+  const model = munito.parseModels({ data: [row("google/gemma-4-12b")] })[0]!;
+  const translated = munito.translateModel(model, { existing: () => undefined, authored: () => undefined })!;
+  if ("v2" in translated) throw new Error("expected a v1-shaped model");
+  const setTiers = translated.v2Set["capabilities.service_tier"] as (current: unknown) => unknown;
+  const setMultipliers = translated.v2Set["cost.multipliers"] as (current: unknown) => unknown;
+  expect(setTiers(["flex", "priority"])).toBeUndefined();
+  expect(setMultipliers([
+    { when: { service_tier: { equals: "flex" } }, factor: 0.5 },
+    { when: { batch: { equals: true } }, factor: 0.5 },
+  ])).toEqual([{ when: { batch: { equals: true } }, factor: 0.5 }]);
+});
+
 test("Munito resolves lab files from the provided catalog root", () => {
   const root = mkdtempSync(path.join(tmpdir(), "munito-sync-"));
-  mkdirSync(path.join(root, "alibaba"), { recursive: true });
-  writeFileSync(path.join(root, "alibaba", "qwen4-35b-a3b.toml"), 'schema = 2\nname = "t"\n[modalities]\ninput = ["text", "image/png"]\n');
+  mkdirSync(path.join(root, "models", "alibaba"), { recursive: true });
+  writeFileSync(
+    path.join(root, "models", "alibaba", "qwen4-35b-a3b.toml"),
+    'schema = 2\nname = "t"\ndescription = "t"\nopen_weights = true\nrelease_date = "2026-01-01"\n[modalities]\ninput = ["text", "image/png"]\noutput = ["text"]\n[capabilities]\ntools = { supported = true }\nreasoning = { supported = true }\ntemperature = true\ntop_p = true\ntop_k = true\n[limit]\ncontext = 1_000\noutput = 500\n',
+  );
   const model = munito.parseModels({ data: [row("qwen/qwen4-35b-a3b")] })[0]!;
   const translated = munito.translateModel(model, {
     existing: () => undefined,
@@ -206,25 +287,44 @@ test("Munito resolves lab files from the provided catalog root", () => {
     catalogRoot: root,
   })!;
   if ("v2" in translated) throw new Error("expected a v1-shaped model");
-  // The temp lab differs from the feed row, so the file keeps the feed modalities
-  // (text and the audio the fixture row carries) instead of the temp lab image.
+  // The temp lab differs from the feed row, so the file restates the feed
+  // modalities (text and the audio the fixture row carries) over the lab's image.
   expect(translated.model.modalities).toEqual({ input: ["text", "audio"], output: ["text"] });
 });
 test("Munito re-emits documented APIs, page notes and host descriptions", () => {
   const qwen = munito.parseModels({ data: [effortRow("qwen/qwen4-35b-a3b", ["none", "low", "high", "xhigh"])] })[0]!;
   const translated = munito.translateModel(qwen, { existing: () => undefined, authored: () => undefined })!;
   if ("v2" in translated) throw new Error("expected a v1-shaped model");
-  expect(translated.header).toContain("https://docs.munito.ai/models/qwen-qwen4-35b-a3b");
+  expect(translated.header).toBe([
+    "# Synced from https://api.munito.ai/inference/v1/models/openrouter: prices (USD/MTok), limits, input formats and reasoning levels.",
+    "# Sources: https://docs.munito.ai/models, https://docs.munito.ai/service-tiers, https://docs.munito.ai/features/reasoning",
+    "# The model page (https://docs.munito.ai/models/qwen-qwen4-35b-a3b) documents Responses and",
+    "# Anthropic Messages, text-only input (the lab is a VLM, but this route takes text), the",
+    "# 943,718-token maximum output, and the preview status the feed does not carry.",
+    "",
+  ].join("\n"));
   expect(translated.v2Set).toMatchObject({
-    "api.responses": { sdk: { opencodeai: "@opencode/ai/providers/openai-compatible/responses" } },
-    "api.messages": { sdk: { opencodeai: "@opencode/ai/providers/anthropic-compatible" } },
+    "api.responses.sdk.aisdk": "@ai-sdk/openai",
+    "api.responses.sdk.opencodeai": "@opencode/ai/providers/openai-compatible/responses",
+    "api.messages.sdk.aisdk": "@ai-sdk/anthropic",
+    "api.messages.sdk.opencodeai": "@opencode/ai/providers/anthropic-compatible",
   });
   expect(translated.model.description).toContain("text-only on this host");
   const deepseek = munito.parseModels({ data: [effortRow("deepseek-ai/deepseek-v4.1-flash-1214", ["none", "low", "high", "max"])] })[0]!;
   const deepseekTranslated = munito.translateModel(deepseek, { existing: () => undefined, authored: () => undefined })!;
   if ("v2" in deepseekTranslated) throw new Error("expected a v1-shaped model");
-  expect(deepseekTranslated.header).toContain("docs.munito.ai/models/deepseek-ai-deepseek-v4-1-flash-1214");
-  expect(deepseekTranslated.v2Set).toMatchObject({ "api.responses": {}, "api.messages": {} });
+  expect(deepseekTranslated.header).toBe([
+    "# Synced from https://api.munito.ai/inference/v1/models/openrouter: prices (USD/MTok), limits, input formats and reasoning levels.",
+    "# Sources: https://docs.munito.ai/models, https://docs.munito.ai/service-tiers, https://docs.munito.ai/features/reasoning",
+    "# Input formats: https://docs.munito.ai/features/vision",
+    "# The model page (https://docs.munito.ai/models/deepseek-ai-deepseek-v4-1-flash-1214) documents Responses and",
+    "# Anthropic Messages, the 943,718-token maximum output, and the preview status the feed does not carry.",
+    "",
+  ].join("\n"));
+  expect(deepseekTranslated.v2Set).toMatchObject({
+    "api.responses.sdk.opencodeai": "@opencode/ai/providers/openai-compatible/responses",
+    "api.messages.sdk.opencodeai": "@opencode/ai/providers/anthropic-compatible",
+  });
   expect(deepseekTranslated.model.description).toBeUndefined();
 });
 
