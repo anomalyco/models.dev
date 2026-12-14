@@ -1,0 +1,32 @@
+# Hosted limits, text modalities, and USD/token prices (converted to USD/MTok below):
+# https://api.neshatech.com/api/v1/models/Qwen/Qwen4-35B-A3B
+# Chat Completions contract: https://api.neshatech.com/docs/openapi.yaml
+# This deployment accepts reasoning_effort=none or omission only (HTTP 400 for other efforts).
+# It uses greedy decoding and supports object-root JSON Schema without active tools.
+# The authored modalities override requires both input and output.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+description = "Text-only Qwen4 35B-A3B with tool calling"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none"] }
+reasoning = { supported = false }
+structured_output = true
+temperature = false
+top_p = false
+top_k = false
+stream_usage = true
+
+[limit]
+context = 163_840
+output = 16_384
+
+[cost.text.input]
+price = 0.0192
+
+[cost.text.output]
+price = 0.1152
