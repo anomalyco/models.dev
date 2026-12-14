@@ -12,6 +12,14 @@ const INVENTORY_ENDPOINT = "https://api.fireworks.ai/v1/accounts/fireworks/model
 const DEPRECATION_DATE_FALLBACK: Record<string, string> = {
   "accounts/fireworks/models/glm-5p2": "2026-09-25",
 };
+// Fireworks withdrew these deprecations on 2026-12-07 ("no longer being
+// deprecated and remain available on serverless"), but on 2026-12-14 List
+// Models still returns deprecationDate 2026-11-07 for both, so that date is
+// ignored. https://docs.fireworks.ai/updates/changelog (2026-11-25, updated 2026-12-07)
+const DEPRECATION_WITHDRAWN = new Set([
+  "accounts/fireworks/models/nemotron-3-ultra-nvfp4",
+  "accounts/fireworks/models/nemotron-lightning-3p5-30b-a3b",
+]);
 
 const FireworksPrice = z.object({
   sku: z.string().min(1),
@@ -326,7 +334,10 @@ export function mergeFireworksModels(
   const available = inventory.filter((model) => model.supportsServerless);
   const deprecated = new Set(
     available
-      .filter((model) => model.deprecationDate != null || DEPRECATION_DATE_FALLBACK[model.name] !== undefined)
+      .filter((model) =>
+        (model.deprecationDate != null && !DEPRECATION_WITHDRAWN.has(model.name)) ||
+        DEPRECATION_DATE_FALLBACK[model.name] !== undefined
+      )
       .map((model) => model.name),
   );
   // Pricing rows can outlive serverless deployments. Only expand modes and
