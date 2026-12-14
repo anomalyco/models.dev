@@ -7,6 +7,12 @@
 #   "none" here with no separate toggle (thinking.type also exists, default enabled).
 #   https://cloud.tencent.com/document/product/1823/131208 (updated 2026-11-16)
 # Reasoning is returned at choices[].message.reasoning_content (https://cloud.tencent.com/document/product/1823/131208).
+# Batch: Hy4 is on TokenHub batch inference (supported models: hy4, hy4-preview, hy3), a COS-based flow: JSONL input
+#   uploaded to the user's own COS bucket, tasks created/polled via TokenHub's batch endpoints, results written back to COS
+#   (https://cloud.tencent.com/document/product/1823/130849). Batch price on the China list (批量推理场景, Guangzhou and
+#   Singapore): CNY 3 / 9 / 0.15 input / output / cache hit, exactly half of the online 6 / 18 / 0.3, cache included
+#   (https://cloud.tencent.com/document/product/1823/130055, updated 2026-12-10). The intl USD page lists no batch section,
+#   so the 50% factor is applied to the USD list prices.
 schema = 2
 base_model = "tencent/hy4"
 
@@ -14,6 +20,7 @@ base_model = "tencent/hy4"
 reasoning = { supported = true, effort = ["none", "high"] }
 structured_output = true
 cache = { implicit = true }
+batch = true
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
@@ -24,3 +31,7 @@ cache = { read = 0.042 }
 
 [cost.text.output]
 price = 2.501
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

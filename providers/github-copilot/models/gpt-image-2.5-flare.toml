@@ -1,0 +1,23 @@
+# Pricing: https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing#image-generation-models (data/tables/copilot/image-models-and-pricing.yml, accessed 2026-12-12):
+#   $5 text input / $1.25 cached, $8 image input / $2 cached, $30 image output per 1M tokens. That table still says "Public preview";
+#   GitHub announced it GA on 2026-12-10: https://github.blog/changelog/2026-12-10-image-generation-in-copilot-ga/
+# Images: authenticated GET /models lists /v1/images/generations and /v1/images/edits (2026-12-12). Live 2026-12-12: a generation on
+#   https://api.githubcopilot.com/v1 and an edit both returned 200, with copilot_usage token prices matching the table.
+schema = 2
+v2_only = true
+base_model = "openai/gpt-image-2.5-flare"
+
+[api.images]
+base_url = "https://api.githubcopilot.com/v1"
+sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+
+[cost.text.input]
+price = 5
+cache = { read = 1.25 }
+
+[cost.image.input]
+price = 8
+cache = { read = 2 }
+
+[cost.image.output]
+price = 30

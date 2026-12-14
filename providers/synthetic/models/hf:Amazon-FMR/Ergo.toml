@@ -1,0 +1,29 @@
+# Sources (accessed 2026-12-12):
+# - Live model surface: GET https://api.synthetic.new/openai/v1/models (hf:Amazon-FMR/Ergo)
+#   lists context 524,288, output 65,536, text-only input/output, tools, structured outputs,
+#   reasoning efforts low|medium|high|xhigh|max, and supported_sampling_parameters temperature, top_k and top_p.
+# - Pricing: https://synthetic.new/pricing/models
+#   $1 input / $3 output / $0.03 cached input per million tokens
+#   (per-token prompt $0.000001, completion $0.000003, input_cache_reads $0.00000003).
+schema = 2
+base_model = "amazon/ergo-1.0"
+name = "Amazon Ergo"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+temperature = true
+top_p = true
+top_k = true
+cache = { implicit = true }
+
+[limit]
+context = 524_288
+output = 65_536
+
+[cost.text.input]
+price = 1
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 3

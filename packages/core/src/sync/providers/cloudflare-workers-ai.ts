@@ -5,7 +5,7 @@ import path from "node:path";
 import { ToolChoiceV2 } from "../../schema-v2.js";
 import type { ExistingModel, SyncedFullModel, SyncedModel, SyncProvider } from "../index.js";
 import { MissingReasoningOptionsError } from "../missing-reasoning-options.js";
-import { buildOpenRouterModel, OpenRouterModel } from "./openrouter.js";
+import { buildOpenRouterModel, modelMetadata, OpenRouterModel } from "./openrouter.js";
 
 const API_BASE = "https://api.cloudflare.com/client/v4/accounts";
 const TOGGLE_HEADER = "# Toggle: chat_template_kwargs.enable_thinking = true|false\n";
@@ -26,6 +26,7 @@ const DECISION_MODELS = new Set([
   "@cf/cloudflare/clef",
   "@cf/cloudflare/clef-flash",
   "@cf/cloudflare/clef-omni",
+  "@cf/cloudflare/clef-2",
 ]);
 // Search and the model pages report 1,310,720 for these, but the serving backend rejects any request over 1,048,576
 // tokens. The sync re-derives context from search, so the served window is pinned here. It only ever lowers a window.
@@ -35,8 +36,12 @@ const SERVED_CONTEXT = new Map([
   ["@cf/deepseek-ai/deepseek-v4-flash-0731", 1_048_576],
 ]);
 // Search reports only text and image input for Clef Omni, but its request schema also takes `audio` and `videos`
-// (https://developers.cloudflare.com/workers-ai/models/clef-omni/). The sync adds the kinds search leaves out.
-const EXTRA_INPUTS = new Map([["@cf/cloudflare/clef-omni", ["audio", "video"]]]);
+// (https://developers.cloudflare.com/workers-ai/models/clef-omni/), and Clairic's takes embedded PDFs in `documents`
+// (https://developers.cloudflare.com/workers-ai/models/clairic/). The sync adds the kinds search leaves out.
+const EXTRA_INPUTS = new Map([
+  ["@cf/cloudflare/clef-omni", ["audio", "video"]],
+  ["@cf/cloudflare/clairic", ["file"]],
+]);
 const ROOT_DIR = path.join(import.meta.dirname, "..", "..", "..", "..", "..");
 const MODELS_DIR = path.join(ROOT_DIR, "models");
 const metadataFilesByPublisher = new Map<string, string[]>();
@@ -388,7 +393,10 @@ export function buildWorkersAiModel(
   // A scheduled retirement marks the model deprecated; otherwise the file's own status is kept.
   const lifecycle = model.deprecation_date == null ? synced : { ...synced, status: "deprecated" as const };
   const type = DECISION_MODELS.has(model.id) ? "decision" : existing?.type;
-  const decision = type === undefined ? lifecycle : { ...lifecycle, type };
+  // A base_model file inherits a type its lab file already sets, so it isn't restated as an override.
+  const inherited = "base_model" in lifecycle && lifecycle.base_model !== undefined
+    && modelMetadata(lifecycle.base_model).type === type;
+  const decision = type === undefined || inherited ? lifecycle : { ...lifecycle, type };
   // Workers AI search has no API address, so the file's own one (v1 `provider`) is kept.
   const typed = existing?.provider === undefined ? decision : { ...decision, provider: existing.provider };
   if ("base_model" in typed) return typed;

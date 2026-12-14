@@ -1,5 +1,6 @@
-# OpenRouter alias currently redirects to Gemini 3.1 Pro Preview.
+# OpenRouter alias currently routes to google/gemini-4-carbon (alias_target.slug in https://openrouter.ai/api/v1/models?output_modalities=text,decisions, checked 2026-12-14).
 # https://openrouter.ai/~google/gemini-pro-latest
+# Prices are flat ($4 input, $0.20 cache read, $20 output per 1M); the catalog row lists no context overrides.
 # Modalities (OpenRouter's documented formats, narrowed to the lab's list where it has one): audio: https://openrouter.ai/docs/guides/overview/multimodal/audio; image: https://openrouter.ai/docs/guides/overview/multimodal/image-understanding; video: https://openrouter.ai/docs/guides/overview/multimodal/videos
 # Mid-conversation (Chat Completions, probed 2026-10-19): system_updates = false: Gemini has one systemInstruction, so it is hoisted (live: cache prefix lost; https://openrouter.ai/docs/guides/best-practices/prompt-caching#google-gemini)
 # effort_updates = false: configuration_update is rejected with a 400 for this model (https://openrouter.ai/docs/guides/best-practices/reasoning-tokens#mid-conversation-effort)
@@ -40,18 +41,9 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthro
 price = 4
 cache = { read = 0.2, write = 0.375 }
 
-[[cost.text.input.overrides]]
-when = { context = { gt = 200_000 } }
-price = 4
-cache = { read = 0.4 }
-
 [cost.text.output]
 price = 20
 reasoning = 20
-
-[[cost.text.output.overrides]]
-when = { context = { gt = 200_000 } }
-price = 18
 
 [cost.image.input]
 price = 4

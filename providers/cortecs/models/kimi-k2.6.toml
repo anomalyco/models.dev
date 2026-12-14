@@ -19,15 +19,14 @@ cache = { implicit = true }
 structured_output = true
 
 [limit]
-context = 256_000
 output = 256_000
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 0.475
-cache = { read = 0.1 }
+price = 1.018
+cache = { read = 0.164 }
 
 [cost.text.output]
-price = 2.97
+price = 3.574

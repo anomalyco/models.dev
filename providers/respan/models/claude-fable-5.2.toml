@@ -12,7 +12,7 @@ structured_output = true
 cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
 
 [cost.text.input]
-price = 7.6
+price = 8
 
 [cost.text.output]
-price = 38
+price = 40

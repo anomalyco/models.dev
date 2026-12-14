@@ -10,11 +10,13 @@
 # https://ark.volcengine.com/region:cn-beijing/docs/deep-thinking.md, accessed 2026-12-02).
 # Cache: implicit prefix caching is on by default on the Chat API (no request flag), per
 # https://ark.volcengine.com/region:cn-beijing/docs/context-cache.md (accessed 2026-12-02).
+# Default effort: max (默认取值 column for glm-5-4-261123 in the 兼容映射 table,
+# https://ark.volcengine.com/region:cn-beijing/docs/deep-thinking.md, accessed 2026-12-12).
 schema = 2
 base_model = "zhipuai/glm-5.4"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
 cache = { implicit = true }
 structured_output = true
 

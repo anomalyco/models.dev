@@ -1,5 +1,5 @@
 # Legacy alias. DeepSeek-V4-Flash-Vision-Exp is retired; requests to `deepseek-v4-flash-vision-exp`
-# are still accepted but served by DeepSeek-V4.1-Flash-1017 and billed at the Flash price.
+# are still accepted but served by DeepSeek-V4.1-Flash-1214 and billed at the Flash price.
 # Sources (api-docs.deepseek.com, accessed 2026-10-19):
 # - Models & pricing: https://api-docs.deepseek.com/quick_start/pricing
 #   Off-peak rates are half of peak. Peak is 01:00-04:00 and 06:00-10:00 UTC, Mon-Fri, excluding
@@ -40,7 +40,7 @@
 #   Chat Completions and Messages use thinking.type for the toggle.
 # freeform left out: Responses accepts only a custom tool named apply_patch; other custom tool names return 400.
 schema = 2
-base_model = "deepseek/deepseek-v4.1-flash-1017"
+base_model = "deepseek/deepseek-v4.1-flash-1214"
 name = "DeepSeek V4 Flash Vision Exp"
 status = "deprecated"
 

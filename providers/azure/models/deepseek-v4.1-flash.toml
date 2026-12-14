@@ -4,7 +4,6 @@
 # Azure bills a flat rate equal to DeepSeek's peak rate (off-peak is half), so
 # these are 2x the off-peak figures recorded on providers/deepseek.
 # https://api-docs.deepseek.com/quick_start/pricing
-# Data-zone deployment is 0.33/1.32/0.0066.
 # https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure Deepseek Models'
 # Azure catalog lists context 1000k (same as the base model) and output 128k (base is 384k).
 # Direct endpoint: POST /models/chat/completions?api-version=2024-05-01-preview.
@@ -16,8 +15,9 @@
 # non-OpenAI reasoning models:
 # https://learn.microsoft.com/en-us/azure/foundry/foundry-models/how-to/use-chat-reasoning (accessed 2026-10-25)
 # Mid-conversation flags: left out. This model is only on Azure's Chat Completions API, which has no documented way to change tools or effort mid-conversation and doesn't document mid-conversation system messages, so none of the three flags is marked.
-# Data-zone and regional deployments cost 10% more than global (Azure Retail Prices API: the DZ meters are 1.1x the Glbl ones); the global price is the base.
 # Deprecated: Preview, retires 2027-03-06 (announced in the DeepSeek table of https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule#deepseek, accessed 2026-12-11)
+# Data zone (Azure Retail Prices API, Azure Deepseek Models product, accessed 2026-12-13): "V4.1 Flash Input / cached / Output DZ" US 0.33 / 0.0066 / 1.32 per 1M (1.1x the Glbl 0.3 / 0.006 / 1.2) in 9 US regions; EU 0.36 / 0.0072 / 1.44 (1.2x) in 13 EU regions.
+#   So US DZ = 1.1x global, EU DZ = 1.2x: https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure Deepseek Models'
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 name = "DeepSeek-V4.1-Flash"
@@ -43,5 +43,9 @@ cache = { read = 0.006 }
 price = 1.2
 
 [[cost.multipliers]]
-when = { region = { in = ["us", "eu"] } }
+when = { region = { equals = "us" } }
 factor = { text = 1.1 }
+
+[[cost.multipliers]]
+when = { region = { equals = "eu" } }
+factor = { text = 1.2 }
