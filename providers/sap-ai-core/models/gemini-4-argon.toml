@@ -1,4 +1,9 @@
-# Availability: https://github.com/SAP/ai-sdk-js/pull/2749 (scripts/sap-models.json, 2026-12-14).
+# Availability: https://github.com/SAP/ai-sdk-js/pull/2749 (scripts/sap-models.json, 2026-12-14; gcp-vertexai, version 001).
+# SAP serves Gemini through enterprise Google Cloud Vertex AI, not the Gemini Developer API:
+# https://help.sap.com/docs/sap-ai-core/generative-ai/vertex-ai?locale=en-US
+# Lifecycle follows SAP's availability list above. Whether the Developer API's
+# 2026-12-15 Argon-to-Carbon redirect also applies to SAP/Vertex AI is not established.
+# https://ai.google.dev/gemini-api/docs/deprecations
 # Cost: SAP AI Core bills contract-specific capacity units; no public USD rate.
 # Reasoning: native Gemini effort levels (providers/google), routed through SAP reasoning_effort.
 schema = 2
