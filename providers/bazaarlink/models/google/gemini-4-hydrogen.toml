@@ -2,6 +2,7 @@
 # Modalities / parameters: https://bazaarlink.ai/api/models/google-gemini-4-hydrogen.
 # Reasoning levels and structured outputs: providers/google/models/gemini-4-hydrogen.toml (the lab's own API).
 # Effort: reasoning_effort = low|medium|high|xhigh on POST /v1/chat/completions (BazaarLink passes it through to the serving model).
+# Context: BazaarLink's public catalog lists 1,000,000 tokens for this model (https://bazaarlink.ai/models/google-gemini-4-hydrogen; lab file: 1,048,576), so [limit] uses the catalog value.
 # Cache: implicit; BazaarLink bills cached reads only on this model (no cache-write charge), so no write price is listed.
 schema = 2
 base_model = "google/gemini-4-hydrogen"
