@@ -12,7 +12,6 @@ base_model = "alibaba/qwen4-35b-a3b"
 
 [modalities]
 input = ["text", "image/png", "image/jpeg", "image/webp"]
-output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "high", "xhigh"] }

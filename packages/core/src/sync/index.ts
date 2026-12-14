@@ -608,7 +608,7 @@ export async function syncProvider<SourceModel>(
     }
 
     modelMetadata ??= await readModelMetadata(provider.modelsDir);
-    const synced = withBaseModalities(file.model, modelMetadata);
+    const synced = withBaseModalities(file.model, modelMetadata, current.authored);
     const headerChanged = provider.authoritativeHeaders && current.header !== file.header;
     // `reasoning` and `tool_call` compare resolved against the lab, so a switch
     // between inheriting the lab's value and overriding it is still a change.
@@ -872,22 +872,26 @@ function baseMetadata(
   return typeof model.base_model === "string" ? modelMetadata[model.base_model] : undefined;
 }
 
-// v2 files list both modality sides, but a synced base_model override only lists
-// the side that differs from the lab. The other side is the lab's.
+// A synced base_model override only lists the modality side that differs from the
+// lab. The file gets the lab's other side too, unless the existing file already
+// leaves that side to the lab.
 function withBaseModalities<T extends z.infer<typeof SyncedAuthoredModel>>(
   model: T,
   modelMetadata: Record<string, Record<string, unknown>>,
+  existing?: ExistingModel,
 ): T {
   const modalities = model.modalities as { input?: string[]; output?: string[] } | undefined;
   if (!("base_model" in model) || typeof model.base_model !== "string") return model;
   if (modalities === undefined || (modalities.input && modalities.output)) return model;
   const base = modelMetadata[model.base_model]?.modalities as typeof modalities;
+  const listed = existing?.modalities;
+  const side = (key: "input" | "output") =>
+    modalities[key] ?? (listed !== undefined && listed[key] === undefined ? undefined : base?.[key]);
+  const input = side("input");
+  const output = side("output");
   return {
     ...model,
-    modalities: {
-      input: modalities.input ?? base?.input,
-      output: modalities.output ?? base?.output,
-    },
+    modalities: { ...(input && { input }), ...(output && { output }) },
   };
 }
 
