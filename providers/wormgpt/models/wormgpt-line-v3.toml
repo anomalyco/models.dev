@@ -50,6 +50,10 @@ price = 1.25
 [cost.text.output]
 price = 2.6
 
+[capabilities]
+structured_output = true
+stream_usage = true
+
 [capabilities.reasoning]
 supported = true
 toggle = true
