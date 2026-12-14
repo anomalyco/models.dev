@@ -1,8 +1,7 @@
-# Output cap: /v1/chat/completions takes max_tokens (up to 200,000), or max_completion_tokens; max_tokens is sent.
 # Price: https://wekoya-api.wekoya.tech/v1/pricing (read 2026-12-14), billed in naira (NGN).
 # USD = NGN / 1430, the rate Bridge bills at (NGN 1,430 per USD since 2026-11-27).
 # NGN per MTok: 929.5 in / 5577 out / 185.9 cache read / 929.5 cache write.
-# Effort: reasoning_effort = none|low|medium|high. Bridge takes this one field and translates it for whichever upstream serves the request; levels follow other relays of the same base model in this repo.
+# Reasoning: set with reasoning_effort; Bridge honours none|low|medium|high for this model.
 # Cache: automatic prefix caching; Bridge bills cached input at the cache read price.
 schema = 2
 base_model = "bytedance-seed/seed-2.0-code"
@@ -13,9 +12,6 @@ cache = { implicit = true }
 
 [limit]
 context = 256_000
-
-[api.chat-completions]
-compatibility = { max_tokens_field = "max_tokens" }
 
 [cost.text.input]
 price = 0.65

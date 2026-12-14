@@ -1,8 +1,7 @@
-# Output cap: /v1/chat/completions takes max_tokens (up to 200,000), or max_completion_tokens; max_tokens is sent.
 # Price: https://wekoya-api.wekoya.tech/v1/pricing (read 2026-12-14), billed in naira (NGN).
 # USD = NGN / 1430, the rate Bridge bills at (NGN 1,430 per USD since 2026-11-27).
 # NGN per MTok: 557.7 in / 2230.8 out / 557.7 cache read / 557.7 cache write.
-# Reasoning: no caller control documented for this model; Bridge takes reasoning_effort only.
+# Reasoning: the model thinks at its own default; reasoning_effort does not change it through Bridge.
 schema = 2
 base_model = "minimax/MiniMax-M2.5"
 
@@ -11,9 +10,6 @@ reasoning = { supported = true }
 
 [limit]
 context = 196_608
-
-[api.chat-completions]
-compatibility = { max_tokens_field = "max_tokens" }
 
 [cost.text.input]
 price = 0.39

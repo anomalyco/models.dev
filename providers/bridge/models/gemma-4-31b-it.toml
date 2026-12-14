@@ -1,16 +1,12 @@
-# Output cap: /v1/chat/completions takes max_tokens (up to 200,000), or max_completion_tokens; max_tokens is sent.
 # Price: https://wekoya-api.wekoya.tech/v1/pricing (read 2026-12-14), billed in naira (NGN).
 # USD = NGN / 1430, the rate Bridge bills at (NGN 1,430 per USD since 2026-11-27).
 # NGN per MTok: 371.8 in / 743.6 out / 371.8 cache read / 371.8 cache write.
-# Reasoning: no caller control documented for this model; Bridge takes reasoning_effort only.
+# Reasoning: on/off. reasoning_effort = "none" turns thinking off; any other level turns it on.
 schema = 2
 base_model = "google/gemma-4-31b-it"
 
 [capabilities]
-reasoning = { supported = true }
-
-[api.chat-completions]
-compatibility = { max_tokens_field = "max_tokens" }
+reasoning = { supported = true, toggle = true }
 
 [cost.text.input]
 price = 0.26
