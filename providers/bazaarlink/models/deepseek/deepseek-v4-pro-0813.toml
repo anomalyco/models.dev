@@ -1,11 +1,13 @@
 # Source: https://bazaarlink.ai/models (public catalog, 2026-12-14); the list shows the lowest price per model, USD per 1M tokens.
-# Reasoning levels: GET https://api.bazaarlink.ai/v1/models (reasoning.supported_efforts); parameters: https://bazaarlink.ai/api/models/deepseek-deepseek-v4-pro-0813.
+# Modalities / parameters: https://bazaarlink.ai/api/models/deepseek-deepseek-v4-pro-0813.
+# Reasoning controls and structured outputs: the most common setting among 69 other hosts relaying deepseek/deepseek-v4-pro-0813; BazaarLink passes reasoning_effort through to the serving model.
 schema = 2
 base_model = "deepseek/deepseek-v4-pro-0813"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 structured_output = true
+cache = { implicit = true }
 
 [cost.text.input]
 price = 0.66

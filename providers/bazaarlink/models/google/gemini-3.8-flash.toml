@@ -1,11 +1,13 @@
 # Source: https://bazaarlink.ai/models (public catalog, 2026-12-14); the list shows the lowest price per model, USD per 1M tokens.
-# Reasoning levels: GET https://api.bazaarlink.ai/v1/models (reasoning.supported_efforts); parameters: https://bazaarlink.ai/api/models/google-gemini-3.8-flash.
+# Modalities / parameters: https://bazaarlink.ai/api/models/google-gemini-3.8-flash.
+# Reasoning controls and structured outputs: providers/google/models/gemini-3.8-flash.toml (the lab's own API); BazaarLink passes reasoning_effort through to the serving model.
 schema = 2
 base_model = "google/gemini-3.8-flash"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
 structured_output = true
+cache = { implicit = true }
 
 [cost.text.input]
 price = 0.75

@@ -1,10 +1,14 @@
 # Source: https://bazaarlink.ai/models (public catalog, 2026-12-14); the list shows the lowest price per model, USD per 1M tokens.
-# Reasoning levels: GET https://api.bazaarlink.ai/v1/models (reasoning.supported_efforts); parameters: https://bazaarlink.ai/api/models/anthropic-claude-haiku-5.5.
+# Modalities / parameters: https://bazaarlink.ai/api/models/anthropic-claude-haiku-5.5.
+# Reasoning controls and structured outputs: providers/anthropic/models/claude-haiku-5-5.toml (the lab's own API); BazaarLink passes reasoning_effort through to the serving model.
+# Long-context tier: BazaarLink bills it for prompts strictly above the threshold (gt); a tier field left out (e.g. cache) keeps the base price.
 schema = 2
 base_model = "anthropic/claude-haiku-5-5"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
 
 [cost.text.input]
 price = 0.1

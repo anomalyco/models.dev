@@ -1,11 +1,13 @@
 # Source: https://bazaarlink.ai/models (public catalog, 2026-12-14); the list shows the lowest price per model, USD per 1M tokens.
-# Reasoning levels: GET https://api.bazaarlink.ai/v1/models (reasoning.supported_efforts); parameters: https://bazaarlink.ai/api/models/z-ai-glm-5.3-flash.
+# Modalities / parameters: https://bazaarlink.ai/api/models/z-ai-glm-5.3-flash.
+# Reasoning controls and structured outputs: providers/zhipuai/models/glm-5.3-flash.toml (the lab's own API); BazaarLink passes reasoning_effort through to the serving model.
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
+cache = { implicit = true }
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "video/mp4", "video/x-matroska", "video/quicktime"]
