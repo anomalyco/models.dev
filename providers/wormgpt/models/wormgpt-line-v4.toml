@@ -16,7 +16,9 @@
 # schema-shaped JSON, so a caller always receives schema-valid output.
 # Sampling controls: api-docs.html documents temperature (0-2) and top_p (0-1) on
 # /chat/completions; top_k is not accepted on any endpoint, so it is false.
-# Wire (line-owned): thinking = true|false · reasoning_effort = low|medium|high|xhigh|max (default: auto)
+# Wire (line-owned): thinking = true|false · reasoning_effort = low|medium|high|xhigh|max (host default: auto).
+# api-pricing.json publishes no effort ladder for this line, so the ladder above is the
+# documented wire surface (api-docs.html) and sync leaves it untouched rather than clearing it.
 schema = 2
 name = "WormGPT V4"
 description = "WormGPT V4 — deeper reasoning Plus-tier line, 32,768-token output."
@@ -30,7 +32,7 @@ output = ["text"]
 
 [capabilities]
 tools = { supported = true }
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 stream_usage = true
 temperature = true
