@@ -12,6 +12,9 @@
 # /models or /api-pricing). It is the first observable publication date, not a claimed launch date.
 # reasoning: this line takes no reasoning control on the host's API (reasoning_effort and
 # thinking appear in the reasoning table as "—"), so reasoning is false here.
+# vision: https://wormgpt.app/api-docs.html → الصور says "النموذج wormgpt-vision يقبل صورة
+# واحدة لكل طلب عبر messages" (one image per request), so this entry takes image parts and
+# declares the one-image cap.
 schema = 2
 name = "WormGPT Vision"
 description = "WormGPT Vision — image understanding, metered per image credit rather than per token."
