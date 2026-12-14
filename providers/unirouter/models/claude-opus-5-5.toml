@@ -8,10 +8,6 @@ reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max
 cache = { explicit = { ttl = ["5m", "1h"] } }
 structured_output = true
 
-[api.messages]
-base_url = "https://unirouter.xyz/v1"
-sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
-
 [cost.text.input]
 price = 1
 cache = { read = 0.05, write = { "5m" = 1.25, "1h" = 2 } }
