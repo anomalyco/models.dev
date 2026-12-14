@@ -28,6 +28,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync nvidia` reports NVIDIA models missing from the local catalog.
 - `bun models:sync groq` syncs Groq prices and limits for existing text models.
 - `bun models:sync github-copilot` syncs GitHub Copilot pricing and removes models GitHub has retired.
+- `bun models:sync koi` syncs only Koi.
 - `bun models:sync tinfoil` syncs only Tinfoil.
 - `bun models:sync togetherai` syncs only Together AI.
 - `bun models:sync morph` syncs only Morph.
@@ -417,6 +418,14 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 - Reasoning controls are preserved for reasoners and removed when the API reports `reasoning: false`. A reasoner without authored controls fails sync for manual review rather than inventing an empty control set.
 - New token-priced chat, safety, and embedding models are not created automatically (`skipCreates`); each missing ID opens a deduped GitHub issue for hand-authored metadata.
 - Per-request tool, TTS, transcription, realtime, and document-processing services are ignored because their pricing cannot be represented by the token-cost schema.
+
+## Koi Notes
+
+- Koi is implemented in `packages/core/src/sync/providers/koi.ts`.
+- Source endpoint: `https://api.koicompute.co/v1/models` (`KOI_MODELS_URL` overrides it). No authentication is required.
+- Existing models are updated from `koi.pricing` (`input_usd`, `output_usd` and `cached_input_usd`, USD per 1M tokens as decimal strings) and from `koi.context_length` and `koi.max_output_tokens`. Files keep `base_model`, and limits equal to the base model's are not written.
+- Reasoning controls, tool choice and modalities stay hand-authored, because the endpoint doesn't publish effort levels. New IDs are not created (`skipCreates`) and open deduped missing-model issues.
+- The endpoint lists only models on sale, so files missing from it are deleted. An empty list fails the run.
 
 ## Thinking Machines Notes
 
