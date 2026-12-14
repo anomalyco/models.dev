@@ -11,6 +11,8 @@
 # reads the public https://wormgpt.app/api-pricing.json (USD per 1M tokens, limits,
 # reasoning effort ladders) and refreshes those fields; a run against the live catalog
 # reports all nine files unchanged, so the file data here matches that endpoint.
+# The sync never deletes a file: api-pricing.json is a price table, not a claimed
+# inventory of served lines, so a line it stops listing is reported and kept.
 name = "WormGPT"
 npm = "@ai-sdk/openai-compatible"
 opencodeai = "@opencode/ai/providers/openai-compatible"
