@@ -1,3 +1,6 @@
+# Explicit cache_control: SAP orchestration supports Claude tools/system/messages (4 breakpoints), Nova system/messages (1 breakpoint).
+# https://help.sap.com/docs/sap-ai-core/generative-ai/prompt-caching?locale=en-US
+# Claude TTL/minimum: matching providers/amazon-bedrock entry; https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html
 # Cost: Amazon Bedrock list price (https://aws.amazon.com/bedrock/pricing/, as in providers/amazon-bedrock), used as a USD proxy.
 #   SAP AI Core bills capacity units (CU): per-model GenAI-token rates (SAP Note 3437766; public calculator
 #   https://ai-core-calculator.cfapps.eu10.hana.ondemand.com/) x 1.90385 CU per GenAI token, at a CU price set by the SAP contract. There is no public USD rate.
@@ -12,6 +15,9 @@ output = ["text"]
 
 [limit]
 output = 8_192
+
+[capabilities]
+cache = { explicit = { ttl = ["5m"], max_breakpoints = 1, targets = ["system", "messages"] } }
 
 [cost.text.input]
 price = 0.8

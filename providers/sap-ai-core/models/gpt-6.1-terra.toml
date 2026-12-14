@@ -1,0 +1,12 @@
+# Availability: https://github.com/SAP/ai-sdk-js/pull/2749 (scripts/sap-models.json, 2026-12-14).
+# Cost: SAP AI Core bills contract-specific capacity units; no public USD rate.
+# Reasoning: SAP GPT-6.1 Sol peer controls on orchestration.
+# Custom/freeform tools unsupported: SAP ChatCompletionTool accepts type=function only.
+# https://github.com/SAP/ai-sdk-js/blob/main/packages/orchestration/src/client/api/schema/chat-completion-tool.ts
+schema = 2
+v2_only = true
+base_model = "openai/gpt-6.1-terra"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true

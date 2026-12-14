@@ -1,0 +1,15 @@
+# Explicit cache_control: SAP orchestration supports Claude tools/system/messages (4 breakpoints), Nova system/messages (1 breakpoint).
+# https://help.sap.com/docs/sap-ai-core/generative-ai/prompt-caching?locale=en-US
+# Claude TTL/minimum: matching providers/amazon-bedrock entry; https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html
+# Availability: https://github.com/SAP/ai-sdk-js/pull/2749 (scripts/sap-models.json, 2026-12-14).
+# Cost: SAP AI Core bills contract-specific capacity units; no public USD rate.
+# Reasoning: SAP Claude peer controls; native five effort levels (providers/anthropic).
+schema = 2
+v2_only = true
+base_model = "anthropic/claude-opus-5-5"
+name = "anthropic--claude-5.5-opus"
+
+[capabilities]
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true

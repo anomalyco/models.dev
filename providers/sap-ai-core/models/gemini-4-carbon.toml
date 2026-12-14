@@ -1,0 +1,10 @@
+# Availability: https://github.com/SAP/ai-sdk-js/pull/2749 (scripts/sap-models.json, 2026-12-14).
+# Cost: SAP AI Core bills contract-specific capacity units; no public USD rate.
+# Reasoning: native Gemini effort levels (providers/google), routed through SAP reasoning_effort.
+schema = 2
+v2_only = true
+base_model = "google/gemini-4-carbon"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true

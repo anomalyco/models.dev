@@ -1,3 +1,6 @@
+# Explicit cache_control: SAP orchestration supports Claude tools/system/messages (4 breakpoints), Nova system/messages (1 breakpoint).
+# https://help.sap.com/docs/sap-ai-core/generative-ai/prompt-caching?locale=en-US
+# Claude TTL/minimum: matching providers/amazon-bedrock entry; https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html
 # Deployed as version "2" (latest) on SAP AI Core; version "1" (context = 300_000, no reasoning) is also available and can be selected at deployment time.
 # Reasoning support: https://help.sap.com/docs/sap-ai-core/generative-ai/reasoning?locale=en-US (accessed 2026-07-14)
 # Nova 2 Lite: reasoning_effort = "low"|"medium"|"high" via additionalModelRequestFields.output_config.effort; toggle via additionalModelRequestFields.thinking.type = "enabled"|"disabled".
@@ -14,6 +17,7 @@ input = ["text", "image/png", "image/jpeg", "image/gif", "image/webp", "video/mp
 output = ["text"]
 
 [capabilities]
+cache = { explicit = { ttl = ["5m"], max_breakpoints = 1, targets = ["system", "messages"] } }
 reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high"] }
 
 [limit]
