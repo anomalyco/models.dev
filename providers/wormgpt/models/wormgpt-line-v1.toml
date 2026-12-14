@@ -8,6 +8,10 @@
 #   response_format json_object/json_schema, reasoning_effort, thinking, web_search.
 # - https://wormgpt.app/.well-known/opencode — env WORMGPT_API_KEY and
 #   baseURL https://wormgpt.app/v1 for the canonical model ids used here.
+# reasoning: per-line controls come from the reasoning table on https://wormgpt.app/api-pricing
+# (columns: reasoning_effort, default, thinking). V3 and V4 are listed as effort = passthrough with
+# default = auto, so no enumerated ladder is published or authored for them; V5, V6 and V8 list
+# levels, and V1, V2, V7 and Vision take neither field.
 # release_date: required by the schema, not published per line by the host — /models and
 # /api-pricing list lines and prices only, with no launch date. Every line therefore carries
 # the shared catalog date 2026-06-01 used for this entry; it is not claimed to be that line's
