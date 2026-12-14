@@ -3,6 +3,7 @@
 # Reasoning levels and structured outputs: providers/xai/models/grok-4.7.toml (the lab's own API).
 # Effort: reasoning_effort = low|medium|high|xhigh on POST /v1/chat/completions (BazaarLink passes it through to the serving model).
 # Long-context tier: BazaarLink bills it for prompts strictly above the threshold (gt); a tier field left out (e.g. cache) keeps the base price.
+# Tier prices (cache included where listed) as published on the model page: https://bazaarlink.ai/models/x-ai-grok-4.7.
 schema = 2
 base_model = "xai/grok-4.7"
 
