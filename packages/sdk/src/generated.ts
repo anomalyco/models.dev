@@ -224,6 +224,7 @@ export type ModelFamily =
   | "hailuo"
   | "happyhorse"
   | "happywan"
+  | "hemmingway"
   | "hermes"
   | "heygen-avatar"
   | "heygen-video"

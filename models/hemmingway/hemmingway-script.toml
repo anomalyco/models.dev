@@ -1,0 +1,23 @@
+# Sources (accessed 2026-12-14):
+# - First-party Cloud catalog: https://cloud.hemmingway.io/v1/models (model id `hemmingway-script`, 262,144 context, 32,768 max output, text-only)
+schema = 2
+name = "Hemmingway-Script"
+family = "hemmingway"
+description = "Screenplay and dialogue model outputting clean standard Fountain pages"
+open_weights = false
+release_date = "2026-12-07"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 262_144
+output = 32_768

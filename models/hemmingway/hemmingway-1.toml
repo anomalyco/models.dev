@@ -1,0 +1,30 @@
+# Sources (accessed 2026-12-14):
+# - Structured catalog & parameter spec: https://hemmingway.io/v1/models?format=openrouter
+#   (documents 262,144 context, 32,768 max output, temperature, top_p, top_k, tools, reasoning, reasoning_effort, enable_thinking, text+image)
+# - First-party Cloud catalog: https://cloud.hemmingway.io/v1/models
+# - Open weights: https://huggingface.co/HemmingwayAI/Hemmingway-1
+schema = 2
+name = "Hemmingway-1"
+family = "hemmingway"
+description = "Specialist 27B prose and everyday communication model (#3/27 EQ-Bench 4, #1 CommunicationBench)"
+open_weights = true
+release_date = "2026-10-15"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 262_144
+output = 32_768
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/HemmingwayAI/Hemmingway-1"

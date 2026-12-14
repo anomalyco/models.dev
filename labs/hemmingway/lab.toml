@@ -1,0 +1,5 @@
+# First-party model lab behind hemmingway.io and cloud.hemmingway.io (Hemmingway AI (Pty) Ltd).
+# Sources: https://hemmingway.io/about/ , https://cloud.hemmingway.io/v1/models , https://hemmingway.io/v1/models?format=openrouter
+schema = 2
+name = "Hemmingway AI"
+description = "Hemmingway AI builds human-sounding specialist prose models (Hemmingway-1, Hemmingway-1.5, Hemmingway-Script) and operates Hemmingway Cloud."

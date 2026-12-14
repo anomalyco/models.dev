@@ -200,6 +200,9 @@ export const ModelFamilyValues = [
   "gemma-embedding",
   "gemma-diffusion",
 
+  // Hemmingway
+  "hemmingway",
+
   // Amazon Ergo
   "ergo",
 

@@ -1,0 +1,13 @@
+# First-party inference platform operated by Hemmingway AI (Pty) Ltd (hemmingway.io).
+# High-speed serverless OpenAI-compatible API serving native FP8 Qwen4 35B at 1,500 tok/s
+# (1M context) alongside first-party Hemmingway specialist prose and screenplay models.
+# Sources (accessed 2026-12-14):
+# - Live OpenAI catalog: https://cloud.hemmingway.io/v1/models
+# - Structured parameter metadata: https://hemmingway.io/v1/models?format=openrouter
+# - Docs & pricing: https://cloud.hemmingway.io/models/ , https://cloud.hemmingway.io/pricing/
+name = "Hemmingway Cloud"
+env = ["HEMMINGWAY_CLOUD_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://cloud.hemmingway.io/v1"
+doc = "https://cloud.hemmingway.io/models/"
