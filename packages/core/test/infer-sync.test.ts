@@ -375,6 +375,30 @@ test("a repricing changes the price line and nothing else", async () => {
   });
 });
 
+test("Sol Official repricing updates all four v1 prices and preserves Responses", async () => {
+  await inRoot(async (modelsDir, root) => {
+    const id = "infer/gpt-5.6-sol:official";
+    const metadata = SHIPPED[id]!.text.split("[cost.text.input]")[0]!;
+    const oldRates = "[cost.text.input]\nprice = 5\ncache = { read = 0.5, write = 6.25 }\n\n[cost.text.output]\nprice = 25\n";
+    await writeFile(path.join(modelsDir, `${id}.toml`), metadata + oldRates);
+    const provider = at(modelsDir, () => catalog((models) => {
+      Object.assign(models.get("gpt-5.6-sol")!.tiers.official as object, {
+        input_per_million_usd: 6.25,
+        output_per_million_usd: 37.5,
+        cached_input_per_million_usd: 0.625,
+        cache_write_per_million_usd: 7.8125,
+      });
+    }));
+
+    expect(await syncProvider(provider)).toMatchObject({ created: 0, updated: 1, deleted: 0 });
+    expect((await read(modelsDir, id)).split("[cost.text.input]")[0]).toBe(metadata);
+    const model = (await generate(path.join(root, "providers"))).infer!.models[id]!;
+    expect(model.cost).toEqual({ input: 6.25, output: 37.5, cache_read: 0.625, cache_write: 7.8125 });
+    expect(model.provider?.shape).toBe("responses");
+    expect(await syncProvider(provider)).toMatchObject({ created: 0, updated: 0, deleted: 0 });
+  });
+});
+
 test("nothing is removed: a route or a model missing from the catalog is kept and named in the report", async () => {
   await inRoot(async (modelsDir) => {
     // GPT-6 Astra's Low cost route drops out, and every route of a model with an Official file disappears.
