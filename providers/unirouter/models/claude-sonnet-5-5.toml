@@ -1,0 +1,20 @@
+# Pricing & catalog: https://unirouter.xyz/models and https://unirouter.xyz/api/pricing (checked 2026-12-14, public 0.25x tier).
+# Prompt caching: 5m and 1h TTL; 1h cache write is billed at 1.6x of 5m write ($0.625 * 1.6 = $1.00/MTok).
+schema = 2
+base_model = "anthropic/claude-sonnet-5-5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { explicit = { ttl = ["5m", "1h"] } }
+structured_output = true
+
+[api.messages]
+base_url = "https://unirouter.xyz/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.5
+cache = { read = 0.025, write = { "5m" = 0.625, "1h" = 1 } }
+
+[cost.text.output]
+price = 2.5
