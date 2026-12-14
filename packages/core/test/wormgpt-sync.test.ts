@@ -133,6 +133,7 @@ test("prices and limits refresh in place, and a per-credit line drops its token 
     const file = Bun.file(path.join(modelsDir, "wormgpt-line-v5.toml"));
     const v5 = Bun.TOML.parse(await file.text()) as Record<string, any>;
     expect(v5.cost.text).toMatchObject({ input: { price: 1.5 }, output: { price: 3 } });
+    // Both caps differ from this line's catalog entry (200k / 24k), so both are written as deltas.
     expect(v5.limit).toMatchObject({ context: 128_000, output: 8192 });
     const generated = (await generate(path.join(dir, "providers"))).wormgpt!.models["wormgpt-line-v5"]!;
     expect(generated.reasoning_options).toEqual([{ type: "toggle" }, { type: "effort", values: ["low", "high"] }]);
@@ -146,9 +147,14 @@ test("prices and limits refresh in place, and a per-credit line drops its token 
     // The hand-written wire note survives the rewrite because it lives in the header block, not beside `reasoning`.
     expect(await file.text()).toContain("# Wire (line-owned): thinking = true|false");
 
+    // A per-credit line publishes no token price, so its cost pairs are dropped. (Its caps match the committed
+    // catalog entry and stay inherited: `wormgpt-vision.toml` carries no `[limit]` in the tree.)
     const vision = Bun.TOML.parse(await Bun.file(path.join(modelsDir, "wormgpt-vision.toml")).text()) as Record<string, any>;
     expect(vision.cost).toBeUndefined();
-    expect(vision.limit.context).toBe(128_000);
+    expect(Bun.TOML.parse(await Bun.file(path.join(import.meta.dirname, "../../../providers/wormgpt/models/wormgpt-vision.toml")).text()).limit)
+      .toBeUndefined();
+    const resolvedVision = (await generate(path.join(dir, "providers"))).wormgpt!.models["wormgpt-vision"]!;
+    expect(resolvedVision.limit.context).toBe(128_000);
 
     // Nothing the catalog publishes changed: no writes at all.
     expect(await syncProvider(provider, { openIssues: false })).toMatchObject({ created: 0, updated: 0, deleted: 0, unchanged: 9 });
