@@ -22,7 +22,7 @@ release_date = "2026-06-01"
 last_updated = "2026-12-14"
 
 [modalities]
-input = ["text"]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
 output = ["text"]
 
 [capabilities]
