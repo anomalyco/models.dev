@@ -1,12 +1,9 @@
 # NanoGPT host override referencing canonical lab model models/hemmingway/hemmingway-1.5.toml.
 # Host deltas preserved from NanoGPT catalog: text-only input surface (`input = ["text"]`),
-# release_date = "2026-11-30", explicit input cap 262,144, open_weights = false, no cache read discount.
+# explicit input cap 262,144, no cache read discount (`modalities.output` retained per Zod partial-[modalities] schema).
 schema = 2
 base_model = "hemmingway/hemmingway-1.5"
-name = "Hemmingway-1.5"
 description = "Hemmingway AI's specialist writing model for emails, articles, dialogue and fiction, tuned to write like a person. Thinks before it answers (off, low, medium or high) and supports tool calling. Text only. Developed by Hemmingway AI (hemmingway.io)."
-open_weights = false
-release_date = "2026-11-30"
 
 [modalities]
 input = ["text"]

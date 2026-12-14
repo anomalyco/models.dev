@@ -1,18 +1,22 @@
 # Sources (accessed 2026-12-14):
 # - First-party Cloud catalog: https://cloud.hemmingway.io/v1/models (model id `hemmingway-script`, 262,144 context, 32,768 max output, text-only)
+# - Model docs page: https://cloud.hemmingway.io/models/hemmingway-script/ (Fountain screenplay generation, standard completion model without reasoning mode)
+# - Tool calling docs: https://cloud.hemmingway.io/tools/function-calling-schema-generator/ (explicitly lists `hemmingway-script` under OpenAI `tools`/`tool_choice`/`parallel_tool_calls` support)
+# - Sampler docs: https://cloud.hemmingway.io/tools/openai-curl-generator/ (`temperature`) and shared Hemmingway gateway schema https://hemmingway.io/v1/models?format=openrouter (`temperature`, `top_p`, `top_k`)
+# - Public sitemap date: https://cloud.hemmingway.io/sitemap.xml (`lastmod` 2026-12-09 for `/models/hemmingway-script/`)
 schema = 2
 name = "Hemmingway-Script"
 family = "hemmingway"
 description = "Screenplay and dialogue model outputting clean standard Fountain pages"
 open_weights = false
-release_date = "2026-12-07"
+release_date = "2026-12-09"
 
 [modalities]
 input = ["text"]
 output = ["text"]
 
 [capabilities]
-tools = { supported = false }
+tools = { supported = true }
 reasoning = { supported = false }
 temperature = true
 top_p = true
