@@ -14,9 +14,6 @@
 schema = 2
 base_model = "alibaba/qwen3.8-27b"
 
-[api.chat-completions]
-compatibility = { reasoning_field = "reasoning_content" }
-
 [modalities]
 input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
 output = ["text"]
@@ -25,3 +22,9 @@ output = ["text"]
 reasoning = { supported = true, effort = ["none", "low", "medium", "xhigh"] }
 structured_output = true
 cache = { implicit = true }
+
+[limit]
+context = 1_000_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

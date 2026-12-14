@@ -1,0 +1,13 @@
+# Catalog: https://api.trustedtokens.eu/v1/models.
+# Pricing: the host publishes EUR per 1M tokens; omitted here rather than converted to USD.
+# Reasoning: reasoning_effort = max|xhigh|high|medium|low|minimal|none, default low (from GET /v1/models).
+schema = 2
+base_model = "thinkingmachines/inkling-2-mini"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
