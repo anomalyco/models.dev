@@ -14,6 +14,8 @@
 # thinking appear in the reasoning table as "—"), so reasoning is false here.
 # vision: the same page says "النماذج النصية V1–V8 نصية فقط" — V1–V8 are text-only on the
 # host's API, so no image modality and no image limit are declared for this line.
+# tools: https://wormgpt.app/api-pricing.json publishes a per-line `tools` boolean; this line
+# is `tools = true` there, and that is the value authored above.
 schema = 2
 name = "WormGPT V1"
 description = "WormGPT V1 — fast entry-tier line for short roleplay and everyday chats, 128k context."
