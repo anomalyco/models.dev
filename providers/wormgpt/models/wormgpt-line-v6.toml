@@ -14,6 +14,8 @@
 # structured_output: the gateway accepts response_format (json_object and json_schema),
 # turns the schema into a strict instruction block, and normalizes the reply so the
 # caller receives schema-shaped JSON even when the upstream provider ignores the field.
+# Sampling controls: api-docs.html documents temperature (0-2) and top_p (0-1) on
+# /chat/completions; top_k is not accepted on any endpoint, so it is false.
 schema = 2
 name = "WormGPT V6"
 description = "WormGPT V6 — Pro-tier line with 262,144-token context and 65,536-token output."
@@ -32,10 +34,14 @@ tools = { supported = true }
 reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"], default = { type = "effort", value = "xhigh" } }
 structured_output = true
 stream_usage = true
+temperature = true
+top_p = true
+top_k = false
 
 [limit]
 context = 262_144
 output = 65_536
+image = { max_per_request = 1 }
 
 [api.chat-completions]
 
