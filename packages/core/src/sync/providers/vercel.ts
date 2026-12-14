@@ -6,7 +6,7 @@ import { describeModel } from "../../describe.js";
 import { inferKimiFamily, ModelFamilyValues } from "../../family.js";
 import { providerModelToV2 } from "../../model-file-v2.js";
 import { ReasoningOption } from "../../schema.js";
-import { ServiceTierV2Values } from "../../schema-v2.js";
+import { HolidayV2Values, ServiceTierV2Values, type UtcDayV2 } from "../../schema-v2.js";
 import { roundPrice } from "../../translate.js";
 import { batchFactor, batchV2Set, withBatchV2Set, withBatchVariants } from "../batch.js";
 import type { ExistingModel, SyncProvider, SyncedFullModel, SyncedModel } from "../index.js";
@@ -330,16 +330,26 @@ export function tierMultipliers(model: Pick<VercelModel, "pricing">) {
 const PeakWindow = z.object({
   start_minute_utc: z.number().int().min(0).max(1440),
   end_minute_utc: z.number().int().min(0).max(1440),
+  days_of_week: z.array(z.number().int().min(0).max(7)).min(1).optional(),
 }).strict();
 const PeakPricing = z.object({
   multiplier: z.number().positive(),
   windows: z.array(PeakWindow),
+  holiday_calendar: z.string().optional(),
 }).strict();
+
+// `days_of_week` numbers: DeepSeek's peak days, Monday to Friday (https://api-docs.deepseek.com/quick_start/pricing),
+// are listed as [1, 2, 3, 4, 5], so 1 is Monday. 6 is Saturday and Sunday is 0 or 7, whether the count starts on
+// Sunday (0) or Monday (ISO, 7).
+const WEEKDAYS: Record<number, UtcDayV2> = { 0: "sun", 1: "mon", 2: "tue", 3: "wed", 4: "thu", 5: "fri", 6: "sat", 7: "sun" };
+const WEEK: UtcDayV2[] = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 
 // `pricing.peak_pricing` multiplies prices during UTC windows given in minutes after midnight (Particle-1:
 // `{ multiplier: 2, windows: [{ start_minute_utc: 540, end_minute_utc: 90 }] }`, 09:00 to 01:30). It becomes one
-// text multiplier on `utc_hours`, with a window that crosses midnight split by `any`. The sync owns the multipliers
-// whose only conditions are `utc_hours`: replaced while the catalog lists a surcharge, removed once it lists none
+// text multiplier on `utc_hours`, with a window that crosses midnight split by `any`. A window's `days_of_week`
+// adds `utc_days` (once for the rule when every window lists the same days), and `holiday_calendar` leaves out that
+// country's public holidays (DeepSeek V4.1 Flash 1214: Monday to Friday, `cn`). The sync owns the multipliers
+// whose only conditions are `utc_hours`, `utc_days` and `holiday`: replaced while the catalog lists a surcharge, removed once it lists none
 // (no peak_pricing, multiplier 1 or no windows). A shape it can't express, or a `-batch` variant whose peak pricing
 // differs (the batch multiplier applies on top, so both must peak alike), leaves the file's multipliers as they are,
 // with a notice. Only text prices are scaled, so a model with per-image prices also gets a notice. Media models
@@ -355,8 +365,16 @@ export function peakPricing(model: Pick<VercelModel, "id" | "pricing" | "batch_v
   const parsed = PeakPricing.safeParse(raw);
   if (!parsed.success) return unsynced("unknown shape");
   if (parsed.data.multiplier === 1 || parsed.data.windows.length === 0) return none;
-  const when = peakWhen(parsed.data.windows);
-  if (when === undefined) return unsynced("a window is empty or covers the whole day");
+  const holiday = parsed.data.holiday_calendar?.toUpperCase();
+  if (holiday !== undefined && !(HolidayV2Values as readonly string[]).includes(holiday)) {
+    return unsynced(`unknown holiday calendar ${parsed.data.holiday_calendar}`);
+  }
+  if (parsed.data.windows.some((window) => window.days_of_week !== undefined && window.start_minute_utc > window.end_minute_utc && window.end_minute_utc !== 0)) {
+    return unsynced("a window with days_of_week crosses midnight");
+  }
+  const hours = peakWhen(parsed.data.windows);
+  if (hours === undefined) return unsynced("a window is empty or covers the whole day");
+  const when = holiday === undefined ? hours : { ...hours, not: { holiday: { equals: holiday } } };
   if (model.batch_variant !== undefined && JSON.stringify(peakPricingOf(model.batch_variant)) !== JSON.stringify(raw)) {
     return unsynced(`${model.batch_variant.id} lists different peak pricing`);
   }
@@ -376,10 +394,28 @@ function withPeakMultipliers(tiers: Record<string, unknown>, peak: (current: unk
   return { ...tiers, "cost.multipliers": (current: unknown) => peak(own === undefined ? current : own(current)) };
 }
 
-function peakWhen(windows: z.infer<typeof PeakWindow>[]) {
+function peakWhen(windows: z.infer<typeof PeakWindow>[]): Doc | undefined {
   const conditions = windows.map(peakWindow);
   if (conditions.some((condition) => condition === undefined)) return undefined;
-  return conditions.length === 1 ? conditions[0] : { any: conditions };
+  const days = windows.map((window) => peakDays(window.days_of_week));
+  const shared = days.every((list) => JSON.stringify(list) === JSON.stringify(days[0])) ? days[0] : undefined;
+  if (shared !== undefined || days.every((list) => list === undefined)) {
+    const hours = conditions.length === 1 ? conditions[0]! : { any: conditions };
+    return shared === undefined ? hours : { utc_days: { in: shared }, ...hours };
+  }
+  return {
+    any: conditions.map((condition, at) => {
+      const list = days[at];
+      return list === undefined ? condition : { all: [{ utc_days: { in: list } }, condition] };
+    }),
+  };
+}
+
+// A window's days as `utc_days` values in week order, or undefined when it lists none or every day.
+function peakDays(days: number[] | undefined): UtcDayV2[] | undefined {
+  if (days === undefined) return undefined;
+  const set = new Set(days.map((day) => WEEKDAYS[day]!));
+  return set.size === WEEK.length ? undefined : WEEK.filter((day) => set.has(day));
 }
 
 // One window as a `utc_hours` condition, or undefined when it is empty or covers the whole day.
@@ -412,14 +448,18 @@ function withPeakMultiplier(current: unknown, rule: Doc | undefined) {
 }
 
 function isPeakRule(rule: unknown) {
-  return rule !== null && typeof rule === "object" && onlyUtcHours((rule as Doc).when);
+  return rule !== null && typeof rule === "object" && onlySchedule((rule as Doc).when);
 }
 
-function onlyUtcHours(when: unknown): boolean {
+const SCHEDULE_KEYS = new Set(["utc_hours", "utc_days", "holiday"]);
+
+function onlySchedule(when: unknown): boolean {
   if (when === null || typeof when !== "object" || Array.isArray(when)) return false;
   const entries = Object.entries(when);
   return entries.length > 0 && entries.every(([key, value]) =>
-    key === "utc_hours" || ((key === "any" || key === "all") && Array.isArray(value) && value.length > 0 && value.every(onlyUtcHours))
+    SCHEDULE_KEYS.has(key)
+    || (key === "not" && onlySchedule(value))
+    || ((key === "any" || key === "all") && Array.isArray(value) && value.length > 0 && value.every(onlySchedule))
   );
 }
 
