@@ -210,6 +210,24 @@ test("Munito resolves lab files from the provided catalog root", () => {
   // (text and the audio the fixture row carries) instead of the temp lab image.
   expect(translated.model.modalities).toEqual({ input: ["text", "audio"], output: ["text"] });
 });
+test("Munito re-emits documented APIs, page notes and host descriptions", () => {
+  const qwen = munito.parseModels({ data: [effortRow("qwen/qwen4-35b-a3b", ["none", "low", "high", "xhigh"])] })[0]!;
+  const translated = munito.translateModel(qwen, { existing: () => undefined, authored: () => undefined })!;
+  if ("v2" in translated) throw new Error("expected a v1-shaped model");
+  expect(translated.header).toContain("https://docs.munito.ai/models/qwen-qwen4-35b-a3b");
+  expect(translated.v2Set).toMatchObject({
+    "api.responses": { sdk: { opencodeai: "@opencode/ai/providers/openai-compatible/responses" } },
+    "api.messages": { sdk: { opencodeai: "@opencode/ai/providers/anthropic-compatible" } },
+  });
+  expect(translated.model.description).toContain("text-only on this host");
+  const deepseek = munito.parseModels({ data: [effortRow("deepseek-ai/deepseek-v4.1-flash-1214", ["none", "low", "high", "max"])] })[0]!;
+  const deepseekTranslated = munito.translateModel(deepseek, { existing: () => undefined, authored: () => undefined })!;
+  if ("v2" in deepseekTranslated) throw new Error("expected a v1-shaped model");
+  expect(deepseekTranslated.header).toContain("docs.munito.ai/models/deepseek-ai-deepseek-v4-1-flash-1214");
+  expect(deepseekTranslated.v2Set).toMatchObject({ "api.responses": {}, "api.messages": {} });
+  expect(deepseekTranslated.model.description).toBeUndefined();
+});
+
 test("Munito does not restate modalities that only differ in order from the lab", () => {
   const models = munito.parseModels({
     data: [{
