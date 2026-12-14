@@ -9,8 +9,8 @@
 #   https://platform.minimax.io/docs/api-reference/text/api/openapi-chat-openai.json): recommended 131,072, maximum
 #   262,144 for MiniMax-M4.
 # - Input: images JPEG, PNG, GIF, WEBP; video MP4, AVI, MOV, MKV (Input Limits in
-#   https://platform.minimax.io/docs/api-reference/text-anthropic-api). No file/PDF input. Video is documented but not
-#   verified here yet, so it is not listed.
+#   https://platform.minimax.io/docs/api-reference/text-anthropic-api; "Text, Image, Video" for MiniMax-M4 in
+#   https://platform.minimax.io/docs/guides/text-models-matrix, accessed 2026-12-14). No file/PDF input.
 # - Sampling: temperature is fixed at 1, top_p at 0.95, and top_k is ignored
 #   (https://platform.minimax.io/docs/api-reference/text-anthropic-api).
 # - Thinking: always on and cannot be disabled; effort low|medium|high|xhigh|max, default max
@@ -23,7 +23,7 @@ open_weights = false
 release_date = "2026-12-03"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "video/mp4", "video/x-msvideo", "video/quicktime", "video/x-matroska"]
 output = ["text"]
 
 [capabilities]
