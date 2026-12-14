@@ -11,6 +11,18 @@
 # reads the public https://wormgpt.app/api-pricing.json (USD per 1M tokens, limits,
 # reasoning effort ladders) and refreshes those fields; a run against the live catalog
 # reports all nine files unchanged, so the file data here matches that endpoint.
+# Operator (independent of the host's own pages where possible):
+# - The domain wormgpt.app is registered through HOSTINGER operations, UAB (RDAP ->
+#   Google Registry, handle E1701C667-APP, registered 2026-07-30), nameservers on Cloudflare.
+# - The operator's public GitHub account is `wormgpt-app` (created 2025-07-29, company
+#   "WormGPT"), with five public repositories including the open-source `wormagent` agent,
+#   whose live site https://wormagent.net calls this API and defaults to WormGPT V8.
+# - Governing terms: https://wormgpt.app/terms (effective 2026-09-26); contacts published at
+#   https://wormgpt.app/contact and /.well-known/security.txt (abuse@wormgpt.app,
+#   legal@wormgpt.app).
+# - Stated limits: the host publishes NO upstream lab identity, no weights and no benchmarks
+#   for any line, and there is no third-party coverage. Nothing here asserts that a third-party
+#   lab model is being served; the lines are published under the host's own names.
 # The sync never deletes a file: api-pricing.json is a price table, not a claimed
 # inventory of served lines, so a line it stops listing is reported and kept.
 name = "WormGPT"
