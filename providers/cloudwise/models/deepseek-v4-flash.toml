@@ -8,20 +8,24 @@
 # Effort: reasoning_effort = low|high|max (probed 2026-12-11: reasoning tokens 377 at low, 2048 at max)
 # structured_output: `response_format` json_schema is enforced (strict sentinel
 #   schema with name = "ZZQ-SENTINEL" / age = 999 returned exactly that object).
-# top_k: not authored. The Chat Completions surface takes no top_k; the base
-#   model inherits top_k = false from the lab file.
+# top_k: false. This host's Chat Completions surface takes no top_k, and the lab
+#   file's top_k = true would otherwise be inherited through base_model.
+# max_tokens_field: "max_tokens". Probed 2026-12-14: with max_tokens = 16
+#   and max_completion_tokens = 500 in the same request the reply stopped at
+#   16 completion tokens, so max_tokens is the field this host binds.
 # cache: billed with a cache-read price and observed working (two identical
 #   requests over a 1.3k-token prefix -> cached_tokens = 1280 on the repeat).
 schema = 2
 base_model = "deepseek/deepseek-v4-flash"
 
 [capabilities]
+top_k = false
 reasoning = { supported = true, default = { type = "effort", value = "high" }, toggle = true, effort = ["low", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
 
 [api.chat-completions]
-compatibility = { reasoning_field = "reasoning_content" }
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
 
 [cost.text.input]
 price = 0.14

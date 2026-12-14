@@ -15,20 +15,24 @@
 # structured_output: NOT supported. A strict json_schema whose only legal values
 #   were name = "ZZQ-SENTINEL" / age = 999 was ignored on three consecutive
 #   calls; the model answered in prose and returned no JSON at all.
-# top_k: not authored. The Chat Completions surface takes no top_k; the base
-#   model inherits top_k = false from the lab file.
+# top_k: false. This host's Chat Completions surface takes no top_k, and the lab
+#   file's top_k = true would otherwise be inherited through base_model.
+# max_tokens_field: "max_tokens". Probed 2026-12-14: with max_tokens = 16
+#   and max_completion_tokens = 500 in the same request the reply stopped at
+#   16 completion tokens, so max_tokens is the field this host binds.
 # cache: billed with a cache-read price and observed working (two identical
 #   requests over a 1.3k-token prefix -> cached_tokens = 1280 on the repeat).
 schema = 2
 base_model = "zhipuai/glm-5.2"
 
 [capabilities]
+top_k = false
 reasoning = { supported = true, default = { type = "effort", value = "max" }, toggle = true, effort = ["low", "high", "max"] }
 structured_output = false
 cache = { implicit = true }
 
 [api.chat-completions]
-compatibility = { reasoning_field = "reasoning_content" }
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
 
 [cost.text.input]
 price = 8.0

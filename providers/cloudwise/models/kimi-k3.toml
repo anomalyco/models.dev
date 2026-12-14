@@ -11,16 +11,13 @@
 #   192 / 352 / 710 for low / high / max)
 # structured_output: `response_format` json_schema is enforced (strict sentinel
 #   schema with name = "ZZQ-SENTINEL" / age = 999 returned exactly that object).
-# top_k: not authored. The Chat Completions surface takes no top_k, and the
-#   lab file authors none either.
+# top_k: not authored. The lab file already authors top_k = false, and this
+#   host's Chat Completions surface takes no top_k either.
 # cache: billed with a cache-read price but no hit was observed. Three identical
 #   requests over a 1.3k-token prefix all returned cached_tokens = 0, so the
 #   kind is left implicit rather than claimed as a measured hit.
 schema = 2
 base_model = "moonshotai/kimi-k3"
-
-[limit]
-output = 131_072
 
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "max" }, toggle = true, effort = ["low", "high", "max"] }

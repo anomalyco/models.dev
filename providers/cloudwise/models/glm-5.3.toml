@@ -10,8 +10,8 @@
 # structured_output: `response_format` json_schema is enforced. A strict schema
 #   whose only legal values were name = "ZZQ-SENTINEL" and age = 999 returned
 #   exactly that object, so the host validates rather than merely suggesting.
-# top_k: not authored. The Chat Completions surface takes no top_k; the base
-#   model inherits top_k = false from the lab file.
+# top_k: false. This host's Chat Completions surface takes no top_k, and the lab
+#   file's top_k = true would otherwise be inherited through base_model.
 # cache: billed with a cache-read price and observed working. Two identical
 #   requests over a 1.3k-token prefix returned prompt_tokens_details.cached_tokens
 #   = 1280 on the repeat, so the host caches implicitly.
@@ -19,6 +19,7 @@ schema = 2
 base_model = "zhipuai/glm-5.3"
 
 [capabilities]
+top_k = false
 reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
 structured_output = true
 cache = { implicit = true }

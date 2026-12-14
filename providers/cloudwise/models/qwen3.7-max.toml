@@ -10,8 +10,11 @@
 # Effort: none authored. The lab file records a toggle plus budget, not effort.
 # structured_output: `response_format` json_schema is enforced (strict sentinel
 #   schema with name = "ZZQ-SENTINEL" / age = 999 returned exactly that object).
-# top_k: not authored. The base model inherits top_k = true from the lab file,
-#   which is what the lab Chat Completions surface accepts for this model.
+# top_k: false. The lab file authors top_k = true, but this host's catalog lists
+#   no top_k in supported_parameters for this model, and the gateway accepted a
+#   top_k key without error while no probe showed it changing sampling (top_k = 1
+#   vs 2000 both returned varying output). Set false rather than publish an
+#   unverified capability.
 # cache: billed with a cache-read price but no hit was observed. Three identical
 #   requests over a 1.3k-token prefix all returned cached_tokens = 0, so the
 #   kind is left implicit rather than claimed as a measured hit.
@@ -19,6 +22,7 @@ schema = 2
 base_model = "alibaba/qwen3.7-max"
 
 [capabilities]
+top_k = false
 reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true, budget = {} }
 structured_output = true
 cache = { implicit = true }
