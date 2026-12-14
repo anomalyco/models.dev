@@ -1,5 +1,8 @@
 # Sources (accessed 2026-12-14):
-# - Live catalog JSON: https://cloud.hemmingway.io/v1/models (model id `qwen4-35b`, 1,048,576 context, 65,536 max output, ["text","image"])
+# - Live catalog JSON: https://cloud.hemmingway.io/v1/models
+#   (model id `qwen4-35b`, context_length 1,048,576, max_output_tokens 65,536, modalities ["text","image"])
+# - Modalities: catalog lists ["text","image"] (no video); image MIME subtypes follow the upstream
+#   lab base models/alibaba/qwen4-35b-a3b.toml (same pattern as providers/huggingface/models/Qwen/Qwen4-35B-A3B.toml).
 # - Model & speed specs: https://cloud.hemmingway.io/models/qwen4-35b/ (1,500 tok/s native FP8)
 # - Pricing: https://cloud.hemmingway.io/pricing/ ($0.30/1M input, $0.06/1M cached input, $1.00/1M output)
 # - Reasoning: aligns with upstream Qwen4-35B-A3B effort levels ["none", "low", "high", "xhigh"] (enable_thinking = false equals none).
@@ -8,7 +11,7 @@ base_model = "alibaba/qwen4-35b-a3b"
 name = "Qwen4 35B"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png", "image/webp"]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
 output = ["text"]
 
 [capabilities]

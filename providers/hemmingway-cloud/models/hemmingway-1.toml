@@ -2,6 +2,8 @@
 # Sources (accessed 2026-12-14):
 # - Live catalog JSON: https://cloud.hemmingway.io/v1/models (model id `hemmingway-1`, $0.72/1M in, $0.072/1M cached, $2.70/1M out)
 # - Structured metadata: https://hemmingway.io/v1/models?format=openrouter
+#   verbatim `passthrough_parameters.reasoning_effort.values`: ["low", "medium", "high", "xhigh", "minimal"]
+#   plus `enable_thinking: {"type": "boolean"}` (`false` maps to `"none"`).
 schema = 2
 base_model = "hemmingway/hemmingway-1"
 
