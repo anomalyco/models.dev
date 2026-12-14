@@ -137,6 +137,30 @@ describe("provider schema", () => {
   });
 });
 
+describe("v2 reasoning display", () => {
+  const issues = (reasoning: Record<string, unknown>) => {
+    const result = AuthoredModelV2.safeParse({ id: "m", base_model: "lab/m", capabilities: { reasoning } });
+    return result.success ? [] : result.error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`);
+  };
+
+  test("display lists the values a request may set and what comes back by default", () => {
+    expect(issues({ supported: true, display: { values: ["summarized", "omitted"], default: "omitted" } })).toEqual([]);
+    expect(issues({ supported: true, display: { values: ["summarized"] } })).toEqual([]);
+  });
+
+  test("display.default must be one of display.values", () => {
+    expect(issues({ supported: true, display: { values: ["summarized"], default: "omitted" } })).toEqual([
+      "capabilities.reasoning.display.default: display.default must be one of display.values",
+    ]);
+  });
+
+  test("display needs a known value and reasoning that is supported", () => {
+    expect(issues({ supported: true, display: { values: ["full"] } })).not.toEqual([]);
+    expect(issues({ supported: true, display: { values: [] } })).not.toEqual([]);
+    expect(issues({ supported: false, display: { values: ["summarized"] } })).not.toEqual([]);
+  });
+});
+
 describe("v2 API tables", () => {
   const issues = (api: Record<string, unknown>) => {
     const result = AuthoredModelV2.safeParse({ id: "m", base_model: "lab/m", api });

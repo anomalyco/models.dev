@@ -182,6 +182,29 @@ export const ReasoningDefaultV2 = z.discriminatedUnion("type", [
 
 export type ReasoningDefaultV2 = z.infer<typeof ReasoningDefaultV2>;
 
+// What a response carries of the model's reasoning: `summarized` returns a summary of it,
+// `omitted` returns the reasoning blocks with empty text (the signature that carries them
+// across turns stays). Anthropic's `thinking.display`.
+export const ReasoningDisplayV2Values = ["summarized", "omitted"] as const;
+
+export const ReasoningDisplayV2 = z.enum(ReasoningDisplayV2Values);
+export type ReasoningDisplayV2 = z.infer<typeof ReasoningDisplayV2>;
+
+export const ReasoningDisplayOptionsV2 = z
+  .object({
+    // The values a request may set.
+    values: z.array(ReasoningDisplayV2).min(1),
+    // What comes back when the request doesn't set one.
+    default: ReasoningDisplayV2.optional(),
+  })
+  .strict()
+  .refine((display) => display.default === undefined || display.values.includes(display.default), {
+    message: "display.default must be one of display.values",
+    path: ["default"],
+  });
+
+export type ReasoningDisplayOptionsV2 = z.infer<typeof ReasoningDisplayOptionsV2>;
+
 export const ReasoningSupportV2 = z.discriminatedUnion("supported", [
   z
     .object({
@@ -201,6 +224,7 @@ export const ReasoningSupportV2 = z.discriminatedUnion("supported", [
         })
         .strict()
         .optional(),
+      display: ReasoningDisplayOptionsV2.optional(),
     })
     .strict(),
 ]);
