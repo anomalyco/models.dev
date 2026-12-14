@@ -1,0 +1,32 @@
+# Source: https://ai.linkrra.com/v1/models and https://linkrra.ai/pricing.json (read 2026-12-15),
+# USD 0.066 input / 0.198 output per 1M tokens, context_length 1048576. Served through an upstream route.
+# No cached-input or batch price is published for this id, so neither is asserted.
+# Live: a POST /v1/chat/completions with this exact id returned HTTP 200 on 2026-12-14 (22:52 UTC).
+# Effort levels as authored for the same upstream in providers/openrouter/models/deepseek/deepseek-v4-flash-0731.toml;
+# the feed lists reasoning and reasoning_effort without enumerating levels.
+# Input: the feed lists text input only, so non-text input is not inherited.
+# The feed does not list top_k, so it is not inherited.
+# The feed publishes context only; the output cap is inherited from base_model.
+schema = 2
+base_model = "deepseek/deepseek-v4-flash-0731"
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+top_k = false
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 0.066
+
+[cost.text.output]
+price = 0.198

@@ -1,0 +1,29 @@
+# Source: https://ai.linkrra.com/v1/models and https://linkrra.ai/pricing.json (read 2026-12-15),
+# USD 0.1485 input / 0.594 output per 1M tokens, context_length 1000000. Served through an upstream route.
+# No cached-input or batch price is published for this id, so neither is asserted.
+# Live: a POST /v1/chat/completions with this exact id returned HTTP 200 on 2026-12-14 (22:52 UTC).
+# Effort levels as authored for the same upstream in providers/openrouter/models/minimax/minimax-m3.1-flash.toml;
+# the feed lists reasoning and reasoning_effort without enumerating levels.
+# Input: the feed lists text input only, so non-text input is not inherited.
+# The feed does not list top_k, so it is not inherited.
+# The feed's context equals the lab file, so limits are inherited from base_model.
+schema = 2
+base_model = "minimax/MiniMax-M3.1-Flash"
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+top_k = false
+
+[cost.text.input]
+price = 0.1485
+
+[cost.text.output]
+price = 0.594
