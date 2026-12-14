@@ -55,7 +55,11 @@ export function reasoningOptions(
     .filter((value): value is EffortValue => (EFFORT_VALUES as string[]).includes(value))
     .sort((a, b) => EFFORT_VALUES.indexOf(a) - EFFORT_VALUES.indexOf(b));
   const options: NonNullable<ExistingModel["reasoning_options"]> = [];
+  // Only an explicit `false` removes the toggle: a row that omits the field says nothing about it.
   if (model.thinking_toggle === true) options.push({ type: "toggle" });
+  else if (model.thinking_toggle === undefined && authored.some((option) => option.type === "toggle")) {
+    options.push({ type: "toggle" });
+  }
   // The catalog enumerates a ladder for some lines only. A row that publishes none, or publishes values the schema
   // can't carry, says nothing about the wire, so the file's own ladder is kept instead of being cleared.
   if (effort.length > 0) options.push({ type: "effort", values: effort });
