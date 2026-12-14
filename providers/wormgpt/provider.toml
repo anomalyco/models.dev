@@ -1,0 +1,10 @@
+# Public metadata source: https://wormgpt.app/.well-known/opencode (accessed 2026-12-10)
+# OpenAI-compatible gateway: chat/completions, responses, models, models/{id}, images/*.
+# Authentication: Authorization: Bearer wg_live_... or X-API-Key (https://wormgpt.app/api-docs.html)
+# Model access is gated by the key's plan (Free / Plus / Pro / Ultra).
+name = "WormGPT"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["WORMGPT_API_KEY"]
+api = "https://wormgpt.app/v1"
+doc = "https://wormgpt.app/api-docs.html"
