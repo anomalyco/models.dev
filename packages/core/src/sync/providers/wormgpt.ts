@@ -88,8 +88,9 @@ function defaultEffort(model: WormGPTModel): EffortValue | undefined {
 }
 
 // Prices are already USD per 1M tokens, so they are copied as-is. Limits, the effort ladder and the thinking toggle are
-// synced because the catalog publishes them. Capabilities the catalog does not own (tools, structured_output,
-// stream_usage, sampling controls), modalities and `[api.*]` tables stay hand-written and are carried over untouched.
+// synced because the catalog publishes them. Each provider file is a `base_model` override over `models/wormgpt/*`, which
+// holds the provider-agnostic facts (name, description, modalities, API surface): those are inherited and never written
+// here, so a host-facing name published in the lab entry can't be clobbered by a sync run.
 export function buildWormGPTModel(model: WormGPTModel, authored: ExistingModel): SyncedModel {
   const next: Record<string, unknown> = { ...authored };
 
