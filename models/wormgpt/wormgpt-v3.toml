@@ -10,8 +10,8 @@
 # for this line at all: https://wormgpt.app/models/v3 carries <lastmod>2026-11-16</lastmod> in
 # https://wormgpt.app/sitemap.xml, and no earlier snapshot exists (the Wayback Machine has none of
 # /models or /api-pricing). It is the first observable publication date, not a claimed launch date.
-# reasoning: the lab entry only records that the line reasons; the per-line controls the host
-# documents live in the provider file.
+# reasoning: the catalog entry only records that the line reasons; the per-line controls the
+# host documents (toggle, effort ladder, default) live in the provider file.
 schema = 2
 name = "WormGPT V3"
 description = "WormGPT V3 — balanced Plus-tier line with 32,768-token output."
@@ -33,4 +33,3 @@ top_k = false
 [limit]
 context = 128_000
 output = 32_768
-image = { max_per_request = 1 }
