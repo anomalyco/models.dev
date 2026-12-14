@@ -12,6 +12,9 @@
 # Limits come from the lab file.
 # Mid-conversation updates: false. The Vertex OpenAI-compatible endpoint (endpoints/openapi) documents no in-place
 # system message, per-turn effort, or tool-change mechanism: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/maas/call-open-model-apis
+# Reasoning field: reasoning_content, as on the same host's previous DeepSeek model on this endpoint (deepseek-v3.2-maas,
+#   removed in commit 21596c166; its header recorded "Live test 2026-10-08: thinking=true returns reasoning_content").
+#   https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/maas/capabilities/thinking
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 status = "beta"
@@ -24,6 +27,7 @@ cache = { implicit = { min_tokens = 4_096 } }
 [api.chat-completions]
 base_url = "https://${GOOGLE_VERTEX_ENDPOINT}/v1/projects/${GOOGLE_VERTEX_PROJECT}/locations/${GOOGLE_VERTEX_LOCATION}/endpoints/openapi"
 sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/providers/google-vertex/chat" }
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0.3

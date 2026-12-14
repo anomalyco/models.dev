@@ -1,23 +1,18 @@
+# Linked to the lab file models/moonshotai/kimi-k3.1-pro-highspeed.toml. From LLM Gateway's catalog
+# (https://api.llmgateway.io/v1/models, checked 2026-12-14): input modalities text and image only (no video),
+# so the lab's image formats are kept and video dropped; structured_outputs = true and response_format,
+# as on kimi-k3.1-pro on this host; $3.80 input, $0.19 cache read, $19 output per 1M tokens.
+# Cache write $4 and reasoning efforts are kept from the existing file.
 schema = 2
-name = "Kimi K3.1 Pro Highspeed"
-description = "Kimi multimodal agent model for visual understanding, coding, and planning"
-family = "kimi-pro"
-open_weights = false
-release_date = "2026-10-23"
+base_model = "moonshotai/kimi-k3.1-pro-highspeed"
 
 [modalities]
-input = ["text", "image"]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
 output = ["text"]
 
 [capabilities]
-tools = { supported = true }
 reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
 structured_output = true
-temperature = false
-
-[limit]
-context = 1_048_576
-output = 1_048_576
 
 [cost.text.input]
 price = 3.8

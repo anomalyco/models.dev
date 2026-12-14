@@ -6,11 +6,12 @@ import { describeModel } from "../../describe.js";
 import { inferKimiFamily, ModelFamilyValues } from "../../family.js";
 import { providerModelToV2 } from "../../model-file-v2.js";
 import { ReasoningOption } from "../../schema.js";
-import { ServiceTierV2Values } from "../../schema-v2.js";
+import { HolidayV2Values, ServiceTierV2Values, type UtcDayV2 } from "../../schema-v2.js";
 import { roundPrice } from "../../translate.js";
 import { batchFactor, batchV2Set, withBatchV2Set, withBatchVariants } from "../batch.js";
 import type { ExistingModel, SyncProvider, SyncedFullModel, SyncedModel } from "../index.js";
 import { exactInputTypes } from "../mime.js";
+import { fetchJsonWithRetry } from "./cloudflare-ai-gateway.js";
 import { factorBaseModel, freeFamily, resolveCanonicalBaseModel } from "./openrouter.js";
 
 const API_ENDPOINT = "https://ai-gateway.vercel.sh/v1/models";
@@ -95,6 +96,8 @@ const VercelModelFields = z.object({
   pricing: Pricing.optional(),
   // Shutdown time in ms; the catalog keeps listing the model until then.
   deprecated_at: z.number().optional(),
+  // Set by withVideoInputVariants when the endpoints page couldn't tell the listing's video prices apart.
+  video_pricing_issue: z.string().optional(),
 }).passthrough();
 
 export const VercelModel = VercelModelFields.extend({
@@ -122,7 +125,7 @@ export const vercel = {
     if (!response.ok) {
       throw new Error(`Vercel AI Gateway request failed: ${response.status} ${response.statusText}`);
     }
-    return response.json();
+    return withVideoInputVariants(await response.json());
   },
   parseModels(raw) {
     return withBatchVariants(VercelResponse.parse(raw).data.filter((model) => !RETIRED_MODELS.has(model.id)), "-batch");
@@ -146,6 +149,7 @@ export const vercel = {
     if (mediaType !== undefined) {
       const current = context.v2?.(model.id);
       const v2 = buildVercelMediaModel(model, mediaType, current, context.authored(model.id));
+      const { conflict } = vercelMediaCost(model, mediaType);
       const cache = vercelCache(model);
       if (cache !== undefined) v2.capabilities = { ...v2.capabilities, cache: cache((current?.capabilities as Doc | undefined)?.cache) };
       const webSearch = webSearchCost(model);
@@ -154,6 +158,9 @@ export const vercel = {
         id: model.id,
         v2,
         header: MEDIA_HEADERS[mediaType] + realtimePriceNote(model),
+        ...(conflict === undefined
+          ? {}
+          : { notices: [`${model.id}: prices not synced, ${model.video_pricing_issue ?? conflict}; the file keeps its cost`] }),
       };
     }
     const existing = context.existing(model.id);
@@ -330,16 +337,26 @@ export function tierMultipliers(model: Pick<VercelModel, "pricing">) {
 const PeakWindow = z.object({
   start_minute_utc: z.number().int().min(0).max(1440),
   end_minute_utc: z.number().int().min(0).max(1440),
+  days_of_week: z.array(z.number().int().min(0).max(7)).min(1).optional(),
 }).strict();
 const PeakPricing = z.object({
   multiplier: z.number().positive(),
   windows: z.array(PeakWindow),
+  holiday_calendar: z.string().optional(),
 }).strict();
+
+// `days_of_week` numbers: DeepSeek's peak days, Monday to Friday (https://api-docs.deepseek.com/quick_start/pricing),
+// are listed as [1, 2, 3, 4, 5], so 1 is Monday. 6 is Saturday and Sunday is 0 or 7, whether the count starts on
+// Sunday (0) or Monday (ISO, 7).
+const WEEKDAYS: Record<number, UtcDayV2> = { 0: "sun", 1: "mon", 2: "tue", 3: "wed", 4: "thu", 5: "fri", 6: "sat", 7: "sun" };
+const WEEK: UtcDayV2[] = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 
 // `pricing.peak_pricing` multiplies prices during UTC windows given in minutes after midnight (Particle-1:
 // `{ multiplier: 2, windows: [{ start_minute_utc: 540, end_minute_utc: 90 }] }`, 09:00 to 01:30). It becomes one
-// text multiplier on `utc_hours`, with a window that crosses midnight split by `any`. The sync owns the multipliers
-// whose only conditions are `utc_hours`: replaced while the catalog lists a surcharge, removed once it lists none
+// text multiplier on `utc_hours`, with a window that crosses midnight split by `any`. A window's `days_of_week`
+// adds `utc_days` (once for the rule when every window lists the same days), and `holiday_calendar` leaves out that
+// country's public holidays (DeepSeek V4.1 Flash 1214: Monday to Friday, `cn`). The sync owns the multipliers
+// whose only conditions are `utc_hours`, `utc_days` and `holiday`: replaced while the catalog lists a surcharge, removed once it lists none
 // (no peak_pricing, multiplier 1 or no windows). A shape it can't express, or a `-batch` variant whose peak pricing
 // differs (the batch multiplier applies on top, so both must peak alike), leaves the file's multipliers as they are,
 // with a notice. Only text prices are scaled, so a model with per-image prices also gets a notice. Media models
@@ -355,8 +372,16 @@ export function peakPricing(model: Pick<VercelModel, "id" | "pricing" | "batch_v
   const parsed = PeakPricing.safeParse(raw);
   if (!parsed.success) return unsynced("unknown shape");
   if (parsed.data.multiplier === 1 || parsed.data.windows.length === 0) return none;
-  const when = peakWhen(parsed.data.windows);
-  if (when === undefined) return unsynced("a window is empty or covers the whole day");
+  const holiday = parsed.data.holiday_calendar?.toUpperCase();
+  if (holiday !== undefined && !(HolidayV2Values as readonly string[]).includes(holiday)) {
+    return unsynced(`unknown holiday calendar ${parsed.data.holiday_calendar}`);
+  }
+  if (parsed.data.windows.some((window) => window.days_of_week !== undefined && window.start_minute_utc > window.end_minute_utc && window.end_minute_utc !== 0)) {
+    return unsynced("a window with days_of_week crosses midnight");
+  }
+  const hours = peakWhen(parsed.data.windows);
+  if (hours === undefined) return unsynced("a window is empty or covers the whole day");
+  const when = holiday === undefined ? hours : { ...hours, not: { holiday: { equals: holiday } } };
   if (model.batch_variant !== undefined && JSON.stringify(peakPricingOf(model.batch_variant)) !== JSON.stringify(raw)) {
     return unsynced(`${model.batch_variant.id} lists different peak pricing`);
   }
@@ -376,10 +401,28 @@ function withPeakMultipliers(tiers: Record<string, unknown>, peak: (current: unk
   return { ...tiers, "cost.multipliers": (current: unknown) => peak(own === undefined ? current : own(current)) };
 }
 
-function peakWhen(windows: z.infer<typeof PeakWindow>[]) {
+function peakWhen(windows: z.infer<typeof PeakWindow>[]): Doc | undefined {
   const conditions = windows.map(peakWindow);
   if (conditions.some((condition) => condition === undefined)) return undefined;
-  return conditions.length === 1 ? conditions[0] : { any: conditions };
+  const days = windows.map((window) => peakDays(window.days_of_week));
+  const shared = days.every((list) => JSON.stringify(list) === JSON.stringify(days[0])) ? days[0] : undefined;
+  if (shared !== undefined || days.every((list) => list === undefined)) {
+    const hours = conditions.length === 1 ? conditions[0]! : { any: conditions };
+    return shared === undefined ? hours : { utc_days: { in: shared }, ...hours };
+  }
+  return {
+    any: conditions.map((condition, at) => {
+      const list = days[at];
+      return list === undefined ? condition : { all: [{ utc_days: { in: list } }, condition] };
+    }),
+  };
+}
+
+// A window's days as `utc_days` values in week order, or undefined when it lists none or every day.
+function peakDays(days: number[] | undefined): UtcDayV2[] | undefined {
+  if (days === undefined) return undefined;
+  const set = new Set(days.map((day) => WEEKDAYS[day]!));
+  return set.size === WEEK.length ? undefined : WEEK.filter((day) => set.has(day));
 }
 
 // One window as a `utc_hours` condition, or undefined when it is empty or covers the whole day.
@@ -412,14 +455,18 @@ function withPeakMultiplier(current: unknown, rule: Doc | undefined) {
 }
 
 function isPeakRule(rule: unknown) {
-  return rule !== null && typeof rule === "object" && onlyUtcHours((rule as Doc).when);
+  return rule !== null && typeof rule === "object" && onlySchedule((rule as Doc).when);
 }
 
-function onlyUtcHours(when: unknown): boolean {
+const SCHEDULE_KEYS = new Set(["utc_hours", "utc_days", "holiday"]);
+
+function onlySchedule(when: unknown): boolean {
   if (when === null || typeof when !== "object" || Array.isArray(when)) return false;
   const entries = Object.entries(when);
   return entries.length > 0 && entries.every(([key, value]) =>
-    key === "utc_hours" || ((key === "any" || key === "all") && Array.isArray(value) && value.length > 0 && value.every(onlyUtcHours))
+    SCHEDULE_KEYS.has(key)
+    || (key === "not" && onlySchedule(value))
+    || ((key === "any" || key === "all") && Array.isArray(value) && value.length > 0 && value.every(onlySchedule))
   );
 }
 
@@ -1089,9 +1136,9 @@ export function buildVercelMediaModel(
   doc.api = LIVE_MODEL.test(model.id)
     ? { live: { base_url: MEDIA_BASE_URL, sdk: { ...LIVE_SDK } } }
     : { [MEDIA_PROTOCOLS[type]]: structuredClone(STANDARD_MEDIA_APIS[type] ?? { base_url: MEDIA_BASE_URL, sdk: MEDIA_SDK }) };
-  const { cost, issue } = vercelMediaCost(model, type);
+  const { cost, issue, conflict } = vercelMediaCost(model, type);
   if (issue !== undefined) console.warn(`Vercel ${model.id}: no cost written, ${issue}`);
-  // With no catalog price, a hand-authored cost is kept.
+  // With no catalog price, or prices that can't be told apart, the file's cost is kept.
   const kept = cost ?? (issue === undefined ? existing?.cost : undefined);
   if (kept !== undefined) doc.cost = kept;
   for (const key of ["experimental", "metadata"]) {
@@ -1369,6 +1416,8 @@ const sameCondition = (a: Conditions[string] | undefined, b: Conditions[string])
 type Priced = { when: Conditions; price: number };
 
 class Unrepresentable extends Error {}
+// Two prices under the same conditions: writing both would let the later one silently win.
+class ConflictingPrices extends Unrepresentable {}
 
 /**
  * Vercel's price fields as CostV2. Token prices are per token (written per 1M),
@@ -1376,7 +1425,7 @@ class Unrepresentable extends Error {}
  * second and `image` per image. When a field has no CostV2 expression, the model
  * gets no cost and `issue` says why.
  */
-export function vercelMediaCost(model: VercelModel, type: MediaType): { cost?: Doc; issue?: string } {
+export function vercelMediaCost(model: VercelModel, type: MediaType): { cost?: Doc; issue?: string; conflict?: string } {
   const pricing = (model.pricing ?? {}) as Record<string, unknown>;
   const fields = Object.keys(pricing).filter((key) => !TOOL_FEES.has(key) && !UNPRICED_FIELDS.has(key) && !PRICE_METADATA.has(key));
   if (fields.length === 0) return {};
@@ -1386,6 +1435,7 @@ export function vercelMediaCost(model: VercelModel, type: MediaType): { cost?: D
     const outputs = (model as { modalities?: { output?: string[] } }).modalities?.output;
     return { cost: mediaCost(pricing, type, outputs?.includes("text") ?? true) };
   } catch (error) {
+    if (error instanceof ConflictingPrices) return { conflict: error.message };
     if (error instanceof Unrepresentable) return { issue: error.message };
     throw error;
   }
@@ -1536,16 +1586,92 @@ function imagePrices(pricing: Record<string, unknown>) {
     entries.push({ when: conditions(entry, ["cost"]), price: roundPrice(amount(entry.cost, "image cost")!) });
   }
   if (base === undefined && entries.length === 0) return undefined;
-  return { base, entries };
+  return { base, entries: distinct(entries, "image_dimension_quality_pricing") };
 }
 
 function videoDurationPrices(list: unknown) {
   if (list === undefined) return undefined;
   if (!Array.isArray(list) || list.length === 0) throw new Unrepresentable("video_duration_pricing is not a list");
-  return (list as Record<string, unknown>[]).map((entry) => ({
+  return distinct((list as Record<string, unknown>[]).map((entry) => ({
     when: conditions(entry, ["cost_per_second"]),
     price: roundPrice(amount(entry.cost_per_second, "cost_per_second")!),
+  })), "video_duration_pricing");
+}
+
+function distinct(entries: Priced[], field: string) {
+  const seen = new Map<string, number>();
+  for (const entry of entries) {
+    const key = JSON.stringify(entry.when);
+    const price = seen.get(key);
+    if (price !== undefined && price !== entry.price) {
+      throw new ConflictingPrices(`${field} has ${price} and ${entry.price} under the same conditions ${key}`);
+    }
+    seen.set(key, entry.price);
+  }
+  return entries;
+}
+
+// /v1/models drops `has_video_input` from video_duration_pricing, so prices for requests with and without an input
+// video can share the same conditions (bfl/flux-3.1-video, klingai/kling-4.0). The model's endpoints page lists them
+// with it, so only those models are looked up there. When the lookup fails or still can't tell the prices apart,
+// the listing is left as it is and the model records why; its file then keeps its cost.
+export async function withVideoInputVariants(raw: unknown, fetchJson = fetchJsonWithRetry) {
+  const data = (raw as { data?: unknown } | null)?.data;
+  if (!Array.isArray(data)) return raw;
+  for (const model of data as Record<string, any>[]) {
+    const list = model?.pricing?.video_duration_pricing;
+    if (model?.type !== "video" || !Array.isArray(list) || !sharesConditions(list)) continue;
+    try {
+      model.pricing.video_duration_pricing = videoInputVariants(await fetchEndpoints(model.id, fetchJson), list);
+    } catch (error) {
+      if (!(error instanceof VariantsUnavailable)) throw error;
+      model.video_pricing_issue = `video_duration_pricing has prices under the same conditions and ${error.message}`;
+    }
+  }
+  return raw;
+}
+
+class VariantsUnavailable extends Error {}
+
+const durationKey = (entry: Record<string, unknown>) =>
+  JSON.stringify(Object.entries(entry).filter(([key]) => key !== "cost_per_second").sort(([a], [b]) => a.localeCompare(b)));
+
+function sharesConditions(list: Record<string, unknown>[]) {
+  const seen = new Map<string, unknown>();
+  return list.some((entry) => {
+    const key = durationKey(entry);
+    const clash = seen.has(key) && Number(seen.get(key)) !== Number(entry.cost_per_second);
+    seen.set(key, entry.cost_per_second);
+    return clash;
+  });
+}
+
+// The endpoints page's `capabilities.pricing.variants` as video_duration_pricing entries, with
+// `has_video_input` as `input_video`. They must price the same entries as the listing.
+function videoInputVariants(page: unknown, listing: Record<string, unknown>[]) {
+  const variants = (page as { data?: { capabilities?: { pricing?: { variants?: unknown } } } } | null)?.data?.capabilities?.pricing?.variants;
+  if (!Array.isArray(variants) || variants.length === 0) throw new VariantsUnavailable("the endpoints page lists no price variants");
+  const entries = (variants as Record<string, unknown>[]).map(({ cost_per_second_usd, has_video_input, ...rest }) => ({
+    ...rest,
+    ...(has_video_input === true ? { input_video: true } : {}),
+    cost_per_second: cost_per_second_usd,
   }));
+  const prices = (list: Record<string, unknown>[]) => list.map((entry) => Number(entry.cost_per_second)).sort((a, b) => a - b).join();
+  if (prices(entries) !== prices(listing)) throw new VariantsUnavailable("the endpoints page's prices differ from the listing's");
+  if (sharesConditions(entries)) throw new VariantsUnavailable("the endpoints page doesn't tell them apart either");
+  return entries;
+}
+
+async function fetchEndpoints(id: string, fetchJson: typeof fetchJsonWithRetry) {
+  const url = `${API_ENDPOINT}/${id}/endpoints`;
+  try {
+    const { response, json } = await fetchJson(url, {});
+    if (!response.ok || json === undefined) throw new VariantsUnavailable(`${url} returned ${response.status}`);
+    return json;
+  } catch (error) {
+    if (error instanceof VariantsUnavailable) throw error;
+    throw new VariantsUnavailable(`${url} failed: ${error instanceof Error ? error.message : String(error)}`);
+  }
 }
 
 // Token prices per resolution, reduced when the input contains video.
@@ -1565,7 +1691,7 @@ function videoTokenPrices(value: unknown) {
       });
     }
   }
-  return entries;
+  return distinct(entries, "video_token_pricing");
 }
 
 // The tightest upper bound in an entry's conditions, so wider bands sort before narrower ones.
