@@ -1,0 +1,14 @@
+name = "Hopscotch"
+env = ["HOPSCOTCH_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+# Model ids name the serving provider: provider/model, split on the first
+# slash (google-aistudio/gemini-4-neon). Bare ids are refused with 400
+# model_id_not_pinned. For the models listed here, reasoning_effort reaches
+# the provider unchanged and the provider decides which values it accepts
+# (live 2026-12-14; docs accessed 2026-12-14):
+# https://docs.hopscotchlabs.ai/features/models
+# https://docs.hopscotchlabs.ai/features/reasoning
+# https://docs.hopscotchlabs.ai/get-started/migrate-from-openai
+api = "https://api.hopscotchlabs.ai/v1"
+doc = "https://docs.hopscotchlabs.ai"

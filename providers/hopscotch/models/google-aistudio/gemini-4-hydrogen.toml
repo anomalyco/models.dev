@@ -1,0 +1,21 @@
+# Prices and limits: https://api.hopscotchlabs.ai/public/models and
+# https://hopscotchlabs.ai/models/google-aistudio/gemini-4-hydrogen (accessed 2026-12-14).
+# The catalog lists no cache prices for this model, so none are set here.
+# Live 2026-12-14 on POST /v1/chat/completions: streaming, a function tool
+# call, response_format json_object and json_schema all passed.
+# Effort: reasoning_effort = low|medium|high|xhigh, forwarded to Google.
+# Reasoning tokens on one prompt: low 1133, medium 1302, high 1154,
+# xhigh 8543; an invalid value returns 400 from the provider. Google lists
+# the same four levels for this model.
+schema = 2
+base_model = "google/gemini-4-hydrogen"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+
+[cost.text.input]
+price = 1.5
+
+[cost.text.output]
+price = 7.5

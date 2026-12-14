@@ -1,0 +1,23 @@
+# Prices: https://api.hopscotchlabs.ai/public/models and
+# https://hopscotchlabs.ai/models/atlas-cloud/kimi-k3.1-pro (accessed 2026-12-14).
+# The catalog lists no cache prices and no limits for this model, so the
+# lab's limits are inherited and no cache price is set.
+# Live 2026-12-14 on POST /v1/chat/completions: streaming and a function tool
+# call passed. json_schema returned plain text, so structured_output is not set.
+# Effort: reasoning_effort = low|high|max, forwarded to Moonshot; always thinks.
+# Reasoning tokens on one prompt: low 925, high 1551, max 1964.
+# Streamed reasoning arrives in delta.reasoning_content.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 2
+
+[cost.text.output]
+price = 10

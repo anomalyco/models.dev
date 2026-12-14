@@ -1,0 +1,29 @@
+# Prices and limits: https://api.hopscotchlabs.ai/public/models and
+# https://hopscotchlabs.ai/models/fireworks-ai/glm-5p3 (accessed 2026-12-14).
+# The catalog lists no cache prices for this model, so none are set here.
+# Output limit: the catalog reports max_output_tokens 128000, below the lab's.
+# Live 2026-12-14 on POST /v1/chat/completions: streaming, a function tool
+# call, response_format json_object and json_schema all passed.
+# Effort: reasoning_effort = low|high|max, forwarded to Z.ai. Reasoning tokens
+# on one prompt: low 274, high 308, max 14044; an invalid value returns 400.
+# Streamed reasoning arrives in delta.reasoning_content.
+# Output cap: max_tokens is honoured; max_completion_tokens is ignored on this
+# route (a 400 cap ran to 981 completion tokens), as on Z.ai's own API.
+schema = 2
+base_model = "zhipuai/glm-5.3"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+
+[limit]
+output = 128_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 1.4
+
+[cost.text.output]
+price = 4.4
