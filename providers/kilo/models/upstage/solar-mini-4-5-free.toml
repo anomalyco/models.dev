@@ -1,0 +1,28 @@
+schema = 2
+name = "Upstage: Solar Mini 4.5 (free)"
+description = "Solar Mini 4.5 is Upstage's compact mixture-of-experts language model (34B total, 3B active parameters) with a 524K context window, provided free of charge by Upstage."
+family = "solar-mini"
+open_weights = false
+release_date = "2025-08-26"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+structured_output = false
+temperature = true
+
+[limit]
+context = 524_288
+output = 131_072
+
+[cost.text.input]
+price = 0
+cache = { read = 0, write = 0 }
+
+[cost.text.output]
+price = 0
+reasoning = 0
