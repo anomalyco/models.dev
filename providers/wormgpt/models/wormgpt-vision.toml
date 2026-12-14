@@ -44,3 +44,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 [limit]
 context = 128_000
 output = 4_096
+
+[capabilities]
+structured_output = true
+stream_usage = true
