@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import type { ExistingModel, SyncProvider, SyncedModel } from "../index.js";
+import { modelMetadata } from "./openrouter.js";
 
 // Public catalog, no key: https://wormgpt.app/api-pricing.json
 // It is the same table the human page (https://wormgpt.app/api-pricing) renders, and it owns exactly the fields these
@@ -87,11 +88,16 @@ function defaultEffort(model: WormGPTModel): EffortValue | undefined {
   return parsed.success ? parsed.data : undefined;
 }
 
-// Prices are already USD per 1M tokens, so they are copied as-is. Limits, the effort ladder and the thinking toggle are
-// synced because the catalog publishes them. Each provider file is a `base_model` override over `models/wormgpt/*`, which
-// holds the provider-agnostic facts (name, description, modalities, API surface): those are inherited and never written
-// here, so a host-facing name published in the lab entry can't be clobbered by a sync run.
-export function buildWormGPTModel(model: WormGPTModel, authored: ExistingModel): SyncedModel {
+// Prices are already USD per 1M tokens, so they are copied as-is. The effort ladder and the thinking toggle are synced
+// because the catalog publishes them. Each provider file is a `base_model` override over `models/wormgpt/*`, which holds
+// the provider-agnostic facts (name, description, modalities, limits, API surface): a value equal to the catalog entry's
+// is inherited rather than restated (AGENTS.md → Override-only provider files), and a host-facing name published in the
+// catalog entry can't be clobbered by a sync run.
+export function buildWormGPTModel(
+  model: WormGPTModel,
+  authored: ExistingModel,
+  base: ExistingModel | undefined,
+): SyncedModel {
   const next: Record<string, unknown> = { ...authored };
 
   if (model.input !== null && model.output !== null) {
@@ -101,7 +107,17 @@ export function buildWormGPTModel(model: WormGPTModel, authored: ExistingModel):
     delete next.cost;
   }
 
-  next.limit = { ...authored.limit, context: model.context, output: model.max_output };
+  // A limit equal to the catalog entry's is inherited, not restated; only real deltas are written.
+  const baseLimit = base?.limit as { context?: number; output?: number } | undefined;
+  const writeContext = authored.limit?.context !== undefined || baseLimit?.context !== model.context;
+  const writeOutput = authored.limit?.output !== undefined || baseLimit?.output !== model.max_output;
+  if (writeContext || writeOutput) {
+    next.limit = {
+      ...authored.limit,
+      ...(writeContext ? { context: model.context } : {}),
+      ...(writeOutput ? { output: model.max_output } : {}),
+    };
+  }
 
   // Written even when empty: a row that says the line has no caller control must clear an authored one.
   next.reasoning_options = reasoningOptions(model, authored.reasoning_options ?? []);
@@ -153,9 +169,12 @@ export const wormgpt = {
     // A default is only written for a line whose file already says it reasons; `capabilities.reasoning` is strict and
     // would reject a `default` next to `supported = false`.
     const defaultValue = authored.reasoning === true ? defaultEffort(model) : undefined;
+    const base = authored.base_model === undefined
+      ? undefined
+      : (modelMetadata(authored.base_model) as ExistingModel | undefined);
     return {
       id: model.id,
-      model: buildWormGPTModel(model, authored),
+      model: buildWormGPTModel(model, authored, base),
       ...(defaultValue === undefined
         ? {}
         : {
