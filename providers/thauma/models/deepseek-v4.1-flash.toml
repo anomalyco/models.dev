@@ -1,5 +1,6 @@
 # Toggle: thinking.type = enabled|disabled (matching DeepSeek V4 family reasoning toggle).
 # Limits: passthrough relay of DeepSeek API (1,048,576 context / 393,216 output, matching providers/openrouter/models/deepseek/deepseek-v4.1-flash.toml).
+# Sampling: top_k = false (DeepSeek Chat Completions accepts no top_k).
 # Pricing & model catalog: https://aithauma.com/pricing (accessed 2026-12-13)
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
@@ -7,6 +8,7 @@ base_model = "deepseek/deepseek-v4.1-flash"
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 structured_output = true
+top_k = false
 cache = { implicit = true }
 
 [api.chat-completions]
