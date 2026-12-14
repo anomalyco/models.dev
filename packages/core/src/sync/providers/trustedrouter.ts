@@ -64,6 +64,13 @@ export const TrustedRouterResponse = z.object({
 
 export type TrustedRouterModel = z.infer<typeof TrustedRouterModel>;
 
+// Safety-removed derivatives (abliterated, uncensored and similar fine-tunes)
+// are served on request but not listed in the catalog here.
+const SAFETY_REMOVED = /abliterat|uncensor|heretic|venice-edition/i;
+export function safetyRemovedModel(model: Pick<TrustedRouterModel, "id" | "name">) {
+  return SAFETY_REMOVED.test(model.id) || SAFETY_REMOVED.test(model.name);
+}
+
 // Public, tool-capable text models. Internal, hidden and monitor rows are not
 // for customers.
 function publicChatModel(model: TrustedRouterModel) {
@@ -73,6 +80,7 @@ function publicChatModel(model: TrustedRouterModel) {
 function publicChatRow(model: TrustedRouterModel) {
   const meta = model.trustedrouter;
   if (meta?.internal_only || meta?.configuration_hidden || meta?.synthetic_monitor) return false;
+  if (safetyRemovedModel(model)) return false;
   return model.supported_parameters.includes("tools")
     && model.architecture.input_modalities.includes("text")
     && model.architecture.output_modalities.includes("text");

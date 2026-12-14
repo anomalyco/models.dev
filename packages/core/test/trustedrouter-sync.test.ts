@@ -39,23 +39,19 @@ function model(overrides: Partial<TrustedRouterModel> = {}): TrustedRouterModel 
 const none = { existing: () => undefined, authored: () => undefined };
 const catalog = (count: number) => ({ data: Array.from({ length: count }, (_, i) => model({ id: `lab/model-${i}` })) });
 
-test("Inkling 2 Mini Uncensored resolves its own weights, not the original checkpoint", () => {
-  const row = model({
-    id: "openuncensored/inkling-2-mini-uncensored",
-    name: "Inkling 2 Mini Uncensored",
-    context_length: 262_144,
-    top_provider: { context_length: 262_144, max_completion_tokens: 65_536 },
-    reasoning: { mandatory: false, supported_efforts: [] },
-  });
-  const translated = trustedrouter.translateModel(row, none)!;
-  expect(translated.model.base_model).toBe("openuncensored/inkling-2-mini-uncensored");
-  expect(translated.model.limit).toMatchObject({ context: 262_144 });
-  // Output is identical to the lab definition, so the overlay inherits it.
-  expect(translated.model.limit?.output).toBeUndefined();
-  // Current public metadata does not establish the gateway's reasoning controls.
-  // Keep the missing-evidence gate rather than copying a different host's toggle.
-  expect(() => trustedrouter.translateModel({ ...row, reasoning: undefined }, none))
-    .toThrow(MissingReasoningOptionsError);
+test("abliterated and uncensored derivatives are never synced, by id or by name", () => {
+  for (const source of [
+    model({ id: "openuncensored/inkling-2-mini-uncensored", name: "Inkling 2 Mini Uncensored" }),
+    model({ id: "cognitivecomputations/dolphin-mistral-24b-venice-edition", name: "Venice: Uncensored" }),
+    model({ id: "huihui-ai/qwen3-32b-abliterated", name: "Qwen3 32B Abliterated" }),
+    model({ id: "p-e-w/llama-3.3-70b-heretic", name: "Llama 3.3 70B Heretic" }),
+    model({ id: "lab/plain-id", name: "Lab: Some Model (Abliterated)" }),
+  ]) {
+    expect(trustedrouter.sourceID!(source)).toBeUndefined();
+    expect(trustedrouter.translateModel(source, none)).toBeUndefined();
+  }
+  // An ordinary row is untouched by the filter.
+  expect(trustedrouter.sourceID!(model())).toBe("anthropic/claude-sonnet-4.5");
 });
 
 test("TrustedRouter is registered for scheduled sync and fetches its public catalog without credentials", async () => {
