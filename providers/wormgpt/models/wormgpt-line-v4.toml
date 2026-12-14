@@ -1,0 +1,39 @@
+# Sources (accessed 2026-12-10):
+# - https://wormgpt.app/.well-known/opencode exposes the public provider metadata:
+#   env WORMGPT_API_KEY, openai-compatible baseURL https://wormgpt.app/v1, and the
+#   canonical model ids wormgpt-line-v1 .. wormgpt-line-v8 plus wormgpt-vision.
+# - https://wormgpt.app/api-docs.html documents POST /chat/completions, POST /responses,
+#   GET /models, GET /models/{id}: OpenAI Chat Completions wire format, streaming SSE,
+#   function calling, response_format json_object/json_schema, web_search and reasoning_effort.
+# - https://wormgpt.app/models/v1 .. /models/v8 publish each line's context and output cap.
+# - Retail API prices (USD per 1M tokens) verified against wormgpt_api_price_catalog() on
+#   the gateway (retail floor per line, not the upstream provider cost).
+# - Vision lines route image bytes to a first-party vision pipeline; the text model receives
+#   a textual analysis. wormgpt-vision is metered per image credit, so its token prices are 0.
+schema = 2
+name = "WormGPT V4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+structured_output = true
+stream_usage = true
+
+[limit]
+context = 128_000
+output = 32_768
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 5.4
+
+[cost.text.output]
+price = 10.8
