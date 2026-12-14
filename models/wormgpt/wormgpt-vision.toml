@@ -15,6 +15,8 @@
 # vision: https://wormgpt.app/api-docs.html → الصور says "النموذج wormgpt-vision يقبل صورة
 # واحدة لكل طلب عبر messages" (one image per request), so this entry takes image parts and
 # declares the one-image cap.
+# tools: https://wormgpt.app/api-pricing.json publishes a per-line `tools` boolean; this line
+# is `tools = false` there, and that is the value authored above.
 schema = 2
 name = "WormGPT Vision"
 description = "WormGPT Vision — image understanding, metered per image credit rather than per token."
