@@ -1,4 +1,5 @@
 # Custom tools: passthrough OpenAI-compatible endpoint supports freeform text/lark/regex tools matching providers/openai/models/gpt-6.3-astra.toml.
+# Modalities: omits audio input because this entry lists Chat Completions only (OpenAI rejects audio input on /v1/chat/completions for gpt-6.3-astra).
 # Pricing & model catalog: https://aithauma.com/pricing (accessed 2026-12-13)
 schema = 2
 base_model = "openai/gpt-6.3-astra"
@@ -8,6 +9,9 @@ tools = { supported = true, freeform = ["text", "lark", "regex"] }
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 cache = { implicit = true }
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]
 
 [cost.text.input]
 price = 8
