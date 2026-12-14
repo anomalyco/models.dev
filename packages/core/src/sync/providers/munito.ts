@@ -39,18 +39,22 @@ const INFERENCE_BASES = {
 // The two locally catalogued IDs absent from both feeds and inventories (qwen3.8-27b and
 // kolibri-1) are retained with `status = "deprecated"` for v1 compatibility.
 // Gemma 4 12B is audio-only on this host (https://docs.munito.ai/features/vision).
+// Qwen4 35B-A3B is text-only on this host although the lab is a VLM; its model page
+// lists Input: text (https://docs.munito.ai/models/qwen-qwen4-35b-a3b).
 const BASE_MODELS: Record<string, string> = {
   "deepseek-ai/deepseek-v4-flash": "deepseek/deepseek-v4-flash-0731",
   "deepseek-ai/deepseek-v4.1-flash-1017": "deepseek/deepseek-v4.1-flash-1017",
   "google/gemma-4-12b": "google/gemma-4-12b-it",
   "perplexity-ai/pplx-decider-v1.3": "perplexity/pplx-decider-v1.3",
+  "qwen/qwen4-35b-a3b": "alibaba/qwen4-35b-a3b",
   "thinkingmachines/inkling-2-mini": "thinkingmachines/inkling-2-mini",
   "zai-org/glm-5.3-flash": "zhipuai/glm-5.3-flash",
 };
 
 const DECISION_MODELS = new Set(["perplexity-ai/pplx-decider-v1.3"]);
-// The global provider's original entry marks this checkpoint beta; the feed has no lifecycle field.
-const BETA_MODELS = new Set(["deepseek-ai/deepseek-v4.1-flash-1017"]);
+// Beta status per host: the DeepSeek checkpoint beta comes from the global provider's
+// original entry, the Qwen4 preview from its model page; the feed has no lifecycle field.
+const BETA_MODELS = new Set(["deepseek-ai/deepseek-v4.1-flash-1017", "qwen/qwen4-35b-a3b"]);
 const REGIONAL_ALIAS = /@(eu|us)$/;
 const EFFORTS = ["none", "minimal", "low", "medium", "high", "xhigh", "max"];
 const TIERS = ["flex", "priority"] as const;
