@@ -1,0 +1,17 @@
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen3.8-max"
+
+# Source: https://www.miaoyun.net.cn/api/model/models/qwen3.8-max (accessed 2026-12-14)
+# Public CNY list per MTok: 12 input / 1.5 cache read / 36 output
+# Cache writes: 15
+# CNY->USD = 6.687954 (2026-12-14, https://open.er-api.com/v6/latest/USD)
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "xhigh" }, toggle = true, effort = ["low", "medium", "xhigh"], budget = { min = 0, max = 262_144 } }
+
+[cost.text.input]
+price = 1.79427
+cache = { read = 0.22428, write = 2.24284 }
+
+[cost.text.output]
+price = 5.38281

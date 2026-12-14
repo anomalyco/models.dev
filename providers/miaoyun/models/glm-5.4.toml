@@ -1,0 +1,16 @@
+schema = 2
+v2_only = true
+base_model = "zhipuai/glm-5.4"
+
+# Source: https://www.miaoyun.net.cn/api/model/models/glm-5.4 (accessed 2026-12-14)
+# Public CNY list per MTok: 8 input / 2 cache read / 28 output
+# CNY->USD = 6.687954 (2026-12-14, https://open.er-api.com/v6/latest/USD)
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+
+[cost.text.input]
+price = 1.19618
+cache = { read = 0.29905, write = 0 }
+
+[cost.text.output]
+price = 4.18663

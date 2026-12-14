@@ -1,0 +1,17 @@
+schema = 2
+v2_only = true
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+
+# Source: https://www.miaoyun.net.cn/api/model/models/deepseek-v4.1-flash-1017 (accessed 2026-12-14)
+# Public CNY list per MTok: 2 input / 0.04 cache read / 8 output
+# Off-peak 50% discount is time-based and cannot be expressed as a models.dev service tier.
+# CNY->USD = 6.687954 (2026-12-14, https://open.er-api.com/v6/latest/USD)
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, toggle = true, effort = ["low", "high", "max"] }
+
+[cost.text.input]
+price = 0.29905
+cache = { read = 0.00598 }
+
+[cost.text.output]
+price = 1.19618
