@@ -127,7 +127,10 @@ export function buildCoralBricksModel(model: CoralBricksModel, existing: Existin
     cache_read: model.pricing.cached_input === undefined ? undefined : perMillion(model.pricing.cached_input),
     // models.dev's cache write is the full price of a written token, so it is the
     // input price plus the list's surcharge.
-    cache_write: round(input + perMillion(model.pricing.cache_write ?? "0")),
+    // A row with no cache pricing at all publishes no cache prices.
+    cache_write: model.pricing.cached_input === undefined && model.pricing.cache_write === undefined
+      ? undefined
+      : round(input + perMillion(model.pricing.cache_write ?? "0")),
   };
   const limit = { ...existing.limit, context: model.context_length, output: model.max_output_tokens };
   const status = model.lifecycle?.status === "deprecated" ? "deprecated" : existing.status;

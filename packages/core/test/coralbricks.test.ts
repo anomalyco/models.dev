@@ -64,7 +64,18 @@ test("cache write is the input price plus the listed surcharge", () => {
 
 test("drops the cache read price when the list has none", () => {
   const { cached_input: _, ...pricing } = source().pricing;
-  expect(buildCoralBricksModel(source({ pricing } as Partial<CoralBricksModel>), authored()).cost?.cache_read).toBeUndefined();
+  const cost = buildCoralBricksModel(source({ pricing } as Partial<CoralBricksModel>), authored()).cost;
+  expect(cost?.cache_read).toBeUndefined();
+  // The row still lists a write surcharge, so the write price stays.
+  expect(cost?.cache_write).toBe(0.3);
+});
+
+test("publishes no cache prices for a row with no cache pricing", () => {
+  const { cached_input: _, cache_write: __, ...pricing } = source().pricing;
+  const cost = buildCoralBricksModel(source({ pricing } as Partial<CoralBricksModel>), authored()).cost;
+  expect(cost).toMatchObject({ input: 0.3, output: 0.9 });
+  expect(cost?.cache_read).toBeUndefined();
+  expect(cost?.cache_write).toBeUndefined();
 });
 
 test("a deprecated model is marked deprecated; an active one keeps its status", () => {
