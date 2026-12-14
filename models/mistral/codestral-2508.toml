@@ -10,6 +10,7 @@ description = "Mistral code model for low-latency completion, fill-in-the-middle
 family = "codestral"
 open_weights = false
 release_date = "2025-07-30"
+deprecation_date = "2026-12-31"
 
 [modalities]
 input = ["text"]

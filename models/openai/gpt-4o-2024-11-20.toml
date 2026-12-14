@@ -6,6 +6,7 @@ family = "gpt"
 open_weights = false
 knowledge = "2023-10"
 release_date = "2024-11-20"
+deprecation_date = "2027-01-14"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]

@@ -9,6 +9,7 @@ family = "mistral-large"
 open_weights = true
 knowledge = "2023-10"
 release_date = "2025-12-02"
+deprecation_date = "2027-04-30"
 
 [modalities]
 input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]

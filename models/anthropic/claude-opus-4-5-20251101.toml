@@ -7,6 +7,7 @@ family = "claude-opus"
 open_weights = false
 knowledge = "2025-05"
 release_date = "2025-11-24"
+deprecation_date = "2027-01-22"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]

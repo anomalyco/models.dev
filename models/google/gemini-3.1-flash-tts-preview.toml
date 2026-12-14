@@ -9,6 +9,7 @@ family = "gemini-tts-flash"
 open_weights = false
 knowledge = "2025-01"
 release_date = "2026-04-15"
+deprecation_date = "2026-12-18"
 
 [modalities]
 input = ["text"]
