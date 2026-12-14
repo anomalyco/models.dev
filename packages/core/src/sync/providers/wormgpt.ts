@@ -54,16 +54,27 @@ export function reasoningOptions(
   const effort = (model.reasoning_effort ?? [])
     .filter((value): value is EffortValue => (EFFORT_VALUES as string[]).includes(value))
     .sort((a, b) => EFFORT_VALUES.indexOf(a) - EFFORT_VALUES.indexOf(b));
+  const authoredToggle = authored.filter((option) => option.type === "toggle");
+  const authoredEffort = authored.filter((option) => option.type === "effort");
+  const authoredBudget = authored.filter((option) => option.type === "budget_tokens");
+
+  // A row that switches the toggle off and publishes no ladder states that the line has no caller control: the
+  // authored controls are cleared rather than kept as controls the host no longer documents. A budget the file already
+  // carries is the only thing left that the row does not contradict.
+  if (model.thinking_toggle === false && effort.length === 0) {
+    return authoredEffort.length === 0 ? authoredBudget : [];
+  }
+
   const options: NonNullable<ExistingModel["reasoning_options"]> = [];
-  // Only an explicit `false` removes the toggle: a row that omits the field says nothing about it.
-  if (model.thinking_toggle === true) options.push({ type: "toggle" });
-  else if (model.thinking_toggle === undefined && authored.some((option) => option.type === "toggle")) {
+  // Only an explicit `false` removes the toggle; a row that omits the field says nothing about it.
+  if (model.thinking_toggle === true || (model.thinking_toggle === undefined && authoredToggle.length > 0)) {
     options.push({ type: "toggle" });
   }
+  if (effort.length > 0) options.push({ type: "effort", values: effort });
   // The catalog enumerates a ladder for some lines only. A row that publishes none, or publishes values the schema
   // can't carry, says nothing about the wire, so the file's own ladder is kept instead of being cleared.
-  if (effort.length > 0) options.push({ type: "effort", values: effort });
-  else options.push(...authored.filter((option) => option.type === "effort"));
+  else if (authoredEffort.length > 0) options.push(...authoredEffort);
+  else options.push(...authoredBudget);
   if (options.some((option) => option.type === "effort" && option.values.includes("none"))) {
     return options.filter((option) => option.type !== "toggle");
   }
@@ -91,8 +102,8 @@ export function buildWormGPTModel(model: WormGPTModel, authored: ExistingModel):
 
   next.limit = { ...authored.limit, context: model.context, output: model.max_output };
 
-  const options = reasoningOptions(model, authored.reasoning_options ?? []);
-  if (options.length > 0) next.reasoning_options = options;
+  // Written even when empty: a row that says the line has no caller control must clear an authored one.
+  next.reasoning_options = reasoningOptions(model, authored.reasoning_options ?? []);
 
   return next as unknown as SyncedModel;
 }
