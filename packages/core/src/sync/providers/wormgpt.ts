@@ -47,13 +47,19 @@ export type WormGPTModel = z.infer<typeof WormGPTModel>;
 // Reasoning travels through the runner's v1 contract (`reasoning_options`), not through `capabilities`: the authored
 // model handed to a translate function is v1-shaped and has no `capabilities` key. An effort list that already carries
 // `none` needs no separate toggle (AGENTS.md → Reasoning controls).
-export function reasoningOptions(model: WormGPTModel): NonNullable<ExistingModel["reasoning_options"]> {
+export function reasoningOptions(
+  model: WormGPTModel,
+  authored: NonNullable<ExistingModel["reasoning_options"]>,
+): NonNullable<ExistingModel["reasoning_options"]> {
   const effort = (model.reasoning_effort ?? [])
     .filter((value): value is EffortValue => (EFFORT_VALUES as string[]).includes(value))
     .sort((a, b) => EFFORT_VALUES.indexOf(a) - EFFORT_VALUES.indexOf(b));
   const options: NonNullable<ExistingModel["reasoning_options"]> = [];
   if (model.thinking_toggle === true) options.push({ type: "toggle" });
+  // The catalog enumerates a ladder for some lines only. A row that publishes none, or publishes values the schema
+  // can't carry, says nothing about the wire, so the file's own ladder is kept instead of being cleared.
   if (effort.length > 0) options.push({ type: "effort", values: effort });
+  else options.push(...authored.filter((option) => option.type === "effort"));
   if (options.some((option) => option.type === "effort" && option.values.includes("none"))) {
     return options.filter((option) => option.type !== "toggle");
   }
@@ -81,7 +87,7 @@ export function buildWormGPTModel(model: WormGPTModel, authored: ExistingModel):
 
   next.limit = { ...authored.limit, context: model.context, output: model.max_output };
 
-  const options = reasoningOptions(model);
+  const options = reasoningOptions(model, authored.reasoning_options ?? []);
   if (options.length > 0) next.reasoning_options = options;
 
   return next as unknown as SyncedModel;
@@ -101,8 +107,9 @@ export const wormgpt = {
   modelsDir: "providers/wormgpt/models",
   // A new model needs hand-written capabilities, modalities and API tables, so it is reported instead of created.
   skipCreates: true,
-  // The catalog can retire a line; deleting on that signal is safe because every id it lists is callable.
-  deleteMissing: true,
+  // A pricing catalog is not a served-lines inventory: a line can be missing because it is temporarily unpriced or
+  // plan-scoped. Files for lines the catalog drops are retained and reported instead of deleted.
+  deleteMissing: false,
   sourceID(model) {
     return model.id;
   },
@@ -113,7 +120,7 @@ export const wormgpt = {
   missingNotice(paths) {
     if (paths.length === 0) return [];
     return [
-      `${paths.length} local WormGPT models are missing from the public catalog and were removed: ${paths.map((path) => `\`${path}\``).join(", ")}`,
+      `${paths.length} local WormGPT models are missing from the public catalog and were kept (pricing catalogs are not a served-lines inventory): ${paths.map((path) => `\`${path}\``).join(", ")}`,
     ];
   },
   fetchModels() {
