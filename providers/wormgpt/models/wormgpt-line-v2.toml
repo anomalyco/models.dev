@@ -6,6 +6,8 @@
 # "WormGPT V2", and a cap equal to the catalog entry's is never restated here.
 # vision: V1–V8 are text-only on the host's API (api-docs.html → الصور: "النماذج النصية
 # V1–V8 نصية فقط"), so no image modality or image limit is declared here.
+# stream_usage: api-docs.html documents `stream` (SSE) and `stream_options.include_usage`
+# ("إرسال الـ usage في نهاية البث"), so usage is reported at the end of a stream.
 # Sources (accessed 2026-12-14):
 # - https://wormgpt.app/models — public API price table "سعر API / مليون توكن"
 #   (retail USD per 1M tokens, input / output) for every published line.
