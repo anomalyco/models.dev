@@ -136,7 +136,8 @@ export interface SyncProvider<SourceModel> {
   preserveDescriptions?: boolean;
   /** Replace existing leading comments with translateModel.header. */
   authoritativeHeaders?: boolean;
-  missingNotice?(paths: string[]): string[];
+  /** Notices about local files the source no longer returns (retained when deleteMissing is false). */
+  missingNotice?(paths: string[], models: SourceModel[]): string[];
   /**
    * Remote ID to report when translateModel skips a source model. Return
    * undefined to skip silently (no notice, no missing-model issue).
@@ -731,7 +732,7 @@ export async function syncProvider<SourceModel>(
     ...v2Notices,
     ...missingReasoning.values(),
     ...provider.skippedNotice?.(skippedRemote) ?? [],
-    ...provider.missingNotice?.(missingLocal) ?? [],
+    ...provider.missingNotice?.(missingLocal, sourceModels) ?? [],
   ];
 
   const issueModels = [...new Set([
