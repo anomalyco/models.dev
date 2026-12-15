@@ -11,7 +11,8 @@
 # Toggle: thinking.type = enabled|disabled (default enabled)
 # Mid-conversation (live 2026-10-23 on api.z.ai and open.bigmodel.cn, ~7k-token first user message):
 # a late system message is followed but not kept in place (cached tokens drop to ~0 vs ~7.5k on the
-# unchanged control), so system_updates is left out.
+# unchanged control), so system_updates is left out. Re-checked 2026-12-15 (~11k-token prefix, three rounds): the cache still
+# drops on every round with a late system message (open.bigmodel.cn: control 11008/11066 -> test 0/11087).
 # effort_updates: left out. Flipping thinking.type on the next request keeps the cache (reasoning tokens
 # ~100 vs 0), but there's no in-history effort message, so it doesn't count.
 # Adding or removing tools between turns drops the cache (2026-10-19).
