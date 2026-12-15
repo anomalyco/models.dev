@@ -1,11 +1,12 @@
 # Mid-conversation: served on POST https://inference.do-ai.run/v1/chat/completions, where reasoning_effort
 # and tools are per-request fields (effort_updates = false, tools.updates = false).
-# Live 2026-10-20 a system message after an assistant turn was delivered; 2026-12-15 it kept the cache and was obeyed.
+# system_updates: live 2026-10-20, a system message after an assistant turn was delivered. Re-probed 2026-12-15 (cached/prompt tokens,
+#   control -> late system message): 6912/7075 -> 6912/7112, obeyed 2 of 2.
+# DeepSeek V4's encoder renders a later system message in place, as bare text with no role token
+#   (https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro/blob/main/encoding/encoding_dsv4.py, system_msg_template = "{content}" and the role == "system"
+#   branch); that is why the prefix cache before it survives. system_updates follows this host's own probe (the message is accepted, kept in place
+#   and followed), not DeepSeek's own API, which reports system messages as leading-only for V4 Pro.
 # Cache: DigitalOcean-hosted, automatic prefix caching; prompt_cache_key scopes it. https://docs.digitalocean.com/products/inference/how-to/use-prompt-caching/
-# system_updates left out (2026-12-15, kept consistent across hosts): DeepSeek V4's encoder appends a later system message as bare text
-#   with no role token (https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731/blob/main/encoding/encoding_dsv4.py lines 280-281,
-#   `if role == "system": prompt += system_msg_template.format(content=...)`), and DeepSeek's own GET /models reports system messages
-#   as leading-only for this model. The probes above show the cache survives on DigitalOcean, but DigitalOcean doesn't document handling of its own.
 schema = 2
 base_model = "deepseek/deepseek-v4-pro-0813"
 
@@ -14,6 +15,7 @@ tools = { supported = true }
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 cache = { implicit = true }
 structured_output = true
+system_updates = true
 prompt_cache_key = true
 
 [limit]
