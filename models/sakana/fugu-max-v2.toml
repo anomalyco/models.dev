@@ -20,7 +20,6 @@ top_k = false
 
 [limit]
 context = 1_000_000
-output = 256_000
 
 [[links]]
 label = "Official release announcement"
