@@ -6,6 +6,8 @@
 # Effort: reasoning_effort = none|low|medium|high
 schema = 2
 base_model = "nvidia/nemotron-3.5-lightning"
+name = "Nemotron 3.5 Lightning (Free)"
+family = "nemotron-lightning-free"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
