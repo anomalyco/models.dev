@@ -2,7 +2,11 @@
 # Live 2026-10-20: omitted or none returns no reasoning_content; any other level reasons. Off is effort none, so no toggle.
 # Mid-conversation: served on POST https://inference.do-ai.run/v1/chat/completions, where reasoning_effort
 # and tools are per-request fields (effort_updates = false, tools.updates = false).
-# system_updates: live 2026-10-20, a system message after an assistant turn was delivered.
+# Live 2026-10-20 a system message after an assistant turn was delivered. On 2026-12-15 this ID returned 404 "model not found" on
+#   inference.do-ai.run, so it couldn't be re-probed.
+# system_updates left out (2026-12-15, kept consistent across hosts): the original DeepSeek V4 Pro ships the same encoder as V4 Pro 0813,
+#   which adds any system message as bare text with no role token (https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro/blob/main/encoding/encoding_dsv4.py
+#   line 42 system_msg_template = "{content}", lines 265-266). DigitalOcean doesn't document handling of its own.
 # Cache: DigitalOcean-hosted, automatic prefix caching; prompt_cache_key scopes it. https://docs.digitalocean.com/products/inference/how-to/use-prompt-caching/
 schema = 2
 base_model = "deepseek/deepseek-v4-pro"
@@ -14,7 +18,6 @@ tools = { supported = true }
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 cache = { implicit = true }
 structured_output = true
-system_updates = true
 prompt_cache_key = true
 
 [limit]
