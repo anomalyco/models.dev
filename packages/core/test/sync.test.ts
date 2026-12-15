@@ -2517,6 +2517,28 @@ test("keeps an authored DigitalOcean beta on an active model and replaces it on 
   expect(buildDigitalOceanModel(digitalOceanModel({ name: "Preview model", lifecycle_status: "end_of_life" }), existing).status).toBe("deprecated");
 });
 
+test("keeps a recorded DigitalOcean deprecation over a stale preview catalog name", () => {
+  const model = buildDigitalOceanModel(digitalOceanModel({
+    name: "Arcee Trinity Large Thinking (Public Preview)",
+    lifecycle_status: "active",
+  }), {
+    name: "Arcee Trinity Large Thinking (Public Preview)",
+    description: "Curated model",
+    release_date: "2026-01-01",
+    last_updated: "2026-01-01",
+    attachment: false,
+    reasoning: true,
+    reasoning_options: [{ type: "effort", values: ["low", "high"] }],
+    tool_call: true,
+    open_weights: true,
+    status: "deprecated",
+    cost: { input: 1, output: 2 },
+    limit: { context: 128_000, output: 32_000 },
+    modalities: { input: ["text"], output: ["text"] },
+  });
+  expect(model.status).toBe("deprecated");
+});
+
 test("preserves DigitalOcean status when lifecycle metadata is blank", () => {
   const model = buildDigitalOceanModel(digitalOceanModel({
     lifecycle_status: "  ",

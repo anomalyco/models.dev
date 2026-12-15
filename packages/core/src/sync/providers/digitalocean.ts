@@ -639,9 +639,12 @@ function status(
   if (lifecycleStatus === undefined) return "deprecated";
   const lifecycle = lifecycleStatus.trim().toLowerCase().replaceAll("_", "-");
   if (lifecycle === "deprecated" || lifecycle === "end-of-life") return "deprecated";
-  if (lifecycle === "public-preview" || lifecycle === "preview" || PREVIEW_NAME.test(name)) return "beta";
+  if (lifecycle === "public-preview" || lifecycle === "preview") return "beta";
   if (lifecycle.length === 0) return existing;
-  // The catalog names some "active" models "(Public Preview)", so "active" alone doesn't prove GA: keep an authored beta.
+  // Catalog names aren't updated on retirement, so a recorded deprecation outranks a "(Public Preview)" name.
+  if (PREVIEW_NAME.test(name)) return existing === "deprecated" ? existing : "beta";
+  // The catalog names some "active" models "(Public Preview)", so "active" alone doesn't prove GA. An existing beta is
+  // kept (hand-authored or sync-written alike) and cleared by hand when DigitalOcean drops the preview marker.
   return existing === "deprecated" ? undefined : existing;
 }
 
