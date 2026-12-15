@@ -1,12 +1,17 @@
 # Limits and reasoning controls: Sail GET /v1/models (2026-12-15).
 # https://docs.sailresearch.com/api-reference/models-api/list-supported-models
+# Sail reports supported_efforts = ["high"], default_effort = "high",
+# and mandatory = true. On Chat Completions (2026-12-15), high and an
+# omitted effort both completed. The none effort returned HTTP 400
+# unsupported_reasoning_effort and named high as the lowest native tier.
+# Other positive requests were accepted, but Sail lists no other native tier.
 # Default (ASAP) rates: https://docs.sailresearch.com/pricing
 # Chat Completions reasoning field: https://docs.sailresearch.com/support#chat-completions-api
 schema = 2
 base_model = "amazon/ergo-1.0"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["high"], default = { type = "effort", value = "high" } }
 cache = { implicit = true }
 
 [cost.text.input]
