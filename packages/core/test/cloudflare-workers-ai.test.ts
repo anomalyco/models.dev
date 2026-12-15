@@ -3,6 +3,7 @@ import { expect, test } from "bun:test";
 import {
   buildWorkersAiModel,
   cloudflareWorkersAi,
+  resolveCloudflareBaseModel,
   schemaToolChoice,
   takesResponsesBody,
   toolsWith,
@@ -120,6 +121,22 @@ test("marks Clef routes as decisions even when Workers AI search labels them tex
   })?.model.type).toBeUndefined();
 });
 
+test("marks a new Clef 2 row as a decision model", () => {
+  const [source] = cloudflareWorkersAi.parseModels({ result: { data: [searchRow("@cf/cloudflare/clef-2", 65_536)] } });
+  const translated = cloudflareWorkersAi.translateModel(source!, {
+    existing: () => undefined,
+    authored: () => undefined,
+  });
+  expect(translated?.model.type).toBe("decision");
+});
+
+test("leaves a Clef base_model file's decision type to its lab file", () => {
+  const [source] = cloudflareWorkersAi.parseModels({ result: { data: [searchRow("@cf/cloudflare/clef", 65_536)] } });
+  const synced = buildWorkersAiModel(source!, { base_model: "cloudflare/clef", type: "decision" });
+  expect("base_model" in synced && synced.base_model).toBe("cloudflare/clef");
+  expect(synced.type).toBeUndefined();
+});
+
 test("keeps Clairic's authored extraction type when search labels it text generation", () => {
   const doc = {
     schema: 2,
@@ -193,6 +210,14 @@ test("adds Clef Omni's audio and video inputs, which search leaves out", () => {
   expect(buildWorkersAiModel(source!, undefined).modalities?.input).toEqual(["text", "image", "audio", "video"]);
 });
 
+test("adds Clairic's PDF input, which search leaves out", () => {
+  const row = searchRow("@cf/cloudflare/clairic", 65_536);
+  const [source] = cloudflareWorkersAi.parseModels({
+    result: { data: [{ ...row, architecture: { ...row.architecture, input_modalities: ["text", "image"] } }] },
+  });
+  expect(buildWorkersAiModel(source!, undefined).modalities?.input).toEqual(["text", "image", "pdf"]);
+});
+
 test("detects Workers AI request schemas that take a Responses body", () => {
   const prompt = { title: "Prompt", properties: { prompt: {}, max_tokens: {} } };
   const messages = { title: "Messages", properties: { messages: {}, tools: {} } };
@@ -249,4 +274,17 @@ test("sets stated tool fields and keeps the file's others", () => {
     .toEqual({ supported: true, updates: ["add", "remove", "replace"], choice: ["auto", "none"] });
   expect(toolsWith({ supported: true, choice: ["auto"] }, { choice: undefined })).toEqual({ supported: true, choice: ["auto"] });
   expect(toolsWith({ supported: false }, { choice: ["auto"] })).toEqual({ supported: false });
+});
+
+test.each([
+  // Both also match the undated deepseek-v4.1-flash; the dated file names more tokens.
+  ["@cf/deepseek-ai/deepseek-v4.1-flash-1214", "DeepSeek: Deepseek V4.1 Flash 1214", "deepseek/deepseek-v4.1-flash-1214"],
+  ["@cf/deepseek-ai/deepseek-v4.1-flash-1017", "DeepSeek: Deepseek V4.1 Flash 1017", "deepseek/deepseek-v4.1-flash-1017"],
+  // A single match resolves as before.
+  ["@cf/google/gemma-4-26b-a4b-it", "Google: Gemma 4 26B A4B It", "google/gemma-4-26b-a4b-it"],
+  // Equally specific matches (the 1017 and 1214 files) stay unresolved.
+  ["@cf/deepseek-ai/deepseek-v4.1-flash-1017-1214", "Served Window", undefined],
+])("resolves %s to the most specific lab file", (id, name, expected) => {
+  const [source] = cloudflareWorkersAi.parseModels({ result: { data: [{ ...searchRow(id, 1_048_576), name }] } });
+  expect(resolveCloudflareBaseModel(source!)).toBe(expected);
 });

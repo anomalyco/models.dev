@@ -11,9 +11,18 @@
 # Tool search (tool_search + defer_loading) on Responses and Messages, not Chat Completions (https://dev.meta.ai/docs/tool-search); worked live on muse-spark-1.1 and muse-wonder-1.0 (2026-10-24), so search sits on [api.responses] and [api.messages] only.
 # Web search: $2.50 per 1,000 search queries on top of token costs (https://dev.meta.ai/docs/pricing-rate-limits, "Token pricing notes").
 # Default effort: "high" when reasoning_effort is omitted (https://dev.meta.ai/docs/reasoning).
+# Lifecycle: Meta removes the Contributor-mode variants (muse-spark-1.3-contributor, muse-spark-1.2-contributor) from Model API
+#   and Muse Code pay-as-you-go on 2026-12-16 at 8am PT; requests to them fail after that, so status = "deprecated".
+#   https://dev.meta.ai/docs/pricing-rate-limits (Contributor mode, "Contributor mode on Model API ends December 16, 2026")
+#   https://dev.meta.ai/docs/muse-spark ("Contributor-mode variants end December 16, 2026")
+# Freeform: left out on every API. Responses and Chat Completions reject `type: "custom"` tools with 400
+#   "`custom` tools are not supported on this endpoint" (live 2026-12-15, with and without a text, lark or regex
+#   `format`), although https://dev.meta.ai/docs/tool-calling#custom-tools says Responses takes them. Messages
+#   `custom` is a JSON client tool; a regex `format` is ignored and the call comes back with a JSON `input`.
 schema = 2
 base_model = "meta/muse-spark-1.2"
 name = "Muse Spark 1.2 Contributor"
+status = "deprecated"
 
 [capabilities]
 tools = { supported = true, choice = ["auto"] }
