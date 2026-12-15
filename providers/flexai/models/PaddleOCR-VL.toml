@@ -1,3 +1,5 @@
+# Prices: GET https://api.flex.ai/v1/models (input_per_mtok, output_per_mtok), 2026-12-09,
+#   unchanged on 2026-12-15.
 schema = 2
 base_model = "paddlepaddle/paddleocr-vl"
 
