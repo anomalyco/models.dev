@@ -7,7 +7,9 @@
 # with the bare model ID in `model` (https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/meta#use-meta-models).
 # store: true is not supported there, so store is left out.
 # Effort: reasoning.effort = minimal|low|medium|high|xhigh; "max isn't available on Google Cloud, and none isn't supported"
-# (https://docs.cloud.google.com/gemini/platform/models/partner-models/meta/muse-wonder-1-0, accessed 2026-12-15).
+# (https://docs.cloud.google.com/gemini/platform/models/partner-models/meta/muse-wonder-1-0, accessed 2026-12-15). Specific to Spark and Wonder:
+# the Meta overview page lists minimal|low|medium|high|xhigh and adds "Muse Ember 1.1 and Muse Ember 1.0 also support max"
+# (https://docs.cloud.google.com/gemini/platform/models/partner-models/meta).
 # No default: Meta's API defaults Muse Wonder to "max" (https://dev.meta.ai/docs/reasoning), which Vertex doesn't offer, and Vertex
 # doesn't name the level it uses when reasoning.effort is omitted.
 # Tools: tool_choice "auto" only, as on Meta's API (https://dev.meta.ai/docs/tool-calling#guidelines). Vertex does not document
