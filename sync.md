@@ -337,7 +337,8 @@ Cloudflare Workers AI is implemented in `packages/core/src/sync/providers/cloudf
 - Use a dedicated token scoped to Workers AI read access so sync automation does not share deploy credentials.
 - The endpoint is parsed as Cloudflare's OpenRouter-like Workers AI metadata.
 - Model IDs map directly to TOML paths under `providers/cloudflare-workers-ai/models`.
-- A `deprecation_date` (set once Cloudflare schedules a retirement) sets `status = "deprecated"`; otherwise an existing status is kept.
+- Search exposes Cloudflare's planned deprecation date as `deprecation_date` (`YYYY-MM-DD`). Sync sets `status = "deprecated"` on or after that UTC date. A future date clears an early deprecation and preserves alpha or beta status. An absent or invalid date leaves the file's status alone.
+- `include_deprecated=true` lets sync catch up on missed dates for up to three months without recreating retired models that have already been removed.
 - This target only manages Workers AI; the separate Cloudflare AI Gateway target handles proxied third-party models.
 
 ## Cloudflare AI Gateway Notes
