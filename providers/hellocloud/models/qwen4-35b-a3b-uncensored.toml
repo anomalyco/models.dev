@@ -1,0 +1,42 @@
+# https://router.hello.ai/docs/models/ and https://router.hello.ai/setup (IDs, limits, inputs, effort)
+# https://router.hello.ai/docs/reasoning/ (Chat Completions: reasoning_effort, reasoning_content)
+# https://router.hello.ai/pricing (JPY per 1M, input / cached input / output: 60 / 45 / 190)
+# USD conversion: JPY 161.95 per USD, Bank of Japan central rate, 2026-12-15.
+# https://www.boj.or.jp/statistics/market/forex/fxdaily/fxlist/fx261215.pdf
+# Provider release of this variant: https://router.hello.ai/news/qwen4-35b-a3b-uncensored
+# https://router.hello.ai/news/qwen4-35b-a3b-uncensored documents both Qwen4 defaults.
+# The provider documents additional Japanese tuning but does not link the resulting weights.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+name = "Qwen4 35B A3B Uncensored"
+description = "Japanese-tuned Qwen4 35B A3B variant with reduced refusals."
+release_date = "2026-12-14"
+open_weights = false
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh"], default = { type = "effort", value = "none" } }
+cache = { implicit = true }
+
+[limit]
+context = 1_015_808
+output = 32_768
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.370485
+cache = { read = 0.277864 }
+
+[cost.text.output]
+price = 1.173202

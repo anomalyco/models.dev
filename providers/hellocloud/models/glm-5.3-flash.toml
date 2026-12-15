@@ -1,0 +1,35 @@
+# https://router.hello.ai/docs/models/ and https://router.hello.ai/setup (IDs, limits, inputs, effort)
+# https://router.hello.ai/docs/reasoning/ (Chat Completions: reasoning_effort, reasoning_content)
+# https://router.hello.ai/pricing (JPY per 1M, input / cached input / output: 30 / 10 / 100)
+# USD conversion: JPY 161.95 per USD, Bank of Japan central rate, 2026-12-15.
+# https://www.boj.or.jp/statistics/market/forex/fxdaily/fxlist/fx261215.pdf
+# Thinking is always on. The router maps none to low, so omit the off option.
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "video/mp4", "video/x-matroska", "video/quicktime", "video/webm"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh"] }
+cache = { implicit = true }
+
+[limit]
+output = 128_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.185242
+cache = { read = 0.061747 }
+
+[cost.text.output]
+price = 0.617475

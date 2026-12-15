@@ -1,0 +1,35 @@
+# https://router.hello.ai/docs/models/ and https://router.hello.ai/setup (IDs, limits, inputs, effort)
+# https://router.hello.ai/docs/reasoning/ (Chat Completions: reasoning_effort, reasoning_content)
+# https://router.hello.ai/pricing (JPY per 1M, input / cached input / output: 600 / 80 / 1000)
+# USD conversion: JPY 161.95 per USD, Bank of Japan central rate, 2026-12-15.
+# https://www.boj.or.jp/statistics/market/forex/fxdaily/fxlist/fx261215.pdf
+# Provider release of this variant: https://router.hello.ai/news/glm-5-3-uncensored
+# Thinking is always on. The router maps none to low, so omit the off option.
+schema = 2
+base_model = "zhipuai/glm-5.3"
+name = "GLM-5.3 Uncensored"
+description = "GLM-5.3 variant with reduced refusals served by HelloCloud."
+release_date = "2026-09-20"
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh"] }
+cache = { implicit = true }
+
+[limit]
+output = 128_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 3.704847
+cache = { read = 0.49398 }
+
+[cost.text.output]
+price = 6.174745

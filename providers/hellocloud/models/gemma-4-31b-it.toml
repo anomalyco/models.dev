@@ -1,0 +1,32 @@
+# https://router.hello.ai/docs/models/ and https://router.hello.ai/setup (IDs, limits, inputs, effort)
+# https://router.hello.ai/docs/reasoning/ (Chat Completions: reasoning_effort, reasoning_content)
+# https://router.hello.ai/pricing (JPY per 1M, input / cached input / output: 55 / n/a / 125)
+# USD conversion: JPY 161.95 per USD, Bank of Japan central rate, 2026-12-15.
+# https://www.boj.or.jp/statistics/market/forex/fxdaily/fxlist/fx261215.pdf
+schema = 2
+base_model = "google/gemma-4-31b-it"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "video/mp4"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh"] }
+
+[limit]
+output = 262_141
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.339611
+
+[cost.text.output]
+price = 0.771843

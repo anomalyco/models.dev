@@ -1,0 +1,36 @@
+# https://router.hello.ai/docs/models/ and https://router.hello.ai/setup (IDs, limits, inputs, effort)
+# https://router.hello.ai/docs/reasoning/ (Chat Completions: reasoning_effort, reasoning_content)
+# https://router.hello.ai/pricing (JPY per 1M, input / cached input / output: 180 / 130 / 640)
+# USD conversion: JPY 161.95 per USD, Bank of Japan central rate, 2026-12-15.
+# https://www.boj.or.jp/statistics/market/forex/fxdaily/fxlist/fx261215.pdf
+# Provider release of this variant: https://router.hello.ai/news/qwen3-8-flash-next-uncensored
+# minimal has the same effect as none on this route.
+schema = 2
+base_model = "alibaba/qwen3.8-flash-next"
+name = "Qwen3.8 Flash Next Uncensored"
+description = "Qwen3.8 Flash Next variant with reduced refusals served by HelloCloud."
+release_date = "2026-10-17"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
+cache = { implicit = true }
+
+[limit]
+context = 245_760
+output = 16_384
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1.111454
+cache = { read = 0.802717 }
+
+[cost.text.output]
+price = 3.951837

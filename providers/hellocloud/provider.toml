@@ -1,0 +1,11 @@
+# https://router.hello.ai/docs/opencode/ documents HAI_API_KEY and the Chat Completions base URL.
+# https://router.hello.ai/docs/reasoning/ also documents Responses and Anthropic Messages.
+# GET https://api.router.hello.ai/v1/models lists IDs, context and modalities but no pricing,
+# output limits or reasoning controls. It includes a test ID and non-agent models.
+# The icon is an original generic routing symbol, not the company's logo.
+name = "HelloCloud (ZDR router)"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["HAI_API_KEY"]
+api = "https://api.router.hello.ai/v1"
+doc = "https://router.hello.ai/docs/"
