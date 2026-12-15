@@ -1,3 +1,7 @@
+# Hand-maintained from the public docs and authenticated model metadata.
+# GET /v1/models requires a key and lists availability for that account, so
+# it is not used as a global add/remove feed. Some limits need per-model review.
+# https://docs.sailresearch.com/models#notes
 name = "Sail"
 env = ["SAIL_API_KEY"]
 npm = "@ai-sdk/openai-compatible"

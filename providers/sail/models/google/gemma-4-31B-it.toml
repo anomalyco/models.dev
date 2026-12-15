@@ -1,5 +1,7 @@
 # Limits and reasoning controls: Sail GET /v1/models (2026-12-15).
 # https://docs.sailresearch.com/api-reference/models-api/list-supported-models
+# Sail lists separate context windows for the two variants: 256,000 for
+# google/gemma-4-31B-it and 262,144 for nvidia/Gemma-4-31B-IT-NVFP4.
 # Image formats: https://docs.sailresearch.com/images
 # Default (ASAP) rates: https://docs.sailresearch.com/pricing
 # Chat Completions reasoning field: https://docs.sailresearch.com/support#chat-completions-api

@@ -1,5 +1,10 @@
 # Limits and reasoning controls: Sail GET /v1/models (2026-12-15).
 # https://docs.sailresearch.com/api-reference/models-api/list-supported-models
+# The list repeats the 1,048,576-token context window as max_completion_tokens.
+# On 2026-12-15, Sail streamed short Chat Completions with a 384,000-token
+# budget or larger, but rejected a 1,048,576-token budget with
+# context_length_exceeded. These checks establish request admission only.
+# Keep the inherited 384,000-token lab output limit for this checkpoint.
 # Default (ASAP) rates: https://docs.sailresearch.com/pricing
 # Chat Completions reasoning field: https://docs.sailresearch.com/support#chat-completions-api
 schema = 2
@@ -7,7 +12,6 @@ base_model = "deepseek/deepseek-v4-flash-0731"
 
 [limit]
 context = 1_048_576
-output = 1_048_576
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"], default = { type = "effort", value = "low" } }
