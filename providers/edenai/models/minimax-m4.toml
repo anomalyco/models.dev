@@ -1,10 +1,6 @@
 schema = 2
 base_model = "minimax/MiniMax-M4"
 
-[modalities]
-input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "video"]
-output = ["text"]
-
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = false

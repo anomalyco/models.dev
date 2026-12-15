@@ -1177,7 +1177,7 @@ function validateCatalogPages(pages: Array<z.infer<typeof CloudflareResponse>>, 
   return models;
 }
 
-async function fetchJsonWithRetry(
+export async function fetchJsonWithRetry(
   url: string | URL,
   init: RequestInit,
   attempts = 5,

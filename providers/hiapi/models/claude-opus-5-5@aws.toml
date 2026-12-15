@@ -1,3 +1,4 @@
+# HiAPI Chat Completions probe (2026-12-15): reasoning_effort=max returned HTTP 400 (outside allowed values) on this route.
 # Prices: https://hiapi.ai/docs/models.json `pricing` (unit usd_per_1m_tokens, accessed 2026-11-27), copied as listed; no currency conversion.
 # Cache write: the catalog lists the 5m write price (cacheWrite); the 1h write is derived as 2x input (Anthropic multiplier).
 # Request controls: https://hiapi.ai/docs/models.json (accessed 2026-11-25).
@@ -9,7 +10,7 @@ base_model = "anthropic/claude-opus-5-5"
 name = "Claude Opus 5.5 (AWS)"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 cache = { explicit = { ttl = ["5m", "1h"] } }
 
 [cost.text.input]

@@ -1,3 +1,4 @@
+# HiAPI Chat Completions probe (2026-12-15): reasoning_effort=xhigh returned HTTP 400 (outside allowed values) on this route.
 # Effort: live probe 2026-12-14, reasoning_effort low|medium|high return 200 (the catalog enum); none and minimal are rejected with 400 ("outside allowed values").
 # Verified live 2026-12-14 on https://api.hiapi.sh/v1: POST /chat/completions returns 200; a 64x64 PNG via image_url is read correctly; responses carry reasoning_content.
 # Tools: the catalog lists supports.tools = false for this ID, and live 2026-12-14 a request with a function tool returns 400 ("tools: is unsupported"), so tools are marked unsupported.

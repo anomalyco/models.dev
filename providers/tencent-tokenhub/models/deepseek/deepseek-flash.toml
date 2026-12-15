@@ -3,14 +3,18 @@
 #   China list: https://cloud.tencent.com/document/product/1823/130055
 # Peak: Mon-Fri 09:00-12:00 and 14:00-18:00 Beijing time (UTC 01:00-04:00, 06:00-10:00), by request receipt time.
 # Availability and limits: https://cloud.tencent.com/document/product/1823/130051 (updated 2026-11-17)
-# Tencent id deepseek/deepseek-flash (vendor direct); documented upstream version: DeepSeek-V4.1-Flash-1017.
+# Tencent id deepseek/deepseek-flash (vendor direct); documented upstream version: DeepSeek-V4.1-Flash-1214. The model
+#   list (https://cloud.tencent.com/document/product/1823/130051, updated 2026-12-14) and the China price list
+#   (https://cloud.tencent.com/document/product/1823/130055, updated 2026-12-14) label this id "DeepSeek-V4.1-Flash-1214
+#   原厂直供"; DeepSeek moved deepseek-flash to V4.1 Flash 1214 on 2026-12-14 (https://api-docs.deepseek.com/updates/).
+#   Prices are unchanged (CNY 1 / 4 / 0.02 off-peak); the intl USD page still names 1017 with the same USD row.
 # Implicit cache: https://cloud.tencent.com/document/product/1823/131410; no cache-write price is published.
 # Controls (same as the Tencent Token Plan and DeepSeek entries for this model):
 #   Toggle: thinking.type = enabled|disabled (default enabled)
 #   Effort: reasoning_effort = low|high|max
 # Reasoning guide: https://cloud.tencent.com/document/product/1823/131208 (updated 2026-11-16)
 schema = 2
-base_model = "deepseek/deepseek-v4.1-flash-1017"
+base_model = "deepseek/deepseek-v4.1-flash-1214"
 
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
