@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { inferKimiFamily, ModelFamilyValues } from "../../family.js";
 import type { ExistingModel, SyncProvider, SyncedFullModel, SyncedModel } from "../index.js";
-import { factorBaseModel, modelMetadata, resolveModelMetadataBaseModel, withSystemOneMediaInput } from "./openrouter.js";
+import { factorBaseModel, modelMetadata, rawLabModel, resolveModelMetadataBaseModel, withSystemOneMediaInput } from "./openrouter.js";
 
 const API_ENDPOINT = "https://nano-gpt.com/api/v1/models?detailed=true";
 
@@ -58,6 +58,9 @@ export type NanoGptModel = z.infer<typeof NanoGptModel>;
 
 type Modality = "text" | "audio" | "image" | "video" | "pdf";
 
+/** A model file's own v2 modality lists, with exact formats (`image/png`). */
+type FileModalities = { input?: string[]; output?: string[] };
+
 export const nanoGpt = {
   id: "nano-gpt",
   name: "NanoGPT",
@@ -77,7 +80,8 @@ export const nanoGpt = {
     const id = normalizeModelID(model.id);
     const existing = context.existing(id);
     const baseModel = existing?.base_model ?? resolveNanoGptBaseModel(model.id);
-    const translated = buildNanoGptModel(model, existing, baseModel, context.authored(id));
+    const fileModalities = context.v2?.(id)?.modalities as FileModalities | undefined;
+    const translated = buildNanoGptModel(model, existing, baseModel, context.authored(id), fileModalities);
     if (translated === undefined) return undefined;
     const images = inputModalities(model, existing).includes("image");
     return {
@@ -114,6 +118,7 @@ export function buildNanoGptModel(
   existing: ExistingModel | undefined,
   baseModel = existing?.base_model ?? resolveNanoGptBaseModel(model.id),
   authored?: ExistingModel,
+  fileModalities?: FileModalities,
 ): SyncedModel | undefined {
   const capabilities = model.capabilities ?? {};
   const hasInputMetadata = model.architecture?.input_modalities !== undefined || hasInputCapabilityMetadata(model);
@@ -181,7 +186,7 @@ export function buildNanoGptModel(
       existingAlreadyFactored ? existing?.base_model_omit : undefined,
     );
     return existingAlreadyFactored
-      ? withAuthoredOverrides(factored, authored, factoredModalities, {
+      ? withAuthoredOverrides(factored, baseModel, authored, fileModalities, factoredModalities, {
         open_weights: model.open_weights ?? undefined,
         release_date: dateFromTimestamp(model.created),
       })
@@ -223,24 +228,35 @@ export function buildNanoGptModel(
 }
 
 // A host build linked to its lab model (an abliterated, uncensored or security build) can set its own
-// open_weights and release_date by hand. Each stays only while the catalog reports the same value, so a
-// hand-set fact never outlives the source. A hand-set modality list stays while it names the kinds the
-// catalog reports, so exact formats (`image/png`) narrower than the lab's are kept.
+// open_weights and release_date by hand. Each stays only while it differs from the lab's and the catalog
+// reports the same value, so a hand-set fact never restates the lab or outlives the source. A hand-set
+// modality list stays while it names the kinds the catalog reports and its exact formats (`image/png`)
+// differ from the lab's.
 function withAuthoredOverrides(
   synced: SyncedModel,
+  baseModel: string,
   authored: ExistingModel | undefined,
+  file: FileModalities | undefined,
   modalities: { input?: Modality[]; output?: Modality[] },
   source: { open_weights?: boolean; release_date?: string },
 ): SyncedModel {
   if (authored === undefined) return synced;
-  const sameKinds = (a: string[] | undefined, b: string[] | undefined) =>
+  const lab = modelMetadata(baseModel);
+  const labModalities = rawLabModel(baseModel)?.modalities as FileModalities | undefined;
+  const sameList = (a: readonly string[] | undefined, b: readonly string[] | undefined) =>
     a !== undefined && b !== undefined && [...a].sort().join() === [...b].sort().join();
   const keepModalities = synced.modalities === undefined
     && authored.modalities !== undefined
-    && sameKinds(authored.modalities.input, modalities.input)
-    && sameKinds(authored.modalities.output, modalities.output);
-  const keepOpenWeights = authored.open_weights !== undefined && authored.open_weights === source.open_weights;
-  const keepReleaseDate = authored.release_date !== undefined && authored.release_date === source.release_date;
+    && sameList(authored.modalities.input, modalities.input)
+    && sameList(authored.modalities.output, modalities.output)
+    && file !== undefined
+    && !(sameList(file.input, labModalities?.input) && sameList(file.output, labModalities?.output));
+  const keepOpenWeights = authored.open_weights !== undefined
+    && authored.open_weights === source.open_weights
+    && authored.open_weights !== lab.open_weights;
+  const keepReleaseDate = authored.release_date !== undefined
+    && authored.release_date === source.release_date
+    && authored.release_date !== lab.release_date;
   return {
     ...synced,
     ...(keepOpenWeights ? { open_weights: authored.open_weights } : {}),

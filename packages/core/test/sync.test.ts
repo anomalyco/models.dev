@@ -794,7 +794,8 @@ test("NanoGPT keeps a linked variant's hand-authored model facts and exact input
     modalities: { input: ["text", "image"] as const, output: ["text"] as const },
   };
   const existing = { ...authored, limit: { context: 500_000, input: 500_000, output: 64_000 } };
-  const linked = buildNanoGptModel(source, existing as never, authored.base_model, authored as never);
+  const exact = { input: ["text", "image/png", "image/jpeg", "image/webp"], output: ["text"] };
+  const linked = buildNanoGptModel(source, existing as never, authored.base_model, authored as never, exact);
 
   expect(linked).toMatchObject({
     base_model: "deepseek/deepseek-v4.1-flash-1214",
@@ -812,6 +813,19 @@ test("NanoGPT keeps a linked variant's hand-authored model facts and exact input
   );
   expect(stale).not.toHaveProperty("open_weights");
   expect(stale).not.toHaveProperty("release_date");
+
+  // Values that restate the lab file are left to it.
+  const lab = { input: ["text", "image/jpeg", "image/png", "image/gif", "image/webp"], output: ["text"] };
+  const restated = buildNanoGptModel(
+    { ...source, open_weights: true, created: Date.parse("2026-12-14T00:00:00Z") / 1_000 },
+    existing as never,
+    authored.base_model,
+    { ...authored, open_weights: true, release_date: "2026-12-14" } as never,
+    lab,
+  );
+  expect(restated).not.toHaveProperty("open_weights");
+  expect(restated).not.toHaveProperty("release_date");
+  expect(restated).not.toHaveProperty("modalities");
 
   // A catalog that reports another input kind replaces the authored list.
   const video = buildNanoGptModel(
