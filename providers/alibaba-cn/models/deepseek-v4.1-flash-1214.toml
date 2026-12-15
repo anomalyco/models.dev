@@ -1,11 +1,11 @@
 # Sources (accessed 2026-12-15):
-# https://help.aliyun.com/zh/model-studio/deepseek-v4-1-flash — 1214 capability table:
+# https://help.aliyun.com/zh/model-studio/deepseek-v4-1-flash - 1214 capability table:
 # text+image input, thinking toggle, Chat Completions / Responses / Anthropic Messages,
 # function calling, structured output, implicit cache; prefix completion supported.
 # Console catalog, China (Beijing): GET https://dashscope.aliyuncs.com/api/v1/models?model=deepseek-v4.1-flash-1214
-# — max_input 1_000_000, max_output 393_216 (also the thinking cap), busy CNY 2 input /
+# - max_input 1_000_000, max_output 393_216 (also the thinking cap), busy CNY 2 input /
 # 8 output / 0.04 cache-hit per 1M tokens, idle half.
-# CNY→USD rate: 6.701737, 2026-12-15, source: https://open.er-api.com/v6/latest/USD
+# CNY->USD rate: 6.701737, 2026-12-15, source: https://open.er-api.com/v6/latest/USD
 # Reasoning: enable_thinking true|false toggles thinking; reasoning_effort = low|high|max
 # (default high), reasoning_content streams in deltas. top_k: the DeepSeek series does not support it.
 # Peak/off-peak: busy 08:00-22:00 UTC+8, idle 22:00-08:00 UTC+8 (14:00-24:00 UTC) at half price.
