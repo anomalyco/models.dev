@@ -4,7 +4,8 @@
 # Live: a POST /v1/chat/completions with this exact id returned HTTP 200 on 2026-12-14 (22:52 UTC).
 # Effort levels as authored for the same upstream in providers/openrouter/models/deepseek/deepseek-v4.1-flash-1017.toml;
 # the feed lists reasoning and reasoning_effort without enumerating levels.
-# The feed lists response_format (not structured_outputs) for this id, so structured_output = true.
+# The feed lists response_format but not structured_outputs for this id. Rule used for every linkrra-ai file:
+# structured_output = true only when the feed lists structured_outputs, so here it is false.
 # Input: the feed lists text input only, so the lab's image input is narrowed to text.
 # The feed lists top_k for this id, so the lab value is kept.
 # The feed publishes context only; the output cap is inherited from base_model.
@@ -20,7 +21,7 @@ output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
-structured_output = true
+structured_output = false
 
 [limit]
 context = 1_048_576

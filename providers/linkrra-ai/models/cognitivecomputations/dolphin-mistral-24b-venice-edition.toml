@@ -2,7 +2,9 @@
 # USD 0.22 input / 0.99 output per 1M tokens; context 128000 (same as the lab file, so limits are inherited).
 # Live: a POST /v1/chat/completions with this exact id returned HTTP 200 on 2026-12-14 (22:52 UTC).
 # supported_parameters: frequency_penalty, max_tokens, presence_penalty, response_format, stop, temperature, top_k, top_p.
-# No tools, reasoning controls, caching or structured_outputs are listed, so none is asserted.
+# No tools, reasoning controls or caching are listed, so none is asserted.
+# The feed lists response_format but not structured_outputs. Rule used for every linkrra-ai file:
+# structured_output = true only when the feed lists structured_outputs, so here it is false.
 schema = 2
 base_model = "cognitivecomputations/dolphin-mistral-24b-venice-edition"
 
