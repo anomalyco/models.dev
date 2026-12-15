@@ -1,5 +1,5 @@
 # Source: ProBro public catalog https://probro.xyz/v1/catalog and docs https://probro.xyz/en/docs/ (accessed 2026-12-15).
-# Host output cap 8,192 tokens; text input only; no caller reasoning or top_k controls.
+# Host output cap 8,192 tokens; input modalities inherit from base_model unless overridden; no caller reasoning or top_k controls.
 schema = 2
 base_model = "anthropic/claude-opus-4-8"
 

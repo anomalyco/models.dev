@@ -7,7 +7,7 @@ import { modelMetadata, rawLabModel, resolveCanonicalBaseModel, resolveModelMeta
 const API_ENDPOINT = "https://probro.xyz/v1/catalog";
 const HOST_OUTPUT_CAP = 8_192;
 const RATE_PATTERN = /^\s*(?:0|[1-9]\d*)(?:\.\d+)?\s*\/\s*(?:0|[1-9]\d*)(?:\.\d+)?\s*$/;
-const HEADER = "# ProBro source: https://probro.xyz/v1/catalog; host limits: https://probro.xyz/en/docs/\n";
+const HEADER = "# Source: ProBro public catalog https://probro.xyz/v1/catalog and docs https://probro.xyz/en/docs/.\n# Host output cap 8,192 tokens; input modalities inherit from base_model unless overridden; no caller reasoning or top_k controls.\n";
 
 // Host-only IDs that cannot be derived from a lab filename.
 const CANONICAL_BASE_MODELS: Record<string, string> = {

@@ -1,5 +1,5 @@
 # Source: ProBro public catalog https://probro.xyz/v1/catalog and docs https://probro.xyz/en/docs/ (accessed 2026-12-15).
-# Host output cap 8,192 tokens; text input only; no caller reasoning or top_k controls.
+# Host output cap 8,192 tokens; input modalities inherit from base_model unless overridden; no caller reasoning or top_k controls.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 
@@ -11,7 +11,7 @@ top_k = false
 output = 8_192
 
 [cost.text.input]
-price = 0.366
+price = 0.183
 
 [cost.text.output]
-price = 1.464
+price = 0.732
