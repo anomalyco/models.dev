@@ -22,11 +22,11 @@ service_tier = ["flex"]
 context = 1_048_576
 
 [cost.text.input]
-price = 0.9
-cache = { read = 0.2 }
+price = 0.5625
+cache = { read = 0.125 }
 
 [cost.text.output]
-price = 4
+price = 2.5
 
 [[cost.multipliers]]
 when = { service_tier = { equals = "flex" } }

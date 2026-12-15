@@ -1,0 +1,27 @@
+# Source: https://commandcode.ai/models/hy4-flash and https://commandcode.ai/docs/provider (accessed 2026-12-08)
+# Catalog: https://api.commandcode.ai/provider/v1/models (context_length 1_024_000, /chat/completions only)
+# Pricing: CommandCode displays $0.07 / $0.28 / cache $0.003; the unrounded Tencent list rates
+#   (0.07 / 0.281 / 0.003) are what the host passes through, matching the peer entries.
+# Reasoning: Tencent's native set is high|no_think. CommandCode accepts reasoning_effort = off and
+#   returns zero reasoning tokens; low/medium/xhigh/max are accepted aliases with no distinct
+#   reasoning behavior (live 2026-12-08). This host spells the off level `off` (none/minimal are
+#   rejected, per provider.toml), so it is published as the `none` effort level, matching
+#   providers/tencent-tokenhub/models/hy4-flash.toml and peer hosts; there is no separate toggle.
+# Structured output: json_schema response_format honored (verified 2026-12-08).
+# Effort: reasoning_effort = off|high (off is the none level)
+schema = 2
+base_model = "tencent/hy4-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "high"] }
+structured_output = true
+
+[cost.text.input]
+price = 0.07
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.281
+
+[limit]
+context = 1_024_000

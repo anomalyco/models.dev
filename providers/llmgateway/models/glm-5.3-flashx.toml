@@ -1,23 +1,20 @@
+# Linked to the lab file models/zhipuai/glm-5.3-flashx.toml. From LLM Gateway's catalog
+# (https://api.llmgateway.io/v1/models, checked 2026-12-14): input modalities text and image only (no video or PDF),
+# so the lab's image formats are kept; served context 1,048,576; structured_outputs = true;
+# $0.37 input, $0.075 cache read, $1.25 output per 1M tokens. Reasoning efforts are kept from the existing file.
 schema = 2
-name = "GLM-5.3 FlashX"
-description = "GLM vision model for visual reasoning, documents, and multimodal agents"
-family = "glm"
-open_weights = false
-release_date = "2026-09-18"
+base_model = "zhipuai/glm-5.3-flashx"
 
 [modalities]
-input = ["text", "image"]
+input = ["text", "image/jpeg", "image/png"]
 output = ["text"]
 
 [capabilities]
-tools = { supported = true }
 reasoning = { supported = true, effort = ["low", "high", "xhigh", "max"] }
 structured_output = true
-temperature = true
 
 [limit]
 context = 1_048_576
-output = 1_000_000
 
 [cost.text.input]
 price = 0.37

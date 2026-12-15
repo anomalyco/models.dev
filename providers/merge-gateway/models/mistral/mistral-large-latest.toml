@@ -2,6 +2,7 @@ schema = 2
 base_model = "mistral/mistral-large-latest"
 
 [capabilities]
+reasoning = { supported = true }
 tools = { supported = true }
 
 [cost.text.input]

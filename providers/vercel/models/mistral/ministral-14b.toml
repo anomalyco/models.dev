@@ -8,8 +8,8 @@ input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif", "applicat
 output = ["text"]
 
 [capabilities]
-tools = { supported = false }
 cache = { implicit = true }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 
 [limit]
 output = 256_000

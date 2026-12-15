@@ -1,8 +1,12 @@
+# Toggle: reasoning.enabled = true|false (reasoning_effort = "none" also disables); https://docs.deepinfra.com/chat/reasoning
+#   The catalog tags this model reasoning but not can-disable-reasoning (https://api.deepinfra.com/models/list, read 2026-12-06).
+#   Live 2026-12-06 through OpenRouter pinned to Deep Infra (provider.only = ["deepinfra"], allow_fallbacks = false; direct calls
+#   returned 402, no balance): reasoning.enabled = false and effort "none" returned 0 reasoning tokens, the default returned 243.
 schema = 2
 base_model = "alibaba/qwen3.6-27b"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, toggle = true }
 structured_output = true
 service_tier = ["flex", "priority"]
 

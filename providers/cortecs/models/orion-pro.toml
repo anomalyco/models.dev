@@ -1,0 +1,18 @@
+# Effort: reasoning_effort = none|low|medium|high. Serenity Edge documents Orion Pro with three reasoning levels (low, medium, high; xhigh is the same level as high), and none (its default) or minimal answers without reasoning (https://docs.serenityedge.ai/docs/models, "Reasoning"). Cortecs forwards reasoning_effort and turns thinking off for none where the model allows it (https://docs.cortecs.ai/routing/reasoning). Not probed live: no Cortecs key here.
+# Mid-conversation: Cortecs serves this model on POST https://api.cortecs.ai/v1/chat/completions; reasoning_effort and tools are per-request fields with no per-turn effort or tool-change mechanism (effort_updates = false, tools.updates = false). https://docs.cortecs.ai/api/chat-completions
+# Cache: Cortecs routes Orion only to Substrate AI's Serenity Edge ("providers": ["substrate"] in https://api.cortecs.ai/v1/models), which caches prompt prefixes automatically (https://docs.serenityedge.ai/docs/models, "Prefix caching"); the Cortecs catalog lists a cache read price. https://docs.cortecs.ai/routing/prompt-caching
+# Prices: catalog EUR converted at 1.114 USD per EUR, the sync's rate as of 2026-07-30 (https://api.cortecs.ai/v1/models, accessed 2026-12-04).
+schema = 2
+base_model = "substrate-ai/orion-pro"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+cache = { implicit = true }
+structured_output = true
+
+[cost.text.input]
+price = 0.147
+cache = { read = 0.037 }
+
+[cost.text.output]
+price = 1.532

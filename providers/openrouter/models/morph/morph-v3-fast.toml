@@ -8,6 +8,7 @@ description = "Efficient model for low-latency assistance, extraction, and routi
 tools = { supported = false }
 reasoning = { supported = false }
 structured_output = true
+batch = true
 
 [api.chat-completions]
 
@@ -22,3 +23,7 @@ price = 0.8
 
 [cost.text.output]
 price = 1.2
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

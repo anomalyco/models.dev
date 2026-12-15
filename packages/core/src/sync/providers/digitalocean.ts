@@ -406,7 +406,7 @@ async function fetchAllDigitalOceanCatalog(fetcher: typeof fetch) {
     if (next) {
       url = new URL(next, url).toString();
     } else if (page.meta !== undefined && page.meta.page < page.meta.pages) {
-      const nextPage = new URL(url);
+      const nextPage: URL = new URL(url);
       nextPage.searchParams.set("page", String(page.meta.page + 1));
       url = nextPage.toString();
     } else {
@@ -649,10 +649,11 @@ function cost(model: DigitalOceanSourceModel, existing: ExistingModel | undefine
   if (input === undefined || output === undefined) return existing?.cost;
 
   const existingTiers = existing?.cost?.tiers ?? [];
-  const longContext = existingTiers.find((tier) =>
-    (tier.tier.type === undefined || tier.tier.type === "context") && tier.tier.size >= 200_000
-  );
   const extended = model.pricing?.extended;
+  const contextTiers = existingTiers.filter((tier) => tier.tier.type === undefined || tier.tier.type === "context");
+  // The catalog's band replaces the one at its own threshold, else a 200K+ band whose threshold moved.
+  const longContext = contextTiers.find((tier) => tier.tier.size === extended?.context)
+    ?? contextTiers.find((tier) => tier.tier.size >= 200_000);
   const hasLongContextPricing = extended?.input !== undefined && extended.output !== undefined;
   const tiers = hasLongContextPricing
     ? [
@@ -796,6 +797,7 @@ export function resolveDigitalOceanBaseModel(id: string) {
   if (id.startsWith("glm-")) candidates.push(`zai/${id}`);
   if (id.startsWith("kimi-")) candidates.push(`moonshotai/${id}`);
   if (id.startsWith("minimax-")) candidates.push(`minimax/${id}`);
+  if (id.startsWith("inkling-")) candidates.push(`thinkingmachines/${id}`);
   if (id.startsWith("mimo-")) {
     const normalized = id.replace(/^mimo-v(\d+)-(\d+)/, "mimo-v$1.$2");
     candidates.push(`xiaomi/${id}`);
@@ -817,7 +819,7 @@ export function resolveDigitalOceanBaseModel(id: string) {
   // also normalize dotted versions: anthropic-claude-opus-4.6 → anthropic/claude-opus-4-6
   const anthropicFamily = id.match(/^anthropic-claude-([a-z]+)-(\d+(?:\.\d+)?)$/);
   if (anthropicFamily !== null) {
-    const version = anthropicFamily[2].replaceAll(".", "-");
+    const version = anthropicFamily[2]!.replaceAll(".", "-");
     candidates.push(`anthropic/claude-${anthropicFamily[1]}-${anthropicFamily[2]}`);
     candidates.push(`anthropic/claude-${anthropicFamily[1]}-${version}`);
   }

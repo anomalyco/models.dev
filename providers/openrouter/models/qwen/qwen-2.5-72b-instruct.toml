@@ -2,22 +2,13 @@
 # effort_updates = false: no per-turn effort control
 # tools.updates = false: Chat Completions rejects tool_addition/tool_removal for non-Claude-4.8+ models (live 400)
 schema = 2
-name = "Qwen2.5 72B Instruct"
+base_model = "alibaba/qwen2.5-72b-instruct"
 description = "Qwen instruction model for multilingual chat, reasoning, and tool use"
-family = "qwen"
-open_weights = true
-knowledge = "2024-06-30"
-release_date = "2024-09-19"
-
-[modalities]
-input = ["text"]
-output = ["text"]
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = false }
 structured_output = true
-temperature = true
 
 [limit]
 context = 32_768

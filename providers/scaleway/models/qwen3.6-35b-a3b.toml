@@ -1,10 +1,9 @@
 # Scaleway pricing: https://www.scaleway.com/en/pricing/model-as-a-service/ (accessed 2026-10-21)
 # Billed in EUR: €0.25 input / €1.50 output per 1M tokens; converted at the ECB rate 1 EUR = 1.1215 USD (2026-10-20).
-# knowledge: unsourced host value kept from the v1 file so v1 doesn't change.
+# Batch: Scaleway's Batches API (chat, responses, embeddings and transcriptions: https://www.scaleway.com/en/developers/api/generative-apis/batch) bills -50%; https://www.scaleway.com/en/pricing/model-as-a-service/ (accessed 2026-11-30) lists this model's batch price as €0.125 input / €0.75 output per 1M tokens.
 schema = 2
 base_model = "alibaba/qwen3.6-35b-a3b"
 name = "Qwen3.6 35B A3B"
-knowledge = "2025-04"
 status = "beta"
 
 [modalities]
@@ -14,6 +13,7 @@ output = ["text"]
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
 structured_output = true
+batch = true
 
 [limit]
 context = 128_000
@@ -24,3 +24,7 @@ price = 0.280375
 
 [cost.text.output]
 price = 1.68225
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

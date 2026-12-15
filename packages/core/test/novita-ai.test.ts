@@ -119,6 +119,8 @@ test("silently skips deferred, internal, non-chat, zero-limit, and unpriced rows
     row({ id: "sao10k/l3-70b-euryale-v2.1" }),
     row({ id: "deepseek/deepseek-v4.1-flash-p" }),
     row({ id: "deepseek/deepseek-v4-flash" }),
+    row({ id: "zai-org/glm-5.3-flash-z-ai" }),
+    row({ id: "deepseek/deepseek-v4-pro-0813-byteplus" }),
     row({ id: "dev/glm46" }),
     row({ id: "dev/new-test-route" }),
     row({ id: "pa/gpt-5.6-sol" }),
@@ -201,6 +203,21 @@ test("syncs context tiers, preserving optional tier pricing and normalizing flat
 const roots: string[] = [];
 afterEach(async () => {
   for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true });
+});
+
+test("runner skips routing variants without filing a missing-model issue", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "novita-sync-test-"));
+  roots.push(root);
+  const modelsDir = path.join(root, "providers/novita-ai/models");
+  await mkdir(modelsDir, { recursive: true });
+  const provider = {
+    ...novitaAi,
+    modelsDir,
+    fetchModels: async () => ({ data: [row({ id: "zai-org/glm-5.3-flash-z-ai" }), row({ id: "deepseek/deepseek-v4-pro-0813-byteplus" }), row({ id: "zai-org/glm-unreviewed" })] }),
+  };
+  const result = await syncProvider(provider, { dryRun: true, openIssues: true });
+  const issues = result.notices.filter((notice) => notice.startsWith("Would open GitHub issue"));
+  expect(issues).toEqual([expect.stringContaining("`zai-org/glm-unreviewed`")]);
 });
 
 test("runner preserves absent entries and headers, reports new models, and is idempotent", async () => {

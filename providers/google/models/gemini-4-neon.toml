@@ -1,0 +1,86 @@
+# Sources:
+# - https://ai.google.dev/gemini-api/docs/pricing#gemini-4-neon
+# - https://ai.google.dev/gemini-api/docs/models/gemini-4-neon
+# - https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/
+# Flat pricing across the whole context window, no introductory discount or scheduled increase. Only implicit caching is supported (explicit caching is not).
+# v2 capabilities and prices:
+# - https://ai.google.dev/gemini-api/docs/generate-content/caching
+# - https://ai.google.dev/gemini-api/docs/flex-inference
+# - https://ai.google.dev/gemini-api/docs/priority-inference
+# - https://ai.google.dev/gemini-api/docs/thinking
+# Flex is 0.5x ($1.50/$7.50/$0.075) and Priority 1.8x ($5.40/$27.00/$0.27) Standard per the pricing page.
+# Mid-conversation updates: generateContent and Chat Completions have none (Content.role is "user" or "model": https://ai.google.dev/api/caching#Content), and thinking config stays request-level everywhere.
+#   Interactions (v1beta, public preview since 2026-12-03 on all Gemini 4 models, Gemini API only) takes a system_input step directly before a user_input step: text in content,
+#   function tools in added_tools/removed_tools (removals apply first, so one step can redefine a tool). Sources: https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-mid-conversation-updates/,
+#   https://aistudio.google.com/docs/mid-conversation-instructions, https://aistudio.google.com/docs/changelog. So system_updates and tools.updates sit on [api.interactions] only.
+#   Live 2026-12-03 (stateless, store false) on carbon, neon, hydrogen and argon: a text rule was followed; removing one tool and adding another, a same-name redefinition (the call used the new schema)
+#   and re-adding a removed tool in a later step all worked. The implicit cache before the step survived (hydrogen: 6,283 cached tokens with and without it; neon kept the same cache as without it), while rewriting system_instruction or tools instead gave 0 cached.
+# Grounding with Google Search: $14 per 1,000 search queries (each query the model runs is billed). Price: https://ai.google.dev/gemini-api/docs/pricing#gemini-4-neon; support ("Search grounding: Supported"): https://ai.google.dev/gemini-api/docs/models/gemini-4-neon
+# Token-only multipliers (object factor, so cost.web_search is unscaled): Grounding keeps its price under Priority and Flex (https://ai.google.dev/gemini-api/docs/pricing).
+# APIs: generateContent, the OpenAI-compatible Chat Completions endpoint (https://ai.google.dev/gemini-api/docs/openai) and Interactions (https://ai.google.dev/gemini-api/docs/interactions-overview), as for the other Gemini 4 models. Neon's thinking levels are low|medium|high|xhigh, high default (https://ai.google.dev/gemini-api/docs/whats-new-gemini-4-neon). Neon isn't on the Free tier.
+# tools.strict/choice: functionCallingConfig modes AUTO, ANY, NONE and VALIDATED (constrained decoding of function calls, which strict tools map to); ANY with one allowedFunctionNames entry forces that tool: https://ai.google.dev/api/caching#FunctionCallingConfig, https://ai.google.dev/gemini-api/docs/function-calling#function_calling_modes (Interactions tool_choice has the same modes). Chat Completions accepted tool_choice required/named and strict tools live on Gemini 3.8 Flash 2026-10-24.
+# recommended_api: Google recommends Interactions for all new projects and lists this model as supported: https://ai.google.dev/gemini-api/docs/interactions-overview#supported-models-agents
+# Batch: https://ai.google.dev/gemini-api/docs/pricing#gemini-4-neon (Batch tab), https://ai.google.dev/gemini-api/docs/models/gemini-4-neon (Batch API: Supported), accessed 2026-12-01: input, output and cache reads (text and audio) are halved; Grounding with Google Search keeps its price.
+# Cache writes from 2027-01-12: "cache writes on all Gemini 4 models cost 1.25x your service tier's base input rate",
+#   with a default minimum 5-minute TTL; cache reads stay at 0.05x. Batch jobs are excluded (they keep free implicit caching
+#   with no cache-write charge), so the overrides skip batch requests, which keep the base prices without a write price.
+#   Sources: https://ai.google.dev/gemini-api/docs/changelog (December 11, 2026),
+#   https://ai.google.dev/gemini-api/docs/caching#gemini-4-caching-pricing-changes (accessed 2026-12-11)
+schema = 2
+base_model = "google/gemini-4-neon"
+recommended_api = "interactions"
+
+[capabilities]
+tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = { min_tokens = 4_096 } }
+service_tier = ["flex", "priority"]
+temperature = true
+batch = true
+
+[api.generate-content]
+
+[api.chat-completions]
+base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
+sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/providers/openai-compatible" }
+
+[api.interactions]
+sdk = { opencodeai = "@opencode/ai/providers/google/interactions" }
+capabilities = { system_updates = true, tools = { updates = ["add", "remove", "replace"] } }
+
+[cost.text.input]
+price = 3
+cache = { read = 0.15 }
+
+[[cost.text.input.overrides]]
+when = { date = { gte = "2027-01-12" }, not = { batch = { equals = true } } }
+price = 3
+cache = { read = 0.15, write = 3.75 }
+
+[cost.text.output]
+price = 15
+
+[cost.audio.input]
+price = 3
+cache = { read = 0.15 }
+
+[[cost.audio.input.overrides]]
+when = { date = { gte = "2027-01-12" }, not = { batch = { equals = true } } }
+price = 3
+cache = { read = 0.15, write = 3.75 }
+
+[cost.web_search]
+price = 14
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = { text = 1.8, audio = 1.8 }
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "flex" } }
+factor = { text = 0.5, audio = 0.5 }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5, audio = 0.5 }

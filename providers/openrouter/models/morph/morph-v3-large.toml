@@ -8,6 +8,7 @@ description = "Flagship model for demanding analysis, coding, and production age
 tools = { supported = false }
 reasoning = { supported = false }
 structured_output = true
+batch = true
 
 [api.chat-completions]
 
@@ -22,3 +23,7 @@ price = 0.9
 
 [cost.text.output]
 price = 1.9
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

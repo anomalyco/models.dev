@@ -17,7 +17,7 @@ temperature = true
 
 [limit]
 context = 1_000_000
-output = 1_000_000
+output = 393_216
 
 [cost.text.input]
 price = 0.15

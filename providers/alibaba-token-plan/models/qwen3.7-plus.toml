@@ -31,7 +31,7 @@ compatibility = { reasoning_field = "reasoning_content" }
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/alibaba/responses" }
 
 [api.messages]
-base_url = "https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1"
+base_url = "https://token-plan.maas.qwencloudapi.com/apps/anthropic/v1"
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/alibaba/messages" }
 capabilities = { tools = { choice = ["auto", "none", "required", "tool"] } }
 

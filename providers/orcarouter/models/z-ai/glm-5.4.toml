@@ -1,0 +1,30 @@
+# Prices and limits: https://api.orcarouter.ai/api/v1/models (z-ai/glm-5.4: prompt 0.0000014, completion 0.0000044,
+#   input_cache_read 0.00000026 per token; context_length 1,048,576, max_completion_tokens 128,000; accessed 2026-12-02).
+# Reasoning: the catalog has no `reasoning` object for this model; its description says thinking is always on
+#   (thinking disabled fails the request) and reasoning_effort takes low / high / max (default max), as on the lab
+#   (https://docs.z.ai/guides/llm/glm-5.4) and this host's z-ai/glm-5.3 entry.
+# Modalities: the catalog lists input_modalities text, image and video (no file/PDF), so input is text plus the lab's
+#   image (jpeg, png) and video (mp4, mkv, mov) MIME types, without the lab's application/pdf.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "video/mp4", "video/x-matroska", "video/quicktime"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+
+[limit]
+output = 128_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.4
+cache = { read = 0.26 }
+
+[cost.text.output]
+price = 4.4

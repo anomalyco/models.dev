@@ -1,0 +1,25 @@
+# Catalog: https://build.nvidia.com/black-forest-labs/flux-3-image-klein (in https://build.nvidia.com/models.md, accessed 2026-12-01).
+# API: POST https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux-3-image-klein, with prompt, width, height (512-1568)
+#   and steps (https://build.nvidia.com/black-forest-labs/flux-3-image-klein/apireference).
+# Input text only: the endpoint's image field takes "only a predefined set of images"
+#   (data:image/png;example_id,0-3), not the caller's images.
+# Output: one base64 artifact; live 2026-12-01 the bytes were JPEG (FF D8 FF E0 JFIF).
+# API layout follows flux_2-klein-4b on this host.
+# Price: 0, NVIDIA's hosted API is a free trial with no per-token rate (see provider.toml).
+schema = 2
+v2_only = true
+base_model = "black-forest-labs/flux-3-image-klein"
+
+[modalities]
+input = ["text"]
+output = ["image/jpeg"]
+
+[api.images]
+base_url = "https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux-3-image-klein"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

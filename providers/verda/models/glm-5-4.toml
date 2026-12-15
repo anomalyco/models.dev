@@ -1,0 +1,36 @@
+# Model and limits: https://docs.verda.com/inference/models/glm-5-4/
+# Reasoning: https://docs.verda.com/inference/models/glm-5-4/#reasoning
+# Controls confirmed by Verda engineering, 2026-12-07:
+# reasoning_effort = low|medium|high|max; reasoning cannot be disabled.
+# This supersedes the docs' high-only description. Default effort is unconfirmed.
+# Live requests confirmed reasoning_content in Chat Completions responses.
+# Modalities: Verda API docs list text/image input and text output.
+# Image MIME types follow the canonical lab entry; video/PDF are excluded here.
+# Pricing and caching: https://verda.com/models/glm-5-4
+# Standard USD per million tokens: input 1.40, cached input 0.26, output 4.40.
+# Temporary promotional pricing is excluded because no expiry date is published.
+# Prompt caching is supported; no explicit cache-control mechanism is documented.
+
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "max"] }
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.40
+cache = { read = 0.26 }
+
+[cost.text.output]
+price = 4.40

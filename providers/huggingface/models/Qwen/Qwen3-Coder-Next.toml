@@ -1,5 +1,6 @@
 # Lab identity: https://huggingface.co/Qwen/Qwen3-Coder-Next
 # max_tokens_field: the router's Chat Completion API documents max_tokens and not max_completion_tokens (https://huggingface.co/docs/inference-providers/tasks/chat-completion, accessed 2026-10-24)
+# Price and context: synced from https://router.huggingface.co/v1/models (cheapest live provider's price, largest live context).
 schema = 2
 base_model = "alibaba/qwen3-coder-next"
 name = "Qwen3-Coder-Next"
@@ -7,6 +8,7 @@ description = "Qwen coding model for software agents, repository edits, and code
 
 [capabilities]
 tools = { supported = true }
+cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { max_tokens_field = "max_tokens" }
@@ -15,7 +17,8 @@ compatibility = { max_tokens_field = "max_tokens" }
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
-price = 0.2
+price = 0.12
+cache = { read = 0.07 }
 
 [cost.text.output]
-price = 1.5
+price = 0.8

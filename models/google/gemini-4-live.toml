@@ -1,0 +1,32 @@
+# Sources:
+# - https://ai.google.dev/gemini-api/docs/models/gemini-4-live (inputs text, images, audio, video; output text and audio;
+#   131,072 input / 65,536 output tokens; function calling and Search grounding supported; thinking configurable)
+# - https://ai.google.dev/gemini-api/docs/changelog (December 2, 2026: released, stable)
+# - https://ai.google.dev/gemini-api/docs/live-api/thinking (thinking_level MINIMAL (default) | LOW | MEDIUM | HIGH)
+# - https://generativelanguage.googleapis.com/v1beta/models (limits, temperature/topP/topK, bidiGenerateContent only)
+# `video` stays generic: the Live API takes video as a stream of image/jpeg or image/png frames
+# (https://ai.google.dev/gemini-api/docs/live-api/capabilities, "Sending video"), with no container format, so the
+# video stream has no MIME type of its own. The frame types are listed as image/jpeg and image/png.
+schema = 2
+v2_only = true
+type = "realtime"
+name = "Gemini 4 Live"
+description = "Real-time Live API voice model with a fast default mode and configurable background reasoning"
+family = "gemini-live"
+open_weights = false
+release_date = "2026-12-02"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "video", "audio/pcm"]
+output = ["text", "audio/pcm"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 131_072
+output = 65_536

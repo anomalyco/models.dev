@@ -1,0 +1,41 @@
+# Amazon Ergo 1.0 on Ollama Cloud (model ID `ergo`, library tag `ergo:cloud`). Not a fine-tune: the library page links
+#   Amazon-FMR/Ergo, the Bedrock model card and Amazon's announcement; /api/show reports family ergo, 1.1T parameters, MXFP4.
+# Cost from https://ollama.com/pricing and https://ollama.com/library/ergo (accessed 2026-12-03): $1.10 input / $0.033 cached input /
+#   $3.30 output per MTok. No off-peak row for ergo, so no time-of-day multiplier.
+# Context/modalities: https://ollama.com/library/ergo (1M context, Text input, up to 128K output) and POST https://ollama.com/api/show
+#   (2026-12-03: ergo.context_length 1048576; capabilities completion, thinking, tools). Matches the lab file, so no override.
+# Effort: OpenAI POST /v1/chat/completions takes `reasoning_effort` / `reasoning.effort` (https://docs.ollama.com/api/openai-compatibility).
+#   /api/show has no `thinking` metadata for ergo, so Ollama keeps its compatibility names: "Models without metadata retain the existing
+#   compatibility aliases: minimal maps to low, and xhigh or ultra map to max". Levels are Ergo's native low|medium|high|max (Bedrock model
+#   card, providers/amazon-bedrock/models/us.amazon.ergo-1.0.toml) without xhigh, which Ollama folds into max; same approach as
+#   mistral-large-4 on this host. No toggle: without metadata Ollama documents no off switch for this model, and Bedrock has none.
+#   Not live-tested: no OLLAMA_API_KEY available.
+# Structured output: false. "Ollama's cloud currently does not support structured outputs" (https://docs.ollama.com/capabilities/structured-outputs, 2026-10-21).
+# Cache: implicit. Ollama prices cached input (https://ollama.com/pricing) and reports `prompt_eval_cached_count` / `cached_input_tokens`
+#   (https://docs.ollama.com/api/usage); there is no request field, and Anthropic `cache_control` is unsupported (https://docs.ollama.com/api/anthropic-compatibility).
+# Mid-conversation flags unset: Ollama doesn't document them and there was no OLLAMA_API_KEY to test. Ollama Cloud serves Chat Completions,
+#   Responses (stateless) and Completions under /v1, Anthropic Messages at /v1/messages, and native /api/chat and /api/generate.
+# max_tokens_field: Ollama's OpenAI-compatible Chat API lists max_tokens and not max_completion_tokens (https://docs.ollama.com/api/openai-compatibility, accessed 2026-10-24); live probe 2026-10-24 ignored max_completion_tokens
+schema = 2
+base_model = "amazon/ergo-1.0"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "max"] }
+structured_output = false
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1.1
+cache = { read = 0.033 }
+
+[cost.text.output]
+price = 3.3

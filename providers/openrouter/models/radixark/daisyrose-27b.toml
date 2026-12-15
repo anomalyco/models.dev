@@ -1,0 +1,24 @@
+# base_model: OpenRouter's catalog lists this route as hugging_face_id RadixArk/DaisyRose-27B (https://openrouter.ai/api/v1/models, 2026-12-07).
+schema = 2
+base_model = "radixark/daisyrose-27b"
+description = "Multimodal reasoning model for visual analysis, planning, and tool use"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["none", "low", "medium", "xhigh"] }
+structured_output = true
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.0375 }
+
+[cost.text.output]
+price = 1.875

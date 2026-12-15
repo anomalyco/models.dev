@@ -8,6 +8,7 @@
 # store: true is not supported there, so store is left out.
 # Effort: reasoning.effort = minimal|low|medium|high|xhigh|max. Vertex lists reasoning as supported without its own
 # effort table, so the levels follow Meta's API for this model (https://dev.meta.ai/docs/reasoning; "none" returns 400).
+# Default effort when reasoning.effort is omitted: "max" on Muse Wonder (https://dev.meta.ai/docs/reasoning, accessed 2026-12-09).
 # Tools: tool_choice "auto" only, as on Meta's API (https://dev.meta.ai/docs/tool-calling#guidelines). Vertex does not document
 # tool search, so it is left out.
 # Cache: Vertex bills a "Cache Hit" price and supports prompt caching on the global endpoint, with no cache API
@@ -29,7 +30,7 @@ output = ["text"]
 
 [capabilities]
 tools = { supported = true, choice = ["auto"] }
-reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "max" } }
 structured_output = true
 cache = { implicit = true }
 

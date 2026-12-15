@@ -1,0 +1,35 @@
+# Sources:
+# - Model card: https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html
+#   ("Knowledge cutoff: May 2026", "Max output tokens: 128K tokens (131,072)", launch date December 1, 2026)
+# - Announcement: https://www.aboutamazon.com/amazon-ergo
+# - Weights: https://huggingface.co/Amazon-FMR/Ergo (config.json max_position_embeddings = 1048576,
+#   the 1M context on the model card; license "amazon-ergo-open-weight-license")
+# Sampling: Bedrock Converse rejects temperature, topP and stopSequences ("This model doesn't support the
+# temperature field"), and Chat Completions accepts temperature only as 1 (live 2026-12-01). No top_k is documented.
+schema = 2
+name = "Ergo 1.0"
+description = "Open-weights agentic reasoning model for software engineering and long-running professional work"
+family = "ergo"
+open_weights = true
+knowledge = "2026-05"
+release_date = "2026-12-01"
+license = "Amazon Ergo Open-Weights License"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 1_048_576
+output = 131_072
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/Amazon-FMR/Ergo"

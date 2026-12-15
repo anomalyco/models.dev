@@ -1,0 +1,30 @@
+# Endpoint (OpenAI Transcription): POST https://opencode.ai/inference/openai/v1/audio/transcriptions, OpenAI's multipart
+#   upload, served through Zen's Gemini transcription endpoint (POST
+#   https://generativelanguage.googleapis.com/v1beta/models/gemini-transcribe-1:generateContent, the audio inline with
+#   audioTranscriptionConfig: language as languageCodes, keywords[] as customVocabulary). Only response_format json, and
+#   no streaming.
+# Pricing: Google's price, $1.25 per 1M audio input tokens and $7.50 per 1M text output tokens, billed by the tokens Gemini
+#   reports, without a markup (https://ai.google.dev/gemini-api/docs/pricing#gemini-transcribe-1, accessed 2026-12-13).
+#   Text input repeats the audio rate, as Google's entry does, since Gemini reports input tokens together.
+# Capabilities: Zen's OpenAI request has no sampling fields it forwards to Gemini, so temperature, top_p and top_k are off.
+schema = 2
+v2_only = true
+base_model = "google/gemini-transcribe-1"
+
+[api.transcriptions]
+base_url = "https://opencode.ai/inference/openai/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/opencode/transcriptions" }
+
+[capabilities]
+temperature = false
+top_p = false
+top_k = false
+
+[cost.text.input]
+price = 1.25
+
+[cost.text.output]
+price = 7.5
+
+[cost.audio.input]
+price = 1.25

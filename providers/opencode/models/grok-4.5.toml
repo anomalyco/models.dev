@@ -2,6 +2,7 @@
 # Effort: reasoning.effort = low|medium|high (not re-verified on Zen: model access is disabled for the probe key)
 # Mid-conversation flags (system_updates, effort_updates, tools.updates) follow providers/xai/models/grok-4.5.toml (Zen passes requests through).
 # Tools follow xAI's API: https://docs.x.ai/developers/tools/function-calling#tool-choice; Zen passes requests through.
+# Batch: OpenCode's batch API (POST /inference/v1/batches) runs it on the lab's own batch API and bills it at 80% of every token price, as the lab does.
 schema = 2
 base_model = "xai/grok-4.5"
 
@@ -10,6 +11,7 @@ tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
 structured_output = true
 system_updates = true
+batch = true
 
 [api.responses]
 base_url = "https://opencode.ai/inference/openai/v1"
@@ -30,3 +32,7 @@ price = 6
 [[cost.text.output.overrides]]
 when = { context = { gt = 200_000 } }
 price = 12
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.8 }

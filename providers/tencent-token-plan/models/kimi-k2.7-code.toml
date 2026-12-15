@@ -1,3 +1,5 @@
+# Deprecated: the General Token Plan model list marks Kimi K2.7 Code (kimi-k2.7-code) as going offline on 2027-01-07
+#   (https://cloud.tencent.com/document/product/1823/130060, updated 2026-12-04).
 # Pricing: personal Token Plan non-promotional list rates, checked 2026-11-02.
 # https://cloud.tencent.com/document/product/1823/133811
 # Input/output/cache-read: 130/540/26 points per million tokens.
@@ -12,6 +14,7 @@
 # Thinking is always enabled; no graded effort control for K2.7 Code.
 schema = 2
 base_model = "moonshotai/kimi-k2.7-code"
+status = "deprecated"
 
 [capabilities]
 reasoning = { supported = true }

@@ -6,6 +6,7 @@ import { describeModel } from "../../describe.js";
 import { inferKimiFamily, ModelFamilyValues } from "../../family.js";
 import { roundPrice } from "../../translate.js";
 import type { ExistingModel, SyncProvider, SyncedFullModel, SyncedModel } from "../index.js";
+import { weightsIndex, weightsMatch } from "../weights.js";
 import { factorBaseModel } from "./openrouter.js";
 
 const API_ENDPOINT = "https://llm.chutes.ai/v1/models";
@@ -27,6 +28,9 @@ const BASE_MODEL_ALIASES: Record<string, string | undefined> = {
   // "unsloth" re-hosts models from many providers, so it has no org mapping; alias the
   // ones whose canonical metadata lives under the original provider's namespace.
   "unsloth/Mistral-Nemo-Instruct-2407-TEE": "mistral/mistral-nemo",
+  // Alibaba's hosted Max models: without a link they'd be written as standalone open-weight files.
+  "Qwen/Qwen4-Max": "alibaba/qwen4-max",
+  "Qwen/Qwen3.8-Max-0902": "alibaba/qwen3.8-max-0902",
 };
 
 const Pricing = z.object({
@@ -37,6 +41,8 @@ const Pricing = z.object({
 
 export const ChutesModel = z.object({
   id: z.string(),
+  // The Hugging Face repo the chute serves (Amazon-FMR/Ergo for Amazon-FMR/Ergo-TEE).
+  root: z.string().optional(),
   created: z.number(),
   pricing: Pricing.optional(),
   context_length: z.number().optional(),
@@ -98,7 +104,9 @@ export function buildChutesModel(
   const temperature = samplingParams.size > 0 ? samplingParams.has("temperature") : true;
 
   const name = existing?.name ?? humanizeModelName(model.id);
-  const baseModel = resolveBaseModel(model.id);
+  // Fine-tunes served under their own org (e.g. dealignai/...) resolve to no lab file; keep the
+  // base_model a hand-authored file names instead of rewriting it as a standalone model.
+  const baseModel = resolveBaseModel(model.id) ?? existing?.base_model ?? rootBaseModel(model.root);
 
   const apiContext = model.context_length ?? model.max_model_len ?? 0;
   const context = apiContext > 0 ? apiContext : existing?.limit?.context ?? 0;
@@ -160,6 +168,11 @@ export function buildChutesModel(
 
 function resolveBaseModel(modelId: string): string | undefined {
   return baseModelCandidates(modelId).find(canonicalExists);
+}
+
+// An ID with no lab mapping links to the lab file whose weights are the repo the chute serves.
+function rootBaseModel(root: string | undefined, weights = weightsIndex()): string | undefined {
+  return root === undefined ? undefined : weightsMatch(root, weights);
 }
 
 // existsSync is case-insensitive on Windows/macOS; verify the real on-disk filename case
@@ -230,6 +243,6 @@ function inferFamily(id: string, name: string) {
     .find((family) => {
       const value = family.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       if (family === "o") return new RegExp(`(^|[^a-z0-9])${value}(?=\\d|$|[^a-z0-9])`).test(target);
-      return new RegExp(`(^|[^a-z0-9])${value}(?=$|[^a-z0-9])`).test(target);
+      return new RegExp(`(^|[^a-z0-9])${value}(?=$|[^a-z0-9.]|\\.(?!\\d))`).test(target);
     });
 }

@@ -1,0 +1,36 @@
+# Sources (accessed 2026-12-05):
+# - https://docs.bigmodel.cn/cn/guide/models/sound-and-video/glm-tts (text in, audio out; two-stage text2token LLM +
+#   token2wav diffusion; non-streaming and streaming)
+# - https://docs.bigmodel.cn/cn/update/new-releases (GLM-TTS launched on the API 2025-12-11)
+# - https://huggingface.co/zai-org/GLM-TTS (open weights, MIT; repository created 2025-12-10, used as the release date)
+# - https://docs.bigmodel.cn/api-reference/模型-api/文本转语音 (response_format wav | pcm; input up to 1,024 characters;
+#   speed and volume, no temperature, top_p or top_k)
+# No token window is published, so limits are 0 (not applicable).
+schema = 2
+v2_only = true
+type = "speech"
+name = "GLM-TTS"
+description = "Expressive Chinese and English text-to-speech model with emotion-aware prosody and streaming output"
+family = "glm-tts"
+open_weights = true
+release_date = "2025-12-10"
+license = "MIT"
+
+[modalities]
+input = ["text"]
+output = ["audio/wav", "audio/pcm"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/zai-org/GLM-TTS"

@@ -6,6 +6,7 @@
 # Explicit cache read: 10% of the $1.65 Beijing input price (CNY 1.2 of CNY 12, https://www.qianwenai.com/models/qwen3.7-max, accessed 2026-10-23).
 # Web search: $0.573411 per 1,000 calls in China (Beijing) (agent policy, also the Responses and Anthropic web_search tool rate): https://www.alibabacloud.com/help/en/model-studio/web-search (accessed 2026-10-23).
 # Tools: tool_choice auto|none on every API; no strict tool mode (sources in provider.toml).
+# Batch: Bailian batch inference (Beijing) serves it and bills input and output at 50%: https://help.aliyun.com/zh/model-studio/batch-inference and the Batch File prices on https://www.qianwenai.com/models/qwen3.7-max (accessed 2026-11-30). Batch requests cap at 256K context. Batch doesn't use the context cache, so the halved cache prices never apply. Token-only factor, so cost.web_search is unscaled.
 schema = 2
 base_model = "alibaba/qwen3.7-max"
 
@@ -15,6 +16,7 @@ reasoning = { supported = true, default = { type = "toggle", value = true }, tog
 structured_output = true
 stream_usage = true
 cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["system", "messages"], min_tokens = 1_024 } }
+batch = true
 
 [api.chat-completions]
 
@@ -34,3 +36,7 @@ price = 4.951
 
 [cost.web_search]
 price = 0.573411
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

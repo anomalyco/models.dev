@@ -1,0 +1,31 @@
+# Route: REST POST /ai/run with { model, input }; input per GET /ai/catalog/models/{id}/schema. https://developers.cloudflare.com/ai-gateway/usage/rest-api/
+# Modalities: the schema's prompt/image/video/audio fields (the lab's MIME types) and output_format enum, else the lab's video outputs. Prices: catalog provider_details per second of output video, USD, passed through with no markup (https://developers.cloudflare.com/ai-gateway/features/unified-billing/).
+# Billed per second of input audio, which sets the output video's length (https://docs.ltx.io/pricing). The catalog's default price is the 720p rate; LTX defaults an unset resolution to 1080p (https://docs.ltx.io/api-documentation/api-reference/async-video-generation/submit-audio-to-video).
+schema = 2
+v2_only = true
+base_model = "lightricks/ltx-2.3-pro"
+name = "LTX Audio-to-Video"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "audio/wav", "audio/mpeg", "audio/mp4", "audio/ogg"]
+output = ["video/mp4"]
+
+[api.workers-ai-run]
+base_url = "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai"
+sdk = { opencodeai = "none" }
+
+[cost.video.output]
+unit = "second"
+price = 0.06
+
+[[cost.video.output.overrides]]
+when = { resolution = { in = ["1920x1080", "1080x1920"] } }
+price = 0.1
+
+[[cost.video.output.overrides]]
+when = { resolution = { in = ["2560x1440", "1440x2560"] } }
+price = 0.18
+
+[[cost.video.output.overrides]]
+when = { resolution = { in = ["3840x2160", "2160x3840"] } }
+price = 0.34

@@ -2,6 +2,7 @@
 # routes claude-* to Messages and gemini* to the native Gemini API. The generic entry points do none of that.
 # Source: @aihubmix/ai-sdk-provider 2.2.1 dist/index.js (APP-Code header; startsWith("claude-") and "gemini" routing), https://github.com/AIhubmix/ai-sdk-provider
 # Image models keep their own opencode image entry point. There is no @opencode/ai/providers/aihubmix entry.
+# The SDK appends /v1 to its base URL (https://aihubmix.com) itself; image tables use @ai-sdk/openai-compatible with https://aihubmix.com/v1, which their openai-compatible entry point needs.
 name = "AIHubMix"
 npm = "@aihubmix/ai-sdk-provider"
 opencodeai = "none"

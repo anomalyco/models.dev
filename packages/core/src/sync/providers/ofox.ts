@@ -4,6 +4,17 @@ import type { ExistingModel, SyncProvider, SyncedModel } from "../index.js";
 
 const API_ENDPOINT = "https://api.ofox.ai/v2/models/catalog?include=provider_price&limit=500";
 
+// Routing aliases (2026-12-03): each `ofox/*` row repeats a lab-named row we already carry, with the
+// same description, prices, context, max output and release date, pinned to one of that row's
+// upstreams (`supported_provider_types`). https://ofox.ai/models/ofox/glm-5.3 vs https://ofox.ai/models/z-ai/glm-5.3.
+export const ROUTING_ALIASES = new Set([
+  "ofox/deepseek-v4-pro", // deepseek/deepseek-v4-pro-0813, volcengine
+  "ofox/deepseek-v4.1-flash", // deepseek/deepseek-v4.1-flash, volcengine
+  "ofox/glm-5.3", // z-ai/glm-5.3, openai
+  "ofox/kimi-k3", // moonshotai/kimi-k3, openai
+  "ofox/kimi-k3.1-pro", // moonshotai/kimi-k3.1-pro, openai
+]);
+
 const Price = z.union([z.string(), z.number()]);
 
 const ContextPriceTier = z
@@ -73,7 +84,7 @@ export const ofox = {
   trackMissingModels: true,
   deleteMissing: false,
   sourceID(model) {
-    return model.mode === "chat" ? model.id : undefined;
+    return model.mode === "chat" && !ROUTING_ALIASES.has(model.id) ? model.id : undefined;
   },
   missingNotice(paths) {
     return paths.map(
@@ -88,10 +99,13 @@ export const ofox = {
     return response.json();
   },
   parseModels(raw) {
-    return OfoxResponse.parse(raw).data;
+    const models = OfoxResponse.parse(raw).data;
+    const ignored = models.filter((model) => ROUTING_ALIASES.has(model.id)).map((model) => model.id);
+    if (ignored.length > 0) console.log(`ofox: ignored ${ignored.length} routing aliases: ${ignored.join(", ")}`);
+    return models;
   },
   translateModel(model, context) {
-    if (model.mode !== "chat") return undefined;
+    if (model.mode !== "chat" || ROUTING_ALIASES.has(model.id)) return undefined;
     const authored = context.authored(model.id);
     if (authored === undefined) return undefined;
     return {

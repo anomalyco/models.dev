@@ -1,0 +1,44 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/qwen3.8-27b (accessed 2026-11-28)
+# Toggle: enable_thinking = true|false
+# Effort: reasoning_effort = low|medium|xhigh
+# The catalog reports no effort levels for this id, so the levels follow the
+# Qwen thinking guide
+# (https://docs.qwencloud.com/developer-guides/text-generation/thinking, accessed
+# 2026-11-28), which lists low/medium/xhigh for the Qwen3.8 series. "none" is not a
+# reasoning_effort level there: thinking is switched off with enable_thinking,
+# which the first-party Alibaba entry (providers/alibaba/models/qwen3.8-27b.toml)
+# models as toggle = true alongside the same graded effort set.
+# The lab file carries only reasoning = { supported = true }.
+# Budget: thinking_budget 0-262144, not combinable with reasoning_effort; the
+# first-party Alibaba entry (providers/alibaba/models/qwen3.8-27b.toml) also
+# accepts it.
+# Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
+# price on the model page); no per-host minimum or TTL is published, so none is
+# claimed.
+# Limits: the overrides below follow the host page, which prints a 1,000,000
+# context and a 128,000 output (https://tokenharbor.ai/models/qwen3.8-27b,
+# accessed 2026-11-30). They conflict with the lab file, which carries the open
+# weights' native 262,144 context and 32,768 output
+# (models/alibaba/qwen3.8-27b.toml). The context matches the first-party Alibaba
+# entry, which records Model Studio's served 1,000,000 context for the same id
+# (providers/alibaba/models/qwen3.8-27b.toml, citing
+# https://www.alibabacloud.com/help/en/model-studio/qwen3-8-27b). The output
+# override is this host's lower printed cap, 128,000, not Alibaba's 131,072.
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"], budget = { min = 0, max = 262_144 } }
+cache = { implicit = true }
+
+[limit]
+context = 1000000
+output = 128_000
+
+[cost.text.input]
+price = 0.35
+cache = { read = 0.1, write = 0.4375 }
+
+[cost.text.output]
+price = 2.1

@@ -1,0 +1,48 @@
+# Sources (accessed 2026-12-03):
+# - Model list: https://api.minimax.io/v1/models lists MiniMax-M4; a live Messages call answered (2026-12-03).
+# - API: https://platform.minimax.io/docs/guides/text-generation, https://platform.minimax.io/docs/api-reference/text-anthropic-api
+# - Pricing: https://platform.minimax.io/docs/pricing/overview#models/text ($0.80 in / $3.10 out / $0.05 cache read
+#   per 1M tokens, no context bands).
+# - max_tokens above 262,144 returns 400 "does not support max tokens > 262144" (live 2026-12-03), as in the lab file.
+# Effort: output_config.effort (Messages), reasoning_effort (Chat Completions), reasoning.effort (Responses)
+#   = low|medium|high|xhigh|max, default max. Thinking cannot be disabled: thinking.type = disabled or
+#   effort none returns 400 (https://platform.minimax.io/docs/guides/text-generation).
+# Caching: automatic prefix cache from 512 input tokens; cache_control is not supported
+#   (https://platform.minimax.io/docs/api-reference/text-prompt-caching).
+# tool_choice: only auto (ToolChoice schema, https://platform.minimax.io/docs/api-reference/text-chat-anthropic).
+# Structured output: not documented; response_format is not part of the OpenAI-compatible request schema.
+# service_tier: not set. The pricing page lists a priority tier for MiniMax-M3 only.
+# Mid-conversation flags follow MiniMax-M3.1-Flash on the same API: the late system message is kept on
+#   Messages only, so system_updates sits on [api.messages].
+# Web search: server tool web_search (Beta, Messages and Responses APIs), $0.01 per request
+#   (https://platform.minimax.io/docs/guides/server-tools, https://platform.minimax.io/docs/pricing/overview#tools/tools).
+schema = 2
+base_model = "minimax/MiniMax-M4"
+
+[capabilities]
+tools = { supported = true, choice = ["auto"] }
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = false
+cache = { implicit = { min_tokens = 512 } }
+
+[api.messages]
+capabilities = { system_updates = true }
+
+[api.chat-completions]
+base_url = "https://api.minimax.io/v1"
+sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/providers/minimax/chat" }
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+base_url = "https://api.minimax.io/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/minimax/responses" }
+
+[cost.text.input]
+price = 0.8
+cache = { read = 0.05 }
+
+[cost.text.output]
+price = 3.1
+
+[cost.web_search]
+price = 10
