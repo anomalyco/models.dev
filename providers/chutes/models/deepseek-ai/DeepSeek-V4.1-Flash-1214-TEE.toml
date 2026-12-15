@@ -1,0 +1,19 @@
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash 1214 TEE"
+description = "Fast DeepSeek model for efficient chat, coding help, and agent loops"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+context = 1_048_576
+output = 393_216
+
+[cost.text.input]
+price = 0.35
+cache = { read = 0.049 }
+
+[cost.text.output]
+price = 1.4
