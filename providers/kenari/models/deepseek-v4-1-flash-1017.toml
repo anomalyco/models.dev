@@ -4,8 +4,9 @@
 # IDR prices were converted to USD by dividing by that rate: per 1M tokens, or per unit for pricing_lines.
 # Docs: https://kenari.id/docs/reasoning
 # Effort: reasoning_effort = none|low|high|max
+# Capabilities the catalog doesn't state (capabilities.structured_output) come from deepseek-v4-1-flash, this host's previous model in the family.
 schema = 2
-base_model = "deepseek/deepseek-v4.1-flash"
+base_model = "deepseek/deepseek-v4.1-flash-1017"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
