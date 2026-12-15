@@ -10,7 +10,7 @@
 # DeepSeek V4's encoder renders a later system message in place, as bare text with no role token
 #   (https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731/blob/main/encoding/encoding_dsv4.py, system_msg_template = "{content}" and the role == "system"
 #   branch); that is why the prefix cache before it survives. system_updates follows this host's own probe (the message is accepted, kept in place
-#   and followed), not DeepSeek's own API, which reports system messages as leading-only.
+#   and followed).
 schema = 2
 base_model = "deepseek/deepseek-v4-flash-0731"
 
