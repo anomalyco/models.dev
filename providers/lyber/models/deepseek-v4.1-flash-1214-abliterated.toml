@@ -1,0 +1,23 @@
+# Verified against Lyber's published December 15 release and December 16 catalog:
+# https://www.lyber.ai/blog/introducing-deepseek-v4-1-flash-1214/
+# https://www.lyber.ai/models/deepseek-v4-1-flash-1214/
+# https://api.lyber.ai/v1/catalog
+# Standard USD rates per million tokens. Cached price applies to verified reads.
+# The API exposes response_format, five effort levels and a 262144-token thinking budget.
+schema = 2
+base_model = "lyber/deepseek-v4.1-flash-1214-abliterated"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh", "max"], budget = { max = 262_144 } }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.30
+cache = { read = 0.02 }
+
+[cost.text.output]
+price = 1.20
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
