@@ -81,6 +81,7 @@ import { moonshotai } from "./providers/moonshotai.js";
 import { thinkingmachines } from "./providers/thinkingmachines.js";
 import { tinfoil } from "./providers/tinfoil.js";
 import { togetherai } from "./providers/togetherai.js";
+import { unbound } from "./providers/unbound.js";
 import { vercel } from "./providers/vercel.js";
 import { venice } from "./providers/venice.js";
 import { wandb } from "./providers/wandb.js";
@@ -283,6 +284,7 @@ export const providers: {
   thinkingmachines: SyncProvider<any>;
   tinfoil: SyncProvider<any>;
   togetherai: SyncProvider<any>;
+  unbound: SyncProvider<any>;
   vercel: SyncProvider<any>;
   venice: SyncProvider<any>;
   wandb: SyncProvider<any>;
@@ -350,6 +352,7 @@ export const providers: {
   thinkingmachines,
   tinfoil,
   togetherai,
+  unbound,
   vercel,
   venice,
   wandb,
@@ -381,6 +384,7 @@ export const groups = {
     "openrouter",
     "prime",
     "respan",
+    "unbound",
     "vercel",
   ],
   cloudflare: ["cloudflare-ai-gateway", "cloudflare-workers-ai"],
