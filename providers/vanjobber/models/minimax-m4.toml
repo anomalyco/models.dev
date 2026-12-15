@@ -4,6 +4,7 @@
 # Input: text only (the API refuses any other content part with HTTP 400).
 # Reasoning: always on. TokenHub rejects every reasoning switch for this model, so the API removes
 # reasoning_effort, reasoning and thinking from the request: there is no caller control.
+# Source: the host's documentation, https://vanjobber.com/model-access/prices/#reasoning (2026-12-15).
 schema = 2
 base_model = "minimax/MiniMax-M4"
 

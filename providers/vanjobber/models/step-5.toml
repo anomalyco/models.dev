@@ -4,6 +4,8 @@
 # Input: text only (the API refuses any other content part with HTTP 400).
 # Reasoning: on by default; reasoning_effort "none" (or thinking {type: "disabled"}) turns it off. The API does
 # not forward any other effort level to TokenHub, so the model runs at its default effort: an on/off toggle only.
+# Source: the host's documentation, https://vanjobber.com/model-access/prices/#reasoning (2026-12-15).
+# Probe, 2026-12-15, direct to TokenHub: with reasoning_effort "none" the reply named model "step-5", 0 reasoning tokens.
 schema = 2
 base_model = "stepfun/step-5"
 

@@ -4,6 +4,7 @@
 # Input: text only (the API refuses any other content part with HTTP 400).
 # Reasoning: on by default; reasoning_effort "none" (or thinking {type: "disabled"}) turns it off. The API does
 # not forward any other effort level to TokenHub, so the model runs at its default effort: an on/off toggle only.
+# Source: the host's documentation, https://vanjobber.com/model-access/prices/#reasoning (2026-12-15).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 
