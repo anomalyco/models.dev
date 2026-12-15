@@ -7,7 +7,7 @@
 # Web search: $10 per 1,000 calls in Singapore (agent policy, also the Responses and Anthropic web_search tool rate): https://www.alibabacloud.com/help/en/model-studio/web-search (accessed 2026-10-23).
 # Tools: tool_choice auto|none|required|named on every API except Responses (no required with more than one tool); no strict tool mode (sources in provider.toml).
 # Output limit: the catalog API (GET https://dashscope-intl.aliyuncs.com/api/v1/models, accessed 2026-12-01) lists max_output_tokens 393216 for deepseek-v4-pro, above the lab file's 384,000; DeepSeek's own API files use the same 393,216.
-# system_updates: left out on every API, as on deepseek-v4-pro-0813. The original V4 Pro weights ship the same encoder: https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro/blob/main/encoding/encoding_dsv4.py renders a role "system" message as bare text with no role marker wherever it appears (system_msg_template = "{content}", line 42; lines 265-266), the same handling as the 0813 encoder (line 280), and DeepSeek's /models reports a leading-only system prompt for V4 Pro. Model Studio doesn't document its own handling. A live probe on dashscope-intl 2026-12-15 accepted a late role "system" message on all three APIs, kept the cache and was followed, but that isn't documented behavior. effort_updates stays unset.
+# system_updates on every API. Live on dashscope-intl.aliyuncs.com 2026-12-15 (~6k-token first user message, then an assistant turn, a role "system" message asking for the single word BANANA and a user question; Responses takes it as a system input item, Anthropic Messages as a role "system" entry in messages): input/cached tokens, control -> late: Responses 4890/4864 -> 4913/4864, 4913/4864, followed 2/2; Anthropic Messages 4863/4608 -> 4886/4608, 4886/4864, followed 2/2. Chat Completions was checked in place earlier (see above). effort_updates stays unset: no in-history effort message exists on any of these APIs. Encoder note: the V4 encoder (https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro/blob/main/encoding/encoding_dsv4.py, line 42 and lines 265-266; the 0813 encoder at line 280) renders a late system message in place as bare text without a role marker, so the prefix before it is unchanged; DeepSeek's /models "leading-only" describes DeepSeek's own API, not this host.
 schema = 2
 v2_only = true
 base_model = "deepseek/deepseek-v4-pro"
@@ -19,6 +19,7 @@ structured_output = true
 top_k = false
 stream_usage = true
 cache = { implicit = { min_tokens = 1_024 } }
+system_updates = true
 
 [limit]
 output = 393_216

@@ -13,7 +13,7 @@
 # https://help.aliyun.com/zh/model-studio/deepseek-api
 # Mid-conversation: tools are a request-level parameter with no add/remove mechanism (tools.updates = false). Chat API: https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions (the DeepSeek, Kimi and MiniMax series do not support top_k).
 # Tools: tool_choice auto|none|required|named on every API except Responses (no required with more than one tool); no strict tool mode (sources in provider.toml).
-# system_updates: left out, as on providers/alibaba: DeepSeek's /models reports a leading-only system prompt for V4 Pro and the V4 encoder (encoding_dsv4.py, around line 280) appends a late system message as bare text with no role marker; Model Studio doesn't document its own handling. effort_updates stays unset.
+# system_updates on every API: follows deepseek-v4-flash-0731 on Alibaba Cloud Model Studio international (providers/alibaba), the same model behind the same Chat Completions, Responses and Anthropic-compatible Messages APIs, where a late role "system" message was accepted, followed and kept the cached prefix (live 2026-12-15). Not probed on this endpoint (our key is international pay-as-you-go only). effort_updates stays unset: no in-history effort message on these APIs. Encoder note: the V4 encoder (https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro/blob/main/encoding/encoding_dsv4.py, line 42 and lines 265-266; the 0813 encoder at line 280) renders a late system message in place as bare text without a role marker, so the prefix before it is unchanged; DeepSeek's /models "leading-only" describes DeepSeek's own API, not this host.
 schema = 2
 base_model = "deepseek/deepseek-v4-flash-0731"
 
@@ -22,6 +22,7 @@ tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 structured_output = true
 top_k = false
+system_updates = true
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
