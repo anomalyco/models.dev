@@ -1,6 +1,6 @@
 schema = 2
-base_model = "deepseek/deepseek-v4.1-flash-1017"
-name = "DeepSeek V4.1 Flash 1017 TEE"
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash 1214 (Thinking)"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
@@ -12,8 +12,8 @@ input = 1_048_576
 output = 393_216
 
 [cost.text.input]
-price = 0.25
-cache = { read = 0.025 }
+price = 0.15
+cache = { read = 0.003 }
 
 [cost.text.output]
-price = 1.07
+price = 0.6
