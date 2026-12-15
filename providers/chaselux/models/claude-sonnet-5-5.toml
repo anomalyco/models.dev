@@ -1,0 +1,7 @@
+# Pricing follows the selected billing group: https://chaselux.com/model-plaza
+schema = 2
+base_model = "anthropic/claude-sonnet-5-5"
+
+[api.messages]
+base_url = "https://chaselux.com"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }

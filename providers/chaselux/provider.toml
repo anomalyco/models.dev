@@ -1,0 +1,13 @@
+# ChaseLux exposes Anthropic Messages at https://chaselux.com, OpenAI-compatible
+# endpoints at https://chaselux.com/v1 and Gemini generateContent at
+# https://chaselux.com/v1beta. Unauthenticated POST probes to /v1/messages,
+# /v1/chat/completions, /v1/responses and
+# /v1beta/models/gemini-4-neon:generateContent returned 401 on 2026-12-15.
+# Pricing depends on the selected billing group and is published at
+# https://chaselux.com/model-plaza, so a single per-token price is not listed here.
+name = "ChaseLux"
+env = ["CHASELUX_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://chaselux.com/v1"
+doc = "https://chaselux.com/docs/beginner-guide"
