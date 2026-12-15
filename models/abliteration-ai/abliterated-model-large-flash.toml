@@ -1,0 +1,23 @@
+# https://docs.abliteration.ai/models and https://docs.abliteration.ai/capabilities/images
+# Release and limits follow the first-party Abliterated Model Large Flash entry.
+schema = 2
+v2_only = true
+name = "Abliterated Model Large Flash"
+description = "A multimodal fine-tune of DeepSeek V4.1 Flash 1017 with reasoning and function calling."
+open_weights = false
+release_date = "2026-10-23"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 1_048_576
+output = 262_144
