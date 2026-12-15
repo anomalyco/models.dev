@@ -6,6 +6,8 @@
 # Effort: reasoning_effort = none|low|medium|high
 schema = 2
 base_model = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
+name = "Nemotron 3 Nano Omni 30B A3B Reasoning (Free)"
+family = "nemotron-nano-free"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
