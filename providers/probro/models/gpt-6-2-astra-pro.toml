@@ -5,7 +5,7 @@ base_model = "openai/gpt-6.2-astra"
 name = "GPT-6.2 Astra Pro"
 
 [modalities]
-input = ["text"]
+input = ["text", "image"]
 output = ["text"]
 
 [capabilities]
@@ -18,4 +18,4 @@ output = 8_192
 price = 9.76
 
 [cost.text.output]
-price = 48.80
+price = 48.8

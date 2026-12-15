@@ -4,7 +4,7 @@ schema = 2
 base_model = "openai/gpt-5.4-nano"
 
 [modalities]
-input = ["text"]
+input = ["text", "image", "application/pdf"]
 output = ["text"]
 
 [capabilities]

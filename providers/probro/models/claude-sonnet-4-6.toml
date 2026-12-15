@@ -3,10 +3,6 @@
 schema = 2
 base_model = "anthropic/claude-sonnet-4-6"
 
-[modalities]
-input = ["text"]
-output = ["text"]
-
 [capabilities]
 reasoning = { supported = true }
 top_k = false
@@ -18,4 +14,4 @@ output = 8_192
 price = 3.66
 
 [cost.text.output]
-price = 18.30
+price = 18.3

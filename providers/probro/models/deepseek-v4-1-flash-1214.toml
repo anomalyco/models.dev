@@ -3,10 +3,6 @@
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 
-[modalities]
-input = ["text"]
-output = ["text"]
-
 [capabilities]
 reasoning = { supported = true }
 top_k = false

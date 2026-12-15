@@ -4,7 +4,7 @@ schema = 2
 base_model = "openai/gpt-6.2-sol"
 
 [modalities]
-input = ["text"]
+input = ["text", "image"]
 output = ["text"]
 
 [capabilities]
@@ -17,4 +17,4 @@ output = 8_192
 price = 2.44
 
 [cost.text.output]
-price = 12.20
+price = 12.2

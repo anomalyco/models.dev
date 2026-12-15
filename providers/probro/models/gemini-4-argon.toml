@@ -3,10 +3,6 @@
 schema = 2
 base_model = "google/gemini-4-argon"
 
-[modalities]
-input = ["text"]
-output = ["text"]
-
 [capabilities]
 reasoning = { supported = true }
 
@@ -17,4 +13,4 @@ output = 8_192
 price = 4.88
 
 [cost.text.output]
-price = 24.40
+price = 24.4

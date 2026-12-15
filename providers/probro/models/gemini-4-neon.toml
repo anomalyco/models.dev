@@ -4,7 +4,7 @@ schema = 2
 base_model = "google/gemini-4-neon"
 
 [modalities]
-input = ["text"]
+input = ["text", "image", "application/pdf"]
 output = ["text"]
 
 [capabilities]
@@ -17,4 +17,4 @@ output = 8_192
 price = 3.66
 
 [cost.text.output]
-price = 18.30
+price = 18.3

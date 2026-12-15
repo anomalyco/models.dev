@@ -52,7 +52,7 @@ test("active chat routes become source models, including zero-priced free routes
   const models = probro.parseModels({
     active: ["paid", "free", "embedding", "unpriced", "absent"],
     data: [
-      { id: "paid", kind: "chat", price: "0.5 / 1.5" },
+      { id: "paid", kind: "chat", price: "0.5 / 1.5", modalities: ["image", "text", "file"] },
       { id: "free", kind: "chat", price: "0 / 0" },
       { id: "embedding", kind: "embedding", price: "0.01" },
       { id: "unpriced", kind: "chat", price: "1 / 2" },
@@ -62,7 +62,7 @@ test("active chat routes become source models, including zero-priced free routes
   });
   expect(models).toEqual([
     { id: "free", input: 0, output: 0 },
-    { id: "paid", input: 0.5, output: 1.5 },
+    { id: "paid", input: 0.5, output: 1.5, modalities: ["text", "image", "pdf"] },
     { id: "unpriced" },
   ]);
   expect(() => probro.parseModels({
@@ -93,11 +93,22 @@ test("host overrides are only the real differences from the lab model", () => {
     "deepseek/deepseek-v4.1-flash-1214",
   )).toEqual({
     base_model: "deepseek/deepseek-v4.1-flash-1214",
-    modalities: { input: ["text"], output: ["text"] },
     reasoning: true,
     reasoning_options: [],
     cost: { input: 0.366, output: 1.464 },
     limit: { output: 8_192 },
+  });
+  expect(buildProBroModel(
+    { id: "deepseek-v4-1-flash-1214", input: 0.366, output: 1.464, modalities: ["image", "text"] },
+    undefined,
+    "deepseek/deepseek-v4.1-flash-1214",
+  )).not.toHaveProperty("modalities");
+  expect(buildProBroModel(
+    { id: "deepseek-v4-1-flash-1214", input: 0.366, output: 1.464, modalities: ["text"] },
+    undefined,
+    "deepseek/deepseek-v4.1-flash-1214",
+  )).toMatchObject({
+    modalities: { input: ["text"], output: ["text"] },
   });
   expect(probroV2Set("deepseek/deepseek-v4.1-flash-1214")).toEqual({ "capabilities.top_k": false });
 
@@ -119,7 +130,6 @@ test("host overrides are only the real differences from the lab model", () => {
   )).toMatchObject({
     base_model: "openai/gpt-6.2-astra",
     name: "GPT-6.2 Astra Pro",
-    modalities: { input: ["text"], output: ["text"] },
     reasoning: true,
     reasoning_options: [],
     cost: { input: 9.76, output: 48.8 },

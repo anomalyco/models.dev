@@ -4,10 +4,6 @@ schema = 2
 base_model = "openai/gpt-5.6-sol"
 name = "GPT-5.6 Sol Pro"
 
-[modalities]
-input = ["text"]
-output = ["text"]
-
 [capabilities]
 reasoning = { supported = true }
 
@@ -15,7 +11,7 @@ reasoning = { supported = true }
 output = 8_192
 
 [cost.text.input]
-price = 6.10
+price = 6.1
 
 [cost.text.output]
-price = 36.60
+price = 36.6

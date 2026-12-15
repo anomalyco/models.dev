@@ -3,10 +3,6 @@
 schema = 2
 base_model = "anthropic/claude-opus-4-8"
 
-[modalities]
-input = ["text"]
-output = ["text"]
-
 [capabilities]
 reasoning = { supported = true }
 
@@ -14,7 +10,7 @@ reasoning = { supported = true }
 output = 8_192
 
 [cost.text.input]
-price = 6.10
+price = 6.1
 
 [cost.text.output]
-price = 30.50
+price = 30.5

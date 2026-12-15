@@ -44,6 +44,7 @@ export const ProBroDataModel = z
     id: z.string().min(1),
     kind: z.string().min(1),
     price: z.string().optional(),
+    modalities: z.array(z.enum(["text", "audio", "image", "video", "pdf", "file"])).optional(),
   })
   .passthrough();
 
@@ -77,7 +78,35 @@ export type ProBroSourceModel = {
   id: string;
   input?: number;
   output?: number;
+  modalities?: string[];
 };
+
+function normalizeProBroModalities(input: string[] | undefined) {
+  if (input === undefined) return undefined;
+  const known = new Set(["text", "image", "audio", "video", "pdf"]);
+  const values = new Set<string>();
+  for (const item of input) {
+    const modality = item === "file" ? "pdf" : item;
+    if (known.has(modality)) values.add(modality);
+  }
+  if (values.size === 0) return undefined;
+  values.delete("text");
+  return ["text", ...[...values].sort()];
+}
+
+function baseModalityCategories(input: string[] | undefined) {
+  if (!Array.isArray(input)) return undefined;
+  const values = new Set<string>();
+  for (const raw of input) {
+    const modality = raw.toLowerCase();
+    if (modality === "text") values.add("text");
+    else if (modality === "pdf" || modality === "application/pdf") values.add("pdf");
+    else if (modality === "image" || modality.startsWith("image/")) values.add("image");
+    else if (modality === "audio" || modality.startsWith("audio/")) values.add("audio");
+    else if (modality === "video" || modality.startsWith("video/")) values.add("video");
+  }
+  return [...values].sort();
+}
 
 export function parseProBroRate(rate: string | undefined, price: string | undefined) {
   if (rate !== undefined) {
@@ -203,8 +232,11 @@ export function buildProBroModel(
   const baseName = typeof metadata.name === "string" ? metadata.name : undefined;
   const name = NAME_OVERRIDES[model.id]
     ?? (existing?.name !== undefined && existing.name !== baseName ? existing.name : undefined);
-  const baseInput = metadata.modalities?.input;
-  const textOnly = Array.isArray(baseInput) && baseInput.some((modality) => modality !== "text");
+  const hostInput = normalizeProBroModalities(model.modalities);
+  const baseInput = baseModalityCategories(metadata.modalities?.input);
+  const modalityDelta = hostInput !== undefined && JSON.stringify([...hostInput].sort()) !== JSON.stringify(baseInput)
+    ? { modalities: { input: hostInput, output: ["text"] } }
+    : undefined;
   const baseOutput = typeof metadata.limit?.output === "number" ? metadata.limit.output : undefined;
   const hostOutput = baseOutput !== undefined && baseOutput > 0
     ? Math.min(baseOutput, HOST_OUTPUT_CAP)
@@ -214,7 +246,7 @@ export function buildProBroModel(
   const built: SyncedBaseModel = {
     base_model: baseModel,
     ...(name !== undefined ? { name } : {}),
-    ...(textOnly ? { modalities: { input: ["text"], output: ["text"] } } : {}),
+    ...(modalityDelta ?? {}),
     ...(reasoning ? { reasoning: true, reasoning_options: [] } : {}),
     cost: { input: rate.input, output: rate.output },
     ...(baseOutput !== hostOutput ? { limit: { output: hostOutput } } : {}),
@@ -261,7 +293,9 @@ export const probro = {
       const row = rows.get(id);
       if (row === undefined || row.kind !== "chat") continue;
       const rate = parseProBroRate(catalog.rates?.[id], row.price);
-      models.push(rate === undefined ? { id } : { id, input: rate.input, output: rate.output });
+      const modalities = normalizeProBroModalities(row.modalities);
+      const base = rate === undefined ? { id } : { id, input: rate.input, output: rate.output };
+      models.push(modalities === undefined ? base : { ...base, modalities });
     }
     if (models.length === 0) throw new Error("ProBro returned no active chat models");
     return models.sort((a, b) => a.id.localeCompare(b.id));

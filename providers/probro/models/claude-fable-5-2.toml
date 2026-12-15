@@ -3,10 +3,6 @@
 schema = 2
 base_model = "anthropic/claude-fable-5-2"
 
-[modalities]
-input = ["text"]
-output = ["text"]
-
 [capabilities]
 reasoning = { supported = true }
 
@@ -17,4 +13,4 @@ output = 8_192
 price = 9.76
 
 [cost.text.output]
-price = 48.80
+price = 48.8

@@ -4,7 +4,7 @@ schema = 2
 base_model = "google/gemini-3.8-flash"
 
 [modalities]
-input = ["text"]
+input = ["text", "image", "application/pdf"]
 output = ["text"]
 
 [capabilities]
