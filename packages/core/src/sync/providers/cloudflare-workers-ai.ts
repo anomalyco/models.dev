@@ -484,7 +484,11 @@ export function resolveCloudflareBaseModel(model: WorkersAiModel) {
 
   const identity = new Set(identityTokens(`${model.id} ${model.name}`));
   const matches = files.filter((file) => identityTokens(file).every((token) => identity.has(token)));
-  return matches.length === 1 ? `${metadataPublisher}/${matches[0]}` : undefined;
+  // A dated ID also matches its undated line (deepseek-v4.1-flash-1214 and deepseek-v4.1-flash), so the match naming
+  // the most tokens wins; a tie stays unresolved.
+  const most = Math.max(0, ...matches.map((file) => identityTokens(file).length));
+  const best = matches.filter((file) => identityTokens(file).length === most);
+  return best.length === 1 ? `${metadataPublisher}/${best[0]}` : undefined;
 }
 
 function identityTokens(value: string) {
