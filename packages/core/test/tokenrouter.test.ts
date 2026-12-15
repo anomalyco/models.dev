@@ -80,6 +80,18 @@ test("updates prices only and keeps authored fields", () => {
   });
 });
 
+test("only updates cache prices the file already has", () => {
+  const noCache = { base_model: "anthropic/claude-opus-4-6", cost: { input: 9, output: 9 } } as ExistingModel;
+  const cost = buildTokenRouterModel(source({ tiers: { ...tiers, cache_write: tiers.cache_read } }), noCache).cost;
+  expect(cost).toMatchObject({ input: 2.5, output: 15 });
+  expect(cost).not.toHaveProperty("cache_read");
+  expect(cost).not.toHaveProperty("cache_write");
+  expect(cost?.tiers?.[0]).toMatchObject({ input: 5, output: 22.5, cache_read: undefined, cache_write: undefined });
+
+  const readOnly = { base_model: "a/b", cost: { input: 9, output: 9, cache_read: 9 } } as ExistingModel;
+  expect(buildTokenRouterModel(source(), readOnly).cost).toEqual({ input: 2, output: 10, cache_read: 0.1, tiers: undefined });
+});
+
 test("keeps the authored price of free, per-request and unpriced models", () => {
   expect(buildTokenRouterModel(source({ model_ratio: 0 }), authored).cost).toEqual(authored.cost);
   expect(buildTokenRouterModel(source({ quota_type: 1 }), authored).cost).toEqual(authored.cost);

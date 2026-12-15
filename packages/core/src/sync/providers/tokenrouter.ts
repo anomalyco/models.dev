@@ -164,5 +164,24 @@ export function buildTokenRouterModel(model: TokenRouterModel, authored: Existin
   const { id: _id, ...preserved } = authored;
   // A file without a v1 text cost is an embedding (no output price) or an image or video model; its price stays hand-authored.
   if (!isTokenPriced(model) || authored.cost === undefined) return preserved as SyncedModel;
-  return { ...preserved, cost: { ...authored.cost, ...tokenRouterCost(model) } } as SyncedModel;
+  // The endpoint lists cache ratios even for routes that don't cache (the chat-completions Claude 4.x files are
+  // `cache = false` on probe evidence), so only cache prices the file already has are updated, as in the Groq sync.
+  const hasRead = authored.cost.cache_read !== undefined;
+  const hasWrite = authored.cost.cache_write !== undefined;
+  const cost = tokenRouterCost(model);
+  return {
+    ...preserved,
+    cost: {
+      ...authored.cost,
+      input: cost.input,
+      output: cost.output,
+      ...(hasRead ? { cache_read: cost.cache_read } : {}),
+      ...(hasWrite ? { cache_write: cost.cache_write } : {}),
+      tiers: cost.tiers?.map((tier) => ({
+        ...tier,
+        cache_read: hasRead ? tier.cache_read : undefined,
+        cache_write: hasWrite ? tier.cache_write : undefined,
+      })),
+    },
+  } as SyncedModel;
 }
