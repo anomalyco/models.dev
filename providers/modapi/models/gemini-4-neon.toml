@@ -1,6 +1,6 @@
 # Price: https://modapi.ai/api/pricing (model gemini-4-neon), USD per 1M tokens, lowest-priced channel group, accessed 2026-12-15.
 # Effort: reasoning_effort = low|medium|high|xhigh
-# Values from providers/google/models/gemini-4-neon.toml; each value accepted (HTTP 200) by ModAPI POST /v1/chat/completions on or before 2026-11-26;
+# Each value accepted (HTTP 200) by ModAPI POST /v1/chat/completions on or before 2026-11-26;
 # effect per value not verified.
 schema = 2
 v2_only = true

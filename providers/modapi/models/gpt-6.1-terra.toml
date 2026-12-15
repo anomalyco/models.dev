@@ -1,6 +1,6 @@
 # Price: https://modapi.ai/api/pricing (model gpt-6.1-terra), USD per 1M tokens, lowest-priced channel group, accessed 2026-12-15.
 # Effort: reasoning_effort = none|low|medium|high|xhigh|max
-# Values from providers/openai/models/gpt-6.1-terra.toml; each value accepted (HTTP 200) by ModAPI POST /v1/chat/completions on or before 2026-11-26;
+# Each value accepted (HTTP 200) by ModAPI POST /v1/chat/completions on or before 2026-11-26;
 # effect per value not verified.
 # Custom tools (freeform): not supported on POST /v1/chat/completions (HTTP 200 but the custom tool was not offered to the model).
 # Cache: kinds as in the base_model entry; tested on ModAPI POST /v1/chat/completions on 2026-12-11 with a representative model of the same family (gpt-5.6-luna). With prompt_cache_key the second identical request read the cached prefix; writes were billed with or without the key.

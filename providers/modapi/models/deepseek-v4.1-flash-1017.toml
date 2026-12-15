@@ -1,5 +1,5 @@
 # Price: https://modapi.ai/api/pricing (model deepseek-v4.1-flash-1017), USD per 1M tokens, lowest-priced channel group, accessed 2026-12-15.
-# Reasoning: values from providers/alibaba/models/deepseek-v4.1-flash-1017.toml (same values as this host's deepseek-v4.1-flash (AGENTS.md Evidence 3) and as alibaba, ambient and abliteratedllm); ModAPI Chat Completions check on 2026-12-11: reasoning_effort low|high|max HTTP 200; reasoning toggle off|on HTTP 200.
+# Reasoning: same values as this host's deepseek-v4.1-flash (AGENTS.md Evidence 3); ModAPI Chat Completions check on 2026-12-11: reasoning_effort low|high|max HTTP 200; reasoning toggle off|on HTTP 200.
 # Toggle: thinking.type = enabled|disabled (top-level request field on ModAPI POST /v1/chat/completions; the same wire path as ModAPI deepseek-v4.1-flash, measured 2026-11-26).
 # Cache: ModAPI Chat Completions, 2026-12-11. Family sample deepseek-v4.1-flash read 5,376 cached tokens on an identical repeat with no cache parameters; the usage and billed token counts matched.
 schema = 2

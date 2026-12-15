@@ -1,5 +1,6 @@
 # Price: https://modapi.ai/api/pricing (model grok-4.7), USD per 1M tokens, lowest-priced channel group, accessed 2026-12-15.
-# Reasoning: reasoning_effort was tested on ModAPI POST /v1/chat/completions on 2026-12-15 and did not produce a consistent, verifiable change, so no effort control is listed.
+# Effort: reasoning_effort = low|medium|high|xhigh
+# Each value accepted (HTTP 200) by ModAPI POST /v1/chat/completions for this exact ID on 2026-12-11; effect per value not verified.
 # Cache: ModAPI Chat Completions, 2026-12-11. Family sample grok-4.3 read 5,504 cached tokens on an identical repeat with no cache parameters; the usage and billed token counts matched.
 schema = 2
 v2_only = true
@@ -7,7 +8,7 @@ base_model = "xai/grok-4.7"
 
 [capabilities]
 cache = { implicit = true }
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 
 [cost.text.input]
 price = 0.2

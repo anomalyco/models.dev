@@ -1,6 +1,6 @@
 # Price: https://modapi.ai/api/pricing (model mimo-v2.6-pro), USD per 1M tokens, lowest-priced channel group, accessed 2026-12-15.
 # Toggle: thinking.type = enabled|disabled
-# Values from providers/xiaomi/models/mimo-v2.6-pro.toml; each value accepted (HTTP 200) by ModAPI POST /v1/chat/completions on or before 2026-11-26;
+# Each value accepted (HTTP 200) by ModAPI POST /v1/chat/completions on or before 2026-11-26;
 # effect per value not verified.
 schema = 2
 v2_only = true
