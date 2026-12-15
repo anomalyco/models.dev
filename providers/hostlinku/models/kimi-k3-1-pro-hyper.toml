@@ -3,6 +3,7 @@
 # Reasoning controls and response field follow providers/moonshotai/models/kimi-k3.1-pro.toml.
 # Host caps output at 131_072 tokens.
 # Effort: reasoning_effort = low|high|max
+# Hostlinku catalog: Kimi K3.1 Pro Hyper, released 2026-11-04 (Dedicated).
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 name = "Kimi K3.1 Pro Hyper"
