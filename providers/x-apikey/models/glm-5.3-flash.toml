@@ -1,19 +1,21 @@
 # Pricing: https://x-apikey.com/api/pricing (USD, quoted natively by the gateway)
 # Prices are quoted in USD by the gateway (https://x-apikey.com/api/status: display_currency = USD, usd_exchange_rate = 1), so the published numbers are used verbatim with no conversion.
 # Effort: reasoning_effort = low|high|max
+# Chat surface: Zhipu's Chat Completions API documents temperature and top_p but no top_k, and takes max_tokens (https://docs.z.ai/api-reference/llm/chat-completion), matching the first-party providers/zhipuai/models/glm-5.3-flash.toml entry. top_k = false follows from that.
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
+top_k = false
 cache = { implicit = true }
 
 [limit]
 context = 1_048_576
 
 [api.chat-completions]
-compatibility = { reasoning_field = "reasoning_content" }
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
