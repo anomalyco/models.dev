@@ -1,0 +1,27 @@
+# Catalog: https://api.cortecs.ai/v1/models (deepseek-v4.1-flash-1214, accessed 2026-12-15): EUR 0.302 in, 1.21 out, 0.06 cache read per 1M;
+#   context 1,048,576, max_output_tokens 64,000; text + image input; features reasoning, tools (no json_mode); routed to tensorix.
+# USD at the Cortecs sync's EUR_TO_USD = 1.114 (packages/core/src/sync/providers/cortecs.ts), rounded to 3 decimals like the sync.
+# Effort: copied from the same host's deepseek-v4.1-flash-1017 (also routed to tensorix). Cortecs maps reasoning_effort to each model's
+#   available levels (https://docs.cortecs.ai/routing/reasoning, "How Cortecs maps effort").
+# Mid-conversation: Cortecs serves this model on POST https://api.cortecs.ai/v1/chat/completions; reasoning_effort and tools are per-request
+#   fields with no per-turn effort or tool-change mechanism. https://docs.cortecs.ai/api/chat-completions
+# Cache: automatic prefix caching on every routed provider (tensorix). https://docs.cortecs.ai/routing/prompt-caching
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+cache = { implicit = true }
+structured_output = false
+
+[limit]
+context = 1_048_576
+output = 64_000
+
+[cost.text.input]
+price = 0.336
+cache = { read = 0.067 }
+
+[cost.text.output]
+price = 1.348
