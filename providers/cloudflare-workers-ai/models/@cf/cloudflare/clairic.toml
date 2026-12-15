@@ -37,7 +37,7 @@ base_url = "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_I
 sdk = { aisdk = "none", opencodeai = "none" }
 
 [cost.text.input]
-price = 0.1
+price = 0.24
 
 [cost.text.output]
 price = 0
