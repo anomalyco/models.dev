@@ -11,7 +11,8 @@
 # Reasoning: thinking is supported, but the model page documents no thinking level or budget for the Live API, so no controls are listed
 #   (as in the google provider's file).
 # Live API WebSocket: wss://{HOST}/ws/google.cloud.aiplatform.v1.LlmBidiService/BidiGenerateContent (https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/start-manage-session).
-#   The host comes from GOOGLE_VERTEX_ENDPOINT, as for Vertex's other Live API files; this model is served on the global endpoint only.
+#   The host is pinned to the global endpoint (aiplatform.googleapis.com), as in gemini-3.5-live-translate-preview, because this model is
+#   served on the global endpoint only.
 #   No @opencode/ai entry point speaks the Live API, so opencodeai = "none".
 # Mid-conversation updates: false. Vertex documents no in-place system message, per-turn thinking or tool-change mechanism for this model.
 # Grounding with Google Search: $14 per 1,000 grounding queries (https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing).
@@ -22,7 +23,6 @@ base_model = "google/gemini-robotics-er-2-streaming-preview"
 status = "beta"
 
 [capabilities]
-tools = { supported = true }
 reasoning = { supported = true }
 structured_output = true
 cache = false
@@ -31,7 +31,7 @@ cache = false
 output = 32_768
 
 [api.bidi-generate-content]
-base_url = "wss://${GOOGLE_VERTEX_ENDPOINT}/ws/google.cloud.aiplatform.v1.LlmBidiService"
+base_url = "wss://aiplatform.googleapis.com/ws/google.cloud.aiplatform.v1.LlmBidiService"
 path = "/BidiGenerateContent"
 sdk = { opencodeai = "none" }
 
