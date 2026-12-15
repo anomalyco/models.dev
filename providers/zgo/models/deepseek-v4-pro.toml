@@ -1,0 +1,13 @@
+# Cost: ZGo price list (462/1386 credits per 1M tokens, 1000 credits = $1), retrieved 2026-12-15.
+schema = 2
+# Lab file verified present in anomalyco/models.dev models/deepseek/ on 2026-12-15.
+base_model = "deepseek/deepseek-v4-pro"
+
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 0.462
+
+[cost.text.output]
+price = 1.386

@@ -1,0 +1,13 @@
+# Cost: ZGo price list (2079/10388 credits per 1M tokens, 1000 credits = $1), retrieved 2026-12-15.
+schema = 2
+# Lab file verified present in anomalyco/models.dev models/moonshotai/ on 2026-12-15.
+base_model = "moonshotai/kimi-k3"
+
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 2.079
+
+[cost.text.output]
+price = 10.388
