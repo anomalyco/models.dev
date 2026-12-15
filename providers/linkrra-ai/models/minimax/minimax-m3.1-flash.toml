@@ -4,6 +4,7 @@
 # Live: a POST /v1/chat/completions with this exact id returned HTTP 200 on 2026-12-14 (22:52 UTC).
 # Effort levels as authored for the same upstream in providers/openrouter/models/minimax/minimax-m3.1-flash.toml;
 # the feed lists reasoning and reasoning_effort without enumerating levels.
+# The feed lists response_format and structured_outputs for this id, so structured_output = true.
 # Input: the feed lists text input only, so the lab's image/video input is narrowed to text.
 # The feed's context equals the lab file, so limits are inherited from base_model.
 schema = 2

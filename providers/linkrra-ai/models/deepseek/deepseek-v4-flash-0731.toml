@@ -4,6 +4,7 @@
 # Live: a POST /v1/chat/completions with this exact id returned HTTP 200 on 2026-12-14 (22:52 UTC).
 # Effort levels as authored for the same upstream in providers/openrouter/models/deepseek/deepseek-v4-flash-0731.toml;
 # the feed lists reasoning and reasoning_effort without enumerating levels.
+# The feed lists response_format and structured_outputs for this id, so structured_output = true.
 # The feed does not list top_k, so it is not inherited.
 # The feed publishes context only; the output cap is inherited from base_model.
 schema = 2

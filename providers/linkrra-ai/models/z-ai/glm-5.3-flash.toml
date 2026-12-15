@@ -4,6 +4,7 @@
 # Live: a POST /v1/chat/completions with this exact id returned HTTP 200 on 2026-12-14 (22:52 UTC).
 # Effort levels as authored for the same upstream in providers/openrouter/models/z-ai/glm-5.3-flash.toml;
 # the feed lists reasoning and reasoning_effort without enumerating levels.
+# The feed lists response_format and structured_outputs for this id, so structured_output = true.
 # Input: the feed lists text and image input, so the lab's image formats are kept and video/PDF are not inherited.
 # The feed lists top_k for this id, so the lab value is kept.
 # The feed publishes context only; the output cap is inherited from base_model.
