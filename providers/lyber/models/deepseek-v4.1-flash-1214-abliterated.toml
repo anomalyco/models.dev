@@ -3,7 +3,10 @@
 # https://www.lyber.ai/models/deepseek-v4-1-flash-1214/
 # https://api.lyber.ai/v1/catalog
 # Standard USD rates per million tokens. Cached price applies to verified reads.
-# The API exposes response_format, five effort levels and a 262144-token thinking budget.
+# https://www.lyber.ai/docs/capabilities/thinking/#thinking-budget
+# Chat Completions accepts thinking_token_budget for this model. Its dedicated
+# catalog fields are supported_parameters (includes thinking_token_budget) and
+# lyber.thinking_token_budget_max (262144). Requests must also fit max_tokens.
 schema = 2
 base_model = "lyber/deepseek-v4.1-flash-1214-abliterated"
 
