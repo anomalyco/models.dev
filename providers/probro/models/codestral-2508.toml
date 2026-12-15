@@ -1,0 +1,10 @@
+# Source: ProBro public catalog https://probro.xyz/v1/catalog and docs https://probro.xyz/en/docs/ (accessed 2026-12-15).
+# Host output cap 8,192 tokens; text input only; no caller reasoning or top_k controls.
+schema = 2
+base_model = "mistral/codestral-2508"
+
+[cost.text.input]
+price = 0.366
+
+[cost.text.output]
+price = 1.098
