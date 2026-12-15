@@ -1,6 +1,8 @@
 # API: Chat Completions only. Azure's Responses API lists OpenAI models only (https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/responses, Supported models).
 # Mid-conversation flags: left out. This model is only on Azure's Chat Completions API, which has no documented way to change tools or effort mid-conversation and doesn't document mid-conversation system messages, so none of the three flags is marked.
 # Deprecated: retires 2027-02-15 (replacement mistral-large-4-latest), Mistral AI partner table in https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule (accessed 2026-12-07)
+# Data zone (Azure Retail Prices API, Azure Mistral Models product, accessed 2026-12-15): "Codestral Inp DZone" 0.00033 / "Codestral Outp DZone" 0.00099 per 1K vs "Codestral Inp glbl" 0.0003 / "Codestral Outp glbl" 0.0009 (1.1x); the same data-zone meters in eastus2 (US) and swedencentral (EU).
+#   So US and EU data-zone deployments cost 1.1x the global price, which is the base: https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure Mistral Models'
 schema = 2
 name = "Codestral 25.01"
 status = "deprecated"
@@ -31,3 +33,7 @@ price = 0.3
 
 [cost.text.output]
 price = 0.9
+
+[[cost.multipliers]]
+when = { region = { in = ["us", "eu"] } }
+factor = { text = 1.1 }
