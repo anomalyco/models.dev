@@ -107,6 +107,12 @@ const CatalogEntry = z.object({
   context_length: z.number().int().positive().nullish(),
   provider_details: z.array(ProviderDetail).nullish(),
   request_formats: z.array(z.string()).nullish(),
+  // The upstreams that serve the model. byok_only marks one reachable only with the caller's own provider key,
+  // not with unified billing (https://developers.cloudflare.com/ai-gateway/features/unified-billing/).
+  model_providers: z.array(z.object({
+    provider: z.string(),
+    byok_only: z.boolean().nullish(),
+  }).passthrough()).nullish(),
 }).passthrough();
 // Some proxied rows (e.g. reflection-ai/beam-1.0-501b-a23b at launch) ship with
 // provider_details = null. Those need a curated cost; see catalogCost.
@@ -202,6 +208,8 @@ const CloudflareResponse = z.object({
 const SourceModel = z.object({
   catalog: z.union([CatalogModel, MediaCatalogModel]),
   schemaInput: z.unknown().optional(),
+  // Listed in the catalog with no unified-billing upstream; see unserved.
+  unserved: z.literal(true).optional(),
 });
 
 const NoteLines = z.array(z.string().refine((value) => !/[\r\n]/.test(value)));
@@ -257,12 +265,21 @@ export const cloudflareAiGateway = {
   preserveDescriptions: false,
   authoritativeHeaders: true,
   sourceID(source) {
-    return source.catalog.model_id;
+    // Unserved models are reported by sourceNotices, not as models that need a lab file.
+    return source.unserved === true ? undefined : source.catalog.model_id;
   },
   // Curation skips are filtered out in fetchModels, so every skip that reaches here
   // is an unmapped model that needs a lab file or a curated base_model.
   missingModelID(source) {
+    if (source.unserved === true) return undefined;
     return sourceBase(source) === undefined ? source.catalog.model_id : undefined;
+  },
+  sourceNotices(sources) {
+    const ids = sources.filter((source) => source.unserved === true).map((source) => `\`${source.catalog.model_id}\``);
+    if (ids.length === 0) return [];
+    return [
+      `${ids.length} catalog models have no unified-billing upstream (none, or only BYOK-only ones), so they are treated as unserved and their files removed: ${ids.join(", ")}`,
+    ];
   },
   skippedNotice(ids) {
     if (ids.length === 0) return [];
@@ -302,10 +319,10 @@ export const cloudflareAiGateway = {
         console.warn(`warning: unknown Cloudflare AI Gateway catalog task: ${task}`);
       }
     }
-    const sources = await mapLimit([...emittedModels, ...emittedMedia], 6, async (model) => ({
-      catalog: model,
-      schemaInput: await loadCatalogSchemaInput(model.model_id),
-    }));
+    const listsUpstreams = catalog.some((model) => (model.model_providers?.length ?? 0) > 0);
+    const sources = await mapLimit([...emittedModels, ...emittedMedia], 6, async (model) => unserved(model, listsUpstreams)
+      ? { catalog: model, unserved: true as const }
+      : { catalog: model, schemaInput: await loadCatalogSchemaInput(model.model_id) });
 
     const liveIDs = new Set([...textModels, ...mediaModels].map((model) => model.model_id));
     for (const id of Object.keys(curation.models)) {
@@ -318,6 +335,7 @@ export const cloudflareAiGateway = {
     return SourceModel.array().parse(raw);
   },
   translateModel(source, context) {
+    if (source.unserved === true) return undefined;
     const id = source.catalog.model_id;
     const curated = curation.models[id] ?? {};
     const isText = source.catalog.task === TEXT_GENERATION;
@@ -1106,6 +1124,15 @@ async function loadCatalogSchemaInput(id: string): Promise<unknown> {
     success: z.literal(true),
     result: z.object({ schema: z.object({ input: z.unknown().optional() }).passthrough() }).passthrough(),
   }).passthrough().parse(json).result.schema.input;
+}
+
+// A catalog entry with no upstream, or only BYOK-only ones, can't be called with unified billing: after OpenAI shut
+// openai/o3-mini and openai/o4-mini down on 2026-10-23, the catalog kept both with model_providers = null while every
+// other entry lists its upstreams. When no entry lists upstreams, the catalog has stopped reporting them, so nothing
+// counts as unserved.
+export function unserved(model: CatalogEntry, catalogListsUpstreams: boolean) {
+  if (!catalogListsUpstreams) return false;
+  return !(model.model_providers ?? []).some((provider) => provider.byok_only !== true);
 }
 
 function credentials() {
