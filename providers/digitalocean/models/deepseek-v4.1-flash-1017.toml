@@ -1,8 +1,20 @@
+# Mid-conversation, live Chat Completions probe 2026-12-15 (POST https://inference.do-ai.run/v1/chat/completions, one prompt_cache_key/user;
+#   cached/prompt tokens, control -> request with a system message after the assistant turn saying "reply only BANANA"): 7168/7242 -> 7168/7280, obeyed 2 of 2.
+#   DeepSeek V4.1's template renders it in place as a <｜System｜> turn (https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/chat_template.jinja lines 154-175).
+# Per API (live 2026-12-15, cached/input tokens, control -> late system or developer message saying "reply only BANANA"): POST /v1/responses
+#   keeps it in place and it is followed (system and developer: 3200/3256 -> 3200/3294), and POST /v1/messages accepts a mid-conversation system-role message and keeps the cached prefix (cached/uncached input tokens,
+#   control -> late message: 3328/38 -> 3328/107, code echoed 1 of 2; BANANA followed (3328/97); an "access code" given only in the late message was repeated back, so it is delivered).
+#   All three APIs pass, so system_updates is set at the top level.
+# Cache: DigitalOcean-hosted automatic prefix caching, scoped by prompt_cache_key (https://docs.digitalocean.com/products/inference/how-to/use-prompt-caching/);
+#   live 2026-12-15 with one prompt_cache_key, the repeated request read 7168 of 7242 tokens from cache.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+cache = { implicit = true }
+prompt_cache_key = true
+system_updates = true
 
 [limit]
 context = 1_048_576
