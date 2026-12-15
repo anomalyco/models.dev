@@ -1,0 +1,42 @@
+# Source: https://ai.azure.com/catalog/models/mistral-large-4-latest (Direct from Azure, version 1, lifecycle Preview; "Mistral Large 4 (latest)",
+#   52B active parameters; input type text, image; context window 128k; token limits 4096 output; accessed 2026-12-15).
+# Status beta: Preview with no retirement date (Mistral AI table of https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule, accessed 2026-12-15). Tool calling yes, response formats text and JSON:
+#   https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure?pivots=azure-direct-others
+# Limits: 128k context and 4,096 output tokens from the catalog's Quick facts (the only Azure-specific limits).
+# Reasoning: the lab model reasons, but Azure documents no toggle, effort or budget field for it, so no controls are listed.
+# API: Chat Completions only, as on this host's other Mistral files (mistral-small-2503, codestral-2501). Azure's Responses API lists OpenAI models
+#   only (https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/responses, Supported models).
+# Mid-conversation flags: left out. Azure's Chat Completions API documents no way to change tools or effort mid-conversation and doesn't document
+#   mid-conversation system messages.
+# Pricing (Azure Retail Prices API, Azure Mistral Models product, accessed 2026-12-15): global "Large 4 Inp Glbl" 0.0007, "Large 4 Cached Glbl" 0.00007,
+#   "Large 4 Outp Glbl" 0.0021 per 1K. Data zone "Large 4 Inp / Cached / Outp DZ": US (eastus2) 0.00077 / 0.000077 / 0.00231 (1.1x),
+#   EU (swedencentral) 0.00084 / 0.000084 / 0.00252 (1.2x): https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure Mistral Models'
+schema = 2
+base_model = "mistral/mistral-large-4"
+name = "Mistral Large 4 (latest)"
+status = "beta"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 128_000
+output = 4_096
+
+[api.chat-completions]
+sdk = { opencodeai = "@opencode/ai/providers/azure/chat" }
+
+[cost.text.input]
+price = 0.7
+cache = { read = 0.07 }
+
+[cost.text.output]
+price = 2.1
+
+[[cost.multipliers]]
+when = { region = { equals = "us" } }
+factor = { text = 1.1 }
+
+[[cost.multipliers]]
+when = { region = { equals = "eu" } }
+factor = { text = 1.2 }
