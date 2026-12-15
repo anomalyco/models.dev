@@ -1,6 +1,7 @@
 # Model and price table: https://coding-plan.dp.tech/#models (requires a Bohrium login; accessed 2026-12-15).
 # Public portal config (inference_base_url): https://coding-plan.dp.tech/portal-config (accessed 2026-12-15).
 # The portal documents CODING_PLAN_API_KEY for the pay-as-you-go gateway key and CODING_PLAN_KEY for a purchased-plan key.
+# Per-model protocol availability is recorded in each model file header. Only Chat Completions is mapped for now.
 name = "Bohrium"
 env = ["CODING_PLAN_API_KEY", "CODING_PLAN_KEY"]
 npm = "@ai-sdk/openai-compatible"
