@@ -1,7 +1,8 @@
-# Sources (checked 2026-12-02):
-# - Public aliases, context budget, output cap, tools, effort and request fields:
-#   https://oathbreaker.ai/docs
-# - USD per million tokens: https://oathbreaker.ai/pricing
+# Sources (checked 2026-12-14):
+# - Public aliases, checkpoint split (1017 vs 1214), context budget, output cap, tools,
+#   effort and request fields: https://oathbreaker.ai/docs and
+#   https://oathbreaker.ai/models/deepseek-v4-1-flash-abliterated
+# - USD per million tokens (standard rate; members pay 25% less): https://oathbreaker.ai/pricing
 # - Public availability and current limits/prices: https://oathbreaker.ai/llms.txt
 # - context_length, the window a client should plan with (no key needed):
 #   https://oathbreaker.ai/v1/models
@@ -30,9 +31,13 @@
 # stateless (previous_response_id and stored items are rejected, so clients send store: false
 # and the whole conversation) and Messages translates Anthropic-format requests. They are
 # left out of the API list on purpose.
-# This alias serves the same model and limits as oathbreaker-deepseek-v4.1-flash on a
-# faster serving route that costs more to run, so it is priced higher ($0.50 / $1.50 vs
-# $0.40 / $1.20 per 1M input / output tokens; cached input $0.05 on both).
+# As of 2026-12-14 (verified on https://oathbreaker.ai/models/deepseek-v4-1-flash-abliterated
+# and GET https://oathbreaker.ai/v1/models), this faster serving route remains on the 1017
+# checkpoint with the 131,072-token admission budget (65,536 context_length, 1,048,576
+# request_bytes), while oathbreaker-deepseek-v4.1-flash and oathbreaker-deepseek-v4.1-flash-1214
+# serve the 1214 checkpoint at 262,144 context_length / 3,145,728 request_bytes. It costs
+# more to run, so it is priced higher ($0.50 / $1.50 vs $0.40 / $1.20 per 1M input / output
+# tokens; cached input $0.05 on both).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 name = "Oathbreaker DeepSeek V4.1 Flash Abliterated Fast"
