@@ -17,6 +17,8 @@
 # for every model in the model list's 视觉理解能力 table, which includes this one; Ark splits each page
 # into images server-side. https://ark.volcengine.com/region:cn-beijing/docs/document-understanding.md
 # (accessed 2026-12-04). The other input types are the lab file's.
+# Default effort: high (默认取值 column for doubao-seed-2-1-pro-260628 in the 兼容映射 table,
+# https://ark.volcengine.com/region:cn-beijing/docs/deep-thinking.md, accessed 2026-12-12).
 schema = 2
 base_model = "bytedance-seed/seed-2.1-pro"
 
@@ -42,7 +44,7 @@ input = [
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "medium", "high"] }
 cache = { implicit = true }
 structured_output = true
 

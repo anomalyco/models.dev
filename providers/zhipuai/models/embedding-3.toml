@@ -2,9 +2,15 @@
 #   (向量模型: CNY 0.5 per 1M tokens), accessed 2026-11-08. Not probed live (no bigmodel.cn key available).
 # CNY→USD rate: 6.690826, 2026-11-08, source: https://open.er-api.com/v6/latest/USD
 # API: POST https://open.bigmodel.cn/api/paas/v4/embeddings (https://docs.bigmodel.cn/api-reference/模型-api/文本嵌入).
+# Batch: the pricing page lists Batch API prices of CNY 0.25 per 1M tokens, half the list price; the Batch API takes
+#   /v4/embeddings requests (https://docs.bigmodel.cn/cn/guide/start/pricing, https://docs.bigmodel.cn/cn/guide/tools/batch,
+#   accessed 2026-12-13).
 schema = 2
 v2_only = true
 base_model = "zhipuai/embedding-3"
+
+[capabilities]
+batch = true
 
 [api.embeddings]
 sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/embeddings" }
@@ -14,3 +20,7 @@ price = 0.074729
 
 [cost.text.output]
 price = 0
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

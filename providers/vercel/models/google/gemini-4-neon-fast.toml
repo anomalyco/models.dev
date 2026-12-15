@@ -4,7 +4,7 @@ base_model = "google/gemini-4-neon"
 name = "Gemini 4 Neon (Fast)"
 
 [modalities]
-input = ["text", "image", "application/pdf"]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "application/pdf"]
 output = ["text"]
 
 [capabilities]

@@ -14,6 +14,8 @@
 #   is kept in place (cached prefix survives, French instruction followed) [cached/input tokens, control 14336/14467 -> system 14336/14477, developer 14336/14477]
 # Tool search: deferred tool loading (defer_loading + tool_reference on Chat Completions and Messages, client-side
 #   tool_search on Responses) is tested on all three APIs for this model (https://docs.baseten.co/inference/model-apis/deferred-tool-loading, accessed 2026-12-10).
+# Limits: 1,048,576 context and 262,144 max output, matching the Model APIs supported-models table (1048k / 262k,
+#   https://docs.baseten.co/inference/model-apis/overview, accessed 2026-12-12) and GET https://inference.baseten.co/v1/models.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 description = "Fast DeepSeek model for efficient chat, coding help, and agent loops"

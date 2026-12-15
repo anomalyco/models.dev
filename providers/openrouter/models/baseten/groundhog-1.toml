@@ -6,9 +6,6 @@ description = "Decision model for typed evaluation of shared state"
 [capabilities]
 structured_output = false
 
-[limit]
-context = 16_384
-
 [api.systemone]
 sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/openrouter/decisions" }
 compatibility = { media_input = "state" }
