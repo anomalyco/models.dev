@@ -1,0 +1,28 @@
+schema = 2
+name = "Arrow 2.5 Telos"
+description = "Higher-refinement variant of QuiverAI's preview Arrow 2.5 SVG generation model, generating, editing, vectorizing and animating SVGs, including icon generation and editing, from text, image or SVG input."
+family = "arrow"
+open_weights = false
+release_date = "2026-12-15"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = false
+temperature = true
+
+[limit]
+context = 131_072
+output = 125_000
+
+[cost.text.input]
+price = 6
+cache = { read = 0.6, write = 7.5 }
+
+[cost.text.output]
+price = 30
+reasoning = 0
