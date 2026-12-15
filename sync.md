@@ -29,7 +29,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync groq` syncs Groq prices and limits for existing text models.
 - `bun models:sync github-copilot` syncs GitHub Copilot pricing and removes models GitHub has retired.
 - `bun models:sync tinfoil` syncs only Tinfoil.
-- `bun models:sync tokenrouter` syncs TokenRouter prices for existing models.
+- `bun models:sync tokenrouter` syncs TokenRouter prices for existing models and reports missing ones.
 - `bun models:sync togetherai` syncs only Together AI.
 - `bun models:sync morph` syncs only Morph.
 - `bun models:sync nearai` syncs only NEAR AI Cloud.
@@ -83,7 +83,7 @@ Requires `GH_TOKEN` on the sync workflow step. Local runs are notice-only unless
 
 The first Actions run may open a batch of issues per provider, including remote IDs the catalog intentionally omits (e.g. OpenAI whisper/tts/moderation surfaces, dated snapshots). This one-time volume is accepted by design: close unwanted issues once and the closed-title dedupe suppresses them permanently. If the dedupe list window (1000 labeled issues per provider) ever fills, the sync fails closed and creates nothing rather than risk duplicates.
 
-Pioneer and Ofox track remote-only chat models as missing-model issues. Their APIs are not authoritative enough to create complete TOMLs directly, so the issue-fixer agent researches the missing canonical and provider-specific metadata before opening a PR.
+Pioneer, Ofox and TokenRouter track remote-only chat models as missing-model issues. Their APIs are not authoritative enough to create complete TOMLs directly, so the issue-fixer agent researches the missing canonical and provider-specific metadata before opening a PR.
 
 Ollama Cloud tracks every remote-only ID from its public `/v1/models` endpoint as a missing-model issue. Existing provider TOMLs and entries absent from the endpoint are preserved because the inventory does not provide enough metadata to author complete entries or determine removals safely.
 
@@ -644,5 +644,5 @@ Some provider scripts in `packages/core/script/generate-*.ts` are not wired into
 ## TokenRouter Notes
 
 - Source endpoint: `https://tokenrouter-backend-api.tokenrouter.com/backend-api/api/pricing`; no authentication required. It backs TokenRouter's public models page and lists the same IDs as `GET https://api.tokenrouter.com/v1/models`, which has no prices. It is a console endpoint without a stability promise, so a failed request, a changed shape, a default group ratio other than 1 or fewer than 50 models fails the sync before any file is touched.
-- Update-only for text token prices: input is `model_ratio` x 2 USD per million tokens, output and cache scale off input, and `tiered_pricing` gives the context tiers. Limits, capabilities and reasoning controls stay hand-authored, and new remote IDs are listed in the report.
-- Per-request models (`quota_type` 1), free tiers (`model_ratio` 0), embeddings and audio prices are left alone. Nothing is deleted when a model drops out of the list; the report names it for review.
+- Update-only for text token prices: input is `model_ratio` x 2 USD per million tokens, output and cache scale off input, and `tiered_pricing` gives the context tiers. Limits, capabilities and reasoning controls stay hand-authored, and every token-billed remote ID without a file, paid or free, opens a missing-model issue. Reasoning controls can't be copied from a sibling file: the same model and its `-free` variant can run on upstreams with different toggles and reasoning fields.
+- Per-request models (`quota_type` 1) are not tracked. The prices of free models (`model_ratio` 0), embeddings and audio stay as authored. Nothing is deleted when a model drops out of the list; the report names it for review.
