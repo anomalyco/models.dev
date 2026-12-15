@@ -17,10 +17,17 @@
 # stream_usage is true because the final SSE chunk always carries
 # usage{prompt_tokens, completion_tokens, total_tokens}.
 #
+# Pricing: the public docs (https://apibrother.com/docs, checked 2026-12-15)
+# state: "Plans are sold as an allowance in dollars, and usage draws that
+# allowance down. A plan stops when its allowance is spent." The public pricing
+# API (https://apibrother.com/api/pricing) returns only allowance prices
+# (e.g. $3 -> $10 usage, PAYG $5/$10/$25/$50/$100), with no per-token rate, so
+# there is no [cost] block.
+#
 # Sources, all public: https://ai.apibrother.com/v1/models (context, output) and
-# https://apibrother.com/docs (ids, limits, prices, reasoning, and the served
-# release: the 1017 weights this base_model points at). The 1M context is used
-# end to end; images work; caching is implicit and cached input is 0.007.
+# https://apibrother.com/docs (ids, limits, reasoning, and the served release:
+# the 1017 weights this base_model points at). The 1M context is used end to
+# end; images work; caching is implicit.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 
@@ -32,10 +39,3 @@ reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 top_k = false
 stream_usage = true
 cache = { implicit = true }
-
-[cost.text.input]
-price = 0.3
-cache = { read = 0.007 }
-
-[cost.text.output]
-price = 1.2
