@@ -1,17 +1,17 @@
-# ModalitiesV2 requires input and output together. This host serves text only.
 # Lunomi forwards xhigh unchanged. Only minimal -> low and medium -> high are aliases.
-# Checkpoint 1214 on the undated API aliases and text-only input: https://lunomi.io/docs#models
 # Effort: reasoning_effort = none|low|high|xhigh|max (minimal maps to low and medium to high)
 # Controls: https://lunomi.io/docs#thinking
 # Prices and limits: https://lunomi.io/pricing.json (checked 2026-12-14)
 # JSON Schema via response_format: https://lunomi.io/docs#openai
 # Automatic prefix caching: https://lunomi.io/docs#caching
 schema = 2
+# Checkpoint 1214 on the undated API aliases and text-only input: https://lunomi.io/docs#models
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 name = "DeepSeek V4.1 Flash 1214 Uncensored"
-description = "DeepSeek V4.1 Flash 1214 with its refusal training removed, served by Lunomi"
+description = "Text-only DeepSeek V4.1 Flash 1214 fine-tuned by Lunomi with reasoning effort controls"
 open_weights = false
 
+# ModalitiesV2 requires input and output together. This host serves text only.
 [modalities]
 input = ["text"]
 output = ["text"]
