@@ -16,8 +16,8 @@
 # so open_weights is false and the lab's results don't apply. release_date is the created date of this ID in /v1/models.
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
-name = "NotHoly Pulse Flash"
-description = "Fast and inexpensive, with image input. Base model: GLM 5.3 Flash Abliterated."
+name = "NotHoly Pulse Flash (GLM 5.3 Flash Abliterated)"
+description = "Abliterated GLM 5.3 Flash: refusal behavior removed by editing the weights. Fast and inexpensive, with image input."
 open_weights = false
 release_date = "2026-11-07"
 

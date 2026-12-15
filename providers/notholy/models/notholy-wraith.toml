@@ -3,7 +3,7 @@
 #   context_length 1048576, max_output_tokens 131072, input_modalities text|image,
 #   USD per 1M tokens input 1.62 / cached input 0.162 / output 3.24; reasoning_efforts low|high|max,
 #   reasoning_default low, base_model "Kimi K3.1 Pro Abliterated".
-#   Promotional rate until 2027-01-01; list price 1.80 / 0.18 / 3.60: https://notholy.com/en/pricing
+#   The API reports the promotional rate. List prices are 1.80 / 0.18 / 3.60; the 0.9 multiplier applies through 2026-12-31: https://notholy.com/en/pricing
 # - https://docs.notholy.com/en/api/chat-completions: temperature and top_p are passed to the model; reasoning arrives in
 #   reasoning_content; the last stream chunk always carries usage.
 #   The lab API fixes temperature and top_p; this API accepts both.
@@ -17,8 +17,8 @@
 # so open_weights is false and the lab's results don't apply. release_date is the created date of this ID in /v1/models.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
-name = "NotHoly Wraith"
-description = "A large model with long context and image input. Base model: Kimi K3.1 Pro Abliterated."
+name = "NotHoly Wraith (Kimi K3.1 Pro Abliterated)"
+description = "Abliterated Kimi K3.1 Pro: refusal behavior removed by editing the weights. A large model with long context and image input."
 open_weights = false
 release_date = "2026-11-17"
 
@@ -46,8 +46,12 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 1.62
-cache = { read = 0.162 }
+price = 1.8
+cache = { read = 0.18 }
 
 [cost.text.output]
-price = 3.24
+price = 3.6
+
+[[cost.multipliers]]
+when = { date = { lt = "2027-01-01" } }
+factor = 0.9

@@ -14,13 +14,12 @@
 # Image types: JPEG, PNG, GIF and WebP, inherited from the lab file.
 #   https://docs.notholy.com/en/chat/files lists PNG, JPEG, GIF and WebP for NotHoly's chat; the API docs name no types.
 # base_model names the lab model this build derives from. The weights are edited (abliterated) and not published,
-# so open_weights is false and the lab's results don't apply. release_date is the created date of this ID in /v1/models.
+# so open_weights is false and the lab's results don't apply. This ID was created on the lab's release date, so release_date is inherited.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
-name = "NotHoly Vector Flash 1214"
-description = "December 14 build of the Vector Flash base model, with image input. Base model: DeepSeek V4.1 Flash 1214 Abliterated."
+name = "NotHoly Vector Flash 1214 (DeepSeek V4.1 Flash 1214 Abliterated)"
+description = "Abliterated DeepSeek V4.1 Flash 1214: refusal behavior removed by editing the weights. The newer of the two Vector Flash builds, with image input."
 open_weights = false
-release_date = "2026-12-14"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"], default = { type = "effort", value = "low" } }

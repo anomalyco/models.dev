@@ -17,8 +17,8 @@
 # so open_weights is false and the lab's results don't apply. release_date is the created date of this ID in /v1/models.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
-name = "NotHoly Vector Flash 1017"
-description = "Built on a coding-focused base model. Base model: DeepSeek V4.1 Flash 1017 Abliterated."
+name = "NotHoly Vector Flash 1017 (DeepSeek V4.1 Flash 1017 Abliterated)"
+description = "Abliterated DeepSeek V4.1 Flash 1017: refusal behavior removed by editing the weights. Built on a coding-focused base model."
 open_weights = false
 release_date = "2026-11-07"
 
