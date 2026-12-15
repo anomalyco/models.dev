@@ -1,8 +1,9 @@
-# Capabilities the catalog doesn't state (capabilities.cache) come from @cf/deepseek-ai/deepseek-v4.1-flash-1017, this host's previous model in the family.
+# This ID serves DeepSeek V4.1 Flash 1214; the lab file carries its name, description, weights, output limit (Workers AI publishes no output cap) and image formats (https://api-docs.deepseek.com/guides/vision).
+# Model page (context, reasoning efforts, prices): https://developers.cloudflare.com/workers-ai/models/deepseek-v4.1-flash-1214/
+# Cache: implicit prefix caching, as on @cf/deepseek-ai/deepseek-v4.1-flash-1017 (this host's previous model in the family); cached-input price on the model page (https://developers.cloudflare.com/workers-ai/features/prompt-caching/).
+# system_updates left out: undocumented. Neither Workers AI nor DeepSeek documents where a late system message goes on this model.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
-name = "Deepseek V4.1 Flash 1214"
-description = "Fast DeepSeek model for efficient chat, coding help, and agent loops"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
@@ -12,7 +13,6 @@ cache = { implicit = true }
 
 [limit]
 context = 1_048_576
-output = 1_048_576
 
 [cost.text.input]
 price = 0.3
