@@ -1,7 +1,16 @@
 # Mid-conversation: served on POST https://inference.do-ai.run/v1/chat/completions, where reasoning_effort
 # and tools are per-request fields (effort_updates = false, tools.updates = false).
-# system_updates: live 2026-10-20, a system message after an assistant turn was delivered.
+# system_updates: live 2026-10-20, a system message after an assistant turn was delivered. Re-probed 2026-12-15 (cached/prompt tokens,
+#   control -> late system message): 7168/7405 -> 7168/7442, obeyed 2 of 2.
+# DeepSeek V4's encoder renders a later system message in place, as bare text with no role token
+#   (https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731/blob/main/encoding/encoding_dsv4.py, system_msg_template = "{content}" and the role == "system"
+#   branch); that is why the prefix cache before it survives. system_updates follows this host's own probe (the message is accepted, kept in place
+#   and followed).
 # Cache: DigitalOcean-hosted, automatic prefix caching; prompt_cache_key scopes it. https://docs.digitalocean.com/products/inference/how-to/use-prompt-caching/
+# Per API (live 2026-12-15, cached/input tokens, control -> late system or developer message saying "reply only BANANA"): POST /v1/responses
+#   keeps it in place and it is followed (system and developer: 3072/3309 -> 3072/3346), and POST /v1/messages accepts a mid-conversation system-role message and keeps the cached prefix (cached/uncached input tokens,
+#   control -> late message: 3328/91 -> 3328/160, code echoed 2 of 2; BANANA followed (3328/150); an "access code" given only in the late message was repeated back, so it is delivered).
+#   All three APIs pass, so system_updates is set at the top level.
 schema = 2
 base_model = "deepseek/deepseek-v4-flash-0731"
 
@@ -10,8 +19,8 @@ tools = { supported = true }
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 cache = { implicit = true }
 structured_output = true
-system_updates = true
 prompt_cache_key = true
+system_updates = true
 
 [limit]
 context = 1_048_576

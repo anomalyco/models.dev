@@ -6,6 +6,10 @@
 # https://api-docs.deepseek.com/quick_start/pricing
 # https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure Deepseek Models'
 # Azure catalog lists context 1000k (same as the base model) and output 128k (base is 384k).
+#   Azure's DeepSeek table lists "Output: text (384,000 tokens)" instead; the catalog's 128k is kept as the lower documented cap:
+#   https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure?pivots=azure-direct-others (accessed 2026-12-15)
+# Modalities: text only. The same Azure table lists "Input: text" for DeepSeek-V4.1-Flash (the lab file adds images), as for
+#   DeepSeek-V4.1-Flash-1017 on this host.
 # Direct endpoint: POST /models/chat/completions?api-version=2024-05-01-preview.
 # Effort: reasoning_effort = none|low|high|max. Off when omitted or none; the model then
 # returns its chain of thought in `reasoning_content` (live 2026-10-24 on a Foundry resource).
@@ -24,6 +28,10 @@ schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 name = "DeepSeek-V4.1-Flash"
 status = "beta"
+
+[modalities]
+input = ["text"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }

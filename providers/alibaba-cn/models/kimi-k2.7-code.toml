@@ -6,6 +6,7 @@
 # Cache prices (all input bands, same ratios per https://www.alibabacloud.com/help/en/model-studio/context-cache): implicit read 20%, explicit creation 125%, explicit read 10% of input (https://www.qianwenai.com/models/kimi-k2.7-code, accessed 2026-10-23).
 # Tools: tool_choice auto|none on every API; no strict tool mode (sources in provider.toml).
 # Limits: Model Studio serves 262,144 context, 229,376 max input and 16,384 max output (https://www.alibabacloud.com/help/en/model-studio/kimi-k2-7-code, https://help.aliyun.com/zh/model-studio/kimi-k2-7-code, accessed 2026-11-24), below the lab's 262,144 output.
+# system_updates on every API: follows kimi-k2.7-code on Alibaba Cloud Model Studio international (providers/alibaba), the same model on the same Model Studio APIs. Recorded there for a late role "system" message: Chat Completions: kept the cached prefix and was followed (2026-10-19/23); Anthropic Messages: kept the cached prefix and was followed (2026-12-15). Probe numbers are in that file's header. Not probed on this endpoint (our key is international pay-as-you-go only). effort_updates stays unset: no in-history effort message on these APIs.
 schema = 2
 v2_only = true
 base_model = "moonshotai/kimi-k2.7-code"
@@ -16,6 +17,7 @@ reasoning = { supported = true, budget = {} }
 top_k = false
 stream_usage = true
 cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["system", "messages"], min_tokens = 1_024 } }
+system_updates = true
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

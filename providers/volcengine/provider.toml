@@ -10,7 +10,10 @@ opencodeai = "@opencode/ai/providers/openai-compatible"
 # but each model family maps some values onto others, so each file declares only the
 # distinct levels (兼容映射 table, https://ark.volcengine.com/region:cn-beijing/docs/deep-thinking.md,
 # accessed 2026-11-24):
-#   doubao-seed 2.x / evolving / character -> none|low|medium|high (none = minimal = off; xhigh/max -> high)
+#   doubao-seed 2.0 / 2.1 / character      -> none|low|medium|high (none = minimal = off; xhigh/max -> high)
+#   doubao-seed 2.2-turbo / evolving       -> none|low|high|max (none = minimal = off; medium -> high;
+#                                             xhigh/ultra -> max; accessed 2026-12-15)
+#   deepseek-v4-1-flash (all versions)     -> none|low|high|max (minimal -> low; medium/xhigh -> high)
 #   glm-5-2                                -> none|high|max (low/medium -> high; xhigh -> max)
 #   glm-5-3-flash                          -> low|high|max (always thinks)
 #   glm-5-4                                -> low|high|max (always thinks)

@@ -9,6 +9,10 @@ import { modelMetadata } from "./openrouter.js";
 // https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/using-ppslong.html
 const OFFERS = ["AmazonBedrockFoundationModels", "AmazonBedrock"];
 const REGION = "us-east-1";
+// Some open-weight models run in-Region only in us-west-2 (Qwen3 235B A22B 2507, Qwen3 Coder 480B, DeepSeek V3.1), so their
+// runtime rows are only in that Region's AmazonBedrock offer. It prices files the us-east-1 offers leave unmatched.
+const FALLBACK_OFFER = "AmazonBedrock";
+const FALLBACK_REGION = "us-west-2";
 const offerURL = (offer: string, region = REGION) =>
   `https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/${offer}/current/${region}/index.json`;
 const MODELS_DIR = path.resolve(import.meta.dir, "../../../../../providers/amazon-bedrock/models");
@@ -182,6 +186,13 @@ export async function localFiles(dir = MODELS_DIR): Promise<LocalFile[]> {
 }
 
 const stem = (id: string) => id.replace(/^(global|us)\./, "");
+
+/** Matches files against the primary price rows, then the files left unmatched against the fallback rows. */
+export function matchWithFallback(primary: Map<string, BedrockPrice[]>, fallback: Map<string, BedrockPrice[]>, files: LocalFile[]): BedrockModel[] {
+  const matched = matchModels(primary, files);
+  const ids = new Set(matched.map((model) => model.id));
+  return [...matched, ...matchModels(fallback, files.filter((file) => !ids.has(file.id)))];
+}
 
 /**
  * Price rows per local file: rows whose usage type names the file's model ID, otherwise rows of the AWS model whose
@@ -476,7 +487,7 @@ export const amazonBedrock = {
     return [];
   },
   async fetchModels() {
-    const keys = [...new Set([...OFFERS.map((offer) => `${offer}/${REGION}`), ...MEDIA_OFFERS])];
+    const keys = [...new Set([...OFFERS.map((offer) => `${offer}/${REGION}`), `${FALLBACK_OFFER}/${FALLBACK_REGION}`, ...MEDIA_OFFERS])];
     const offers = Object.fromEntries(await Promise.all(keys.map(async (key) => {
       const [offer, region] = key.split("/") as [string, string];
       const response = await fetch(offerURL(offer, region));
@@ -492,8 +503,9 @@ export const amazonBedrock = {
       for (const [name, rows] of offerPrices(offers[`${offer}/${REGION}`])) prices.set(name, [...(prices.get(name) ?? []), ...rows]);
     }
     if (prices.size === 0) throw new Error("Bedrock price list had no token prices; refusing to sync");
+    const fallback = offerPrices(offers[`${FALLBACK_OFFER}/${FALLBACK_REGION}`]);
     const rows = new Map(Object.entries(offers).map(([key, offer]) => [key, offerRows(offer)]));
-    return [...matchModels(prices, files.filter((file) => MEDIA_FILES[file.id] === undefined)), ...mediaModels(rows)];
+    return [...matchWithFallback(prices, fallback, files.filter((file) => MEDIA_FILES[file.id] === undefined)), ...mediaModels(rows)];
   },
   translateModel(model, context) {
     if ("media" in model) return buildMediaModel(model, context.v2?.(model.id));
