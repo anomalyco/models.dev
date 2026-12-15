@@ -26,6 +26,8 @@ export const PARTNER_MODELS: Record<string, { product: string; labels: string[];
   "deepseek-v4-flash": { product: "Azure Deepseek Models", labels: ["V4 Flash"] },
   "deepseek-v4-pro": { product: "Azure Deepseek Models", labels: ["V4 Pro"] },
   "deepseek-v4.1-flash": { product: "Azure Deepseek Models", labels: ["V4.1 Flash"] },
+  // Its global and data-zone meters space the label differently: `V4.1 Flash1017 In Glbl`, `V4.1Flash 1017 Inp DZ`.
+  "deepseek-v4.1-flash-1017": { product: "Azure Deepseek Models", labels: ["V4.1 Flash1017", "V4.1Flash 1017"] },
   // Fireworks labels are compared without spaces, dashes or dots, so `FW Kimi-K3 Gl Inp` and `FW Kimi K3 Inp DZ` share one label.
   "fw-deepseek-v4.1-flash": { product: FIREWORKS, labels: ["FW DS V4.1 Flash"] },
   "fw-glm-5.3": { product: FIREWORKS, labels: ["FW GLM 5.3"] },

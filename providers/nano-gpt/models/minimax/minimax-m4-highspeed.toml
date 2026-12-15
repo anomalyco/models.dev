@@ -1,23 +1,17 @@
 schema = 2
+base_model = "minimax/MiniMax-M4-Highspeed"
 name = "MiniMax M4 Highspeed"
-description = "MiniMax M4 Highspeed is MiniMax's high-speed reasoning model for fast agentic coding, tool use, and long-horizon tasks. It accepts text and images and produces text, with a 1,000,000-token context window and up to 262,144 output tokens within the remaining context. Thinking is always on, with low, medium, high, xhigh and max effort levels; max is the default. Thinking tokens count toward the output limit."
-family = "minimax"
-open_weights = false
-release_date = "2026-12-14"
 
 [modalities]
 input = ["text", "image"]
 output = ["text"]
 
 [capabilities]
-tools = { supported = true }
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = false
 
 [limit]
-context = 1_000_000
 input = 1_000_000
-output = 262_144
 
 [cost.text.input]
 price = 1.6

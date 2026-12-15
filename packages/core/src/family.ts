@@ -833,6 +833,7 @@ export const ModelFamilyValues = [
   "recraft-crisp-upscale",
   "recraft-flash",
   "recraft-pro",
+  "recraft-remove-background",
   "relace-apply",
   "relace-search",
   "remm",

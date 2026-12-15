@@ -12,6 +12,10 @@
 #   adding a tool between turns drops the cached prefix [cached/prompt tokens, control -> test: 15104/15353 -> 0/15404; 15104/15353 -> 0/15404]
 # Mid-conversation on Responses (live probe, POST /v1/responses, 2026-12-08): a system or developer input message after turn 1
 #   is kept in place (cached prefix survives, French instruction followed) [cached/input tokens, control 0/14438 -> system 14336/14447, developer 14336/14447]
+# DeepSeek V4's encoder renders a later system message in place, as bare text with no role token
+#   (https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731/blob/main/encoding/encoding_dsv4.py, system_msg_template = "{content}" and the role == "system"
+#   branch); that is why the prefix cache before it survives. system_updates follows this host's own probe (the message is accepted, kept in place
+#   and followed).
 schema = 2
 base_model = "deepseek/deepseek-v4-flash-0731"
 status = "deprecated"

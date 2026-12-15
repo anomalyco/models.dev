@@ -679,6 +679,53 @@ test("does not invent NanoGPT reasoning controls or absent prices", () => {
   expect(invalid?.cost).toEqual({ input: 0.9, output: 2.7, cache_read: 0.2 });
 });
 
+test("NanoGPT writes the off-peak price for a scheduled time-of-day price", () => {
+  // DeepSeek V4.1 Flash 1214 on NanoGPT: list 0.30/1.20 (cache read 0.006) per 1M, half off outside peak hours.
+  const list = { inputPer1kTokens: 0.0003, outputPer1kTokens: 0.0012, cacheReadInputPer1kTokens: 0.000006 };
+  const scheduled = (pricing: NanoGptModel["pricing"], discount: number | null, effective = list) =>
+    nanoGptModel({
+      id: "example/scheduled-model",
+      pricing,
+      effective_pricing: {
+        list_price: list,
+        effective_price: effective,
+        pricing_type: "scheduled",
+        discount_percentage: discount,
+      },
+    });
+  const offPeak = { input: 0.15, output: 0.6, cache_read: 0.003 };
+
+  // A row that reports the discount while `pricing` holds the list price still gives the off-peak price.
+  const peak = buildNanoGptModel(
+    scheduled({ prompt: 0.3, completion: 1.2, cacheReadInputPer1kTokens: 0.000006 }, 50),
+    undefined,
+  );
+  expect(peak).toMatchObject({ cost: offPeak });
+
+  // An off-peak run writes the same price.
+  const discounted = buildNanoGptModel(
+    scheduled({ prompt: 0.15, completion: 0.6, cacheReadInputPer1kTokens: 0.000003 }, 50),
+    undefined,
+  );
+  expect(discounted).toMatchObject({ cost: offPeak });
+
+  // NanoGPT's peak-hour row (fetched 2026-12-15 06:02 UTC): list price in `pricing` and `effective_price`,
+  // `discount_percentage: 0`. The file keeps its off-peak cost.
+  const existing = { cost: offPeak, limit: { context: 500_000, input: 500_000, output: 64_000 } };
+  const unreported = buildNanoGptModel(
+    scheduled({ prompt: 0.3, completion: 1.2, cacheReadInputPer1kTokens: 0.000006 }, 0),
+    existing as never,
+  );
+  expect(unreported).toMatchObject({ cost: offPeak });
+
+  // Other pricing types keep using the fetch-time price.
+  const observed = buildNanoGptModel(nanoGptModel({
+    pricing: { prompt: 0.3, completion: 1.2 },
+    effective_pricing: { list_price: list, effective_price: list, pricing_type: "observed", discount_percentage: 0 },
+  }), undefined);
+  expect(observed).toMatchObject({ cost: { input: 0.3, output: 1.2 } });
+});
+
 test("accepts only NanoGPT's supported reasoning effort values", () => {
   expect(NanoGptResponse.safeParse({
     data: [nanoGptModel({ reasoning_efforts: ["none", "max"] })],
@@ -777,6 +824,72 @@ test("factors NanoGPT variants against canonical models without retaining wrong 
 
   expect(north).toMatchObject({ base_model: "cohere/north-mini-code-1-0" });
   expect(north).not.toHaveProperty("open_weights");
+});
+
+test("NanoGPT keeps a linked variant's hand-authored model facts and exact input formats", () => {
+  const source = nanoGptModel({
+    id: "deepseek/deepseek-v4.1-flash-1214-abliterated",
+    name: "DeepSeek V4.1 Flash 1214 Abliterated",
+    open_weights: false,
+    architecture: { input_modalities: ["text", "image"], output_modalities: ["text"] },
+  });
+  const authored = {
+    base_model: "deepseek/deepseek-v4.1-flash-1214",
+    name: "DeepSeek V4.1 Flash 1214 Abliterated",
+    open_weights: false,
+    release_date: "2026-06-01",
+    modalities: { input: ["text", "image"] as const, output: ["text"] as const },
+  };
+  const existing = { ...authored, limit: { context: 500_000, input: 500_000, output: 64_000 } };
+  const exact = { input: ["text", "image/png", "image/jpeg", "image/webp"], output: ["text"] };
+  const linked = buildNanoGptModel(source, existing as never, authored.base_model, authored as never, exact);
+
+  expect(linked).toMatchObject({
+    base_model: "deepseek/deepseek-v4.1-flash-1214",
+    open_weights: false,
+    release_date: "2026-06-01",
+    modalities: { input: ["text", "image"], output: ["text"] },
+  });
+
+  // A hand-set fact the catalog no longer reports goes back to the lab's.
+  const stale = buildNanoGptModel(
+    { ...source, open_weights: true, created: Date.parse("2026-07-01T00:00:00Z") / 1_000 },
+    existing as never,
+    authored.base_model,
+    authored as never,
+  );
+  expect(stale).not.toHaveProperty("open_weights");
+  expect(stale).not.toHaveProperty("release_date");
+
+  // Values that restate the lab file are left to it.
+  const lab = { input: ["text", "image/jpeg", "image/png", "image/gif", "image/webp"], output: ["text"] };
+  const restated = buildNanoGptModel(
+    { ...source, open_weights: true, created: Date.parse("2026-12-14T00:00:00Z") / 1_000 },
+    existing as never,
+    authored.base_model,
+    { ...authored, open_weights: true, release_date: "2026-12-14" } as never,
+    lab,
+  );
+  expect(restated).not.toHaveProperty("open_weights");
+  expect(restated).not.toHaveProperty("release_date");
+  expect(restated).not.toHaveProperty("modalities");
+
+  // A catalog that reports another input kind replaces the authored list.
+  const video = buildNanoGptModel(
+    { ...source, architecture: { input_modalities: ["text", "image", "video"], output_modalities: ["text"] } },
+    existing as never,
+    authored.base_model,
+    authored as never,
+  );
+  expect(video).toMatchObject({ modalities: { input: ["text", "image", "video"] } });
+
+  // Files the sync links for the first time still take the lab's facts.
+  const unlinked = buildNanoGptModel(source, { ...existing, base_model: undefined } as never, authored.base_model, {
+    ...authored,
+    base_model: undefined,
+  } as never);
+  expect(unlinked).not.toHaveProperty("open_weights");
+  expect(unlinked).not.toHaveProperty("release_date");
 });
 
 test("factored NanoGPT models inherit missing intrinsic metadata without zero overrides", () => {
@@ -2332,7 +2445,7 @@ test("uses DigitalOcean effort lists over curated values", () => {
   expect(model).not.toHaveProperty("base_model");
 });
 
-test("normalizes DigitalOcean x-high effort tokens and uses lifecycle status", () => {
+test("normalizes DigitalOcean x-high effort tokens and marks catalog previews beta", () => {
   const model = buildDigitalOceanModel(digitalOceanModel({
     name: "Nemotron Super (Public Preview)",
     lifecycle_status: "active",
@@ -2358,7 +2471,72 @@ test("normalizes DigitalOcean x-high effort tokens and uses lifecycle status", (
   expect(model).toMatchObject({
     reasoning_options: [{ type: "effort", values: ["low", "xhigh", "max"] }],
   });
-  expect(model.status).toBeUndefined();
+  expect(model.status).toBe("beta");
+});
+
+test("sets DigitalOcean beta from a public-preview lifecycle or a preview catalog name", () => {
+  const existing = {
+    name: "MiniMax M3.1-Flash",
+    description: "MiniMax model",
+    release_date: "2026-11-01",
+    last_updated: "2026-11-01",
+    attachment: false,
+    reasoning: true,
+    reasoning_options: [{ type: "effort" as const, values: ["low", "high"] }],
+    tool_call: true,
+    open_weights: true,
+    cost: { input: 0.3, output: 1.2 },
+    limit: { context: 1_048_576, output: 1_048_576 },
+    modalities: { input: ["text" as const], output: ["text" as const] },
+  };
+  const named = buildDigitalOceanModel(digitalOceanModel({ name: "MiniMax M3.1-Flash (Public Preview)", lifecycle_status: "active" }), existing);
+  const lifecycle = buildDigitalOceanModel(digitalOceanModel({ name: "MiniMax M3.1-Flash", lifecycle_status: "public_preview" }), existing);
+  const active = buildDigitalOceanModel(digitalOceanModel({ name: "MiniMax M3.1-Flash", lifecycle_status: "active" }), existing);
+  expect(named.status).toBe("beta");
+  expect(lifecycle.status).toBe("beta");
+  expect(active.status).toBeUndefined();
+});
+
+test("keeps an authored DigitalOcean beta on an active model and replaces it on deprecation", () => {
+  const existing = {
+    name: "Preview model",
+    description: "Curated model",
+    release_date: "2026-01-01",
+    last_updated: "2026-01-01",
+    attachment: false,
+    reasoning: true,
+    reasoning_options: [{ type: "effort" as const, values: ["low", "high"] }],
+    tool_call: true,
+    open_weights: false,
+    status: "beta" as const,
+    cost: { input: 1, output: 2 },
+    limit: { context: 128_000, output: 32_000 },
+    modalities: { input: ["text" as const], output: ["text" as const] },
+  };
+  expect(buildDigitalOceanModel(digitalOceanModel({ name: "Preview model", lifecycle_status: "active" }), existing).status).toBe("beta");
+  expect(buildDigitalOceanModel(digitalOceanModel({ name: "Preview model", lifecycle_status: "end_of_life" }), existing).status).toBe("deprecated");
+});
+
+test("keeps a recorded DigitalOcean deprecation over a stale preview catalog name", () => {
+  const model = buildDigitalOceanModel(digitalOceanModel({
+    name: "Arcee Trinity Large Thinking (Public Preview)",
+    lifecycle_status: "active",
+  }), {
+    name: "Arcee Trinity Large Thinking (Public Preview)",
+    description: "Curated model",
+    release_date: "2026-01-01",
+    last_updated: "2026-01-01",
+    attachment: false,
+    reasoning: true,
+    reasoning_options: [{ type: "effort", values: ["low", "high"] }],
+    tool_call: true,
+    open_weights: true,
+    status: "deprecated",
+    cost: { input: 1, output: 2 },
+    limit: { context: 128_000, output: 32_000 },
+    modalities: { input: ["text"], output: ["text"] },
+  });
+  expect(model.status).toBe("deprecated");
 });
 
 test("preserves DigitalOcean status when lifecycle metadata is blank", () => {

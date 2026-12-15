@@ -1,0 +1,44 @@
+# Effort: top-level reasoning_effort = none | low | high (default) | max, the same controls as this host's
+# DeepSeek V4.1 Flash 1017. The reasoning guide (accessed 2026-12-15) does not list this id yet in either
+# table, so the controls rest on live probes (Chat Completions, 2026-12-15): reasoning_effort none, minimal,
+# low, high and max all return 200; none returned 0 reasoning tokens, the others returned reasoning in
+# reasoning_content.
+# Budget: reasoning.max_tokens caps reasoning tokens alone on this id. Live 2026-12-15 (reasoning_effort high,
+# same prompt): reasoning.max_tokens = 40 cut reasoning to 54 tokens (2/2 runs) against 103 and 121 without it,
+# the same shape as the 1017 probe (models the guide's budget table omits ignore the field, so an ignored
+# budget would have left the count unchanged).
+# https://docs.baseten.co/inference/model-apis/reasoning
+# https://www.baseten.co/library/deepseek-v41-flash-1214/
+# Mid-conversation flags and tool search follow the same host's DeepSeek V4.1 Flash 1017 (same family, same APIs).
+# Limits and prices: GET https://inference.baseten.co/v1/models (2026-12-15) lists context_length 1,048,576,
+#   max_completion_tokens 262,144, $0.30 input, $0.007 cache read, $1.20 output per 1M, matching the library page.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+description = "Fast DeepSeek model for efficient chat, coding help, and agent loops"
+
+[capabilities]
+tools = { supported = true, search = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"], budget = {} }
+structured_output = true
+cache = { implicit = true }
+system_updates = true
+
+[limit]
+context = 1_048_576
+output = 262_144
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.007 }
+
+[cost.text.output]
+price = 1.2
