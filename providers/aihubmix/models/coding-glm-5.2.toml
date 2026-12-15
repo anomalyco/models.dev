@@ -5,15 +5,15 @@
 # Catalog: https://aihubmix.com/api/v1/models?type=llm&sort_by=order
 # Canon export SHA: 3fba3ff1494ba9c35f43d512b02074eab06c70c5
 # Structured output: canon official_capabilities lists structured-output-json with no AIHubMix measurement of it as rejected or silently ignored.
-# Toggle: $.enable_thinking = true|false on /v1/chat/completions.
-# Effort: $.reasoning_effort = none|high|max on /v1/chat/completions.
+# Thinking stays on: the 2026-10-09 live test in providers/aihubmix/models/coding-glm-5.2-free.toml found it cannot be switched off, as on this host's glm-5.2.toml.
+# Effort: $.reasoning_effort = high|max on /v1/chat/completions (same as this host's glm-5.2.toml).
 # Limit: the catalog row publishes context_length=1000000 and max_output=131072, matching the lab entry, so no [limit] override is needed.
 schema = 2
 base_model = "zhipuai/glm-5.2"
 name = "GLM-5.2 (Coding)"
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["none", "high", "max"] }
+reasoning = { supported = true, effort = ["high", "max"] }
 structured_output = true
 
 [api.chat-completions]
