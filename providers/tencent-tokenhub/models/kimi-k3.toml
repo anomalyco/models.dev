@@ -6,11 +6,14 @@
 # API: https://cloud.tencent.com/document/product/1823/132232
 # Effort: reasoning_effort = low|high|max (default max); thinking cannot be disabled.
 # Reasoning guide: https://cloud.tencent.com/document/product/1823/131208 (updated 2026-11-16)
+# Wire behaviour, 2026-12-15 (probe direct to tokenhub-intl.tencentcloudmaas.com, recorded in vanjobber's files): although
+#   Tencent's guides say thinking cannot be turned off, thinking {type: "disabled"} is accepted: the reply names this
+#   model, reports 0 reasoning tokens, and its prompt is 67 tokens shorter (K3's thinking prompt), so `toggle = true`.
 schema = 2
 base_model = "moonshotai/kimi-k3"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
 
