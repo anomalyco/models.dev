@@ -14,12 +14,12 @@ cache = { implicit = true, explicit = true }
 
 [cost.text.input]
 price = 0.05
-cache = { read = 0.0025, write = 0.0625 }
+cache = { read = 0.0025, write = { "30m" = 0.0625, "12h" = 0.125 } }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 272_000 } }
 price = 0.1
-cache = { read = 0.005, write = 0.125 }
+cache = { read = 0.005, write = { "30m" = 0.125, "12h" = 0.25 } }
 
 [cost.text.output]
 price = 0.25

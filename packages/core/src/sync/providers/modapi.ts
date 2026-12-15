@@ -20,7 +20,7 @@ const snapshot = z.object({
 });
 type Row = z.infer<typeof row>;
 type Model = { row: Row; factor: number };
-type Rates = { p: number; c: number; cr?: number; cc?: number; cc1h?: number };
+type Rates = { p: number; c: number; cr?: number; cc?: number; cc1h?: number; cc12h?: number };
 type Band = { start: number; rates: Rates };
 type Predicate = (length: number) => boolean;
 type Selector = (length: number) => Rates;
@@ -143,7 +143,11 @@ function updatedFile(model: Model, file: Doc): Doc {
     if (!file.capabilities?.cache?.implicit && !file.capabilities?.cache?.explicit) return { price: usd(rates.p) };
     const cache: Doc = {};
     if (rates.cr !== undefined) cache.read = usd(rates.cr);
-    if (rates.cc1h !== undefined) {
+    if (rates.cc1h !== undefined && rates.cc12h !== undefined) throw new Error("Unsupported ModAPI cache write mix");
+    if (rates.cc12h !== undefined) {
+      // ModAPI bills a 12-hour write (cc12h) beside the default 30-minute write (cc) on OpenAI-family formulas.
+      cache.write = { ...(rates.cc === undefined ? {} : { "30m": usd(rates.cc) }), "12h": usd(rates.cc12h) };
+    } else if (rates.cc1h !== undefined) {
       cache.write = { ...(rates.cc === undefined ? {} : { "5m": usd(rates.cc) }), "1h": usd(rates.cc1h) };
     } else if (rates.cc !== undefined) cache.write = usd(rates.cc);
     return { price: usd(rates.p), ...(Object.keys(cache).length ? { cache } : {}) };

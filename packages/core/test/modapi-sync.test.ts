@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { modapi } from "../src/sync/providers/modapi.js";
 
 // Exercise the same translateModel entry point used by models:sync.
-const sample = {
+let sample = {
   row: {
     model_name: "example",
     enable_groups: ["Tier_6"],
@@ -41,5 +41,16 @@ test("declared cache modes receive updated prices in both context bands", () => 
     const { input } = translate({ cache });
     expect(input.cache).toEqual({ read: 0.1 });
     expect(input.overrides).toEqual([{ when: { context: { gt: 100 } }, price: 2, cache: { read: 0.2 } }]);
+  }
+});
+
+test("a 12-hour cache write is published beside the 30-minute write", () => {
+  const previous = sample;
+  sample = { ...previous, row: { ...previous.row, billing_expr: 'tier("all", p * 2 + c * 4 + cr * 0.2 + cc * 2.5 + cc12h * 5)' } };
+  try {
+    const { input } = translate({ cache: { explicit: true } });
+    expect(input.cache).toEqual({ read: 0.1, write: { "30m": 1.25, "12h": 2.5 } });
+  } finally {
+    sample = previous;
   }
 });
