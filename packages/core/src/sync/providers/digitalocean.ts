@@ -632,16 +632,20 @@ function isReasoningEffort(value: string | null): value is ReasoningEffort {
 
 function status(
   lifecycleStatus: string | undefined,
+  name: string,
   existing: ExistingModel["status"],
 ): ExistingModel["status"] {
   // Retired models can remain in the models feed with no lifecycle status.
   if (lifecycleStatus === undefined) return "deprecated";
   const lifecycle = lifecycleStatus.trim().toLowerCase().replaceAll("_", "-");
-  if (lifecycle.length === 0) return existing;
   if (lifecycle === "deprecated" || lifecycle === "end-of-life") return "deprecated";
-  if (lifecycle === "public-preview" || lifecycle === "preview") return "beta";
-  return existing === "deprecated" || existing === "beta" ? undefined : existing;
+  if (lifecycle === "public-preview" || lifecycle === "preview" || PREVIEW_NAME.test(name)) return "beta";
+  if (lifecycle.length === 0) return existing;
+  // The catalog names some "active" models "(Public Preview)", so "active" alone doesn't prove GA: keep an authored beta.
+  return existing === "deprecated" ? undefined : existing;
 }
+
+const PREVIEW_NAME = /\((?:public )?(?:preview|beta)\)/i;
 
 function cost(model: DigitalOceanSourceModel, existing: ExistingModel | undefined) {
   const input = model.pricing?.input ?? existing?.cost?.input;
@@ -712,7 +716,7 @@ export function buildDigitalOceanModel(
     : existing?.reasoning;
   const reasoning = providerReasoning ?? false;
   const reasoningOptions = reasoning === true ? reasoningOptionsFor(model, existing) : undefined;
-  const modelStatus = status(model.lifecycle_status, existing?.status);
+  const modelStatus = status(model.lifecycle_status, model.name, existing?.status);
   const releaseDate = existing?.release_date ?? model.created_at?.slice(0, 10) ?? new Date().toISOString().slice(0, 10);
   const attachment = input.some((value) => value !== "text");
   const values: Partial<SyncedFullModel> = {
