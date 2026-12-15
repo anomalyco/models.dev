@@ -1,10 +1,12 @@
-# Pricing follows the selected billing group: https://chaselux.com/model-plaza
+# Cost intentionally omitted: ChaseLux prices depend on the selected billing group
+# (base prices plus per-group multipliers); see https://chaselux.com/model-plaza.
+# Toggle: thinking.type = adaptive|disabled
 schema = 2
 base_model = "anthropic/claude-opus-5"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 
 [api.messages]
-base_url = "https://chaselux.com"
+base_url = "https://chaselux.com/v1"
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }

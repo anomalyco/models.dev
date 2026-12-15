@@ -1,4 +1,5 @@
-# Pricing follows the selected billing group: https://chaselux.com/model-plaza
+# Cost intentionally omitted: ChaseLux prices depend on the selected billing group
+# (base prices plus per-group multipliers); see https://chaselux.com/model-plaza.
 schema = 2
 base_model = "openai/gpt-6.1-sol"
 
