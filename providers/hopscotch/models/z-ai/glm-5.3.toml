@@ -1,5 +1,5 @@
 # Prices and limits: https://api.hopscotchlabs.ai/public/models and
-# https://hopscotchlabs.ai/models/fireworks-ai/glm-5p3 (accessed 2026-12-14).
+# https://hopscotchlabs.ai/models/z-ai/glm-5.3 (accessed 2026-12-15).
 # The catalog lists no cache prices for this model, so none are set here.
 # Output limit: the catalog reports max_output_tokens 128000, below the lab's.
 # Live 2026-12-14 on POST /v1/chat/completions: streaming, a function tool

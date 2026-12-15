@@ -1,5 +1,5 @@
 # Prices: https://api.hopscotchlabs.ai/public/models and
-# https://hopscotchlabs.ai/models/atlas-cloud/kimi-k3.1-pro (accessed 2026-12-14).
+# https://hopscotchlabs.ai/models/moonshot-kimi/kimi-k3.1-pro (accessed 2026-12-15).
 # The catalog lists no cache prices and no limits for this model, so the
 # lab's limits are inherited and no cache price is set.
 # Live 2026-12-14 on POST /v1/chat/completions: streaming and a function tool
