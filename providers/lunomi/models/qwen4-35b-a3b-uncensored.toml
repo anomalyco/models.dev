@@ -1,3 +1,5 @@
+# ModalitiesV2 requires input and output together. This host serves text only.
+# Lunomi forwards xhigh unchanged. Only minimal -> low and medium -> high are aliases.
 # Effort: reasoning_effort = none|low|high|xhigh|max (minimal maps to low and medium to high)
 # Controls: https://lunomi.io/docs#thinking
 # Prices and limits: https://lunomi.io/pricing.json (checked 2026-12-12)
