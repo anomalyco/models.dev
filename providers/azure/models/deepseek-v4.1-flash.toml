@@ -15,13 +15,15 @@
 # non-OpenAI reasoning models:
 # https://learn.microsoft.com/en-us/azure/foundry/foundry-models/how-to/use-chat-reasoning (accessed 2026-10-25)
 # Mid-conversation flags: left out. This model is only on Azure's Chat Completions API, which has no documented way to change tools or effort mid-conversation and doesn't document mid-conversation system messages, so none of the three flags is marked.
-# Deprecated: Preview, retires 2027-03-06 (announced in the DeepSeek table of https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule#deepseek, accessed 2026-12-11)
+# Status: beta. Azure lists DeepSeek-V4.1-Flash (2026-09-10) as Preview with retirement date 2027-03-06 and no replacement, the normal Preview
+#   lifecycle rather than a deprecation, so it's listed as beta per policy: DeepSeek table of
+#   https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule#deepseek (accessed 2026-12-15)
 # Data zone (Azure Retail Prices API, Azure Deepseek Models product, accessed 2026-12-13): "V4.1 Flash Input / cached / Output DZ" US 0.33 / 0.0066 / 1.32 per 1M (1.1x the Glbl 0.3 / 0.006 / 1.2) in 9 US regions; EU 0.36 / 0.0072 / 1.44 (1.2x) in 13 EU regions.
 #   So US DZ = 1.1x global, EU DZ = 1.2x: https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure Deepseek Models'
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 name = "DeepSeek-V4.1-Flash"
-status = "deprecated"
+status = "beta"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
