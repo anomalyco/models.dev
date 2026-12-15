@@ -11,6 +11,9 @@
 #   Tinker Serving table (only :peft:262144:serving IDs), and neither models.json nor the Models & Pricing page lists this ID
 #   (https://tinker-docs.thinkingmachines.ai/tinker/serverless.json, https://tinker-docs.thinkingmachines.ai/tinker/models.json,
 #   https://tinker-docs.thinkingmachines.ai/tinker/models/, accessed 2026-12-09). No retirement date is published for it.
+# system_updates: "A system message is a Tinker extension: it stays at its place in the conversation, and only its text blocks
+#   are kept" (POST /v1/messages, https://tinker-docs.thinkingmachines.ai/tinker/reference/anthropic/, accessed 2026-12-15);
+#   Tinker caches prompt prefixes automatically, so the prefix before it is reused.
 schema = 2
 base_model = "thinkingmachines/inkling-small"
 status = "deprecated"
@@ -23,6 +26,7 @@ output = ["text"]
 tools = { supported = true, choice = ["auto", "required", "tool", "none"] }
 reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 cache = { implicit = true }
+system_updates = true
 
 [limit]
 context = 262_144
