@@ -117,6 +117,13 @@ test("a lab's schema 2 entry narrows kenari's levels", () => {
     .toEqual([{ type: "toggle" }, { type: "effort", values: ["low", "medium"] }, { type: "budget_tokens", max: 262_144 }]);
 });
 
+test("a base model with no lab entry takes OpenRouter's controls over other relays'", () => {
+  // nvidia/nemotron-3.5-lightning has no first-party entry under that id. OpenRouter documents a
+  // toggle, while relays earlier in path order (aihubmix) list only a budget.
+  expect(resolveReasoningOptions("nemotron-3-5-lightning:free", "nvidia/nemotron-3.5-lightning", ["none", "low", "medium", "high"], true, false))
+    .toEqual([{ type: "toggle" }]);
+});
+
 // Muse Ember 1.1 as kenari's feed lists it: a paid lane and a free one on the same lab entry.
 const museEmber = (id: string, free: boolean) =>
   catalog({

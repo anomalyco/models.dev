@@ -172,6 +172,12 @@ function readToml(file: string): Record<string, unknown> | undefined {
   }
 }
 
+/** The relay whose entry is the evidence for a `base_model` with no lab entry of its own. */
+const PREFERRED_RELAY = "openrouter";
+
+/** Byte order on the entry name, so the walk is the same on every filesystem and locale. */
+const byName = (a: { name: string }, b: { name: string }) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+
 /**
  * A provider file as v1 fields. A `schema = 2` file goes through the v1 reader, which turns
  * `[capabilities].reasoning` into `reasoning_options`. One that does not parse as a provider
@@ -228,13 +234,22 @@ function labEntries(): Map<string, Map<string, LabEntry>> {
  * A `schema = 2` file keeps its controls under `[capabilities].reasoning`, so it is read as v1
  * fields first (`readProviderEntry`); read raw, it has no `reasoning_options` and the index
  * would hold no lab controls at all.
+ *
+ * kenari's own files are left out: they are this sync's output, so a model with no lab entry
+ * would otherwise be narrowed against its own last sync. When several relays carry the same
+ * `base_model`, OpenRouter's entry wins: it takes the same `reasoning` request object kenari
+ * exposes, so it is the closest same-surface peer AGENTS.md's relay rule asks for. Without one,
+ * the first in path order wins, and the walk is sorted so that is the same on every checkout.
  */
 function labControls(): ControlIndex {
   if (controlIndex) return controlIndex;
   const byKey = new Map<string, LabControl>();
   const byBaseModel = new Map<string, LabControl>();
-  for (const provider of readdirSync(PROVIDERS_DIR, { withFileTypes: true })) {
-    if (!provider.isDirectory()) continue;
+  const fromPreferred = new Set<string>();
+  const providers = readdirSync(PROVIDERS_DIR, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && entry.name !== "kenari")
+    .sort(byName);
+  for (const provider of providers) {
     const pending: Array<{ dir: string; prefix: string }> = [
       { dir: path.join(PROVIDERS_DIR, provider.name, "models"), prefix: "" },
     ];
@@ -243,7 +258,7 @@ function labControls(): ControlIndex {
       if (current === undefined) continue;
       let children;
       try {
-        children = readdirSync(current.dir, { withFileTypes: true });
+        children = readdirSync(current.dir, { withFileTypes: true }).sort(byName);
       } catch {
         continue;
       }
@@ -269,7 +284,12 @@ function labControls(): ControlIndex {
         if (namespace === provider.name) byKey.set(rest, control);
         const baseModel = typeof entry?.base_model === "string" ? entry.base_model : undefined;
         if (baseModel !== undefined && (control.options?.length ?? 0) > 0) {
-          if (!byBaseModel.has(baseModel)) byBaseModel.set(baseModel, control);
+          // OpenRouter's first entry for a base_model wins over every other relay's.
+          const preferred = provider.name === PREFERRED_RELAY;
+          if (!byBaseModel.has(baseModel) || (preferred && !fromPreferred.has(baseModel))) {
+            byBaseModel.set(baseModel, control);
+            if (preferred) fromPreferred.add(baseModel);
+          }
         }
       }
     }
