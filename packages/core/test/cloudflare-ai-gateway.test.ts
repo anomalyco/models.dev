@@ -651,9 +651,10 @@ test("treats catalog models with no unified-billing upstream as unserved", async
     }
     return new Response(JSON.stringify(catalogPage([
       row("openai/gpt-4.1", [{ provider: "openai", byok_only: false }]),
-      // openai/o4-mini as the catalog lists it after OpenAI's shutdown: no upstream at all.
-      row("openai/o4-mini", null),
-      row("openai/o3-mini", []),
+      // Shaped like openai/o4-mini after OpenAI's shutdown: no upstream at all. Fictional IDs, so no curation skip
+      // filters them before the check.
+      row("example/no-upstream", null),
+      row("example/empty-upstream", []),
       row("openai/gpt-4.1-mini", [{ provider: "openai", byok_only: true }]),
       row("openai/gpt-4o", [{ provider: "openai" }, { provider: "azure", byok_only: true }]),
     ])));
@@ -663,7 +664,7 @@ test("treats catalog models with no unified-billing upstream as unserved", async
     const models = cloudflareAiGateway.parseModels(await cloudflareAiGateway.fetchModels());
     const context = { existing: () => undefined, authored: () => undefined };
     const byID = new Map(models.map((model) => [model.catalog.model_id, model]));
-    for (const id of ["openai/o4-mini", "openai/o3-mini", "openai/gpt-4.1-mini"]) {
+    for (const id of ["example/no-upstream", "example/empty-upstream", "openai/gpt-4.1-mini"]) {
       const model = byID.get(id)!;
       expect(model.unserved).toBe(true);
       expect(cloudflareAiGateway.translateModel(model, context)).toBeUndefined();
@@ -674,9 +675,9 @@ test("treats catalog models with no unified-billing upstream as unserved", async
       expect(byID.get(id)!.unserved).toBeUndefined();
       expect(cloudflareAiGateway.translateModel(byID.get(id)!, context)).toBeDefined();
     }
-    expect(schemaRequests.some((url) => /o[34]-mini|gpt-4\.1-mini/.test(url))).toBe(false);
+    expect(schemaRequests.some((url) => /no-upstream|empty-upstream|gpt-4\.1-mini/.test(url))).toBe(false);
     expect(cloudflareAiGateway.sourceNotices(models)).toEqual([
-      "3 catalog models have no unified-billing upstream (none, or only BYOK-only ones), so they are treated as unserved and their files removed: `openai/o4-mini`, `openai/o3-mini`, `openai/gpt-4.1-mini`",
+      "3 catalog models have no unified-billing upstream (none, or only BYOK-only ones), so they are treated as unserved and their files removed: `example/no-upstream`, `example/empty-upstream`, `openai/gpt-4.1-mini`",
     ]);
   } finally {
     globalThis.fetch = originalFetch;
@@ -684,7 +685,7 @@ test("treats catalog models with no unified-billing upstream as unserved", async
     restoreEnv("CLOUDFLARE_ACCOUNT_ID", originalAccount);
   }
   // A catalog that lists no upstreams at all has stopped reporting them; nothing is unserved then.
-  expect(unserved({ model_id: "openai/o4-mini", task: "Text Generation", model_providers: null }, false)).toBe(false);
+  expect(unserved({ model_id: "example/no-upstream", task: "Text Generation", model_providers: null }, false)).toBe(false);
 });
 
 test("syncs Pareto through shared Unbiased metadata", () => {
