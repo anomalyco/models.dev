@@ -1,18 +1,23 @@
+# NanoGPT's abliterated (refusal-removed) variant of DeepSeek V4.1 Flash 1214, served by one upstream host (routerhub).
+# Name, description, limits, capabilities and prices: https://nano-gpt.com/api/v1/models?detailed=true (id deepseek/deepseek-v4.1-flash-1214-abliterated, accessed 2026-12-15).
+# The abliterated weights are not published (catalog open_weights = false); top_k is not in its supported_parameters.
+# Toggle: reasoning.enabled = true|false or thinking.type = enabled|disabled; on by default, no effort levels
+# (catalog reasoning.toggleable = true, default_enabled = true; https://docs.nano-gpt.com/api-reference/miscellaneous/extended-thinking)
+# Modalities (image: NanoGPT Chat Completions accepts png, jpeg, webp): https://docs.nano-gpt.com/api-reference/endpoint/chat-completion#image-input
 schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
 name = "DeepSeek V4.1 Flash 1214 Abliterated"
 description = "An abliterated (refusal-removed) variant of DeepSeek V4.1 Flash 1214 with a 1M-token context window, 131K output limit, text and image input, default reasoning (can be disabled), tool calling, parallel tools, and structured output."
-family = "deepseek"
 open_weights = false
-release_date = "2026-12-14"
 
 [modalities]
-input = ["text", "image"]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
 output = ["text"]
 
 [capabilities]
-tools = { supported = true }
-reasoning = { supported = true }
+reasoning = { supported = true, toggle = true }
 structured_output = true
+top_k = false
 
 [limit]
 context = 1_048_576
