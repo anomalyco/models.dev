@@ -1,0 +1,46 @@
+# Synced from https://api.eu.munito.ai/inference/v1/models/openrouter: prices (USD/MTok), limits, input formats and reasoning levels.
+# Sources: https://docs.munito.ai/models, https://docs.munito.ai/service-tiers, https://docs.munito.ai/features/reasoning
+# The model page (https://docs.munito.ai/models/qwen-qwen4-35b-a3b) documents Responses and
+# Anthropic Messages, text-only input (the lab is a VLM, but this route takes text), the
+# 943,718-token maximum output, and the preview status the feed does not carry.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+status = "beta"
+description = "Qwen 4 small MoE (35B total, 3B active) with tool calling and reasoning; text-only on this host"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+service_tier = ["flex", "priority"]
+
+[limit]
+output = 943_718
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.066
+cache = { read = 0.0033 }
+
+[cost.text.output]
+price = 0.4
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "flex" } }
+factor = { text = { input = { price = 0.5, cache = { read = 0.515152 } }, output = 0.5 } }
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = { text = { input = { price = 1.818182, cache = { read = 1.757576 } }, output = 1.75 } }

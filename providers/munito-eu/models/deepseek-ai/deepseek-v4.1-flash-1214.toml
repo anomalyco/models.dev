@@ -1,0 +1,46 @@
+# Synced from https://api.eu.munito.ai/inference/v1/models/openrouter: prices (USD/MTok), limits, input formats and reasoning levels.
+# Sources: https://docs.munito.ai/models, https://docs.munito.ai/service-tiers, https://docs.munito.ai/features/reasoning
+# Input formats: https://docs.munito.ai/features/vision
+# The model page (https://docs.munito.ai/models/deepseek-ai-deepseek-v4-1-flash-1214) documents Responses and
+# Anthropic Messages, the 943,718-token maximum output, and the preview status the feed does not carry.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+status = "beta"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp", "image/tiff", "image/avif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+service_tier = ["flex", "priority"]
+
+[limit]
+context = 1_048_576
+output = 943_718
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.25
+cache = { read = 0.005 }
+
+[cost.text.output]
+price = 1
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "flex" } }
+factor = { text = { input = { price = 0.52, cache = { read = 0.5 } }, output = 0.5 } }
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = { text = { input = { price = 1.76, cache = { read = 1.76 } }, output = 1.8 } }

@@ -4,6 +4,15 @@ export const ModelFamilyValues = [
   // Arcee
   "trinity-mini",
 
+  // Ai2
+  "molmo",
+
+  // XiaofengAlg
+  "mechvl",
+
+  // Munito OCR routes
+  "munito-ocr",
+
   // OpenAI/GPT style
   "gpt",
   "gpt-codex",
@@ -151,6 +160,9 @@ export const ModelFamilyValues = [
 
   // Microsoft Phi
   "phi",
+
+  // Microsoft Harrier
+  "harrier-oss",
 
   // Moonshot Kimi
   "kimi",

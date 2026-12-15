@@ -1,13 +1,12 @@
 # Sources (accessed 2026-10-24):
 # Prices, context and maximum output: https://docs.munito.ai/models/deepseek-ai-deepseek-v4-1-flash-1017
 # Input formats: https://docs.munito.ai/vision
-# Reasoning: https://docs.munito.ai/reasoning. The reasoning is in message.reasoning and delta.reasoning,
+# Reasoning: https://docs.munito.ai/features/reasoning. The reasoning is in message.reasoning and delta.reasoning,
 # and the API reads reasoning_content (or reasoning) in the history.
 # Cache: automatic prefix cache, no cache_control markers, no cache-write fee (https://docs.munito.ai/prompt-caching).
 # Off is reasoning_effort = none (or chat_template_kwargs.enable_thinking = false). Graded levels, no toggle.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
-status = "beta"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp", "image/tiff", "image/avif"]
@@ -17,6 +16,7 @@ output = ["text"]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
+service_tier = ["flex", "priority"]
 
 [limit]
 context = 1_048_576
@@ -25,9 +25,23 @@ output = 943_718
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
 
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
 [cost.text.input]
 price = 0.27
 cache = { read = 0.0054 }
 
 [cost.text.output]
-price = 1.0
+price = 1
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "flex" } }
+factor = { text = { input = { price = 0.518519, cache = { read = 0.5 } }, output = 0.5 } }
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = { text = { input = { price = 1.740741, cache = { read = 1.759259 } }, output = 1.8 } }
