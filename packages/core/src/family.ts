@@ -760,6 +760,7 @@ export const ModelFamilyValues = [
   "mai-image",
   "mai-image-flash",
   "mai-image-pro",
+  "mai-thinking",
   "mai-transcribe",
   "mai-voice",
   "mai-voice-flash",
