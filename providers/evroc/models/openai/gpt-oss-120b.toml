@@ -1,3 +1,7 @@
+# Reasoning: on by default; reasoning_effort = low|medium|high; no thinking_token_budget.
+#   https://docs.evroc.com/products/think/concepts/reasoning.html
+# Limits: https://docs.evroc.com/products/think/supported-models.html
+# Prices: https://evroc.com/ai-services/think-models/
 schema = 2
 base_model = "openai/gpt-oss-120b"
 description = "Open-weight GPT model for self-hosted reasoning and instruction-following workloads"

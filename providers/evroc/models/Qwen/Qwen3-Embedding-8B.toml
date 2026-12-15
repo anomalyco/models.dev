@@ -1,11 +1,12 @@
-# API: POST https://models.think.evroc.com/v1/embeddings (https://docs.evroc.com/products/think/openai-compatibility.html)
+# API: https://models.think.evroc.com/v1/embeddings
+# Limits: https://docs.evroc.com/products/think/supported-models.html
+# Prices: https://evroc.com/ai-services/think-models/
 schema = 2
 base_model = "alibaba/qwen3-embedding-8b"
 description = "Embedding model for semantic search, retrieval, clustering, and ranking pipelines"
 
 [limit]
 context = 40_960
-output = 0
 
 [api.embeddings]
 sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/embeddings" }

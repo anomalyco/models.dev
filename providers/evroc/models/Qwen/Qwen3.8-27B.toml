@@ -1,11 +1,14 @@
-# Toggle: chat_template_kwargs: enable_thinking true|false
-# Effort: reasoning_effort = low|medium|xhigh
-# evroc catalogue: https://docs.evroc.com/products/think/supported-models.html (2026-10-21) describes Qwen3.8 27B as covering image and video understanding, so the lab's modalities apply.
+# Reasoning: on by default; reasoning_effort = low|medium|xhigh (default xhigh); thinking_token_budget = exact cap.
+#   https://docs.evroc.com/products/think/concepts/reasoning.html
+# Limits: https://docs.evroc.com/products/think/supported-models.html
+# Prices: https://evroc.com/ai-services/think-models/
 schema = 2
 base_model = "alibaba/qwen3.8-27b"
 name = "Qwen3.8-27B"
 
 [capabilities]
+# Toggle: chat_template_kwargs: enable_thinking true|false
+# Budget: thinking_token_budget (integer reasoning tokens; -1 or omitted = no limit)
 reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"], budget = {}, default = { type = "effort", value = "xhigh" } }
 structured_output = true
 cache = { implicit = true }

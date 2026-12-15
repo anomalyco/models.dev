@@ -1,3 +1,6 @@
+# roc is a managed endpoint; evroc selects the backing model and can change it.
+#   https://docs.evroc.com/products/think/concepts/model-transparency.html
+# Reasoning: always on; reasoning_effort = low|high (default high; other values map to high); thinking_token_budget = exact cap (0 = off).
 schema = 2
 name = "roc"
 description = "Managed high-intelligence model endpoint for complex reasoning, coding, and agentic work"
@@ -11,16 +14,15 @@ output = ["text"]
 
 [capabilities]
 tools = { supported = true }
+# Budget: thinking_token_budget (integer reasoning tokens; -1 or omitted = no limit)
 reasoning = { supported = true, effort = ["low", "high"], budget = {}, default = { type = "effort", value = "high" } }
 structured_output = true
 temperature = true
+cache = { implicit = true }
 
 [limit]
 context = 262_144
 output = 262_144
-
-[api.chat-completions]
-compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 1.35
