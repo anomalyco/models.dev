@@ -210,6 +210,16 @@ test("keeps curated status without a valid Workers AI deprecation date", () => {
   }
 });
 
+test("only applies a February 29 deprecation in a leap year", () => {
+  const row = searchRow("@cf/test/leap-day", 65_536);
+  function status(deprecation_date: string) {
+    const [model] = cloudflareWorkersAi.parseModels({ data: [{ ...row, deprecation_date }] });
+    return buildWorkersAiModel(model!, { status: "beta" }, "2028-02-29").status;
+  }
+  expect(status("2027-02-29")).toBe("beta");
+  expect(status("2028-02-29")).toBe("deprecated");
+});
+
 test("catches up on missed retirements without recreating removed Workers AI models", () => {
   const row = { ...searchRow("@cf/test/retired", 65_536), deprecation_date: "2020-01-01" };
   const [model] = cloudflareWorkersAi.parseModels({ data: [row] });
