@@ -1,7 +1,7 @@
 # Bohrium model gateway pricing: https://coding-plan.dp.tech/#models (requires a Bohrium login; accessed 2026-12-15).
 # CNY list price per 1M tokens: ¥2.00 input, ¥8.00 output, ¥0.04 cache read; cache write not listed.
 # CNY→USD rate: 6.701737, 2026-12-15, source: https://open.er-api.com/v6/latest/USD
-# The table lists OpenAI Chat Completions, Responses, and Anthropic Messages protocols for this model; only the Chat Completions route is mapped below.
+# The Bohrium table lists OpenAI Chat Completions, Responses, and Anthropic Messages protocols for this model; only the Chat Completions route is mapped below.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 
