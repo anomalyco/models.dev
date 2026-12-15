@@ -726,13 +726,18 @@ export async function syncProvider<SourceModel>(
     }
   }
 
+  // Logged like translateNotices so they reach the sync log even when the provider changes no files.
+  const listNotices = [
+    ...provider.skippedNotice?.(skippedRemote) ?? [],
+    ...provider.missingNotice?.(missingLocal, sourceModels) ?? [],
+  ];
+  for (const notice of listNotices) console.warn(notice);
   const notices = [
     ...translateFailures,
     ...translateNotices,
     ...v2Notices,
     ...missingReasoning.values(),
-    ...provider.skippedNotice?.(skippedRemote) ?? [],
-    ...provider.missingNotice?.(missingLocal, sourceModels) ?? [],
+    ...listNotices,
   ];
 
   const issueModels = [...new Set([
