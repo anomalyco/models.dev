@@ -1,6 +1,8 @@
 # Lab identity: https://deepinfra.com/openai/gpt-oss-120b (Hugging Face repo openai/gpt-oss-120b)
 # Output cap: max_output_tokens = 131072 on https://api.deepinfra.com/models/openai/gpt-oss-120b (checked 2026-11-24),
 #   the lab's 131,072, so it's inherited.
+# Mid-conversation, live Chat Completions probe 2026-12-15 via OpenRouter pinned to Deep Infra (provider.only = ["deepinfra"], allow_fallbacks = false; the DeepInfra key had no balance): a system message after the assistant turn
+#   is obeyed but not kept in place (the cached prefix is lost) [cached/prompt tokens, control -> test: 4508/4508 -> 64/4549], so system_updates is left out.
 schema = 2
 base_model = "openai/gpt-oss-120b"
 description = "Open-weight GPT model for self-hosted reasoning and instruction-following workloads"
