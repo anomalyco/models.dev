@@ -6,7 +6,11 @@ import type { ExistingModel, SyncProvider, SyncedModel } from "../index.js";
 // Azure Retail Prices API, no key: https://learn.microsoft.com/en-us/rest/api/cost-management/retail-prices/azure-retail-prices
 const API_BASE = "https://prices.azure.com/api/retail/prices";
 // GPT-5.6 and later share one meter format. Other recent models are listed in PARTNER_MODELS below.
-const PRODUCTS = ["Azure OpenAI GPT6", "Azure OpenAI GPT5", "Azure Grok Models", "Azure Kimi", "Azure Deepseek Models", "Azure Fireworks Models"];
+const PRODUCTS = [
+  "Azure OpenAI GPT6", "Azure OpenAI GPT5", "Azure Grok Models", "Azure Kimi", "Azure Deepseek Models", "Azure Fireworks Models",
+  "Azure Mistral Models", "MAI Models",
+];
+const GPT_PRODUCTS = new Set(["Azure OpenAI GPT6", "Azure OpenAI GPT5"]);
 const FIREWORKS = "Azure Fireworks Models";
 
 // Partner models name their meters by a display label (`4.7 Inp glbl L`, `K2.7 Code cached DZ`, `V4.1 Flash Output Glbl`)
@@ -14,8 +18,11 @@ const FIREWORKS = "Azure Fireworks Models";
 // older ones keep hand-written prices.
 // `dataZone` marks a model sold only in the US data zone, whose file publishes the data-zone meters as its base rate.
 export const PARTNER_MODELS: Record<string, { product: string; labels: string[]; dataZone?: boolean }> = {
+  "grok-4-1-fast-reasoning": { product: "Azure Grok Models", labels: ["Grok 4.1"] },
+  "grok-4-1-fast-non-reasoning": { product: "Azure Grok Models", labels: ["Grok 4.1"] },
   "grok-4-20-reasoning": { product: "Azure Grok Models", labels: ["Grok 4.2"] },
   "grok-4-20-non-reasoning": { product: "Azure Grok Models", labels: ["Grok 4.2"] },
+  "grok-4.3": { product: "Azure Grok Models", labels: ["4.3"] },
   "grok-4.6": { product: "Azure Grok Models", labels: ["4.6"] },
   "grok-4.7": { product: "Azure Grok Models", labels: ["4.7"] },
   "kimi-k2.5": { product: "Azure Kimi", labels: ["K2.5 Thinking", "K2.5"] },
@@ -23,9 +30,18 @@ export const PARTNER_MODELS: Record<string, { product: string; labels: string[];
   "kimi-k2.7-code": { product: "Azure Kimi", labels: ["K2.7 Code"] },
   // Its cached-input meter drops "Pro": "Kimi 3.1 Cached Inp Glbl".
   "kimi-k3.1-pro": { product: "Azure Kimi", labels: ["Kimi 3.1 Pro", "Kimi 3.1"] },
+  "deepseek-v3.2": { product: "Azure Deepseek Models", labels: ["V3.2"] },
+  "deepseek-v3.2-speciale": { product: "Azure Deepseek Models", labels: ["V3.2 SP"] },
   "deepseek-v4-flash": { product: "Azure Deepseek Models", labels: ["V4 Flash"] },
+  "deepseek-v4-flash-0731": { product: "Azure Deepseek Models", labels: ["V4 Flash 0731"] },
   "deepseek-v4-pro": { product: "Azure Deepseek Models", labels: ["V4 Pro"] },
   "deepseek-v4.1-flash": { product: "Azure Deepseek Models", labels: ["V4.1 Flash"] },
+  // Its global and data-zone meters space the label differently: `V4.1 Flash1017 In Glbl`, `V4.1Flash 1017 Inp DZ`.
+  "deepseek-v4.1-flash-1017": { product: "Azure Deepseek Models", labels: ["V4.1 Flash1017", "V4.1Flash 1017"] },
+  "codestral-2501": { product: "Azure Mistral Models", labels: ["Codestral"] },
+  "mistral-large-3": { product: "Azure Mistral Models", labels: ["Large 3"] },
+  "mistral-large-4-latest": { product: "Azure Mistral Models", labels: ["Large 4"] },
+  "mistral-medium-3-5": { product: "Azure Mistral Models", labels: ["MM3.5"] },
   // Fireworks labels are compared without spaces, dashes or dots, so `FW Kimi-K3 Gl Inp` and `FW Kimi K3 Inp DZ` share one label.
   "fw-deepseek-v4.1-flash": { product: FIREWORKS, labels: ["FW DS V4.1 Flash"] },
   "fw-glm-5.3": { product: FIREWORKS, labels: ["FW GLM 5.3"] },
@@ -36,6 +52,17 @@ export const PARTNER_MODELS: Record<string, { product: string; labels: string[];
   "fw-nemotron-3-ultra-nvfp4": { product: FIREWORKS, labels: ["FW NVIDIA Nemotron 3U"], dataZone: true },
   "fw-nemotron-lightning-3.5-30b-a3b": { product: FIREWORKS, labels: ["FW NVIDIA Nemotron 3.5 LN"], dataZone: true },
 };
+// Priced global token meters that no file is expected to use, so they aren't reported as unmatched. MAI-Image meters (`Image 2.6 Text
+// Input Glbl`, `Img 2.6 Flash Text In Glbl`) are skipped by prefix: image models carry per-modality prices written by hand.
+const IGNORED_LABELS: Record<string, Record<string, string>> = {
+  "Azure Deepseek Models": Object.fromEntries(["mai-ds-r1", "r1", "v3", "v3-0324", "v3.1"].map((label) => [label, "retired"])),
+  "Azure Grok Models": {
+    "grok-3": "retired", "grok-3 mini": "retired", "grok4 fast": "retired",
+    "grok-4": "registration required", "code fast 1": "registration required",
+  },
+  "Azure Kimi": { "k2 thinking": "retired", "model 6": "meter names no model", "model 7": "meter names no model" },
+};
+const IGNORED_PREFIXES: Record<string, RegExp> = { "MAI Models": /^(image|img) / };
 const REGION = "eastus2";
 const MODELS_DIR = path.resolve(import.meta.dir, "../../../../../providers/azure/models");
 
@@ -63,6 +90,8 @@ export interface AzurePrice {
 export interface AzureModel {
   // The local file ID, e.g. `gpt-6.1-sol`.
   id: string;
+  // Set on a priced meter label no file uses: only reported in the sync's notices.
+  unmatched?: { product: string; label: string; meters: string[] };
   prices: AzurePrice[];
   // The file's base rate is the data-zone meter instead of the global one.
   dataZone?: boolean;
@@ -90,9 +119,11 @@ export function parseMeter(skuName: string): ({ key: string } & Omit<AzurePrice,
 }
 
 // `<label> <kind> <route>[ L]`, where L marks the long-context rate.
-const PARTNER_METER = /^(.+?) (cached inp|cached|inp|input|in|outp|output|opt) (glbl|dz)( l)?$/i;
+// MAI meters write the cached input as `Cd Input` or `Cd Inp` (`Code 1.1 Flash Cd Input glbl`, `MAI-Thinking-1 Cd Inp glbl`).
+const PARTNER_METER = /^(.+?) (cached inp|cached|cd input|cd inp|inp|input|in|outp|output|opt) (glbl|dz)( l)?$/i;
 const PARTNER_KINDS: Record<string, AzurePrice["kind"]> = {
-  "cached inp": "cache_read", cached: "cache_read", inp: "input", input: "input", in: "input", outp: "output", output: "output", opt: "output",
+  "cached inp": "cache_read", cached: "cache_read", "cd input": "cache_read", "cd inp": "cache_read",
+  inp: "input", input: "input", in: "input", outp: "output", output: "output", opt: "output",
 };
 
 export function parsePartnerMeter(skuName: string): ({ label: string } & Omit<AzurePrice, "usd">) | undefined {
@@ -166,6 +197,26 @@ export function partnerRows(items: z.infer<typeof PriceItem>[]) {
     if (rows.length > 0) byID.set(id, rows);
   }
   return byID;
+}
+
+/** Priced global token meters of the partner products whose label no existing PARTNER_MODELS file lists, one entry per product and label. */
+export function unmatchedPartnerLabels(items: z.infer<typeof PriceItem>[], files: string[]) {
+  const existing = new Set(files);
+  const wanted = new Set(Object.entries(PARTNER_MODELS).filter(([id]) => existing.has(id)).flatMap(([, { product, labels }]) =>
+    labels.map((label) => `${product}|${product === FIREWORKS ? fireworksLabel(label) : label.toLowerCase()}`)));
+  const unmatched = new Map<string, { product: string; label: string; meters: string[] }>();
+  for (const item of items) {
+    if (GPT_PRODUCTS.has(item.productName) || item.type !== "Consumption" || perMillion(item) === undefined) continue;
+    const meter = item.productName === FIREWORKS ? parseFireworksMeter(item.skuName) : parsePartnerMeter(item.skuName);
+    if (meter === undefined || !meter.global) continue;
+    const key = `${item.productName}|${meter.label}`;
+    if (wanted.has(key) || IGNORED_LABELS[item.productName]?.[meter.label] !== undefined) continue;
+    if (IGNORED_PREFIXES[item.productName]?.test(meter.label)) continue;
+    const entry = unmatched.get(key) ?? { product: item.productName, label: meter.label, meters: [] };
+    entry.meters.push(item.skuName.trim());
+    unmatched.set(key, entry);
+  }
+  return [...unmatched.values()].sort((a, b) => a.product.localeCompare(b.product) || a.label.localeCompare(b.label));
 }
 
 // Global standard-tier prices, which the files publish as their base rate (data-zone ones for data-zone-only models). Flex,
@@ -244,7 +295,12 @@ export const azure = {
   trackMissingModels: false,
   deleteMissing: false,
   sourceID(model) {
-    return model.id;
+    return model.unmatched === undefined ? model.id : undefined;
+  },
+  sourceNotices(models) {
+    return models.flatMap(({ unmatched }) => unmatched === undefined
+      ? []
+      : [`${unmatched.product} has priced token meters no file uses (label "${unmatched.label}": ${unmatched.meters.join(", ")}); add a file and its PARTNER_MODELS entry, or list the label in IGNORED_LABELS.`]);
   },
   skippedNotice() {
     return [];
@@ -264,10 +320,14 @@ export const azure = {
     const rows = priceRows(items);
     if (rows.size === 0) throw new Error("Azure prices had no GPT token meters; refusing to sync");
     const partners = partnerRows(items);
-    return files.flatMap((id) => {
+    const models: AzureModel[] = files.flatMap((id) => {
       const prices = partners.get(id) ?? (id.startsWith("gpt-") ? rows.get(modelKey(id)) : undefined);
       return prices === undefined ? [] : [{ id, prices, ...(PARTNER_MODELS[id]?.dataZone ? { dataZone: true } : {}) }];
     });
+    for (const unmatched of unmatchedPartnerLabels(items, files)) {
+      models.push({ id: `meter:${unmatched.product}:${unmatched.label}`, prices: [], unmatched });
+    }
+    return models;
   },
   translateModel(model, context) {
     const authored = context.authored(model.id);

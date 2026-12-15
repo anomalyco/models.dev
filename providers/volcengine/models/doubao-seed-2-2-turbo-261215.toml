@@ -1,0 +1,62 @@
+# Model ID, limits and capabilities: https://ark.volcengine.com/region:cn-beijing/docs/model-list.md (accessed 2026-12-15);
+#   not called live (no Ark key).
+# CNY list prices (在线推理（常规）): https://ark.volcengine.com/region:cn-beijing/docs/model-pricing.md (accessed 2026-12-15):
+#   CNY 3.00 input / 0.15 cache hit / 15.00 output per M tokens, one band [0, 1024K];
+#   audio input CNY 45.00 (cache hit 2.25).
+# CNY→USD rate: 6.701737, 2026-12-15, source: https://open.er-api.com/v6/latest/USD
+# Effort: reasoning_effort = none|low|high|max (default high). Ark's 兼容映射 table groups doubao-seed-2-2-turbo-261215 with
+# the models where minimal turns thinking off, medium -> high and xhigh/ultra -> max
+# (https://ark.volcengine.com/region:cn-beijing/docs/deep-thinking.md, accessed 2026-12-15); none is listed there as
+# 关闭思考 (thinking off), so as on the other Doubao files none is the off switch and no separate toggle is declared.
+# Cache: implicit prefix caching on the Chat API, per https://ark.volcengine.com/region:cn-beijing/docs/context-cache.md and the
+# model list's 上下文缓存能力 table.
+# Not modelled: the low-priority tier (在线推理（低优）, half input/output price) and batch prices.
+# PDF input: Ark's 文档理解 (document understanding) takes PDF files on the Chat and Responses APIs
+# for every model in the model list's 视觉理解能力 table, which includes this one
+# (https://ark.volcengine.com/region:cn-beijing/docs/document-understanding.md). The other input types are the lab file's.
+schema = 2
+base_model = "bytedance-seed/seed-2.2-turbo"
+
+[modalities]
+input = [
+  "text",
+  "image/jpeg",
+  "image/png",
+  "image/gif",
+  "image/webp",
+  "image/bmp",
+  "image/tiff",
+  "image/x-icon",
+  "image/x-icns",
+  "image/sgi",
+  "image/jp2",
+  "image/heic",
+  "audio/mpeg",
+  "audio/wav",
+  "audio/aac",
+  "audio/x-m4a",
+  "video/mp4",
+  "video/x-msvideo",
+  "video/quicktime",
+  "application/pdf",
+]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "max"] }
+cache = { implicit = true }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.44765
+cache = { read = 0.02238 }
+
+[cost.audio.input]
+price = 6.71468
+cache = { read = 0.33573 }
+
+[cost.text.output]
+price = 2.23823

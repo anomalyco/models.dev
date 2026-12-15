@@ -1,8 +1,8 @@
 # Closed to new users 2026-10-19; retired 2026-11-18 per the docs; still answering live 2026-11-24
 #   (https://platform.minimaxi.com/docs/faq/models).
 # Thinking is always on; thinking.type = disabled is accepted and ignored.
-# Caching: cache_control (explicit) and, from M2.1, an automatic prefix cache from 512 input
-#   tokens; M2 caches only with cache_control (checked live 2026-10-19).
+# Caching: cache_control (explicit) and, from M2.1, an automatic prefix cache (https://platform.minimax.io/docs/api-reference/text-prompt-caching
+#   states no minimum prompt length, accessed 2026-12-15); M2 caches only with cache_control (checked live 2026-10-19).
 # CNY per 1M tokens: 2.1 in / 8.4 out / 0.21 cache read / 2.625 cache write, from the CN price list
 #   before M2.x was removed (https://web.archive.org/web/20260911060320/https://platform.minimaxi.com/docs/guides/pricing-paygo).
 #   CNY→USD rate: 6.693661, 2026-10-19, source: https://open.er-api.com/v6/latest/USD
@@ -26,7 +26,7 @@ reasoning = { supported = true }
 temperature = true
 top_p = true
 top_k = false
-cache = { implicit = { min_tokens = 512 }, explicit = true }
+cache = { implicit = true, explicit = true }
 
 [limit]
 context = 204_800

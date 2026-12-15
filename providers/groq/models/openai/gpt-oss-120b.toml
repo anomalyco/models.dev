@@ -14,6 +14,9 @@
 # Web search: built-in browser_search, Basic Search $5 per 1,000 requests (Visit Website $1 per 1,000 is not expressible) on the last published price list
 #   (https://web.archive.org/web/20260804151728/https://groq.com/pricing, "Built-In Tools (GPT-OSS)"); supported models: https://console.groq.com/docs/browser-search.
 # Batch: the Batch API serves it at 50% off, and the discount doesn't stack with prompt caching ("All batch tokens are billed at the 50% batch rate regardless of cache status"), so the batch override prices cache reads at the input price, which the multiplier halves; sync keeps it at the input price: https://console.groq.com/docs/batch (accessed 2026-12-01). Token-only factor, so cost.web_search is unscaled.
+# Mid-conversation: system_updates left out. Pydantic AI's Groq docs report that Groq doesn't keep a later system message in place on gpt-oss:
+#   "a request that adds one reads the cached prefix only up to the instructions and tools" (https://pydantic.dev/docs/ai/models/groq/,
+#   "Mid-conversation system prompts"). Live 2026-12-15 the message was accepted and obeyed, but this account's responses carry no cached-token usage to check placement.
 schema = 2
 base_model = "openai/gpt-oss-120b"
 

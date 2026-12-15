@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 
 import type { ExistingModel } from "../src/sync/index.js";
-import { buildAzureModel, modelKey, parseFireworksMeter, parseMeter, parsePartnerMeter, partnerRows, priceRows } from "../src/sync/providers/azure.js";
+import { azure, buildAzureModel, modelKey, parseFireworksMeter, parseMeter, parsePartnerMeter, partnerRows, priceRows, unmatchedPartnerLabels } from "../src/sync/providers/azure.js";
 
 test("Azure reduces meter and file names to the same model key", () => {
   expect(["6.1-sol", "61sol", "gpt-6.1-sol"].map(modelKey)).toEqual(["61sol", "61sol", "61sol"]);
@@ -47,6 +47,17 @@ test("Azure matches partner rows to their file by exact label and converts per-1
     { kind: "input", longContext: false, tier: "standard", global: true, usd: 0.19 },
     { kind: "cache_read", longContext: false, tier: "standard", global: true, usd: 0.028 },
   ]);
+});
+
+test("Azure prices DeepSeek V4.1 Flash 1017 from its own meters, not V4.1 Flash's", () => {
+  const item = (skuName: string, unitPrice: number) => ({ productName: "Azure Deepseek Models", skuName, unitPrice, unitOfMeasure: "1M", type: "Consumption" });
+  const rows = partnerRows([
+    item("V4.1 Flash1017 In Glbl", 0.3), item("V4.1 Flash1017 cached Glbl", 0.006), item("V4.1 Flash1017 Opt Glbl", 1.2),
+    item("V4.1Flash 1017 Inp DZ", 0.33), item("V4.1 Flash Input Glbl", 0.9),
+  ]);
+  const built = buildAzureModel({ id: "deepseek-v4.1-flash-1017", prices: rows.get("deepseek-v4.1-flash-1017")! }, { cost: { input: 9, output: 9 } } as unknown as ExistingModel) as unknown as ExistingModel;
+  expect(built.cost).toEqual({ input: 0.3, output: 1.2, cache_read: 0.006 });
+  expect(rows.get("deepseek-v4.1-flash")).toEqual([{ kind: "input", longContext: false, tier: "standard", global: true, usd: 0.9 }]);
 });
 
 test("Azure reads GPT-6.2's ShCo/LoCo meters but not its 12-hour cache writes", () => {
@@ -120,4 +131,64 @@ test("Azure prices Fireworks models from real meters, data-zone-only ones from t
     const built = buildAzureModel({ id, prices: rows.get(id)!, dataZone }, { cost: { input: 9, output: 9 } } as unknown as ExistingModel) as unknown as ExistingModel;
     expect(built.cost).toEqual(cost);
   }
+});
+
+test("Azure reads MAI's Cd Input and Cd Inp cached meters", () => {
+  expect(parsePartnerMeter("Code 1.1 Flash Cd Input glbl")).toEqual({ label: "code 1.1 flash", kind: "cache_read", longContext: false, tier: "standard", global: true });
+  expect(parsePartnerMeter("MAI-Thinking-1 Cd Inp glbl")).toMatchObject({ label: "mai-thinking-1", kind: "cache_read", global: true });
+  expect(parsePartnerMeter("MAI-Thinking-1 Inp glbl")).toMatchObject({ label: "mai-thinking-1", kind: "input" });
+});
+
+test("Azure prices the Mistral, Grok 4.3 and DeepSeek V4 Flash 0731 files from their own meters", () => {
+  // eastus2 rows from https://prices.azure.com/api/retail/prices (2026-12-15).
+  const item = (productName: string, skuName: string, unitPrice: number) => ({ productName, skuName, unitPrice, unitOfMeasure: "1K", type: "Consumption" });
+  const mistral = (skuName: string, unitPrice: number) => item("Azure Mistral Models", skuName, unitPrice);
+  const grok = (skuName: string, unitPrice: number) => item("Azure Grok Models", skuName, unitPrice);
+  const deepseek = (skuName: string, unitPrice: number) => item("Azure Deepseek Models", skuName, unitPrice);
+  const rows = partnerRows([
+    mistral("Large 3 Inp glbl", 0.0005), mistral("Large 3 Outp glbl", 0.0015), mistral("Large 3 Inp Dzone", 0.00055),
+    mistral("Large 4 Inp Glbl", 0.0007), mistral("Large 4 Cached Glbl", 0.00007), mistral("Large 4 Outp Glbl", 0.0021), mistral("Large 4 Inp DZ", 0.00077),
+    mistral("MM3.5 Inp glbl", 0.0015), mistral("MM3.5 Outp glbl", 0.0075), mistral("Codestral Inp glbl", 0.0003), mistral("Codestral Outp glbl", 0.0009),
+    grok("4.3 Inp Glbl", 0.00125), grok("4.3 Cached Inp Glbl", 0.0002), grok("4.3 Outp Glbl", 0.0025),
+    grok("4.3 Inp Glbl L", 0.0025), grok("4.3 Cached Inp Glbl L", 0.0004), grok("4.3 Outp Glbl L", 0.005), grok("4.3 Inp DZ", 0.001375),
+    deepseek("V4 Flash 0731 Inp glbl", 0.00044), deepseek("V4 Flash 0731 cached glbl", 0.000014), deepseek("V4 Flash 0731 Outp glbl", 0.00132),
+    deepseek("V4 Flash Inp glbl", 0.00019),
+  ]);
+  const build = (id: string, authored: object): unknown => (buildAzureModel({ id, prices: rows.get(id)! }, authored as ExistingModel) as unknown as ExistingModel).cost;
+  expect(build("mistral-large-3", { cost: { input: 9, output: 9 } })).toEqual({ input: 0.5, output: 1.5 });
+  expect(build("mistral-large-4-latest", { cost: { input: 9, output: 9 } })).toEqual({ input: 0.7, output: 2.1, cache_read: 0.07 });
+  expect(build("mistral-medium-3-5", { cost: { input: 9, output: 9 } })).toEqual({ input: 1.5, output: 7.5 });
+  expect(build("codestral-2501", { cost: { input: 9, output: 9 } })).toEqual({ input: 0.3, output: 0.9 });
+  expect(build("deepseek-v4-flash-0731", { cost: { input: 9, output: 9 } })).toEqual({ input: 0.44, output: 1.32, cache_read: 0.014 });
+  const tier = { type: "context", size: 200_000 };
+  expect(build("grok-4.3", { cost: { input: 9, output: 9, cache_read: 9, tiers: [{ tier, input: 9, output: 9, cache_read: 9 }] } })).toEqual({
+    input: 1.25, output: 2.5, cache_read: 0.2, tiers: [{ tier, input: 2.5, output: 5, cache_read: 0.4 }],
+  });
+});
+
+test("Azure reports priced global token meters no file uses, but not ignored, image or data-zone-only ones", () => {
+  const item = (productName: string, skuName: string, unitPrice = 1, unitOfMeasure = "1M") => ({ productName, skuName, unitPrice, unitOfMeasure, type: "Consumption" });
+  const items = [
+    item("MAI Models", "MAI-Thinking-1 Inp glbl", 2), item("MAI Models", "MAI-Thinking-1 Cd Inp glbl", 0.2), item("MAI Models", "MAI-Thinking-1 Opt glbl", 8),
+    item("MAI Models", "Image 2.6 Text Input Glbl", 5), item("MAI Models", "Img 2.6 Flash Text In Glbl", 1.75), item("MAI Models", "Provisioned Managed Global", 1, "1/Hour"),
+    item("Azure Mistral Models", "Large 4 Inp Glbl", 0.7), item("Azure Mistral Models", "Large 5 Inp Glbl", 1),
+    item("Azure Grok Models", "Grok-4 Inp glbl", 0.003, "1K"), item("Azure Grok Models", "4.8 Inp Glbl L", 4),
+    item("Azure Deepseek Models", "R1 Inp glbl", 0.00135, "1K"),
+    item("Azure Fireworks Models", "FW MiniMax 3 Inp DZ", 0.00033, "1K"), item("Azure Fireworks Models", "FW GLM 5.3 Inp", 0.00175, "1K"),
+    item("Azure OpenAI GPT6", "6.1-sol ShortCo Inp Std Gl", 2),
+  ];
+  const files = ["mistral-large-4-latest", "fw-glm-5.3"];
+  expect(unmatchedPartnerLabels(items, files)).toEqual([
+    { product: "Azure Grok Models", label: "4.8", meters: ["4.8 Inp Glbl L"] },
+    { product: "Azure Mistral Models", label: "large 5", meters: ["Large 5 Inp Glbl"] },
+    { product: "MAI Models", label: "mai-thinking-1", meters: ["MAI-Thinking-1 Inp glbl", "MAI-Thinking-1 Cd Inp glbl", "MAI-Thinking-1 Opt glbl"] },
+  ]);
+  expect(unmatchedPartnerLabels(items, [])).toContainEqual({ product: "Azure Mistral Models", label: "large 4", meters: ["Large 4 Inp Glbl"] });
+  const models = azure.parseModels({ items: [...items], files }).filter((model) => model.unmatched !== undefined);
+  expect(models.map((model) => azure.sourceID(model))).toEqual([undefined, undefined, undefined]);
+  expect(azure.sourceNotices(models)).toEqual([
+    'Azure Grok Models has priced token meters no file uses (label "4.8": 4.8 Inp Glbl L); add a file and its PARTNER_MODELS entry, or list the label in IGNORED_LABELS.',
+    'Azure Mistral Models has priced token meters no file uses (label "large 5": Large 5 Inp Glbl); add a file and its PARTNER_MODELS entry, or list the label in IGNORED_LABELS.',
+    'MAI Models has priced token meters no file uses (label "mai-thinking-1": MAI-Thinking-1 Inp glbl, MAI-Thinking-1 Cd Inp glbl, MAI-Thinking-1 Opt glbl); add a file and its PARTNER_MODELS entry, or list the label in IGNORED_LABELS.',
+  ]);
 });

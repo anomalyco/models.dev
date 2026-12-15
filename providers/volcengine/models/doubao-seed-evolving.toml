@@ -1,11 +1,18 @@
 # Exact maximum input: public Ark Docs MCP ark_get_model("doubao-seed-evolving"), accessed 2026-12-05.
 # https://ark.volcengine.com/region:cn-beijing/docs/tutorials-mcp.md
 # Model ID verified against POST /api/v3/chat/completions (2026-08-26): `doubao-seed-evolving`
-# CNY→USD rate: 6.737012, 2026-08-26, source: https://open.er-api.com/v6/latest/USD
-# CNY list price source: https://www.volcengine.com/docs/82379/1544106
-# Effort: reasoning_effort = none|low|medium|high. Ark accepts all 7 values but maps
-# none -> minimal (thinking off) and xhigh/max -> high, so only these four are distinct
-# (兼容映射 table, https://ark.volcengine.com/region:cn-beijing/docs/deep-thinking.md, accessed 2026-11-24).
+# CNY list prices (在线推理（常规）): https://www.volcengine.com/docs/82379/1544106 (Markdown copy:
+#   https://ark.volcengine.com/region:cn-beijing/docs/model-pricing.md, accessed 2026-12-15):
+#   CNY 3.00 input / 0.15 cache hit / 15.00 output per M tokens, one band [0, 1024K]; audio input CNY 45.00
+#   (cache hit 2.25). Was CNY 6 / 1.2 / 30 before the December update.
+# CNY→USD rate: 6.701737, 2026-12-15, source: https://open.er-api.com/v6/latest/USD
+# Audio input: added in the 2026/12/16 update (版本动态: 新增音频输入; 模型能力: 音频理解 Supported),
+#   https://ark.volcengine.com/region:cn-beijing/docs/latest-model.md (accessed 2026-12-15), and priced in the
+#   输入(音频) column above. The model list's 音频理解能力 table doesn't list Evolving yet.
+# Effort: reasoning_effort = none|low|high|max (default high). Since the December update Ark's 兼容映射 table groups
+# doubao-seed-evolving with doubao-seed-2-2-turbo-261215: minimal turns thinking off, medium -> high and
+# xhigh/ultra -> max (https://ark.volcengine.com/region:cn-beijing/docs/deep-thinking.md, accessed 2026-12-15);
+# none is listed there as 关闭思考 (thinking off), so none stays the off switch.
 # No separate toggle: thinking.type=disabled + a graded effort is rejected.
 # Cache: implicit prefix caching is on by default on the Chat API (no request flag), per
 # https://ark.volcengine.com/region:cn-beijing/docs/context-cache.md and the 上下文缓存能力 table in
@@ -14,8 +21,6 @@
 # for every model in the model list's 视觉理解能力 table, which includes this one; Ark splits each page
 # into images server-side. https://ark.volcengine.com/region:cn-beijing/docs/document-understanding.md
 # (accessed 2026-12-04). The other input types are the lab file's.
-# Default effort: high (默认取值 column for doubao-seed-evolving in the 兼容映射 table,
-# https://ark.volcengine.com/region:cn-beijing/docs/deep-thinking.md, accessed 2026-12-12).
 schema = 2
 base_model = "bytedance-seed/seed-evolving"
 
@@ -33,6 +38,10 @@ input = [
   "image/sgi",
   "image/jp2",
   "image/heic",
+  "audio/mpeg",
+  "audio/wav",
+  "audio/aac",
+  "audio/x-m4a",
   "video/mp4",
   "video/x-msvideo",
   "video/quicktime",
@@ -41,7 +50,7 @@ input = [
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "medium", "high"] }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "max"] }
 cache = { implicit = true }
 structured_output = true
 
@@ -52,8 +61,12 @@ input = 1_048_576
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 0.8906
-cache = { read = 0.17812 }
+price = 0.44765
+cache = { read = 0.02238 }
+
+[cost.audio.input]
+price = 6.71468
+cache = { read = 0.33573 }
 
 [cost.text.output]
-price = 4.45301
+price = 2.23823

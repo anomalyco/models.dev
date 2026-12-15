@@ -5,6 +5,7 @@ description = "Drex Max v1.2 is Nace AI's multimodal evaluation model for boolea
 family = "drex"
 open_weights = false
 release_date = "2026-11-25"
+status = "deprecated"
 
 [modalities]
 input = ["text", "image"]

@@ -4,7 +4,9 @@
 # - https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/
 # Not probed; values come from Google's docs. Thinking levels LOW, MEDIUM, HIGH (default), XHIGH; thinking_budget and MINIMAL return HTTP 400 (model page, "Neon differs from earlier Gemini models"). Vertex lists Neon for verified enterprise customers in select regions, as it does Carbon.
 # Global-endpoint Standard pricing $3.00 input, $15.00 output, $0.15 cache read, flat (no promotion). Non-global (us, eu) endpoints cost 10% more ($3.30 / $16.50 / $0.165). Priority is $5.40 / $27.00 / $0.27 global (1.8x).
-# Cache writes ($3.75 global per 1M input tokens, 1.25x) are billed only from 2027-01-12, like Hydrogen's, and are not modelled.
+# Cache writes from 2027-01-12: $3.75 global per 1M input tokens (1.25x input), marked "Pricing for cache write effective January 12, 2027";
+#   non-global, Priority and Batch / Deferred rows are the same 1.1x, 1.8x and 0.5x multiples, so the existing multipliers cover them:
+#   https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing#gemini-4 (accessed 2026-12-15).
 # v2 capabilities and prices:
 # - https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview
 # - https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/thinking
@@ -51,12 +53,22 @@ capabilities = { system_updates = true, tools = { updates = ["add", "remove", "r
 price = 3
 cache = { read = 0.15 }
 
+[[cost.text.input.overrides]]
+when = { date = { gte = "2027-01-12" } }
+price = 3
+cache = { read = 0.15, write = 3.75 }
+
 [cost.text.output]
 price = 15
 
 [cost.audio.input]
 price = 3
 cache = { read = 0.15 }
+
+[[cost.audio.input.overrides]]
+when = { date = { gte = "2027-01-12" } }
+price = 3
+cache = { read = 0.15, write = 3.75 }
 
 [cost.web_search]
 price = 14

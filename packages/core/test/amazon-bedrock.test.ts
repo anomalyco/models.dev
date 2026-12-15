@@ -6,6 +6,7 @@ import {
   buildBedrockModel,
   buildMediaModel,
   matchModels,
+  matchWithFallback,
   mediaModels,
   normalize,
   offerPrices,
@@ -227,4 +228,33 @@ test("Bedrock prices Stability AI image models per image from their own usage ty
   ]);
   const file = { schema: 2, v2_only: true, base_model: "stabilityai/stable-image-ultra", cost: { image: { output: { unit: "image", price: 1 } } } };
   expect(buildMediaModel(models[0]!, file)?.v2).toEqual({ ...file, cost: { image: { output: { unit: "image", price: 0.14 } } } });
+});
+
+test("Bedrock prices files the us-east-1 offers leave unmatched from the us-west-2 offer, and only those", () => {
+  const offerOf = (prefix: string, rows: [string, string, string, number][]) => ({
+    products: Object.fromEntries(rows.map(([sku, model, usage]) => [sku, { sku, attributes: { model, usagetype: `${prefix}-${usage}` } }])),
+    terms: { OnDemand: Object.fromEntries(rows.map(([sku, , , usd]) => [sku, { t: { priceDimensions: { d: { unit: "1K tokens", pricePerUnit: { USD: String(usd) } } } } }])) },
+  });
+  const east = offerPrices(offerOf("USE1", [
+    ["A", "Qwen3 32B (dense)", "Qwen3-32B-input-tokens", 0.00015],
+    ["B", "Qwen3 Coder 480B A35B", "qwen.qwen3-coder-480b-a35b-instruct-mantle-input-tokens-standard", 0.00045],
+  ]));
+  const west = offerPrices(offerOf("USW2", [
+    ["C", "Qwen3 32B (dense)", "Qwen3-32B-input-tokens", 0.00099],
+    ["D", "Qwen3 Coder 480B A35B", "Qwen3Coder-480B-A35B-input-tokens", 0.00045],
+    ["E", "Qwen3 Coder 480B A35B", "Qwen3Coder-480B-A35B-output-tokens", 0.0018],
+  ]));
+  const files = [
+    { id: "qwen.qwen3-32b-v1:0", name: normalize("Qwen3 32B (dense)") },
+    { id: "qwen.qwen3-coder-480b-a35b-v1:0", name: normalize("Qwen3 Coder 480B A35B") },
+  ];
+  // us-east-1 only has a Mantle row for Coder 480B, which carries its own model ID, so the runtime file is unmatched there.
+  expect(matchModels(east, files).map((model) => model.id)).toEqual(["qwen.qwen3-32b-v1:0"]);
+  const models = matchWithFallback(east, west, files);
+  expect(models.map((model) => [model.id, model.prices.map((row) => row.usd)])).toEqual([
+    ["qwen.qwen3-32b-v1:0", [0.15]],
+    ["qwen.qwen3-coder-480b-a35b-v1:0", [0.45, 1.8]],
+  ]);
+  const authored = { base_model: "alibaba/qwen3-coder-480b-a35b-instruct", cost: { input: 1, output: 1 } } as unknown as ExistingModel;
+  expect((buildBedrockModel(models[1]!, authored) as unknown as ExistingModel).cost).toEqual({ input: 0.45, output: 1.8 });
 });

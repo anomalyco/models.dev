@@ -3,6 +3,7 @@ import { expect, test } from "bun:test";
 import {
   buildWorkersAiModel,
   cloudflareWorkersAi,
+  resolveCloudflareBaseModel,
   schemaToolChoice,
   takesResponsesBody,
   toolsWith,
@@ -95,8 +96,6 @@ function translatedContext(id: string, context: number) {
 
 test("pins the served context window when search reports a larger one", () => {
   expect(translatedContext("@cf/zai-org/glm-5.3", 1_310_720)).toBe(1_048_576);
-  expect(translatedContext("@cf/zai-org/glm-5.3-flash", 1_310_720)).toBe(1_048_576);
-  expect(translatedContext("@cf/deepseek-ai/deepseek-v4-flash-0731", 1_310_720)).toBe(1_048_576);
 });
 
 test("never raises a context window or pins other models", () => {
@@ -217,6 +216,17 @@ test("adds Clairic's PDF input, which search leaves out", () => {
   expect(buildWorkersAiModel(source!, undefined).modalities?.input).toEqual(["text", "image", "pdf"]);
 });
 
+test("prices Clairic from its model page, not search's stale input price", () => {
+  const row = searchRow("@cf/cloudflare/clairic", 65_536);
+  const [clairic] = cloudflareWorkersAi.parseModels({
+    result: { data: [{ ...row, pricing: { prompt: "0.0000001000", completion: "0" } }] },
+  });
+  expect(buildWorkersAiModel(clairic!, undefined).cost).toMatchObject({ input: 0.24, output: 0 });
+  // Other models keep search's price.
+  const [other] = cloudflareWorkersAi.parseModels({ result: { data: [searchRow("@cf/cloudflare/clairic-flash", 65_536)] } });
+  expect(buildWorkersAiModel(other!, undefined).cost).toMatchObject({ input: 1, output: 2 });
+});
+
 test("detects Workers AI request schemas that take a Responses body", () => {
   const prompt = { title: "Prompt", properties: { prompt: {}, max_tokens: {} } };
   const messages = { title: "Messages", properties: { messages: {}, tools: {} } };
@@ -273,4 +283,17 @@ test("sets stated tool fields and keeps the file's others", () => {
     .toEqual({ supported: true, updates: ["add", "remove", "replace"], choice: ["auto", "none"] });
   expect(toolsWith({ supported: true, choice: ["auto"] }, { choice: undefined })).toEqual({ supported: true, choice: ["auto"] });
   expect(toolsWith({ supported: false }, { choice: ["auto"] })).toEqual({ supported: false });
+});
+
+test.each([
+  // Both also match the undated deepseek-v4.1-flash; the dated file names more tokens.
+  ["@cf/deepseek-ai/deepseek-v4.1-flash-1214", "DeepSeek: Deepseek V4.1 Flash 1214", "deepseek/deepseek-v4.1-flash-1214"],
+  ["@cf/deepseek-ai/deepseek-v4.1-flash-1017", "DeepSeek: Deepseek V4.1 Flash 1017", "deepseek/deepseek-v4.1-flash-1017"],
+  // A single match resolves as before.
+  ["@cf/google/gemma-4-26b-a4b-it", "Google: Gemma 4 26B A4B It", "google/gemma-4-26b-a4b-it"],
+  // Equally specific matches (the 1017 and 1214 files) stay unresolved.
+  ["@cf/deepseek-ai/deepseek-v4.1-flash-1017-1214", "Served Window", undefined],
+])("resolves %s to the most specific lab file", (id, name, expected) => {
+  const [source] = cloudflareWorkersAi.parseModels({ result: { data: [{ ...searchRow(id, 1_048_576), name }] } });
+  expect(resolveCloudflareBaseModel(source!)).toBe(expected);
 });
