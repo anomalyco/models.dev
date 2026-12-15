@@ -1,14 +1,11 @@
 # Served by Tencent Cloud TokenHub (International, Singapore) and resold at Tencent's list price by
-# 1489258 B.C. LTD. (price table 2026-12-15.1): https://vanjobber.com/model-access/prices/
-# Capabilities follow providers/tencent-tokenhub/models/glm-5.2.toml, narrowed to what api.vanjobber.com accepts:
-# text input only (other content parts are refused with 400), reasoning on or off only (reasoning_effort "none"
-# or thinking {type: "disabled"} turns it off), no batch.
+# 1489258 B.C. LTD. (price list 2026-12-15.1): https://vanjobber.com/model-access/prices/
+# Capabilities follow providers/tencent-tokenhub/models/glm-5.2.toml, narrowed to what api.vanjobber.com accepts.
+# Input: text only (the API refuses any other content part with HTTP 400).
+# Reasoning: on by default; reasoning_effort "none" (or thinking {type: "disabled"}) turns it off. The API does
+# not forward any other effort level to TokenHub, so the model runs at its default effort: an on/off toggle only.
 schema = 2
 base_model = "zhipuai/glm-5.2"
-
-[modalities]
-input = ["text"]
-output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, toggle = true }

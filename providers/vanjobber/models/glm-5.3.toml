@@ -1,14 +1,11 @@
 # Served by Tencent Cloud TokenHub (International, Singapore) and resold at Tencent's list price by
-# 1489258 B.C. LTD. (price table 2026-12-15.1): https://vanjobber.com/model-access/prices/
-# Capabilities follow providers/tencent-tokenhub/models/glm-5.3.toml, narrowed to what api.vanjobber.com accepts:
-# text input only (other content parts are refused with 400), reasoning on or off only (reasoning_effort "none"
-# or thinking {type: "disabled"} turns it off; this model rejects both switches, so the gateway strips them), no batch.
+# 1489258 B.C. LTD. (price list 2026-12-15.1): https://vanjobber.com/model-access/prices/
+# Capabilities follow providers/tencent-tokenhub/models/glm-5.3.toml, narrowed to what api.vanjobber.com accepts.
+# Input: text only (the API refuses any other content part with HTTP 400).
+# Reasoning: always on. TokenHub rejects every reasoning switch for this model, so the API removes
+# reasoning_effort, reasoning and thinking from the request: there is no caller control.
 schema = 2
 base_model = "zhipuai/glm-5.3"
-
-[modalities]
-input = ["text"]
-output = ["text"]
 
 [capabilities]
 reasoning = { supported = true }
@@ -17,7 +14,6 @@ top_k = false
 cache = { implicit = true }
 
 [limit]
-context = 1_024_000
 output = 128_000
 
 [api.chat-completions]
