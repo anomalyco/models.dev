@@ -77,6 +77,9 @@ export function findPredecessor(
   return best === undefined ? undefined : { path: best.path, doc: best.doc };
 }
 
+// A file whose top-level tools table states `supported = false` takes no tool details (the schema rejects them there).
+const noTools = (doc: Doc) => isRecord(doc.capabilities) && isRecord(doc.capabilities.tools) && doc.capabilities.tools.supported === false;
+
 const apiNames = (doc: Doc, defaultProtocol?: string) =>
   isRecord(doc.api) ? Object.keys(doc.api) : defaultProtocol === undefined ? [] : [defaultProtocol];
 
@@ -106,6 +109,7 @@ function inheritSharedFlags(doc: Doc, predecessor: Doc, defaultProtocol: string 
     for (const key of ["system_updates", "effort_updates", "tools.updates"]) {
       const value = flagOn(predecessor, protocol, key);
       if (value === undefined || flagOn(doc, protocol, key) !== undefined || unsupported.includes(`capabilities.${key}`)) continue;
+      if (key === "tools.updates" && noTools(doc)) continue;
       const apis = doc.api as Doc;
       if (!topLevel && !isRecord(apis[protocol])) apis[protocol] = {};
       const table = (topLevel ? doc : apis[protocol]) as Doc;
@@ -162,7 +166,7 @@ export function inheritCapabilities(
     doc.cost = { ...cost, multipliers: [...ownRules, ...structuredClone(batchRules)] };
     added.push("capabilities.batch");
   }
-  if (isRecord(from.tools)) {
+  if (isRecord(from.tools) && !noTools(doc)) {
     const tools = (isRecord(to.tools) ? to.tools : (to.tools = {})) as Doc;
     for (const key of TOOL_KEYS) {
       if (from.tools[key] !== undefined && tools[key] === undefined) {
@@ -196,6 +200,7 @@ export function inheritCapabilities(
     const caps = (isRecord(target.capabilities) ? target.capabilities : (target.capabilities = {})) as Doc;
     for (const [key, value] of Object.entries(table.capabilities)) {
       if (key === "tools" && isRecord(value)) {
+        if (noTools(doc)) continue;
         const tools = (isRecord(caps.tools) ? caps.tools : (caps.tools = {})) as Doc;
         for (const [toolKey, toolValue] of Object.entries(value)) {
           if (tools[toolKey] === undefined) {

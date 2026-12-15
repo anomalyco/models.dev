@@ -69,6 +69,18 @@ test("a new file without API tables takes shared flags at the top level, and a s
   expect(doc).toEqual({ base_model: "openai/gpt-6.2-sol", capabilities: { tools: { supported: true, updates: ["add"] } } });
 });
 
+test("a new file whose tools are stated unsupported takes no tool details from its predecessor", () => {
+  // Other API tables: the shared flags are copied, but not tools.updates.
+  const shared = { base_model: "openai/gpt-6.2-sol", capabilities: { tools: { supported: false } } } as Record<string, any>;
+  expect(inheritCapabilities(shared, previous, "responses")).toEqual(["capabilities.system_updates"]);
+  expect(shared.capabilities.tools).toEqual({ supported: false });
+  // Same API tables: neither top-level nor API-table tool details are copied; other capabilities still are.
+  const same = { base_model: "openai/gpt-6.2-sol", capabilities: { tools: { supported: false } }, api: structuredClone(api) } as Record<string, any>;
+  expect(inheritCapabilities(same, previous)).toEqual(["capabilities.system_updates"]);
+  expect(same.capabilities.tools).toEqual({ supported: false });
+  expect(same.api.responses.capabilities).toBeUndefined();
+});
+
 test("a full file of a lab model, without a base_model, is a predecessor candidate", () => {
   const labs = {
     "anthropic/claude-opus-5": { family: "claude-opus", release_date: "2026-11-24" },
