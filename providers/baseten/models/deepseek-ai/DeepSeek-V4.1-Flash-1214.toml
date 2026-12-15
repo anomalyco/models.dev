@@ -1,10 +1,12 @@
 # Effort: top-level reasoning_effort = none | low | high (default) | max, the same controls as this host's
-# DeepSeek V4.1 Flash 1017. minimal runs at low, and medium and xhigh at high, so the distinct levels are
-# none | low | high | max (reasoning guide, accessed 2026-12-15). Live 2026-12-15 (Chat Completions):
-# reasoning_effort none, minimal, low, high and max all return 200; none returned 0 reasoning tokens, the
-# others returned reasoning in reasoning_content.
-# Budget: reasoning.max_tokens caps reasoning tokens alone; with no budget Baseten applies 75% of the request's
-# max output tokens (reasoning guide).
+# DeepSeek V4.1 Flash 1017. The reasoning guide (accessed 2026-12-15) does not list this id yet in either
+# table, so the controls rest on live probes (Chat Completions, 2026-12-15): reasoning_effort none, minimal,
+# low, high and max all return 200; none returned 0 reasoning tokens, the others returned reasoning in
+# reasoning_content.
+# Budget: reasoning.max_tokens caps reasoning tokens alone on this id. Live 2026-12-15 (reasoning_effort high,
+# same prompt): reasoning.max_tokens = 40 cut reasoning to 54 tokens (2/2 runs) against 103 and 121 without it,
+# the same shape as the 1017 probe (models the guide's budget table omits ignore the field, so an ignored
+# budget would have left the count unchanged).
 # https://docs.baseten.co/inference/model-apis/reasoning
 # https://www.baseten.co/library/deepseek-v41-flash-1214/
 # Mid-conversation flags and tool search follow the same host's DeepSeek V4.1 Flash 1017 (same family, same APIs).
