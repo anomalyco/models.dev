@@ -381,19 +381,8 @@ export function expandFireworksModels(models: FireworksModel[]): FireworksCatalo
     const baseRow = defaultRow ?? flagModes[0];
     if (baseRow !== undefined) add(baseRow.id, baseRow, defaultRow === undefined ? [] : flagModes);
 
-    // A routed ID (US-only) can list a standard row and a Priority row under
-    // the same usage identifier: the standard row owns the ID and Priority
-    // becomes its flag mode, as on the base model.
     for (const model of rows) {
-      if (model.usage_identifier !== undefined) {
-        const routed = rows.filter((row) => row.usage_identifier === model.usage_identifier);
-        const routeDefault = routed.find((row) => row.service_tier === undefined);
-        add(
-          model.usage_identifier,
-          routeDefault ?? model,
-          routeDefault === undefined ? [] : routed.filter((row) => row.service_tier !== undefined),
-        );
-      }
+      if (model.usage_identifier !== undefined) add(model.usage_identifier, model, []);
       for (const alias of model.aliases ?? []) {
         add(alias, model, model === defaultRow ? flagModes : []);
       }
