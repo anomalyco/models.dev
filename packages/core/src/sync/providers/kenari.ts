@@ -2,13 +2,15 @@ import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 
+import { ModelFamily } from "../../family.js";
 import { ReasoningOption as CatalogReasoningOption } from "../../schema.js";
+import { isSchemaV2, readProviderModel } from "../../translate.js";
 
 type CatalogReasoningOption = z.infer<typeof CatalogReasoningOption>;
 type EffortLevel = NonNullable<Extract<CatalogReasoningOption, { type: "effort" }>["values"][number]>;
 import type { ExistingModel, SyncProvider, SyncedFullModel, SyncedModel } from "../index.js";
 import { MissingReasoningOptionsError } from "../missing-reasoning-options.js";
-import { factorBaseModel, freeFamily } from "./openrouter.js";
+import { factorBaseModel, freeFamily, modelMetadata } from "./openrouter.js";
 
 const ROOT = path.join(import.meta.dirname, "..", "..", "..", "..", "..");
 const MODELS_DIR = path.join(ROOT, "models");
@@ -170,6 +172,27 @@ function readToml(file: string): Record<string, unknown> | undefined {
   }
 }
 
+/** The relay whose entry is the evidence for a `base_model` with no lab entry of its own. */
+const PREFERRED_RELAY = "openrouter";
+
+/** Byte order on the entry name, so the walk is the same on every filesystem and locale. */
+const byName = (a: { name: string }, b: { name: string }) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+
+/**
+ * A provider file as v1 fields. A `schema = 2` file goes through the v1 reader, which turns
+ * `[capabilities].reasoning` into `reasoning_options`. One that does not parse as a provider
+ * model has no controls to offer, the same as an unreadable file.
+ */
+function readProviderEntry(file: string): Record<string, unknown> | undefined {
+  const raw = readToml(file);
+  if (raw === undefined || !isSchemaV2(raw)) return raw;
+  try {
+    return readProviderModel(file);
+  } catch {
+    return undefined;
+  }
+}
+
 /** `models/<lab>/<stem>.toml` — the only entries a provider file may point `base_model` at. */
 function labEntries(): Map<string, Map<string, LabEntry>> {
   if (labIndex) return labIndex;
@@ -208,13 +231,25 @@ function labEntries(): Map<string, Map<string, LabEntry>> {
  * controls live in its own first-party entry here, and AGENTS.md makes that entry the starting
  * point for a relay. Some labs have no entry of their own at all and are only reachable through
  * the relays that carry them, so every entry is also indexed by the `base_model` it serves.
+ * A `schema = 2` file keeps its controls under `[capabilities].reasoning`, so it is read as v1
+ * fields first (`readProviderEntry`); read raw, it has no `reasoning_options` and the index
+ * would hold no lab controls at all.
+ *
+ * kenari's own files are left out: they are this sync's output, so a model with no lab entry
+ * would otherwise be narrowed against its own last sync. When several relays carry the same
+ * `base_model`, OpenRouter's entry wins: it takes the same `reasoning` request object kenari
+ * exposes, so it is the closest same-surface peer AGENTS.md's relay rule asks for. Without one,
+ * the first in path order wins, and the walk is sorted so that is the same on every checkout.
  */
 function labControls(): ControlIndex {
   if (controlIndex) return controlIndex;
   const byKey = new Map<string, LabControl>();
   const byBaseModel = new Map<string, LabControl>();
-  for (const provider of readdirSync(PROVIDERS_DIR, { withFileTypes: true })) {
-    if (!provider.isDirectory()) continue;
+  const fromPreferred = new Set<string>();
+  const providers = readdirSync(PROVIDERS_DIR, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && entry.name !== "kenari")
+    .sort(byName);
+  for (const provider of providers) {
     const pending: Array<{ dir: string; prefix: string }> = [
       { dir: path.join(PROVIDERS_DIR, provider.name, "models"), prefix: "" },
     ];
@@ -223,7 +258,7 @@ function labControls(): ControlIndex {
       if (current === undefined) continue;
       let children;
       try {
-        children = readdirSync(current.dir, { withFileTypes: true });
+        children = readdirSync(current.dir, { withFileTypes: true }).sort(byName);
       } catch {
         continue;
       }
@@ -235,7 +270,7 @@ function labControls(): ControlIndex {
         }
         if (!child.name.endsWith(".toml")) continue;
         const rest = `${current.prefix}${child.name.slice(0, -5)}`;
-        const entry = readToml(full);
+        const entry = readProviderEntry(full);
         const value = entry?.reasoning_options;
         const options = value === undefined ? null : z.array(CatalogReasoningOption).safeParse(value);
         const control: LabControl = {
@@ -249,7 +284,12 @@ function labControls(): ControlIndex {
         if (namespace === provider.name) byKey.set(rest, control);
         const baseModel = typeof entry?.base_model === "string" ? entry.base_model : undefined;
         if (baseModel !== undefined && (control.options?.length ?? 0) > 0) {
-          if (!byBaseModel.has(baseModel)) byBaseModel.set(baseModel, control);
+          // OpenRouter's first entry for a base_model wins over every other relay's.
+          const preferred = provider.name === PREFERRED_RELAY;
+          if (!byBaseModel.has(baseModel) || (preferred && !fromPreferred.has(baseModel))) {
+            byBaseModel.set(baseModel, control);
+            if (preferred) fromPreferred.add(baseModel);
+          }
         }
       }
     }
@@ -328,7 +368,8 @@ function sortControls(options: CatalogReasoningOption[]): CatalogReasoningOption
  * may only narrow it: dropping a `budget_tokens` the host forwards, or widening `effort` past
  * what the lab documents, both assert something the evidence does not support. The lab's own
  * `reasoning` flag is what settles whether the model reasons at all, because kenari reports
- * `null` for ids whose lab entry does declare controls.
+ * `null` for ids whose lab entry does declare controls. An explicit `[]` from kenari is its
+ * statement that no lane takes a caller control, so it narrows any lab set to none.
  */
 export function resolveReasoningOptions(
   id: string,
@@ -344,6 +385,13 @@ export function resolveReasoningOptions(
   const reasons =
     reasoning ?? base?.reasoning ?? labReasoning(source) ?? labReasoning(baseModel);
   if (reasons === false) return undefined;
+
+  // kenari publishes `reasoning_options: []` only for a reasoner it knows takes no caller control
+  // on any lane, and leaves the list out when it does not know. An explicit empty list is the
+  // host narrowing the lab's set to nothing: always-on, keeping a registered off switch.
+  if (Array.isArray(levels) && levels.length === 0) {
+    return toggle === true ? [{ type: "toggle" }] : [];
+  }
 
   // kenari's own list, restricted to the vocabulary the schema knows.
   const hostLevels = (levels ?? []).filter(isReasoningEffort);
@@ -478,6 +526,33 @@ function fileHeader(model: SyncedModel, rate: number): string {
     lines.push("# Budget: reasoning.max_tokens (integer reasoning-token budget)");
   }
   return `${lines.join("\n")}\n`;
+}
+
+/**
+ * A `:free` id is its own route (zero price, kenari's own limits) beside a paid sibling on the
+ * same `base_model`. With the lab's name inherited, both read "Muse Ember 1.1", so a client keyed
+ * on `name` cannot tell them apart. A free lane the file does not name yet takes the lab's name
+ * plus " (Free)", the spelling kenari's hand-named free lanes already use. An authored name wins.
+ */
+export function freeLaneName(id: string, baseModel: string, authored: unknown): string | undefined {
+  if (typeof authored === "string" && authored.trim() !== "") return authored;
+  if (!id.endsWith(":free")) return undefined;
+  const lab = modelMetadata(baseModel).name;
+  return typeof lab === "string" && lab.trim() !== "" ? `${lab} (Free)` : undefined;
+}
+
+/**
+ * The family a free lane carries: an authored "<lab family>-free" is kept as before, and a free
+ * lane without one gets it when `ModelFamily` lists it, so the family stays apart from the paid
+ * sibling's the same way its name does. An unknown free family is left to the lab.
+ */
+export function freeLaneFamily(id: string, baseModel: string, authored: unknown) {
+  const kept = freeFamily(baseModel, authored);
+  if (kept !== undefined || !id.endsWith(":free")) return kept;
+  const lab = modelMetadata(baseModel).family;
+  if (typeof lab !== "string") return undefined;
+  const free = ModelFamily.safeParse(`${lab}-free`);
+  return free.success ? free.data : undefined;
 }
 
 /** An id kenari has already retired; it is dropped so the runner removes the stale file. */
@@ -619,8 +694,8 @@ export const kenari = {
       baseModel,
       {
         ...host,
-        name: deltas?.name,
-        family: freeFamily(baseModel, deltas?.family),
+        name: freeLaneName(model.id, baseModel, deltas?.name),
+        family: freeLaneFamily(model.id, baseModel, deltas?.family),
         description: deltas?.description,
         release_date: deltas?.release_date,
         last_updated: deltas?.last_updated,

@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 
 import type { ExistingModel } from "../src/sync/index.js";
-import { isRetired, kenari, resolveReasoningOptions, unitCosts, type KenariCatalogModel, type KenariPricingLine } from "../src/sync/providers/kenari.js";
+import { freeLaneFamily, freeLaneName, isRetired, kenari, resolveReasoningOptions, unitCosts, type KenariCatalogModel, type KenariPricingLine } from "../src/sync/providers/kenari.js";
 
 const RATE = 17_500;
 
@@ -86,13 +86,85 @@ test("reads sunset_at as an ISO date or Unix seconds", () => {
 });
 
 test("a reasoner with no effort levels but reasoning_toggle on gets a toggle", () => {
-  // Inkling 2 Mini Uncensored: the lab entry states no controls and the feed lists no levels, only reasoning_toggle.
-  expect(resolveReasoningOptions("inkling-2-mini-uncensored", "thinkingmachines/inkling-2-mini", null, true, true)).toEqual([{ type: "toggle" }]);
-  expect(() => resolveReasoningOptions("inkling-2-mini-uncensored", "thinkingmachines/inkling-2-mini", null, true, false)).toThrow();
+  // No lab entry states controls and the feed lists no levels, only reasoning_toggle.
+  expect(resolveReasoningOptions("example-model", "example/none", null, true, true)).toEqual([{ type: "toggle" }]);
+  expect(() => resolveReasoningOptions("example-model", "example/none", null, true, false)).toThrow();
+});
+
+test("an explicit empty reasoning_options from kenari means no caller control", () => {
+  // kenari publishes [] only for a reasoner it knows takes no control on any lane, and omits the list when unknown.
+  expect(resolveReasoningOptions("example-model", "example/none", [], true, false)).toEqual([]);
+  expect(resolveReasoningOptions("example-model", "example/none", [], true, true)).toEqual([{ type: "toggle" }]);
+  // Unknown (null or absent) still refuses to guess.
+  expect(() => resolveReasoningOptions("example-model", "example/none", null, true, false)).toThrow();
+  expect(() => resolveReasoningOptions("example-model", "example/none", undefined, true, false)).toThrow();
+  // A model that does not reason publishes nothing, [] included.
+  expect(resolveReasoningOptions("example-model", "example/none", [], false, false)).toBeUndefined();
 });
 
 test("reasoning_toggle joins effort levels unless they already include none", () => {
   const levels = (values: string[]) => resolveReasoningOptions("example-model", "example/none", values, true, true);
   expect(levels(["low", "medium", "high"])).toEqual([{ type: "toggle" }, { type: "effort", values: ["low", "medium", "high"] }]);
   expect(levels(["none", "low", "high"])).toEqual([{ type: "effort", values: ["none", "low", "high"] }]);
+});
+
+test("a lab's schema 2 entry narrows kenari's levels", () => {
+  // providers/moonshotai/models/kimi-k2.6.toml documents an on/off switch and no effort levels.
+  expect(resolveReasoningOptions("kimi-k2-6", "moonshotai/kimi-k2.6", ["none", "low", "medium", "high"], true, true))
+    .toEqual([{ type: "toggle" }]);
+  // providers/alibaba/models/qwen3.8-flash.toml: toggle, effort low|medium|xhigh and a budget.
+  expect(resolveReasoningOptions("qwen3-8-flash", "alibaba/qwen3.8-flash", ["none", "low", "medium", "high"], true, true))
+    .toEqual([{ type: "toggle" }, { type: "effort", values: ["low", "medium"] }, { type: "budget_tokens", max: 262_144 }]);
+});
+
+test("a base model with no lab entry takes OpenRouter's controls over other relays'", () => {
+  // nvidia/nemotron-3.5-lightning has no first-party entry under that id. OpenRouter documents a
+  // toggle, while relays earlier in path order (aihubmix) list only a budget.
+  expect(resolveReasoningOptions("nemotron-3-5-lightning:free", "nvidia/nemotron-3.5-lightning", ["none", "low", "medium", "high"], true, false))
+    .toEqual([{ type: "toggle" }]);
+});
+
+// Muse Ember 1.1 as kenari's feed lists it: a paid lane and a free one on the same lab entry.
+const museEmber = (id: string, free: boolean) =>
+  catalog({
+    id,
+    owned_by: "meta",
+    endpoints: ["chat"],
+    context_length: 1_048_576,
+    reasoning: true,
+    reasoning_options: ["minimal", "low", "medium", "high", "xhigh", "max"],
+    reasoning_toggle: false,
+    pricing: free
+      ? { currency: "IDR", unit: "micro_idr_per_1m_tokens", free: true, input: null, output: null }
+      : { currency: "IDR", unit: "micro_idr_per_1m_tokens", free: false, input: 750_000_000, output: 2_750_000_000 },
+  });
+
+test("a free lane is named and grouped apart from its paid sibling", () => {
+  const free = translate(museEmber("muse-ember-1-1:free", true), undefined);
+  expect(free?.model).toMatchObject({
+    base_model: "meta/muse-ember-1.1",
+    name: "Muse Ember 1.1 (Free)",
+    family: "muse-ember-free",
+  });
+  const paid = translate(museEmber("muse-ember-1-1", false), undefined);
+  expect(paid?.model).toMatchObject({ base_model: "meta/muse-ember-1.1" });
+  expect(paid?.model).not.toHaveProperty("name");
+  expect(paid?.model).not.toHaveProperty("family");
+});
+
+test("an authored name and free family on a free lane are kept", () => {
+  const authored = {
+    base_model: "meta/muse-ember-1.1",
+    name: "Muse Ember 1.1 Free Tier",
+    family: "muse-ember-free",
+  } as ExistingModel;
+  expect(translate(museEmber("muse-ember-1-1:free", true), undefined, authored)?.model)
+    .toMatchObject({ name: "Muse Ember 1.1 Free Tier", family: "muse-ember-free" });
+});
+
+test("free-lane naming only applies to :free ids", () => {
+  expect(freeLaneName("muse-ember-1-1", "meta/muse-ember-1.1", undefined)).toBeUndefined();
+  expect(freeLaneName("muse-ember-1-1", "meta/muse-ember-1.1", "Custom")).toBe("Custom");
+  expect(freeLaneFamily("muse-ember-1-1", "meta/muse-ember-1.1", undefined)).toBeUndefined();
+  expect(freeLaneFamily("muse-ember-1-1:free", "meta/muse-ember-1.1", undefined)).toBe("muse-ember-free");
 });

@@ -4,12 +4,14 @@
 # IDR prices were converted to USD by dividing by that rate: per 1M tokens, or per unit for pricing_lines.
 # Docs: https://kenari.id/docs/reasoning
 # Effort: reasoning_effort = none|medium|high
+# Budget: reasoning.max_tokens (integer reasoning-token budget)
 schema = 2
 base_model = "nvidia/nemotron-3-ultra-550b-a55b"
+name = "Nemotron 3 Ultra 550B A55B (Free)"
 family = "nemotron-ultra-free"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "medium", "high"] }
+reasoning = { supported = true, effort = ["none", "medium", "high"], budget = { min = -1, max = 32_768 } }
 
 [cost.text.input]
 price = 0

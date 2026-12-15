@@ -6,6 +6,8 @@
 # Effort: reasoning_effort = minimal|low|medium|high|xhigh|max
 schema = 2
 base_model = "meta/muse-ember-1.1"
+name = "Muse Ember 1.1 (Free)"
+family = "muse-ember-free"
 
 [modalities]
 input = ["image", "application/pdf", "text"]
