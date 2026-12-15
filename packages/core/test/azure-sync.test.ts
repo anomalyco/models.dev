@@ -49,6 +49,17 @@ test("Azure matches partner rows to their file by exact label and converts per-1
   ]);
 });
 
+test("Azure prices DeepSeek V4.1 Flash 1017 from its own meters, not V4.1 Flash's", () => {
+  const item = (skuName: string, unitPrice: number) => ({ productName: "Azure Deepseek Models", skuName, unitPrice, unitOfMeasure: "1M", type: "Consumption" });
+  const rows = partnerRows([
+    item("V4.1 Flash1017 In Glbl", 0.3), item("V4.1 Flash1017 cached Glbl", 0.006), item("V4.1 Flash1017 Opt Glbl", 1.2),
+    item("V4.1Flash 1017 Inp DZ", 0.33), item("V4.1 Flash Input Glbl", 0.9),
+  ]);
+  const built = buildAzureModel({ id: "deepseek-v4.1-flash-1017", prices: rows.get("deepseek-v4.1-flash-1017")! }, { cost: { input: 9, output: 9 } } as unknown as ExistingModel) as unknown as ExistingModel;
+  expect(built.cost).toEqual({ input: 0.3, output: 1.2, cache_read: 0.006 });
+  expect(rows.get("deepseek-v4.1-flash")).toEqual([{ kind: "input", longContext: false, tier: "standard", global: true, usd: 0.9 }]);
+});
+
 test("Azure reads GPT-6.2's ShCo/LoCo meters but not its 12-hour cache writes", () => {
   expect(parseMeter("6.2-sol LoCo Cd Inp Std Gl")).toEqual({ key: "62sol", kind: "cache_read", longContext: true, tier: "standard", global: true });
   expect(parseMeter("6.2-astra ShCo Opt Std Gl")).toMatchObject({ key: "62astra", kind: "output", longContext: false, tier: "standard" });
