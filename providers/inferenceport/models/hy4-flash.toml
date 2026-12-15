@@ -7,7 +7,6 @@ base_model = "tencent/hy4-flash"
 [modalities]
 input = ["text","image/jpeg","image/png"]
 output = ["text"]
-output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, toggle = true }

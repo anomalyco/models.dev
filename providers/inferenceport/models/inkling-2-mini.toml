@@ -8,7 +8,6 @@ base_model = "thinkingmachines/inkling-2-mini"
 [modalities]
 input = ["text","image/jpeg","image/png"]
 output = ["text"]
-output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["none","minimal","low","medium","high","max"] }

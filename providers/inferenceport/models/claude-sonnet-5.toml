@@ -10,7 +10,6 @@ base_model = "anthropic/claude-sonnet-5"
 [modalities]
 input = ["text","image/jpeg","image/png","image/gif","image/webp"]
 output = ["text"]
-output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["none","low","medium","high","xhigh","max"] }

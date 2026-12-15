@@ -7,7 +7,6 @@ base_model = "moonshotai/kimi-k2.7-code"
 [modalities]
 input = ["text","image/jpeg","image/png","video/mp4"]
 output = ["text"]
-output = ["text"]
 
 [capabilities]
 reasoning = { supported = true }

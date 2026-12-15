@@ -7,7 +7,6 @@ base_model = "anthropic/claude-fable-5-2"
 [modalities]
 input = ["text","image/jpeg","image/png","application/pdf"]
 output = ["text"]
-output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["low","medium","high","xhigh","max"] }

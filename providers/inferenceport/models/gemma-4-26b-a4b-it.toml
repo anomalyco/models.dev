@@ -7,7 +7,6 @@ base_model = "google/gemma-4-26b-a4b-it"
 [modalities]
 input = ["text","image/jpeg","image/png"]
 output = ["text"]
-output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, toggle = true }

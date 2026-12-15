@@ -7,7 +7,6 @@ base_model = "amazon/nova-2-lite-v1"
 [modalities]
 input = ["text","image/jpeg","image/png"]
 output = ["text"]
-output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, toggle = true }

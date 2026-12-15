@@ -8,7 +8,6 @@ base_model = "xiaomi/mimo-v2.6-flash"
 [modalities]
 input = ["text","image/jpeg","image/png","video/mp4","audio/wav","audio/mpeg"]
 output = ["text"]
-output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, toggle = true }

@@ -9,7 +9,6 @@ base_model = "google/gemini-4-neon"
 [modalities]
 input = ["text","image/jpeg","image/png","video/mp4","audio/wav","audio/mpeg","application/pdf"]
 output = ["text"]
-output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["low","medium","high","xhigh"] }

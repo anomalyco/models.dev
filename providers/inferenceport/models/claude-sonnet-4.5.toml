@@ -7,7 +7,6 @@ base_model = "anthropic/claude-sonnet-4-5"
 [modalities]
 input = ["text","image/jpeg","image/png","application/pdf"]
 output = ["text"]
-output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, toggle = true }
