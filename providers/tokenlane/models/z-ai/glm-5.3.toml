@@ -1,13 +1,15 @@
 # https://api.tokenlane.de/v1/models (2026-12-15) — z-ai/glm-5.3
-# Prices use pricing.original in USD per million tokens.
+# EUR prices × 1.0754 USD/EUR (catalog ECB rate, 2026-12-14), per million tokens.
 # Effort: reasoning_effort = none|low|high|max (default low).
 # Tokenlane publishes reasoning.supported_efforts and default_effort per model.
 # reasoning.mandatory is false. Use none to disable reasoning on eligible routes.
 # https://tokenlane.de/docs/guides/reasoning
+# Cached input is billed without cache_control. https://tokenlane.de/docs/guides/prompt-caching
 schema = 2
 base_model = "zhipuai/glm-5.3"
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, default = { type = "effort", value = "low" }, effort = ["none", "low", "high", "max"] }
 structured_output = true
 
@@ -15,8 +17,8 @@ structured_output = true
 context = 1_048_576
 
 [cost.text.input]
-price = 0.7
-cache = { read = 0.13 }
+price = 0.96786
+cache = { read = 0.96786 }
 
 [cost.text.output]
-price = 2.2
+price = 1.93572

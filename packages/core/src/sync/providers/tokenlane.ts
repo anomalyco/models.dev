@@ -12,7 +12,14 @@ const catalog = z.object({
   total_count: z.number().int(),
   links: z.object({ next: z.null() }),
 });
+const reasoning = z.object({
+  supported_efforts: z.array(z.string()).nonempty(),
+  default_effort: z.string(),
+  default_enabled: z.boolean(),
+  mandatory: z.boolean(),
+});
 const chat = z.object({
+  reasoning,
   canonical_slug: z.string(),
   context_length: z.number().int().positive(),
   top_provider: z.object({ max_completion_tokens: z.number().int().positive().nullable() }),
@@ -37,6 +44,27 @@ export function parseTokenlane(raw: unknown) {
   return data.map((row) => ({ row, rate }));
 }
 
+const authoredReasoning = z.object({
+  capabilities: z.object({
+    reasoning: z.object({
+      effort: z.array(z.string()),
+      default: z.object({ type: z.literal("effort"), value: z.string() }),
+    }),
+  }),
+});
+
+function checkReasoning(id: string, file: unknown, remote: z.infer<typeof reasoning>) {
+  const local = authoredReasoning.parse(file).capabilities.reasoning;
+  const levels = new Set(remote.supported_efforts);
+  if (!remote.mandatory) levels.add("none");
+  const expected = remote.default_enabled ? remote.default_effort : "none";
+  if (local.default.value !== expected || !levels.has(expected) ||
+      local.effort.length !== levels.size || [...levels].some((level) => !local.effort.includes(level)))
+    throw new Error(`Review Tokenlane reasoning for ${id}: ${[...levels].join(", ")} (default ${expected})`);
+}
+
+const record = (value: unknown) => z.record(z.unknown()).parse(value ?? {});
+
 export const tokenlane = {
   id: "tokenlane",
   name: "Tokenlane",
@@ -46,6 +74,15 @@ export const tokenlane = {
   trackMissingModels: false,
   deleteMissing: false,
   authoritativeHeaders: true,
+  sourceID({ row }) {
+    return row.id;
+  },
+  skippedNotice(ids) {
+    return ids.length ? [`Unmapped Tokenlane IDs: ${ids.join(", ")}`] : [];
+  },
+  missingNotice(paths) {
+    return paths.length ? [`Tokenlane files retained for review: ${paths.join(", ")}`] : [];
+  },
   async fetchModels() {
     const res = await fetch(endpoint);
     if (!res.ok) throw new Error(`Tokenlane catalog request failed: ${res.status}`);
@@ -61,14 +98,22 @@ export const tokenlane = {
     // Aliases can move to a new lab revision. Never inherit capabilities from a stale parent.
     if (canonical_slug !== id && file.base_model !== canonical_slug)
       throw new Error(`Review Tokenlane alias ${id} -> ${canonical_slug}`);
+    checkReasoning(id, file, model.reasoning);
     const cost = pricing.original ?? pricing;
     const factor = pricing.original ? 1 : Number(rate.per_eur);
     const perMillion = (value: string) => Number((Number(value) * factor * 1e6).toFixed(10));
+    const previous = record(file.cost);
+    const text = record(previous.text);
+    const { cache, ...inputFields } = record(text.input);
+    const cacheFields = record(cache);
+    if (cost.input_cache_read === undefined) delete cacheFields.read;
+    else cacheFields.read = perMillion(cost.input_cache_read);
     const input = {
+      ...inputFields,
       price: perMillion(cost.prompt),
-      ...(cost.input_cache_read !== undefined && { cache: { read: perMillion(cost.input_cache_read) } }),
+      ...(Object.keys(cacheFields).length > 0 && { cache: cacheFields }),
     };
-    const output = { price: perMillion(cost.completion) };
+    const output = { ...record(text.output), price: perMillion(cost.completion) };
     const limit = { ...(file.limit as Record<string, number>) };
     if (context.existing(id)?.limit?.context !== context_length || limit.context !== undefined) limit.context = context_length;
     if (top_provider.max_completion_tokens !== null) limit.output = top_provider.max_completion_tokens;
@@ -78,6 +123,6 @@ export const tokenlane = {
         ? "# Prices use pricing.original in USD per million tokens."
         : `# EUR prices × ${rate.per_eur} USD/EUR (catalog ECB rate, ${rate.as_of.slice(0, 10)}), per million tokens.`,
     );
-    return { id, header, v2: { ...file, limit, cost: { text: { input, output } } } };
+    return { id, header, v2: { ...file, limit, cost: { ...previous, text: { ...text, input, output } } } };
   },
 } satisfies SyncProvider<ReturnType<typeof parseTokenlane>[number]>;
