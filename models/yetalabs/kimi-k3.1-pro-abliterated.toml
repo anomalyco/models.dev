@@ -1,0 +1,24 @@
+# Release, weights and limits follow the existing Kimi K3.1 Pro Abliterated (YetaLabs) entry in models.dev.
+# Vision and tool use are also listed at https://useunbound.ai/models/kimi-k3-1-pro-abliterated-vision
+schema = 2
+v2_only = true
+name = "Kimi K3.1 Pro Abliterated"
+description = "A fine-tune of Kimi K3.1 Pro that changes refusal behavior and supports image input, reasoning and tool calls."
+family = "kimi-pro"
+open_weights = true
+release_date = "2026-11-25"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 1_048_576
+output = 262_144
