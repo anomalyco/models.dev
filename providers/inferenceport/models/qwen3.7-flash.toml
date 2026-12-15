@@ -8,6 +8,7 @@ base_model = "alibaba/qwen3.7-flash"
 [modalities]
 input = ["text","image/jpeg","image/png","video/mp4"]
 output = ["text"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, toggle = true, budget = {} }

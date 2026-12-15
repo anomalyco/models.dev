@@ -6,6 +6,7 @@ base_model = "google/gemini-embedding-2"
 
 [modalities]
 input = ["text"]
+output = ["text"]
 output = ["embedding"]
 
 [api.embeddings]
@@ -13,4 +14,3 @@ sdk = { opencodeai = "none" }
 
 [cost.text.input]
 price = 0.2
-

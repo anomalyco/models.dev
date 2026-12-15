@@ -6,6 +6,7 @@ base_model = "fireworks/ember-1"
 
 [modalities]
 input = ["text","image/jpeg","image/png"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["none","low","high","max"] }

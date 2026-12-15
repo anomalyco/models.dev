@@ -9,6 +9,7 @@ base_model = "mistral/mistral-medium-3-5"
 
 [modalities]
 input = ["text","image/jpeg","image/png"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["none","high"] }

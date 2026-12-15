@@ -7,6 +7,7 @@ base_model = "alibaba/qwen4-max"
 [modalities]
 input = ["text","image/jpeg","image/png","video/mp4"]
 output = ["text"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["none","low","high","xhigh"] }

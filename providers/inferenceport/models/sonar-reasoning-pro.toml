@@ -8,6 +8,7 @@ base_model = "perplexity/sonar-reasoning-pro"
 
 [modalities]
 input = ["text"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, toggle = true }
