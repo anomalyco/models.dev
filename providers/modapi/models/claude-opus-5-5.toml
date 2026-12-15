@@ -1,5 +1,5 @@
 # Price: https://modapi.ai/api/pricing (model claude-opus-5-5), USD per 1M tokens, lowest-priced channel group, accessed 2026-12-15.
-# Reasoning: tested on ModAPI POST /v1/chat/completions on 2026-12-15 with this model, one request per setting on the same prompt: reasoning_effort low, high and max each returned HTTP 200 with 0 reported reasoning tokens, so no effort control is listed.
+# Reasoning: reasoning_effort was tested on ModAPI POST /v1/chat/completions on 2026-12-15 and did not produce a consistent, verifiable change, so no effort control is listed.
 # Cache: ModAPI Chat Completions, 2026-12-11. Family sample claude-haiku-5-5 wrote 8,351 tokens with an ephemeral cache_control marker and read the same 8,351 on repeat; both were billed.
 schema = 2
 v2_only = true
