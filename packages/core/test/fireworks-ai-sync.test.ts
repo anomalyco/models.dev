@@ -382,6 +382,22 @@ test("keeps a Spot route with a service tier on its own ID, not as a mode of the
   expect(buildFireworksModel(models[1]!, existingModel()).provider).toBeUndefined();
 });
 
+test("attaches a routed ID's Priority row as its mode", () => {
+  const usage = "accounts/fireworks/routers/example-us";
+  const models = expandFireworksModels([
+    fireworksModel(),
+    fireworksModel({ serverless_mode: "priority", service_tier: "priority", usage_identifier: usage }),
+    fireworksModel({ usage_identifier: usage }),
+  ]);
+
+  expect(models.map((model) => model.catalogId)).toEqual(["accounts/fireworks/models/example", usage]);
+  expect(models[1]).toMatchObject({ serverless_mode: "standard", flagModes: [{ service_tier: "priority", usage_identifier: usage }] });
+  expect(buildFireworksModel(models[1]!, existingModel())).toMatchObject({
+    provider: undefined,
+    experimental: { modes: { priority: { provider: { body: { service_tier: "priority" } } } } },
+  });
+});
+
 test("updates Fireworks pricing and modalities while preserving authored facts", () => {
   const model = buildFireworksModel(
     catalogModel(),
