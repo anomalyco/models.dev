@@ -10,7 +10,7 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
 cache = { implicit = true }
 
 [limit]
@@ -23,3 +23,6 @@ cache = { read = 0.36 }
 
 [cost.text.output]
 price = 17.60
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

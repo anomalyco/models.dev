@@ -7,10 +7,6 @@ base_model = "amazon/ergo-1.0"
 name = "Amazon Ergo (abliterated)"
 description = "Abliterated variant of the base model, served by Aerless without refusal tuning"
 
-[modalities]
-input = ["text"]
-output = ["text"]
-
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 cache = { implicit = true }
@@ -25,3 +21,6 @@ cache = { read = 0.22 }
 
 [cost.text.output]
 price = 6.66
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

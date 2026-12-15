@@ -7,16 +7,11 @@ base_model = "zhipuai/glm-5.3"
 name = "GLM 5.3 (abliterated)"
 description = "Abliterated variant of the base model, served by Aerless without refusal tuning"
 
-[modalities]
-input = ["text"]
-output = ["text"]
-
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
 cache = { implicit = true }
 
 [limit]
-context = 1_000_000
 output = 128_000
 
 [cost.text.input]
@@ -25,3 +20,6 @@ cache = { read = 0.04 }
 
 [cost.text.output]
 price = 5.68
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

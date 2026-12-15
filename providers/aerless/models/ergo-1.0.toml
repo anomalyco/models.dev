@@ -5,10 +5,6 @@
 schema = 2
 base_model = "amazon/ergo-1.0"
 
-[modalities]
-input = ["text"]
-output = ["text"]
-
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 cache = { implicit = true }
@@ -23,3 +19,6 @@ cache = { read = 0.06 }
 
 [cost.text.output]
 price = 6.00
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
