@@ -562,6 +562,7 @@ export type ModelFamily =
   | "sonar-pro"
   | "sonar-reasoning"
   | "sonar-reasoning-pro"
+  | "sonic"
   | "sora"
   | "span"
   | "sqlcoder"

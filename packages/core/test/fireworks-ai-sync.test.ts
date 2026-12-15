@@ -249,6 +249,49 @@ test("keeps GLM 5.2 deprecated from its documented retirement while Fireworks st
     .toEqual([[retired.name, true], [live.name, undefined]]);
 });
 
+test("ignores the stale List Models deprecation date of Nemotron models whose deprecation Fireworks withdrew", () => {
+  const ultra = {
+    ...inventoryModel({ name: "accounts/fireworks/models/nemotron-3-ultra-nvfp4" }),
+    deprecationDate: { year: 2026, month: 11, day: 7 },
+  };
+  const retiring = {
+    ...inventoryModel({ name: "accounts/fireworks/models/retiring" }),
+    deprecationDate: { year: 2026, month: 11, day: 7 },
+  };
+  const lightning = {
+    ...inventoryModel({ name: "accounts/fireworks/models/nemotron-lightning-3p5-30b-a3b" }),
+    deprecationDate: { year: 2026, month: 11, day: 7 },
+  };
+  const models = mergeFireworksModels(
+    [
+      fireworksModel({ id: ultra.name }),
+      fireworksModel({
+        id: ultra.name,
+        serverless_mode: "spot",
+        service_tier: "spot",
+        usage_identifier: "accounts/fireworks/routers/nemotron-3-ultra-nvfp4-spot",
+      }),
+      fireworksModel({ id: retiring.name }),
+    ],
+    [ultra, retiring, lightning],
+  );
+
+  expect(models.map((model) => [model.catalogId, model.deprecated])).toEqual([
+    [ultra.name, undefined],
+    ["accounts/fireworks/routers/nemotron-3-ultra-nvfp4-spot", undefined],
+    [retiring.name, true],
+    [lightning.name, undefined],
+  ]);
+  expect(buildFireworksModel(models[0] as FireworksCatalogModel, {
+    ...existingModel(),
+    status: "deprecated",
+  }).status).toBeUndefined();
+
+  const redeprecated = { ...ultra, deprecationDate: { year: 2027, month: 2, day: 1 } };
+  expect(mergeFireworksModels([fireworksModel({ id: ultra.name })], [redeprecated])
+    .map((model) => [model.catalogId, model.deprecated])).toEqual([[ultra.name, true]]);
+});
+
 test("refuses destructive sync when either Fireworks source is empty", () => {
   expect(() => mergeFireworksModels([], [inventoryModel()])).toThrow("empty serverless source");
   expect(() => mergeFireworksModels([fireworksModel()], [])).toThrow("empty serverless source");
@@ -337,6 +380,22 @@ test("keeps a Spot route with a service tier on its own ID, not as a mode of the
   ]);
   expect(models[0]?.flagModes).toEqual([]);
   expect(buildFireworksModel(models[1]!, existingModel()).provider).toBeUndefined();
+});
+
+test("attaches a routed ID's Priority row as its mode", () => {
+  const usage = "accounts/fireworks/routers/example-us";
+  const models = expandFireworksModels([
+    fireworksModel(),
+    fireworksModel({ serverless_mode: "priority", service_tier: "priority", usage_identifier: usage }),
+    fireworksModel({ usage_identifier: usage }),
+  ]);
+
+  expect(models.map((model) => model.catalogId)).toEqual(["accounts/fireworks/models/example", usage]);
+  expect(models[1]).toMatchObject({ serverless_mode: "standard", flagModes: [{ service_tier: "priority", usage_identifier: usage }] });
+  expect(buildFireworksModel(models[1]!, existingModel())).toMatchObject({
+    provider: undefined,
+    experimental: { modes: { priority: { provider: { body: { service_tier: "priority" } } } } },
+  });
 });
 
 test("updates Fireworks pricing and modalities while preserving authored facts", () => {

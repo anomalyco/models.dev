@@ -73,6 +73,7 @@ test("Hugging Face organisations resolve to the metadata labs", () => {
   expect(kelnBaseModel("minimaxai/minimax-m3")).toBe("minimax/MiniMax-M3");
   expect(kelnBaseModel("zai-org/glm-5.3")).toBe("zhipuai/glm-5.3");
   expect(kelnBaseModel("qwen/qwen3.8-27b")).toBe("alibaba/qwen3.8-27b");
+  expect(kelnBaseModel("amazon-fmr/ergo")).toBe("amazon/ergo-1.0");
   expect(kelnBaseModel("example/unknown-chat")).toBeUndefined();
 });
 
@@ -157,6 +158,27 @@ test("a model note Keln states outside its catalog lands in the header", () => {
     reasoning: { mandatory: false, supported_efforts: ["none", "medium", "high"], default_effort: "high" },
   }), context)!;
   expect(nemotron.header).toContain("Keln applies no thinking budget on this model");
+});
+
+test("amazon-fmr/ergo syncs to the authored Ergo file", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "models-dev-keln-ergo-"));
+  const modelsDir = path.join(root, "providers/keln/models");
+  await mkdir(modelsDir, { recursive: true });
+  const ergo = model({
+    id: "amazon-fmr/ergo",
+    input_modalities: ["text"],
+    pricing: { prompt: "0.000001", completion: "0.000003", input_cache_read: "0.000000036" },
+    reasoning: { mandatory: true },
+  });
+  const provider = { ...keln, modelsDir, fetchModels: async () => ({ object: "list", data: [ergo] }) };
+  try {
+    expect((await syncProvider(provider, { openIssues: false })).created).toBe(1);
+    expect(await Bun.file(path.join(modelsDir, "amazon-fmr/ergo.toml")).text()).toBe(
+      await Bun.file(path.join(import.meta.dirname, "../../../providers/keln/models/amazon-fmr/ergo.toml")).text(),
+    );
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });
 
 test("discovery generates the provider, updates prices, keeps incomplete live rows and removes retired models", async () => {

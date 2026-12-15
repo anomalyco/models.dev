@@ -17,6 +17,10 @@
 #   (2026-12-08): tool_choice "required" returns 400 ("only \"auto\" is supported"); a mid-conversation developer
 #   message on Responses is obeyed in place; tool_search + defer_loading on Responses loads and calls the deferred
 #   function; Messages answers. Tool search on Messages follows 1.0 (not re-tested).
+# Freeform: left out on every API. Responses and Chat Completions reject `type: "custom"` tools with 400
+#   "`custom` tools are not supported on this endpoint" (live 2026-12-15, with and without a text, lark or regex
+#   `format`), although https://dev.meta.ai/docs/tool-calling#custom-tools says Responses takes them. Messages
+#   `custom` is a JSON client tool; a regex `format` is ignored and the call comes back with a JSON `input`.
 schema = 2
 base_model = "meta/muse-ember-1.1"
 

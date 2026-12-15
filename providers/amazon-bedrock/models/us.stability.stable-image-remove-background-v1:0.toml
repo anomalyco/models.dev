@@ -4,9 +4,11 @@
 # API: InvokeModel (POST /model/{modelId}/invoke, the model's own JSON body; base64 images in the response).
 #   Neither @ai-sdk/amazon-bedrock (its image model only sends Amazon Nova Canvas request bodies) nor @opencode/ai's Bedrock provider (Converse only) supports it.
 # Pricing: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/us-east-1/index.json (Stability AI Image Services, USE1-MP:USE1_created_image_remove_bg-Units; same in us-west-2): $0.07 per image.
+# Status: Legacy 2026-11-09, EOL 2027-05-09 per https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-stability-ai-stable-image-remove-background.html and https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle-legacy.html (accessed 2026-12-13).
 schema = 2
 v2_only = true
 base_model = "stabilityai/stable-image-remove-background"
+status = "deprecated"
 
 [modalities]
 input = ["image/jpeg", "image/png", "image/webp"]

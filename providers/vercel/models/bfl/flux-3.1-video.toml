@@ -45,17 +45,17 @@ when = { resolution = { equals = "4k" } }
 price = 0.205
 
 [[cost.video.output.overrides]]
-when = { resolution = { equals = "720p" } }
+when = { resolution = { equals = "720p" }, input_video = { equals = true } }
 price = 0.065
 
 [[cost.video.output.overrides]]
-when = { resolution = { equals = "1080p" } }
+when = { resolution = { equals = "1080p" }, input_video = { equals = true } }
 price = 0.115
 
 [[cost.video.output.overrides]]
-when = { resolution = { equals = "2k" } }
+when = { resolution = { equals = "2k" }, input_video = { equals = true } }
 price = 0.15
 
 [[cost.video.output.overrides]]
-when = { resolution = { equals = "4k" } }
+when = { resolution = { equals = "4k" }, input_video = { equals = true } }
 price = 0.22

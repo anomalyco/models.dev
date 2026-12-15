@@ -1,6 +1,7 @@
-# Inputs: https://api.hostlinku.com/api/public/models/kimi-k3-1-pro-hyper
-# Pricing source: https://hostlinku.com/models/kimi-k3-1-pro-hyper and https://api.hostlinku.com/api/public/models/kimi-k3-1-pro-hyper/pricing
-# Limits source: GET https://api.hostlinku.com/api/public/models/kimi-k3-1-pro-hyper and GET /v1/models (maxOutputTokens / max_output_tokens = 131_072, below the lab default).
+# Native Chat Completions, inputs and limits: https://api.hostlinku.com/api/public/models/kimi-k3-1-pro-hyper
+# USD per 1M tokens: https://api.hostlinku.com/api/public/models/kimi-k3-1-pro-hyper/pricing (cache read only).
+# Reasoning controls and response field follow providers/moonshotai/models/kimi-k3.1-pro.toml.
+# Host caps output at 131_072 tokens.
 # Effort: reasoning_effort = low|high|max
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
