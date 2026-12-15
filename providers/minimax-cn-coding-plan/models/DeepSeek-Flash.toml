@@ -5,7 +5,9 @@
 # - Reasoning follows the DeepSeek entries (providers/deepseek/models/deepseek-flash.toml): base model DeepSeek V4.1 Flash 1214, toggle plus low|high|max.
 #   Default effort high: https://platform.minimax.io/docs/guides/text-models-matrix (DeepSeek-Flash, Default `high`).
 #   thinking.type = disabled returns no thinking block (checked live 2026-12-14).
-# - Caching: automatic prefix cache from 512 input tokens; cache_control is not supported.
+#   Effort: output_config.effort (Messages), reasoning_effort (Chat Completions), reasoning.effort (Responses).
+# - Caching: automatic prefix caching; cache_control is not supported. min_tokens is not set, as on the
+#   pay-as-you-go DeepSeek-Flash entry on this host.
 # - Output limit: Chat Completions accepts max_tokens 393216 and rejects 393217
 #   ("does not support max tokens > 393216"), checked live on api.minimax.cn 2026-12-14.
 # - Live CN Token Plan check on api.minimax.cn, 2026-12-14.
@@ -18,10 +20,12 @@ tools = { supported = true, choice = ["auto"] }
 reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"], default = { type = "effort", value = "high" } }
 structured_output = false
 top_k = false
-cache = { implicit = { min_tokens = 512 } }
+cache = { implicit = true }
 
 [limit]
 output = 393_216
+
+[api.messages]
 
 [api.chat-completions]
 base_url = "https://api.minimax.cn/v1"
