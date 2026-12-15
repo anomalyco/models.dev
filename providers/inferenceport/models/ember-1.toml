@@ -6,12 +6,10 @@ base_model = "fireworks/ember-1"
 
 [modalities]
 input = ["text","image/jpeg","image/png"]
-output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["none","low","high","max"] }
 
-tools = { supported = true }
 structured_output = true
 
 [cost.text.input]

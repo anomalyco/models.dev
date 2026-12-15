@@ -7,11 +7,9 @@ base_model = "mistral/mistral-small-2603"
 
 [modalities]
 input = ["text","image/jpeg","image/png"]
-output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "high"] }
-tools = { supported = true }
 
 structured_output = true
 

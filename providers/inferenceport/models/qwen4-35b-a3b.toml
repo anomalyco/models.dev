@@ -1,5 +1,6 @@
+# Host catalog registry (checked 2026-12-15; model qwen4-35b-a3b): context_length=1000000, input_modalities=[text,image,video], supported_features=[streaming,vision,tools,function_calling]. No structured output advertised.
+# Public catalog endpoint: GET https://api.inferenceport.ai/v1/models (authenticated); https://docs.inferenceport.ai/en/latest/api/p2g-api.html#model-listing
 # Effort: reasoning_effort; levels follow the matching OpenRouter Chat Completions peer.
-# Host restrictions: InferencePort marketplace catalog lists the reduced limits and/or supported features.
 # Catalog: https://inferenceport.ai/marketplace.html
 # Pricing: https://inferenceport.ai/pricing.html
 schema = 2
@@ -7,7 +8,6 @@ base_model = "alibaba/qwen4-35b-a3b"
 
 [modalities]
 input = ["text","image/jpeg","image/png","video/mp4"]
-output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["none","low","high","xhigh"] }

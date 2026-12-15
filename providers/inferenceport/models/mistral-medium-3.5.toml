@@ -1,5 +1,6 @@
+# Host catalog registry (checked 2026-12-15; model mistral-medium-3.5): context_length=128000, max_output_length=128000, input_modalities=[text,image], supported_features=[streaming,json_mode,vision]. JSON mode is not evidence of strict JSON-schema structured output; no tools advertised.
+# Public catalog endpoint: GET https://api.inferenceport.ai/v1/models (authenticated); https://docs.inferenceport.ai/en/latest/api/p2g-api.html#model-listing
 # Effort: reasoning_effort; option set follows the corresponding relay peer.
-# Host restrictions: InferencePort marketplace catalog lists the reduced limits and/or supported features.
 # Catalog: https://inferenceport.ai/marketplace.html
 # Pricing: https://inferenceport.ai/pricing.html
 # Chat Completions; custom free-form tool formats are not documented in the catalog.
@@ -8,7 +9,6 @@ base_model = "mistral/mistral-medium-3-5"
 
 [modalities]
 input = ["text","image/jpeg","image/png"]
-output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["none","high"] }

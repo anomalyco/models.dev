@@ -1,4 +1,5 @@
-# Host restrictions: InferencePort marketplace catalog lists the reduced limits and/or supported features.
+# Host catalog registry (checked 2026-12-15; model llama-3.1-8b-ultrafast-expiremental): context_length=6144, max_output_length=2048, input_modalities=[text], supported_features=[json_mode]. No tools or strict JSON-schema output advertised.
+# Public catalog endpoint: GET https://api.inferenceport.ai/v1/models (authenticated); https://docs.inferenceport.ai/en/latest/api/p2g-api.html#model-listing
 # Catalog: https://inferenceport.ai/marketplace.html
 # Pricing: https://inferenceport.ai/pricing.html
 schema = 2

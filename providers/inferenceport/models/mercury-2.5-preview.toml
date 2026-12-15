@@ -4,13 +4,8 @@
 schema = 2
 base_model = "inception/mercury-2.5"
 
-[modalities]
-input = ["text"]
-output = ["text"]
-
 [capabilities]
 reasoning = { supported = true, effort = ["low","medium","high"] }
-tools = { supported = true }
 
 structured_output = true
 

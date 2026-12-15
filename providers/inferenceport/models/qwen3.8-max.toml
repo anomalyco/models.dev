@@ -1,5 +1,5 @@
-# Toggle: reasoning.enabled = true|false (relay peer; not live-tested on InferencePort).
-# Budget: reasoning.max_tokens (relay peer; not live-tested on InferencePort).
+# Effort: reasoning_effort; same-family OpenRouter Chat Completions variants expose minimal|low|medium|high|xhigh; not a live InferencePort probe.
+# Peers: https://github.com/anomalyco/models.dev/blob/dev/providers/openrouter/models/qwen/qwen3.8-max-0902.toml ; https://github.com/anomalyco/models.dev/blob/dev/providers/openrouter/models/qwen/qwen3.8-max-prime.toml
 # Catalog: https://inferenceport.ai/marketplace.html
 # Pricing: https://inferenceport.ai/pricing.html
 schema = 2
@@ -7,10 +7,9 @@ base_model = "alibaba/qwen3.8-max"
 
 [modalities]
 input = ["text","image/jpeg","image/png","video/mp4"]
-output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"], budget = { min = 0, max = 262144 } }
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh"] }
 structured_output = true
 
 [limit]

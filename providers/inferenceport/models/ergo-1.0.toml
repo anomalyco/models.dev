@@ -1,3 +1,5 @@
+# Host catalog registry (checked 2026-12-15; model ergo-1.0): context_length=1048576, max_output_length=131072, input_modalities=[text], supported_features=[streaming,reasoning]. No tools or structured output advertised.
+# Public catalog endpoint: GET https://api.inferenceport.ai/v1/models (authenticated); https://docs.inferenceport.ai/en/latest/api/p2g-api.html#model-listing
 # Effort: reasoning_effort; levels follow the matching OpenRouter Chat Completions peer.
 # Catalog: https://inferenceport.ai/marketplace.html
 # Pricing: https://inferenceport.ai/pricing.html

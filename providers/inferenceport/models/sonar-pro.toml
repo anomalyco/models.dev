@@ -1,3 +1,5 @@
+# Structured output and caller-defined tools are not advertised by the matching OpenRouter Chat Completions peer; inherit lab tool support.
+# Peer: https://github.com/anomalyco/models.dev/blob/dev/providers/openrouter/models/perplexity/sonar-pro.toml
 # Catalog: https://inferenceport.ai/marketplace.html
 # Pricing: https://inferenceport.ai/pricing.html
 schema = 2
@@ -5,12 +7,6 @@ base_model = "perplexity/sonar-pro"
 
 [modalities]
 input = ["text"]
-output = ["text"]
-
-[capabilities]
-tools = { supported = true }
-
-structured_output = true
 
 [cost.text.input]
 price = 6.75
