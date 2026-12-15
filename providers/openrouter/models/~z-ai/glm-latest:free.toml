@@ -1,0 +1,38 @@
+# OpenRouter rolling free alias: https://openrouter.ai/~z-ai/glm-latest:free (accessed 2026-12-15).
+# Standalone provider model: the alias spans GLM 5.3 and GLM 5.4 (the page lists Latest model GLM 5.4, and used tokens split 86.2% GLM 5.3 / 13.8% GLM 5.4), so it has no single base_model.
+# The OpenRouter sync only skips creating new ~...:free routing aliases; an existing file is kept and updated (packages/core/src/sync/providers/openrouter.ts isFreeRoutingAlias).
+schema = 2
+name = "GLM Latest (free)"
+description = "Flagship GLM model for hybrid reasoning, coding, and agentic engineering"
+family = "glm"
+open_weights = false
+release_date = "2026-08-19"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+temperature = true
+
+[limit]
+context = 1_048_576
+output = 943_718
+
+[api.chat-completions]
+capabilities = { system_updates = true }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
