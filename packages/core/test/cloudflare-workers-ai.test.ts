@@ -182,7 +182,7 @@ test("keeps the file's own API address, which search does not report", () => {
   expect(buildWorkersAiModel(source!, undefined).provider).toBeUndefined();
 });
 
-test("marks a model deprecated once search schedules its retirement", () => {
+test("applies Workers AI deprecations on the scheduled UTC date", () => {
   // The flat shape search returns with format=openrouter.
   const row = {
     id: "@cf/test/retiring",
@@ -191,13 +191,33 @@ test("marks a model deprecated once search schedules its retirement", () => {
     context_length: 65_536,
     pricing: { prompt: "0.000001", completion: "0.000002" },
   };
-  const [retiring] = cloudflareWorkersAi.parseModels({ data: [{ ...row, deprecation_date: "2026-11-20" }] });
-  expect(buildWorkersAiModel(retiring!, undefined).status).toBe("deprecated");
-  expect(buildWorkersAiModel(retiring!, { status: "beta" }).status).toBe("deprecated");
+  const [scheduled] = cloudflareWorkersAi.parseModels({ data: [{ ...row, deprecation_date: "2026-12-28" }] });
+  const before = "2026-12-27";
+  expect(buildWorkersAiModel(scheduled!, undefined, before).status).toBeUndefined();
+  expect(buildWorkersAiModel(scheduled!, { status: "beta" }, before).status).toBe("beta");
+  // Repair an early flag from a previous sync, including when the date moves out.
+  expect(buildWorkersAiModel(scheduled!, { status: "deprecated" }, before).status).toBeUndefined();
+  expect(buildWorkersAiModel(scheduled!, { status: "beta" }, "2026-12-28").status).toBe("deprecated");
+  expect(buildWorkersAiModel(scheduled!, {}, "2026-12-29").status).toBe("deprecated");
+});
 
-  const [current] = cloudflareWorkersAi.parseModels({ data: [row] });
-  expect(buildWorkersAiModel(current!, { status: "beta" }).status).toBe("beta");
-  expect(buildWorkersAiModel(current!, undefined).status).toBeUndefined();
+test("keeps curated status without a valid Workers AI deprecation date", () => {
+  const row = searchRow("@cf/test/current", 65_536);
+  for (const deprecation_date of [undefined, null, "", "2026-02-30", "2026-1-1"]) {
+    const [model] = cloudflareWorkersAi.parseModels({ data: [{ ...row, deprecation_date }] });
+    expect(buildWorkersAiModel(model!, { status: "beta" }, "2026-12-27").status).toBe("beta");
+    expect(buildWorkersAiModel(model!, { status: "deprecated" }, "2026-12-27").status).toBe("deprecated");
+  }
+});
+
+test("catches up on missed retirements without recreating removed Workers AI models", () => {
+  const row = { ...searchRow("@cf/test/retired", 65_536), deprecation_date: "2020-01-01" };
+  const [model] = cloudflareWorkersAi.parseModels({ data: [row] });
+  expect(cloudflareWorkersAi.translateModel(model!, {
+    existing: () => undefined,
+    authored: () => undefined,
+  })).toBeUndefined();
+  expect(buildWorkersAiModel(model!, {}).status).toBe("deprecated");
 });
 
 test("adds Clef Omni's audio and video inputs, which search leaves out", () => {
