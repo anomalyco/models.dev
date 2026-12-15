@@ -1,3 +1,6 @@
 # Pricing follows the selected billing group: https://chaselux.com/model-plaza
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }

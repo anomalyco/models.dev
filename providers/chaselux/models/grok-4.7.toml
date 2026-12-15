@@ -1,3 +1,6 @@
 # Pricing follows the selected billing group: https://chaselux.com/model-plaza
 schema = 2
 base_model = "xai/grok-4.7"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
