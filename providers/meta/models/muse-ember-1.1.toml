@@ -21,6 +21,7 @@
 #   "`custom` tools are not supported on this endpoint" (live 2026-12-15, with and without a text, lark or regex
 #   `format`), although https://dev.meta.ai/docs/tool-calling#custom-tools says Responses takes them. Messages
 #   `custom` is a JSON client tool; a regex `format` is ignored and the call comes back with a JSON `input`.
+# Per-API flags: system_updates sits on [api.responses] and [api.chat-completions]. Chat Completions: developer/system messages "work by role, not position, so they do not need to appear first" (https://dev.meta.ai/docs/protocols/chat-completions, "Instruction messages"); live 2026-12-15 on muse-ember-1.1, a system message after the first assistant turn was accepted, the 12,020-token cached prefix before it was kept and it was obeyed. Messages documents only user and assistant turns with a top-level system (https://dev.meta.ai/docs/protocols/messages), so it is left out there.
 schema = 2
 base_model = "meta/muse-ember-1.1"
 
@@ -38,6 +39,7 @@ capabilities = { system_updates = true, tools = { search = true } }
 
 [api.chat-completions]
 sdk = { opencodeai = "@opencode/ai/providers/meta/chat" }
+capabilities = { system_updates = true }
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/meta/messages" }
