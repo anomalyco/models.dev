@@ -11,8 +11,31 @@
 # into paying for a level that thinks less than 'high'. Only none|low|high hold up.
 # 'none' is kept rather than a toggle because thinking.type=disabled sent together
 # with a graded effort is rejected as an invalid combination here.
+# Input: text, image and video only. The plan's 支持模型 table lists doubao-seed-evolving with 文本、图片、视频
+# (https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-plan-overview, accessed 2026-12-15), so
+# the audio input the lab file gained with Ark's 2026/12/16 update is left out here.
 schema = 2
 base_model = "bytedance-seed/seed-evolving"
+
+[modalities]
+input = [
+  "text",
+  "image/jpeg",
+  "image/png",
+  "image/gif",
+  "image/webp",
+  "image/bmp",
+  "image/tiff",
+  "image/x-icon",
+  "image/x-icns",
+  "image/sgi",
+  "image/jp2",
+  "image/heic",
+  "video/mp4",
+  "video/x-msvideo",
+  "video/quicktime",
+]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high"] }
