@@ -1,6 +1,6 @@
 # Id: GET https://router.inference.ai.exchange/v1/models. Context and structured_output: GET /v1/exchange/models.
 # Prices: the auction picks an offer for each request, so the charge varies, and these are a guide. Each is the
-#   median of one hour of samples of GET /v1/exchange/book on 2026-12-08, with the fee: providers/liquid/README.md.
+#   reference_price of GET /v1/exchange/models, a 24-hour median with the fee. bun models:sync liquid writes it.
 # No offer has a fixed request fee.
 # Cache: the exchange plans the cache for each job without a buyer parameter:
 #   https://liquidinference.ai/docs/caching
