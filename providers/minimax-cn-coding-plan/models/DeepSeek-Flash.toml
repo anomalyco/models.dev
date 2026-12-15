@@ -1,0 +1,46 @@
+# Sources (accessed 2026-12-14):
+# - Plan: https://platform.minimaxi.com/docs/token-plan/intro (lists DeepSeek V4.1 Flash on every M Plan tier;
+#   subscription quota, no per-token price).
+# - API id: DeepSeek-Flash, accepted by the plan Messages endpoint (checked live 2026-12-14).
+# - Reasoning follows the DeepSeek entries (providers/deepseek/models/deepseek-flash.toml): base model DeepSeek V4.1 Flash 1214, toggle plus low|high|max.
+#   Default effort high: https://platform.minimax.io/docs/guides/text-models-matrix (DeepSeek-Flash, Default `high`).
+#   thinking.type = disabled returns no thinking block (checked live 2026-12-14).
+#   Effort: output_config.effort (Messages), reasoning_effort (Chat Completions), reasoning.effort (Responses).
+# - system_updates: as on the pay-as-you-go DeepSeek-Flash on this host (same APIs), where a late role "system" message was accepted in place with the cached prefix kept on Messages, Chat Completions and Responses (live 2026-12-15, providers/minimax/models/DeepSeek-Flash.toml header).
+# - Caching: automatic prefix caching; cache_control is not supported. min_tokens is not set, as on the
+#   pay-as-you-go DeepSeek-Flash entry on this host.
+# - Output limit: Chat Completions accepts max_tokens 393216 and rejects 393217
+#   ("does not support max tokens > 393216"), checked live on api.minimax.cn 2026-12-14.
+# - Live CN Token Plan check on api.minimax.cn, 2026-12-14.
+# China Token Plan host api.minimax.cn.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+tools = { supported = true, choice = ["auto"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"], default = { type = "effort", value = "high" } }
+structured_output = false
+top_k = false
+cache = { implicit = true }
+system_updates = true
+
+[limit]
+output = 393_216
+
+[api.messages]
+
+[api.chat-completions]
+base_url = "https://api.minimax.cn/v1"
+sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/providers/minimax/chat" }
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+base_url = "https://api.minimax.cn/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/minimax/responses" }
+
+[cost.text.input]
+price = 0
+cache = { read = 0, write = 0 }
+
+[cost.text.output]
+price = 0
