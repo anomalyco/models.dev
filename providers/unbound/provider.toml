@@ -1,0 +1,6 @@
+name = "Unbound AI"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["UNBOUND_API_KEY"]
+api = "https://api.useunbound.ai/v1"
+doc = "https://useunbound.ai/docs/models"
