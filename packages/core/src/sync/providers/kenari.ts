@@ -329,7 +329,8 @@ function sortControls(options: CatalogReasoningOption[]): CatalogReasoningOption
  * may only narrow it: dropping a `budget_tokens` the host forwards, or widening `effort` past
  * what the lab documents, both assert something the evidence does not support. The lab's own
  * `reasoning` flag is what settles whether the model reasons at all, because kenari reports
- * `null` for ids whose lab entry does declare controls.
+ * `null` for ids whose lab entry does declare controls. An explicit `[]` from kenari is its
+ * statement that no lane takes a caller control, so it narrows any lab set to none.
  */
 export function resolveReasoningOptions(
   id: string,
@@ -345,6 +346,13 @@ export function resolveReasoningOptions(
   const reasons =
     reasoning ?? base?.reasoning ?? labReasoning(source) ?? labReasoning(baseModel);
   if (reasons === false) return undefined;
+
+  // kenari publishes `reasoning_options: []` only for a reasoner it knows takes no caller control
+  // on any lane, and leaves the list out when it does not know. An explicit empty list is the
+  // host narrowing the lab's set to nothing: always-on, keeping a registered off switch.
+  if (Array.isArray(levels) && levels.length === 0) {
+    return toggle === true ? [{ type: "toggle" }] : [];
+  }
 
   // kenari's own list, restricted to the vocabulary the schema knows.
   const hostLevels = (levels ?? []).filter(isReasoningEffort);

@@ -91,6 +91,17 @@ test("a reasoner with no effort levels but reasoning_toggle on gets a toggle", (
   expect(() => resolveReasoningOptions("inkling-2-mini-uncensored", "thinkingmachines/inkling-2-mini", null, true, false)).toThrow();
 });
 
+test("an explicit empty reasoning_options from kenari means no caller control", () => {
+  // kenari publishes [] only for a reasoner it knows takes no control on any lane, and omits the list when unknown.
+  expect(resolveReasoningOptions("example-model", "example/none", [], true, false)).toEqual([]);
+  expect(resolveReasoningOptions("example-model", "example/none", [], true, true)).toEqual([{ type: "toggle" }]);
+  // Unknown (null or absent) still refuses to guess.
+  expect(() => resolveReasoningOptions("example-model", "example/none", null, true, false)).toThrow();
+  expect(() => resolveReasoningOptions("example-model", "example/none", undefined, true, false)).toThrow();
+  // A model that does not reason publishes nothing, [] included.
+  expect(resolveReasoningOptions("example-model", "example/none", [], false, false)).toBeUndefined();
+});
+
 test("reasoning_toggle joins effort levels unless they already include none", () => {
   const levels = (values: string[]) => resolveReasoningOptions("example-model", "example/none", values, true, true);
   expect(levels(["low", "medium", "high"])).toEqual([{ type: "toggle" }, { type: "effort", values: ["low", "medium", "high"] }]);
