@@ -1,0 +1,24 @@
+# https://useunbound.ai/opencode/models.json and https://useunbound.ai/openapi.json
+schema = 2
+v2_only = true
+base_model = "yetalabs/kimi-k3.1-pro-abliterated"
+name = "Kimi K3.1 Pro Abliterated Vision"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high"] }
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 980_000
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.9845
+cache = { read = 0.19845 }
+
+[cost.text.output]
+price = 3.969

@@ -1,0 +1,25 @@
+# https://useunbound.ai/opencode/models.json and https://useunbound.ai/openapi.json
+schema = 2
+v2_only = true
+base_model = "zhipuai/glm-5"
+name = "GLM 5"
+
+[capabilities]
+reasoning = { supported = true }
+top_k = false
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 198_000
+output = 4_096
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.748834113
+cache = { read = 1.748834113 }
+
+[cost.text.output]
+price = 5.596269156

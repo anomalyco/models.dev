@@ -1,0 +1,27 @@
+# https://useunbound.ai/opencode/models.json and https://useunbound.ai/openapi.json
+schema = 2
+v2_only = true
+base_model = "meta/muse-spark-open"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+top_k = false
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+output = 4_096
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.484375
+cache = { read = 0.178125 }
+
+[cost.text.output]
+price = 5.046875

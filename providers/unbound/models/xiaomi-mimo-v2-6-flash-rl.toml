@@ -1,0 +1,30 @@
+# https://useunbound.ai/opencode/models.json and https://useunbound.ai/openapi.json
+schema = 2
+v2_only = true
+base_model = "xiaomi/mimo-v2.6-flash"
+name = "MiMo V2.6 Flash RL"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+top_k = false
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 1_000_000
+output = 65_536
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.233177883
+cache = { read = 0.004663559 }
+
+[cost.text.output]
+price = 0.466355764

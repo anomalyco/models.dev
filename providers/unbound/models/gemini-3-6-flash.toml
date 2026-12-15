@@ -1,0 +1,27 @@
+# https://useunbound.ai/opencode/models.json and https://useunbound.ai/openapi.json
+schema = 2
+v2_only = true
+base_model = "google/gemini-3.6-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high"] }
+top_k = false
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+output = 8_192
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.531572166
+cache = { read = 0.053157218 }
+
+[cost.text.output]
+price = 2.657860826

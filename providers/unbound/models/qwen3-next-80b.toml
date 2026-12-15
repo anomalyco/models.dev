@@ -1,0 +1,20 @@
+# https://useunbound.ai/opencode/models.json and https://useunbound.ai/openapi.json
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen3-next-80b-a3b-instruct"
+name = "Qwen 3 Next 80b"
+
+[capabilities]
+top_k = false
+stream_usage = true
+
+[limit]
+output = 4_096
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.3325
+
+[cost.text.output]
+price = 1.805
