@@ -1,3 +1,6 @@
+# Deprecated: deAPI retires hy3 on 2026-12-30 00:00 UTC+8, Tencent's offline date (notice dated 2026-11-30:
+#   https://cloud.tencent.com/announce/detail/2602). GET /v1/models carries deprecation_date "2026-12-30" for hy3;
+#   from then requests answer 410 model_retired with replacement hy4-flash.
 # Sources (accessed 2026-12-01):
 # - https://docs.deapi.ai/openai-compatibility#chat-completions-llms (Available LLMs: context, max output, input,
 #   prices per 1M tokens, json_schema and stop support; Request fields: reasoning_effort values; Tool calling;
@@ -16,6 +19,7 @@
 # Cache: automatic; usage.prompt_tokens_details.cached_tokens is billed at the cached-input price.
 schema = 2
 base_model = "tencent/hy3"
+status = "deprecated"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none"] }
