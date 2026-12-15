@@ -19,8 +19,14 @@
 # specifications.token_limits = context_window 1048576, max_input_token_length 1048576, max_output_token_length 393216.
 # The Coding Plan overview's 支持模型 table lists deepseek-v4.1-flash with 上下文窗口 1024K / 最大输出 384K
 # (https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-plan-overview.md, accessed 2026-12-09).
+# Model version: the Coding Plan overview's 支持模型 table now lists deepseek-v4.1-flash-1214 with the note
+# "deepseek-v4.1-flash 已更新至1214版本" (deepseek-v4.1-flash has been updated to the 1214 version), and the plan's
+# OpenCode guide still configures deepseek-v4.1-flash next to it
+# (https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-plan-overview,
+# https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-ai-opencode, accessed 2026-12-15),
+# so this name points at the 1214 lab model (was deepseek/deepseek-v4.1-flash, the 0910 release).
 schema = 2
-base_model = "deepseek/deepseek-v4.1-flash"
+base_model = "deepseek/deepseek-v4.1-flash-1214"
 
 [modalities]
 input = [
