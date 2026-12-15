@@ -20,6 +20,22 @@ const Pricing = z.object({
   note: z.string().optional(),
 }).passthrough();
 
+const ScheduledPrice = z.object({
+  inputPer1kTokens: z.number().nullish(),
+  outputPer1kTokens: z.number().nullish(),
+  cacheReadInputPer1kTokens: z.number().nullish(),
+  cacheWriteInputPer1kTokens: z.number().nullish(),
+}).passthrough();
+
+// The price behind `pricing`: for a "scheduled" type (a time-of-day discount), the list price and the
+// discount that applies at fetch time.
+const EffectivePricing = z.object({
+  list_price: ScheduledPrice.nullish(),
+  effective_price: ScheduledPrice.nullish(),
+  pricing_type: z.string().nullish(),
+  discount_percentage: z.number().nullish(),
+}).passthrough();
+
 const Architecture = z.object({
   input_modalities: z.array(z.string()).optional(),
   output_modalities: z.array(z.string()).optional(),
@@ -48,6 +64,7 @@ export const NanoGptModel = z.object({
   reasoning_efforts: z.array(ReasoningEffort).nullish(),
   open_weights: z.boolean().nullish(),
   pricing: Pricing.optional(),
+  effective_pricing: EffectivePricing.nullish(),
 }).passthrough();
 
 export const NanoGptResponse = z.object({
@@ -142,7 +159,7 @@ export function buildNanoGptModel(
     ? true
     : capabilities.reasoning ?? (model.reasoning_efforts != null ? true : undefined);
   const reasoning = inferredSourceReasoning ?? existing?.reasoning ?? false;
-  const cost = buildCost(model.pricing, existing);
+  const cost = buildCost(model.pricing, existing, model.effective_pricing);
   if (baseModel !== undefined) {
     const existingAlreadyFactored = existing?.base_model === baseModel;
     const factoredModalities = {
@@ -287,9 +304,20 @@ function inputModalities(model: NanoGptModel, existing: ExistingModel | undefine
 }
 
 function buildCost(
-  pricing: NanoGptModel["pricing"],
+  sourcePricing: NanoGptModel["pricing"],
   existing: ExistingModel | undefined,
+  effective?: NanoGptModel["effective_pricing"],
 ): SyncedFullModel["cost"] {
+  let pricing = sourcePricing;
+  // `pricing` is the price at fetch time, so a scheduled (time-of-day) price would flip with the hour of the
+  // run. The base price is the off-peak one, the list price less the scheduled discount; peak hours belong in
+  // the model file as a hand-written `[[cost.multipliers]]`, which the sync keeps. During peak hours NanoGPT
+  // reports no discount (`discount_percentage: 0`), and an existing file keeps its cost.
+  if (effective?.pricing_type === "scheduled") {
+    const offPeak = offPeakPricing(effective);
+    if (offPeak !== undefined) pricing = { ...pricing, ...offPeak };
+    else if (existing?.cost !== undefined) return existing.cost;
+  }
   if (pricing === undefined) return existing?.cost;
   if (pricing.note === "varies_by_modality") return existing?.cost;
 
@@ -310,6 +338,21 @@ function buildCost(
     input_audio: existing?.cost?.input_audio,
     output_audio: existing?.cost?.output_audio,
     tiers: existing?.cost?.tiers,
+  };
+}
+
+function offPeakPricing(effective: NonNullable<NanoGptModel["effective_pricing"]>) {
+  const list = effective.list_price;
+  const discount = effective.discount_percentage;
+  if (list == null || discount == null || !(discount > 0 && discount < 100)) return undefined;
+  if (!validPrice(list.inputPer1kTokens) || !validPrice(list.outputPer1kTokens)) return undefined;
+  const factor = 1 - discount / 100;
+  const { cacheReadInputPer1kTokens: cacheRead, cacheWriteInputPer1kTokens: cacheWrite } = list;
+  return {
+    input: list.inputPer1kTokens * 1_000 * factor,
+    output: list.outputPer1kTokens * 1_000 * factor,
+    ...(validPrice(cacheRead) ? { cacheReadInputPer1kTokens: cacheRead * factor } : {}),
+    ...(validPrice(cacheWrite) ? { cacheWriteInputPer1kTokens: cacheWrite * factor } : {}),
   };
 }
 

@@ -679,6 +679,53 @@ test("does not invent NanoGPT reasoning controls or absent prices", () => {
   expect(invalid?.cost).toEqual({ input: 0.9, output: 2.7, cache_read: 0.2 });
 });
 
+test("NanoGPT writes the off-peak price for a scheduled time-of-day price", () => {
+  // DeepSeek V4.1 Flash 1214 on NanoGPT: list 0.30/1.20 (cache read 0.006) per 1M, half off outside peak hours.
+  const list = { inputPer1kTokens: 0.0003, outputPer1kTokens: 0.0012, cacheReadInputPer1kTokens: 0.000006 };
+  const scheduled = (pricing: NanoGptModel["pricing"], discount: number | null, effective = list) =>
+    nanoGptModel({
+      id: "example/scheduled-model",
+      pricing,
+      effective_pricing: {
+        list_price: list,
+        effective_price: effective,
+        pricing_type: "scheduled",
+        discount_percentage: discount,
+      },
+    });
+  const offPeak = { input: 0.15, output: 0.6, cache_read: 0.003 };
+
+  // A row that reports the discount while `pricing` holds the list price still gives the off-peak price.
+  const peak = buildNanoGptModel(
+    scheduled({ prompt: 0.3, completion: 1.2, cacheReadInputPer1kTokens: 0.000006 }, 50),
+    undefined,
+  );
+  expect(peak).toMatchObject({ cost: offPeak });
+
+  // An off-peak run writes the same price.
+  const discounted = buildNanoGptModel(
+    scheduled({ prompt: 0.15, completion: 0.6, cacheReadInputPer1kTokens: 0.000003 }, 50),
+    undefined,
+  );
+  expect(discounted).toMatchObject({ cost: offPeak });
+
+  // NanoGPT's peak-hour row (fetched 2026-12-15 06:02 UTC): list price in `pricing` and `effective_price`,
+  // `discount_percentage: 0`. The file keeps its off-peak cost.
+  const existing = { cost: offPeak, limit: { context: 500_000, input: 500_000, output: 64_000 } };
+  const unreported = buildNanoGptModel(
+    scheduled({ prompt: 0.3, completion: 1.2, cacheReadInputPer1kTokens: 0.000006 }, 0),
+    existing as never,
+  );
+  expect(unreported).toMatchObject({ cost: offPeak });
+
+  // Other pricing types keep using the fetch-time price.
+  const observed = buildNanoGptModel(nanoGptModel({
+    pricing: { prompt: 0.3, completion: 1.2 },
+    effective_pricing: { list_price: list, effective_price: list, pricing_type: "observed", discount_percentage: 0 },
+  }), undefined);
+  expect(observed).toMatchObject({ cost: { input: 0.3, output: 1.2 } });
+});
+
 test("accepts only NanoGPT's supported reasoning effort values", () => {
   expect(NanoGptResponse.safeParse({
     data: [nanoGptModel({ reasoning_efforts: ["none", "max"] })],
