@@ -1,0 +1,38 @@
+# Served by Tencent Cloud TokenHub (International, Singapore) and resold at Tencent's list price by
+# 1489258 B.C. LTD. (price table 2026-12-15.1): https://vanjobber.com/model-access/prices/
+# Capabilities follow providers/tencent-tokenhub/models/minimax-m3.toml, narrowed to what api.vanjobber.com accepts:
+# text input only (other content parts are refused with 400), reasoning on or off only (reasoning_effort "none"
+# or thinking {type: "disabled"} turns it off), no batch.
+schema = 2
+base_model = "minimax/MiniMax-M3"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+cache = { implicit = true }
+
+[limit]
+context = 1_000_000
+output = 1_000_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.06 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 512_000 } }
+price = 0.6
+cache = { read = 0.12 }
+
+[cost.text.output]
+price = 1.2
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 512_000 } }
+price = 2.4

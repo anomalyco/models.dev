@@ -1,0 +1,9 @@
+# 1489258 B.C. LTD. (Vancouver), a second-level reseller of Tencent Cloud through ACTELOS AI LIMITED.
+# Every model is served by Tencent Cloud TokenHub (International, Singapore) through the company's own
+# OpenAI-compatible API, at Tencent's list price. Models and prices: https://vanjobber.com/model-access/prices/
+name = "1489258 B.C. LTD."
+env = ["VANJOBBER_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.vanjobber.com/v1"
+doc = "https://vanjobber.com/model-access/prices/"

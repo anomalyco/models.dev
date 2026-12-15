@@ -1,0 +1,30 @@
+# Served by Tencent Cloud TokenHub (International, Singapore) and resold at Tencent's list price by
+# 1489258 B.C. LTD. (price table 2026-12-15.1): https://vanjobber.com/model-access/prices/
+# Capabilities follow providers/tencent-tokenhub/models/kimi-k3.1-pro.toml, narrowed to what api.vanjobber.com accepts:
+# text input only (other content parts are refused with 400), reasoning on or off only (reasoning_effort "none"
+# or thinking {type: "disabled"} turns it off), no batch.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_024_000
+output = 1_024_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.2 }
+
+[cost.text.output]
+price = 10
