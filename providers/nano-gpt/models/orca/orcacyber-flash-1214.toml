@@ -1,0 +1,26 @@
+schema = 2
+name = "OrcaCyber Flash 1214"
+description = "An OrcaCyber model built on DeepSeek V4.1 Flash (December 14, 2026 build) for authorized security research, vulnerability analysis, code auditing, and tool use. Accepts text and inline images, with reasoning always enabled and selectable effort, native tool calling, and structured output. Supports a 1,048,576-token context window and up to 393,216 output tokens. Offensive work is permitted only within an authorized security engagement."
+open_weights = false
+release_date = "2026-12-14"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_064
+input = 1_048_064
+output = 393_216
+
+[cost.text.input]
+price = 1.6
+cache = { read = 0.3 }
+
+[cost.text.output]
+price = 3.2
