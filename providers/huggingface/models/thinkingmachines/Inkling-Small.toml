@@ -1,3 +1,7 @@
+# Effort: reasoning_effort = none|minimal|low|medium|high|max; none and minimal are levels of the Inkling chat template (providers/togetherai/models/thinkingmachines/Inkling.toml); none turns reasoning off, so no toggle.
+#   Source: the router catalog's model-level `reasoning` field (https://router.huggingface.co/v1/models, accessed 2026-12-04).
+#   HF chat routing is powered by OpenRouter (https://huggingface.co/docs/inference-providers/en/index,
+#   https://huggingface.co/docs/inference-providers/en/routing).
 # Output limit: capped at the 524,288 context; no host cap is documented and the 1,048,576 from the base model or host listing is larger.
 # Modalities: the router catalog lists ["text","image"]; exact types are the lab's (thinkingmachines/inkling-small).
 # max_tokens_field: the router's Chat Completion API documents max_tokens and not max_completion_tokens (https://huggingface.co/docs/inference-providers/tasks/chat-completion, accessed 2026-10-24)
@@ -13,7 +17,8 @@ output = ["text"]
 
 [capabilities]
 tools = { supported = true }
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "max"] }
+cache = { implicit = true }
 
 [limit]
 context = 524_288
@@ -27,6 +32,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 
 [cost.text.input]
 price = 0.45
+cache = { read = 0.1 }
 
 [cost.text.output]
 price = 1.2

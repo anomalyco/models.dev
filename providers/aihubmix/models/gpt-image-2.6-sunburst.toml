@@ -6,6 +6,7 @@
 # Canon export SHA: 3df8a05eff3eaea5e1ca431f9984a578077fc4b4
 # Cache: https://docs.aihubmix.com/cn/practices/prompt-caching.md
 # Images: POST /v1/images/generations (https://aihubmix.com/call/schema/models/gpt-image-2.6-sunburst/endpoints)
+# [api.images] base_url and sdk.aisdk are set by hand: @aihubmix/ai-sdk-provider appends /v1 itself, the openai-compatible image entry points need it in base_url. Keep them on re-export. https://github.com/anomalyco/models.dev/issues/15700
 schema = 2
 v2_only = true
 base_model = "openai/gpt-image-2.6-sunburst"
@@ -14,7 +15,8 @@ base_model = "openai/gpt-image-2.6-sunburst"
 cache = { implicit = { min_tokens = 1_024 } }
 
 [api.images]
-sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+base_url = "https://aihubmix.com/v1"
+sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/providers/openai-compatible/images" }
 
 [cost.text.input]
 price = 5

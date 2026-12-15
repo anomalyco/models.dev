@@ -15,7 +15,7 @@ structured_output = false
 cache = false
 
 [api.speech]
-sdk = { opencodeai = "@opencode/ai/protocols/google-speech" }
+sdk = { opencodeai = "@opencode/ai/providers/google-vertex/speech" }
 
 [cost.text.input]
 price = 0.5

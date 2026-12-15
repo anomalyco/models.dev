@@ -1,0 +1,31 @@
+# Recraft V2's SVG model (model id recraftv2_vector), also called Recraft 20B:
+#   https://www.recraft.ai/docs/api-reference/models/recraft-v2 (vector SVG output, $0.044 per image, 1,000-character prompts;
+#   style references and colors/background_color controls; no image-to-image, inpainting or text layout).
+# Release: 2024-03-13, Recraft's "Recraft V2" announcement (https://www.recraft.ai/blog/recraft-v2); Recraft's model page also says
+#   "released in March 2024" (https://www.recraft.ai/docs/recraft-models/recraft-V2). The API page says February 2024 and the
+#   model was first shown as "Recraft 20B" on Product Hunt on 2024-01-23; the lab's own announcement date is used.
+# Inputs: text, plus style reference images in PNG, JPG or WEBP (V2 models support style references):
+#   https://www.recraft.ai/docs/api-reference/endpoints
+schema = 2
+v2_only = true
+type = "image"
+name = "Recraft V2 Vector"
+description = "Recraft V2 (20B) model that generates SVG icons and minimal vector illustrations"
+family = "recraft"
+open_weights = false
+release_date = "2024-03-13"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["image/svg+xml"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

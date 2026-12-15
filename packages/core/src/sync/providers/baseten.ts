@@ -10,6 +10,8 @@ import type {
   SyncedFullModel,
   SyncedModel,
 } from "../index.js";
+import { exactInputTypes, mimeKind } from "../mime.js";
+import { MissingReasoningOptionsError } from "../missing-reasoning-options.js";
 import { factorBaseModel, resolveCanonicalBaseModel } from "./openrouter.js";
 
 const API_ENDPOINT = "https://inference.baseten.co/v1/models";
@@ -98,7 +100,17 @@ export const baseten = {
       && (price(model.pricing.prompt) === undefined || price(model.pricing.completion) === undefined)
     ) return undefined;
 
-    const built = buildBasetenModel(model, existing, baseModel, authored);
+    const built = buildBasetenModel(
+      { ...model, input_modalities: withHandAddedKinds(model.input_modalities, context.v2?.(model.id)) },
+      existing,
+      baseModel,
+      authored,
+    );
+    // The catalog states no reasoning controls, and without them a new file would say callers can't control
+    // reasoning. Baseten's controls differ by model (https://docs.baseten.co/inference/model-apis/reasoning).
+    if (existing === undefined && reasons(built, baseModel) && built.reasoning_options === undefined) {
+      throw new MissingReasoningOptionsError(model.id, "Baseten's catalog lists no reasoning controls; author them from https://docs.baseten.co/inference/model-apis/reasoning before creating this model");
+    }
     const pinned = authored?.limit?.output;
     const listed = model.max_completion_tokens;
     return {
@@ -109,27 +121,58 @@ export const baseten = {
         : undefined,
       // Model APIs cache prompt prefixes automatically and bill cached input
       // at the catalog's input_cache_read price.
-      v2Set: { ...basetenV2Set(built.cost?.cache_read, context.v2?.(model.id)), api: chatApis },
+      v2Set: {
+        ...basetenV2Set(built.cost?.cache_read, context.v2?.(model.id)),
+        api: chatApis(model.id),
+        "modalities.input": basetenInputTypes(baseModel),
+      },
     };
   },
 } satisfies SyncProvider<BasetenModel>;
 
-// Model APIs also serve the Anthropic Messages API (beta) at POST /v1/messages,
-// for the same model slugs: https://docs.baseten.co/inference/model-apis/overview
+// Model APIs also serve the Anthropic Messages API at POST /v1/messages and a
+// stateless OpenAI Responses API at POST /v1/responses, for the same model slugs:
+// https://docs.baseten.co/inference/model-apis/overview,
+// https://docs.baseten.co/reference/inference-api/responses
 const MESSAGES_API = {
   sdk: { aisdk: "@ai-sdk/anthropic", opencodeai: "@opencode/ai/providers/anthropic-compatible" },
 };
+const RESPONSES_API = {
+  sdk: { aisdk: "@ai-sdk/openai", opencodeai: "@opencode/ai/providers/openai-compatible/responses" },
+};
+
+// Responses maps reasoning.effort to the same reasoning_effort values as Chat
+// Completions on every chat model but GPT OSS 120B, whose Responses endpoint
+// rejects effort "max" (accepts none..xhigh only) and returns no reasoning
+// items (live, 2026-12-08). It lists Chat Completions and Messages only.
+const NO_RESPONSES_API = new Set(["openai/gpt-oss-120b"]);
 
 // A chat model's APIs: its own first table (what v1 reads; an empty table takes
-// the provider's Chat Completions API), then Messages.
-export function chatApis(current: unknown): Record<string, unknown> {
-  const { messages: _messages, ...own } = current !== null && typeof current === "object" && !Array.isArray(current)
-    ? current as Record<string, unknown>
-    : {};
-  return {
-    ...(Object.keys(own).length > 0 ? own : { "chat-completions": {} }),
-    messages: structuredClone(MESSAGES_API),
+// the provider's Chat Completions API), then Messages, then Responses. Messages
+// and Responses keep their hand-authored per-API capabilities (tool search is
+// tested per model and API: https://docs.baseten.co/inference/model-apis/deferred-tool-loading).
+export function chatApis(id: string) {
+  return (current: unknown): Record<string, unknown> => {
+    const { messages, responses, ...own } = record(current) ?? {};
+    return {
+      ...(Object.keys(own).length > 0 ? own : { "chat-completions": {} }),
+      messages: withOwnCapabilities(MESSAGES_API, messages),
+      ...(NO_RESPONSES_API.has(id) ? {} : { responses: withOwnCapabilities(RESPONSES_API, responses) }),
+    };
   };
+}
+
+function withOwnCapabilities(api: Record<string, unknown>, current: unknown) {
+  const capabilities = record(current)?.capabilities;
+  return capabilities === undefined
+    ? structuredClone(api)
+    : { ...structuredClone(api), capabilities: structuredClone(capabilities) };
+}
+
+function record(value: unknown) {
+  return value !== null && typeof value === "object" && !Array.isArray(value)
+    ? value as Record<string, unknown>
+    : undefined;
 }
 
 // Model APIs cache prompt prefixes automatically ("Caching is automatic and
@@ -175,6 +218,35 @@ function missingDecisionLab(model: BasetenModel) {
   if (!model.id.startsWith(DECISION_PREFIX)) return undefined;
   const lab = `baseten/${model.name}`;
   return labModel(lab) === undefined ? lab : undefined;
+}
+
+// Baseten's image decoder rejects HEIC and HEIF ("image_decode_failed: Image decode: The image format could not be
+// determined", 400; live on GLM-5.3 2026-10-21 and Kimi K3.1 Pro 2026-12-02), even where the lab lists them.
+const UNDECODABLE = new Set(["image/heic", "image/heif"]);
+
+// Baseten documents no per-model formats, so generic kinds take the lab's exact types, less those it can't decode.
+export function basetenInputTypes(baseModel: string | undefined) {
+  const exact = exactInputTypes(baseModel);
+  return (values: string[] | undefined) => exact(values)?.filter((value) => !UNDECODABLE.has(value));
+}
+
+// The catalog under-lists some inputs (GLM-5.4 lists text and image, while Baseten's vision docs and a live MP4
+// request show video works), so a kind a file adds by hand is kept. The catalog's kinds are always written.
+export function withHandAddedKinds(listed: string[], current: Record<string, unknown> | undefined) {
+  const input = (current?.modalities as { input?: unknown } | undefined)?.input;
+  if (!Array.isArray(input)) return listed;
+  const kinds = new Set(listed.map((value) => value.toLowerCase()));
+  const added = input
+    .filter((value): value is string => typeof value === "string")
+    .map(mimeKind)
+    .filter((kind) => !kinds.has(kind));
+  return [...listed, ...new Set(added)];
+}
+
+function reasons(model: SyncedModel, baseModel: string | undefined) {
+  if (model.reasoning !== undefined) return model.reasoning;
+  const lab = baseModel === undefined ? undefined : labModel(baseModel);
+  return (lab?.capabilities as { reasoning?: { supported?: boolean } } | undefined)?.reasoning?.supported === true;
 }
 
 function labModel(modelID: string) {
@@ -286,10 +358,15 @@ export function buildBasetenModel(
       limit,
       existing?.base_model_omit,
     ) as SyncedBaseModel;
-    if (authored?.limit?.output === undefined) return factored;
+    // A file that lists its own inputs keeps them even when its kinds match the lab's: the lab's exact list can
+    // name formats Baseten rejects (HEIC) or never tested, so dropping the table would widen the inputs.
+    const kept = authored?.modalities !== undefined && factored.modalities === undefined
+      ? { ...factored, modalities: { input, output } }
+      : factored;
+    if (authored?.limit?.output === undefined) return kept;
 
     return {
-      ...factored,
+      ...kept,
       limit: {
         ...factored.limit,
         output: authored.limit.output,

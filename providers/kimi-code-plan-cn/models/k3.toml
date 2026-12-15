@@ -14,8 +14,11 @@
 # Per-API flags: system_updates and tools.updates sit on [api.chat-completions] only. GET /coding/v1/models reports
 # tools.dynamic_load = true for this model, and the form is documented for Chat Completions at
 # https://platform.kimi.ai/docs/guide/use-dynamic-tool-loading; the Responses and Messages endpoints document neither.
+# Deprecated: Kimi Code retires k3 and k3-256k from the Kimi Code Plan on 2026-12-18 at 20:00 (UTC+8):
+#   https://www.kimi.com/code/docs/en/kimi-code/models.html and https://www.kimi.com/code/docs/kimi-code/models.html (accessed 2026-12-09).
 schema = 2
 base_model = "moonshotai/kimi-k3"
+status = "deprecated"
 
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "max"] }

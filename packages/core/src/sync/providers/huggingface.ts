@@ -69,6 +69,7 @@ const HuggingFaceProvider = z.object({
   pricing: z.object({
     input: z.number(),
     output: z.number(),
+    input_cache_read: z.number().nullable().optional(),
   }).passthrough().optional(),
   throughput: z.number().nonnegative().optional(),
   first_token_latency_ms: z.number().nonnegative().optional(),
@@ -143,16 +144,19 @@ export const huggingface = {
       const modalities = context.v2?.(model.id)?.modalities;
       const header = context.header?.(model.id) ?? "";
       const refreshed = refreshHuggingFaceModel(model.id, existing, authored, aggregate, header);
-      const dropped = droppedCache(existing, refreshed);
+      const routerCache = aggregate.cost?.cache_read !== undefined;
+      const dropped = !routerCache && droppedCache(existing, refreshed);
       return {
         id: model.id,
         model: refreshed,
-        header: syncedHeader(header, aggregate.cost !== undefined, dropped),
+        header: syncedHeader(header, aggregate.cost !== undefined, dropped || routerCache),
         ...(dropped
           ? { notices: [cacheNotice(model.id, existing, aggregate, header)] }
           : {}),
         v2Set: {
           api: (current: unknown) => chatApis(current),
+          // A billed cache read means the provider caches; authored cache details are kept.
+          ...(routerCache ? { "capabilities.cache": (current: unknown) => isRecord(current) ? current : { implicit: true } } : {}),
           // The v1 view reduces MIME types to generic kinds, which can factor a
           // hand-authored format list away against the lab file; keep it verbatim.
           ...(modalities === undefined ? {} : { modalities }),
@@ -182,7 +186,7 @@ export const huggingface = {
 } satisfies SyncProvider<HuggingFaceModel>;
 
 interface Aggregate {
-  cost: { input: number; output: number } | undefined;
+  cost: { input: number; output: number; cache_read?: number } | undefined;
   /** The router provider the price comes from. */
   provider?: string;
   context: number | undefined;
@@ -201,7 +205,8 @@ function price(value: number) {
 // OpenRouter sync publishes those as is): the context is the largest any live provider
 // serves (OpenRouter's `context_length`), and the price is the cheapest live provider's,
 // the one default routing favors (lowest input + output, then highest throughput, then
-// provider id). Capabilities are advertised by any provider (a caller can pin one).
+// provider id). The cache read price is that same provider's, unless it's above its
+// input price. Capabilities are advertised by any provider (a caller can pin one).
 export function aggregateProviders(model: HuggingFaceModel): Aggregate {
   const providers = model.providers.filter((provider) => provider.status === "live");
 
@@ -209,7 +214,13 @@ export function aggregateProviders(model: HuggingFaceModel): Aggregate {
     if (provider.pricing === undefined) return [];
     const input = price(provider.pricing.input);
     const output = price(provider.pricing.output);
-    return input === undefined || output === undefined ? [] : [{ provider, cost: { input, output } }];
+    if (input === undefined || output === undefined) return [];
+    const read = provider.pricing.input_cache_read;
+    const cacheRead = typeof read === "number" ? price(read) : undefined;
+    return [{
+      provider,
+      cost: cacheRead === undefined || cacheRead > input ? { input, output } : { input, output, cache_read: cacheRead },
+    }];
   });
   const cheapest = priced.sort((a, b) =>
     (a.cost.input + a.cost.output) - (b.cost.input + b.cost.output)
@@ -240,8 +251,9 @@ const STALE_LINE = /^# (Created by the Hugging Face sync\. )?(Price|Price and co
 
 // A file's header with its router price line replaced by the synced one, in place,
 // or appended when it has none.
-// The router lists no cache prices, so a file's cache price is hand-authored. Its header
-// names the router provider it comes from on a `# Cache read: <provider>` line.
+// When the cheapest provider lists no cache read price, a file's own cache price is
+// hand-authored. Its header names the router provider it comes from on a
+// `# Cache read: <provider>` line, which goes once the router lists one.
 const CACHE_LINE = /^# Cache read: ([a-z0-9][a-z0-9-]*)/;
 
 export function cacheSource(header: string) {
@@ -306,9 +318,10 @@ export function syncedHeader(header: string, priced: boolean, dropCache = false)
 // An existing file with the router's price and context in place of its own. The output
 // cap follows the context: a file's own output equal to its old context was a cap at
 // that context and is worked out again; another own output is a hand-set cap and kept,
-// at most the context. A cache price is kept only when the header names the provider
-// the price now comes from and the read price isn't above the new input price; prices
-// from two providers never share a file. Everything else in the file is kept.
+// at most the context. The router's cache read price replaces the file's cache prices.
+// Without one, a cache price is kept only when the header names the provider the price
+// now comes from and the read price isn't above the new input price; prices from two
+// providers never share a file. Everything else in the file is kept.
 export function refreshHuggingFaceModel(
   id: string,
   existing: ExistingModel,
@@ -345,9 +358,11 @@ export function refreshHuggingFaceModel(
     && ((existing.cost as { cache_read?: number } | undefined)?.cache_read ?? 0) <= aggregate.cost.input;
   const cost = aggregate.cost === undefined
     ? existing.cost
-    : keepCache
-      ? { ...existing.cost, ...aggregate.cost }
-      : { ...existing.cost, ...aggregate.cost, cache_read: undefined, cache_write: undefined };
+    : aggregate.cost.cache_read !== undefined
+      ? { ...existing.cost, ...aggregate.cost, cache_write: undefined }
+      : keepCache
+        ? { ...existing.cost, ...aggregate.cost }
+        : { ...existing.cost, ...aggregate.cost, cache_read: undefined, cache_write: undefined };
   const values = { ...current, cost, limit } as SyncedFullModel;
   return (baseModel === undefined
     ? values
@@ -406,6 +421,7 @@ export function buildHuggingFaceModel(
   const next: Record<string, unknown> = {};
   if (aggregate.tools) next.tools = { supported: true };
   Object.assign(next, doc.capabilities);
+  if (aggregate.cost?.cache_read !== undefined) next.cache = { implicit: true };
   doc.capabilities = next;
   doc.api = chatApis(undefined);
   return doc;

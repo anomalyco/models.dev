@@ -11,6 +11,7 @@ base_model = "liquid/lfm2.5-24b-a2b"
 [capabilities]
 reasoning = { supported = true }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 context = 128_000
@@ -24,6 +25,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 
 [cost.text.input]
 price = 0.05
+cache = { read = 0.025 }
 
 [cost.text.output]
 price = 0.7

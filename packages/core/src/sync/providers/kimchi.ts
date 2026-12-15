@@ -34,6 +34,7 @@ const baseModels: Record<string, string> = {
   "deepseek-v4-flash-0731": "deepseek/deepseek-v4-flash-0731",
   "deepseek-v4.1-flash": "deepseek/deepseek-v4.1-flash",
   "deepseek-v4.1-flash-1017": "deepseek/deepseek-v4.1-flash-1017",
+  "ergo-1.0": "amazon/ergo-1.0",
   "gemma-4-31b": "google/gemma-4-31b-it",
   "glm-5.3": "zhipuai/glm-5.3",
   "glm-5.3-flash": "zhipuai/glm-5.3-flash",
@@ -45,13 +46,19 @@ const baseModels: Record<string, string> = {
 };
 
 type Reasoning = { supported: boolean; effort?: string[]; toggle?: boolean };
-type ReasoningControl = Reasoning & { toggle_wire?: string };
+// `source` replaces the "verified" header line for controls that come from the lab rather than a probe of this host.
+type ReasoningControl = Reasoning & { toggle_wire?: string; source?: string };
 const nativeEffort = ["low", "high", "max"];
 const deepseekReasoning = { supported: true, effort: ["none", ...nativeEffort] };
 const reasoningControls: Record<string, ReasoningControl> = {
   "deepseek-v4-flash-0731": deepseekReasoning,
   "deepseek-v4.1-flash": deepseekReasoning,
   "deepseek-v4.1-flash-1017": deepseekReasoning,
+  "ergo-1.0": {
+    supported: true,
+    effort: ["low", "medium", "high", "xhigh", "max"],
+    source: "Ergo's native levels (https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html); reasoning is mandatory, so no none. Not probed on Kimchi",
+  },
   "gemma-4-31b": { supported: true, toggle: true, toggle_wire: "reasoning_effort = none" },
   "glm-5.3": { supported: true, effort: nativeEffort },
   "glm-5.3-flash": { supported: true, effort: nativeEffort },
@@ -139,7 +146,7 @@ export const kimchi = {
     const control = reasoningControls[model.model];
     if (!control) throw new Error(`Missing Kimchi reasoning controls for ${model.model}`);
     const toggle_wire = control.toggle ? toggleWirePath(control) : undefined;
-    const { toggle_wire: _, ...reasoning } = control;
+    const { toggle_wire: _, source, ...reasoning } = control;
     const previous = (context.v2?.(model.model) ?? {}) as Record<string, any>;
     const tools = { ...previous.capabilities?.tools, supported: model.toolCallSupported };
     const labLimit = lab.limit as { context?: number; output?: number } | undefined;
@@ -205,7 +212,7 @@ export const kimchi = {
     return {
       id: model.model,
       v2,
-      header: `# Sync: ${KIMCHI_ENDPOINT}; prices are USD per million tokens.\n# Feed owns roster, cap bounds, tool/reasoning support and image input kinds.\n${reasoning.effort ? `# Effort: top-level reasoning_effort=${reasoning.effort.join("|")}; side channel: reasoning_content.\n` : ""}${reasoning.toggle ? `# Toggle: ${toggle_wire}.\n` : ""}${noTopK(base_model) ? `# top_k = false: ${noTopK(base_model)}.\n` : ""}${deprecationHeader(model)}# Model-specific controls verified 2026-11-25.\n`,
+      header: `# Sync: ${KIMCHI_ENDPOINT}; prices are USD per million tokens.\n# Feed owns roster, cap bounds, tool/reasoning support and image input kinds.\n${reasoning.effort ? `# Effort: top-level reasoning_effort=${reasoning.effort.join("|")}; side channel: reasoning_content.\n` : ""}${reasoning.toggle ? `# Toggle: ${toggle_wire}.\n` : ""}${noTopK(base_model) ? `# top_k = false: ${noTopK(base_model)}.\n` : ""}${deprecationHeader(model)}${source ? `# Model-specific controls: ${source}.\n` : "# Model-specific controls verified 2026-11-25.\n"}`,
     };
   },
 } satisfies SyncProvider<KimchiModel>;

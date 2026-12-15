@@ -1,0 +1,30 @@
+# Availability and price: https://www.alibabacloud.com/help/en/model-studio/decision-model-stable (accessed 2026-11-26),
+#   Singapore: $0.042 per 1M input tokens, no output charge. The catalog API (GET https://dashscope-intl.aliyuncs.com/api/v1/models)
+#   lists the same input_token price of 0.042.
+# API: System One body ({model, state, questions}).
+#   Shared regional host, no workspace in the URL: POST https://ap-southeast-1.maas.qwencloudapi.com/compatible-mode/v1/systemone
+#   (https://docs.qwencloud.com/api-reference/decision-model-api: "For another region, replace ap-southeast-1 in the URL";
+#   region hosts: https://docs.qwencloud.com/developer-guides/getting-started/regions, "The API key identifies the workspace").
+#   Auth is the usual Authorization: Bearer $DASHSCOPE_API_KEY.
+#   Live check 2026-12-03 with a Singapore pay-as-you-go key: a choice question returned 200 with answers and usage.input_tokens.
+#   Alibaba Cloud's own page still lists the per-workspace form https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1/systemone
+#   (https://www.alibabacloud.com/help/en/model-studio/decision-model-api, https://help.aliyun.com/zh/model-studio/decision-model-api).
+#   The DashScope host (dashscope-intl.aliyuncs.com/compatible-mode/v1/systemone) has no System One route (404, 2026-12-03).
+#   @opencode/ai's alibaba package has no decisions entry point (only chat, responses, messages, images, embeddings),
+#   so the TypeSafe decisions entry point is used with the host's base_url (AGENTS.md).
+# Images: a top-level `image` object or `images` list (URL or Base64 data URL) next to `state`, at most 4 per
+#   question and 16 per request, so media_input = "root".
+schema = 2
+v2_only = true
+base_model = "alibaba/decision-model"
+
+[api.systemone]
+base_url = "https://ap-southeast-1.maas.qwencloudapi.com/compatible-mode/v1"
+sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/typesafe-ai/decisions" }
+compatibility = { media_input = "root" }
+
+[cost.text.input]
+price = 0.042
+
+[cost.text.output]
+price = 0

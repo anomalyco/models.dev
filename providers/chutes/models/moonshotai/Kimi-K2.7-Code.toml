@@ -1,13 +1,6 @@
 schema = 2
-name = "Kimi K2.7 Code"
+base_model = "moonshotai/kimi-k2.7-code"
 description = "Kimi coding model for software agents, refactors, and repository reasoning"
-family = "kimi-code"
-open_weights = true
-release_date = "2026-10-26"
-
-[modalities]
-input = ["text", "image", "video"]
-output = ["text"]
 
 [capabilities]
 tools = { supported = true }
@@ -16,7 +9,6 @@ temperature = true
 structured_output = true
 
 [limit]
-context = 262_144
 output = 16_384
 
 [cost.text.input]

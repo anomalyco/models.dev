@@ -131,30 +131,35 @@ test("inherited lab output cannot exceed a reduced host context", () => {
   expect(result.v2.limit).toEqual({ context: 262144, output: 131072 });
 });
 
-test("live-style Kimchi fixture produces all eleven entries and an idempotent second sync", async () => {
+test("live-style Kimchi fixture produces all twelve entries and an idempotent second sync", async () => {
   const { modelPrices } = KimchiResponse.parse(await Bun.file(path.join(import.meta.dir, "fixtures/kimchi-catalog.json")).json());
   const root = await mkdtemp(path.join(tmpdir(), "kimchi-sync-"));
   try {
     await mkdir(path.join(root, "providers/kimchi/models"), { recursive: true });
     await copyFile("providers/kimchi/provider.toml", path.join(root, "providers/kimchi/provider.toml"));
-    for (const lab of ["deepseek", "google", "zhipuai", "moonshotai", "minimax", "meta"]) {
+    for (const lab of ["amazon", "deepseek", "google", "zhipuai", "moonshotai", "minimax", "meta"]) {
       await mkdir(path.join(root, "models", lab), { recursive: true });
       for (const file of await readdir(path.join("models", lab))) {
-        if (["deepseek-v4-flash-0731.toml", "deepseek-v4.1-flash.toml", "deepseek-v4.1-flash-1017.toml", "gemma-4-31b-it.toml", "glm-5.3.toml", "glm-5.3-flash.toml", "kimi-k3.toml", "kimi-k3.1-pro.toml", "MiniMax-M3.toml", "MiniMax-M3.1-Flash.toml", "muse-spark-open.toml"].includes(file)) {
+        if (["deepseek-v4-flash-0731.toml", "deepseek-v4.1-flash.toml", "deepseek-v4.1-flash-1017.toml", "ergo-1.0.toml", "gemma-4-31b-it.toml", "glm-5.3.toml", "glm-5.3-flash.toml", "kimi-k3.toml", "kimi-k3.1-pro.toml", "MiniMax-M3.toml", "MiniMax-M3.1-Flash.toml", "muse-spark-open.toml"].includes(file)) {
           await copyFile(path.join("models", lab, file), path.join(root, "models", lab, file));
         }
       }
     }
     const provider = { ...kimchi, skipCreates: false, modelsDir: path.join(root, "providers/kimchi/models"), fetchModels: async () => ({ modelPrices }) };
     const result = await syncProvider(provider, { openIssues: false, dir: root });
-    expect(result.created).toBe(11);
-    expect((await syncProvider(provider, { openIssues: false, dir: root })).unchanged).toBe(11);
+    expect(result.created).toBe(12);
+    expect((await syncProvider(provider, { openIssues: false, dir: root })).unchanged).toBe(12);
     const content = await Bun.file(path.join(root, "providers/kimchi/models/kimi-k3.1-pro.toml")).text();
     expect(content).toContain('base_model = "moonshotai/kimi-k3.1-pro"');
     expect(content).toContain("image/png");
     expect(content).not.toContain("video");
     expect(content).toContain("price = 2");
     expect(content).not.toContain("0.19999999999999998");
+    const ergo = await Bun.file(path.join(root, "providers/kimchi/models/ergo-1.0.toml")).text();
+    expect(ergo).toContain('base_model = "amazon/ergo-1.0"');
+    expect(ergo).toContain('effort = ["low", "medium", "high", "xhigh", "max"]');
+    expect(ergo).toContain("# Model-specific controls: Ergo's native levels");
+    expect(ergo).not.toContain("verified 2026-11-25");
   } finally {
     await rm(root, { recursive: true, force: true });
   }

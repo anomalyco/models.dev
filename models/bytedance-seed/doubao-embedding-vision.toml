@@ -8,6 +8,8 @@
 #   version, listed as 新发布 under 202512 in https://ark.volcengine.com/region:cn-beijing/docs/model-release-announcement-2025.md
 #   (250328 is listed there under 202504 as 版本更新).
 # - Limits: https://ark.volcengine.com/region:cn-beijing/docs/model-list.md (向量化能力: 128K, 2048 dims, 支持 视频、文本、图片输入).
+#   Exact context from the public Ark Docs MCP ark_get_model (https://ark.volcengine.com/region:cn-beijing/docs/tutorials-mcp.md, server https://mcp.ark-doc-resources.cn/mcp/), accessed 2026-12-08:
+#   doubao-embedding-vision-251215 specifications.token_limits = context_window 131072, max_input_token_length 131072.
 # Image formats: the model card's 图像限制 (JPEG, PNG, WEBP, BMP, TIFF, ICO, DIB, ICNS, SGI, JPEG2000; DIB is image/bmp).
 # Video formats: MP4, AVI and MOV per the model card and https://ark.volcengine.com/region:cn-beijing/docs/multimodal-vectorization-api.md.
 schema = 2
@@ -46,5 +48,5 @@ top_p = false
 top_k = false
 
 [limit]
-context = 128_000
+context = 131_072
 output = 0

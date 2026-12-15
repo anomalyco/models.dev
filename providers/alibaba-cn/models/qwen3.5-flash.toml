@@ -11,9 +11,11 @@
 # Web search: $0.573411 per 1,000 calls in China (Beijing) (agent policy, also the Responses and Anthropic web_search tool rate): https://www.alibabacloud.com/help/en/model-studio/web-search (accessed 2026-10-23).
 # Tools: tool_choice auto|none|named on every API, plus required (`any`) on Anthropic Messages; no strict tool mode (sources in provider.toml).
 # Batch: Bailian batch inference (Beijing) serves it and bills input and output at 50%, thinking output included: https://help.aliyun.com/zh/model-studio/batch-inference and the Batch File prices on https://www.qianwenai.com/models/qwen3.5-flash (accessed 2026-11-30). Batch requests cap at 256K context. Token-only factor, so cost.web_search is unscaled.
+# Deprecated: Model Studio retires this model on 2027-03-01 (UTC+8) and new purchases close 2026-12-30 (notice https://www.alibabacloud.com/notice/detail?id=2345, listed on https://www.alibabacloud.com/help/en/model-studio/model-depreciation; accessed 2026-12-03).
 schema = 2
 base_model = "alibaba/qwen3.5-flash"
 last_updated = "2026-09-22"
+status = "deprecated"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "tool"] }

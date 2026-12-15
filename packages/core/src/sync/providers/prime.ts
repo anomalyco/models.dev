@@ -2,7 +2,8 @@ import { z } from "zod";
 
 import { AuthoredModelShape, ReasoningOption } from "../../schema.js";
 import type { SyncProvider } from "../index.js";
-import { factorBaseModel, labOutputLimit, modelMetadata, rawLabModel, resolveModelMetadataBaseModel } from "./openrouter.js";
+import { exactInputTypes } from "../mime.js";
+import { factorBaseModel, labOutputLimit, modelMetadata, resolveModelMetadataBaseModel } from "./openrouter.js";
 
 const API_ENDPOINT = "https://api.pinference.ai/api/v1/models";
 // Prime reports 0 for routes without a token limit, such as audio
@@ -140,14 +141,7 @@ export const prime = {
 
     // Kinds the file lists generically take the lab's exact entries for that kind; exact
     // entries already in the file are kept as is. The MIME line cites the result.
-    const labInput = (rawLabModel(baseModel)?.modalities as { input?: string[] } | undefined)?.input;
-    const exactInput = (values: string[] | undefined) => values === undefined || labInput === undefined
-      ? values
-      : values.flatMap((value) => {
-        if (value === "text" || value.includes("/")) return [value];
-        const exact = labInput.filter((item) => item.includes("/") && kindOf(item) === value);
-        return exact.length > 0 ? exact : [value];
-      });
+    const exactInput = exactInputTypes(baseModel);
     const v2 = context.v2?.(model.id) as { modalities?: { input?: string[] } } | undefined;
     const mime = [v2?.modalities?.input, exactInput(translated.modalities?.input)]
       .some((values) => values?.some((value) => value.includes("/")));
@@ -185,10 +179,6 @@ export function primeOutputLimit(context: number, output: number, baseModel: str
   return previous !== undefined && previous > 0 && !placeholder(previous) && previous <= context
     ? previous
     : lab ?? output;
-}
-
-function kindOf(item: string) {
-  return item === "application/pdf" ? "pdf" : item.split("/")[0]!;
 }
 
 const EFFORT_ORDER = ["none", "minimal", "low", "medium", "high", "xhigh", "max", "default"];

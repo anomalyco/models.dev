@@ -19,6 +19,8 @@
 # tools.updates follows OpenAI's own Responses API (live 2026-11-17 there: add, redefine and removal 3/3 on gpt-6-astra and gpt-5.6-sol); Azure wasn't re-tested (no key here).
 # 12-hour cache writes (prompt_cache_options.ttl = "12h", Responses and Decisions APIs, GPT-5.6 and later; billed from 2026-11-01): https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/prompt-caching
 #   Global standard meters "61sol ShCo/LoCo ... 12h" = $5 / $10 per 1M; flex, priority and data-zone 12h meters match the existing multipliers. https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure OpenAI GPT6' (accessed 2026-11-30)
+# Data zone (Azure Retail Prices API, Azure OpenAI GPT6 product, accessed 2026-12-13): "6.1-sol ShortCo Inp / Cd Inp / Opt Std DZ" US 2.2 / 0.11 / 11 per 1M (1.1x) in 7 US regions, EU 2.4 / 0.12 / 12 (1.2x) in 9 EU regions, APAC 2.4 / 0.12 / 12 (1.2x) in japaneast, australiaeast, southindia; all 10 DZ meters (long context, cache writes incl. 12h) follow the same ratios.
+#   So US DZ = 1.1x global, EU and APAC DZ = 1.2x: https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure OpenAI GPT6'
 schema = 2
 base_model = "openai/gpt-6.1-sol"
 
@@ -62,5 +64,9 @@ when = { service_tier = { equals = "flex" } }
 factor = { text = 0.5 }
 
 [[cost.multipliers]]
-when = { region = { in = ["us", "eu"] } }
+when = { region = { equals = "us" } }
 factor = { text = 1.1 }
+
+[[cost.multipliers]]
+when = { region = { in = ["eu", "apac"] } }
+factor = { text = 1.2 }

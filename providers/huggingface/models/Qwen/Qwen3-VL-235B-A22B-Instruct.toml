@@ -7,6 +7,7 @@ description = "Qwen vision-language model for visual reasoning, documents, and a
 [capabilities]
 tools = { supported = true }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 context = 262_144
@@ -19,6 +20,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 
 [cost.text.input]
 price = 0.2
+cache = { read = 0.11 }
 
 [cost.text.output]
 price = 0.88

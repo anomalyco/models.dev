@@ -1,0 +1,25 @@
+# Price: input and output are synced from https://api.respan.ai/api/v1/models (bun models:sync respan), the
+# price Respan bills. Cache prices, tiers and multipliers, where listed, are the lab's
+# (https://docs.z.ai/guides/overview/pricing) and hold while Respan bills the lab's list price; the sync drops
+# them when the price changes.
+# Always thinks. Effort: reasoning_effort = low|high|max (none is rejected upstream,
+# live 2026-11-23).
+# Reasoning text comes back in message.reasoning_content (live 2026-11-24).
+# top_k is accepted and max_completion_tokens caps the output on this route (live 2026-12-03:
+# finish_reason length at 30 tokens), so neither lab-API override is needed.
+schema = 2
+base_model = "zhipuai/glm-5.3"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.0697
+
+[cost.text.output]
+price = 1.4

@@ -1,0 +1,22 @@
+# Sources (accessed 2026-12-03):
+# - Pricing: https://docs.z.ai/guides/overview/pricing ($0.03 input / $0.03 output per 1M tokens; no cache price)
+# - Model: https://docs.z.ai/guides/vlm/glm-ocr
+# - API: https://docs.z.ai/api-reference/tools/layout-parsing (POST /paas/v4/layout_parsing, body { model, file }).
+#   Live 2026-12-03: layout_parsing returned layout_details for a PNG; /chat/completions rejects glm-ocr with error 1214
+#   for text-only and image_url (PNG) messages alike, so Chat Completions isn't listed. No SDK package calls this API.
+schema = 2
+v2_only = true
+base_model = "zhipuai/glm-ocr"
+
+[capabilities]
+cache = false
+
+[api.ocr]
+path = "/layout_parsing"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.text.input]
+price = 0.03
+
+[cost.text.output]
+price = 0.03

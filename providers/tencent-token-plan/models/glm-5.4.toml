@@ -5,8 +5,9 @@
 # FX: USD 1 = CNY 6.679299, 2026-11-24, https://open.er-api.com/v6/latest/USD
 # Prepaid-credit equivalents, not extra pay-as-you-go fees; promotions excluded.
 # Availability: General Token Plan > Available models, https://cloud.tencent.com/document/product/1823/130060 (updated 2026-11-25)
-# Not on the TokenHub pay-as-you-go model list (https://cloud.tencent.com/document/product/1823/130051), so Tencent
-#   documents no input types or limits for it: input is text-only until Tencent lists image/video understanding.
+# Input: the TokenHub model list (https://cloud.tencent.com/document/product/1823/130051, updated 2026-12-02) lists
+#   GLM-5.4 with multimodal (image and video) understanding; Tencent doesn't list PDF input, so input is the lab's
+#   image and video types without application/pdf.
 # Implicit cache: https://cloud.tencent.com/document/product/1823/131410; no cache-write rate published.
 # Controls follow this host's GLM-5.3 entry (same family, same API guide):
 # API: https://cloud.tencent.com/document/product/1823/132061
@@ -15,7 +16,7 @@ schema = 2
 base_model = "zhipuai/glm-5.4"
 
 [modalities]
-input = ["text"]
+input = ["text", "image/jpeg", "image/png", "video/mp4", "video/x-matroska", "video/quicktime"]
 output = ["text"]
 
 [capabilities]

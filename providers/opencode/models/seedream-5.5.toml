@@ -1,0 +1,30 @@
+# Model: https://seed.bytedance.com/en/blog/more-realistic-images-more-stable-editing-across-100-rounds-introducing-seedream-5-5/
+# API: OpenRouter's Images API (https://openrouter.ai/docs/guides/overview/multimodal/image-generation) through
+#   OpenCode's public inference endpoint: POST /images/generations on
+#   https://opencode.ai/inference/openrouter/api/v1, upstream model bytedance-seed/seedream-5-5.
+#   A stopgap until OpenCode serves Seedream from BytePlus directly. Zen only.
+# ID: OpenCode registers the model as seedream-5.5, the lab's model id it prices from; the route's
+#   upstream slug is the hyphenated seedream-5-5.
+# Pricing: https://openrouter.ai/api/v1/images/models/bytedance-seed/seedream-5-5/endpoints (accessed 2026-12-11):
+#   $0.008 per input image, $0.02 per output image, $0.035 at 2K.
+#   Image prices only: OpenRouter reports synthetic token counts for image output, so a text price here would
+#   bill an image as tokens.
+schema = 2
+v2_only = true
+base_model = "bytedance-seed/seedream-5.5"
+
+[api.images]
+base_url = "https://opencode.ai/inference/openrouter/api/v1"
+sdk = { aisdk = "@openrouter/ai-sdk-provider", opencodeai = "@opencode/ai/providers/openrouter/images" }
+
+[cost.image.input]
+unit = "image"
+price = 0.008
+
+[cost.image.output]
+unit = "image"
+price = 0.02
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "2K" } }
+price = 0.035

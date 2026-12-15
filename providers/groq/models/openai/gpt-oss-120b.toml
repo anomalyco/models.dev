@@ -1,7 +1,7 @@
 # Reasoning: Chat Completions `reasoning_effort` = low | medium | high
 # (https://console.groq.com/docs/reasoning#options-for-reasoning-effort-gptoss); Responses `reasoning.effort`.
-# Price: $0.15 input, $0.075 cached input, $0.60 output per 1M tokens (https://console.groq.com/docs/model/openai/gpt-oss-120b,
-# GET /openai/v1/models). Output cap 65,536 (same pages); context 131,072 is the lab's.
+# Price: $0.33 input, $0.17 cached input, $0.71 output per 1M tokens (https://console.groq.com/docs/model/openai/gpt-oss-120b,
+# https://console.groq.com/docs/models, accessed 2026-12-02). Output cap 65,536 (same pages); context 131,072 is the lab's.
 # Cache: implicit prefix caching, on by default, 50% off cached input, expires after 2 hours without use
 # (https://console.groq.com/docs/prompt-caching). Usage reports prompt_tokens_details.cached_tokens.
 # Mid-conversation flags, live probes on Chat Completions (2026-10-21, ~1,550-token prefix in the first user message,

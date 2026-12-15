@@ -1,5 +1,5 @@
 # https://ofox.ai/models/deepseek/deepseek-v4-pro-0423
-# https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro
+# https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro (license: MIT)
 schema = 2
 name = "DeepSeek V4 Pro 0423"
 description = "DeepSeek V4 Pro initial snapshot with million-token context and support for thinking and non-thinking modes"
@@ -7,6 +7,7 @@ family = "deepseek-pro"
 open_weights = true
 knowledge = "2025-05"
 release_date = "2026-04-23"
+license = "MIT"
 
 [modalities]
 input = ["text"]

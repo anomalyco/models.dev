@@ -5,10 +5,8 @@
 # Effort: reasoning_effort = low|high|max, assumed from Z.ai's own API (providers/zai) and the Modal endpoint; the AMD gateway
 #   validates reasoning_effort per model and ignores thinking.* (see the AMD DeepSeek files). Unverified here (no key).
 # APIs on this host: OpenAI Chat Completions (/v1/chat/completions), /v1/models.
-# Deprecated: AMD Token Factory is being replaced by AMD Token Lab (providers/amd-tokenlab).
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
-status = "deprecated"
 
 [modalities]
 input = ["text"]

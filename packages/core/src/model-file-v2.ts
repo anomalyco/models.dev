@@ -126,10 +126,13 @@ export function patchModelV2(
       return stable(before[key]) === stable(after[key]);
     });
 
+  // A file that gains a base_model takes the lab's type, modalities, tools and reasoning
+  // wherever the synced values match the lab's; its own copies are stale.
+  const linked = before.base_model === undefined && typeof after.base_model === "string";
   // A type v1 doesn't know (Clairic's `extraction`) has no v1 value, so an unchanged type keeps the file's.
-  if (doc.type !== undefined && same("type")) next.type = doc.type;
+  if (doc.type !== undefined && same("type") && !linked) next.type = doc.type;
   if (doc.modalities !== undefined) {
-    if (same("modalities")) next.modalities = doc.modalities;
+    if (same("modalities") && !linked) next.modalities = doc.modalities;
     else if (next.modalities !== undefined) {
       next.modalities = {
         input: mergeModalities(doc.modalities.input, next.modalities.input),
@@ -146,7 +149,7 @@ export function patchModelV2(
     ["temperature", ["temperature"]],
   ];
   for (const [key, fields] of owned) {
-    if (same(...fields)) continue;
+    if (same(...fields) && !(linked && (key === "tools" || key === "reasoning"))) continue;
     if (next.capabilities?.[key] === undefined) delete capabilities[key];
     else capabilities[key] = next.capabilities[key];
   }

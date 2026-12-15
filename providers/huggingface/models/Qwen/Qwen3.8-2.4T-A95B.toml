@@ -8,6 +8,7 @@ description = "Qwen instruction model for multilingual chat, reasoning, and tool
 tools = { supported = true }
 reasoning = { supported = true, effort = ["low", "medium", "xhigh"] }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 context = 1_000_000
@@ -20,6 +21,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 
 [cost.text.input]
 price = 2
+cache = { read = 0.25 }
 
 [cost.text.output]
 price = 6

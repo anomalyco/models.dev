@@ -1,18 +1,20 @@
 # Toggle: reasoning.enabled = true|false
 # https://openrouter.ai/docs/guides/best-practices/reasoning-tokens
+# Capabilities the catalog doesn't state (api.chat-completions.capabilities.system_updates) come from xiaomi/mimo-v2.6-flash, this host's previous model in the family.
 schema = 2
 base_model = "xiaomi/mimo-v2.6-flash-mopd"
 description = "MiMo flash model for fast multimodal assistance and agent workflows"
 
 [capabilities]
-tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, toggle = true }
 structured_output = true
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 
 [limit]
 output = 32_768
 
 [api.chat-completions]
+capabilities = { system_updates = true }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }

@@ -1,9 +1,11 @@
 # Created by the Hugging Face sync.
 # Price and context: synced from https://router.huggingface.co/v1/models (cheapest live provider's price, largest live context).
+# Tools: no live provider supports tools (deepinfra: supports_tools false, "tools" not in supported_parameters, https://router.huggingface.co/v1/models, accessed 2026-12-10).
 schema = 2
 base_model = "meta/llama-4-scout-17b-instruct"
 
 [capabilities]
+tools = { supported = false }
 structured_output = true
 
 [limit]
