@@ -8,9 +8,9 @@
 #   and followed), not DeepSeek's own API, which reports system messages as leading-only for V4 Pro.
 # Cache: DigitalOcean-hosted, automatic prefix caching; prompt_cache_key scopes it. https://docs.digitalocean.com/products/inference/how-to/use-prompt-caching/
 # Per API (live 2026-12-15, cached/input tokens, control -> late system or developer message saying "reply only BANANA"): POST /v1/responses
-#   keeps it in place and it is followed (system and developer: 3328/3419 -> 3328/3456), so system_updates sits on [api.chat-completions] and [api.responses].
-#   /v1/messages accepted a system-role message mid-conversation on deepseek-v4.1-flash and kept the cache (3200/56 -> 3200/115), but the
-#   instruction was ignored ("Paris"), so it isn't counted there.
+#   keeps it in place and it is followed (system and developer: 3328/3419 -> 3328/3456), and POST /v1/messages accepts a mid-conversation system-role message and keeps the cached prefix (cached/uncached input tokens,
+#   control -> late message: 3328/91 -> 3328/160, code echoed 2 of 2; BANANA followed (3328/150); an "access code" given only in the late message was repeated back, so it is delivered).
+#   All three APIs pass, so system_updates is set at the top level.
 schema = 2
 base_model = "deepseek/deepseek-v4-pro-0813"
 
@@ -20,17 +20,16 @@ reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 cache = { implicit = true }
 structured_output = true
 prompt_cache_key = true
+system_updates = true
 
 [limit]
 context = 1_048_576
 output = 1_048_576
 
 [api.chat-completions]
-capabilities = { system_updates = true }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
-capabilities = { system_updates = true }
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
