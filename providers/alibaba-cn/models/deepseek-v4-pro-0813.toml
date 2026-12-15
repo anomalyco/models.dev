@@ -5,6 +5,7 @@
 # Cache: implicit (context-cache model lists); the hit price is not published ("see the console").
 # Web search: $0.573411 per 1,000 calls in China (Beijing) (agent policy, also the Responses and Anthropic web_search tool rate): https://www.alibabacloud.com/help/en/model-studio/web-search (accessed 2026-10-23).
 # Tools: tool_choice auto|none|required|named on every API except Responses (no required with more than one tool); no strict tool mode (sources in provider.toml).
+# system_updates: left out, as on providers/alibaba: DeepSeek's /models reports a leading-only system prompt for V4 Pro and the V4 encoder (encoding_dsv4.py, around line 280) appends a late system message as bare text with no role marker; Model Studio doesn't document its own handling. effort_updates stays unset.
 schema = 2
 v2_only = true
 base_model = "deepseek/deepseek-v4-pro-0813"

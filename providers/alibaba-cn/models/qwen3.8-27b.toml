@@ -6,6 +6,7 @@
 # Cache prices (all input bands, same ratios per https://www.alibabacloud.com/help/en/model-studio/context-cache): implicit read 20%, explicit creation 125%, explicit read 10% of input (https://www.qianwenai.com/models/qwen3.8-27b, accessed 2026-10-23).
 # Tools: tool_choice auto|none|named on every API, plus required (`any`) on Anthropic Messages; no strict tool mode (sources in provider.toml).
 # Limits: Model Studio serves 1,000,000 context, 991,808 max input and 131,072 max output (https://www.alibabacloud.com/help/en/model-studio/qwen3-8-27b, https://help.aliyun.com/zh/model-studio/qwen3-8-27b, accessed 2026-11-24); the open weights' native context is 262,144.
+# system_updates on every API: follows qwen3.8-27b on Alibaba Cloud Model Studio international (providers/alibaba), the same model behind the same Chat Completions, Responses and Anthropic-compatible Messages APIs, where a late role "system" message was accepted, followed and kept the cached prefix (live 2026-12-15). Not probed on this endpoint (our key is international pay-as-you-go only). effort_updates stays unset: no in-history effort message on these APIs.
 schema = 2
 v2_only = true
 base_model = "alibaba/qwen3.8-27b"
@@ -16,6 +17,7 @@ reasoning = { supported = true, default = { type = "effort", value = "xhigh" }, 
 structured_output = true
 stream_usage = true
 cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["system", "messages"], min_tokens = 1_024 } }
+system_updates = true
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

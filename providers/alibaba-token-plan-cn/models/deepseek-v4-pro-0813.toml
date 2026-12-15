@@ -11,8 +11,9 @@
 # https://www.alibabacloud.com/help/en/model-studio/anthropic-api-messages
 # https://help.aliyun.com/zh/model-studio/deepseek-api
 # https://www.alibabacloud.com/help/en/model-studio/deepseek-api
-# Mid-conversation: tools are a request-level parameter with no add/remove mechanism (tools.updates = false); not probed live (no plan key), so system_updates and effort_updates are left unset. Chat API: https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions (the DeepSeek, Kimi and MiniMax series do not support top_k).
+# Mid-conversation: tools are a request-level parameter with no add/remove mechanism (tools.updates = false). Chat API: https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions (the DeepSeek, Kimi and MiniMax series do not support top_k).
 # Tools: tool_choice auto|none|required|named on every API except Responses (no required with more than one tool); no strict tool mode (sources in provider.toml).
+# system_updates: left out, as on providers/alibaba: DeepSeek's /models reports a leading-only system prompt for V4 Pro and the V4 encoder (encoding_dsv4.py, around line 280) appends a late system message as bare text with no role marker; Model Studio doesn't document its own handling. effort_updates stays unset.
 schema = 2
 base_model = "deepseek/deepseek-v4-pro-0813"
 

@@ -4,9 +4,9 @@
 # Toggle: enable_thinking true|false (default on); Effort: reasoning_effort = low|high|max (default high; medium and xhigh map to high) per the Chat API reference. top_k: the DeepSeek series does not support it.
 # Peak/off-peak pricing: busy hours 08:00-22:00 UTC+8, idle 22:00-08:00 UTC+8 (14:00-24:00 UTC) at half price. Base = busy price, idle multiplier 0.5.
 # Cache: implicit; the CNY hit price isn't listed, so none is set (as on deepseek-v4-pro-0813 here).
-# Not probed live (the available key is international-only), so system_updates and effort_updates are left unset.
 # Web search: $0.573411 per 1,000 calls in China (Beijing) (agent policy, also the Responses and Anthropic web_search tool rate): https://www.alibabacloud.com/help/en/model-studio/web-search (accessed 2026-10-23).
 # Tools: tool_choice auto|none|required|named on every API except Responses (no required with more than one tool); no strict tool mode (sources in provider.toml).
+# system_updates: left out, as on providers/alibaba: DeepSeek's /models reports a leading-only system prompt for V4 Pro and the V4 encoder (encoding_dsv4.py, around line 280) appends a late system message as bare text with no role marker; Model Studio doesn't document its own handling. effort_updates stays unset.
 schema = 2
 base_model = "deepseek/deepseek-v4-flash-0731"
 
