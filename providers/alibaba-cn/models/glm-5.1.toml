@@ -10,7 +10,7 @@
 # Cache prices (all input bands, same ratios per https://www.alibabacloud.com/help/en/model-studio/context-cache): implicit read 20%, explicit creation 125%, explicit read 10% of input (https://www.qianwenai.com/models/glm-5.1, accessed 2026-10-23).
 # Tools: tool_choice auto|none on every API; no strict tool mode (sources in provider.toml).
 # Beijing model info: max input/context 202,745, max output 131,072; max input in thinking mode 169,984 (https://docs.bailian.console.aliyun.com/zh/model-studio/glm-5-1, accessed 2026-11-29).
-# system_updates on [api.messages]: follows glm-5.1 on Alibaba Cloud Model Studio international (providers/alibaba), the same model behind the same Chat Completions, Responses and Anthropic-compatible Messages APIs, where a late role "system" message was accepted, followed and kept the cached prefix (live 2026-12-15). Chat Completions left out there (moved, not in place). Not probed on this endpoint (our key is international pay-as-you-go only). effort_updates stays unset: no in-history effort message on these APIs.
+# system_updates on [api.messages]: follows glm-5.1 on Alibaba Cloud Model Studio international (providers/alibaba), the same model on the same Model Studio APIs. Recorded there for a late role "system" message: Chat Completions (left out): moved it out of place (2026-10-19); Anthropic Messages: kept the cached prefix and was followed (2026-12-15). Probe numbers are in that file's header. Not probed on this endpoint (our key is international pay-as-you-go only). effort_updates stays unset: no in-history effort message on these APIs.
 schema = 2
 base_model = "zhipuai/glm-5.1"
 
