@@ -262,6 +262,7 @@ BladeCP is implemented in `packages/core/src/sync/providers/bladecp.ts`.
 - IDs are Hugging Face repos or `<lab>/<model>` slugs. The lab model comes from the existing file, then the DeepInfra and model metadata resolvers, then the `base_model` most hosts of the same ID point at. A model with none of these is reported, not created.
 - The sync owns the input and output prices, `limit.context`, `limit.output`, tools, image input (the lab's exact image types) and the reasoning controls: the catalog's effort levels, or none for a reasoning model that takes no level. `available: false` is a paused model and keeps its file.
 - A model whose lab file is `v2_only` is written `v2_only` too.
+- Models absent from the catalog are removed, so a catalog of fewer than 100 rows, or one that no longer lists more than a quarter of the local files, fails before writing. A few models leaving and coming back stays well inside that; a larger retirement is deleted by hand, and the next run compares with the files that are left.
 
 ## OrcaRouter Notes
 

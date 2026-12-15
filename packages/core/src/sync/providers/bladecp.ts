@@ -15,6 +15,7 @@ const API_ENDPOINT = process.env.BLADECP_MODELS_URL ?? "https://api.bladecp.com/
 const ROOT = path.join(import.meta.dirname, "..", "..", "..", "..", "..");
 const MODELS_DIR = path.join(ROOT, "models");
 const PROVIDERS_DIR = path.join(ROOT, "providers");
+const BLADECP_MODELS_DIR = path.join(PROVIDERS_DIR, "bladecp", "models");
 
 export const BladecpModel = z.object({
   id: z.string().min(1),
@@ -59,6 +60,52 @@ export function bladecpFileIDs(ids: string[]) {
       return [id, [spellings.get(lab!.toLowerCase())!, ...rest].join("/")];
     }),
   );
+}
+
+/** The catalog's rows, each with the ID its file is written under. `parseModels` also checks the catalog's size. */
+export function parseBladecpCatalog(raw: unknown) {
+  const models = BladecpResponse.parse(raw).data.models;
+  const files = bladecpFileIDs(models.map((model) => model.id));
+  return models.map((model): BladecpModel => ({ ...model, fileID: files.get(model.id) }));
+}
+
+/** The IDs of the model files already on disk: their paths under `providers/bladecp/models`, without `.toml`. */
+export function bladecpLocalFileIDs(dir = BLADECP_MODELS_DIR) {
+  if (!existsSync(dir)) return [];
+  return (readdirSync(dir, { recursive: true }) as string[])
+    .filter((file) => file.endsWith(".toml"))
+    .map((file) => file.slice(0, -".toml".length).split(path.sep).join("/"));
+}
+
+// The runner deletes every file whose model the catalog no longer lists, and the catalog is one unpaginated response,
+// so a short list that still parses would remove most of the provider in one sync PR. Two checks run before anything
+// is written:
+// - The catalog has at least 100 rows. It lists about 280 (283 on 15 December 2026), so no real catalog has come near
+//   100, and this check still holds when there are no local files to compare with.
+// - It drops at most a quarter of the local files. The catalog moves a little between runs, as models leave it and
+//   come back: a recent run removed 12 of 277 files and added 5. A quarter (67 of today's 270 files) leaves room for
+//   five times that, while a list that keeps less than three quarters of the local files fails. Publishing already
+//   holds a sync PR that deletes more than 10 models for review; this check keeps a cut list from reaching a PR at all.
+//   A real retirement larger than a quarter is deleted by hand in a reviewed PR, and the next run compares with the
+//   files that are left.
+export const BLADECP_MIN_MODELS = 100;
+export const BLADECP_MAX_DROPPED_SHARE = 0.25;
+
+export function checkBladecpCatalogSize(models: BladecpModel[], localFileIDs: string[]) {
+  if (models.length < BLADECP_MIN_MODELS) {
+    throw new Error(
+      `BladeCP returned ${models.length} models, fewer than ${BLADECP_MIN_MODELS}; refusing to sync a catalog that looks truncated`,
+    );
+  }
+  const listed = new Set(models.map((model) => (model.fileID ?? model.id).toLowerCase()));
+  const dropped = localFileIDs.filter((id) => !listed.has(id.toLowerCase()));
+  const limit = Math.floor(localFileIDs.length * BLADECP_MAX_DROPPED_SHARE);
+  if (dropped.length > limit) {
+    throw new Error(
+      `BladeCP no longer lists ${dropped.length} of the ${localFileIDs.length} local models (limit ${limit}); refusing to ` +
+        "delete them on a catalog that looks truncated. If BladeCP retired them, delete their files by hand and run the sync again",
+    );
+  }
 }
 
 const EFFORT_ORDER = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] as const;
@@ -159,10 +206,9 @@ export const bladecp = {
     return response.json();
   },
   parseModels(raw) {
-    const models = BladecpResponse.parse(raw).data.models;
-    if (models.length === 0) throw new Error("BladeCP returned no models; refusing to sync an empty catalog");
-    const files = bladecpFileIDs(models.map((model) => model.id));
-    return models.map((model): BladecpModel => ({ ...model, fileID: files.get(model.id) }));
+    const models = parseBladecpCatalog(raw);
+    checkBladecpCatalogSize(models, bladecpLocalFileIDs());
+    return models;
   },
   translateModel(model, context) {
     const id = model.fileID ?? model.id;

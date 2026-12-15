@@ -4,7 +4,11 @@ import type { ExistingModel } from "../src/sync/index.js";
 import {
   bladecp,
   bladecpFileIDs,
+  bladecpLocalFileIDs,
+  BLADECP_MIN_MODELS,
   buildBladecpModel,
+  checkBladecpCatalogSize,
+  parseBladecpCatalog,
   resolveBladecpBaseModel,
   type BladecpModel,
 } from "../src/sync/providers/bladecp.js";
@@ -91,7 +95,7 @@ test("BladeCP writes one spelling per lab so no two paths differ only in case", 
 });
 
 test("BladeCP files a model under its one spelling and finds its lab by the catalog ID", () => {
-  const [source] = bladecp.parseModels({
+  const [source] = parseBladecpCatalog({
     data: { currency: "USD", models: [model({ id: "deepseek-ai/DeepSeek-V4.1-Flash-1017" }), model({ id: "Deepseek-ai/other" })] },
   });
   const context = { existing: () => undefined, authored: () => undefined } as never;
@@ -102,7 +106,7 @@ test("BladeCP files a model under its one spelling and finds its lab by the cata
 });
 
 test("BladeCP reports a skipped model by its catalog ID and keeps its file under the file spelling", () => {
-  const [, skipped] = bladecp.parseModels({
+  const [, skipped] = parseBladecpCatalog({
     data: { currency: "USD", models: [model({ id: "Qwen/Qwen3-32B" }), model({ id: "qwen/qwen-with-no-lab" })] },
   });
   expect(bladecp.sourceID?.(skipped!)).toBe("qwen/qwen-with-no-lab");
@@ -115,4 +119,35 @@ test("BladeCP reports a skipped model by its catalog ID and keeps its file under
 test("BladeCP refuses an empty or non-USD catalog", () => {
   expect(() => bladecp.parseModels({ data: { currency: "USD", models: [] } })).toThrow();
   expect(() => bladecp.parseModels({ data: { currency: "BRL", models: [model()] } })).toThrow();
+});
+
+const catalog = (ids: string[]) => parseBladecpCatalog({ data: { currency: "USD", models: ids.map((id) => model({ id })) } });
+const ids = (count: number, prefix = "lab/model") => Array.from({ length: count }, (_, index) => `${prefix}-${index}`);
+
+test("BladeCP refuses a catalog under the floor, even with no local files to compare with", () => {
+  expect(() => checkBladecpCatalogSize(catalog(ids(BLADECP_MIN_MODELS - 1)), [])).toThrow(/fewer than 100/);
+  expect(() => checkBladecpCatalogSize(catalog(ids(BLADECP_MIN_MODELS)), [])).not.toThrow();
+});
+
+test("BladeCP refuses a catalog that drops more than a quarter of the local files", () => {
+  const local = ids(200);
+  expect(() => checkBladecpCatalogSize(catalog(local.slice(0, 149)), local)).toThrow(/51 of the 200 local models \(limit 50\)/);
+  expect(() => checkBladecpCatalogSize(catalog(local.slice(0, 150)), local)).not.toThrow();
+});
+
+test("BladeCP lets a few models leave the catalog and come back", () => {
+  const local = ids(270);
+  // As a recent run did: 12 files removed and 5 added.
+  expect(() => checkBladecpCatalogSize(catalog([...local.slice(12), ...ids(5, "lab/new")]), local)).not.toThrow();
+  // A file still counts as listed when the catalog spells its ID in another case.
+  const spelled = ["Qwen/Qwen3-32B", ...ids(BLADECP_MIN_MODELS)];
+  expect(() => checkBladecpCatalogSize(catalog(["qwen/qwen3-32b", ...ids(BLADECP_MIN_MODELS)]), spelled)).not.toThrow();
+});
+
+test("BladeCP's sync refuses a cut catalog before writing, and takes the full one", () => {
+  const local = bladecpLocalFileIDs();
+  expect(local.length).toBeGreaterThan(BLADECP_MIN_MODELS);
+  const rows = (list: string[]) => ({ data: { currency: "USD", models: list.map((id) => model({ id })) } });
+  expect(() => bladecp.parseModels(rows(local.slice(0, Math.floor(local.length / 2))))).toThrow(/looks truncated/);
+  expect(bladecp.parseModels(rows(local))).toHaveLength(local.length);
 });
