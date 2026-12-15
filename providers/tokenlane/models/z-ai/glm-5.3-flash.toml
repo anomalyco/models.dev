@@ -1,5 +1,5 @@
-# https://api.tokenlane.de/v1/models (2026-12-14) — z-ai/glm-5.3-flash
-# EUR prices × 1.0754 USD/EUR (catalog ECB rate, 2026-12-14), per million tokens.
+# https://api.tokenlane.de/v1/models (2026-12-15) — z-ai/glm-5.3-flash
+# Prices use pricing.original in USD per million tokens.
 # The catalog lists text, images and video, no PDF. GLM accepts one MP4 per request.
 # https://tokenlane.de/docs/guides/video
 # https://tokenlane.de/docs/guides/images lists JPEG and PNG across routes.
@@ -22,8 +22,8 @@ structured_output = true
 context = 1_048_576
 
 [cost.text.input]
-price = 0.10754
-cache = { read = 0.026885 }
+price = 0.1
+cache = { read = 0.025 }
 
 [cost.text.output]
-price = 0.43016
+price = 0.25

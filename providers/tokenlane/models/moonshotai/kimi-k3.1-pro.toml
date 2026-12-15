@@ -1,12 +1,14 @@
-# https://api.tokenlane.de/v1/models (2026-12-14) — moonshotai/kimi-k3.1-pro
-# EUR prices × 1.0754 USD/EUR (catalog ECB rate, 2026-12-14), per million tokens.
-# top_provider.max_completion_tokens = 65536. The catalog lists images and text, no video.
+# https://api.tokenlane.de/v1/models (2026-12-15) — moonshotai/kimi-k3.1-pro
+# Prices use pricing.original in USD per million tokens.
+# Output cap from top_provider.max_completion_tokens. The catalog lists images and text, no video.
 # https://tokenlane.de/docs/guides/images lists JPEG and PNG across routes.
 # Effort: reasoning_effort = none|low|medium|high|max (default low).
 # Tokenlane publishes reasoning.supported_efforts and default_effort per model.
 # reasoning.mandatory is false. Use none to disable reasoning on eligible routes.
 # https://tokenlane.de/docs/guides/reasoning
-# GIF, WebP and BMP can be converted by https://tokenlane.de/docs/guides/media.
+# Inline GIF, WebP and BMP are automatically converted to PNG or JPEG when needed
+# on eligible routes with the media bridge enabled. No separate client request.
+# https://tokenlane.de/docs/guides/media
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
@@ -22,8 +24,8 @@ structured_output = true
 output = 65_536
 
 [cost.text.input]
-price = 1.924966
-cache = { read = 0.193572 }
+price = 1
+cache = { read = 0.1 }
 
 [cost.text.output]
-price = 9.62483
+price = 5

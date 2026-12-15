@@ -1,6 +1,5 @@
-# https://api.tokenlane.de/v1/models (2026-12-14) — z-ai/glm-5.3
-# EUR prices × 1.0754 USD/EUR (catalog ECB rate, 2026-12-14), per million tokens.
-# pricing.input_cache_read and pricing.prompt are both EUR 0.90/M. No cache discount.
+# https://api.tokenlane.de/v1/models (2026-12-15) — z-ai/glm-5.3
+# Prices use pricing.original in USD per million tokens.
 # Effort: reasoning_effort = none|low|high|max (default low).
 # Tokenlane publishes reasoning.supported_efforts and default_effort per model.
 # reasoning.mandatory is false. Use none to disable reasoning on eligible routes.
@@ -16,8 +15,8 @@ structured_output = true
 context = 1_048_576
 
 [cost.text.input]
-price = 0.96786
-cache = { read = 0.96786 }
+price = 0.7
+cache = { read = 0.13 }
 
 [cost.text.output]
-price = 1.93572
+price = 2.2
