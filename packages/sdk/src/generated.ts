@@ -507,6 +507,7 @@ export type ModelFamily =
   | "recraft-crisp-upscale"
   | "recraft-flash"
   | "recraft-pro"
+  | "recraft-remove-background"
   | "rednote"
   | "reka"
   | "relace-apply"
