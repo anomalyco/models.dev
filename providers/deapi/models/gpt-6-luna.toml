@@ -10,6 +10,9 @@
 # Effort: reasoning_effort = none|low|medium|high|xhigh|max; OpenAI's levels, every value deAPI accepts on this model (minimal
 #   answers 400); none turns thinking off.
 # Tools: tool_choice auto, none, required and a named function all work.
+# Custom tools: not accepted on this host. A custom tool in each freeform format (text, regex ZZ[0-9]{3}, a lark
+#   grammar) answers 400 invalid_value "Invalid value for 'tools[0]': only function tools are supported." (live
+#   2026-12-15), so freeform is left out.
 # Modalities: input is text + image (image_url parts only), so input is narrowed to text plus the lab
 #   entry's image types.
 # stop is rejected on this model (not in supported_parameters). Cache writes are billed at 0.13125 USD per

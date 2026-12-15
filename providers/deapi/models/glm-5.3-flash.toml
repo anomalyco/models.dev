@@ -9,7 +9,9 @@
 # Chat Completions only (POST /v1/responses answers 404); reasoning comes back in reasoning_content.
 # Effort: reasoning_effort = low|high|max; Z.ai's levels. none is accepted but the model keeps thinking
 #   (live test), so it is not listed and there is no off switch; deAPI also accepts the other documented values, which add no distinct level.
-# Tools: tool_choice auto, none, required and a named function all work.
+# Tools: tool_choice auto, none, required and a named function all work, each on its own: a forced tool call
+#   (required or a named function) together with reasoning_effort none or with stop answers 400
+#   unsupported_parameter "Unsupported combination: ..." (live 2026-12-15; deAPI's changelog, December 2026).
 # Modalities: input is text + image (image_url parts only), so input is narrowed to text plus the lab
 #   entry's image types.
 # Limits: context 1,048,576, max output 131,072 (as the lab).

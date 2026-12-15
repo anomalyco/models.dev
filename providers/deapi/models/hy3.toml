@@ -9,7 +9,8 @@
 # Chat Completions only (POST /v1/responses answers 404); reasoning comes back in reasoning_content.
 # Effort: reasoning_effort = none|low|high; Tencent's levels (as on providers/tencent-token-plan); none turns thinking off;
 #   deAPI also accepts the other documented values, which add no distinct level.
-# Tools: tool_choice auto, none and a named function; required answers 400 unsupported_parameter.
+# Tools: tool_choice auto and none; required and a named function answer 400 unsupported_parameter (live
+#   2026-12-15; deAPI's changelog, December 2026: hy3 no longer accepts a named function).
 # stop: accepted only with reasoning_effort none; with reasoning on it answers 400.
 # Limits: context 262,144, max output 131,072.
 # Cache: automatic; usage.prompt_tokens_details.cached_tokens is billed at the cached-input price.
@@ -17,7 +18,7 @@ schema = 2
 base_model = "tencent/hy3"
 
 [capabilities]
-tools = { supported = true, choice = ["auto", "none", "tool"] }
+tools = { supported = true, choice = ["auto", "none"] }
 reasoning = { supported = true, effort = ["none", "low", "high"] }
 structured_output = true
 cache = { implicit = true }
