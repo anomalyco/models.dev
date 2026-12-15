@@ -9,7 +9,7 @@ output = ["text"]
 reasoning = { supported = true }
 
 [cost.text.input]
-price = 0.2967
+price = 0.43
 
 [cost.text.output]
-price = 1.183575
+price = 1.72

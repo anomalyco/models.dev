@@ -1,8 +1,0 @@
-schema = 2
-base_model = "meta/llama-guard-4-12b"
-
-[cost.text.input]
-price = 0.1935
-
-[cost.text.output]
-price = 0.1935

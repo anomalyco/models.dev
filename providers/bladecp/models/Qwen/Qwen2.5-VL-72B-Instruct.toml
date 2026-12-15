@@ -1,0 +1,14 @@
+schema = 2
+base_model = "alibaba/qwen2-5-vl-72b-instruct"
+
+[capabilities]
+tools = { supported = false }
+
+[limit]
+context = 128_000
+
+[cost.text.input]
+price = 1.02
+
+[cost.text.output]
+price = 1.275

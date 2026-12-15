@@ -5,7 +5,7 @@ base_model = "tencent/hy4"
 reasoning = { supported = true }
 
 [cost.text.input]
-price = 0.560344
+price = 1.120688
 
 [cost.text.output]
-price = 1.680363
+price = 3.360713

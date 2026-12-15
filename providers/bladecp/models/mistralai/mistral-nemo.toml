@@ -5,7 +5,7 @@ base_model = "mistral/mistral-nemo"
 context = 131_072
 
 [cost.text.input]
-price = 0.023489
+price = 0.030907
 
 [cost.text.output]
-price = 0.030638
+price = 0.040313

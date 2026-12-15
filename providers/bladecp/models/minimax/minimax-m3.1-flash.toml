@@ -12,7 +12,7 @@ reasoning = { supported = true }
 context = 1_048_576
 
 [cost.text.input]
-price = 0.16125
+price = 0.134375
 
 [cost.text.output]
 price = 0.69875
