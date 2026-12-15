@@ -1,5 +1,9 @@
 # Mid-conversation (@ai-sdk/gateway, live 2026-10-19, default route): a mid-conversation system message stays in place (cache prefix kept). No per-turn effort or tool-change mechanism reaches this model on this API.
-# Per API: system_updates on [api.chat-completions] (@ai-sdk/gateway) only, where it was tested. /v1/responses and /v1/messages are untested for this model or move the message (live 2026-10-23: /v1/responses lost the cache after a mid-conversation system message on Grok 4.3, GLM 5.1 and DeepSeek V4 Pro).
+# /v1/responses moved the message on other models (live 2026-10-23: lost the cache on Grok 4.3, GLM 5.1 and DeepSeek V4 Pro).
+# system_updates left out (2026-12-15, kept consistent across hosts): DeepSeek V4's encoder appends a later system message as bare text
+#   with no role token (https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731/blob/main/encoding/encoding_dsv4.py lines 280-281,
+#   `if role == "system": prompt += system_msg_template.format(content=...)`), and DeepSeek's own GET /models reports system messages
+#   as leading-only for this model. Vercel AI Gateway doesn't document handling of its own, so the flag isn't set even though a probe kept the cache.
 schema = 2
 base_model = "deepseek/deepseek-v4-flash-0731"
 
@@ -10,7 +14,6 @@ structured_output = true
 cache = { implicit = true }
 
 [api.chat-completions]
-capabilities = { system_updates = true }
 
 [api.responses]
 base_url = "https://ai-gateway.vercel.sh/v1"
