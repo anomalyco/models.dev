@@ -1,5 +1,5 @@
 # Price: https://modapi.ai/api/pricing (model claude-fable-5-2), USD per 1M tokens, lowest-priced channel group, accessed 2026-12-15.
-# Reasoning: values from providers/anthropic/models/claude-fable-5-2.toml (native entry; ModAPI relays the lab's API (AGENTS.md Evidence 2)); ModAPI Chat Completions check on 2026-12-11: effort low HTTP 200; effort medium HTTP 200; effort high HTTP 200; effort xhigh HTTP 200; effort max HTTP 200.
+# Reasoning: three test requests on ModAPI POST /v1/chat/completions on 2026-12-15 (reasoning_effort low, high, max) returned HTTP 503, so no effort control could be confirmed and none is listed.
 # Cache: ModAPI Chat Completions, 2026-12-11. Family sample claude-haiku-5-5 wrote 8,351 tokens with an ephemeral cache_control marker and read the same 8,351 on repeat; both were billed.
 schema = 2
 v2_only = true
@@ -7,7 +7,7 @@ base_model = "anthropic/claude-fable-5-2"
 
 [capabilities]
 cache = { explicit = true }
-reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true }
 
 [cost.text.input]
 price = 2.4
