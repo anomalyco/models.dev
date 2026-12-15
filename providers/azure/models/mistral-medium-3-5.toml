@@ -5,7 +5,11 @@
 #   response formats text and JSON: https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure?pivots=azure-direct-others (accessed 2026-12-15).
 #   Modalities: text and images (the lab's image formats; Azure lists no PDF input in that table). Tools: off, per that table (the catalog text mentions
 #   native function calling, but the capability table says No). Limits: 128k context; output uses the catalog's 4,096 as the lower documented cap.
-# Reasoning: the lab model reasons, but Azure documents no toggle, effort or budget field for it, so no controls are listed.
+# Effort: reasoning_effort = none|high, copied from Mistral's own API for the same model (providers/mistral/models/mistral-medium-latest.toml: other values
+#   return 400 "supported values: high, none"; OpenRouter lists the same). The catalog card says users "can switch between a fast instant-reply mode and a
+#   reasoning mode with configurable reasoning effort"; Azure documents no field name, and this host passes the lab's reasoning_effort through on its other
+#   lab models (deepseek-v4-flash.toml, live 2026-10-24). Not tested on Azure.
+# Structured output: Azure's Mistral table lists JSON response format; Mistral's API returns schema-valid json_schema output (same file).
 # API: Chat Completions only, as on this host's other Mistral files (mistral-small-2503, codestral-2501). Azure's Responses API lists OpenAI models
 #   only (https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/responses, Supported models).
 # Mid-conversation flags: left out. Azure's Chat Completions API documents no way to change tools or effort mid-conversation and doesn't document
@@ -23,7 +27,8 @@ output = ["text"]
 
 [capabilities]
 tools = { supported = false }
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["none", "high"] }
+structured_output = true
 
 [limit]
 context = 128_000

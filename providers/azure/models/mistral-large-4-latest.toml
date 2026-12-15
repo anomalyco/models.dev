@@ -3,7 +3,10 @@
 # Status beta: Preview with no retirement date (Mistral AI table of https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule, accessed 2026-12-15). Tool calling yes, response formats text and JSON:
 #   https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure?pivots=azure-direct-others
 # Limits: 128k context and 4,096 output tokens from the catalog's Quick facts (the only Azure-specific limits).
-# Reasoning: the lab model reasons, but Azure documents no toggle, effort or budget field for it, so no controls are listed.
+# Effort: reasoning_effort = low|medium|high, copied from Mistral's own API for the same model (providers/mistral/models/mistral-large-4.toml, live 2026-10-29:
+#   none and minimal return 400). Azure documents no reasoning field for Mistral models, but this host passes the lab's reasoning_effort through on
+#   its other lab models (deepseek-v4-flash.toml, live 2026-10-24), and the catalog card describes Large 4's reasoning. Not tested on Azure.
+# Structured output: Azure's Mistral table lists JSON response format; Mistral's API returns schema-valid json_schema output for this model (same file).
 # API: Chat Completions only, as on this host's other Mistral files (mistral-small-2503, codestral-2501). Azure's Responses API lists OpenAI models
 #   only (https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/responses, Supported models).
 # Mid-conversation flags: left out. Azure's Chat Completions API documents no way to change tools or effort mid-conversation and doesn't document
@@ -17,7 +20,8 @@ name = "Mistral Large 4 (latest)"
 status = "beta"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
 
 [limit]
 context = 128_000

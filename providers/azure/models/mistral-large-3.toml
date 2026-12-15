@@ -6,7 +6,8 @@
 #   https://azure.microsoft.com/en-us/blog/introducing-mistral-large-3-in-microsoft-foundry-open-capable-and-ready-for-production-workloads/,
 #   https://docs.mistral.ai/models/mistral-large-3-25-12
 # Limits: 128k context and 4,096 output tokens from the catalog's Quick facts (the only Azure-specific limits).
-# Tool calling: yes, response formats text and JSON (Azure's Mistral table above).
+# Tool calling: yes, response formats text and JSON (Azure's Mistral table above). Structured output: Mistral's API returns schema-valid json_schema output
+#   for this model (providers/mistral/models/mistral-large-2512.toml).
 # API: Chat Completions only, as on this host's other Mistral files (mistral-small-2503, codestral-2501). Azure's Responses API lists OpenAI models
 #   only (https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/responses, Supported models).
 # Mid-conversation flags: left out. Azure's Chat Completions API documents no way to change tools or effort mid-conversation and doesn't document
@@ -17,6 +18,9 @@
 schema = 2
 base_model = "mistral/mistral-large-2512"
 status = "beta"
+
+[capabilities]
+structured_output = true
 
 [limit]
 context = 128_000
