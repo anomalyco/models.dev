@@ -19,8 +19,12 @@
 # max_output_tokens 393,216) and https://apibrother.com/docs (ids, limits,
 # reasoning). Images work; caching is implicit.
 #
-# The host publishes no per-token price for this id: its public catalogue sells
-# dollar allowances and publishes no token rates, so there is no [cost] block.
+# Pricing: the public docs (https://apibrother.com/docs, checked 2026-12-15)
+# state: "Plans are sold as an allowance in dollars, and usage draws that
+# allowance down. A plan stops when its allowance is spent." The public pricing
+# API (https://apibrother.com/api/pricing) returns only allowance prices
+# (e.g. $3 -> $10 usage, PAYG $5/$10/$25/$50/$100), with no per-token rate for
+# this id, so there is no [cost] block.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 
