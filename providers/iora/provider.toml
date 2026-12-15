@@ -1,0 +1,8 @@
+# Provider preset for Iora Cloud (OpenAI-compatible gateway). Prices in the
+# model files are USD-equivalent at the December 2026 FX; the invoice is in BRL.
+name = "Iora"
+env = ["IORA_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.ioracloud.com/v1"
+doc = "https://api.ioracloud.com/docs"
