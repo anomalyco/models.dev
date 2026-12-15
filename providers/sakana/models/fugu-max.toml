@@ -1,0 +1,20 @@
+# fugu-max is the alias of fugu-max-v2.0: https://console.sakana.ai/pricing
+schema = 2
+base_model = "sakana/fugu-max-v2"
+
+[capabilities]
+reasoning = { supported = true, effort = ["high", "xhigh"] }
+structured_output = true
+
+[api.responses]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 1
+cache = { read = 0.1 }
+
+[cost.text.output]
+price = 4.5
+
+[cost.web_search]
+price = 7
