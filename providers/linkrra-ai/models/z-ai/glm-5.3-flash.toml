@@ -1,5 +1,5 @@
-# Source: https://ai.linkrra.com/v1/models and https://linkrra.ai/pricing.json (read 2026-12-15),
-# USD 0.04389 input / 0.08624 output per 1M tokens, context_length 1048576. Served through an upstream route.
+# Source: https://ai.linkrra.com/v1/models and https://linkrra.ai/pricing.json (read 2026-12-15, repriced the same day),
+# USD 0.0462 input / 0.2024 output per 1M tokens, context_length 1048576. Served through an upstream route.
 # No cached-input or batch price is published for this id, so neither is asserted.
 # Live: a POST /v1/chat/completions with this exact id returned HTTP 200 on 2026-12-14 (22:52 UTC).
 # Effort levels as authored for the same upstream in providers/openrouter/models/z-ai/glm-5.3-flash.toml;
@@ -26,7 +26,7 @@ structured_output = true
 context = 1_048_576
 
 [cost.text.input]
-price = 0.04389
+price = 0.0462
 
 [cost.text.output]
-price = 0.08624
+price = 0.2024
