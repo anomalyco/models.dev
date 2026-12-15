@@ -86,15 +86,22 @@ test("keeps the authored price of free, per-request and unpriced models", () => 
   expect(buildTokenRouterModel(source(), { base_model: "a/b" } as ExistingModel).cost).toBeUndefined();
 });
 
-test("reports only token-priced models as missing", () => {
+test("tracks paid and free token-billed models, not per-request ones", () => {
   expect(tokenrouter.sourceID(source())).toBe("anthropic/claude-sonnet-5.5");
-  expect(tokenrouter.sourceID(source({ model_ratio: 0 }))).toBeUndefined();
+  expect(tokenrouter.sourceID(source({ model_name: "deepseek/deepseek-v4.1-flash-1214-free", model_ratio: 0 }))).toBe(
+    "deepseek/deepseek-v4.1-flash-1214-free",
+  );
   expect(tokenrouter.sourceID(source({ quota_type: 1 }))).toBeUndefined();
   expect(tokenrouter.sourceID(source({ model_name: "stealth/union-alpha" }))).toBeUndefined();
 });
 
-test("never creates or deletes files", () => {
-  expect(tokenrouter).toMatchObject({ skipCreates: true, deleteMissing: false });
+test("never creates or deletes files, and opens missing-model issues instead", () => {
+  expect(tokenrouter).toMatchObject({ skipCreates: true, deleteMissing: false, trackMissingModels: true });
+});
+
+test("skips models without a file so the runner can open an issue", () => {
+  const context = { authored: () => undefined } as unknown as Parameters<typeof tokenrouter.translateModel>[1];
+  expect(tokenrouter.translateModel(source({ model_ratio: 0 }), context)).toBeUndefined();
 });
 
 test("fails on a short, unsuccessful, re-based or malformed response", () => {

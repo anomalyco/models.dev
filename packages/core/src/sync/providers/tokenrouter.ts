@@ -60,25 +60,32 @@ export function parseTokenRouterModels(raw: unknown): TokenRouterModel[] {
   });
 }
 
-// quota_type 1 is billed per request (video and image models). A zero ratio is a free tier, which the catalog doesn't list.
+// quota_type 1 is billed per request (video and image models); quota_type 0 is billed per token.
+function isTokenBilled(model: TokenRouterModel) {
+  return model.quota_type === 0;
+}
+
+// A zero ratio is a free model (for example deepseek/deepseek-v4.1-flash-1214-free). It is tracked like any other
+// token-billed model, but its authored price of 0 is never recomputed.
 function isTokenPriced(model: TokenRouterModel) {
-  return model.quota_type === 0 && model.model_ratio > 0;
+  return isTokenBilled(model) && model.model_ratio > 0;
 }
 
 /**
  * The endpoint has prices but no limits, capabilities or reasoning controls, so this sync only updates text token
- * prices of existing files. Everything else in them stays hand-authored.
+ * prices of existing files. Everything else in them stays hand-authored: a token-billed model without a file opens a
+ * missing-model issue instead. Reasoning controls differ by upstream even between a model and its -free variant, so
+ * they can't be copied from a sibling file.
  */
 export const tokenrouter = {
   id: "tokenrouter",
   name: "TokenRouter",
   modelsDir: "providers/tokenrouter/models",
   skipCreates: true,
-  // Most served IDs have no file yet, so missing ones are listed in the report instead of opening an issue each.
-  trackMissingModels: false,
+  trackMissingModels: true,
   deleteMissing: false,
   sourceID(model) {
-    return isTokenPriced(model) && !NOT_MODELS.has(model.model_name) ? model.model_name : undefined;
+    return isTokenBilled(model) && !NOT_MODELS.has(model.model_name) ? model.model_name : undefined;
   },
   skippedNotice(ids) {
     if (ids.length === 0) return [];
