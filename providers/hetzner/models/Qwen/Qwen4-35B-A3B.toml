@@ -1,0 +1,37 @@
+# Hetzner Inference API (https://inference.hetzner.com/v1, OpenAI Chat Completions).
+# Verified against GET /v1/models with an API key (2026-12-15): id "Qwen/Qwen4-35B-A3B"
+#   (lowercase alias "qwen/qwen4-35b-a3b" points to the same deployment, root
+#   s3://models/qwen4-35b-a3b-fp8), max_model_len 1048576 (equals the lab context).
+# Probed with an API key (2026-12-15): image input as base64 data URLs (PNG tested; the host
+#   takes no video), tool calling, json_object and strict json_schema response formats, reasoning output in
+#   `reasoning` and reasoning_effort none/low/high/xhigh (default high per
+#   https://docs.hetzner.com/ai/inference-api/models/models-and-licences; `medium` is rejected
+#   with 400). Prior turns' reasoning is read back from the history under both `reasoning` and
+#   `reasoning_content` (prompt_tokens 55 -> 86). max_tokens 262144 is accepted, so the lab
+#   output limit stands (the compatibility docs' "max_tokens up to 65,536" is stale).
+# Image MIME types are not host-documented; the lab's image types are used (Alibaba Model
+#   Studio list, as in the earlier Hetzner Qwen3.6 file), without video.
+# Pricing (2026-12-15): official Hetzner list prices per 1M tokens, excl. VAT, from
+#   https://www.hetzner.com/ai/inference-api/ (USD via the page's ho-price-container usdPrice
+#   attributes) (EUR list prices input / output / cached input: 0.055 / 0.33 / 0.010).
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+structured_output = true
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"], default = { type = "effort", value = "high" } }
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.065
+cache = { read = 0.012 }
+
+[cost.text.output]
+price = 0.389
