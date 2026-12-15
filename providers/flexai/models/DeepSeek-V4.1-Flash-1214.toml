@@ -1,0 +1,31 @@
+# Context: 1_048_576 is the served window (GET /v1/models context_length, 2026-12-15).
+# Toggle: thinking.type = "enabled" | "disabled"; chat_template_kwargs.thinking and
+# chat_template_kwargs.enable_thinking also work; reasoning_effort = "none" turns it off.
+# Default: thinking on (the model's own default).
+# Measured on FlexAI 2026-12-15 (reasoning tokens, two prompts):
+#   default 458/63 · disabled 0/0 · enabled 288/22 · none 0/0
+# Efforts, three runs of one hard prompt: minimal 0/0/0 · low 226/206/216 · medium 179/203/212
+#   high 188/166/192 · xhigh 266/219/207 · max 260/180/243. minimal is accepted but does not
+#   think. medium does not separate from high, nor xhigh from max, so the lab set low|high|max
+#   is declared, as on the 1017 sibling.
+# Budget: thinking_budget=128 gave 217/76 and reasoning.max_tokens=64 gave 135/150, so no budget.
+# Modalities: images answered inline as data URLs; https image URLs return 400, so send media inline.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, default = { type = "toggle", value = true }, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.088
+cache = { read = 0.009 }
+
+[cost.text.output]
+price = 0.698
