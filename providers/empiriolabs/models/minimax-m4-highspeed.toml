@@ -1,0 +1,22 @@
+schema = 2
+base_model = "minimax/MiniMax-M4-Highspeed"
+name = "MiniMax M4 Highspeed"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = false
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 2
+cache = { read = 0.125 }
+
+[cost.text.output]
+price = 7.75

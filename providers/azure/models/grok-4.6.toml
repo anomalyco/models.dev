@@ -3,7 +3,8 @@
 # APIs: Chat Completions and Responses (POST https://<resource>.services.ai.azure.com/openai/v1/chat/completions and /openai/v1/responses), per the API Type column of "Models available in Foundry" in https://learn.microsoft.com/en-us/azure/foundry/foundry-models/how-to/use-foundry-models-grok (accessed 2026-11-25). Chat Completions stays first so v1 keeps its provider.
 # Mid-conversation flags: left out. Azure's Grok guide documents no way to change tools or effort mid-conversation and no mid-conversation system messages on either API, so none of the three flags is marked.
 # Long context: Azure lists a separate rate (meters ending in L); xAI documents it from 200K prompt tokens (https://docs.x.ai/developers/pricing).
-# Data-zone and regional deployments cost 10% more than global (Azure Retail Prices API: the DZ meters are 1.1x the Glbl ones); the global price is the base.
+# Data zone (Azure Retail Prices API, Azure Grok Models product, accessed 2026-12-13): "4.6 Inp / Cached / Outp DZ" US 0.0022 / 0.00055 / 0.0066 per 1K (1.1x) in 9 US regions, EU 0.0024 / 0.0006 / 0.0072 (1.2x) in 11 EU regions; long-context "DZ L" meters US 0.0044 / 0.0011 / 0.0132, EU 0.0048 / 0.0012 / 0.0144.
+#   So US DZ = 1.1x global, EU DZ = 1.2x: https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure Grok Models'
 schema = 2
 base_model = "xai/grok-4.6"
 status = "beta"
@@ -39,5 +40,9 @@ when = { context = { gte = 200_000 } }
 price = 12
 
 [[cost.multipliers]]
-when = { region = { in = ["us", "eu"] } }
+when = { region = { equals = "us" } }
 factor = { text = 1.1 }
+
+[[cost.multipliers]]
+when = { region = { equals = "eu" } }
+factor = { text = 1.2 }
