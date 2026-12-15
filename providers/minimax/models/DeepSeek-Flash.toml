@@ -20,14 +20,11 @@
 #   prompt length; the "from 512 input tokens" in the older MiniMax files is from earlier versions of that page.
 #   min_tokens is not set because 512 is not a minimum for DeepSeek-Flash: a 491-token prompt returned
 #   cache_read_input_tokens 384 on its second call (Messages, live 2026-12-14).
-# Mid-conversation flags are left out. The Create Message schema's mid_conv_system block
-#   (https://platform.minimax.io/docs/api-reference/text-chat-anthropic) is silently dropped for DeepSeek-Flash: input
-#   tokens did not change and the instruction was not followed (live 2026-12-14). A role "system" message mid-history
-#   was followed, but no MiniMax doc covers it for this model.
 # Pricing: USD per 1M tokens, peak 0.30 in / 1.20 out / 0.006 cache read, off-peak 0.15 / 0.60 / 0.003 (50% off).
 #   Peak is 01:00-04:00 and 06:00-10:00 UTC Monday through Friday, excluding Chinese public holidays.
 #   Base prices are off-peak; the multiplier (copied from providers/deepseek/models/deepseek-flash.toml) doubles them at peak.
 # Web search: no price published for third-party models, so none is set.
+# system_updates on every API. Live on api.minimax.io 2026-12-15 (~4.6k-token first user message, then an assistant turn, a role "system" message asking for the single word BANANA and a user question; Responses takes it as a system input item, Anthropic Messages as a role "system" entry in messages): input/cached tokens, control -> late: Anthropic Messages 4890/4864 -> 4925/4864 (x2), followed 2/2; Chat Completions 4890/4864 -> 4925/4864 (x2), followed 2/2; Responses 4891/4864 -> 4926/4864 (x2), followed 1/2. The Create Message schema's mid_conv_system block (https://platform.minimax.io/docs/api-reference/text-chat-anthropic) is accepted but dropped (input tokens unchanged, not followed) and role "user_system" returns 400, so the role "system" message is the working form. DeepSeek's own API documents in-history system messages for this model (providers/deepseek/models/deepseek-flash.toml). effort_updates and tools.updates stay unset: no in-history effort or tool message is documented, and the tool list sits in the cached prefix.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 
@@ -36,6 +33,7 @@ tools = { supported = true, choice = ["auto"] }
 reasoning = { supported = true, default = { type = "effort", value = "high" }, toggle = true, effort = ["low", "high", "max"] }
 top_k = false
 cache = { implicit = true }
+system_updates = true
 
 [limit]
 output = 393_216
