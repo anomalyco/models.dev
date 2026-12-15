@@ -1,6 +1,6 @@
 # Source: https://synap402.com/v1/models (read 2026-12-09 16:48 UTC): available=true, is_ready=true, route=fleet
 # (Synap402's own GPUs), USD 0.14 input / 0.55 output / 0.07 cached input per 1M tokens, top_provider context and
-# max_completion_tokens 262144.
+# max_completion_tokens 262144; re-read 2026-12-15: context_length and max_completion_tokens 65536 (the limit below).
 # Live 2026-12-09: a text 1-token request returned HTTP 200; an 8x8 PNG and the same image as JPEG in image_url
 # data URLs both returned "Red." (78 prompt tokens). Other image formats and video were not tested, so they are not listed.
 # The feed's supported_parameters: max_tokens, stop, temperature, tool_choice, tools, top_p: no response_format (structured_output = false) and no top_k.
@@ -22,7 +22,8 @@ cache = { implicit = true }
 batch = true
 
 [limit]
-output = 262_144
+context = 65_536
+output = 65_536
 
 [api.chat-completions]
 compatibility = { max_tokens_field = "max_tokens" }

@@ -1,5 +1,6 @@
 # Source: https://synap402.com/v1/models (read 2026-12-09): available=true, route fleet (Synap402's own GPUs),
-# USD 0.009 per 1M input tokens. The feed publishes no context limit for this row, so the lab's is inherited.
+# USD 0.009 per 1M input tokens. The feed publishes no context limit for this row; the context below is measured
+# 2026-12-15 through POST /v1/embeddings: 16,382 prompt tokens accepted, 16,390 and longer refused (HTTP 400).
 # Served on POST /v1/embeddings (OpenAI-shaped): confirmed by the operator (Synap402) on 2026-12-09.
 # Batch: the feed's batch object (eligible=true, endpoint /v1/batches, completion_window 24h, discount 0.5) and
 # batch_prompt price 0.0045 (exactly half).
@@ -12,6 +13,10 @@ batch = true
 
 [api.embeddings]
 sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/embeddings" }
+
+[limit]
+context = 16_384
+output = 0
 
 [cost.text.input]
 price = 0.009
