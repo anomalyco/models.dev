@@ -1,5 +1,6 @@
-# Price: https://modapi.ai/api/pricing (model deepseek-v4.1-flash-1017), USD per 1M tokens, lowest-priced channel group open to every account (groups that need a ModPass membership are left out), accessed 2026-12-11.
-# Reasoning: values from providers/alibaba/models/deepseek-v4.1-flash-1017.toml (same values as this host's deepseek-v4.1-flash (AGENTS.md Evidence 3) and as alibaba, ambient and abliteratedllm); ModAPI Chat Completions check on 2026-12-11: effort low HTTP 200; effort high HTTP 200; effort max HTTP 200; toggle off HTTP 200; toggle on HTTP 200.
+# Price: https://modapi.ai/api/pricing (model deepseek-v4.1-flash-1017), USD per 1M tokens, lowest-priced channel group, accessed 2026-12-15.
+# Reasoning: values from providers/alibaba/models/deepseek-v4.1-flash-1017.toml (same values as this host's deepseek-v4.1-flash (AGENTS.md Evidence 3) and as alibaba, ambient and abliteratedllm); ModAPI Chat Completions check on 2026-12-11: reasoning_effort low|high|max HTTP 200; reasoning toggle off|on HTTP 200.
+# Toggle: thinking.type = enabled|disabled (top-level request field on ModAPI POST /v1/chat/completions; the same wire path as ModAPI deepseek-v4.1-flash, measured 2026-11-26).
 # Cache: ModAPI Chat Completions, 2026-12-11. Family sample deepseek-v4.1-flash read 5,376 cached tokens on an identical repeat with no cache parameters; the usage and billed token counts matched.
 schema = 2
 v2_only = true
@@ -10,17 +11,17 @@ cache = { implicit = true }
 reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 
 [cost.text.input]
-price = 0.09
-cache = { read = 0.0018 }
+price = 0.06
+cache = { read = 0.0012 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 256_000 } }
-price = 0.18
-cache = { read = 0.0036 }
+price = 0.12
+cache = { read = 0.0024 }
 
 [cost.text.output]
-price = 0.36
+price = 0.24
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 256_000 } }
-price = 0.72
+price = 0.48

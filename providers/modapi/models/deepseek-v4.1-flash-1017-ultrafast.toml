@@ -1,4 +1,4 @@
-# Price: https://modapi.ai/api/pricing (model deepseek-v4.1-flash-1017-ultrafast), USD per 1M tokens at the lowest public non-member rate, accessed 2026-12-11.
+# Price: https://modapi.ai/api/pricing (model deepseek-v4.1-flash-1017-ultrafast), USD per 1M tokens, lowest-priced channel group, accessed 2026-12-15.
 # Model: Accelerated serving of the October 17 checkpoint: https://vercel.com/changelog/deepseek-v4-1-flash-1017-ultrafast-now-available-on-ai-gateway
 # Reasoning: reasoning_effort = low|high|max; thinking.type = enabled|disabled (same controls as ModAPI deepseek-v4.1-flash-1017).
 # Cache: ModAPI Chat Completions, 2026-12-11. Family sample deepseek-v4.1-flash read 5,376 cached tokens on an identical repeat with no cache parameters; the usage and billed token counts matched.
