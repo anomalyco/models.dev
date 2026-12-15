@@ -1,0 +1,33 @@
+# Source: Verda public catalog, https://api.verda.com/v1/inference/catalog?currency=usd (accessed 2026-12-15).
+# Catalog code deepseek-4-1-flash-1214, status available.
+# Context window: context_length 1048576. Maximum output: max_output_length 131072.
+# Modalities: input_modalities text, image; output_modalities text. Inherits the base model's image MIME types.
+# Capabilities: supported_features lists tools and reasoning. The catalog's reasoning block is optional,
+# with supported_efforts low, high, max and default_effort null. Verda has not documented this model's
+# reasoning default yet, so this file sets no default or effort list, only reasoning support.
+# Reasoning wire format: https://docs.verda.com/inference/openai-compatibility/#reasoning
+# Verda bills discounted cached input but documents no explicit cache-control mechanism.
+# Standard USD per million tokens: input 0.30, cached input 0.012, output 1.20
+# (pricing.input 0.0000003, pricing.cache_read 0.000000012, pricing.output 0.0000012 per token).
+# No pricing.offer, so no promo multiplier.
+
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true }
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.30
+cache = { read = 0.012 }
+
+[cost.text.output]
+price = 1.20
