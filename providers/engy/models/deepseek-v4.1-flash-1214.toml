@@ -1,0 +1,29 @@
+# Toggle: chat_template_kwargs.thinking = true|false
+# Effort: reasoning_effort = low|high|max
+# Prices and context: https://api.engy.ai/v1/models (deepseek-v4.1-flash-1214, accessed 2026-12-15): $0.06/M input,
+# $0.006/M cache read, $0.24/M output, context_length 1,048,576. The input/output split is carried from the same host's
+# deepseek-v4.1-flash-1017, which has the same context and price.
+# Controls, flags and API layout follow the same host's deepseek-v4.1-flash-1017.
+# Mid-conversation: engy serves this model on POST /v1/chat/completions; reasoning and tools are per-request fields with no per-turn effort or tool-change mechanism (effort_updates = false, tools.updates = false). https://engy.ai/pricing
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+input = 983_040
+output = 65_536
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.06
+cache = { read = 0.006 }
+
+[cost.text.output]
+price = 0.24
