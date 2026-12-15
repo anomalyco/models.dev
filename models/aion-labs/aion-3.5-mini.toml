@@ -1,0 +1,24 @@
+# Shared metadata from providers/openrouter/models/aion-labs/aion-3.5-mini.toml.
+# Sampling follows the Aion API at https://www.aionlabs.ai/docs/api-reference/
+schema = 2
+v2_only = true
+name = "Aion 3.5 Mini"
+description = "Smaller Aion 3.5 model for text conversations, long documents and tool use."
+family = "aion"
+open_weights = false
+release_date = "2026-09-23"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = false
+top_k = false
+
+[limit]
+context = 262_144
+output = 32_768
