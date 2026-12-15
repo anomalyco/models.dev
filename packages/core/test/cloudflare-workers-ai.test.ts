@@ -203,7 +203,7 @@ test("applies Workers AI deprecations on the scheduled UTC date", () => {
 
 test("keeps curated status without a valid Workers AI deprecation date", () => {
   const row = searchRow("@cf/test/current", 65_536);
-  for (const deprecation_date of [undefined, null, "", "2026-02-30", "2026-1-1"]) {
+  for (const deprecation_date of [undefined, null, "", "2026-02", "2026-02-30", "2026-1-1"]) {
     const [model] = cloudflareWorkersAi.parseModels({ data: [{ ...row, deprecation_date }] });
     expect(buildWorkersAiModel(model!, { status: "beta" }, "2026-12-27").status).toBe("beta");
     expect(buildWorkersAiModel(model!, { status: "deprecated" }, "2026-12-27").status).toBe("deprecated");

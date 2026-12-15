@@ -2,6 +2,7 @@ import { z } from "zod";
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 
+import { DateString } from "../../schema.js";
 import { ToolChoiceV2 } from "../../schema-v2.js";
 import type { ExistingModel, SyncedFullModel, SyncedModel, SyncProvider } from "../index.js";
 import { MissingReasoningOptionsError } from "../missing-reasoning-options.js";
@@ -117,13 +118,10 @@ function validPrice(value: string) {
 
 type CloudflareModel = z.infer<typeof CloudflareModel>;
 
-// Search publishes planned dates ahead of time. Compare calendar days in UTC.
-const deprecationDate = z.string().date();
 function deprecationState(date: unknown, today = new Date().toISOString().slice(0, 10)) {
-  if (date == null) return;
-  const parsed = deprecationDate.safeParse(date);
-  if (!parsed.success) return;
-  return parsed.data <= today ? "deprecated" : "scheduled";
+  // DateString also accepts YYYY-MM. Search needs a specific UTC day.
+  if (typeof date !== "string" || date.length !== 10 || !DateString.safeParse(date).success) return;
+  return date <= today ? "deprecated" : "scheduled";
 }
 
 export const cloudflareWorkersAi = {
