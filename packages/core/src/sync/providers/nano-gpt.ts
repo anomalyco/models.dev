@@ -310,8 +310,9 @@ function buildCost(
 ): SyncedFullModel["cost"] {
   let pricing = sourcePricing;
   // `pricing` is the price at fetch time, so a scheduled (time-of-day) price would flip with the hour of the
-  // run. The base price is the off-peak one, the list price less the scheduled discount; the model file
-  // carries the peak hours as a multiplier. Without a reported discount, an existing file keeps its cost.
+  // run. The base price is the off-peak one, the list price less the scheduled discount; peak hours belong in
+  // the model file as a hand-written `[[cost.multipliers]]`, which the sync keeps. During peak hours NanoGPT
+  // reports no discount (`discount_percentage: 0`), and an existing file keeps its cost.
   if (effective?.pricing_type === "scheduled") {
     const offPeak = offPeakPricing(effective);
     if (offPeak !== undefined) pricing = { ...pricing, ...offPeak };

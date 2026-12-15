@@ -695,7 +695,7 @@ test("NanoGPT writes the off-peak price for a scheduled time-of-day price", () =
     });
   const offPeak = { input: 0.15, output: 0.6, cache_read: 0.003 };
 
-  // A run during peak hours sees the list price in `pricing`, with the discount still reported.
+  // A row that reports the discount while `pricing` holds the list price still gives the off-peak price.
   const peak = buildNanoGptModel(
     scheduled({ prompt: 0.3, completion: 1.2, cacheReadInputPer1kTokens: 0.000006 }, 50),
     undefined,
@@ -709,7 +709,8 @@ test("NanoGPT writes the off-peak price for a scheduled time-of-day price", () =
   );
   expect(discounted).toMatchObject({ cost: offPeak });
 
-  // A peak row that doesn't report the discount keeps the file's cost.
+  // NanoGPT's peak-hour row (fetched 2026-12-15 06:02 UTC): list price in `pricing` and `effective_price`,
+  // `discount_percentage: 0`. The file keeps its off-peak cost.
   const existing = { cost: offPeak, limit: { context: 500_000, input: 500_000, output: 64_000 } };
   const unreported = buildNanoGptModel(
     scheduled({ prompt: 0.3, completion: 1.2, cacheReadInputPer1kTokens: 0.000006 }, 0),
