@@ -1,0 +1,24 @@
+# This ID serves DeepSeek V4.1 Flash 1214; the lab file carries its name, release date, weights and image formats.
+# Context, reasoning_effort (none|low|high|max, default high), tool_choice, response_format, vision and prices
+# ($0.30 input / $0.006 cached / $1.20 output per 1M): https://developers.cloudflare.com/ai/models/%40cf/deepseek-ai/deepseek-v4.1-flash-1214/ (accessed 2026-12-15)
+# Cache: implicit prefix caching (https://developers.cloudflare.com/workers-ai/features/prompt-caching/).
+# Output limit: the page does not state one; kept equal to the context, as on @cf/deepseek-ai/deepseek-v4.1-flash-1017.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+cache = { implicit = true }
+structured_output = true
+
+[limit]
+context = 1_048_576
+output = 1_048_576
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.006 }
+
+[cost.text.output]
+price = 1.2
