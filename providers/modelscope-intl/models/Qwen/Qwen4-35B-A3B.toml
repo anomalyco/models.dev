@@ -1,0 +1,19 @@
+# Served free on API-Inference (Magicubes per call, no token price): the API Inference panel on
+# https://www.modelscope.ai/models/Qwen/Qwen4-35B-A3B (1 Magicube per call, accessed 2026-12-15).
+# Effort: reasoning_effort = none|low|high|xhigh (default high), the levels on the model card;
+#   enable_thinking=false equals none. Live probe 2026-12-15: default 118 reasoning tokens, low 25, none 0;
+#   an unknown value returns 400. Reasoning text comes back in message.reasoning_content.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "xhigh"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

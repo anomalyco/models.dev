@@ -1,0 +1,20 @@
+# Served free on API-Inference (Magicubes per call, no token price): the API Inference panel on
+# https://www.modelscope.ai/models/deepseek-ai/DeepSeek-V4.1-Flash-1214 (2 Magicubes per call, accessed 2026-12-15).
+# Effort: reasoning_effort = none|low|high|max (default high), DeepSeek V4 levels; none turns thinking off,
+#   so there is no separate toggle.
+#   Same controls as DeepSeek-V4.1-Flash-1017 on this host (live probe 2026-12-15); 1214 itself answered 429 "ServiceOverloaded" during testing.
+#   Reasoning text comes back in message.reasoning_content.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "max"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
