@@ -17,7 +17,9 @@
 #   131,072 output limit stands. A PNG image block was answered.
 # Cache: a 31.5K-token system prompt with a cachePoint wrote then read 31,581 cached tokens, and the same prompt without a
 #   cachePoint wrote then read 31,582 (live Converse 2026-12-07).
-# Service tiers: serviceTier.type = priority|flex answered live 2026-12-07; AWS publishes no GLM 5.4 tier prices, so no multipliers (as on GLM 5.3).
+# Service tiers: serviceTier.type = priority|flex answered live 2026-12-07. Tier prices: https://aws.amazon.com/bedrock/pricing/ (Z AI > GLM 5.4, accessed 2026-12-15):
+#   "Priority tier pricing is at 75% premium to Standard tier pricing * Flex tier and Batch pricing is at 50% discount to Standard tier pricing."
+#   No batch multiplier: GLM 5.4 isn't listed on https://docs.aws.amazon.com/bedrock/latest/userguide/batch-inference-supported.html.
 # Mid-conversation: a role "system" message after the first turn is rejected ("This model doesn't support system messages"), as on GLM 5.3.
 # tools.strict and structured_output follow the GLM 5.3 files on this host; the model card lists Structured outputs on
 #   bedrock-runtime, and a toolSpec with strict = true was accepted live 2026-12-07.
@@ -42,3 +44,11 @@ cache = { read = 0.286, write = { "30m" = 1.925 } }
 
 [cost.text.output]
 price = 4.84
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = 1.75
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "flex" } }
+factor = 0.5
