@@ -77,7 +77,7 @@ export const nanoGpt = {
     const id = normalizeModelID(model.id);
     const existing = context.existing(id);
     const baseModel = existing?.base_model ?? resolveNanoGptBaseModel(model.id);
-    const translated = buildNanoGptModel(model, existing, baseModel);
+    const translated = buildNanoGptModel(model, existing, baseModel, context.authored(id));
     if (translated === undefined) return undefined;
     const images = inputModalities(model, existing).includes("image");
     return {
@@ -113,6 +113,7 @@ export function buildNanoGptModel(
   model: NanoGptModel,
   existing: ExistingModel | undefined,
   baseModel = existing?.base_model ?? resolveNanoGptBaseModel(model.id),
+  authored?: ExistingModel,
 ): SyncedModel | undefined {
   const capabilities = model.capabilities ?? {};
   const hasInputMetadata = model.architecture?.input_modalities !== undefined || hasInputCapabilityMetadata(model);
@@ -155,7 +156,7 @@ export function buildNanoGptModel(
     const sourceReasoningOptions = reasoningOptions(model, sourceReasoning, existing?.reasoning_options);
 
     // Model facts (family, dates, knowledge, open weights) come from the lab file.
-    return factorBaseModel(
+    const factored = factorBaseModel(
       baseModel,
       {
         name: existing?.name ?? model.name ?? undefined,
@@ -179,6 +180,12 @@ export function buildNanoGptModel(
       factoredLimit,
       existingAlreadyFactored ? existing?.base_model_omit : undefined,
     );
+    return existingAlreadyFactored
+      ? withAuthoredOverrides(factored, authored, factoredModalities, {
+        open_weights: model.open_weights ?? undefined,
+        release_date: dateFromTimestamp(model.created),
+      })
+      : factored;
   }
 
   if (context === undefined || outputLimit === undefined || releaseDate === undefined) {
@@ -213,6 +220,33 @@ export function buildNanoGptModel(
       ?? (KNOWN_OPEN_WEIGHT_IDS.has(model.id.toLowerCase()) ? true : existing?.open_weights)
       ?? false,
   } satisfies SyncedFullModel;
+}
+
+// A host build linked to its lab model (an abliterated, uncensored or security build) can set its own
+// open_weights and release_date by hand. Each stays only while the catalog reports the same value, so a
+// hand-set fact never outlives the source. A hand-set modality list stays while it names the kinds the
+// catalog reports, so exact formats (`image/png`) narrower than the lab's are kept.
+function withAuthoredOverrides(
+  synced: SyncedModel,
+  authored: ExistingModel | undefined,
+  modalities: { input?: Modality[]; output?: Modality[] },
+  source: { open_weights?: boolean; release_date?: string },
+): SyncedModel {
+  if (authored === undefined) return synced;
+  const sameKinds = (a: string[] | undefined, b: string[] | undefined) =>
+    a !== undefined && b !== undefined && [...a].sort().join() === [...b].sort().join();
+  const keepModalities = synced.modalities === undefined
+    && authored.modalities !== undefined
+    && sameKinds(authored.modalities.input, modalities.input)
+    && sameKinds(authored.modalities.output, modalities.output);
+  const keepOpenWeights = authored.open_weights !== undefined && authored.open_weights === source.open_weights;
+  const keepReleaseDate = authored.release_date !== undefined && authored.release_date === source.release_date;
+  return {
+    ...synced,
+    ...(keepOpenWeights ? { open_weights: authored.open_weights } : {}),
+    ...(keepReleaseDate ? { release_date: authored.release_date, last_updated: authored.last_updated } : {}),
+    ...(keepModalities ? { modalities: authored.modalities } : {}),
+  } as SyncedModel;
 }
 
 function hasInputCapabilityMetadata(model: NanoGptModel) {
