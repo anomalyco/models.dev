@@ -164,24 +164,34 @@ export function buildTokenRouterModel(model: TokenRouterModel, authored: Existin
   const { id: _id, ...preserved } = authored;
   // A file without a v1 text cost is an embedding (no output price) or an image or video model; its price stays hand-authored.
   if (!isTokenPriced(model) || authored.cost === undefined) return preserved as SyncedModel;
-  // The endpoint lists cache ratios even for routes that don't cache (the chat-completions Claude 4.x files are
-  // `cache = false` on probe evidence), so only cache prices the file already has are updated, as in the Groq sync.
-  const hasRead = authored.cost.cache_read !== undefined;
-  const hasWrite = authored.cost.cache_write !== undefined;
+  // Cache prices are updated, never added or removed, as in the Groq sync. Never added: the endpoint lists cache
+  // ratios even for routes that don't cache (the chat-completions Claude 4.x files are `cache = false` on probe
+  // evidence). Never removed: a missing ratio or band keeps the authored price, since the endpoint has no stability
+  // promise. For the same reason a model the endpoint lists without tiers keeps its authored tiers.
+  const authoredCost = authored.cost;
   const cost = tokenRouterCost(model);
+  const authoredTier = (size: number) => authoredCost.tiers?.find((tier) => tier.tier.size === size);
   return {
     ...preserved,
     cost: {
-      ...authored.cost,
+      ...authoredCost,
       input: cost.input,
       output: cost.output,
-      ...(hasRead ? { cache_read: cost.cache_read } : {}),
-      ...(hasWrite ? { cache_write: cost.cache_write } : {}),
-      tiers: cost.tiers?.map((tier) => ({
-        ...tier,
-        cache_read: hasRead ? tier.cache_read : undefined,
-        cache_write: hasWrite ? tier.cache_write : undefined,
-      })),
+      cache_read: authoredCost.cache_read === undefined ? undefined : (cost.cache_read ?? authoredCost.cache_read),
+      cache_write: authoredCost.cache_write === undefined ? undefined : (cost.cache_write ?? authoredCost.cache_write),
+      tiers:
+        cost.tiers === undefined || cost.tiers.length === 0
+          ? authoredCost.tiers
+          : cost.tiers.map((tier) => {
+              const previous = authoredTier(tier.tier.size);
+              return {
+                ...tier,
+                cache_read:
+                  authoredCost.cache_read === undefined ? undefined : (tier.cache_read ?? previous?.cache_read),
+                cache_write:
+                  authoredCost.cache_write === undefined ? undefined : (tier.cache_write ?? previous?.cache_write),
+              };
+            }),
     },
   } as SyncedModel;
 }

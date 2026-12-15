@@ -84,12 +84,44 @@ test("only updates cache prices the file already has", () => {
   const noCache = { base_model: "anthropic/claude-opus-4-6", cost: { input: 9, output: 9 } } as ExistingModel;
   const cost = buildTokenRouterModel(source({ tiers: { ...tiers, cache_write: tiers.cache_read } }), noCache).cost;
   expect(cost).toMatchObject({ input: 2.5, output: 15 });
-  expect(cost).not.toHaveProperty("cache_read");
-  expect(cost).not.toHaveProperty("cache_write");
+  // The runner strips undefined keys, so no cache price is written.
+  expect(cost?.cache_read).toBeUndefined();
+  expect(cost?.cache_write).toBeUndefined();
   expect(cost?.tiers?.[0]).toMatchObject({ input: 5, output: 22.5, cache_read: undefined, cache_write: undefined });
 
   const readOnly = { base_model: "a/b", cost: { input: 9, output: 9, cache_read: 9 } } as ExistingModel;
   expect(buildTokenRouterModel(source(), readOnly).cost).toEqual({ input: 2, output: 10, cache_read: 0.1, tiers: undefined });
+});
+
+test("keeps an authored cache price the source no longer lists", () => {
+  const cost = buildTokenRouterModel(source({ cache_ratio: null, create_cache_ratio: undefined }), authored).cost;
+  expect(cost).toMatchObject({ input: 2, output: 10, cache_read: 9, cache_write: 9 });
+
+  // A tier base price that disagrees with model_ratio discards the flat cache ratios; the authored price stays.
+  const disagree = buildTokenRouterModel(source({ model_ratio: 5, tiers: { input: tiers.input, output: tiers.output } }), authored).cost;
+  expect(disagree).toMatchObject({ input: 2.5, cache_read: 9, cache_write: 9 });
+});
+
+test("keeps authored tier cache prices when the source has no matching band", () => {
+  const tiered = {
+    base_model: "a/b",
+    cost: {
+      input: 9,
+      output: 9,
+      cache_read: 9,
+      tiers: [{ tier: { type: "context", size: 272_000 }, input: 9, output: 9, cache_read: 4 }],
+    },
+  } as ExistingModel;
+  const cost = buildTokenRouterModel(source({ model_ratio: 1.25, tiers: { input: tiers.input, output: tiers.output } }), tiered).cost;
+  expect(cost?.tiers).toEqual([
+    { tier: { type: "context", size: 272_000 }, input: 5, output: 22.5, cache_read: 4, cache_write: undefined },
+  ]);
+});
+
+test("keeps authored tiers when the source lists the model without tiers", () => {
+  const authoredTiers = [{ tier: { type: "context" as const, size: 200_000 }, input: 9, output: 9 }];
+  const tiered = { base_model: "a/b", cost: { input: 9, output: 9, tiers: authoredTiers } } as ExistingModel;
+  expect(buildTokenRouterModel(source(), tiered).cost).toMatchObject({ input: 2, output: 10, tiers: authoredTiers });
 });
 
 test("keeps the authored price of free, per-request and unpriced models", () => {
