@@ -9,6 +9,8 @@
 # Live API WebSocket: wss://{HOST}/ws/google.cloud.aiplatform.v1.LlmBidiService/BidiGenerateContent (https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/start-manage-session).
 # The host comes from GOOGLE_VERTEX_ENDPOINT, as for gemini-3.5-transcribe-live, because this model runs on the us and eu
 # multi-regions (model page), not on single regions. No @opencode/ai entry point speaks the Live API, so opencodeai = "none".
+# Live API only: the model page's feature table lists the Interactions API as "Not supported" for gemini-transcribe-live-1
+# (GenerateContent and Interactions serve gemini-transcribe-1).
 schema = 2
 v2_only = true
 base_model = "google/gemini-transcribe-live-1"
