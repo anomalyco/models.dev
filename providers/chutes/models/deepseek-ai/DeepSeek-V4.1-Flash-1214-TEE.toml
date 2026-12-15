@@ -1,10 +1,15 @@
+# Chutes catalog (accessed 2026-12-15): https://llm.chutes.ai/v1/models, id deepseek-ai/DeepSeek-V4.1-Flash-1214-TEE:
+#   USD per 1M tokens input 0.35 / cached input 0.049 / output 1.4, context_length 1048576, max_output_length 393216.
+# Toggle: chat_template_kwargs.thinking = true|false
+# Effort: chat_template_kwargs.reasoning_effort = low|high|max
+#   From https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/chat_template.jinja (thinking alias,
+#   reasoning_effort low|high|max); same controls as this host's DeepSeek-V4.1-Flash-1017.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 name = "DeepSeek V4.1 Flash 1214 TEE"
-description = "Fast DeepSeek model for efficient chat, coding help, and agent loops"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 structured_output = true
 
 [limit]
