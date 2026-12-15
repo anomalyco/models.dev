@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { ModelFamily } from "../../family.js";
 import { ReasoningOption as CatalogReasoningOption } from "../../schema.js";
+import { isSchemaV2, readProviderModel } from "../../translate.js";
 
 type CatalogReasoningOption = z.infer<typeof CatalogReasoningOption>;
 type EffortLevel = NonNullable<Extract<CatalogReasoningOption, { type: "effort" }>["values"][number]>;
@@ -171,6 +172,21 @@ function readToml(file: string): Record<string, unknown> | undefined {
   }
 }
 
+/**
+ * A provider file as v1 fields. A `schema = 2` file goes through the v1 reader, which turns
+ * `[capabilities].reasoning` into `reasoning_options`. One that does not parse as a provider
+ * model has no controls to offer, the same as an unreadable file.
+ */
+function readProviderEntry(file: string): Record<string, unknown> | undefined {
+  const raw = readToml(file);
+  if (raw === undefined || !isSchemaV2(raw)) return raw;
+  try {
+    return readProviderModel(file);
+  } catch {
+    return undefined;
+  }
+}
+
 /** `models/<lab>/<stem>.toml` — the only entries a provider file may point `base_model` at. */
 function labEntries(): Map<string, Map<string, LabEntry>> {
   if (labIndex) return labIndex;
@@ -209,6 +225,9 @@ function labEntries(): Map<string, Map<string, LabEntry>> {
  * controls live in its own first-party entry here, and AGENTS.md makes that entry the starting
  * point for a relay. Some labs have no entry of their own at all and are only reachable through
  * the relays that carry them, so every entry is also indexed by the `base_model` it serves.
+ * A `schema = 2` file keeps its controls under `[capabilities].reasoning`, so it is read as v1
+ * fields first (`readProviderEntry`); read raw, it has no `reasoning_options` and the index
+ * would hold no lab controls at all.
  */
 function labControls(): ControlIndex {
   if (controlIndex) return controlIndex;
@@ -236,7 +255,7 @@ function labControls(): ControlIndex {
         }
         if (!child.name.endsWith(".toml")) continue;
         const rest = `${current.prefix}${child.name.slice(0, -5)}`;
-        const entry = readToml(full);
+        const entry = readProviderEntry(full);
         const value = entry?.reasoning_options;
         const options = value === undefined ? null : z.array(CatalogReasoningOption).safeParse(value);
         const control: LabControl = {

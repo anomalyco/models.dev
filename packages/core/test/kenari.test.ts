@@ -86,9 +86,9 @@ test("reads sunset_at as an ISO date or Unix seconds", () => {
 });
 
 test("a reasoner with no effort levels but reasoning_toggle on gets a toggle", () => {
-  // Inkling 2 Mini Uncensored: the lab entry states no controls and the feed lists no levels, only reasoning_toggle.
-  expect(resolveReasoningOptions("inkling-2-mini-uncensored", "thinkingmachines/inkling-2-mini", null, true, true)).toEqual([{ type: "toggle" }]);
-  expect(() => resolveReasoningOptions("inkling-2-mini-uncensored", "thinkingmachines/inkling-2-mini", null, true, false)).toThrow();
+  // No lab entry states controls and the feed lists no levels, only reasoning_toggle.
+  expect(resolveReasoningOptions("example-model", "example/none", null, true, true)).toEqual([{ type: "toggle" }]);
+  expect(() => resolveReasoningOptions("example-model", "example/none", null, true, false)).toThrow();
 });
 
 test("an explicit empty reasoning_options from kenari means no caller control", () => {
@@ -106,6 +106,15 @@ test("reasoning_toggle joins effort levels unless they already include none", ()
   const levels = (values: string[]) => resolveReasoningOptions("example-model", "example/none", values, true, true);
   expect(levels(["low", "medium", "high"])).toEqual([{ type: "toggle" }, { type: "effort", values: ["low", "medium", "high"] }]);
   expect(levels(["none", "low", "high"])).toEqual([{ type: "effort", values: ["none", "low", "high"] }]);
+});
+
+test("a lab's schema 2 entry narrows kenari's levels", () => {
+  // providers/moonshotai/models/kimi-k2.6.toml documents an on/off switch and no effort levels.
+  expect(resolveReasoningOptions("kimi-k2-6", "moonshotai/kimi-k2.6", ["none", "low", "medium", "high"], true, true))
+    .toEqual([{ type: "toggle" }]);
+  // providers/alibaba/models/qwen3.8-flash.toml: toggle, effort low|medium|xhigh and a budget.
+  expect(resolveReasoningOptions("qwen3-8-flash", "alibaba/qwen3.8-flash", ["none", "low", "medium", "high"], true, true))
+    .toEqual([{ type: "toggle" }, { type: "effort", values: ["low", "medium"] }, { type: "budget_tokens", max: 262_144 }]);
 });
 
 // Muse Ember 1.1 as kenari's feed lists it: a paid lane and a free one on the same lab entry.
