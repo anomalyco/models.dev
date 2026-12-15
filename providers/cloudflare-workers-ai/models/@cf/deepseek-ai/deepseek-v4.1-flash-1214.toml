@@ -1,0 +1,22 @@
+# Capabilities the catalog doesn't state (capabilities.cache) come from @cf/deepseek-ai/deepseek-v4.1-flash-1017, this host's previous model in the family.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "Deepseek V4.1 Flash 1214"
+description = "Fast DeepSeek model for efficient chat, coding help, and agent loops"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 1_048_576
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.006 }
+
+[cost.text.output]
+price = 1.2
