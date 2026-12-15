@@ -1,0 +1,6 @@
+name = "Sail"
+env = ["SAIL_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.sailresearch.com/v1"
+doc = "https://docs.sailresearch.com/opencode"

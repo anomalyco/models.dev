@@ -1,0 +1,29 @@
+# Limits and reasoning controls: Sail GET /v1/models (2026-12-15).
+# https://docs.sailresearch.com/api-reference/models-api/list-supported-models
+# Image formats: https://docs.sailresearch.com/images
+# Default (ASAP) rates: https://docs.sailresearch.com/pricing
+# Chat Completions reasoning field: https://docs.sailresearch.com/support#chat-completions-api
+schema = 2
+base_model = "google/gemma-4-31b-it"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif"]
+output = ["text"]
+
+[limit]
+context = 256_000
+output = 16_384
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "xhigh"], default = { type = "effort", value = "none" } }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.4
+cache = { read = 0.2 }
+
+[cost.text.output]
+price = 0.6
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
