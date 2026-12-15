@@ -15,6 +15,7 @@
 # Completions effort list above doesn't hold there.
 # Mid-conversation (live probe, Chat Completions, 2026-10-21; notes/deepinfra-baseten-v2-2026-10-21/probe.ts):
 #   a system message after turn 1 is moved to the front or rejected (cached prefix lost) [cached/prompt tokens, control -> test: 12256/12302 -> 64/12315; 12576/12622 -> 64/12635; 12576/12622 -> 64/12635]
+#   Re-probed 2026-12-15: still 7040/7070 -> 64/7112 and 5152/5180 -> 64/5222 (obeyed, but only the first 64 tokens stay cached, so it isn't kept in place), so system_updates stays unset.
 #   changing reasoning_effort between turns drops the cached prefix [cached/prompt tokens, control -> test: 12544/12601 -> 64/12601 (reasoning tokens 0 -> 0); 12224/12281 -> 64/12281 (reasoning tokens 0 -> 0)]
 #   adding a tool between turns drops the cached prefix [cached/prompt tokens, control -> test: 12608/12652 -> 96/12677; 12288/12332 -> 96/12357]
 schema = 2
