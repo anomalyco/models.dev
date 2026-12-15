@@ -3,14 +3,14 @@
 # Prices and limits: https://lunomi.io/pricing.json (checked 2026-12-14)
 # JSON Schema via response_format: https://lunomi.io/docs#openai
 # Automatic prefix caching: https://lunomi.io/docs#caching
-schema = 2
 # Checkpoint 1214 on the undated API aliases and text-only input: https://lunomi.io/docs#models
+# ModalitiesV2 requires input and output together. This host serves text only.
+schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 name = "DeepSeek V4.1 Flash 1214 Uncensored (No Thinking)"
 description = "Text-only DeepSeek V4.1 Flash 1214 fine-tuned by Lunomi with reasoning disabled"
 open_weights = false
 
-# ModalitiesV2 requires input and output together. This host serves text only.
 [modalities]
 input = ["text"]
 output = ["text"]
