@@ -213,6 +213,7 @@ export function inheritCapabilities(
         added.push(`api.${name}.capabilities.${key}`);
       }
     }
+    if (Object.keys(caps).length === 0) delete target.capabilities;
   }
   return added;
 }
