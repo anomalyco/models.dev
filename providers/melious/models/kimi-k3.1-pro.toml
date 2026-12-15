@@ -5,14 +5,16 @@
 # Sources: GET https://api.melious.ai/v1/models?include_meta=true and
 # https://melious.ai/hub/models/kimi-k3.1-pro (both accessed 2026-12-15)
 # FX: https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/eurofxref-graph-usd.en.html
-# Effort: the hub documents reasoning effort low or high for this model, and the
-# host folds its none|minimal|low|medium|high|xhigh|max ladder to off/low/high before
-# it reaches the model. The host accepts any effort string without a 4xx, so
-# acceptance is not evidence: an off state only counts when measured on this
-# deployment as usage.reasoning_tokens = 0 with no reasoning_content. No such
-# per-model measurement exists for this model, so `none` is not published -- only the
-# lab's forwarded levels low/high are, matching the glm-5.3 / glm-5.3-flash precedent.
-# No reasoning budget is forwarded, so no budget.
+# Effort: the lab publishes low/high/max for this model (default max, no off toggle --
+# providers/moonshotai/models/kimi-k3.1-pro.toml). The host folds its
+# none|minimal|low|medium|high|xhigh|max ladder to off/low/high and only forwards max
+# as sent to glm-5.3/glm-5.3-flash, so max folds into high here: not a distinct
+# depth, but kept to match the lab's level set, same as the deepseek-v4.1-flash
+# siblings. `none` is not published: the host accepts any effort string without a
+# 4xx, so acceptance is not evidence, and an off state only counts when measured on
+# this deployment as usage.reasoning_tokens = 0 with no reasoning_content; no such
+# per-model measurement exists for this model (glm-5.3 precedent). No reasoning
+# budget is forwarded, so no budget.
 # https://melious.ai/docs/reference/chat-completions#reasoning (accessed 2026-10-28)
 # https://melious.ai/hub/models/kimi-k3.1-pro (accessed 2026-12-15)
 # Reasoning text is returned in choices[].message.reasoning_content. cache read:
@@ -23,7 +25,7 @@ schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "high"] }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
 
 [api.chat-completions]
