@@ -1,6 +1,10 @@
 # https://novita.ai/models/model-detail/deepseek-deepseek-v4-flash-0731
 # Toggle: thinking.type = enabled|disabled
 # Effort: reasoning_effort = low|high|max (current same-surface baseline; all three values verified on Novita).
+# Mid-conversation:
+#   Live 2026-12-15 a late system message kept the cache and was obeyed (v4-pro 6912/7295 -> 7168/7332, 4096/4350 -> 4096/4387; v4-flash-0731
+#   6144/7185 -> 6912/7222, 4096/4350 -> 4096/4387), but system_updates stays unset: DeepSeek V4's encoder appends a later system message as bare
+#   text with no role token (https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731/blob/main/encoding/encoding_dsv4.py lines 280-281).
 schema = 2
 base_model = "deepseek/deepseek-v4-flash-0731"
 
