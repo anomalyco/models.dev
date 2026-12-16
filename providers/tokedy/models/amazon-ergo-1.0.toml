@@ -1,0 +1,31 @@
+# https://api.tokedy.ai/api/v1/models (2026-12-16) lists the checkpoint, limits,
+# active reasoning levels, default effort and USD rates per million tokens.
+# https://tokedy.ai/docs covers the API routes. Account approval is required.
+# Structured output refers to Chat Completions and Responses.
+schema = 2
+base_model = "amazon/ergo-1.0"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"], default = { type = "effort", value = "medium" } }
+structured_output = true
+cache = { implicit = true }
+store = false
+
+[limit]
+context = 524_288
+output = 32_768
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.8
+cache = { read = 0.024 }
+
+[cost.text.output]
+price = 2.4

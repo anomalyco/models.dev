@@ -1,0 +1,36 @@
+# https://api.tokedy.ai/api/v1/models (2026-12-16) lists the checkpoint, limits,
+# active reasoning levels, default effort and USD rates per million tokens.
+# https://tokedy.ai/docs covers the API routes. Account approval is required.
+# Structured output refers to Chat Completions and Responses.
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "max"], default = { type = "effort", value = "medium" } }
+structured_output = true
+cache = { implicit = true }
+store = false
+top_k = false
+
+[limit]
+context = 524_288
+image = { max_per_request = 64 }
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.12
+cache = { read = 0.024 }
+
+[cost.text.output]
+price = 0.4

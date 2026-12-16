@@ -1,0 +1,37 @@
+# https://api.tokedy.ai/api/v1/models (2026-12-16) lists the checkpoint, limits,
+# active reasoning levels, default effort and USD rates per million tokens.
+# https://tokedy.ai/docs covers the API routes. Account approval is required.
+# Structured output refers to Chat Completions and Responses.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"], default = { type = "effort", value = "medium" } }
+structured_output = true
+cache = { implicit = true }
+store = false
+top_k = false
+
+[limit]
+context = 1_048_576
+output = 131_072
+image = { max_per_request = 32 }
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.24
+cache = { read = 0.006 }
+
+[cost.text.output]
+price = 0.96
