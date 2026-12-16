@@ -1,0 +1,8 @@
+name = "HaryAI"
+env = ["HARYAI_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+# OpenAI-compatible Chat Completions and Responses at https://api.haryai.com/v1, Anthropic Messages at https://api.haryai.com/v1/messages,
+# bearer-key auth on all three (x-api-key also accepted on Messages). https://haryai.com/docs/api.md (accessed 2026-11-29)
+api = "https://api.haryai.com/v1"
+doc = "https://haryai.com/en/docs/api"
