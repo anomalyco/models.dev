@@ -1,0 +1,30 @@
+# Catalog: https://build.nvidia.com/nvidia/nemotron-3.5-decision-8b (model card https://build.nvidia.com/qc69jvmznzxy/nemotron-3.5-decision-8b.md,
+#   published 2026-12-15, labeled Preview and Free Endpoint) and GET https://integrate.api.nvidia.com/v1/models
+#   (supported_endpoints /v1/decisions and /v1/systemone), accessed 2026-12-16.
+# API: POST https://integrate.api.nvidia.com/v1/systemone with a text `state` and a `questions` map of choice, noul and score
+#   questions (https://build.nvidia.com/qc69jvmznzxy/nemotron-3.5-decision-8b/apireference.md documents only /systemone).
+#   /v1/decisions on this ID wants a different body (`input` and a `questions` list), so it isn't listed.
+# Live 2026-12-16: a choice question on /v1/systemone with a standard NVIDIA API key returned 200 with answers and
+#   probabilities (usage input_tokens 127, output_tokens 1).
+# SDK: no @opencode/ai package for this host, so the generic System One entry point with this host's base_url, as on
+#   perplexity-ai/pplx-decider-v1.3.
+# Price: 0, NVIDIA's hosted API is a free trial with no per-token rate (see provider.toml).
+# Status beta: NVIDIA labels the endpoint Preview (NGC catalog PREVIEW = true, label nim_type_preview, "WCE Preview API",
+#   release version 1.0-preview). The card mentions a "preview-authorized API key", but the catalog record is isPublic and
+#   guestAccess with the Free Endpoint label (same flags as pplx-decider-v1-3), there is no access request form, and a
+#   standard key got 200.
+#   (https://api.ngc.nvidia.com/v2/search/catalog/resources/ENDPOINT?q=%7B%22query%22%3A%22nemotron-3.5-decision%22%7D)
+schema = 2
+v2_only = true
+base_model = "nvidia/nemotron-3.5-decision-8b"
+status = "beta"
+
+[api.systemone]
+base_url = "https://integrate.api.nvidia.com/v1"
+sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/typesafe-ai/decisions" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

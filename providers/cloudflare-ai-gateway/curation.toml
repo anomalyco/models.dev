@@ -997,6 +997,12 @@ base_model = "kuaishou/kling-v4.0"
 [models."klingai/kling-v4-flash"]
 base_model = "kuaishou/kling-v4.0-flash"
 
+# Kling 4.5 Preview: Kling's own API serves it only to select enterprise customers, but this catalog row is billed through
+# unified billing (byok_only false) at $0.197/s (1080p) and $0.049/s (480p): https://developers.cloudflare.com/ai/models/klingai/kling-v4-5-preview/
+[models."klingai/kling-v4-5-preview"]
+base_model = "kuaishou/kling-v4.5-preview"
+note = ["Beta: Cloudflare's catalog tags it Preview, and Kling calls it an early look ahead of the full Kling 4.5 release (https://kling.ai/blog/kling45preview-is-now-live-subscribers-get-early-access), so the file sets status by hand."]
+
 [models."klingai/kling-v3-image"]
 base_model = "kuaishou/kling-image-v3.0"
 

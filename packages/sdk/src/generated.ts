@@ -393,6 +393,7 @@ export type ModelFamily =
   | "nemotron-asr"
   | "nemotron-bolt"
   | "nemotron-cascade"
+  | "nemotron-decision"
   | "nemotron-embed"
   | "nemotron-embed-free"
   | "nemotron-lightning"
