@@ -15,7 +15,8 @@
 #   (createdAt 2026-12-15T17:58:04Z), matching the 2026-12-15 production API launch on api.aesoteric.ai
 #   (GET https://api.aesoteric.ai/models omits a per-model created date; /v1/models returns a placeholder
 #   created timestamp).
-# - API formats, image MIME types (JPEG, PNG, WebP, GIF, BMP, TIFF, AVIF), streaming usage chunks,
+# - API formats (Chat Completions returning reasoning in reasoning_content, Responses, and Messages),
+#   image MIME types (JPEG, PNG, WebP, GIF, BMP, TIFF, AVIF), streaming usage chunks,
 #   reasoning_budget_tokens, and Responses store = false: https://docs.aesoteric.ai/api-formats
 # - Reasoning controls: reasoning_effort accepts none|low|medium|high|xhigh|max with default none
 #   (none turns thinking off, so no separate toggle is authored); reasoning_budget_tokens caps

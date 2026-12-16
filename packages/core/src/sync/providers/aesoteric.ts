@@ -1,7 +1,9 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { z } from "zod";
 
 import type { ExistingModel, SyncedFullModel, SyncedModel, SyncProvider } from "../index.js";
-import { factorBaseModel } from "./openrouter.js";
+import { factorBaseModel, rawLabModel } from "./openrouter.js";
 
 const API_ENDPOINT = "https://api.aesoteric.ai/models";
 const TOKENS_PER_PRICING_UNIT = 1_000_000;
@@ -9,10 +11,12 @@ const TOKENS_PER_PRICING_UNIT = 1_000_000;
 const EFFORT_ORDER = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] as const;
 type EffortLevel = (typeof EFFORT_ORDER)[number];
 
+const NonBlankString = z.string().trim().min(1);
+
 const AesotericPricing = z.object({
-  prompt: z.string().min(1),
-  completion: z.string().min(1),
-  input_cache_read: z.string().optional(),
+  prompt: NonBlankString,
+  completion: NonBlankString,
+  input_cache_read: NonBlankString.optional(),
 }).passthrough();
 
 const AesotericArchitecture = z.object({
@@ -48,24 +52,34 @@ export type AesotericModel = z.infer<typeof AesotericModel>;
 /**
  * Syncs existing Aesoteric models against the public catalog at
  * https://api.aesoteric.ai/models (pricing, limits, supported_parameters
- * capabilities, and reasoning effort/default) and removes models no longer
- * listed. New models are not auto-created because the public catalog omits
- * release dates, model families, open-weights status, and image MIME types;
- * skipCreates opens deduped missing-model issues for them instead.
+ * capabilities, reasoning effort/default, and standalone descriptions). New
+ * models are not auto-created because the public catalog omits release dates,
+ * model families, open-weights status, and image MIME types; skipCreates opens
+ * deduped missing-model issues for them instead. Local models missing from the
+ * catalog are retained and reported (deleteMissing: false) so a single-model
+ * rotation never empties providers/aesoteric/models/ before the replacement is
+ * authored.
  */
 export const aesoteric = {
   id: "aesoteric",
   name: "Aesoteric",
   modelsDir: "providers/aesoteric/models",
   skipCreates: true,
+  deleteMissing: false,
   sourceID(model) {
     return model.id;
   },
   skippedNotice(ids) {
     if (ids.length === 0) return [];
     return [
-      `${ids.length} Aesoteric models were not created because the public catalog omits release dates, model families, and image MIME types.`,
+      `${ids.length} Aesoteric models were not created because the public catalog omits release dates, model families, open-weights status, and image MIME types.`,
       `Skipped remote IDs: ${ids.map((id) => `\`${id}\``).join(", ")}`,
+    ];
+  },
+  missingNotice(paths) {
+    if (paths.length === 0) return [];
+    return [
+      `${paths.length} local Aesoteric models are missing from the public catalog and were retained; a human removes retired models: ${paths.map((item) => `\`${item}\``).join(", ")}`,
     ];
   },
   async fetchModels() {
@@ -77,8 +91,10 @@ export const aesoteric = {
   translateModel(model, context) {
     const existing = context.existing(model.id);
     if (existing === undefined) return undefined;
-    const synced = buildAesotericModel(model, existing);
-    const v2Set = aesotericV2Set(model);
+    const authored = context.authored(model.id);
+    const v2 = context.v2?.(model.id);
+    const synced = buildAesotericModel(model, existing, authored, v2);
+    const v2Set = aesotericV2Set(model, existing, v2, context.catalogRoot);
     return {
       id: model.id,
       model: synced,
@@ -101,7 +117,9 @@ function roundPrice(value: number): number {
 
 function perMillion(value: string | undefined): number | undefined {
   if (value === undefined) return undefined;
-  const parsed = Number(value);
+  const trimmed = value.trim();
+  if (trimmed === "") return undefined;
+  const parsed = Number(trimmed);
   if (!Number.isFinite(parsed) || parsed < 0) return undefined;
   return roundPrice(parsed * TOKENS_PER_PRICING_UNIT);
 }
@@ -110,6 +128,25 @@ function sortedEfforts(raw: string[] | undefined): EffortLevel[] {
   if (raw === undefined || raw.length === 0) return [];
   const allowed = new Set(raw);
   return EFFORT_ORDER.filter((level) => allowed.has(level));
+}
+
+function labTopP(baseModel: string | undefined, catalogRoot?: string): boolean | undefined {
+  if (baseModel === undefined) return undefined;
+  let doc: Record<string, unknown> | undefined;
+  if (catalogRoot !== undefined) {
+    try {
+      doc = Bun.TOML.parse(
+        readFileSync(path.join(catalogRoot, "models", `${baseModel}.toml`), "utf8"),
+      ) as Record<string, unknown>;
+    } catch {
+      doc = undefined;
+    }
+  }
+  doc ??= rawLabModel(baseModel);
+  const capabilities = doc?.capabilities;
+  if (capabilities === null || typeof capabilities !== "object") return undefined;
+  const topP = (capabilities as Record<string, unknown>).top_p;
+  return typeof topP === "boolean" ? topP : undefined;
 }
 
 function aesotericReasoningOptions(model: AesotericModel, existing: ExistingModel) {
@@ -124,38 +161,75 @@ function aesotericReasoningOptions(model: AesotericModel, existing: ExistingMode
   return [{ type: "effort" as const, values: efforts }, ...preserved];
 }
 
-function aesotericV2Set(model: AesotericModel): Record<string, unknown> | undefined {
+function aesotericV2Set(
+  model: AesotericModel,
+  existing: ExistingModel,
+  v2?: Record<string, unknown>,
+  catalogRoot?: string,
+): Record<string, unknown> | undefined {
   const v2Set: Record<string, unknown> = {};
-  const efforts = sortedEfforts(model.reasoning?.supported_efforts);
-  const defaultEffort = model.reasoning?.default_effort;
-  if (
-    typeof defaultEffort === "string"
-    && (efforts as readonly string[]).includes(defaultEffort)
-  ) {
-    v2Set["capabilities.reasoning.default"] = { type: "effort", value: defaultEffort };
+
+  // The v1 view collapses MIME types to generic kinds, which can factor a
+  // hand-authored format list away against the lab file; preserve it verbatim.
+  if (v2?.modalities !== undefined) {
+    v2Set.modalities = v2.modalities;
   }
+
+  const efforts = sortedEfforts(model.reasoning?.supported_efforts);
+  const reasoningSupported = efforts.length > 0 || model.reasoning?.mandatory === true
+    ? true
+    : existing.reasoning;
+  if (reasoningSupported && model.reasoning !== undefined) {
+    const defaultEffort = model.reasoning.default_effort;
+    if (
+      typeof defaultEffort === "string"
+      && (efforts as readonly string[]).includes(defaultEffort)
+    ) {
+      v2Set["capabilities.reasoning.default"] = { type: "effort", value: defaultEffort };
+    } else {
+      v2Set["capabilities.reasoning.default"] = () => undefined;
+    }
+  }
+
   if (model.supported_parameters !== undefined) {
     const params = new Set(model.supported_parameters);
-    if (params.has("top_p")) v2Set["capabilities.top_p"] = true;
-    if (params.has("stream_options")) v2Set["capabilities.stream_usage"] = true;
+    const hasTopP = params.has("top_p");
+    const baseModel = existing.base_model;
+    if (baseModel === undefined) {
+      v2Set["capabilities.top_p"] = hasTopP;
+    } else {
+      const inheritedTopP = labTopP(baseModel, catalogRoot);
+      v2Set["capabilities.top_p"] = inheritedTopP !== undefined && hasTopP === inheritedTopP
+        ? () => undefined
+        : hasTopP;
+    }
+    v2Set["capabilities.stream_usage"] = params.has("stream_options") ? true : () => undefined;
   }
+
   return Object.keys(v2Set).length === 0 ? undefined : v2Set;
 }
 
 export function buildAesotericModel(
   model: AesotericModel,
   existing: ExistingModel,
+  authored?: ExistingModel,
+  v2?: Record<string, unknown>,
 ): SyncedModel {
   const input = perMillion(model.pricing.prompt);
   const output = perMillion(model.pricing.completion);
   if (input === undefined || output === undefined) {
     throw new Error(`Aesoteric model ${model.id} has invalid prompt/completion pricing`);
   }
-  const cacheRead = perMillion(model.pricing.input_cache_read);
+  const hasCacheRead = model.pricing.input_cache_read !== undefined;
+  const cacheRead = hasCacheRead ? perMillion(model.pricing.input_cache_read) : undefined;
+  if (hasCacheRead && cacheRead === undefined) {
+    throw new Error(`Aesoteric model ${model.id} has invalid input_cache_read pricing`);
+  }
 
   const { base_model: baseModel, base_model_omit: baseModelOmit, ...current } = existing;
+  const { cache_read: _staleCacheRead, ...existingCost } = existing.cost ?? {};
   const cost = {
-    ...existing.cost,
+    ...existingCost,
     input,
     output,
     ...(cacheRead === undefined ? {} : { cache_read: cacheRead }),
@@ -194,7 +268,13 @@ export function buildAesotericModel(
     limit,
   } as SyncedFullModel;
 
-  return baseModel === undefined
-    ? values
-    : factorBaseModel(baseModel, values, limit, baseModelOmit);
+  if (baseModel === undefined) return values;
+
+  const factored = factorBaseModel(baseModel, values, limit, baseModelOmit);
+  // Keep authored v1 modalities alongside v2Set.modalities so a base_model file
+  // with custom MIME formats (e.g. image/avif) stays consistent with v1 round-trip.
+  if (factored.modalities === undefined && authored?.modalities !== undefined && v2?.modalities !== undefined) {
+    return { ...factored, modalities: authored.modalities };
+  }
+  return factored;
 }
