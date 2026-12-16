@@ -1,0 +1,26 @@
+schema = 2
+name = "Google: Lyria 4"
+description = "Full-length songs are priced at $0.10 per song. Lyria 4 is Google's music generation model, available through the Gemini API. Generate full-length songs (45 seconds to 5 minutes) in 48..."
+family = "lyria"
+open_weights = false
+release_date = "2026-12-15"
+
+[modalities]
+input = ["text", "audio"]
+output = ["text", "audio"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+structured_output = false
+temperature = true
+
+[limit]
+context = 1_048_576
+output = 65_536
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
