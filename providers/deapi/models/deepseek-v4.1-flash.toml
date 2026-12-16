@@ -10,7 +10,8 @@
 # Effort: reasoning_effort = none|low|high|max; none turns thinking off; the graded levels are DeepSeek's (low, high, max);
 #   deAPI also accepts the other documented values, which add no distinct level.
 # Tools: tool_choice auto, none, required and a named function all work.
-# Limits: context 1,000,000 (as the lab), max output 393,216.
+# Limits: context 1,000,000 (as the lab), max output 393,216. deAPI's GET /v1/models lists 1,000,000 for this ID and
+#   1,048,576 for deepseek-v4.1-flash:economy (checked 2026-12-16), so the two files differ on purpose.
 # Cache: automatic; usage.prompt_tokens_details.cached_tokens is billed at the cached-input price.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"

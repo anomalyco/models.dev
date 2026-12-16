@@ -14,7 +14,7 @@
 # Structured output: json_object and json_schema answer 400 (response_format isn't supported); stop works.
 # Modalities: input is text + image (image_url parts only), so input is narrowed to text plus the lab
 #   entry's image types.
-# Limits: context 1,048,576 (the lab has 1,000,000), max output 512,000 (as the lab).
+# Limits: context 1,048,576 (the lab has 1,000,000), max output 512,000 (the lab has 524,288).
 # Cache: automatic; usage.prompt_tokens_details.cached_tokens is billed at the cached-input price.
 schema = 2
 base_model = "minimax/MiniMax-M3.1-Flash"
@@ -31,6 +31,7 @@ cache = { implicit = true }
 
 [limit]
 context = 1_048_576
+output = 512_000
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

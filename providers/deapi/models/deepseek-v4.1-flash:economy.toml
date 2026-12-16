@@ -13,7 +13,8 @@
 #   this model.
 # Economy: the same model as deepseek-v4.1-flash at a 20% lower price, under its own model ID
 #   (the notes under Available LLMs).
-# Limits: context 1,048,576, max output 393,216.
+# Limits: context 1,048,576, max output 393,216. deAPI's GET /v1/models lists 1,048,576 for this ID and 1,000,000 for
+#   deepseek-v4.1-flash (checked 2026-12-16), so the two files differ on purpose.
 # Cache: automatic; usage.prompt_tokens_details.cached_tokens is billed at the cached-input price.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"

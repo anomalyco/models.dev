@@ -9,7 +9,8 @@
 # Chat Completions only (POST /v1/responses answers 404); reasoning comes back in reasoning_content.
 # Effort: the lab only switches thinking on or off (thinking.type) and has no graded levels. deAPI accepts reasoning_effort
 #   minimal|low|medium|high|xhigh|max and answers 400 unsupported_value for none, so thinking can't be turned off and the
-#   accepted values add no distinct level; reasoning is left as always-on.
+#   accepted values add no distinct level. thinking: {type: disabled} is accepted (200) but the model still returns
+#   reasoning_content (4 of 4 live requests, 2026-12-16), so there is no caller off switch; reasoning is left as always-on.
 # Tools: tool_choice auto only. required and a named function answer 400 unsupported_parameter; none is accepted but
 #   still lets the model call tools, so it is not listed.
 # Structured output: json_object and json_schema work; stop answers 400.

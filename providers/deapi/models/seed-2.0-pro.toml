@@ -13,7 +13,7 @@
 # Modalities: input is text + image (image_url parts only), so input is narrowed to text plus the lab
 #   entry's image types.
 # stop: accepted only with reasoning_effort none; with reasoning on it answers 400.
-# Limits: context 262,144, max output 131,072.
+# Limits: context 262,144, max output 131,072 (as the lab).
 # Cache: automatic; usage.prompt_tokens_details.cached_tokens is billed at the cached-input price.
 schema = 2
 base_model = "bytedance-seed/seed-2.0-pro"
@@ -27,10 +27,6 @@ tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 cache = { implicit = true }
-
-[limit]
-context = 262_144
-output = 131_072
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
