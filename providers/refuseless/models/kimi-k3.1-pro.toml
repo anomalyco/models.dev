@@ -4,15 +4,15 @@
 # Effort validation: https://docs.refuseless.com/guides/reasoning accepts off|low|high|max (off is the none alias) and rejects
 # minimal, medium, xhigh and any level a model does not offer with HTTP 400.
 # Image input per API vision flag; video not documented by the host.
+# Image formats: the host's vision guide (https://docs.refuseless.com/guides/vision: PNG, JPEG, GIF, WebP) that the lab also lists.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
 output = ["text"]
 
 [limit]
-context = 1_048_576
 output = 131_072
 
 [capabilities]

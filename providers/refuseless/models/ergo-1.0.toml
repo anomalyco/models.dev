@@ -4,15 +4,13 @@
 # Effort validation: https://docs.refuseless.com/guides/reasoning accepts off|low|high|max (off is the none alias) and rejects
 # minimal, medium, xhigh and any level a model does not offer with HTTP 400.
 # Base: amazon/ergo-1.0 ("open-weight model served with its original weights"; 1M context, 131,072 output match the Ergo 1.0 card).
-# Efforts not listed for this ID: low|high|max default low follows the host's non-DeepSeek models.
+# Efforts: GET /v1/models lists off for this ID (default low); medium and xhigh are left out because the reasoning guide rejects them.
+# Input stays text: the lab card is text-only although /v1/models reports vision: true.
 schema = 2
 base_model = "amazon/ergo-1.0"
 
-[limit]
-context = 1_048_576
-
 [capabilities]
-reasoning = { supported = true, effort = ["low", "high", "max"], default = { type = "effort", value = "low" } }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"], default = { type = "effort", value = "low" } }
 cache = { implicit = true }
 stream_usage = true
 

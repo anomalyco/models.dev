@@ -5,16 +5,16 @@
 # minimal, medium, xhigh and any level a model does not offer with HTTP 400.
 # Host ID is kimi-3.1-pro-fast (no "k"), listed as "Kimi K3.1 Pro Fast" on the pricing page.
 # Not in the API models example: limits, modalities and efforts follow the host's kimi-k3.1-pro entry.
+# Image formats: the host's vision guide (https://docs.refuseless.com/guides/vision: PNG, JPEG, GIF, WebP) that the lab also lists.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 name = "Kimi K3.1 Pro Fast"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
 output = ["text"]
 
 [limit]
-context = 1_048_576
 output = 131_072
 
 [capabilities]

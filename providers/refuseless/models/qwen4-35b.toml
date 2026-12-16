@@ -4,18 +4,19 @@
 # Effort validation: https://docs.refuseless.com/guides/reasoning accepts off|low|high|max (off is the none alias) and rejects
 # minimal, medium, xhigh and any level a model does not offer with HTTP 400.
 # "Qwen4 35B" maps to Qwen4 35B-A3B, the only Qwen4 35B model. Images per the docs statement that every model but
-# glm-5.3-abliterated accepts images. Efforts not listed for this ID: low|high|max default low follows the host's non-DeepSeek models.
+# glm-5.3-abliterated accepts images.
+# Image formats: the host's vision guide (https://docs.refuseless.com/guides/vision: PNG, JPEG, GIF, WebP) that the lab also lists.
+# Efforts: GET /v1/models lists low|high|max, default low.
 # Max output 66,560 per https://refuseless.com/models/qwen4-35b.
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
 name = "Qwen4 35B"
 
 [modalities]
-input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
 output = ["text"]
 
 [limit]
-context = 1_048_576
 output = 66_560
 
 [capabilities]
