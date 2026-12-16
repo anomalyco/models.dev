@@ -1,10 +1,15 @@
+# Effort: reasoning_effort = none|low|high|xhigh (none disables thinking)
+# Budget: thinking_budget (integer reasoning tokens)
+# Reasoning controls copied from the lab provider entry in this repo; ZGo is an
+# OpenAI-compatible gateway that forwards these request params to the upstream model.
+# Cost: ZGo pricing https://zgoapi.cc/pricing and model docs https://zgoapi.cc/model-docs
 # Cost: ZGo price list (1039.15/3117.38 credits per 1M tokens, 1000 credits = $1), retrieved 2026-12-15.
-schema = 2
 # Lab file verified present in anomalyco/models.dev models/alibaba/ on 2026-12-15.
+schema = 2
 base_model = "alibaba/qwen4-max"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"], budget = {} }
 
 [cost.text.input]
 price = 1.03915

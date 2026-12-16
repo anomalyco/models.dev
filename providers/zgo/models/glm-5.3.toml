@@ -1,10 +1,14 @@
+# Effort: reasoning_effort = low|high|max (thinking.type only accepts enabled)
+# Reasoning controls copied from the lab provider entry in this repo; ZGo is an
+# OpenAI-compatible gateway that forwards these request params to the upstream model.
+# Cost: ZGo pricing https://zgoapi.cc/pricing and model docs https://zgoapi.cc/model-docs
 # Cost: ZGo price list (831.6/2909.2 credits per 1M tokens, 1000 credits = $1), retrieved 2026-12-15.
-schema = 2
 # Lab file verified present in anomalyco/models.dev models/zhipuai/ on 2026-12-15.
+schema = 2
 base_model = "zhipuai/glm-5.3"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
 
 [cost.text.input]
 price = 0.8316

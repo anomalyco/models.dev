@@ -3,4 +3,4 @@ env = ["ZGO_API_KEY"]
 npm = "@ai-sdk/openai-compatible"
 opencodeai = "@opencode/ai/providers/openai-compatible"
 api = "https://zgoapi.cc/v1"
-doc = "https://zgoapi.cc"
+doc = "https://zgoapi.cc/model-docs"
