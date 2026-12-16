@@ -1,0 +1,37 @@
+# LithosAI Chat Completions (https://api.lithosai.cloud/v1), model "moonshotai/Kimi-K3.1-Pro-ultra".
+# Console lists "Kimi K3.1 Pro (Ultra)" (released 2026-11-04); GET /v1/models reports created 2026-11-04.
+# Pricing (https://console.lithosai.cloud/models, accessed 2026-12-16): $6 input, $0.30 cached input,
+# $30 output per 1M tokens; no cache-write charge. LithosAI docs have no Kimi model page.
+# API reference: https://docs.lithosai.com/openapi.yaml (Chat Completions; reasoning returned in reasoning_content)
+# Effort: reasoning_effort = none|low|high|max (default max; "none" turns reasoning off). thinking.type=disabled
+# also turns it off (live 2026-12-16); invalid values are accepted and still reason, so only the lab's levels
+# are listed. No toggle is listed because effort includes none.
+# Live 2026-12-16: strict json_schema enforced (a prompt asking for plain APPLE under an enum ["BANANA"] schema
+# returned {"answer":"BANANA"}); tool_choice auto/none/required and a named function all worked.
+# Live 2026-12-16: JPEG, PNG, GIF, WebP, BMP, HEIC and HEIF images were read; video_url returned HTTP 400
+# ("Kimi-K3 supports image input only"), so videos are omitted.
+# Cache: implicit prompt caching; repeated prompts returned cached_tokens (64/128 live 2026-12-16).
+# Context: console lists 1,048,576; limits inherit from the lab file.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+name = "Kimi K3.1 Pro Ultra"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+capabilities = { tools = { choice = ["auto", "none", "required", "tool"] } }
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 6
+cache = { read = 0.3 }
+
+[cost.text.output]
+price = 30
