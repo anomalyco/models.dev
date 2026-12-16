@@ -9,13 +9,14 @@
 # RouteLLM output_token_rate: 0.0000032
 # RouteLLM cached_input_token_rate: None
 # RouteLLM thinking: True
-# Structured output: omitted deliberately to match the existing qwen3.8-max entry (same-lab host
-# convention); RouteLLM exposes no per-model structured-output field.
+# Structured output: RouteLLM Chat Completions documents response_format json_object/json_schema
+# (https://abacus.ai/help/route-llm/chat-completions, accessed 2026-12-16).
 schema = 2
 base_model = "alibaba/qwen3.8-27b"
 
 [capabilities]
 reasoning = { supported = true }
+structured_output = true
 
 [cost.text.input]
 price = 0.45

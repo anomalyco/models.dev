@@ -12,13 +12,14 @@
 # Context: the lab documents 262,144 native, extensible to 1M; RouteLLM advertises
 # the 1,000,000 extended window (feed accessed 2026-11-12), so the host value is
 # published instead of the native cap.
-# Structured output: omitted deliberately to match the existing qwen3.8-max entry (same-lab host
-# convention); RouteLLM exposes no per-model structured-output field.
+# Structured output: RouteLLM Chat Completions documents response_format json_object/json_schema
+# (https://abacus.ai/help/route-llm/chat-completions, accessed 2026-12-16).
 schema = 2
 base_model = "alibaba/qwen3.8-flash-next"
 
 [capabilities]
 reasoning = { supported = true }
+structured_output = true
 cache = { implicit = true }
 
 [limit]
