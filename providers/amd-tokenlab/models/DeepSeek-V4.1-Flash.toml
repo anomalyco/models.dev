@@ -10,8 +10,9 @@
 #   Developer Program key comes with 5 usage points; this model deducts 0.28 points per 1M input tokens
 #   and 0.56 points per 1M output tokens. Points aren't money, so every price is 0.
 # Reasoning effort levels are the values this host's reasoning_effort validation accepts.
+# Token Lab serves the 2026-12-14 snapshot (DeepSeek-V4.1-Flash-1214) under the unchanged model ID.
 schema = 2
-base_model = "deepseek/deepseek-v4.1-flash-1017"
+base_model = "deepseek/deepseek-v4.1-flash-1214"
 name = "DeepSeek V4.1 Flash"
 
 [capabilities]
