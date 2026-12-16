@@ -1,0 +1,26 @@
+# Pricing and limits: https://ai.aur.lu/v1/models (2026-12-16).
+# Effort: reasoning_effort = none|high|xhigh.
+# Only automatic tool selection is supported.
+schema = 2
+base_model = "zhipuai/glm-5.2"
+
+[capabilities]
+tools = { supported = true, choice = ["auto"] }
+reasoning = { supported = true, effort = ["none", "high", "xhigh"] }
+top_k = false
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 262_144
+output = 52_429
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1
+cache = { read = 0.15 }
+
+[cost.text.output]
+price = 3

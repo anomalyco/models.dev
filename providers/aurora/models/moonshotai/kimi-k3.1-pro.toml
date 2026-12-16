@@ -1,0 +1,32 @@
+# Pricing and limits: https://ai.aur.lu/v1/models (2026-12-16).
+# Effort: reasoning_effort = low|high|max. Reasoning cannot be disabled.
+# Unlike Moonshot, Aurora accepts temperature and top_p.
+# Video input is not supported.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+temperature = true
+top_p = true
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+output = 209_715
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.2 }
+
+[cost.text.output]
+price = 10

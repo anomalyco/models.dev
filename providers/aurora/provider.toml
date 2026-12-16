@@ -1,0 +1,7 @@
+# Catalog: https://ai.aur.lu/v1/models (USD per token).
+name = "Aurora Infra"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["AURORA_API_TOKEN"]
+api = "https://ai.aur.lu/v1"
+doc = "https://www.aurorainfra.ai/solutions/inference"
