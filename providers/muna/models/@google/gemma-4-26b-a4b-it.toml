@@ -1,0 +1,29 @@
+# Public model and limits: https://inference.muna.ai/v1/models
+# USD per million tokens: https://api.muna.ai/v1/endpoints?limit=100
+# Prefix caching: https://docs.muna.ai/inference/models
+# Muna implements a thinking toggle for Gemma; accepted effort values map to on or off.
+schema = 2
+v2_only = true
+base_model = "google/gemma-4-26b-a4b-it"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+cache = { implicit = true }
+top_k = false
+
+[limit]
+output = 65_536
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.065
+cache = { read = 0.02 }
+
+[cost.text.output]
+price = 0.3

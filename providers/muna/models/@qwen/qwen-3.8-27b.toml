@@ -1,0 +1,30 @@
+# Public model and limits: https://inference.muna.ai/v1/models
+# USD per million tokens: https://api.muna.ai/v1/endpoints?limit=100
+# Prefix caching: https://docs.muna.ai/inference/models
+# Chat Completions uses image inputs and returns reasoning_content.
+# The served template supports low, medium and xhigh. High also uses xhigh.
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen3.8-27b"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"] }
+cache = { implicit = true }
+top_k = false
+
+[limit]
+output = 65_536
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.25
+cache = { read = 0.02 }
+
+[cost.text.output]
+price = 1.75
