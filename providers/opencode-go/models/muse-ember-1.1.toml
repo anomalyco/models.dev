@@ -3,13 +3,10 @@
 # Same Meta API and capabilities as providers/opencode-go/models/muse-ember-1.1-free.toml.
 schema = 2
 base_model = "meta/muse-ember-1.1"
-name = "Muse Ember 1.1"
-description = "Muse Ember 1.1 is Meta's efficient reasoning model for agent work"
 release_date = "2026-12-16"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "video/mp4", "application/pdf"]
-output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"] }
