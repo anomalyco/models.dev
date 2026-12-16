@@ -334,20 +334,47 @@ export const fluence = {
     );
 
     const hasCacheRead = baseRates.cache_read !== undefined || fullTiers.some((tier) => tier.cache_read !== undefined);
-    const currentCache = (context.v2?.(model.id) as { capabilities?: { cache?: { explicit?: { ttl?: string[] } } } } | undefined)
-      ?.capabilities?.cache;
+    const currentV2 = context.v2?.(model.id) as
+      | {
+          modalities?: unknown;
+          capabilities?: {
+            cache?: { explicit?: { ttl?: string[] } };
+            tools?: Record<string, unknown>;
+          };
+        }
+      | undefined;
+    const currentCache = currentV2?.capabilities?.cache;
     // Fluence documents explicit 5m/1h cache TTL marks for Claude models (https://inference.fluence.cloud/docs#prompt-caching).
+    const isAnthropic = model.id.startsWith("anthropic/");
     const supports1hTtl =
-      model.id.startsWith("anthropic/")
+      isAnthropic
       || (Array.isArray(currentCache?.explicit?.ttl) && currentCache.explicit.ttl.includes("1h"));
     const v2Set: Record<string, unknown> = {
-      // Preserve authored cache details (e.g. explicit 5m/1h TTLs on Claude) when cache_read is
-      // active; otherwise default to implicit caching and clear stale cache capability when inactive.
+      // Preserve authored cache details when cache_read is active; deterministically restore
+      // Claude's documented explicit 5m/1h TTLs if cache_read returns after a transient absence,
+      // and clear stale cache capability when inactive.
       "capabilities.cache": (current: unknown) => {
         if (!hasCacheRead) return undefined;
-        return current !== null && typeof current === "object" ? current : { implicit: true };
+        if (current !== null && typeof current === "object") return current;
+        return isAnthropic ? { implicit: true, explicit: { ttl: ["5m", "1h"] } } : { implicit: true };
       },
     };
+
+    // Preserve curated [modalities] overrides (e.g. dropping audio/video/PDF inputs that Fluence refuses).
+    if (currentV2?.modalities !== undefined) {
+      (built as { modalities?: unknown }).modalities = context.existing(model.id)?.modalities;
+      v2Set.modalities = currentV2.modalities;
+    }
+
+    // Preserve curated capabilities.tools details (such as choice = ["auto", "none"]) while tools remain supported.
+    const currentTools = currentV2?.capabilities?.tools;
+    if (
+      model.tools !== false
+      && currentTools !== undefined
+      && Object.keys(currentTools).some((key) => key !== "supported")
+    ) {
+      v2Set["capabilities.tools"] = { ...currentTools, supported: true };
+    }
 
     // Multi-TTL cache writes (5m and 1h) live in v2 as an object on models with documented 5m/1h TTLs;
     // other models keep scalar cache_write.

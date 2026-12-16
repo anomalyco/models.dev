@@ -1,10 +1,17 @@
 # Source: Fluence Inference public catalog (https://api.fluence.cloud/v1/models) and docs (https://inference.fluence.cloud/docs).
 # Prices, limits, tools, and structured_output are synced from GET /v1/models (USD per million tokens, Chat Completions).
 # Reasoning controls: effort levels follow the underlying lab and peer relay entries; Chat Completions passes through reasoning_effort.
+# Modalities: Fluence refuses audio, video, and file/PDF inputs on Chat Completions (https://inference.fluence.cloud/docs#request-error-file_unsupported, https://inference.fluence.cloud/docs#request-error-text_only).
+# Tool choice: forced tool calls (required, any, or a named tool) return 400 tool_choice_unsupported (https://inference.fluence.cloud/docs#request-error-tool_choice_unsupported).
 schema = 2
 base_model = "meta/muse-spark-1.3"
 
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
 [capabilities]
+tools = { supported = true, choice = ["auto", "none"] }
 reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 cache = { implicit = true }

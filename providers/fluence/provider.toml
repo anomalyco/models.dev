@@ -3,9 +3,14 @@
 # `bun models:sync fluence`.
 # Structured output (`response_format` with `json_object` and `json_schema`) is documented at
 # https://inference.fluence.cloud/docs#structured-output and published per model in GET /v1/models (`structured_output`).
-# Prompt caching defaults to automatic/implicit (`x-fluence-prompt-cache: on`) and passes through Claude `cache_control`
-# markers (5m and 1h TTLs) where quoted (https://inference.fluence.cloud/docs#prompt-caching).
-# Chat Completions passes through reasoning effort; custom (freeform) tools are omitted on Chat Completions.
+# Prompt caching defaults to automatic (`x-fluence-prompt-cache: on` for new keys), which automatically injects
+# upstream cache breakpoints and bills `prompt_tokens_details.cache_write_tokens` where the serving route quotes a
+# write surcharge, and passes through Claude `cache_control` markers (5m and 1h TTLs) where quoted
+# (https://inference.fluence.cloud/docs#prompt-caching). Each long-context tier is priced independently from the
+# cheapest eligible route for that tier, so a model can carry cache rates only on a long-context tier (or base tier).
+# Fluence refuses audio, video, and file/PDF inputs on Chat Completions
+# (https://inference.fluence.cloud/docs#request-error-file_unsupported, #request-error-text_only).
+# Chat Completions passes through reasoning effort; Fluence documents no custom-tool (freeform) support on Chat Completions.
 name = "Fluence"
 env = ["FLUENCE_API_KEY"]
 npm = "@ai-sdk/openai-compatible"
