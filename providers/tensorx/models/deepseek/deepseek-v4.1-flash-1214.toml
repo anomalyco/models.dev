@@ -1,5 +1,7 @@
-# Pricing (input $0.33, cache read $0.066, output $1.32 per MTok, vision input):
+# Pricing (input $0.33, cache read $0.066, output $1.32 per MTok):
 # https://tensorx.ai/models/deepseek--deepseek-v4.1-flash-1214/ (JSON-LD offers, accessed 2026-12-16).
+# The page lists "Vision input: Supported" as a property with no separate offer (its only offers are input, output and
+# cache read), and the control-panel JSON has no image price, so image tokens are billed at the text input rate.
 # Limits: max_input_tokens 1048576, max_output_tokens 64000 from TensorX's control-panel model JSON quoted in
 # https://github.com/anomalyco/models.dev/issues/16602 (matches the same prices; this host's qwen4-35b-a3b also caps
 # output at 64_000).
