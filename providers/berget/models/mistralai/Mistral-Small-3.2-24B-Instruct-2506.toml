@@ -4,6 +4,11 @@
 # EUR 0.30 / 0.30; the old values used an unrecorded 1.10 rate.
 # converted to USD at the ECB reference rate of 1.1215 USD/EUR (2026-10-20).
 # knowledge is an unsourced provider value, kept so v1 does not change.
+# Limits: https://api.berget.ai/v1/openrouter/models lists context_length = 32768 and
+# max_output_length = 32768 (checked 2026-12-08). The gateway rejects longer prompts with
+# "maximum context length is 32768 tokens" and accepted a 32,009-token prompt; a
+# max_tokens = 12000 request returned 12,000 completion tokens. Output is inherited
+# from the lab file (16,384), which both checks support.
 schema = 2
 base_model = "mistral/mistral-small-3.2-24b-instruct"
 name = "Mistral Small 3.2 24B Instruct 2506"
@@ -18,8 +23,7 @@ reasoning = { supported = true }
 structured_output = true
 
 [limit]
-context = 32_000
-output = 8_192
+context = 32_768
 
 [cost.text.input]
 price = 0.33645

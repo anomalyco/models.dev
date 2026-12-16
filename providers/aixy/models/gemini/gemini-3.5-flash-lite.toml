@@ -1,0 +1,36 @@
+# Google Standard API prices in USD per million tokens; checked 2026-12-12.
+# https://ai.google.dev/gemini-api/docs/pricing#gemini-3.5-flash-lite
+# https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite
+# https://ai.google.dev/gemini-api/docs/openai
+# Flat $0.30/$2.50/$0.03; the pricing page lists one input rate for text,
+# image, video and audio. Cache storage ($1/M tokens per hour) applies to
+# explicit caching only, which Chat Completions cannot use, so it is not set.
+# Aixy's gemini route uses OpenAI Chat Completions; effort: reasoning_effort
+# (minimal|low|medium|high; reasoning cannot be turned off, minimal is the
+# default). xhigh is not supported on this model.
+# Strict tools and tool_choice required/named are accepted on Chat Completions.
+# Input modalities are limited to the documented OpenAI-compatible surface.
+# MIME: the lab's image types (image_url) and OpenAI input_audio formats wav|mp3.
+schema = 2
+base_model = "google/gemini-3.5-flash-lite"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "audio/wav", "audio/mp3"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, default = { type = "effort", value = "minimal" }, effort = ["minimal", "low", "medium", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 2.5
+
+[cost.audio.input]
+price = 0.3
+cache = { read = 0.03 }
