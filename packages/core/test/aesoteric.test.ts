@@ -17,7 +17,7 @@ function context(entries: Record<string, ExistingModel>) {
 
 function aesotericModel(overrides: Partial<AesotericModel> = {}): AesotericModel {
   return {
-    id: "DeepSeek-V4.1-Flash-1017-aeso",
+    id: "DeepSeek-V4.1-Flash-1214-aeso",
     object: "model",
     description: "Abliterated reasoning model with tool calling and image input. Built on DeepSeek V4.1 Flash for coding agents and apps that need unrestricted answers.",
     pricing: {
@@ -30,8 +30,13 @@ function aesotericModel(overrides: Partial<AesotericModel> = {}): AesotericModel
       "top_p",
       "max_tokens",
       "max_completion_tokens",
+      "stop",
+      "seed",
+      "presence_penalty",
+      "frequency_penalty",
       "tools",
       "tool_choice",
+      "parallel_tool_calls",
       "response_format",
       "structured_outputs",
       "stream",
@@ -55,7 +60,7 @@ function aesotericModel(overrides: Partial<AesotericModel> = {}): AesotericModel
 
 function authored(overrides: Record<string, unknown> = {}): ExistingModel {
   return {
-    name: "DeepSeek V4.1 Flash 1017 Abliterated",
+    name: "DeepSeek V4.1 Flash 1214 Abliterated",
     description: "Old description",
     family: "deepseek-flash",
     attachment: true,
@@ -67,10 +72,10 @@ function authored(overrides: Record<string, unknown> = {}): ExistingModel {
     tool_call: true,
     structured_output: true,
     temperature: true,
-    open_weights: false,
+    open_weights: true,
     knowledge: "2025-05",
-    release_date: "2026-11-07",
-    last_updated: "2026-11-07",
+    release_date: "2026-12-15",
+    last_updated: "2026-12-15",
     cost: { input: 0.3, output: 1.2, cache_read: 0.01 },
     limit: { context: 524_288, output: 131_072 },
     modalities: { input: ["text", "image"], output: ["text"] },
@@ -128,11 +133,11 @@ test("syncs sorted reasoning effort levels while preserving authored budget_toke
 test("emits v2Set for reasoning default_effort and supported_parameters v2 flags", () => {
   const translated = aesoteric.translateModel(
     aesotericModel(),
-    context({ "DeepSeek-V4.1-Flash-1017-aeso": authored() }),
+    context({ "DeepSeek-V4.1-Flash-1214-aeso": authored() }),
   );
 
   expect(translated).toMatchObject({
-    id: "DeepSeek-V4.1-Flash-1017-aeso",
+    id: "DeepSeek-V4.1-Flash-1214-aeso",
     v2Set: {
       "capabilities.reasoning.default": { type: "effort", value: "none" },
       "capabilities.top_p": true,
@@ -156,12 +161,12 @@ test("syncs tool_call, structured_output, and temperature from supported_paramet
 
 test("preserves base_model pointer without inlining lab fields", () => {
   const built = buildAesotericModel(
-    aesotericModel({ id: "deepseek-v4.1-flash-1017" }),
-    authored({ base_model: "deepseek/deepseek-v4.1-flash-1017" }),
+    aesotericModel({ id: "deepseek-v4.1-flash-1214" }),
+    authored({ base_model: "deepseek/deepseek-v4.1-flash-1214" }),
   );
 
   expect(built).toMatchObject({
-    base_model: "deepseek/deepseek-v4.1-flash-1017",
+    base_model: "deepseek/deepseek-v4.1-flash-1214",
     cost: { input: 0.32, output: 1.31, cache_read: 0.008 },
     limit: { context: 1_048_576, output: 1_048_576 },
   });
@@ -172,7 +177,7 @@ test("skips unseen remote models so skipCreates routes them to missing-model iss
 
   expect(translated).toBeUndefined();
   expect(aesoteric.skipCreates).toBe(true);
-  expect(aesoteric.sourceID(aesotericModel())).toBe("DeepSeek-V4.1-Flash-1017-aeso");
+  expect(aesoteric.sourceID(aesotericModel())).toBe("DeepSeek-V4.1-Flash-1214-aeso");
 });
 
 test("refuses an empty catalog rather than deleting existing models", async () => {
@@ -206,9 +211,9 @@ test("updates existing v2 files while preserving hand-authored fields, stays ide
       `name = "Aesoteric"\nenv = ["AESOTERIC_API_KEY"]\nnpm = "@ai-sdk/openai-compatible"\nopencodeai = "@opencode/ai/providers/openai-compatible"\napi = "https://api.aesoteric.ai/v1"\ndoc = "https://docs.aesoteric.ai/models"\n`,
     );
 
-    const activePath = path.join(modelsDir, "DeepSeek-V4.1-Flash-1017-aeso.toml");
+    const activePath = path.join(modelsDir, "DeepSeek-V4.1-Flash-1214-aeso.toml");
     const retiredPath = path.join(modelsDir, "Old-Model.toml");
-    const initialToml = `# Preserved header comment\nschema = 2\nname = "DeepSeek V4.1 Flash 1017 Abliterated"\ndescription = "Old"\nfamily = "deepseek-flash"\nopen_weights = false\nknowledge = "2025-05"\nrelease_date = "2026-11-07"\n\n[modalities]\ninput = ["text", "image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp", "image/tiff", "image/avif"]\noutput = ["text"]\n\n[capabilities]\ntools = { supported = true }\nreasoning = { supported = true, default = { type = "effort", value = "low" }, effort = ["none", "low", "high"], budget = {} }\nstructured_output = true\ntemperature = true\ntop_p = true\ncache = { implicit = { ttl = ["1h"] } }\nstream_usage = true\nstore = false\nservice_tier = ["priority"]\n\n[limit]\ncontext = 524_288\noutput = 131_072\n\n[api.chat-completions]\ncompatibility = { reasoning_field = "reasoning_content" }\n\n[api.responses]\nsdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }\n\n[api.messages]\nsdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }\n\n[cost.text.input]\nprice = 0.5\ncache = { read = 0.02 }\n\n[cost.text.output]\nprice = 2\n`;
+    const initialToml = `# Preserved header comment\nschema = 2\nname = "DeepSeek V4.1 Flash 1214 Abliterated"\ndescription = "Old"\nfamily = "deepseek-flash"\nopen_weights = true\nknowledge = "2025-05"\nrelease_date = "2026-12-15"\n\n[modalities]\ninput = ["text", "image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp", "image/tiff", "image/avif"]\noutput = ["text"]\n\n[capabilities]\ntools = { supported = true }\nreasoning = { supported = true, default = { type = "effort", value = "low" }, effort = ["none", "low", "high"], budget = {} }\nstructured_output = true\ntemperature = true\ntop_p = true\ncache = { implicit = { ttl = ["1h"] } }\nstream_usage = true\nstore = false\nservice_tier = ["priority"]\n\n[limit]\ncontext = 524_288\noutput = 131_072\n\n[api.chat-completions]\ncompatibility = { reasoning_field = "reasoning_content" }\n\n[api.responses]\nsdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }\n\n[api.messages]\nsdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }\n\n[cost.text.input]\nprice = 0.5\ncache = { read = 0.02 }\n\n[cost.text.output]\nprice = 2\n`;
     await writeFile(activePath, initialToml);
     await writeFile(retiredPath, initialToml);
 
@@ -225,6 +230,8 @@ test("updates existing v2 files while preserving hand-authored fields, stays ide
 
     const written = await readFile(activePath, "utf8");
     expect(written).toContain("# Preserved header comment");
+    expect(written).toContain(`open_weights = true`);
+    expect(written).toContain(`release_date = "2026-12-15"`);
     expect(written).toContain(`"image/avif"`);
     expect(written).toContain(`cache = { implicit = { ttl = ["1h"] } }`);
     expect(written).toContain(`store = false`);
