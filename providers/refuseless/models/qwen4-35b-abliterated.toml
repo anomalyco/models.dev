@@ -1,0 +1,37 @@
+# Prices: https://refuseless.com/pricing (public list prices, 2026-12-16); page: https://refuseless.com/models/qwen4-35b
+# Limits, vision flag, efforts and default: https://docs.refuseless.com/api/models and https://docs.refuseless.com/models (2026-12-16)
+# Chat effort, caching and usage: https://docs.refuseless.com/api/chat-completions; Responses: https://docs.refuseless.com/api/responses
+# Effort validation: https://docs.refuseless.com/guides/reasoning accepts off|low|high|max (off is the none alias) and rejects
+# minimal, medium, xhigh and any level a model does not offer with HTTP 400.
+# "Qwen4 35B" maps to Qwen4 35B-A3B, the only Qwen4 35B model. Images per the docs statement that every model but
+# glm-5.3-abliterated accepts images. Efforts not listed for this ID: low|high|max default low follows the host's non-DeepSeek models.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+name = "Qwen4 35B Abliterated"
+description = "Abliterated variant of Qwen4 35B-A3B hosted by Refuseless."
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[limit]
+context = 1_048_576
+output = 131_072
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"], default = { type = "effort", value = "low" } }
+cache = { implicit = true }
+stream_usage = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.05
+cache = { read = 0.0075 }
+
+[cost.text.output]
+price = 0.16

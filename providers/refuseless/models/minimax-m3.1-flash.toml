@@ -1,28 +1,25 @@
-# Prices/limits: https://refuseless.com/models/minimax-m3.1-flash (2026-11-04).
-# Current promotional rates: https://refuseless.com/pricing
-# Inputs: https://docs.refuseless.com/models; efforts/default: https://docs.refuseless.com/api/models
-# Chat effort, none/off alias, caching and usage: https://docs.refuseless.com/api/chat-completions
-# Responses effort: https://docs.refuseless.com/api/responses
-# Wire: reasoning_effort (Chat) / reasoning.effort (Responses) = low|high|max; default low. Off/Medium are rejected.
-# Effort validation: https://docs.refuseless.com/guides/reasoning explicitly rejects minimal, medium and xhigh with HTTP 400.
-# MiniMax-specific evidence, not inferred from DeepSeek or the native MiniMax API:
-# https://docs.refuseless.com/api/models documents id="minimax-m3.1-flash" with
-# reasoning_efforts=["low","high","max"] and reasoning_default="low" (2026-11-04).
+# Prices: https://refuseless.com/pricing (public list prices, 2026-12-16); page: https://refuseless.com/models/minimax-m3.1-flash
+# Limits, vision flag, efforts and default: https://docs.refuseless.com/api/models and https://docs.refuseless.com/models (2026-12-16)
+# Chat effort, caching and usage: https://docs.refuseless.com/api/chat-completions; Responses: https://docs.refuseless.com/api/responses
+# Effort validation: https://docs.refuseless.com/guides/reasoning accepts off|low|high|max (off is the none alias) and rejects
+# minimal, medium, xhigh and any level a model does not offer with HTTP 400.
+# Max output 512,000 per the API models list. Image input per API vision flag; video not documented by the host.
 schema = 2
 base_model = "minimax/MiniMax-M3.1-Flash"
 name = "MiniMax M3.1 Flash"
 
 [modalities]
-input = ["text"]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
 output = ["text"]
+
+[limit]
+context = 1_048_576
+output = 512_000
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"], default = { type = "effort", value = "low" } }
 cache = { implicit = true }
 stream_usage = true
-
-[limit]
-context = 1_048_576
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }

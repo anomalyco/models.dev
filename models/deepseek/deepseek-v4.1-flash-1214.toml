@@ -1,0 +1,64 @@
+# Release (2026-12-14) and benchmarks: https://api-docs.deepseek.com/news/news261214/
+# Changelog ("API calling method and pricing remain unchanged", served as deepseek-flash): https://api-docs.deepseek.com/updates/
+# Model card, MIT license, 1M context, recommended temperature=1.0 / top_p=1.0: https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214
+# Image formats (JPEG, PNG, GIF, WebP): https://api-docs.deepseek.com/guides/vision; the model card is Image-Text-to-Text.
+# Output limit kept from the unchanged deepseek-flash API (see deepseek-v4.1-flash-1017). Knowledge cutoff not stated.
+# Coding-agent scores use the Claude Code harness; OSWorld uses the official offline subset (82 tasks).
+schema = 2
+name = "DeepSeek V4.1 Flash 1214"
+description = "December 14 update of DeepSeek V4.1 Flash with stronger agentic capabilities, long-horizon computer use and parallel tool calls"
+family = "deepseek-flash"
+open_weights = true
+release_date = "2026-12-14"
+license = "MIT"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 1_000_000
+output = 384_000
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 61.1
+version = "4.1"
+harness = "Claude Code"
+source = "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214"
+
+[[benchmarks]]
+name = "Terminal-Bench Science"
+score = 46.5
+version = "0.1"
+harness = "Claude Code"
+source = "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214"
+
+[[benchmarks]]
+name = "SWE-sweep"
+score = 13.1
+harness = "Claude Code"
+source = "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214"
+
+[[benchmarks]]
+name = "OSWorld"
+score = 83.3
+version = "2.1"
+dataset = "offline subset"
+source = "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214"
+
+[[benchmarks]]
+name = "THU-ResearchMath"
+score = 65.7
+source = "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214"

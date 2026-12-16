@@ -1,0 +1,33 @@
+# Prices: https://refuseless.com/pricing (public list prices, 2026-12-16)
+# Limits, vision flag, efforts and default: https://docs.refuseless.com/api/models and https://docs.refuseless.com/models (2026-12-16)
+# Chat effort, caching and usage: https://docs.refuseless.com/api/chat-completions; Responses: https://docs.refuseless.com/api/responses
+# Effort validation: https://docs.refuseless.com/guides/reasoning accepts off|low|high|max (off is the none alias) and rejects
+# minimal, medium, xhigh and any level a model does not offer with HTTP 400.
+# Pricing banner: "DeepSeek Abliterated Fast & Standard all upgraded to 1214". Image input per API vision flag.
+# Off uses the documented effort=off (none) alias, so no separate toggle (AGENTS.md none-in-effort rule).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash 1214 Fast Abliterated"
+description = "Faster serving of the abliterated DeepSeek V4.1 Flash 1214 hosted by Refuseless."
+
+[limit]
+context = 1_048_576
+output = 131_072
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"], default = { type = "effort", value = "low" } }
+cache = { implicit = true }
+stream_usage = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.12
+cache = { read = 0.025 }
+
+[cost.text.output]
+price = 0.45
