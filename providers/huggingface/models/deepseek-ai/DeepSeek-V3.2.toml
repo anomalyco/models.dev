@@ -13,7 +13,7 @@ reasoning = { supported = true }
 cache = { implicit = true }
 
 [limit]
-context = 163_840
+context = 131_072
 output = 65_536
 
 [api.chat-completions]
@@ -23,8 +23,8 @@ compatibility = { max_tokens_field = "max_tokens" }
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
-price = 0.26
-cache = { read = 0.13 }
+price = 0.9
+cache = { read = 0.1 }
 
 [cost.text.output]
-price = 0.38
+price = 1.6
