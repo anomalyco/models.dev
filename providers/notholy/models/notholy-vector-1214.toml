@@ -1,7 +1,7 @@
-# Sources (accessed 2026-12-15):
+# Sources (accessed 2026-12-16):
 # - https://api.notholy.com/v1/models (fields: https://docs.notholy.com/en/api/models) for this ID:
 #   context_length 1048576, max_output_tokens 131072, input_modalities text|image,
-#   USD per 1M tokens input 0.145 / cached input 0.029 / output 0.52; reasoning_efforts off|low|high|max,
+#   USD per 1M tokens input 0.14 / cached input 0.024 / output 0.52; reasoning_efforts off|low|high|max,
 #   reasoning_default low, base_model "DeepSeek V4.1 Flash 1214 Abliterated".
 # - https://docs.notholy.com/en/api/chat-completions: temperature and top_p are passed to the model; reasoning arrives in
 #   reasoning_content; the last stream chunk always carries usage.
@@ -18,7 +18,7 @@
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 name = "NotHoly Vector Flash 1214 (DeepSeek V4.1 Flash 1214 Abliterated)"
-description = "Abliterated DeepSeek V4.1 Flash 1214: refusal behavior removed by editing the weights. The newer of the two Vector Flash builds, with image input."
+description = "Abliterated DeepSeek V4.1 Flash 1214: refusal behavior removed by editing the weights. The newest build of the Vector Flash base model."
 open_weights = false
 
 [capabilities]
@@ -41,8 +41,8 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.145
-cache = { read = 0.029 }
+price = 0.14
+cache = { read = 0.024 }
 
 [cost.text.output]
 price = 0.52
