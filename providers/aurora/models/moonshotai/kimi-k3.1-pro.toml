@@ -2,7 +2,8 @@
 # Effort: reasoning_effort = low|high|max. Reasoning cannot be disabled.
 # Verified on Aurora Chat Completions (2026-12-16): named tool choice works with reasoning enabled.
 # Unlike Moonshot, Aurora accepts temperature and top_p.
-# Video input is not supported.
+# Image inputs verified on Aurora Chat Completions (2026-12-16): JPEG, PNG, GIF, WebP and BMP.
+# HEIC samples were unsupported under both image/heic and image/heif. Video is excluded.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
