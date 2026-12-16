@@ -1,6 +1,10 @@
 # deAPI OpenAI-compatible API: https://docs.deapi.ai/openai-compatibility (accessed 2026-12-01). Base URL
 # https://oai.deapi.ai/v1, bearer key (`Authorization: Bearer sk-dp-...`, the same key as deAPI's native API).
 # Chat models answer on POST /v1/chat/completions; POST /v1/responses is not implemented.
+# No sync module: GET /v1/models answers 401 without an API key, so a sync job would need a deAPI key in this repo's
+#   CI, and its pricing is per account (the key's own rates), not a list price. The files are kept current by PRs from
+#   deAPI: new models when they launch, status = "deprecated" when deAPI announces a retirement (as on hy3), and
+#   removal once a model answers 410 model_retired.
 name = "deAPI"
 npm = "@ai-sdk/openai-compatible"
 opencodeai = "@opencode/ai/providers/openai-compatible"

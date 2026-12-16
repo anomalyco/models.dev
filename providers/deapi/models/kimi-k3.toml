@@ -7,11 +7,10 @@
 # - Live requests on 2026-12-01: every reasoning_effort value, tool_choice auto / required / named function,
 #   json_schema, stop and image input.
 # Chat Completions only (POST /v1/responses answers 404); reasoning comes back in reasoning_content.
-# Effort: reasoning_effort = none|low|high|max; none turns thinking off; the graded levels are Moonshot's (low, high, max);
-#   deAPI also accepts the other documented values, which add no distinct level.
-#   none is the same model with thinking off, not a fallback: deAPI sends every reasoning_effort value of kimi-k3 to one
-#   model and passes none as its thinking switch. Live 2026-12-16: none and low both answer as model "kimi-k3";
-#   none returns no reasoning_content (7 completion tokens for a one-word reply), low returns reasoning.
+# Effort: reasoning_effort = low|high|max, Moonshot's levels, as in the lab entry (always-on reasoning). deAPI also
+#   accepts the other documented values. It accepts none too and then returns no reasoning_content, but nothing
+#   public shows that the same model serves that path (the lab notes that thinking-off K3 requests are served by
+#   another model elsewhere), so none is not listed.
 # Tools: tool_choice auto, none, required and a named function all work.
 # Modalities: input is text + image (image_url parts only), so input is narrowed to text plus the lab
 #   entry's image types.
@@ -27,7 +26,7 @@ output = ["text"]
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
-reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
 
