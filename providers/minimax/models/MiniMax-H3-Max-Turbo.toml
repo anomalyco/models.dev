@@ -12,6 +12,7 @@
 schema = 2
 v2_only = true
 base_model = "minimax/MiniMax-H3-Max-Turbo"
+description = "Faster, lower-cost version of MiniMax H3 Max, post-trained by fal.ai on MiniMax H3, at 480p, 768p and 1080p"
 
 [api.videos]
 base_url = "https://api.minimax.io"
