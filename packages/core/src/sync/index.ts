@@ -47,6 +47,7 @@ import { friendli } from "./providers/friendli.js";
 import { githubCopilot } from "./providers/github-copilot.js";
 import { google } from "./providers/google.js";
 import { groq } from "./providers/groq.js";
+import { helpingio } from "./providers/helpingio.js";
 import { hyper } from "./providers/hyper.js";
 import { hostingerRouter } from "./providers/hostinger-router.js";
 import { huggingface } from "./providers/huggingface.js";
@@ -248,6 +249,7 @@ export const providers: {
   "github-copilot": SyncProvider<any>;
   google: SyncProvider<any>;
   groq: SyncProvider<any>;
+  helpingio: SyncProvider<any>;
   hyper: SyncProvider<any>;
   "hostinger-router": SyncProvider<any>;
   huggingface: SyncProvider<any>;
@@ -315,6 +317,7 @@ export const providers: {
   "github-copilot": githubCopilot,
   google,
   groq,
+  helpingio,
   hyper,
   "hostinger-router": hostingerRouter,
   huggingface,

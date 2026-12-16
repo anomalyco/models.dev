@@ -27,6 +27,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync ollama-cloud` syncs Ollama Cloud catalog availability.
 - `bun models:sync nvidia` reports NVIDIA models missing from the local catalog.
 - `bun models:sync groq` syncs Groq prices and limits for existing text models.
+- `bun models:sync helpingio` syncs only helping.io.
 - `bun models:sync github-copilot` syncs GitHub Copilot pricing and removes models GitHub has retired.
 - `bun models:sync tinfoil` syncs only Tinfoil.
 - `bun models:sync togetherai` syncs only Together AI.
@@ -492,6 +493,18 @@ Respan is implemented in `packages/core/src/sync/providers/respan.ts`.
 - Source: `https://api.respan.ai/api/v1/models`, which lists each model's billed input and output price (USD per million units of `*_price_unit`) and nothing else that is reliable per route. Only rows priced per token sync.
 - The sync owns the input and output price of files already in `providers/respan/models`. Everything else stays hand-authored: `base_model`, reasoning controls and cache kinds. Cache prices, context tiers, a reasoning price, audio prices and multipliers come from the lab's list, so when the billed price changes the sync drops them rather than publish lab values next to Respan's price.
 - New models are not created (`skipCreates`); chat models whose lab file exists are listed in the notices. Files the list no longer prices are kept and reported.
+
+## helping.io Notes
+
+helping.io is implemented in `packages/core/src/sync/providers/helpingio.ts`.
+
+- Run it with `bun models:sync helpingio`. The source is public; no API key or workflow secret is needed.
+- Source: `https://api.helping.io/models`, which states each model's prices, context and output limits, reasoning efforts, input types, structured output and, for a model with a shutdown date, `available_until`. Prices are credits per million tokens, and one credit is one US dollar.
+- Every file is written whole from the list as a `base_model` file: limits and input types only where they differ from the lab file, the listed reasoning efforts, the cache kind and the prices in force now.
+- A price under `prompt_tokens_above` becomes a context override. A dated change that multiplies every price by one factor becomes a `cost.multipliers` entry; any other schedule fails the sync instead of being restated.
+- A cached token billed at the full input price with no write price is written as `cache = false` with no read price.
+- A model is `status = "deprecated"` only after its `available_until` has passed. Before that the date is a header comment, since the model is still served.
+- A model with no lab file is not written. It is reported through `missingModelID`, so its lab model can be added first. A model the list drops is removed.
 
 ## Meta Notes
 

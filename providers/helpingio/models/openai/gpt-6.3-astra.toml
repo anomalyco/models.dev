@@ -5,20 +5,29 @@
 # Reasoning: reasoning_effort is the only reasoning control this endpoint takes, and it accepts exactly the efforts GET /models lists for this model (none alone is no caller control); by default any other effort is refused with a 400, and a thinking field or a reasoning budget always is.
 # Custom tools: refused, this endpoint takes function tools only, and a request that offers a custom (freeform) tool is a 400.
 schema = 2
-base_model = "google/gemini-4-argon"
+base_model = "openai/gpt-6.3-astra"
 
 [modalities]
-input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "application/pdf"]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif", "application/pdf"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 cache = { implicit = true }
 
 [cost.text.input]
-price = 4
-cache = { read = 0.2 }
+price = 8
+cache = { read = 0.4, write = 10 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 16
+cache = { read = 0.8, write = 20 }
 
 [cost.text.output]
-price = 20
+price = 40
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 60
