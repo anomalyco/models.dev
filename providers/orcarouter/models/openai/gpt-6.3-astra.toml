@@ -1,0 +1,32 @@
+# Prices and context tiers: https://api.orcarouter.ai/api/v1/models and https://api.orcarouter.ai/api/pricing (accessed 2026-12-13):
+# $8 input, $40 output, $0.4 cache read (cache write = create_cache_ratio 1.25 x input = $10); above 272K input $16, $60, $0.8 cache read.
+# Context 1,050,000 and 128K output per the catalog. https://api.orcarouter.ai/v1/models lists endpoint_capabilities = chat_completions
+# only for this model, so it stays on the provider's default Chat Completions API.
+# Modalities: the catalog lists text, image and file input (no audio), so the lab's audio inputs (Responses API only) are dropped.
+# Reasoning controls as on this host's gpt-6.2-astra; the catalog states effort max / xhigh / high / medium / low.
+schema = 2
+base_model = "openai/gpt-6.3-astra"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[cost.text.input]
+price = 8
+cache = { read = 0.4, write = 10 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 16
+cache = { read = 0.8 }
+
+[cost.text.output]
+price = 40
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 60

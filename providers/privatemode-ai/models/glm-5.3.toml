@@ -4,8 +4,10 @@
 # Context 1M in v1.57.0, still current in v1.58.0: https://docs.privatemode.ai/release/#v1570
 # Added in v1.55.0 (upgraded from GLM-5.2): https://docs.privatemode.ai/release/#v1550
 # Upstream: https://huggingface.co/zai-org/GLM-5.3
-# Effort: reasoning_effort = low|high|max (default max; always on).
-# Any other value including none is silently mapped to max; reasoning cannot be off.
+# Effort: reasoning_effort = none|low|high|max (default max); none switches reasoning off
+# (v1.61.0, https://docs.privatemode.ai/release/#v1610 ; models overview Reasoning table,
+# https://docs.privatemode.ai/models/overview/#reasoning , accessed 2026-12-01).
+# Any other value is mapped to max.
 # Cost: EUR list prices converted at 1 EUR = 1.1555 USD (Frankfurter 2026-08-10),
 # matching other Privatemode catalog entries.
 # EUR/MTok: input 1.55 / output 5.74 / cached input 0.15
@@ -15,7 +17,7 @@ schema = 2
 base_model = "zhipuai/glm-5.3"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 
 [cost.text.input]

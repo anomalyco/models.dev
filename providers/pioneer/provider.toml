@@ -3,4 +3,4 @@ env = ["PIONEER_API_KEY"]
 npm = "@ai-sdk/openai-compatible"
 opencodeai = "@opencode/ai/providers/openai-compatible"
 api = "https://api.fastino.ai/v1"
-doc = "https://agent.pioneer.ai/llms.txt"
+doc = "https://agent.fastino.ai/llms.txt"

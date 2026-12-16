@@ -1,0 +1,27 @@
+schema = 2
+name = "Ergo Abliterated"
+description = "A text-only abliterated variant of Amazon Ergo for coding and agent work. Supports function tools and always reasons at high effort."
+family = "ergo"
+open_weights = false
+release_date = "2026-12-10"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+structured_output = false
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+output = 131_072
+
+[cost.text.input]
+price = 1.1
+cache = { read = 0.33 }
+
+[cost.text.output]
+price = 3.33

@@ -32,6 +32,27 @@ test("patchModelV2 keeps v2 reasoning data when sync inherits reasoning from the
   });
 });
 
+test("patchModelV2 keeps in-history tool changes and async calls when the tools table is rewritten but tools stay supported", () => {
+  const tools = { supported: true, choice: ["auto"], updates: ["add", "remove"], async: true };
+  const doc = { schema: 2, base_model: "openai/gpt-6", capabilities: { tools, system_updates: true } };
+  const before = { base_model: "openai/gpt-6", tool_call: false, cost: { input: 1, output: 2 } };
+  const after = { base_model: "openai/gpt-6", tool_call: true, cost: { input: 1, output: 2 } };
+  // tool_call changed, so the tools table is rewritten from the synced model.
+  const next = patchModelV2(doc, before, after, { before: { tool_call: false }, after: { tool_call: true } });
+  expect(next.capabilities).toEqual({ tools: { supported: true, updates: ["add", "remove"], async: true }, system_updates: true });
+  // A file gaining a base_model whose lab takes tools leaves tools to the lab; the details stay with `supported`.
+  const linked = patchModelV2(
+    { schema: 2, name: "GPT 6", capabilities: { tools } },
+    { name: "GPT 6", tool_call: true, cost: { input: 1, output: 2 } },
+    { base_model: "openai/gpt-6", cost: { input: 1, output: 2 } },
+    { before: { tool_call: true }, after: { tool_call: true } },
+  );
+  expect(linked.capabilities.tools).toEqual({ supported: true, updates: ["add", "remove"], async: true });
+  // A model that stops taking tools takes no tool changes.
+  const off = patchModelV2(doc, after, { ...after, tool_call: false }, { before: { tool_call: true }, after: { tool_call: false } });
+  expect(off.capabilities.tools).toEqual({ supported: false });
+});
+
 test("a model's own API round-trips through v2 as an [api.<protocol>] table", () => {
   const v1 = {
     base_model: "openai/gpt-oss-120b",
@@ -222,6 +243,23 @@ test("patchModelV2 keeps a file's other API tables and OpenCode package", () => 
   ]);
 });
 
+test("recommended_api is v2 only and survives sync patches", () => {
+  const api = { "generate-content": {}, interactions: { sdk: { opencodeai: "@opencode/ai/providers/google/interactions" } } };
+  const doc = { schema: 2, base_model: "google/gemini-3.8-flash", api, cost: { text: { input: { price: 1 }, output: { price: 2 } } } };
+  const recommended = { ...doc, recommended_api: "interactions" };
+
+  // v1 is the same with or without it.
+  expect(modelV2ToV1({ ...recommended, id: "m" })).toEqual(modelV2ToV1({ ...doc, id: "m" }));
+
+  const before = modelV2ToV1({ ...recommended, id: "m" });
+  const { id: _id, ...after } = { ...before, cost: { input: 3, output: 4 } };
+  const next = patchModelV2(recommended, before, after);
+  expect(next.recommended_api).toBe("interactions");
+  const written = formatModelV2(next);
+  expect(written).toContain('base_model = "google/gemini-3.8-flash"\nrecommended_api = "interactions"\n\n[api.generate-content]');
+  expect((Bun.TOML.parse(written) as Record<string, unknown>).recommended_api).toBe("interactions");
+});
+
 test('patchModelV2 keeps aisdk = "none" when sync rewrites the first table', () => {
   const api = { systemone: { base_url: "https://example.com/v1", sdk: { aisdk: "none" } } };
   const doc = { schema: 2, base_model: "typesafe/jev-1.13", api, cost: { text: { input: { price: 1 }, output: { price: 2 } } } };
@@ -351,15 +389,19 @@ base_model = "lab/model"
 [capabilities]
 system_updates = true
 effort_updates = false
-tools = { supported = true, updates = false }
+tools = { supported = true, updates = [] }
 
 [api.messages]
-capabilities = { system_updates = false, tools = { updates = true } }
+capabilities = { system_updates = false, tools = { updates = ["add", "remove", "replace"], async = false } }
+
+[api.responses]
+capabilities = { tools = { async = true } }
 `) as Record<string, unknown>;
   expect(explicitFalseFlags(toml)).toEqual([
     "capabilities.effort_updates",
     "capabilities.tools.updates",
     "api.messages.capabilities.system_updates",
+    "api.messages.capabilities.tools.async",
   ]);
   expect(explicitFalseFlags({ schema: 2, capabilities: { tools: { supported: true } } })).toEqual([]);
 });

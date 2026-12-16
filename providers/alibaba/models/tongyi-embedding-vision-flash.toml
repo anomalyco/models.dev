@@ -1,0 +1,24 @@
+# Pricing (Singapore, USD per 1M input tokens, accessed 2026-12-01): text $0.09, image/video $0.03: catalog API
+#   (GET https://dashscope-intl.aliyuncs.com/api/v1/models, embedding_token / embedding_image_token) and
+#   https://www.alibabacloud.com/help/en/model-studio/multimodal-embedding-api-reference ("Images/videos" share one price).
+# API: DashScope multimodal embedding, POST /api/v1/services/embeddings/multimodal-embedding/multimodal-embedding with
+#   input.contents of text / image / video items rather than OpenAI's string input, so no SDK package is named
+#   (https://www.alibabacloud.com/help/en/model-studio/multimodal-embedding-api-reference).
+# Live on dashscope-intl.aliyuncs.com 2026-12-01: a text item returned an embedding.
+schema = 2
+v2_only = true
+base_model = "alibaba/tongyi-embedding-vision-flash"
+
+[api.embeddings]
+base_url = "https://dashscope-intl.aliyuncs.com/api/v1"
+path = "/services/embeddings/multimodal-embedding/multimodal-embedding"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.text.input]
+price = 0.09
+
+[cost.image.input]
+price = 0.03
+
+[cost.video.input]
+price = 0.03

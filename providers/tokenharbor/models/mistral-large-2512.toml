@@ -1,0 +1,36 @@
+# Pricing, context, output, reasoning and modalities:
+# https://tokenharbor.ai/models/mistral-large-2512 (accessed 2026-11-29): the page
+# lists "Reasoning" under Capabilities and text-only modalities.
+# Reasoning: inherited from the lab as supported = false. The page's "Reasoning"
+# badge is not substantive evidence: the authenticated catalog's efforts,
+# default_effort and can_disable are all null, and no host doc or response reasoning
+# content supports it, so the badge conflict is recorded instead of flipping the lab
+# fact.
+# Context: kept at the lab's 262,144 (models/mistral/mistral-large-2512.toml).
+# The host page and catalog both print 524,288, but official Mistral docs
+# (https://docs.mistral.ai/models/mistral-large-3-25-12) and the first-party
+# 256K-class entry (providers/mistral/models/mistral-large-2512.toml) support
+# 262,144, so the larger figure is a host overstatement; the lab limit is
+# inherited. Output stays at the host's documented 128,000.
+# Cache: not supported on this id (page "Cache hit: Not supported"; catalog
+# supports_prompt_cache = false).
+# Modalities: text-only per the host page, so the lab's image input is dropped.
+schema = 2
+base_model = "mistral/mistral-large-2512"
+name = "Mistral Large 2512"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+cache = false
+
+[limit]
+output = 128_000
+
+[cost.text.input]
+price = 0.5
+
+[cost.text.output]
+price = 1.5

@@ -11,6 +11,7 @@
 # Mid-conversation flags left out: Anthropic lists mid-conversation system messages, tool changes and per-message effort for the Claude API, Claude Platform on AWS, Bedrock and Google Cloud, not Foundry: https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages
 # Fast mode is a separate Foundry model, claude-fable-5-2-fast, not added here: https://platform.claude.com/docs/en/build-with-claude/fast-mode
 # Web search: $10 per 1,000 searches (basic web_search_20250305 tool on Foundry): https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool, https://platform.claude.com/docs/en/about-claude/pricing#web-search-tool
+# tools.async: Anthropic lists async tools for this model on Microsoft Foundry (hosted on Anthropic): https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools#api-support. Fable is hosted on Anthropic only on Foundry, and both hosting options use the same {resource}.services.ai.azure.com/anthropic/v1 endpoint (https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry#hosting-options). Not tested on Foundry.
 schema = 2
 base_model = "anthropic/claude-fable-5-2"
 
@@ -23,6 +24,7 @@ cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tool
 [api.messages]
 base_url = "https://${AZURE_RESOURCE_NAME}.services.ai.azure.com/anthropic/v1"
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { tools = { async = true } }
 
 [cost.text.input]
 price = 8

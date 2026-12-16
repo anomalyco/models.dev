@@ -1,0 +1,41 @@
+# Pricing, context, output, cache and off-peak band:
+# https://tokenharbor.ai/models/deepseek-v4-pro (accessed 2026-11-29)
+# Family page: https://tokenharbor.ai/providers/deepseek (accessed 2026-11-28)
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|high|max
+# The catalog's reasoning fields are null for this id, which is unknown rather than
+# "unsupported"; the controls follow the first-party DeepSeek host entry
+# (providers/deepseek/models/deepseek-v4-pro.toml) and its thinking_mode guide
+# (https://api-docs.deepseek.com/guides/thinking_mode): thinking.type toggles,
+# reasoning_effort is low|high|max, and there is no separate "none" effort level
+# (the toggle is the off switch). Same-surface relays model the same pair.
+# Peak prices; the 14:00-00:00 UTC off-peak window halves input, output and
+# cache-read prices to $0.66 / $1.98 / $0.066. The page and catalog agree on this
+# band; the v4.1-flash id publishes a weekday peak window instead, so Token
+# Harbor's off-peak schedules are per-id.
+# top_k: false follows the first-party DeepSeek Chat Completions provider baseline,
+# which documents no top_k and sets top_k = false
+# (providers/deepseek/models/deepseek-v4-flash.toml:16,52); the lab model keeps
+# top_k = true and this host overrides it. Token Harbor's rate-limit docs are silent
+# on top_k, so this is a model-level choice, not a host-wide restriction.
+schema = 2
+base_model = "deepseek/deepseek-v4-pro"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+top_k = false
+cache = { implicit = true }
+
+[limit]
+output = 128_000
+
+[cost.text.input]
+price = 1.32
+cache = { read = 0.132 }
+
+[cost.text.output]
+price = 3.96
+
+[[cost.multipliers]]
+when = { utc_hours = { gte = "14:00" } }
+factor = { text = 0.5 }

@@ -1,0 +1,26 @@
+# Sources (accessed 2026-12-07):
+# - Prices: Azure retail prices, product "Azure OpenAI Media", Global meters "Image26 sunbst txt inp Gl" 5, "Image26 sunbst txt cd inp Gl" 1.25,
+#   "Image26 sunbst img inp Gl" 8, "Image26 sunbst img cd inp Gl" 2 and "Image26 sunbst img opt Gl" 30 per 1M tokens (effective 2026-11-01):
+#   https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure OpenAI Media' and armRegionName eq 'eastus2'
+#   No data-zone meters are listed, so Global Standard is the only deployment type priced.
+# - Availability: GPT-image-2.6 Flare and Sunburst rolled out in Microsoft Foundry on Global Standard as generally available
+#   ("Introducing GPT-image-2.6 Flare and Sunburst in Microsoft Foundry", techcommunity.microsoft.com, Ignite 2026; recap:
+#   https://ignite2026.recapped.fi/a/introducing-gpt-image-2-6-flare-and-sunburst-in-microsoft-foundry).
+# API layout follows this host's gpt-image-2.5-sunburst entry (Azure OpenAI images API).
+schema = 2
+v2_only = true
+base_model = "openai/gpt-image-2.6-sunburst"
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/azure/images" }
+
+[cost.text.input]
+price = 5
+cache = { read = 1.25 }
+
+[cost.image.input]
+price = 8
+cache = { read = 2 }
+
+[cost.image.output]
+price = 30

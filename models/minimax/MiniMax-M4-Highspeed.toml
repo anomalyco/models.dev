@@ -1,0 +1,36 @@
+# Sources (accessed 2026-12-14):
+# - Model: https://platform.minimax.io/docs/guides/models-intro and https://platform.minimax.io/docs/guides/text-generation
+#   ("High-speed version of MiniMax-M4 with the same performance and ~2-3x output speed. Pay-as-you-go only.").
+# - Release: no release note or changelog entry names MiniMax-M4-Highspeed
+#   (https://platform.minimax.io/docs/release-notes/models lists only MiniMax-M4, 2026-12-03). release_date is the
+#   date the docs were first seen listing it (2026-12-14; it was not documented at the 2026-12-11 check). GET
+#   https://api.minimax.io/v1/models reports created = 2026-12-09 for the ID.
+# - Context, output and input: https://platform.minimax.io/docs/guides/text-models-matrix (Text, Image, Video; 1M
+#   context; output default 128K / max 256K, the same as MiniMax-M4). Live: max_tokens 262,145 returns 400
+#   "does not support max tokens > 262144" (2026-12-14). Image JPEG, PNG, GIF, WEBP and video MP4, AVI, MOV, MKV
+#   (Input Limits in https://platform.minimax.io/docs/api-reference/text-anthropic-api). No file/PDF input.
+# - Sampling: temperature is fixed at 1 and top_p at 0.95 (https://platform.minimax.io/docs/guides/text-models-matrix).
+# - Thinking: always on and cannot be disabled; effort low|medium|high|xhigh|max, default max
+#   (https://platform.minimax.io/docs/guides/text-generation).
+# - Weights: the M4 weights are not published yet (https://www.minimax.io/blog/m4), so open_weights is false.
+schema = 2
+name = "MiniMax-M4-Highspeed"
+description = "High-speed MiniMax-M4 with the same performance and about 2-3x output speed"
+family = "minimax-m"
+open_weights = false
+release_date = "2026-12-14"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "video/mp4", "video/x-msvideo", "video/quicktime", "video/x-matroska"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 1_000_000
+output = 262_144

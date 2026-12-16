@@ -1,0 +1,21 @@
+# Sources (accessed 2026-11-30):
+# - API: https://www.alibabacloud.com/help/en/model-studio/qwen-audio-tts-http-api (POST /api/v1/services/audio/tts/SpeechSynthesizer, DashScope native,
+#   not OpenAI-compatible; format mp3 (default), pcm, wav or opus; billed by character).
+# - Prices: https://www.alibabacloud.com/help/en/model-studio/model-pricing (International, $0.15 per 10,000 characters = $15 per 1M) and the catalog
+#   API (GET https://dashscope-intl.aliyuncs.com/api/v1/models, cosy_tts_number 0.15 per 10,000 characters, read 2026-11-30).
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen-audio-3.0-tts-flash"
+
+[modalities]
+input = ["text"]
+output = ["audio/mpeg", "audio/pcm", "audio/wav", "audio/opus"]
+
+[api.speech]
+base_url = "https://dashscope-intl.aliyuncs.com/api/v1"
+path = "/services/audio/tts/SpeechSynthesizer"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.text.input]
+unit = "character"
+price = 15

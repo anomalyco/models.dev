@@ -1,0 +1,25 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/mistral-large-4 (accessed 2026-11-28)
+# Effort: reasoning_effort = low|medium|high; the catalog reports no effort levels
+# for this id, so the levels follow the first-party Mistral host entry
+# (providers/mistral/models/mistral-large-4.toml); the lab file carries only
+# reasoning = { supported = true }.
+# Cache: automatic prefix caching, 64-token minimum (catalog supports_prompt_cache
+# and a cache-read price; the minimum follows the underlying model's Mistral
+# host entry, providers/mistral/models).
+schema = 2
+base_model = "mistral/mistral-large-4"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+cache = { implicit = { min_tokens = 64 } }
+
+[limit]
+output = 128_000
+
+[cost.text.input]
+price = 0.7
+cache = { read = 0.07 }
+
+[cost.text.output]
+price = 2.1

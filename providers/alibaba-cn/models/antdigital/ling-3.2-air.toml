@@ -1,0 +1,41 @@
+# ling-3.2-air served by Ant Digital (蚂蚁数科) on Model Studio, China (Beijing) only. Sources (accessed 2026-12-10):
+# - Model page: https://help.aliyun.com/zh/model-studio/ling-3-2-air-by-antdigital (text and image in, text out, function
+#   calling, context cache, no structured output; context 1,048,576, max output 262,144 in both modes; list price ¥2 input,
+#   ¥6 output, ¥0.4 cache hit per 1M).
+# - API guide: https://help.aliyun.com/zh/model-studio/antdigital (OpenAI Chat Completions; enable_thinking true|false,
+#   default true, reasoning_content; stream_options.include_usage must be true).
+# - Release: https://help.aliyun.com/zh/model-studio/newly-released-models (2026-12-10).
+# Price: list price (原价) from the model page. The price list (https://help.aliyun.com/zh/model-studio/model-pricing) only
+#   renders in a browser, so a limited-time discount like Ling-3.1-flash's couldn't be confirmed; the list price is recorded.
+# CNY→USD rate: 6.68555, 2026-12-10, source: https://open.er-api.com/v6/latest/USD
+# Toggle: enable_thinking = true|false (default true). No effort or budget control.
+# Model ID: Model Studio lists this model lowercase, antdigital/ling-3.2-air, on the model page, the API guide and the release
+#   list above, unlike the capitalized antdigital/Ling-3.1-flash, so the file name follows the host's lowercase ID.
+# Controls, tools, API layout and base URL follow providers/alibaba-cn/models/antdigital/Ling-3.1-flash.toml.
+# Not probed live (the available key is international-only), so system_updates and effort_updates are left unset.
+schema = 2
+base_model = "inclusionai/ling-3.2-air"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none"] }
+reasoning = { supported = true, toggle = true, default = { type = "toggle", value = true } }
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 262_144
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.299153
+cache = { read = 0.059831 }
+
+[cost.text.output]
+price = 0.897458

@@ -1,3 +1,4 @@
+# Context 202,752: Z.AI documents "200K" (https://docs.z.ai/guides/llm/glm-4.6); max_position_embeddings 202,752 in https://huggingface.co/zai-org/GLM-4.6/blob/main/config.json; Z.AI's own endpoint reports context_length 202,752 (https://openrouter.ai/api/v1/models/z-ai/glm-4.6/endpoints) (accessed 2026-12-01).
 schema = 2
 name = "GLM-4.6"
 description = "Late GLM-4 workhorse for coding agents, reasoning, and structured tasks"
@@ -18,7 +19,7 @@ top_p = true
 top_k = true
 
 [limit]
-context = 204_800
+context = 202_752
 output = 131_072
 
 [[weights]]

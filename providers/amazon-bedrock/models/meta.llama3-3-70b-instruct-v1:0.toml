@@ -3,6 +3,7 @@
 # Structured outputs: Converse rejects outputConfig ("This model doesn't support the outputConfig field", live 2026-10-19).
 # Mid-conversation (Converse): AWS documents system-role messages and tool changes for Claude only (https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-mid-conversation-system.html); live 2026-10-19 this model rejects them ("This model doesn't support system messages"). No per-turn effort on Converse.
 # Status: Legacy 2026-09-30, EOL 2027-03-30 per https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle.html.
+# Output: "Max output tokens: 4K" per https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-meta-llama-3-3-70b-instruct.html; AWS caps output below the lab's 128,000 (output = context, as Meta publishes no cap).
 schema = 2
 base_model = "meta/llama-3.3-70b-instruct"
 name = "Llama 3.3 70B Instruct"
@@ -11,6 +12,9 @@ status = "deprecated"
 [capabilities]
 tools = { supported = true }
 structured_output = false
+
+[limit]
+output = 4_096
 
 [cost.text.input]
 price = 0.72

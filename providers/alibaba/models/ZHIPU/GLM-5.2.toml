@@ -1,0 +1,36 @@
+# GLM-5.2 served by Zhipu AI (Zhipu-direct) on Model Studio, Singapore (International). Sources (accessed 2026-11-30):
+# - Deployment guide: https://www.alibabacloud.com/help/en/model-studio/glm-zhipu (Singapore only; text in, text out; function calling,
+#   structured output in non-thinking mode only, prefix completion, implicit context cache with a 512-token minimum; enable_thinking
+#   defaults to true and can be turned off; reasoning_effort supported; temperature 1.0 and top_p 0.95 by default, top_k unsupported).
+# - Prices and limits: the Model Studio catalog API (GET https://dashscope-intl.aliyuncs.com/api/v1/models, read 2026-11-30): $1.4 input, $4.4 output, $0.26 implicit cache hit per 1M; context 1,000,000, max output 131,072.
+#   Also on https://www.alibabacloud.com/help/en/model-studio/model-pricing ($1.400 / $4.400, "Non-thinking and thinking modes").
+# - Release: https://www.alibabacloud.com/help/en/model-studio/newly-released-models (ZHIPU/GLM-5.2, International, 2026-08-07).
+# Toggle: enable_thinking true|false (default true)
+# Effort: reasoning_effort = high|max (default max). The guide doesn't list values for this route, so the levels follow Zhipu's own
+#   API for GLM-5.2 (providers/zhipuai/models/glm-5.2.toml), which this deployment serves.
+# structured_output: set, though the guide supports it in non-thinking mode only.
+# Tools: tool_choice auto|none, as on providers/alibaba/models/glm-5.2.toml.
+# max_tokens_field: max_tokens, as on ZHIPU/GLM-5.3 (Zhipu-direct GLM ignored max_completion_tokens in the live Beijing probes in
+#   https://github.com/anomalyco/models.dev/pull/14966).
+# Not probed live: Zhipu-direct models need separate activation, which our international key doesn't have, so system_updates and
+#   effort_updates are left unset.
+schema = 2
+base_model = "zhipuai/glm-5.2"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none"] }
+reasoning = { supported = true, default = { type = "effort", value = "max" }, toggle = true, effort = ["high", "max"] }
+structured_output = true
+top_k = false
+stream_usage = true
+cache = { implicit = { min_tokens = 512 } }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 1.4
+cache = { read = 0.26 }
+
+[cost.text.output]
+price = 4.4

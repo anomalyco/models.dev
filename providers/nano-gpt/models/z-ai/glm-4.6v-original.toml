@@ -15,6 +15,7 @@ reasoning = { supported = false }
 structured_output = false
 
 [limit]
+context = 128_000
 input = 128_000
 output = 24_000
 

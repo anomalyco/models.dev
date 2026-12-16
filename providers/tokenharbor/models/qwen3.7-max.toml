@@ -1,0 +1,28 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/qwen3.7-max (accessed 2026-11-28)
+# Toggle: enable_thinking = true|false (Qwen hybrid thinking mode:
+# https://docs.qwencloud.com/developer-guides/text-generation/thinking,
+# accessed 2026-11-28)
+# The catalog reports no graded effort levels for this id.
+# Budget: thinking_budget (integer reasoning tokens); the first-party Alibaba
+# entry (providers/alibaba/models/qwen3.7-max.toml) accepts it with a bare
+# budget = {}.
+# Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
+# price on the model page); no per-host minimum or TTL is published, so none is
+# claimed.
+schema = 2
+base_model = "alibaba/qwen3.7-max"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, budget = {} }
+cache = { implicit = true }
+
+[limit]
+output = 128_000
+
+[cost.text.input]
+price = 2.5
+cache = { read = 0.5, write = 3.125 }
+
+[cost.text.output]
+price = 7.5

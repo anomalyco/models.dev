@@ -8,6 +8,7 @@ description = "Compact Mistral model for edge, latency-sensitive, and cost-effic
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 structured_output = true
+batch = true
 
 [api.chat-completions]
 
@@ -23,3 +24,7 @@ cache = { read = 0.015 }
 
 [cost.text.output]
 price = 0.15
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

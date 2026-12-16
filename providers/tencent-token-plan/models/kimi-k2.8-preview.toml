@@ -1,0 +1,38 @@
+# Beta: Kimi K2.8 Preview is a preview model (self-serve on the plan), so status = "beta".
+# Pricing: personal Token Plan non-promotional list rates, checked 2026-12-15.
+# https://cloud.tencent.com/document/product/1823/133811 (updated 2026-12-15)
+# Input/output/cache-read: 130/540/34 points per million tokens; no cache-write rate published.
+# 20 points = CNY 1; USD/MTok = points / 20 / 6.701737.
+# FX: USD 1 = CNY 6.701737, 2026-12-15, https://open.er-api.com/v6/latest/USD
+# Prepaid-credit equivalents, not extra pay-as-you-go fees; promotions excluded.
+# Availability: General Token Plan > Available models, https://cloud.tencent.com/document/product/1823/130060 (updated 2026-12-15)
+#   It is also the switch target for this plan's kimi-k2.7-code, offline 2027-01-07 (https://cloud.tencent.com/announce/detail/2607).
+# Specifications: https://cloud.tencent.com/document/product/1823/130051 (updated 2026-12-15): 1M context, 1M input,
+#   1M output; thinking, structured output, function calling, cache, image and video understanding. The lab file sets no
+#   output limit, so it is set here (same as tencent-tokenhub/kimi-k2.8-preview).
+# Implicit cache: https://cloud.tencent.com/document/product/1823/131410
+# API: https://cloud.tencent.com/document/product/1823/132232
+# Effort: reasoning_effort = none|low|high|max (default max); none turns thinking off, so no separate toggle.
+#   Copied from tencent-tokenhub/kimi-k2.8-preview, which follows the Kimi Code docs for this model
+#   (https://www.kimi.com/code/docs/en/kimi-code/models.html).
+schema = 2
+base_model = "moonshotai/kimi-k2.8-preview"
+status = "beta"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.969898
+cache = { read = 0.253666 }
+
+[cost.text.output]
+price = 4.028806

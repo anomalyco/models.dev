@@ -44,6 +44,7 @@ export const CortecsModel = z.object({
   input_modalities: z.array(z.string()).transform(modalities).default(["text"]),
   output_modalities: z.array(z.string()).transform(modalities).default(["text"]),
   supported_features: z.array(z.string()).default([]),
+  resolved_model: z.string().min(1).optional(),
 }).passthrough();
 
 export const CortecsResponse = z.object({
@@ -66,7 +67,14 @@ export const cortecs = {
     return response.json();
   },
   parseModels(raw) {
-    return CortecsResponse.parse(raw).data;
+    const models = CortecsResponse.parse(raw).data;
+    const ids = new Set(models.map((model) => model.id));
+    // Auto-Update IDs (`<series>:latest`) route to the newest model in their
+    // series, named by resolved_model, and repeat that row; the target is synced
+    // under its own ID. https://docs.cortecs.ai/routing/auto-update
+    return models.filter((model) =>
+      model.resolved_model === undefined || model.resolved_model === model.id || !ids.has(model.resolved_model)
+    );
   },
   translateModel(model, context) {
     const existing = context.existing(model.id);
@@ -119,7 +127,7 @@ function labModalities(modelID: string) {
   }
 }
 
-function inheritedOutput(canonical: string | undefined, context: number) {
+export function inheritedOutput(canonical: string | undefined, context: number) {
   if (canonical === undefined) return context;
   const labOutput = (modelMetadata(canonical).limit as { output?: number } | undefined)?.output;
   return labOutput !== undefined && labOutput > context ? context : undefined;
@@ -135,6 +143,8 @@ function dateFromTimestamp(timestamp: number) {
   return new Date(timestamp * 1_000).toISOString().slice(0, 10);
 }
 
+function usd(value: number): number;
+function usd(value: number | undefined): number | undefined;
 function usd(value: number | undefined) {
   if (value === undefined) return undefined;
   return Math.round(value * EUR_TO_USD * 1_000) / 1_000;
