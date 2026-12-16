@@ -47,6 +47,10 @@ input = [
   "image/heic",
   "image/heif",
 ]
+# output = ["text"] is required by the schema in every [modalities] table and is
+# identical to the base model's output; the input override is the real delta (drops
+# the lab's video formats, which this host does not serve).
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
