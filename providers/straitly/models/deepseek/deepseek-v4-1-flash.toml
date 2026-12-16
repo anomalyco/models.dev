@@ -3,7 +3,7 @@
 # Reasoning response field: message.reasoning_content (live-verified 2026-11-25 on Straitly /v1/chat/completions)
 # Max tokens: max_completion_tokens=20 enforced finish_reason="length" and completion_tokens=20 live 2026-11-25 (matching max_tokens=20), so max_tokens_field is not needed.
 # Pricing: live Straitly catalog (https://straitly.ai/api/catalog, re-checked 2026-12-16): deepseek/deepseek-v4-1-flash and deepseek/deepseek-v4-1-flash-1017 both list $0.12/$0.48; their cache-read rates differ ($0.011915 vs $0.0024).
-# Sources (accessed 2026-11-25): https://straitly.ai/api/catalog, GET https://api.straitly.ai/v1/models, live probes on /v1/chat/completions.
+# Sources (accessed 2026-11-25, prices re-synced 2026-12-16): https://straitly.ai/api/catalog, GET https://api.straitly.ai/v1/models, live probes on /v1/chat/completions.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 

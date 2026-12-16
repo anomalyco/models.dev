@@ -1,4 +1,4 @@
-# Sources (accessed 2026-11-25): https://straitly.ai/api/catalog, GET https://api.straitly.ai/v1/models, live probe on /v1/chat/completions.
+# Sources (accessed 2026-11-25, prices re-synced 2026-12-16): https://straitly.ai/api/catalog, GET https://api.straitly.ai/v1/models, live probe on /v1/chat/completions.
 schema = 2
 base_model = "xai/grok-4.7"
 
