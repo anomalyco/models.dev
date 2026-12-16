@@ -21,6 +21,7 @@ output = ["text"]
 
 [capabilities]
 reasoning = { supported = true }
+structured_output = true
 
 [limit]
 output = 131_072

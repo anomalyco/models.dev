@@ -18,6 +18,7 @@ output = ["text"]
 
 [capabilities]
 reasoning = { supported = true }
+structured_output = true
 
 [cost.text.input]
 price = 0.435
