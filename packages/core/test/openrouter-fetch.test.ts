@@ -32,6 +32,8 @@ type Catalog = {
   key?: string;
   // Replaces every chat model's endpoints page body.
   endpointsBody?: unknown;
+  // Answers every chat model's endpoints page with this HTTP status instead.
+  endpointsStatus?: number;
 };
 
 async function fetchWith(catalog: Catalog, requests: { url: string; auth: boolean }[] = []) {
@@ -47,6 +49,7 @@ async function fetchWith(catalog: Catalog, requests: { url: string; auth: boolea
     if (url.includes("/videos/models")) return json({ data: [] });
     if (url.includes("output_modalities=speech")) return json({ data: (catalog.images ?? []).map(imageModel) });
     if (url.includes("/api/v1/models/") && url.endsWith("/endpoints")) {
+      if (catalog.endpointsStatus !== undefined) return new Response("not found", { status: catalog.endpointsStatus });
       if (catalog.endpointsBody !== undefined) return json(catalog.endpointsBody);
       const id = decodeURIComponent(url.split("/api/v1/models/")[1]!.replace(/\/endpoints$/, ""));
       return json({ data: { endpoints: Array(catalog.endpoints?.[id] ?? 1).fill({}) } });
@@ -199,6 +202,14 @@ test("a priced chat model with no parameters is created when an endpoint works, 
   // An existing file that already has them all off keeps syncing.
   const off = { name: "Design 1", tool_call: false, reasoning: false, structured_output: false, temperature: false } as never;
   expect(openrouter.translateModel(live, { existing: () => off, authored: () => off })).toMatchObject({ id: design.id, v2Set: expect.anything() });
+
+  // A 404 or an unreadable endpoints page doesn't fail the fetch; the model stays unavailable.
+  for (const catalog of [{ endpointsStatus: 404 }, { endpointsBody: { unexpected: true } }]) {
+    const missing = openrouter.parseModels(await fetchWith({ open: [design], ...catalog })).find((model) => model.id === design.id)!;
+    expect(missing.served_without_parameters).toBeUndefined();
+    expect(openrouter.translateModel(missing, noFiles)).toBeUndefined();
+    expect(openrouter.sourceID(missing)).toBe(design.id);
+  }
 
   // A router priced -1 is never checked and is reported the same way.
   const requests: { url: string; auth: boolean }[] = [];

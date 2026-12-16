@@ -336,10 +336,15 @@ export const openrouter = {
       && Number(model.pricing.prompt) >= 0 && Number(model.pricing.completion) >= 0
       && Number(model.pricing.prompt) + Number(model.pricing.completion) > 0
     );
+    // A missing or unreadable endpoints page leaves the model treated as unavailable, as before.
     await Promise.all(parameterless.map(async (model) => {
-      const endpoints = OpenRouterModelEndpoints.parse(await get(MODEL_ENDPOINTS_URL(model.id), !model.public_only)).data.endpoints;
-      if (endpoints.some((endpoint) => OpenRouterEndpointStatus.safeParse(endpoint).data?.status === 0)) {
-        model.served_without_parameters = true;
+      try {
+        const endpoints = OpenRouterModelEndpoints.parse(await get(MODEL_ENDPOINTS_URL(model.id), !model.public_only)).data.endpoints;
+        if (endpoints.some((endpoint) => OpenRouterEndpointStatus.safeParse(endpoint).data?.status === 0)) {
+          model.served_without_parameters = true;
+        }
+      } catch {
+        // Left unset: not served.
       }
     }));
     const images = extra.filter((model) => mediaType(model) === "image");
