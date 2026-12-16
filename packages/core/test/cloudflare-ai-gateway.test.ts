@@ -5,6 +5,7 @@ import path from "node:path";
 
 import { syncProvider } from "../src/sync/index.js";
 import * as missingIssues from "../src/sync/missing-issues.js";
+import { MissingReasoningOptionsError } from "../src/sync/missing-reasoning-options.js";
 import {
   buildCloudflareAiGatewayMediaModel,
   buildCloudflareAiGatewayModel,
@@ -16,6 +17,7 @@ import {
   mediaNotes,
   routeModalities,
   splitLabTools,
+  unserved,
 } from "../src/sync/providers/cloudflare-ai-gateway.js";
 
 test("missing reasoning controls open issues without deleting existing models or blocking valid ones", async () => {
@@ -51,6 +53,41 @@ test("missing reasoning controls open issues without deleting existing models or
     expect(issues).toHaveBeenCalledTimes(1);
   } finally {
     issues.mockRestore();
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("keeps a hand-set status on text and media models", async () => {
+  const dir = await mkdtemp(path.join(import.meta.dirname, "../../../providers/.status-sync-"));
+  const modelsDir = path.join(dir, "models");
+  await mkdir(modelsDir);
+  await writeFile(path.join(dir, "provider.toml"), 'name = "Test"\nnpm = "ai-gateway-provider"\nenv = []\n');
+  const provider = {
+    ...cloudflareAiGateway, modelsDir,
+    async fetchModels() {
+      return [
+        { catalog: { model_id: "openai/gpt-4.1", task: "Text Generation", provider_details: providerDetails({ input_tokens: 2, output_tokens: 8 }) } },
+        {
+          catalog: {
+            model_id: "xai/grok-imagine-image-quality",
+            task: "Text-to-Image",
+            provider_details: providerDetails({ input_image_count: 0.01, output_image_count: 0.05 }),
+          },
+        },
+      ];
+    },
+  };
+  const files = ["openai/gpt-4.1.toml", "xai/grok-imagine-image-quality.toml"].map((file) => path.join(modelsDir, file));
+  try {
+    expect(await syncProvider(provider)).toMatchObject({ created: 2, updated: 0 });
+    for (const file of files) {
+      const content = await readFile(file, "utf8");
+      expect(content).not.toContain("status =");
+      await writeFile(file, content.replace(/^(base_model = .*)$/m, '$1\nstatus = "deprecated"'));
+    }
+    expect(await syncProvider(provider)).toMatchObject({ created: 0, updated: 0, deleted: 0 });
+    for (const file of files) expect(await readFile(file, "utf8")).toContain('status = "deprecated"');
+  } finally {
     await rm(dir, { recursive: true, force: true });
   }
 });
@@ -191,6 +228,50 @@ test("does not turn Opus 5.5's adaptive-only thinking schema into an off switch"
   }, schema).reasoning_options).toEqual([
     { type: "effort", values: ["low", "medium", "high", "xhigh", "max"] },
   ]);
+});
+
+// Cloudflare's Responses/Messages schemas carry this effort enum for every model.
+const genericEffortSchema = {
+  properties: {
+    reasoning: {
+      properties: {
+        effort: {
+          type: "string",
+          enum: ["none", "low", "medium", "high", "xhigh", "max"],
+          description: "Reasoning effort; availability and accepted values are model-dependent.",
+        },
+      },
+    },
+  },
+};
+
+test("treats Cloudflare's generic model-dependent effort enum as unknown", () => {
+  expect(deriveReasoningOptions(genericEffortSchema)).toEqual([]);
+  // The same values without the generic description are a real per-model list.
+  expect(deriveReasoningOptions({
+    properties: { reasoning_effort: { enum: ["none", "low", "medium", "high", "xhigh", "max"] } },
+  })).toEqual([{ type: "effort", values: ["none", "low", "medium", "high", "xhigh", "max"] }]);
+});
+
+test("falls back to the first-party provider's effort list when the schema only has the generic enum", () => {
+  const build = (model_id: string) => buildCloudflareAiGatewayModel({
+    model_id,
+    task: "Text Generation",
+    provider_details: providerDetails({ input_tokens: 1, output_tokens: 2 }),
+  }, genericEffortSchema).reasoning_options;
+  // providers/meta/models/muse-ember-1.1.toml: Meta rejects none.
+  expect(build("meta/muse-ember-1.1")).toEqual([
+    { type: "effort", values: ["minimal", "low", "medium", "high", "xhigh", "max"] },
+  ]);
+  // providers/openai/models/gpt-6.2-sol.toml
+  expect(build("openai/gpt-6.2-sol")).toEqual([
+    { type: "effort", values: ["low", "medium", "high", "xhigh", "max"] },
+  ]);
+  // No providers/deepreinforce file and no curation: needs curation instead of the generic list.
+  expect(() => build("deepreinforce/ornith-1.0-9b")).toThrow(MissingReasoningOptionsError);
+  expect(() => build("deepreinforce/ornith-1.0-9b")).toThrow(/generic model-dependent effort list/);
+  // providers/anthropic/models/claude-opus-4-6.toml also has a toggle and a budget, which an effort list alone would drop.
+  expect(() => build("anthropic/claude-opus-4.6")).toThrow(MissingReasoningOptionsError);
 });
 
 test("requires curation rather than inferring a toggle from a thinking field", () => {
@@ -547,6 +628,64 @@ test("syncs Jev through shared TypeSafe metadata without inventing tool support"
     restoreEnv("CLOUDFLARE_API_TOKEN", originalToken);
     restoreEnv("CLOUDFLARE_ACCOUNT_ID", originalAccount);
   }
+});
+
+test("treats catalog models with no unified-billing upstream as unserved", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalToken = process.env.CLOUDFLARE_API_TOKEN;
+  const originalAccount = process.env.CLOUDFLARE_ACCOUNT_ID;
+  process.env.CLOUDFLARE_API_TOKEN = "test";
+  process.env.CLOUDFLARE_ACCOUNT_ID = "test";
+  const schemaRequests: string[] = [];
+  const row = (model_id: string, model_providers?: unknown) => ({
+    model_id,
+    task: "Text Generation",
+    context_length: 200_000,
+    provider_details: providerDetails({ input_tokens: 1.1, output_tokens: 4.4 }),
+    ...(model_providers === undefined ? {} : { model_providers }),
+  });
+  globalThis.fetch = (async (input: string | URL | Request) => {
+    if (String(input).endsWith("/schema")) {
+      schemaRequests.push(String(input));
+      return new Response(null, { status: 404 });
+    }
+    return new Response(JSON.stringify(catalogPage([
+      row("openai/gpt-4.1", [{ provider: "openai", byok_only: false }]),
+      // Shaped like openai/o4-mini after OpenAI's shutdown: no upstream at all. Fictional IDs, so no curation skip
+      // filters them before the check.
+      row("example/no-upstream", null),
+      row("example/empty-upstream", []),
+      row("openai/gpt-4.1-mini", [{ provider: "openai", byok_only: true }]),
+      row("openai/gpt-4o", [{ provider: "openai" }, { provider: "azure", byok_only: true }]),
+    ])));
+  }) as typeof fetch;
+
+  try {
+    const models = cloudflareAiGateway.parseModels(await cloudflareAiGateway.fetchModels());
+    const context = { existing: () => undefined, authored: () => undefined };
+    const byID = new Map(models.map((model) => [model.catalog.model_id, model]));
+    for (const id of ["example/no-upstream", "example/empty-upstream", "openai/gpt-4.1-mini"]) {
+      const model = byID.get(id)!;
+      expect(model.unserved).toBe(true);
+      expect(cloudflareAiGateway.translateModel(model, context)).toBeUndefined();
+      expect(cloudflareAiGateway.sourceID(model)).toBeUndefined();
+      expect(cloudflareAiGateway.missingModelID(model)).toBeUndefined();
+    }
+    for (const id of ["openai/gpt-4.1", "openai/gpt-4o"]) {
+      expect(byID.get(id)!.unserved).toBeUndefined();
+      expect(cloudflareAiGateway.translateModel(byID.get(id)!, context)).toBeDefined();
+    }
+    expect(schemaRequests.some((url) => /no-upstream|empty-upstream|gpt-4\.1-mini/.test(url))).toBe(false);
+    expect(cloudflareAiGateway.sourceNotices(models)).toEqual([
+      "3 catalog models have no unified-billing upstream (none, or only BYOK-only ones), so they are treated as unserved and their files removed: `example/no-upstream`, `example/empty-upstream`, `openai/gpt-4.1-mini`",
+    ]);
+  } finally {
+    globalThis.fetch = originalFetch;
+    restoreEnv("CLOUDFLARE_API_TOKEN", originalToken);
+    restoreEnv("CLOUDFLARE_ACCOUNT_ID", originalAccount);
+  }
+  // A catalog that lists no upstreams at all has stopped reporting them; nothing is unserved then.
+  expect(unserved({ model_id: "example/no-upstream", task: "Text Generation", model_providers: null }, false)).toBe(false);
 });
 
 test("syncs Pareto through shared Unbiased metadata", () => {

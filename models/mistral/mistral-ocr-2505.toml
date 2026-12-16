@@ -1,0 +1,35 @@
+# Sources:
+#   https://docs.mistral.ai/models/ocr-2-25-05 (OCR 2, API ID mistral-ocr-2505; image and document input, text and image
+#     output; deprecated on Mistral's API since 2026-02-27, replaced by OCR 4.1)
+#   https://docs.mistral.ai/resources/release-notes/2025-05-22-mistral-ocr-2-and-annotations (released 2025-05-22 with
+#     structured document annotations)
+#   https://docs.mistral.ai/models (retired on Mistral's API 2026-05-31; Google Cloud still serves it)
+#   https://docs.mistral.ai/studio/document-processing/basic_ocr (POST /v1/ocr; files up to 50 MB and 1,000 pages).
+#     Its FAQ lists formats by extension; these are their registered MIME types, the same list as the other OCR models.
+#   GET https://api.mistral.ai/v1/models (live 2026-12-05) no longer lists mistral-ocr-2505; every OCR ID it lists
+#     (mistral-ocr-2512, -3, -4, -4-1, -latest) reports max_context_length 16384, used here for the same OCR API.
+#     Output stays 0 because no output token limit is published.
+#   Extracted images come back as base64 JPEG, as on the later OCR models (include_image_base64).
+schema = 2
+v2_only = true
+name = "Mistral OCR 2"
+family = "mistral-ocr"
+description = "Document OCR model that extracts interleaved text and images, with structured document annotations"
+open_weights = false
+release_date = "2025-05-22"
+
+[modalities]
+input = ["image/jpeg", "image/png", "image/avif", "image/tiff", "image/gif", "image/heic", "image/heif", "image/bmp", "image/webp", "application/pdf", "text/csv", "text/plain", "text/xml", "text/troff"]
+output = ["text", "image/jpeg"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 16_384
+output = 0
+pdf = { max_pages = 1_000 }

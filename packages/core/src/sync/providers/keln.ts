@@ -55,8 +55,12 @@ export type KelnTextModel = KelnModel & { context_length: number };
 // Keln names models by their Hugging Face organisation; these two differ from the
 // metadata labs' prefixes. Every other organisation resolves as published.
 const LAB_PREFIXES: Record<string, string> = { "deepseek-ai": "deepseek", minimaxai: "minimax" };
+// Rows whose ID names no lab file even after the prefix is mapped.
+const BASE_MODELS: Record<string, string> = { "amazon-fmr/ergo": "amazon/ergo-1.0" };
 
 export function kelnBaseModel(id: string) {
+  const mapped = BASE_MODELS[id];
+  if (mapped !== undefined) return mapped;
   const [prefix = "", ...rest] = id.split("/");
   return resolveModelMetadataBaseModel([LAB_PREFIXES[prefix] ?? prefix, ...rest].join("/"));
 }

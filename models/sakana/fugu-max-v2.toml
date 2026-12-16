@@ -1,0 +1,104 @@
+# Context and image input: https://github.com/SakanaAI/fugu/blob/main/configs/files/fugu.json
+# Temperature and top_p are ignored.
+schema = 2
+name = "Fugu Max v2"
+description = "Orchestrates specialized models to balance quality and cost for coding, reasoning, and tool use"
+family = "fugu-max"
+open_weights = false
+release_date = "2026-12-15"
+
+[modalities]
+input = ["text", "image", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 1_000_000
+
+[[links]]
+label = "Official release announcement"
+url = "https://sakana.ai/sakana-code-release/"
+type = "announcement"
+
+[[links]]
+label = "Official model documentation"
+url = "https://console.sakana.ai/models?model=fugu"
+type = "docs"
+
+[[benchmarks]]
+name = "Terminal-Bench 4.0"
+score = 72.2
+variant = "xhigh effort"
+source = "https://sakana.ai/sakana-code-release/"
+
+[[benchmarks]]
+name = "Terminal-Bench 4.0"
+score = 67.7
+variant = "high effort"
+source = "https://sakana.ai/sakana-code-release/"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 85.0
+variant = "high effort"
+source = "https://sakana.ai/sakana-code-release/"
+
+[[benchmarks]]
+name = "SWE-Atlas-QnA"
+score = 76.9
+variant = "xhigh effort"
+source = "https://sakana.ai/sakana-code-release/"
+
+[[benchmarks]]
+name = "SWE-Atlas-QnA"
+score = 76.1
+variant = "high effort"
+source = "https://sakana.ai/sakana-code-release/"
+
+[[benchmarks]]
+name = "MMMU-Pro"
+score = 89.0
+variant = "vision, high effort"
+source = "https://sakana.ai/sakana-code-release/"
+
+[[benchmarks]]
+name = "SWE-Fish 2.0"
+score = 80.2
+variant = "xhigh effort"
+source = "https://sakana.ai/sakana-code-release/"
+
+[[benchmarks]]
+name = "SWE-Fish 2.0"
+score = 76.7
+variant = "high effort"
+source = "https://sakana.ai/sakana-code-release/"
+
+[[benchmarks]]
+name = "AutomationBench"
+score = 55.3
+variant = "xhigh effort"
+source = "https://sakana.ai/sakana-code-release/"
+
+[[benchmarks]]
+name = "AutomationBench"
+score = 53.2
+variant = "high effort"
+source = "https://sakana.ai/sakana-code-release/"
+
+[[benchmarks]]
+name = "Tau3-Banking"
+score = 52.9
+variant = "high effort"
+source = "https://sakana.ai/sakana-code-release/"
+
+[[benchmarks]]
+name = "Terminal-Bench-Science 0.1"
+score = 69.0
+variant = "high effort"
+source = "https://sakana.ai/sakana-code-release/"

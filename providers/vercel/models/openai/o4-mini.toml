@@ -7,7 +7,7 @@ base_model = "openai/o4-mini"
 status = "deprecated"
 
 [modalities]
-input = ["text", "image", "application/pdf"]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]
 output = ["text"]
 
 [capabilities]

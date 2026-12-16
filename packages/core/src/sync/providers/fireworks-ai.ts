@@ -12,6 +12,15 @@ const INVENTORY_ENDPOINT = "https://api.fireworks.ai/v1/accounts/fireworks/model
 const DEPRECATION_DATE_FALLBACK: Record<string, string> = {
   "accounts/fireworks/models/glm-5p2": "2026-09-25",
 };
+// Fireworks withdrew these deprecations on 2026-12-07 ("no longer being
+// deprecated and remain available on serverless"), but on 2026-12-14 List
+// Models still returns deprecationDate 2026-11-07 for both, so only that date
+// is ignored; any other date still marks them deprecated.
+// https://docs.fireworks.ai/updates/changelog (2026-11-25, updated 2026-12-07)
+const DEPRECATION_WITHDRAWN: Record<string, string> = {
+  "accounts/fireworks/models/nemotron-3-ultra-nvfp4": "2026-11-07",
+  "accounts/fireworks/models/nemotron-lightning-3p5-30b-a3b": "2026-11-07",
+};
 
 const FireworksPrice = z.object({
   sku: z.string().min(1),
@@ -131,6 +140,7 @@ const DOCUMENTED_MODELS = [
   "accounts/fireworks/routers/deepseek-v4p1-flash-us",
   "accounts/fireworks/routers/deepseek-v4p1-flash-1017-us",
   "accounts/fireworks/routers/glm-5p3-us",
+  "accounts/fireworks/routers/glm-5p3-flash-us",
   // Ultramarine 1 Flash (US), a fine-tune List Models flags supportsServerless=false:
   // https://docs.fireworks.ai/serverless/pricing
   "accounts/fireworks/models/ultramarine-1-flash-us",
@@ -325,7 +335,10 @@ export function mergeFireworksModels(
   const available = inventory.filter((model) => model.supportsServerless);
   const deprecated = new Set(
     available
-      .filter((model) => model.deprecationDate != null || DEPRECATION_DATE_FALLBACK[model.name] !== undefined)
+      .filter((model) =>
+        (model.deprecationDate != null && DEPRECATION_WITHDRAWN[model.name] !== isoDate(model.deprecationDate)) ||
+        DEPRECATION_DATE_FALLBACK[model.name] !== undefined
+      )
       .map((model) => model.name),
   );
   // Pricing rows can outlive serverless deployments. Only expand modes and
@@ -356,7 +369,11 @@ export function expandFireworksModels(models: FireworksModel[]): FireworksCatalo
     const defaultRow = rows.find((model) =>
       model.usage_identifier === undefined && model.service_tier === undefined
     );
-    const flagModes = rows.filter((model) => model.service_tier !== undefined);
+    // A row with its own usage identifier is selected by that ID, even when
+    // Fireworks also reports a service tier for it (Spot on some models).
+    const flagModes = rows.filter((model) =>
+      model.service_tier !== undefined && model.usage_identifier === undefined
+    );
 
     // A default row owns the base model ID and exposes flag-based paths such as
     // Priority as experimental modes. A priority-only model still needs to be
@@ -364,8 +381,19 @@ export function expandFireworksModels(models: FireworksModel[]): FireworksCatalo
     const baseRow = defaultRow ?? flagModes[0];
     if (baseRow !== undefined) add(baseRow.id, baseRow, defaultRow === undefined ? [] : flagModes);
 
+    // A routed ID (US-only) can list a standard row and a Priority row under
+    // the same usage identifier: the standard row owns the ID and Priority
+    // becomes its flag mode, as on the base model.
     for (const model of rows) {
-      if (model.usage_identifier !== undefined) add(model.usage_identifier, model, []);
+      if (model.usage_identifier !== undefined) {
+        const routed = rows.filter((row) => row.usage_identifier === model.usage_identifier);
+        const routeDefault = routed.find((row) => row.service_tier === undefined);
+        add(
+          model.usage_identifier,
+          routeDefault ?? model,
+          routeDefault === undefined ? [] : routed.filter((row) => row.service_tier !== undefined),
+        );
+      }
       for (const alias of model.aliases ?? []) {
         add(alias, model, model === defaultRow ? flagModes : []);
       }
@@ -376,6 +404,10 @@ export function expandFireworksModels(models: FireworksModel[]): FireworksCatalo
   function add(catalogId: string, model: FireworksModel, flagModes: FireworksModel[]) {
     if (!expanded.has(catalogId)) expanded.set(catalogId, { ...model, catalogId, flagModes });
   }
+}
+
+function isoDate(date: { year: number; month: number; day: number }) {
+  return [date.year, date.month, date.day].map((part, index) => String(part).padStart(index === 0 ? 4 : 2, "0")).join("-");
 }
 
 // A deprecation date in List Models marks the model deprecated until it is
@@ -424,7 +456,7 @@ function provider(
   model: FireworksCatalogModel,
   existing: ExistingModel["provider"],
 ): ExistingModel["provider"] {
-  if (model.service_tier !== undefined) {
+  if (model.service_tier !== undefined && model.catalogId !== model.usage_identifier) {
     return {
       ...existing,
       body: {

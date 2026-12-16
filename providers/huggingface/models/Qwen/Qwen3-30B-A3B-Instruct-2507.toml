@@ -5,6 +5,7 @@ base_model = "alibaba/qwen3-30b-a3b-instruct-2507"
 [capabilities]
 tools = { supported = true }
 structured_output = true
+cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { max_tokens_field = "max_tokens" }
@@ -14,6 +15,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 
 [cost.text.input]
 price = 0.1
+cache = { read = 0.1 }
 
 [cost.text.output]
 price = 0.3

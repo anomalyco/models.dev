@@ -12,8 +12,13 @@
 #   as on this host's other Qwen3.8 files (Qwen3.8-27B, Qwen3.8-2.4T-A95B).
 # max_tokens_field: the router's Chat Completion API documents max_tokens and not max_completion_tokens (https://huggingface.co/docs/inference-providers/tasks/chat-completion, accessed 2026-10-24)
 # Price and context: synced from https://router.huggingface.co/v1/models (cheapest live provider's price, largest live context).
+# Status: deprecated. Unmapped on the router since about 2026-12-06: absent from https://router.huggingface.co/v1/models and
+#   https://huggingface.co/api/models/Qwen/Qwen3.8-Flash-Next?expand[]=inferenceProviderMapping returns an empty mapping ({})
+#   (both checked 2026-12-08 and 2026-12-10), so the router no longer routes it. featherless-ai still lists it in its own
+#   catalog (https://api.featherless.ai/v1/models, 2026-12-10); no shutdown is announced.
 schema = 2
 base_model = "alibaba/qwen3.8-flash-next"
+status = "deprecated"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/webp"]

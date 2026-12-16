@@ -1,0 +1,43 @@
+# "MiniMax H3 Fast by Nunchux AI, for fast previews and rapid iteration", 480P/768P (2K is not supported), 4-15s:
+#   https://platform.minimax.io/docs/api-reference/video-generation-v2-create; the model name passes validation live (2026-12-07).
+# - API: POST https://api.minimax.io/v2/video_generation
+# - Pricing: https://platform.minimax.io/docs/guides/pricing-paygo#models/video (H3 Series Extended Models, USD per second)
+#   output and input video: 768P $0.03, 480P $0.022; input image 768P $0.015, 480P $0.011 each after the first 5 per task
+# Not modeled: the free quota of 5 input images per task; audio input is free.
+# Same model, faster serving: "MiniMax H3 Fast is MiniMax H3 on the Nunchux engine"
+#   (https://docs.nunchux.ai/nunchux-optimized/minimax-h3-fast); "Nunchux AI optimized the model with hardware partners"
+#   (https://www.minimax.io/blog/minimax-h3-family). So base_model + name override, no lab file (as for glm-5.2-fast);
+#   model facts (weights, dates, family) are H3's.
+schema = 2
+v2_only = true
+base_model = "minimax/MiniMax-H3"
+name = "MiniMax H3 Fast (Nunchux AI)"
+
+[api.videos]
+base_url = "https://api.minimax.io"
+path = "/v2/video_generation"
+sdk = { aisdk = "none", opencodeai = "@opencode/ai/providers/minimax/videos" }
+
+[cost.video.output]
+unit = "second"
+price = 0.03
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "480P" } }
+price = 0.022
+
+[cost.video.input]
+unit = "second"
+price = 0.03
+
+[[cost.video.input.overrides]]
+when = { resolution = { equals = "480P" } }
+price = 0.022
+
+[cost.image.input]
+unit = "image"
+price = 0.015
+
+[[cost.image.input.overrides]]
+when = { resolution = { equals = "480P" } }
+price = 0.011

@@ -1,0 +1,26 @@
+schema = 2
+name = "Cyber v1 (Nodecode)"
+description = "Managed reasoning model from Nodecode / Foresight Labs. Supplier reference: pqhaz/DeepSeek-V4.1-Flash-1017-heretic, native FP8 (2 Dec 2026). The supplier may update the deployment; this is not a promise of immutable or equivalent weights."
+open_weights = false
+release_date = "2026-12-03"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+structured_output = false
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+output = 131_072
+
+[cost.text.input]
+price = 0.33
+cache = { read = 0.009 }
+
+[cost.text.output]
+price = 1.32

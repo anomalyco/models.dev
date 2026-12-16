@@ -1,0 +1,22 @@
+# Capabilities the catalog doesn't state (capabilities.structured_output) come from z-ai/glm-5.3, this host's previous model in the family.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text", "image", "video"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+structured_output = true
+
+[limit]
+output = 128_000
+
+[cost.text.input]
+price = 1.2
+cache = { read = 0.3, write = 1.2 }
+
+[cost.text.output]
+price = 4.4

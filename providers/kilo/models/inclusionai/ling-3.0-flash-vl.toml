@@ -9,14 +9,16 @@ description = "Ling 3.0 Flash VL builds on Ling 3.0 Flash (124B total / 5.5B act
 [capabilities]
 tools = { supported = true }
 reasoning = { supported = true, effort = ["none", "high"] }
-structured_output = true
+structured_output = false
 
 [limit]
-context = 131_072
+context = 256_000
+output = 32_000
 
 [cost.text.input]
-price = 0.06
-cache = { read = 0.012 }
+price = 0.075
+cache = { read = 0.015 }
 
 [cost.text.output]
-price = 0.18
+price = 0.22
+reasoning = 0

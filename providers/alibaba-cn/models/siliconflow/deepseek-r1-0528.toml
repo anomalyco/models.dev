@@ -1,3 +1,5 @@
+# Price (China (Beijing), CNY): https://help.aliyun.com/zh/model-studio/model-pricing (siliconflow/deepseek-r1-0528: 4元 input / 16元 output per 1M tokens, accessed 2026-12-15).
+# CNY→USD rate: 6.701737, 2026-12-15, source: https://open.er-api.com/v6/latest/USD
 # top_k: Alibaba's Chat API does not support top_k on DeepSeek models (https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions, accessed 2026-10-19).
 # max_tokens_field: Model Studio's Chat API lists this model outside max_completion_tokens support (https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions, accessed 2026-10-24)
 # Tools: tool_choice auto|none on every API; no strict tool mode (sources in provider.toml).
@@ -17,7 +19,7 @@ structured_output = true
 compatibility = { max_tokens_field = "max_tokens" }
 
 [cost.text.input]
-price = 0.5
+price = 0.59686
 
 [cost.text.output]
-price = 2.18
+price = 2.387441

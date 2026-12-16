@@ -16,6 +16,7 @@
 #   price.
 # Cache: no lifetime is documented for this route and prompt_cache_retention is rejected, so only `implicit = true` is
 #   set.
+# tools.async: the same Responses API at the same base URL as `openai`, which takes async tool calls ("GPT-6 Astra and later": https://developers.openai.com/api/docs/guides/async-tool-calling), and the route's preview limitations don't list async tools. Not probed with a Sign in with ChatGPT token.
 schema = 2
 v2_only = true
 base_model = "openai/gpt-6.1-sol"
@@ -33,6 +34,7 @@ service_tier = ["priority"]
 implicit = true
 
 [api.responses]
+capabilities = { tools = { async = true } }
 
 [cost.text.input]
 price = 0

@@ -1,0 +1,41 @@
+# US cross-Region inference profile, served by Bedrock core (Converse), not Mantle, so no [api] override.
+# Model ID, profile IDs (us.openai.gpt-5.4 on bedrock-runtime; no in-Region runtime option), context and pricing: https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-54.html
+# Profile listed ACTIVE by ListInferenceProfiles (us-east-1, 2026-12-07).
+# Geo CRIS pricing = the card's In-Region Standard rows (no cache write fee) and the price list's OpenAI GPT-5.4 *_standard rows: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/us-east-1/index.json
+# Above 272K input tokens every token bills at the long-context rate ($5.5 input, $0.55 cache read, $24.75 output; *_long_ctx_standard rows).
+# Live 2026-12-07 (us-east-1): Responses (/openai/v1/responses) and Converse both return 200 on this profile.
+# Converse effort: additionalModelRequestFields.reasoning.effort = none|low|medium|high|xhigh (none and xhigh accepted live; max rejected with 400); https://developers.openai.com/api/docs/models/gpt-5.4
+# Structured outputs: Converse outputConfig.textFormat json_schema enforced live 2026-12-07 (enum-only schema returned {"color":"teal"} for an unrelated prompt).
+# v2 cache: implicit only (card: explicit caching not supported); live Converse repeat of a ~3.5K-token prompt read 3,470 cached tokens with 0 write tokens.
+# Modalities: Converse image blocks are png|jpeg|gif|webp (https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_ImageBlock.html); the model card says Converse rejects document blocks, so no application/pdf here.
+# Mid-conversation (Converse): AWS documents system-role messages and tool changes for Claude only (https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-mid-conversation-system.html), so no flags are set.
+schema = 2
+base_model = "openai/gpt-5.4"
+base_model_omit = ["cost.tiers", "cost.context_over_200k", "experimental.modes.fast", "limit.input"]
+name = "GPT-5.4 (US)"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = { min_tokens = 1_024 } }
+
+[cost.text.input]
+price = 2.75
+cache = { read = 0.275 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 5.5
+cache = { read = 0.55 }
+
+[cost.text.output]
+price = 16.5
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 24.75

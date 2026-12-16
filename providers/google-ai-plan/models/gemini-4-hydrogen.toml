@@ -7,7 +7,8 @@
 #   providers/google/models/gemini-4-hydrogen.toml lists them for the same model on the same Interactions format and base URL
 #   (sources there); limits and modalities come from the base model.
 # Left out: explicit caching (cachedContents) and batch are not supported on per-user quota. Flex/priority service
-#   tiers are not verified on this route, so they aren't listed.
+#   tiers are not verified on this route, so they aren't listed. Mid-conversation system and tool updates
+#   (system_updates, tools.updates) aren't verified on the per-user quota path either, so they stay unset.
 # Cost: 0, as the other subscription providers publish it: usage counts against the Google AI Ultra plan, with no
 #   per-token price.
 schema = 2

@@ -9,6 +9,7 @@ family = "deepseek-ocr"
 description = "High-accuracy OCR model for extracting text from documents, screenshots, receipts, and natural scenes"
 open_weights = true
 release_date = "2026-01-27"
+license = "Apache-2.0"
 
 [modalities]
 input = ["text", "image"]

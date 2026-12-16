@@ -1,0 +1,6 @@
+name = "Gnani AI"
+env = ["GNANI_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+doc = "https://docs.gnani.ai/api/LLM/overview"
+api = "https://api.vachana.ai/v1"

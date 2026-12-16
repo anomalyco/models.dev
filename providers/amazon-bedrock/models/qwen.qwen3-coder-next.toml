@@ -9,6 +9,9 @@
 #   Mantle Chat Completions has no documented strict tool use: the structured outputs page lists Converse, InvokeModel and Mantle's Anthropic Messages
 #   as supported APIs, not Mantle Chat Completions, so strict sits on [api.converse] only.
 # Batch: https://docs.aws.amazon.com/bedrock/latest/userguide/batch-inference-supported.html lists qwen.qwen3-coder-next for single-Region batch in us-east-1; USE1-qwen.qwen3-coder-next-input-tokens-batch and USE1-qwen.qwen3-coder-next-output-tokens-batch = $0.25/$0.6 per MTok, 50% of on-demand $0.5/$1.2 (https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json), accessed 2026-12-01.
+# Mantle Chat Completions (live 2026-12-16, us-east-1): a ~5.5K-token prefix [system, user, assistant] warmed 3x, then a late role "system" message ("reply only with <fruit>", a different fruit each call) plus a user turn.
+#   system_updates on [api.chat-completions] only (Converse rejects role "system" messages for this model: "This model doesn't support system messages", re-checked 2026-12-16).
+#   qwen.qwen3-coder-next: obeyed 6/6 and the system tokens are counted (6,456 vs 6,434 prompt tokens); no cache reads on this model at all, so the placement comes from the template, which renders a later system message in place (https://huggingface.co/Qwen/Qwen3-Coder-Next/blob/main/chat_template.jinja, line 97).
 schema = 2
 base_model = "alibaba/qwen3-coder-next"
 last_updated = "2026-02-06"
@@ -25,6 +28,7 @@ capabilities = { tools = { strict = true } }
 [api.chat-completions]
 base_url = "https://bedrock-mantle.${AWS_REGION}.api.aws/v1"
 sdk = { aisdk = "@ai-sdk/amazon-bedrock/mantle", opencodeai = "@opencode/ai/providers/amazon-bedrock/mantle/chat" }
+capabilities = { system_updates = true }
 
 [cost.text.input]
 price = 0.5

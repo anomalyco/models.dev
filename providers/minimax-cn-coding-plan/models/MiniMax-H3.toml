@@ -1,0 +1,27 @@
+# Sources (accessed 2026-12-02):
+# - Plan availability: https://platform.minimaxi.com/docs/m-plan/intro — H3 video is included on the Explore and
+#   Build tiers only; Go has no video model.
+# - API: POST https://api.minimax.cn/v2/video_generation
+#   (https://platform.minimax.io/docs/api-reference/video-generation-v2-create). The M Plan key reaches this
+#   endpoint; its chat provider default is the Anthropic-compatible /anthropic/v1 base, which does not serve video.
+# Cost: M Plan is subscription quota, not per-second billing; prices are zero like the plan's text models.
+schema = 2
+v2_only = true
+base_model = "minimax/MiniMax-H3"
+
+[api.videos]
+base_url = "https://api.minimax.cn"
+path = "/v2/video_generation"
+sdk = { aisdk = "none", opencodeai = "@opencode/ai/providers/minimax/videos" }
+
+[cost.video.output]
+unit = "second"
+price = 0
+
+[cost.video.input]
+unit = "second"
+price = 0
+
+[cost.image.input]
+unit = "image"
+price = 0

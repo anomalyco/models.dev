@@ -2,9 +2,11 @@ import { expect, test } from "bun:test";
 
 import type { ExistingModel } from "../src/sync/index.js";
 import {
+  MEDIA_FILES,
   buildBedrockModel,
   buildMediaModel,
   matchModels,
+  matchWithFallback,
   mediaModels,
   normalize,
   offerPrices,
@@ -22,6 +24,30 @@ test("Bedrock reads token kind, TTL, long context, route and tier from a usage t
     kind: "input", longContext: false, global: false, tier: "ultrafast",
   });
   expect(parseUsageType("USE1-ProvisionedThroughput")).toBeUndefined();
+});
+
+test("Bedrock reads GPT-5.5's cached_input_tokens usage types as cache reads", () => {
+  expect(parseUsageType("USE1-MP:USE1_cached_input_tokens_standard-Units")).toEqual({
+    kind: "cache_read", longContext: false, global: false, tier: "standard",
+  });
+  expect(parseUsageType("USE1-MP:USE1_cached_input_tokens_long_ctx_standard-Units")).toMatchObject({ kind: "cache_read", longContext: true });
+  const gpt55 = {
+    products: Object.fromEntries([
+      ["A", "input_tokens_standard"], ["B", "cached_input_tokens_standard"], ["C", "output_tokens_standard"],
+      ["D", "input_tokens_long_ctx_standard"], ["E", "cached_input_tokens_long_ctx_standard"], ["F", "output_tokens_long_ctx_standard"],
+    ].map(([sku, usage]) => [sku, { sku, attributes: { model: "OpenAI GPT-5.5", usagetype: `USE1-MP:USE1_${usage}-Units` } }])),
+    terms: { OnDemand: Object.fromEntries(Object.entries({ A: 5.5, B: 0.55, C: 33, D: 11, E: 1.1, F: 49.5 })
+      .map(([sku, usd]) => [sku, { t: { priceDimensions: { d: { unit: "1M tokens", pricePerUnit: { USD: String(usd) } } } } }])) },
+  };
+  const [model] = matchModels(offerPrices(gpt55), [{ id: "openai.gpt-5.5", name: normalize("GPT-5.5") }]);
+  const authored = {
+    base_model: "openai/gpt-5.5",
+    cost: { input: 1, output: 1, cache_read: 1, tiers: [{ tier: { type: "context", size: 272_000 }, input: 1, output: 1, cache_read: 1 }] },
+  } as unknown as ExistingModel;
+  expect((buildBedrockModel(model!, authored) as unknown as ExistingModel).cost).toEqual({
+    input: 5.5, output: 33, cache_read: 0.55,
+    tiers: [{ tier: { type: "context", size: 272_000 }, input: 11, output: 49.5, cache_read: 1.1 }],
+  });
 });
 
 const offer = {
@@ -140,4 +166,95 @@ test("Bedrock prices media files from usage types, scoped to the AWS model when 
   // A price missing from the list, or a file without the table it belongs in, leaves the file alone.
   expect(buildMediaModel(models[2]!, file)).toBeUndefined();
   expect(buildMediaModel(models[1]!, { schema: 2, cost: { text: { input: { price: 1 } } } })).toBeUndefined();
+});
+
+test("Bedrock prices Embed v4's in-Region, US and Global files from the one Embed v4 row", () => {
+  const offer = {
+    products: Object.fromEntries([["E", "Embed v4"], ["F", "Embed English"]].map(([sku, model]) => [sku, { sku, attributes: { model, usagetype: "USE1-MP:USE1_InputTokenCount-Units" } }])),
+    terms: {
+      OnDemand: Object.fromEntries(Object.entries({ E: "0.12", F: "0.1" }).map(([sku, usd]) => [sku, { t: { priceDimensions: { d: { unit: "1M tokens", pricePerUnit: { USD: usd } } } } }])),
+    },
+  };
+  const ids = ["cohere.embed-v4:0", "us.cohere.embed-v4:0", "global.cohere.embed-v4:0"];
+  const models = mediaModels(new Map([["AmazonBedrockFoundationModels/us-east-1", offerRows(offer)]]), Object.fromEntries(ids.map((id) => [id, MEDIA_FILES[id]!])));
+  expect(models.map(({ id, prices, missing }) => [id, prices, missing.length])).toEqual(ids.map((id) => [id, { "cost.text.input.price": 0.12 }, 0]));
+  const file = { schema: 2, v2_only: true, base_model: "cohere/embed-v4.0", cost: { text: { input: { price: 1 } } } };
+  expect(buildMediaModel(models[2]!, file)?.v2).toEqual({ ...file, cost: { text: { input: { price: 0.12 } } } });
+});
+
+test("Bedrock prices Pegasus 1.5's US and Global profiles from their own rows", () => {
+  const pegasus = {
+    products: Object.fromEntries([
+      ["V", "inputVideoSecond"], ["W", "inputVideoSecond_Global"], ["O", "outputTokenCount"], ["P", "outputTokenCount_Global"], ["Q", "OutputTokenCount"],
+    ].map(([sku, usage]) => [sku, { sku, attributes: { model: sku === "Q" ? "Pegasus 1.2" : "TwelveLabs Pegasus 1.5", usagetype: `USE1-MP:USE1_${usage}-Units` } }])),
+    terms: {
+      OnDemand: Object.fromEntries(Object.entries({
+        V: ["seconds", "0.00049"], W: ["seconds", "0.00045"], O: ["1M tokens", "7.5"], P: ["1M tokens", "7"], Q: ["1M tokens", "9"],
+      }).map(([sku, [unit, usd]]) => [sku, { t: { priceDimensions: { d: { unit, pricePerUnit: { USD: usd } } } } }])),
+    },
+  };
+  const files = Object.fromEntries(["us.twelvelabs.pegasus-1-5-v1:0", "global.twelvelabs.pegasus-1-5-v1:0"].map((id) => [id, MEDIA_FILES[id]!]));
+  const models = mediaModels(new Map([["AmazonBedrockFoundationModels/us-east-1", offerRows(pegasus)]]), files);
+  expect(models.map(({ id, prices, missing }) => [id, prices, missing.length])).toEqual([
+    ["us.twelvelabs.pegasus-1-5-v1:0", { "cost.video.input.price": 0.00049, "cost.text.output.price": 7.5 }, 0],
+    ["global.twelvelabs.pegasus-1-5-v1:0", { "cost.video.input.price": 0.00045, "cost.text.output.price": 7 }, 0],
+  ]);
+});
+
+test("Bedrock prices Stability AI image models per image from their own usage types", () => {
+  const rows: [string, string, string, string][] = [
+    ["A", "SI-Ultra-V1", "USW2-MP:USW2_created_image_stable_image_ultra-Units", "0.14"],
+    ["B", "SI-Ultra-V1", "USW2-MP:USW2_Created_image-Units", "0.14"],
+    ["C", "SD3.5LargeV1", "USW2-MP:USW2_created_image-Units", "0.08"],
+    ["D", "SD3LargeV1", "USW2-MP:USW2_created_image-Units", "0.07"],
+    ["E", "Stability AI Image Services", "USE1-MP:USE1_created_image_inpaint-Units", "0.07"],
+    ["F", "Stability AI Image Services", "USE1-MP:USE1_created_image_outpaint-Units", "0.06"],
+    ["G", "Stability AI Image Services", "USE1-MP:USE1_CreatedImageOutpaint-Units", "0.06"],
+  ];
+  const offer = (prefix: string) => ({
+    products: Object.fromEntries(rows.filter(([, , usage]) => usage.startsWith(prefix)).map(([sku, model, usagetype]) => [sku, { sku, attributes: { model, usagetype } }])),
+    terms: { OnDemand: Object.fromEntries(rows.map(([sku, , , usd]) => [sku, { t: { priceDimensions: { d: { unit: "image", pricePerUnit: { USD: usd } } } } }])) },
+  });
+  const ids = ["stability.stable-image-ultra-v1:1", "stability.sd3-5-large-v1:0", "us.stability.stable-image-inpaint-v1:0", "us.stability.stable-outpaint-v1:0"];
+  const models = mediaModels(
+    new Map([["AmazonBedrockFoundationModels/us-west-2", offerRows(offer("USW2"))], ["AmazonBedrockFoundationModels/us-east-1", offerRows(offer("USE1"))]]),
+    Object.fromEntries(ids.map((id) => [id, MEDIA_FILES[id]!])),
+  );
+  expect(models.map(({ id, prices, missing }) => [id, prices, missing.length])).toEqual([
+    ["stability.stable-image-ultra-v1:1", { "cost.image.output.price": 0.14 }, 0],
+    ["stability.sd3-5-large-v1:0", { "cost.image.output.price": 0.08 }, 0],
+    ["us.stability.stable-image-inpaint-v1:0", { "cost.image.output.price": 0.07 }, 0],
+    ["us.stability.stable-outpaint-v1:0", { "cost.image.output.price": 0.06 }, 0],
+  ]);
+  const file = { schema: 2, v2_only: true, base_model: "stabilityai/stable-image-ultra", cost: { image: { output: { unit: "image", price: 1 } } } };
+  expect(buildMediaModel(models[0]!, file)?.v2).toEqual({ ...file, cost: { image: { output: { unit: "image", price: 0.14 } } } });
+});
+
+test("Bedrock prices files the us-east-1 offers leave unmatched from the us-west-2 offer, and only those", () => {
+  const offerOf = (prefix: string, rows: [string, string, string, number][]) => ({
+    products: Object.fromEntries(rows.map(([sku, model, usage]) => [sku, { sku, attributes: { model, usagetype: `${prefix}-${usage}` } }])),
+    terms: { OnDemand: Object.fromEntries(rows.map(([sku, , , usd]) => [sku, { t: { priceDimensions: { d: { unit: "1K tokens", pricePerUnit: { USD: String(usd) } } } } }])) },
+  });
+  const east = offerPrices(offerOf("USE1", [
+    ["A", "Qwen3 32B (dense)", "Qwen3-32B-input-tokens", 0.00015],
+    ["B", "Qwen3 Coder 480B A35B", "qwen.qwen3-coder-480b-a35b-instruct-mantle-input-tokens-standard", 0.00045],
+  ]));
+  const west = offerPrices(offerOf("USW2", [
+    ["C", "Qwen3 32B (dense)", "Qwen3-32B-input-tokens", 0.00099],
+    ["D", "Qwen3 Coder 480B A35B", "Qwen3Coder-480B-A35B-input-tokens", 0.00045],
+    ["E", "Qwen3 Coder 480B A35B", "Qwen3Coder-480B-A35B-output-tokens", 0.0018],
+  ]));
+  const files = [
+    { id: "qwen.qwen3-32b-v1:0", name: normalize("Qwen3 32B (dense)") },
+    { id: "qwen.qwen3-coder-480b-a35b-v1:0", name: normalize("Qwen3 Coder 480B A35B") },
+  ];
+  // us-east-1 only has a Mantle row for Coder 480B, which carries its own model ID, so the runtime file is unmatched there.
+  expect(matchModels(east, files).map((model) => model.id)).toEqual(["qwen.qwen3-32b-v1:0"]);
+  const models = matchWithFallback(east, west, files);
+  expect(models.map((model) => [model.id, model.prices.map((row) => row.usd)])).toEqual([
+    ["qwen.qwen3-32b-v1:0", [0.15]],
+    ["qwen.qwen3-coder-480b-a35b-v1:0", [0.45, 1.8]],
+  ]);
+  const authored = { base_model: "alibaba/qwen3-coder-480b-a35b-instruct", cost: { input: 1, output: 1 } } as unknown as ExistingModel;
+  expect((buildBedrockModel(models[1]!, authored) as unknown as ExistingModel).cost).toEqual({ input: 0.45, output: 1.8 });
 });

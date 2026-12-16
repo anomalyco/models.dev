@@ -11,7 +11,6 @@ structured_output = true
 
 [limit]
 context = 128_000
-output = 115_200
 
 [cost.text.input]
 price = 0.8

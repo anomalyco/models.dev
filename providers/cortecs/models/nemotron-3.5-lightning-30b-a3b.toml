@@ -1,0 +1,30 @@
+# Cortecs catalog (accessed 2026-12-09): https://api.cortecs.ai/v1/models, id nemotron-3.5-lightning-30b-a3b
+#   (also served as nemotron-3-lightning:latest), routed to nebius: EUR per 1M tokens input 0.055 / cache read 0.027 /
+#   output 0.22, context_size 1048576, max_output_tokens 1048576 (the window repeated, so the lab's output limit applies),
+#   input_modalities text, supported_features json_mode, reasoning, tools.
+# Cost: converted at the Cortecs sync's EUR_TO_USD = 1.114 (packages/core/src/sync/providers/cortecs.ts).
+# Effort: reasoning_effort none|high turns thinking off and on, as on Nebius's own entry for this model
+#   (providers/nebius/models/nvidia/Nemotron-3_5-Lightning.toml, live-probed), which is the provider Cortecs routes to;
+#   Cortecs maps reasoning_effort to the model's own controls (https://docs.cortecs.ai/routing/reasoning).
+# Cache: unset. https://docs.cortecs.ai/routing/prompt-caching ("Supported Providers", rechecked 2026-12-09) names Bedrock, Vertex,
+#   Azure, Mistral, Inceptron, Tensorix, Aki, Entrim, Arkane, Sference and Substrate, then "Other Providers: Prompt caching is
+#   not currently supported"; Nebius isn't named. inkling-2-small.toml's implicit cache (also Nebius-routed) cites the same
+#   page, which doesn't support it. Nebius's own entry for this model sets no cache capability either. The catalog's
+#   cache_read_cost is kept because the sync writes it. Not probed live: no Cortecs key here.
+# Mid-conversation: Cortecs serves this model on POST https://api.cortecs.ai/v1/chat/completions; reasoning_effort and tools are per-request fields.
+schema = 2
+base_model = "nvidia/nemotron-3.5-lightning"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "high"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 0.061
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 0.245

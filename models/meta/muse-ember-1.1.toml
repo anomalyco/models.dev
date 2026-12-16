@@ -1,0 +1,27 @@
+# Sources:
+# https://dev.meta.ai/docs/muse-ember (model ID muse-ember-1.1; context 1,048,576; max output 524,288;
+#   text, image, video, audio and PDF input; reasoning effort "minimal" to "max", default "max";
+#   same request body as muse-ember-1.0)
+# Image, video and audio MIME types: https://dev.meta.ai/docs/media-understanding
+# Meta has not published a knowledge cutoff.
+schema = 2
+name = "Muse Ember 1.1"
+description = "Muse Ember 1.1 is Meta's efficient reasoning model for high-volume agent work: tool calls, coding subtasks, routing, extraction, and document and image understanding. It improves agentic task completion over Muse Ember 1.0."
+family = "muse-ember"
+open_weights = false
+release_date = "2026-12-08"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "video/mp4", "application/pdf", "audio/mpeg", "audio/wav"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 1_048_576
+output = 524_288

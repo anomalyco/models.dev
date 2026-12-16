@@ -3,7 +3,7 @@ name = "Recursive: Flint v1.1"
 description = "Flint is Recursive's open-weight mixture-of-experts model for agentic coding, with 40 billion total parameters and 2.5 billion active per token. It returns its reasoning alongside the answer and supports tool calling and structured outputs."
 family = "flint"
 open_weights = false
-release_date = "2026-11-16"
+release_date = "2026-12-02"
 
 [modalities]
 input = ["text"]
