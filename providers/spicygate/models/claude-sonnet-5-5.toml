@@ -1,0 +1,13 @@
+# Prices: https://spicygate.cc/api/pricing.json and https://spicygate.cc/models/claude-sonnet-5-5 (2026-12-16)
+schema = 2
+base_model = "anthropic/claude-sonnet-5-5"
+
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 1.6
+cache = { read = 0.08 }
+
+[cost.text.output]
+price = 8

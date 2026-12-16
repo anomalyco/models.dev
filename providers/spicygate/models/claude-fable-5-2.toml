@@ -1,0 +1,13 @@
+# Prices: https://spicygate.cc/api/pricing.json and https://spicygate.cc/models/claude-fable-5-2 (2026-12-16)
+schema = 2
+base_model = "anthropic/claude-fable-5-2"
+
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 6.4
+cache = { read = 0.16 }
+
+[cost.text.output]
+price = 32

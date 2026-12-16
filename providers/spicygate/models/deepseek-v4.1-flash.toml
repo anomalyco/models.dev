@@ -1,0 +1,16 @@
+# Prices/limits: https://spicygate.cc/api/pricing.json and https://spicygate.cc/models/deepseek-v4.1-flash (2026-12-16)
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 1_048_576
+output = 393_216
+
+[cost.text.input]
+price = 0.24
+
+[cost.text.output]
+price = 0.96
