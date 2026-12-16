@@ -1,3 +1,4 @@
+# Citations: Anthropic's citations documentation states "All active models support citations" (https://docs.anthropic.com/en/docs/build-with-claude/citations, accessed 2026-12-09).
 schema = 2
 name = "Claude Opus 4.7"
 description = "Stronger Opus tier for advanced software work and high-stakes reasoning"
@@ -13,6 +14,7 @@ output = ["text"]
 [capabilities]
 tools = { supported = true }
 reasoning = { supported = true }
+citations = true
 temperature = false
 top_p = false
 top_k = false

@@ -286,6 +286,7 @@ export const AuthoredCapabilitiesV2 = z
     reasoning: ReasoningSupportV2,
     cache: CacheSupportV2.optional(),
     structured_output: z.boolean().optional(),
+    citations: z.boolean().optional(),
     temperature: z.boolean().optional(),
     top_p: z.boolean().optional(),
     top_k: z.boolean().optional(),
@@ -815,6 +816,7 @@ export const LabCapabilitiesV2 = z
   .object({
     tools: AuthoredToolsSupportV2,
     reasoning: z.object({ supported: z.boolean() }).strict(),
+    citations: z.boolean().optional(),
     temperature: z.boolean(),
     top_p: z.boolean(),
     top_k: z.boolean(),
