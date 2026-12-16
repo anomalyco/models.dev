@@ -1,6 +1,7 @@
-# Mid-conversation (Chat Completions, probed 2026-10-19): system_updates unset: live probes disagreed (in place on StepFun; hoisted on StepFun)
 # effort_updates = false: configuration_update is rejected with a 400 for this model (https://openrouter.ai/docs/guides/best-practices/reasoning-tokens#mid-conversation-effort)
 # tools.updates = false: Chat Completions rejects tool_addition/tool_removal for non-Claude-4.8+ models (live 400)
+# Mid-conversation (Chat Completions, live 2026-12-16, pinned with provider.only = ["StepFun"], its only endpoint): system_updates on [api.chat-completions]: a role "system" message after the assistant turn keeps the cached prefix and is followed (prompt/cached tokens, control -> late: 9706/9344 -> 9737/9344 (2 runs); the model replied BANANA as told) (StepFun is now the only endpoint; matches providers/stepfun/models/step-3.7-flash.toml).
+# Per API: system_updates on [api.chat-completions] only, where it was tested. Responses and Messages are untested for this model.
 schema = 2
 base_model = "stepfun/step-3.7-flash"
 
@@ -10,6 +11,7 @@ reasoning = { supported = true, effort = ["low", "medium", "high"] }
 structured_output = true
 
 [api.chat-completions]
+capabilities = { system_updates = true }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }

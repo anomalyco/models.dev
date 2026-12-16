@@ -1,5 +1,6 @@
 # Toggle: reasoning.enabled = true|false
 # https://openrouter.ai/docs/guides/best-practices/reasoning-tokens
+# Mid-conversation (Chat Completions, live 2026-12-16, pinned with provider.only): system_updates unset: Chutes, its only endpoint, reported no cache on the late-system request (11485/8200 control -> 11515/8).
 schema = 2
 base_model = "google/gemma-4-26b-a4b-it"
 name = "Gemma 4 26B A4B  (TEE)"
