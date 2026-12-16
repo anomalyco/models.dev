@@ -1,0 +1,45 @@
+# Sources (accessed 2026-12-16):
+# - https://docs.deapi.ai/openai-compatibility#chat-completions-llms (Available LLMs: context, max output, input,
+#   prices per 1M tokens, json_schema and stop support; Request fields: reasoning_effort values; Tool calling;
+#   Image input; Reasoning; Usage and cost)
+# - GET https://oai.deapi.ai/v1/models (authenticated: context_length, top_provider.max_completion_tokens,
+#   architecture.input_modalities, supported_parameters, pricing per token; same values as the docs table)
+# - Live requests on 2026-12-16: every reasoning_effort value, tool_choice auto / none / required / named function,
+#   json_object, json_schema, stop and image input.
+# Chat Completions only (POST /v1/responses answers 404); reasoning comes back in reasoning_content.
+# Effort: the lab only switches thinking on or off (thinking.type) and has no graded levels. deAPI accepts reasoning_effort
+#   minimal|low|medium|high|xhigh|max and answers 400 unsupported_value for none, so thinking can't be turned off and the
+#   accepted values add no distinct level; reasoning is left as always-on.
+# Tools: tool_choice auto only. required and a named function answer 400 unsupported_parameter; none is accepted but
+#   still lets the model call tools, so it is not listed.
+# Structured output: json_object and json_schema work; stop answers 400.
+# Modalities: input is text + image (image_url parts only), so input is narrowed to text plus the lab
+#   entry's image types.
+# Limits: context 1,050,000 (the lab has 1,048,576), max output 128,000 (the lab has 131,072).
+# Cache: automatic; usage.prompt_tokens_details.cached_tokens is billed at the cached-input price.
+schema = 2
+base_model = "xiaomi/mimo-v2.6-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto"] }
+reasoning = { supported = true }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_050_000
+output = 128_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.147
+cache = { read = 0.00315 }
+
+[cost.text.output]
+price = 0.294
