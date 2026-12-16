@@ -10,6 +10,9 @@ base_model = "magicpath/juice-1"
 input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
 output = ["text"]
 
+[capabilities]
+structured_output = false
+
 [api.chat-completions]
 
 [api.responses]
