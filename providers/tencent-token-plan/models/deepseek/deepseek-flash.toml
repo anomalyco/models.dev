@@ -22,7 +22,9 @@
 # Current upstream version: DeepSeek-V4.1-Flash-1214. The TokenHub model list
 #   (https://cloud.tencent.com/document/product/1823/130051, updated 2026-12-14) labels deepseek/deepseek-flash
 #   "DeepSeek-V4.1-Flash-1214 原厂直供", and DeepSeek moved deepseek-flash to V4.1 Flash 1214 on 2026-12-14
-#   (https://api-docs.deepseek.com/updates/). The plan pages (updated 2026-12-04) still name 1017; same vendor-direct route.
+#   (https://api-docs.deepseek.com/updates/). The plan page (https://cloud.tencent.com/document/product/1823/130060, updated 2026-12-15) still names
+#   1017, while the points price page (https://cloud.tencent.com/document/product/1823/133811, updated 2026-12-15) names 1214;
+#   same vendor-direct route.
 # Earlier: all direct Flash aliases were upgraded to V4.1 Flash 1017 on 2026-10-17.
 # https://cloud.tencent.com/announce/detail/2516
 # Controls: thinking.type = enabled|disabled; reasoning_effort = low|high|max
