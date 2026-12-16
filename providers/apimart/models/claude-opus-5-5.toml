@@ -1,8 +1,11 @@
 # Price: APIMart default (Gold) tier, USD per 1M tokens, from https://apimart.ai/model/llm/claude-opus-5-5
-#   (Input $3.2 / Cached input $0.16 / Output $16), accessed 2026-11-30. No cache-write price published -> omitted.
+#   (Input $3.8 / Cached input $0.19 / Output $19), accessed 2026-12-15.
 # Cache: cache_control {type: ephemeral} on a system block is honored (repeat request returned
 #   prompt_tokens_details.cached_tokens = 10214), ttl "1h" accepted; no implicit caching observed (live-tested on APIMart POST /v1/chat/completions, 2026-12-01).
-#   Targets and minimum copied from providers/anthropic. No cache-write price is published by APIMart.
+#   Targets and minimum copied from providers/anthropic.
+# Cache write: $4.75 (5m) / $7.6 (1h) from the cache_write_5m / cache_write_1h rates in the same page's pricing data, accessed 2026-12-15.
+#   Live check on POST /api/v1/chat/completions, 2026-12-15 (claude-sonnet-5-5): first call reported
+#   prompt_tokens_details.cache_write_tokens = 7913, the repeat call cached_tokens = 7913.
 # Reasoning effort copied from relay peer aimlapi/anthropic/claude-opus-5.5.
 schema = 2
 base_model = "anthropic/claude-opus-5-5"
@@ -12,8 +15,8 @@ reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max
 cache = { explicit = { ttl = ["5m", "1h"], targets = ["tools", "system", "messages"], min_tokens = 512 } }
 
 [cost.text.input]
-price = 3.2
-cache = { read = 0.16 }
+price = 3.8
+cache = { read = 0.19, write = { "5m" = 4.75, "1h" = 7.6 } }
 
 [cost.text.output]
-price = 16
+price = 19

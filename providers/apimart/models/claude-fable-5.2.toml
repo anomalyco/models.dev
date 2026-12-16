@@ -1,10 +1,13 @@
 # Price: APIMart default (Gold) tier, USD per 1M tokens, from https://apimart.ai/model/llm/claude-fable-5.2
-#   (Input $6.4 / Cached input $0.16 / Output $32), accessed 2026-12-01.
-#   Cache read is 1/40 of input, same ratio as providers/anthropic/models/claude-fable-5-2.toml ($8 / $0.2); APIMart = 80% of list.
+#   (Input $7.6 / Cached input $0.19 / Output $38), accessed 2026-12-15.
+#   Cache read is 1/40 of input, same ratio as providers/anthropic/models/claude-fable-5-2.toml.
 #   APIMart bills in credits (10 credits = 1 USD); higher membership tiers get up to 10% off.
 # Cache: cache_control {type: ephemeral} on a system block is honored (repeat request returned
 #   prompt_tokens_details.cached_tokens = 10214), ttl "1h" accepted; no implicit caching observed (live-tested on APIMart POST /v1/chat/completions, 2026-12-01).
-#   Targets and minimum copied from providers/anthropic. No cache-write price is published by APIMart.
+#   Targets and minimum copied from providers/anthropic.
+# Cache write: $9.5 (5m) / $15.2 (1h) from the cache_write_5m / cache_write_1h rates in the same page's pricing data, accessed 2026-12-15.
+#   Live check on POST /api/v1/chat/completions, 2026-12-15 (claude-sonnet-5-5): first call reported
+#   prompt_tokens_details.cache_write_tokens = 7913, the repeat call cached_tokens = 7913.
 # Reasoning effort copied from relay peer aihubmix/models/claude-fable-5-2.toml.
 schema = 2
 base_model = "anthropic/claude-fable-5-2"
@@ -15,8 +18,8 @@ structured_output = true
 cache = { explicit = { ttl = ["5m", "1h"], targets = ["tools", "system", "messages"], min_tokens = 512 } }
 
 [cost.text.input]
-price = 6.4
-cache = { read = 0.16 }
+price = 7.6
+cache = { read = 0.19, write = { "5m" = 9.5, "1h" = 15.2 } }
 
 [cost.text.output]
-price = 32
+price = 38
