@@ -1,5 +1,5 @@
-# Effort: gateway rejects 'max' on this model. Supported values are
-# 'low', 'medium', 'high', and 'xhigh'. Measured 2026-10-13.
+# Effort: none, low, medium, high and xhigh, as neon.com/models.json lists for this id
+# (accessed 2026-12-16) and as OpenAI supports for gpt-6.1-terra; 'max' is not offered.
 # Cost: https://neon.com/models.json gpt-6-1-terra (USD / 1M tokens).
 # Base: $1 input / $5 output. Cache read $0.05, cache write $1.25.
 # Long-context overrides: prompts above 272K re-quote input at $2/M and
@@ -14,7 +14,7 @@ schema = 2
 base_model = "openai/gpt-6.1-terra"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
 structured_output = true
 cache = { implicit = true }
 
