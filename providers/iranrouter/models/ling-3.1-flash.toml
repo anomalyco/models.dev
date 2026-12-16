@@ -4,12 +4,13 @@
 # Catalog: GET https://iranrouter.net/api/v1/models (pricing_per_million is USD/MTok)
 # IranRouter is an OpenAI-compatible multi-model relay; reasoning controls follow lab / same-surface peers.
 # Toggle: reasoning.enabled = true|false (OpenAI-compatible; IranRouter lists `reasoning` on chat-completions)
+# structured_output = false: same-surface peers (OpenRouter / Novita / Kilo / llmgateway); no IranRouter probe yet.
 schema = 2
 base_model = "inclusionai/ling-3.1-flash"
 
 [capabilities]
 reasoning = { supported = true, toggle = true }
-structured_output = true
+structured_output = false
 
 [cost.text.input]
 price = 0.045

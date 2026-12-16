@@ -41,7 +41,7 @@ const BASE_MODEL_OVERRIDES: Record<string, string> = {
   "minimax-m3.1-flash": "minimax/MiniMax-M3.1-Flash",
   "minimax-m1": "minimax/minimax-m1-80k",
   "nemotron-3.5-super-vl": "nvidia/nemotron-3.5-super-vl-120b-a12b",
-  "gpt-6.1-sol-pro": "openai/gpt-6.1-sol",
+  "gpt-6.1-sol-pro": "openai/gpt-6.1-sol-pro",
   "pareto-latest": "unbiased/pareto-26.10",
   "command-a-plus": "cohere/command-a-plus-05-2026",
   "llama-4-maverick": "meta/llama-4-maverick-17b-instruct",

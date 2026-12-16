@@ -5,9 +5,7 @@
 # IranRouter is an OpenAI-compatible multi-model relay; reasoning controls follow lab / same-surface peers.
 # Effort: reasoning_effort (OpenAI-compatible chat-completions; same levels as the lab peer)
 schema = 2
-base_model = "openai/gpt-6.1-sol"
-name = "GPT-6.1 Sol Pro"
-description = "GPT-6.1 Sol served with Pro reasoning mode for higher-quality responses on complex tasks"
+base_model = "openai/gpt-6.1-sol-pro"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
