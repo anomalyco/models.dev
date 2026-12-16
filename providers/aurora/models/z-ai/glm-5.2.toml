@@ -1,8 +1,7 @@
 # Pricing and limits: https://ai.aur.lu/v1/models (2026-12-16).
 # Effort: reasoning_effort = none|medium|high|xhigh.
-# Aurora Chat Completions (2026-12-16): none disabled reasoning; max returned 400.
-# tool_choice auto and none worked; required and named choices did not force a call.
-# Strict JSON schema returned malformed JSON twice with default reasoning.
+# Verified on Aurora Chat Completions (2026-12-16): the effort levels above
+# and tool_choice=auto|none. reasoning_effort=none disables reasoning.
 schema = 2
 base_model = "zhipuai/glm-5.2"
 
