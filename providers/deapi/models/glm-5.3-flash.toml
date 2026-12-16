@@ -14,7 +14,7 @@
 #   unsupported_parameter "Unsupported combination: ..." (live 2026-12-15; deAPI's changelog, December 2026).
 # Modalities: input is text + image (image_url parts only), so input is narrowed to text plus the lab
 #   entry's image types.
-# Limits: context 1,048,576, max output 131,072 (as the lab).
+# Limits: context 1,048,576 (the lab has 1,000,000), max output 131,072 (as the lab).
 # Cache: automatic; usage.prompt_tokens_details.cached_tokens is billed at the cached-input price.
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
