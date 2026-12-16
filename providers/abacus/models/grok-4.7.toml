@@ -15,6 +15,7 @@ base_model = "xai/grok-4.7"
 [capabilities]
 reasoning = { supported = true }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 output = 32_768

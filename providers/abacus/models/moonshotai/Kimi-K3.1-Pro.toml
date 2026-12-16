@@ -18,6 +18,7 @@ base_model = "moonshotai/kimi-k3.1-pro"
 [capabilities]
 reasoning = { supported = true }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 output = 131_072

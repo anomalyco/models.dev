@@ -23,6 +23,7 @@ output = ["text"]
 [capabilities]
 reasoning = { supported = true }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 context = 1_000_000

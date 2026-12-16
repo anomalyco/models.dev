@@ -9,12 +9,15 @@
 # RouteLLM output_token_rate: 0.00000396
 # RouteLLM cached_input_token_rate: 0.000000044
 # RouteLLM thinking: True
+# Structured output: RouteLLM Chat Completions documents response_format json_object/json_schema
+# (https://abacus.ai/help/route-llm/chat-completions, accessed 2026-12-16).
 schema = 2
 base_model = "deepseek/deepseek-v4-pro-0813"
 
 [capabilities]
 reasoning = { supported = true }
 structured_output = true
+cache = { implicit = true }
 
 [cost.text.input]
 price = 1.32
