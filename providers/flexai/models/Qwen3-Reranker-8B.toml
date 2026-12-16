@@ -1,7 +1,8 @@
 # Rerank: POST https://api.flex.ai/v1/rerank (https://docs.flex.ai/inference-api/guides/rerank).
 # Price and context from GET /v1/models (USD per 1M input tokens; context_length is the served window), 2026-12-09.
-# Staging probe 2026-11-17: POST /v1/rerank returns 200 with results[{index, relevance_score, document}] and a
-# `meta.billed_units` block that carries total_tokens only, so no AI SDK or OpenCode package is declared.
+# Staging 2026-12-16: rerank() from ai 7.1.8 with @ai-sdk/cohere 4.0.99 (baseURL = FlexAI /v1) sent
+# {model, query, documents, top_n} to POST /v1/rerank and parsed the 200 response (results[{index,
+# relevance_score, document}], meta.billed_units.total_tokens) into the expected ranking.
 schema = 2
 base_model = "alibaba/qwen3-reranker-8b"
 
@@ -9,7 +10,7 @@ base_model = "alibaba/qwen3-reranker-8b"
 context = 40_960
 
 [api.rerank]
-sdk = { aisdk = "none", opencodeai = "none" }
+sdk = { aisdk = "@ai-sdk/cohere", opencodeai = "none" }
 
 [cost.text.input]
 price = 0.2
