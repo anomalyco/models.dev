@@ -1,0 +1,9 @@
+# GET https://api.oneailab.cn/v1/models returned 44 flat IDs on 2026-12-16 at 14:19 UTC+8.
+# Each filename without .toml matches data[].id verbatim. The lab prefix belongs only in base_model.
+# Public cross-check: https://oneailab.cn/api/v1/public/models?locale=en-US exposes slug and display_name.
+name = "TokenFlow"
+env = ["TOKENFLOW_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+doc = "https://oneailab.cn/docs"
+api = "https://api.oneailab.cn/v1"

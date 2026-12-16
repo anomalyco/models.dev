@@ -1,0 +1,19 @@
+# GET https://api.oneailab.cn/v1/models (2026-12-16) lists "kimi-k3.1-pro".
+# Chat Completions controls follow providers/moonshotai-cn/models/kimi-k3.1-pro.toml via the TokenFlow relay.
+# Effort: reasoning_effort = low|high|max
+# Structured output listed in the TokenFlow model capabilities.
+# Host-specific input formats follow the TokenFlow CN model metadata.
+schema = 2
+v2_only = true
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

@@ -1,0 +1,19 @@
+# GET https://api.oneailab.cn/v1/models (2026-12-16) lists "qwen3.8-max".
+# Chat Completions controls follow providers/alibaba-cn/models/qwen3.8-max.toml via the TokenFlow relay.
+# Toggle: enable_thinking = true|false
+# Effort: reasoning_effort = low|medium|xhigh
+# Budget: thinking_budget (mutually exclusive with reasoning_effort).
+# Host-specific input formats follow the TokenFlow CN model metadata.
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen3.8-max"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic", "video/mp4", "video/x-msvideo", "video/x-matroska", "video/quicktime", "video/x-flv", "video/x-ms-wmv"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"], budget = { min = 0, max = 262_144 } }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

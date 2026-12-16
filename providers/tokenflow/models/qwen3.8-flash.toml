@@ -1,0 +1,17 @@
+# GET https://api.oneailab.cn/v1/models (2026-12-16) lists "qwen3.8-flash".
+# Chat Completions controls follow providers/alibaba-cn/models/qwen3.8-flash.toml via the TokenFlow relay.
+# Toggle: enable_thinking = true|false
+# Effort: reasoning_effort = low|medium|xhigh
+# Budget: thinking_budget (mutually exclusive with reasoning_effort).
+# Structured output and context caching listed in the TokenFlow model capabilities.
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen3.8-flash"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"], budget = { max = 262_144 } }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

@@ -1,0 +1,16 @@
+# GET https://api.oneailab.cn/v1/models (2026-12-16) lists "nemotron-3.5-super-vl".
+# Chat Completions controls follow providers/nvidia/models/nvidia/nemotron-3.5-super-vl-120b-a12b.toml via the TokenFlow relay.
+# Toggle: chat_template_kwargs.enable_thinking = true|false
+# Host-specific token limits follow the TokenFlow CN model metadata.
+schema = 2
+v2_only = true
+base_model = "nvidia/nemotron-3.5-super-vl-120b-a12b"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+
+[limit]
+context = 1_000_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

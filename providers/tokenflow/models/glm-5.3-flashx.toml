@@ -1,0 +1,21 @@
+# GET https://api.oneailab.cn/v1/models (2026-12-16) lists "glm-5.3-flashx".
+# Chat Completions controls follow providers/zhipuai/models/glm-5.3-flashx.toml via the TokenFlow relay.
+# Effort: reasoning_effort = low|high|max
+# Thinking is required. Effort changes the level without disabling it.
+# Structured output and context caching listed in the TokenFlow model capabilities.
+# Host-specific input formats follow the TokenFlow CN model metadata.
+schema = 2
+v2_only = true
+base_model = "zhipuai/glm-5.3-flashx"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "video/mp4", "video/x-matroska", "video/quicktime"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

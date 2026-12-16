@@ -1,0 +1,12 @@
+# GET https://api.oneailab.cn/v1/models (2026-12-16) lists "kimi-k3".
+# Chat Completions controls follow providers/moonshotai-cn/models/kimi-k3.toml via the TokenFlow relay.
+# Effort: reasoning_effort = low|high|max
+schema = 2
+v2_only = true
+base_model = "moonshotai/kimi-k3"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

@@ -1,0 +1,12 @@
+# GET https://api.oneailab.cn/v1/models (2026-12-16) lists "hy4".
+# Chat Completions controls follow providers/tencent-tokenhub/models/hy4.toml via the TokenFlow relay.
+# Effort: reasoning_effort = no_think|high (no_think maps to none, as on Tencent TokenHub).
+schema = 2
+v2_only = true
+base_model = "tencent/hy4"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "high"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
