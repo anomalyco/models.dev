@@ -9,8 +9,10 @@
 # Reasoning: enable_thinking true|false toggles thinking; reasoning_effort = low|high|max
 # (default high), reasoning_content streams in deltas. top_k: the DeepSeek series does not support it.
 # Peak/off-peak: busy 08:00-22:00 UTC+8, idle 22:00-08:00 UTC+8 (14:00-24:00 UTC) at half price.
-# Base = busy price, idle multiplier 0.5. Web search is supported, but its fee differs by
-# protocol/strategy (CNY 3 turbo / 4 max or web_search per 1,000 calls), so it is left unset.
+# Base = busy price, idle multiplier 0.5.
+# Web search: $0.573411 per 1,000 calls in China (Beijing) (agent policy, also the
+# Responses and Anthropic web_search tool rate):
+# https://www.alibabacloud.com/help/en/model-studio/web-search (accessed 2026-12-16).
 # Tools: tool_choice auto|none|required|named on every API except Responses (no required with
 # more than one tool); no strict tool mode (sources in provider.toml).
 schema = 2
@@ -45,6 +47,9 @@ price = 1.193717
 [[cost.multipliers]]
 when = { utc_hours = { gte = "14:00" } }
 factor = { text = 0.5 }
+
+[cost.web_search]
+price = 0.573411
 
 [limit]
 output = 393_216
