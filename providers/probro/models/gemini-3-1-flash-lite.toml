@@ -1,10 +1,10 @@
-# Source: ProBro public catalog https://probro.xyz/v1/catalog and docs https://probro.xyz/en/docs/ (accessed 2026-12-15).
-# Host output cap 8,192 tokens; input modalities inherit from base_model unless overridden; no caller reasoning or top_k controls.
+# Source: ProBro public catalog https://probro.xyz/v1/catalog and docs https://probro.xyz/en/docs/ (accessed 2026-12-16).
+# Host output cap 8,192 tokens; input modalities use the lab's MIME types for each ProBro catalog category; reasoning controls follow the lab's provider entry (ProBro forwards Chat Completions request fields upstream).
 schema = 2
 base_model = "google/gemini-3.1-flash-lite"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high"] }
 top_k = false
 
 [limit]

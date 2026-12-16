@@ -1,10 +1,13 @@
-# Source: ProBro public catalog https://probro.xyz/v1/catalog and docs https://probro.xyz/en/docs/ (accessed 2026-12-15).
-# Host output cap 8,192 tokens; input modalities inherit from base_model unless overridden; no caller reasoning or top_k controls.
+# Source: ProBro public catalog https://probro.xyz/v1/catalog and docs https://probro.xyz/en/docs/ (accessed 2026-12-16).
+# Host output cap 8,192 tokens; input modalities use the lab's MIME types for each ProBro catalog category; reasoning controls follow the lab's provider entry (ProBro forwards Chat Completions request fields upstream).
+# Toggle: enable_thinking true|false
+# Effort: reasoning_effort = low|medium|xhigh
+# Budget: thinking_budget 0..262144 (not combinable with reasoning_effort)
 schema = 2
 base_model = "alibaba/qwen3.8-27b"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"], budget = { min = 0, max = 262_144 } }
 top_k = false
 
 [limit]

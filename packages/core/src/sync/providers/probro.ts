@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { exactInputTypes } from "../mime.js";
 import type { ExistingModel, SyncProvider, SyncedBaseModel, SyncedModel } from "../index.js";
 import { modelMetadata, rawLabModel, resolveCanonicalBaseModel, resolveModelMetadataBaseModel } from "./openrouter.js";
 
@@ -7,7 +8,116 @@ import { modelMetadata, rawLabModel, resolveCanonicalBaseModel, resolveModelMeta
 const API_ENDPOINT = "https://probro.xyz/v1/catalog";
 const HOST_OUTPUT_CAP = 8_192;
 const RATE_PATTERN = /^\s*(?:0|[1-9]\d*)(?:\.\d+)?\s*\/\s*(?:0|[1-9]\d*)(?:\.\d+)?\s*$/;
-const HEADER = "# Source: ProBro public catalog https://probro.xyz/v1/catalog and docs https://probro.xyz/en/docs/.\n# Host output cap 8,192 tokens; input modalities inherit from base_model unless overridden; no caller reasoning or top_k controls.\n";
+const HEADER = [
+  "# Source: ProBro public catalog https://probro.xyz/v1/catalog and docs https://probro.xyz/en/docs/ (accessed 2026-12-16).",
+  "# Host output cap 8,192 tokens; input modalities use the lab's MIME types for each ProBro catalog category; reasoning controls follow the lab's provider entry (ProBro forwards Chat Completions request fields upstream).",
+].join("\n") + "\n";
+
+type ReasoningEffortValues = Extract<NonNullable<SyncedBaseModel["reasoning_options"]>[number], { type: "effort" }>["values"];
+
+type ReasoningControls = {
+  toggle?: true;
+  effort?: ReasoningEffortValues;
+  budget?: { min?: number; max?: number };
+};
+
+// Per-model reasoning controls copied from the first-party provider entry of each base model in this repo.
+// The two models without a first-party entry yet use the agreed effort sets of OpenRouter and NanoGPT peers.
+const REASONING_CONTROLS: Record<string, ReasoningControls> = {
+  "alibaba/qwen3.7-flash": { toggle: true, budget: { max: 262_144 } },
+  "alibaba/qwen3.7-max": { toggle: true, budget: {} },
+  "alibaba/qwen3.7-plus": { toggle: true, budget: {} },
+  "alibaba/qwen3.8-27b": { toggle: true, effort: ["low", "medium", "xhigh"], budget: { min: 0, max: 262_144 } },
+  "alibaba/qwen3.8-flash": { toggle: true, effort: ["low", "medium", "xhigh"], budget: { max: 262_144 } },
+  "alibaba/qwen3.8-max": { toggle: true, effort: ["low", "medium", "xhigh"], budget: { min: 0, max: 262_144 } },
+  "alibaba/qwen4-35b-a3b": { effort: ["none", "low", "high", "xhigh"], budget: { min: 1, max: 262_144 } },
+  "anthropic/claude-fable-5": { effort: ["low", "medium", "high", "xhigh", "max"] },
+  "anthropic/claude-fable-5-1": { effort: ["low", "medium", "high", "xhigh", "max"] },
+  "anthropic/claude-fable-5-2": { effort: ["low", "medium", "high", "xhigh", "max"] },
+  "anthropic/claude-haiku-5-5": { toggle: true, effort: ["low", "medium", "high", "xhigh", "max"] },
+  "anthropic/claude-opus-4-7": { toggle: true, effort: ["low", "medium", "high", "xhigh", "max"] },
+  "anthropic/claude-opus-4-8": { toggle: true, effort: ["low", "medium", "high", "xhigh", "max"] },
+  "anthropic/claude-opus-5": { toggle: true, effort: ["low", "medium", "high", "xhigh", "max"] },
+  "anthropic/claude-opus-5-5": { effort: ["low", "medium", "high", "xhigh", "max"] },
+  "anthropic/claude-sonnet-4-6": { toggle: true, effort: ["low", "medium", "high", "max"], budget: { min: 1024 } },
+  "anthropic/claude-sonnet-5": { toggle: true, effort: ["low", "medium", "high", "xhigh", "max"] },
+  "anthropic/claude-sonnet-5-5": { effort: ["low", "medium", "high", "xhigh", "max"] },
+  "deepseek/deepseek-v4.1-flash": { toggle: true, effort: ["low", "high", "max"] },
+  "deepseek/deepseek-v4.1-flash-1017": { toggle: true, effort: ["low", "high", "max"] },
+  "deepseek/deepseek-v4.1-flash-1214": { toggle: true, effort: ["low", "high", "max"] },
+  "google/gemini-3.1-flash-lite": { effort: ["minimal", "low", "medium", "high"] },
+  "google/gemini-3.5-flash-lite": { effort: ["minimal", "low", "medium", "high"] },
+  "google/gemini-3.6-flash": { effort: ["minimal", "low", "medium", "high"] },
+  "google/gemini-3.7-flash": { effort: ["low", "medium", "high"] },
+  "google/gemini-3.8-flash": { effort: ["low", "medium", "high"] },
+  "google/gemini-4-argon": { effort: ["low", "medium", "high"] },
+  "google/gemini-4-carbon": { effort: ["low", "medium", "high"] },
+  "google/gemini-4-hydrogen": { effort: ["low", "medium", "high", "xhigh"] },
+  "google/gemini-4-neon": { effort: ["low", "medium", "high", "xhigh"] },
+  "minimax/MiniMax-M3": { toggle: true },
+  "minimax/MiniMax-M3.1-Flash": { effort: ["low", "medium", "high", "xhigh", "max"] },
+  "minimax/MiniMax-M4": { effort: ["low", "medium", "high", "xhigh", "max"] },
+  "mistral/mistral-large-4": { effort: ["low", "medium", "high"] },
+  "mistral/mistral-medium-3-5": { effort: ["none", "high"] },
+  "moonshotai/kimi-k2.7-code": {},
+  "moonshotai/kimi-k3": { effort: ["low", "high", "max"] },
+  "moonshotai/kimi-k3.1-pro": { effort: ["low", "high", "max"] },
+  "nvidia/nemotron-3.5-bolt-e4b": { toggle: true },
+  "openai/gpt-5.2-codex": { effort: ["low", "medium", "high", "xhigh"] },
+  "openai/gpt-5.3-codex": { effort: ["none", "low", "medium", "high", "xhigh"] },
+  "openai/gpt-5.4-mini": { effort: ["none", "low", "medium", "high", "xhigh"] },
+  "openai/gpt-5.4-nano": { effort: ["none", "low", "medium", "high", "xhigh"] },
+  "openai/gpt-5.6-luna": { effort: ["none", "low", "medium", "high", "xhigh", "max"] },
+  "openai/gpt-5.6-sol": { effort: ["none", "low", "medium", "high", "xhigh", "max"] },
+  "openai/gpt-5.6-terra": { effort: ["none", "low", "medium", "high", "xhigh", "max"] },
+  "openai/gpt-6-astra": { effort: ["low", "medium", "high", "xhigh", "max"] },
+  "openai/gpt-6-luna": { effort: ["none", "low", "medium", "high", "xhigh", "max"] },
+  "openai/gpt-6.1-sol": { effort: ["low", "medium", "high", "xhigh", "max"] },
+  "openai/gpt-6.1-terra": { effort: ["none", "low", "medium", "high", "xhigh", "max"] },
+  "openai/gpt-6.2-astra": { effort: ["low", "medium", "high", "xhigh", "max"] },
+  "openai/gpt-6.2-sol": { effort: ["low", "medium", "high", "xhigh", "max"] },
+  "openai/gpt-6.3-astra": { effort: ["low", "medium", "high", "xhigh", "max"] },
+  "zhipuai/glm-5.2": { toggle: true, effort: ["high", "max"] },
+  "zhipuai/glm-5.3": { effort: ["low", "high", "max"] },
+  "zhipuai/glm-5.3-flash": { effort: ["low", "high", "max"] },
+  "zhipuai/glm-5.3-flashx-legal": { effort: ["low", "high", "max"] },
+};
+
+// Exact wire paths from the first-party provider headers for every toggle control.
+const REASONING_HEADERS: Record<string, string> = {
+  "alibaba/qwen3.7-flash": "# Toggle: enable_thinking true|false\n# Budget: thinking_budget (maximum 262144 tokens)",
+  "alibaba/qwen3.7-max": "# Toggle: enable_thinking true|false\n# Budget: thinking_budget (integer reasoning tokens)",
+  "alibaba/qwen3.7-plus": "# Toggle: enable_thinking true|false\n# Budget: thinking_budget (integer reasoning tokens)",
+  "alibaba/qwen3.8-27b": "# Toggle: enable_thinking true|false\n# Effort: reasoning_effort = low|medium|xhigh\n# Budget: thinking_budget 0..262144 (not combinable with reasoning_effort)",
+  "alibaba/qwen3.8-flash": "# Toggle: enable_thinking true|false\n# Effort: reasoning_effort = low|medium|xhigh\n# Budget: thinking_budget (maximum 262144 tokens)",
+  "alibaba/qwen3.8-max": "# Toggle: enable_thinking true|false\n# Effort: reasoning_effort = low|medium|xhigh\n# Budget: thinking_budget 0..262144 (not combinable with reasoning_effort)",
+  "alibaba/qwen4-35b-a3b": "# Budget: thinking_budget 1..262144 tokens",
+  "anthropic/claude-haiku-5-5": "# Toggle: thinking.type = adaptive|disabled\n# Effort: reasoning_effort = low|medium|high|xhigh|max",
+  "anthropic/claude-opus-4-7": "# Toggle: thinking.type = adaptive|disabled\n# Effort: reasoning_effort = low|medium|high|xhigh|max",
+  "anthropic/claude-opus-4-8": "# Toggle: thinking.type = adaptive|disabled\n# Effort: reasoning_effort = low|medium|high|xhigh|max",
+  "anthropic/claude-opus-5": "# Toggle: thinking.type = adaptive|disabled\n# Effort: reasoning_effort = low|medium|high|xhigh|max",
+  "anthropic/claude-sonnet-4-6": "# Toggle: thinking.type = adaptive|enabled|disabled\n# Effort: reasoning_effort = low|medium|high|max\n# Budget: thinking.budget_tokens (minimum 1024 tokens)",
+  "anthropic/claude-sonnet-5": "# Toggle: thinking.type = adaptive|disabled\n# Effort: reasoning_effort = low|medium|high|xhigh|max",
+  "deepseek/deepseek-v4.1-flash": "# Toggle: thinking.type = enabled|disabled\n# Effort: reasoning_effort = low|high|max",
+  "deepseek/deepseek-v4.1-flash-1017": "# Toggle: thinking.type = enabled|disabled\n# Effort: reasoning_effort = low|high|max",
+  "deepseek/deepseek-v4.1-flash-1214": "# Toggle: thinking.type = enabled|disabled\n# Effort: reasoning_effort = low|high|max",
+  "minimax/MiniMax-M3": "# Toggle: thinking.type = adaptive|disabled",
+  "nvidia/nemotron-3.5-bolt-e4b": "# Toggle: chat_template_kwargs.enable_thinking = true|false",
+  "zhipuai/glm-5.2": "# Toggle: thinking.type = enabled|disabled\n# Effort: reasoning_effort = high|max",
+};
+
+function reasoningOptions(controls: ReasoningControls): NonNullable<SyncedBaseModel["reasoning_options"]> {
+  const options: NonNullable<SyncedBaseModel["reasoning_options"]> = [];
+  if (controls.toggle === true) options.push({ type: "toggle" });
+  if (controls.effort !== undefined) options.push({ type: "effort", values: controls.effort });
+  if (controls.budget !== undefined) options.push({ type: "budget_tokens", ...controls.budget });
+  return options;
+}
+
+function headerFor(baseModel: string) {
+  const wire = REASONING_HEADERS[baseModel];
+  return wire === undefined ? HEADER : `${HEADER}${wire}\n`;
+}
 
 // Host-only IDs that cannot be derived from a lab filename.
 const CANONICAL_BASE_MODELS: Record<string, string> = {
@@ -81,12 +191,14 @@ export type ProBroSourceModel = {
   modalities?: string[];
 };
 
-function normalizeProBroModalities(input: string[] | undefined) {
+type ProBroModality = "text" | "image" | "audio" | "video" | "pdf";
+
+function normalizeProBroModalities(input: string[] | undefined): ProBroModality[] | undefined {
   if (input === undefined) return undefined;
-  const known = new Set(["text", "image", "audio", "video", "pdf"]);
-  const values = new Set<string>();
+  const known = new Set<ProBroModality>(["text", "image", "audio", "video", "pdf"]);
+  const values = new Set<ProBroModality>();
   for (const item of input) {
-    const modality = item === "file" ? "pdf" : item;
+    const modality = item === "file" ? "pdf" : item as ProBroModality;
     if (known.has(modality)) values.add(modality);
   }
   if (values.size === 0) return undefined;
@@ -234,7 +346,7 @@ export function buildProBroModel(
     ?? (existing?.name !== undefined && existing.name !== baseName ? existing.name : undefined);
   const hostInput = normalizeProBroModalities(model.modalities);
   const baseInput = baseModalityCategories(metadata.modalities?.input);
-  const modalityDelta = hostInput !== undefined && JSON.stringify([...hostInput].sort()) !== JSON.stringify(baseInput)
+  const modalityDelta: Pick<SyncedBaseModel, "modalities"> | undefined = hostInput !== undefined && JSON.stringify([...hostInput].sort()) !== JSON.stringify(baseInput)
     ? { modalities: { input: hostInput, output: ["text"] } }
     : undefined;
   const baseOutput = typeof metadata.limit?.output === "number" ? metadata.limit.output : undefined;
@@ -242,12 +354,13 @@ export function buildProBroModel(
     ? Math.min(baseOutput, HOST_OUTPUT_CAP)
     : HOST_OUTPUT_CAP;
   const reasoning = metadata.reasoning === true;
+  const controls = reasoning ? REASONING_CONTROLS[baseModel] : undefined;
 
   const built: SyncedBaseModel = {
     base_model: baseModel,
     ...(name !== undefined ? { name } : {}),
     ...(modalityDelta ?? {}),
-    ...(reasoning ? { reasoning: true, reasoning_options: [] } : {}),
+    ...(reasoning ? { reasoning: true, reasoning_options: controls === undefined ? [] : reasoningOptions(controls) } : {}),
     cost: { input: rate.input, output: rate.output },
     ...(baseOutput !== hostOutput ? { limit: { output: hostOutput } } : {}),
   };
@@ -258,6 +371,7 @@ export const probro = {
   id: "probro",
   name: "ProBro",
   modelsDir: "providers/probro/models",
+  authoritativeHeaders: true,
   // Active routes follow supplier availability; keep authored model files when a route is temporary.
   deleteMissing: false,
   sourceID(model) {
@@ -315,8 +429,11 @@ export const probro = {
     return {
       id: model.id,
       model: built,
-      header: HEADER,
-      v2Set: probroV2Set(baseModel),
+      header: headerFor(baseModel),
+      v2Set: {
+        ...(probroV2Set(baseModel) ?? {}),
+        ...(built.modalities === undefined ? {} : { "modalities.input": exactInputTypes(baseModel) }),
+      },
     };
   },
 } satisfies SyncProvider<ProBroSourceModel>;

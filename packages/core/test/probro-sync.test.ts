@@ -13,7 +13,7 @@ import {
 
 test("ProBro is registered for scheduled sync and reads the public catalog without credentials", async () => {
   expect(syncProviderMatrix().include.some((entry) => entry.provider === probro.id)).toBe(true);
-  expect(groups.aggregators).toContain(probro.id);
+  expect(groups.aggregators).toContain("probro");
   let request: Request | undefined;
   const fetcher = (async (input: string | URL | Request, init?: RequestInit) => {
     request = input instanceof Request ? new Request(input, init) : new Request(input.toString(), init);
@@ -94,7 +94,10 @@ test("host overrides are only the real differences from the lab model", () => {
   )).toEqual({
     base_model: "deepseek/deepseek-v4.1-flash-1214",
     reasoning: true,
-    reasoning_options: [],
+    reasoning_options: [
+      { type: "toggle" },
+      { type: "effort", values: ["low", "high", "max"] },
+    ],
     cost: { input: 0.366, output: 1.464 },
     limit: { output: 8_192 },
   });
@@ -131,11 +134,39 @@ test("host overrides are only the real differences from the lab model", () => {
     base_model: "openai/gpt-6.2-astra",
     name: "GPT-6.2 Astra Pro",
     reasoning: true,
-    reasoning_options: [],
+    reasoning_options: [{ type: "effort", values: ["low", "medium", "high", "xhigh", "max"] }],
     cost: { input: 9.76, output: 48.8 },
     limit: { output: 8_192 },
   });
   expect(probroV2Set("openai/gpt-6.2-astra")).toBeUndefined();
+
+  expect(buildProBroModel(
+    { id: "qwen3-8-max", input: 1, output: 2 },
+    undefined,
+    "alibaba/qwen3.8-max",
+  )).toMatchObject({
+    reasoning: true,
+    reasoning_options: [
+      { type: "toggle" },
+      { type: "effort", values: ["low", "medium", "xhigh"] },
+      { type: "budget_tokens", min: 0, max: 262_144 },
+    ],
+  });
+});
+
+test("headers carry toggle wire paths and modality overrides use the lab's exact MIME types", () => {
+  const translated = probro.translateModel(
+    { id: "qwen3-8-max", input: 1, output: 2, modalities: ["text", "file", "image"] },
+    { existing: () => undefined, authored: () => undefined },
+  )!;
+  expect(translated.header).toContain("# Toggle: enable_thinking true|false");
+  expect(translated.header).toContain("# Effort: reasoning_effort = low|medium|xhigh");
+  const exact = translated.v2Set?.["modalities.input"];
+  expect(typeof exact).toBe("function");
+  const mapped = (exact as (values: string[]) => string[])(["text", "image", "application/pdf"]);
+  expect(mapped).toContain("image/jpeg");
+  expect(mapped).toContain("application/pdf");
+  expect(mapped).not.toContain("text/plain");
 });
 
 test("skips unresolved new models and preserves an existing base link and price", () => {
