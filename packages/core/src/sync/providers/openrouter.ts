@@ -325,8 +325,11 @@ export const openrouter = {
       }
     }
     // An empty parameter list usually marks a degraded stub (see isUnavailable), but some served
-    // models take no parameters at all (juice/juice-1, a design model, 2026-12-16). A priced one
-    // with an endpoint in status 0, as every served endpoint reports, is a real model.
+    // models take no parameters at all: juice/juice-1, a design model priced $4/$22 with one Juice
+    // endpoint (https://openrouter.ai/api/v1/models/juice/juice-1/endpoints, 2026-12-16). A priced
+    // one with an endpoint in status 0 is a real model. EndpointStatus is one of 0, -1, -2, -3, -5,
+    // -10 (https://openrouter.ai/openapi.json): 0 is the only non-negative value and what every
+    // served endpoint reports.
     const parameterless = text.data.filter((model) =>
       !model.id.startsWith("~") && !model.id.startsWith("openrouter/") && !model.id.endsWith(":batch")
       && model.supported_parameters.length === 0 && !isDecisionModel(model) && !model.no_endpoints
