@@ -10791,7 +10791,7 @@ test.each(["", " ", "-1", "NaN", "Infinity", "invalid"])("rejects invalid Phala 
   })).toThrow();
 });
 
-test("rejects empty and duplicate Phala inventories before they can remove models", () => {
+test("rejects empty and duplicate Phala inventories", () => {
   expect(() => PhalaResponse.parse({ data: [] })).toThrow();
   expect(() => phala.parseModels({ data: [phalaModel(), phalaModel()] })).toThrow("Duplicate Phala model IDs");
 });
@@ -10849,6 +10849,18 @@ test("Phala price updates keep v2 controls, output arrays and the Kev System One
       expect(written.startsWith(source.slice(0, source.indexOf("schema = 2")))).toBe(true);
     }
     expect(await syncProvider(provider)).toMatchObject({ created: 0, updated: 0, deleted: 0, unchanged: 3 });
+    const partial = await syncProvider({
+      ...provider,
+      async fetchModels() {
+        return { data: [
+          phalaModel({ id: "qwen/qwen3.8-27b", context_length: undefined, pricing: { prompt: "0.00001", completion: "0" } }),
+          phalaModel({ id: "openai/whisper-large-v3", output_modalities: ["transcription"], context_length: undefined }),
+        ] };
+      },
+    });
+    expect(partial).toMatchObject({ created: 0, updated: 0, deleted: 0, unchanged: 3 });
+    expect(partial.notices.join(" ")).toContain("moonshotai/kimi-k2.6.toml");
+    expect(partial.notices.join(" ")).toContain("jaredpalmer/kev-4b.toml");
   } finally {
     await rm(root, { recursive: true, force: true });
   }

@@ -13,7 +13,7 @@ const TokenPrice = z.string().trim().min(1).refine(
 
 export const PhalaModel = z.object({
   id: z.string().min(1),
-  context_length: z.number().int().positive(),
+  context_length: z.number().int().positive().optional(),
   output_modalities: z.array(z.string()),
   pricing: z.object({
     prompt: TokenPrice,
@@ -36,6 +36,10 @@ export const phala = {
   name: "Phala",
   modelsDir: "providers/phala/models",
   skipCreates: true,
+  deleteMissing: false,
+  missingNotice(paths) {
+    return paths.length === 0 ? [] : [`Retained for review because Phala's catalog omitted them: ${paths.join(", ")}`];
+  },
   sourceID(model) {
     return model.output_modalities.includes("text") ? model.id : undefined;
   },
@@ -89,7 +93,7 @@ export function buildPhalaModel(model: PhalaModel, existing: ExistingModel): Syn
       ? undefined
       : perMillion(model.pricing.input_cache_read),
   };
-  const limit = { ...existing.limit, context: model.context_length };
+  const limit = { ...existing.limit, context: model.context_length ?? existing.limit.context };
   // Feature lists can be empty or omit reasoning on reasoning-capable routes.
   // Keep controls, precise modalities, output limits and API metadata authored.
   const values = { ...current, cost, limit };
