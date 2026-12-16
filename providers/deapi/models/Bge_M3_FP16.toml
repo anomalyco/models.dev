@@ -1,4 +1,4 @@
-# Sources (accessed 2026-12-01):
+# Sources (accessed 2026-12-16):
 # - https://docs.deapi.ai/openai-compatibility (POST /v1/embeddings; per-model limits and rejected fields)
 # - GET https://oai.deapi.ai/v1/models (lists this ID) and GET https://api.deapi.ai/api/v2/models (display name)
 # 1024-dimensional vectors; `dimensions` is accepted and ignored (Embeddings section).

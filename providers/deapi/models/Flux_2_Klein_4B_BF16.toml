@@ -1,4 +1,4 @@
-# Sources (accessed 2026-12-01):
+# Sources (accessed 2026-12-16):
 # - https://docs.deapi.ai/openai-compatibility (POST /v1/images/generations and /v1/images/edits; per-model limits and rejected fields)
 # - GET https://oai.deapi.ai/v1/models (lists this ID) and GET https://api.deapi.ai/api/v2/models (display name)
 # Output: always PNG (output_format jpeg/webp is rejected), per the Image generation section.

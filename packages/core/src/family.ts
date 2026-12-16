@@ -703,7 +703,6 @@ export const ModelFamilyValues = [
   "flux-pro",
   "flux-schnell",
   "flux-video",
-  "ltx",
   "fugu-max",
   "fugu-ultra",
   "granite-micro",

@@ -1,4 +1,4 @@
-# Sources (accessed 2026-12-01):
+# Sources (accessed 2026-12-16):
 # - https://docs.deapi.ai/openai-compatibility (POST /v1/videos (then GET /v1/videos/{id} and /v1/videos/{id}/content); per-model limits and rejected fields)
 # - GET https://oai.deapi.ai/v1/models (lists this ID) and GET https://api.deapi.ai/api/v2/models (display name)
 # Output: an MP4 file from /v1/videos/{id}/content. Input: the prompt plus an optional input_reference image (URL or
