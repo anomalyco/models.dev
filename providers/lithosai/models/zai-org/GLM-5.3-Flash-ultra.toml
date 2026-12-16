@@ -2,6 +2,8 @@
 # The base ID and this Ultra ID serve the same weights at different speeds and prices; LithosAI lists
 # no Fast tier for GLM-5.3-Flash.
 # Model docs: https://docs.lithosai.com/models/glm-5-3-flash
+# Console description marks this deployment FP4; provider files have no quantization field, so the
+# precision stays in the description.
 # Tools (live 2026-11-18): required, auto and named tool_choice all work; 5/5 required requests on
 # this ID (default and low effort, temperature 0 and unset) returned the forced call within 43 tokens.
 # Thinking is always on. reasoning_effort defaults to max and maps minimal, medium and xhigh to max.
@@ -13,6 +15,7 @@
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 name = "GLM-5.3-Flash Ultra"
+description = "A lighter multimodal sibling to GLM-5.3 for everyday analysis and agentic work (FP4)"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]

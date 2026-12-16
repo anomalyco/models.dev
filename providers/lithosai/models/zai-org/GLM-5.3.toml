@@ -1,5 +1,7 @@
 # LithosAI Chat Completions (https://api.lithosai.cloud/v1), model "zai-org/GLM-5.3".
 # Model docs: https://docs.lithosai.com/models/glm-5-3
+# Console description marks this deployment FP4; provider files have no quantization field, so the
+# precision stays in the description.
 # Thinking is always on. reasoning_effort defaults to max and maps minimal, medium and xhigh to max.
 # Pricing (https://console.lithosai.cloud/models and https://www.lithosai.com/pricing, accessed 2026-12-16):
 # USD per 1M tokens; the console strikes through the standard rate and shows the current early-access rate,
@@ -7,6 +9,7 @@
 # API reference: https://docs.lithosai.com/openapi.yaml
 schema = 2
 base_model = "zhipuai/glm-5.3"
+description = "A high-capability model for complex coding and long-horizon tasks (FP4)"
 
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
