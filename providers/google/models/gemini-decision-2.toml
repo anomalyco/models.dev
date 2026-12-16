@@ -8,6 +8,9 @@ base_model = "google/gemini-decision-2"
 [capabilities]
 cache = false
 
+[limit]
+output = 1
+
 [api.gemini-decisions]
 sdk = { opencodeai = "@opencode/ai/providers/google/decisions", aisdk = "none" }
 
