@@ -15,8 +15,8 @@ cache = { implicit = { min_tokens = 1_024 } }
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
-price = 0.06
-cache = { read = 0.006 }
+price = 0.08
+cache = { read = 0.008 }
 
 [cost.text.output]
-price = 0.3
+price = 0.4

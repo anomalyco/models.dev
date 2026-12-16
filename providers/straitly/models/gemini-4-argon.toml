@@ -1,6 +1,10 @@
-# Sources (accessed 2026-11-25): https://straitly.ai/api/catalog, GET https://api.straitly.ai/v1/models, live probe on /v1/chat/completions.
+# Status: deprecated upstream 2026-12-01; from 2026-12-15 Google routes gemini-4-argon to gemini-4-carbon at Carbon rates:
+#   https://ai.google.dev/gemini-api/docs/deprecations#gemini-4-models (mirrors providers/google/models/gemini-4-argon.toml).
+#   Straitly still lists gemini-4-argon at the same price as gemini-4-carbon ($3.20/$16, catalog checked 2026-12-16), and it answered live on /v1/chat/completions 2026-12-16.
+# Sources (accessed 2026-11-25, prices re-synced 2026-12-16): https://straitly.ai/api/catalog, GET https://api.straitly.ai/v1/models, live probe on /v1/chat/completions.
 schema = 2
 base_model = "google/gemini-4-argon"
+status = "deprecated"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
@@ -8,8 +12,8 @@ structured_output = true
 cache = { implicit = true }
 
 [cost.text.input]
-price = 1.2
-cache = { read = 0.06 }
+price = 3.2
+cache = { read = 0.16 }
 
 [cost.text.output]
-price = 6
+price = 16

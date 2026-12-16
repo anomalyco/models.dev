@@ -9,15 +9,15 @@ reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
 
-[api.chat-completions]
-compatibility = { reasoning_field = "reasoning_content" }
-
 [limit]
 context = 1_048_576
 
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
 [cost.text.input]
-price = 0.41598
-cache = { read = 0.06933 }
+price = 1.12
+cache = { read = 0.186667 }
 
 [cost.text.output]
-price = 1.3866
+price = 3.52

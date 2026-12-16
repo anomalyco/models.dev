@@ -2,7 +2,7 @@
 # Effort: reasoning_effort = low|high|max (live-verified 2026-11-25)
 # Reasoning response field: message.reasoning_content (live-verified 2026-11-25 on Straitly /v1/chat/completions)
 # Max tokens: max_completion_tokens=20 enforced finish_reason="length" and completion_tokens=20 live 2026-11-25 (matching max_tokens=20), so max_tokens_field is not needed.
-# Pricing: live Straitly catalog (https://straitly.ai/api/catalog, checked 2026-11-25) intentionally publishes distinct per-model rates for deepseek/deepseek-v4-1-flash ($0.038169/$0.152946) vs deepseek/deepseek-v4-1-flash-1017 ($0.09/$0.36).
+# Pricing: live Straitly catalog (https://straitly.ai/api/catalog, re-checked 2026-12-16): deepseek/deepseek-v4-1-flash and deepseek/deepseek-v4-1-flash-1017 both list $0.12/$0.48; their cache-read rates differ ($0.011915 vs $0.0024).
 # Sources (accessed 2026-11-25): https://straitly.ai/api/catalog, GET https://api.straitly.ai/v1/models, live probes on /v1/chat/completions.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
@@ -12,15 +12,15 @@ reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
 
-[api.chat-completions]
-compatibility = { reasoning_field = "reasoning_content" }
-
 [limit]
 context = 1_048_576
 
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
 [cost.text.input]
-price = 0.038169
-cache = { read = 0.00379 }
+price = 0.12
+cache = { read = 0.011915 }
 
 [cost.text.output]
-price = 0.152946
+price = 0.48

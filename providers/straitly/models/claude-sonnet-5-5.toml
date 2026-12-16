@@ -13,8 +13,8 @@ cache = { explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["tools", "s
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 1.2
-cache = { read = 0.12, write = { "5m" = 1.5 } }
+price = 1.6
+cache = { read = 0.16, write = { "5m" = 2 } }
 
 [cost.text.output]
-price = 6
+price = 8
