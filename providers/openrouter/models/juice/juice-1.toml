@@ -1,6 +1,6 @@
 # Catalog: GET https://openrouter.ai/api/v1/models row id "juice/juice-1" (canonical_slug "juice/juice-1-20261215",
 # which is only the model page URL: https://openrouter.ai/juice/juice-1-20261215)
-# ($4 input / $22 output per 1M tokens, 32,000 context, 28,800 max output, one endpoint served by Juice;
+# ($4 input / $22 output per 1M tokens, 32,000 context, one endpoint served by Juice;
 # endpoints: /api/v1/chat/completions, /api/v1/responses, /api/v1/messages).
 # Modalities: OpenRouter's documented image formats (https://openrouter.ai/docs/guides/overview/multimodal/image-understanding),
 # narrowed to the lab's list (no AVIF).

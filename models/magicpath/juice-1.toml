@@ -7,7 +7,9 @@
 # No tools, reasoning or sampling parameters: Juice's API takes only prompt, images, references and seed
 # (https://tryjuice.ai/platform/docs/generations), and OpenRouter lists an empty supported_parameters
 # (https://openrouter.ai/api/v1/models).
-# Limits: 32,000 context and 28,800 max output from OpenRouter's catalog row "juice/juice-1" (https://openrouter.ai/api/v1/models).
+# Limits: 32,000 context from OpenRouter's catalog row "juice/juice-1" (https://openrouter.ai/api/v1/models). Juice's docs
+# (https://tryjuice.ai/llms-full.txt) publish no output cap, and OpenRouter's 28,800 is its 90%-of-context placeholder
+# (isPlaceholderOutputLimit in the OpenRouter sync), so output is the context.
 schema = 2
 name = "Juice 1"
 description = "MagicPath design model that turns a page brief and optional reference images into one complete HTML page"
@@ -28,4 +30,4 @@ top_k = false
 
 [limit]
 context = 32_000
-output = 28_800
+output = 32_000
