@@ -188,6 +188,14 @@ test("a priced chat model with no parameters is created when an endpoint works, 
     "examplelab/design-1: listed as unavailable (a -1 price, or no parameters and no working endpoint), so no new file is created",
   ]);
 
+  // A served stub never downgrades an existing file that has tools or reasoning on.
+  const authored = { name: "Design 1", tool_call: true, reasoning: true } as never;
+  const kept = openrouter.translateModel(live, { existing: () => authored, authored: () => authored });
+  expect(kept).toEqual({ id: design.id, model: authored });
+  // An existing file that already has both off keeps syncing.
+  const off = { name: "Design 1", tool_call: false, reasoning: false } as never;
+  expect(openrouter.translateModel(live, { existing: () => off, authored: () => off })).toMatchObject({ id: design.id, v2Set: expect.anything() });
+
   // A router priced -1 is never checked and is reported the same way.
   const requests: { url: string; auth: boolean }[] = [];
   const router = { ...design, id: "examplelab/router", pricing: { prompt: "-1", completion: "-1" } } as OpenRouterModel;
