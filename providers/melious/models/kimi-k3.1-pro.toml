@@ -22,12 +22,15 @@
 # siblings. `none` is not published: the host accepts any effort string without a
 # 4xx, so acceptance is not evidence, and an off state only counts when measured on
 # this deployment as usage.reasoning_tokens = 0 with no reasoning_content; no such
-# per-model measurement exists for this model (glm-5.3 precedent). No reasoning
-# budget is forwarded, so no budget.
+# per-model measurement exists for this model, so the omission is recorded in
+# providers/melious/provider.toml (glm-5.3 precedent). No reasoning budget is
+# forwarded, so no budget.
 # https://melious.ai/docs/reference/chat-completions#reasoning (accessed 2026-10-28)
 # https://melious.ai/hub/models/kimi-k3.1-pro (accessed 2026-12-15)
 # Reasoning text is returned in choices[].message.reasoning_content. cache read:
 # usage.cached_tokens are billed at Melious's discounted prefix-cache rate.
+# Cache: implicit prefix caching (providers/melious/provider.toml); no TTLs or
+# minimums are documented, so `cache = { implicit = true }`.
 # limit: the catalog reports context_length 1_048_576 and max_output_tokens null,
 # matching the lab entry's 1_048_576 / 1_048_576, so [limit] is inherited unchanged.
 schema = 2
@@ -50,6 +53,7 @@ output = ["text"]
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
+cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
