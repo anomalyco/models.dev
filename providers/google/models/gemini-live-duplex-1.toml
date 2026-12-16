@@ -1,0 +1,40 @@
+# Sources:
+# - https://ai.google.dev/gemini-api/docs/models/gemini-live-duplex-1 (pricing, "How billing works", capabilities)
+# - https://ai.google.dev/gemini-api/docs/live-api/live-interactions (`generation_config.thinking_level`: low, medium (default), high; minimal is rejected)
+# Live Interactions API only (WebRTC `/v1beta/interactions/{id}:webrtc`, WebSocket `/v1beta/interactions/live`), on v1beta.
+# Sessions require `"store": false`.
+# Billing: session time per second (rounded down), $0.09 per minute for audio, plus $0.015 per minute for each second
+# with an active 1 FPS video frame ($0.105 audio + video). WebRTC sessions with no conversation have a 15-second minimum.
+# The $0.02 per minute standby rate is "coming soon" and has no field, so it isn't published.
+# Thinking tokens (background reasoning and tool calls) bill as text: $1.50 input, $0.075 cached input (implicit caching
+# only), $7.50 output (thoughts and function calls) per 1M tokens.
+# Grounding with Google Search: $14 per 1,000 search queries after 5,000 free per month.
+schema = 2
+v2_only = true
+base_model = "google/gemini-live-duplex-1"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["low", "medium", "high"] }
+structured_output = false
+cache = { implicit = true }
+
+[api.live-interactions]
+sdk = { opencodeai = "none" }
+
+[cost.text.input]
+price = 1.5
+cache = { read = 0.075 }
+
+[cost.text.output]
+price = 7.5
+
+[cost.audio.input]
+unit = "minute"
+price = 0.09
+
+[cost.video.input]
+unit = "minute"
+price = 0.015
+
+[cost.web_search]
+price = 14

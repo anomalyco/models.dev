@@ -54,6 +54,7 @@ export const ModelFamilyValues = [
   "gemini-flash-lite",
   "gemini-embedding",
   "gemini-live",
+  "gemini-live-duplex",
   "gemini-live-translate",
   "gemini-tts-flash",
   "gemini-tts-flash-lite",

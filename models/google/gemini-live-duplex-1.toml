@@ -1,0 +1,33 @@
+# Sources:
+# - https://ai.google.dev/gemini-api/docs/models/gemini-live-duplex-1 (data types, session context, capabilities)
+# - https://ai.google.dev/gemini-api/docs/live-api/live-interactions ("Supported models": inputs, thinking levels)
+# - https://ai.google.dev/gemini-api/docs/changelog (released on v1beta 2026-12-16)
+# Input is streaming 16 kHz PCM audio and 1 FPS JPEG video. Text is only create-time silent history seeding
+# (`input_mode: "silent"`); mid-session text turns aren't supported, so text isn't listed as an input.
+# Output is continuous 24 kHz PCM audio plus streaming transcripts.
+# Google publishes no token limits: session context is compacted server-side, so the limits are 0, as on gpt-live-1.1.
+# Google's pages document no temperature, top_p or top_k for this model (generation_config shows only thinking_level
+# and speech_config), so they're false.
+schema = 2
+v2_only = true
+type = "realtime"
+name = "Gemini Live Duplex 1"
+description = "Full-duplex audio and video model that listens, sees, thinks and speaks on one continuous timeline, with backchannels and barge-in"
+family = "gemini-live-duplex"
+open_weights = false
+release_date = "2026-12-16"
+
+[modalities]
+input = ["image/jpeg", "video", "audio/pcm"]
+output = ["text", "audio/pcm"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0
