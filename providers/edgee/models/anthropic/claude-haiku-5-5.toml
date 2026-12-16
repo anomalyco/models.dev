@@ -1,7 +1,11 @@
-# Price, context and output: Edgee public catalog https://api.edgee.app/v1/models (accessed 2026-12-16), anthropic route
+# Price, context and output: Edgee model catalog https://api.edgee.app/v1/models, anthropic route
 # Effort: reasoning_effort = none|low|medium|high|xhigh|max (Edgee catalog reasoning_efforts)
 schema = 2
 base_model = "anthropic/claude-haiku-5-5"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
@@ -22,7 +26,3 @@ price = 0.5
 [[cost.text.output.overrides]]
 when = { context = { gt = 100_000 } }
 price = 2.5
-
-[modalities]
-input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
-output = ["text"]

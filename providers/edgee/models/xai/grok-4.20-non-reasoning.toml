@@ -1,6 +1,10 @@
-# Price, context and output: Edgee public catalog https://api.edgee.app/v1/models (accessed 2026-12-16), xai route
+# Price, context and output: Edgee model catalog https://api.edgee.app/v1/models, xai route
 schema = 2
 base_model = "xai/grok-4.20-0309-non-reasoning"
+
+[modalities]
+input = ["text"]
+output = ["text"]
 
 [capabilities]
 cache = { implicit = true }
@@ -11,7 +15,3 @@ cache = { read = 0.2 }
 
 [cost.text.output]
 price = 2.5
-
-[modalities]
-input = ["text"]
-output = ["text"]

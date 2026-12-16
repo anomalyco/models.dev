@@ -1,16 +1,16 @@
-# Price, context and output: Edgee public catalog https://api.edgee.app/v1/models (accessed 2026-12-16), lowest-priced route
+# Price, context and output: Edgee model catalog https://api.edgee.app/v1/models, lowest-priced route
 schema = 2
 base_model = "zhipuai/glm-4.7-flash"
 
 [capabilities]
 reasoning = { supported = true }
 
+[limit]
+context = 203_000
+output = 4_000
+
 [cost.text.input]
 price = 0.07
 
 [cost.text.output]
 price = 0.4
-
-[limit]
-context = 203_000
-output = 4_000

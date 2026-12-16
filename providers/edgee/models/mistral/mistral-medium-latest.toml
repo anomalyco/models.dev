@@ -1,22 +1,22 @@
-# Price, context and output: Edgee public catalog https://api.edgee.app/v1/models (accessed 2026-12-16), mistral route
+# Price, context and output: Edgee model catalog https://api.edgee.app/v1/models, mistral route
 # Effort: reasoning_effort = none|high (Edgee catalog reasoning_efforts)
 schema = 2
 base_model = "mistral/mistral-medium-latest"
 status = "deprecated"
 
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
+output = ["text"]
+
 [capabilities]
 reasoning = { supported = true, effort = ["none", "high"] }
+
+[limit]
+context = 256_000
+output = 209_715
 
 [cost.text.input]
 price = 1.5
 
 [cost.text.output]
 price = 7.5
-
-[limit]
-context = 256_000
-output = 209_715
-
-[modalities]
-input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
-output = ["text"]

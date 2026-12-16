@@ -1,4 +1,4 @@
-# Price, context and output: Edgee public catalog https://api.edgee.app/v1/models (accessed 2026-12-16), qwen route
+# Price, context and output: Edgee model catalog https://api.edgee.app/v1/models, qwen route
 # Effort: reasoning_effort = none|low|high|xhigh (Edgee catalog reasoning_efforts)
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
@@ -7,12 +7,12 @@ base_model = "alibaba/qwen4-35b-a3b"
 reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
 cache = { implicit = true }
 
+[limit]
+context = 1_000_000
+
 [cost.text.input]
 price = 0.06
 cache = { read = 0.003, write = { "5m" = 0.075, "1h" = 0.12 } }
 
 [cost.text.output]
 price = 0.36
-
-[limit]
-context = 1_000_000

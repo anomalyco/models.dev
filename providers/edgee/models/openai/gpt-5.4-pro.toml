@@ -1,4 +1,4 @@
-# Price, context and output: Edgee public catalog https://api.edgee.app/v1/models (accessed 2026-12-16), openai route
+# Price, context and output: Edgee model catalog https://api.edgee.app/v1/models, openai route
 # Effort: reasoning_effort = medium|high|xhigh (Edgee catalog reasoning_efforts)
 schema = 2
 base_model = "openai/gpt-5.4-pro"

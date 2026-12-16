@@ -1,8 +1,12 @@
-# Price, context and output: Edgee public catalog https://api.edgee.app/v1/models (accessed 2026-12-16), anthropic route
+# Price, context and output: Edgee model catalog https://api.edgee.app/v1/models, anthropic route
 # Effort: reasoning_effort = none|low|medium|high (Edgee catalog reasoning_efforts)
 schema = 2
 base_model = "anthropic/claude-opus-4-5"
 status = "deprecated"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
@@ -14,7 +18,3 @@ cache = { read = 0.5, write = { "5m" = 6.25, "1h" = 10 } }
 
 [cost.text.output]
 price = 25
-
-[modalities]
-input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
-output = ["text"]

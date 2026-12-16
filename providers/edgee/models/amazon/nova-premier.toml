@@ -1,13 +1,13 @@
-# Price, context and output: Edgee public catalog https://api.edgee.app/v1/models (accessed 2026-12-16), lowest-priced route
+# Price, context and output: Edgee model catalog https://api.edgee.app/v1/models, lowest-priced route
 schema = 2
 base_model = "amazon/nova-premier"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/gif", "image/webp", "video/mp4", "video/quicktime", "video/x-matroska", "video/webm", "video/x-flv", "video/mpeg", "video/x-ms-wmv", "video/3gpp"]
+output = ["text"]
 
 [cost.text.input]
 price = 2.5
 
 [cost.text.output]
 price = 12.5
-
-[modalities]
-input = ["text", "image/png", "image/jpeg", "image/gif", "image/webp", "video/mp4", "video/quicktime", "video/x-matroska", "video/webm", "video/x-flv", "video/mpeg", "video/x-ms-wmv", "video/3gpp"]
-output = ["text"]

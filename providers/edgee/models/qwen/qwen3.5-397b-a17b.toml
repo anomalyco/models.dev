@@ -1,20 +1,20 @@
-# Price, context and output: Edgee public catalog https://api.edgee.app/v1/models (accessed 2026-12-16), lowest-priced route
+# Price, context and output: Edgee model catalog https://api.edgee.app/v1/models, lowest-priced route
 # Effort: reasoning_effort = none|low|medium|high (Edgee catalog reasoning_efforts)
 schema = 2
 base_model = "alibaba/qwen3.5-397b-a17b"
 
+[modalities]
+input = ["text"]
+output = ["text"]
+
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+
+[limit]
+output = 262_144
 
 [cost.text.input]
 price = 0.648
 
 [cost.text.output]
 price = 3.888
-
-[limit]
-output = 262_144
-
-[modalities]
-input = ["text"]
-output = ["text"]

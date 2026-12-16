@@ -1,6 +1,10 @@
-# Price, context and output: Edgee public catalog https://api.edgee.app/v1/models (accessed 2026-12-16), meta route
+# Price, context and output: Edgee model catalog https://api.edgee.app/v1/models, meta route
 schema = 2
 base_model = "meta/muse-spark-1.3"
+
+[modalities]
+input = ["text"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true }
@@ -12,7 +16,3 @@ cache = { read = 0.15 }
 
 [cost.text.output]
 price = 4.25
-
-[modalities]
-input = ["text"]
-output = ["text"]

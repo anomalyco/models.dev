@@ -1,14 +1,14 @@
-# Price, context and output: Edgee public catalog https://api.edgee.app/v1/models (accessed 2026-12-16), mistral route
+# Price, context and output: Edgee model catalog https://api.edgee.app/v1/models, mistral route
 schema = 2
 base_model = "mistral/codestral-latest"
 status = "deprecated"
+
+[limit]
+context = 128_000
+output = 128_000
 
 [cost.text.input]
 price = 0.3
 
 [cost.text.output]
 price = 0.9
-
-[limit]
-context = 128_000
-output = 128_000

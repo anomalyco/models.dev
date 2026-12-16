@@ -1,12 +1,12 @@
-# Price, context and output: Edgee public catalog https://api.edgee.app/v1/models (accessed 2026-12-16), lowest-priced route
+# Price, context and output: Edgee model catalog https://api.edgee.app/v1/models, lowest-priced route
 schema = 2
 base_model = "meta/llama-4-maverick-17b-instruct"
+
+[limit]
+output = 8_000
 
 [cost.text.input]
 price = 0.24
 
 [cost.text.output]
 price = 0.97
-
-[limit]
-output = 8_000

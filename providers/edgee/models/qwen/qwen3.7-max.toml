@@ -1,4 +1,4 @@
-# Price, context and output: Edgee public catalog https://api.edgee.app/v1/models (accessed 2026-12-16), lowest-priced route
+# Price, context and output: Edgee model catalog https://api.edgee.app/v1/models, lowest-priced route
 schema = 2
 base_model = "alibaba/qwen3.7-max"
 
@@ -6,12 +6,12 @@ base_model = "alibaba/qwen3.7-max"
 reasoning = { supported = true }
 cache = { implicit = true }
 
+[limit]
+context = 256_000
+
 [cost.text.input]
 price = 2.5
 cache = { read = 0.5 }
 
 [cost.text.output]
 price = 7.5
-
-[limit]
-context = 256_000

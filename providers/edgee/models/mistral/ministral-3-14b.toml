@@ -1,13 +1,13 @@
-# Price, context and output: Edgee public catalog https://api.edgee.app/v1/models (accessed 2026-12-16), mistral route
+# Price, context and output: Edgee model catalog https://api.edgee.app/v1/models, mistral route
 schema = 2
 base_model = "mistral/ministral-3-14b-instruct-2512"
+
+[limit]
+context = 256_000
+output = 209_715
 
 [cost.text.input]
 price = 0.2
 
 [cost.text.output]
 price = 0.2
-
-[limit]
-context = 256_000
-output = 209_715

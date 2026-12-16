@@ -1,4 +1,4 @@
-# Price, context and output: Edgee public catalog https://api.edgee.app/v1/models (accessed 2026-12-16), zai route
+# Price, context and output: Edgee model catalog https://api.edgee.app/v1/models, zai route
 schema = 2
 base_model = "zhipuai/glm-5"
 
@@ -6,12 +6,12 @@ base_model = "zhipuai/glm-5"
 reasoning = { supported = true }
 cache = { implicit = true }
 
+[limit]
+context = 200_000
+
 [cost.text.input]
 price = 1
 cache = { read = 0.2 }
 
 [cost.text.output]
 price = 3.2
-
-[limit]
-context = 200_000

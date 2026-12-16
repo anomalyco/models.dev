@@ -1,15 +1,15 @@
-# Price, context and output: Edgee public catalog https://api.edgee.app/v1/models (accessed 2026-12-16), nvidia route
+# Price, context and output: Edgee model catalog https://api.edgee.app/v1/models, nvidia route
 schema = 2
 base_model = "nvidia/nemotron-3-ultra-550b-a55b"
 
 [capabilities]
 reasoning = { supported = true }
 
+[limit]
+output = 32_768
+
 [cost.text.input]
 price = 0.5
 
 [cost.text.output]
 price = 2.5
-
-[limit]
-output = 32_768

@@ -1,4 +1,4 @@
-# Price, context and output: Edgee public catalog https://api.edgee.app/v1/models (accessed 2026-12-16), minimax route
+# Price, context and output: Edgee model catalog https://api.edgee.app/v1/models, minimax route
 # Effort: reasoning_effort = low|medium|high|xhigh|max (Edgee catalog reasoning_efforts)
 schema = 2
 base_model = "minimax/MiniMax-M4"
@@ -7,12 +7,12 @@ base_model = "minimax/MiniMax-M4"
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 cache = { implicit = true }
 
+[limit]
+output = 524_288
+
 [cost.text.input]
 price = 0.8
 cache = { read = 0.05 }
 
 [cost.text.output]
 price = 3.1
-
-[limit]
-output = 524_288

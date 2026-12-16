@@ -1,6 +1,10 @@
-# Price, context and output: Edgee public catalog https://api.edgee.app/v1/models (accessed 2026-12-16), anthropic route
+# Price, context and output: Edgee model catalog https://api.edgee.app/v1/models, anthropic route
 schema = 2
 base_model = "anthropic/claude-haiku-4-5"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true }
@@ -12,7 +16,3 @@ cache = { read = 0.1, write = { "5m" = 1.25, "1h" = 2 } }
 
 [cost.text.output]
 price = 5
-
-[modalities]
-input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
-output = ["text"]
