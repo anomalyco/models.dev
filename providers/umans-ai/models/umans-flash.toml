@@ -1,7 +1,8 @@
 # This alias routes to DeepSeek V4.1 Flash since 2026-10-28 and follows its
 # updates (it rode Qwen3.6-35B-A3B before; that model keeps its own id until it
 # retires on 2026-11-01). It serves the same weights and price as
-# umans-deepseek-v4.1-flash (the 1017 checkpoint).
+# umans-deepseek-v4.1-flash; the live card lists base_model DeepSeek-V4.1-Flash-1214
+# for both (checked 2026-12-16).
 # Toggle: thinking.type = enabled|disabled (reasoning_effort = "none" also disables)
 # Effort: reasoning_effort = low|high|max (default high). A number from 1 to 100
 # maps to the nearest mode: 1-62 low, 63-87 high, 88-100 max.
@@ -11,7 +12,7 @@
 # (context_window 1048576, like umans-coder) and keeps the fast tier's output
 # limits: max_completion_tokens 262144, recommended 32768 (limit.output below).
 schema = 2
-base_model = "deepseek/deepseek-v4.1-flash-1017"
+base_model = "deepseek/deepseek-v4.1-flash-1214"
 name = "Umans Flash"
 
 [capabilities]
