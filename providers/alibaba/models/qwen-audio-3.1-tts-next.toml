@@ -1,0 +1,22 @@
+# Sources (accessed 2026-12-09):
+# - Model page: https://docs.qwencloud.com/models/qwen-audio-3-1-tts-next.md (text and reference audio in, audio out; WAV, MP3 and PCM;
+#   non-streaming).
+# - Prices (Singapore, USD): https://www.alibabacloud.com/help/en/model-studio/model-pricing ($0.93 input and $1.87 output per 1M tokens)
+#   and the catalog API (GET https://dashscope-intl.aliyuncs.com/api/v1/models, tts_input_token 0.93 and tts_output_token 1.87 per 1M
+#   tokens, read 2026-12-09). Billed per token: input tokens in, audio tokens out.
+# API layout follows providers/alibaba/models/qwen-audio-3.1-tts-flash.toml (DashScope native speech synthesis,
+#   https://docs.qwencloud.com/api-reference/speech-synthesis/qwen-audio-tts/http-api). v2_only, as for the lab file.
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen-audio-3.1-tts-next"
+
+[api.speech]
+base_url = "https://dashscope-intl.aliyuncs.com/api/v1"
+path = "/services/audio/tts/SpeechSynthesizer"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.text.input]
+price = 0.93
+
+[cost.audio.output]
+price = 1.87

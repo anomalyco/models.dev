@@ -4,23 +4,8 @@
 # https://openrouter.ai/docs/api/api-reference/rerank/submit-a-rerank-request
 schema = 2
 v2_only = true
-type = "reranking"
+base_model = "nvidia/nemotron-3.5-rerank-8b"
 name = "Nemotron 3.5 Rerank 8B (free)"
-description = "Reranking model"
-open_weights = false
-release_date = "2026-10-21"
-
-[modalities]
-input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
-output = ["reranking"]
-
-[capabilities]
-tools = { supported = false }
-reasoning = { supported = false }
-
-[limit]
-context = 32_768
-output = 0
 
 [api.rerank]
 base_url = "https://openrouter.ai/api/v1"

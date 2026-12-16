@@ -1,6 +1,3 @@
-# family is omitted on this branch. anomalyco/models.dev@ff1633ec sets family = "minimax-m",
-# which is not in this branch's ModelFamily enum. Adding that value would extend a v1 enum.
-# Restore the upstream family line when rebasing onto a dev that already allows minimax-m.
 # Sources (accessed 2026-12-03):
 # - Model and context: https://platform.minimax.io/docs/guides/text-generation and
 #   https://platform.minimax.io/docs/guides/models-intro (MiniMax-M4, 2.74T parameters, 66B active, 1,000,000-token
@@ -21,6 +18,7 @@
 schema = 2
 name = "MiniMax-M4"
 description = "MiniMax flagship natively multimodal model for long-horizon coding and agentic tasks"
+family = "minimax-m"
 open_weights = false
 release_date = "2026-12-03"
 

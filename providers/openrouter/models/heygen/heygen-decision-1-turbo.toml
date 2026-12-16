@@ -1,12 +1,12 @@
 schema = 2
 type = "decision"
-name = "HeyGen Decision Turbo"
+name = "HeyGen Decision 1 Turbo"
 description = "Decision model for typed evaluation of shared state"
 open_weights = false
 release_date = "2026-11-13"
 
 [modalities]
-input = ["text", "image", "video"]
+input = ["text", "image", "video", "audio"]
 output = ["text"]
 
 [capabilities]

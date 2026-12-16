@@ -7,6 +7,7 @@ reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max
 structured_output = false
 
 [limit]
+context = 200_000
 output = 128_000
 
 [api.chat-completions]

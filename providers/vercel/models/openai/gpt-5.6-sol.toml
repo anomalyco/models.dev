@@ -14,6 +14,8 @@ reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhig
 structured_output = true
 system_updates = true
 cache = { implicit = true, explicit = true }
+service_tier = ["flex", "priority"]
+batch = true
 
 [api.chat-completions]
 capabilities = { tools = { freeform = ["text", "lark", "regex"], updates = ["add"] } }
@@ -28,17 +30,32 @@ base_url = "https://ai-gateway.vercel.sh/v1"
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/vercel-ai-gateway/messages" }
 
 [cost.text.input]
-price = 4
-cache = { read = 0.4, write = 5 }
+price = 5
+cache = { read = 0.5, write = 6.25 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 272_000 } }
-price = 8
-cache = { read = 0.8, write = 10 }
+price = 10
+cache = { read = 1, write = 12.5 }
 
 [cost.text.output]
-price = 20
+price = 30
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 272_000 } }
-price = 30
+price = 45
+
+[cost.web_search]
+price = 10
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = { text = { input = { price = 2, cache = { read = 2 } }, output = { price = 2 } } }
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "flex" } }
+factor = { text = { input = { price = 0.5, cache = { read = 0.5 } }, output = { price = 0.5 } } }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

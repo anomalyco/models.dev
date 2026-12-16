@@ -1,0 +1,19 @@
+# Route: REST POST /ai/run with { model, input }; input per GET /ai/catalog/models/{id}/schema. https://developers.cloudflare.com/ai-gateway/usage/rest-api/
+# Modalities: the schema's prompt/image/video/audio fields (the lab's MIME types) and output_format enum, else the lab's video outputs. Prices: catalog provider_details per second of output video, USD, passed through with no markup (https://developers.cloudflare.com/ai-gateway/features/unified-billing/).
+# Billed per second of input video; the output keeps the clip's full length, only the chosen section is regenerated (https://docs.ltx.io/pricing).
+schema = 2
+v2_only = true
+base_model = "lightricks/ltx-2.3-pro"
+name = "LTX-2 Retake"
+
+[modalities]
+input = ["text", "video/mp4", "video/quicktime", "video/x-matroska"]
+output = ["video/mp4"]
+
+[api.workers-ai-run]
+base_url = "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai"
+sdk = { opencodeai = "none" }
+
+[cost.video.output]
+unit = "second"
+price = 0.1

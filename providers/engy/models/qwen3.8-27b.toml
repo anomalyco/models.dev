@@ -10,7 +10,7 @@ schema = 2
 base_model = "alibaba/qwen3.8-27b"
 
 [modalities]
-input = ["text"]
+input = ["text", "image"]
 output = ["text"]
 
 [capabilities]

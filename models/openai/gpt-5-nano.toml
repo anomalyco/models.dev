@@ -3,7 +3,7 @@ name = "GPT-5 Nano"
 description = "Tiny GPT-5 lane for routing, extraction, classification, and bulk jobs"
 family = "gpt-nano"
 open_weights = false
-knowledge = "2024-05-30"
+knowledge = "2024-05-31"
 release_date = "2025-08-07"
 
 [modalities]

@@ -1,0 +1,20 @@
+# base_model: OpenRouter's catalog lists this route as hugging_face_id baselabs/bison-1, canonical_slug baseten/bison-1-20261120 (https://openrouter.ai/api/v1/models?output_modalities=text,decisions, 2026-12-07).
+schema = 2
+base_model = "baseten/bison-1"
+description = "Decision model for typed evaluation of shared state"
+
+[capabilities]
+structured_output = false
+
+[limit]
+context = 135_168
+
+[api.systemone]
+sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/openrouter/decisions" }
+compatibility = { media_input = "state" }
+
+[cost.text.input]
+price = 0.1
+
+[cost.text.output]
+price = 0

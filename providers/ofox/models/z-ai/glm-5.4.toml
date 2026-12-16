@@ -1,0 +1,33 @@
+# Sources (accessed 2026-12-04):
+# - https://ofox.ai/en/models/z-ai/glm-5.4 (Ofox: $1.4/$4.4/M, cache read $0.26/M; 1M context, 128K max output;
+#   function calling, reasoning, prompt caching; upstream Volcengine)
+# - https://api.ofox.ai/v2/models/catalog?include=provider_price&limit=500 (row z-ai/glm-5.4: context_window 1048576,
+#   max_output_tokens 128000, input 0.0000014, output 0.0000044, input_cache_read 0.00000026, no provider_price override;
+#   capabilities.vision/video_input/pdf_input = false, so input is text only on this host)
+# Controls, flags and API layout follow z-ai/glm-5.3 on this host:
+# Effort: reasoning_effort = low|high|max (thinking always on, as on the lab API: providers/zhipuai/models/glm-5.4.toml)
+# Mid-conversation (Ofox Chat Completions, https://ofox.ai/docs/api/openai/chat-completions): reasoning and tools are per-request fields with no per-turn change mechanism (effort_updates = false, tools.updates = false).
+# system_updates unset: Ofox relays to the upstream cloud and doesn't document where a later system message goes.
+# Cache: automatic prefix caching (https://ofox.ai/docs/develop/models/glm).
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 128_000
+
+[cost.text.input]
+price = 1.4
+cache = { read = 0.26 }
+
+[cost.text.output]
+price = 4.4

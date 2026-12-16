@@ -1,0 +1,29 @@
+# https://api.deepinfra.com/models/list?type=text-generation (deepseek-ai/DeepSeek-V4.1-Flash-1214, accessed 2026-12-15): $0.20/M input,
+#   $0.60/M output, cache read 0.03x input, discount 0.51, context 1048576. Prices below are after the discount, as the sync writes them.
+# Lab identity: https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214
+# Controls follow the same host's deepseek-ai/DeepSeek-V4.1-Flash-1017: the request schemas of the two IDs match
+#   (https://api.deepinfra.com/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/schema/openai-chat-completions).
+# system_updates follows 1017 on the same host and API, where a late system message kept the cache (live 2026-10-21).
+# No flex tier: unlike 1017, the catalog lists no rate_per_service_tier_flex and no flex tag for this ID.
+# Effort: reasoning_effort = none|low|high|max; none disables reasoning. Native DeepSeek Flash set: https://api-docs.deepseek.com/guides/thinking_mode
+# https://docs.deepinfra.com/chat/reasoning
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+prompt_cache_key = true
+system_updates = true
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 0.098
+cache = { read = 0.00294 }
+
+[cost.text.output]
+price = 0.294

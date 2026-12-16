@@ -12,3 +12,19 @@ name = "K3 Edit"
 [api.images]
 base_url = "https://openrouter.ai/api/v1"
 sdk = { aisdk = "@openrouter/ai-sdk-provider", opencodeai = "@opencode/ai/providers/openrouter/images" }
+
+[cost.image.input]
+unit = "image"
+price = 0.02
+
+[[cost.image.input.overrides]]
+when = { resolution = { equals = "2K" } }
+price = 0.07
+
+[cost.image.output]
+unit = "image"
+price = 0.03
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "2K" } }
+price = 0.06

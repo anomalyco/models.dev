@@ -14,7 +14,7 @@ structured_output = true
 cache = { explicit = { ttl = ["5m", "1h"] } }
 
 [limit]
-output = 128_000
+output = 64_000
 
 [cost.text.input]
 price = 3.6
