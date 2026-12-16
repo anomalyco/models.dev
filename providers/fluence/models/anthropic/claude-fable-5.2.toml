@@ -2,8 +2,13 @@
 # Prices, limits, tools, and structured_output are synced from GET /v1/models (USD per million tokens, Chat Completions).
 # Reasoning controls: effort levels follow the underlying lab and peer relay entries; Chat Completions passes through reasoning_effort.
 # Cache: Fluence defaults to automatic caching (x-fluence-prompt-cache: on) and passes through Claude cache_control (5m/1h TTLs).
+# Modalities: Fluence refuses audio, video, and file/PDF inputs on Chat Completions (https://inference.fluence.cloud/docs#request-error-file_unsupported, https://inference.fluence.cloud/docs#request-error-text_only).
 schema = 2
 base_model = "anthropic/claude-fable-5-2"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }

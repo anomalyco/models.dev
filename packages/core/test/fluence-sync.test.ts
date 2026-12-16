@@ -296,7 +296,12 @@ test("end-to-end syncProvider is idempotent and preserves headers, status, and m
       "schema = 2",
       'base_model = "anthropic/claude-opus-5-5"',
       "",
+      "[modalities]",
+      'input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]',
+      'output = ["text"]',
+      "",
       "[capabilities]",
+      'tools = { supported = true, choice = ["auto", "none"] }',
       'reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }',
       "structured_output = true",
       'cache = { implicit = true, explicit = { ttl = ["5m", "1h"] } }',
@@ -310,7 +315,21 @@ test("end-to-end syncProvider is idempotent and preserves headers, status, and m
     ].join("\n"),
   );
 
-  const payload = {
+  const claudeActivePricing = {
+    input: "2.222400000",
+    output: "11.112000000",
+    cache_read: "0.111120000",
+    cache_write: "2.778000000",
+    cache_write_1h: "4.444800000",
+  };
+  const claudeNoCachePricing = {
+    input: "2.222400000",
+    output: "11.112000000",
+    cache_read: "2.222400000",
+    cache_write: "2.222400000",
+    cache_write_1h: "2.222400000",
+  };
+  const makePayload = (pricing: typeof claudeActivePricing) => ({
     object: "list" as const,
     data: [
       model({
@@ -318,25 +337,21 @@ test("end-to-end syncProvider is idempotent and preserves headers, status, and m
         context_length: 1_000_000,
         max_output_tokens: 128_000,
         protocol_limits: { "chat/completions": { context_length: 1_000_000, max_output_tokens: 128_000 } },
-        pricing: {
-          input: "2.222400000",
-          output: "11.112000000",
-          cache_read: "0.111120000",
-          cache_write: "2.778000000",
-          cache_write_1h: "4.444800000",
-        },
+        pricing,
       }),
       ...Array.from({ length: 19 }, (_, index) => model({ id: `openai/extra-${index}` })),
     ],
-  };
+  });
 
+  let activePricing = claudeActivePricing;
   const testProvider = {
     ...fluence,
     modelsDir,
-    fetchModels: async () => payload,
+    fetchModels: async () => makePayload(activePricing),
   };
 
   try {
+    // 1. Active cache read: updates prices while preserving header, [modalities], tools.choice, and Claude 5m/1h cache.
     const first = await syncProvider(testProvider, { dir: process.cwd() });
     expect(first.updated).toBe(1);
     expect(first.created).toBe(0);
@@ -344,15 +359,37 @@ test("end-to-end syncProvider is idempotent and preserves headers, status, and m
 
     const written = await Bun.file(filePath).text();
     expect(written).toContain("# Source: https://api.fluence.cloud/v1/models");
+    expect(written).toContain('input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]');
+    expect(written).toContain('tools = { supported = true, choice = ["auto", "none"] }');
     expect(written).toContain('effort = ["low", "medium", "high", "xhigh", "max"]');
     expect(written).toContain('explicit = { ttl = ["5m", "1h"] }');
     expect(written).toContain("price = 2.2224");
     expect(written).toContain('write = { "5m" = 2.778, "1h" = 4.4448 }');
     expect(written).toContain("price = 11.112");
 
+    // 2. Idempotence check.
     const second = await syncProvider(testProvider, { dir: process.cwd() });
     expect(second.status).toBe("unchanged");
     expect(second.updated).toBe(0);
+
+    // 3. Transient loss of cache discount (true -> false): clears capabilities.cache & cache prices, keeps [modalities] & tools.choice.
+    activePricing = claudeNoCachePricing;
+    const withoutCache = await syncProvider(testProvider, { dir: process.cwd() });
+    expect(withoutCache.updated).toBe(1);
+    const noCacheText = await Bun.file(filePath).text();
+    expect(noCacheText).not.toContain("cache =");
+    expect(noCacheText).toContain('input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]');
+    expect(noCacheText).toContain('tools = { supported = true, choice = ["auto", "none"] }');
+
+    // 4. Recovery when cache discount returns (false -> true): deterministically restores Claude explicit 5m/1h cache & writes.
+    activePricing = claudeActivePricing;
+    const recovered = await syncProvider(testProvider, { dir: process.cwd() });
+    expect(recovered.updated).toBe(1);
+    const recoveredText = await Bun.file(filePath).text();
+    expect(recoveredText).toContain('cache = { implicit = true, explicit = { ttl = ["5m", "1h"] } }');
+    expect(recoveredText).toContain('write = { "5m" = 2.778, "1h" = 4.4448 }');
+    expect(recoveredText).toContain('input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]');
+    expect(recoveredText).toContain('tools = { supported = true, choice = ["auto", "none"] }');
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
