@@ -5,6 +5,7 @@ schema = 2
 base_model = "meta/muse-ember-1.1"
 family = "muse-ember-free"
 name = "Muse Ember 1.1 Free"
+status = "deprecated"
 description = "Muse Ember 1.1 is Meta's efficient reasoning model for agent work, free for a limited time"
 release_date = "2026-12-09"
 
