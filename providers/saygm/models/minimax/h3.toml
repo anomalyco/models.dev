@@ -5,9 +5,10 @@
 # (single dimension, no resolution tiers in the catalog entry).
 # Hand-maintained price: the SayGM sync's patchCost only rewrites *_per_mtok dimension
 # keys, not this per-second one, so sync will not refresh this snapshot.
-# Modalities: SayGM's videos surface takes text plus first/last-frame images, so
-# video/audio inputs from the lab file are dropped (same narrowing as the Vercel
-# gateway entry for this model); output inherits the lab's MP4 with synchronized audio.
+# Modalities: SayGM's videos surface takes text plus first/last-frame images, and its
+# image_reference accepts only PNG, JPEG or WebP data URLs
+# (https://docs.saygm.com/api-reference/operations/createvideojob/), so input narrows to
+# those; output inherits the lab's MP4 with synchronized audio.
 # v2-only: new video entries stay out of v1 (per-second price and aisdk = "none" have no
 # v1 form), matching the cloudflare-ai-gateway and tokenrouter entries for this model.
 schema = 2
@@ -15,7 +16,7 @@ v2_only = true
 base_model = "minimax/MiniMax-H3"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
 output = ["video/mp4", "audio"]
 
 [api.videos]
