@@ -4,6 +4,8 @@
 # Cache: automatic prefix caching on every routed provider (azure_sc). https://docs.cortecs.ai/routing/prompt-caching
 # Prices: https://api.cortecs.ai/v1/models (2026-12-16) lists EUR 8.348 input, 0.417 cache read, 10.435 cache write,
 #   41.738 output per 1M, converted at the Cortecs sync's EUR_TO_USD = 1.114 (rate as of 2026-07-30).
+# Custom tools (freeform): not set. Cortecs' Chat Completions reference (https://docs.cortecs.ai/api/chat-completions) documents
+#   only function tool calls, and this host's gpt-6-astra and gpt-6.2-astra entries list no freeform formats; no live probe (no Cortecs key).
 # Modalities: the catalog lists input ["text","image","file"] (no audio); exact types are the lab's image types plus PDF.
 schema = 2
 base_model = "openai/gpt-6.3-astra"
