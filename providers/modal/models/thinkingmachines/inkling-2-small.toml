@@ -1,15 +1,17 @@
 # Modal Shared Endpoint model ID: thinkingmachines/inkling-2-small.
 # Library page https://modal.com/library/thinking-machines/inkling-2-small (accessed 2026-11-21):
 #   prompt $0.30, completion $1.00 per MTok; cached input costs 90% less than uncached input.
-# Effort values: none, minimal, low, medium, high, xhigh, or max (or a number from 0 to 0.99);
+# Effort: reasoning_effort = none|minimal|low|medium|high|xhigh|max (or a number from 0 to 0.99);
 #   defaults to high. Handles up to 1M tokens of context.
+# Status: the page marks Model API access for this model as "Preview" ("Model API access is in preview"),
+#   so it is listed as beta (checked 2026-12-16).
 # https://huggingface.co/thinkingmachines/inkling-2-small
 schema = 2
 base_model = "thinkingmachines/inkling-2-small"
-name = "Inkling 2 Small"
+status = "beta"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "high" } }
 cache = { implicit = true }
 structured_output = false
 
