@@ -10,7 +10,7 @@ input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/h
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["minimal", "low", "medium", "high"] }
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high"] }
 structured_output = true
 cache = { implicit = true }
 
