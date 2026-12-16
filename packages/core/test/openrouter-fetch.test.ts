@@ -167,3 +167,32 @@ test("a malformed endpoints response fails the fetch", async () => {
     endpointsBody: { endpoints: [] },
   })).rejects.toThrow();
 });
+
+test("a priced chat model with no parameters is created when an endpoint works, and reported when none does", async () => {
+  const design = { ...textModel("examplelab/design-1", "0.000004"), supported_parameters: [] } as OpenRouterModel;
+  const noFiles = { existing: () => undefined, authored: () => undefined };
+
+  const served = openrouter.parseModels(await fetchWith({ open: [design], endpointsBody: { data: { endpoints: [{ status: 0 }] } } }));
+  const live = served.find((model) => model.id === design.id)!;
+  expect(live.served_without_parameters).toBe(true);
+  expect(openrouter.sourceID(live)).toBeUndefined();
+  const translated = openrouter.translateModel(live, noFiles) as { model: Record<string, unknown> };
+  expect(translated.model).toMatchObject({ tool_call: false, reasoning: false });
+
+  const down = openrouter.parseModels(await fetchWith({ open: [design], endpointsBody: { data: { endpoints: [{ status: -10 }] } } }));
+  const stub = down.find((model) => model.id === design.id)!;
+  expect(stub.served_without_parameters).toBeUndefined();
+  expect(openrouter.translateModel(stub, noFiles)).toBeUndefined();
+  expect(openrouter.sourceID(stub)).toBe(design.id);
+  expect(openrouter.skippedNotice([stub.id])).toEqual([
+    "examplelab/design-1: listed as unavailable (a -1 price, or no parameters and no working endpoint), so no new file is created",
+  ]);
+
+  // A router priced -1 is never checked and is reported the same way.
+  const requests: { url: string; auth: boolean }[] = [];
+  const router = { ...design, id: "examplelab/router", pricing: { prompt: "-1", completion: "-1" } } as OpenRouterModel;
+  const routed = openrouter.parseModels(await fetchWith({ open: [router] }, requests)).find((model) => model.id === router.id)!;
+  expect(requests.some((request) => request.url.endsWith("/examplelab/router/endpoints"))).toBe(false);
+  expect(openrouter.translateModel(routed, noFiles)).toBeUndefined();
+  expect(openrouter.sourceID(routed)).toBe(router.id);
+});

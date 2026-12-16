@@ -167,6 +167,8 @@ export const OpenRouterModelEndpoints = z.object({
   data: z.object({ endpoints: z.array(z.unknown()) }),
 });
 
+const OpenRouterEndpointStatus = z.object({ status: z.number() });
+
 export const OpenRouterVideoModels = z.object({
   data: z.array(z.object({ id: z.string(), pricing_skus: z.record(z.string()).nullable().optional() }).passthrough()),
 });
@@ -224,6 +226,8 @@ const OpenRouterModelFields = z.object({
   public_only: z.boolean().optional(),
   // Set by fetchModels on a public-only chat model no shared endpoint serves (BYOK-only or restricted).
   no_endpoints: z.boolean().optional(),
+  // Set by fetchModels on a priced chat model that takes no parameters but has a working endpoint.
+  served_without_parameters: z.boolean().optional(),
   // Video SKU prices from the video models list, attached by fetchModels for video models.
   video_pricing_skus: z.record(z.string()).optional(),
   reasoning: z
@@ -320,6 +324,21 @@ export const openrouter = {
         );
       }
     }
+    // An empty parameter list usually marks a degraded stub (see isUnavailable), but some served
+    // models take no parameters at all (juice/juice-1, a design model, 2026-12-16). A priced one
+    // with an endpoint in status 0, as every served endpoint reports, is a real model.
+    const parameterless = text.data.filter((model) =>
+      !model.id.startsWith("~") && !model.id.startsWith("openrouter/") && !model.id.endsWith(":batch")
+      && model.supported_parameters.length === 0 && !isDecisionModel(model) && !model.no_endpoints
+      && Number(model.pricing.prompt) >= 0 && Number(model.pricing.completion) >= 0
+      && Number(model.pricing.prompt) + Number(model.pricing.completion) > 0
+    );
+    await Promise.all(parameterless.map(async (model) => {
+      const endpoints = OpenRouterModelEndpoints.parse(await get(MODEL_ENDPOINTS_URL(model.id), !model.public_only)).data.endpoints;
+      if (endpoints.some((endpoint) => OpenRouterEndpointStatus.safeParse(endpoint).data?.status === 0)) {
+        model.served_without_parameters = true;
+      }
+    }));
     const images = extra.filter((model) => mediaType(model) === "image");
     await Promise.all(images.map(async (model) => {
       // Some listed image models (openrouter/auto, a few :free variants) have no endpoints page and answer 404.
@@ -369,12 +388,14 @@ export const openrouter = {
         .map((model) => `${model.id}: no Images API endpoints page (404), so no image price`),
     ];
   },
-  // Reported as skipped: routing aliases of free routes, which get no new file.
+  // Reported as skipped: routing aliases of free routes and unavailable chat routes, which get no new file.
   sourceID(model) {
-    return isFreeRoutingAlias(model) ? model.id : undefined;
+    return isFreeRoutingAlias(model) || (mediaType(model) === undefined && isUnavailable(model)) ? model.id : undefined;
   },
   skippedNotice(ids) {
-    return ids.map((id) => `${id}: routing alias of a free route, so no new file is created`);
+    return ids.map((id) => id.startsWith("~") && id.endsWith(":free")
+      ? `${id}: routing alias of a free route, so no new file is created`
+      : `${id}: listed as unavailable (a -1 price, or no parameters and no working endpoint), so no new file is created`);
   },
   // A media model with no lab file gets a missing-model issue instead of a standalone file.
   missingModelID(model) {
@@ -505,7 +526,7 @@ function needsMediaLabFile(model: OpenRouterModel) {
 function isUnavailable(model: OpenRouterModel) {
   return (
     // Decision models take no sampling or tool parameters, so an empty list is normal for them.
-    (model.supported_parameters.length === 0 && !isDecisionModel(model)) ||
+    (model.supported_parameters.length === 0 && !isDecisionModel(model) && !model.served_without_parameters) ||
     Number(model.pricing.prompt) < 0 ||
     Number(model.pricing.completion) < 0
   );
