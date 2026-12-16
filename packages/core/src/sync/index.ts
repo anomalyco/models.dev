@@ -367,6 +367,7 @@ export const groups = {
     "crossmodel",
     "edenai",
     "empiriolabs",
+    "helpingio",
     "hostinger-router",
     "huggingface",
     "inceptron",

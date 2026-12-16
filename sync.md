@@ -504,7 +504,8 @@ helping.io is implemented in `packages/core/src/sync/providers/helpingio.ts`.
 - A price under `prompt_tokens_above` becomes a context override. A dated change that multiplies every price by one factor becomes a `cost.multipliers` entry; any other schedule fails the sync instead of being restated.
 - A cached token billed at the full input price with no write price is written as `cache = false` with no read price.
 - A model is `status = "deprecated"` only after its `available_until` has passed. Before that the date is a header comment, since the model is still served.
-- A model with no lab file is not written. It is reported through `missingModelID`, so its lab model can be added first. A model the list drops is removed.
+- A model with no lab file under the sync's catalog root is not written. It is reported through `missingModelID`, so its lab model can be added first.
+- A model the list drops is removed. A list of fewer than 20 models fails the sync, so a truncated list is never read as dropped models.
 
 ## Meta Notes
 

@@ -1,6 +1,10 @@
 import { expect, test } from "bun:test";
+import { copyFile, mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
 
-import { buildHelpingioModel, HelpingioModel } from "../src/sync/providers/helpingio.js";
+import { syncProvider } from "../src/sync/index.js";
+import { buildHelpingioModel, helpingio, HelpingioModel, HelpingioResponse } from "../src/sync/providers/helpingio.js";
 
 const NOW = new Date("2026-12-16T00:00:00Z");
 
@@ -135,4 +139,37 @@ test("a model is deprecated only once it is no longer served", () => {
 test("rejects a price that is not a plain decimal", () => {
   const bad = entries({ conditions: {}, prices: { input: "free", output: "15" } });
   expect(HelpingioModel.safeParse({ ...model(), ...bad }).success).toBe(false);
+});
+
+test("refuses a list too short to tell a dropped model from a truncated one", () => {
+  expect(() => helpingio.parseModels({ models: [model()] })).toThrow("below the 20 needed");
+  expect(() => helpingio.parseModels({ models: [] })).toThrow("below the 20 needed");
+});
+
+test("reads lab files from the catalog root it is given", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "helpingio-sync-"));
+  try {
+    const modelsDir = path.join(root, "providers/helpingio/models");
+    await mkdir(modelsDir, { recursive: true });
+    await copyFile("providers/helpingio/provider.toml", path.join(root, "providers/helpingio/provider.toml"));
+    // This root's lab file states a smaller output limit than the repository's, and has no openai lab files.
+    await mkdir(path.join(root, "models/anthropic"), { recursive: true });
+    const lab = await Bun.file("models/anthropic/claude-sonnet-5-5.toml").text();
+    await writeFile(path.join(root, "models/anthropic/claude-sonnet-5-5.toml"), lab.replace(/^output = [\d_]+$/m, "output = 32_000"));
+    const provider = {
+      ...helpingio,
+      modelsDir,
+      fetchModels: async () => ({ models: [model({ max_output_tokens: 32_000 }), model({ id: "openai/gpt-5.5" })] }),
+      parseModels: (raw: unknown) => HelpingioResponse.parse(raw).models,
+    };
+    const result = await syncProvider(provider, { openIssues: false, dir: root });
+    expect(result.created).toBe(1);
+    expect(await readdir(modelsDir)).toEqual(["anthropic"]);
+    const content = await Bun.file(path.join(modelsDir, "anthropic/claude-sonnet-5-5.toml")).text();
+    expect(content).toContain('base_model = "anthropic/claude-sonnet-5-5"');
+    expect(content).not.toContain("[limit]");
+    expect((await syncProvider(provider, { openIssues: false, dir: root })).unchanged).toBe(1);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });

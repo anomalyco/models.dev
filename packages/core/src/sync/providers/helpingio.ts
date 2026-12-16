@@ -6,7 +6,10 @@ import type { SyncProvider, SyncedV2Model } from "../index.js";
 
 const API_ENDPOINT = "https://api.helping.io/models";
 const PRICE_SOURCE = "https://docs.helping.io/billing/credits/";
-const MODELS_DIR = path.join(import.meta.dir, "..", "..", "..", "..", "..", "models");
+const CATALOG_ROOT = path.join(import.meta.dir, "..", "..", "..", "..", "..");
+
+// The list is the only signal that a model was dropped, so a short list that still parses must not read as one.
+const MIN_LISTED_MODELS = 20;
 
 // One credit is one US dollar, so a price per million tokens is written as published.
 const PRICE_UNIT = "credits_per_million_tokens";
@@ -47,7 +50,7 @@ export const HelpingioModel = z.object({
 }).passthrough();
 
 export const HelpingioResponse = z.object({
-  models: z.array(HelpingioModel).min(1, "helping.io returned an empty model list; refusing to touch local models"),
+  models: z.array(HelpingioModel),
 }).passthrough();
 
 export type HelpingioModel = z.infer<typeof HelpingioModel>;
@@ -58,8 +61,9 @@ type PriceSet = { input: number; output: number; read?: number; write5m?: number
  * The public list states every value a file needs: prices (with long-prompt
  * tiers and dated changes), limits, reasoning efforts, input types and
  * structured output. Each file is written whole from it, keeping only what
- * differs from the lab file. A model the list drops is removed. A model with
- * no lab file yet is reported as missing instead of being written.
+ * differs from the lab file. A model the list drops is removed, so a list
+ * shorter than MIN_LISTED_MODELS fails the sync instead of deleting files. A
+ * model with no lab file yet is reported as missing instead of being written.
  */
 export const helpingio = {
   id: "helpingio",
@@ -67,8 +71,12 @@ export const helpingio = {
   modelsDir: "providers/helpingio/models",
   authoritativeHeaders: true,
   inheritPredecessorCapabilities: false,
+  sourceID(model) {
+    return model.id;
+  },
+  // translateModel skips a model only when its lab file is missing.
   missingModelID(model) {
-    return readLab(model.id) === undefined ? model.id : undefined;
+    return model.id;
   },
   async fetchModels() {
     const response = await fetch(API_ENDPOINT, {
@@ -81,10 +89,17 @@ export const helpingio = {
     return response.json();
   },
   parseModels(raw) {
-    return HelpingioResponse.parse(raw).models;
+    const models = HelpingioResponse.parse(raw).models;
+    if (models.length < MIN_LISTED_MODELS) {
+      throw new Error(
+        `helping.io listed ${models.length} models, below the ${MIN_LISTED_MODELS} needed to`
+          + ` tell a dropped model from a truncated list`,
+      );
+    }
+    return models;
   },
-  translateModel(model) {
-    const lab = readLab(model.id);
+  translateModel(model, context) {
+    const lab = readLab(model.id, context.catalogRoot ?? CATALOG_ROOT);
     return lab === undefined ? undefined : buildHelpingioModel(model, lab, new Date());
   },
 } satisfies SyncProvider<HelpingioModel>;
@@ -96,8 +111,8 @@ type Lab = {
   limit?: { context?: number; output?: number };
 };
 
-function readLab(id: string): Lab | undefined {
-  const file = path.join(MODELS_DIR, `${id}.toml`);
+function readLab(id: string, catalogRoot: string): Lab | undefined {
+  const file = path.join(catalogRoot, "models", `${id}.toml`);
   if (!existsSync(file)) return undefined;
   const lab = Bun.TOML.parse(readFileSync(file, "utf8")) as Lab;
   if (lab.base_model !== undefined) {
