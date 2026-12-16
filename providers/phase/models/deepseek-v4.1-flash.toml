@@ -1,7 +1,7 @@
 # Source: https://router.phase.xyz/v1/models (accessed 2026-11-25): context_window 1048576, vision,
-# phase.input_per_m 131700 / phase.output_per_m 548600 micro-USD per 1M tokens. Key payments: token price only (per-call fee only for x402).
+# phase.input_per_m 131700 / phase.output_per_m 526700 (re-checked 2026-12-16) micro-USD per 1M tokens. Key payments: token price only (per-call fee only for x402).
 # limit.output 65536: phase.max_output in the same listing (accessed 2026-11-26).
-# Served via OpenRouter (deepseek/deepseek-v4.1-flash).
+# Routes (catalog description, 2026-12-16): Hugging Face (pinned to Wafer) first, OpenRouter second.
 # Effort: reasoning_effort = none|low|high|max; none disables thinking. The router forwards the OpenAI
 # `reasoning_effort` field to OpenRouter unchanged (other reasoning fields are not forwarded); same levels as
 # providers/openrouter/models/deepseek/deepseek-v4.1-flash.toml (live 2026-11-25: reasoning tokens 0 for none, 61 for low).
@@ -20,4 +20,4 @@ output = 65_536
 price = 0.1317
 
 [cost.text.output]
-price = 0.5486
+price = 0.5267
