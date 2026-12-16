@@ -2,7 +2,7 @@
 # Live catalog: https://api.commandcode.ai/provider/v1/models
 # Pricing: https://commandcode.ai/models and https://commandcode.ai/docs/resources/pricing-limits
 # The accelerated V4.1 Flash endpoint. Its pricing row is flat — "DeepSeek V4.1 Flash Ultrafast |
-#   1M | $2.40 | $9.60 | $0.048" — with no off-peak note, unlike V4.1 Flash and V4.1 Flash Fast on
+#   1M | $1.20 | $4.80 | $0.024" (checked 2026-12-16) — with no off-peak note, unlike V4.1 Flash and V4.1 Flash Fast on
 #   the same page, so it carries no peak multiplier.
 # Reasoning follows the same model on this host (deepseek-v4.1-flash): toggle through
 #   reasoning_effort = off, graded low|high|max.
@@ -15,8 +15,8 @@ reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 structured_output = true
 
 [cost.text.input]
-price = 2.4
-cache = { read = 0.048 }
+price = 1.2
+cache = { read = 0.024 }
 
 [cost.text.output]
-price = 9.6
+price = 4.8
