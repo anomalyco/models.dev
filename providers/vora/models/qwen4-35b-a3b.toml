@@ -13,8 +13,10 @@
 # Limits: Vora serves a 1,000,000-token context window (below the lab's 1,048,576)
 # and 32,768 max output tokens (reasoning plus answer; 8,192 default when omitted,
 # below the lab's 262,144). Both max_tokens and max_completion_tokens are accepted.
-# Concurrency: 4 requests at a time per account across all keys and Chat; at most
-# 2 requests may each reserve more than 262,144 input-plus-output tokens.
+# Up to 4 concurrent requests per individual account across API keys and Chat.
+# Each paid Teams seat adds up to 4 concurrent requests to the shared limit.
+# Fair use applies. Each account can run up to 2 concurrent long requests
+# above 262,144 tokens of input and reserved output combined.
 # Input: text and base64 data URL images (JPEG, PNG or WebP; remote URLs are not
 # fetched), at most 8 images and 10 MiB of decoded image data per request, history
 # included. Video, audio, and other image formats are not accepted (400). The
