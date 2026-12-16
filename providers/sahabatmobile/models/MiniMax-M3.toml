@@ -9,7 +9,6 @@ reasoning = { supported = true, default = { type = "toggle", value = false }, to
 
 [limit]
 context = 1_000_000
-output = 524_288
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

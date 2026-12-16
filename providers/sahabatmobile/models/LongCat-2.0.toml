@@ -8,9 +8,6 @@ base_model = "meituan/longcat-2.0"
 reasoning = { supported = true, toggle = true }
 temperature = false
 
-[limit]
-context = 1_048_576
-
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
 

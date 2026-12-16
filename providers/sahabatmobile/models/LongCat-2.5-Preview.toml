@@ -7,10 +7,6 @@ base_model = "meituan/longcat-2.5-preview"
 [capabilities]
 reasoning = { supported = true, toggle = true }
 
-[limit]
-context = 1_048_576
-output = 262_144
-
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
 
