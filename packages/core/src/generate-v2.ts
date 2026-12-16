@@ -194,6 +194,19 @@ function withoutSchema(raw: Record<string, unknown>) {
 // V1 -> V2 model transformation
 // ---------------------------------------------------------------------------
 
+// Drop a limit the file left unmeasured. A decision model's output of 0 is the
+// existing "no completion length" marker and stays omitted.
+function toLimitV2(model: Model, type: string): { limit: ModelV2["limit"] } | Record<string, never> {
+  if (model.limit === undefined) return {};
+  const limit: NonNullable<ModelV2["limit"]> = {};
+  if (model.limit.context !== undefined) limit.context = model.limit.context;
+  if (model.limit.input !== undefined) limit.input = model.limit.input;
+  if (model.limit.output !== undefined && !(type === "decision" && model.limit.output === 0)) {
+    limit.output = model.limit.output;
+  }
+  return Object.keys(limit).length > 0 ? { limit } : {};
+}
+
 export function toModelV2(model: Model, provider: Provider): ModelV2 {
   const type = model.type ?? "chat";
   const api = toApiV2(model, provider);
@@ -236,13 +249,7 @@ export function toModelV2(model: Model, provider: Provider): ModelV2 {
         ? { temperature: model.temperature }
         : {}),
     },
-    limit: {
-      context: model.limit.context,
-      ...(model.limit.input !== undefined ? { input: model.limit.input } : {}),
-      ...(type === "decision" && model.limit.output === 0
-        ? {}
-        : { output: model.limit.output }),
-    },
+    ...toLimitV2(model, type),
     ...(model.cost !== undefined ? { cost: toCostV2(model.cost) } : {}),
     api,
     recommended_api: firstApi(api),

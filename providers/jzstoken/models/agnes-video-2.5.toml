@@ -1,0 +1,48 @@
+# Pricing: https://jzstoken.com/model-pricing/agnes-video-2.5 (checked 2026-12-16).
+# Prices are the unrounded amounts from https://jzstoken.com/api/pricing. Detail pages round some of them.
+# No lab file has this exact id. This file does not use base_model and does not inherit another model's limits or modalities.
+# tools.supported and reasoning.supported are false because the page says tool calling,
+# structured output, and maximum output tokens are not certified and should be left blank.
+# The schema requires those booleans. An omitted value is published as false. This is not a measurement that the API rejects tools or reasoning.
+# open_weights is false because the page publishes no weights.
+# release_date and last_updated are the pricing row's last-updated date. The page does not publish a model release date, and release_date is required.
+# v2_only: v1 prices are per text token, so a per-second price would be dropped and the v1 row would have no cost.
+# API: POST https://jzstoken.com/api/v1/videos.
+# The page says the context window is not applicable for this video model, so limit is omitted.
+# Image input on the page: reference images and audio are supported. No MIME types are published, so those inputs are generic. A text prompt is not stated, so text is not listed.
+# The page does not name the resolution used when a request omits resolution. cost.video.output.price is required, so it is the lowest published per-second rate, which is also the page's "from" price. Every published resolution, including that lowest rate, is an override.
+schema = 2
+v2_only = true
+type = "video"
+name = "agnes-video-2.5"
+description = "agnes-video-2.5 API access via JZS Token — Other, from $0.0446 per second."
+open_weights = false
+release_date = "2026-12-16"
+last_updated = "2026-12-16"
+
+[modalities]
+input = ["image", "audio"]
+output = ["video"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+
+[api.videos]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/videos" }
+
+[cost.video.output]
+unit = "second"
+price = 0.019375
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "2k" } }
+price = 0.044561
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "720p" } }
+price = 0.019375
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "1080p" } }
+price = 0.032936

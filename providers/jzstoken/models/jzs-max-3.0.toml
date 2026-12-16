@@ -1,0 +1,37 @@
+# Pricing: https://jzstoken.com/model-pricing/jzs-max-3.0 (checked 2026-12-16).
+# Prices are the unrounded amounts from https://jzstoken.com/api/pricing. Detail pages round some of them.
+# No lab file has this exact id. This file does not use base_model and does not inherit another model's limits or modalities.
+# tools.supported and reasoning.supported are false because the page says tool calling,
+# structured output, and maximum output tokens are not certified and should be left blank.
+# The schema requires those booleans. An omitted value is published as false. This is not a measurement that the API rejects tools or reasoning.
+# open_weights is false because the page publishes no weights.
+# release_date and last_updated are the pricing row's last-updated date. The page does not publish a model release date, and release_date is required.
+# Context window on the page is 1M, recorded as 1_000_000. Maximum output tokens are not published, so limit.output is omitted.
+# Image input is Supported and no MIME types are published, so input includes generic image plus the documented text chat message.
+# Cache read/write apply when the upstream provider reports cached tokens.
+# The page's standard rates are below. Up to $5/day is free until 2027-01-31 UTC when the balance is at least $10, and the model needs a dedicated key. The schema has no field for that promotion, so the price is not written as $0.
+schema = 2
+name = "jzs-max-3.0"
+description = "jzs-max-3.0 API access via JZS Token — JZS Token, $0.0775 per 1M input tokens."
+open_weights = false
+release_date = "2026-12-16"
+last_updated = "2026-12-16"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+cache = { implicit = true }
+
+[limit]
+context = 1_000_000
+
+[cost.text.input]
+price = 0.0775
+cache = { read = 0.0077, write = 0.0775 }
+
+[cost.text.output]
+price = 0.3875

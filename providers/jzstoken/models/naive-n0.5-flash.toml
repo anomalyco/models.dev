@@ -1,0 +1,33 @@
+# Pricing: https://jzstoken.com/model-pricing/naive-n0.5-flash (checked 2026-12-16).
+# Prices are the unrounded amounts from https://jzstoken.com/api/pricing. Detail pages round some of them.
+# No lab file has this exact id. This file does not use base_model and does not inherit another model's limits or modalities.
+# tools.supported and reasoning.supported are false because the page says tool calling,
+# structured output, and maximum output tokens are not certified and should be left blank.
+# The schema requires those booleans. An omitted value is published as false. This is not a measurement that the API rejects tools or reasoning.
+# open_weights is false because the page publishes no weights.
+# release_date and last_updated are the pricing row's last-updated date. The page does not publish a model release date, and release_date is required.
+# Context window and maximum output tokens are not published. limit is omitted. The page says it would rather leave those blank than estimate them.
+# Image input is not published, so it is not listed. Input text is the documented chat-completions message.
+# Cache read/write apply when the upstream provider reports cached tokens.
+schema = 2
+name = "naive-n0.5-flash"
+description = "naive-n0.5-flash API access via JZS Token — Other, $0.0775 per 1M input tokens."
+open_weights = false
+release_date = "2026-12-16"
+last_updated = "2026-12-16"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.0775
+cache = { read = 0.0077, write = 0.0969 }
+
+[cost.text.output]
+price = 0.3875
