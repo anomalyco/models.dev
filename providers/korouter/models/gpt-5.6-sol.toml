@@ -1,4 +1,4 @@
-# Prices read from https://korouter.ai/models/gpt-5.6-sol on 2026-11-16 (the same catalog that bills requests).
+# Prices read from https://korouter.ai/models/gpt-5.6-sol on 2026-12-16 (the same catalog that bills requests): $1.00 input, $0.10 cache read, $1.25 cache write, $6.00 output. The >272K band keeps OpenAI's 2x input / 1.5x output ratio at the same discount.
 # Host surface: OpenAI-compatible chat completions at https://korouter.ai/v1.
 # Effort: reasoning_effort = none|low|medium|high|xhigh|max
 # Cache: automatic (OpenAI prompt caching) — live 2026-10-30 (gpt-5.6-terra): a second turn extending a 12.6K-token prompt read 12416 cached_tokens.
@@ -11,17 +11,17 @@ reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhig
 cache = { implicit = true }
 
 [cost.text.input]
-price = 0.80
-cache = { read = 0.08, write = 1.00 }
+price = 1.00
+cache = { read = 0.10, write = 1.25 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 272_000 } }
-price = 1.60
-cache = { read = 0.16, write = 2.00 }
+price = 2.00
+cache = { read = 0.20, write = 2.50 }
 
 [cost.text.output]
-price = 4.00
+price = 6.00
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 272_000 } }
-price = 6.00
+price = 9.00
