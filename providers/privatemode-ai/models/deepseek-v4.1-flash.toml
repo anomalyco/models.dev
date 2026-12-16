@@ -1,0 +1,30 @@
+# Sources (accessed 2026-12-16):
+# Model overview (preview; text+image input, 1M context; IDs deepseek-v4.1-flash, deepseek-flash-latest,
+# deepseek-v4.1-flash-1214): https://docs.privatemode.ai/models/overview/
+# Pricing (EUR): https://docs.privatemode.ai/pricing/
+# Added as a model preview in v1.68.0; deepseek-v4.1-flash-1214 names the current checkpoint:
+# https://docs.privatemode.ai/release/#v1680
+# Upstream: https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214
+# Effort: reasoning_effort = none|low|high|max (default high); none switches reasoning off, as does
+# chat_template_kwargs.enable_thinking = false. xhigh behaves like high; minimal and medium are rejected with 400
+# (models overview Reasoning table, https://docs.privatemode.ai/models/overview/#reasoning).
+# Structured outputs: "All chat models support streaming, tool calling, and structured outputs" (models overview).
+# Cost: EUR list prices converted at 1 EUR = 1.1555 USD (Frankfurter 2026-08-10),
+# matching other Privatemode catalog entries.
+# EUR/MTok: input 0.20 / output 0.80 / cached input 0.01
+# Status: beta; the models overview marks DeepSeek-V4.1-Flash as "(preview)".
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash"
+status = "beta"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"], default = { type = "effort", value = "high" } }
+structured_output = true
+
+[cost.text.input]
+price = 0.2311
+cache = { read = 0.0116 }
+
+[cost.text.output]
+price = 0.9244
