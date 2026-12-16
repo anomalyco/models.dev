@@ -13,7 +13,8 @@
 # Modalities: the host serves text and image only -- the catalog reports
 # input_modalities ["text","image"] and the hub says it "takes text and image
 # input" -- so the lab's video input formats are dropped and the image MIME types
-# are inherited from the lab file.
+# are inherited from the lab file. `output = ["text"]` is required by the schema in
+# every [modalities] table and is identical to the lab's output.
 # Effort: the lab publishes low/high/max for this model (default max, no off toggle --
 # providers/moonshotai/models/kimi-k3.1-pro.toml). The host folds its
 # none|minimal|low|medium|high|xhigh|max ladder to off/low/high and only forwards max
@@ -47,9 +48,6 @@ input = [
   "image/heic",
   "image/heif",
 ]
-# output = ["text"] is required by the schema in every [modalities] table and is
-# identical to the base model's output; the input override is the real delta (drops
-# the lab's video formats, which this host does not serve).
 output = ["text"]
 
 [capabilities]
