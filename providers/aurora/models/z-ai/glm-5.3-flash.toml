@@ -1,6 +1,7 @@
 # Pricing and limits: https://ai.aur.lu/v1/models (2026-12-16).
 # Effort: reasoning_effort = low|high|max. Reasoning cannot be disabled.
 # Verified on Aurora Chat Completions (2026-12-16): auto, none, required and named tool choices.
+# Structured output: strict json_schema enforced via response_format.
 # Video and PDF input are not supported.
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"

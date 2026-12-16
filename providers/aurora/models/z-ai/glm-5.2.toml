@@ -2,6 +2,7 @@
 # Effort: reasoning_effort = none|medium|high|xhigh.
 # Verified on Aurora Chat Completions (2026-12-16): the effort levels above
 # and tool_choice=auto|none. reasoning_effort=none disables reasoning.
+# Structured output: strict json_schema is not supported.
 schema = 2
 base_model = "zhipuai/glm-5.2"
 
