@@ -1,0 +1,15 @@
+# Source: Fluence Inference public catalog (https://api.fluence.cloud/v1/models) and docs (https://inference.fluence.cloud/docs).
+# Prices, limits, tools, and structured_output are synced from GET /v1/models (USD per million tokens, Chat Completions).
+schema = 2
+base_model = "moonshotai/kimi-k2-0905"
+
+[capabilities]
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.657386
+cache = { read = 0.219129, write = 0.903906 }
+
+[cost.text.output]
+price = 2.739108
