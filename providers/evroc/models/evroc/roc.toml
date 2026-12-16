@@ -2,11 +2,14 @@
 #   https://docs.evroc.com/products/think/concepts/model-transparency.html
 # Reasoning: always on; reasoning_effort = low|high (default high; unsupported values map to high); thinking_token_budget = exact cap (0 = off).
 #   https://docs.evroc.com/products/think/concepts/reasoning.html
-# Docs-vs-live discrepancy: the docs row lists a disable switch (chat_template_kwargs thinking/enable_thinking: false)
-#   that the live endpoint ignores (verified 2026-12-15), so no toggle is set here.
 # Response format: thinking is returned in the `reasoning` field of the assistant message, with the size in
 #   usage.completion_tokens_details.reasoning_tokens (verified live 2026-12-16 on evroc/roc).
-# Limits: https://docs.evroc.com/products/think/supported-models.html
+# Limits: same as zai-org/GLM-5.3 (the backing class): context 524,288, max output 131,072.
+#   Context live-verified 2026-12-16: an oversized prompt on evroc/roc returns "This model's maximum
+#   context length is 524288 tokens" — the same limit and error as zai-org/GLM-5.3. roc's own card on
+#   https://docs.evroc.com/products/think/supported-models.html (262k/262k, accessed 2026-12-16) is stale
+#   on both numbers; https://docs.evroc.com/products/think/concepts/model-transparency.html describes roc
+#   as a managed endpoint whose backing model evroc selects and can change.
 # Prices: EUR at https://evroc.com/ai-services/think-models/ (2026-12-04), converted at 1.08 USD/EUR (€1.25/5/1M tokens in/out; cached input €0.25/1M)
 schema = 2
 name = "roc"
@@ -28,8 +31,8 @@ temperature = true
 cache = { implicit = true }
 
 [limit]
-context = 262_144
-output = 262_144
+context = 524_288
+output = 131_072
 
 [cost.text.input]
 price = 1.35

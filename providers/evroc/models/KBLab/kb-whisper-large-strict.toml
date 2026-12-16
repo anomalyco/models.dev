@@ -1,12 +1,13 @@
-# Listed under Transcription: https://docs.evroc.com/products/think/supported-models.html
-#   ("KB Whisper Large ... also available as KBLab/kb-whisper-large-strict")
+# Official id, listed in GET /v1/models (2026-12-16); the catalogue card
+#   (https://docs.evroc.com/products/think/supported-models.html) shows the model as
+#   "KB Whisper Large ... also available as KBLab/kb-whisper-large-strict".
 # POST /v1/audio/transcriptions (https://docs.evroc.com/products/think/openai-compatibility.html)
 # Price: EUR at https://evroc.com/ai-services/think-models/ (2026-12-04), converted at 1.08 USD/EUR (€2/1K mins)
-# The -strict serving variant is genuinely host-specific: evroc serves the strict Stage 2 revision of the model
-#   (revision="strict" in the model card — the more verbatim-like Stage 2 version; subtitle is the condensed one)
-#   as a separate id, so this entry shares the base lab file and keeps its own name only.
-# Host endpoint accepts mp3, mp4, mpeg, mpga, m4a, wav, webm, ogg, flac and aac for transcription (supported-models page);
-#   modalities stay generic because the KBLab model card publishes no format list.
+# The -strict serving variant is host-specific: evroc serves the strict Stage 2 revision of the model
+#   (revision="strict" in the model card — the more verbatim-like Stage 2 version). The non-strict id,
+#   KBLab/kb-whisper-large, is no longer officially served: it is absent from /v1/models and resolves
+#   only as an undocumented alias (verified live 2026-12-16: 200 on /v1/audio/transcriptions), so only
+#   the -strict id is catalogued.
 schema = 2
 v2_only = true
 base_model = "kblab/kb-whisper-large"
