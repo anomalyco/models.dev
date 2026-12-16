@@ -211,6 +211,9 @@ test("a priced chat model with no parameters is created when an endpoint works, 
     expect(openrouter.sourceID(missing)).toBe(design.id);
   }
 
+  // Other HTTP failures still fail the fetch.
+  expect(fetchWith({ open: [design], endpointsStatus: 503 })).rejects.toThrow("OpenRouter request failed: 503");
+
   // A router priced -1 is never checked and is reported the same way.
   const requests: { url: string; auth: boolean }[] = [];
   const router = { ...design, id: "examplelab/router", pricing: { prompt: "-1", completion: "-1" } } as OpenRouterModel;
