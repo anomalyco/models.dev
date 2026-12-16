@@ -1,6 +1,6 @@
 # API: https://models.think.evroc.com/v1/embeddings
-# Limits: https://docs.evroc.com/products/think/supported-models.html
-# Prices: https://evroc.com/ai-services/think-models/
+# Limits: https://docs.evroc.com/products/think/supported-models.html (max input 41k tokens)
+# Prices: EUR at https://evroc.com/ai-services/think-models/ (2026-12-04), converted at 1.08 USD/EUR (€0.1/1M tokens in/out)
 schema = 2
 base_model = "alibaba/qwen3-embedding-8b"
 description = "Embedding model for semantic search, retrieval, clustering, and ranking pipelines"

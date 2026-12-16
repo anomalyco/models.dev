@@ -259,6 +259,7 @@ export type ModelFamily =
   | "joey"
   | "juice"
   | "kat-coder"
+  | "kb-whisper"
   | "kev"
   | "kimi"
   | "kimi-code"

@@ -1,7 +1,10 @@
-# Reasoning: on by default; reasoning_effort = low|medium|high; no thinking_token_budget.
+# Reasoning: on by default; reasoning_effort = low|medium|high; no thinking_token_budget (it is rejected).
 #   https://docs.evroc.com/products/think/concepts/reasoning.html
+# Response format: thinking is returned in the `reasoning` field of the assistant message (verified live 2026-12-16
+#   on openai/gpt-oss-120b) — the docs row that says it lands in `content` is stale, so no reasoning_field is set
+#   in the file either (v1 cannot publish `reasoning`).
 # Limits: https://docs.evroc.com/products/think/supported-models.html
-# Prices: https://evroc.com/ai-services/think-models/
+# Prices: EUR at https://evroc.com/ai-services/think-models/ (2026-12-04), converted at 1.08 USD/EUR (€0.2/0.8/1M tokens in/out; cached input €0.04/1M)
 schema = 2
 base_model = "openai/gpt-oss-120b"
 description = "Open-weight GPT model for self-hosted reasoning and instruction-following workloads"

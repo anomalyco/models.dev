@@ -1,0 +1,15 @@
+# Listed under Transcription: https://docs.evroc.com/products/think/supported-models.html
+# POST /v1/audio/transcriptions (https://docs.evroc.com/products/think/openai-compatibility.html)
+# Price: EUR at https://evroc.com/ai-services/think-models/ (2026-12-04), converted at 1.08 USD/EUR (€2/1K mins)
+# Host endpoint accepts mp3, mp4, mpeg, mpga, m4a, wav, webm, ogg, flac and aac for transcription (supported-models page);
+#   modalities stay generic because the KBLab model card publishes no format list.
+schema = 2
+v2_only = true
+base_model = "kblab/kb-whisper-large"
+
+[api.transcriptions]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/transcriptions" }
+
+[cost.audio.input]
+unit = "minute"
+price = 0.00216

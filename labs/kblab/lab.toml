@@ -1,0 +1,4 @@
+schema = 2
+# KBLab is the research unit of the National Library of Sweden; huggingface.co/KBLab (see the model cards).
+name = "KBLab"
+description = "Swedish speech-to-text models (KB-Whisper) developed by KBLab, the research unit of the National Library of Sweden."

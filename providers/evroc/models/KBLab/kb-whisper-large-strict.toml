@@ -1,25 +1,16 @@
-# Listed under Transcription: https://docs.evroc.com/products/think/supported-models.html (also served as KBLab/kb-whisper-large)
+# Listed under Transcription: https://docs.evroc.com/products/think/supported-models.html
+#   ("KB Whisper Large ... also available as KBLab/kb-whisper-large-strict")
 # POST /v1/audio/transcriptions (https://docs.evroc.com/products/think/openai-compatibility.html)
-# Price: https://evroc.com/ai-services/think-models/
+# Price: EUR at https://evroc.com/ai-services/think-models/ (2026-12-04), converted at 1.08 USD/EUR (€2/1K mins)
+# The -strict serving variant is genuinely host-specific: evroc serves the strict Stage 2 revision of the model
+#   (revision="strict" in the model card — the more verbatim-like Stage 2 version; subtitle is the condensed one)
+#   as a separate id, so this entry shares the base lab file and keeps its own name only.
+# Host endpoint accepts mp3, mp4, mpeg, mpga, m4a, wav, webm, ogg, flac and aac for transcription (supported-models page);
+#   modalities stay generic because the KBLab model card publishes no format list.
 schema = 2
-type = "transcription"
-name = "KB Whisper Large"
-description = "Speech transcription model for accurate audio-to-text and captioning workflows"
-family = "whisper"
-open_weights = true
-release_date = "2024-10-01"
-
-[modalities]
-input = ["audio/mpeg", "audio/mp4", "audio/wav", "audio/webm", "audio/ogg", "audio/flac", "audio/aac"]
-output = ["text"]
-
-[capabilities]
-tools = { supported = false }
-reasoning = { supported = false }
-
-[limit]
-context = 448
-output = 448
+v2_only = true
+base_model = "kblab/kb-whisper-large"
+name = "KB Whisper Large Strict"
 
 [api.transcriptions]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/transcriptions" }

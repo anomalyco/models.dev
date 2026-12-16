@@ -1,7 +1,9 @@
 # Reasoning: on by default; reasoning_effort = low|medium|xhigh (default xhigh); thinking_token_budget = exact cap.
 #   https://docs.evroc.com/products/think/concepts/reasoning.html
+# Response format: thinking is returned in the `reasoning` field of the assistant message, with the size in
+#   usage.completion_tokens_details.reasoning_tokens (verified live 2026-12-16 on Qwen/Qwen3.8-27B).
 # Limits: https://docs.evroc.com/products/think/supported-models.html
-# Prices: https://evroc.com/ai-services/think-models/
+# Prices: EUR at https://evroc.com/ai-services/think-models/ (2026-12-04), converted at 1.08 USD/EUR (€0.75/3/1M tokens in/out; cached input €0.15/1M)
 schema = 2
 base_model = "alibaba/qwen3.8-27b"
 name = "Qwen3.8-27B"

@@ -1,26 +1,11 @@
 # POST /v1/rerank
-# Limits: https://docs.evroc.com/products/think/supported-models.html
-# Prices: https://evroc.com/ai-services/think-models/
+# Limits: https://docs.evroc.com/products/think/supported-models.html (max input 32k tokens)
+# Prices: EUR at https://evroc.com/ai-services/think-models/ (2026-12-04), converted at 1.08 USD/EUR (€0.05/1M input tokens; cached input €0.01/1M)
 schema = 2
-type = "reranking"
-name = "Qwen3 Reranker 4B"
-description = "Reranking model for improving retrieval quality in search and recommendation systems"
-family = "qwen-reranker"
-open_weights = true
-release_date = "2025-07-30"
-
-[modalities]
-input = ["text"]
-output = ["text"]
+base_model = "alibaba/qwen3-reranker-4b"
 
 [capabilities]
-tools = { supported = false }
-reasoning = { supported = false }
 cache = { implicit = true }
-
-[limit]
-context = 32_768
-output = 0
 
 [api.rerank]
 sdk = { aisdk = "none", opencodeai = "none" }
