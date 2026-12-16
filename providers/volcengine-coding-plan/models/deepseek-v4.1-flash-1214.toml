@@ -3,8 +3,8 @@
 # 上下文窗口 1024K, 最大输出 384K, 文本、图片、视频) and the plan's OpenCode guide
 # (https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-ai-opencode). Subscription tier: no per-token price.
 # Controls, input types and limits copy this plan's deepseek-v4.1-flash file (same model family on the same
-# endpoint); Ark's 兼容映射 table lists deepseek-v4-1-flash-1214-261214 with the other V4.1 Flash versions
-# (https://ark.volcengine.com/region:cn-beijing/docs/deep-thinking.md, accessed 2026-12-15).
+# endpoint); Ark's 兼容映射 table lists deepseek-v4-1-flash-261214 with the other V4.1 Flash versions
+# (https://ark.volcengine.com/region:cn-beijing/docs/deep-thinking.md, accessed 2026-12-16).
 # Toggle: thinking.type = enabled|disabled, POST /api/coding/v3/chat/completions.
 # Effort: reasoning_effort = low|high|max.
 # Baseline per relay convention: the first-party DeepSeek V4 lab entries
