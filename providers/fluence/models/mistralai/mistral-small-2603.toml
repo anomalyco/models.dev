@@ -1,0 +1,20 @@
+# Source: Fluence Inference public catalog (https://api.fluence.cloud/v1/models) and docs (https://inference.fluence.cloud/docs).
+# Prices, limits, tools, and structured_output are synced from GET /v1/models (USD per million tokens, Chat Completions).
+# Reasoning controls: effort levels follow the underlying lab and peer relay entries; Chat Completions passes through reasoning_effort.
+schema = 2
+base_model = "mistral/mistral-small-2603"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 209_715
+
+[cost.text.input]
+price = 0.08334
+cache = { read = 0.008334 }
+
+[cost.text.output]
+price = 0.33336

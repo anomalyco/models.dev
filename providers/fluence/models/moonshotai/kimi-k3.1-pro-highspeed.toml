@@ -1,0 +1,17 @@
+# Source: Fluence Inference public catalog (https://api.fluence.cloud/v1/models) and docs (https://inference.fluence.cloud/docs).
+# Prices, limits, tools, and structured_output are synced from GET /v1/models (USD per million tokens, Chat Completions).
+# Reasoning controls: effort levels follow the underlying lab and peer relay entries; Chat Completions passes through reasoning_effort.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro-highspeed"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 2.88912
+cache = { read = 0.144456 }
+
+[cost.text.output]
+price = 14.4456

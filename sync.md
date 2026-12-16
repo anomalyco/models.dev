@@ -11,6 +11,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync aggregators` syncs every provider in the `aggregators` group.
 - `bun models:sync aiand` syncs only ai&.
 - `bun models:sync openrouter` syncs only OpenRouter.
+- `bun models:sync fluence` syncs only Fluence.
 - `bun models:sync orcarouter` syncs only OrcaRouter.
 - `bun models:sync cloudflare-workers-ai` syncs only Cloudflare Workers AI.
 - `bun models:sync cloudflare-ai-gateway` syncs only Cloudflare AI Gateway's proxied catalog.
@@ -254,6 +255,17 @@ EmpirioLabs is implemented in `packages/core/src/sync/providers/empiriolabs.ts`.
 - Reasoning options come from the published `reasoning` object: `supported_efforts` becomes an effort option (with `none` when thinking can be switched off), an on/off-only model gets a toggle, and an always-on model with no published levels gets `[]`. Each file's header names the wire field.
 - Only rows whose `output_modalities` include `text` sync. Keln also lists decision-output models (e.g. `cloudflare/clef`); they cannot serve chat, so they are filtered out at parse time and their files are removed like retired models.
 - Rows without a lab base or published controls are reported and keep their files; models absent from the API are removed. Empty, malformed and duplicate-ID inventories fail before writes.
+
+## Fluence Notes
+
+Fluence is implemented in `packages/core/src/sync/providers/fluence.ts`.
+
+- Source endpoint: `https://api.fluence.cloud/v1/models`; public, no authentication required. Without an API key it returns the full public text-model catalog with Chat Completions prices (already USD per million tokens), context/output limits, long-context `pricing_tiers`, and per-model `tools`, `reasoning`, and `structured_output` flags.
+- Only Chat Completions models (`protocols` includes `"chat/completions"`) with fresh pricing are synced; rolling `~` aliases and System One-only decision models are skipped. Truncated (fewer than 20 rows), duplicate-ID, and malformed payloads fail before any writes.
+- Prices are rounded to 6 decimal places. `cache_read` is written only when strictly below `input` (genuine cache discount); `cache_write` is written only alongside `cache_read` when strictly above `input`, and distinct `cache_write_1h` values (> `cache_write`) are written as v2 `{ "5m", "1h" }` TTL maps on models with documented 5m/1h cache TTLs (Claude).
+- `pricing_tiers` (`above_input_tokens`) translate to `when = { context = { gt = N } }` overrides; unreachable tiers (`>= effective context`) and no-op bands equal to the previous band are skipped.
+- Context and output limits are capped at the lab's limits (and output at context) and factored against `base_model`; `limit.input` is added to `base_model_omit` when the lab's `limit.input` exceeds the host's context.
+- Because `/v1/models` reports only a boolean `reasoning` flag (not per-model effort levels or toggle wire paths), the sync updates curated TOMLs (`skipCreates: true`, `trackMissingModels: false`) while preserving authored `capabilities.reasoning` controls, headers, `status`, and cache mechanism details, and fails closed if an existing reasoning model lacks authored controls. Entries absent from a response are retained for manual review (`deleteMissing: false`).
 
 ## OrcaRouter Notes
 

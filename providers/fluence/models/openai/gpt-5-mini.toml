@@ -1,0 +1,18 @@
+# Source: Fluence Inference public catalog (https://api.fluence.cloud/v1/models) and docs (https://inference.fluence.cloud/docs).
+# Prices, limits, tools, and structured_output are synced from GET /v1/models (USD per million tokens, Chat Completions).
+# Reasoning controls: effort levels follow the underlying lab and peer relay entries; Chat Completions passes through reasoning_effort.
+# Custom tools (freeform): omitted; Chat Completions does not support Responses custom tools (https://inference.fluence.cloud/docs).
+schema = 2
+base_model = "openai/gpt-5-mini"
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.0633
+cache = { read = 0.007596 }
+
+[cost.text.output]
+price = 0.5064

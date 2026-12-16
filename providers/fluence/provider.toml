@@ -1,0 +1,14 @@
+# Sources: https://inference.fluence.cloud/docs and the public catalog at https://api.fluence.cloud/v1/models
+# (unauthenticated). Prices are USD per million tokens on Chat Completions (standard routes) and are kept current by
+# `bun models:sync fluence`.
+# Structured output (`response_format` with `json_object` and `json_schema`) is documented at
+# https://inference.fluence.cloud/docs#structured-output and published per model in GET /v1/models (`structured_output`).
+# Prompt caching defaults to automatic/implicit (`x-fluence-prompt-cache: on`) and passes through Claude `cache_control`
+# markers (5m and 1h TTLs) where quoted (https://inference.fluence.cloud/docs#prompt-caching).
+# Chat Completions passes through reasoning effort; custom (freeform) tools are omitted on Chat Completions.
+name = "Fluence"
+env = ["FLUENCE_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.fluence.cloud/v1"
+doc = "https://inference.fluence.cloud/docs"

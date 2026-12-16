@@ -1,0 +1,27 @@
+# Source: Fluence Inference public catalog (https://api.fluence.cloud/v1/models) and docs (https://inference.fluence.cloud/docs).
+# Prices, limits, tools, and structured_output are synced from GET /v1/models (USD per million tokens, Chat Completions).
+# Reasoning controls: effort levels follow the underlying lab and peer relay entries; Chat Completions passes through reasoning_effort.
+# Custom tools (freeform): omitted; Chat Completions does not support Responses custom tools (https://inference.fluence.cloud/docs).
+schema = 2
+base_model = "openai/gpt-6-luna"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.05556
+cache = { read = 0.005556, write = 0.06945 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 0.145521
+cache = { read = 0.014552, write = 0.1819 }
+
+[cost.text.output]
+price = 0.2778
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 0.545701
