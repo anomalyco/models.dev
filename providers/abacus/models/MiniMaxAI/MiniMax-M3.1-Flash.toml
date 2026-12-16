@@ -9,6 +9,8 @@
 # RouteLLM output_token_rate: 0.0000006
 # RouteLLM cached_input_token_rate: 0.000000015
 # RouteLLM thinking: None
+# Structured output: RouteLLM Chat Completions documents response_format json_object/json_schema
+# (https://abacus.ai/help/route-llm/chat-completions, accessed 2026-12-16).
 schema = 2
 base_model = "minimax/MiniMax-M3.1-Flash"
 
@@ -18,6 +20,7 @@ output = ["text"]
 
 [capabilities]
 reasoning = { supported = true }
+structured_output = true
 cache = { implicit = true }
 
 [limit]
