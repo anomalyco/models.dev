@@ -3,6 +3,8 @@
 # RouteLLM output_modalities: ['text']
 # RouteLLM context_length: 1000000
 # RouteLLM max_completion_tokens: 32768
+# RouteLLM max_completion_tokens 32,768 is above the lab's 30,000 output cap; treated as the
+# API parameter ceiling, so the stale host override is cleared and the lab value is inherited.
 # RouteLLM input_token_rate: 0.00000125
 # RouteLLM output_token_rate: 0.0000025
 # RouteLLM cached_input_token_rate: 0.0000002
@@ -17,9 +19,6 @@ output = ["text"]
 [capabilities]
 reasoning = { supported = true }
 structured_output = true
-
-[limit]
-output = 32_768
 
 [cost.text.input]
 price = 1.25
