@@ -228,7 +228,7 @@ test("a model with a future retirement date is deprecated and keeps syncing pric
   expect(githubCopilot.translateModel(unpriced!, translationContext({}))).toBeUndefined();
 });
 
-test.each(["Claude Sonnet 4.6", "Claude Opus 4.8"])("keeps %s for annual-plan subscribers despite its retirement", (name) => {
+test.each(["Claude Sonnet 4.6", "Claude Opus 4.8", "Claude Haiku 4.5"])("keeps %s for annual-plan subscribers despite its retirement", (name) => {
   const models = parseGitHubCopilotSource({
     pricing: [row({ model: name, provider: "anthropic" })],
     retirements: [retirement(name, "2026-09-01")],
@@ -346,21 +346,21 @@ test("a price update keeps the mid-conversation flags copied from Anthropic", as
 });
 
 test("runner removes retired files, deprecates scheduled ones and keeps other unpriced files", async () => {
-  const haiku = await Bun.file("providers/github-copilot/models/claude-haiku-4.5.toml").text();
+  const grok = 'schema = 2\nbase_model = "xai/grok-4.6"\n\n[capabilities]\nreasoning = { supported = true, effort = ["low", "medium", "high"] }\n\n[cost.text.input]\nprice = 2\ncache = { read = 0.5 }\n\n[cost.text.output]\nprice = 6\n';
   const sol = await Bun.file("providers/github-copilot/models/gpt-5.6-sol.toml").text();
   const kept = 'schema = 2\nbase_model = "openai/gpt-5.5"\n\n[capabilities]\nreasoning = { supported = true, effort = ["low", "medium", "high"] }\n\n[cost.text.input]\nprice = 5\n\n[cost.text.output]\nprice = 30\n';
   const modelsDir = await scratchProvider({
-    "claude-haiku-4.5.toml": haiku,
+    "grok-4.6.toml": grok,
     "gpt-5.6-sol.toml": sol,
     "gpt-5.5.toml": kept,
     "kimi-k2.7-code.toml": kept,
-  }, ["anthropic/claude-haiku-4-5", "openai/gpt-5.6-sol", "openai/gpt-5.5"]);
+  }, ["xai/grok-4.6", "openai/gpt-5.6-sol", "openai/gpt-5.5"]);
   const rows = [
-    row({ model: "Claude Haiku 4.5", provider: "anthropic", input: "$1.00", cached_input: "$0.10", cache_write: "$1.25", output: "$5.00" }),
+    row({ model: "Grok 4.6", provider: "xai", input: "$2.00", cached_input: "$0.50", output: "$6.00" }),
     row({ model: "GPT-5.6 Sol", threshold: "≤ 272K", tier: "Default", input: "$4.00", cached_input: "$0.40", cache_write: "$5.00", output: "$20.00" }),
     row({ model: "GPT-5.6 Sol", threshold: "> 272K", tier: "Long context", input: "$8.00", cached_input: "$0.80", cache_write: "$10.00", output: "$30.00" }),
   ];
-  const retirements = [retirement("Kimi K2.7 Code", "2026-10-02"), retirement("Claude Haiku 4.5", "2999-01-01")];
+  const retirements = [retirement("Kimi K2.7 Code", "2026-10-02"), retirement("Grok 4.6", "2999-01-01")];
   const provider = { ...githubCopilot, modelsDir, fetchModels: async () => ({ pricing: rows, retirements }) };
 
   expect(await syncProvider(provider, { dryRun: true })).toMatchObject({ created: 0, updated: 1, deleted: 1, unchanged: 2 });
@@ -369,7 +369,7 @@ test("runner removes retired files, deprecates scheduled ones and keeps other un
   expect(await syncProvider(provider)).toMatchObject({ created: 0, updated: 1, deleted: 1, unchanged: 2 });
   expect(await Bun.file(path.join(modelsDir, "kimi-k2.7-code.toml")).exists()).toBe(false);
   expect(await Bun.file(path.join(modelsDir, "gpt-5.5.toml")).text()).toBe(kept);
-  expect(Bun.TOML.parse(await Bun.file(path.join(modelsDir, "claude-haiku-4.5.toml")).text())).toMatchObject({ status: "deprecated" });
+  expect(Bun.TOML.parse(await Bun.file(path.join(modelsDir, "grok-4.6.toml")).text())).toMatchObject({ status: "deprecated" });
   expect(await Bun.file(path.join(modelsDir, "gpt-5.6-sol.toml")).text()).toBe(sol);
   expect(await syncProvider(provider)).toMatchObject({ created: 0, updated: 0, deleted: 0, unchanged: 3 });
 });

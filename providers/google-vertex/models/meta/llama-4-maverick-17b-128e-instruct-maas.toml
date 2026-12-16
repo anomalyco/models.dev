@@ -4,24 +4,17 @@
 # Mid-conversation updates: false. The Vertex OpenAI-compatible endpoint (endpoints/openapi) documents no in-place
 # system message, per-turn effort, or tool-change mechanism: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/maas/call-open-model-apis
 # Modalities: Vertex names no image formats for Llama 4; these are Meta's (see models/meta/llama-4-maverick-17b-instruct.toml).
+# Model ID llama-4-maverick-17b-128e-instruct-maas, GA, release date April 29, 2025, us-east5, max output 8,192, context 524,288: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/llama/llama4-maverick
+# name, description and release_date keep this host's existing v1 values (Vertex's release date differs from Meta's 2025-04-05).
 # Batch: Vertex MaaS batch prediction serves this model (text-only prompts, no global endpoint: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/maas/capabilities/batch-prediction) and bills input and output at 50%: https://cloud.google.com/model-garden/partner-models/pricing (accessed 2026-12-01).
 schema = 2
+base_model = "meta/llama-4-maverick-17b-instruct"
 name = "Llama 4 Maverick 17B 128E Instruct"
 description = "Open multimodal Llama model for strong reasoning and fast responses"
-family = "llama"
-open_weights = true
-knowledge = "2024-08"
 release_date = "2025-04-29"
 
-[modalities]
-input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
-output = ["text"]
-
 [capabilities]
-tools = { supported = true }
-reasoning = { supported = false }
 structured_output = true
-temperature = true
 batch = true
 
 [limit]

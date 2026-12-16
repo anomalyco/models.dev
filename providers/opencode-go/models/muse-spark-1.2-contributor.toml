@@ -1,8 +1,11 @@
 # Pricing and endpoint (Responses): https://opencode.ai/v2/docs/console/go/ (accessed 2026-10-21).
 # Effort: reasoning.effort = minimal|low|medium|high|xhigh (not verified on Go: no Go subscription key was available)
 # Mid-conversation flags (system_updates, effort_updates, tools.updates) follow providers/meta/models/muse-spark-1.2.toml (Go is a passthrough: opencode.ai/inference/go/... proxies the same upstreams, https://opencode.ai/v2/docs/console/go/).
+# status: Go answers muse-spark-1.2-contributor with 410 ModelDeprecated ("Model muse-spark-1.2-contributor has been deprecated. Use muse-ember-1.1 instead.") on Responses, checked 2026-12-16.
+# Deprecated: removed from OpenCode Go on 2026-12-16 16:00 UTC; Go serves opencode-go/muse-ember-1.1 (providers/opencode-go/models/muse-ember-1.1.toml) in its place.
 schema = 2
 base_model = "meta/muse-spark-1.2"
+status = "deprecated"
 name = "Muse Spark 1.2 Contributor"
 
 [capabilities]

@@ -1,5 +1,5 @@
-# Status: deprecated. Baseten shuts deepseek-ai/DeepSeek-V4.1-Flash down on 2026-12-18 at 5 PM PT; requests return an error after that.
-# Recommended replacement: DeepSeek V4.1 Flash 1017 (deepseek-ai/DeepSeek-V4.1-Flash-1017). Source: https://docs.baseten.co/inference/model-apis/deprecation (accessed 2026-11-28).
+# Status: deprecated. Baseten shuts deepseek-ai/DeepSeek-V4.1-Flash down on 2026-12-23 at 5 PM PT; requests return an error after that.
+# Recommended replacement: DeepSeek V4.1 Flash 1017 (deepseek-ai/DeepSeek-V4.1-Flash-1017). Sources: https://docs.baseten.co/inference/model-apis/deprecation (accessed 2026-12-04), https://www.baseten.co/resources/changelog/model-api-deprecations-december-23-2026/
 # Baseten accepts top-level reasoning_effort = none | low | high (default) | max
 # for DeepSeek V4.1 Flash, but runs low at the default depth, so the distinct
 # levels are none | high | max. Reasoning is enabled by default;
@@ -13,12 +13,16 @@
 #   a system message after turn 1 is kept in place (cached prefix survives, instruction followed) [cached/prompt tokens, control -> test: 14592/14804 -> 14592/14819; 15104/15124 -> 15104/15139]
 #   changing reasoning_effort between turns drops the cached prefix [cached/prompt tokens, control -> test: 14592/14763 -> 0/14788 (reasoning tokens 0 -> 30); 14592/14763 -> 0/14788 (reasoning tokens 0 -> 50)]
 #   adding a tool between turns drops the cached prefix [cached/prompt tokens, control -> test: 14848/15050 -> 0/15101; 14848/15050 -> 0/15101]
+# Mid-conversation on Responses (live probe, POST /v1/responses, 2026-12-08): a system or developer input message after turn 1
+#   is kept in place (cached prefix survives, French instruction followed) [cached/input tokens, control 14336/14464 -> system 14336/14474, developer 14336/14474]
+# Tool search: deferred tool loading (defer_loading + tool_reference on Chat Completions and Messages, client-side
+#   tool_search on Responses) is tested on all three APIs for this model (https://docs.baseten.co/inference/model-apis/deferred-tool-loading, accessed 2026-12-10).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 status = "deprecated"
 
 [capabilities]
-tools = { supported = true }
+tools = { supported = true, search = true }
 reasoning = { supported = true, effort = ["none", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
@@ -33,6 +37,9 @@ compatibility = { reasoning_field = "reasoning_content" }
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
 price = 0.3

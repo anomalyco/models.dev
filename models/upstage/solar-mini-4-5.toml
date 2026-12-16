@@ -1,0 +1,29 @@
+# Sources (accessed 2026-12-04):
+#   https://console.upstage.ai/docs/models/solar-mini-4-5
+#   https://console.upstage.ai/docs/capabilities/generate/reasoning
+# The model page gives "512K context length" and "up to 128K output tokens"; the exact
+# token counts (524,288 / 131,072) are from OpenRouter's catalog entry for upstage/solar-mini-4-5.
+# Host-scoped keys (cost, reasoning controls) are left to the provider files.
+# Sampling: the chat API reference (https://console.upstage.ai/api/chat) documents temperature and top_p; no top_k.
+schema = 2
+name = "Solar Mini 4.5"
+description = "Upstage's cost-efficient compact model for agentic use"
+family = "solar-mini"
+open_weights = false
+knowledge = "2026-08"
+release_date = "2026-12-03"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 524_288
+output = 131_072

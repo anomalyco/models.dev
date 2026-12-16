@@ -1,0 +1,12 @@
+schema = 2
+base_model = "amazon/ergo-1.0"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+
+[cost.text.input]
+price = 1.1
+cache = { read = 0.035 }
+
+[cost.text.output]
+price = 3.25

@@ -7,6 +7,7 @@
 #   reasoning tokens: default 466, enabled=false 0, none 0; minimal..xhigh 451-1649 with no ordering, so no effort list.
 schema = 2
 base_model = "inclusionai/ling-3.0-flash"
+status = "deprecated"
 
 [capabilities]
 reasoning = { supported = true, toggle = true }

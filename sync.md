@@ -19,6 +19,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync google` syncs only Google.
 - `bun models:sync digitalocean` syncs only DigitalOcean.
 - `bun models:sync xai` syncs only xAI.
+- `bun models:sync respan` syncs Respan's input and output prices for existing models.
 - `bun models:sync kilo` syncs only Kilo.
 - `bun models:sync merge-gateway` syncs only Merge Gateway.
 - `bun models:sync mistral` syncs only Mistral.
@@ -51,6 +52,8 @@ Sync runs also write `.sync/model-sync-report.md` for the automation workflow PR
 - Calls the provider module to fetch, parse, and translate source models.
 - Validates translated models with `AuthoredModel` before writing.
 - Patches the result into the existing v2 file (new files are written in v2). Provider modules return the v1-shaped `AuthoredModel` (`reasoning_options`, `cost.input`, `tool_call`, `attachment`, `interleaved`, …), so the per-provider notes below use those names; the runner maps them to v2 fields (`capabilities.reasoning`, `cost.text.input.price`, `capabilities.tools`, modalities, `[api.*] compatibility`) and keeps v2 data it doesn't own (cache, overrides, multipliers). Hand-authored files always use v2 fields (see `AGENTS.md`).
+- Gives a new file (unless `inheritPredecessorCapabilities` is false) the hand-set capabilities its catalog doesn't state from the same host's previous model in the family (`packages/core/src/sync/inherit.ts`): the latest earlier release of the same family and type, from a `base_model` file or a full file named after a lab model (a host's own alias or fine-tune doesn't count). From a predecessor with the same API tables it copies mid-conversation flags, tool details, cache, `structured_output`, batch and API-table capabilities; when no predecessor has the same tables, it copies only `system_updates`, `effort_updates` and `tools.updates` for the APIs both files list. A header line names the predecessor.
+- Keeps a file's `tools.updates` and `tools.async` when a synced `tool_call` change rewrites its tools table and the model still takes tools.
 - Formats TOML consistently for all synced providers.
 - Compares authored TOML shapes before writing so existing factored TOMLs stay factored instead of being expanded.
 - Replaces symlinked files safely by removing the symlink before writing.
@@ -186,6 +189,7 @@ Concentrate is implemented in `packages/core/src/sync/providers/concentrate.ts`.
 - Concentrate picks a route per request, so each price is the most expensive route's at that prompt size (an upper bound for requests at the default service tier): the standard price, `input_gte` tiers from any route as context overrides, cache reads/writes and web search. Prices a caller opts into with `service_tier` (such as `priority`) are not published. A model whose route bills cache reads is marked as caching, `{ implicit = true }` unless the reference entry details it.
 - Reasoning copies the lab's first-party controls (else OpenRouter's, else another peer's) on the levels Concentrate accepts, with `none` as the off switch. An off switch with no graded levels (a lab toggle) is published as `toggle`, with `reasoning.effort = none` as its wire path; the full list the routes accept is never published. A reasoning model left with no controls where the reference has them is skipped unless a live probe showed it always on (`ALWAYS_ON`). Claude keeps Anthropic's toggle, budget and cache and is served over Messages; when Anthropic's file is gone (a retired model a cloud still serves), they come from the file of a cloud Concentrate routes it to (Bedrock, Vertex, Azure), matched by lab ID or one of the catalog's `aliases`; other models use the provider's Responses default, which carries reasoning natively (no `interleaved` field). Where a route accepts custom tools (`supports.tools.custom_tools`) and a live probe showed a regex grammar enforced (`GRAMMAR_ENFORCED`), the lab's `freeform` formats are published. Decision models set `structured_output` and turn off sampling flags System One does not take.
 - Decision models are served over System One at `/v1/systemone`. `redact-v1` (PII redaction) is skipped.
+- The module rebuilds each file from the catalog, so an existing file's `system_updates`, `effort_updates`, `tools.updates` and API-table capabilities, and the header lines that source them, are carried into the rebuilt file where it doesn't state them.
 - A chat model Concentrate lists again on decision routes only (`gpt-6-luna-decisions`, GPT-6 Luna on OpenAI's Decisions API) keeps the chat model as `base_model` and is published as a v2-only `type = "decision"` model under the catalog's name: decision output, no tools or reasoning, output limit 0, implicit caching when a route bills cache reads, and `limit.input` omitted when it exceeds the context.
 - `NOT_MODELS` also skips models whose Concentrate entry is being corrected, models that didn't complete a tool call end to end in OpenCode, Claude Opus 4.1, which Anthropic has retired, and models whose reasoning showed up inconsistently live, and older models with edge-case data. Removing an ID from the list brings the model back on the next sync.
 
@@ -272,14 +276,18 @@ OrcaRouter is implemented in `packages/core/src/sync/providers/orcarouter.ts`.
 OpenRouter is implemented in `packages/core/src/sync/providers/openrouter.ts`.
 
 - Source endpoint: `https://openrouter.ai/api/v1/models`.
-- Optional auth: `OPENROUTER_API_KEY`.
+- Optional auth: `OPENROUTER_API_KEY`. A keyed model list leaves out models the account's provider and data-policy settings hide, so with a key both model lists are also fetched without it. Rows the keyed list has are used as they are; rows only the unkeyed list has are added, each reported as found only without the key.
+- A chat model only the unkeyed list has, whose endpoints page (`/api/v1/models/<id>/endpoints`) lists none, is skipped and reported: that list also shows BYOK-only routes. Rolling aliases (`~`), `openrouter/*` routers and routes priced -1 are not checked.
 - Model IDs map directly to TOML paths under `providers/openrouter/models`.
 - API prices are per-token strings and are converted to per-1M-token numbers.
 - `structured_output` comes from `supported_parameters.includes("structured_outputs")` only.
 - Existing `status`, `interleaved`, `knowledge`, `limit.input`, and `cost.tiers` may be preserved when OpenRouter is not authoritative enough for those fields.
 - A catalog `expiration_date` sets `status = "deprecated"` (new files also get the date in their header); without one, an existing status is kept, including a hand-set `deprecated`.
 - Chat models that also output video (Gemini Omni) get `cost.video.output` per second from the video catalog (`/api/v1/videos/models`), like video-only models.
-- Canonical OpenRouter model IDs should emit `base_model` references to model metadata when a matching `models/` entry exists.
+- Canonical OpenRouter model IDs should emit `base_model` references to model metadata when a matching `models/` entry exists. `:free` and `:tee` routes link to their lab model (`z-ai/glm-5.3-flash:tee` → `zhipuai/glm-5.3-flash`) and keep their own name and price.
+- A file that gains a `base_model` drops its own `type`, `[modalities]`, `tools` and `reasoning` where the synced values match the lab's (they're copies from the standalone file).
+- `~` routers' free routes (`~recursive/flint-latest:free`) get no new file, with a notice; existing files still update. Other free routes are synced as usual.
+- A new media model with no lab file gets a missing-model issue instead of a standalone file; an existing file keeps updating.
 - Batch API prices: the catalog lists each model the Batch API serves again as `<id>:batch` (https://openrouter.ai/docs/guides/features/batch-api). The variant gets no file of its own; its prices become the base model's `capabilities.batch = true` and one `[[cost.multipliers]]` with `when = { batch = { equals = true } }`, whose factor is each batch price over the base price (`{ text = 0.5 }`, nested where ratios differ, e.g. Gemini cache writes at 1). Text and embedding models are folded in; other media models' variants are reported. See the batch notes below.
 
 ## Batch Variant Notes
@@ -287,7 +295,7 @@ OpenRouter is implemented in `packages/core/src/sync/providers/openrouter.ts`.
 OpenRouter (`<id>:batch`) and Vercel AI Gateway (`<id>-batch`) list batch prices as separate model variants. Both syncs fold them in with `packages/core/src/sync/batch.ts`:
 
 - A variant is paired with the base model of the same ID in the same response. One without a base model is skipped with a notice.
-- Every token price the sync writes (input, output, cache read and write per TTL, reasoning, and on OpenRouter image and audio) gets ratio = batch price / base price, at the fewest decimals from 4 that reproduce the batch price at the 6 decimals prices are rounded to. Prices sharing one ratio collapse into it (`{ text = 0.5 }`); the factor names sections, never a plain number, so web search keeps its price.
+- Every token price the sync writes (input, output, cache read and write per TTL, reasoning, and on OpenRouter image and audio), and on Vercel an image model's per-image price (`image.output`, with its size and quality prices), gets ratio = batch price / base price, at the fewest decimals from 4 that reproduce the batch price at the 6 decimals prices are rounded to. Prices sharing one ratio collapse into it (`{ text = 0.5 }`); the factor names sections, never a plain number, so web search keeps its price.
 - A multiplier applies after context tiers and time windows, so every tier must give the same ratio as the base price.
 - The variant's data is skipped, with a notice, when a price is listed on one side only, a free base price is priced in batch, a batch price is above the base price, a tier's ratio differs, or a non-token price (web search, per-request fee) listed on both sides differs. An existing file keeps its batch data then, and a new file doesn't inherit it from its predecessor.
 - The syncs own `capabilities.batch` and the `when = { batch = { equals = true } }` multiplier on these providers: a model whose variant disappears loses both, and other multipliers are kept. Batch data is v2-only; v1 output doesn't change.
@@ -362,7 +370,7 @@ GitHub Copilot is implemented in `packages/core/src/sync/providers/github-copilo
 - The YML contains only token rates, so the sync only updates `[cost]`: `input`, `cached_input` (as `cache_read`), `cache_write`, `output`, and long-context rows as `cost.tiers`.
 - Display names are converted to file IDs, with minimal special case logic to match existing model entries.
 - Unmatched rows open missing-model issues, and local entries missing from the pricing table are kept.
-- Models in the retirement table are removed once their retirement date passes, even if a pricing row remains, and are marked `deprecated` before that. A model scheduled for retirement that GitHub still prices, with no local file, is still reported as missing. Models GitHub keeps for annual-plan subscribers (Sonnet 4.6, Opus 4.8) are listed in `ANNUAL_PLAN_MODELS` and stay. `IGNORED_ROWS` is only for pricing rows that aren't models of their own, such as the Opus 4.8 fast-mode row.
+- Models in the retirement table are removed once their retirement date passes, even if a pricing row remains, and are marked `deprecated` before that. A model scheduled for retirement that GitHub still prices, with no local file, is still reported as missing. Models GitHub keeps for annual-plan subscribers (Sonnet 4.6, Opus 4.8, Haiku 4.5) are listed in `ANNUAL_PLAN_MODELS` and stay. `IGNORED_ROWS` is only for pricing rows that aren't models of their own, such as the Opus 4.8 fast-mode row.
 
 ## Novita AI Notes
 
@@ -476,6 +484,15 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 - The endpoint is used only to monitor catalog availability. Existing TOMLs are preserved byte-for-byte, including models absent from the response, because model access can be scoped to the API project.
 - Fine-tuned and customer-owned models are excluded. Unknown first-party models are ignored because the endpoint does not provide enough lifecycle or visibility metadata to distinguish public catalog additions.
 
+## Respan Notes
+
+Respan is implemented in `packages/core/src/sync/providers/respan.ts`.
+
+- Run it with `bun models:sync respan`. The source is public; no API key or workflow secret is needed.
+- Source: `https://api.respan.ai/api/v1/models`, which lists each model's billed input and output price (USD per million units of `*_price_unit`) and nothing else that is reliable per route. Only rows priced per token sync.
+- The sync owns the input and output price of files already in `providers/respan/models`. Everything else stays hand-authored: `base_model`, reasoning controls and cache kinds. Cache prices, context tiers, a reasoning price, audio prices and multipliers come from the lab's list, so when the billed price changes the sync drops them rather than publish lab values next to Respan's price.
+- New models are not created (`skipCreates`); chat models whose lab file exists are listed in the notices. Files the list no longer prices are kept and reported.
+
 ## Meta Notes
 
 - Run with `bun models:sync meta` or as part of the `direct` group. Registration also enables the hourly provider-specific workflow; no new secret is required.
@@ -586,6 +603,19 @@ engy is implemented in `packages/core/src/sync/providers/engy.ts`.
   - Point `base_model` at the lab entry for the exact id, adding it under `models/` if it is missing. Pointing at a sibling is not a substitute: because an authored `base_model` wins, the sync never corrects it later.
 - Per-token USD string prices become per-1M, rounded to six decimals; two would carry float error otherwise.
 - Modalities are sorted into catalogue order; wire order is arbitrary.
+
+## SayGM Notes
+
+SayGM is implemented in `packages/core/src/sync/providers/saygm.ts`.
+
+- Run it with `bun models:sync saygm`.
+- Source endpoint: `https://api.saygm.com/v1/models`; no auth required.
+- SayGM routes each request to one of several operators, so a call settles anywhere between `price_range.floor` and `price_range.route_ceiling`. The sync publishes `route_ceiling` (`basis: "highest_eligible_offer"`), the most a request can cost; the headline `pricing` is the cheapest offer and is not read. Nano-dollars per MTok are divided by 1e9.
+- The endpoint owns only the prices the file already authors: text input and output, cache read and write (one write price is the 5-minute rate; `"5m"`/`"1h"` when the file has both), the context override at SayGM's `long_context_threshold_tokens`, and audio and image prices. A dimension the list omits keeps its authored value, and a price the file does not author is never added. A context override at another threshold is left as authored and reported.
+- Everything else is hand-authored from the lab entry and live probes: reasoning controls, cache kinds, limits, modalities, API tables and header comments.
+- `skipCreates` and `trackMissingModels` are set: a created file would guess the reasoning controls. Unseen available ids open deduped `[missing-model]` issues; rows with `available: false` are ignored.
+- `deleteMissing` is `false`: the list is unauthenticated and `{"data":[]}` passes the schema. A model that leaves the list or is listed as unavailable is retained and reported.
+- A `price_range` in another currency fails the run.
 
 ## Standalone Generators
 

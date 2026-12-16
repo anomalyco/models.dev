@@ -2,8 +2,8 @@
 # prompt_cache_retention, and (GPT-5.6+) prompt_cache_breakpoint / prompt_cache_options
 # (https://www.edenai.co/docs/v3/llms/prompt-caching). Limits follow OpenAI's own API.
 schema = 2
-base_model = "openai/gpt-6.1-sol"
-name = "GPT Sol Latest (GPT-6.1 Sol)"
+base_model = "openai/gpt-6.2-sol"
+name = "GPT Sol Latest (GPT-6.2 Sol)"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }

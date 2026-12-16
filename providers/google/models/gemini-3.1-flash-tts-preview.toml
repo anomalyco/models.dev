@@ -14,7 +14,7 @@ cache = false
 batch = true
 
 [api.speech]
-sdk = { opencodeai = "@opencode/ai/protocols/google-speech" }
+sdk = { opencodeai = "@opencode/ai/providers/google/speech" }
 
 [api.interactions]
 sdk = { opencodeai = "none" }

@@ -1,0 +1,27 @@
+# Pricing (USD per million tokens, intl list price, Singapore, accessed 2026-12-14):
+#   https://intl.cloud.tencent.com/document/product/1300/78937 (updated 2026-12-14; input 1.6, output 6.2, cache hit 0.1).
+#   China list: CNY 10 / 40 / 0.6 (Guangzhou), https://cloud.tencent.com/document/product/1823/130055 (updated 2026-12-14)
+# Availability and limits: https://cloud.tencent.com/document/product/1823/130051 (updated 2026-12-14): 1M context,
+#   1M input, 256K output; thinking, function calling, cache, multimodal understanding; no structured output listed.
+#   Same as this host's MiniMax-M4 entry, and the limits match the lab file.
+# Implicit cache: https://cloud.tencent.com/document/product/1823/131410; no cache-write price is published.
+# API: https://cloud.tencent.com/document/product/1823/132246 (updated 2026-12-14): thinking is always on for
+#   MiniMax-M4-Highspeed (like M4) and cannot be turned off.
+# Effort: low|medium|high|xhigh|max (default max), copied from this host's minimax-m4 entry and the lab: MiniMax's own
+#   docs (https://platform.minimax.io/docs/guides/text-generation). Tencent's guides don't document an effort parameter.
+schema = 2
+base_model = "minimax/MiniMax-M4-Highspeed"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.6
+cache = { read = 0.1 }
+
+[cost.text.output]
+price = 6.2

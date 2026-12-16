@@ -1,0 +1,25 @@
+# Released 2024-05-20 ("Stable Image Erase Object & Conservative Upscale"): https://docs.stability.ai/release-notes
+# API reference (inputs jpeg/png/webp, output_format jpeg/png/webp): https://docs.stability.ai/api-reference/upscale/conservative
+# Hosted API only (no published weights). Prompts are not chat tokens, so context and output are 0.
+schema = 2
+v2_only = true
+type = "image"
+name = "Stable Image Conservative Upscale"
+description = "Upscales images 20 to 40 times to 4K while keeping the original detail"
+open_weights = false
+release_date = "2024-05-20"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["image/jpeg", "image/png", "image/webp"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

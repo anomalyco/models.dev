@@ -1,0 +1,10 @@
+# Reasoning effort from the alibaba host entry; reasoning field as on this host's qwen3.8-max. Not probed live.
+# budget left out: on this host thinking_budget did not cap reasoning for qwen3.8-max (2026-11-06).
+schema = 2
+base_model = "alibaba/qwen4-max"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

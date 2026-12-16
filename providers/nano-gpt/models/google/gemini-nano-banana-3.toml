@@ -1,0 +1,22 @@
+schema = 2
+base_model = "google/gemini-nano-banana-3"
+
+[modalities]
+input = ["text", "image", "audio"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = false }
+structured_output = false
+
+[limit]
+context = 65_536
+input = 65_536
+output = 32_768
+
+[cost.text.input]
+price = 1.5
+cache = { read = 0.15 }
+
+[cost.text.output]
+price = 7.5

@@ -3,8 +3,9 @@
 # https://zenmux.ai/docs/guide/advanced/reasoning.html
 # Prices, limits and input modalities: ZenMux catalog GET https://zenmux.ai/api/v1/models (2026-10-21).
 # Cache: https://docs.zenmux.ai/guide/advanced/prompt-cache.html (implicit: OpenAI, DeepSeek, Grok, Gemini, Qwen, Kimi, GLM, Ling/Ring; cache_control: Claude, Gemini, Qwen).
+# base_model: the FlashX lab entry (models/zhipuai/glm-5.3-flashx.toml); ZenMux's display name stays.
 schema = 2
-base_model = "zhipuai/glm-5.3-flash"
+base_model = "zhipuai/glm-5.3-flashx"
 name = "GLM 5.3 FlashX"
 
 [capabilities]

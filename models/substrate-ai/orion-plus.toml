@@ -1,0 +1,29 @@
+# Sources (accessed 2026-12-04):
+#   https://docs.serenityedge.ai/docs/models (Orion is "Serenity's own model line"; orion-plus is the tier for volume and latency)
+#   https://api.serenityedge.ai/v1/models and https://api.serenityedge.ai/v1/models?format=openai
+#     (creator "Substrate AI / Serenity", created 1790035200 = 2026-09-22, context 262,144,
+#     max output 32,768, PNG/JPEG/WebP/GIF image input, temperature, top_p and top_k parameters)
+#   https://substrate.ai/en/serenity-edge-brings-open-weight-models-to-europe-at-the-best-price
+#     ("Orion, our own model family ... It is not open weight")
+# Substrate AI publishes no knowledge cutoff for Orion, so none is set.
+schema = 2
+name = "Orion Plus"
+family = "orion-plus"
+description = "Substrate AI's efficient Orion chat and vision model for high-volume, latency-sensitive work: chat, classification and extraction"
+open_weights = false
+release_date = "2026-09-22"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 262_144
+output = 32_768

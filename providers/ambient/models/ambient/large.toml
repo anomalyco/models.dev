@@ -1,17 +1,28 @@
-# Mid-conversation: Ambient serves this model on POST /v1/chat/completions; reasoning and tools are per-request fields with no per-turn effort or tool-change mechanism (effort_updates = false, tools.updates = false). https://api.ambient.xyz/openapi.json
+# Ambient's alias for DeepSeek V4.1 Flash 1017: https://api.ambient.xyz/v1/models lists ambient/large with name "DeepSeek V4.1 Flash 1017",
+#   hugging_face_id deepseek-ai/DeepSeek-V4.1-Flash-1017 and openrouter slug deepseek/deepseek-v4.1-flash-1017 (accessed 2026-12-03).
+#   It used to serve GLM-5.2; the sync kept that base_model when the alias moved.
+# Toggle: reasoning.enabled = true|false
+# Effort: reasoning.effort = low|high|max (DeepSeek maps minimal to low and medium/xhigh to high; none is off)
+# Model controls: same as Ambient's own deepseek/deepseek-v4.1-flash-1017 row (providers/ambient/models/deepseek/deepseek-v4.1-flash-1017.toml),
+#   https://api-docs.deepseek.com/guides/thinking_mode/ and OpenRouter's catalog entry (https://openrouter.ai/api/v1/models). Not probed live: no Ambient key.
+# Pricing and context: https://api.ambient.xyz/v1/models (input 0.045, output 0.25, cache read 0.0025 per 1M, input_cache_write "0", context 1,048,576, FP4)
+# Output limit: the catalog's max_output_length repeats the 1,048,576 context window, so the lab's cap is inherited.
+# Input modalities: the catalog lists text only; the lab's image input is not served here.
+# Mid-conversation: Ambient serves this model on POST /v1/chat/completions; reasoning and tools are per-request fields with no per-turn effort or tool-change mechanism.
 schema = 2
-base_model = "zhipuai/glm-5.2"
+base_model = "deepseek/deepseek-v4.1-flash-1017"
 name = "Ambient Large"
-description = "Flagship GLM model for hybrid reasoning, coding, and agentic engineering"
+
+[modalities]
+input = ["text"]
+output = ["text"]
 
 [capabilities]
-tools = { supported = true }
-reasoning = { supported = true, effort = ["high", "max"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 structured_output = true
 
 [limit]
 context = 1_048_576
-output = 202_752
 
 [cost.text.input]
 price = 0.045

@@ -1,0 +1,23 @@
+# Sources (accessed 2026-12-02):
+# - Plan availability: https://platform.minimaxi.com/docs/m-plan/intro — H3 Image is included on every M Plan tier
+#   (Go, Explore, Build); H3 Image Highspeed and H3 video are Explore/Build only.
+# - API: POST https://api.minimax.cn/v1/images/generations and POST https://api.minimax.cn/v1/images/edits
+#   (https://platform.minimaxi.com/docs/guides/image-generation). The M Plan key reaches these endpoints; its
+#   chat provider default is the Anthropic-compatible /anthropic/v1 base, which does not serve images.
+# Cost: M Plan is subscription quota, not per-token or per-image billing; prices are zero like the plan's text models.
+schema = 2
+v2_only = true
+base_model = "minimax/MiniMax-H3-Image"
+
+[api.images]
+base_url = "https://api.minimax.cn/v1"
+sdk = { aisdk = "none", opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+
+[cost.text.input]
+price = 0
+
+[cost.image.input]
+price = 0
+
+[cost.image.output]
+price = 0

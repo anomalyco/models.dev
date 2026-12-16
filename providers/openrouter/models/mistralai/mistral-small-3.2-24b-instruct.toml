@@ -9,6 +9,9 @@ description = "Efficient Mistral model for fast chat, extraction, and production
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 structured_output = true
 
+[limit]
+context = 131_072
+
 [api.chat-completions]
 
 [api.responses]

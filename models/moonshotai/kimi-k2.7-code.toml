@@ -7,6 +7,7 @@
 #   as written, the same as the Gemini lab files.
 # Sampling: Moonshot fixes temperature (1.0) and top_p (0.95) for this model and documents no top_k
 # (https://platform.kimi.ai/docs/api/models-overview); the lab keeps all three off.
+# - License: Modified MIT, https://huggingface.co/moonshotai/Kimi-K2.7-Code/blob/main/LICENSE (accessed 2026-12-11)
 schema = 2
 name = "Kimi K2.7 Code"
 description = "Coding-focused Kimi model, stronger on long-horizon repo work with less overthinking"
@@ -14,6 +15,7 @@ family = "kimi-code"
 open_weights = true
 knowledge = "2025-01"
 release_date = "2026-06-12"
+license = "Modified MIT"
 
 [modalities]
 input = [

@@ -1,9 +1,9 @@
 # Source: https://commandcode.ai/docs/provider (accessed 2026-10-14)
 # Model catalog + pricing: https://commandcode.ai/models and
 # https://api.commandcode.ai/provider/v1/models
+# base_model: the FlashX lab entry (models/zhipuai/glm-5.3-flashx.toml); name, description and release_date come from it.
 schema = 2
-base_model = "zhipuai/glm-5.3-flash"
-name = "GLM-5.3-FlashX"
+base_model = "zhipuai/glm-5.3-flashx"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }

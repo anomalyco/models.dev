@@ -1,0 +1,31 @@
+# Availability and price: https://www.alibabacloud.com/help/en/model-studio/decision-model-stable (accessed 2026-11-26),
+#   China (Beijing): $0.042 per 1M input tokens, no output charge. That is Alibaba's own published USD figure for the region,
+#   not a conversion made here; the Chinese page lists ¥0.3 per 1M input tokens
+#   (https://help.aliyun.com/zh/model-studio/decision-model-stable).
+# API: System One body ({model, state, questions}).
+#   Shared regional host, no workspace in the URL: POST https://cn-beijing.maas.qwencloudapi.com/compatible-mode/v1/systemone
+#   (https://docs.qwencloud.com/api-reference/decision-model-api: "For another region, replace ap-southeast-1 in the URL";
+#   region hosts: https://docs.qwencloud.com/developer-guides/getting-started/regions, "The API key identifies the workspace").
+#   Auth is the usual Authorization: Bearer $DASHSCOPE_API_KEY.
+#   Not called live (no Beijing key); a Singapore key there gets 401 invalid_api_key, as region-specific keys should.
+#   Alibaba Cloud's own page still lists the per-workspace form https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/systemone
+#   (https://www.alibabacloud.com/help/en/model-studio/decision-model-api, https://help.aliyun.com/zh/model-studio/decision-model-api).
+#   The DashScope host (dashscope.aliyuncs.com/compatible-mode/v1/systemone) has no System One route (404, 2026-12-03).
+#   @opencode/ai's alibaba package has no decisions entry point (only chat, responses, messages, images, embeddings),
+#   so the TypeSafe decisions entry point is used with the host's base_url (AGENTS.md).
+# Images: a top-level `image` object or `images` list (URL or Base64 data URL) next to `state`, at most 4 per
+#   question and 16 per request, so media_input = "root".
+schema = 2
+v2_only = true
+base_model = "alibaba/decision-model"
+
+[api.systemone]
+base_url = "https://cn-beijing.maas.qwencloudapi.com/compatible-mode/v1"
+sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/typesafe-ai/decisions" }
+compatibility = { media_input = "root" }
+
+[cost.text.input]
+price = 0.042
+
+[cost.text.output]
+price = 0

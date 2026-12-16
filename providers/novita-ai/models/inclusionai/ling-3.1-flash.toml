@@ -1,20 +1,19 @@
 # https://novita.ai/models/model-detail/inclusionai-ling-3.1-flash
-# Toggle: thinking.type = enabled|disabled (Ling peer baseline; live checks returned server_overload).
-# The public model page and /models both list zero input/output prices on 2026-10-09.
+# Base model: this route serves the Ling-3.1-flash-1019 snapshot. The public model page is titled "Ling 3.1 Flash 1019" for
+#   model ID inclusionai/ling-3.1-flash, and the unauthenticated GET https://api.novita.ai/openai/v1/models (2026-12-07) lists it
+#   with display_name "Ling 3.1 Flash 1019", context_size 1_000_000 and max_output_tokens 262_144, which are the 1019 limits
+#   (models/inclusionai/ling-3.1-flash-1019.toml), not the earlier snapshot's 262_144 / 32_768.
+# Toggle: thinking.type = enabled|disabled (live 2026-12-07: disabled returned no reasoning_content, enabled returned it).
 # system_updates = true: cache hit right after a mid-conversation system message (live 2026-10-20).
 # max_tokens_field: this route ignores max_completion_tokens while max_tokens caps output (live probe 2026-10-24)
 schema = 2
-base_model = "inclusionai/ling-3.1-flash"
+base_model = "inclusionai/ling-3.1-flash-1019"
 
 [capabilities]
 tools = { supported = true }
 reasoning = { supported = true, toggle = true }
 cache = { implicit = true }
 system_updates = true
-
-[limit]
-context = 1_000_000
-output = 262_144
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }

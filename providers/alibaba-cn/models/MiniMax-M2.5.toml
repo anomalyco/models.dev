@@ -5,8 +5,10 @@
 # Keep reasoning declared here so V1 emits reasoning_options=[] after base metadata merge; this host documents no toggle, effort or budget control.
 # Beijing model info: max input 196,608, max output 32,768, context 204,800 (https://docs.bailian.console.aliyun.com/en/model-studio/minimax-m2-5, accessed 2026-11-29).
 # Output ceiling 32,768: Beijing Model Studio gateway rejects max_tokens above 32,768 (probed 2026-11-29).
+# Deprecated: Model Studio retires this model on 2027-03-01 (UTC+8) and new purchases close 2026-12-30 (notice https://www.alibabacloud.com/notice/detail?id=2345, listed on https://www.alibabacloud.com/help/en/model-studio/model-depreciation; accessed 2026-12-03).
 schema = 2
 base_model = "minimax/MiniMax-M2.5"
+status = "deprecated"
 
 [capabilities]
 reasoning = { supported = true }

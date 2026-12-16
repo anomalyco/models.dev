@@ -1,4 +1,5 @@
 # Models, inputs and lifecycle (accessed 2026-11-24): https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/supported-models, https://docs.databricks.com/aws/en/machine-learning/retired-models-policy
+# Lifecycle (accessed 2026-12-06): deprecated; pay-per-token retires 2027-01-14, replaced by Gemini 4 Hydrogen (retired-models-policy and supported-models).
 # Reasoning (accessed 2026-11-24): https://docs.databricks.com/aws/en/machine-learning/model-serving/query-reason-models
 # Effort: Chat `reasoning_effort` = low|medium|high; `medium` is the default and `minimal` is not supported.
 # Pricing (accessed 2026-11-24): DBU rates from https://www.databricks.com/product/pricing/proprietary-foundation-model-serving x USD 0.070/DBU (`prop_model_serving` in https://www.databricks.com/en-pricing-assets/data/pricing/cards.json: Anthropic, Google, OpenAI and SpaceXAI on AWS Premium/Enterprise, every region).
@@ -17,6 +18,7 @@
 # max_tokens_field: the Foundation Model API chat request documents max_tokens and not max_completion_tokens (https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/api-reference, accessed 2026-10-28)
 schema = 2
 base_model = "google/gemini-3.7-flash"
+status = "deprecated"
 
 [modalities]
 input = [

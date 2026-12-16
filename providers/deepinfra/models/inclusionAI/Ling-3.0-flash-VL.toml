@@ -10,6 +10,7 @@
 #   reasoning tokens: default 699, enabled=false 0, none 0; minimal..xhigh 451-652 with no ordering, so no effort list.
 schema = 2
 base_model = "inclusionai/ling-3.0-flash-vl"
+status = "deprecated"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/webp", "video"]

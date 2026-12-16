@@ -1,3 +1,15 @@
+# APIs: Together serves this model on Chat Completions, Responses (POST /v1/responses) and Anthropic Messages (POST /v1/messages):
+#   https://docs.together.ai/docs/inference/responses-api, https://docs.together.ai/docs/inference/messages-api ("Supported models",
+#   serverless), https://docs.together.ai/docs/changelog (2026-11-03, 2026-11-05, 2026-12-04). Live 2026-12-08: both answered, with a
+#   reasoning item / thinking block, and both returned a function call for a forced tool prompt.
+# Reasoning on the new APIs (live 2026-12-08, "Is 391 prime?"): Responses reasoning.effort none returned 0 reasoning tokens, low 29,
+#   medium 41, high 37, max 75; Messages thinking.type = disabled returned 8-9 output tokens and enabled with output_config.effort
+#   low|high|max returned 58/96/447 thinking chars.
+# Messages is left out although Together lists this model for it: output_config.format is only partly enforced there (live 2026-12-08).
+#   A one-value enum ("ZQX-7") came back 3 of 3, but a string pattern ^QW[0-9]{3}Z$ was ignored 6 of 6 ("p", "sensitive", ...), while
+#   the same pattern was enforced 3 of 3 on Chat Completions (response_format) and Responses (text.format). structured_output is per
+#   model, so it must hold on every API listed.
+# Mid-conversation flags were tested on Chat Completions only, so they sit on [api.chat-completions].
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
@@ -6,15 +18,18 @@ input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
 output = ["text"]
 
 [capabilities]
-tools = { supported = true, updates = ["add"] }
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"] }
 cache = { implicit = true }
 structured_output = true
-system_updates = true
 prompt_cache_key = true
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true, tools = { updates = ["add"] } }
+
+[api.responses]
+base_url = "https://api.together.xyz/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
 price = 2

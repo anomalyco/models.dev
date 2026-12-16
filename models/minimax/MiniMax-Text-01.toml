@@ -1,15 +1,19 @@
 # Lab metadata carried over from providers/llmgateway-providers/models/minimax/MiniMax-Text-01.toml (curated catalogue data already in this repo),
 # with provider-specific fields (cost, reasoning_options, status) stripped.
+# Weights: https://huggingface.co/MiniMaxAI/MiniMax-Text-01 (public, not gated; repo created 2025-01-12), under the
+#   MiniMax Model License (https://huggingface.co/MiniMaxAI/MiniMax-Text-01/blob/main/LICENSE-MODEL, "Model Release Date:
+#   15 January 2025").
 # MiniMax-Text-01 is the MiniMax-01 foundation (non-reasoning) model; MiniMax-M1 was the
 # first MiniMax reasoning model (https://www.minimax.io/news/minimax-01-series-2,
 # https://www.minimax.io/news/minimaxm1). Structured output is a host capability, so it
 # is not set on the lab file.
 schema = 2
-name = "MiniMax Text 01 (MiniMax)"
+name = "MiniMax-Text-01"
 description = "MiniMax model for chat, coding, office work, and agentic tasks"
 family = "minimax"
-open_weights = false
+open_weights = true
 release_date = "2025-01-15"
+license = "MiniMax Model License"
 
 [modalities]
 input = ["text"]
@@ -25,3 +29,7 @@ top_k = false
 [limit]
 context = 1_000_000
 output = 131_072
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/MiniMaxAI/MiniMax-Text-01"
