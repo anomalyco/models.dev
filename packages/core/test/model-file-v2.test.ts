@@ -32,6 +32,27 @@ test("patchModelV2 keeps v2 reasoning data when sync inherits reasoning from the
   });
 });
 
+test("patchModelV2 keeps in-history tool changes and async calls when the tools table is rewritten but tools stay supported", () => {
+  const tools = { supported: true, choice: ["auto"], updates: ["add", "remove"], async: true };
+  const doc = { schema: 2, base_model: "openai/gpt-6", capabilities: { tools, system_updates: true } };
+  const before = { base_model: "openai/gpt-6", tool_call: false, cost: { input: 1, output: 2 } };
+  const after = { base_model: "openai/gpt-6", tool_call: true, cost: { input: 1, output: 2 } };
+  // tool_call changed, so the tools table is rewritten from the synced model.
+  const next = patchModelV2(doc, before, after, { before: { tool_call: false }, after: { tool_call: true } });
+  expect(next.capabilities).toEqual({ tools: { supported: true, updates: ["add", "remove"], async: true }, system_updates: true });
+  // A file gaining a base_model whose lab takes tools leaves tools to the lab; the details stay with `supported`.
+  const linked = patchModelV2(
+    { schema: 2, name: "GPT 6", capabilities: { tools } },
+    { name: "GPT 6", tool_call: true, cost: { input: 1, output: 2 } },
+    { base_model: "openai/gpt-6", cost: { input: 1, output: 2 } },
+    { before: { tool_call: true }, after: { tool_call: true } },
+  );
+  expect(linked.capabilities.tools).toEqual({ supported: true, updates: ["add", "remove"], async: true });
+  // A model that stops taking tools takes no tool changes.
+  const off = patchModelV2(doc, after, { ...after, tool_call: false }, { before: { tool_call: true }, after: { tool_call: false } });
+  expect(off.capabilities.tools).toEqual({ supported: false });
+});
+
 test("a model's own API round-trips through v2 as an [api.<protocol>] table", () => {
   const v1 = {
     base_model: "openai/gpt-oss-120b",

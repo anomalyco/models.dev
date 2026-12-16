@@ -7,6 +7,8 @@
 # Reasoning probe (live 2026-11-26, OpenRouter pinned to Deep Infra: provider.only = ["deepinfra"], allow_fallbacks = false):
 #   reasoning tokens, 3 trials each: enabled=false 0, 0, 0; none 0, 0, 0; default 484, 497, 567; low 405, 474, 658;
 #   medium 438, 535, 613; high 552, 593, 658. Off is clean; the on levels are noisy at this prompt size, so they follow the model card.
+# Mid-conversation, live Chat Completions probe 2026-12-15 via OpenRouter pinned to Deep Infra (provider.only = ["deepinfra"], allow_fallbacks = false; the DeepInfra key had no balance): a system message after the assistant turn
+#   is obeyed but not kept in place (the cached prefix is lost) [cached/prompt tokens, control -> test: 4416/4547 -> 0/4598], so system_updates is left out.
 schema = 2
 base_model = "nvidia/nemotron-3.5-super-vl-120b-a12b"
 

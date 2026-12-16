@@ -80,6 +80,19 @@ skip = [
   "bria/rmbg-3.0", # background removal
   "recraft/vectorize", # raster-to-SVG conversion
   "topaz/proteus-4", # video upscaling and enhancement, no new detail generated
+  # Shut down upstream; each is served only by its lab, so requests fail although Cloudflare still lists it.
+  # o3-mini, o4-mini (no upstream in the catalog's model_providers) and gpt-4.1-nano: OpenAI shut them down on
+  # 2026-10-23 (https://developers.openai.com/api/docs/deprecations).
+  "openai/o3-mini",
+  "openai/o4-mini",
+  "openai/gpt-4.1-nano",
+  # OpenAI shut down GPT Image 1.5 on 2026-12-01 (https://developers.openai.com/api/docs/deprecations).
+  "openai/gpt-image-1.5",
+  # Anthropic retired Claude Sonnet 4.5 on 2026-11-30 (https://platform.claude.com/docs/en/about-claude/model-deprecations).
+  "anthropic/claude-sonnet-4.5",
+  # Alibaba retired Qwen3 Max; its API returns 404 model_not_found (live 2026-11-24,
+  # https://github.com/anomalyco/models.dev/pull/14453).
+  "alibaba/qwen3-max",
 ]
 
 # Leading comment lines for every model whose id starts with the key, written before the
@@ -288,10 +301,6 @@ reasoning_options = [{ type = "effort", values = ["low", "medium", "high", "xhig
 structured_output = true
 reasoning_options = [{ type = "effort", values = ["low", "medium", "high", "xhigh", "max"] }]
 
-[models."anthropic/claude-sonnet-4.5"]
-structured_output = true
-reasoning_options = [{ type = "budget_tokens", min = 1024 }]
-
 [models."anthropic/claude-sonnet-4.6"]
 structured_output = true
 limit = { context = 1000000, output = 128000 }
@@ -318,9 +327,6 @@ reasoning_options = [{ type = "effort", values = ["low", "medium", "high", "xhig
 structured_output = true
 
 [models."openai/gpt-4.1-mini"]
-structured_output = true
-
-[models."openai/gpt-4.1-nano"]
 structured_output = true
 
 [models."openai/gpt-4o"]
@@ -403,14 +409,6 @@ structured_output = true
 note = ["Effort: reasoning.effort = low|medium|high; Cloudflare rejects xhigh|max, and OpenAI rejects none after forwarding (live verified 2026-09-17)."]
 reasoning_options = [{ type = "effort", values = ["low", "medium", "high"] }]
 
-[models."openai/o3-mini"]
-structured_output = true
-reasoning_options = [{ type = "effort", values = ["low", "medium", "high"] }]
-
-[models."openai/o4-mini"]
-structured_output = true
-reasoning_options = [{ type = "effort", values = ["low", "medium", "high"] }]
-
 # Proxied reasoning models whose reasoning shape the Cloudflare catalog schema does not
 # expose (native-format providers). Values mirror models.dev's merge-gateway provider, which
 # proxies the same upstreams. Google uses thinkingConfig.thinkingBudget / thinking_level.
@@ -450,9 +448,6 @@ reasoning_options = [{ type = "effort", values = ["low", "medium", "high", "xhig
 [models."alibaba/qwen3.7-plus"]
 note = ["Toggle: enable_thinking = true|false (top-level field on POST /ai/v1/chat/completions; live 2026-10-19: false -> no reasoning).", "Budget: thinking_budget = <integer reasoning tokens> (top-level field; live 2026-10-19: 100 -> 100 reasoning tokens)."]
 reasoning_options = [{ type = "toggle" }, { type = "budget_tokens" }]
-
-[models."alibaba/qwen3-max"]
-note = ["system_updates: left out. Not tested live on this route (the REST route has no unified billing credit), and Alibaba's own API doesn't set it for Qwen3 Max (providers/alibaba)."]
 
 [models."alibaba/qwen3.5-397b-a17b"]
 note = ["Toggle: enable_thinking = true|false (top-level field on POST /ai/v1/chat/completions; live 2026-10-19: false -> no reasoning).", "Budget: thinking_budget = <integer reasoning tokens> (top-level field; live 2026-10-19: 100 -> 100 reasoning tokens)."]
@@ -510,6 +505,9 @@ reasoning_options = [{ type = "effort", values = ["none", "low", "high", "max"] 
 # Catalog id is lowercase with dots; the lab file is MiniMax-M3.1-Flash.
 [models."minimax/m3.1-flash"]
 base_model = "minimax/MiniMax-M3.1-Flash"
+note = [
+  "system_updates on [api.chat-completions] (POST /ai/v1/chat/completions): Cloudflare lists MiniMax as this model's only provider (https://developers.cloudflare.com/ai/models/minimax/m3.1-flash/), MiniMax's own Chat Completions keeps a mid-conversation role \"system\" message in place and follows it (live 2026-12-15, providers/minimax/models/MiniMax-M3.1-Flash.toml), and this REST route forwards a mid-conversation system message in place (live 2026-10-19 on moonshotai/kimi-k3: cached prefix kept). Not probed on this model: our gateway key can't run inference (401). The [api.messages] table is rebuilt by the sync and isn't covered.",
+]
 
 # Catalog id is lowercase; the lab file is MiniMax-M4.
 [models."minimax/m4"]
@@ -518,6 +516,7 @@ note = [
   "Prices: catalog provider_details (upstream minimax), USD, passed through with no markup (https://developers.cloudflare.com/ai-gateway/features/unified-billing/); they match MiniMax's own (https://platform.minimax.io/docs/pricing/overview#models/text).",
   "Effort: reasoning_effort = low|medium|high|xhigh|max, thinking always on. The catalog schema's reasoning_effort has no enum, so the levels are MiniMax's (https://platform.minimax.io/docs/guides/text-generation).",
   "tool_choice: the catalog schema leaves it unconstrained; MiniMax's API takes only auto (https://platform.minimax.io/docs/api-reference/text-chat-anthropic). Not probed live: our gateway key reads the catalog but can't run inference.",
+  "system_updates on [api.chat-completions] (POST /ai/v1/chat/completions): Cloudflare lists MiniMax as this model's only provider (https://developers.cloudflare.com/ai/models/minimax/m4/), MiniMax's own Chat Completions keeps a mid-conversation role \"system\" message in place and follows it (live 2026-12-15, providers/minimax/models/MiniMax-M4.toml), and this REST route forwards a mid-conversation system message in place (live 2026-10-19 on moonshotai/kimi-k3: cached prefix kept). Not probed on this model: our gateway key can't run inference (401). The [api.messages] table is rebuilt by the sync and isn't covered.",
 ]
 reasoning_options = [{ type = "effort", values = ["low", "medium", "high", "xhigh", "max"] }]
 
@@ -828,10 +827,6 @@ base_model = "black-forest-labs/flux-kontext-max"
 output_tokens = "text"
 note = ["output_tokens is the text output price; image output tokens are priced apart (output_image_tokens), as on OpenAI: https://developers.openai.com/api/docs/pricing"]
 
-[models."openai/gpt-image-1.5"]
-output_tokens = "text"
-note = ["output_tokens is the text output price; image tokens are priced apart (input_image_tokens 8, input_cached_image_tokens 2, output_image_tokens 32 per 1M in provider_details, checked 2026-12-11), as on OpenAI: https://developers.openai.com/api/docs/pricing"]
-
 # Kimi K3.1 Pro always thinks: Cloudflare's model page lists reasoning_effort low, high or max
 # (https://developers.cloudflare.com/ai/models/moonshotai/kimi-k3.1-pro/), same as Moonshot's own
 # API (providers/moonshotai/models/kimi-k3.1-pro.toml), and there is no off value. Cloudflare
@@ -1002,6 +997,12 @@ base_model = "kuaishou/kling-v4.0"
 [models."klingai/kling-v4-flash"]
 base_model = "kuaishou/kling-v4.0-flash"
 
+# Kling 4.5 Preview: Kling's own API serves it only to select enterprise customers, but this catalog row is billed through
+# unified billing (byok_only false) at $0.197/s (1080p) and $0.049/s (480p): https://developers.cloudflare.com/ai/models/klingai/kling-v4-5-preview/
+[models."klingai/kling-v4-5-preview"]
+base_model = "kuaishou/kling-v4.5-preview"
+note = ["Beta: Cloudflare's catalog tags it Preview, and Kling calls it an early look ahead of the full Kling 4.5 release (https://kling.ai/blog/kling45preview-is-now-live-subscribers-get-early-access), so the file sets status by hand."]
+
 [models."klingai/kling-v3-image"]
 base_model = "kuaishou/kling-image-v3.0"
 
@@ -1044,3 +1045,6 @@ base_model = "alibaba/wan3.0-video-prime"
 
 [models."alibaba/wan-2.7-i2v"]
 base_model = "alibaba/wan2.7"
+
+[models."krea/krea-3"]
+note = ["Status: beta. Cloudflare's catalog lists Krea 3 with \"Status: Beta\" (https://developers.cloudflare.com/ai/models/krea/krea-3/)."]

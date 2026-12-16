@@ -6,7 +6,7 @@
 # Mid-conversation (live 2026-10-19 on this alias): a late system message is accepted in place, keeps the cached prefix
 # and is obeyed; changing tools between requests drops the cache after the system prompt (live 2026-10-22); switching
 # reasoning_effort drops the whole cached prefix (live 2026-10-23: 0 cached tokens none<->high). Caching:
-# https://docs.mistral.ai/studio/conversations/advanced/prompt-caching (automatic, 64-token blocks, prompt_cache_key).
+# https://docs.mistral.ai/inference/conversations/advanced/prompt-caching (automatic, 64-token blocks, prompt_cache_key).
 # Tools: https://docs.mistral.ai/api/endpoint/chat (tool_choice auto|none|any|required or a named function; function.strict).
 #   strict + a named tool_choice were accepted live for this ID on 2026-10-24 (retired IDs are served by their successor).
 # Pricing, limits, PDF and structured output: same model as providers/mistral/models/mistral-medium-latest.toml (Mistral Medium 3.5,

@@ -7,11 +7,11 @@
 # https://www.alibabacloud.com/help/en/model-studio/model-pricing (accessed 2026-08-26)
 # v2 capabilities (docs for China (Beijing), accessed 2026-10-19): Chat API https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions (sampling incl. top_k, which the DeepSeek, Kimi and MiniMax series do not support; enable_thinking defaults; stream_options.include_usage);
 # structured output https://www.alibabacloud.com/help/en/model-studio/json-mode; context cache https://www.alibabacloud.com/help/en/model-studio/context-cache (Beijing model lists, 1,024-token minimum, explicit: cache_control ephemeral, 5-minute TTL, up to 4 markers; tool definitions count as part of the system message, so changing tools changes the prefix).
-# Not probed live (the available key is international-only), so system_updates and effort_updates are left unset where the docs are silent.
 # Input MIME types: https://www.alibabacloud.com/help/en/model-studio/vision (images, video) and https://www.alibabacloud.com/help/en/model-studio/qwen-omni (audio).
 # Web search: $0.573411 per 1,000 calls in China (Beijing) (agent policy, also the Responses and Anthropic web_search tool rate): https://www.alibabacloud.com/help/en/model-studio/web-search (accessed 2026-10-23).
 # Tools: tool_choice auto|none|named on every API, plus required (`any`) on Anthropic Messages; no strict tool mode (sources in provider.toml).
 # Deprecated: Model Studio retires this model on 2027-01-19 (notice https://www.alibabacloud.com/notice/detail?id=2217, listed on https://www.alibabacloud.com/help/en/model-studio/model-depreciation; the catalog API GET https://dashscope-intl.aliyuncs.com/api/v1/models reports inference_offline_info.offline_time 2027-01-19 10:00 UTC+8; accessed 2026-11-24).
+# system_updates on every API: follows qwen3.5-397b-a17b on Alibaba Cloud Model Studio international (providers/alibaba), the same model on the same Model Studio APIs. Recorded there for a late role "system" message: Chat Completions: accepted and followed (2026-10-19/23); no cache hits on this model, so no cached prefix to lose; Responses: accepted and followed (2026-12-15); no cache hits on this model, so no cached prefix to lose; Anthropic Messages: accepted and followed (2026-12-15); no cache hits on this model, so no cached prefix to lose. Probe numbers are in that file's header. Not probed on this endpoint (our key is international pay-as-you-go only). effort_updates stays unset: no in-history effort message on these APIs.
 schema = 2
 base_model = "alibaba/qwen3.5-397b-a17b"
 status = "deprecated"
@@ -22,6 +22,7 @@ reasoning = { supported = true, toggle = true, budget = { max = 81_920 } }
 structured_output = true
 stream_usage = true
 cache = false
+system_updates = true
 
 [api.chat-completions]
 

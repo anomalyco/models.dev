@@ -5,7 +5,7 @@
 # v2 capabilities: https://dev.meta.ai/docs/structured-output, https://dev.meta.ai/docs/prompt-caching,
 # https://dev.meta.ai/docs/protocols/chat-completions, https://dev.meta.ai/docs/api-reference/chat-completions/schemas
 # APIs: Responses, Chat Completions and Messages (https://dev.meta.ai/docs/models, "Models at a glance"), all confirmed live 2026-10-22.
-# Per-API flags: system_updates sits on [api.responses] only. The mid-conversation developer message was checked in place on the Responses API (live 2026-10-23); Chat Completions and Messages have no documented or tested in-place system message.
+# Per-API flags: system_updates sits on [api.responses] and [api.chat-completions]. Responses: the mid-conversation developer message was checked in place (live 2026-10-23). Chat Completions: developer/system messages "work by role, not position, so they do not need to appear first" (https://dev.meta.ai/docs/protocols/chat-completions, "Instruction messages"); live 2026-12-15 on muse-ember-1.1 and muse-spark-1.3, a system message after the first assistant turn was accepted, the ~12k-token cached prefix before it was kept (12,020 / 12,017 cached tokens, same as the control) and it was obeyed. Messages documents only user and assistant turns with a top-level system (https://dev.meta.ai/docs/protocols/messages), so it is left out there.
 # Tools: tool_choice accepts only "auto" (https://dev.meta.ai/docs/tool-calling#guidelines; "required" returns 400 live 2026-10-24).
 # strict only validates the schema and doesn't constrain arguments (https://dev.meta.ai/docs/tool-calling#strict), so it is left out.
 # Tool search (tool_search + defer_loading) on Responses and Messages, not Chat Completions (https://dev.meta.ai/docs/tool-search); worked live on muse-spark-1.1 and muse-wonder-1.0 (2026-10-24), so search sits on [api.responses] and [api.messages] only.
@@ -32,6 +32,7 @@ capabilities = { system_updates = true, tools = { search = true } }
 
 [api.chat-completions]
 sdk = { opencodeai = "@opencode/ai/providers/meta/chat" }
+capabilities = { system_updates = true }
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/meta/messages" }

@@ -8,6 +8,7 @@
 # type = "extraction" is deliberately not a known schema type: only Cloudflare's Clairic uses it (typed field
 # extraction, not a decision model). Promote it to a known type if other hosts adopt it, or drop it. v1 has no such
 # type, so the model is v2_only.
+# Status: beta. The model page says "This model is in preview from the Cloudflare Workers AI team" (https://developers.cloudflare.com/workers-ai/models/clairic/, accessed 2026-12-15).
 schema = 2
 v2_only = true
 type = "extraction"
@@ -15,6 +16,7 @@ name = "Clairic"
 description = "Multimodal model for analyzing text, images, documents, and rich media"
 open_weights = true
 release_date = "2026-10-14"
+status = "beta"
 
 [modalities]
 input = ["text", "image/png", "image/jpeg", "image/webp", "application/pdf"]
@@ -35,7 +37,7 @@ base_url = "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_I
 sdk = { aisdk = "none", opencodeai = "none" }
 
 [cost.text.input]
-price = 0.1
+price = 0.24
 
 [cost.text.output]
 price = 0

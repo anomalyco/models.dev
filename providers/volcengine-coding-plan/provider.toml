@@ -16,7 +16,8 @@ opencodeai = "@opencode/ai/providers/openai-compatible"
 # every model but only some values have effect, so each file declares just the
 # levels it honours, measured on this endpoint (n=4-6 per level, 2026-08-27):
 #   doubao-seed-2.1-turbo / 2.0-lite / evolving -> none|low|high
-#       (medium overlaps low, xhigh and max overlap high rather than exceeding it)
+#       (medium overlaps low, xhigh and max overlap high rather than exceeding it;
+#        evolving gained max with Ark's 2026-12 mapping, see its file)
 #   glm-5.3                                     -> low|high|max
 #       (rejects none and minimal outright; medium aliases low, xhigh aliases max)
 #   deepseek-v4-flash / -pro                    -> toggle only

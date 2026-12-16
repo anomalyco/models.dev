@@ -6,6 +6,11 @@
 # Effort: reasoning_effort = low|high|max; native DeepSeek set: https://api-docs.deepseek.com/guides/thinking_mode/
 # Live 2026-12-15 (Chat Completions): reasoning_effort max reasoned, thinking.type disabled returned 0 reasoning tokens, and a
 #   json_schema response_format returned schema-shaped JSON.
+# Mid-conversation, live Chat Completions probes 2026-12-15 (one prompt_cache_key/user; cached/prompt tokens, control -> request with a system
+#   message after the assistant turn saying "reply only BANANA"): 7168/7242 -> 7168/7280, 4096/4297 -> 4096/4335; obeyed 4 of 4.
+#   DeepSeek V4.1's template renders a later system message in place as a <｜System｜> turn
+#   (https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/chat_template.jinja lines 154-175).
+#   system_updates sits on [api.chat-completions], where it was tested; Messages and Responses are untested.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 
@@ -21,6 +26,7 @@ output = 393_216
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
 
 [api.messages]
 base_url = "https://api.novita.ai/anthropic/v1"

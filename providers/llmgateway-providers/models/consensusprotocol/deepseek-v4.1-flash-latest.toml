@@ -6,22 +6,22 @@ open_weights = false
 release_date = "2026-10-17"
 
 [modalities]
-input = ["text"]
+input = ["text", "image"]
 output = ["text"]
 
 [capabilities]
 tools = { supported = true }
-reasoning = { supported = false }
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 temperature = true
 
 [limit]
 context = 1_048_576
-output = 393_216
+output = 943_718
 
 [cost.text.input]
 price = 0.1
 cache = { read = 0.01 }
 
 [cost.text.output]
-price = 0.3
+price = 0.7

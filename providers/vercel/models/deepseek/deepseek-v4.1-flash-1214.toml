@@ -2,6 +2,10 @@
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]
+output = ["text"]
+
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
