@@ -1,4 +1,7 @@
 # Output limit: https://api.venice.ai/api/v1/models lists maxCompletionTokens 131072 (accessed 2026-11-13); the lab's raised cap would exceed this host's context.
+# Mid-conversation (Venice /api/v1/chat/completions): system_updates = false. Venice hoists a later system message into the leading system
+# block (live probes 2026-10-20 on 12 models, re-checked 2026-12-16 on 8 open models; see provider.toml). effort_updates and tools.updates = false:
+# reasoning effort and tools are request-level, with no per-turn field or tool-change message (https://docs.venice.ai/swagger.yaml).
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 

@@ -34,6 +34,7 @@ const baseModels: Record<string, string> = {
   "deepseek-v4-flash-0731": "deepseek/deepseek-v4-flash-0731",
   "deepseek-v4.1-flash": "deepseek/deepseek-v4.1-flash",
   "deepseek-v4.1-flash-1017": "deepseek/deepseek-v4.1-flash-1017",
+  "deepseek-v4.1-flash-1214": "deepseek/deepseek-v4.1-flash-1214",
   "ergo-1.0": "amazon/ergo-1.0",
   "gemma-4-31b": "google/gemma-4-31b-it",
   "glm-5.3": "zhipuai/glm-5.3",
@@ -54,6 +55,10 @@ const reasoningControls: Record<string, ReasoningControl> = {
   "deepseek-v4-flash-0731": deepseekReasoning,
   "deepseek-v4.1-flash": deepseekReasoning,
   "deepseek-v4.1-flash-1017": deepseekReasoning,
+  "deepseek-v4.1-flash-1214": {
+    ...deepseekReasoning,
+    source: "same as this host's deepseek-v4.1-flash-1017 (same DeepSeek V4.1 Flash line and API); not probed on Kimchi",
+  },
   "ergo-1.0": {
     supported: true,
     effort: ["low", "medium", "high", "xhigh", "max"],
