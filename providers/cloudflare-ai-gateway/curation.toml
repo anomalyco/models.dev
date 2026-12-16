@@ -505,6 +505,9 @@ reasoning_options = [{ type = "effort", values = ["none", "low", "high", "max"] 
 # Catalog id is lowercase with dots; the lab file is MiniMax-M3.1-Flash.
 [models."minimax/m3.1-flash"]
 base_model = "minimax/MiniMax-M3.1-Flash"
+note = [
+  "system_updates on [api.chat-completions] (POST /ai/v1/chat/completions): Cloudflare lists MiniMax as this model's only provider (https://developers.cloudflare.com/ai/models/minimax/m3.1-flash/), MiniMax's own Chat Completions keeps a mid-conversation role \"system\" message in place and follows it (live 2026-12-15, providers/minimax/models/MiniMax-M3.1-Flash.toml), and this REST route forwards a mid-conversation system message in place (live 2026-10-19 on moonshotai/kimi-k3: cached prefix kept). Not probed on this model: our gateway key can't run inference (401). The [api.messages] table is rebuilt by the sync and isn't covered.",
+]
 
 # Catalog id is lowercase; the lab file is MiniMax-M4.
 [models."minimax/m4"]
@@ -513,6 +516,7 @@ note = [
   "Prices: catalog provider_details (upstream minimax), USD, passed through with no markup (https://developers.cloudflare.com/ai-gateway/features/unified-billing/); they match MiniMax's own (https://platform.minimax.io/docs/pricing/overview#models/text).",
   "Effort: reasoning_effort = low|medium|high|xhigh|max, thinking always on. The catalog schema's reasoning_effort has no enum, so the levels are MiniMax's (https://platform.minimax.io/docs/guides/text-generation).",
   "tool_choice: the catalog schema leaves it unconstrained; MiniMax's API takes only auto (https://platform.minimax.io/docs/api-reference/text-chat-anthropic). Not probed live: our gateway key reads the catalog but can't run inference.",
+  "system_updates on [api.chat-completions] (POST /ai/v1/chat/completions): Cloudflare lists MiniMax as this model's only provider (https://developers.cloudflare.com/ai/models/minimax/m4/), MiniMax's own Chat Completions keeps a mid-conversation role \"system\" message in place and follows it (live 2026-12-15, providers/minimax/models/MiniMax-M4.toml), and this REST route forwards a mid-conversation system message in place (live 2026-10-19 on moonshotai/kimi-k3: cached prefix kept). Not probed on this model: our gateway key can't run inference (401). The [api.messages] table is rebuilt by the sync and isn't covered.",
 ]
 reasoning_options = [{ type = "effort", values = ["low", "medium", "high", "xhigh", "max"] }]
 
@@ -992,6 +996,12 @@ base_model = "kuaishou/kling-v4.0"
 
 [models."klingai/kling-v4-flash"]
 base_model = "kuaishou/kling-v4.0-flash"
+
+# Kling 4.5 Preview: Kling's own API serves it only to select enterprise customers, but this catalog row is billed through
+# unified billing (byok_only false) at $0.197/s (1080p) and $0.049/s (480p): https://developers.cloudflare.com/ai/models/klingai/kling-v4-5-preview/
+[models."klingai/kling-v4-5-preview"]
+base_model = "kuaishou/kling-v4.5-preview"
+note = ["Beta: Cloudflare's catalog tags it Preview, and Kling calls it an early look ahead of the full Kling 4.5 release (https://kling.ai/blog/kling45preview-is-now-live-subscribers-get-early-access), so the file sets status by hand."]
 
 [models."klingai/kling-v3-image"]
 base_model = "kuaishou/kling-image-v3.0"

@@ -62,9 +62,9 @@ variant = "high effort"
 source = "https://sakana.ai/sakana-code-release/"
 
 [[benchmarks]]
-name = "MMMU-Pro (Vision)"
+name = "MMMU-Pro"
 score = 89.0
-variant = "high effort"
+variant = "vision, high effort"
 source = "https://sakana.ai/sakana-code-release/"
 
 [[benchmarks]]

@@ -793,6 +793,7 @@ export const ModelFamilyValues = [
   "nemotron-asr",
   "nemotron-bolt",
   "nemotron-cascade",
+  "nemotron-decision",
   "nemotron-embed",
   "nemotron-lightning",
   "nemotron-mini",
