@@ -1,3 +1,5 @@
+# Not deprecated: the sync set status = "deprecated" on 2026-12-13 from a transient expiration_date; GET /api/v1/models
+# no longer lists one (checked 2026-12-16) and Z.AI and DeepInfra still serve it (https://openrouter.ai/api/v1/models/z-ai/glm-4.7/endpoints).
 # Toggle: reasoning.enabled = true|false
 # https://openrouter.ai/docs/guides/best-practices/reasoning-tokens
 # Mid-conversation (Chat Completions, probed 2026-10-19): system_updates = false: hoisted on Z.AI (live)
@@ -5,7 +7,6 @@
 # tools.updates = false: Chat Completions rejects tool_addition/tool_removal for non-Claude-4.8+ models (live 400)
 schema = 2
 base_model = "zhipuai/glm-4.7"
-status = "deprecated"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }

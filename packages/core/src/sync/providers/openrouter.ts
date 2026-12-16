@@ -88,6 +88,7 @@ const CANONICAL_PROVIDER_PREFIXES = {
   deepseek: { provider: "deepseek", metadata: "deepseek" },
   google: { provider: "google", metadata: "google" },
   inclusionai: { provider: "inclusionai", metadata: "inclusionai" },
+  juice: { provider: "magicpath", metadata: "magicpath" },
   liquid: { provider: "liquid", metadata: "liquid" },
   meta: { provider: "llama", metadata: "meta" },
   "meta-llama": { provider: "llama", metadata: "meta" },
