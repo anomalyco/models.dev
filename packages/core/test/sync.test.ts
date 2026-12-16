@@ -9894,6 +9894,46 @@ test("Kilo sync keeps v2-only data and leaves model facts to the lab in v2 files
   }
 });
 
+test("Kilo sync generates a description when the catalog's is empty", async () => {
+  // google/lyria-4 was first listed with `description: ""` (Sync Model Catalogs run 49685351497).
+  const row = (description: string) => ({
+    id: "google/lyria-4",
+    name: "Google: Lyria 4",
+    created: 1_797_376_078,
+    description,
+    context_length: 1_048_576,
+    architecture: { input_modalities: ["text", "audio"], output_modalities: ["text", "audio"] },
+    pricing: { prompt: "0", completion: "0" },
+    top_provider: { context_length: 1_048_576, max_completion_tokens: 65_536 },
+    supported_parameters: ["max_tokens", "response_format", "seed", "temperature", "top_p"],
+  });
+
+  for (const description of ["", "  \n "]) {
+    const [model] = kilo.parseModels({ data: [row(description)] });
+    expect((buildKiloModel(model!, undefined) as Record<string, any>).description).not.toBe("");
+  }
+  const [described] = kilo.parseModels({ data: [row(" Lyria 4  is Google's music model. ")] });
+  expect(buildKiloModel(described!, undefined)).toMatchObject({ description: "Lyria 4 is Google's music model." });
+
+  // The engine's schema check is what rejected the empty description.
+  const root = await mkdtemp(path.join(tmpdir(), "models-dev-kilo-description-"));
+  const modelsDir = path.join(root, "providers", "kilo", "models");
+  await mkdir(modelsDir, { recursive: true });
+  await copyFile(
+    path.join(import.meta.dirname, "..", "..", "..", "providers", "kilo", "provider.toml"),
+    path.join(root, "providers", "kilo", "provider.toml"),
+  );
+  try {
+    const result = await syncProvider(
+      { ...kilo, modelsDir, fetchModels: async () => ({ data: [row("")] }) },
+      { dryRun: true },
+    );
+    expect(result).toMatchObject({ created: 1, updated: 0, deleted: 0 });
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test("Kilo sync uses the lab's output limit instead of the 90%-of-context placeholder", () => {
   // models/openai/gpt-4.1-nano.toml: 1,047,576 context, 32,768 output.
   const source = (max_completion_tokens: number) => kilo.parseModels({
