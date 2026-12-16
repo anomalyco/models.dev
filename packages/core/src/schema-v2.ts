@@ -86,7 +86,8 @@ export const ModalitiesV2 = z
 
 export type ModalitiesV2 = z.infer<typeof ModalitiesV2>;
 
-export const ModelFamilyV2 = ModelFamily;
+// Older OpenCode pickers only show the newest model in each family.
+export const ModelFamilyV2 = z.enum([...ModelFamily.options, "deepseek-flash-fast", "deepseek-flash-ultra-fast"]);
 export type ModelFamilyV2 = z.infer<typeof ModelFamilyV2>;
 
 export const ToolChoiceV2 = z.enum(["auto", "none", "required", "tool"]);
@@ -833,7 +834,7 @@ export const LabModelV2 = z
     type: ModelTypeV2.optional(),
     name: z.string().min(1, "Model name cannot be empty"),
     description: z.string().min(1, "Model description cannot be empty"),
-    family: ModelFamilyV2.optional(),
+    family: ModelFamily.optional(),
     open_weights: z.boolean(),
     knowledge: DateString.optional(),
     release_date: DateString,

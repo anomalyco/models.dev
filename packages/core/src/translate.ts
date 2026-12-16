@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 
+import { ModelFamilyValues } from "./family.js";
 import { MODEL_TYPES } from "./filter.js";
 import {
   AuthoredModelV2,
@@ -142,6 +143,9 @@ export function labModelV2ToV1(
   });
 }
 
+// V2-only provider families fall back to the lab family in v1.
+const v1Families = new Set<string>(ModelFamilyValues);
+
 // Translates a v2 provider model file into the v1 authored fields it stands for.
 // v2-only data (MIME modalities, cache TTLs, service tiers…) has no v1 field and
 // is left out; the v2 output reads it from the file directly. `providerNpm` is
@@ -169,7 +173,7 @@ export function modelV2ToV1(
     type: v1ModelType(model.type, model.v2_only, { ...cause, toml }),
     name: model.name,
     description: model.description,
-    family: model.family,
+    family: model.family && v1Families.has(model.family) ? model.family : undefined,
     attachment: input?.some((modality) => modality !== "text"),
     reasoning: capabilities.reasoning?.supported,
     reasoning_options: capabilities.reasoning && toReasoningOptions(capabilities.reasoning),

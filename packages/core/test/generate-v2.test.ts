@@ -141,6 +141,12 @@ describe("v2 catalog generation", () => {
     expect(Object.keys(providersV2).length).toBeGreaterThan(0);
     expect(providersV2["azure-cognitive-services"]).toBeUndefined();
     expect(providersV2["google-vertex-anthropic"]).toBeUndefined();
+    for (const id of ["opencode", "opencode-go"]) {
+      const models = providersV2[id]?.models;
+      expect(models?.["deepseek-v4.1-flash"]?.family).toBe("deepseek-flash");
+      expect(models?.["deepseek-v4.1-flash-fast"]?.family).toBe("deepseek-flash-fast");
+    }
+    expect(providersV2.opencode?.models["deepseek-v4.1-flash-ultra-fast"]?.family).toBe("deepseek-flash-ultra-fast");
     expect(providersV2.opencode?.models["jev-1.13"]?.api).toEqual({
       systemone: {
         base_url: "https://opencode.ai/inference/systemone/v1",
