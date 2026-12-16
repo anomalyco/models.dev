@@ -9,9 +9,11 @@
 # Structured output, cache and system_updates follow the same host's 1017 file (same host, same API), where they were live-tested.
 # Cache: prompt caching is on by default for every Serverless model, prefix-based, no request field (https://docs.fireworks.ai/guides/prompt-caching).
 # Live 2026-12-15 (Chat Completions): reasoning_effort max and medium reasoned, thinking.type disabled returned 0 reasoning tokens.
+# Status beta: https://docs.fireworks.ai/serverless/pricing labels this row "DeepSeek V4.1 Flash 1214 Ultra-fast (Preview)" (checked 2026-12-16).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 name = "DeepSeek V4.1 Flash 1214 Ultra-fast"
+status = "beta"
 
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }

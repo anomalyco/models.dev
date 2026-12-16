@@ -257,6 +257,7 @@ export type ModelFamily =
   | "jev"
   | "jev-free"
   | "joey"
+  | "juice"
   | "kat-coder"
   | "kev"
   | "kimi"

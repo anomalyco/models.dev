@@ -23,8 +23,10 @@
 # Reasoning field: Chat Completions returns reasoning in message.reasoning_content (live 2026-11-26).
 # APIs: Chat Completions, Responses (POST /inference/v1/responses) and Anthropic Messages (POST /inference/v1/messages) all answered live
 #   (2026-11-26). https://docs.fireworks.ai/guides/response-api, https://docs.fireworks.ai/api-reference/anthropic-messages
+# Status beta: https://docs.fireworks.ai/serverless/pricing labels this model "NVIDIA Nemotron 3 Ultra (Preview)" (checked 2026-12-16).
 schema = 2
 base_model = "nvidia/nemotron-3-ultra-550b-a55b"
+status = "beta"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "medium", "high"] }

@@ -4,11 +4,15 @@
 # - Pricing: https://platform.minimax.io/docs/guides/pricing-paygo#models/video (H3 Series Extended Models, USD per second)
 #   output: 768P $0.04 (text/image-to-video), $0.08 (reference); 480P $0.025 (text/image-to-video), $0.05 (reference)
 #   input video (reference tasks only): 768P $0.12, 480P $0.04; input image $0.06 each after the first 2 per task
+# - 1080P (accessed 2026-12-16): https://platform.minimax.io/docs/guides/pricing-paygo.md lists output $0.08 per second for
+#   text/image-to-video and reference, input video $0.12 per second; the API reference lists 480P / 768P / 1080P for
+#   MiniMax-H3-Max-Turbo (https://platform.minimax.io/docs/api-reference/video-generation-v2-create).
 # Not modeled: the higher reference-to-video output rates ($0.08 / $0.05; no task-type condition), the free quota of
 #   2 input images per task; audio input is free.
 schema = 2
 v2_only = true
 base_model = "minimax/MiniMax-H3-Max-Turbo"
+description = "Faster, lower-cost version of MiniMax H3 Max, post-trained by fal.ai on MiniMax H3, at 480p, 768p and 1080p"
 
 [api.videos]
 base_url = "https://api.minimax.io"
@@ -22,6 +26,10 @@ price = 0.04
 [[cost.video.output.overrides]]
 when = { resolution = { equals = "480P" } }
 price = 0.025
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "1080P" } }
+price = 0.08
 
 [cost.video.input]
 unit = "second"
