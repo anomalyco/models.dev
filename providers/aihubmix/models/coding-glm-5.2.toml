@@ -8,6 +8,9 @@
 # Thinking stays on: the 2026-10-09 live test in providers/aihubmix/models/coding-glm-5.2-free.toml found it cannot be switched off, as on this host's glm-5.2.toml.
 # Effort: $.reasoning_effort = high|max on /v1/chat/completions (same as this host's glm-5.2.toml).
 # Limit: the catalog row publishes context_length=1000000 and max_output=131072, matching the lab entry, so no [limit] override is needed.
+# Cache: the catalog row for coding-glm-5.2 lists only input 0.06 / output 0.22 and no cache_read price
+#   (glm-5.2's row lists cache_read 0.2817; checked 2026-12-16), so no cache is set.
+# Input: text only, as in the lab file and the catalog row (input_modalities "text").
 schema = 2
 base_model = "zhipuai/glm-5.2"
 name = "GLM-5.2 (Coding)"
