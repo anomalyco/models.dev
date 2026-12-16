@@ -1,5 +1,7 @@
 # Pricing and limits: https://ai.aur.lu/v1/models (2026-12-16).
 # Effort: reasoning_effort = none|low|high|max.
+# Aurora Chat Completions (2026-12-16): none returned zero reasoning tokens;
+# thinking.type=disabled still returned 33 reasoning tokens.
 schema = 2
 base_model = "deepseek/deepseek-v4-pro-0813"
 

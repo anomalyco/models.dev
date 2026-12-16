@@ -1,5 +1,7 @@
 # Pricing and limits: https://ai.aur.lu/v1/models (2026-12-16).
 # Effort: reasoning_effort = none|low|high|max.
+# Aurora Chat Completions (2026-12-16): both none and thinking.type=disabled
+# stopped reasoning. The catalog lists top_k; 1 succeeded and a string returned 400.
 # Aurora does not support GIF input.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"

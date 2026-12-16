@@ -1,11 +1,12 @@
 # Pricing and limits: https://ai.aur.lu/v1/models (2026-12-16).
 # Effort: reasoning_effort = low|high|max. Reasoning cannot be disabled.
-# Only automatic tool selection is supported.
+# Aurora Chat Completions (2026-12-16): tool_choice auto and none worked;
+# required and named choices did not force a call.
 schema = 2
 base_model = "zhipuai/glm-5.3"
 
 [capabilities]
-tools = { supported = true, choice = ["auto"] }
+tools = { supported = true, choice = ["auto", "none"] }
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
 top_k = false
