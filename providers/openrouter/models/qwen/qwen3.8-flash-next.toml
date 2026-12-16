@@ -6,9 +6,9 @@ base_model = "alibaba/qwen3.8-flash-next"
 description = "Qwen vision-language model for visual reasoning, documents, and agent tasks"
 
 [capabilities]
-tools = { supported = false }
 reasoning = { supported = true, toggle = true, budget = {} }
 structured_output = true
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 
 [limit]
 output = 32_768
