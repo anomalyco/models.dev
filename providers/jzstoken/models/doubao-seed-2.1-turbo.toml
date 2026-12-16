@@ -1,4 +1,5 @@
-# Pricing: https://jzstoken.com/model-pricing/doubao-seed-2.1-turbo (checked 2026-11-20; row last updated 2026-11-20 00:17 UTC).
+# Pricing: https://jzstoken.com/model-pricing/doubao-seed-2.1-turbo (checked 2026-12-16).
+# Unrounded USD figures are from https://jzstoken.com/api/pricing (checked 2026-12-16). Detail pages round some of them.
 # USD per 1M tokens, standard list price. Cache read/write apply when the upstream provider reports cached tokens.
 # base_model: bytedance-seed/seed-2.1-turbo
 # Request id doubao-seed-2.1-turbo is the JZSTOKEN id; the lab id differs only by case or a documented alias.
@@ -14,8 +15,8 @@ structured_output = true
 cache = { implicit = true }
 
 [cost.text.input]
-price = 0.2332
-cache = { read = 0.0233, write = 0.2332 }
+price = 0.2325
+cache = { read = 0.0232, write = 0.2325 }
 
 [cost.text.output]
-price = 1.17
+price = 1.1624

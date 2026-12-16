@@ -1,0 +1,21 @@
+# Pricing: https://jzstoken.com/model-pricing/gemini-4-carbon (checked 2026-12-16).
+# USD per 1M tokens from https://jzstoken.com/api/pricing (checked 2026-12-16). Detail pages round some figures.
+# Cache read/write apply when the upstream provider reports cached tokens.
+# base_model: google/gemini-4-carbon
+# Upstream control shape from providers/google/models/gemini-4-carbon.toml (JZSTOKEN does not certify reasoning per model):
+# Effort: thinking levels low|medium|high (default medium). Source: providers/google/models/gemini-4-carbon.toml
+# Context window and image input are not published on the detail page, so this file does not override limit or modalities.
+schema = 2
+base_model = "google/gemini-4-carbon"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["low", "medium", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.775
+cache = { read = 0.0775, write = 0.775 }
+
+[cost.text.output]
+price = 3.8748

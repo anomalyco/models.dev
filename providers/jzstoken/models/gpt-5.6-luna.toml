@@ -1,4 +1,5 @@
-# Pricing: https://jzstoken.com/model-pricing/gpt-5.6-luna (checked 2026-11-20; row last updated 2026-11-20 00:17 UTC).
+# Pricing: https://jzstoken.com/model-pricing/gpt-5.6-luna (checked 2026-12-16).
+# Unrounded USD figures are from https://jzstoken.com/api/pricing (checked 2026-12-16). Detail pages round some of them.
 # USD per 1M tokens, standard list price. Cache read/write apply when the upstream provider reports cached tokens.
 # base_model: openai/gpt-5.6-luna
 # Host publishes context 258_000; lab context is 1_050_000. Lab input 922_000 exceeds that window, so input is capped to the published context. The page publishes no separate input cap.
@@ -25,8 +26,8 @@ structured_output = true
 cache = { implicit = true }
 
 [cost.text.input]
-price = 0.1555
-cache = { read = 0.0155, write = 0.1555 }
+price = 0.155
+cache = { read = 0.0155, write = 0.155 }
 
 [cost.text.output]
-price = 0.7773
+price = 0.775

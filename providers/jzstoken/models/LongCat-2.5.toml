@@ -1,4 +1,5 @@
-# Pricing: https://jzstoken.com/model-pricing/LongCat-2.5 (checked 2026-11-20; row last updated 2026-11-20 00:17 UTC).
+# Pricing: https://jzstoken.com/model-pricing/LongCat-2.5 (checked 2026-12-16).
+# Unrounded USD figures are from https://jzstoken.com/api/pricing (checked 2026-12-16). Detail pages round some of them.
 # USD per 1M tokens, standard list price. Cache read/write apply when the upstream provider reports cached tokens.
 # base_model: meituan/longcat-2.5
 # Request id LongCat-2.5 is the JZSTOKEN id; the lab id differs only by case or a documented alias.
@@ -13,8 +14,8 @@ reasoning = { supported = true, toggle = true }
 cache = { implicit = true }
 
 [cost.text.input]
-price = 0.0777
-cache = { read = 0.0078, write = 0.0777 }
+price = 0.0775
+cache = { read = 0.0077, write = 0.0775 }
 
 [cost.text.output]
-price = 0.3109
+price = 0.31

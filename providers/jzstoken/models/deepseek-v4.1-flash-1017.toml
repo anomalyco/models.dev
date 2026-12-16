@@ -1,4 +1,5 @@
-# Pricing: https://jzstoken.com/model-pricing/deepseek-v4.1-flash-1017 (checked 2026-11-20; row last updated 2026-11-10 07:20 UTC).
+# Pricing: https://jzstoken.com/model-pricing/deepseek-v4.1-flash-1017 (checked 2026-12-16).
+# Unrounded USD figures are from https://jzstoken.com/api/pricing (checked 2026-12-16). Detail pages round some of them.
 # USD per 1M tokens, standard list price. Cache read/write apply when the upstream provider reports cached tokens.
 # base_model: deepseek/deepseek-v4.1-flash-1017
 # Peak: during Mon–Fri 09:00–12:00 ×2, Mon–Fri 14:00–18:00 ×2 (Asia/Shanghai) every rate is multiplied by 2. Asia/Shanghai is UTC+8 with no DST, so Monday-Friday 01:00-04:00 and 06:00-10:00 UTC.

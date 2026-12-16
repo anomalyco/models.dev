@@ -1,4 +1,5 @@
-# Pricing: https://jzstoken.com/model-pricing/claude-sonnet-5 (checked 2026-11-20).
+# Pricing: https://jzstoken.com/model-pricing/claude-sonnet-5 (checked 2026-12-16).
+# Unrounded USD figures are from https://jzstoken.com/api/pricing (checked 2026-12-16). Detail pages round some of them.
 # Effort: reasoning_effort = none|low|medium|high|xhigh|max
 schema = 2
 base_model = "anthropic/claude-sonnet-5"
@@ -9,8 +10,8 @@ structured_output = true
 cache = { implicit = true }
 
 [cost.text.input]
-price = 0.7773
-cache = { read = 0.0777, write = 0.9716 }
+price = 0.775
+cache = { read = 0.0775, write = 0.9687 }
 
 [cost.text.output]
-price = 3.89
+price = 3.8748

@@ -1,7 +1,9 @@
-# Pricing: https://jzstoken.com/model-pricing/grok-4.5 (checked 2026-11-20; row last updated 2026-11-20 00:17 UTC).
+# Pricing: https://jzstoken.com/model-pricing/grok-4.5 (checked 2026-12-16).
+# Unrounded USD figures are from https://jzstoken.com/api/pricing (checked 2026-12-16). Detail pages round some of them.
 # USD per 1M tokens, standard list price. Cache read/write apply when the upstream provider reports cached tokens.
 # base_model: xai/grok-4.5
-# Cache read $0.4858 is higher than input $0.3886 on the official page. Recorded as published, not swapped.
+# Page row, checked 2026-12-16: "Prices (USD per 1M tokens) Input $0.3875 Output $1.94 Cache read $0.4844 Cache write $0.3875".
+# Cache read is higher than input. Recorded as published, not swapped. The pricing API lists output as 1.9374; the page displays $1.94.
 # Upstream control shape from providers/xai/models/grok-4.5.toml (JZSTOKEN does not certify reasoning per model):
 # Effort values: GET https://api.x.ai/v1/models lists capabilities.reasoning_effort = low, medium, high, xhigh (default high).
 schema = 2
@@ -13,8 +15,8 @@ structured_output = true
 cache = { implicit = true }
 
 [cost.text.input]
-price = 0.3886
-cache = { read = 0.4858, write = 0.3886 }
+price = 0.3875
+cache = { read = 0.4844, write = 0.3875 }
 
 [cost.text.output]
-price = 1.94
+price = 1.9374

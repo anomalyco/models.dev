@@ -1,4 +1,5 @@
-# Pricing: https://jzstoken.com/model-pricing/claude-opus-4-7 (checked 2026-11-20).
+# Pricing: https://jzstoken.com/model-pricing/claude-opus-4-7 (checked 2026-12-16).
+# Unrounded USD figures are from https://jzstoken.com/api/pricing (checked 2026-12-16). Detail pages round some of them.
 # Effort: reasoning_effort = none|low|medium|high|xhigh|max
 schema = 2
 base_model = "anthropic/claude-opus-4-7"
@@ -9,8 +10,8 @@ structured_output = true
 cache = { implicit = true }
 
 [cost.text.input]
-price = 1.17
-cache = { read = 0.1166, write = 1.46 }
+price = 1.1624
+cache = { read = 0.1162, write = 1.4531 }
 
 [cost.text.output]
-price = 5.83
+price = 5.8122

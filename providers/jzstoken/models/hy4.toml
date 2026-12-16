@@ -1,0 +1,21 @@
+# Pricing: https://jzstoken.com/model-pricing/hy4 (checked 2026-12-16).
+# USD per 1M tokens from https://jzstoken.com/api/pricing (checked 2026-12-16). Detail pages round some figures.
+# Cache read/write apply when the upstream provider reports cached tokens.
+# base_model: tencent/hy4
+# Upstream control shape from providers/tencent-tokenhub/models/hy4.toml (JZSTOKEN does not certify reasoning per model):
+# Effort: reasoning_effort = none|high. That file's comment says default high; the authored control has no default, so none is set here.
+# Off is effort=none, so there is no toggle.
+# Context window and image input are not published on the detail page, so this file does not override limit or modalities.
+schema = 2
+base_model = "tencent/hy4"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "high"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.465
+cache = { read = 0.0232, write = 0.465 }
+
+[cost.text.output]
+price = 1.3949

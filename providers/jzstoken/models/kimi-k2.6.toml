@@ -1,4 +1,5 @@
-# Pricing: https://jzstoken.com/model-pricing/kimi-k2.6 (checked 2026-11-20).
+# Pricing: https://jzstoken.com/model-pricing/kimi-k2.6 (checked 2026-12-16).
+# Unrounded USD figures are from https://jzstoken.com/api/pricing (checked 2026-12-16). Detail pages round some of them.
 # Toggle: reasoning.enabled = true|false
 schema = 2
 base_model = "moonshotai/kimi-k2.6"
@@ -9,8 +10,8 @@ structured_output = true
 cache = { implicit = true }
 
 [cost.text.input]
-price = 0.1555
-cache = { read = 0.0155, write = 0.1555 }
+price = 0.155
+cache = { read = 0.0155, write = 0.155 }
 
 [cost.text.output]
-price = 0.7773
+price = 0.775

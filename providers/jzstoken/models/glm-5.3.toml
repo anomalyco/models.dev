@@ -1,4 +1,5 @@
-# Pricing: https://jzstoken.com/model-pricing/glm-5.3 (checked 2026-11-20).
+# Pricing: https://jzstoken.com/model-pricing/glm-5.3 (checked 2026-12-16).
+# Unrounded USD figures are from https://jzstoken.com/api/pricing (checked 2026-12-16). Detail pages round some of them.
 # Effort: reasoning_effort = low|high|max (default max).
 schema = 2
 base_model = "zhipuai/glm-5.3"
@@ -9,8 +10,8 @@ structured_output = true
 cache = { implicit = true }
 
 [cost.text.input]
-price = 0.6218
-cache = { read = 0.0622, write = 0.6218 }
+price = 0.62
+cache = { read = 0.062, write = 0.62 }
 
 [cost.text.output]
-price = 3.11
+price = 3.0999

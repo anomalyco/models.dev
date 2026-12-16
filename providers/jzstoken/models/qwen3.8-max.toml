@@ -1,4 +1,5 @@
-# Pricing: https://jzstoken.com/model-pricing/qwen3.8-max (checked 2026-11-20).
+# Pricing: https://jzstoken.com/model-pricing/qwen3.8-max (checked 2026-12-16).
+# Unrounded USD figures are from https://jzstoken.com/api/pricing (checked 2026-12-16). Detail pages round some of them.
 # Toggle: enable_thinking = true|false
 # Effort: reasoning_effort = low|medium|xhigh (default xhigh)
 # Budget: thinking_budget = 0..262144
@@ -11,8 +12,8 @@ structured_output = true
 cache = { implicit = true }
 
 [cost.text.input]
-price = 1.55
-cache = { read = 0.1943, write = 1.94 }
+price = 1.5499
+cache = { read = 0.1937, write = 1.9374 }
 
 [cost.text.output]
-price = 4.66
+price = 4.6498

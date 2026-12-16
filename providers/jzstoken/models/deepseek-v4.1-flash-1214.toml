@@ -1,0 +1,32 @@
+# Pricing: https://jzstoken.com/model-pricing/deepseek-v4.1-flash-1214 (checked 2026-12-16).
+# USD per 1M tokens from https://jzstoken.com/api/pricing (checked 2026-12-16). Detail pages round some figures.
+# Cache read/write apply when the upstream provider reports cached tokens.
+# base_model: deepseek/deepseek-v4.1-flash-1214
+# Upstream control shape from providers/deepseek/models/deepseek-v4-flash.toml, the same shape as deepseek-v4.1-flash-1017 on this host (JZSTOKEN does not certify reasoning per model):
+# Toggle: thinking.type = enabled|disabled (default enabled)
+# Effort: reasoning_effort = low|high|max (default high). minimal maps to low; medium and xhigh map to high. none is accepted and disables thinking.
+# Peak: during Mon–Fri 09:00–12:00 ×2, Mon–Fri 14:00–18:00 ×2 (Asia/Shanghai) every rate is multiplied by 2. Asia/Shanghai is UTC+8 with no DST, so Monday-Friday 01:00-04:00 and 06:00-10:00 UTC.
+# Modalities: the detail page says image input is not supported. Context 1M matches the lab window of 1_000_000.
+# The lab file is copied from anomalyco/models.dev@ff1633ec because this branch predates it.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.003, write = 0.15 }
+
+[cost.text.output]
+price = 0.6
+
+[[cost.multipliers]]
+when = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, any = [{ all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }, { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }] }
+factor = 2

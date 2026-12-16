@@ -1,5 +1,6 @@
-# Pricing: https://jzstoken.com/model-pricing/MiniMax-H3-Image (checked 2026-11-20; row last updated 2026-11-20 00:17 UTC).
-# Billed per generated image, not per token: $0.1555. Token rates on this page do not apply.
+# Pricing: https://jzstoken.com/model-pricing/MiniMax-H3-Image (checked 2026-12-16).
+# Unrounded USD figures are from https://jzstoken.com/api/pricing (checked 2026-12-16). Detail pages round some of them.
+# Billed per generated image, not per token: $0.154993. Token rates on this page do not apply.
 # API: POST https://jzstoken.com/api/v1/images/generations.
 # v2_only: v1 prices are per text token, so a per-image price would be dropped and the v1 row would have no cost.
 schema = 2
@@ -11,4 +12,4 @@ sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
 
 [cost.image.output]
 unit = "image"
-price = 0.1555
+price = 0.154993
