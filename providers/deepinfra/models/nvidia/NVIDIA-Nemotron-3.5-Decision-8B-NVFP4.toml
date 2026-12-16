@@ -2,16 +2,12 @@
 #   not deprecated) and https://api.deepinfra.com/models/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-NVFP4
 # Decision API: POST https://api.deepinfra.com/v1/decisions with System One's {model, state, questions} body (the
 #   model page's curl example; the request schema is SystemOneRequest with only state, model and questions). No sampling
-#   fields and no documented image field, so input is text only here (as on the lab file).
+#   fields and no documented image field, so the lab's text-only input is inherited.
 # Price: $0.042 per 1M input tokens (no discount). Output tokens are not billed. The catalog has no cached-input rate.
 # Context: max_tokens 131072 in the catalog, same as the lab.
 schema = 2
 v2_only = true
 base_model = "nvidia/nemotron-3.5-decision-8b"
-
-[modalities]
-input = ["text"]
-output = ["decision"]
 
 [capabilities]
 structured_output = true
