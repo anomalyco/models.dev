@@ -426,9 +426,10 @@ export const openrouter = {
     // and strip `reasoning_options`. Leave the authored file untouched instead, and
     // skip the model entirely when we have nothing to preserve.
     // A stub of a parametered model can keep a status-0 endpoint, so a parameterless route never
-    // downgrades a file that has tools or reasoning on.
+    // downgrades a file that has tools, reasoning or structured output on.
     const current = context.existing(model.id);
-    const downgrades = model.served_without_parameters === true && (current?.tool_call === true || current?.reasoning === true);
+    const downgrades = model.served_without_parameters === true
+      && (current?.tool_call === true || current?.reasoning === true || current?.structured_output === true);
     if (isUnavailable(model) || downgrades) {
       const authored = context.authored(model.id);
       return authored === undefined ? undefined : { id: model.id, model: authored as SyncedModel };
