@@ -194,8 +194,10 @@ test("a priced chat model with no parameters is created when an endpoint works, 
   expect(kept).toEqual({ id: design.id, model: authored });
   const structured = { name: "Design 1", tool_call: false, reasoning: false, structured_output: true } as never;
   expect(openrouter.translateModel(live, { existing: () => structured, authored: () => structured })).toEqual({ id: design.id, model: structured });
-  // An existing file that already has all three off keeps syncing.
-  const off = { name: "Design 1", tool_call: false, reasoning: false, structured_output: false } as never;
+  const sampled = { name: "Design 1", tool_call: false, reasoning: false, structured_output: false, temperature: true } as never;
+  expect(openrouter.translateModel(live, { existing: () => sampled, authored: () => sampled })).toEqual({ id: design.id, model: sampled });
+  // An existing file that already has them all off keeps syncing.
+  const off = { name: "Design 1", tool_call: false, reasoning: false, structured_output: false, temperature: false } as never;
   expect(openrouter.translateModel(live, { existing: () => off, authored: () => off })).toMatchObject({ id: design.id, v2Set: expect.anything() });
 
   // A router priced -1 is never checked and is reported the same way.
