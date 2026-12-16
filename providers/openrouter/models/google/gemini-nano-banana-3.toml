@@ -1,0 +1,30 @@
+schema = 2
+base_model = "google/gemini-nano-banana-3"
+description = "Image model for prompt-driven generation, editing, and visual design workflows"
+
+[modalities]
+input = ["image", "text"]
+output = ["text", "image"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["none", "minimal", "high"] }
+structured_output = false
+temperature = true
+
+[api.chat-completions]
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/openrouter/images" }
+
+[cost.text.input]
+price = 1.5
+
+[cost.text.output]
+price = 7.5
+
+[cost.image.output]
+price = 30
+
+[cost.web_search]
+price = 14

@@ -1,0 +1,30 @@
+# Deprecated: kimi-k2.7-code-highspeed goes offline on 2027-01-07 00:00 Beijing time; from then requests are auto-switched
+#   to kimi-k3.1-pro-highspeed for pay-as-you-go users who have it enabled and for Token Plan keys
+#   (notice dated 2026-12-04): https://cloud.tencent.com/announce/detail/2607
+# Pricing (USD per million tokens, intl list price, accessed 2026-11-24):
+#   https://intl.cloud.tencent.com/document/product/1300/78937 (input 1.9, output 8, cache hit 0.38).
+#   China list: https://cloud.tencent.com/document/product/1823/130055
+# Availability and limits: https://cloud.tencent.com/document/product/1823/130051 (updated 2026-11-17)
+# Implicit cache: https://cloud.tencent.com/document/product/1823/131410
+# API: https://cloud.tencent.com/document/product/1823/132232
+# Thinking is always enabled; no graded effort control.
+# Reasoning guide: https://cloud.tencent.com/document/product/1823/131208 (updated 2026-11-16)
+schema = 2
+base_model = "moonshotai/kimi-k2.7-code-highspeed"
+status = "deprecated"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+
+[cost.text.input]
+price = 1.9
+cache = { read = 0.38 }
+
+[cost.text.output]
+price = 8

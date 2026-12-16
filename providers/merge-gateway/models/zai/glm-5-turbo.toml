@@ -12,6 +12,9 @@ structured_output = false
 tools = { supported = true }
 cache = { implicit = true, explicit = true }
 
+[limit]
+context = 200_000
+
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
 

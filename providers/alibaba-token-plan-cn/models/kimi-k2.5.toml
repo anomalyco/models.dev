@@ -12,9 +12,11 @@
 # https://www.alibabacloud.com/help/en/model-studio/deep-thinking
 # Mid-conversation: tools are a request-level parameter with no add/remove mechanism (tools.updates = false); not probed live (no plan key), so system_updates is left unset. Chat API: https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions (the DeepSeek, Kimi and MiniMax series do not support top_k).
 # Tools: tool_choice auto|none on every API; no strict tool mode (sources in provider.toml).
+# Deprecated: Model Studio retires this model on 2027-03-01 (UTC+8), including on Coding Plan and Token Plan, and new purchases close 2026-12-30 (notice https://www.alibabacloud.com/notice/detail?id=2345, listed on https://www.alibabacloud.com/help/en/model-studio/model-depreciation; accessed 2026-12-03).
 schema = 2
 base_model = "moonshotai/kimi-k2.5"
 family = "kimi"
+status = "deprecated"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none"] }
@@ -30,7 +32,7 @@ output = 98_304
 compatibility = { reasoning_field = "reasoning_content" }
 
 [api.messages]
-base_url = "https://token-plan.cn-beijing.maas.aliyuncs.com/apps/anthropic/v1"
+base_url = "https://token-plan.maas.qianwenaiapi.com/apps/anthropic/v1"
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/alibaba/messages" }
 
 [cost.text.input]

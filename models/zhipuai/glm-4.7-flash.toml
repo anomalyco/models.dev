@@ -1,3 +1,4 @@
+# Context 202,752: Z.AI documents "200K" (https://docs.z.ai/guides/llm/glm-4.7); max_position_embeddings 202,752 in https://huggingface.co/zai-org/GLM-4.7-Flash/blob/main/config.json (accessed 2026-12-01).
 schema = 2
 name = "GLM-4.7-Flash"
 description = "Budget GLM lane for fast coding help, routing, and everyday automation"
@@ -18,7 +19,7 @@ top_p = true
 top_k = true
 
 [limit]
-context = 200_000
+context = 202_752
 output = 131_072
 
 [[weights]]

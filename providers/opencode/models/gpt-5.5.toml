@@ -6,6 +6,7 @@
 # tools.updates is left out: on GPT-5.5 and earlier, calls to tools added through additional_tools come back namespaced and replaying them without the namespace fails ("Missing namespace for function_call", live 2026-11-16), so callers fold tool changes into the top-level tools list.
 # Fast (priority) and flex service tiers: pricing follows providers/openai/models/gpt-5.5.toml (Zen passes requests through).
 # No experimental modes for now: the tiers work through the API, but clients don't list them as separate models.
+# Batch: OpenCode's batch API (POST /inference/v1/batches) runs it on the lab's own batch API and bills it at 50% of every token price, as the lab does.
 schema = 2
 base_model = "openai/gpt-5.5"
 
@@ -15,6 +16,7 @@ reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhig
 structured_output = true
 system_updates = true
 service_tier = ["priority", "flex"]
+batch = true
 
 [api.responses]
 base_url = "https://opencode.ai/inference/openai/v1"
@@ -42,4 +44,8 @@ factor = { text = 2.5 }
 
 [[cost.multipliers]]
 when = { service_tier = { equals = "flex" } }
+factor = { text = 0.5 }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
 factor = { text = 0.5 }

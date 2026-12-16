@@ -2,27 +2,11 @@
 # https://vercel.com/docs/ai-gateway/modalities/image-generation
 schema = 2
 v2_only = true
-type = "image"
-name = "MAI-Image-2.7"
-description = "Image model for prompt-driven generation, editing, and visual design workflows"
-family = "mai-image"
-open_weights = false
-release_date = "2026-11-17"
+base_model = "microsoft/mai-image-2.7"
 
 [modalities]
 input = ["text"]
-output = ["image"]
-
-[capabilities]
-tools = { supported = false }
-reasoning = { supported = false }
-temperature = false
-top_p = false
-top_k = false
-
-[limit]
-context = 0
-output = 0
+output = ["image/png"]
 
 [api.images]
 base_url = "https://ai-gateway.vercel.sh/v1"

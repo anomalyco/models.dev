@@ -1,0 +1,33 @@
+# Sources (accessed 2026-12-04):
+# https://huggingface.co/Qwen/Qwen4-35B-A3B
+# https://nan.builders/docs/models#qwen4-35b-a3b (host limits; overridden in providers/nan)
+# Image and video MIME types follow the shared Model Studio vision/video limits cited by
+# models/alibaba/qwen3.6-35b-a3b.toml and models/alibaba/qwen4-max.toml; the model card
+# ships a video preprocessor and image/video token ids.
+# Output: the model card recommends up to 262,144 reasoning tokens and 131,072 final
+# response tokens within the 1M context; 262,144 is the total output budget.
+schema = 2
+name = "Qwen4 35B-A3B"
+description = "Qwen 4 small MoE (35B total, 3B active) with vision, tool calling and reasoning"
+family = "qwen"
+open_weights = true
+release_date = "2026-12-04"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic", "video/mp4", "video/x-msvideo", "video/x-matroska", "video/quicktime", "video/x-flv", "video/x-ms-wmv"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 1_048_576
+output = 262_144
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/Qwen/Qwen4-35B-A3B"

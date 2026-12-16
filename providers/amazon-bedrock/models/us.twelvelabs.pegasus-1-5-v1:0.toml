@@ -1,0 +1,27 @@
+# Model card (cross-Region only: us. and global. profiles; Invoke API only): https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-twelvelabs-pegasus-v1-5.html
+# Request format (InvokeModel and InvokeModelWithResponseStream; video via mediaSource, reference images via prompt_v2.media_sources;
+#   responseFormat json_schema for structured output; maxOutputTokens 512 to 98,304): https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-pegasus-1-5.html
+# Pricing: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/us-east-1/index.json (TwelveLabs Pegasus 1.5,
+#   MP:inputVideoSecond-Units and MP:outputTokenCount-Units): video $0.00049 per second, output $7.50 per 1M tokens.
+#   Prompt text isn't billed: the price list has no text input row and https://aws.amazon.com/bedrock/pricing/ shows NA for Pegasus 1.5's text and image input, so text input is $0.
+# Neither @ai-sdk/amazon-bedrock nor @opencode/ai's Bedrock provider (Converse only) supports Pegasus's request format.
+schema = 2
+v2_only = true
+base_model = "twelvelabs/pegasus1.5"
+name = "Pegasus 1.5 (US)"
+
+[capabilities]
+structured_output = true
+
+[api.invoke-model]
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 7.5
+
+[cost.video.input]
+unit = "second"
+price = 0.00049

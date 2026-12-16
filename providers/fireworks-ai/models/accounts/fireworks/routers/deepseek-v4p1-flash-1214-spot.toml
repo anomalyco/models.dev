@@ -1,0 +1,42 @@
+# Spot serverless route for DeepSeek V4.1 Flash 1214: same model and OpenAI-compatible API as accounts/fireworks/models/deepseek-v4p1-flash-1214,
+#   selected by model ID (the API echoes the underlying model). Spot is best-effort; Tier 3+ and Enterprise accounts only.
+#   https://docs.fireworks.ai/guides/spot-serverless (Spot is 50% of the Standard price).
+# Pricing: GET https://api.fireworks.ai/v1/serverless/models (accessed 2026-12-16; row with serverless_mode "spot", inference_geo "global",
+#   usage_identifier = this ID): $0.075 / $0.0015 / $0.30 per 1M input / cached input / output, 50% of the Standard $0.15 / $0.003 / $0.60
+#   in the same feed. context_length 1,048,576; text + image input.
+# Lab identity: https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214
+# Reasoning controls, structured output, cache, system_updates and API layout follow the same host's
+#   routers/deepseek-v4p1-flash-1017-spot and models/deepseek-v4p1-flash-1214 (same model, host and API). No Priority mode on Spot.
+# Live 2026-12-16 on api.fireworks.ai Chat Completions: reasoning_effort low on this ID reasoned (reasoning_content) and returned model
+#   accounts/fireworks/models/deepseek-v4p1-flash-1214.
+# Toggle: thinking.type = enabled|disabled (reasoning_effort = "none" or false also disables)
+# Effort: reasoning_effort = low|high|max
+# Cache: prompt caching is on by default for every Serverless model, prefix-based, no request field (https://docs.fireworks.ai/guides/prompt-caching).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash 1214 Spot"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+system_updates = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.075
+cache = { read = 0.0015 }
+
+[cost.text.output]
+price = 0.3

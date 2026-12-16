@@ -6,6 +6,9 @@ schema = 2
 v2_only = true
 base_model = "google/gemini-embedding-001"
 
+[capabilities]
+batch = true
+
 [limit]
 context = 20_000
 
@@ -15,3 +18,7 @@ sdk = { aisdk = "@openrouter/ai-sdk-provider", opencodeai = "@opencode/ai/provid
 
 [cost.text.input]
 price = 0.15
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

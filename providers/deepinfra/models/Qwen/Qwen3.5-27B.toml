@@ -1,8 +1,12 @@
+# Toggle: reasoning.enabled = true|false (reasoning_effort = "none" also disables); https://docs.deepinfra.com/chat/reasoning
+#   The catalog tags this model reasoning but not can-disable-reasoning (https://api.deepinfra.com/models/list, read 2026-12-06).
+#   Same family, not individually tested: the pinned OpenRouter probe (2026-12-06, provider.only = ["deepinfra"]) turned reasoning
+#   off on Qwen3-14B, Qwen3-32B, Qwen3.5-9B, Qwen3.5-397B-A17B and Qwen3.6-27B (0 reasoning tokens).
 schema = 2
 base_model = "alibaba/qwen3.5-27b"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, toggle = true }
 structured_output = true
 service_tier = ["flex", "priority"]
 

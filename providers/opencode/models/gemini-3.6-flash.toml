@@ -4,6 +4,7 @@
 # Mid-conversation flags (system_updates, effort_updates, tools.updates) follow providers/google/models/gemini-3.6-flash.toml (Zen passes requests through).
 # Tools follow Google's Gemini API: https://ai.google.dev/gemini-api/docs/function-calling#function-calling-modes (auto/any/none, allowed function names); Zen passes requests through.
 # recommended_api: Zen serves Gemini on Google's Interactions API at /inference/google/v1beta/interactions (verified 2026-11-20 on 3.5 Flash Lite, 3.8 Flash and 4 Argon/Carbon/Hydrogen/Neon); not re-verified here because model access is disabled for the probe key. providers/google lists this model with recommended_api = "interactions".
+# Batch: OpenCode's batch API (POST /inference/v1/batches) runs it on the lab's own batch API and bills input, output and cache reads at 50%, as the lab does (providers/google/models/gemini-3.6-flash.toml).
 schema = 2
 base_model = "google/gemini-3.6-flash"
 recommended_api = "interactions"
@@ -12,6 +13,7 @@ recommended_api = "interactions"
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["minimal", "low", "medium", "high"] }
 structured_output = true
+batch = true
 
 [api.generate-content]
 base_url = "https://opencode.ai/inference/google/v1beta"
@@ -34,3 +36,7 @@ price = 0.75
 [[cost.multipliers]]
 when = { date = { gte = "2027-01-01" } }
 factor = 2
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = { price = 0.5, cache = { read = 0.5 } }, output = 0.5 }, audio = { input = { price = 0.5, cache = { read = 0.5 } } } }

@@ -21,11 +21,11 @@ service_tier = ["flex", "priority"]
 context = 1_048_576
 
 [cost.text.input]
-price = 0.44
-cache = { read = 0.014 }
+price = 0.2156
+cache = { read = 0.00686 }
 
 [cost.text.output]
-price = 1.32
+price = 0.6468
 
 [[cost.multipliers]]
 when = { service_tier = { equals = "priority" } }

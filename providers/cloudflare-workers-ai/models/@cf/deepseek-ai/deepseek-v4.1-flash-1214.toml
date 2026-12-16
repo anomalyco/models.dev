@@ -1,0 +1,23 @@
+# This ID serves DeepSeek V4.1 Flash 1214; the lab file carries its name, description, weights, output limit (Workers AI publishes no output cap) and image formats (https://api-docs.deepseek.com/guides/vision).
+# Model page (context, reasoning efforts, prices): https://developers.cloudflare.com/workers-ai/models/deepseek-v4.1-flash-1214/
+# Cache: implicit prefix caching, as on @cf/deepseek-ai/deepseek-v4.1-flash-1017 (this host's previous model in the family); cached-input price on the model page (https://developers.cloudflare.com/workers-ai/features/prompt-caching/).
+# Mid-conversation: system_updates as on @cf/deepseek-ai/deepseek-v4.1-flash-1017 (this host's previous model in the family, same /ai/v1/chat/completions route), whose live check (2026-10-23) kept the cached prefix with a late system message in place.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+cache = { implicit = true }
+system_updates = true
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.006 }
+
+[cost.text.output]
+price = 1.2

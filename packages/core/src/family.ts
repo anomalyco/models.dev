@@ -77,13 +77,17 @@ export const ModelFamilyValues = [
   "glmv",
   "glm-air",
   "glm-flash",
+  "glm-flash-legal",
   "cogvideox",
+  "cogview",
   "glmv-flash",
   "autoglm",
   "glm-asr",
   "glmv-turbo",
   "glm-turbo",
   "glm-image",
+  "glm-ocr",
+  "glm-tts",
   "glm-embedding",
   "glm-z",
 
@@ -110,6 +114,7 @@ export const ModelFamilyValues = [
   "gte",
   "qwen-image-pro",
   "happyhorse",
+  "happywan",
   "qwen-omni",
   "qwen-embedding-flash",
   "qwen-coder-flash",
@@ -118,6 +123,7 @@ export const ModelFamilyValues = [
   "qwen-asr",
   "qwen-tts-plus",
   "qwen-image-turbo",
+  "z-image-turbo",
   "qwen-vl-max",
   "qwen-mt-plus",
   "qwen-turbo",
@@ -130,6 +136,7 @@ export const ModelFamilyValues = [
   "qwen-omni-realtime",
   "qwen-livetranslate",
   "qwen-tts",
+  "qwen-decision",
 
   // DeepReinforce
   "ornith",
@@ -137,6 +144,8 @@ export const ModelFamilyValues = [
   // DeepSeek
   "deepseek",
   "deepseek-flash",
+  "deepseek-flash-fast",
+  "deepseek-flash-ultra-fast",
   "deepseek-ocr",
   "deepseek-pro",
   "deepseek-r",
@@ -193,6 +202,9 @@ export const ModelFamilyValues = [
   "gemma-embedding",
   "gemma-diffusion",
 
+  // Amazon Ergo
+  "ergo",
+
   // AWS Nova
   "nova",
   "nova-pro",
@@ -224,6 +236,7 @@ export const ModelFamilyValues = [
   "minimax-h-image",
   "minimax-image",
   "minimax-speech",
+  "minimax-asr",
   "hailuo",
 
   // Hunyuan
@@ -259,6 +272,8 @@ export const ModelFamilyValues = [
   // Step (StepFun)
   "step",
   "step-flash",
+  "step-vision",
+  "step-audio",
   "step-tts",
   "step-asr",
 
@@ -367,6 +382,10 @@ export const ModelFamilyValues = [
 
   // Sarvam
   "sarvam",
+  "sarvam-prism",
+
+  // Gnani AI
+  "evon",
 
   // Falcon
   "falcon",
@@ -409,8 +428,14 @@ export const ModelFamilyValues = [
   "seed-turbo",
   "seedream-lite",
   "seedance-mini",
+  "seedance-flash",
   "seed-oss",
+  "ui-tars",
   "seed-pro",
+  "seed-translation",
+  "seed-embedding",
+  "tongyi-embedding-vision",
+  "tongyi-embedding-vision-flash",
 
   // Ray
   "ray",
@@ -421,13 +446,20 @@ export const ModelFamilyValues = [
   // RNJ
   "rnj",
 
+  // Elorian
+  "glimpse",
+
   // Tecent Hy
 
   // Ling & Ring (InclusionAI)
   "ling-flash",
+  "ling-air",
   "inkling",
   "inkling-small",
+  "inkling-mini",
+  "inkling-mini-base",
   "ling-tiny",
+  "lingsante",
   "ming-image",
   "ring",
 
@@ -501,6 +533,7 @@ export const ModelFamilyValues = [
 
   // TNG Tech
   "tngtech",
+  "chimera",
 
   // TopazLabs
   "topazlabs",
@@ -530,6 +563,10 @@ export const ModelFamilyValues = [
 
   // Writer
   "palmyra",
+  "palmyra-vision",
+
+  // Paper Instruments
+  "ultramarine",
 
   // ALLaM
   "allam",
@@ -549,6 +586,17 @@ export const ModelFamilyValues = [
 
   // Elephant
   "elephant",
+
+  // Base Labs decision models
+  "joey",
+  "bison",
+  "groundhog",
+
+  // OVH
+  "olala-mini",
+
+  // RadixArk
+  "daisyrose",
 
   // Free variants: the base family plus "-free"
   "beam-free",
@@ -579,6 +627,7 @@ export const ModelFamilyValues = [
   "mimo-pro-free",
   "minimax-m-flash-free",
   "minimax-m-free",
+  "muse-ember-free",
   "muse-glimmer-free",
   "muse-spark-free",
   "nemotron-embed-free",
@@ -609,6 +658,7 @@ export const ModelFamilyValues = [
   "apodex-mini",
   "arrow",
   "assemblyai-universal",
+  "assemblyai-tts",
   "asure",
   "aya",
   "aya-tiny",
@@ -631,6 +681,7 @@ export const ModelFamilyValues = [
   "cohere-rerank-fast",
   "cohere-rerank-pro",
   "cohere-transcribe",
+  "cohere-transcribe-nano",
   "command-a-plus",
   "command-r-plus",
   "csm",
@@ -672,6 +723,7 @@ export const ModelFamilyValues = [
   "flux-video",
   "fugu-max",
   "fugu-ultra",
+  "granite-embedding",
   "granite-micro",
   "granite-small",
   "heygen-avatar",
@@ -684,6 +736,7 @@ export const ModelFamilyValues = [
   "jamba-large",
   "jamba-mini",
   "jev",
+  "juice",
   "kev",
   "kokoro",
   "kolibri",
@@ -700,6 +753,7 @@ export const ModelFamilyValues = [
   "liquid-decision",
   "llama-guard",
   "llama-prompt-guard",
+  "ltx",
   "lunaris",
   "macaron-tall",
   "macaron-venti",
@@ -709,6 +763,7 @@ export const ModelFamilyValues = [
   "mai-image",
   "mai-image-flash",
   "mai-image-pro",
+  "mai-thinking",
   "mai-transcribe",
   "mai-voice",
   "mai-voice-flash",
@@ -723,8 +778,10 @@ export const ModelFamilyValues = [
   "minilm",
   "mistral-moderation",
   "mistral-ocr",
+  "moondream",
   "morph-fast",
   "morph-large",
+  "morph-prism",
   "morph-reflex",
   "mpnet",
   "muse-ember",
@@ -737,7 +794,9 @@ export const ModelFamilyValues = [
   "mxbai-embed",
   "mythomax",
   "nemotron-asr",
+  "nemotron-bolt",
   "nemotron-cascade",
+  "nemotron-decision",
   "nemotron-embed",
   "nemotron-lightning",
   "nemotron-mini",
@@ -756,7 +815,10 @@ export const ModelFamilyValues = [
   "nova-premier",
   "olmocr",
   "omnivoice",
+  "orion-plus",
+  "orion-pro",
   "orpheus",
+  "p-image-edit",
   "paddleocr",
   "pangu-flash",
   "pangu-pro",
@@ -765,14 +827,18 @@ export const ModelFamilyValues = [
   "perceptron-mk",
   "phi-mini",
   "phocinae-largha",
+  "phonellm-mini",
   "pixtral-large",
   "plamo-embedding",
   "pplx-decider",
   "pplx-decider-flash",
   "pplx-embed",
   "pplx-embed-context",
+  "recraft-creative-upscale",
+  "recraft-crisp-upscale",
   "recraft-flash",
   "recraft-pro",
+  "recraft-remove-background",
   "relace-apply",
   "relace-search",
   "remm",
@@ -788,7 +854,10 @@ export const ModelFamilyValues = [
   "sea-lion",
   "skyfall",
   "sonar-reasoning-pro",
+  "sonic",
   "span",
+  "subq-savant",
+  "subq-snap",
   "text2vec",
   "toast",
   "trinity-large",

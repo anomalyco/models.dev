@@ -8,9 +8,6 @@ name = "GLM 5V Turbo"
 reasoning = { supported = true }
 tools = { supported = true }
 
-[limit]
-context = 202_752
-
 [cost.text.input]
 price = 1.2
 cache = { read = 0.24 }

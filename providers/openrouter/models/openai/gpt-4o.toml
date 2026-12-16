@@ -10,6 +10,7 @@ tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 structured_output = true
 system_updates = true
 cache = { implicit = { min_tokens = 1_024 } }
+batch = true
 
 [api.chat-completions]
 
@@ -25,3 +26,7 @@ cache = { read = 1.25 }
 
 [cost.text.output]
 price = 10
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

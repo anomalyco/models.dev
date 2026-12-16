@@ -1,0 +1,41 @@
+# Host IDs, supported inputs, limits and both USD-per-million token rates:
+# https://kunavo.com/pricing.json and https://kunavo.com/models/gpt-6-2-sol (2026-11-29).
+# Chat maps reasoning_effort to reasoning.effort and accepts function tools;
+# its translator drops custom/free-form tools. GPT prompt caching is automatic:
+# https://kunavo.com/docs/chat#reasoning. Structured JSON is not always enforced.
+# Native Responses passes GPT input through: https://kunavo.com/docs/integrations/codex-cli.
+# Native custom-tool grammar enforcement is undocumented on this host.
+# Efforts match https://developers.openai.com/api/docs/models/gpt-6.2-sol.
+# The host catalog advertises text, function calls and reasoning; it does not
+# advertise image or PDF input. The >272K input tier applies to the whole request.
+schema = 2
+base_model = "openai/gpt-6.2-sol"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.8
+cache = { read = 0.04, write = 1 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 1.6
+cache = { read = 0.08, write = 2 }
+
+[cost.text.output]
+price = 4
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 6

@@ -10,4 +10,4 @@ opencodeai = "@opencode/ai/providers/openai-compatible"
 # Morph's OpenRouter provider feed, with OpenRouter channel prices).
 # https://docs.morphllm.com/llms.txt (accessed 2026-10-25)
 api = "https://api.morphllm.com/v1"
-doc = "https://docs.morphllm.com/api-reference/introduction" 
+doc = "https://docs.morphllm.com/introduction"

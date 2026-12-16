@@ -8,6 +8,7 @@
 #   as written, the same as the Gemini lab files.
 # Open weights: sampling is a runtime feature, so the lab keeps temperature/top_p/top_k on;
 # Moonshot's own API fixes them (see providers/moonshotai).
+# - License: Modified MIT, https://huggingface.co/moonshotai/Kimi-K2.6/blob/main/LICENSE (accessed 2026-12-11)
 schema = 2
 name = "Kimi K2.6"
 description = "Multimodal Kimi workhorse for agent loops, coding tasks, and visual context"
@@ -15,6 +16,7 @@ family = "kimi"
 open_weights = true
 knowledge = "2025-01"
 release_date = "2026-04-20"
+license = "Modified MIT"
 
 [modalities]
 input = [

@@ -29,6 +29,13 @@
 # - APIs: Fireworks also serves Responses (POST /inference/v1/responses) and Anthropic Messages
 #   (POST /inference/v1/messages) for serverless text models, under the same model ID.
 #   https://docs.fireworks.ai/guides/response-api, https://docs.fireworks.ai/api-reference/anthropic-messages
+# Mid-conversation, live Chat Completions probes on https://api.fireworks.ai/inference/v1 with model accounts/fireworks/models/kimi-k3p1-pro (2026-11-30): short system message, ~19.9k-token user turn,
+#   one x-session-affinity key; a repeated request (control) and a late user turn both kept the whole prefix cached [19896/19897, 19896/19938].
+#   system_updates = true: a system message after the last user turn was obeyed ("5 PINEAPPLE") and kept the cache up to its last block
+#   [16384/19924]; hoisted to the top it would have kept almost none, so it stays in place.
+#   No tools.updates: Kimi's tool-carrying system message ({role: "system", tools: [...]}) is rejected without content
+#   (HTTP 400 "system message content is required"), and with content "" the model said it had no get_weather tool.
+#   Responses and Messages weren't tested, so the flags sit on [api.chat-completions] only.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
@@ -43,6 +50,7 @@ cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
