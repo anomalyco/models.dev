@@ -1,7 +1,7 @@
-# Source: https://synap402.com/v1/models (verified 2026-12-17): available=true, route fleet,
-# USD 0.022 input / 0.13 output / 0.011 cached input per 1M tokens, top_provider context
-# 1000000 / max_completion_tokens 65536; re-read 2026-12-15: context_length and max_completion_tokens 32768
-# (the limit below). The entry does not expose an is_ready flag, so none is asserted.
+# Source: https://synap402.com/v1/models (verified 2026-12-17): available=true, route fleet.
+# Pay-as-you-go USD 0.022 input / 0.13 output / 0.011 cached input per 1M tokens.
+# context_length and top_provider max_completion_tokens: 32768 (the limits below).
+# The entry does not expose an is_ready flag, so none is asserted.
 # Feed metadata provenance: https://openrouter.ai/api/v1/models/qwen/qwen4-35b-a3b/endpoints
 # Input: the feed lists text input only (architecture.input_modalities), so image/video input is not inherited.
 # The feed's supported_parameters include reasoning_effort, response_format, structured_outputs,
