@@ -1,15 +1,22 @@
-# Toggle: chat_template_kwargs.enable_thinking = true|false (verified against
-# Inco; reasoning_effort and thinking.type are accepted but ignored). Reasons
-# by default; reasoning_content interleaved field verified against Inco
-# responses.
-# Prices from https://api.inco.ai/v1/models (public, checked 2026-10-21), including cached input.
-# Fast route is 2x the standard glm-5.3-flash price (was listed at the standard 0.15/0.50).
+# Sources (accessed 2026-12-16):
+# - Catalog, prices and reasoning: https://api.inco.ai/v1/models
+# - Docs: https://platform.inco.ai/docs
+# Effort: reasoning_effort = low|high|max (default max); reasoning cannot be disabled.
+# Live on Inco 2026-12-16: reasoning_effort=none and chat_template_kwargs.enable_thinking=false
+# are accepted but still return reasoning_content (mapped to the lowest effort), so there is no
+# toggle; low/high/max returned reasoning_content (interleaved field).
+# Inco's verified input modalities omit PDF; a PDF content part is rejected. Implicit prompt caching.
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 
+[modalities]
+input = ["text", "image/jpeg", "image/png", "video/mp4", "video/x-matroska", "video/quicktime"]
+output = ["text"]
+
 [capabilities]
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
 structured_output = true
+cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
