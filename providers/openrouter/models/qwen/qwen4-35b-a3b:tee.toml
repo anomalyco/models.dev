@@ -1,3 +1,4 @@
+# Mid-conversation (Chat Completions, live 2026-12-16, pinned with provider.only): system_updates unset: Chutes, its only endpoint, reported no cached tokens on any request, and the model refused the late instruction.
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
 name = "Qwen4 35B A3B (TEE)"
@@ -20,8 +21,8 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.039
-cache = { read = 0.002925 }
+price = 0.029
+cache = { read = 0.00145 }
 
 [cost.text.output]
-price = 0.29
+price = 0.175

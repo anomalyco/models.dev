@@ -29,12 +29,8 @@ base_url = "https://ai-gateway.vercel.sh/v1"
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/vercel-ai-gateway/messages" }
 
 [cost.text.input]
-price = 0.125
-cache = { read = 0.015 }
+price = 0.07
+cache = { read = 0.03 }
 
 [cost.text.output]
 price = 0.5
-
-[[cost.multipliers]]
-when = { any = [{ utc_hours = { gte = "09:00" } }, { utc_hours = { lt = "01:30" } }] }
-factor = { text = 2 }

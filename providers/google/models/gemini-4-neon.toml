@@ -21,6 +21,11 @@
 # tools.strict/choice: functionCallingConfig modes AUTO, ANY, NONE and VALIDATED (constrained decoding of function calls, which strict tools map to); ANY with one allowedFunctionNames entry forces that tool: https://ai.google.dev/api/caching#FunctionCallingConfig, https://ai.google.dev/gemini-api/docs/function-calling#function_calling_modes (Interactions tool_choice has the same modes). Chat Completions accepted tool_choice required/named and strict tools live on Gemini 3.8 Flash 2026-10-24.
 # recommended_api: Google recommends Interactions for all new projects and lists this model as supported: https://ai.google.dev/gemini-api/docs/interactions-overview#supported-models-agents
 # Batch: https://ai.google.dev/gemini-api/docs/pricing#gemini-4-neon (Batch tab), https://ai.google.dev/gemini-api/docs/models/gemini-4-neon (Batch API: Supported), accessed 2026-12-01: input, output and cache reads (text and audio) are halved; Grounding with Google Search keeps its price.
+# Cache writes from 2027-01-12: "cache writes on all Gemini 4 models cost 1.25x your service tier's base input rate",
+#   with a default minimum 5-minute TTL; cache reads stay at 0.05x. Batch jobs are excluded (they keep free implicit caching
+#   with no cache-write charge), so the overrides skip batch requests, which keep the base prices without a write price.
+#   Sources: https://ai.google.dev/gemini-api/docs/changelog (December 11, 2026),
+#   https://ai.google.dev/gemini-api/docs/caching#gemini-4-caching-pricing-changes (accessed 2026-12-11)
 schema = 2
 base_model = "google/gemini-4-neon"
 recommended_api = "interactions"
@@ -48,12 +53,22 @@ capabilities = { system_updates = true, tools = { updates = ["add", "remove", "r
 price = 3
 cache = { read = 0.15 }
 
+[[cost.text.input.overrides]]
+when = { date = { gte = "2027-01-12" }, not = { batch = { equals = true } } }
+price = 3
+cache = { read = 0.15, write = 3.75 }
+
 [cost.text.output]
 price = 15
 
 [cost.audio.input]
 price = 3
 cache = { read = 0.15 }
+
+[[cost.audio.input.overrides]]
+when = { date = { gte = "2027-01-12" }, not = { batch = { equals = true } } }
+price = 3
+cache = { read = 0.15, write = 3.75 }
 
 [cost.web_search]
 price = 14

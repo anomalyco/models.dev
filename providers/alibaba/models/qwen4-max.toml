@@ -7,8 +7,8 @@
 # Limits: 1,000,000 context; 991,808 max input; 131,072 max output (262,144 with thinking), from the lab file.
 # Cache: implicit and explicit (https://www.alibabacloud.com/help/en/model-studio/explicit-cache-qwen4): cache_control ephemeral or prompt_cache_options, TTL 5m or 1h, up to 4 breakpoints, 1,024-token minimum. Writes bill at about 125% (5m) and 200% (1h) of input.
 # Tools: tool_choice auto|none|named on every API, plus required (`any`) on Anthropic Messages; no strict tool mode (sources in provider.toml).
-# system_updates on Chat Completions follows qwen3.8-max on this host (same API, live-checked there 2026-10-19); effort_updates is left unset as on qwen3.8-max.
 # Web search: $10 per 1,000 calls in Singapore (agent policy, also the Responses and Anthropic web_search tool rate): https://www.alibabacloud.com/help/en/model-studio/web-search (accessed 2026-10-23).
+# system_updates on every API. Live on dashscope-intl.aliyuncs.com 2026-12-15 (~6k-token first user message, then an assistant turn, a role "system" message asking for the single word BANANA and a user question; Responses takes it as a system input item, Anthropic Messages as a role "system" entry in messages): input/cached tokens, control -> late: Responses 5994/5888 -> 6016/5888, 6016/5888, followed 2/2; Anthropic Messages 5962/5888 -> 5989/5888, 5989/5888, followed 2/2. Chat Completions (same run) 5962/5888 -> 5989/5888, 5989/5888, followed 2/2. effort_updates stays unset: no in-history effort message exists on any of these APIs.
 schema = 2
 base_model = "alibaba/qwen4-max"
 
@@ -18,10 +18,10 @@ reasoning = { supported = true, default = { type = "effort", value = "high" }, e
 structured_output = true
 stream_usage = true
 cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["system", "messages"], min_tokens = 1_024 } }
+system_updates = true
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
-capabilities = { system_updates = true }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/alibaba/responses" }

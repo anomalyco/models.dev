@@ -107,6 +107,12 @@ const CatalogEntry = z.object({
   context_length: z.number().int().positive().nullish(),
   provider_details: z.array(ProviderDetail).nullish(),
   request_formats: z.array(z.string()).nullish(),
+  // The upstreams that serve the model. byok_only marks one reachable only with the caller's own provider key,
+  // not with unified billing (https://developers.cloudflare.com/ai-gateway/features/unified-billing/).
+  model_providers: z.array(z.object({
+    provider: z.string(),
+    byok_only: z.boolean().nullish(),
+  }).passthrough()).nullish(),
 }).passthrough();
 // Some proxied rows (e.g. reflection-ai/beam-1.0-501b-a23b at launch) ship with
 // provider_details = null. Those need a curated cost; see catalogCost.
@@ -202,6 +208,8 @@ const CloudflareResponse = z.object({
 const SourceModel = z.object({
   catalog: z.union([CatalogModel, MediaCatalogModel]),
   schemaInput: z.unknown().optional(),
+  // Listed in the catalog with no unified-billing upstream; see unserved.
+  unserved: z.literal(true).optional(),
 });
 
 const NoteLines = z.array(z.string().refine((value) => !/[\r\n]/.test(value)));
@@ -257,12 +265,21 @@ export const cloudflareAiGateway = {
   preserveDescriptions: false,
   authoritativeHeaders: true,
   sourceID(source) {
-    return source.catalog.model_id;
+    // Unserved models are reported by sourceNotices, not as models that need a lab file.
+    return source.unserved === true ? undefined : source.catalog.model_id;
   },
   // Curation skips are filtered out in fetchModels, so every skip that reaches here
   // is an unmapped model that needs a lab file or a curated base_model.
   missingModelID(source) {
+    if (source.unserved === true) return undefined;
     return sourceBase(source) === undefined ? source.catalog.model_id : undefined;
+  },
+  sourceNotices(sources) {
+    const ids = sources.filter((source) => source.unserved === true).map((source) => `\`${source.catalog.model_id}\``);
+    if (ids.length === 0) return [];
+    return [
+      `${ids.length} catalog models have no unified-billing upstream (none, or only BYOK-only ones), so they are treated as unserved and their files removed: ${ids.join(", ")}`,
+    ];
   },
   skippedNotice(ids) {
     if (ids.length === 0) return [];
@@ -302,10 +319,10 @@ export const cloudflareAiGateway = {
         console.warn(`warning: unknown Cloudflare AI Gateway catalog task: ${task}`);
       }
     }
-    const sources = await mapLimit([...emittedModels, ...emittedMedia], 6, async (model) => ({
-      catalog: model,
-      schemaInput: await loadCatalogSchemaInput(model.model_id),
-    }));
+    const listsUpstreams = catalog.some((model) => (model.model_providers?.length ?? 0) > 0);
+    const sources = await mapLimit([...emittedModels, ...emittedMedia], 6, async (model) => unserved(model, listsUpstreams)
+      ? { catalog: model, unserved: true as const }
+      : { catalog: model, schemaInput: await loadCatalogSchemaInput(model.model_id) });
 
     const liveIDs = new Set([...textModels, ...mediaModels].map((model) => model.model_id));
     for (const id of Object.keys(curation.models)) {
@@ -318,6 +335,7 @@ export const cloudflareAiGateway = {
     return SourceModel.array().parse(raw);
   },
   translateModel(source, context) {
+    if (source.unserved === true) return undefined;
     const id = source.catalog.model_id;
     const curated = curation.models[id] ?? {};
     const isText = source.catalog.task === TEXT_GENERATION;
@@ -396,12 +414,17 @@ export function buildCloudflareAiGatewayModel(
   if (curated.interleaved !== undefined) model.interleaved = curated.interleaved;
 
   if (baseReasoning(baseModel)) {
-    const derived = deriveReasoningOptions(schemaInput);
-    const reasoningOptions = curated.reasoning_options ?? (derived.length > 0 ? derived : undefined);
+    const effort = schemaEffort(schemaInput);
+    const derived = effort.values !== undefined
+      ? [{ type: "effort" as const, values: effort.values }]
+      : effort.generic ? firstPartyEffort(baseModel) : undefined;
+    const reasoningOptions = curated.reasoning_options ?? derived;
     if (reasoningOptions === undefined) {
       throw new MissingReasoningOptionsError(
         id,
-        `base ${baseModel} reasons but the catalog schema and curation provide no reasoning_options`,
+        effort.generic
+          ? `base ${baseModel} reasons, the catalog schema only has Cloudflare's generic model-dependent effort list, and neither the first-party provider file nor curation provides reasoning_options`
+          : `base ${baseModel} reasons but the catalog schema and curation provide no reasoning_options`,
       );
     }
     model.reasoning_options = reasoningOptions;
@@ -962,22 +985,43 @@ function resolveMediaBaseModel(id: string) {
   return matches.length === 1 ? `${lab}/${matches[0]!.slice(0, -5)}` : undefined;
 }
 
+const EffortValues = z.array(z.enum([
+  "none",
+  "minimal",
+  "low",
+  "medium",
+  "high",
+  "xhigh",
+  "max",
+  "default",
+]));
+type EffortValues = z.infer<typeof EffortValues>;
+
+// Cloudflare's Responses and Messages request schemas carry this enum for every model, described as
+// "Reasoning effort; availability and accepted values are model-dependent." It says nothing about what
+// a given model accepts (e.g. Muse Ember and Claude Fable 5.2 reject none), so it isn't read as the
+// model's effort list.
+const GENERIC_EFFORT = ["none", "low", "medium", "high", "xhigh", "max"];
+
+function isGenericEffort(schema: Record<string, unknown>, values: EffortValues) {
+  return JSON.stringify(values) === JSON.stringify(GENERIC_EFFORT)
+    && typeof schema.description === "string"
+    && schema.description.includes("model-dependent");
+}
+
 export function deriveReasoningOptions(
   schemaInput: unknown,
 ): NonNullable<SyncedBaseModel["reasoning_options"]> {
-  let effortValues: Array<"none" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max" | "default">
-    | undefined;
+  const { values } = schemaEffort(schemaInput);
+  // A thinking field describes an accepted input shape, not proof that this route
+  // supports disabling thinking. Toggle support is curated per model instead.
+  return values === undefined ? [] : [{ type: "effort", values }];
+}
 
-  const EffortValues = z.array(z.enum([
-    "none",
-    "minimal",
-    "low",
-    "medium",
-    "high",
-    "xhigh",
-    "max",
-    "default",
-  ]));
+// The schema's effort enum, unless it is only Cloudflare's generic list (generic = true).
+function schemaEffort(schemaInput: unknown): { values?: EffortValues; generic: boolean } {
+  let effortValues: EffortValues | undefined;
+  let generic = false;
 
   const visit = (node: unknown) => {
     if (Array.isArray(node)) {
@@ -998,7 +1042,9 @@ export function deriveReasoningOptions(
           const candidates = [propertySchema, ...arrayValue(propertySchema.anyOf), ...arrayValue(propertySchema.oneOf)];
           for (const candidate of candidates) {
             const parsed = EffortValues.safeParse(candidate.enum);
-            if (parsed.success) effortValues = parsed.data;
+            if (!parsed.success) continue;
+            if (isGenericEffort(candidate, parsed.data)) generic = true;
+            else effortValues = parsed.data;
           }
         }
         visit(rawSchema);
@@ -1006,10 +1052,23 @@ export function deriveReasoningOptions(
     }
   };
   visit(schemaInput);
+  return { values: effortValues, generic };
+}
 
-  // A thinking field describes an accepted input shape, not proof that this route
-  // supports disabling thinking. Toggle support is curated per model instead.
-  return effortValues === undefined ? [] : [{ type: "effort", values: effortValues }];
+// The effort list the base model's first-party provider file publishes (providers/<lab>/models/<model>.toml).
+// Effort-only controls only: when the lab also has a toggle or a budget, an effort list alone would drop
+// that control, so it's left to curation (which documents the wire path) instead.
+function firstPartyEffort(base: string): NonNullable<SyncedBaseModel["reasoning_options"]> | undefined {
+  const [lab, ...rest] = base.split("/");
+  const file = path.join(path.dirname(PROVIDER_DIR), lab!, "models", `${rest.join("/")}.toml`);
+  if (!existsSync(file)) return undefined;
+  const doc = Bun.TOML.parse(readFileSync(file, "utf8")) as {
+    capabilities?: { reasoning?: { effort?: unknown; toggle?: unknown; budget?: unknown } };
+  };
+  const reasoning = doc.capabilities?.reasoning;
+  if (reasoning?.toggle !== undefined || reasoning?.budget !== undefined) return undefined;
+  const parsed = EffortValues.min(1).safeParse(reasoning?.effort);
+  return parsed.success ? [{ type: "effort", values: parsed.data }] : undefined;
 }
 
 function arrayValue(value: unknown): Array<Record<string, unknown>> {
@@ -1065,6 +1124,15 @@ async function loadCatalogSchemaInput(id: string): Promise<unknown> {
     success: z.literal(true),
     result: z.object({ schema: z.object({ input: z.unknown().optional() }).passthrough() }).passthrough(),
   }).passthrough().parse(json).result.schema.input;
+}
+
+// A catalog entry with no upstream, or only BYOK-only ones, can't be called with unified billing: after OpenAI shut
+// openai/o3-mini and openai/o4-mini down on 2026-10-23, the catalog kept both with model_providers = null while every
+// other entry lists its upstreams. When no entry lists upstreams, the catalog has stopped reporting them, so nothing
+// counts as unserved.
+export function unserved(model: CatalogEntry, catalogListsUpstreams: boolean) {
+  if (!catalogListsUpstreams) return false;
+  return !(model.model_providers ?? []).some((provider) => provider.byok_only !== true);
 }
 
 function credentials() {
@@ -1136,7 +1204,7 @@ function validateCatalogPages(pages: Array<z.infer<typeof CloudflareResponse>>, 
   return models;
 }
 
-async function fetchJsonWithRetry(
+export async function fetchJsonWithRetry(
   url: string | URL,
   init: RequestInit,
   attempts = 5,

@@ -1,0 +1,38 @@
+# Pricing: personal Token Plan non-promotional list rates, checked 2026-12-15.
+# https://cloud.tencent.com/document/product/1823/133811 (updated 2026-12-15)
+# Input/output/cache-read: 20/80/0.4 points per million tokens (off-peak).
+# 20 points = CNY 1; USD/MTok = points / 20 / 6.701737.
+# FX: USD 1 = CNY 6.701737, 2026-12-15, https://open.er-api.com/v6/latest/USD
+# Prepaid-credit equivalents, not extra pay-as-you-go fees; promotions excluded.
+# Availability: General Token Plan > Available models, https://cloud.tencent.com/document/product/1823/130060 (updated 2026-12-15)
+# Specifications: https://cloud.tencent.com/document/product/1823/130051 (updated 2026-12-15): 1M context, 1M input,
+#   384k output; thinking, structured output, function calling, cache, image understanding. Limits match the lab file.
+# Tencent-hosted deployment, separate from the vendor-direct deepseek/deepseek-flash (own row in the plan's model
+#   and pricing tables; vendor-direct models carry DeepSeek's terms and no TokenHub SLA).
+# Implicit cache: https://cloud.tencent.com/document/product/1823/131410; no cache-write price is published.
+# Peak pricing: 2x Mon-Fri 09:00-12:00 and 14:00-18:00 Asia/Shanghai (UTC 01:00-04:00, 06:00-10:00), by request
+#   receipt time (points page above). v1 exposes only the off-peak base.
+# API: https://cloud.tencent.com/document/product/1823/132248
+# Controls copy this plan's deepseek-v4.1-flash-1017 entry: thinking.type = enabled|disabled; reasoning_effort = low|high|max
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+top_k = false
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.149215
+cache = { read = 0.002984 }
+
+[cost.text.output]
+price = 0.59686
+
+[[cost.multipliers]]
+when = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, any = [{ all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }, { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }] }
+factor = 2

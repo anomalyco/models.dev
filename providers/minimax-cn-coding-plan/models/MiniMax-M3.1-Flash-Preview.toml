@@ -3,6 +3,7 @@
 # Effort: output_config.effort = low|medium|high|xhigh|max, default max.
 # Tools: tool_choice supports only auto (ToolChoice schema); no strict tool mode documented
 #   (https://platform.minimaxi.com/docs/api-reference/text-chat-anthropic).
+# system_updates on every API: follows MiniMax-M3.1-Flash-Preview on api.minimax.io (providers/minimax-coding-plan), the same model behind the same three APIs. There, live 2026-12-15, a late role "system" message was accepted, followed and kept the cached prefix on Anthropic Messages, Chat Completions and Responses (Anthropic Messages (warm prefix 4751/4608) -> 4808/4608 (x2), followed 2/2; Chat Completions 4773/4751 -> 4809/4758, 4809/4808, followed 2/2; Responses 4786/4736 -> 4822/4736 (x2), followed 2/2). Not probed on api.minimax.cn (our key is international only). The mid_conv_system block is accepted but dropped there. effort_updates and tools.updates stay unset: no in-history effort or tool message is documented, and the tool list sits in the cached prefix.
 schema = 2
 base_model = "minimax/MiniMax-M3.1-Flash-Preview"
 status = "deprecated"
@@ -10,6 +11,7 @@ status = "deprecated"
 [capabilities]
 tools = { supported = true, choice = ["auto"] }
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+system_updates = true
 
 [api.messages]
 

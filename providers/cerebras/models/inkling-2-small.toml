@@ -1,0 +1,49 @@
+# Cerebras docs and live checks (accessed 2026-12-15):
+# - Model page https://inference-docs.cerebras.ai/models/inkling-2-small.md: "Available as a limited preview" through Shared
+#   Inference; Developer (Pay as You Go) pricing $0.19 input, $1.50 output per MTok; context 262K and max output 40K on
+#   Developer (64K / 32K on the Free Trial; the paid-tier maxima are used). Text plus base64 PNG or JPEG images, at most 10
+#   images per request on Pay as You Go (2 on the Free Trial) and a 10 MiB request payload. Reasoning defaults to high;
+#   named efforts none, minimal, low, medium, high, xhigh, max (xhigh and max select the same setting); none requests no
+#   reasoning. Streaming, structured outputs, strict tools, parallel tools, prompt caching and prompt_cache_key supported.
+# - Pricing page https://www.cerebras.ai/pricing (Developer tier table: Inkling 2 Small $0.19/M input, $1.50/M output;
+#   footnote: "Available for evaluation on Cerebras until January 13, 2027"). The public catalog
+#   (https://api.cerebras.ai/public/v1/models/inkling-2-small) still reports pricing "0" with preview: true, so the docs'
+#   price is used.
+# - Status beta: Preview on https://inference-docs.cerebras.ai/models/overview.md. No access request form; the model is in
+#   /v1/models for our ordinary Cerebras key, and the model page documents Free Trial and Developer limits for it.
+# - Prompt caching https://inference-docs.cerebras.ai/capabilities/prompt-caching: automatic prefix caching in 128-token
+#   blocks, guaranteed TTL 5 minutes, cached input billed at the standard input rate.
+# - Live: chat completions returned 200 with reasoning in choices[0].message.reasoning for reasoning_effort none, minimal and
+#   max; top_k returns 400 "property 'top_k' is unsupported"; streaming with stream_options.include_usage returns a usage
+#   chunk.
+# Effort: reasoning_effort = none|minimal|low|medium|high|xhigh|max, default high.
+# APIs on this host: OpenAI Chat Completions (/v1/chat/completions), /v1/models, /public/v1/models.
+schema = 2
+base_model = "thinkingmachines/inkling-2-small"
+status = "beta"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, strict = true }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+top_k = false
+stream_usage = true
+prompt_cache_key = true
+cache = { implicit = { ttl = ["5m"], min_tokens = 128 } }
+
+[limit]
+context = 262_144
+output = 40_960
+request_bytes = 10_485_760
+image = { max_per_request = 10 }
+
+[cost.text.input]
+price = 0.19
+cache = { read = 0.19 }
+
+[cost.text.output]
+price = 1.5

@@ -1,24 +1,23 @@
+# Beam 1.0 served free under contributor terms. Vercel's catalog (https://ai-gateway.vercel.sh/v1/models, reflection/beam-contributor):
+#   "Beam 1.0 Contributor is Reflection's Beam reasoning model for coding and agentic workflows, offered free under
+#   contributor terms: Reflection may use prompts and outputs to improve its models." Same context, max tokens, effort
+#   options and tags (structured-output, open-weights) as reflection/beam, so it shares that file's base model.
+# structured_output and reasoning_field as on this host's reflection/beam (providers/vercel/models/reflection/beam.toml):
+#   the catalog tags both structured-output, and Chat Completions needs reasoning_content on every prior assistant message
+#   (live probe through the gateway, 2026-11-02).
 schema = 2
+base_model = "reflection/beam-1.0-501b-a23b"
 name = "Beam 1.0 Contributor"
 description = "Reasoning model for deliberate analysis, multi-step problem solving, and tool use"
-family = "beam"
-open_weights = false
-release_date = "2026-12-01"
-
-[modalities]
-input = ["text"]
-output = ["text"]
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
 cache = { implicit = true }
 
-[limit]
-context = 1_048_576
-output = 131_072
-
 [api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
 
 [api.responses]
 base_url = "https://ai-gateway.vercel.sh/v1"

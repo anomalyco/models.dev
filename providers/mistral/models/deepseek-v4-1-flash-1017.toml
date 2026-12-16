@@ -9,9 +9,11 @@
 # Tools: https://docs.mistral.ai/api/endpoint/chat (tool_choice auto|none|any|required or a named function; function.strict).
 #   All five tool_choice forms worked live with a strict function (2026-10-28).
 # Structured output: json_schema response_format returned schema-valid JSON live (model page lists Structured Outputs).
-# Cache: Mistral prompt caching (https://docs.mistral.ai/studio/conversations/advanced/prompt-caching) and the model page's
+# Cache: Mistral prompt caching (https://docs.mistral.ai/inference/conversations/advanced/prompt-caching) and the model page's
 #   cached-input price. Two identical 5.5k-token requests reported no cached tokens live, so no minimum is recorded.
-# Mid-conversation flags weren't checked on this model and are left unset.
+# Mid-conversation (live 2026-12-15, api.eu.mistral.ai, prompt_cache_key set): a system message after the first assistant turn was
+#   accepted, the 12,032-token cached prefix before it was kept (same as the no-system control) and it was obeyed ("BANANA").
+#   The same check passes on Mistral's other chat models (e.g. mistral-medium-2604, zai-glm-5-4).
 # Lifecycle: Public Preview (https://docs.mistral.ai/models/deepseek-v4-flash-1017, accessed 2026-11-24;
 #   https://docs.mistral.ai/inference/model-lifecycle allows silent updates before GA).
 # Batch: Batching on https://docs.mistral.ai/models/deepseek-v4-flash-1017; the Batch API bills 50% of every token price, cached input included: https://docs.mistral.ai/inference/batch-processing (FAQ) and the Batch tab on https://docs.mistral.ai/inference/pricing (accessed 2026-11-30).
@@ -26,6 +28,7 @@ status = "beta"
 tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, default = { type = "effort", value = "none" }, effort = ["none", "low", "high", "max"] }
 structured_output = true
+system_updates = true
 stream_usage = true
 cache = { implicit = true }
 batch = true

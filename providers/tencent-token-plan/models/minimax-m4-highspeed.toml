@@ -1,0 +1,31 @@
+# Pricing: personal Token Plan list rates, checked 2026-12-15 (no promotion listed for MiniMax-M4-Highspeed).
+# https://cloud.tencent.com/document/product/1823/133811 (updated 2026-12-15)
+# Input/output/cache-read: 200/800/12 points per million tokens.
+# 20 points = CNY 1; USD/MTok = points / 20 / 6.701737.
+# FX: USD 1 = CNY 6.701737, 2026-12-15, https://open.er-api.com/v6/latest/USD
+# Prepaid-credit equivalents, not extra pay-as-you-go fees; promotions excluded.
+# Availability: General Token Plan > Available models, https://cloud.tencent.com/document/product/1823/130060 (updated 2026-12-15)
+# Specifications: https://cloud.tencent.com/document/product/1823/130051 (updated 2026-12-15): 1M context, 1M input,
+#   256K output; thinking, function calling, cache, multimodal understanding; no structured output listed. Limits match
+#   the lab file.
+# Implicit cache: https://cloud.tencent.com/document/product/1823/131410; no cache-write rate published.
+# API: https://cloud.tencent.com/document/product/1823/132246: thinking is always on for MiniMax-M4-Highspeed and cannot be
+#   turned off.
+# Effort: low|medium|high|xhigh|max (default max), following this plan's minimax-m4 and tencent-tokenhub/minimax-m4-highspeed
+#   entries; Tencent's guides don't document an effort parameter.
+schema = 2
+base_model = "minimax/MiniMax-M4-Highspeed"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.49215
+cache = { read = 0.089529 }
+
+[cost.text.output]
+price = 5.968602

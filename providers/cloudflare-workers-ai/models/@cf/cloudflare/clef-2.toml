@@ -1,0 +1,24 @@
+# https://developers.cloudflare.com/workers-ai/models/clef-2/
+# Lab facts (name, description, family, type, dates, modalities, sampling, context) come from models/cloudflare/clef-2.toml.
+# Images: embedded PNG, JPEG or WebP, up to 32 per request (model page).
+# API: POST /accounts/{ACCOUNT_ID}/ai/run/@cf/cloudflare/clef-2 (https://developers.cloudflare.com/workers-ai/models/clef-2/).
+# limit.output: Search max_output_length 65,536, as on the Clef provider files (the lab file's 0 means no free-form text).
+# Price: $0.24 per 1M input tokens, no output charge (model page; Search pricing.prompt 0.00000024, completion 0).
+schema = 2
+base_model = "cloudflare/clef-2"
+
+[capabilities]
+structured_output = true
+
+[limit]
+output = 65_536
+
+[api.workers-ai-run]
+base_url = "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/run"
+sdk = { aisdk = "none", opencodeai = "@opencode/ai/providers/cloudflare-workers-ai/decisions" }
+
+[cost.text.input]
+price = 0.24
+
+[cost.text.output]
+price = 0

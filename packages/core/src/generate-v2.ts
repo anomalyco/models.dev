@@ -435,7 +435,7 @@ function toApiV2(model: Model, provider: Provider): ApiV2 {
     base_url,
     sdk: { aisdk: npm },
     ...(compatibility !== undefined ? { compatibility } : {}),
-    ...(model.tool_call ? { capabilities: { tools: { updates: [] } } } : {}),
+    ...(model.tool_call ? { capabilities: { tools: { updates: [], async: false } } } : {}),
   };
 
   return { [protocol]: entry } as ApiV2;
@@ -533,7 +533,13 @@ function withApiTools(
       );
       return [
         protocol,
-        { ...entry, capabilities: { ...entry.capabilities, tools: { ...details, updates: merged.updates ?? [] } } },
+        {
+          ...entry,
+          capabilities: {
+            ...entry.capabilities,
+            tools: { ...details, updates: merged.updates ?? [], async: merged.async ?? false },
+          },
+        },
       ];
     }),
   ) as ApiV2;

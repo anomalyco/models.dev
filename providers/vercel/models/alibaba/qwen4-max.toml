@@ -6,7 +6,7 @@ base_model = "alibaba/qwen4-max"
 name = "Qwen 4 Max"
 
 [modalities]
-input = ["text", "image"]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
 output = ["text"]
 
 [capabilities]

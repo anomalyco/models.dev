@@ -1,6 +1,8 @@
 # API: Chat Completions only. Azure's Responses API lists OpenAI models only (https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/responses, Supported models).
 # Mid-conversation flags: left out. This model is only on Azure's Chat Completions API, which has no documented way to change tools or effort mid-conversation and doesn't document mid-conversation system messages, so none of the three flags is marked.
 # Deprecated: retires 2027-02-15 (replacement Command A Plus: coherelabs-command-a-plus-05-2026-fp8/-bf16/-w4a4), Cohere partner table in https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule (accessed 2026-12-07)
+# Data zone (Azure Retail Prices API, Cohere Models product, accessed 2026-12-15): "Command A Inp DZ" 0.00275 / "Command A Outp DZ" 0.011 per 1K vs "Command A Inp Glbl" 0.0025 / "Command A Outp Glbl" 0.01 (1.1x); the same data-zone meters in eastus2 (US) and swedencentral (EU).
+#   So US and EU data-zone deployments cost 1.1x the global price, which is the base: https://prices.azure.com/api/retail/prices?$filter=productName eq 'Cohere Models'
 schema = 2
 name = "Command A"
 status = "deprecated"
@@ -31,3 +33,7 @@ price = 2.5
 
 [cost.text.output]
 price = 10
+
+[[cost.multipliers]]
+when = { region = { in = ["us", "eu"] } }
+factor = { text = 1.1 }

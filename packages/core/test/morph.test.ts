@@ -162,7 +162,7 @@ const transcribeFile = {
   schema: 2,
   v2_only: true,
   base_model: "nvidia/nemotron-3.5-transcribe-30b-a4b",
-  api: { transcriptions: { sdk: { aisdk: "@ai-sdk/openai", opencodeai: "@opencode/ai/protocols/openai-transcription" } } },
+  api: { transcriptions: { sdk: { aisdk: "@ai-sdk/openai", opencodeai: "@opencode/ai/providers/openai-compatible/transcriptions" } } },
   cost: { audio: { input: { unit: "second", price: 0.00004 } } },
 };
 

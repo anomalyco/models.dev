@@ -1,0 +1,34 @@
+# Serves DeepSeek-V4.1-Flash-1214, the December 14 build, on OpenCode's own B300 "Fast" capacity.
+# Pricing and endpoint (Chat Completions): https://opencode.ai/docs/console/go/
+# Go lists Off-Peak and Peak prices; Peak is 01:00-04:00 and 06:00-10:00 UTC, Monday through Friday, and every other hour is Off-Peak.
+# Base prices are Off-Peak; the multiplier doubles them at Peak.
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|high|max
+# Cache: implicit (cached tokens reported without cache markers), as on DeepSeek V4.1 Flash on Go.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+family = "deepseek-flash-fast"
+name = "DeepSeek V4.1 Flash 1214 Fast"
+release_date = "2026-12-15"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+system_updates = true
+
+[api.chat-completions]
+base_url = "https://opencode.ai/inference/go/openai/v1"
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.006 }
+
+[cost.text.output]
+price = 1.2
+
+[[cost.multipliers]]
+when = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, any = [{ all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }, { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }] }
+factor = 2

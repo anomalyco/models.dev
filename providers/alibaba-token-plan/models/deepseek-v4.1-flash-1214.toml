@@ -1,0 +1,42 @@
+# Model availability: deepseek-v4.1-flash-1214 is listed on the Global Token Plan
+# Personal and Team supported-models tables (2026-12-15 product update) and was
+# returned by GET /models on the Global Token Plan gateway (2026-12-15).
+# Toggle: enable_thinking = true|false
+# Effort: reasoning_effort = low|high|max (high default; medium and xhigh map to high)
+# Reasoning streams on reasoning_content. Matches the China dated row and the
+# sibling Global deepseek-v4.1-flash rows.
+# Structured output: strict json_schema and json_object both accepted and enforced
+# on the Global Token Plan gateway (probed 2026-12-15).
+# Sources:
+# https://www.alibabacloud.com/help/en/model-studio/token-plan-product-updates
+# https://www.alibabacloud.com/help/en/model-studio/token-plan-personal-overview
+# https://www.alibabacloud.com/help/en/model-studio/token-plan-team-overview
+# https://docs.qwencloud.com/api-reference/chat/openai-chat
+# Mid-conversation: tools are a request-level parameter with no add/remove mechanism (tools.updates = false); not probed live, so system_updates and effort_updates are left unset. Chat API: https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions (the DeepSeek, Kimi and MiniMax series do not support top_k).
+# Tools: tool_choice auto|none|required|named on every API except Responses (no required with more than one tool); no strict tool mode (sources in provider.toml).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+top_k = false
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/alibaba/responses" }
+capabilities = { tools = { choice = ["auto", "none", "tool"] } }
+
+[api.messages]
+base_url = "https://token-plan.maas.qwencloudapi.com/apps/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/alibaba/messages" }
+
+[cost.text.input]
+price = 0
+cache = { read = 0, write = 0 }
+
+[cost.text.output]
+price = 0

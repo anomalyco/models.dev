@@ -611,10 +611,11 @@ const BASE_URL = "https://openrouter.ai/api/v1";
 // OpenAI's audio API ("compatible with the OpenAI SDK"), and the OpenRouter AI
 // SDK provider implements embeddings. Rerank takes and returns Cohere's rerank
 // shape, so @ai-sdk/cohere works against it. Images also answer OpenAI's
-// /images/generations, so OpenCode uses its OpenAI media protocols for images,
-// speech and transcription, and its OpenRouter provider for embeddings and video
-// (providers/openrouter/videos, added in anomalyco/opencode#63681); it has none
-// for rerank.
+// /images/generations, so OpenCode uses its OpenAI-compatible provider for
+// speech and transcription (providers/openai-compatible/speech and
+// /transcriptions), and its OpenRouter provider for
+// images, embeddings and video (providers/openrouter/videos, added in
+// anomalyco/opencode#63681); it has none for rerank.
 // https://openrouter.ai/docs/api/api-reference/tts/create-speech (POST /audio/speech)
 // https://openrouter.ai/docs/api/api-reference/stt/create-transcription (POST /audio/transcriptions)
 // https://openrouter.ai/docs/api/api-reference/embeddings/submit-an-embedding-request (POST /embeddings)
@@ -624,11 +625,11 @@ const BASE_URL = "https://openrouter.ai/api/v1";
 // https://openrouter.ai/docs/guides/overview/multimodal/video-generation (POST /videos; the OpenRouter
 // AI SDK provider's videoModel)
 const MEDIA_APIS: Record<MediaType, { protocol: string; aisdk: string; opencodeai: string }> = {
-  speech: { protocol: "speech", aisdk: "@ai-sdk/openai", opencodeai: "@opencode/ai/protocols/openai-speech" },
+  speech: { protocol: "speech", aisdk: "@ai-sdk/openai", opencodeai: "@opencode/ai/providers/openai-compatible/speech" },
   transcription: {
     protocol: "transcriptions",
     aisdk: "@ai-sdk/openai",
-    opencodeai: "@opencode/ai/protocols/openai-transcription",
+    opencodeai: "@opencode/ai/providers/openai-compatible/transcriptions",
   },
   embedding: { protocol: "embeddings", aisdk: "@openrouter/ai-sdk-provider", opencodeai: "@opencode/ai/providers/openrouter/embeddings" },
   reranking: { protocol: "rerank", aisdk: "@ai-sdk/cohere", opencodeai: "none" },
@@ -670,7 +671,7 @@ const MEDIA_HEADERS: Record<MediaType, string> = {
   ].join("\n"),  video: [
     "# Synced from https://openrouter.ai/api/v1/models?output_modalities=video. Prices are the pricing_skus of",
     "# https://openrouter.ai/api/v1/videos/models: per second of output (cents_per_* / 100, duration_seconds_* in USD)",
-    "# or per video token (video_tokens_*). SKU qualifiers are overrides on the plain or first SKU: resolution,",
+    "# or per video token (video_tokens_*). SKU qualifiers are overrides on the plain or first SKU: resolution, quality,",
     "# generate_audio (true by default for models with audio), mode (text-to-video, image-to-video, reference-to-video)",
     "# and input_video. Seconds of input video (input_video_seconds_*, USD) are [cost.video.input], tiered by output",
     "# resolution. No [cost] when a SKU has no CostV2 form (minimum charge per generation, per megapixel-second).",
@@ -899,9 +900,22 @@ export function parseVideoSku(name: string, value: string): VideoSku | undefined
   if (name === "reference_images" || name === "reference_input_images") {
     return { target: "image", unit: "image", price: roundPrice(amount), when: {} };
   }
-  let match = new RegExp(`^cents_per_(?:second_output|video_output_second)(?:_${VIDEO_RESOLUTION})?$`).exec(name);
+  // FLUX 3.1 Video adds a quality tier (low, high) and reference-to-video SKUs:
+  // cents_per_second_output_low_720p, cents_per_second_reference_high_4k.
+  let match = new RegExp(
+    `^cents_per_(?:second_(output|reference)|video_output_second)(?:_(low|high))?(?:_${VIDEO_RESOLUTION})?$`,
+  ).exec(name);
   if (match !== null) {
-    return { target: "output", unit: "second", price: cents, when: videoWhen({ resolution: videoResolution(match[1]) }) };
+    return {
+      target: "output",
+      unit: "second",
+      price: cents,
+      when: videoWhen({
+        quality: match[2],
+        resolution: videoResolution(match[3]),
+        mode: match[1] === "reference" ? "reference-to-video" : undefined,
+      }),
+    };
   }
   // Seconds of input video (editing, extension, reference clips), tiered by the output resolution.
   match = new RegExp(`^input_video_seconds(?:_${VIDEO_RESOLUTION})?$`).exec(name);
