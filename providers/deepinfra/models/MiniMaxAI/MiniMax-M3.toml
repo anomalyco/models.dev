@@ -1,5 +1,7 @@
 # Mid-conversation (live probe, Chat Completions, 2026-10-21; notes/deepinfra-baseten-v2-2026-10-21/probe.ts):
 #   adding a tool between turns drops the cached prefix [cached/prompt tokens, control -> test: 12800/12922 -> 256/12977; 12800/12922 -> 384/12977]
+# Mid-conversation, live Chat Completions probe 2026-12-15 via OpenRouter pinned to Deep Infra (provider.only = ["deepinfra"], allow_fallbacks = false; the DeepInfra key had no balance): a system message after the assistant turn
+#   is obeyed but not kept in place (the cached prefix is lost) [cached/prompt tokens, control -> test: 4480/4527 -> 128/4570], so system_updates is left out.
 schema = 2
 base_model = "minimax/MiniMax-M3"
 

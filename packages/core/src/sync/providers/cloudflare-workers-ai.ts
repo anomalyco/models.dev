@@ -14,10 +14,8 @@ const TOGGLE_HEADER = "# Toggle: chat_template_kwargs.enable_thinking = true|fal
 // These are exact model IDs, not a default for future models or whole publishers.
 const ENABLE_THINKING_MODELS = new Set([
   "@cf/google/gemma-4-26b-a4b-it",
-  "@cf/nvidia/nemotron-3-120b-a12b",
   "@cf/qwen/qwen3.8-27b",
   "@cf/zai-org/glm-4.7-flash",
-  "@cf/zai-org/glm-5.2",
 ]);
 // Workers AI search reports these as text generation, but their served API takes
 // state + typed questions and returns typed answers rather than chat completions.
@@ -28,12 +26,10 @@ const DECISION_MODELS = new Set([
   "@cf/cloudflare/clef-omni",
   "@cf/cloudflare/clef-2",
 ]);
-// Search and the model pages report 1,310,720 for these, but the serving backend rejects any request over 1,048,576
+// Search and the model page report 1,310,720 for this, but the serving backend rejects any request over 1,048,576
 // tokens. The sync re-derives context from search, so the served window is pinned here. It only ever lowers a window.
 const SERVED_CONTEXT = new Map([
   ["@cf/zai-org/glm-5.3", 1_048_576],
-  ["@cf/zai-org/glm-5.3-flash", 1_048_576],
-  ["@cf/deepseek-ai/deepseek-v4-flash-0731", 1_048_576],
 ]);
 // Search reports only text and image input for Clef Omni, but its request schema also takes `audio` and `videos`
 // (https://developers.cloudflare.com/workers-ai/models/clef-omni/), and Clairic's takes embedded PDFs in `documents`
@@ -41,6 +37,12 @@ const SERVED_CONTEXT = new Map([
 const EXTRA_INPUTS = new Map([
   ["@cf/cloudflare/clef-omni", ["audio", "video"]],
   ["@cf/cloudflare/clairic", ["file"]],
+]);
+// Search still reports Clairic at $0.10 per M input tokens, but Cloudflare has billed $0.24 since 2026-12-01 per its
+// model page (https://developers.cloudflare.com/workers-ai/models/clairic/) and the pricing page
+// (https://developers.cloudflare.com/workers-ai/platform/pricing/). Search prices are per token.
+const PRICE_OVERRIDES = new Map([
+  ["@cf/cloudflare/clairic", { prompt: "0.00000024" }],
 ]);
 const ROOT_DIR = path.join(import.meta.dirname, "..", "..", "..", "..", "..");
 const MODELS_DIR = path.join(ROOT_DIR, "models");
@@ -369,6 +371,7 @@ export function buildWorkersAiModel(
       input_modalities: [...new Set([...model.architecture.input_modalities, ...EXTRA_INPUTS.get(model.id) ?? []])],
     },
     context_length: context,
+    pricing: { ...model.pricing, ...PRICE_OVERRIDES.get(model.id) },
     reasoning: undefined,
     supported_parameters: [
       ...model.supported_parameters.filter((parameter) => !["reasoning", "include_reasoning"].includes(parameter)),

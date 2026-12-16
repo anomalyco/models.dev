@@ -2,11 +2,13 @@
 # (USD lowered from $0.4 by 2026-11-29; the page's EUR price is still 0.34),
 # plus $0.004 per minute of input audio, $0.0004 cached; the audio price is per https://docs.mistral.ai/inference/pricing, 2026-11-23).
 # https://mistral.ai/news/voxtral (2025-07-15, 24B, Apache 2.0).
-# Caching works live (cached_tokens reported) but the pricing page lists no cached text-input price for this model
-#   (it lists $0.0004 per cached audio minute as of 2026-11-23).
+# Cached text input $0.01 per MTok: https://docs.mistral.ai/inference/conversations/advanced/prompt-caching bills cached tokens at
+#   10% of input unless the pricing page lists another cached price, and the pricing data on https://docs.mistral.ai/inference/pricing
+#   and https://docs.mistral.ai/models/voxtral-small-25-07 marks text input as isCachable: true with no separate cached price
+#   (accessed 2026-12-15). Caching works live (cached_tokens reported).
 # Mistral API (api.mistral.ai), docs and live checks 2026-10-19:
 # - Pricing: https://docs.mistral.ai/inference/pricing (cached input is billed at 10% of input).
-# - Prompt caching: https://docs.mistral.ai/studio/conversations/advanced/prompt-caching (automatic prefix
+# - Prompt caching: https://docs.mistral.ai/inference/conversations/advanced/prompt-caching (automatic prefix
 #   cache in 64-token blocks, no write price, optional prompt_cache_key). Usage is reported when streaming.
 # - Tools: https://docs.mistral.ai/api/endpoint/chat (tool_choice auto|none|any|required or a named
 #   function; function.strict). All five tool_choice forms worked live.
@@ -57,6 +59,7 @@ output = 32_000
 
 [cost.text.input]
 price = 0.1
+cache = { read = 0.01 }
 
 [cost.text.output]
 price = 0.3

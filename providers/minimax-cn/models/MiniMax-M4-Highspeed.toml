@@ -10,15 +10,13 @@
 # Effort: output_config.effort (Messages), reasoning_effort (Chat Completions), reasoning.effort (Responses)
 #   = low|medium|high|xhigh|max, default max. Thinking cannot be disabled: thinking.type = disabled or
 #   effort none returns 400 (https://platform.minimax.io/docs/guides/text-generation).
-# Caching: automatic prefix cache from 512 input tokens; cache_control is not supported
-#   (https://platform.minimax.io/docs/api-reference/text-prompt-caching).
+# Caching: automatic prefix cache; cache_control is not supported. The caching doc (https://platform.minimax.io/docs/api-reference/text-prompt-caching, accessed 2026-12-15) states no minimum prompt length, and ~330-token prompts read 320-332 cached tokens on their second call (Chat Completions on MiniMax-M3, MiniMax-M3.1-Flash and MiniMax-M4, live 2026-12-15), so min_tokens isn't set.
 # tool_choice: only auto (ToolChoice schema, https://platform.minimax.io/docs/api-reference/text-chat-anthropic).
 # Structured output: not documented; response_format is not part of the OpenAI-compatible request schema.
 # service_tier: not set. The pricing page lists a priority tier for MiniMax-M3 only.
-# Mid-conversation flags follow MiniMax-M3.1-Flash on the same API: the late system message is kept on
-#   Messages only, so system_updates sits on [api.messages].
 # Web search: server tool web_search (Beta, Messages and Responses APIs), ¥0.03 per request = ¥30 per 1,000
 #   (https://platform.minimaxi.com/docs/pricing/overview#tools/tools), same rate as above.
+# system_updates on every API: follows MiniMax-M4-Highspeed on api.minimax.io (providers/minimax), the same model behind the same three APIs. There, live 2026-12-15, a late role "system" message was accepted, followed and kept the cached prefix on Anthropic Messages, Chat Completions and Responses (Anthropic Messages 4768/2688 -> 4804/2688, 4804/128, followed 1/2; Chat Completions 4768/2688 -> 4804/128, 4804/2688, followed 2/2; Responses 4768/2688 -> 4804/2688, 4804/4736, followed 2/2 (this ID's implicit cache hits are uneven, control included)). Not probed on api.minimax.cn (our key is international only). The mid_conv_system block is accepted but dropped there. effort_updates and tools.updates stay unset: no in-history effort or tool message is documented, and the tool list sits in the cached prefix.
 schema = 2
 base_model = "minimax/MiniMax-M4-Highspeed"
 
@@ -26,10 +24,10 @@ base_model = "minimax/MiniMax-M4-Highspeed"
 tools = { supported = true, choice = ["auto"] }
 reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = false
-cache = { implicit = { min_tokens = 512 } }
+cache = { implicit = true }
+system_updates = true
 
 [api.messages]
-capabilities = { system_updates = true }
 
 [api.chat-completions]
 base_url = "https://api.minimax.cn/v1"

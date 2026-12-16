@@ -15,7 +15,7 @@
 # are low, high, and max"). The API accepts other values without an error (minimal, none and medium all returned 200
 # live), so the levels come from the docs. It reasons when reasoning_effort is omitted (live).
 # Mistral API (api.mistral.ai), as on zai-glm-5-3:
-# - Prompt caching: https://docs.mistral.ai/studio/conversations/advanced/prompt-caching (automatic prefix
+# - Prompt caching: https://docs.mistral.ai/inference/conversations/advanced/prompt-caching (automatic prefix
 #   cache in 64-token blocks, no write price, optional prompt_cache_key).
 # - Tools: https://docs.mistral.ai/api/endpoint/chat (tool_choice auto|none|any|required or a named
 #   function; function.strict).

@@ -96,8 +96,6 @@ function translatedContext(id: string, context: number) {
 
 test("pins the served context window when search reports a larger one", () => {
   expect(translatedContext("@cf/zai-org/glm-5.3", 1_310_720)).toBe(1_048_576);
-  expect(translatedContext("@cf/zai-org/glm-5.3-flash", 1_310_720)).toBe(1_048_576);
-  expect(translatedContext("@cf/deepseek-ai/deepseek-v4-flash-0731", 1_310_720)).toBe(1_048_576);
 });
 
 test("never raises a context window or pins other models", () => {
@@ -216,6 +214,17 @@ test("adds Clairic's PDF input, which search leaves out", () => {
     result: { data: [{ ...row, architecture: { ...row.architecture, input_modalities: ["text", "image"] } }] },
   });
   expect(buildWorkersAiModel(source!, undefined).modalities?.input).toEqual(["text", "image", "pdf"]);
+});
+
+test("prices Clairic from its model page, not search's stale input price", () => {
+  const row = searchRow("@cf/cloudflare/clairic", 65_536);
+  const [clairic] = cloudflareWorkersAi.parseModels({
+    result: { data: [{ ...row, pricing: { prompt: "0.0000001000", completion: "0" } }] },
+  });
+  expect(buildWorkersAiModel(clairic!, undefined).cost).toMatchObject({ input: 0.24, output: 0 });
+  // Other models keep search's price.
+  const [other] = cloudflareWorkersAi.parseModels({ result: { data: [searchRow("@cf/cloudflare/clairic-flash", 65_536)] } });
+  expect(buildWorkersAiModel(other!, undefined).cost).toMatchObject({ input: 1, output: 2 });
 });
 
 test("detects Workers AI request schemas that take a Responses body", () => {

@@ -16,6 +16,29 @@ const model = (id: string, author: string, providers: Record<string, unknown>, t
 const v2 = (entry: ConcentrateModel) => (buildConcentrateModel(entry) as { v2: Record<string, any> }).v2;
 
 describe("Concentrate sync", () => {
+  test("a rebuilt file keeps the existing file's mid-conversation flags, API-table capabilities and their header lines", () => {
+    const entry = model("claude-opus-4-8", "anthropic", { anthropic: route() });
+    const current = {
+      ...v2(entry),
+      capabilities: { ...v2(entry).capabilities, system_updates: true, effort_updates: true },
+      api: { messages: { ...v2(entry).api.messages, capabilities: { tools: { updates: ["add", "remove", "replace"] } } } },
+    };
+    const header = "# Mid-conversation: system_updates, effort_updates and tools.updates per Anthropic's docs\n#   https://example.com/docs\n";
+    const translated = concentrate.translateModel(entry, {
+      existing: () => undefined,
+      authored: () => undefined,
+      v2: () => current,
+      header: () => header,
+    }) as { v2: Record<string, any>; header?: string };
+    expect(translated.v2.capabilities.system_updates).toBe(true);
+    expect(translated.v2.capabilities.effort_updates).toBe(true);
+    expect(translated.v2.api.messages.capabilities).toEqual({ tools: { updates: ["add", "remove", "replace"] } });
+    expect(translated.header).toEndWith(header);
+    // A model without an existing file is built as before.
+    const fresh = concentrate.translateModel(entry, { existing: () => undefined, authored: () => undefined }) as { v2: Record<string, any> };
+    expect(fresh.v2).toEqual(v2(entry));
+  });
+
   test("maps Concentrate IDs onto models.dev lab IDs", () => {
     const resolve = (id: string, author: string) => resolveConcentrateBaseModel(model(id, author, {}));
     expect(resolve("gpt-5.5", "openai")).toBe("openai/gpt-5.5");

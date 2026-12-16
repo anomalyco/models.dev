@@ -17,6 +17,7 @@ import {
   mediaNotes,
   routeModalities,
   splitLabTools,
+  unserved,
 } from "../src/sync/providers/cloudflare-ai-gateway.js";
 
 test("missing reasoning controls open issues without deleting existing models or blocking valid ones", async () => {
@@ -627,6 +628,64 @@ test("syncs Jev through shared TypeSafe metadata without inventing tool support"
     restoreEnv("CLOUDFLARE_API_TOKEN", originalToken);
     restoreEnv("CLOUDFLARE_ACCOUNT_ID", originalAccount);
   }
+});
+
+test("treats catalog models with no unified-billing upstream as unserved", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalToken = process.env.CLOUDFLARE_API_TOKEN;
+  const originalAccount = process.env.CLOUDFLARE_ACCOUNT_ID;
+  process.env.CLOUDFLARE_API_TOKEN = "test";
+  process.env.CLOUDFLARE_ACCOUNT_ID = "test";
+  const schemaRequests: string[] = [];
+  const row = (model_id: string, model_providers?: unknown) => ({
+    model_id,
+    task: "Text Generation",
+    context_length: 200_000,
+    provider_details: providerDetails({ input_tokens: 1.1, output_tokens: 4.4 }),
+    ...(model_providers === undefined ? {} : { model_providers }),
+  });
+  globalThis.fetch = (async (input: string | URL | Request) => {
+    if (String(input).endsWith("/schema")) {
+      schemaRequests.push(String(input));
+      return new Response(null, { status: 404 });
+    }
+    return new Response(JSON.stringify(catalogPage([
+      row("openai/gpt-4.1", [{ provider: "openai", byok_only: false }]),
+      // Shaped like openai/o4-mini after OpenAI's shutdown: no upstream at all. Fictional IDs, so no curation skip
+      // filters them before the check.
+      row("example/no-upstream", null),
+      row("example/empty-upstream", []),
+      row("openai/gpt-4.1-mini", [{ provider: "openai", byok_only: true }]),
+      row("openai/gpt-4o", [{ provider: "openai" }, { provider: "azure", byok_only: true }]),
+    ])));
+  }) as typeof fetch;
+
+  try {
+    const models = cloudflareAiGateway.parseModels(await cloudflareAiGateway.fetchModels());
+    const context = { existing: () => undefined, authored: () => undefined };
+    const byID = new Map(models.map((model) => [model.catalog.model_id, model]));
+    for (const id of ["example/no-upstream", "example/empty-upstream", "openai/gpt-4.1-mini"]) {
+      const model = byID.get(id)!;
+      expect(model.unserved).toBe(true);
+      expect(cloudflareAiGateway.translateModel(model, context)).toBeUndefined();
+      expect(cloudflareAiGateway.sourceID(model)).toBeUndefined();
+      expect(cloudflareAiGateway.missingModelID(model)).toBeUndefined();
+    }
+    for (const id of ["openai/gpt-4.1", "openai/gpt-4o"]) {
+      expect(byID.get(id)!.unserved).toBeUndefined();
+      expect(cloudflareAiGateway.translateModel(byID.get(id)!, context)).toBeDefined();
+    }
+    expect(schemaRequests.some((url) => /no-upstream|empty-upstream|gpt-4\.1-mini/.test(url))).toBe(false);
+    expect(cloudflareAiGateway.sourceNotices(models)).toEqual([
+      "3 catalog models have no unified-billing upstream (none, or only BYOK-only ones), so they are treated as unserved and their files removed: `example/no-upstream`, `example/empty-upstream`, `openai/gpt-4.1-mini`",
+    ]);
+  } finally {
+    globalThis.fetch = originalFetch;
+    restoreEnv("CLOUDFLARE_API_TOKEN", originalToken);
+    restoreEnv("CLOUDFLARE_ACCOUNT_ID", originalAccount);
+  }
+  // A catalog that lists no upstreams at all has stopped reporting them; nothing is unserved then.
+  expect(unserved({ model_id: "example/no-upstream", task: "Text Generation", model_providers: null }, false)).toBe(false);
 });
 
 test("syncs Pareto through shared Unbiased metadata", () => {

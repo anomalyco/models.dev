@@ -14,8 +14,9 @@
 # - Prompt cache: automatic prefix cache billed at the cache-hit price; no cache_control field on any protocol.
 # Live (token-plan-cn.xiaomimimo.com, Token Plan key, 2026-12-03): GET /v1/models lists mimo-v2.6-pro-ultraspeed
 #   alongside mimo-v2.6-pro / mimo-v2.6-flash and the four speech models, so the plan host does serve it. Chat
-#   Completions returned 429 "quota exhausted" for every model, so mid-conversation flags are unset and the
-#   toggle could not be exercised on this host.
+#   Completions returned 429 "quota exhausted" for every model, so the mid-conversation flags could not be exercised
+#   live and the toggle could not be tested on this host.
+# system_updates on every API: the plan serves the platform API on its own hosts (quick-access doc above), and on api.xiaomimimo.com mimo-v2.6-pro-ultraspeed keeps a late role "system" message in place on Chat Completions (live 2026-10-21) and on Responses and Anthropic Messages (live 2026-12-15: Responses 5950/5888 -> 5977/5888, 5977/5952, followed 2/2 (developer role 2/2); Anthropic Messages 5950/5888 -> 5977/5888, 5977/5952, followed 2/2). tools.updates stays unset: the MiMo-V2.6 open-weights chat template renders a "tools" list carried on any message in place (https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/main/chat_template.jinja lines 80-85), but on api.xiaomimimo.com Chat Completions a role "system" message with a tools field added 4 prompt tokens and the model said it had no tool (mimo-v2.6-pro, live 2026-12-15), so the API drops it. effort_updates stays unset: thinking is a top-level switch.
 schema = 2
 base_model = "xiaomi/mimo-v2.6-pro-ultraspeed"
 
@@ -26,6 +27,7 @@ structured_output = true
 top_k = false
 stream_usage = true
 cache = { implicit = true }
+system_updates = true
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

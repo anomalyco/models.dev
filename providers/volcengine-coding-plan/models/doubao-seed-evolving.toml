@@ -1,21 +1,48 @@
 # Coding Plan model name from https://www.volcengine.com/docs/82379/1928261
 # (accessed 2026-08-26). Subscription tier: no per-token price.
-# Effort: reasoning_effort = none|low|high, POST /api/coding/v3/chat/completions.
-# The wire also accepts minimal|medium|xhigh|max, but they are not separable.
+# Effort: reasoning_effort = none|low|high|max, POST /api/coding/v3/chat/completions.
+# Since Ark's December update (2026/12/16, https://ark.volcengine.com/region:cn-beijing/docs/latest-model.md) the
+# 兼容映射 table groups doubao-seed-evolving with doubao-seed-2-2-turbo-261215: minimal turns thinking off,
+# medium -> high and xhigh/ultra -> max, so max is a level of its own
+# (https://ark.volcengine.com/region:cn-beijing/docs/deep-thinking.md, accessed 2026-12-15). none stays the off switch.
+# Earlier measurement on this endpoint (2026-08, the model version of that time; not re-measured since the update):
+# the wire accepted minimal|medium|xhigh|max, but they were not separable.
 # Over n=4 runs per level on a prompt hard enough to consume the budget:
 #   none 0 0 0 0            low  1609/1242/1194/1195
 #   medium 1672/1597/2218/1534                        -> overlaps low
 #   high 4065/2727/2988/3863
 #   max  2665/2674/2159/1965                          -> lands *below* high
-# 'max' is not a deeper tier on this model, so declaring it would mislead callers
-# into paying for a level that thinks less than 'high'. Only none|low|high hold up.
+# At the time 'max' was not a deeper tier and only none|low|high held up; the new mapping supersedes that.
 # 'none' is kept rather than a toggle because thinking.type=disabled sent together
 # with a graded effort is rejected as an invalid combination here.
+# Input: text, image and video only. The plan's 支持模型 table lists doubao-seed-evolving with 文本、图片、视频
+# (https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-plan-overview, accessed 2026-12-15), so
+# the audio input the lab file gained with Ark's 2026/12/16 update is left out here.
 schema = 2
 base_model = "bytedance-seed/seed-evolving"
 
+[modalities]
+input = [
+  "text",
+  "image/jpeg",
+  "image/png",
+  "image/gif",
+  "image/webp",
+  "image/bmp",
+  "image/tiff",
+  "image/x-icon",
+  "image/x-icns",
+  "image/sgi",
+  "image/jp2",
+  "image/heic",
+  "video/mp4",
+  "video/x-msvideo",
+  "video/quicktime",
+]
+output = ["text"]
+
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "high"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 
 [api.chat-completions]

@@ -1,3 +1,9 @@
+# Mid-conversation, live Chat Completions probe 2026-12-15 (POST https://inference.do-ai.run/v1/chat/completions, one prompt_cache_key/user;
+#   cached/prompt tokens, control -> request with a system message after the assistant turn saying "reply only BANANA"): 7168/7311 -> 7168/7389, obeyed 2 of 2.
+#   Kimi's encoder renders it in place (https://huggingface.co/moonshotai/Kimi-K3/blob/main/encoding_k3.py line 663), as on DigitalOcean's kimi-k3.
+#   system_updates sits on [api.chat-completions], where it was tested; Responses and Messages are untested.
+# Cache: DigitalOcean-hosted automatic prefix caching, scoped by prompt_cache_key (https://docs.digitalocean.com/products/inference/how-to/use-prompt-caching/);
+#   live 2026-12-15 with one prompt_cache_key, the repeated request read 7168 of 7311 tokens from cache.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
@@ -7,8 +13,11 @@ output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+prompt_cache_key = true
 
 [api.chat-completions]
+capabilities = { system_updates = true }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
