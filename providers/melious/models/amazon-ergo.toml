@@ -1,0 +1,37 @@
+# Cost: Melious list price for the default `balanced` route -- EUR 0.94 in / EUR 2.80
+# out / EUR 0.03 cache read per 1M tokens -- converted at 1.0733 USD/EUR (ECB euro
+# reference rate, 2026-12-15, the latest published on 2026-12-16; prices from
+# GET https://api.melious.ai/v1/models?include_meta=true on 2026-12-16). The hub
+# page displays EUR 0.95 / EUR 2.85.
+# Sources: GET https://api.melious.ai/v1/models?include_meta=true and
+# https://melious.ai/hub/models/amazon-ergo (both accessed 2026-12-16)
+# FX: https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/eurofxref-graph-usd.en.html
+# Effort: reasoning_effort is the host's only graded control; no reasoning budget is
+# forwarded, so no budget_tokens. Published levels are the lab's low/medium/high/xhigh/max
+# plus the host's off state `none`, which lives inside the effort list -- no toggle. The
+# host folds minimal into low and xhigh/max into high (documented); minimal is not
+# published because it is not a lab level, while xhigh and max are kept to match the
+# lab's level set (Bedrock model card).
+# Measured on 2026-12-16, 3 samples per level: none returns usage.reasoning_tokens = 0
+# with no reasoning_content. The graded levels do not separate here (low 228-344,
+# medium 240-368, high 222-383, xhigh 277-397, max 237-310 reasoning tokens), so the
+# published levels come from the lab and host docs, not from per-level ordering.
+# https://melious.ai/docs/reference/chat-completions#reasoning (accessed 2026-12-16)
+# Reasoning text is returned in choices[].message.reasoning_content. cache_read:
+# usage.cached_tokens are billed at Melious's discounted prefix-cache rate.
+schema = 2
+base_model = "amazon/ergo-1.0"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.008902
+cache = { read = 0.032199 }
+
+[cost.text.output]
+price = 3.00524
