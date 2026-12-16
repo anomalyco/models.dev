@@ -5,6 +5,8 @@
 # Release: 2026-07-23, when the Hugging Face repo was created (https://huggingface.co/api/models/Kwaipilot/KAT-Coder-V2.5-Dev).
 # Limits: context 262,144 (the card's native context). Kwaipilot publishes no output cap; 65,536 is the base model's
 #   (models/alibaba/qwen3.6-35b-a3b.toml).
+# Sampling: generation_config.json sets temperature 1.0, top_p 0.95 and top_k 20
+#   (https://huggingface.co/Kwaipilot/KAT-Coder-V2.5-Dev/blob/main/generation_config.json).
 # Knowledge cutoff: not published.
 schema = 2
 name = "KAT-Coder V2.5 Dev"
