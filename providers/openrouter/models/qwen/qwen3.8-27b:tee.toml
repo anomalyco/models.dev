@@ -1,3 +1,5 @@
+# Mid-conversation (Chat Completions, live 2026-12-16, pinned with provider.only = ["Chutes"], its only endpoint): system_updates on [api.chat-completions]: a role "system" message after the assistant turn keeps the cached prefix and is followed (prompt/cached tokens, control -> late: 12304/12288 -> 12346/12224 (twice); the model replied BANANA as told).
+# Per API: system_updates on [api.chat-completions] only, where it was tested. Responses and Messages are untested for this model.
 schema = 2
 base_model = "alibaba/qwen3.8-27b"
 name = "Qwen3.8 27B (TEE)"
@@ -12,6 +14,7 @@ tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 output = 65_536
 
 [api.chat-completions]
+capabilities = { system_updates = true }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
