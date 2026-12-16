@@ -19,12 +19,11 @@
 # none|minimal|low|medium|high|xhigh|max ladder to off/low/high and only forwards max
 # as sent to glm-5.3/glm-5.3-flash, so max folds into high here: not a distinct
 # depth, but kept to match the lab's level set, same as the deepseek-v4.1-flash
-# siblings. `none` is not published: the host accepts any effort string without a
-# 4xx, so acceptance is not evidence, and an off state only counts when measured on
-# this deployment as usage.reasoning_tokens = 0 with no reasoning_content; no such
-# per-model measurement exists for this model, so the omission is recorded in
-# providers/melious/provider.toml (glm-5.3 precedent). No reasoning budget is
-# forwarded, so no budget.
+# siblings. Measured on this deployment 2026-12-16, 4 samples: `none` returns
+# usage.reasoning_tokens = 0 with no reasoning_content, so the off state is
+# published as `none` inside the effort list -- no toggle. low/high/max return
+# reasoning tokens and reasoning_content (57/169/153 reasoning tokens on the probe
+# prompt). No reasoning budget is forwarded, so no budget.
 # https://melious.ai/docs/reference/chat-completions#reasoning (accessed 2026-10-28)
 # https://melious.ai/hub/models/kimi-k3.1-pro (accessed 2026-12-15)
 # Reasoning text is returned in choices[].message.reasoning_content. cache read:
@@ -51,7 +50,7 @@ input = [
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
 

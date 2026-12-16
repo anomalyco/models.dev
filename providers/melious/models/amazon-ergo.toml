@@ -15,15 +15,15 @@
 # Effort: the lab publishes low/medium/high/xhigh/max for ergo-1.0 (relayed by
 # providers/vercel/models/amazon/ergo-1.0.toml and providers/openrouter). The host
 # folds its none|minimal|low|medium|high|xhigh|max ladder to off/low/high and only
-# forwards xhigh/max as sent to glm-5.3/glm-5.3-flash, so medium/xhigh/max fold into
-# high here: max is not a distinct depth, but kept to match the lab's level set, same
-# as the deepseek-v4.1-flash siblings; medium and xhigh are dropped as folded. `none`
-# is not published: the host accepts any effort string without a 4xx, so acceptance
-# is not evidence, and an off state only counts when measured on this deployment as
-# usage.reasoning_tokens = 0 with no reasoning_content; no per-model measurement
-# exists yet for this model, so the omission is recorded in
-# providers/melious/provider.toml (glm-5.3 precedent). No reasoning budget is
-# forwarded, so no budget.
+# forwards xhigh/max as sent to glm-5.3/glm-5.3-flash. Measured on this deployment
+# 2026-12-16 (max_tokens 2048 probe prompt): `none` returns usage.reasoning_tokens =
+# 0 with no reasoning_content (3 samples 0/0/0), so the off state is published as
+# `none` inside the effort list -- no toggle. medium does not separate from high
+# here (medium 155/176/166 vs high 175/187/180 reasoning tokens, 3 samples each), so
+# medium is not published (deepseek-v4.1-flash precedent); xhigh folds into high per
+# the host doc. max folds into high here too: not a distinct depth, but kept to
+# match the lab's level set, same as the deepseek-v4.1-flash siblings. No reasoning
+# budget is forwarded, so no budget.
 # https://melious.ai/docs/reference/chat-completions#reasoning (accessed 2026-10-28)
 # https://melious.ai/hub/models/amazon-ergo (accessed 2026-12-16)
 # Reasoning text is returned in choices[].message.reasoning_content.
@@ -37,7 +37,7 @@ base_model = "amazon/ergo-1.0"
 status = "beta"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
 
