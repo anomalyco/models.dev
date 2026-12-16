@@ -1,33 +1,32 @@
-# Sources (accessed 2026-12-03):
-# - Public catalog, no key needed: https://commentllm.com/api/models for this ID:
-#   context_window 1048576, max_output 32768, modalities text, status ga,
-#   USD per 1M tokens input 0.15 / cached input 0.03125 / output 0.625.
-# - Model page: https://commentllm.com/models/glm-5.3-flash-abliterated
-# - API reference: https://commentllm.com/docs (Endpoints, Reasoning, Structured output, Tool calling):
+# Sources (accessed 2026-12-16):
+# - Catalog, no key needed: https://api.commentllm.com/v1/models (same data at https://commentllm.com/api/models) for this ID:
+#   context_window 1048576, max_output_tokens 32768, modalities text, image, status ga,
+#   USD per 1M tokens input 0.15 / cached input 0.032 / output 0.64.
+# - Model page: https://commentllm.com/models/comment-glm-5.3-flash
+# - API reference: https://commentllm.com/docs (Endpoints, Reasoning, Images, Structured output, Tool calling):
 #   Chat Completions, Responses and Anthropic Messages on https://api.commentllm.com/v1.
 # CommentLLM hosts an abliterated variant of the shared GLM-5.3-Flash base model.
 # Effort: reasoning_effort = low|high|max on Chat Completions, reasoning.effort on Responses.
-#   Reasoning cannot be turned off: none is accepted and served as low, so it is not listed.
+#   Reasoning cannot be turned off: none is accepted and served as low (docs, Reasoning), so it is not listed.
 #   Aliases on both: minimal -> low, medium -> the model's default (same as leaving it out), xhigh -> max.
-#   Messages uses its own scale: output_config.effort low -> low, high -> default, xhigh -> high, max -> max;
-#   thinking.type = disabled is served as low and returns no thinking block.
-#   Live 2026-12-03: low, high, max returned 200 on Chat Completions.
+#   Messages uses its own scale: output_config.effort low/medium -> low, high -> default, xhigh -> high, max -> max;
+#   thinking.type = disabled is served as low.
 # Reasoning text: message.reasoning_content on Chat Completions, a reasoning item on Responses, thinking blocks on Messages.
 #   A policy that checks responses, which the account owner can turn on, withholds it.
-# structured_output: json_object and json_schema on Chat Completions (response_format) and Responses (text.format).
-#   Messages ignores output_config.format.
-# Sampling: temperature and top_p are accepted; top_k is ignored.
+# structured_output: json_object and json_schema on Chat Completions (response_format) and Responses (text.format);
+#   json_schema on Messages (output_config.format). Docs, Structured output.
+# Sampling: temperature and top_p are accepted; top_k is not (docs, Endpoints).
 # Cached input is billed at the cached rate when the backend reports a cache hit; there is
 #   no charge for cache writes and no cache_control marker.
-# Input: text only, so the lab's image, video and PDF types are left out.
-# Limits: this host's documented context (1,048,576) and output cap (32,768) differ from the lab file's.
+# Input: text and images (JPEG, PNG, GIF, WebP); the lab's video and PDF types are left out. Docs, Images.
+# Limits: this host's context (1,048,576) and output cap (32,768) differ from the lab file's.
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
-name = "GLM-5.3-Flash Abliterated"
+name = "GLM 5.3 Flash Abliterated"
 description = "Abliterated variant of GLM-5.3-Flash hosted by CommentLLM for authorized security work."
 
 [modalities]
-input = ["text"]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
 output = ["text"]
 
 [capabilities]
@@ -51,7 +50,7 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthro
 
 [cost.text.input]
 price = 0.15
-cache = { read = 0.03125 }
+cache = { read = 0.032 }
 
 [cost.text.output]
-price = 0.625
+price = 0.64

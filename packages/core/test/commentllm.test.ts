@@ -8,16 +8,16 @@ import {
   type CommentLLMModel,
 } from "../src/sync/providers/commentllm.js";
 
-// One row of GET https://commentllm.com/api/models (2026-12-03).
+// One row of GET https://commentllm.com/api/models (2026-12-16).
 const ROW: CommentLLMModel = {
-  id: "glm-5.3-abliterated",
+  id: "comment-glm-5.3",
   name: "GLM 5.3 Abliterated",
   context_window: 1_048_576,
   max_output: 32_768,
   modalities: ["text"],
-  input_micro_per_mtok: 1_250_000,
-  cached_micro_per_mtok: 187_500,
-  output_micro_per_mtok: 2_500_000,
+  input_micro_per_mtok: 1_300_000,
+  cached_micro_per_mtok: 195_000,
+  output_micro_per_mtok: 2_600_000,
   status: "ga",
 };
 
@@ -51,7 +51,7 @@ test("takes prices and limits from the catalog and keeps authored fields", () =>
     name: "GLM-5.3 Abliterated",
     reasoning_options: [{ type: "effort", values: ["low", "high", "max"] }],
     structured_output: true,
-    cost: { input: 1.25, output: 2.5, cache_read: 0.1875 },
+    cost: { input: 1.3, output: 2.6, cache_read: 0.195 },
     limit: { context: 1_048_576, output: 32_768 },
   });
 });

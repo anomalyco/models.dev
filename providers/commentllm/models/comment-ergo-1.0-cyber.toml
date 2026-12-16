@@ -1,0 +1,45 @@
+# Sources (accessed 2026-12-16):
+# - Catalog, no key needed: https://api.commentllm.com/v1/models (same data at https://commentllm.com/api/models) for this ID:
+#   context_window 1048576, max_output_tokens 131072, modalities text, status ga,
+#   USD per 1M tokens input 1.548 / cached input 0.04644 / output 4.644.
+# - Model page: https://commentllm.com/models/comment-ergo-1.0-cyber
+# - API reference: https://commentllm.com/docs (Endpoints, Reasoning, Images, Structured output, Tool calling):
+#   Chat Completions, Responses and Anthropic Messages on https://api.commentllm.com/v1.
+# CommentLLM serves a build of Ergo 1.0 made for security work. It is not an abliterated model.
+# Effort: reasoning_effort = none|low|high|max on Chat Completions, reasoning.effort on Responses.
+#   none turns reasoning off (model page: with reasoning off it answers without thinking first).
+#   Aliases on both: minimal -> low, medium -> the model's default (same as leaving it out), xhigh -> max.
+#   Messages uses its own scale: output_config.effort low/medium -> low, high -> default, xhigh -> high, max -> max;
+#   thinking.type = disabled turns reasoning off.
+# Reasoning text: message.reasoning_content on Chat Completions, a reasoning item on Responses, thinking blocks on Messages.
+#   A policy that checks responses, which the account owner can turn on, withholds it.
+# structured_output: json_object and json_schema on Chat Completions (response_format) and Responses (text.format);
+#   json_schema on Messages (output_config.format). Docs, Structured output.
+# Sampling: top_k is not accepted (docs, Endpoints); temperature and top_p follow the lab file.
+# Cached input is billed at the cached rate when the backend reports a cache hit; there is
+#   no charge for cache writes and no cache_control marker.
+schema = 2
+base_model = "amazon/ergo-1.0"
+name = "Ergo 1.0 Cyber"
+description = "Build of Ergo 1.0 made for security work, hosted by CommentLLM."
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1.548
+cache = { read = 0.04644 }
+
+[cost.text.output]
+price = 4.644
