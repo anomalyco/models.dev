@@ -47,7 +47,6 @@ input = [
   "image/heic",
   "image/heif",
 ]
-output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }

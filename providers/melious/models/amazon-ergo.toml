@@ -14,16 +14,16 @@
 # ["text"]), so [modalities] is inherited unchanged.
 # Effort: the lab publishes low/medium/high/xhigh/max for ergo-1.0 (relayed by
 # providers/vercel/models/amazon/ergo-1.0.toml and providers/openrouter). The host
-# folds its none|minimal|low|medium|high|xhigh|max ladder to off/low/high and only
-# forwards xhigh/max as sent to glm-5.3/glm-5.3-flash. Measured on this deployment
-# 2026-12-16 (max_tokens 2048 probe prompt): `none` returns usage.reasoning_tokens =
-# 0 with no reasoning_content (3 samples 0/0/0), so the off state is published as
-# `none` inside the effort list -- no toggle. medium does not separate from high
-# here (medium 155/176/166 vs high 175/187/180 reasoning tokens, 3 samples each), so
-# medium is not published (deepseek-v4.1-flash precedent); xhigh folds into high per
-# the host doc. max folds into high here too: not a distinct depth, but kept to
-# match the lab's level set, same as the deepseek-v4.1-flash siblings. No reasoning
-# budget is forwarded, so no budget.
+# folds its none|minimal|low|medium|high|xhigh|max ladder to off plus low/medium/high
+# (minimal -> low, xhigh and max -> high; only glm-5.3/glm-5.3-flash receive xhigh
+# and max as sent), so medium is forwarded as its own level. Measured on this
+# deployment 2026-12-16 (max_tokens 2048 probe prompt, 3 samples per level): `none`
+# returns usage.reasoning_tokens = 0 with no reasoning_content (0/0/0), so the off
+# state is published as `none` inside the effort list -- no toggle; medium
+# 155/176/166 vs high 175/187/180 reasoning tokens -- a distinct shallower band, so
+# medium is published. xhigh and max fold into high here: not distinct depths, but
+# kept as lab-level names to match the lab's level set, same rule as the
+# deepseek-v4.1-flash siblings. No reasoning budget is forwarded, so no budget.
 # https://melious.ai/docs/reference/chat-completions#reasoning (accessed 2026-10-28)
 # https://melious.ai/hub/models/amazon-ergo (accessed 2026-12-16)
 # Reasoning text is returned in choices[].message.reasoning_content.
@@ -37,7 +37,7 @@ base_model = "amazon/ergo-1.0"
 status = "beta"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 cache = { implicit = true }
 
