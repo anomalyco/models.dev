@@ -1,0 +1,21 @@
+# Price, context and output: Edgee public catalog https://api.edgee.app/v1/models (accessed 2026-12-16), lowest-priced route
+# Effort: reasoning_effort = none|low|medium|high (Edgee catalog reasoning_efforts)
+schema = 2
+base_model = "google/gemma-4-26b-a4b-it"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+
+[cost.text.input]
+price = 0.27
+
+[cost.text.output]
+price = 0.54
+
+[limit]
+context = 256_000
+output = 32_000
+
+[modalities]
+input = ["text"]
+output = ["text"]

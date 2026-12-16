@@ -1,0 +1,15 @@
+# Price, context and output: Edgee public catalog https://api.edgee.app/v1/models (accessed 2026-12-16), lowest-priced route
+schema = 2
+base_model = "writer/palmyra-x4"
+
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 2.5
+
+[cost.text.output]
+price = 10
+
+[limit]
+output = 8_000

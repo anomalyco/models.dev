@@ -1,0 +1,19 @@
+# Price, context and output: Edgee public catalog https://api.edgee.app/v1/models (accessed 2026-12-16), anthropic route
+# Effort: reasoning_effort = low|medium|high|xhigh|max (Edgee catalog reasoning_efforts)
+schema = 2
+base_model = "anthropic/claude-fable-5-1"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 10
+cache = { read = 0.25, write = { "5m" = 12.5, "1h" = 20 } }
+
+[cost.text.output]
+price = 50
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]

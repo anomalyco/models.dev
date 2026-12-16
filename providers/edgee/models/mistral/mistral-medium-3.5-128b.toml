@@ -1,0 +1,15 @@
+# Price, context and output: Edgee public catalog https://api.edgee.app/v1/models (accessed 2026-12-16), lowest-priced route
+# Effort: reasoning_effort = none|high (Edgee catalog reasoning_efforts)
+schema = 2
+base_model = "mistral/mistral-medium-2604"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "high"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 1.5
+cache = { read = 0.3 }
+
+[cost.text.output]
+price = 7.5

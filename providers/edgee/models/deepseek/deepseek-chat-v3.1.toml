@@ -1,0 +1,15 @@
+# Price, context and output: Edgee public catalog https://api.edgee.app/v1/models (accessed 2026-12-16), lowest-priced route
+schema = 2
+base_model = "deepseek/deepseek-chat-v3.1"
+
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 0.2
+
+[cost.text.output]
+price = 0.8
+
+[limit]
+context = 164_000

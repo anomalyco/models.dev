@@ -1,0 +1,16 @@
+# Price, context and output: Edgee public catalog https://api.edgee.app/v1/models (accessed 2026-12-16), lowest-priced route
+schema = 2
+base_model = "nvidia/nemotron-3-nano-30b-a3b"
+
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 0.06
+
+[cost.text.output]
+price = 0.23
+
+[limit]
+context = 128_000
+output = 8_000

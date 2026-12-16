@@ -1,0 +1,18 @@
+# Price, context and output: Edgee public catalog https://api.edgee.app/v1/models (accessed 2026-12-16), lowest-priced route
+# Effort: reasoning_effort = low|medium|high|xhigh|max (Edgee catalog reasoning_efforts)
+schema = 2
+base_model = "amazon/ergo-1.0"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 1
+cache = { read = 0.03, write = 1.25 }
+
+[cost.text.output]
+price = 3
+
+[limit]
+context = 1_000_000

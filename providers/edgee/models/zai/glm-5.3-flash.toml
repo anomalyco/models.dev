@@ -1,0 +1,19 @@
+# Price, context and output: Edgee public catalog https://api.edgee.app/v1/models (accessed 2026-12-16), zai route
+# Effort: reasoning_effort = low|high|max (Edgee catalog reasoning_efforts)
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 0.5
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]

@@ -1,0 +1,14 @@
+# Edgee AI Gateway: OpenAI-compatible, routes to the labs' own APIs and cloud hosts.
+# Docs: https://www.edgee.ai/docs (accessed 2026-12-16)
+# Model ids: GET https://edgee.io/v1/models (public, no key), ids are `<author>/<model>`.
+# Price, context, output, cache and efforts: the public console catalog behind https://www.edgee.ai/models
+#   (GET https://api.edgee.app/v1/models), at the lab's own route when Edgee has one, else the lowest-priced route.
+# App-subscription-only, BYOK-only and non-chat ids are left out.
+# Hand-authored, no sync module: the public listing only carries ids, so it can't own these files
+#   or decide removals.
+name = "Edgee"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["EDGEE_API_KEY"]
+api = "https://edgee.io/v1"
+doc = "https://www.edgee.ai/docs"

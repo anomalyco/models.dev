@@ -1,0 +1,13 @@
+# Price, context and output: Edgee public catalog https://api.edgee.app/v1/models (accessed 2026-12-16), lowest-priced route
+schema = 2
+base_model = "google/gemma-3-4b-it"
+
+[cost.text.input]
+price = 0.04
+
+[cost.text.output]
+price = 0.08
+
+[limit]
+context = 128_000
+output = 8_000

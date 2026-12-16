@@ -1,0 +1,12 @@
+# Price, context and output: Edgee public catalog https://api.edgee.app/v1/models (accessed 2026-12-16), lowest-priced route
+schema = 2
+base_model = "meta/llama-3.1-8b-instruct"
+
+[cost.text.input]
+price = 0.22
+
+[cost.text.output]
+price = 0.22
+
+[limit]
+output = 2_048

@@ -1,0 +1,16 @@
+# Price, context and output: Edgee public catalog https://api.edgee.app/v1/models (accessed 2026-12-16), mistral route
+schema = 2
+base_model = "mistral/mistral-large-latest"
+
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 0.5
+
+[cost.text.output]
+price = 1.5
+
+[limit]
+context = 256_000
+output = 209_715

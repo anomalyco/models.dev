@@ -1,0 +1,15 @@
+# Price, context and output: Edgee public catalog https://api.edgee.app/v1/models (accessed 2026-12-16), lowest-priced route
+schema = 2
+base_model = "zhipuai/glm-5.1"
+
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 1.4
+
+[cost.text.output]
+price = 4.4
+
+[limit]
+context = 198_000

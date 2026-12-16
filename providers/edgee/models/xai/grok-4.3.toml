@@ -1,0 +1,19 @@
+# Price, context and output: Edgee public catalog https://api.edgee.app/v1/models (accessed 2026-12-16), xai route
+# Effort: reasoning_effort = none|low|medium|high (Edgee catalog reasoning_efforts)
+schema = 2
+base_model = "xai/grok-4.3"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 1.25
+cache = { read = 0.2 }
+
+[cost.text.output]
+price = 2.5
+
+[modalities]
+input = ["text"]
+output = ["text"]
