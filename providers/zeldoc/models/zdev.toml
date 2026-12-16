@@ -1,24 +1,40 @@
-# Zeldoc publishes no API reference or documented toggle, effort, or token budget.
-# https://docs.zeldoc.ai/ (accessed 2026-06-25)
+# ZDev is a Zeldoc product alias. Zeldoc does not publish which model serves it, and the model
+# behind it changes, so this is a standalone definition.
+# Sources (checked 2026-12-16):
+# - Live catalog API (needs a key): GET https://api.zeldoc.ai/v1/zeldoc/models reports for `zdev`
+#   limits.context 983040, limits.output 262144, capabilities.prompt_caching true and
+#   capabilities.reasoning_efforts ["none", "low", "high", "max"].
+# - Docs: https://docs.zeldoc.ai/what-is-zeldoc#available-models
+# - Reasoning: `reasoning_effort` accepts `none` (disables thinking), `low`, `high`, `max`
+#   (omitted defaults to `max`; `minimal` aliases `low` and `medium`/`xhigh` alias `high`).
+# - Mid-conversation `role: "system"` messages are accepted in place while preserving prefix cache
+#   (checked live 2026-12-11 on `/v1/chat/completions`).
+# - Streaming with `stream_options.include_usage` returns a final usage chunk
+#   (checked live 2026-12-16 on `/v1/chat/completions`).
 schema = 2
 name = "ZDev"
 description = "Coding model for repository understanding, refactors, and agentic engineering tasks"
 open_weights = false
 release_date = "2026-08-26"
+last_updated = "2026-12-09"
 
 [modalities]
-input = ["text", "image"]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
 output = ["text"]
 
 [capabilities]
 tools = { supported = true }
-reasoning = { supported = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["none", "low", "high", "max"] }
+cache = { implicit = true }
 structured_output = true
 temperature = true
+top_p = true
+system_updates = true
+stream_usage = true
 
 [limit]
-context = 1_000_000
-output = 131_072
+context = 983_040
+output = 262_144
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
