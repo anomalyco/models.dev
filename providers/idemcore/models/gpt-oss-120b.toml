@@ -5,10 +5,12 @@
 # Sampling: decoding is greedy; temperature 0 or none is accepted and other values are rejected.
 # Input is text messages (string content). Tool calling: https://idemcore.net/docs#tool-calling
 # Price: $0.75 input, $3.00 output per 1M tokens (gpt-oss-120b).
+# Reasoning: no user-selectable reasoning control is documented on the API: https://idemcore.net/docs
 schema = 2
 base_model = "openai/gpt-oss-120b"
 
 [capabilities]
+reasoning = { supported = true }
 temperature = false
 
 [limit]
