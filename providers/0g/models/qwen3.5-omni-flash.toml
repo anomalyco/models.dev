@@ -1,0 +1,8 @@
+schema = 2
+base_model = "alibaba/qwen3.5-omni-flash"
+
+[cost.text.input]
+price = 0.320833
+
+[cost.text.output]
+price = 1.939583
