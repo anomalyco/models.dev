@@ -1,24 +1,16 @@
+# Modalities: OpenRouter says "Jev accepts only image/png and image/jpeg" (https://openrouter.ai/docs/guides/community/multimodal-decisions), matching the lab (https://docs.typesafe.ai/images.md)
 schema = 2
+base_model = "typesafe/jev-1.16.0"
 type = "decision"
-name = "Jev 1.16"
 description = "Decision model for typed evaluation of shared state"
-family = "jev"
-open_weights = false
-release_date = "2026-12-16"
-
-[modalities]
-input = ["text", "image"]
-output = ["text"]
 
 [capabilities]
 tools = { supported = false }
 reasoning = { supported = false }
 structured_output = false
-temperature = false
 
 [limit]
 context = 262_144
-output = 0
 
 [api.systemone]
 sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/openrouter/decisions" }
