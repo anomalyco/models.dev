@@ -555,6 +555,7 @@ export type ModelFamily =
   | "seedream-flash"
   | "seedream-lite"
   | "seedream-pro"
+  | "sensenova-flash"
   | "sherlock"
   | "skyfall"
   | "skywork"
