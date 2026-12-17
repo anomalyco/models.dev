@@ -38,6 +38,7 @@
     "merge-gateway:sync": "bun ./packages/core/script/sync-models.ts merge-gateway",
     "nano-gpt:sync": "bun ./packages/core/script/sync-models.ts nano-gpt",
     "nearai:sync": "bun ./packages/core/script/sync-models.ts nearai",
+    "openkodo:sync": "bun ./packages/core/script/sync-models.ts openkodo",
     "venice:sync": "bun ./packages/core/script/sync-models.ts venice",
     "thinkingmachines:sync": "bun ./packages/core/script/sync-models.ts thinkingmachines",
     "tinfoil:sync": "bun ./packages/core/script/sync-models.ts tinfoil",
