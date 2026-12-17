@@ -146,6 +146,7 @@ export type ModelFamily =
   | "gemini-flash"
   | "gemini-flash-lite"
   | "gemini-live"
+  | "gemini-live-duplex"
   | "gemini-live-translate"
   | "gemini-omni-flash"
   | "gemini-pro"
