@@ -763,6 +763,8 @@ const MEDIA_BASE_MODEL_OVERRIDES: Record<string, string> = {
   // Krea serves Krea 3 on OpenRouter as K3 Edit (https://www.krea.ai/blog/introducing-krea-3).
   "krea/k3-edit": "krea/krea-3",
   "meta/muse-image": "meta/muse-image-1.0",
+  "meta/muse-image-2": "meta/muse-image-2.0",
+  "meta/muse-video-2": "meta/muse-video-2.0",
   "qwen/qwen-image-3": "alibaba/qwen-image-3.0",
   "qwen/qwen-image-3-pro": "alibaba/qwen-image-3.0-pro",
   // Video models whose lab file uses the lab's API name.
@@ -953,7 +955,8 @@ export function parseVideoSku(name: string, value: string): VideoSku | undefined
     };
   }
   // Seconds of input video (editing, extension, reference clips), tiered by the output resolution.
-  match = new RegExp(`^input_video_seconds(?:_${VIDEO_RESOLUTION})?$`).exec(name);
+  // Muse Video 2 names it video_input_seconds.
+  match = new RegExp(`^(?:input_video|video_input)_seconds(?:_${VIDEO_RESOLUTION})?$`).exec(name);
   if (match !== null) {
     return { target: "input", unit: "second", price: roundPrice(amount), when: videoWhen({ resolution: videoResolution(match[1]) }) };
   }
@@ -965,6 +968,11 @@ export function parseVideoSku(name: string, value: string): VideoSku | undefined
       price: cents,
       when: videoWhen({ resolution: videoResolution(match[1]), input_video: true }),
     };
+  }
+  // USD per second of output video (Muse Video 2: video_output_seconds_720p).
+  match = new RegExp(`^video_output_seconds(?:_${VIDEO_RESOLUTION})?$`).exec(name);
+  if (match !== null) {
+    return { target: "output", unit: "second", price: roundPrice(amount), when: videoWhen({ resolution: videoResolution(match[1]) }) };
   }
   match = new RegExp(`^(text_to_video_|image_to_video_|reference_)?duration_seconds(?:_(with|without)_audio)?(?:_${VIDEO_RESOLUTION})?$`).exec(name);
   if (match !== null) {
