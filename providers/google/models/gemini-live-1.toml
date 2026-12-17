@@ -19,7 +19,6 @@ v2_only = true
 base_model = "google/gemini-live-1"
 
 [capabilities]
-tools = { supported = true }
 reasoning = { supported = true, default = { type = "effort", value = "minimal" }, effort = ["minimal", "low", "medium", "high"] }
 structured_output = false
 cache = { implicit = true }
