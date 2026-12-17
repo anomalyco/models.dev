@@ -1,0 +1,51 @@
+# Fireworks MiniMax M4 (accounts/fireworks/models/minimax-m4), accessed 2026-12-17:
+# - GET https://api.fireworks.ai/v1/serverless/models: display_name "MiniMax M4", standard serverless pricing $0.80 input / $0.05 cached input /
+#   $3.10 output per 1M tokens, context_length 1048576, input_modalities text+image, output text.
+# - https://docs.fireworks.ai/serverless/pricing: MiniMax M4 $0.80 / $0.05 / $3.10 standard; not labeled Preview (unlike e.g.
+#   "NVIDIA Nemotron 3 Ultra (Preview)" in the same table), so no status. The page also lists Priority at $1.20 / $0.075 / $4.65, but
+#   the serverless feed has no priority row for this model yet, and the Fireworks sync treats that feed as authoritative for the
+#   priority mode (it adds the mode once the row appears), so no priority multiplier or mode here.
+# - GET https://api.fireworks.ai/v1/accounts/fireworks/models/minimax-m4: provider MiniMax, 2.74T-parameter MoE, state READY,
+#   contextLength 1048576, supportsImageInput and supportsTools true. Lab identity: models/minimax/MiniMax-M4.toml.
+# - Effort: $.reasoning_effort = low|medium|high|xhigh|max, copied from minimax-m3p1-flash.toml and the lab (always-on thinking:
+#   https://platform.minimax.io/docs/guides/text-generation). Live test 2026-12-17: low, medium, xhigh and max accepted, an unknown value is
+#   rejected with 400.
+# - Image types: the lab's JPEG/PNG/GIF/WEBP set, as on minimax-m3p1-flash.toml (Fireworks lists image input only; video isn't served,
+#   https://docs.fireworks.ai/guides/video-audio-inputs).
+# - Cache: prompt caching on by default for every Serverless model, prefix-based, no request field (https://docs.fireworks.ai/guides/prompt-caching)
+# - Structured output: response_format json_schema (https://docs.fireworks.ai/structured-responses/structured-response-formatting);
+#   returned {"name":"Bob"} for a json_schema request in a live test (2026-12-17).
+# - system_updates on [api.chat-completions]: the chat template Fireworks serves for this model (conversationConfig.template in the
+#   model record above) renders a later system/developer message in place ("Mid-conversation system/developer messages keep their
+#   position"), as on minimax-m3p1-flash.toml. Responses and Messages weren't tested.
+schema = 2
+base_model = "minimax/MiniMax-M4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.8
+cache = { read = 0.05 }
+
+[cost.text.output]
+price = 3.1

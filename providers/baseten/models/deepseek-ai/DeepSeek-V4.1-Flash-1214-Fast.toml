@@ -1,7 +1,7 @@
 # Baseten's Fast variants use the same weights as their base models (catalog description: "Fast version - same precision
 # as normal endpoint"; hugging_face_id deepseek-ai/DeepSeek-V4.1-Flash-1214).
 # Effort: top-level reasoning_effort = none | low | high (default) | max, the same controls as this host's DeepSeek V4.1 Flash
-# 1017 Fast and 1214. The reasoning guide (accessed 2026-12-16) lists 1017 Fast and 1214 but not this id yet; live probes
+# 1017 Fast and 1214. The reasoning guide (accessed 2026-12-17) lists 1017 Fast and 1214 but not this id yet; live probes
 # (Chat Completions, 2026-12-16): reasoning_effort none, minimal, low, high and max all return 200; none returned 0
 # reasoning tokens, the others returned reasoning in reasoning_content.
 # Budget: reasoning.max_tokens caps reasoning tokens alone. Live 2026-12-16 (reasoning_effort high, same prompt):
@@ -12,9 +12,11 @@
 # Tool search and the other APIs follow the same host's DeepSeek V4.1 Flash 1017 Fast (same family, same APIs); the
 #   deferred-tool-loading table lists the 1214 base model as supported on all three APIs
 #   (https://docs.baseten.co/inference/model-apis/deferred-tool-loading, accessed 2026-12-16).
-# Limits and prices: GET https://inference.baseten.co/v1/models (2026-12-16) lists context_length 1,048,576,
-#   max_completion_tokens 262,144, $0.60 input, $0.014 cache read, $2.40 output per 1M. The Model APIs overview table
-#   (https://docs.baseten.co/inference/model-apis/overview) lists 1048k / 262k for 1017 Fast and 1214 and doesn't list this id yet.
+# Limits: GET https://inference.baseten.co/v1/models lists context_length 1,048,576 and max_completion_tokens 262,144.
+#   The Model APIs overview table (https://docs.baseten.co/inference/model-apis/overview, accessed 2026-12-17) lists
+#   1048k / 262k for 1017 Fast and 1214 and doesn't list this id yet.
+# Prices: $0.50 input, $0.01 cache read, $2.00 output per 1M (https://www.baseten.co/pricing/ and GET /v1/models,
+#   accessed 2026-12-17; lowered from $0.60 / $0.014 / $2.40 on 2026-12-17).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 name = "DeepSeek V4.1 Flash 1214 Fast"
@@ -41,8 +43,8 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthro
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
-price = 0.6
-cache = { read = 0.014 }
+price = 0.5
+cache = { read = 0.01 }
 
 [cost.text.output]
-price = 2.4
+price = 2

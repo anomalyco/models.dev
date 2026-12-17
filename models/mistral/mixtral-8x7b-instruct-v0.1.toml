@@ -29,3 +29,11 @@ output = 32_768
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/mistralai/Mixtral-8x7B-Instruct-v0.1"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 30.59
+metric = "accuracy"
+variant = "Epoch AI; Mixtral-8x7B-Instruct-v0.1"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2025-01-27"

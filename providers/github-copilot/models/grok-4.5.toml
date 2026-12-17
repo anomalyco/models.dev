@@ -1,3 +1,12 @@
+# Sources:
+# - https://github.blog/changelog/2026-07-28-grok-4-5-is-now-available-in-github-copilot/ (up to 500,000 token context,
+#   text and image input, low/medium/high reasoning effort)
+# - https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing (≤200K $2 input / $0.50 cached / $6 output;
+#   >200K $4 / $1 / $12 per 1M tokens)
+# - https://docs.github.com/en/copilot/reference/ai-models/supported-models
+# - https://docs.x.ai/developers/models/grok-4.5
+# Limits (372,000 prompt / 128,000 output): GitHub Copilot GET /models, as recorded by the catalog refresh in
+#   https://github.com/anomalyco/models.dev/pull/3979.
 schema = 2
 base_model = "xai/grok-4.5"
 

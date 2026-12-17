@@ -1,0 +1,26 @@
+# Route: REST POST /ai/run with { model, input }; input per GET /ai/catalog/models/{id}/schema. https://developers.cloudflare.com/ai-gateway/usage/rest-api/
+# Modalities: the schema's prompt/image fields (the lab's MIME types) and output_format enum, else the lab's outputs. Prices: catalog provider_details, USD, passed through with no markup (https://developers.cloudflare.com/ai-gateway/features/unified-billing/).
+# output_tokens is the text output price: Quiver bills Arrow 2's SVG markup and reasoning as output tokens at $20 per 1M (https://docs.quiver.ai/developers/models/arrow-2).
+schema = 2
+v2_only = true
+base_model = "quiverai/arrow-2"
+type = "image"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif", "image/svg+xml"]
+output = ["image/svg+xml"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+
+[api.workers-ai-run]
+base_url = "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai"
+sdk = { opencodeai = "none" }
+
+[cost.text.input]
+price = 4
+cache = { read = 0.4, write = 5 }
+
+[cost.text.output]
+price = 20

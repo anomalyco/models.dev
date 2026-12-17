@@ -3,6 +3,7 @@
 # - Caching: automatic prefix cache from 256 tokens: https://platform.stepfun.ai/docs/en/guides/developer/prompt-cache
 # - Chat Completions only; the Messages and Responses APIs don't list this model.
 # max_tokens_field: StepFun's Chat Completions API documents max_tokens and not max_completion_tokens (https://platform.stepfun.com/docs/zh/api-reference/chat/chat-completion-create, accessed 2026-10-24)
+# Mid-conversation flags left unset: StepFun's docs say nothing about late system messages, step-1o-turbo-vision has no published open weights or chat template to show where one is rendered, and our StepFun key is rejected, so it couldn't be probed. No in-history effort or tool mechanism is documented either.
 schema = 2
 base_model = "stepfun/step-1o-turbo-vision"
 

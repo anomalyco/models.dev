@@ -1,17 +1,18 @@
 # Effort: top-level reasoning_effort = none | low | high (default) | max, the same controls as this host's
-# DeepSeek V4.1 Flash 1017. The reasoning guide (accessed 2026-12-15) does not list this id yet in either
-# table, so the controls rest on live probes (Chat Completions, 2026-12-15): reasoning_effort none, minimal,
-# low, high and max all return 200; none returned 0 reasoning tokens, the others returned reasoning in
-# reasoning_content.
-# Budget: reasoning.max_tokens caps reasoning tokens alone on this id. Live 2026-12-15 (reasoning_effort high,
-# same prompt): reasoning.max_tokens = 40 cut reasoning to 54 tokens (2/2 runs) against 103 and 121 without it,
-# the same shape as the 1017 probe (models the guide's budget table omits ignore the field, so an ignored
-# budget would have left the count unchanged).
+# DeepSeek V4.1 Flash 1017. The reasoning guide (accessed 2026-12-17) lists this id with none, low, high (default),
+# xhigh and max, where minimal runs at low and medium and xhigh at high, so the distinct levels are none | low |
+# high | max. Live probes (Chat Completions, 2026-12-15): reasoning_effort none, minimal, low, high and max all
+# return 200; none returned 0 reasoning tokens, the others returned reasoning in reasoning_content.
+# Budget: reasoning.max_tokens caps reasoning tokens alone. The guide's reasoning.max_tokens table lists this id
+# (default budget 75% of the request's max output tokens). Live 2026-12-15 (reasoning_effort high, same prompt):
+# reasoning.max_tokens = 40 cut reasoning to 54 tokens (2/2 runs) against 103 and 121 without it.
 # https://docs.baseten.co/inference/model-apis/reasoning
 # https://www.baseten.co/library/deepseek-v41-flash-1214/
 # Mid-conversation flags and tool search follow the same host's DeepSeek V4.1 Flash 1017 (same family, same APIs).
-# Limits and prices: GET https://inference.baseten.co/v1/models (2026-12-15) lists context_length 1,048,576,
-#   max_completion_tokens 262,144, $0.30 input, $0.007 cache read, $1.20 output per 1M, matching the library page.
+# Limits: GET https://inference.baseten.co/v1/models lists context_length 1,048,576 and max_completion_tokens 262,144;
+#   the Model APIs overview table (https://docs.baseten.co/inference/model-apis/overview) lists 1048k / 262k.
+# Prices: $0.25 input, $0.005 cache read, $1.00 output per 1M (https://www.baseten.co/pricing/ and GET /v1/models,
+#   accessed 2026-12-17; lowered from $0.30 / $0.007 / $1.20 on 2026-12-17).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 description = "Fast DeepSeek model for efficient chat, coding help, and agent loops"
@@ -37,8 +38,8 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthro
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
-price = 0.3
-cache = { read = 0.007 }
+price = 0.25
+cache = { read = 0.005 }
 
 [cost.text.output]
-price = 1.2
+price = 1

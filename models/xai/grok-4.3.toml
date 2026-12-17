@@ -49,3 +49,11 @@ score = 81
 metric = "accuracy"
 source = "https://artificialanalysis.ai/articles/xai-launches-grok-4-3-with-improved-agentic-performance-and-lower-pricing"
 date = "2026-04-30"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 88.83
+metric = "accuracy"
+variant = "Epoch AI; grok-4.3_high"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-06-17"

@@ -37,3 +37,70 @@ output = 524_288
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 38.1
+metric = "success rate"
+harness = "Codex 0.149.1"
+version = "4.0"
+source = "https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 73.7
+metric = "resolve rate"
+harness = "mini-SWE-agent 2.4.5"
+variant = "max effort, 512K context"
+version = "1.1"
+source = "https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 43.4
+metric = "accuracy"
+variant = "without tools"
+dataset = "text-only subset (2,158 questions)"
+source = "https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 72.1
+metric = "resolve rate"
+harness = "mini-SWE-agent"
+variant = "xhigh effort"
+version = "1.1"
+source = "https://www.minimax.io/blog/minimax-m31f"
+date = "2026-10-19"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 68.1
+metric = "resolve rate"
+harness = "mini-SWE-agent"
+variant = "high effort"
+version = "1.1"
+source = "https://www.minimax.io/blog/minimax-m31f"
+date = "2026-10-19"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 96.57
+metric = "pass@1"
+harness = "mini-swe-agent"
+variant = "xhigh effort"
+dataset = "full"
+version = "2"
+source = "https://labs.scale.com/leaderboard/swe_bench_pro_public_v2"
+date = "2026-11-02"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 84.31
+metric = "pass@1"
+harness = "mini-swe-agent"
+variant = "xhigh effort"
+dataset = "hard"
+version = "2"
+source = "https://labs.scale.com/leaderboard/swe_bench_pro_public_v2"
+date = "2026-11-02"

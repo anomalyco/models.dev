@@ -1,0 +1,40 @@
+# Models, inputs and lifecycle (accessed 2026-12-16): https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/supported-models
+#   (endpoint databricks-qwen35-122b-a10b, model service name system.ai.qwen35-122b-a10b, supported inputs: text).
+# Status beta: supported-models labels the model Public Preview, and it is priced for pay-per-token on the pricing page.
+# Reasoning: supported-models calls it "a reasoning-only model" that "always reasons before responding, and reasoning cannot be disabled";
+#   https://docs.databricks.com/aws/en/machine-learning/model-serving/query-reason-models documents no reasoning_effort for it, so no caller control.
+# Limits: supported-models gives a 256K context window (the lab's 262,144) and up to 25K output tokens;
+#   https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/limits lists 25,000 maximum output tokens.
+# Pricing (accessed 2026-12-16): DBU rates from https://www.databricks.com/product/pricing/foundation-model-serving x USD 0.070/DBU (the page's base-region SKU price, AWS US East (N. Virginia); other regions are not modeled).
+# Standard DBU per 1M input/output tokens: 3.143/31.429 (USD 0.22/2.20). No cache-read rate is listed, so caching is not recorded.
+# Priority: the pricing page lists priority rates (5.5/55 DBU, 1.75x), but https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/priority-mode
+#   says priority for this endpoint "is available in preview. Reach out to your account teams for enablement. Available only in the ap-south-1 region",
+#   so it is account-gated and service_tier is not recorded.
+# Provisioned throughput and batch inference (per DBU-hour) are not modeled.
+# structured_output: response_format json_schema on pay-per-token chat models (https://docs.databricks.com/aws/en/machine-learning/model-serving/structured-outputs).
+# Tools: function calling is supported on pay-per-token endpoints (https://docs.databricks.com/aws/en/machine-learning/model-serving/function-calling).
+# system_updates = false: Chat Completions takes the system role "only once, as the first message in a conversation" and Responses input roles are user|assistant (https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/api-reference). effort_updates and tools.updates are undocumented and untested (no Databricks key).
+# max_tokens_field: the Foundation Model API chat request documents max_tokens and not max_completion_tokens (https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/api-reference, accessed 2026-10-28)
+schema = 2
+base_model = "alibaba/qwen3.5-122b-a10b"
+status = "beta"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+output = 25_000
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 0.22
+
+[cost.text.output]
+price = 2.2
