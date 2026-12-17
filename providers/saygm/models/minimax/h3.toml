@@ -8,7 +8,8 @@
 # Modalities: SayGM's videos surface takes text plus first/last-frame images, and its
 # image_reference accepts only PNG, JPEG or WebP data URLs
 # (https://docs.saygm.com/api-reference/operations/createvideojob/), so input narrows to
-# those; output inherits the lab's MP4 with synchronized audio.
+# those. Output repeats the lab's MP4 with synchronized audio only because the schema
+# requires both sides whenever [modalities] is overridden.
 # v2-only: new video entries stay out of v1 (per-second price and aisdk = "none" have no
 # v1 form), matching the cloudflare-ai-gateway and tokenrouter entries for this model.
 schema = 2
@@ -17,6 +18,7 @@ base_model = "minimax/MiniMax-H3"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["video/mp4", "audio"]
 
 [api.videos]
 base_url = "https://api.saygm.com/v1"
