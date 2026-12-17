@@ -9,7 +9,7 @@ base_model = "alibaba/qwen3.5-0.8b"
 
 [modalities]
 input = ["text"]
-output = ["text"]
+output = ["text"] # required by the schema whenever [modalities] is set
 
 [capabilities]
 reasoning = { supported = true, toggle = true, default = { type = "toggle", value = false } }

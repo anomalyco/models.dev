@@ -6,8 +6,10 @@
 #   enable_thinking=false switches thinking off. Thinking is on by default at high.
 #   Reasoning text comes back in reasoning_content.
 # Pricing is plan-based (no public per-token price), so no cost is set.
+# Aleph Alpha renamed the model to Bienenelfe 1.1; mittwald serves it under the id Kolibri-1.1.
 schema = 2
-base_model = "aleph-alpha/kolibri-1.1"
+base_model = "aleph-alpha/bienenelfe-1.1"
+name = "Kolibri 1.1"
 status = "beta"
 
 [capabilities]

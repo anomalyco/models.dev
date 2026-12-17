@@ -1,13 +1,13 @@
 # Sources (accessed 2026-12-17):
-#   https://huggingface.co/Aleph-Alpha/Kolibri-1.1 (redirects to Aleph-Alpha/Bienenelfe-1.1; the model
-#   card is titled "Bienenelfe 1.1", see anomalyco/models.dev#16917 for the pending naming decision)
+#   https://huggingface.co/Aleph-Alpha/Bienenelfe-1.1 (model card titled "Bienenelfe 1.1"; the old repo id
+#   Aleph-Alpha/Kolibri-1.1 redirects here). Named after the lab's current title, see #16917.
 # The model card states 75B total and 3.44B active parameters, German and English, a native context of
 #   262,144 tokens extended to 1,048,576, a reasoning mode, tool calling, a knowledge cutoff of
 #   18 June 2026, a release date of 23 November 2026, and the Apache-2.0 license. It states no output
-#   limit, so this file sets none. Kept as a second entry next to kolibri-1 (same id scheme as the
-#   hosts that serve it: mittwald AI Hosting "Kolibri-1.1").
+#   limit, so this file sets none. Family stays "kolibri" (the same product line, renamed by the lab);
+#   hosts that still serve it as "Kolibri-1.1" point base_model here and keep their own id.
 schema = 2
-name = "Kolibri 1.1"
+name = "Bienenelfe 1.1"
 family = "kolibri"
 description = "Aleph Alpha's German and English mixture-of-experts reasoning model (75B total, 3.44B active) with sparse attention for chat, RAG and agents"
 open_weights = true
@@ -31,4 +31,4 @@ context = 1_048_576
 
 [[weights]]
 label = "Hugging Face"
-url = "https://huggingface.co/Aleph-Alpha/Kolibri-1.1"
+url = "https://huggingface.co/Aleph-Alpha/Bienenelfe-1.1"
