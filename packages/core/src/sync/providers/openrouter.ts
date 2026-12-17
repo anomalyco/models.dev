@@ -90,6 +90,7 @@ const CANONICAL_PROVIDER_PREFIXES = {
   google: { provider: "google", metadata: "google" },
   inclusionai: { provider: "inclusionai", metadata: "inclusionai" },
   juice: { provider: "magicpath", metadata: "magicpath" },
+  langchain: { provider: "langchain", metadata: "langchain" },
   liquid: { provider: "liquid", metadata: "liquid" },
   meta: { provider: "llama", metadata: "meta" },
   "meta-llama": { provider: "llama", metadata: "meta" },
