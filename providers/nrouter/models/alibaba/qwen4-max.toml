@@ -1,0 +1,14 @@
+# Price from https://app.nrouter.ai/api/public/models (accessed 2026-12-17)
+schema = 2
+base_model = "alibaba/qwen4-max"
+
+# nRouter documents no reasoning-effort parameter (https://nrouter.ai/docs/guides/reasoning)
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 1.5
+cache = { read = 0.075 }
+
+[cost.text.output]
+price = 4.5
