@@ -1,3 +1,5 @@
+# Reasoning: always on, with no caller control. The API forwards no reasoning control field to the model:
+# reasoning_effort, enable_thinking and thinking_budget are accepted and ignored, so the model's own default applies.
 # Sources (accessed 2026-12-18):
 # https://idemcore.net/llms.txt (hosted model IDs, prices in USD per 1M tokens, prompt and output limits)
 # https://idemcore.net/docs (OpenAI-compatible chat completions, tool calling, temperature 0)
@@ -5,12 +7,10 @@
 # Sampling: decoding is greedy; temperature 0 or none is accepted and other values are rejected.
 # Input is text messages (string content). Tool calling: https://idemcore.net/docs#tool-calling
 # Price: $0.75 input, $3.00 output per 1M tokens (gpt-oss-120b).
-# Reasoning: no user-selectable reasoning control is documented on the API: https://idemcore.net/docs
 schema = 2
 base_model = "openai/gpt-oss-120b"
 
 [capabilities]
-reasoning = { supported = true }
 temperature = false
 
 [limit]
