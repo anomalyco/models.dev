@@ -24,3 +24,13 @@ output = 8_192
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/mistralai/Codestral-22B-v0.1"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 1.51
+metric = "resolve rate"
+harness = "SWE-Agent"
+dataset = "public"
+version = "1"
+source = "https://labs.scale.com/leaderboard/swe_bench_pro"
+date = "2026-01-27"

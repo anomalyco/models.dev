@@ -78,3 +78,18 @@ score = 25.77
 metric = "score"
 harness = "Mini-SWE-Agent"
 source = "https://labs.scale.com/leaderboard/sweatlas-tw"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 87.6
+metric = "accuracy"
+variant = "Epoch AI; fireworks/kimi-k2p5"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-02-02"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 24.37
+metric = "accuracy"
+variant = "Scale SEAL; kimi-k2.5"
+source = "https://labs.scale.com/leaderboard/humanitys_last_exam"

@@ -29,3 +29,11 @@ score = 21.8
 metric = "percent correct"
 source = "https://aider.chat/docs/leaderboards/"
 date = "2025-01-28"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 56.12
+metric = "accuracy"
+variant = "Epoch AI; qwen-max-2025-01-25"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2025-04-01"

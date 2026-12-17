@@ -37,3 +37,17 @@ url = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16"
 [[weights]]
 label = "Hugging Face (NVFP4)"
 url = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-NVFP4"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 46.43
+metric = "accuracy"
+variant = "NVFP4; throughput mode; Decision Index 0.4.1"
+source = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 13.17
+metric = "accuracy"
+variant = "NVFP4; throughput mode; Decision Index 0.4.1"
+source = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16"

@@ -171,3 +171,12 @@ score = 72.3
 metric = "score"
 variant = "MiMo-V2.6 Pro comparison column"
 source = "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-RL"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 26.97
+metric = "resolution rate"
+harness = "mini-swe-agent"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-09-22"

@@ -51,3 +51,19 @@ score = 28.74
 metric = "score"
 harness = "Mini-SWE-Agent"
 source = "https://labs.scale.com/leaderboard/sweatlas-tw"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 2.1
+metric = "pass@1"
+variant = "Mercor APEX"
+version = "1.1"
+source = "https://www.mercor.com/apex/oss-benchmarks/oss-deep-swe-leaderboard/"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 87.82
+metric = "accuracy"
+variant = "Epoch AI; glm-5"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-02-12"

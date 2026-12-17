@@ -32,3 +32,47 @@ output = 262_144
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/meituan-longcat/LongCat-2.5"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 88.4
+metric = "success rate"
+harness = "Claude Code 2.1.280"
+variant = "thinking enabled, 512K context, mean of 3 runs"
+version = "2.1"
+source = "https://huggingface.co/meituan-longcat/LongCat-2.5"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 38.5
+metric = "success rate"
+harness = "Claude Code 2.1.280"
+variant = "thinking enabled, 512K context"
+version = "4.0"
+source = "https://huggingface.co/meituan-longcat/LongCat-2.5"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 64.6
+metric = "resolve rate"
+harness = "mini-SWE-agent"
+variant = "thinking enabled, 1M context, mean of 3 runs"
+version = "1.1"
+source = "https://huggingface.co/meituan-longcat/LongCat-2.5"
+
+[[benchmarks]]
+name = "BrowseComp"
+score = 91.9
+metric = "accuracy"
+harness = "Verify and Discard-All"
+variant = "thinking enabled, 256K discard threshold, 1,024 rounds"
+source = "https://huggingface.co/meituan-longcat/LongCat-2.5"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 63.1
+metric = "accuracy"
+harness = "Claude Code 2.1.116"
+variant = "thinking enabled, with tools"
+dataset = "full set"
+source = "https://huggingface.co/meituan-longcat/LongCat-2.5"
