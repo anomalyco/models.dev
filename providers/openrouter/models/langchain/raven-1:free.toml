@@ -5,26 +5,9 @@
 #   request plus $0.0025 per 1M input tokens, tokens beyond 200K at 20%
 #   (https://www.langchain.com/blog/raven-1-evaluating-agent-trajectories).
 schema = 2
-type = "decision"
+base_model = "langchain/raven-1"
 name = "raven-1 (free)"
 status = "beta"
-description = "Decision model for typed evaluation of shared state"
-open_weights = false
-release_date = "2026-12-16"
-
-[modalities]
-input = ["text"]
-output = ["text"]
-
-[capabilities]
-tools = { supported = false }
-reasoning = { supported = false }
-structured_output = false
-temperature = false
-
-[limit]
-context = 5_000_000
-output = 0
 
 [api.systemone]
 sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/openrouter/decisions" }

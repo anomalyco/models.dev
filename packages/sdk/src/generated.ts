@@ -506,6 +506,7 @@ export type ModelFamily =
   | "qwen-vl-plus"
   | "qwerky"
   | "qwq"
+  | "raven"
   | "ray"
   | "recraft"
   | "recraft-creative-upscale"
