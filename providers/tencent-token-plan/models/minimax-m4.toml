@@ -12,6 +12,10 @@
 # API: https://cloud.tencent.com/document/product/1823/132246: thinking is always on for M4 and cannot be turned off.
 # Effort: low|medium|high|xhigh|max (default max), following the tencent-tokenhub and MiniMax entries for this model;
 #   Tencent's guides don't document an effort parameter for M4.
+# Mid-conversation: system_updates left out. Tencent marks only some DeepSeek ids, not this one, as served by the lab
+#   (原厂直供: https://cloud.tencent.com/document/product/1823/130079), so it doesn't say whether this id relays the lab's API or runs Tencent's
+#   own deployment, and TokenHub's Chat Completions field reference gives the message order as system (optional) → user → assistant → user
+#   (https://cloud.tencent.com/document/product/1823/135872, Messages 参数). No TokenHub key to check it live.
 schema = 2
 base_model = "minimax/MiniMax-M4"
 
