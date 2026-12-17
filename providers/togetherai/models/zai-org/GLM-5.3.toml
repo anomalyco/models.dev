@@ -45,8 +45,8 @@ base_url = "https://api.together.xyz/v1"
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 1.4
-cache = { read = 0.26 }
+price = 1.26
+cache = { read = 0.234 }
 
 [cost.text.output]
-price = 4.4
+price = 3.96

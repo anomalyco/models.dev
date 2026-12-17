@@ -3,6 +3,7 @@
 # - https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/thinking.md.txt (thinking levels MINIMAL/LOW/MEDIUM/HIGH, default HIGH)
 # - https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing (Gemini Robotics ER 2.0: $1.00 input, $0.10 cached input, $5.00 output through 2026-12-31; doubles from 2027-01-01)
 # - https://docs.cloud.google.com/gemini-enterprise-agent-platform/docs/release-notes (Preview 2026-10-27)
+# Status beta: the model page lists gemini-robotics-er-2-preview as "Launch stage: Preview" (https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/robotics-er-2, accessed 2026-12-09).
 # Introductory prices are delivered as 50% credits back through 2026-12-31. Global location only, standard PayGo.
 # Mid-conversation updates: false. Vertex takes system instructions, thinking config and tools only as request-level fields.
 # GenerateContent only: Interactions and Chat Completions are listed as not supported.
@@ -12,6 +13,7 @@
 schema = 2
 v2_only = true
 base_model = "google/gemini-robotics-er-2-preview"
+status = "beta"
 
 [capabilities]
 tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"] }

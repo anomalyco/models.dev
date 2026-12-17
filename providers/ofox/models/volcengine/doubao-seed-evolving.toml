@@ -2,8 +2,30 @@
 # Toggle: thinking.type = enabled|disabled (Volcengine Ark chat path)
 # Mid-conversation (Ofox Chat Completions, https://ofox.ai/docs/api/openai/chat-completions): reasoning and tools are per-request fields with no per-turn change mechanism (effort_updates = false, tools.updates = false).
 # system_updates unset: Ofox relays to the upstream cloud and doesn't document where a later system message goes.
+# Input: no audio. The catalog entry says capabilities.audio_input = false (vision and video_input true), so the
+# audio types the lab file gained with Ark's 2026/12/16 update are left out here (accessed 2026-12-15).
 schema = 2
 base_model = "bytedance-seed/seed-evolving"
+
+[modalities]
+input = [
+  "text",
+  "image/jpeg",
+  "image/png",
+  "image/gif",
+  "image/webp",
+  "image/bmp",
+  "image/tiff",
+  "image/x-icon",
+  "image/x-icns",
+  "image/sgi",
+  "image/jp2",
+  "image/heic",
+  "video/mp4",
+  "video/x-msvideo",
+  "video/quicktime",
+]
+output = ["text"]
 
 [capabilities]
 tools = { supported = true }

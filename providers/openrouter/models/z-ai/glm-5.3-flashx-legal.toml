@@ -1,3 +1,5 @@
+# Mid-conversation (Chat Completions, live 2026-12-16, pinned with provider.only = ["Z.AI"], its only endpoint): system_updates on [api.chat-completions]: a role "system" message after the assistant turn keeps the cached prefix and is followed (prompt/cached tokens, control -> late: 10449/10432 -> 10476/10432; the model replied BANANA as told).
+# Per API: system_updates on [api.chat-completions] only, where it was tested. Responses and Messages are untested for this model.
 schema = 2
 base_model = "zhipuai/glm-5.3-flashx-legal"
 description = "GLM vision model for visual reasoning, documents, and multimodal agents"
@@ -15,6 +17,7 @@ structured_output = true
 context = 1_048_576
 
 [api.chat-completions]
+capabilities = { system_updates = true }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }

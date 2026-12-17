@@ -1,0 +1,38 @@
+# Sources (accessed 2026-12-12):
+# - https://console.nace.ai/docs/drex/reference/models (Drex Max v2, API id drex-max-v2, released 2026-12-11,
+#   262,144-token limit for the whole request; the default model and drex-latest)
+# - https://console.nace.ai/docs/drex/guides/drex-max (the Drex Max models read text and PNG, JPEG or WebP images)
+# - https://shared.deepinfra.com/models/nace-ai/drex-max-v2/readme.b45997cc2bfe996fdcdd338d1571621f8f6ff2acf41ee0464cbefc8a2e57edb4.md
+#   (Deep Infra's model readme: 27B, fine-tuned from Drex Max v1.2 on the Qwen3.8-27B backbone, text, JSON and images,
+#   context up to 262,144 tokens)
+# No published weights: Nace's open-weights repo (https://github.com/nace-ai/drex-decision-models) and Hugging Face org
+#   (https://huggingface.co/nace-ai) don't list it.
+# Output: decision probabilities, not generated text. Sampling: no tokens are sampled.
+schema = 2
+v2_only = true
+type = "decision"
+name = "Drex Max v2"
+family = "drex"
+description = "27B multimodal System One decision model, fine-tuned from Drex Max v1.2, that returns typed, calibrated probabilities over text, JSON or images without generating text"
+open_weights = false
+release_date = "2026-12-11"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["decision"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 262_144
+output = 0
+
+[[links]]
+label = "Documentation"
+url = "https://console.nace.ai/docs/drex/guides/drex-max"
+type = "docs"

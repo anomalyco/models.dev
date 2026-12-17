@@ -1,7 +1,7 @@
 # Availability: gpt-6.1-terra (2026-10-26) is listed under GPT-6.1 on https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure#gpt-61 and in GET /openai/v1/models (generally-available, live 2026-10-26).
 # Region matrix: https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure-region-availability
 # Provisional Global Standard rates: Azure has no GPT-6.1 Terra meters yet (Retail Prices API and https://azure.microsoft.com/en-us/pricing/details/azure-openai/, 2026-10-26).
-# Azure's GPT-6 and GPT-6.1 Sol Global Standard meters match OpenAI's direct rates, and Data Zone meters are 1.1x, so this uses OpenAI's list price:
+# Azure's GPT-6 and GPT-6.1 Sol Global Standard meters match OpenAI's direct rates, so this uses OpenAI's list price:
 # https://developers.openai.com/api/docs/models/gpt-6.1-terra and https://developers.openai.com/api/docs/pricing
 # Live (aiden-azury-group, GlobalStandard deployment, 2026-10-26): Responses effort accepts none|low|medium|high|xhigh|max ("minimal" is rejected); Chat Completions accepts none..xhigh.
 # Chat Completions takes function tools only with reasoning_effort "none" (400 otherwise), as OpenAI documents; strict function tools and lark custom tools were accepted there with effort none, so tools.strict stays top-level.
@@ -17,6 +17,8 @@
 # tools.updates follows OpenAI's own Responses API (live 2026-11-17 there: add, redefine and removal 3/3 on gpt-6-astra and gpt-5.6-sol); Azure wasn't re-tested (no key here).
 # 12-hour cache writes (prompt_cache_options.ttl = "12h", Responses and Decisions APIs, GPT-5.6 and later; billed from 2026-11-01): https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/prompt-caching
 #   Global standard meters "61terra ShCo/LoCo ... 12h" = $2.5 / $5 per 1M; flex, priority and data-zone 12h meters match the existing multipliers. https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure OpenAI GPT6' (accessed 2026-11-30)
+# Data zone (Azure Retail Prices API, Azure OpenAI GPT6 product, accessed 2026-12-13): "61 terra ShortCo Inp / Cd Inp / Opt Std DZ" US 1.1 / 0.055 / 5.5 per 1M (1.1x) in 7 US regions, EU 1.2 / 0.06 / 6 (1.2x) in 6 EU regions; all 10 DZ meters (long context, cache writes incl. 12h) follow the same 1.1x / 1.2x.
+#   So US DZ = 1.1x global, EU DZ = 1.2x: https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure OpenAI GPT6'
 schema = 2
 base_model = "openai/gpt-6.1-terra"
 
@@ -55,5 +57,9 @@ price = 7.5
 price = 14
 
 [[cost.multipliers]]
-when = { region = { in = ["us", "eu"] } }
+when = { region = { equals = "us" } }
 factor = { text = 1.1 }
+
+[[cost.multipliers]]
+when = { region = { equals = "eu" } }
+factor = { text = 1.2 }

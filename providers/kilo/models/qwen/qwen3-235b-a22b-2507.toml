@@ -10,9 +10,6 @@ description = "Qwen instruction model for multilingual chat, reasoning, and tool
 tools = { supported = true }
 structured_output = true
 
-[limit]
-context = 131_072
-
 [cost.text.input]
 price = 0.072
 

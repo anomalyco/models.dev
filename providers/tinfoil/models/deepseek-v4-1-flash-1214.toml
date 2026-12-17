@@ -1,0 +1,25 @@
+# Sources (accessed 2026-12-16):
+# - https://inference.tinfoil.sh/v1/models (id deepseek-v4-1-flash-1214; hugging_face_id deepseek-ai/DeepSeek-V4.1-Flash-1214;
+#   context 1048576; multimodal; reasoning; tool_calling; $0.60 input, $0.01 cached input, $1.45 output per 1M; not marked experimental)
+# - Lab metadata: models/deepseek/deepseek-v4.1-flash-1214.toml
+# Effort: reasoning_effort on Tinfoil (chat_template_kwargs.reasoning_effort upstream); off via none. Levels from the catalog's
+#   supported_efforts (none|low|high|xhigh|max), the same as this host's deepseek-v4-1-flash. https://docs.tinfoil.sh/guides/reasoning.md
+# Mid-conversation: Tinfoil serves this model on POST /v1/chat/completions; reasoning and tools are per-request fields with no per-turn effort or tool-change mechanism (effort_updates = false, tools.updates = false). https://docs.tinfoil.sh/models/chat
+# Cache: the inference router reuses matching prompt prefixes automatically, scoped by API identity and user_cache_secret (https://docs.tinfoil.sh/sdk/prompt-caching).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh", "max"] }
+cache = { implicit = true }
+structured_output = true
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 0.6
+cache = { read = 0.01 }
+
+[cost.text.output]
+price = 1.45

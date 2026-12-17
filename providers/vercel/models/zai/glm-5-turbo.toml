@@ -1,4 +1,5 @@
-# Mid-conversation (@ai-sdk/gateway): no per-turn effort or tool-change mechanism reaches this model on this API. system_updates left unset: live cache results on the default route were inconclusive.
+# Mid-conversation: system_updates on [api.chat-completions] (@ai-sdk/gateway): Vercel routes this model only to zai (https://ai-gateway.vercel.sh/v1/models/zai/glm-5-turbo/endpoints, 2026-12-16). Z.AI's own Chat Completions keeps a late system message in place (providers/zai/models/glm-5-turbo.toml), confirmed through OpenRouter pinned to Z.AI on 2026-12-16 (control 10448/10240 -> late 10475/10240, followed), and this host's zai route forwards it in place (zai/glm-5.3.toml, live 2026-10-19). The earlier default-route run here was inconclusive, not contrary. Not probed on this model here: the gateway account has no credit (402 insufficient_funds, 2026-12-16). No per-turn effort or tool-change mechanism reaches this model on this API.
+# Per API: system_updates on [api.chat-completions] only. /v1/responses and /v1/messages are left out (live 2026-10-23: /v1/responses lost the cache after a mid-conversation system message on Grok 4.3, GLM 5.1 and DeepSeek V4 Pro).
 schema = 2
 base_model = "zhipuai/glm-5-turbo"
 name = "GLM 5 Turbo"
@@ -13,6 +14,7 @@ cache = { implicit = true }
 context = 202_800
 
 [api.chat-completions]
+capabilities = { system_updates = true }
 
 [api.responses]
 base_url = "https://ai-gateway.vercel.sh/v1"

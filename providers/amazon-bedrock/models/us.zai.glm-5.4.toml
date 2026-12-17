@@ -8,14 +8,18 @@
 #   INFERENCE_PROFILE only, input TEXT/IMAGE/VIDEO, Converse image types jpeg|png|gif|webp and video types mp4|webm,
 #   maxTokensMaximum 131072, reasoning_config enum low|medium|high|xhigh|max.
 # The model card notes access is limited to eligible customers, as on GLM 5.3; a standard account called both profiles live.
-# Effort: additionalModelRequestFields.reasoning_effort. Live Converse 2026-12-07 (us-east-1) accepted low, medium, high,
-#   xhigh and max, and rejected highest, none and minimal ("The provided request is not valid"), so this follows the
-#   catalog's enum, not the card's low|high|highest wording. Reasoning is always on.
+# Effort: additionalModelRequestFields.reasoning_effort = low|high|max, default max, per the model card as corrected
+#   2026-12-09 (https://docs.aws.amazon.com/bedrock/latest/userguide/doc-history.html), matching Z.ai's own API
+#   (providers/zai/models/glm-5.4.toml). Reasoning is always on. The live API also accepts medium and xhigh (Converse
+#   2026-12-07, us-east-1), and rejects highest, none and minimal; what Bedrock does with medium and xhigh is undocumented
+#   (Z.ai's own API rejects both).
 # Live Converse 2026-12-07: maxTokens 131072 accepted, 131073 rejected ("exceeds the model limit of 131072"), so the lab's
 #   131,072 output limit stands. A PNG image block was answered.
 # Cache: a 31.5K-token system prompt with a cachePoint wrote then read 31,581 cached tokens, and the same prompt without a
 #   cachePoint wrote then read 31,582 (live Converse 2026-12-07).
-# Service tiers: serviceTier.type = priority|flex answered live 2026-12-07; AWS publishes no GLM 5.4 tier prices, so no multipliers (as on GLM 5.3).
+# Service tiers: serviceTier.type = priority|flex answered live 2026-12-07. Tier prices: https://aws.amazon.com/bedrock/pricing/ (Z AI > GLM 5.4, accessed 2026-12-15):
+#   "Priority tier pricing is at 75% premium to Standard tier pricing * Flex tier and Batch pricing is at 50% discount to Standard tier pricing."
+#   No batch multiplier: GLM 5.4 isn't listed on https://docs.aws.amazon.com/bedrock/latest/userguide/batch-inference-supported.html.
 # Mid-conversation: a role "system" message after the first turn is rejected ("This model doesn't support system messages"), as on GLM 5.3.
 # tools.strict and structured_output follow the GLM 5.3 files on this host; the model card lists Structured outputs on
 #   bedrock-runtime, and a toolSpec with strict = true was accepted live 2026-12-07.
@@ -29,7 +33,7 @@ output = ["text"]
 
 [capabilities]
 tools = { supported = true, strict = true }
-reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
 structured_output = true
 cache = { implicit = true, explicit = { ttl = ["30m"], min_tokens = 1_024 } }
 service_tier = ["flex", "priority"]
@@ -40,3 +44,11 @@ cache = { read = 0.286, write = { "30m" = 1.925 } }
 
 [cost.text.output]
 price = 4.84
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = 1.75
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "flex" } }
+factor = 0.5

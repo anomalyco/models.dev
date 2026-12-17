@@ -1,3 +1,6 @@
+# Beta: Kimi K2.8 Preview is a self-serve preview on TokenHub with no announced shutdown (model list
+#   https://cloud.tencent.com/document/product/1823/130051 and notices https://cloud.tencent.com/document/product/1823/130758,
+#   checked 2026-12-16), so status = "beta", as on tencent-token-plan.
 # Pricing (USD per million tokens, intl list price, accessed 2026-11-24):
 #   https://intl.cloud.tencent.com/document/product/1300/78937 (input 1, output 4, cache hit 0.25).
 #   China list: https://cloud.tencent.com/document/product/1823/130055
@@ -12,6 +15,7 @@
 #   (https://www.kimi.com/code/docs/en/kimi-code/models.html).
 schema = 2
 base_model = "moonshotai/kimi-k2.8-preview"
+status = "beta"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }

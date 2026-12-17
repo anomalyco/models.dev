@@ -10,11 +10,12 @@ output = ["text", "image"]
 [capabilities]
 tools = { supported = true }
 reasoning = { supported = true, effort = ["none", "minimal", "high"] }
-structured_output = true
+structured_output = false
 temperature = true
 
 [cost.text.input]
 price = 1.5
+cache = { read = 0.15 }
 
 [cost.text.output]
 price = 7.5
