@@ -9,6 +9,7 @@ tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 
 [limit]
 context = 1_048_576
+output = 393_216
 
 [api.chat-completions]
 
@@ -19,8 +20,8 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.036
-cache = { read = 0.01 }
+price = 0.034
+cache = { read = 0.009 }
 
 [cost.text.output]
-price = 0.5
+price = 0.46
