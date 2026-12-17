@@ -1,8 +1,7 @@
 name: Sync TrustedTokens Catalog
 
 on:
-  schedule:
-    - cron: "17 4 * * *"
+  # Scheduled sync is disabled for now; run manually via workflow_dispatch.
   workflow_dispatch:
     inputs:
       publish:

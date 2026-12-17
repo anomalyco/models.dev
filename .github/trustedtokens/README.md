@@ -1,8 +1,9 @@
 # TrustedTokens catalog sync
 
-`.github/workflows/sync-trustedtokens.yml` runs daily and on `workflow_dispatch`. GitHub
-only schedules it (and only shows the UI "Run workflow" button) once the workflow exists
-on `dev`, the default branch, so merge this automation into `dev` before relying on it. It:
+`.github/workflows/sync-trustedtokens.yml` currently runs only on manual
+`workflow_dispatch`; the daily schedule is disabled for now. GitHub only shows the UI
+"Run workflow" button once the workflow exists on `dev`, the default branch, so merge
+this automation into `dev` before relying on it. It:
 
 1. Rebuilds the fork's `dev` as `upstream/dev` plus the automation files.
 2. Builds the `trustedtokens` branch from **upstream** `dev`.
