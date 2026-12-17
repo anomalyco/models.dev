@@ -12,6 +12,9 @@
 # specifications.token_limits = context_window 1048576, max_input_token_length 1048576, max_output_token_length 131072 (output inherited from the lab).
 # The Coding Plan overview's 支持模型 table lists glm-5.4 with 上下文窗口 1024K / 最大输出 128K
 # (https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-plan-overview.md, accessed 2026-12-09).
+# Mid-conversation flags: left out, see provider.toml (Ark documents no in-place late system message and no
+#   in-history effort or tool message, and says changing the System Prompt mid-session resets the cache).
+#   Z.ai's late-system-message results (providers/zai) were measured on Z.ai's own API, not Ark's.
 schema = 2
 base_model = "zhipuai/glm-5.4"
 
