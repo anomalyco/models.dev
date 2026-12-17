@@ -10,7 +10,7 @@ v2_only = true
 type = "image"
 name = "ImagineArt Image Enhance"
 description = "ImagineArt upscaler that enhances an image up to 16x"
-family = "imagineart"
+family = "imagineart-image-enhance"
 open_weights = false
 release_date = "2026-12-01"
 

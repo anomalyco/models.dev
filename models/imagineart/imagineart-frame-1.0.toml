@@ -12,7 +12,7 @@ name = "ImagineArt Frame 1.0"
 description = "ImagineArt avatar model that turns one photo and a voice clip into a talking video with lip sync"
 family = "imagineart-frame"
 open_weights = false
-release_date = "2026-11-28"
+release_date = "2026-11"
 
 [modalities]
 input = ["text", "image", "audio"]

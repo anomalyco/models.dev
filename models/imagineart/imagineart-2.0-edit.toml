@@ -10,7 +10,7 @@ v2_only = true
 type = "image"
 name = "ImagineArt 2.0 Edit"
 description = "ImagineArt image editing model that changes outfits, backgrounds and styles from a prompt while keeping identity intact"
-family = "imagineart"
+family = "imagineart-edit"
 open_weights = false
 release_date = "2026-12-01"
 

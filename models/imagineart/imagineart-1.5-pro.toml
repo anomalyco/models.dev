@@ -10,7 +10,7 @@ v2_only = true
 type = "image"
 name = "ImagineArt 1.5 Pro"
 description = "Photographic ImagineArt image model with 20 built-in styles, generating up to 2K from a text prompt"
-family = "imagineart"
+family = "imagineart-pro"
 open_weights = false
 release_date = "2026-12-01"
 
