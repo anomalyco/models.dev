@@ -518,7 +518,7 @@ const VIDEO_FORMATS: Record<string, string> = {
 };
 // Request fields that carry each input kind in the catalog's image and video schemas.
 const TEXT_FIELD = /^(prompt|instruction|structured_instruction|voice_script)$/;
-const IMAGE_FIELD = /^(image|images|image_input|image_uri|image_urls|input_image|input_images|person_image|garment_images|reference_images|prompt_images|image_style_references|start_image|end_image|first_frame_image|last_frame_image)$/;
+const IMAGE_FIELD = /^(image|images|image_input|image_uri|image_urls|input_image|input_images|person_image|garment_images|reference_images|references|prompt_images|image_style_references|start_image|end_image|first_frame_image|last_frame_image)$/;
 const VIDEO_FIELD = /^(video|video_uri|input_video|reference_video|reference_videos)$/;
 const AUDIO_FIELD = /^(audio|audio_uri|reference_audio|reference_audios)$/;
 
@@ -563,11 +563,18 @@ export function buildCloudflareAiGatewayMediaModel(
     throw new Error(`${id}: no lab file and no curated base_model; add it to skip or map it`);
   }
   const lab = Bun.TOML.parse(readFileSync(path.join(MODELS_ROOT, `${base}.toml`), "utf8")) as LabFile;
-  if ((lab.type ?? "chat") !== type) {
-    throw new Error(`${id}: lab ${base} is a ${lab.type ?? "chat"} model, not ${type}; map it to a ${type} lab`);
+  const labType = lab.type ?? "chat";
+  // A chat lab that also outputs the task's media (Arrow 2 writes SVG on Quiver's Responses API)
+  // is served here as a media model, so the file sets the type.
+  const servesMedia = labType === "chat"
+    && (type === "image" || type === "video")
+    && (lab.modalities?.output ?? []).some((mime) => mime.startsWith(`${type}/`));
+  if (labType !== type && !servesMedia) {
+    throw new Error(`${id}: lab ${base} is a ${labType} model, not ${type}; map it to a ${type} lab`);
   }
 
   const doc: Record<string, unknown> = { schema: 2, v2_only: true, base_model: base };
+  if (labType !== type) doc.type = type;
   // The catalog has no lifecycle field, so a hand-set status (e.g. deprecated) is kept.
   if (status !== undefined) doc.status = status;
   // Cloudflare's name for an alias, unless it's just the lab's name with a vendor prefix
@@ -581,11 +588,14 @@ export function buildCloudflareAiGatewayMediaModel(
   }
   const modalities = curated.modalities ?? routeModalities(type, schemaInput, lab);
   if (modalities !== undefined && !sameModalities(modalities, lab.modalities)) doc.modalities = modalities;
-  // The /ai/run input schema has no tools field and no reasoning control: a model that
-  // reasons does so with no caller control (an empty reasoning_options in v1).
+  // The /ai/run input schema has no tools field. A model that reasons does so with no caller
+  // control (an empty reasoning_options in v1) unless the schema lists reasoning_effort levels.
   const capabilities: Record<string, unknown> = {};
   if (lab.capabilities?.tools?.supported === true) capabilities.tools = { supported: false };
-  if (lab.capabilities?.reasoning?.supported === true) capabilities.reasoning = { supported: true };
+  if (lab.capabilities?.reasoning?.supported === true) {
+    const effort = EffortValues.min(1).safeParse(enumValues(schemaProperties(schemaInput).reasoning_effort));
+    capabilities.reasoning = effort.success ? { supported: true, effort: effort.data } : { supported: true };
+  }
   if (Object.keys(capabilities).length > 0) doc.capabilities = capabilities;
   doc.api = RUN_API;
 
