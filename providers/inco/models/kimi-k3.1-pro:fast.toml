@@ -1,9 +1,10 @@
 # Sources (accessed 2026-12-16):
 # - Catalog, prices and reasoning: https://api.inco.ai/v1/models
 # - Docs: https://platform.inco.ai/docs
-# Effort: reasoning_effort = none|low|high|max (default max); none disables reasoning.
-# Live on Inco 2026-12-16: none returned no reasoning_content/reasoning tokens; low/high/max
-# returned reasoning_content (interleaved field).
+# The catalog lists modes ["enabled"] (no disabled mode) and efforts ["low", "high", "max"]
+# with default "max", matching Moonshot's own always-on entry.
+# Effort: reasoning_effort = low|high|max (default max); no off mode.
+# Live on Inco 2026-12-16: low/high/max returned reasoning_content (interleaved field).
 # Inco's verified input modalities list text and image only (no video); image types follow the lab.
 # Implicit prompt caching; cached input billed below.
 schema = 2
@@ -14,7 +15,7 @@ input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bm
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["none", "low", "high", "max"] }
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
 
