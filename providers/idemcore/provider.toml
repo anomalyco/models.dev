@@ -1,0 +1,8 @@
+# Idemcore: OpenAI-compatible chat completions at https://api.idemcore.net/v1 (https://idemcore.net/docs).
+# Sources (accessed 2026-12-18): https://idemcore.net/llms.txt, https://idemcore.net/docs
+name = "Idemcore"
+env = ["IDEMCORE_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.idemcore.net/v1"
+doc = "https://idemcore.net/docs"

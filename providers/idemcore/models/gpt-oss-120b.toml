@@ -1,0 +1,23 @@
+# Sources (accessed 2026-12-18):
+# https://idemcore.net/llms.txt (hosted model IDs, prices in USD per 1M tokens, prompt and output limits)
+# https://idemcore.net/docs (OpenAI-compatible chat completions, tool calling, temperature 0)
+# Limits: a prompt of up to 2,048 tokens and output of up to 2,048 tokens, so context is their sum.
+# Sampling: decoding is greedy; temperature 0 or none is accepted and other values are rejected.
+# Input is text messages (string content). Tool calling: https://idemcore.net/docs#tool-calling
+# Price: $0.75 input, $3.00 output per 1M tokens (gpt-oss-120b).
+schema = 2
+base_model = "openai/gpt-oss-120b"
+
+[capabilities]
+temperature = false
+
+[limit]
+context = 4_096
+input = 2_048
+output = 2_048
+
+[cost.text.input]
+price = 0.75
+
+[cost.text.output]
+price = 3
