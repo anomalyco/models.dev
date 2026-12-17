@@ -1,0 +1,28 @@
+# Sources (accessed 2026-12-16):
+# - Catalog, prices and reasoning: https://api.inco.ai/v1/models
+# - Docs: https://platform.inco.ai/docs
+# Effort: reasoning_effort = low|high|max (default max); reasoning cannot be disabled.
+# Live on Inco 2026-12-16: reasoning_effort=none, thinking.type=disabled and chat_template_kwargs
+# are rejected (the model always thinks); low/high/max returned reasoning_content (interleaved field).
+# Inco's verified input modalities omit PDF; a PDF content part is rejected. Implicit prompt caching.
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "video/mp4", "video/x-matroska", "video/quicktime"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 0.5

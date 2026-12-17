@@ -1,0 +1,26 @@
+# Sources (accessed 2026-12-16):
+# - Catalog, prices and reasoning: https://api.inco.ai/v1/models
+# - Docs: https://platform.inco.ai/docs
+# Toggle: thinking.type = enabled|adaptive|disabled (adaptive is the default; disabled turns reasoning off)
+# Effort: reasoning_effort = low|medium|high|xhigh|max; none is rejected.
+# Live on Inco 2026-12-16: thinking.type=disabled returned no reasoning_content; low/high/max
+# were accepted; reasoning_content is the interleaved field. Implicit prompt caching; cached input billed below.
+# Structured output: strict json_schema enforced live on Inco 2026-12-16 — a prompt asking for
+# plain APPLE under a schema requiring {"answer":"BANANA"} returned {"answer":"BANANA"}.
+schema = 2
+base_model = "minimax/MiniMax-M3.1-Flash"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 0.6

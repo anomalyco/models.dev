@@ -1,0 +1,30 @@
+# Sources (accessed 2026-12-16):
+# - Catalog, prices and reasoning: https://api.inco.ai/v1/models
+# - Docs: https://platform.inco.ai/docs
+# Effort: reasoning_effort = none|low|high|max (default max); none disables reasoning.
+# Inco's catalog lists modes ["enabled"] only and efforts ["low", "high", "max"], but a live probe
+# on 2026-12-17 confirmed reasoning_effort=none returns no reasoning_content and zero reasoning
+# tokens on both Kimi routes; low/high/max returned reasoning_content (interleaved field).
+# Inco's verified input modalities list text and image only (no video); image types follow the lab.
+# Implicit prompt caching; the catalog lists cached input at 0.2 per 1M on both Kimi routes.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 4
+cache = { read = 0.2 }
+
+[cost.text.output]
+price = 20
