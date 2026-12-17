@@ -1,0 +1,35 @@
+# Public rates verified 2026-12-15: https://www.coralbricks.ai/api/public/models (slug
+# qwen4-35b-a3b-value: input $0.03, cache read $0.0015, output $0.18 per 1M tokens, no
+# cache-write surcharge) and https://inference.coralbricks.ai/v1/models (context 1,048,576,
+# max_output_tokens 131,072, text, image and video input, tools, structured output, reasoning).
+# Cache write is the total written-token price (input rate, no surcharge).
+# Model page: https://www.coralbricks.ai/models
+# Value tier of qwen4-35b-a3b: the same model at lower rates, so it overrides only the name
+# (matching the site's "Qwen4 35B A3B Value") to tell the two tiers apart. reasoning_effort accepts
+# none|low|high|max (xhigh is taken as max); checked live 2026-12-15: none returned no
+# reasoning, low/high/max returned reasoning.
+# Also live 2026-12-15: a PNG image and an MP4 video were both read correctly; a repeated
+# ~8k-token prefix came back with 7,936 cached tokens (implicit cache).
+# Coral returns reasoning as reasoning_content and takes it back between turns (checked live
+# 2026-12-15), hence compatibility.reasoning_field on the chat-completions table.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+name = "Qwen4 35B-A3B Value"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.03
+cache = { read = 0.0015, write = 0.03 }
+
+[cost.text.output]
+price = 0.18
