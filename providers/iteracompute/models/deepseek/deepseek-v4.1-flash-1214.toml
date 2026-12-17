@@ -1,0 +1,28 @@
+# Sources (checked 2026-12-17):
+# - https://api.iteracompute.com/v1/models (exact record id = "deepseek/deepseek-v4.1-flash-1214")
+# - https://iteracompute.com/api/public/models (retail USD/MTok prices, limits, and capabilities)
+# - https://iteracompute.com/models/deepseek-v4-1-flash-1214/ (parameters and usage limits)
+# Toggle wire path: thinking.type = "enabled" | "disabled" (Chat Completions also accepts reasoning_effort = "none")
+# Effort wire path: reasoning_effort = "low" | "high" | "max" (default "high"); Responses uses reasoning.effort; Messages uses output_config.effort
+# Host record details:
+# - deployment_limits: max_input_tokens=1048576, max_output_tokens=393216
+# - features: tools=true, vision=true, json_mode=true, reasoning=true, streaming=true
+# - reasoning: supported_efforts=["low","high","max"], default_effort="high", can_disable=true
+# - cache: default implicit prompt caching ($0.006/MTok cache read)
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, default = { type = "effort", value = "high" }, effort = ["low", "high", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+output = 393_216
+
+[cost.text.input]
+price = 0.14
+cache = { read = 0.006 }
+
+[cost.text.output]
+price = 0.55

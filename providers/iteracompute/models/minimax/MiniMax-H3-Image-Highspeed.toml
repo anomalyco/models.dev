@@ -1,0 +1,19 @@
+# Sources (verified 2026-12-05):
+# - https://api.iteracompute.com/v1/models (exact record id = "minimax/MiniMax-H3-Image-Highspeed"; /v1/images/generations, /v1/images/edits)
+# - https://iteracompute.com/models/minimax-h3-image-highspeed/#pricing
+# Retail price (USD per 1M tokens): text input $2.30, image input $3.00, image output $7.60.
+schema = 2
+v2_only = true
+base_model = "minimax/MiniMax-H3-Image-Highspeed"
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+
+[cost.text.input]
+price = 2.3
+
+[cost.image.input]
+price = 3
+
+[cost.image.output]
+price = 7.6

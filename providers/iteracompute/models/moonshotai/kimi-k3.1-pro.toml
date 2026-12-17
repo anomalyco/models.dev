@@ -1,0 +1,42 @@
+# Host capability recheck (2026-12-17), exact record id = "moonshotai/kimi-k3.1-pro":
+# Routed upstream via Baidu Qianfan (`qianfan-vl-v1.1`), unlike Kimi K3 (`moonshotai/kimi-k3`).
+# /v1/models sets data[id].reasoning = null, model_disclosure.parameter_state = "configured",
+# model_parameters.reasoning = null, and lists only `max_tokens` as supported (with
+# cache_control / prompt_cache_* supported = false); no `reasoning`, `reasoning_effort`,
+# or thinking selector parameter is exposed in configured route parameters.
+# https://iteracompute.com/models/kimi-k3-1-pro/ states under Usage limits:
+# "This Qianfan route returns reasoning content and reasoning-token usage by default.
+# Effort selection is not exposed; an explicit reasoning_effort=low request is rejected upstream."
+# Deployment limits specify 917504 input and 131072 output.
+# Chat Completions, Responses and Messages are listed on https://iteracompute.com/models/kimi-k3-1-pro/#interface-contract
+# https://iteracompute.com/models/kimi-k3-1-pro/
+# https://api.iteracompute.com/v1/models (verified 2026-12-17).
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+output = 131_072
+input = 917_504
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1.6
+cache = { read = 0.16, write = 1.6 }
+
+[cost.text.output]
+price = 8
