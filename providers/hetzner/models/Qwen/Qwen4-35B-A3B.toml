@@ -7,9 +7,9 @@
 #   but is read correctly here. Video works through an embedded data: URI, external video URLs
 #   are not fetched.
 # reasoning_effort accepts only none, low, high and xhigh; other values return HTTP 400.
-#   Reasoning comes back in `reasoning`; sending it back under either `reasoning` or
-#   `reasoning_content` is read from the message history, hence the compatibility entry.
-#   On Messages the response carries a thinking block.
+#   Reasoning comes back in the standard `reasoning` field, so no compatibility entry is
+#   needed; sending it back under either `reasoning` or `reasoning_content` is read from the
+#   message history. On Messages the response carries a thinking block.
 # tool_choice: auto, none, required and a named tool were all accepted on Chat Completions,
 #   and auto, none, any and a named tool on Messages; "none" returns no tool call.
 # Streaming returns a final usage block with stream_options.include_usage.
@@ -33,9 +33,6 @@ reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
 structured_output = true
 stream_usage = true
 cache = { implicit = true }
-
-[api.chat-completions]
-compatibility = { reasoning_field = "reasoning" }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
