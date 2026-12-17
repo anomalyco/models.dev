@@ -9,6 +9,8 @@
 # - Image input accepted (URL test)
 # - tool_choice, response_format and stream_options.include_usage per the
 #   gateway family tests (see Qwen/Qwen3.8-27B)
+# The OpenAI Responses API is also served on this gateway
+# (POST /v1/responses, checked live on this model 2026-12-17).
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
 
