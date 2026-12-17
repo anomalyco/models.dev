@@ -1,0 +1,28 @@
+# Docs: https://docs.fastrun.si/models (limits; every model supports streaming, tool calling, structured outputs, reasoning and automatic prompt caching, with text input and output)
+# Reasoning: reasoning_effort, https://docs.fastrun.si/guides/reasoning. Reasoning text comes in message.reasoning (delta.reasoning when streaming); v1's interleaved.field only allows reasoning_content|reasoning_details, so no reasoning_field is set.
+# Pricing: https://docs.fastrun.si/pricing (USD per million tokens)
+# Cache: repeated prompt prefixes are cached automatically, no cache_control markers (https://docs.fastrun.si/guides/prompt-caching)
+# Reasoning is off by default; reasoning_effort = none|low|medium|high.
+schema = 2
+base_model = "google/gemma-4-31b-it"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"], default = { type = "effort", value = "none" } }
+cache = { implicit = true }
+structured_output = true
+
+[limit]
+context = 131_072
+output = 16_384
+
+[cost.text.input]
+price = 0.5
+cache = { read = 0.1 }
+
+[cost.text.output]
+price = 0.9
