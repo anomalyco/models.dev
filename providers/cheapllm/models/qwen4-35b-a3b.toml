@@ -5,12 +5,13 @@
 # Reasoning is off unless the request asks for it: `reasoning_effort` takes
 # low|medium|high|max (none turns it off), and `reasoning_budget_tokens` sets the
 # reasoning-token budget. The Anthropic API uses thinking: {"type": "enabled", "budget_tokens": ...}.
+# Input: the docs' chat completions table takes image_url parts as PNG, JPEG, WebP or GIF
+# (https://cheapllm.shop/docs#chat-completions); the lab model's video input is not served.
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
 
-# The host accepts images but not the video input the lab model also supports.
 [modalities]
-input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
 output = ["text"]
 
 [capabilities]
