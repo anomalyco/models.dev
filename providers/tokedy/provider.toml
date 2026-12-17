@@ -1,0 +1,8 @@
+# https://tokedy.ai/docs and https://pypi.org/project/tokedy/ (2026-12-16)
+# Access requires an approved company account and an API key.
+name = "Tokedy"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["TOKEDY_API_KEY"]
+api = "https://api.tokedy.ai/v1"
+doc = "https://tokedy.ai/docs"

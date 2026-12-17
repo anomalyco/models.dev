@@ -1,0 +1,35 @@
+# https://api.tokedy.ai/api/v1/models (2026-12-16) for amazon-ergo-1.0
+# "reasoning_efforts":["none","low","medium","high","max"],"default_reasoning_effort":"medium"
+# Chat Completions uses Tokedy's reasoning_effort, not Bedrock's controls.
+# none is the off setting. xhigh is not a Chat Completions level on Tokedy.
+# Responses separately accepts xhigh as an alias for max.
+# https://api.tokedy.ai/openapi.json defines the catalog limits and USD per 1M tokens.
+# https://tokedy.ai/docs (OpenAI compatibility) says store is ignored. Responses
+# rejects store=true (https://api.tokedy.ai/openapi-inference.json).
+# JSON schemas apply to Chat Completions and Responses only, so no cross-API flag.
+schema = 2
+base_model = "amazon/ergo-1.0"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"], default = { type = "effort", value = "medium" } }
+cache = { implicit = true }
+store = false
+
+[limit]
+context = 524_288
+output = 32_768
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.8
+cache = { read = 0.024 }
+
+[cost.text.output]
+price = 2.4
