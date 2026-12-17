@@ -27,6 +27,10 @@ const CatalogModel = z.object({
   create_cache_ratio: Money.optional(),
   billing_mode: z.string().optional(),
   billing_expr: z.string().optional(),
+  // https://tokenvalley.ai/pricing (2026-12-17) strips plugin usage metadata
+  // for ordinary pricing, leaving the expression and USD rates unchanged.
+  // Older entries and video pricing omit the flag. Other values need review.
+  ordinary_pricing: z.literal(true).optional(),
   billing_usage_schema: z.record(z.unknown()).optional(),
   enable_groups: z.array(Name).min(1),
   channel_ids: z.array(z.number().int().positive()).min(1),
@@ -60,7 +64,7 @@ function unique<T>(values: T[], label: string): void {
 function knownPricingFields(record: Record<string, unknown>, allowed: string[]): void {
   const known = new Set([...allowed, ...Object.keys(currencyFields)]);
   for (const key of Object.keys(record)) {
-    if ((/^(?:billing|pricing|price|currency|unit)(?:_|$)/.test(key) || key.endsWith("_ratio"))
+    if ((/(?:^|_)(?:billing|pricing|price|currency|unit)(?:_|$)/.test(key) || key.endsWith("_ratio"))
       && !known.has(key)) throw new Error(`Unsupported pricing metadata: ${key}`);
   }
 }
@@ -76,8 +80,7 @@ export function parseTokenValleyCatalog(raw: unknown): TokenValleySourceModel[] 
   }));
 
   return directory.data.models.map((model) => {
-    knownPricingFields(model, ["model_ratio", "completion_ratio", "cache_ratio", "create_cache_ratio",
-      "billing_mode", "billing_expr", "billing_usage_schema", "billing_usage_examples", "pricing_version"]);
+    knownPricingFields(model, [...Object.keys(CatalogModel.shape), "billing_usage_examples", "pricing_version"]);
     unique(model.enable_groups, `groups on ${model.model_name}`);
     unique(model.channel_ids, `channels on ${model.model_name}`);
     const enabled = new Set(model.enable_groups);

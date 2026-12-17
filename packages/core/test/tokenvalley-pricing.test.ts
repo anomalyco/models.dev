@@ -103,6 +103,7 @@ describe("TokenValley public prices", () => {
     // Exercise the legacy ratio-only format now that Fable has a billing expression.
     delete model.billing_mode;
     delete model.billing_expr;
+    delete model.ordinary_pricing;
     model.groupRatio = 0;
     expect(priceTokenValleyModel(model).text).toEqual({
       input: { price: 0, cache: { read: 0, write: 0 } }, output: { price: 0 },
@@ -275,6 +276,10 @@ describe("TokenValley validates the whole catalog before writes", () => {
     ["foreign top-level currency", (raw) => { raw.currency = "CNY"; }],
     ["foreign model currency", (raw) => { raw.data.models[0].billing_currency = "EUR"; }],
     ["new billing variant semantics", (raw) => { raw.data.models[0].billing_plugin_variants = [{ price: 5 }]; }],
+    ["non-ordinary pricing", (raw) => { raw.data.models[0].ordinary_pricing = false; }],
+    ["mistyped ordinary pricing flag", (raw) => { raw.data.models[0].ordinary_pricing = "true"; }],
+    ["unknown pricing suffix", (raw) => { raw.data.models[0].promotional_pricing = true; }],
+    ["unknown catalog pricing rule", (raw) => { raw.custom_pricing_rules = []; }],
     ["new billing unit", (raw) => { raw.data.models[0].pricing_unit = "per_thousand_tokens"; }],
     ["unknown additional discount", (raw) => { raw.discount_ratio = 0.5; }],
   ];

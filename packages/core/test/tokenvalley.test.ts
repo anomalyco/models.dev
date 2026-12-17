@@ -266,7 +266,7 @@ test("reports new and missing IDs without creating or removing curated files", a
   expect(result.notices.join("\n")).toContain("hy4");
 });
 
-test.each(["empty", "duplicate", "case-folded duplicate", "missing public-group ratio"])("rejects a %s feed before any file is written", async (failure) => {
+test.each(["empty", "duplicate", "case-folded duplicate", "missing public-group ratio", "non-ordinary pricing"])("rejects a %s feed before any file is written", async (failure) => {
   const local = await setup();
   const before = await local.snapshot();
   // An otherwise valid early-row change must not be committed before detecting
@@ -274,6 +274,7 @@ test.each(["empty", "duplicate", "case-folded duplicate", "missing public-group 
   local.row("claude-opus-5-5").billing_expr = local.row("claude-opus-5-5").billing_expr.replace("p * 4", "p * 5");
   if (failure === "empty") local.directory.data.models = [];
   else if (failure === "missing public-group ratio") delete local.directory.group_ratio["ksyun/starflow/GLM-5.3-Flash"];
+  else if (failure === "non-ordinary pricing") local.row("kimi-k3").ordinary_pricing = false;
   else {
     const duplicate = structuredClone(local.row("glm-5.3"));
     if (failure === "case-folded duplicate") duplicate.model_name = duplicate.model_name.toUpperCase();
