@@ -138,10 +138,11 @@ export function buildHelpingioModel(model: HelpingioModel, lab: Lab, now: Date):
   if (ranks.some((rank, index) => index > 0 && rank <= ranks[index - 1]!)) {
     throw new Error(`${id}: reasoning_efforts is not lowest first without repeats: ${efforts.join(", ")}`);
   }
-  // "none" alone is no caller control: nothing for a model that does not reason, always-on for one that does.
-  const onlyNone = efforts.length === 1 && efforts[0] === "none";
-  const reasoning = onlyNone
-    ? (labReasons ? { supported: true } : undefined)
+  // "none" alone means the endpoint never runs the model with reasoning. A lab file that says the same needs
+  // nothing; one that says the model reasons is overridden, so no client offers an effort that is refused.
+  const reasoningOff = efforts.length === 1 && efforts[0] === "none";
+  const reasoning = reasoningOff
+    ? (labReasons ? { supported: false } : undefined)
     : { supported: true, effort: [...efforts] };
 
   const cached = base.read !== undefined || base.write5m !== undefined;
@@ -172,7 +173,9 @@ export function buildHelpingioModel(model: HelpingioModel, lab: Lab, now: Date):
     `# Prices are list prices in US dollars per million tokens (${PRICE_SOURCE}).`,
     ...(cached ? ["# Cache: our API caches prompts itself, and a caller sends no cache markers."] : []),
     ...(reasoning === undefined ? [] : [
-      "# Reasoning: reasoning_effort is the only reasoning control this endpoint takes, and it accepts exactly the efforts GET /models lists for this model (none alone is no caller control); by default any other effort is refused with a 400, and a thinking field or a reasoning budget always is.",
+      reasoningOff
+        ? "# Reasoning: off on this endpoint. GET /models lists none as this model's only reasoning effort, so a request never runs with thinking; by default any other effort is refused with a 400, and a thinking field or a reasoning budget always is."
+        : "# Reasoning: reasoning_effort is the only reasoning control this endpoint takes, and it accepts exactly the efforts GET /models lists for this model; by default any other effort is refused with a 400, and a thinking field or a reasoning budget always is.",
     ]),
     "# Custom tools: refused, this endpoint takes function tools only, and a request that offers a custom (freeform) tool is a 400.",
     ...(change === undefined ? [] : [

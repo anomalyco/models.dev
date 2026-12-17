@@ -119,13 +119,14 @@ test("a cached token billed at the input price is no cache", () => {
   expect((v2.cost as { text: { input: unknown } }).text.input).toEqual({ price: 30 });
 });
 
-test("none alone is no reasoning control", () => {
-  const fixed = model({ reasoning_efforts: ["none"] });
-  expect((buildHelpingioModel(fixed, lab, NOW).v2.capabilities as { reasoning: unknown }).reasoning)
-    .toEqual({ supported: true });
+test("none alone is reasoning off", () => {
+  const off = buildHelpingioModel(model({ reasoning_efforts: ["none"] }), lab, NOW);
+  expect((off.v2.capabilities as { reasoning: unknown }).reasoning).toEqual({ supported: false });
+  expect(off.header).toContain("# Reasoning: off on this endpoint.");
   const plain = { ...lab, capabilities: { reasoning: { supported: false } } };
-  expect((buildHelpingioModel(fixed, plain, NOW).v2.capabilities as { reasoning?: unknown }).reasoning)
-    .toBeUndefined();
+  const unchanged = buildHelpingioModel(model({ reasoning_efforts: ["none"] }), plain, NOW);
+  expect((unchanged.v2.capabilities as { reasoning?: unknown }).reasoning).toBeUndefined();
+  expect(unchanged.header).not.toContain("# Reasoning");
 });
 
 test("a model is deprecated only once it is no longer served", () => {

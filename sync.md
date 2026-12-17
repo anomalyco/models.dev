@@ -501,6 +501,7 @@ helping.io is implemented in `packages/core/src/sync/providers/helpingio.ts`.
 - Run it with `bun models:sync helpingio`. The source is public; no API key or workflow secret is needed.
 - Source: `https://api.helping.io/models`, which states each model's prices, context and output limits, reasoning efforts, input types, structured output and, for a model with a shutdown date, `available_until`. Prices are credits per million tokens, and one credit is one US dollar.
 - Every file is written whole from the list as a `base_model` file: limits and input types only where they differ from the lab file, the listed reasoning efforts, the cache kind and the prices in force now.
+- A model whose only listed effort is `none` never runs with reasoning on this endpoint. Where its lab file says it reasons, the file states `reasoning = { supported = false }`.
 - A price under `prompt_tokens_above` becomes a context override. A dated change that multiplies every price by one factor becomes a `cost.multipliers` entry; any other schedule fails the sync instead of being restated.
 - A cached token billed at the full input price with no write price is written as `cache = false` with no read price.
 - A model is `status = "deprecated"` only after its `available_until` has passed. Before that the date is a header comment, since the model is still served.
