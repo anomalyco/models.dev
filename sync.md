@@ -29,6 +29,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync groq` syncs Groq prices and limits for existing text models.
 - `bun models:sync github-copilot` syncs GitHub Copilot pricing and removes models GitHub has retired.
 - `bun models:sync tinfoil` syncs only Tinfoil.
+- `bun models:sync ide` syncs Industrial Data Inference prices, limits and catalog availability.
 - `bun models:sync togetherai` syncs only Together AI.
 - `bun models:sync morph` syncs only Morph.
 - `bun models:sync nearai` syncs only NEAR AI Cloud.
@@ -420,6 +421,14 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 - Reasoning controls are preserved for reasoners and removed when the API reports `reasoning: false`. A reasoner without authored controls fails sync for manual review rather than inventing an empty control set.
 - New token-priced chat, safety, and embedding models are not created automatically (`skipCreates`); each missing ID opens a deduped GitHub issue for hand-authored metadata.
 - Per-request tool, TTS, transcription, realtime, and document-processing services are ignored because their pricing cannot be represented by the token-cost schema.
+
+## Industrial Data Inference Notes
+
+- Run with `bun models:sync ide` or `bun ide:sync`. Registration enables the hourly provider-specific workflow; no API key or new workflow secret is required.
+- Source: the public `https://infer.industrialdata.ca/v1/models` endpoint. Prices are USD per token as decimal strings (`cost_usd` on the text input and output modalities) and convert exactly to USD per million tokens; `cached_prompt` is the cache read price.
+- Context (`max_context_length`), prompt (`max_prompt_length`) and output (`max_length`) limits, reasoning support (`reasoning` / `reasoning_effort` in `supported_parameters`) and catalog availability are API-authoritative. A model that is listed but not ready (`is_ready: false`, warming up) keeps its file.
+- Exact image MIME types and reasoning controls stay hand-authored: the catalog does not publish the effort levels each chat template accepts or how thinking is turned off. A reasoner without authored controls fails sync for manual review.
+- New chat models are not created automatically (`skipCreates`); each missing ID opens a deduped GitHub issue. Speech-to-text models (output type `transcription`) are skipped silently. Empty and duplicate-ID inventories fail before writes.
 
 ## Thinking Machines Notes
 

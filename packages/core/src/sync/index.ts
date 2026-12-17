@@ -50,6 +50,7 @@ import { groq } from "./providers/groq.js";
 import { hyper } from "./providers/hyper.js";
 import { hostingerRouter } from "./providers/hostinger-router.js";
 import { huggingface } from "./providers/huggingface.js";
+import { ide } from "./providers/ide.js";
 import { inceptron } from "./providers/inceptron.js";
 import { keln } from "./providers/keln.js";
 import { kenari } from "./providers/kenari.js";
@@ -251,6 +252,7 @@ export const providers: {
   hyper: SyncProvider<any>;
   "hostinger-router": SyncProvider<any>;
   huggingface: SyncProvider<any>;
+  ide: SyncProvider<any>;
   inceptron: SyncProvider<any>;
   keln: SyncProvider<any>;
   kenari: SyncProvider<any>;
@@ -318,6 +320,7 @@ export const providers: {
   hyper,
   "hostinger-router": hostingerRouter,
   huggingface,
+  ide,
   inceptron,
   keln,
   kenari,
@@ -385,7 +388,7 @@ export const groups = {
     "vercel",
   ],
   cloudflare: ["cloudflare-ai-gateway", "cloudflare-workers-ai"],
-  direct: ["aiand", "alibaba", "amazon-bedrock", "ambient", "anthropic", "azure", "baseten", "cerebras", "chutes", "cortecs", "deepinfra", "deepseek", "digitalocean", "engy", "fireworks-ai", "friendli", "github-copilot", "google", "groq", "hyper", "meta", "mistral", "moonshotai", "morph", "nearai", "nebius", "nvidia", "obscurify", "ollama-cloud", "openai", "ovhcloud", "pioneer", "sambanova", "saygm", "thinkingmachines", "tinfoil", "togetherai", "venice", "wandb", "xai"],
+  direct: ["aiand", "alibaba", "amazon-bedrock", "ambient", "anthropic", "azure", "baseten", "cerebras", "chutes", "cortecs", "deepinfra", "deepseek", "digitalocean", "engy", "fireworks-ai", "friendli", "github-copilot", "google", "groq", "hyper", "ide", "meta", "mistral", "moonshotai", "morph", "nearai", "nebius", "nvidia", "obscurify", "ollama-cloud", "openai", "ovhcloud", "pioneer", "sambanova", "saygm", "thinkingmachines", "tinfoil", "togetherai", "venice", "wandb", "xai"],
 } as const;
 
 type ProviderID = keyof typeof providers;
@@ -606,7 +609,7 @@ export async function syncProvider<SourceModel>(
     }
 
     modelMetadata ??= await readModelMetadata(provider.modelsDir);
-    const synced = withBaseModalities(file.model, modelMetadata);
+    const synced = withBaseModalities(file.model, modelMetadata, current.authored);
     const headerChanged = provider.authoritativeHeaders && current.header !== file.header;
     // `reasoning` and `tool_call` compare resolved against the lab, so a switch
     // between inheriting the lab's value and overriding it is still a change.
@@ -875,22 +878,26 @@ function baseMetadata(
   return typeof model.base_model === "string" ? modelMetadata[model.base_model] : undefined;
 }
 
-// v2 files list both modality sides, but a synced base_model override only lists
-// the side that differs from the lab. The other side is the lab's.
+// A synced base_model override only lists the modality side that differs from the
+// lab. The file gets the lab's other side too, unless the existing file already
+// leaves that side to the lab.
 function withBaseModalities<T extends z.infer<typeof SyncedAuthoredModel>>(
   model: T,
   modelMetadata: Record<string, Record<string, unknown>>,
+  existing?: ExistingModel,
 ): T {
   const modalities = model.modalities as { input?: string[]; output?: string[] } | undefined;
   if (!("base_model" in model) || typeof model.base_model !== "string") return model;
   if (modalities === undefined || (modalities.input && modalities.output)) return model;
   const base = modelMetadata[model.base_model]?.modalities as typeof modalities;
+  const listed = existing?.modalities;
+  const side = (key: "input" | "output") =>
+    modalities[key] ?? (listed !== undefined && listed[key] === undefined ? undefined : base?.[key]);
+  const input = side("input");
+  const output = side("output");
   return {
     ...model,
-    modalities: {
-      input: modalities.input ?? base?.input,
-      output: modalities.output ?? base?.output,
-    },
+    modalities: { ...(input && { input }), ...(output && { output }) },
   };
 }
 

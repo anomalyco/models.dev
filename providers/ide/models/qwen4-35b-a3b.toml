@@ -1,0 +1,31 @@
+# Host: Industrial Data Inference serves Qwen/Qwen4-35B-A3B (int4) on POST https://infer.industrialdata.ca/v1/chat/completions.
+# Catalog: https://infer.industrialdata.ca/v1/models (accessed 2026-12-14): context 65,536, prompt 63,488, output 8,192;
+# image input base64 image/png|jpeg|webp only (no video); tools, structured_outputs and reasoning listed.
+# Toggle: reasoning.enabled = true|false. Probed live 2026-12-14: enabled=false returned 0 reasoning tokens, while
+# reasoning_effort = "none" still thought, so off is the toggle and effort has no none.
+# Effort: reasoning_effort = low|high|xhigh, the levels Qwen4's prompt encoder reads (default high;
+# https://huggingface.co/Qwen/Qwen4-35B-A3B, "Thinking Control"); the API passes the value to the template as is.
+# Cache: automatic prefix caching; usage.prompt_tokens_details.cached_tokens is reported and the catalog prices cached_prompt.
+# Prices: catalog per-token USD (prompt 0.000000132, cached_prompt 0.000000007, completion 0.000000792).
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "xhigh"] }
+cache = { implicit = true }
+structured_output = true
+
+[limit]
+context = 65_536
+input = 63_488
+output = 8_192
+
+[cost.text.input]
+price = 0.132
+cache = { read = 0.007 }
+
+[cost.text.output]
+price = 0.792

@@ -159,9 +159,9 @@ function withV2Fields(
     typeof rawModel.base_model === "string" ? labsV2[rawModel.base_model] : undefined;
   const authored = parseWithCause(AuthoredModelV2, withoutSchema(rawModel), { modelPath, toml: rawModel });
   const omit = Array.isArray(rawModel.base_model_omit) ? rawModel.base_model_omit : [];
-  const inheritsModalities =
-    rawModel.modalities === undefined &&
-    !omit.some((item) => String(item).startsWith("modalities"));
+  // A side the file leaves out is the lab's MIME list; v1 can't carry MIME types.
+  const labModalities =
+    lab !== undefined && !omit.some((item) => String(item).startsWith("modalities")) ? lab.modalities : undefined;
 
   const capabilities = mergeDeep(
     mergeDeep(lab?.capabilities ?? {}, model.capabilities),
@@ -169,9 +169,10 @@ function withV2Fields(
   ) as Omit<ModelV2["capabilities"], "tools"> & { tools: AuthoredToolsSupportV2 };
   const result: ModelV2 = {
     ...model,
-    modalities:
-      authored.modalities ??
-      (lab !== undefined && inheritsModalities ? lab.modalities : model.modalities),
+    modalities: {
+      input: authored.modalities?.input ?? labModalities?.input ?? model.modalities.input,
+      output: authored.modalities?.output ?? labModalities?.output ?? model.modalities.output,
+    },
     capabilities: { ...capabilities, tools: { supported: capabilities.tools.supported } },
   };
   // v1 leaves v2-only types out, so they come from the files.

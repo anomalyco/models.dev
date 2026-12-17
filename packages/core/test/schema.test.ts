@@ -2,6 +2,8 @@ import { describe, expect, test } from "bun:test";
 import { z } from "zod";
 
 import { AuthoredModel, AuthoredModelV2, Provider } from "../src/index.js";
+import { modelV2ToV1 } from "../src/translate.js";
+import { patchModelV2 } from "../src/model-file-v2.js";
 
 type AuthoredModelData = z.infer<typeof AuthoredModel>;
 
@@ -242,5 +244,31 @@ describe("v2 batch pricing", () => {
 
   test("the batch condition only takes a boolean", () => {
     expect(issues({ capabilities: { batch: true }, cost: { multipliers: [{ when: { batch: { equals: "yes" } }, factor: 0.5 }] } })).not.toEqual([]);
+  });
+});
+
+describe("v2 partial modalities", () => {
+  const issues = (model: Record<string, unknown>) => {
+    const result = AuthoredModelV2.safeParse({ id: "m", ...model });
+    return result.success ? [] : result.error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`);
+  };
+
+  test("a base_model file lists only the modality side that differs", () => {
+    expect(issues({ base_model: "lab/m", modalities: { input: ["text", "image/png"] } })).toEqual([]);
+    expect(modelV2ToV1({ id: "m", base_model: "lab/m", modalities: { input: ["text", "image/png"] } }).modalities)
+      .toEqual({ input: ["text", "image"] });
+  });
+
+  test("a synced change keeps the side the file leaves to the lab out", () => {
+    const doc = { schema: 2, base_model: "lab/m", modalities: { input: ["text", "image/png"] } };
+    const before = { base_model: "lab/m", modalities: { input: ["text", "image"] } };
+    const after = { base_model: "lab/m", modalities: { input: ["text"] } };
+    expect(patchModelV2(doc, before, after).modalities).toEqual({ input: ["text"] });
+  });
+
+  test("a file without base_model lists both sides", () => {
+    expect(issues({ modalities: { input: ["text"] } })).toEqual([
+      "modalities.output: Required: only a base_model file may leave a modality side to the lab",
+    ]);
   });
 });

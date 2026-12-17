@@ -1,0 +1,27 @@
+# Host: Industrial Data Inference serves nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 (int4) on
+# POST https://infer.industrialdata.ca/v1/chat/completions.
+# Catalog: https://infer.industrialdata.ca/v1/models (accessed 2026-12-14): context 131,072, prompt 129,024, output 65,536; text only;
+# tools, structured_outputs and reasoning listed.
+# Toggle: reasoning.enabled = true|false (reasoning_effort = "none" also turns it off). Thinking is on by default; the
+# chat template only switches thinking on or off. Probed live 2026-12-14: enabled=false returned 0 reasoning tokens.
+# Cache: automatic prefix caching; usage.prompt_tokens_details.cached_tokens is reported and the catalog prices cached_prompt.
+# Prices: catalog per-token USD (prompt 0.000000077, cached_prompt 0.000000044, completion 0.00000022).
+schema = 2
+base_model = "nvidia/nemotron-3.5-lightning"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+cache = { implicit = true }
+structured_output = true
+
+[limit]
+context = 131_072
+input = 129_024
+output = 65_536
+
+[cost.text.input]
+price = 0.077
+cache = { read = 0.044 }
+
+[cost.text.output]
+price = 0.22
