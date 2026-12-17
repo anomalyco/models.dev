@@ -8,6 +8,9 @@
 # context_window figure, not an output cap, so it is not used.
 # Reasoning: reasoning_effort, the host's documented levels (low|medium|high) that the lab's own API also takes; see provider.toml.
 # Structured output: the model page's structured-output capability tag, and response_format in https://cysuo.com/docs/api-reference/chat/openai/chatcompletions
+# Input (2026-12-17): the Guangzhou market detail lists a multimodal-understanding tag.
+# A live Chat Completions request correctly identified four colors in an inline PNG.
+# The remaining image MIME types follow the base model's image format list.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 
