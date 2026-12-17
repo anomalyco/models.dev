@@ -4,6 +4,8 @@
 # Toggle: chat_template_kwargs.enable_thinking = true|false (must be nested; a top-level field is ignored)
 # Effort: reasoning_effort = low|medium|xhigh (default xhigh); minimal does not exist and any other value is a 400.
 #   Reasoning text comes back in reasoning_content.
+# Budget: mittwald documents no thinking budget for this model. Probed 2026-12-17: thinking_budget
+#   (top level and inside chat_template_kwargs) is ignored, reasoning length unchanged, so no budget is set.
 # Pricing is plan-based (no public per-token price), so no cost is set.
 schema = 2
 base_model = "alibaba/qwen3.8-27b"
