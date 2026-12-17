@@ -3,6 +3,7 @@
 #   16:9, 9:16, 4:3, 3:4, 1:1 and 21:9, H.264 MP4 at 24 fps with an AAC audio track)
 # - Input formats: https://dev.meta.ai/docs/api-reference/videos/schemas (reference images JPEG, PNG, GIF, WebP and ICO;
 #   reference and previous videos MP4 or MOV; reference audio MP3, WAV, OGG, FLAC and M4A)
+# ICO is left out: it has no registered MIME type.
 # A different model from the earlier Muse Video preview (models/meta/muse-video.toml), which had no public API.
 schema = 2
 v2_only = true
