@@ -1,0 +1,21 @@
+# 302.AI price list (2026-12-17): https://dash-api.302.ai/products/price?page_size=2000 ($3/$15 per MTok; cache prices not listed).
+# Native API: https://302.ai/docs/api/generate-content?lang=zh-CN; Chat Completions: https://302.ai/docs/api/147522041e0?lang=zh-CN
+# Thinking levels and implicit caching follow the native Gemini API: https://ai.google.dev/gemini-api/docs/models/gemini-4-neon
+schema = 2
+base_model = "google/gemini-4-neon"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+cache = { implicit = true }
+
+[api.generate-content]
+base_url = "https://api.302.ai/v1beta"
+sdk = { aisdk = "@ai-sdk/google", opencodeai = "@opencode/ai/providers/google" }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 3
+
+[cost.text.output]
+price = 15
