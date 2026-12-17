@@ -20,6 +20,9 @@
 # (accessed 2026-12-04). The other input types are the lab file's.
 # Default effort: medium (默认取值 column for doubao-seed-2-0-mini-260428 in the 兼容映射 table,
 # https://ark.volcengine.com/region:cn-beijing/docs/deep-thinking.md, accessed 2026-12-12).
+# Mid-conversation flags: left out, see provider.toml (Ark documents no in-place late system message and no
+#   in-history effort or tool message, and says changing the System Prompt mid-session resets the cache).
+#   Doubao Seed is closed weights, so Ark's docs are the only source.
 schema = 2
 base_model = "bytedance-seed/seed-2.0-mini"
 
