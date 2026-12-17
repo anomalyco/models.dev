@@ -1,0 +1,15 @@
+schema = 2
+base_model = "mistral/mistral-5-nano"
+name = "Mistral: Mistral 5 Nano"
+description = "Mistral 5 Nano aka NemoChonk is a frontier multimodal (text and image input) model from Mistral AI built for reasoning, coding, and agentic workloads in latency-sensitive scenarios. It offers a..."
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+
+[cost.text.input]
+price = 0.105
+cache = { read = 0.0125 }
+
+[cost.text.output]
+price = 0.3
