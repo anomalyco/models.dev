@@ -13,6 +13,7 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 
 [limit]

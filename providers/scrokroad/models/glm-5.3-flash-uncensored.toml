@@ -8,12 +8,14 @@
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 name = "GLM-5.3 Flash Uncensored"
+description = "GLM-5.3 Flash with refusal behaviour removed from the weights, otherwise the same model, served by Scrokroad"
 
 [modalities]
 input = ["text"]
 output = ["text"]
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 
 [limit]

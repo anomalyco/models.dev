@@ -7,8 +7,10 @@
 schema = 2
 base_model = "zhipuai/glm-5.3"
 name = "GLM-5.3 Uncensored"
+description = "GLM-5.3 with refusal behaviour removed from the weights, otherwise the same model, served by Scrokroad"
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 
 [limit]
