@@ -111,9 +111,13 @@ describe("Edgee sync", () => {
     expect(doc.capabilities.reasoning).toEqual({ supported: true, effort: ["none", "low", "high", "max"] });
   });
 
-  test("marks a model deprecated when Edgee announces a retirement date", () => {
-    expect(v2(model("anthropic/claude-opus-5", { anthropic: route(5, 25) }, { status: "deprecated", deprecation_date: "2027-01-15" })).status).toBe("deprecated");
+  test("marks a model deprecated once Edgee reports it retired", () => {
+    expect(v2(model("anthropic/claude-opus-5", { anthropic: route(5, 25) }, { status: "deprecated", deprecation_date: "2020-01-15" })).status).toBe("deprecated");
     expect(v2(model("anthropic/claude-opus-5", { anthropic: route(5, 25) })).status).toBeUndefined();
+  });
+
+  test("an announced retirement date alone does not deprecate a model", () => {
+    expect(v2(model("anthropic/claude-opus-5", { anthropic: route(5, 25) }, { deprecation_date: "2999-01-15" })).status).toBeUndefined();
   });
 
   test("narrows input modalities only when Edgee accepts less than the lab", () => {

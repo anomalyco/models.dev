@@ -181,7 +181,7 @@ export function buildEdgeeModel(model: EdgeeModel, existingBase?: string): Synce
   });
   const omit = typeof labFile.limit?.input === "number" && labFile.limit.input > context ? ["limit.input"] : undefined;
 
-  // Retirement: Edgee's own date, or the lab's API marking it deprecated when that is the route served.
+  // Retirement: Edgee's catalog status (set once the retirement day has passed), or the lab's API marking it deprecated when that is the route served.
   const [lab, ...name] = base.split("/");
   const labHost = firstParty ? readToml(path.join(ROOT, "providers", lab!, "models", `${name.join("/")}.toml`)) : undefined;
   const status = model.status === "deprecated" || labHost?.status === "deprecated" ? "deprecated" : undefined;
