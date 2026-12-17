@@ -13,6 +13,7 @@ reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh
 
 [limit]
 context = 256_000
+image = { max_per_request = 16 }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

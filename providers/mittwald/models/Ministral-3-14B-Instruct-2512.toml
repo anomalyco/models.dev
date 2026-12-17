@@ -4,3 +4,6 @@
 # Pricing is plan-based (no public per-token price), so no cost is set.
 schema = 2
 base_model = "mistral/ministral-3-14b-instruct-2512"
+
+[limit]
+image = { max_per_request = 4 }
