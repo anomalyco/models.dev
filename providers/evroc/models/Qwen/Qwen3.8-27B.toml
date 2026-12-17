@@ -2,7 +2,7 @@
 #   https://docs.evroc.com/products/think/concepts/reasoning.html
 # Toggle: chat_template_kwargs: enable_thinking true|false
 # Response format: thinking is returned in the `reasoning` field of the assistant message, with the size in
-#   usage.completion_tokens_details.reasoning_tokens (verified live 2026-12-16 on Qwen/Qwen3.8-27B).
+#   usage.completion_tokens_details.reasoning_tokens.
 # Limits: https://docs.evroc.com/products/think/supported-models.html
 # Prices: EUR at https://evroc.com/ai-services/think-models/ (2026-12-04), converted at 1.08 USD/EUR (€0.75/3/1M tokens in/out; cached input €0.15/1M)
 schema = 2

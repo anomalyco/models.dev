@@ -2,7 +2,7 @@ name = "evroc"
 # Reasoning HTTP format: POST /v1/chat/completions (https://docs.evroc.com/products/think/concepts/openai-compatibility.html).
 # Reasoning controls (toggle via chat_template_kwargs, reasoning_effort, thinking_token_budget) are documented per model and are
 # live-verified at https://docs.evroc.com/products/think/concepts/reasoning.html — see each model file for the exact controls.
-# Reasoning content is returned in the `reasoning` field of the assistant message (verified live 2026-12-16 on roc,
+# Reasoning content is returned in the `reasoning` field of the assistant message (roc,
 # GLM-5.3, Qwen3.8-27B, Gemma 4, Mistral-Medium-3.5 at effort high, GPT OSS 120B; usage.completion_tokens_details.reasoning_tokens reports the size).
 env = ["EVROC_API_KEY"]
 npm = "@ai-sdk/openai-compatible"

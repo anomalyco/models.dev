@@ -2,7 +2,7 @@
 #   effect while thinking is off).
 #   https://docs.evroc.com/products/think/concepts/reasoning.html
 # Response format: thinking is returned in the `reasoning` field of the assistant message when thinking is on
-#   (verified live 2026-12-16 with reasoning_effort=high; at default none thinking is off and the model answers
+#   (reasoning_effort=high; at default none thinking is off and the model answers
 #    directly in `content`, with reasoning_tokens = 0).
 # Limits: https://docs.evroc.com/products/think/supported-models.html
 # Prices: EUR at https://evroc.com/ai-services/think-models/ (2026-12-04), converted at 1.08 USD/EUR (€1.5/6/1M tokens in/out; cached input €0.3/1M)

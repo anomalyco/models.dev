@@ -5,8 +5,7 @@
 # Price: EUR at https://evroc.com/ai-services/think-models/ (2026-12-04), converted at 1.08 USD/EUR (€2/1K mins)
 # The -strict serving variant is host-specific: evroc serves the strict Stage 2 revision of the model
 #   (revision="strict" in the model card — the more verbatim-like Stage 2 version). The non-strict id,
-#   KBLab/kb-whisper-large, is no longer officially served: it is absent from /v1/models and resolves
-#   only as an undocumented alias (verified live 2026-12-16: 200 on /v1/audio/transcriptions), so only
+#   KBLab/kb-whisper-large, is no longer officially served: it is absent from /v1/models, so only
 #   the -strict id is catalogued.
 schema = 2
 v2_only = true
