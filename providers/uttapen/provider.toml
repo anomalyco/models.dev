@@ -1,4 +1,4 @@
-# Iranian OpenAI-compatible multi-model gateway, billed in Toman (IRT) from a prepaid wallet.
+# OpenAI-compatible multi-model gateway (400+ models behind one key), prepaid wallet.
 # Model list, context windows and Toman prices: GET https://api.uttapen.ir/v1/models (public, no key; checked 2026-12-17).
 # Chat Completions forwards OpenRouter-style reasoning: `reasoning` {enabled, effort, max_tokens} and `reasoning_effort`.
 # Keys (sk-up-...) are created at https://uttapen.ir; docs: https://uttapen.ir/en/docs
