@@ -1,4 +1,4 @@
-# Source: https://git.inference.coop/co-op/docs/src/branch/main/models.md (accessed 2026-12-16):
+# Source: https://git.inference.coop/co-op/docs/src/branch/main/guides/models.md (accessed 2026-12-16):
 # served on the GreenPT tier, €1.10/€4.40 per 1M tokens with €0.275 cached input, 1M context, no image input.
 # EUR prices converted at ECB EUR→USD 1.0704 (2026-12-16).
 # Reasoning surface copied from the underlying host entry (providers/greenpt/models/glm-5.3.toml):
