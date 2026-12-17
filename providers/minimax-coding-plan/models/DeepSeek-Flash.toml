@@ -1,5 +1,5 @@
 # Sources (accessed 2026-12-14):
-# - Plan: https://platform.minimax.io/docs/token-plan/intro (lists DeepSeek V4.1 Flash on every M Plan tier;
+# - Plan: https://platform.minimax.io/docs/m-plan/intro (accessed 2026-12-17; lists DeepSeek V4.1 Flash on every M Plan tier;
 #   subscription quota, no per-token price).
 # - API id: DeepSeek-Flash, accepted by the plan Messages endpoint (checked live 2026-12-14).
 # - Reasoning follows the DeepSeek entries (providers/deepseek/models/deepseek-flash.toml): base model DeepSeek V4.1 Flash 1214, toggle plus low|high|max.
@@ -12,7 +12,7 @@
 # - Output limit: Chat Completions accepts max_tokens 393216 and rejects 393217
 #   ("does not support max tokens > 393216"), checked live on api.minimax.cn 2026-12-14.
 # - Live CN Token Plan check on api.minimax.cn, 2026-12-14.
-# Token Plan / M Plan only; not listed on pay-as-you-go.
+# M Plan host api.minimax.io. DeepSeek-Flash is also sold pay-as-you-go (providers/minimax/models/DeepSeek-Flash.toml).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 
