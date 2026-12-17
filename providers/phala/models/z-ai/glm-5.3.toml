@@ -1,12 +1,13 @@
-# Source (accessed 2026-10-25): https://inference.phala.com/v1/models
+# Source (accessed 2026-12-12): https://inference.phala.com/v1/models
 # Effort: reasoning_effort = low|high|max (accepted 2026-10-25)
+# Budget: reasoning.max_tokens (catalog reasoning.supports_max_tokens)
 # Limits: catalog context_length 1048576
 # Cache: catalog pricing.input_cache_read
 schema = 2
 base_model = "zhipuai/glm-5.3"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, effort = ["low", "high", "max"], budget = {} }
 structured_output = true
 cache = { implicit = true }
 

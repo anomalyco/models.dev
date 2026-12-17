@@ -1,0 +1,34 @@
+# Sources (accessed 2026-12-12):
+# - Model card: https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.6 (released 2026-05-28 per the card's news; Apache-2.0;
+#   architecture unchanged from PaddleOCR-VL-1.5)
+# - Technical report: https://arxiv.org/pdf/2606.03264
+# Context: max_position_embeddings 131,072 in config.json. No output token limit is published, so output is 0
+#   (as on models/zhipuai/glm-ocr.toml).
+# Image input: the card lists no image formats for the model, so the input stays generic `image` (as on paddleocr-vl).
+# Sampling: open weights, so temperature, top_p and top_k are runtime sampler settings on any host.
+schema = 2
+name = "PaddleOCR VL 1.6"
+description = "Compact vision-language model for document parsing, OCR, tables, formulas, charts and seals"
+family = "paddleocr"
+open_weights = true
+release_date = "2026-05-28"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 131_072
+output = 0
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.6"

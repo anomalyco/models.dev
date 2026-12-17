@@ -1,6 +1,7 @@
-# Source (accessed 2026-10-25): https://inference.phala.com/v1/models
+# Source (accessed 2026-12-12): https://inference.phala.com/v1/models
 # Toggle: reasoning.enabled = true|false (gateway src/middleware/reasoning.rs; live-tested 2026-10-25)
 # Cache: catalog pricing.input_cache_read
+# Limits: catalog context_length 262144, max_output_length 262144 (input and output share the context).
 schema = 2
 base_model = "google/gemma-4-31b-it"
 
@@ -8,6 +9,9 @@ base_model = "google/gemma-4-31b-it"
 reasoning = { supported = true, toggle = true }
 structured_output = true
 cache = { implicit = true }
+
+[limit]
+output = 262_144
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

@@ -1,0 +1,23 @@
+# Source (accessed 2026-12-12): https://inference.phala.com/v1/models
+# Limits: catalog context_length 8192, max_output_length 8192
+# Sampling: catalog supported_sampling_parameters list temperature and top_p, not top_k.
+# No structured output: catalog supported_features is empty.
+# Cache: catalog pricing.input_cache_read
+schema = 2
+base_model = "paddlepaddle/paddleocr-vl-1.6"
+
+[capabilities]
+cache = { implicit = true }
+top_k = false
+structured_output = false
+
+[limit]
+context = 8_192
+output = 8_192
+
+[cost.text.input]
+price = 0.02
+cache = { read = 0.01 }
+
+[cost.text.output]
+price = 0.02

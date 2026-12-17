@@ -1,6 +1,7 @@
-# Source (accessed 2026-10-25): https://inference.phala.com/v1/models
+# Source (accessed 2026-12-12): https://inference.phala.com/v1/models
 # Modalities: catalog input_modalities text,image (no video/pdf listed).
-# Limits: catalog context_length 128000, max_output_length 32768
+# Limits: catalog context_length 16384, max_output_length 8192
+# Tools: catalog supported_features and supported_parameters list no tools.
 # Cache: catalog pricing.input_cache_read
 schema = 2
 base_model = "alibaba/qwen3-vl-30b-a3b-instruct"
@@ -10,11 +11,13 @@ input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/we
 output = ["text"]
 
 [capabilities]
+tools = { supported = false }
 structured_output = true
 cache = { implicit = true }
 
 [limit]
-context = 128_000
+context = 16_384
+output = 8_192
 
 [cost.text.input]
 price = 0.2

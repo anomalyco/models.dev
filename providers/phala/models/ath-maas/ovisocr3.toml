@@ -1,0 +1,23 @@
+# Source (accessed 2026-12-12): https://inference.phala.com/v1/models
+# Limits: catalog context_length 8192, max_output_length 8192
+# Sampling: catalog supported_sampling_parameters list temperature and top_p, not top_k.
+# Structured output: catalog supported_features lists structured_outputs.
+# Cache: catalog pricing.input_cache_read
+schema = 2
+base_model = "ath-maas/ovisocr3"
+
+[capabilities]
+structured_output = true
+cache = { implicit = true }
+top_k = false
+
+[limit]
+context = 8_192
+output = 8_192
+
+[cost.text.input]
+price = 0.03
+cache = { read = 0.01 }
+
+[cost.text.output]
+price = 0.03

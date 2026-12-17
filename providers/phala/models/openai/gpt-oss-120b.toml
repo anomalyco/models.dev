@@ -1,5 +1,6 @@
-# Source (accessed 2026-10-25): https://inference.phala.com/v1/models
+# Source (accessed 2026-12-12): https://inference.phala.com/v1/models
 # Effort: reasoning_effort = low|medium|high (accepted 2026-10-25)
+# Limits: catalog context_length 131072, max_output_length 32768
 # Reasoning: reasoning.enabled=false and reasoning_effort=max rejected (live-tested 2026-10-25)
 schema = 2
 base_model = "openai/gpt-oss-120b"
@@ -7,6 +8,9 @@ base_model = "openai/gpt-oss-120b"
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
 structured_output = true
+
+[limit]
+output = 32_768
 
 [cost.text.input]
 price = 0.15

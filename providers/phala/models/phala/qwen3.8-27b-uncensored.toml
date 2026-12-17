@@ -1,0 +1,32 @@
+# Source (accessed 2026-12-12): https://inference.phala.com/v1/models
+# Weights: https://huggingface.co/PhalaCloud/Qwen3.8-27B-Uncensored-LoRA, a rank-3 LoRA on Qwen/Qwen3.8-27B served on the
+#   same engine as qwen/qwen3.8-27b and selected per request (model card).
+# Reasoning controls: this host's qwen/qwen3.8-27b on the same engine. The catalog lists reasoning.mandatory = false and
+#   default_enabled = true, with no effort list.
+# Toggle: reasoning.enabled = true|false
+# Effort: reasoning_effort = low|medium|xhigh, default xhigh
+# Budget: reasoning.max_tokens (positive only)
+# Limits: catalog context_length 1000000, max_output_length 262144
+# Cache: catalog pricing.input_cache_read
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+name = "Qwen3.8 27B Uncensored"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "xhigh" }, toggle = true, effort = ["low", "medium", "xhigh"], budget = {} }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_000_000
+output = 262_144
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.05 }
+
+[cost.text.output]
+price = 1.5

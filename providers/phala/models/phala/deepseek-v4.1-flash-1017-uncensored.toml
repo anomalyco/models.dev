@@ -1,0 +1,32 @@
+# Source (accessed 2026-12-12): https://inference.phala.com/v1/models
+# Weights: https://huggingface.co/PhalaCloud/DeepSeek-V4.1-Flash-1017-Uncensored-LoRA, a LoRA on
+#   deepseek-ai/DeepSeek-V4.1-Flash-1017 served unmerged next to the base model on one engine and selected per
+#   request (model card).
+# Reasoning controls: this host's deepseek/deepseek-v4.1-flash-1017 (same base model). The catalog lists
+#   reasoning.mandatory = false and default_enabled = true, with no effort list.
+# Toggle: reasoning.enabled = true|false
+# Effort: reasoning_effort = low|high|max
+# Limits: catalog context_length 1048576, max_output_length 262144
+# Cache: catalog pricing.input_cache_read
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+name = "DeepSeek V4.1 Flash 1017 Uncensored"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 262_144
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.01 }
+
+[cost.text.output]
+price = 1.2
