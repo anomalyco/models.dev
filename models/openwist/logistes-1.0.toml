@@ -1,0 +1,39 @@
+# Sources (accessed 2026-12-17):
+# - Model card: https://huggingface.co/Openwist/Logistes-1.0 (about 1.2B parameters, LoRA fine-tune of
+#   LiquidAI/LFM2.5-1.2B-Instruct merged into one model; spreadsheet tool calling; "128K tokens in the base model",
+#   config max_position_embeddings 128,000; licence LFM Open License v1.0)
+# - Reasoning: the base is Liquid's non-thinking Instruct model and the card documents no thinking mode.
+# - Release: the Hugging Face repo's "Release Logistes 1.0" commit, 2026-11-22.
+# Output: no separate cap is published, so output = context.
+schema = 2
+name = "Logistes 1.0"
+description = "Small Openwist model for business and accounting with spreadsheet tool calling, fine-tuned from LFM2.5 1.2B"
+family = "logistes"
+open_weights = true
+release_date = "2026-11-22"
+license = "LFM Open License v1.0"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 128_000
+output = 128_000
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/Openwist/Logistes-1.0"
+format = "safetensors"
+
+[[weights]]
+label = "Hugging Face (GGUF)"
+url = "https://huggingface.co/Openwist/Logistes-1.0-GGUF"
+format = "gguf"

@@ -758,6 +758,7 @@ export const ModelFamilyValues = [
   "liquid-decision",
   "llama-guard",
   "llama-prompt-guard",
+  "logistes",
   "ltx",
   "lunaris",
   "macaron-tall",
@@ -798,6 +799,7 @@ export const ModelFamilyValues = [
   "muse-wonder",
   "mxbai-embed",
   "mythomax",
+  "nanbeige",
   "nemotron-asr",
   "nemotron-bolt",
   "nemotron-cascade",
@@ -888,6 +890,7 @@ export const ModelFamilyValues = [
   "voyage-rerank-lite",
   "weaver",
   "wizardlm",
+  "zaya",
 ] as const;
 
 export const ModelFamily = z.enum(ModelFamilyValues);
