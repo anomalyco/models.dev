@@ -1,0 +1,19 @@
+# Source: GET https://api.privatemind.com/v1/models, public, for the model list, context windows, capabilities and
+# reasoning levels. In its Messages API format (https://docs.privatemind.com/models.html) the same path gives each
+# model's output cap as `max_tokens`.
+# Prices are quoted to API-key callers only (`cost.input_per_m_token`, `output_per_m_token`, `cache_read_per_m_token`,
+# USD per MTok), so they are authored by hand and the sync leaves them alone.
+# Reasoning: top-level `reasoning_effort`. A model lists its levels in `capabilities.reasoning_effort_levels` and its
+# default in `reasoning_effort_default`. "none" (the listing calls it "off") turns thinking off; models with
+# `reasoning_mandatory` answer it with HTTP 400. https://docs.privatemind.com/chat-completions.html#reasoning-effort
+# Input: the lab entry's formats minus what a request here refuses. `file` parts and HEIC/HEIF images return HTTP 400
+# on every model, and `video_url` is accepted by qwen3-8-27b-nvfp4 alone.
+# Sampling: temperature, top_p and top_k take effect on every deployment, Kimi K3.1 Pro included.
+# Prompt caching needs no markers: https://docs.privatemind.com/chat-completions.html#prompt-caching
+# deepseek-v4-1-flash serves the deepseek-ai/DeepSeek-V4.1-Flash-1017 weights.
+name = "PrivateMind"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.privatemind.com/v1"
+env = ["PRIVATEMIND_API_KEY"]
+doc = "https://docs.privatemind.com"
