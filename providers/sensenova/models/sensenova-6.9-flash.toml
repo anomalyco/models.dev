@@ -1,0 +1,33 @@
+# Sources (accessed 2026-12-17):
+# https://platform.sensenova.cn/docs
+# GET /v1/models: context 1048576, max output 393216, text+image -> text, businesses tokenplan+metered.
+# Toggle: thinking.type = enabled|disabled (default enabled). Not accepted on the Responses API.
+# Effort: reasoning_effort = low|high|max (default high). none turns thinking off; minimal maps to low and
+# medium/xhigh map to high.
+# Structured output: response_format json_object only; json_schema is documented for deepseek-flash and
+# kimi-k3, not for this model.
+# Cache: implicit only (usage.prompt_tokens_details.cached_tokens). The host's general "no explicit cache"
+# rule is quoted in its deepseek-flash section; the 6.9 section has no limits subsection of its own.
+# Reasoning is returned in message.reasoning, not reasoning_content. reasoning_field = "reasoning" is valid in
+# v2, but v1's interleaved.field only allows reasoning_content|reasoning_details, so no reasoning_field is set
+# rather than a wrong one (same call as providers/obscurify and providers/fiftyx).
+# Pricing: the host publishes no pricing page (its billing page declines to state numbers), so the launch
+# announcements are the only official source.
+# https://www.sensetime.com/en/news/sensenova-6-9-flash-20261216-1725: "priced at US$0.15 per million input
+# tokens and US$0.60 per million output tokens, with cached input tokens priced at US$0.015 per million tokens."
+# The CN announcement (https://sensetime.com/cn/news/sensenova-6-9-flash-launch-20261214-1902) gives the same
+# card as CNY 1 / 4 / 0.1 per 1M tokens, so the USD figures are SenseTime's own at CNY 6.667/USD, not a spot rate.
+schema = 2
+base_model = "sensenova/sensenova-6.9-flash"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"], default = { type = "effort", value = "high" } }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.015 }
+
+[cost.text.output]
+price = 0.6

@@ -241,6 +241,9 @@ export const ModelFamilyValues = [
   "minimax-asr",
   "hailuo",
 
+  // SenseTime SenseNova
+  "sensenova-flash",
+
   // Hunyuan
   "hunyuan",
 
