@@ -14,7 +14,8 @@
 # https://help.aliyun.com/zh/model-studio/deepseek-api
 # https://platform.qianwenai.com/docs/api-reference/chat/openai-chat
 # https://help.aliyun.com/zh/model-studio/token-plan-personal-overview
-# Mid-conversation: tools are a request-level parameter with no add/remove mechanism (tools.updates = false); not probed live, so system_updates and effort_updates are left unset. Chat API: https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions (the DeepSeek, Kimi and MiniMax series do not support top_k).
+# Chat API: https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions (the DeepSeek, Kimi and MiniMax series do not support top_k).
+# system_updates on every API: follows deepseek-v4.1-flash-1214 on Alibaba Cloud Model Studio international (providers/alibaba), the same model on the same Model Studio APIs. Recorded there for a late role "system" message (2026-12-17): Chat Completions, Responses and Anthropic Messages each kept the cached prefix and followed it 2/2; probe numbers are in that file's header. Not probed on this endpoint (our key is international pay-as-you-go only). effort_updates stays unset: no in-history effort message on these APIs. tools.updates stays unset: tools are a request-level parameter with no add/remove mechanism.
 # Tools: tool_choice auto|none|required|named on every API except Responses (no required with more than one tool); no strict tool mode (sources in provider.toml).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
@@ -24,6 +25,7 @@ tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 structured_output = true
 top_k = false
+system_updates = true
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
