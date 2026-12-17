@@ -9,6 +9,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 ## Commands
 
 - `bun models:sync aggregators` syncs every provider in the `aggregators` group.
+- `bun models:sync aesoteric` syncs only Aesoteric.
 - `bun models:sync aiand` syncs only ai&.
 - `bun models:sync openrouter` syncs only OpenRouter.
 - `bun models:sync orcarouter` syncs only OrcaRouter.
@@ -639,3 +640,14 @@ Some provider scripts in `packages/core/script/generate-*.ts` are not wired into
 - Update-only for priced text models that already have a file: prices, the `input_cache_read` rate, `context_window` and `max_completion_tokens` come from the list. Reasoning efforts, service tiers, the Responses API and web search fees stay hand-authored, and new remote IDs open missing-model issues.
 - The list gives every model a cache rate at half its input price, even models Groq's [prompt caching page](https://console.groq.com/docs/prompt-caching) doesn't support, so the sync only updates a cache price the file already has.
 - Speech, transcription and unpriced models are left alone, and nothing is deleted when a model drops out of the list; mark it `status = "deprecated"` by hand.
+
+## Aesoteric Notes
+
+Aesoteric is implemented in `packages/core/src/sync/providers/aesoteric.ts`.
+
+- Run it with `bun models:sync aesoteric`.
+- Source endpoint: `https://api.aesoteric.ai/models`; no auth required.
+- Syncs existing provider models in place: per-token USD string prices (`prompt`, `completion`, and `input_cache_read` — cleared when dropped from the catalog; blank/invalid price strings fail the run) converted to USD/MTok, `context_length` and `max_completion_tokens` (capped at `context_length`), standalone `description`, `supported_parameters` capabilities (`tools`, `structured_outputs`, `temperature`, `top_p`, `stream_options`), and `reasoning.supported_efforts` / `reasoning.default_effort` (preserving other authored controls such as `budget`, dropping `toggle` when `"none"` is in `effort`, and clearing `default` when `default_effort` is `null` or not in `supported_efforts`).
+- Hand-authored v2 fields not in the catalog (exact image MIME types on both standalone and `base_model` files, cache TTL, `store = false`, `service_tier`, `[api.*]` tables, `release_date`, `open_weights`, and leading header comments) and `base_model` pointers are preserved. On `base_model` files, `capabilities.top_p` is omitted when it matches the lab file's `top_p` and written only when it differs; `capabilities.stream_usage` is cleared when `stream_options` is dropped.
+- `skipCreates: true`: unseen remote IDs open deduped `[missing-model]` issues rather than auto-creating incomplete files, because the catalog omits release dates, families, open-weights status, and image MIME types.
+- `deleteMissing: false`: local models absent from the catalog are retained and reported via `missingNotice` for human cleanup (so a single-model rotation never empties `providers/aesoteric/models/` and breaks `bun validate`); an empty `data` array or non-2xx response fails the run before touching local files.
