@@ -1,6 +1,7 @@
 # Id: GET https://router.inference.ai.exchange/v1/models. Context and structured_output: GET /v1/exchange/models.
-# Prices: the auction picks an offer for each request, so the charge varies, and these are a guide. Each is the
-#   median of one hour of samples of GET /v1/exchange/book on 2026-12-08, with the fee: providers/liquid/README.md.
+# Prices: GET https://router.inference.ai.exchange/v1/exchange/models, reference_price (the exchange's 24-hour median of
+#   the hourly per-seller lowest rate, 5% fee included; https://liquidinference.ai/docs/market#reference-price), fetched 2026-12-17.
+#   The auction picks an offer for each request, so a job's charge can differ from this guide.
 # Cache: the exchange plans caching for each job, with no buyer setting
 #   (https://liquidinference.ai/docs/caching). Each offer quotes its own read rate.
 # Effort: reasoning_effort = low|high|max, passed to the seller as written. Levels follow the lab's API.
@@ -18,8 +19,8 @@ structured_output = true
 cache = { implicit = true }
 
 [cost.text.input]
-price = 3.15
-cache = { read = 0.336 }
+price = 2.3625
+cache = { read = 0.24675 }
 
 [cost.text.output]
-price = 15.75
+price = 8.3475
