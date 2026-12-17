@@ -44,3 +44,16 @@ url = "https://huggingface.co/inclusionAI/Ling-3.2-flash"
 label = "Model card"
 url = "https://huggingface.co/inclusionAI/Ling-3.2-flash"
 type = "model_card"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 40.5
+metric = "success rate"
+version = "4.0"
+source = "https://huggingface.co/inclusionAI/Ling-3.2-flash"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 72.1
+metric = "resolve rate"
+source = "https://huggingface.co/inclusionAI/Ling-3.2-flash"

@@ -4,14 +4,19 @@ schema = 2
 base_model = "google/gemma-4-12b-it"
 name = "Gemma 4 12B Instruct"
 
+[modalities]
+input = ["text"]
+output = ["text"]
+
 [capabilities]
 reasoning = { supported = false }
 structured_output = true
 tools = { supported = true }
 
 [limit]
-context = 131_072
-input = 131_072
+context = 32_768
+input = 32_768
+output = 29_491
 
 [cost.text.input]
 price = 0.05

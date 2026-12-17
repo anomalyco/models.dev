@@ -25,3 +25,13 @@ output = 32_768
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/moonshotai/Kimi-K2-Instruct"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 27.67
+metric = "resolve rate"
+harness = "SWE-Agent"
+dataset = "public"
+version = "1"
+source = "https://labs.scale.com/leaderboard/swe_bench_pro"
+date = "2025-09-19"

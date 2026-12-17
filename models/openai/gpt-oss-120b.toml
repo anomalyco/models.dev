@@ -26,3 +26,19 @@ output = 131_072
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/openai/gpt-oss-120b"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 0
+metric = "pass@1"
+variant = "Mercor APEX; high effort"
+version = "1.1"
+source = "https://www.mercor.com/apex/oss-benchmarks/oss-deep-swe-leaderboard/"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 75.76
+metric = "accuracy"
+variant = "Epoch AI; openai/gpt-oss-120b_high"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2025-12-11"
