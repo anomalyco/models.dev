@@ -55,3 +55,11 @@ score = 54.72
 metric = "accuracy"
 variant = "high effort"
 source = "https://lastexam.ai/"
+
+[[benchmarks]]
+name = "BrowseComp"
+score = 85.6
+metric = "accuracy"
+variant = "Kaggle leaderboard"
+source = "https://www.benchleader.com/benchmarks/kaggle_browsecomp"
+date = "2026-11-23"

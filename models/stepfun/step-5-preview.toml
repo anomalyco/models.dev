@@ -81,6 +81,14 @@ source = "https://www.stepfun.com/step-5-preview"
 date = "2026-09-20"
 
 [[benchmarks]]
+name = "BrowseComp"
+score = 88.7
+metric = "accuracy"
+variant = "high effort"
+source = "https://www.stepfun.com/step-5-preview"
+date = "2026-09-20"
+
+[[benchmarks]]
 name = "Humanity's Last Exam"
 score = 59.4
 metric = "accuracy"

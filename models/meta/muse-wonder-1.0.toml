@@ -186,3 +186,11 @@ dataset = "hard"
 version = "2"
 source = "https://labs.scale.com/leaderboard/swe_bench_pro_public_v2"
 date = "2026-10-14"
+
+[[benchmarks]]
+name = "BrowseComp"
+score = 71.4
+metric = "accuracy"
+variant = "Kaggle leaderboard"
+source = "https://www.kaggle.com/benchmarks/openai/browsecomp"
+date = "2026-12-16"

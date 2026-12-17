@@ -77,6 +77,14 @@ variant = "high effort"
 source = "https://lastexam.ai/"
 
 [[benchmarks]]
+name = "BrowseComp"
+score = 86.4
+metric = "accuracy"
+variant = "Kaggle leaderboard"
+source = "https://www.benchleader.com/benchmarks/kaggle_browsecomp"
+date = "2026-11-25"
+
+[[benchmarks]]
 name = "GPQA Diamond"
 score = 96.3
 metric = "accuracy"

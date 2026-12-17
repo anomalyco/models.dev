@@ -162,6 +162,14 @@ source = "https://www.tbench.ai/?efforts=all&version=4.1"
 date = "2026-11-09"
 
 [[benchmarks]]
+name = "BrowseComp"
+score = 86.2
+metric = "accuracy"
+variant = "Kaggle leaderboard"
+source = "https://www.kaggle.com/benchmarks/openai/browsecomp"
+date = "2026-12-16"
+
+[[benchmarks]]
 name = "GPQA Diamond"
 score = 93.88
 metric = "accuracy"

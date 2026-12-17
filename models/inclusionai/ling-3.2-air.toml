@@ -61,3 +61,9 @@ name = "DeepSWE"
 score = 42.48
 metric = "resolve rate"
 source = "https://huggingface.co/inclusionAI/Ling-3.2-air"
+
+[[benchmarks]]
+name = "BrowseComp"
+score = 85.47
+metric = "accuracy"
+source = "https://huggingface.co/inclusionAI/Ling-3.2-air"

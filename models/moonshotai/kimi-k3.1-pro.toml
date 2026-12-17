@@ -78,6 +78,13 @@ dataset = "full set"
 source = "https://huggingface.co/moonshotai/Kimi-K3.1-Pro"
 
 [[benchmarks]]
+name = "BrowseComp"
+score = 92.1
+metric = "accuracy"
+variant = "max effort, 200K context compaction, 500 steps"
+source = "https://huggingface.co/moonshotai/Kimi-K3.1-Pro"
+
+[[benchmarks]]
 name = "Humanity's Last Exam"
 score = 51.1
 metric = "accuracy"

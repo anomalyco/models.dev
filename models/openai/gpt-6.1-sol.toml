@@ -61,6 +61,15 @@ variant = "high effort"
 source = "https://lastexam.ai/"
 
 [[benchmarks]]
+name = "BrowseComp"
+score = 95.4
+metric = "pass@1"
+harness = "Mercor APEX"
+variant = "max effort"
+dataset = "original public subset (130 tasks)"
+source = "https://www.mercor.com/apex/mercor-extended/ots-held-out-browsecomp-leaderboard/"
+
+[[benchmarks]]
 name = "GPQA Diamond"
 score = 95.4
 metric = "accuracy"
