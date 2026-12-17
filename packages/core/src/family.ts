@@ -176,6 +176,8 @@ export const ModelFamilyValues = [
   "mistral-large",
   "mistral-medium",
   "mistral-small",
+  "mistral-flash",
+  "mistral-nano",
   "mistral-nemo",
   "ministral",
   "codestral",
