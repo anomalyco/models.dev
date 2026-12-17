@@ -9,6 +9,10 @@
 #   "none" here with no separate toggle (thinking.type also exists, default enabled).
 #   https://cloud.tencent.com/document/product/1823/131208 (updated 2026-11-16)
 # Reasoning is returned at choices[].message.reasoning_content (https://cloud.tencent.com/document/product/1823/131208).
+# Mid-conversation: system_updates left out. Tencent's Hy guide requires the order system (optional) → user → assistant → user → …,
+#   ending with user (https://cloud.tencent.com/document/product/1823/132252, 多轮对话), and TokenHub's Chat Completions field reference gives
+#   the same order (https://cloud.tencent.com/document/product/1823/135872, Messages 参数).
+#   Tencent documents no in-history effort or tool change.
 schema = 2
 base_model = "tencent/hy4"
 
