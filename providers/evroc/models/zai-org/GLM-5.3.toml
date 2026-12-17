@@ -1,11 +1,12 @@
 # Reasoning: on by default; reasoning_effort = low|high (default high; unsupported values map to high);
 #   thinking_token_budget is an exact reasoning-token cap.
-#   reasoning_tokens 0, no reasoning field, straight answer in content).
 #   https://docs.evroc.com/products/think/concepts/reasoning.html
 # Toggle: thinking_token_budget = 0
+#   (verified live 2026-12-17: reasoning_tokens 0, no reasoning field, straight answer in content)
 # Budget: thinking_token_budget (integer reasoning tokens; -1 or omitted = no limit)
 # Response format: thinking is returned in the `reasoning` field of the assistant message, with the size in
-#   usage.completion_tokens_details.reasoning_tokens
+#   usage.completion_tokens_details.reasoning_tokens (verified live 2026-12-16 on zai-org/GLM-5.3).
+# Modalities: input text only — the live endpoint rejects image parts on zai-org/GLM-5.3 (both docs and live test agree).
 # Limits: https://docs.evroc.com/products/think/supported-models.html — GLM-5.3 row: Context 524k, Max output 131k.
 # Prices: EUR at https://evroc.com/ai-services/think-models/ (2026-12-04), converted at 1.08 USD/EUR (€1.25/5/1M tokens in/out; cached input €0.25/1M)
 schema = 2
