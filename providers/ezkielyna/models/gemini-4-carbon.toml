@@ -1,5 +1,5 @@
 # Ezkielyna serves google/gemini-4-carbon under the id `gemini-4-carbon` (Standard key group, 1x).
-# Prices: public price list GET https://api.ezkielyna.store/api/pricing (read 2026-11-17 11:16 UTC),
+# Prices: public price list GET https://api.ezkielyna.store/api/pricing (read 2026-12-17 11:57 UTC),
 #   USD/MTok = model_ratio x 2 x group_ratio; output = input x completion_ratio; cache read = input x cache_ratio.
 #   Same prices in IDR: https://ezkielyna.store/harga-api-ai
 # Live status and success rate: https://api.ezkielyna.store/status
@@ -19,8 +19,8 @@ cache = { implicit = true }
 output = 32_768
 
 [cost.text.input]
-price = 4.82667
-cache = { read = 0.241333 }
+price = 0.6
+cache = { read = 0.03 }
 
 [cost.text.output]
-price = 24.1333
+price = 3
