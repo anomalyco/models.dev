@@ -68,6 +68,7 @@ import {
   buildOpenRouterMediaModel,
   buildOpenRouterModel,
   mediaCost,
+  videoSkuNotices,
   mediaType,
   openrouter,
   providerDirForMetadataLab,
@@ -8984,6 +8985,65 @@ test("leaves the cost out of OpenRouter video models with unrepresentable SKUs",
   expect(videoCostOf({ duration_seconds: "0.1", per_scene_fee: "1" })).toBeUndefined();
   expect(videoCostOf({ duration_seconds: "0.1", video_tokens: "0.000007" })).toBeUndefined();
   expect(mediaCost(openRouterVideoModel(undefined), "video")).toBeUndefined();
+});
+
+test("leaves OpenRouter video SKUs with no CostV2 form out of the price, with a notice each", () => {
+  // HappyWan Prime's opt-in HDR tier (dynamic_range passthrough) has no request condition.
+  const skus = {
+    duration_seconds_480p: "0.068",
+    duration_seconds_1080p: "0.28",
+    duration_seconds_4k: "0.51",
+    duration_seconds_4k_hdr: "0.59",
+    input_video_seconds_480p: "0.0408",
+    input_video_seconds_4k: "0.31",
+  };
+  expect(videoCostOf(skus)).toEqual({
+    video: {
+      input: { unit: "second", price: 0.0408, overrides: [{ when: { resolution: { equals: "4K" } }, price: 0.31 }] },
+      output: {
+        unit: "second",
+        price: 0.068,
+        overrides: [
+          { when: { resolution: { equals: "1080p" } }, price: 0.28 },
+          { when: { resolution: { equals: "4K" } }, price: 0.51 },
+        ],
+      },
+    },
+  });
+  expect(videoSkuNotices("alibaba/happywan-prime", skus)).toEqual([
+    "alibaba/happywan-prime: video SKU duration_seconds_4k_hdr has no CostV2 form, so it's left out of the price",
+  ]);
+  expect(videoSkuNotices("examplelab/director-1", { duration_seconds: "0.1" })).toEqual([]);
+});
+
+test("keeps the file's video cost when no OpenRouter video SKU can be read", () => {
+  const skus = { cents_per_second_output: "28", minimum_cents_per_generation: "56" };
+  const cost = { video: { output: { unit: "second", price: 0.28 } } };
+  const doc = buildOpenRouterMediaModel(openRouterVideoModel(skus), "video", { cost });
+  expect(doc.cost).toEqual(cost);
+  expect(buildOpenRouterMediaModel(openRouterVideoModel(skus), "video")).not.toHaveProperty("cost");
+  expect(videoSkuNotices("runway/aleph-2", skus)).toEqual([
+    "runway/aleph-2: no video price can be read from its pricing SKUs (cents_per_second_output, minimum_cents_per_generation), so the file's video cost is kept",
+  ]);
+  // Long-video rates (HeyGen Video's long_*) have no published threshold, so no price either.
+  expect(videoCostOf({ duration_seconds_480p: "0.02", long_duration_seconds_480p: "0.02" })).toBeUndefined();
+});
+
+test("keeps the file's video cost on OpenRouter chat models whose video SKUs can't be read", () => {
+  const [source] = openrouter.parseModels({ data: [openRouterModel({
+    id: "google/gemini-omni-1.2-flash",
+    architecture: { input_modalities: ["text", "image"], output_modalities: ["text", "video"] },
+    video_pricing_skus: { cents_per_megapixel_second_precise: "3.5" },
+  })] });
+  const video = { output: { unit: "second", price: 0.1 } };
+  const kept = openrouter.translateModel(source!, { ...translateContext, v2: () => ({ cost: { video } }) }) as {
+    v2Set: Record<string, unknown>;
+  };
+  expect(kept.v2Set["cost.video"]).toEqual(video);
+  const none = openrouter.translateModel(source!, { ...translateContext, v2: () => undefined }) as {
+    v2Set: Record<string, unknown>;
+  };
+  expect(none.v2Set["cost.video"]).toBeUndefined();
 });
 
 test("factors OpenRouter video models onto lab files with the videos protocol", () => {
