@@ -1,7 +1,15 @@
-# https://api.tokedy.ai/api/v1/models (2026-12-16) lists the checkpoint, limits,
-# active reasoning levels, default effort and USD rates per million tokens.
-# https://tokedy.ai/docs covers the API routes. Account approval is required.
-# Structured output refers to Chat Completions and Responses.
+# https://api.tokedy.ai/api/v1/models (2026-12-16) for glm-5.3-flash
+# "reasoning_efforts":["low","medium","high","max"],"default_reasoning_effort":"medium"
+# On Tokedy, medium is a valid reasoning_effort and the request default.
+# It selects the same depth as high. These are accepted API values, not four
+# distinct depths. GLM has no off setting on this host.
+# https://api.tokedy.ai/openapi.json defines the catalog limits and USD per 1M tokens.
+# https://tokedy.ai/docs (OpenAI compatibility) says store is ignored. Responses
+# rejects store=true (https://api.tokedy.ai/openapi-inference.json).
+# https://tokedy.ai/docs limits sampling to OpenAI Chat Completions parameters.
+# https://github.com/openai/openai-python/blob/d0aebdd8b3bd56901f215764c2d06f7bc251380d/src/openai/types/chat/completion_create_params.py#L444
+# top_k is outside that request schema and returns 400. Messages ignores it.
+# JSON schemas apply to Chat Completions and Responses only, so no cross-API flag.
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 
@@ -11,7 +19,6 @@ output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "max"], default = { type = "effort", value = "medium" } }
-structured_output = true
 cache = { implicit = true }
 store = false
 top_k = false

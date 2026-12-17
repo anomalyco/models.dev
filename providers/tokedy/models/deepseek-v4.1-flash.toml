@@ -1,7 +1,15 @@
-# https://api.tokedy.ai/api/v1/models (2026-12-16) lists the checkpoint, limits,
-# active reasoning levels, default effort and USD rates per million tokens.
-# https://tokedy.ai/docs covers the API routes. Account approval is required.
-# Structured output refers to Chat Completions and Responses.
+# https://api.tokedy.ai/api/v1/models (2026-12-16) for deepseek-v4.1-flash
+# "reasoning_efforts":["none","low","medium","high","max"],"default_reasoning_effort":"medium"
+# This is Tokedy's hosted 1214 checkpoint. Chat Completions accepts reasoning_effort
+# (none turns thinking off). It does not forward DeepSeek's thinking.type toggle.
+# The hosted model applies medium as a distinct depth between low and high.
+# https://api.tokedy.ai/openapi.json defines the catalog limits and USD per 1M tokens.
+# https://tokedy.ai/docs (OpenAI compatibility) says store is ignored. Responses
+# rejects store=true (https://api.tokedy.ai/openapi-inference.json).
+# https://tokedy.ai/docs limits sampling to OpenAI Chat Completions parameters.
+# https://github.com/openai/openai-python/blob/d0aebdd8b3bd56901f215764c2d06f7bc251380d/src/openai/types/chat/completion_create_params.py#L444
+# top_k is outside that request schema and returns 400. Messages ignores it.
+# JSON schemas apply to Chat Completions and Responses only, so no cross-API flag.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 
@@ -11,7 +19,6 @@ output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"], default = { type = "effort", value = "medium" } }
-structured_output = true
 cache = { implicit = true }
 store = false
 top_k = false
