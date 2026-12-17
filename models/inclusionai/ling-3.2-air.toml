@@ -38,6 +38,13 @@ label = "Hugging Face"
 url = "https://huggingface.co/inclusionAI/Ling-3.2-air"
 
 [[benchmarks]]
+name = "Terminal-Bench"
+score = 27
+metric = "pass rate"
+version = "4.0"
+source = "https://huggingface.co/inclusionAI/Ling-3.2-air"
+
+[[benchmarks]]
 name = "SWE-Bench Pro"
 score = 58.28
 metric = "resolve rate"

@@ -36,3 +36,23 @@ score = 61.7
 metric = "resolve rate"
 version = "1.1"
 source = "https://mistral.ai/news/mistral-large-4/"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 27.88
+metric = "resolution rate"
+harness = "Claude Code"
+variant = "max effort"
+version = "4.0"
+source = "https://www.tbench.ai/?efforts=all&version=4.0"
+date = "2026-10-06"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 27.58
+metric = "resolution rate"
+harness = "Claude Code"
+variant = "max effort"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-10-06"

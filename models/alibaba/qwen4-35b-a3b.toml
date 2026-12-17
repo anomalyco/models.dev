@@ -37,3 +37,10 @@ name = "DeepSWE"
 score = 61.8
 version = "1.1"
 source = "https://huggingface.co/Qwen/Qwen4-35B-A3B"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 21.2
+variant = "Artificial Analysis"
+version = "4.1"
+source = "https://huggingface.co/Qwen/Qwen4-35B-A3B"

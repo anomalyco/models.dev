@@ -156,6 +156,16 @@ source = "https://research.meta.ai/static/muse-wonder-model-card"
 date = "2026-10-12"
 
 [[benchmarks]]
+name = "Terminal-Bench"
+score = 46.97
+metric = "resolution rate"
+harness = "Muse Code"
+variant = "xhigh effort"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-10-12"
+
+[[benchmarks]]
 name = "SWE-Bench Pro"
 score = 96.73
 metric = "pass@1"

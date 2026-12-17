@@ -31,3 +31,12 @@ score = 1318
 metric = "Elo"
 source = "https://openai.com/index/introducing-gpt-6-2-astra-sol/"
 date = "2026-11-17"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 62.4
+metric = "success rate"
+variant = "max effort"
+version = "4.1"
+source = "https://openai.com/index/introducing-gpt-6-3-astra/"
+date = "2026-12-11"

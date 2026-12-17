@@ -57,3 +57,22 @@ top_k = false
 [limit]
 context = 1_048_576
 output = 65_536
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 65.2
+metric = "success rate"
+variant = "Artificial Analysis"
+version = "4.0"
+source = "https://deepmind.google/models/model-cards/gemini-4-carbon/"
+date = "2026-11-10"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 64.55
+metric = "resolution rate"
+harness = "Antigravity CLI"
+variant = "high effort"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-10-28"

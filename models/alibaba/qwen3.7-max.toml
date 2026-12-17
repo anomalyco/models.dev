@@ -93,3 +93,10 @@ score = 21.6
 metric = "resolve rate"
 version = "1.1"
 source = "https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 74.5
+metric = "success rate"
+version = "2.1"
+source = "https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B"

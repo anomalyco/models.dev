@@ -120,6 +120,16 @@ version = "1.1"
 source = "https://www.anthropic.com/claude-fable-5-1-mythos-5-1-system-card"
 
 [[benchmarks]]
+name = "Terminal-Bench"
+score = 57.58
+metric = "resolution rate"
+harness = "Claude Code"
+variant = "xhigh effort"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-09-01"
+
+[[benchmarks]]
 name = "SWE-Bench Pro"
 score = 99.1
 metric = "pass@1"

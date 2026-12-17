@@ -31,3 +31,11 @@ score = 1259
 metric = "Elo"
 source = "https://openai.com/index/introducing-gpt-6-2-astra-sol/"
 date = "2026-11-17"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 61.5
+metric = "cheating-adjusted accuracy"
+version = "4.1"
+source = "https://deepmind.google/models/model-cards/gemini-4-neon/"
+date = "2026-11-18"

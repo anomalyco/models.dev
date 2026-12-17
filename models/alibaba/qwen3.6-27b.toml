@@ -44,6 +44,14 @@ version = "1.1"
 source = "https://huggingface.co/Qwen/Qwen3.8-27B"
 
 [[benchmarks]]
+name = "Terminal-Bench"
+score = 63.4
+metric = "success rate"
+harness = "Terminus"
+version = "2.1"
+source = "https://huggingface.co/Qwen/Qwen3.8-27B"
+
+[[benchmarks]]
 name = "SWE-Bench Pro"
 score = 53.5
 metric = "resolve rate"

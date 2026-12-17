@@ -175,6 +175,36 @@ source = "https://www.anthropic.com/claude-opus-5-system-card"
 date = "2026-07-24"
 
 [[benchmarks]]
+name = "Terminal-Bench"
+score = 42.7
+metric = "resolution rate"
+harness = "mini-SWE-agent"
+variant = "max effort"
+version = "3.0"
+source = "https://www.tbench.ai/?efforts=all&version=3.0"
+date = "2026-07-24"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 53.94
+metric = "resolution rate"
+harness = "Claude Code"
+variant = "xhigh effort"
+version = "4.0"
+source = "https://www.tbench.ai/?efforts=all&version=4.0"
+date = "2026-07-24"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 53.33
+metric = "resolution rate"
+harness = "Claude Code"
+variant = "xhigh effort"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-07-24"
+
+[[benchmarks]]
 name = "SWE-Bench Pro"
 score = 99.4
 metric = "pass@1"

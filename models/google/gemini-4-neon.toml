@@ -59,3 +59,12 @@ top_k = false
 [limit]
 context = 1_048_576
 output = 65_536
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 65.2
+metric = "cheating-adjusted accuracy"
+harness = "Antigravity CLI 1.5.9"
+version = "4.1"
+source = "https://deepmind.google/models/model-cards/gemini-4-neon/"
+date = "2026-11-18"

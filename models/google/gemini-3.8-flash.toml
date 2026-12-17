@@ -167,3 +167,13 @@ version = "2"
 dataset = "11 subtasks"
 variant = "with tools"
 source = "https://blog.google/innovation-and-ai/models-and-research/gemini-models/3-8-flash-and-3-8-flash-cyber/"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 18.18
+metric = "resolution rate"
+harness = "mini-SWE-agent"
+variant = "high effort"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-09-02"

@@ -143,3 +143,13 @@ metric = "resolve rate"
 variant = "max effort; average of five trials"
 version = "1.1"
 source = "https://www.anthropic.com/claude-fable-5-2-mythos-5-2-system-card"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 65.76
+metric = "resolution rate"
+harness = "Claude Code"
+variant = "max effort"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-11-09"

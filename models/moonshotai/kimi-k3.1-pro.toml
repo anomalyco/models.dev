@@ -52,6 +52,15 @@ label = "Hugging Face"
 url = "https://huggingface.co/moonshotai/Kimi-K3.1-Pro"
 
 [[benchmarks]]
+name = "Terminal-Bench"
+score = 65.7
+metric = "success rate"
+harness = "Claude Code"
+variant = "max effort"
+version = "4.0"
+source = "https://huggingface.co/moonshotai/Kimi-K3.1-Pro"
+
+[[benchmarks]]
 name = "DeepSWE"
 score = 75.5
 metric = "resolve rate"
@@ -59,3 +68,13 @@ harness = "Claude Code"
 variant = "max effort"
 version = "1.1"
 source = "https://huggingface.co/moonshotai/Kimi-K3.1-Pro"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 59.7
+metric = "resolution rate"
+harness = "Claude Code"
+variant = "max effort"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-10-24"

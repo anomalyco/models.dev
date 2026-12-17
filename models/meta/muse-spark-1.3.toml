@@ -145,3 +145,23 @@ version = "2.1"
 harness = "Muse Code"
 source = "https://research.meta.ai/blog/introducing-muse-spark-1-3"
 date = "2026-09-02"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 14.55
+metric = "resolution rate"
+harness = "Muse Code"
+variant = "xhigh effort"
+version = "4.0"
+source = "https://www.tbench.ai/?efforts=all&version=4.0"
+date = "2026-09-02"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 14.85
+metric = "resolution rate"
+harness = "Muse Code"
+variant = "xhigh effort"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-09-02"

@@ -34,6 +34,24 @@ label = "Hugging Face"
 url = "https://huggingface.co/meituan-longcat/LongCat-2.5"
 
 [[benchmarks]]
+name = "Terminal-Bench"
+score = 88.4
+metric = "success rate"
+harness = "Claude Code 2.1.280"
+variant = "thinking enabled, 512K context, mean of 3 runs"
+version = "2.1"
+source = "https://huggingface.co/meituan-longcat/LongCat-2.5"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 38.5
+metric = "success rate"
+harness = "Claude Code 2.1.280"
+variant = "thinking enabled, 512K context"
+version = "4.0"
+source = "https://huggingface.co/meituan-longcat/LongCat-2.5"
+
+[[benchmarks]]
 name = "DeepSWE"
 score = 64.6
 metric = "resolve rate"

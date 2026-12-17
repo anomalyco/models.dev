@@ -65,6 +65,16 @@ version = "v5.0"
 source = "https://thinkingmachines.ai/news/inkling-2-small/"
 
 [[benchmarks]]
+name = "Terminal-Bench"
+score = 13.03
+metric = "resolution rate"
+harness = "mini-swe-agent"
+variant = "xhigh effort"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-11-05"
+
+[[benchmarks]]
 name = "SWE-Bench Pro"
 score = 97.66
 metric = "pass@1"

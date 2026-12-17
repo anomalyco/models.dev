@@ -164,6 +164,26 @@ version = "2"
 source = "https://huggingface.co/zai-org/GLM-5.3"
 
 [[benchmarks]]
+name = "Terminal-Bench"
+score = 41.82
+metric = "resolution rate"
+harness = "Claude Code"
+variant = "max effort"
+version = "4.0"
+source = "https://www.tbench.ai/?efforts=all&version=4.0"
+date = "2026-08-14"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 41.21
+metric = "resolution rate"
+harness = "Claude Code"
+variant = "max effort"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-08-14"
+
+[[benchmarks]]
 name = "SWE-Bench Pro"
 score = 95.6
 metric = "pass@1"

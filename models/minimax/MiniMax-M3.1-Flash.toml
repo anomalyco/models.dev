@@ -39,6 +39,14 @@ label = "Hugging Face"
 url = "https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash"
 
 [[benchmarks]]
+name = "Terminal-Bench"
+score = 38.1
+metric = "success rate"
+harness = "Codex 0.149.1"
+version = "4.0"
+source = "https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash"
+
+[[benchmarks]]
 name = "DeepSWE"
 score = 73.7
 metric = "resolve rate"

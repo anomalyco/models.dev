@@ -47,9 +47,44 @@ source = "https://www.stepfun.com/step-5-preview"
 date = "2026-09-20"
 
 [[benchmarks]]
+name = "Terminal-Bench"
+score = 85
+metric = "success rate"
+variant = "high effort"
+version = "2.1"
+source = "https://www.stepfun.com/step-5-preview"
+date = "2026-09-20"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 33.3
+metric = "success rate"
+variant = "high effort"
+version = "4.0"
+source = "https://www.stepfun.com/step-5-preview"
+date = "2026-09-20"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 33.8
+metric = "success rate"
+version = "4.1"
+source = "https://www.stepfun.com/step-5"
+date = "2026-12-01"
+
+[[benchmarks]]
 name = "DeepSWE"
 score = 62
 metric = "resolve rate"
 harness = "mini-SWE-agent"
+source = "https://www.stepfun.com/step-5"
+date = "2026-12-01"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 30.8
+variant = "machine learning subset"
+dataset = "12 machine learning tasks"
+version = "4.0"
 source = "https://www.stepfun.com/step-5"
 date = "2026-12-01"

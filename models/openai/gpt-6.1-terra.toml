@@ -23,3 +23,22 @@ top_k = false
 context = 1_050_000
 input = 922_000
 output = 128_000
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 50.3
+metric = "success rate"
+variant = "max effort"
+version = "4.0"
+source = "https://openai.com/index/introducing-gpt-6-1-terra/"
+date = "2026-10-26"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 53.33
+metric = "resolution rate"
+harness = "Codex"
+variant = "max effort"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-10-26"
