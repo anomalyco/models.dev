@@ -3,7 +3,10 @@ base_model = "minimax/MiniMax-M4"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
-structured_output = false
+structured_output = true
+
+[limit]
+context = 1_048_576
 
 [cost.text.input]
 price = 0.8
