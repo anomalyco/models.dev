@@ -1,5 +1,6 @@
 # Reasoning: on by default; reasoning_effort none disables (other values have no effect); thinking_token_budget = exact cap.
 #   https://docs.evroc.com/products/think/concepts/reasoning.html
+# Toggle: chat_template_kwargs: enable_thinking true|false
 # Response format: thinking is returned in the `reasoning` field of the assistant message, with the size in
 #   usage.completion_tokens_details.reasoning_tokens (verified live 2026-12-16 on google/gemma-4-26B-A4B-it).
 # Limits: https://docs.evroc.com/products/think/supported-models.html
@@ -8,7 +9,6 @@ schema = 2
 base_model = "google/gemma-4-26b-a4b-it"
 
 [capabilities]
-# Toggle: chat_template_kwargs: enable_thinking true|false
 # Budget: thinking_token_budget (integer reasoning tokens; -1 or omitted = no limit)
 reasoning = { supported = true, toggle = true, budget = {}, default = { type = "toggle", value = true } }
 structured_output = true
