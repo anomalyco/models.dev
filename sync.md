@@ -27,6 +27,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync ollama-cloud` syncs Ollama Cloud catalog availability.
 - `bun models:sync nvidia` reports NVIDIA models missing from the local catalog.
 - `bun models:sync groq` syncs Groq prices and limits for existing text models.
+- `bun models:sync inco` syncs Inco prices and reasoning controls for existing models.
 - `bun models:sync github-copilot` syncs GitHub Copilot pricing and removes models GitHub has retired.
 - `bun models:sync tinfoil` syncs only Tinfoil.
 - `bun models:sync togetherai` syncs only Together AI.
@@ -632,6 +633,16 @@ Some provider scripts in `packages/core/script/generate-*.ts` are not wired into
 - `preserveDescriptions` is off: the runner must not re-inject a pre-factor authored description when the translator leaves it unset, or a full-inline → factored transition would recreate a lab-identical override. Created files get a leading header from `translateModel` naming the single reasoning wire path (`reasoning_effort`, "none" = off). `toggle` and `budget_tokens` controls are parsed (so a feed that publishes one never aborts the run) but never written, from feed or authored file: ai& has no separate on/off or token-budget field, so they cannot be true of this host.
 - `interleaved` comes from the feed when published, else the authored value, else `{ field = "reasoning_content" }` for reasoners — every ai& reasoner streams thinking in `message.reasoning_content`, so a new reasoner is never created without its side channel.
 - A reasoner never gets an invented `[]`: an omitted feed list keeps the authored controls, and a non-empty list whose effort values the schema doesn't know yet does too; when neither yields a schema-valid set the model fails with `MissingReasoningOptionsError` — the runner preserves the local file and routes the id to the missing-model issue flow. Only an explicit `[]` published by the feed is written as "no caller control".
+
+ ## Inco Notes
+
+- Inco is implemented in `packages/core/src/sync/providers/inco.ts`.
+- Run it with `bun models:sync inco`.
+- Source endpoint: `https://api.inco.ai/v1/models`; no auth required (the catalog is public).
+- The endpoint owns roster and retirements, USD per-1M-token input/output/cached-input prices, context windows when below the lab's, input modality kinds, and reasoning modes/efforts/defaults. Existing files keep their `base_model` and hand-authored API, tool, structured-output and output-limit fields.
+- Exact input MIME types come from the lab for each kind Inco lists; lab kinds Inco omits (PDF on GLM 5.3 Flash, video on Kimi K3.1 Pro) are stripped from the override.
+- Kimi K3.1 Pro keeps `reasoning_effort = none` even though the catalog lists no off mode: live probes on 2026-12-16/17 returned no `reasoning_content` and zero reasoning tokens for `none` on both routes. MiniMax's catalog toggle is documented as `thinking.type = enabled|adaptive|disabled`.
+- `skipCreates` is set: new routes need hand-authored API, tool and structured-output details the catalog omits, so they open deduped `[missing-model]` issues. Existing files update in place and models absent from the catalog are removed.
 
 ## Groq Notes
 
