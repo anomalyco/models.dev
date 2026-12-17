@@ -111,6 +111,15 @@
         "groups": [
           "k01/claude"
         ]
+      },
+      {
+        "channel_id": 48,
+        "name": "Tencent/DeepSeek-V4.1-Flash_1214",
+        "type": 23,
+        "groups": [
+          "default",
+          "tencent/tokenhub/DeepSeek-V4.1-Flash"
+        ]
       }
     ],
     "models": [
@@ -135,6 +144,9 @@
           "gemini",
           "openai-alpha-search"
         ],
+        "billing_mode": "tiered_expr",
+        "billing_expr": "tier(\"base\", p * 10 + c * 50 + cr * 0.25 + cc * 12.5 + cc1h * 20)",
+        "ordinary_pricing": true,
         "is_task_plugin": false,
         "category": "text",
         "channel_ids": [
@@ -213,7 +225,7 @@
           "openai"
         ],
         "billing_mode": "tiered_expr",
-        "billing_expr": "tier(\"base\", p * 0.66 + c * 1.98 + cr * 0.022)",
+        "billing_expr": "(tier(\"base\", p * 0.66 + c * 1.98 + cr * 0.022)) * (hour(\"Asia/Shanghai\") >= 9 && hour(\"Asia/Shanghai\") < 12 && weekday(\"Asia/Shanghai\") >= 1 && weekday(\"Asia/Shanghai\") < 6 ? 2 : 1) * (hour(\"Asia/Shanghai\") >= 14 && hour(\"Asia/Shanghai\") < 18 && weekday(\"Asia/Shanghai\") >= 1 && weekday(\"Asia/Shanghai\") < 6 ? 2 : 1)",
         "ordinary_pricing": true,
         "is_task_plugin": false,
         "category": "text",
@@ -243,6 +255,30 @@
         "category": "text",
         "channel_ids": [
           9
+        ]
+      },
+      {
+        "model_name": "deepseek-v4.1-flash-1214",
+        "vendor_id": 5,
+        "quota_type": 0,
+        "model_ratio": 37.5,
+        "model_price": 0,
+        "owner_by": "",
+        "completion_ratio": 1,
+        "enable_groups": [
+          "default",
+          "tencent/tokenhub/DeepSeek-V4.1-Flash"
+        ],
+        "supported_endpoint_types": [
+          "openai"
+        ],
+        "billing_mode": "tiered_expr",
+        "billing_expr": "(tier(\"base\", p * 0.15 + c * 0.6 + cr * 0.003)) * (hour(\"Asia/Shanghai\") >= 9 && hour(\"Asia/Shanghai\") < 12 && weekday(\"Asia/Shanghai\") >= 1 && weekday(\"Asia/Shanghai\") < 6 ? 2 : 1) * (hour(\"Asia/Shanghai\") >= 14 && hour(\"Asia/Shanghai\") < 18 && weekday(\"Asia/Shanghai\") >= 1 && weekday(\"Asia/Shanghai\") < 6 ? 2 : 1)",
+        "ordinary_pricing": true,
+        "is_task_plugin": false,
+        "category": "text",
+        "channel_ids": [
+          48
         ]
       },
       {
@@ -657,6 +693,11 @@
       "id": 8,
       "name": "Hunyuan",
       "icon": "Hunyuan.Color"
+    },
+    {
+      "id": 11,
+      "name": "Google",
+      "icon": "Gemini.Color"
     }
   ]
 }

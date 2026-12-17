@@ -8,6 +8,9 @@
 # API: https://docs.tokenvalley.ai/01-Getting-Started-and-API-Reference.html#_3-1-endpoints
 # Effort: reasoning_effort = none|high; native TokenHub calls the off value no_think.
 # Controls/cache baseline: providers/tencent-tokenhub/models/hy4-flash.toml and providers/novita-ai/models/tencent/hy4-flash.toml.
+# TokenValley's public directory lists Tencent/Hy4-Flash for this model.
+# TokenHub ignores client-supplied top_k on Chat Completions (generation controls):
+# https://cloud.tencent.com/document/product/1823/135872
 # Live 2026-11-30: reasoning_effort=none returned a text answer with zero reasoning tokens.
 schema = 2
 base_model = "tencent/hy4-flash"
@@ -15,6 +18,7 @@ base_model = "tencent/hy4-flash"
 [capabilities]
 reasoning = { supported = true, effort = ["none", "high"] }
 structured_output = true
+top_k = false
 cache = { implicit = true }
 
 [api.chat-completions]

@@ -9,7 +9,7 @@ import {
   type TokenValleySourceModel,
 } from "../src/sync/providers/tokenvalley-pricing.js";
 
-// Public /api/model_directory snapshot, 2026-12-08; no authentication data.
+// Public /api/model_directory snapshot, 2026-12-17; no authentication data.
 const catalog = (): any => structuredClone(fixture);
 function source(id: string, raw: unknown = catalog()): TokenValleySourceModel {
   const found = parseTokenValleyCatalog(raw).find((model) => model.model_name === id);
@@ -22,11 +22,12 @@ function expression(id: string, replace: (expression: string) => string) {
 }
 
 const TEXT_PRICES = [
-  ["claude-fable-5-1", 10, 50, 0.25, 12.5],
+  ["claude-fable-5-1", 10, 50, 0.25, { "5m": 12.5, "1h": 20 }],
   ["claude-opus-5-5", 4, 20, 0.2, { "5m": 5, "1h": 8 }],
   ["claude-sonnet-5-5", 2, 10, 0.1, { "5m": 2.5, "1h": 4 }],
   ["deepseek-v4-pro", 0.5808, 1.7424, 0.01936, undefined],
   ["deepseek-v4.1-flash", 0.066, 0.264, 0.00132, undefined],
+  ["deepseek-v4.1-flash-1214", 0.066, 0.264, 0.00132, undefined],
   ["glm-5.3", 1.26, 3.96, 0.234, undefined],
   ["glm-5.3-flash", 0.0759, 0.253, 0.01518, undefined],
   ["glm-5.3-flashx", 0.333, 1.125, 0.0675, undefined],
@@ -34,11 +35,14 @@ const TEXT_PRICES = [
   ["hy4-flash", 0.0385, 0.15455, 0.00165, undefined],
   ["kimi-k3", 2.64, 13.2, 0.264, { "5m": 2.64, "1h": 5.28 }],
 ] as const;
+const WEEKDAY_SURCHARGE_IDS = ["deepseek-v4-pro", "deepseek-v4.1-flash", "deepseek-v4.1-flash-1214"];
 
 describe("TokenValley public prices", () => {
   test("parses every current public model and produces valid v2 costs", () => {
     const models = parseTokenValleyCatalog(fixture);
-    expect(models).toHaveLength(12);
+    expect(models.map((model) => model.model_name).sort()).toEqual(
+      [...TEXT_PRICES.map(([id]) => id), "wand-vega-video-1.0-lite"].sort(),
+    );
     for (const model of models) expect(CostV2.safeParse(priceTokenValleyModel(model)).success).toBe(true);
   });
 
@@ -49,7 +53,7 @@ describe("TokenValley public prices", () => {
         input: { price: input, cache: { read, ...(write === undefined ? {} : { write }) } },
         output: { price: output },
       });
-      if (id !== "deepseek-v4.1-flash") expect(cost.multipliers).toBeUndefined();
+      if (!WEEKDAY_SURCHARGE_IDS.includes(id)) expect(cost.multipliers).toBeUndefined();
     });
   }
 
@@ -96,6 +100,9 @@ describe("TokenValley public prices", () => {
 
   test("supports zero/free rates without confusing missing prices with zero", () => {
     const model = source("claude-fable-5-1");
+    // Exercise the legacy ratio-only format now that Fable has a billing expression.
+    delete model.billing_mode;
+    delete model.billing_expr;
     model.groupRatio = 0;
     expect(priceTokenValleyModel(model).text).toEqual({
       input: { price: 0, cache: { read: 0, write: 0 } }, output: { price: 0 },
@@ -116,8 +123,8 @@ describe("TokenValley public prices", () => {
 });
 
 describe("TokenValley weekday prices", () => {
-  test("keeps inclusive starts, exclusive ends, UTC weekdays and no holiday exemption", () => {
-    const cost = priceTokenValleyModel(source("deepseek-v4.1-flash"));
+  test.each(WEEKDAY_SURCHARGE_IDS)("%s: doubles text prices only within the two weekday windows", (id) => {
+    const cost = priceTokenValleyModel(source(id));
     expect(cost.multipliers).toEqual([{
       when: {
         utc_days: { in: ["mon", "tue", "wed", "thu", "fri"] },
@@ -129,7 +136,6 @@ describe("TokenValley weekday prices", () => {
       factor: { text: 2 },
     }]);
     expect(JSON.stringify(cost)).not.toContain("holiday");
-    expect(priceTokenValleyModel(source("deepseek-v4-pro")).multipliers).toBeUndefined();
   });
 
   const badTimeRules: [string, (expr: string) => string][] = [

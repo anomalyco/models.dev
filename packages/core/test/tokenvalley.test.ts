@@ -86,11 +86,11 @@ async function setup() {
 test("the current public snapshot matches the shipped catalog and sync is idempotent", async () => {
   const local = await setup();
   expect(local.files).toEqual(FIXTURE.data.models.map((model) => `${model.model_name}.toml`).sort());
-  expect(local.files).toHaveLength(12);
+  expect(local.files).toHaveLength(13);
   expect(tokenvalley).toMatchObject({ skipCreates: true, trackMissingModels: false, deleteMissing: false, authoritativeHeaders: true });
 
   const first = await local.sync();
-  expect(first).toMatchObject({ created: 0, updated: 0, deleted: 0, unchanged: 12 });
+  expect(first).toMatchObject({ created: 0, updated: 0, deleted: 0, unchanged: local.files.length });
   const after = await local.snapshot();
   for (const file of local.files) {
     expect(withoutCost(parsed(after[file]!))).toEqual(withoutCost(parsed(local.original[file]!)));
@@ -98,7 +98,7 @@ test("the current public snapshot matches the shipped catalog and sync is idempo
     expect(after[file]!.match(/# END TOKENVALLEY PRICING/g)).toHaveLength(1);
     expect(pricingHeader(after[file]!)).toContain("https://tokenvalley.ai/api/model_directory");
   }
-  expect(await local.sync()).toMatchObject({ created: 0, updated: 0, deleted: 0, unchanged: 12 });
+  expect(await local.sync()).toMatchObject({ created: 0, updated: 0, deleted: 0, unchanged: local.files.length });
   expect(await local.snapshot()).toEqual(after);
 });
 
@@ -125,7 +125,13 @@ test("refreshes selected-group provenance while preserving hand-authored header 
 test("updates expression and legacy prices including cache rates", async () => {
   const local = await setup();
   local.row("glm-5.3").billing_expr = 'v1:tier("flat", p * 2 + c * 6 + cr * 0.4)';
-  local.row("claude-fable-5-1").model_ratio = 6;
+  // Simulate the older Fable catalog, which only supplied ratios.
+  const fable = local.row("claude-fable-5-1");
+  const current = structuredClone(fable);
+  delete fable.billing_mode;
+  delete fable.billing_expr;
+  delete fable.ordinary_pricing;
+  fable.model_ratio = 6;
   const result = await local.sync();
   expect(result.created).toBe(0);
   expect(parsed(await local.read("glm-5.3")).cost.text).toEqual({
@@ -135,6 +141,13 @@ test("updates expression and legacy prices including cache rates", async () => {
     input: { price: 12, cache: { read: 0.3, write: 15 } }, output: { price: 60 },
   });
   expect(pricingHeader(await local.read("glm-5.3"))).toContain(local.row("glm-5.3").billing_expr);
+
+  Object.assign(fable, current);
+  expect((await local.sync()).updated).toBe(1);
+  const restored = await local.read("claude-fable-5-1");
+  expect(parsed(restored).cost.text.input.cache.write).toEqual({ "5m": 12.5, "1h": 20 });
+  expect(pricingHeader(restored)).toContain(current.billing_expr);
+  expect(pricingHeader(restored)).not.toContain("Legacy ratios");
 });
 
 test("updates a cache TTL price invisible in the v1 view without changing cache capabilities", async () => {
@@ -246,7 +259,7 @@ test("reports new and missing IDs without creating or removing curated files", a
   local.directory.data.models.push({ ...structuredClone(local.row("glm-5.3")), model_name: "new-unreviewed-model" });
   local.directory.data.models = local.directory.data.models.filter((model) => model.model_name !== "hy4");
   const result = await local.sync();
-  expect(result).toMatchObject({ created: 0, updated: 0, deleted: 0, unchanged: 12 });
+  expect(result).toMatchObject({ created: 0, updated: 0, deleted: 0, unchanged: local.files.length });
   expect(await local.snapshot()).toEqual(before);
   expect((await readdir(local.modelsDir)).sort()).toEqual(local.files);
   expect(result.notices.join("\n")).toContain("new-unreviewed-model");
