@@ -7,6 +7,9 @@
 #   for those; images via base64 only (max 2 MiB), Inkling models only; no audio blocks;
 #   cache_control is ignored, prefill tokens that hit the prompt cache bill at 80% off.
 # Output limit: no host-specific cap is documented, so output is capped at the context served here (the lab's raised cap would exceed it).
+# system_updates: "A system message is a Tinker extension: it stays at its place in the conversation, and only its text blocks
+#   are kept" (POST /v1/messages, https://tinker-docs.thinkingmachines.ai/tinker/reference/anthropic/, accessed 2026-12-15);
+#   Tinker caches prompt prefixes automatically, so the prefix before it is reused.
 schema = 2
 base_model = "openai/gpt-oss-120b"
 
@@ -14,6 +17,7 @@ base_model = "openai/gpt-oss-120b"
 tools = { supported = true, choice = ["auto", "required", "tool", "none"] }
 reasoning = { supported = true, toggle = true }
 cache = { implicit = true }
+system_updates = true
 
 [limit]
 context = 32_768

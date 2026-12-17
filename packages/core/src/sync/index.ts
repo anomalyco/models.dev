@@ -41,6 +41,7 @@ import { digitalocean } from "./providers/digitalocean.js";
 import { edenai } from "./providers/edenai.js";
 import { empiriolabs } from "./providers/empiriolabs.js";
 import { engy } from "./providers/engy.js";
+import { saygm } from "./providers/saygm.js";
 import { fireworksAi } from "./providers/fireworks-ai.js";
 import { friendli } from "./providers/friendli.js";
 import { githubCopilot } from "./providers/github-copilot.js";
@@ -72,6 +73,7 @@ import { openrouter } from "./providers/openrouter.js";
 import { ovhcloud } from "./providers/ovhcloud.js";
 import { pioneer } from "./providers/pioneer.js";
 import { prime } from "./providers/prime.js";
+import { respan } from "./providers/respan.js";
 import { requesty } from "./providers/requesty.js";
 import { sambaNova } from "./providers/sambanova.js";
 import { morph } from "./providers/morph.js";
@@ -135,7 +137,8 @@ export interface SyncProvider<SourceModel> {
   preserveDescriptions?: boolean;
   /** Replace existing leading comments with translateModel.header. */
   authoritativeHeaders?: boolean;
-  missingNotice?(paths: string[]): string[];
+  /** Notices about local files the source no longer returns (retained when deleteMissing is false). */
+  missingNotice?(paths: string[], models: SourceModel[]): string[];
   /**
    * Remote ID to report when translateModel skips a source model. Return
    * undefined to skip silently (no notice, no missing-model issue).
@@ -273,8 +276,10 @@ export const providers: {
   ovhcloud: SyncProvider<any>;
   pioneer: SyncProvider<any>;
   prime: SyncProvider<any>;
+  respan: SyncProvider<any>;
   requesty: SyncProvider<any>;
   sambanova: SyncProvider<any>;
+  saygm: SyncProvider<any>;
   morph: SyncProvider<any>;
   moonshotai: SyncProvider<any>;
   thinkingmachines: SyncProvider<any>;
@@ -339,8 +344,10 @@ export const providers: {
   ovhcloud,
   pioneer,
   prime,
+  respan,
   requesty,
   sambanova: sambaNova,
+  saygm,
   morph,
   moonshotai,
   thinkingmachines,
@@ -377,11 +384,12 @@ export const groups = {
     "orcarouter",
     "openrouter",
     "prime",
+    "respan",
     "tokenvalley",
     "vercel",
   ],
   cloudflare: ["cloudflare-ai-gateway", "cloudflare-workers-ai"],
-  direct: ["aiand", "alibaba", "amazon-bedrock", "ambient", "anthropic", "azure", "baseten", "cerebras", "chutes", "cortecs", "deepinfra", "deepseek", "digitalocean", "engy", "fireworks-ai", "friendli", "github-copilot", "google", "groq", "hyper", "meta", "mistral", "moonshotai", "morph", "nearai", "nebius", "nvidia", "obscurify", "ollama-cloud", "openai", "ovhcloud", "pioneer", "sambanova", "thinkingmachines", "tinfoil", "togetherai", "venice", "wandb", "xai"],
+  direct: ["aiand", "alibaba", "amazon-bedrock", "ambient", "anthropic", "azure", "baseten", "cerebras", "chutes", "cortecs", "deepinfra", "deepseek", "digitalocean", "engy", "fireworks-ai", "friendli", "github-copilot", "google", "groq", "hyper", "meta", "mistral", "moonshotai", "morph", "nearai", "nebius", "nvidia", "obscurify", "ollama-cloud", "openai", "ovhcloud", "pioneer", "sambanova", "saygm", "thinkingmachines", "tinfoil", "togetherai", "venice", "wandb", "xai"],
 } as const;
 
 type ProviderID = keyof typeof providers;
@@ -722,13 +730,18 @@ export async function syncProvider<SourceModel>(
     }
   }
 
+  // Logged like translateNotices so they reach the sync log even when the provider changes no files.
+  const listNotices = [
+    ...provider.skippedNotice?.(skippedRemote) ?? [],
+    ...provider.missingNotice?.(missingLocal, sourceModels) ?? [],
+  ];
+  for (const notice of listNotices) console.warn(notice);
   const notices = [
     ...translateFailures,
     ...translateNotices,
     ...v2Notices,
     ...missingReasoning.values(),
-    ...provider.skippedNotice?.(skippedRemote) ?? [],
-    ...provider.missingNotice?.(missingLocal) ?? [],
+    ...listNotices,
   ];
 
   const issueModels = [...new Set([

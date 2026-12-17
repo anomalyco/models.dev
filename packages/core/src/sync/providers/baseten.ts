@@ -113,39 +113,73 @@ export const baseten = {
     }
     const pinned = authored?.limit?.output;
     const listed = model.max_completion_tokens;
+    const documented = DOCUMENTED_LIMITS[model.id];
+    const notices = [
+      ...(pinned !== undefined && listed !== undefined && pinned !== listed
+        ? [`\`${model.id}\` keeps its hand-set limit.output ${pinned}; the catalog lists max_completion_tokens ${listed}.`]
+        : []),
+      ...(documented !== undefined && (documented.context !== model.context_length || (pinned === undefined && documented.output !== listed))
+        ? [`\`${model.id}\` keeps its documented limits (${documented.context} context, ${documented.output} output); the catalog lists context_length ${model.context_length} and max_completion_tokens ${listed}.`]
+        : []),
+    ];
     return {
       id: model.id,
       model: built,
-      notices: pinned !== undefined && listed !== undefined && pinned !== listed
-        ? [`\`${model.id}\` keeps its hand-set limit.output ${pinned}; the catalog lists max_completion_tokens ${listed}.`]
-        : undefined,
+      notices: notices.length > 0 ? notices : undefined,
       // Model APIs cache prompt prefixes automatically and bill cached input
       // at the catalog's input_cache_read price.
       v2Set: {
         ...basetenV2Set(built.cost?.cache_read, context.v2?.(model.id)),
-        api: chatApis,
+        api: chatApis(model.id),
         "modalities.input": basetenInputTypes(baseModel),
       },
     };
   },
 } satisfies SyncProvider<BasetenModel>;
 
-// Model APIs also serve the Anthropic Messages API (beta) at POST /v1/messages,
-// for the same model slugs: https://docs.baseten.co/inference/model-apis/overview
+// Model APIs also serve the Anthropic Messages API at POST /v1/messages and a
+// stateless OpenAI Responses API at POST /v1/responses, for the same model slugs:
+// https://docs.baseten.co/inference/model-apis/overview,
+// https://docs.baseten.co/reference/inference-api/responses
 const MESSAGES_API = {
   sdk: { aisdk: "@ai-sdk/anthropic", opencodeai: "@opencode/ai/providers/anthropic-compatible" },
 };
+const RESPONSES_API = {
+  sdk: { aisdk: "@ai-sdk/openai", opencodeai: "@opencode/ai/providers/openai-compatible/responses" },
+};
+
+// Responses maps reasoning.effort to the same reasoning_effort values as Chat
+// Completions on every chat model but GPT OSS 120B, whose Responses endpoint
+// rejects effort "max" (accepts none..xhigh only) and returns no reasoning
+// items (live, 2026-12-08). It lists Chat Completions and Messages only.
+const NO_RESPONSES_API = new Set(["openai/gpt-oss-120b"]);
 
 // A chat model's APIs: its own first table (what v1 reads; an empty table takes
-// the provider's Chat Completions API), then Messages.
-export function chatApis(current: unknown): Record<string, unknown> {
-  const { messages: _messages, ...own } = current !== null && typeof current === "object" && !Array.isArray(current)
-    ? current as Record<string, unknown>
-    : {};
-  return {
-    ...(Object.keys(own).length > 0 ? own : { "chat-completions": {} }),
-    messages: structuredClone(MESSAGES_API),
+// the provider's Chat Completions API), then Messages, then Responses. Messages
+// and Responses keep their hand-authored per-API capabilities (tool search is
+// tested per model and API: https://docs.baseten.co/inference/model-apis/deferred-tool-loading).
+export function chatApis(id: string) {
+  return (current: unknown): Record<string, unknown> => {
+    const { messages, responses, ...own } = record(current) ?? {};
+    return {
+      ...(Object.keys(own).length > 0 ? own : { "chat-completions": {} }),
+      messages: withOwnCapabilities(MESSAGES_API, messages),
+      ...(NO_RESPONSES_API.has(id) ? {} : { responses: withOwnCapabilities(RESPONSES_API, responses) }),
+    };
   };
+}
+
+function withOwnCapabilities(api: Record<string, unknown>, current: unknown) {
+  const capabilities = record(current)?.capabilities;
+  return capabilities === undefined
+    ? structuredClone(api)
+    : { ...structuredClone(api), capabilities: structuredClone(capabilities) };
+}
+
+function record(value: unknown) {
+  return value !== null && typeof value === "object" && !Array.isArray(value)
+    ? value as Record<string, unknown>
+    : undefined;
 }
 
 // Model APIs cache prompt prefixes automatically ("Caching is automatic and
@@ -275,12 +309,13 @@ export function buildBasetenModel(
     : existing?.cost;
   // Explicit provider limits are serving overrides and sync pins. Baseten's
   // catalog has returned a model's context window as its completion limit.
-  const outputLimit = authored?.limit?.output ?? model.max_completion_tokens;
+  const documented = DOCUMENTED_LIMITS[model.id];
+  const outputLimit = authored?.limit?.output ?? documented?.output ?? model.max_completion_tokens;
   if (outputLimit === undefined) {
     throw new Error(`Baseten model ${model.id} has incomplete token limits required for sync`);
   }
   const limit = {
-    context: model.context_length,
+    context: documented?.context ?? model.context_length,
     input: existing?.limit?.input,
     output: outputLimit,
   };
@@ -331,10 +366,15 @@ export function buildBasetenModel(
       limit,
       existing?.base_model_omit,
     ) as SyncedBaseModel;
-    if (authored?.limit?.output === undefined) return factored;
+    // A file that lists its own inputs keeps them even when its kinds match the lab's: the lab's exact list can
+    // name formats Baseten rejects (HEIC) or never tested, so dropping the table would widen the inputs.
+    const kept = authored?.modalities !== undefined && factored.modalities === undefined
+      ? { ...factored, modalities: { input, output } }
+      : factored;
+    if (authored?.limit?.output === undefined) return kept;
 
     return {
-      ...factored,
+      ...kept,
       limit: {
         ...factored.limit,
         output: authored.limit.output,
@@ -355,6 +395,14 @@ export function buildBasetenModel(
   }
   return values as SyncedFullModel;
 }
+
+// Limits from the Model APIs supported-models table ("Use the limits in this table when configuring requests";
+// https://docs.baseten.co/inference/model-apis/overview) where GET /v1/models reports a different context window,
+// so the file can inherit the documented values instead of the catalog's.
+const DOCUMENTED_LIMITS: Record<string, { context: number; output: number }> = {
+  // Table: 131k / 131k; /v1/models: context_length and max_completion_tokens 128,072.
+  "openai/gpt-oss-120b": { context: 131_072, output: 131_072 },
+};
 
 // Slugs whose lab ID can't be derived from the slug, each mapped to one exact lab file.
 const LAB_ALIASES: Record<string, string> = {

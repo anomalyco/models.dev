@@ -1,0 +1,34 @@
+# Sources: https://developers.openai.com/api/docs/changelog (Dec 11, 2026: "Eligible customers can now use Healthcare model configurations for
+# GPT-6.3 Astra, GPT-6.1 Terra, and GPT-6 Luna in the Responses API. When these models use web search, they search a dedicated index of
+# medical sources"; the Nov 24 entry describes these configurations as pairing a model "with a harness tailored to clinical questions"),
+# https://developers.openai.com/api/docs/pricing#healthcare-model-configurations (long-context band),
+# https://help.openai.com/en/articles/9624314-model-release-notes (Dec 11, 2026: display name "GPT-6.3 Astra Healthcare").
+# There is no model page yet (https://developers.openai.com/api/docs/models/gpt-6.3-astra-healthcare returns 404). Knowledge cutoff and limits are
+# those of gpt-6.3-astra (https://developers.openai.com/api/docs/models/gpt-6.3-astra), the model this configuration pairs with: the pricing page
+# prices it with the same >272K long-context band.
+# Modalities: live 2026-12-12 on /v1/responses, a PNG input_image, a PDF input_file and a WAV input_audio (audio_url data URL) are all read
+# correctly. The audio formats are gpt-6.3-astra's (https://developers.openai.com/api/docs/guides/audio-understanding).
+# Sampling: live 2026-12-12, temperature returns 400 "Unsupported parameter: 'temperature' is not supported with this model."
+schema = 2
+name = "GPT-6.3 Astra Healthcare"
+description = "GPT-6.3 Astra paired with a harness tailored to clinical questions; its web search uses a dedicated index of medical sources."
+family = "gpt-astra"
+open_weights = false
+knowledge = "2026-05-18"
+release_date = "2026-12-11"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf", "audio/wav", "audio/mpeg", "audio/mp4", "audio/webm", "audio/ogg", "audio/pcm"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 1_050_000
+input = 922_000
+output = 128_000

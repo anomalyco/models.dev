@@ -5,9 +5,9 @@
 # APIs: Chat Completions, Responses, Anthropic Messages and DashScope (https://www.alibabacloud.com/help/en/model-studio/kimi-api).
 # Input: text and image, no video (https://www.alibabacloud.com/help/en/model-studio/kimi-k3-1-pro). Limits: 1,048,576 context, input and output, matching the lab file.
 # Cache: implicit only. top_k: the Kimi series does not support it.
-# system_updates and tools.updates = ["add"] on Chat Completions follow kimi-k3 on this host (same API, live-checked there 2026-10-19 and 2026-10-27); effort_updates is left unset as on kimi-k3.
 # Tools: tool_choice auto|none|required|named on every API except Responses (no required with more than one tool); no strict tool mode (sources in provider.toml), as on kimi-k3.
 # Web search: $10 per 1,000 calls in Singapore (agent policy, also the Responses and Anthropic web_search tool rate): https://www.alibabacloud.com/help/en/model-studio/web-search (accessed 2026-10-23).
+# system_updates on every API. Live on dashscope-intl.aliyuncs.com 2026-12-15 (~6k-token first user message, then an assistant turn, a role "system" message asking for the single word BANANA and a user question; Responses takes it as a system input item, Anthropic Messages as a role "system" entry in messages): input/cached tokens, control -> late: Responses 5164/4096 -> 5187/4096, 5187/4096, followed 2/2; Anthropic Messages 5138/4096 -> 5172/4096, 5172/4096, followed 2/2. Chat Completions (same run) 5136/4096 -> 5170/4096, 5170/4096, followed 2/2. tools.updates = ["add"] stays on [api.chat-completions] only and follows kimi-k3 on this host (same API, Kimi's tool-carrying system message live-checked there 2026-10-27). effort_updates stays unset: no in-history effort message exists on any of these APIs.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 name = "Kimi K3.1 Pro Prime"
@@ -22,10 +22,11 @@ reasoning = { supported = true, default = { type = "effort", value = "max" }, to
 structured_output = true
 stream_usage = true
 cache = { implicit = { min_tokens = 1_024 } }
+system_updates = true
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
-capabilities = { system_updates = true, tools = { updates = ["add"] } }
+capabilities = { tools = { updates = ["add"] } }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/alibaba/responses" }

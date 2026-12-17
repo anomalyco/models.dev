@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { providerModelToV2 } from "../../model-file-v2.js";
 import type { SyncProvider, SyncedV2Model } from "../index.js";
+import { keepAuthoredFlags } from "../inherit.js";
 import { factorBaseModel, resolveCanonicalBaseModel, resolveModelMetadataBaseModel } from "./openrouter.js";
 
 const API_ENDPOINT = "https://api.concentrate.ai/v1/models";
@@ -131,7 +132,12 @@ export const concentrate = {
     if (data.length < MIN_MODELS) throw new Error(`Concentrate catalog listed ${data.length} models (fewer than ${MIN_MODELS}); refusing to treat it as complete`);
     return data;
   },
-  translateModel: (model) => buildConcentrateModel(model),
+  translateModel: (model, context) => {
+    const built = buildConcentrateModel(model);
+    if (built === undefined) return undefined;
+    const { doc, header } = keepAuthoredFlags(built.v2, context.v2?.(model.id), built.header, context.header?.(model.id));
+    return { ...built, v2: doc, ...(header === "" ? {} : { header }) };
+  },
 } satisfies SyncProvider<ConcentrateModel>;
 
 export function resolveConcentrateBaseModel(model: ConcentrateModel) {

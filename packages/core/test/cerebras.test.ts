@@ -22,6 +22,11 @@ test("Cerebras updates token prices and keeps everything else", () => {
   expect(built.limit).toEqual({ context: 131_072, output: 40_960 });
 });
 
+test("Cerebras keeps the authored cost when the catalog lists no price", () => {
+  const built = buildCerebrasModel(row({ pricing: { prompt: "0", completion: "0" } }), authored) as unknown as ExistingModel;
+  expect(built.cost).toEqual({ input: 0.35, output: 0.75, cache_read: 0.35 });
+});
+
 test("Cerebras skips models with no local file and deprecated rows", () => {
   const context = { authored: (id: string) => (id === "gpt-oss-120b" ? authored : undefined) } as never;
   expect(cerebras.translateModel(row({ id: "new-model" }), context)).toBeUndefined();

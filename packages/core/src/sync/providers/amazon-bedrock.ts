@@ -9,6 +9,10 @@ import { modelMetadata } from "./openrouter.js";
 // https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/using-ppslong.html
 const OFFERS = ["AmazonBedrockFoundationModels", "AmazonBedrock"];
 const REGION = "us-east-1";
+// Some open-weight models run in-Region only in us-west-2 (Qwen3 235B A22B 2507, Qwen3 Coder 480B, DeepSeek V3.1), so their
+// runtime rows are only in that Region's AmazonBedrock offer. It prices files the us-east-1 offers leave unmatched.
+const FALLBACK_OFFER = "AmazonBedrock";
+const FALLBACK_REGION = "us-west-2";
 const offerURL = (offer: string, region = REGION) =>
   `https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/${offer}/current/${region}/index.json`;
 const MODELS_DIR = path.resolve(import.meta.dir, "../../../../../providers/amazon-bedrock/models");
@@ -183,6 +187,13 @@ export async function localFiles(dir = MODELS_DIR): Promise<LocalFile[]> {
 
 const stem = (id: string) => id.replace(/^(global|us)\./, "");
 
+/** Matches files against the primary price rows, then the files left unmatched against the fallback rows. */
+export function matchWithFallback(primary: Map<string, BedrockPrice[]>, fallback: Map<string, BedrockPrice[]>, files: LocalFile[]): BedrockModel[] {
+  const matched = matchModels(primary, files);
+  const ids = new Set(matched.map((model) => model.id));
+  return [...matched, ...matchModels(fallback, files.filter((file) => !ids.has(file.id)))];
+}
+
 /**
  * Price rows per local file: rows whose usage type names the file's model ID, otherwise rows of the AWS model whose
  * name matches the file's lab name (leaving out Mantle rows, which carry their own IDs).
@@ -289,6 +300,30 @@ const pegasus15 = (suffix: "" | "_Global"): MediaFile => ({
   },
 });
 
+// Stability AI's image models are marketplace rows priced per image. Each Image Services model has its own usage type
+// under one shared AWS model name; SD3.5 Large only has the generic `created_image` row.
+const stabilityImage = (region: MediaFile["region"], model: string, usage: string): MediaFile => ({
+  offer: "AmazonBedrockFoundationModels",
+  region,
+  model,
+  prices: { "cost.image.output.price": each(`MP:${usage}-Units`, "image") },
+});
+const STABILITY_IMAGE_SERVICES: Record<string, string> = {
+  "stable-conservative-upscale": "upscale_conservative",
+  "stable-creative-upscale": "upscale_creative",
+  "stable-fast-upscale": "upscale_fast",
+  "stable-image-inpaint": "inpaint",
+  "stable-outpaint": "outpaint",
+  "stable-image-erase-object": "erase_object",
+  "stable-image-remove-background": "remove_bg",
+  "stable-image-search-recolor": "recolor",
+  "stable-image-search-replace": "search_replace",
+  "stable-image-control-sketch": "control_sketch",
+  "stable-image-control-structure": "control_structure",
+  "stable-image-style-guide": "style_guide",
+  "stable-style-transfer": "style_transfer",
+};
+
 export const MEDIA_FILES: Record<string, MediaFile> = {
   "amazon.titan-embed-text-v1": { offer: "AmazonBedrock", region: "us-east-1", prices: { "cost.text.input.price": perK("TitanEmbeddingsG1-Text-input-tokens") } },
   "amazon.titan-embed-text-v2:0": { offer: "AmazonBedrock", region: "us-east-1", prices: { "cost.text.input.price": perK("TitanEmbeddingV2-Text-input-tokens") } },
@@ -323,6 +358,7 @@ export const MEDIA_FILES: Record<string, MediaFile> = {
   ])),
   "cohere.embed-v4:0": embedV4,
   "us.cohere.embed-v4:0": embedV4,
+  "global.cohere.embed-v4:0": embedV4,
   "twelvelabs.marengo-embed-3-0-v1:0": {
     offer: "AmazonBedrockFoundationModels",
     region: "us-east-1",
@@ -346,6 +382,14 @@ export const MEDIA_FILES: Record<string, MediaFile> = {
       "cost.video.output.overrides.0.price": each("MP:videoMediumFpsStandardRes-Units", "seconds"),
     },
   },
+  // Ultra, Core and SD3.5 Large are in-Region in us-west-2 only; Image Services run only through the US profile.
+  "stability.stable-image-ultra-v1:1": stabilityImage("us-west-2", "SI-Ultra-V1", "created_image_stable_image_ultra"),
+  "stability.stable-image-core-v1:1": stabilityImage("us-west-2", "SI-Core-V1", "created_image_stable_image_core"),
+  "stability.sd3-5-large-v1:0": stabilityImage("us-west-2", "SD3.5LargeV1", "created_image"),
+  ...Object.fromEntries(Object.entries(STABILITY_IMAGE_SERVICES).map(([id, usage]) => [
+    `us.stability.${id}-v1:0`,
+    stabilityImage("us-east-1", "Stability AI Image Services", `created_image_${usage}`),
+  ])),
 };
 
 const MEDIA_OFFERS = [...new Set(Object.values(MEDIA_FILES).map((file) => `${file.offer}/${file.region}`))];
@@ -443,7 +487,7 @@ export const amazonBedrock = {
     return [];
   },
   async fetchModels() {
-    const keys = [...new Set([...OFFERS.map((offer) => `${offer}/${REGION}`), ...MEDIA_OFFERS])];
+    const keys = [...new Set([...OFFERS.map((offer) => `${offer}/${REGION}`), `${FALLBACK_OFFER}/${FALLBACK_REGION}`, ...MEDIA_OFFERS])];
     const offers = Object.fromEntries(await Promise.all(keys.map(async (key) => {
       const [offer, region] = key.split("/") as [string, string];
       const response = await fetch(offerURL(offer, region));
@@ -459,8 +503,9 @@ export const amazonBedrock = {
       for (const [name, rows] of offerPrices(offers[`${offer}/${REGION}`])) prices.set(name, [...(prices.get(name) ?? []), ...rows]);
     }
     if (prices.size === 0) throw new Error("Bedrock price list had no token prices; refusing to sync");
+    const fallback = offerPrices(offers[`${FALLBACK_OFFER}/${FALLBACK_REGION}`]);
     const rows = new Map(Object.entries(offers).map(([key, offer]) => [key, offerRows(offer)]));
-    return [...matchModels(prices, files.filter((file) => MEDIA_FILES[file.id] === undefined)), ...mediaModels(rows)];
+    return [...matchWithFallback(prices, fallback, files.filter((file) => MEDIA_FILES[file.id] === undefined)), ...mediaModels(rows)];
   },
   translateModel(model, context) {
     if ("media" in model) return buildMediaModel(model, context.v2?.(model.id));

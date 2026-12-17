@@ -2,9 +2,17 @@
 # API: POST https://integrate.api.nvidia.com/v1/chat/completions, model "nvidia/ising-calibration-1.5-31b", images as
 #   image_url content parts (https://build.nvidia.com/nvidia/ising-calibration-1.5-31b/apireference). Live 2026-12-01: 200.
 # No reasoning controls: the card lists Reasoning as Not supported.
+# Context 131,072: the hosted endpoint serves 131,072 total tokens, below the lab's 262,144 (which the card's
+#   "Context Length: 262,144 tokens" repeats). Live 2026-12-13: a ~131k-token prompt with max_tokens 16 returned 400
+#   "This model's maximum context length is 131072 tokens. However, you requested 16 output tokens and your prompt
+#   contains at least 131057 input tokens, for a total of at least 131073 tokens.", and max_tokens 270000 returned 400
+#   "max_tokens=270000 cannot be greater than max_model_len=max_total_tokens=131072". Output keeps the lab's 32,768.
 # Price: 0, NVIDIA's hosted API is a free trial with no per-token rate (see provider.toml).
 schema = 2
 base_model = "nvidia/ising-calibration-1.5-31b"
+
+[limit]
+context = 131_072
 
 [cost.text.input]
 price = 0

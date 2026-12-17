@@ -9,6 +9,9 @@
 # no per-token rate is published and prices are 0.
 # Output limit: NVIDIA NIM caps max_tokens at 65,536 for this model.
 # https://docs.api.nvidia.com/nim/reference/moonshotai-kimi-k3_1-pro-infer
+# Mid-conversation: system_updates left out. Live 2026-12-15 a system message after the assistant turn was accepted and obeyed, but this route
+#   reported 0 cached tokens on every request, so placement couldn't be checked, and Kimi K3.1 Pro's placement differs by host (kept on
+#   Fireworks, Together, Baseten, Novita and DigitalOcean; moved on Deep Infra).
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 

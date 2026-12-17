@@ -1,0 +1,14 @@
+# Synced from https://ai-gateway.vercel.sh/v1/models (type video)
+# https://vercel.com/docs/ai-gateway/modalities/video-generation
+schema = 2
+v2_only = true
+base_model = "meta/muse-video-2.0"
+name = "Muse Video 2.0"
+
+[api.videos]
+base_url = "https://ai-gateway.vercel.sh/v4/ai"
+sdk = { opencodeai = "none" }
+
+[cost.video.output]
+unit = "second"
+price = 0.08

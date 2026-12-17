@@ -7,6 +7,11 @@
 # Effort: reasoning_effort = low|high|max (default max), always thinks. Tencent's reasoning guide
 #   (https://cloud.tencent.com/document/product/1823/131208) doesn't list K3.1 Pro yet; controls follow
 #   the Moonshot entry for this model.
+# Mid-conversation: system_updates and tools.updates left out. Tencent marks only some DeepSeek ids, not this one, as served by the lab
+#   (原厂直供: https://cloud.tencent.com/document/product/1823/130079). The Kimi guide follows Moonshot's API (prompt_cache_options, ms:// files,
+#   links to the 原厂 docs: https://cloud.tencent.com/document/product/1823/132232) but documents neither a late system message nor
+#   Moonshot's tool-carrying system message, and TokenHub's Chat Completions field reference gives the message order as system (optional) → user → assistant → user
+#   (https://cloud.tencent.com/document/product/1823/135872, Messages 参数). No TokenHub key to check it live.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 

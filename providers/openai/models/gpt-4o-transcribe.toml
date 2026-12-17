@@ -8,7 +8,7 @@ base_model = "openai/gpt-4o-transcribe"
 status = "deprecated"
 
 [api.transcriptions]
-sdk = { opencodeai = "@opencode/ai/protocols/openai-transcription" }
+sdk = { opencodeai = "@opencode/ai/providers/openai/transcriptions" }
 
 [api.realtime]
 sdk = { aisdk = "none", opencodeai = "none" }

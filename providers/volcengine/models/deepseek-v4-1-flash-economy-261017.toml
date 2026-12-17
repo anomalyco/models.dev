@@ -1,3 +1,6 @@
+# Exact limits: public Ark Docs MCP ark_get_model("deepseek-v4-1-flash-economy-261017"), accessed 2026-12-05.
+# https://ark.volcengine.com/region:cn-beijing/docs/tutorials-mcp.md
+# Ark Chat API exposes temperature/top_p but no top_k: https://ark.volcengine.com/region:cn-beijing/docs/chat-api.md
 # Model ID, limits and capabilities: https://ark.volcengine.com/region:cn-beijing/docs/model-list.md (accessed 2026-11-24); not called live (no Ark key).
 # CNY list prices (在线推理（常规）): https://ark.volcengine.com/region:cn-beijing/docs/model-pricing.md (accessed 2026-11-24)
 # CNY→USD rate: 6.679299, 2026-11-24, source: https://open.er-api.com/v6/latest/USD
@@ -23,6 +26,11 @@
 # https://ark.volcengine.com/region:cn-beijing/docs/deepseek-v4-1-flash.md,
 # https://ark.volcengine.com/region:cn-beijing/docs/model-list.md (accessed 2026-12-05). Video types match the
 # Doubao files on this host.
+# Mid-conversation flags: left out, see provider.toml (Ark documents no in-place late system message and no
+#   in-history effort or tool message, and says changing the System Prompt mid-session resets the cache).
+#   DeepSeek's own API is no guide here: it hoists a late system message on deepseek-v4-pro (GET /models
+#   system_prompt_update = "leading-only", providers/deepseek/models/deepseek-v4-pro.toml) even though the V4 encoder
+#   renders one in place, so neither the lab's API nor the template settles what Ark does.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 name = "DeepSeek V4.1 Flash 1017 Economy"
@@ -42,9 +50,15 @@ input = [
 output = ["text"]
 
 [capabilities]
+top_k = false
 reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "max"] }
 cache = { implicit = true }
 structured_output = true
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+output = 393_216
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

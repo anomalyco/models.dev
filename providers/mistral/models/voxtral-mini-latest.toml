@@ -16,6 +16,9 @@
 # canonical_model_id pointing at a model v1 doesn't publish.
 #
 # Billed per minute of audio, which v1 can't express, so v1 shows no cost.
+# Regional inference: the EU (api.eu.mistral.ai) and US (api.us.mistral.ai) endpoints bill 1.1x list price ("input tokens, output tokens, cached reads, and cache writes";
+#   https://docs.mistral.ai/inference/regional-inference, "Regional inference (+10%)" on https://docs.mistral.ai/inference/pricing,
+#   accessed 2026-12-08). Live GET /v1/models on api.eu.mistral.ai and api.us.mistral.ai (2026-12-08) lists voxtral-mini-latest on both.
 schema = 2
 type = "transcription"
 name = "Voxtral Mini (latest)"
@@ -44,3 +47,7 @@ sdk = { opencodeai = "none" }
 [cost.audio.input]
 unit = "minute"
 price = 0.003
+
+[[cost.multipliers]]
+when = { region = { in = ["eu", "us"] } }
+factor = { audio = 1.1 }

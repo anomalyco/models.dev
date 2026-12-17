@@ -1,22 +1,17 @@
+# Toggle: reasoning.enabled = true|false
+# https://openrouter.ai/docs/guides/best-practices/reasoning-tokens
+# base_model: OpenRouter's catalog lists this route as hugging_face_id ricursiveAI/Ripple-65B-Preview (https://openrouter.ai/api/v1/models, 2026-12-07).
 schema = 2
-name = "Ripple 65B Preview"
+base_model = "ricursiveai/ripple-65b-preview"
 description = "Preview model for early access evaluation, prototyping, and compatibility testing"
-open_weights = true
-release_date = "2026-11-04"
-
-[modalities]
-input = ["text"]
-output = ["text"]
 
 [capabilities]
 tools = { supported = false }
 reasoning = { supported = true, toggle = true }
 structured_output = true
-temperature = true
 
 [limit]
 context = 131_072
-output = 117_964
 
 [api.chat-completions]
 

@@ -11,10 +11,7 @@ on:
 # environment, so the pull request runs its checks as usual.
 # workflow_run fires for any workflow with a matching name, including ones a fork adds in a pull request, so both jobs
 # only accept runs of the trusted workflow files from this repository's own push, schedule or manual dispatch.
-permissions:
-  actions: read
-  contents: read
-  pull-requests: read
+permissions: {}
 
 concurrency: dev-ci-fixer
 
@@ -254,9 +251,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: automation
     permissions:
-      actions: read
       contents: read
-      pull-requests: read
       id-token: write
     env:
       GH_REPO: ${{ github.repository }}

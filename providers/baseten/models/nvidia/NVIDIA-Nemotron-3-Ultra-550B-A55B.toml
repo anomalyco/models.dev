@@ -9,6 +9,11 @@
 #   changing reasoning_effort between turns keeps the cached prefix [cached/prompt tokens, control -> test: 18304/18424 -> 18304/18424 (reasoning tokens 0 -> 67); 18304/18424 -> 18304/18424 (reasoning tokens 0 -> 70)]
 #   adding a tool between turns drops the cached prefix [cached/prompt tokens, control -> test: 18560/18677 -> 0/18741; 18944/18997 -> 0/19061]
 # effort_updates: left out. Changing reasoning_effort on the next request keeps the cache here, but there's no in-history effort message, so it doesn't count.
+# Mid-conversation on Responses (live probe, POST /v1/responses, 2026-12-08; three fresh ~18.6K-token conversations, each 3 unchanged
+#   controls then 3 system and 2 developer inserts after turn 1): the inserted message stays in place and the French instruction
+#   was followed every time. All 9 system inserts read 16384-18560 of the 18560-token prefix (a message moved to the front would
+#   leave at most the first block), and isolated 0-cached reads hit unchanged controls too (cache routing)
+#   [cached/input tokens, run 1: ctrl:0/18575 ctrl:0/18575 ctrl:18560/18575 system:16384/18589 system:16384/18589 system:18432/18589 developer:0/18589 developer:18560/18589; run 2: ctrl:0/18574 ctrl:18560/18574 ctrl:18560/18574 system:16384/18588 system:18432/18588 system:18560/18588 developer:18560/18588 developer:18560/18588; run 3: ctrl:0/18573 ctrl:18560/18573 ctrl:18560/18573 system:16384/18587 system:18432/18587 system:18560/18587 developer:18560/18587 developer:0/18587]
 schema = 2
 base_model = "nvidia/nemotron-3-ultra-550b-a55b"
 name = "Nemotron 3 Ultra"
@@ -30,6 +35,9 @@ compatibility = { reasoning_field = "reasoning_content" }
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
 price = 0.6
