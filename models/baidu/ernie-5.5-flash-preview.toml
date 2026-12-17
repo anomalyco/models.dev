@@ -1,0 +1,28 @@
+# Model and release metadata: https://openrouter.ai/baidu/ernie-5.5-flash-preview
+# Model card: https://huggingface.co/baidu/ERNIE-5.5-Flash-Preview
+schema = 2
+name = "ERNIE-5.5-Flash-Preview"
+description = "Baidu’s ERNIE 5.5 Flash preview is a mixture-of-experts model for text understanding and generation."
+family = "ernie"
+open_weights = true
+release_date = "2026-11-10"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 1_048_576
+output = 921_600
+
+[[weights]]
+label = "Model weights"
+url = "https://huggingface.co/baidu/ERNIE-5.5-Flash-Preview"
+format = "safetensors"

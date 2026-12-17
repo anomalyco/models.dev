@@ -1,0 +1,38 @@
+# Freeform: Any LLM forwards custom tool formats on Responses. Chat Completions and Messages accept function tools only.
+# Responses formats for this route: providers/openrouter/models/openai/gpt-5.1-codex-mini.toml.
+# Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
+# Effort: reasoning.effort on Chat Completions.
+# Wallet RUB/MTok divided by 85 RUB/USD (Any LLM billing rate, 2026-12-10).
+schema = 2
+base_model = "openai/gpt-5.1-codex-mini"
+base_model_omit = ["limit.input"]
+recommended_api = "responses"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+structured_output = true
+cache = { implicit = { min_tokens = 1_024 } }
+
+[limit]
+context = 262_144
+
+[api.chat-completions]
+
+[api.responses]
+capabilities = { tools = { freeform = ["text", "lark", "regex"] } }
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.4088125
+cache = { read = 0.0490575 }
+
+[cost.text.output]
+price = 3.2705

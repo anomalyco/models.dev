@@ -1,0 +1,29 @@
+# Host catalog and wallet rates: https://any-llm.online/api/v1/api/config
+# Toggle: reasoning.enabled = true|false on Chat Completions.
+schema = 2
+base_model = "nvidia/nemotron-3.5-lightning"
+name = "Nemotron 3.5 Lightning (free)"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+structured_output = false
+top_k = false
+
+[limit]
+context = 1_000_000
+output = 65_536
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
