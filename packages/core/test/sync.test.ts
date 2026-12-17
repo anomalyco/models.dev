@@ -8531,6 +8531,12 @@ test("OpenRouter media files keep a name only when it differs from the lab", () 
   expect(rerank("cohere/rerank-4-pro", "Cohere: Rerank Four Pro")).toMatchObject({ name: "Rerank Four Pro" });
 });
 
+test("OpenRouter Muse Image 2 and Muse Video 2 map to Meta's versioned lab files", () => {
+  expect(resolveMediaBaseModel("meta/muse-image")).toBe("meta/muse-image-1.0");
+  expect(resolveMediaBaseModel("meta/muse-image-2")).toBe("meta/muse-image-2.0");
+  expect(resolveMediaBaseModel("meta/muse-video-2")).toBe("meta/muse-video-2.0");
+});
+
 test("OpenRouter transcription routes on chat labs take the endpoint's capabilities", () => {
   const doc = buildOpenRouterMediaModel(openRouterMediaModel({
     id: "mistralai/voxtral-mini-3b-2507",
@@ -8881,6 +8887,16 @@ test("prices OpenRouter input video seconds as video input with resolution overr
   });
   // Input seconds alone have no output price to attach to.
   expect(videoCostOf({ input_video_seconds: "0.05" })).toBeUndefined();
+});
+
+test("prices OpenRouter video_output_seconds and video_input_seconds SKUs in USD per second", () => {
+  // Muse Video 2 (https://openrouter.ai/api/v1/videos/models), $0.08 per second in and out as on Meta's pricing page.
+  expect(videoCostOf({ video_input_seconds: "0.08", video_output_seconds_720p: "0.08" })).toEqual({
+    video: {
+      input: { unit: "second", price: 0.08 },
+      output: { unit: "second", price: 0.08 },
+    },
+  });
 });
 
 test("prices OpenRouter video models with audio and mode overrides", () => {
