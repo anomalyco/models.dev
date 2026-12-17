@@ -9,10 +9,13 @@
 # Response format: thinking is returned in the `reasoning` field of the assistant message, with the size in
 #   usage.completion_tokens_details.reasoning_tokens (verified live 2026-12-16 on evroc/roc).
 # Modalities: input text only. roc's card on https://docs.evroc.com/products/think/supported-models.html
-#   lists "Input: text / Output: text" (accessed 2026-12-16), and the live endpoint rejects image parts
-# Limits: same as zai-org/GLM-5.3 (the current backing class): context 524,288, max output 131,072.
-#   Context live-verified 2026-12-16: an oversized prompt returns "This model's maximum context length is
-#   524288 tokens" on both ids; roc's own card (262k/262k) is stale on both numbers.
+#   lists "Input: text / Output: text", and the live endpoint rejects image parts (verified 2026-12-17:
+#   400 "nvidia/GLM-5.3-NVFP4 is not a multimodal model" on /v1/chat/completions).
+# Limits: context 524,288, max output 131,072 — roc's card on
+#   https://docs.evroc.com/products/think/supported-models.html now lists Context 524k / Max output 131k
+#   (accessed 2026-12-17; the row previously read 262k/262k), matching zai-org/GLM-5.3. Context
+#   live-verified 2026-12-16 and 2026-12-17: an oversized prompt returns "This model's maximum context
+#   length is 524288 tokens" on both ids.
 # Prices: EUR at https://evroc.com/ai-services/think-models/ (2026-12-04), converted at 1.08 USD/EUR (€1.25/5/1M tokens in/out; cached input €0.25/1M)
 schema = 2
 name = "roc"
