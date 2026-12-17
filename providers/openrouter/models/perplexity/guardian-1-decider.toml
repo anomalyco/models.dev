@@ -1,12 +1,13 @@
 schema = 2
 type = "decision"
-name = "Raven 1"
+name = "Guardian 1 Decider"
 description = "Decision model for typed evaluation of shared state"
+family = "decider"
 open_weights = false
 release_date = "2026-12-16"
 
 [modalities]
-input = ["text"]
+input = ["text", "image"]
 output = ["text"]
 
 [capabilities]
@@ -16,14 +17,15 @@ structured_output = false
 temperature = false
 
 [limit]
-context = 5_000_000
+context = 262_144
 output = 0
 
 [api.systemone]
 sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/openrouter/decisions" }
+compatibility = { media_input = "state" }
 
 [cost.text.input]
-price = 0.0025
+price = 0.02
 
 [cost.text.output]
 price = 0
