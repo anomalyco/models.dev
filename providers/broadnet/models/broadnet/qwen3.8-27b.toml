@@ -1,0 +1,29 @@
+# Sources (accessed 2026-12-17):
+# - Price file: https://inference.broadnet.ai/pricing.json (USD per 1M tokens: input 0.175, cached input 0.0435,
+#   output 2.17; context_length 262144; modalities text, image)
+# - Docs: https://inference.broadnet.ai/docs (model table: "Text and vision chat with tools, structured output and
+#   reasoning"; images are sent as data: URLs in a content list; "Reasoning and cached tokens" as for the other
+#   reasoning models)
+# Input: text and images on this host; no video.
+# Effort: top-level reasoning_effort = low|medium|xhigh (the docs name the field and `low`; the levels are the ones
+#   other OpenAI-compatible hosts of this model list).
+# Cache: automatic, no request field.
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "xhigh"] }
+structured_output = true
+stream_usage = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.175
+cache = { read = 0.0435 }
+
+[cost.text.output]
+price = 2.17

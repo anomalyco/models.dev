@@ -1,0 +1,22 @@
+# Sources (accessed 2026-12-17):
+# - Plans: https://inference.broadnet.ai/plans ("GLM-5.3-Flash from Z.ai: text and images, 1M context, strong at
+#   coding"; no per-token charges on a plan)
+# Input: text and images on this host; no video or PDF.
+# Effort: top-level reasoning_effort = low|high|max (the levels other OpenAI-compatible hosts of this model list).
+# Plan subscribers are not metered per token, so cost is 0.
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+stream_usage = true
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

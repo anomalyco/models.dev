@@ -1,0 +1,23 @@
+# Sources (accessed 2026-12-17):
+# - Plans: https://inference.broadnet.ai/plans ("DeepSeek V4.1 Flash: text and images, 1M context"; no per-token
+#   charges on a plan)
+# - https://inference.broadnet.ai/unlimited-deepseek (model id broadnet/deepseek-v4.1-flash; context up to 1,048,576
+#   tokens per request, prompt and answer together)
+# - Docs: https://inference.broadnet.ai/docs ("Reasoning and cached tokens")
+# Effort: top-level reasoning_effort = low|high|max, as on the pay-as-you-go entry (providers/broadnet).
+# Plan subscribers are not metered per token, so cost is 0.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+stream_usage = true
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
