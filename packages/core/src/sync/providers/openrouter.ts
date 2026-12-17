@@ -46,6 +46,7 @@ const CANONICAL_BASE_MODEL_OVERRIDES = {
   "anthropic/claude-opus-4.7-fast": "anthropic/claude-opus-4-7",
   "anthropic/claude-opus-4.8-fast": "anthropic/claude-opus-4-8",
   "typesafe/jev-1.13": "typesafe/jev-1.13.0",
+  "levanto/sage2": "levanto/levanto-sage-2",
   "~typesafe/jev-latest": "typesafe/jev-latest",
   "tngtech/deepseek-r1t2-chimera": "tngtech/deepseek-tng-r1t2-chimera",
 } as const;
@@ -89,6 +90,7 @@ const CANONICAL_PROVIDER_PREFIXES = {
   google: { provider: "google", metadata: "google" },
   inclusionai: { provider: "inclusionai", metadata: "inclusionai" },
   juice: { provider: "magicpath", metadata: "magicpath" },
+  langchain: { provider: "langchain", metadata: "langchain" },
   liquid: { provider: "liquid", metadata: "liquid" },
   meta: { provider: "llama", metadata: "meta" },
   "meta-llama": { provider: "llama", metadata: "meta" },

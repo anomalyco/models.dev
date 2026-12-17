@@ -839,6 +839,7 @@ export const ModelFamilyValues = [
   "pplx-decider-flash",
   "pplx-embed",
   "pplx-embed-context",
+  "raven",
   "recraft-creative-upscale",
   "recraft-crisp-upscale",
   "recraft-flash",
