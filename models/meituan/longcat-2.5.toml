@@ -59,3 +59,12 @@ harness = "mini-SWE-agent"
 variant = "thinking enabled, 1M context, mean of 3 runs"
 version = "1.1"
 source = "https://huggingface.co/meituan-longcat/LongCat-2.5"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 63.1
+metric = "accuracy"
+harness = "Claude Code 2.1.116"
+variant = "thinking enabled, with tools"
+dataset = "full set"
+source = "https://huggingface.co/meituan-longcat/LongCat-2.5"

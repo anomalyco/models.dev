@@ -100,6 +100,13 @@ source = "https://labs.scale.com/leaderboard/swe_bench_pro_public_v2"
 date = "2026-10-14"
 
 [[benchmarks]]
+name = "Humanity's Last Exam"
+score = 55.6
+metric = "accuracy"
+variant = "high effort"
+source = "https://lastexam.ai/"
+
+[[benchmarks]]
 name = "Terminal-Bench"
 score = 55.45
 metric = "resolution rate"

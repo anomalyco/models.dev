@@ -116,3 +116,10 @@ dataset = "private"
 version = "1"
 source = "https://labs.scale.com/leaderboard/swe_bench_pro"
 date = "2026-04-08"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 34.44
+metric = "accuracy"
+variant = "Scale SEAL; claude-opus-4-6-thinking-max"
+source = "https://labs.scale.com/leaderboard/humanitys_last_exam"

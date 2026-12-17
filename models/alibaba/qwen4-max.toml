@@ -43,6 +43,11 @@ version = "4.0"
 source = "https://www.alibabacloud.com/blog/qwen4-max-one-flagship-for-complex-work-at-a-price-that-scales_603806"
 
 [[benchmarks]]
+name = "Humanity's Last Exam"
+score = 51.7
+source = "https://qwen.ai/blog?id=qwen4-max"
+
+[[benchmarks]]
 name = "Terminal-Bench"
 score = 45.15
 metric = "resolution rate"

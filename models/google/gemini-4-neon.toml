@@ -68,3 +68,10 @@ harness = "Antigravity CLI 1.5.9"
 version = "4.1"
 source = "https://deepmind.google/models/model-cards/gemini-4-neon/"
 date = "2026-11-18"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 58.32
+metric = "accuracy"
+variant = "high effort"
+source = "https://lastexam.ai/"

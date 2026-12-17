@@ -40,3 +40,10 @@ variant = "max effort"
 version = "4.1"
 source = "https://openai.com/index/introducing-gpt-6-3-astra/"
 date = "2026-12-11"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 54.72
+metric = "accuracy"
+variant = "high effort"
+source = "https://lastexam.ai/"

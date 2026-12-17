@@ -34,6 +34,14 @@ source = "https://openai.com/index/introducing-gpt-6-sol-and-luna/"
 date = "2026-09-22"
 
 [[benchmarks]]
+name = "Humanity's Last Exam"
+score = 38.5
+metric = "accuracy"
+variant = "max effort"
+dataset = "text only (2,158 questions)"
+source = "https://artificialanalysis.ai/evaluations/humanitys-last-exam"
+
+[[benchmarks]]
 name = "Terminal-Bench"
 score = 16.36
 metric = "resolution rate"

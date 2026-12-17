@@ -51,6 +51,14 @@ version = "4.0"
 source = "https://huggingface.co/tencent/Hy4-flash"
 
 [[benchmarks]]
+name = "Humanity's Last Exam"
+score = 55.2
+metric = "accuracy"
+variant = "highest available reasoning effort, with tools"
+dataset = "full set"
+source = "https://huggingface.co/tencent/Hy4-flash"
+
+[[benchmarks]]
 name = "Terminal-Bench"
 score = 11.82
 metric = "resolution rate"

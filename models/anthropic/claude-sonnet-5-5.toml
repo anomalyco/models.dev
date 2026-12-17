@@ -90,6 +90,13 @@ version = "1.1"
 source = "https://www.anthropic.com/claude-sonnet-5-5-system-card"
 
 [[benchmarks]]
+name = "Humanity's Last Exam"
+score = 56.9
+metric = "accuracy"
+variant = "max effort; no tools"
+source = "https://www.anthropic.com/claude-sonnet-5-5-system-card"
+
+[[benchmarks]]
 name = "Terminal-Bench"
 score = 63.94
 metric = "resolution rate"

@@ -123,3 +123,10 @@ name = "HLE-Diamond"
 score = 58.8
 metric = "%"
 source = "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-hydrogen/"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 52.32
+metric = "accuracy"
+variant = "high effort"
+source = "https://lastexam.ai/"

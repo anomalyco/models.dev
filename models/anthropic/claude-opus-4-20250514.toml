@@ -27,3 +27,10 @@ score = 72.0
 metric = "percent correct"
 source = "https://aider.chat/docs/leaderboards/"
 date = "2025-05-25"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 10.72
+metric = "accuracy"
+variant = "Scale SEAL; Claude Opus 4 (Thinking)"
+source = "https://labs.scale.com/leaderboard/humanitys_last_exam"

@@ -29,6 +29,31 @@ label = "Hugging Face"
 url = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16"
 
 [[benchmarks]]
+name = "Humanity's Last Exam"
+score = 31.79
+metric = "accuracy"
+variant = "BF16; no tools"
+dataset = "text-only"
+source = "https://research.nvidia.com/labs/nemotron/files/NVIDIA-Nemotron-3.5-Super-and-Lightning-Technical-Report.pdf"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 46.01
+metric = "accuracy"
+harness = "NVIDIA internal harness"
+variant = "BF16; with tools (Python and web search)"
+dataset = "text-only"
+source = "https://research.nvidia.com/labs/nemotron/files/NVIDIA-Nemotron-3.5-Super-and-Lightning-Technical-Report.pdf"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 29.2
+metric = "accuracy"
+variant = "BF16"
+dataset = "full set"
+source = "https://research.nvidia.com/labs/nemotron/files/NVIDIA-Nemotron-3.5-Super-and-Lightning-Technical-Report.pdf"
+
+[[benchmarks]]
 name = "SWE-Bench Pro"
 score = 51.78
 metric = "resolved"

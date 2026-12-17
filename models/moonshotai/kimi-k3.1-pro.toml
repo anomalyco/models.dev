@@ -70,6 +70,22 @@ version = "1.1"
 source = "https://huggingface.co/moonshotai/Kimi-K3.1-Pro"
 
 [[benchmarks]]
+name = "Humanity's Last Exam"
+score = 70
+metric = "accuracy"
+variant = "max effort, with tools"
+dataset = "full set"
+source = "https://huggingface.co/moonshotai/Kimi-K3.1-Pro"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 51.1
+metric = "accuracy"
+variant = "max effort, without tools"
+dataset = "full set"
+source = "https://huggingface.co/moonshotai/Kimi-K3.1-Pro"
+
+[[benchmarks]]
 name = "Terminal-Bench"
 score = 59.7
 metric = "resolution rate"

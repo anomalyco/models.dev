@@ -21,3 +21,10 @@ top_k = false
 context = 400_000
 input = 272_000
 output = 128_000
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 23.68
+metric = "accuracy"
+variant = "Scale SEAL; gpt-5.1-thinking"
+source = "https://labs.scale.com/leaderboard/humanitys_last_exam"

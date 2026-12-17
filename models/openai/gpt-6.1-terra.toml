@@ -34,6 +34,14 @@ source = "https://openai.com/index/introducing-gpt-6-1-terra/"
 date = "2026-10-26"
 
 [[benchmarks]]
+name = "Humanity's Last Exam"
+score = 46.2
+metric = "accuracy"
+variant = "max effort"
+dataset = "text only (2,158 questions)"
+source = "https://artificialanalysis.ai/evaluations/humanitys-last-exam"
+
+[[benchmarks]]
 name = "Terminal-Bench"
 score = 53.33
 metric = "resolution rate"

@@ -58,12 +58,36 @@ version = "2.1"
 source = "https://huggingface.co/tencent/Hy4-preview"
 
 [[benchmarks]]
+name = "Humanity's Last Exam"
+score = 55.4
+metric = "accuracy"
+variant = "highest available reasoning effort, with tools"
+dataset = "text-only subset"
+source = "https://huggingface.co/tencent/Hy4-preview"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 43.4
+metric = "accuracy"
+variant = "highest available reasoning effort, without tools"
+dataset = "text-only subset"
+source = "https://huggingface.co/tencent/Hy4-preview"
+
+[[benchmarks]]
 name = "Terminal-Bench"
 score = 26.3
 metric = "success rate"
 harness = "Claude Code"
 variant = "highest available reasoning effort, 500 turns, 13 hours"
 version = "4.0"
+source = "https://huggingface.co/tencent/Hy4"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 57.3
+metric = "accuracy"
+variant = "highest available reasoning effort, with tools, Hy4 release evaluation"
+dataset = "text-only subset"
 source = "https://huggingface.co/tencent/Hy4"
 
 [[benchmarks]]

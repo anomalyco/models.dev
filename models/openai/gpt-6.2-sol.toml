@@ -33,6 +33,13 @@ source = "https://openai.com/index/introducing-gpt-6-2-astra-sol/"
 date = "2026-11-17"
 
 [[benchmarks]]
+name = "Humanity's Last Exam"
+score = 51.8
+metric = "accuracy"
+variant = "high effort"
+source = "https://lastexam.ai/"
+
+[[benchmarks]]
 name = "Terminal-Bench"
 score = 61.5
 metric = "cheating-adjusted accuracy"
