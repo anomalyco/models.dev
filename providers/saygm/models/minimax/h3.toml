@@ -17,7 +17,6 @@ base_model = "minimax/MiniMax-H3"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/webp"]
-output = ["video/mp4", "audio"]
 
 [api.videos]
 base_url = "https://api.saygm.com/v1"
