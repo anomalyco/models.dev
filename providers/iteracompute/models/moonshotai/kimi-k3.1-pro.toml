@@ -1,12 +1,16 @@
-# Host capability recheck (2026-12-02), exact record id = "moonshotai/kimi-k3.1-pro":
+# Host capability recheck (2026-12-17), exact record id = "moonshotai/kimi-k3.1-pro":
+# Routed upstream via Baidu Qianfan (`qianfan-vl-v1.1`), unlike Kimi K3 (`moonshotai/kimi-k3`).
 # /v1/models sets data[id].reasoning = null, model_disclosure.parameter_state = "configured",
-# model_parameters.reasoning = null, and model_parameters.parameters = ["max_tokens", "cache_control",
-# "prompt_cache_options", "prompt_cache_retention", "prompt_cache_breakpoint"] (no reasoning, reasoning_effort or thinking selector).
-# https://iteracompute.com/models/kimi-k3-1-pro/#parameters states Reasoning: Supported and lists no effort or thinking.type parameter;
-# usage limits document rejection of reasoning_effort=low, and deployment_limits specify 917504 input and 131072 output.
+# model_parameters.reasoning = null, and lists only `max_tokens` as supported (with
+# cache_control / prompt_cache_* supported = false); no `reasoning`, `reasoning_effort`,
+# or thinking selector parameter is exposed in configured route parameters.
+# https://iteracompute.com/models/kimi-k3-1-pro/ states under Usage limits:
+# "This Qianfan route returns reasoning content and reasoning-token usage by default.
+# Effort selection is not exposed; an explicit reasoning_effort=low request is rejected upstream."
+# Deployment limits specify 917504 input and 131072 output.
 # Chat Completions, Responses and Messages are listed on https://iteracompute.com/models/kimi-k3-1-pro/#interface-contract
 # https://iteracompute.com/models/kimi-k3-1-pro/
-# https://api.iteracompute.com/v1/models (verified 2026-12-02).
+# https://api.iteracompute.com/v1/models (verified 2026-12-17).
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
