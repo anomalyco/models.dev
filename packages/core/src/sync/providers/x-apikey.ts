@@ -33,10 +33,10 @@ const XApiKeyModel = z
   .object({
     model_name: z.string().min(1),
     // The feed's route-type list ('openai' | 'anthropic' | 'openai-response' | 'embeddings' |
-    // 'image-generation' | 'systemone'); `supported_endpoints` alongside it holds the paths. Required,
-    // not optional: a renamed or reshaped field would otherwise make every `[api.*]` table silently
-    // vanish instead of failing the run.
-    supported_endpoint_types: z.array(z.string()),
+    // 'image-generation' | 'systemone'); `supported_endpoints` alongside it holds the paths. Key is
+    // still required (missing/renamed fails closed), while explicit `null` on unrouted draft entries
+    // parses safely.
+    supported_endpoint_types: z.array(z.string()).nullable(),
     input_usd_per_million: z.number().nullable().optional(),
     output_usd_per_million: z.number().nullable().optional(),
     cache_read_usd_per_million: z.number().nullable().optional(),
