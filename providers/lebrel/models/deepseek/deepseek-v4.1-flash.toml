@@ -3,16 +3,23 @@
 # - Prices, limits and data note: https://lebrel.ai/api/models and https://attested.lebrel.ai/v1/models
 # - How the router maps reasoning switches and efforts: https://github.com/LEBREL-AI/router (README section
 #   "Production: Alibaba Model Studio first", routes.production.json and internal/router/server.go)
+# - What a Chat Completions request carries upstream since router release 1.4.3 (2026-11-27): the same README,
+#   section "What a request carries upstream", and internal/router/fields.go
+# Read again 2026-12-17: prices, limits and input types in both catalogs are unchanged, and the router's routes
+# file and code were read at release 1.4.7. The probes dated November were not repeated.
 # Relayed by Lebrel's router. First upstream: alibaba/model-studio (deepseek-v4.1-flash-1017). The model's data note
 # names the fallbacks, and the signed route receipt names which upstream served.
+# Snapshot: Model Studio and OpenRouter are called with the dated 1017 ID, so this builds on that lab file.
+# DeepSeek's own API, the last fallback, is called as deepseek-flash, which serves the 1214 snapshot since
+# 2026-12-14 (see providers/deepseek/models/deepseek-flash.toml); the receipt tells which upstream answered.
 # Toggle: thinking.type = enabled|disabled (default enabled); enable_thinking true|false is also accepted.
 # Effort: reasoning_effort = low|high|max (default high).
 # top_k: off. The router forwards it unchanged, and neither Model Studio nor DeepSeek's own API takes it for the
 # DeepSeek series (see providers/alibaba and providers/deepseek). A request carrying it was still answered (probed
 # 2026-11-19 on DeepSeek V4.1 Flash); whether it has any effect was not measured.
-# Output cap: max_tokens. Model Studio takes max_completion_tokens too (probed 2026-11-19 on DeepSeek V4.1 Flash: a
-# cap of 16 was applied), but the router forwards the client's field as sent and DeepSeek's own API, the last
-# fallback, only takes max_tokens (see providers/deepseek). The fallback was not reached in the probes.
+# Output cap: either name. Since release 1.4.3 the router sends the cap a client names (max_tokens or
+# max_completion_tokens) upstream under both names, and to DeepSeek's own API, the last fallback, as max_tokens,
+# so no max_tokens_field is set. Read in the router's code and README 2026-12-17, not probed.
 # Tools: tool_choice auto and none behaved as asked, reasoning off. required and a named function failed twice
 # with HTTP 400 from Model Studio's model serving (std::bad_alloc), so they are not listed, although
 # providers/alibaba lists them for this model. Probed 2026-11-19.
@@ -21,8 +28,9 @@
 # 2026-11-19.
 # Lebrel's rates for this model are flat (no peak schedule).
 # Input: input_modalities in /v1/models lists text, image and file. The lab file's image formats stand, and no
-# document type is declared: a PDF file part was refused by the upstream.
-# Limits: output 393,216 as Lebrel's catalog lists it and as providers/llmgateway-providers lists for DeepSeek on
+# document type is declared: the router reads a PDF or text file as its text on its Messages and Responses
+# formats, which this entry does not list, and on Chat Completions it refuses a file part since release 1.4.3.
+# Limits: output 393,216 as Lebrel's catalog lists it and as providers/alibaba now lists for DeepSeek on
 # Model Studio; a request with max_tokens 393,216 was answered through Model Studio (probed 2026-11-19 on DeepSeek
 # V4.1 Flash). Context stays at the lab's 1,000,000, which the Model Studio entries here carry. Lebrel's catalog
 # admits 1,048,576, DeepSeek's own API figure, which was not probed through Model Studio.
@@ -45,7 +53,7 @@ cache = { implicit = true }
 output = 393_216
 
 [api.chat-completions]
-compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0.15
