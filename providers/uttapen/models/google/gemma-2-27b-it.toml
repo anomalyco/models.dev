@@ -1,0 +1,13 @@
+# Source: GET https://api.uttapen.ir/v1/models (public, no key; 2026-12-17). Uttapen bills in Toman (IRT);
+# USD below = Toman price per 1M tokens / 391340.38125 (Uttapen's list rate, 2026-12-17).
+schema = 2
+base_model = "google/gemma-2-27b-it"
+
+[capabilities]
+structured_output = true
+
+[cost.text.input]
+price = 0.65
+
+[cost.text.output]
+price = 0.65
