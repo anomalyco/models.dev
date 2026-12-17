@@ -6,7 +6,7 @@
 # Effort: reasoning_effort = low|high|max (default max); no off mode.
 # Live on Inco 2026-12-16: low/high/max returned reasoning_content (interleaved field).
 # Inco's verified input modalities list text and image only (no video); image types follow the lab.
-# Implicit prompt caching; cached input billed below.
+# Implicit prompt caching; the catalog lists cached input at 0.2 per 1M on both Kimi routes.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
