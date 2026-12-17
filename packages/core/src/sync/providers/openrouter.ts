@@ -382,6 +382,9 @@ export const openrouter = {
         if (type !== "embedding") return [`${model.batch_variant.id}: batch prices of ${type} models aren't synced`];
         return openRouterBatch(model).notices ?? [];
       }),
+      ...models
+        .filter((model) => !isUnavailableMedia(model))
+        .flatMap((model) => videoSkuNotices(model.id, model.video_pricing_skus)),
       ...[...TIME_BILLED_AUDIO]
         .filter((id) => !ids.has(id))
         .map((id) => `${id}: listed in TIME_BILLED_AUDIO but no longer in the OpenRouter catalog`),
@@ -709,8 +712,9 @@ const MEDIA_HEADERS: Record<MediaType, string> = {
     "# video_output_seconds_* in USD) or per video token (video_tokens_*). SKU qualifiers are overrides on the plain or",
     "# first SKU: resolution, quality, generate_audio (true by default for models with audio), mode (text-to-video,",
     "# image-to-video, reference-to-video) and input_video. Seconds of input video (input_video_seconds_* and",
-    "# video_input_seconds, USD) are [cost.video.input], tiered by output resolution. No [cost] when a SKU has no",
-    "# CostV2 form (minimum charge per generation, per megapixel-second).",
+    "# video_input_seconds, USD) are [cost.video.input], tiered by output resolution. SKUs with no CostV2 form",
+    "# (an HDR tier) are left out. No [cost] when a minimum charge per generation applies or no SKU can be read",
+    "# (per megapixel-second).",
     "# https://openrouter.ai/docs/guides/overview/multimodal/video-generation",
   ].join("\n"),
 };
@@ -1004,17 +1008,33 @@ export function parseVideoSku(name: string, value: string): VideoSku | undefined
   return undefined;
 }
 
-// Video prices from OpenRouter's pricing SKUs. The plain SKU (else the first) is the base price;
-// each other SKU becomes an override on its qualifiers, more specific ones last so they win, and
-// SKUs that already price out the same are left out. Any SKU without a CostV2 form drops the cost.
-export function videoCost(skus: Record<string, string> | undefined) {
-  if (skus === undefined || Object.keys(skus).length === 0) return undefined;
+// Flat fees on every generation (a minimum charge, a per-scene fee) change what any request costs,
+// so a model that lists one gets no video price.
+const VIDEO_FEE_SKU = /^minimum_|_fee$/;
+
+// The model's SKUs with a CostV2 form, and the names of the others, left out of the price
+// (duration_seconds_4k_hdr: an opt-in HDR tier with no request condition). Undefined when a flat fee rules out any price.
+export function readVideoSkus(skus: Record<string, string>) {
   const parsed: VideoSku[] = [];
+  const skipped: string[] = [];
   for (const [name, value] of Object.entries(skus)) {
     const sku = parseVideoSku(name, value);
-    if (sku === undefined) return undefined;
-    parsed.push(sku);
+    if (sku !== undefined) parsed.push(sku);
+    else if (VIDEO_FEE_SKU.test(name)) return undefined;
+    else skipped.push(name);
   }
+  return { parsed, skipped };
+}
+
+// Video prices from OpenRouter's pricing SKUs. The plain SKU (else the first) is the base price;
+// each other SKU becomes an override on its qualifiers, more specific ones last so they win, and
+// SKUs that already price out the same are left out. SKUs without a CostV2 form are left out
+// (reported by videoSkuNotices); a flat fee, or no readable output SKU, gives no cost.
+export function videoCost(skus: Record<string, string> | undefined) {
+  if (skus === undefined || Object.keys(skus).length === 0) return undefined;
+  const read = readVideoSkus(skus);
+  if (read === undefined) return undefined;
+  const parsed = read.parsed;
   const images = [...new Set(parsed.filter((sku) => sku.target === "image").map((sku) => sku.price))];
   const outputs = parsed.filter((sku) => sku.target === "output");
   const inputs = parsed.filter((sku) => sku.target === "input");
@@ -1025,6 +1045,16 @@ export function videoCost(skus: Record<string, string> | undefined) {
     ...(images.length === 1 ? { image: { input: unitPrice("image", images[0]!, []) } } : {}),
     video: { ...(input === undefined ? {} : { input }), output },
   };
+}
+
+// One notice per SKU left out of a model's video price, or one when no price can be read and the
+// file's video cost is kept as is.
+export function videoSkuNotices(id: string, skus: Record<string, string> | undefined) {
+  if (skus === undefined || Object.keys(skus).length === 0) return [];
+  if (videoCost(skus) === undefined) {
+    return [`${id}: no video price can be read from its pricing SKUs (${Object.keys(skus).join(", ")}), so the file's video cost is kept`];
+  }
+  return readVideoSkus(skus)!.skipped.map((name) => `${id}: video SKU ${name} has no CostV2 form, so it's left out of the price`);
 }
 
 function tieredVideoPrice(skus: VideoSku[]) {
@@ -1149,6 +1179,8 @@ export function buildOpenRouterMediaModel(
   };
   const cost = mediaCost(model, type);
   if (cost !== undefined) doc.cost = cost;
+  // A video model whose SKUs give no price keeps the file's.
+  else if (type === "video" && current?.cost !== undefined) doc.cost = current.cost;
   for (const key of ["experimental", "metadata"]) {
     if (current?.[key] !== undefined) doc[key] = current[key];
   }
@@ -1670,7 +1702,9 @@ function catalogV2Set(model: OpenRouterModel, current: Record<string, unknown> |
       "cost.image": cost.image,
       "cost.audio": cost.audio,
       "cost.web_search": cost.webSearch,
-      ...(model.video_pricing_skus === undefined ? {} : { "cost.video": videoCost(model.video_pricing_skus)?.video }),
+      ...(model.video_pricing_skus === undefined
+        ? {}
+        : { "cost.video": videoCost(model.video_pricing_skus)?.video ?? (current?.cost as { video?: unknown } | undefined)?.video }),
     },
   };
 }
