@@ -3,8 +3,12 @@
 # - Model card (Inco's model_card_url): https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214
 # - Docs: https://platform.inco.ai/docs
 # Effort: reasoning_effort = none|low|high|max (default high); none disables reasoning.
-# Live on Inco 2026-12-16: none returned no reasoning tokens/reasoning_content; low/high/max
-# returned reasoning_content (interleaved field). Implicit prompt caching; cached input billed below.
+# Live on Inco 2026-12-17: none returned no reasoning tokens/reasoning_content; low/high/max
+# returned reasoning_content (interleaved field). Unlike the 2026-10-21 entry, this route now
+# reasons by default. The legacy chat_template_kwargs.thinking toggle still works on this route
+# (thinking=false disabled reasoning even with reasoning_effort=high; thinking=true enables it,
+# but effort=none overrides it); published as effort-only because effort includes none.
+# Implicit prompt caching; cached input billed below.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 

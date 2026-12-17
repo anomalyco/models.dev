@@ -3,8 +3,10 @@
 # - Model card (Inco's model_card_url): https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214
 # - Docs: https://platform.inco.ai/docs
 # Effort: reasoning_effort = none|low|high|max (default high); none disables reasoning.
-# Live on Inco 2026-12-16: none returned no reasoning tokens/reasoning_content; low/high/max
-# returned reasoning_content (interleaved field). Implicit prompt caching; cached input billed below.
+# Live on Inco 2026-12-17: none returned no reasoning tokens/reasoning_content; low/high/max
+# returned reasoning_content (interleaved field). The legacy fast-route chat_template_kwargs.thinking
+# toggle has no effect on this route: thinking=false still returned reasoning_content.
+# Implicit prompt caching; cached input billed below.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 
