@@ -6,6 +6,8 @@
 # request asks for it: send reasoning_effort (low, medium, high or max). [...] the Anthropic API
 # thinking: {"type": "enabled", "budget_tokens": ...}." and "To set that limit yourself, send
 # reasoning_budget_tokens." none turns reasoning off, as on this host's 1017 entry.
+# medium is accepted but not published: DeepSeek V4 has no distinct medium level (the lab maps it
+# to high), matching this host's 1017 entry (none|low|high|max).
 # Structured output (https://cheapllm.shop/docs#chat-completions): "tools, tool_choice,
 # response_format: Passed to the model as is."
 # The docs table says "text only", but /v1/models advertises image input for this ID and the
@@ -14,7 +16,7 @@ schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"], budget = {} }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"], budget = {} }
 structured_output = true
 cache = { implicit = true }
 
