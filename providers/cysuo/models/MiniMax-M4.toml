@@ -5,11 +5,12 @@
 # The model page describes MiniMax-M4 as natively multimodal and lists OpenAI and Anthropic protocols.
 # Cysuo documents Chat Completions at https://cysuo.com/docs/api-reference/chat/openai/chatcompletions
 # and Anthropic Messages at https://cysuo.com/docs/api-reference/chat/anthropic/messages (accessed 2026-12-17).
-# No Cysuo Responses endpoint is documented, so this entry does not declare the Responses API.
+# Guangzhou probes (2026-12-17): Chat Completions and Messages both completed streaming tool round trips.
 # The route is currently cataloged as text without an image/video-input tag, so multimodal inputs are not enabled here.
 # Context 1M from the Guangzhou model detail page; max output inherits MiniMax's documented 262,144 cap.
 # Reasoning: host reasoning_effort low|medium|high; MiniMax-M4 native API also accepts xhigh|max.
-# Structured output is not documented by Cysuo or MiniMax's OpenAI-compatible API schema.
+# Chat Completions returned valid JSON in json_object mode, but neither response_format.json_schema
+# nor Messages output_config.format reproduced a random enum value supplied only in the schema.
 schema = 2
 base_model = "minimax/MiniMax-M4"
 

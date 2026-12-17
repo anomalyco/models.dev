@@ -5,7 +5,10 @@
 # Model page lists OpenAI and Anthropic protocols, structured output, and cache; the GLM-5.4 intro notes visual understanding.
 # Cysuo documents Chat Completions at https://cysuo.com/docs/api-reference/chat/openai/chatcompletions
 # and Anthropic Messages at https://cysuo.com/docs/api-reference/chat/anthropic/messages (accessed 2026-12-17).
-# No Cysuo Responses endpoint is documented, so this entry does not declare the Responses API.
+# Guangzhou probes (2026-12-17): Chat Completions and Messages both completed streaming tool round trips.
+# structured_output reflects the default Chat Completions API: with response_format.json_schema,
+# the model returned a random enum value supplied only in the schema. Messages (output_config.format)
+# did not satisfy the same constraint. The catalog has no per-API structured_output override.
 # The catalog currently classifies this route as text and has no multimodal-input tag, so image/video/PDF are not enabled here.
 # Context 1M and max output 131,072 from the Guangzhou model detail page.
 # Reasoning: host reasoning_effort low|medium|high intersected with GLM-5.4's low|high|max controls.

@@ -3,13 +3,15 @@
 # CNY per 1M tokens: input 1.11, output 3.33, cache read 0.037.
 # CNY→USD rate: 6.681345, 2026-11-23, source: https://open.er-api.com/v6/latest/USD
 # Limit: max output 393,216 tokens on the model page (the lab lists 384,000).
-# Reasoning: reasoning_effort, the host's documented levels (low|medium|high) that the lab's own API also takes; see provider.toml.
+# Guangzhou Chat Completions probes (2026-12-17): reasoning_effort=high succeeded twice;
+# low returned HTTP 400 "Invalid reasoning effort: low" twice on the tested route.
+# Streaming tool calls and a strict json_schema response with a schema-only enum value passed.
 # Structured output: the model page's structured-output capability tag, and response_format in https://cysuo.com/docs/api-reference/chat/openai/chatcompletions
 schema = 2
 base_model = "deepseek/deepseek-v4-flash-0731"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "high"] }
+reasoning = { supported = true, effort = ["high"] }
 structured_output = true
 cache = { implicit = true }
 
