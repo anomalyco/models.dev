@@ -187,3 +187,12 @@ score = 1314
 metric = "Elo"
 source = "https://deepmind.google/models/gemini/flash/"
 date = "2026-05-19"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 11.7
+metric = "pass@1"
+harness = "mini-swe-agent"
+variant = "high effort"
+version = "1.1"
+source = "https://deepswe.datacurve.ai/"

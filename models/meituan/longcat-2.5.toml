@@ -32,3 +32,12 @@ output = 262_144
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/meituan-longcat/LongCat-2.5"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 64.6
+metric = "resolve rate"
+harness = "mini-SWE-agent"
+variant = "thinking enabled, 1M context, mean of 3 runs"
+version = "1.1"
+source = "https://huggingface.co/meituan-longcat/LongCat-2.5"

@@ -128,3 +128,11 @@ metric = "score"
 variant = "no tools; highest available effort; safeguards on"
 source = "https://www.anthropic.com/claude-fable-and-mythos-5-2"
 date = "2026-11-09"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 74.3
+metric = "resolve rate"
+variant = "max effort; average of five trials"
+version = "1.1"
+source = "https://www.anthropic.com/claude-fable-5-2-mythos-5-2-system-card"

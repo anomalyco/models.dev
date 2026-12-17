@@ -27,3 +27,10 @@ output = 8_192
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 24.65
+harness = "NeMo Gym"
+variant = "BF16; offline"
+source = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16"

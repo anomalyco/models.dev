@@ -73,3 +73,11 @@ metric = "partial score"
 version = "2.1"
 source = "https://www.anthropic.com/claude-sonnet-5-5"
 date = "2026-09-28"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 71
+metric = "resolve rate"
+variant = "max effort; average of five trials"
+version = "1.1"
+source = "https://www.anthropic.com/claude-sonnet-5-5-system-card"

@@ -37,3 +37,32 @@ output = 524_288
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 73.7
+metric = "resolve rate"
+harness = "mini-SWE-agent 2.4.5"
+variant = "max effort, 512K context"
+version = "1.1"
+source = "https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 72.1
+metric = "resolve rate"
+harness = "mini-SWE-agent"
+variant = "xhigh effort"
+version = "1.1"
+source = "https://www.minimax.io/blog/minimax-m31f"
+date = "2026-10-19"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 68.1
+metric = "resolve rate"
+harness = "mini-SWE-agent"
+variant = "high effort"
+version = "1.1"
+source = "https://www.minimax.io/blog/minimax-m31f"
+date = "2026-10-19"

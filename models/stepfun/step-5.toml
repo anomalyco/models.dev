@@ -31,3 +31,11 @@ top_k = true
 context = 1_000_000
 input = 1_000_000
 output = 65_536
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 74.8
+metric = "resolve rate"
+harness = "mini-SWE-agent"
+source = "https://www.stepfun.com/step-5"
+date = "2026-12-01"

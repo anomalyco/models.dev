@@ -74,3 +74,11 @@ score = 70.06
 metric = "success rate"
 source = "https://www.minimax.io/blog/minimax-m3"
 date = "2026-06-01"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 9.1
+metric = "pass@1"
+variant = "Mercor APEX; high effort"
+version = "1.1"
+source = "https://www.mercor.com/apex/oss-benchmarks/oss-deep-swe-leaderboard/"

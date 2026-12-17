@@ -89,3 +89,11 @@ metric = "score"
 variant = "no tools"
 source = "https://www.anthropic.com/claude-haiku-5-5"
 date = "2026-10-07"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 59.9
+metric = "pass@1"
+variant = "Mercor APEX; max effort"
+version = "1.1"
+source = "https://www.mercor.com/apex/oss-benchmarks/oss-deep-swe-leaderboard/"

@@ -35,3 +35,21 @@ output = 65_536
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/stepfun-ai/Step-5-Preview"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 67.7
+metric = "resolve rate"
+harness = "SWE-agent"
+variant = "high effort"
+version = "1.1"
+source = "https://www.stepfun.com/step-5-preview"
+date = "2026-09-20"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 62
+metric = "resolve rate"
+harness = "mini-SWE-agent"
+source = "https://www.stepfun.com/step-5"
+date = "2026-12-01"

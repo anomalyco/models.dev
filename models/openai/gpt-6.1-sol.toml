@@ -23,3 +23,12 @@ top_k = false
 context = 1_050_000
 input = 922_000
 output = 128_000
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 71.9
+metric = "resolve rate"
+variant = "max effort"
+version = "1.1"
+source = "https://openai.com/index/introducing-gpt-6-1-sol/"
+date = "2026-09-29"

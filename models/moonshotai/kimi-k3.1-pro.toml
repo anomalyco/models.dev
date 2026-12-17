@@ -50,3 +50,12 @@ output = 1_048_576
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/moonshotai/Kimi-K3.1-Pro"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 75.5
+metric = "resolve rate"
+harness = "Claude Code"
+variant = "max effort"
+version = "1.1"
+source = "https://huggingface.co/moonshotai/Kimi-K3.1-Pro"

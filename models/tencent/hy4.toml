@@ -29,3 +29,12 @@ output = 65_536
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/tencent/Hy4"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 74.9
+metric = "resolve rate"
+harness = "mini-SWE-agent"
+variant = "highest available reasoning effort"
+version = "1.1"
+source = "https://huggingface.co/tencent/Hy4"

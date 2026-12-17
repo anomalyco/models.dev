@@ -102,3 +102,11 @@ metric = "score"
 variant = "max effort; with tools; production safeguards with fallback"
 source = "https://www.anthropic.com/claude-opus-5-5"
 date = "2026-09-22"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 74.2
+metric = "resolve rate"
+variant = "max effort; average of five trials"
+version = "1.1"
+source = "https://www.anthropic.com/claude-opus-5-5-system-card"

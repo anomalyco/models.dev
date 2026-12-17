@@ -29,3 +29,10 @@ output = 262_144
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 61.7
+metric = "resolve rate"
+version = "1.1"
+source = "https://mistral.ai/news/mistral-large-4/"

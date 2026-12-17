@@ -59,3 +59,12 @@ top_k = false
 [limit]
 context = 1_048_576
 output = 65_536
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 77.9
+metric = "resolve rate"
+harness = "mini-swe-agent"
+version = "1.1"
+source = "https://deepmind.google/models/model-cards/gemini-4-argon/"
+date = "2026-10-13"
