@@ -1,0 +1,25 @@
+# Source: https://api.noirdoc.de/v1/prices
+# FX: 1 EUR = 1.0855 USD (fx_date: 2026-12-10)
+# Selected primary route: azure (input=0.26 EUR, output=1.99 EUR per 1M tokens)
+# tools.freeform: /v1/responses passes custom tools (text, lark, regex) through to Azure OpenAI (see providers/azure); /v1/chat/completions accepts function tools only.
+schema = 2
+base_model = "openai/gpt-5-mini"
+recommended_api = "responses"
+
+[cost.text.input]
+price = 0.28223
+cache = { read = 0.027789 }
+
+[cost.text.output]
+price = 2.160145
+
+[capabilities.reasoning]
+supported = true
+effort = ["minimal", "low", "medium", "high"]
+
+[api.chat-completions]
+
+[api.responses]
+base_url = "https://api.noirdoc.de/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+capabilities = { tools = { freeform = ["text", "lark", "regex"] } }

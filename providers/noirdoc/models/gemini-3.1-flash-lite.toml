@@ -1,0 +1,16 @@
+# Source: https://api.noirdoc.de/v1/prices
+# FX: 1 EUR = 1.0855 USD (fx_date: 2026-12-10)
+# Selected primary route: google (input=0.25 EUR, output=1.49 EUR per 1M tokens)
+schema = 2
+base_model = "google/gemini-3.1-flash-lite"
+
+[cost.text.input]
+price = 0.271375
+cache = { read = 0.027138 }
+
+[cost.text.output]
+price = 1.617395
+
+[capabilities.reasoning]
+supported = true
+effort = ["minimal", "low", "medium", "high"]

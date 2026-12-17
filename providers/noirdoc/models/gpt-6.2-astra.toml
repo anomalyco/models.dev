@@ -1,0 +1,35 @@
+# Source: https://api.noirdoc.de/v1/prices
+# FX: 1 EUR = 1.0855 USD (fx_date: 2026-12-10)
+# Selected primary route: azure (input=8.76 EUR, output=43.76 EUR per 1M tokens)
+# Long-context tier: Noirdoc bills inclusively from threshold (>= 272000; model pages state "from 272K input tokens" / "ab 272.000 Token" and docs state "input tokens from which the *_long prices apply": https://www.noirdoc.de/en/docs/reference/models-pricing/)
+# tools.freeform: /v1/responses passes custom tools (text, lark, regex) through to Azure OpenAI (see providers/azure); /v1/chat/completions accepts function tools only.
+schema = 2
+base_model = "openai/gpt-6.2-astra"
+recommended_api = "responses"
+
+[cost.text.input]
+price = 9.50898
+cache = { read = 0.47762, write = 11.87537 }
+
+[[cost.text.input.overrides]]
+when = { context = { gte = 272000 } }
+price = 19.007105
+cache = { read = 0.95524, write = 23.75074 }
+
+[cost.text.output]
+price = 47.50148
+
+[[cost.text.output.overrides]]
+when = { context = { gte = 272000 } }
+price = 71.25222
+
+[capabilities.reasoning]
+supported = true
+effort = ["low", "medium", "high", "xhigh", "max"]
+
+[api.chat-completions]
+
+[api.responses]
+base_url = "https://api.noirdoc.de/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+capabilities = { tools = { freeform = ["text", "lark", "regex"] } }

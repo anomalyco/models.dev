@@ -1,0 +1,16 @@
+# Source: https://api.noirdoc.de/v1/prices
+# FX: 1 EUR = 1.0855 USD (fx_date: 2026-12-10)
+# Selected primary route: aki-io (input=1.0 EUR, output=3.5 EUR per 1M tokens)
+schema = 2
+base_model = "zhipuai/glm-5.3"
+
+[cost.text.input]
+price = 1.0855
+cache = { read = 0.271375 }
+
+[cost.text.output]
+price = 3.79925
+
+[capabilities.reasoning]
+supported = true
+effort = ["low", "high", "max"]

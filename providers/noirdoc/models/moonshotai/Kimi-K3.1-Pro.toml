@@ -1,0 +1,16 @@
+# Source: https://api.noirdoc.de/v1/prices
+# FX: 1 EUR = 1.0855 USD (fx_date: 2026-12-10)
+# Selected primary route: tensorx (input=2.78 EUR, output=13.89 EUR per 1M tokens)
+# Reasoning: always-on on upstream TensorX (no caller control; see providers/tensorx/models/moonshotai/kimi-k3.toml)
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[cost.text.input]
+price = 3.01769
+cache = { read = 0.75985 }
+
+[cost.text.output]
+price = 15.077595
+
+[capabilities.reasoning]
+supported = true

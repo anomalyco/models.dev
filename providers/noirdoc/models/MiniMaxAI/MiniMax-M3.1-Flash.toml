@@ -1,0 +1,16 @@
+# Source: https://api.noirdoc.de/v1/prices
+# FX: 1 EUR = 1.0855 USD (fx_date: 2026-12-10)
+# Selected primary route: tensorx (input=0.28 EUR, output=1.12 EUR per 1M tokens)
+schema = 2
+base_model = "minimax/MiniMax-M3.1-Flash"
+
+[cost.text.input]
+price = 0.30394
+cache = { read = 0.08684 }
+
+[cost.text.output]
+price = 1.21576
+
+[capabilities.reasoning]
+supported = true
+effort = ["low", "medium", "high", "xhigh", "max"]

@@ -1,0 +1,15 @@
+# Source: https://api.noirdoc.de/v1/prices
+# FX: 1 EUR = 1.0855 USD (fx_date: 2026-12-10)
+# Selected primary route: infercom (input=0.2 EUR, output=0.35 EUR per 1M tokens)
+# Reasoning disabled on primary upstream route (Infercom) per GET /v1/prices capabilities
+schema = 2
+base_model = "google/gemma-4-31b-it"
+
+[cost.text.input]
+price = 0.2171
+
+[cost.text.output]
+price = 0.379925
+
+[capabilities.reasoning]
+supported = false

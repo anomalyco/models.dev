@@ -1,0 +1,11 @@
+# Source: https://api.noirdoc.de/v1/prices
+# FX: 1 EUR = 1.0855 USD (fx_date: 2026-12-10)
+# Selected primary route: ionos (input=0.15 EUR, output=0.8 EUR per 1M tokens)
+schema = 2
+base_model = "alibaba/qwen3-coder-next"
+
+[cost.text.input]
+price = 0.162825
+
+[cost.text.output]
+price = 0.8684

@@ -1,0 +1,18 @@
+# Source: https://api.noirdoc.de/v1/prices
+# FX: 1 EUR = 1.0855 USD (fx_date: 2026-12-10)
+# Selected primary route: tensorx (input=1.8 EUR, output=3.6 EUR per 1M tokens)
+# Toggle: chat_template_kwargs.thinking = true|false; Effort: reasoning_effort = high|max (forwarded to TensorX)
+schema = 2
+base_model = "deepseek/deepseek-v4-pro-0813"
+
+[cost.text.input]
+price = 1.9539
+cache = { read = 0.488475 }
+
+[cost.text.output]
+price = 3.9078
+
+[capabilities.reasoning]
+supported = true
+toggle = true
+effort = ["high", "max"]

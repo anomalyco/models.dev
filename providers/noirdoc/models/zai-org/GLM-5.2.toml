@@ -1,0 +1,18 @@
+# Source: https://api.noirdoc.de/v1/prices
+# FX: 1 EUR = 1.0855 USD (fx_date: 2026-12-10)
+# Selected primary route: tensorx (input=1.35 EUR, output=4.05 EUR per 1M tokens)
+# Toggle: chat_template_kwargs.enable_thinking = true|false; Effort: reasoning_effort = high|max (forwarded to TensorX)
+schema = 2
+base_model = "zhipuai/glm-5.2"
+
+[cost.text.input]
+price = 1.465425
+cache = { read = 0.379925 }
+
+[cost.text.output]
+price = 4.396275
+
+[capabilities.reasoning]
+supported = true
+toggle = true
+effort = ["high", "max"]
