@@ -713,8 +713,8 @@ const MEDIA_HEADERS: Record<MediaType, string> = {
     "# first SKU: resolution, quality, generate_audio (true by default for models with audio), mode (text-to-video,",
     "# image-to-video, reference-to-video) and input_video. Seconds of input video (input_video_seconds_* and",
     "# video_input_seconds, USD) are [cost.video.input], tiered by output resolution. SKUs with no CostV2 form",
-    "# (an HDR tier) are left out. No [cost] when a minimum charge per generation applies or no SKU can be read",
-    "# (per megapixel-second).",
+    "# (an HDR tier) are left out. No [cost] when a minimum charge per generation or a long-video rate applies,",
+    "# or no SKU can be read (per megapixel-second).",
     "# https://openrouter.ai/docs/guides/overview/multimodal/video-generation",
   ].join("\n"),
 };
@@ -1009,18 +1009,21 @@ export function parseVideoSku(name: string, value: string): VideoSku | undefined
 }
 
 // Flat fees on every generation (a minimum charge, a per-scene fee) change what any request costs,
-// so a model that lists one gets no video price.
-const VIDEO_FEE_SKU = /^minimum_|_fee$/;
+// and long_* SKUs are rates for longer videos (HeyGen Video: a higher rate past 15 seconds, per
+// https://ai-gateway.vercel.sh/v1/models) whose threshold OpenRouter doesn't publish, so a model
+// that lists one gets no video price.
+const VIDEO_NO_PRICE_SKU = /^minimum_|_fee$|^long_/;
 
 // The model's SKUs with a CostV2 form, and the names of the others, left out of the price
-// (duration_seconds_4k_hdr: an opt-in HDR tier with no request condition). Undefined when a flat fee rules out any price.
+// (duration_seconds_4k_hdr: an opt-in HDR tier with no request condition). Undefined when a flat fee or a
+// long-video rate rules out any price.
 export function readVideoSkus(skus: Record<string, string>) {
   const parsed: VideoSku[] = [];
   const skipped: string[] = [];
   for (const [name, value] of Object.entries(skus)) {
     const sku = parseVideoSku(name, value);
     if (sku !== undefined) parsed.push(sku);
-    else if (VIDEO_FEE_SKU.test(name)) return undefined;
+    else if (VIDEO_NO_PRICE_SKU.test(name)) return undefined;
     else skipped.push(name);
   }
   return { parsed, skipped };
@@ -1029,7 +1032,7 @@ export function readVideoSkus(skus: Record<string, string>) {
 // Video prices from OpenRouter's pricing SKUs. The plain SKU (else the first) is the base price;
 // each other SKU becomes an override on its qualifiers, more specific ones last so they win, and
 // SKUs that already price out the same are left out. SKUs without a CostV2 form are left out
-// (reported by videoSkuNotices); a flat fee, or no readable output SKU, gives no cost.
+// (reported by videoSkuNotices); a flat fee, a long-video rate or no readable output SKU gives no cost.
 export function videoCost(skus: Record<string, string> | undefined) {
   if (skus === undefined || Object.keys(skus).length === 0) return undefined;
   const read = readVideoSkus(skus);

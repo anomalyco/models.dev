@@ -9025,6 +9025,25 @@ test("keeps the file's video cost when no OpenRouter video SKU can be read", () 
   expect(videoSkuNotices("runway/aleph-2", skus)).toEqual([
     "runway/aleph-2: no video price can be read from its pricing SKUs (cents_per_second_output, minimum_cents_per_generation), so the file's video cost is kept",
   ]);
+  // Long-video rates (HeyGen Video's long_*) have no published threshold, so no price either.
+  expect(videoCostOf({ duration_seconds_480p: "0.02", long_duration_seconds_480p: "0.02" })).toBeUndefined();
+});
+
+test("keeps the file's video cost on OpenRouter chat models whose video SKUs can't be read", () => {
+  const [source] = openrouter.parseModels({ data: [openRouterModel({
+    id: "google/gemini-omni-1.2-flash",
+    architecture: { input_modalities: ["text", "image"], output_modalities: ["text", "video"] },
+    video_pricing_skus: { cents_per_megapixel_second_precise: "3.5" },
+  })] });
+  const video = { output: { unit: "second", price: 0.1 } };
+  const kept = openrouter.translateModel(source!, { ...translateContext, v2: () => ({ cost: { video } }) }) as {
+    v2Set: Record<string, unknown>;
+  };
+  expect(kept.v2Set["cost.video"]).toEqual(video);
+  const none = openrouter.translateModel(source!, { ...translateContext, v2: () => undefined }) as {
+    v2Set: Record<string, unknown>;
+  };
+  expect(none.v2Set["cost.video"]).toBeUndefined();
 });
 
 test("factors OpenRouter video models onto lab files with the videos protocol", () => {
