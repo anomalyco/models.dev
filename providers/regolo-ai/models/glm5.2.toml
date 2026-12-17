@@ -1,0 +1,23 @@
+# Prices listed in EUR on Regolo; converted to USD at the ECB rate 1 EUR = 1.0820 USD (2026-12-11)
+# Data: https://api.regolo.ai/model_group/info (accessed 2026-12-17): still listed as `glm5.2`, described as
+#   "[Deprecated] GLM-5.2 ...", EUR 2.30 / 6.90 per 1M tokens, 96K input / 96K output.
+# Deprecated: Regolo keeps glm5.2 for existing users as an alias of GLM-5.3 (Regolo, PR #16445 comment, 2026-12-17).
+# Effort: reasoning_effort = high|max (lab maps low/medium→high, xhigh→max; none skips thinking)
+# Source: https://docs.bigmodel.cn/cn/guide/capabilities/thinking (accessed 2026-06-25)
+schema = 2
+base_model = "zhipuai/glm-5.2"
+status = "deprecated"
+
+[capabilities]
+reasoning = { supported = true, effort = ["high", "max"] }
+structured_output = true
+
+[limit]
+context = 96_000
+output = 96_000
+
+[cost.text.input]
+price = 2.49
+
+[cost.text.output]
+price = 7.47
