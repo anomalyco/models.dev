@@ -1,0 +1,6 @@
+# mittwald AI Hosting (https://llm.aihosting.mittwald.de/v1, OpenAI Chat Completions). Model page:
+#   https://developer.mittwald.de/docs/v2/platform/aihosting/models/ministral-3-14b-instruct-2512 (accessed 2026-12-17). Lifecycle: LTS.
+# Limits: 262,144 context (model page), at most 4 images per request. No reasoning mode.
+# Pricing is plan-based (no public per-token price), so no cost is set.
+schema = 2
+base_model = "mistral/ministral-3-14b-instruct-2512"

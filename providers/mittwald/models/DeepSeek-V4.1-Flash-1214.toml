@@ -1,0 +1,20 @@
+# mittwald AI Hosting (https://llm.aihosting.mittwald.de/v1, OpenAI Chat Completions). Model page:
+#   https://developer.mittwald.de/docs/v2/platform/aihosting/models/deepseek-v4-1-flash-1214 (accessed 2026-12-17). Lifecycle: Testphase.
+# Limits: 1,048,576 context, 262,144 max output (model page). Image input per the model page.
+# Reasoning: reasoning_effort = none|low|high|max inside chat_template_kwargs (none = thinking off; xhigh is
+#   accepted as high); at the top level of the request medium is treated as high and minimal as low.
+#   Thinking is on by default at high. Reasoning text comes back in reasoning_content.
+# Pricing is plan-based (no public per-token price), so no cost is set.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+status = "beta"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"], default = { type = "effort", value = "high" } }
+
+[limit]
+context = 1_048_576
+output = 262_144
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

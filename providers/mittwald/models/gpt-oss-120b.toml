@@ -1,0 +1,14 @@
+# mittwald AI Hosting (https://llm.aihosting.mittwald.de/v1, OpenAI Chat Completions). Model page:
+#   https://developer.mittwald.de/docs/v2/platform/aihosting/models/gpt-oss-120b (accessed 2026-12-17). Lifecycle: LTS.
+# Limits: 131,072 context (model page); built-in tools (web browsing) are not supported, standard tool calling is.
+# Effort: the model page documents the depth in the system prompt ("Reasoning: high|medium|low"); the levels
+#   follow the lab's low/medium/high (same list as the other gpt-oss-120b hosts in this catalog).
+# Pricing is plan-based (no public per-token price), so no cost is set.
+schema = 2
+base_model = "openai/gpt-oss-120b"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

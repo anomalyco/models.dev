@@ -1,0 +1,20 @@
+# mittwald AI Hosting (https://llm.aihosting.mittwald.de/v1, OpenAI Chat Completions). Model page:
+#   https://developer.mittwald.de/docs/v2/platform/aihosting/models/kolibri-1-1 (accessed 2026-12-17). Lifecycle: Testphase. mittwald serves its own NVFP4/FP8 quantization
+#   (mittwald/Kolibri-1.1-mixed-NVFP4-FP8); the id Kolibri-1 is routed to this model since 2026-12-01.
+# Limits: 1,048,576 context (input and output together), 65,536 max output per request. Text only.
+# Reasoning: reasoning_effort = none|low|medium|high (top level or chat_template_kwargs); none or
+#   enable_thinking=false switches thinking off. Thinking is on by default at high.
+#   Reasoning text comes back in reasoning_content.
+# Pricing is plan-based (no public per-token price), so no cost is set.
+schema = 2
+base_model = "aleph-alpha/kolibri-1.1"
+status = "beta"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"], default = { type = "effort", value = "high" } }
+
+[limit]
+output = 65_536
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

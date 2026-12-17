@@ -1,0 +1,16 @@
+# mittwald AI Hosting (https://llm.aihosting.mittwald.de/v1, OpenAI Chat Completions). Model page:
+#   https://developer.mittwald.de/docs/v2/platform/aihosting/models/qwen4-35b-a3b-nvfp4 (accessed 2026-12-17). Lifecycle: test phase.
+# Limits: 1,048,576 context, 262,144 max output (reasoning and answer together).
+# Reasoning: reasoning_effort = none|low|high|xhigh (top level or chat_template_kwargs; off is accepted
+#   inside chat_template_kwargs). Top-level medium is treated as high and minimal as low.
+#   Thinking is on by default at high. Reasoning text comes back in reasoning_content.
+# Pricing is plan-based (no public per-token price), so no cost is set.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+status = "beta"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"], default = { type = "effort", value = "high" } }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

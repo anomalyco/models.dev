@@ -1,0 +1,18 @@
+# mittwald AI Hosting (https://llm.aihosting.mittwald.de/v1, OpenAI Chat Completions). Model page:
+#   https://developer.mittwald.de/docs/v2/platform/aihosting/models/qwen3-5-0-8b (accessed 2026-12-17). Lifecycle: Stable.
+# Limits: 262,144 context (model page). No image or vision support on this host, so input is text only.
+# Toggle: chat_template_kwargs.enable_thinking = true|false. Thinking is OFF by default on this host.
+#   Reasoning text comes back in reasoning_content.
+# Pricing is plan-based (no public per-token price), so no cost is set.
+schema = 2
+base_model = "alibaba/qwen3.5-0.8b"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true, default = { type = "toggle", value = false } }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
