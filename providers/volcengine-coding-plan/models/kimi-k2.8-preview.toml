@@ -15,6 +15,10 @@
 # 上下文窗口 1024K and 最大输出 128k, so output is 131_072 (K = 1,024, matching the
 # 1024K = 1_048_576 context inherited from the lab)
 # (https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-plan-overview.md, checked 2026-11-28).
+# Mid-conversation flags: left out, see provider.toml (Ark documents no in-place late system message and no
+#   in-history effort or tool message, and says changing the System Prompt mid-session resets the cache).
+#   Moonshot's in-place system message and tool-carrying system message
+#   (https://platform.kimi.ai/docs/guide/use-dynamic-tool-loading) are documented for Moonshot's API, not Ark's.
 schema = 2
 base_model = "moonshotai/kimi-k2.8-preview"
 status = "beta"
