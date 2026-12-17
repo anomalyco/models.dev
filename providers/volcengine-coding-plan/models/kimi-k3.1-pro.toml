@@ -9,6 +9,10 @@
 # 2026-11-10). Not re-measured on this endpoint. No thinking.type toggle is
 # declared because the upstream rejects off requests (the kimi-k3 file here has
 # no toggle either: Kimi-K3 can't turn thinking off on this plan).
+# Mid-conversation flags: left out, see provider.toml (Ark documents no in-place late system message and no
+#   in-history effort or tool message, and says changing the System Prompt mid-session resets the cache).
+#   Moonshot's in-place system message and tool-carrying system message
+#   (https://platform.kimi.ai/docs/guide/use-dynamic-tool-loading) are documented for Moonshot's API, not Ark's.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
