@@ -32,6 +32,14 @@ label = "Hugging Face"
 url = "https://huggingface.co/tencent/Hy4-preview"
 
 [[benchmarks]]
+name = "SWE-Bench Pro"
+score = 65.7
+metric = "resolve rate"
+harness = "SWE-agent"
+variant = "highest available reasoning effort"
+source = "https://huggingface.co/tencent/Hy4-preview"
+
+[[benchmarks]]
 name = "DeepSWE"
 score = 64.3
 metric = "resolve rate"

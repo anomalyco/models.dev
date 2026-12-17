@@ -32,3 +32,14 @@ variant = "max effort"
 version = "1.1"
 source = "https://openai.com/index/introducing-gpt-6-1-sol/"
 date = "2026-09-29"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 96.11
+metric = "resolve rate"
+harness = "mini-swe-agent"
+variant = "xhigh effort"
+dataset = "full"
+version = "2"
+source = "https://labs.scale.com/leaderboard/swe_bench_pro_public_v2"
+date = "2026-10-07"

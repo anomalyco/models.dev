@@ -173,3 +173,25 @@ metric = "score"
 variant = "max effort"
 source = "https://www.anthropic.com/claude-opus-5-system-card"
 date = "2026-07-24"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 99.4
+metric = "pass@1"
+harness = "Claude Code"
+variant = "xhigh effort"
+dataset = "full"
+version = "2"
+source = "https://labs.scale.com/leaderboard/swe_bench_pro_public_v2"
+date = "2026-10-07"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 98
+metric = "pass@1"
+harness = "Claude Code"
+variant = "xhigh effort"
+dataset = "hard"
+version = "2"
+source = "https://labs.scale.com/leaderboard/swe_bench_pro_public_v2"
+date = "2026-09-22"

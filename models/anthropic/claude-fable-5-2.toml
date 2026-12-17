@@ -130,6 +130,13 @@ source = "https://www.anthropic.com/claude-fable-and-mythos-5-2"
 date = "2026-11-09"
 
 [[benchmarks]]
+name = "SWE-Bench Pro"
+score = 93
+metric = "resolve rate"
+variant = "max effort; average of five trials"
+source = "https://www.anthropic.com/claude-fable-5-2-mythos-5-2-system-card"
+
+[[benchmarks]]
 name = "DeepSWE"
 score = 74.3
 metric = "resolve rate"

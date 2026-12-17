@@ -29,8 +29,70 @@ label = "Hugging Face"
 url = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16"
 
 [[benchmarks]]
+name = "SWE-Bench Pro"
+score = 51.78
+metric = "resolved"
+harness = "OpenCode"
+variant = "BF16; 3 runs"
+source = "https://research.nvidia.com/labs/nemotron/files/NVIDIA-Nemotron-3.5-Super-and-Lightning-Technical-Report.pdf"
+
+[[benchmarks]]
 name = "DeepSWE"
 score = 24.65
 harness = "NeMo Gym"
 variant = "BF16; offline"
+source = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 49.45
+metric = "resolved"
+harness = "Claude Code 2.1.126"
+variant = "BF16; 2 repeats; Git history removed"
+dataset = "731 tasks"
+source = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 47.4
+metric = "resolved"
+harness = "mini-swe-agent 2.4.5"
+variant = "BF16; 2 repeats; Git history removed"
+dataset = "731 tasks"
+source = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 47.26
+metric = "resolved"
+harness = "Codex 0.144.6"
+variant = "BF16; 2 repeats; Git history removed"
+dataset = "731 tasks"
+source = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 47.2
+metric = "resolved"
+harness = "Hermes 0.18.2"
+variant = "BF16; 2 repeats; Git history removed"
+dataset = "731 tasks"
+source = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 46.92
+metric = "resolved"
+harness = "Pi 0.80.10"
+variant = "BF16; 2 repeats; Git history removed"
+dataset = "731 tasks"
+source = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 41.04
+metric = "resolved"
+harness = "OpenCode 1.17.8"
+variant = "BF16; 2 repeats; Git history removed"
+dataset = "731 tasks"
 source = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16"

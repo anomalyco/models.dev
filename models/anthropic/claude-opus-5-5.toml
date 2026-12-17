@@ -104,6 +104,13 @@ source = "https://www.anthropic.com/claude-opus-5-5"
 date = "2026-09-22"
 
 [[benchmarks]]
+name = "SWE-Bench Pro"
+score = 89.9
+metric = "resolve rate"
+variant = "max effort; average of five trials"
+source = "https://www.anthropic.com/claude-opus-5-5-system-card"
+
+[[benchmarks]]
 name = "DeepSWE"
 score = 74.2
 metric = "resolve rate"

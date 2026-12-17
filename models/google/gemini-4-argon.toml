@@ -68,3 +68,25 @@ harness = "mini-swe-agent"
 version = "1.1"
 source = "https://deepmind.google/models/model-cards/gemini-4-argon/"
 date = "2026-10-13"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 99.22
+metric = "resolve rate"
+harness = "mini-swe-agent"
+variant = "high effort"
+dataset = "full"
+version = "2"
+source = "https://labs.scale.com/leaderboard/swe_bench_pro_public_v2"
+date = "2026-10-14"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 92.16
+metric = "resolve rate"
+harness = "mini-swe-agent"
+variant = "high effort"
+dataset = "hard"
+version = "2"
+source = "https://labs.scale.com/leaderboard/swe_bench_pro_public_v2"
+date = "2026-10-14"

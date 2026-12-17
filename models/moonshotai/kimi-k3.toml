@@ -173,3 +173,25 @@ date = "2026-07-16"
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/moonshotai/Kimi-K3"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 97.7
+metric = "pass@1"
+harness = "mini-swe-agent"
+variant = "max effort"
+dataset = "full"
+version = "2"
+source = "https://labs.scale.com/leaderboard/swe_bench_pro_public_v2"
+date = "2026-10-07"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 88.2
+metric = "pass@1"
+harness = "mini-swe-agent"
+variant = "max effort"
+dataset = "hard"
+version = "2"
+source = "https://labs.scale.com/leaderboard/swe_bench_pro_public_v2"
+date = "2026-09-22"

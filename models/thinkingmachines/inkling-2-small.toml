@@ -63,3 +63,25 @@ name = "Artificial Analysis Intelligence Index"
 score = 30.6
 version = "v5.0"
 source = "https://thinkingmachines.ai/news/inkling-2-small/"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 97.66
+metric = "pass@1"
+harness = "mini-swe-agent"
+variant = "xhigh effort"
+dataset = "full"
+version = "2"
+source = "https://labs.scale.com/leaderboard/swe_bench_pro_public_v2"
+date = "2026-11-06"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 86.27
+metric = "pass@1"
+harness = "mini-swe-agent"
+variant = "xhigh effort"
+dataset = "hard"
+version = "2"
+source = "https://labs.scale.com/leaderboard/swe_bench_pro_public_v2"
+date = "2026-11-06"
