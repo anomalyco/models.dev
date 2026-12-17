@@ -6,6 +6,7 @@
 # https://idemcore.net/docs (OpenAI-compatible chat completions, tool calling, temperature 0)
 # Limits: a prompt of up to 2,048 tokens and output of up to 2,048 tokens, so context is their sum.
 # Sampling: decoding is greedy; temperature 0 or none is accepted and other values are rejected.
+# top_p and top_k are accepted and ignored (the API does not forward them), so both are set to false.
 # Input is text messages (string content). Tool calling: https://idemcore.net/docs#tool-calling
 # Price: $0.40 input, $0.80 output per 1M tokens (Qwen models).
 schema = 2
@@ -18,6 +19,8 @@ output = ["text"]
 [capabilities]
 reasoning = { supported = false }
 temperature = false
+top_p = false
+top_k = false
 
 [limit]
 context = 4_096
