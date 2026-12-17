@@ -5,11 +5,15 @@
 # Reasoning ladder per the co-op gateway's declared levels (docs re-checked 2026-12-11):
 # none|minimal|low|medium|high|xhigh|max; the 1214 snapshot accepts the wider ladder.
 schema = 2
-base_model = "deepseek/deepseek-v4.1-flash"
+base_model = "deepseek/deepseek-v4.1-flash-1214"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
 structured_output = true
+
+[limit]
+output = 262_144
 
 [cost.text.input]
 price = 0.364
