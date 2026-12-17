@@ -584,6 +584,10 @@ export const ModelFamilyValues = [
   "kling-image-omni",
   "kling-turbo",
 
+  // ImagineArt
+  "imagineart",
+  "imagineart-frame",
+
   // Elephant
   "elephant",
 

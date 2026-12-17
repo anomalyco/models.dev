@@ -1,0 +1,34 @@
+# Sources (accessed 2026-12-17):
+# - https://www.imagine.art/insights/what-is-frame-1-0 (avatar model released November 2026;
+#   turns a recording of a person into talking videos driven by a script or voice track)
+# - https://www.imagine.art/api (one photo and a voice clip become a talking video)
+# - https://platform.imagine.art/docs (model ID imagineart-frame-1.0 on POST /video/generate;
+#   required inputs image_url, audio_url and resolution, optional prompt)
+# Output: the API returns video URLs and does not document the container format, so output stays generic.
+schema = 2
+v2_only = true
+type = "video"
+name = "ImagineArt Frame 1.0"
+description = "ImagineArt avatar model that turns one photo and a voice clip into a talking video with lip sync"
+family = "imagineart-frame"
+open_weights = false
+release_date = "2026-11-28"
+
+[modalities]
+input = ["text", "image", "audio"]
+output = ["video"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0
+
+[[links]]
+url = "https://platform.imagine.art/docs"
+type = "docs"

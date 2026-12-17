@@ -241,6 +241,8 @@ export type ModelFamily =
   | "hy-mt"
   | "ideogram"
   | "imagen"
+  | "imagineart"
+  | "imagineart-frame"
   | "indictrans"
   | "inkling"
   | "inkling-mini"
