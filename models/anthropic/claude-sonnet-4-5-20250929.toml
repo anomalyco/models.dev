@@ -23,6 +23,14 @@ context = 200_000
 output = 64_000
 
 [[benchmarks]]
+name = "GPQA Diamond"
+score = 82.32
+metric = "accuracy"
+variant = "Epoch AI; claude-sonnet-4-5-20250929_59K"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2025-10-28"
+
+[[benchmarks]]
 name = "Humanity's Last Exam"
 score = 13.72
 metric = "accuracy"

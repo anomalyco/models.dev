@@ -30,3 +30,11 @@ output = 32_768
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Llama-70B"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 55.74
+metric = "accuracy"
+variant = "Epoch AI; DeepSeek-R1-Distill-Llama-70B"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2025-03-10"

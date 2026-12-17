@@ -34,3 +34,11 @@ harness = "mini-swe-agent"
 variant = "max effort; Artificial Analysis"
 version = "4.1"
 source = "https://dev.meta.ai/models/muse-ember"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 92.3
+metric = "accuracy"
+variant = "Epoch AI; muse-ember-1.1_max"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-12-10"

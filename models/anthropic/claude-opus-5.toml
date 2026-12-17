@@ -225,3 +225,11 @@ dataset = "hard"
 version = "2"
 source = "https://labs.scale.com/leaderboard/swe_bench_pro_public_v2"
 date = "2026-09-22"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 93.88
+metric = "accuracy"
+variant = "Epoch AI; claude-opus-5_max"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-07-24"

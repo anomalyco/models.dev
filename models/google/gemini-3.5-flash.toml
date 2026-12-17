@@ -136,3 +136,11 @@ harness = "mini-swe-agent"
 variant = "high effort"
 version = "1.1"
 source = "https://deepswe.datacurve.ai/"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 92.8
+metric = "accuracy"
+variant = "Epoch AI; gemini-3.5-flash_high"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-05-22"

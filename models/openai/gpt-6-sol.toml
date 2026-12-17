@@ -70,6 +70,13 @@ dataset = "text only (2,158 questions)"
 source = "https://artificialanalysis.ai/evaluations/humanitys-last-exam"
 
 [[benchmarks]]
+name = "GPQA Diamond"
+score = 94.3
+metric = "accuracy"
+variant = "max effort"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+
+[[benchmarks]]
 name = "Terminal-Bench"
 score = 49.39
 metric = "resolution rate"

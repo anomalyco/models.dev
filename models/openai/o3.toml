@@ -30,6 +30,14 @@ source = "https://aider.chat/docs/leaderboards/"
 date = "2025-06-25"
 
 [[benchmarks]]
+name = "GPQA Diamond"
+score = 81.82
+metric = "accuracy"
+variant = "Epoch AI; o3-2025-04-16_high"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2025-04-16"
+
+[[benchmarks]]
 name = "Humanity's Last Exam"
 score = 20.32
 metric = "accuracy"

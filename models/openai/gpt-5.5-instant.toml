@@ -25,3 +25,11 @@ top_k = false
 context = 400_000
 input = 272_000
 output = 128_000
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 82.51
+metric = "accuracy"
+variant = "Epoch AI; gpt-5.5-instant"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-08-02"

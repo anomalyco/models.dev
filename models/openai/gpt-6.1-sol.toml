@@ -61,6 +61,13 @@ variant = "high effort"
 source = "https://lastexam.ai/"
 
 [[benchmarks]]
+name = "GPQA Diamond"
+score = 95.4
+metric = "accuracy"
+variant = "max effort"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+
+[[benchmarks]]
 name = "Terminal-Bench"
 score = 60.91
 metric = "resolution rate"

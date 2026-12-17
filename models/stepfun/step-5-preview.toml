@@ -37,6 +37,14 @@ label = "Hugging Face"
 url = "https://huggingface.co/stepfun-ai/Step-5-Preview"
 
 [[benchmarks]]
+name = "GPQA Diamond"
+score = 93.5
+metric = "accuracy"
+variant = "high effort"
+source = "https://www.stepfun.com/step-5-preview"
+date = "2026-09-20"
+
+[[benchmarks]]
 name = "Humanity's Last Exam"
 score = 46.5
 metric = "accuracy"

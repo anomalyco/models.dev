@@ -44,3 +44,11 @@ score = 21.2
 variant = "Artificial Analysis"
 version = "4.1"
 source = "https://huggingface.co/Qwen/Qwen4-35B-A3B"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 88.01
+metric = "accuracy"
+variant = "Epoch AI; Qwen4-35B-A3B_xhigh"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-12-08"

@@ -69,6 +69,14 @@ source = "https://www.tbench.ai/?efforts=all&version=2.1"
 date = "2025-11-18"
 
 [[benchmarks]]
+name = "GPQA Diamond"
+score = 92.61
+metric = "accuracy"
+variant = "Epoch AI; gemini-3-pro-preview"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2025-11-19"
+
+[[benchmarks]]
 name = "Humanity's Last Exam"
 score = 37.52
 metric = "accuracy"

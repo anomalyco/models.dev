@@ -29,6 +29,13 @@ label = "Hugging Face"
 url = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16"
 
 [[benchmarks]]
+name = "GPQA Diamond"
+score = 89.52
+metric = "accuracy"
+variant = "BF16; 8 repeats"
+source = "https://research.nvidia.com/labs/nemotron/files/NVIDIA-Nemotron-3.5-Super-and-Lightning-Technical-Report.pdf"
+
+[[benchmarks]]
 name = "Humanity's Last Exam"
 score = 31.79
 metric = "accuracy"

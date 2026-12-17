@@ -75,3 +75,10 @@ score = 58.32
 metric = "accuracy"
 variant = "high effort"
 source = "https://lastexam.ai/"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 96.3
+metric = "accuracy"
+variant = "xhigh effort"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"

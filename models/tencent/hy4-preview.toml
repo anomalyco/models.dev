@@ -66,6 +66,13 @@ dataset = "text-only subset"
 source = "https://huggingface.co/tencent/Hy4-preview"
 
 [[benchmarks]]
+name = "GPQA Diamond"
+score = 92.3
+metric = "accuracy"
+variant = "highest available reasoning effort"
+source = "https://huggingface.co/tencent/Hy4-preview"
+
+[[benchmarks]]
 name = "Humanity's Last Exam"
 score = 43.4
 metric = "accuracy"

@@ -34,6 +34,14 @@ source = "https://openai.com/index/introducing-gpt-6-1-terra/"
 date = "2026-10-26"
 
 [[benchmarks]]
+name = "GPQA Diamond"
+score = 93.6
+metric = "accuracy"
+variant = "no tools"
+source = "https://deploymentsafety.openai.com/gpt-6-3-astra/evaluations-used-to-assess-high-biological-capabilities"
+date = "2026-12-11"
+
+[[benchmarks]]
 name = "Humanity's Last Exam"
 score = 46.2
 metric = "accuracy"

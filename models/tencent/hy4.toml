@@ -65,3 +65,11 @@ variant = "max effort"
 version = "4.1"
 source = "https://www.tbench.ai/?efforts=all&version=4.1"
 date = "2026-11-04"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 91.29
+metric = "accuracy"
+variant = "Epoch AI; hy4-fp8-modal_high"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-12-09"

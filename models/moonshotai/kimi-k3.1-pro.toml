@@ -86,6 +86,13 @@ dataset = "full set"
 source = "https://huggingface.co/moonshotai/Kimi-K3.1-Pro"
 
 [[benchmarks]]
+name = "GPQA Diamond"
+score = 94.2
+metric = "accuracy"
+variant = "max effort"
+source = "https://huggingface.co/moonshotai/Kimi-K3.1-Pro"
+
+[[benchmarks]]
 name = "Terminal-Bench"
 score = 59.7
 metric = "resolution rate"

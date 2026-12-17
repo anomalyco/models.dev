@@ -30,6 +30,14 @@ dataset = "public"
 source = "https://labs.scale.com/leaderboard/swe_bench_pro_public"
 
 [[benchmarks]]
+name = "GPQA Diamond"
+score = 91.4
+metric = "accuracy"
+variant = "Epoch AI; gpt-5.2-2025-12-11_xhigh"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2025-12-13"
+
+[[benchmarks]]
 name = "Humanity's Last Exam"
 score = 27.8
 metric = "accuracy"
