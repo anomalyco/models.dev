@@ -287,6 +287,9 @@ export const inco = {
   modelsDir: "providers/inco/models",
   // New routes need hand-authored API/tool/structured-output details the catalog omits;
   // existing routes track catalog prices/controls and retired IDs are removed by the runner.
+  // Every catalog-listed ID is reported through missingModelID, including non-text-chat
+  // entries this module does not translate, so their hand-authored files are preserved and
+  // routed to the deduped missing-model issue instead of being deleted as absent.
   skipCreates: true,
   fetchModels: fetchIncoModels,
   parseModels(raw) {
@@ -296,7 +299,7 @@ export const inco = {
     return isTextChat(model) ? model.id : undefined;
   },
   missingModelID(model) {
-    return isTextChat(model) ? model.id : undefined;
+    return model.id;
   },
   skippedNotice(ids) {
     return ids.length === 0

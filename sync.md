@@ -642,7 +642,7 @@ Some provider scripts in `packages/core/script/generate-*.ts` are not wired into
 - The endpoint owns roster and retirements, USD per-1M-token input/output/cached-input prices, context windows when below the lab's, input modality kinds, and reasoning modes/efforts/defaults. Existing files keep their `base_model` and hand-authored API, tool, structured-output and output-limit fields.
 - Exact input MIME types come from the lab for each kind Inco lists; lab kinds Inco omits (PDF on GLM 5.3 Flash, video on Kimi K3.1 Pro) are stripped from the override.
 - Kimi K3.1 Pro keeps `reasoning_effort = none` even though the catalog lists no off mode: live probes on 2026-12-16/17 returned no `reasoning_content` and zero reasoning tokens for `none` on both routes. MiniMax's catalog toggle is documented as `thinking.type = enabled|adaptive|disabled`.
-- `skipCreates` is set: new routes need hand-authored API, tool and structured-output details the catalog omits, so they open deduped `[missing-model]` issues. Existing files update in place and models absent from the catalog are removed.
+- `skipCreates` is set: new routes need hand-authored API, tool and structured-output details the catalog omits, so they open deduped `[missing-model]` issues. Existing files update in place and models absent from the catalog are removed; catalog-listed entries the module does not translate (such as non-text-chat models) keep their hand-authored files and also open missing-model issues.
 
 ## Groq Notes
 

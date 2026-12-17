@@ -153,6 +153,15 @@ test("reasoning controls follow catalog efforts, with live Kimi and MiniMax over
   expect(minimaxResult.v2.modalities).toBeUndefined();
 });
 
+test("catalog entries the module cannot translate are preserved and routed to missing-model issues", () => {
+  const imageModel = model({
+    id: "image-model",
+    modalities: { input: ["text"], output: ["image"] },
+  });
+  expect(inco.sourceID?.(imageModel)).toBeUndefined();
+  expect(inco.missingModelID?.(imageModel)).toBe("image-model");
+});
+
 test("sync owns catalog fields, preserves hand-authored fields, skips creates and removes retired models", async () => {
   const root = await mkdtemp(path.join(tmpdir(), "models-dev-inco-"));
   const modelsDir = path.join(root, "providers/inco/models");
@@ -195,6 +204,18 @@ price = 1
 [cost.text.output]
 price = 2
 `);
+    await writeFile(path.join(modelsDir, "image-model.toml"), `schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 1
+
+[cost.text.output]
+price = 2
+`);
 
     const glm = model({
       id: "glm-5.3-flash",
@@ -206,10 +227,14 @@ price = 2
       modalities: { input: ["text", "image", "video"], output: ["text"] },
       model_card_url: "https://huggingface.co/zai-org/GLM-5.3-Flash",
     });
+    const imageModel = model({
+      id: "image-model",
+      modalities: { input: ["text"], output: ["image"] },
+    });
     const provider = {
       ...inco,
       modelsDir,
-      fetchModels: async () => ({ object: "list", data: [model(), glm] }),
+      fetchModels: async () => ({ object: "list", data: [model(), glm, imageModel] }),
     };
 
     const first = await syncProvider(provider, { openIssues: false, dir: root });
@@ -217,6 +242,7 @@ price = 2
     expect(first.notices.join("\n")).toContain("glm-5.3-flash");
     expect(await Bun.file(path.join(modelsDir, "glm-5.3-flash.toml")).exists()).toBe(false);
     expect(await Bun.file(path.join(modelsDir, "retired.toml")).exists()).toBe(false);
+    expect(await Bun.file(path.join(modelsDir, "image-model.toml")).exists()).toBe(true);
 
     const updated = Bun.TOML.parse(await Bun.file(path.join(modelsDir, "deepseek-v4.1-flash.toml")).text()) as Record<string, any>;
     expect(updated.cost.text).toEqual({
@@ -232,7 +258,7 @@ price = 2
     expect(updated.modalities).toBeUndefined();
 
     const second = await syncProvider(provider, { openIssues: false, dir: root });
-    expect(second).toMatchObject({ created: 0, updated: 0, deleted: 0, unchanged: 1 });
+    expect(second).toMatchObject({ created: 0, updated: 0, deleted: 0, unchanged: 2 });
   } finally {
     await rm(root, { recursive: true, force: true });
   }
