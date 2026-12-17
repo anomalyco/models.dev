@@ -1,0 +1,27 @@
+# Catalog: https://api.anonrouter.ai/v1/models, id=qwen/qwen3-vl-235b (2026-12-01).
+# Source fields: provider_routes[].capabilities.reasoning and callable plaintext routes.
+# Catalog route controls: deepinfra: supported=false; efforts=none; can_disable=false; venice: supported=false; efforts=none; can_disable=false; amazon-bedrock: supported=false; efforts=none; can_disable=false; cheaperinference: supported=false; efforts=none; can_disable=false; surplusintelligence: supported=false; efforts=none; can_disable=false
+# Reasoning effort is a preference; provider.require_parameters=true requires a capable route.
+# Disabling reasoning is strict. https://docs.anonrouter.ai/reasoning.
+# Prices and reviewed limits describe the default callable plaintext route; explicit routing can differ.
+# Chat input is text/image_url (PNG/JPEG/WebP/GIF); tools are functions. https://docs.anonrouter.ai/compatibility.
+schema = 2
+base_model = "alibaba/qwen3-vl-235b-a22b-instruct"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = false }
+
+[limit]
+output = 16_384
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.23
+
+[cost.text.output]
+price = 1.015

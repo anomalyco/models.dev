@@ -1,6 +1,15 @@
 import { z } from "zod";
 
 export const ModelFamilyValues = [
+  // Distinct AnonRouter routed fine-tune product lines; no shared checkpoint identity.
+  "anonrouter-deepseek-flash-uncensored",
+  "anonrouter-glm-flash-uncensored",
+  "anonrouter-glm-uncensored",
+  "anonrouter-hy-uncensored",
+  "anonrouter-kimi-pro-uncensored",
+  "anonrouter-qwen-plus-uncensored",
+  "venice-roleplay",
+
   // Arcee
   "trinity-mini",
 

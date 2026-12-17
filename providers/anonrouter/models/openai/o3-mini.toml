@@ -1,0 +1,25 @@
+# Catalog: https://api.anonrouter.ai/v1/models, id=openai/o3-mini (2026-12-01).
+# Source fields: provider_routes[].capabilities.reasoning and callable plaintext routes.
+# Catalog route controls: near-ai: supported=true; efforts=none; can_disable=false; cheaperinference: supported=true; efforts=none; can_disable=false
+# Reasoning effort is a preference; provider.require_parameters=true requires a capable route.
+# Disabling reasoning is strict. https://docs.anonrouter.ai/reasoning.
+# Prices and reviewed limits describe the default callable plaintext route; explicit routing can differ.
+# Chat input is text/image_url (PNG/JPEG/WebP/GIF); tools are functions. https://docs.anonrouter.ai/compatibility.
+# Native reasoning checkpoint; these routes attest no callable effort/off control, not an untested placeholder.
+schema = 2
+base_model = "openai/o3-mini"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+output = 32_768
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.15
+
+[cost.text.output]
+price = 4.6

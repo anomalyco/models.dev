@@ -1,0 +1,44 @@
+# Catalog: https://api.anonrouter.ai/v1/models, id=deepseek/deepseek-v4.1-flash-1017-uncensored (2026-12-01).
+# Source fields: provider_routes[].capabilities.reasoning and callable plaintext routes.
+# Catalog route controls: openscale: supported=true; efforts=low|high|max; can_disable=true; munito: supported=true; efforts=low|medium|high; can_disable=true; sable: supported=true; efforts=low|medium|high; can_disable=true; silk: supported=true; efforts=low|medium|high; can_disable=true; venice: supported=true; efforts=low|high|max; can_disable=true
+# Reasoning effort is a preference; provider.require_parameters=true requires a capable route.
+# Disabling reasoning is strict. https://docs.anonrouter.ai/reasoning.
+# Prices and reviewed limits describe the default callable plaintext route; explicit routing can differ.
+# Chat input is text/image_url (PNG/JPEG/WebP/GIF); tools are functions. https://docs.anonrouter.ai/compatibility.
+# Effort wire: reasoning_effort=none|low|high|max. Native medium/xhigh aliases are not extra depths.
+# Host-specific routed fine-tune alias, not the unmodified parent checkpoint.
+# Constituent routes do not publish one common, versioned downloadable artifact for this AnonRouter ID.
+# open_weights=false describes this unpinned alias; constituent models may have public weights.
+# Identity source: per-model provider_routes above and https://docs.anonrouter.ai/models.
+# Metadata: https://github.com/anomalyco/models.dev/blob/dev/providers/venice/models/deepseek-v4-1-flash-1017-uncensored.toml.
+# Live 2026-12-01: strict low/high requests both completed; this tests the control contract, not statistical depth.
+schema = 2
+name = "DeepSeek V4.1 Flash 1017 Uncensored"
+description = "Fast DeepSeek model for efficient chat, coding help, and agent loops"
+family = "anonrouter-deepseek-flash-uncensored"
+open_weights = false
+release_date = "2026-10-27"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 512_000
+output = 128_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.114
+
+[cost.text.output]
+price = 0.44

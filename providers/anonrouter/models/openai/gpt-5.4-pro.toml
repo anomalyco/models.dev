@@ -1,0 +1,28 @@
+# Catalog: https://api.anonrouter.ai/v1/models, id=openai/gpt-5.4-pro (2026-12-01).
+# Source fields: provider_routes[].capabilities.reasoning and callable plaintext routes.
+# Catalog route controls: venice: supported=true; efforts=medium|high|xhigh; can_disable=true
+# Reasoning effort is a preference; provider.require_parameters=true requires a capable route.
+# Disabling reasoning is strict. https://docs.anonrouter.ai/reasoning.
+# Prices and reviewed limits describe the default callable plaintext route; explicit routing can differ.
+# Chat input is text/image_url (PNG/JPEG/WebP/GIF); tools are functions. https://docs.anonrouter.ai/compatibility.
+# Effort wire: reasoning_effort=none|medium|high|xhigh.
+# Native control reference: https://github.com/anomalyco/models.dev/blob/dc581adb5/providers/openai/models/gpt-5.4-pro.toml.
+# Freeform tools omitted: regex custom tool ZZ[0-9]{3} rejected HTTP 400 by the broker on gpt-6.2-sol, 2026-12-01.
+schema = 2
+base_model = "openai/gpt-5.4-pro"
+base_model_omit = ["limit.input"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "medium", "high", "xhigh"] }
+
+[limit]
+context = 1_000_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 31.5
+
+[cost.text.output]
+price = 189
