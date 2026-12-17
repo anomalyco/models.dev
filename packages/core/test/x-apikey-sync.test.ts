@@ -63,6 +63,13 @@ test("an unparseable or empty feed fails before any file is touched", () => {
   );
   expect(() => xapikey.parseModels({ data: [] })).toThrow();
   expect(() => xapikey.parseModels({})).toThrow();
+
+  // Explicit null on an unrouted draft entry still parses safely while missing the key fails closed.
+  const draft = xapikey.parseModels({
+    data: [row({ model_name: "hailuo-h3-2k", supported_endpoint_types: null })],
+  })[0]!;
+  expect(draft.supported_endpoint_types).toBeNull();
+  expect(xapikey.translateModel(draft as never, { existing: () => undefined, authored: () => undefined } as never)).toBeUndefined();
 });
 
 test("the feed decides price, routes and context; hand-authored data survives", () => {
