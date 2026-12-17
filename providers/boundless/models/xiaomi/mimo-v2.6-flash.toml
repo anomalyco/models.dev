@@ -1,0 +1,20 @@
+# Source: https://inference.boundless.network/models (GET https://inference.boundless.network/api/catalog), 2026-11-27
+# Toggle: reasoning_effort = none (off) | high (on)
+# Live 2026-11-27 on /v1/chat/completions: none returns 0 reasoning tokens; low, medium and high all reason the same amount; minimal, xhigh and max return 400.
+# Cache: the vLLM pods cache prompt prefixes on their own (no request flag) and bill cached input at the catalog's cached-input price.
+# Structured output: the gateway serves json_schema response_format for this model (deployed configuration 2026-12-03, verified by its capability smoke probe 2026-11-21).
+# Input: the lab's modalities stand. The catalog row's `supports` is ["text", "reasoning", "tool-use", "image input", "vision", "audio input", "video input"] (2026-12-03).
+schema = 2
+base_model = "xiaomi/mimo-v2.6-flash"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.14
+cache = { read = 0.0028 }
+
+[cost.text.output]
+price = 0.28
