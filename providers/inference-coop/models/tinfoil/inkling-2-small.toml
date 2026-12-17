@@ -1,8 +1,9 @@
-# Source:  https://git.inference.coop/co-op/docs/src/branch/main/guides/models.md (accessed 2026-12-16):
+# Source: https://git.inference.coop/co-op/docs/src/branch/main/guides/models.md (accessed 2026-12-16):
 # served on the Tinfoil tier (TEE enclaves), $0.30/$1.00 per 1M tokens with $0.03 cached input, 512K context.
+# Reasoning ladder from the same page (none|minimal|low|medium|high|xhigh|max); cache and context match
+# the underlying host entry (providers/tinfoil/models/inkling-2-small.toml).
 schema = 2
 base_model = "thinkingmachines/inkling-2-small"
-description = "Thinking Machines Lab's multimodal MoE (594B total / 17B active), adjustable reasoning effort, tool calling; Tinfoil marks it experimental. 512K is Tinfoil's published window, not yet probed."
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
