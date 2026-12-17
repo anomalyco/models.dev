@@ -1,0 +1,24 @@
+# Sources: https://landmark.landbase.com/ , https://www.landbase.com/blog/introducing-landmark , Newswire Dec 17 2026
+# First System One model purpose-built for structured extraction. Returns source-grounded structured records in one call without free-text generation.
+# Available via Landbase API at $0.042 / M input tokens (output free). Context ~128k.
+schema = 2
+name = "Landmark-1"
+description = "System One model for source-grounded structured extraction from documents in a single call"
+family = "landmark"
+open_weights = false
+release_date = "2026-12-17"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 131072
+output = 4096

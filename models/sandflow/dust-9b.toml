@@ -1,0 +1,29 @@
+# Sources: https://sandflow.ai/press/dust-9b/ , https://sandflow.ai/dust/ , https://huggingface.co/collections/Sandflow/dust , arXiv:2612.20963
+# Fine-tune of Qwen3.5-9B that writes editable Sand3D Python programs to generate 3D assets from images or text in one shot.
+# Open weights under CC-BY-NC-4.0. Smaller 2B/4B variants also released.
+schema = 2
+name = "Dust 9B"
+description = "Open-weight model that generates editable 3D assets as Sand3D Python code from images or text"
+family = "dust"
+open_weights = true
+release_date = "2026-12-15"
+license = "CC-BY-NC-4.0"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 262144
+output = 32768
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/Sandflow/dust-research-v1-9b"

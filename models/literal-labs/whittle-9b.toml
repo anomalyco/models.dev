@@ -1,0 +1,29 @@
+# Sources: https://www.literal-labs.ai/docs/whittle/ , https://huggingface.co/literal-labs/whittle-9b , Newcastle Innovations press Dec 2026
+# Ternary (weights in {-1, 0, +1}) vision-language model derived from Qwen3.5-9B. Designed for local/on-device inference (Mac, iPhone, WebGPU).
+# Retains ~97% of base model benchmarks at ~1/9th the size.
+schema = 2
+name = "Whittle 9B"
+description = "Ternary vision-language model for on-device inference, derived from Qwen3.5-9B with 1.58-bit weights"
+family = "whittle"
+open_weights = true
+release_date = "2026-12-01"
+license = "Literal Labs Non-Production Licence v1.0"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 262144
+output = 65536
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/literal-labs/whittle-9b"
