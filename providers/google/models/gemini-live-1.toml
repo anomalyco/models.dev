@@ -1,0 +1,52 @@
+# Sources:
+# - https://ai.google.dev/gemini-api/docs/models/gemini-live-1
+# - https://ai.google.dev/gemini-api/docs/pricing#gemini-live-1 (paid tier per 1M tokens: input $0.75 text, $3.00 audio,
+#   $1.00 image/video; output $4.50 text, $12.00 audio, thinking tokens included; implicit cache reads $0.0375 text,
+#   $0.15 audio, $0.05 image/video; explicit caching not supported)
+# - https://ai.google.dev/gemini-api/docs/live-api/live-interactions (thinking_level "minimal" (default when omitted),
+#   "low", "medium", "high")
+# APIs: Google also serves it on the Live Interactions API (WebRTC /v1beta/interactions/{id}:webrtc and WebSocket
+#   /v1beta/interactions/live; https://ai.google.dev/gemini-api/docs/changelog, December 16, 2026, and
+#   https://ai.google.dev/gemini-api/docs/models/gemini-live-1), which has no protocol value yet, so only
+#   BidiGenerateContent is listed.
+# Structured outputs, Batch, Flex and Priority are listed as not supported on the model page.
+# No mid-conversation flags: Live API context updates and Live Interactions interaction.update replace session config,
+# not messages kept in place in the history (same as gemini-4-live).
+# Grounding with Google Search: $14 per 1,000 search requests after 5,000 free per month
+# (https://ai.google.dev/gemini-api/docs/pricing#gemini-live-1).
+schema = 2
+v2_only = true
+base_model = "google/gemini-live-1"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "minimal" }, effort = ["minimal", "low", "medium", "high"] }
+structured_output = false
+cache = { implicit = true }
+
+[api.bidi-generate-content]
+sdk = { opencodeai = "none" }
+
+[cost.text.input]
+price = 0.75
+cache = { read = 0.0375 }
+
+[cost.text.output]
+price = 4.5
+
+[cost.audio.input]
+price = 3
+cache = { read = 0.15 }
+
+[cost.audio.output]
+price = 12
+
+[cost.image.input]
+price = 1
+cache = { read = 0.05 }
+
+[cost.video.input]
+price = 1
+cache = { read = 0.05 }
+
+[cost.web_search]
+price = 14
