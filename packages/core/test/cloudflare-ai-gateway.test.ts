@@ -1167,6 +1167,30 @@ test("turns off tools and reasoning controls the /ai/run image route doesn't tak
   expect(doc.cost).toEqual({ text: { input: { price: 0.25 } }, image: { output: { price: 30 } } });
 });
 
+test("serves a chat lab that outputs SVG as an image model, with the route's reasoning_effort levels", () => {
+  const { doc } = buildCloudflareAiGatewayMediaModel(
+    { model_id: "quiverai/arrow-2", task: "Text-to-Image", provider_details: providerDetails({ input_tokens: 4, output_tokens: 20 }) },
+    { properties: { prompt: {}, references: { type: "array" }, reasoning_effort: { enum: ["low", "medium", "high", "xhigh"] } } },
+    { output_tokens: "text" },
+  );
+  expect(doc.base_model).toBe("quiverai/arrow-2");
+  expect(doc.type).toBe("image");
+  expect(doc.modalities).toEqual({
+    input: ["text", "image/png", "image/jpeg", "image/webp", "image/gif", "image/svg+xml"],
+    output: ["image/svg+xml"],
+  });
+  expect(doc.capabilities).toEqual({
+    tools: { supported: false },
+    reasoning: { supported: true, effort: ["low", "medium", "high", "xhigh"] },
+  });
+  expect(doc.cost).toEqual({ text: { input: { price: 4 }, output: { price: 20 } } });
+  // A chat lab with no media output still needs a lab of the task's type.
+  expect(() => buildCloudflareAiGatewayMediaModel(
+    { model_id: "openai/gpt-4.1", task: "Text-to-Image", provider_details: providerDetails({ input_tokens: 1, output_tokens: 2 }) },
+    undefined,
+  )).toThrow("is a chat model, not image");
+});
+
 test("maps image pricing patterns to typed v2 costs", () => {
   expect(mediaCost({ output_image_count: 0.04, input_image_count: 0.01 }, "image")).toEqual({
     cost: { image: { input: { unit: "image", price: 0.01 }, output: { unit: "image", price: 0.04 } } },
