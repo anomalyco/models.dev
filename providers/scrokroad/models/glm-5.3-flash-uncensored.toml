@@ -4,7 +4,7 @@
 # Lineage: page "GLM-5.3 Flash Uncensored by Z.ai. Uncensored: refusal behaviour removed from the weights; otherwise the same model."
 # Reasoning levels on the model page: low, medium, high, xhigh, max. reasoning_effort on Chat Completions, reasoning returned as
 #   reasoning_content (https://scrokroad.com/docs/tools).
-# Input: text only. The model page lists image input, but image formats through this API are not documented.
+# Input: text only. The model page lists image input, but image input through this API has not been verified with a live request; declared text-only until it is.
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 name = "GLM-5.3 Flash Uncensored"
