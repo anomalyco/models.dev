@@ -27,3 +27,11 @@ output = 8_000
 [[weights]]
 label = "Hugging Face archive"
 url = "https://huggingface.co/alpindale/WizardLM-2-8x22B"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 43.43
+metric = "accuracy"
+variant = "Epoch AI; WizardLM-2-8x22B"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2025-01-27"

@@ -31,3 +31,35 @@ score = 1318
 metric = "Elo"
 source = "https://openai.com/index/introducing-gpt-6-2-astra-sol/"
 date = "2026-11-17"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 62.4
+metric = "success rate"
+variant = "max effort"
+version = "4.1"
+source = "https://openai.com/index/introducing-gpt-6-3-astra/"
+date = "2026-12-11"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 97
+metric = "accuracy"
+variant = "no tools"
+source = "https://deploymentsafety.openai.com/gpt-6-3-astra/evaluations-used-to-assess-high-biological-capabilities"
+date = "2026-12-11"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 54.72
+metric = "accuracy"
+variant = "high effort"
+source = "https://lastexam.ai/"
+
+[[benchmarks]]
+name = "BrowseComp"
+score = 85.6
+metric = "accuracy"
+variant = "Kaggle leaderboard"
+source = "https://www.benchleader.com/benchmarks/kaggle_browsecomp"
+date = "2026-11-23"

@@ -26,3 +26,11 @@ output = 131_072
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/openai/gpt-oss-20b"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 45.96
+metric = "accuracy"
+variant = "Epoch AI; gpt-oss-20b_high"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-08-06"

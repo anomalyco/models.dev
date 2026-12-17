@@ -153,3 +153,23 @@ metric = "accuracy"
 variant = "parents, 0-128K"
 source = "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/"
 date = "2026-03-17"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 1.82
+metric = "resolution rate"
+harness = "Codex"
+variant = "xhigh effort"
+version = "4.0"
+source = "https://www.tbench.ai/?efforts=all&version=4.0"
+date = "2026-03-17"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 1.82
+metric = "resolution rate"
+harness = "Codex"
+variant = "xhigh effort"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-03-17"
