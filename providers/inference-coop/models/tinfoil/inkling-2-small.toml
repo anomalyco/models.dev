@@ -1,0 +1,20 @@
+# Source:  https://git.inference.coop/co-op/docs/src/branch/main/guides/models.md (accessed 2026-12-16):
+# served on the Tinfoil tier (TEE enclaves), $0.30/$1.00 per 1M tokens with $0.03 cached input, 1M context.
+schema = 2
+base_model = "thinkingmachines/inkling-2-small"
+description = "Thinking Machines Lab's multimodal MoE (594B total / 17B active), adjustable reasoning effort, tool calling; Tinfoil marks it experimental. 512K is Tinfoil's published window, not yet probed."
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+structured_output = true
+
+[limit]
+context = 524_288
+
+[cost.text.input]
+price = 0.30
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 1.00
