@@ -1,0 +1,36 @@
+# Price: sole supplier resource on https://cysuo.com/model-market/MiniMax-M4?region=guangzhou
+# (accessed 2026-12-17); the API key's resource configuration selects the supplier.
+# CNY per 1M tokens: input 5, cache read 0.3, output 20.
+# CNY→USD rate: 6.711881, 2026-12-17, source: https://open.er-api.com/v6/latest/USD
+# The model page describes MiniMax-M4 as natively multimodal and lists OpenAI and Anthropic protocols.
+# The route is currently cataloged as text without an image/video-input tag, so multimodal inputs are not enabled here.
+# Context 1M from the Guangzhou model detail page; max output inherits MiniMax's documented 262,144 cap.
+# Reasoning: host reasoning_effort low|medium|high; MiniMax-M4 native API also accepts xhigh|max.
+# Structured output is not documented by Cysuo or MiniMax's OpenAI-compatible API schema.
+schema = 2
+base_model = "minimax/MiniMax-M4"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = false
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.744948
+cache = { read = 0.044697 }
+
+[cost.text.output]
+price = 2.979791

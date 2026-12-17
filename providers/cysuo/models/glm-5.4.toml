@@ -1,0 +1,35 @@
+# Price: sole supplier resource on https://cysuo.com/model-market/glm-5.4?region=guangzhou
+# (accessed 2026-12-17); the API key's resource configuration selects the supplier.
+# CNY per 1M tokens: input 8, cache read 2, output 28.
+# CNY→USD rate: 6.711881, 2026-12-17, source: https://open.er-api.com/v6/latest/USD
+# Model page lists OpenAI and Anthropic protocols, structured output, and cache; the GLM-5.4 intro notes visual understanding.
+# The catalog currently classifies this route as text and has no multimodal-input tag, so image/video/PDF are not enabled here.
+# Context 1M and max output 131,072 from the Guangzhou model detail page.
+# Reasoning: host reasoning_effort low|medium|high intersected with GLM-5.4's low|high|max controls.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1.191916
+cache = { read = 0.297979 }
+
+[cost.text.output]
+price = 4.171707
