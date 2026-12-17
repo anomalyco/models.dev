@@ -4,7 +4,7 @@
 # Lineage: page title "DeepSeek V4.1 Flash" by DeepSeek, "Original vendor weights, unmodified".
 # Reasoning levels on the model page: off, low, high, max. reasoning_effort on Chat Completions, reasoning returned as
 #   reasoning_content (https://scrokroad.com/docs/tools).
-#   "off" = reasoning_effort "none" on Chat Completions (Anthropic Messages: thinking {type: "disabled"} maps to the same value).
+#   "off" is caller-selectable but its exact wire value is being confirmed, so no none/toggle is declared yet.
 # Input: text only. The model page lists image input, but image formats through this API are not documented.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
@@ -15,7 +15,7 @@ output = ["text"]
 
 [capabilities]
 cache = { implicit = true }
-reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
 
 [limit]
 context = 1_048_576
