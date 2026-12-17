@@ -7,21 +7,26 @@ base_model = "google/gemini-2.5-flash"
 description = "Fast Gemini model balancing multimodal reasoning, tool use, and cost"
 status = "deprecated"
 
+[modalities]
+input = ["text", "image", "application/pdf"]
+output = ["text"]
+
 [capabilities]
 tools = { supported = true }
-reasoning = { supported = true, effort = ["none", "high"] }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
 structured_output = true
 
 [limit]
+context = 1_000_000
 output = 65_535
 
 [cost.text.input]
 price = 0.3
-cache = { read = 0.03, write = 0.041667 }
+cache = { read = 0.03 }
 
 [cost.text.output]
 price = 2.5
-reasoning = 1.25
+reasoning = 0
 
 [cost.web_search]
 price = 35

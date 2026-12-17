@@ -6,11 +6,12 @@
 # Tools follow OpenAI's Responses API: https://developers.openai.com/api/docs/guides/function-calling (strict, tool_choice, custom tools with text, lark or regex format), tool_search per model page https://developers.openai.com/api/docs/models; Go passes requests through.
 # Responses cache writes: 30m at 1.25x input, 12h at 2.5x. https://developers.openai.com/api/docs/guides/prompt-caching
 # tools.updates (live 2026-11-17 through Zen, the request shapes @opencode/ai sends: gpt-6-astra, gpt-5.6-sol, claude-opus-5-5, claude-haiku-5-5): add, a redefinition (the call uses the new schema) and a removal all work, 3/3 each.
+# tools.async (live 2026-12-12 through Go /inference/go/openai/v1/responses, HTTP + WebSocket, after https://github.com/anomalyco/opencode-console/pull/11640): async: true passes through on tools and calls, unanswered replay returns 200 (400 without async: true), late function_call_output returns 200. Mechanism: https://developers.openai.com/api/docs/guides/async-tool-calling
 schema = 2
 base_model = "openai/gpt-6-luna"
 
 [capabilities]
-tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"], search = true, freeform = ["text", "lark", "regex"], updates = ["add", "remove", "replace"] }
+tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"], search = true, freeform = ["text", "lark", "regex"], updates = ["add", "remove", "replace"], async = true }
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 system_updates = true

@@ -1,7 +1,7 @@
 schema = 2
 name = "DeepSeek-R1"
 description = "Classic open reasoning model for transparent math, coding, and deliberate problem solving"
-family = "deepseek-thinking"
+family = "deepseek-r"
 open_weights = true
 knowledge = "2024-07"
 release_date = "2025-01-20"
@@ -53,3 +53,11 @@ score = 6.1
 metric = "success rate"
 source = "https://openrouter.ai/deepseek/deepseek-r1/benchmarks"
 date = "2026-03-11"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 69.22
+metric = "accuracy"
+variant = "Epoch AI; DeepSeek-R1"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2025-05-26"

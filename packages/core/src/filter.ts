@@ -21,6 +21,29 @@ interface TypedProvider {
   models: Record<string, TypedModel>;
 }
 
+// Stopgap until the catalog moves to per-provider static files: the multi-type v2 queries shipped
+// opencode clients send. Each is built as its own static asset so the Worker does not parse and
+// filter the full catalog per request. Unlisted combinations still fall back to runtime filtering.
+export const PREBUILT_TYPE_SETS: readonly (readonly ModelTypeValue[])[] = [
+  ["chat", "decision", "image"],
+  ["chat", "decision", "image", "video"],
+  ["chat", "decision", "image", "video", "realtime"],
+  ["chat", "decision", "image", "video", "realtime", "embedding", "transcription"],
+];
+
+// The file suffix for a set of types, whatever order a request names them in.
+export function typeSetSuffix(types: readonly ModelTypeValue[]) {
+  return `-${[...new Set(types)].sort().join("-")}`;
+}
+
+const PREBUILT_TYPE_SUFFIXES = new Set(PREBUILT_TYPE_SETS.map(typeSetSuffix));
+
+// The suffix of the prebuilt v2 file for several types, when there is one.
+export function prebuiltTypeSetSuffix(types: readonly ModelTypeValue[]) {
+  const suffix = typeSetSuffix(types);
+  return PREBUILT_TYPE_SUFFIXES.has(suffix) ? suffix : undefined;
+}
+
 export class InvalidModelTypeError extends Error {
   constructor(value: string) {
     super(`Invalid type value: ${value}`);

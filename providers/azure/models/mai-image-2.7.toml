@@ -1,0 +1,33 @@
+# Availability: MAI-Image-2.7 (version 2026-11-02) is a public preview on Global Standard, deployed like the GA MAI-Image-2.6 models with
+#   `az cognitiveservices account deployment create --model-name "MAI-Image-2.7" --model-format Microsoft --model-version 2026-11-02 --sku-name GlobalStandard`,
+#   no access request: https://learn.microsoft.com/en-us/azure/foundry/foundry-models/how-to/use-foundry-models-mai-image and
+#   https://ai.azure.com/catalog/models/MAI-Image-2.7 (Lifecycle: Preview, accessed 2026-12-17). The page's RPM table doesn't list 2.7 yet.
+# API: POST https://<resource>.services.ai.azure.com/mai/v1/images/generations (and /images/edits) with {model, prompt, width, height};
+#   the response is OpenAI-shaped (data[].b64_json), same as MAI-Image-2.6. The size is width/height rather than OpenAI's `size`, so no package is named for it.
+# Pricing (Azure Retail Prices API, MAI Models product, accessed 2026-12-17): global meters "Image 2.7 Text Input glbl" 5, "Image 2.7 Image Input glbl" 8, "Image 2.7 Image Output glbl" 34 per 1M tokens.
+#   Data zone meters are 1.1x global in 9 US regions and 1.2x in 8 EU regions: https://prices.azure.com/api/retail/prices?$filter=productName eq 'MAI Models'
+schema = 2
+v2_only = true
+base_model = "microsoft/mai-image-2.7"
+status = "beta"
+
+[api.images]
+base_url = "https://${AZURE_RESOURCE_NAME}.services.ai.azure.com/mai/v1"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.text.input]
+price = 5
+
+[cost.image.input]
+price = 8
+
+[cost.image.output]
+price = 34
+
+[[cost.multipliers]]
+when = { region = { equals = "us" } }
+factor = 1.1
+
+[[cost.multipliers]]
+when = { region = { equals = "eu" } }
+factor = 1.2

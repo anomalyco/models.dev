@@ -1,0 +1,32 @@
+# Lab facts kept from the removed providers/nvidia/models/nvidia/cosmos-reason2-8b.toml (NVIDIA no longer hosts it).
+# Card: https://huggingface.co/nvidia/Cosmos-Reason2-8B (initial release 12/19/2025; post-trained from
+#   Qwen3-VL-8B-Instruct; NVIDIA Open Model License). The card claims "long-context understanding up to 256K input
+#   tokens"; context and output stay at the 131,072 / 16,384 the hosted entry published, since the card gives no
+#   output cap.
+# Image formats: JPG, JPEG and PNG (https://docs.nvidia.com/nim/vision-language-models/1.6.0/examples/cosmos-reason2/api.html);
+#   the page shows mp4 examples but lists no supported video formats, so video stays generic.
+# Sampling: open weights, so temperature/top_p/top_k are runtime features of the host.
+schema = 2
+name = "Cosmos Reason2 8B"
+description = "Vision language model for physical-world understanding with structured reasoning on video and images"
+open_weights = true
+release_date = "2025-12-19"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "video"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 131_072
+output = 16_384
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/nvidia/Cosmos-Reason2-8B"

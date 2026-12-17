@@ -1,0 +1,12 @@
+# Catalog: https://build.nvidia.com/nvidia/riva-translate-4b-instruct-v2 (in https://build.nvidia.com/models.md, accessed 2026-12-01).
+# API: POST https://integrate.api.nvidia.com/v1/chat/completions, model "nvidia/riva-translate-4b-instruct-v2"
+#   (https://build.nvidia.com/nvidia/riva-translate-4b-instruct-v2/apireference). Live 2026-12-01: 200.
+# Price: 0, NVIDIA's hosted API is a free trial with no per-token rate (see provider.toml).
+schema = 2
+base_model = "nvidia/riva-translate-4b-instruct-v2"
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

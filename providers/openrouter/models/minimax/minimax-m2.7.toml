@@ -1,6 +1,6 @@
-# Mid-conversation (Chat Completions, probed 2026-10-19): system_updates = false: hoisted on Minimax, GMICloud (live)
 # effort_updates = false: no per-turn effort control
 # tools.updates = false: Chat Completions rejects tool_addition/tool_removal for non-Claude-4.8+ models (live 400)
+# Mid-conversation (Chat Completions, live 2026-12-16, pinned with provider.only): system_updates unset: now served only on Groq, where the late-system request missed the cache (9467/9216 control -> 9492/0).
 schema = 2
 base_model = "minimax/MiniMax-M2.7"
 
@@ -11,7 +11,6 @@ structured_output = false
 
 [limit]
 context = 196_608
-output = 176_947
 
 [api.chat-completions]
 
@@ -22,8 +21,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.21
-cache = { read = 0.042 }
+price = 0.6
 
 [cost.text.output]
-price = 0.84
+price = 1.8

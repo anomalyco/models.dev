@@ -1,11 +1,13 @@
 # Added benchmarks are from the original V4 preview instruct-model comparison, not the later 0731/0813 releases.
+# License (MIT): https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro
 schema = 2
 name = "DeepSeek V4 Pro"
 description = "Open MoE flagship with million-token context for coding and long agent runs"
-family = "deepseek-thinking"
+family = "deepseek-pro"
 open_weights = true
 knowledge = "2025-05"
 release_date = "2026-04-24"
+license = "MIT"
 
 [modalities]
 input = ["text"]
@@ -217,3 +219,12 @@ score = 51.8
 metric = "pass@1"
 variant = "preview checkpoint; max effort"
 source = "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 62.8
+metric = "pass@1"
+harness = "mini-swe-agent"
+variant = "max effort"
+version = "1.1"
+source = "https://deepswe.datacurve.ai/"

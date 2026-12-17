@@ -1,0 +1,15 @@
+# Sources (accessed 2026-12-16):
+# - API: POST https://api.meta.ai/v1/images/generations and /v1/images/edits, OpenAI Images compatible:
+#   https://dev.meta.ai/docs/muse-image
+# - Pricing: https://dev.meta.ai/docs/pricing-rate-limits ($0.01 per generated image, the same as Muse Image 1)
+# Generation and a multipart edit confirmed live on 2026-12-16.
+schema = 2
+v2_only = true
+base_model = "meta/muse-image-2.0"
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/meta/images" }
+
+[cost.image.output]
+unit = "image"
+price = 0.01

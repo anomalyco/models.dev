@@ -1,0 +1,32 @@
+# https://huggingface.co/ibm-granite/granite-embedding-278m-multilingual (Apache-2.0, released 2024-12-18,
+# 278M parameters, 768-dimension vectors, 12 languages). Technical report: https://arxiv.org/abs/2502.20204
+# Context: 512 tokens, the XLM-RoBERTa input limit; watsonx foundation_model_specs reports
+# max_sequence_length = 512 (https://us-south.ml.cloud.ibm.com/ml/v1/foundation_model_specs?version=2025-01-01, accessed 2026-12-05).
+schema = 2
+v2_only = true
+type = "embedding"
+name = "Granite Embedding 278M Multilingual"
+description = "Multilingual text embedding model for retrieval, search and text similarity"
+family = "granite-embedding"
+open_weights = true
+release_date = "2024-12-18"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text"]
+output = ["embedding"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 512
+output = 0
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/ibm-granite/granite-embedding-278m-multilingual"

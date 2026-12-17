@@ -4,6 +4,8 @@
 # RouteLLM output_modalities: ['text']
 # RouteLLM context_length: 262144
 # RouteLLM max_completion_tokens: 131072
+# RouteLLM max_completion_tokens 131,072 is at or above the lab's 32,768 output cap; treated as the
+# API parameter ceiling, so the stale host override is cleared and the lab value is inherited.
 # RouteLLM input_token_rate: 0.00000014
 # RouteLLM output_token_rate: 0.0000004
 schema = 2
@@ -12,9 +14,6 @@ base_model = "google/gemma-4-31b-it"
 [capabilities]
 reasoning = { supported = true }
 structured_output = true
-
-[limit]
-output = 131_072
 
 [cost.text.input]
 price = 0.14

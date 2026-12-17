@@ -1,7 +1,7 @@
 schema = 2
 name = "DeepSeek Reasoner"
 description = "DeepSeek reasoning model for multi-step analysis, math, coding, and tools"
-family = "deepseek-thinking"
+family = "deepseek"
 open_weights = true
 knowledge = "2025-09"
 release_date = "2025-12-01"
@@ -32,3 +32,11 @@ score = 74.2
 metric = "percent correct"
 source = "https://aider.chat/docs/leaderboards/"
 date = "2025-10-03"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 83.42
+metric = "accuracy"
+variant = "Epoch AI; deepseek-reasoner"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2025-12-16"

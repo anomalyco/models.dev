@@ -1,0 +1,26 @@
+schema = 2
+name = "Qwen4 35B A3B Heretic (Creekside)"
+description = "Catonooka’s Qwen4 35B A3B Heretic Abliterated checkpoint, hosted in FP8 by Creekside with zero data retention. A separate model from Kitani, Phala and Heabsy uncensored builds. Supports text input, tool calling and toggleable reasoning, with a 1,048,576-token context and up to 65,536 output tokens."
+open_weights = true
+release_date = "2026-12-09"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+structured_output = false
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+output = 65_536
+
+[cost.text.input]
+price = 0.099
+cache = { read = 0.0099 }
+
+[cost.text.output]
+price = 0.594

@@ -1,0 +1,52 @@
+# Sources (accessed 2026-11-30):
+# - Model: https://docs.z.ai/guides/vlm/glm-5.3-flash and
+#   https://docs.bigmodel.cn/cn/guide/models/vlm/glm-5.3-flash.md ("GLM-5.3-Flash/FlashX",
+#   model code glm-5.3-flashx): the faster serving option of GLM-5.3-Flash at 200 tokens/s,
+#   with text parameters identical to GLM-5.3.
+# - Identity: name, description and release_date (2026-09-18) follow the first-party host entry
+#   providers/zhipuai/models/glm-5.3-flashx.toml.
+# - Context 1M, max output 128K: the same model page, and the overview table where
+#   https://docs.bigmodel.cn/cn/guide/start/model-overview lists GLM-5.3-FlashX as 1M / 128K.
+#   Recorded as 1_000_000 / 131_072 like the GLM-5.3-Flash and GLM-5.3-FlashX-Legal lab files.
+# - Open weights: true. FlashX is a faster serving option over the public MIT GLM-5.3-Flash
+#   foundation weights, so this lab records the checkpoint that is published rather than
+#   claiming weights of its own: https://huggingface.co/zai-org/GLM-5.3-Flash. No separately
+#   published FlashX repository exists — https://huggingface.co/api/models/zai-org/GLM-5.3-FlashX
+#   returns 401 while .../GLM-5.3-Flash returns 200 (checked 2026-11-30) — which is why the
+#   weights below name the Flash checkpoint. The zai-org org includes zai-org/GLM-5.3,
+#   zai-org/GLM-5.3-Flash, zai-org/GLM-5.3-BF16, zai-org/GLM-4.7-Flash and
+#   zai-org/GLM-4.6V-Flash, and no GLM-5.3-FlashX repository.
+#   Hosts describe FlashX the same way (https://novita.ai/models/model-detail/zai-org-glm-5.3-flashX).
+# - Input: the model page lists input modalities "Video / Image / Text / File"
+#   (视频、图像、文本、文件) for both model codes. Formats from the Chat API
+#   (https://docs.z.ai/api-reference/llm/chat-completion): image_url jpg/png, video_url
+#   mp4/mkv/mov, file (pdf) for the GLM-5.3-Flash series.
+# - Sampling: temperature and top_p are model capabilities (the served Chat API recommends
+#   1 and 0.95). top_k is a model capability of these weights too (the GLM-5.3-Flash lab
+#   lists it), but provider APIs may reject it: the Z.ai Chat API takes no top_k, so
+#   provider entries override top_k = false.
+schema = 2
+name = "GLM-5.3-FlashX"
+description = "High-speed GLM-5.3-Flash serving option for coding and agent workflows"
+family = "glm-flash"
+open_weights = true
+release_date = "2026-09-18"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "video/mp4", "video/x-matroska", "video/quicktime", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 1_000_000
+output = 131_072
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/zai-org/GLM-5.3-Flash"

@@ -215,3 +215,12 @@ metric = "accuracy"
 variant = "no tools"
 source = "https://openai.com/index/introducing-gpt-5-5/"
 date = "2026-04-23"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 51.8
+metric = "pass@1"
+harness = "mini-swe-agent"
+variant = "xhigh effort"
+version = "1.1"
+source = "https://deepswe.datacurve.ai/"

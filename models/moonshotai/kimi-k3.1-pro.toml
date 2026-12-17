@@ -1,5 +1,6 @@
 # Output limit: max_completion_tokens defaults to 131072 and "can be set up to 1048576" for the K3-series models, listed as kimi-k3.1-pro, kimi-k3.1-pro-highspeed and kimi-k3 (https://platform.kimi.ai/docs/api/chat, accessed 2026-11-13). The limit is the maximum, not the default.
 # Sources:
+# - License: Kimi K3.1 Pro License, https://huggingface.co/moonshotai/Kimi-K3.1-Pro (model card license_name "kimi-k3.1-pro", accessed 2026-12-10)
 # - Release and availability (2026-10-23): https://www.kimi.com/en/blog/kimi-k3-1-pro
 # - API guide: https://platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart
 # - Open weights: https://huggingface.co/moonshotai/Kimi-K3.1-Pro
@@ -8,9 +9,10 @@
 schema = 2
 name = "Kimi K3.1 Pro"
 description = "Multimodal Kimi model with a 1M-token context window and always-on reasoning, for coding, 3D creation and financial research"
-family = "kimi-k3"
+family = "kimi-pro"
 open_weights = true
 release_date = "2026-10-23"
+license = "Kimi K3.1 Pro License"
 
 [modalities]
 input = [
@@ -48,3 +50,61 @@ output = 1_048_576
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/moonshotai/Kimi-K3.1-Pro"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 65.7
+metric = "success rate"
+harness = "Claude Code"
+variant = "max effort"
+version = "4.0"
+source = "https://huggingface.co/moonshotai/Kimi-K3.1-Pro"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 75.5
+metric = "resolve rate"
+harness = "Claude Code"
+variant = "max effort"
+version = "1.1"
+source = "https://huggingface.co/moonshotai/Kimi-K3.1-Pro"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 70
+metric = "accuracy"
+variant = "max effort, with tools"
+dataset = "full set"
+source = "https://huggingface.co/moonshotai/Kimi-K3.1-Pro"
+
+[[benchmarks]]
+name = "BrowseComp"
+score = 92.1
+metric = "accuracy"
+variant = "max effort, 200K context compaction, 500 steps"
+source = "https://huggingface.co/moonshotai/Kimi-K3.1-Pro"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 51.1
+metric = "accuracy"
+variant = "max effort, without tools"
+dataset = "full set"
+source = "https://huggingface.co/moonshotai/Kimi-K3.1-Pro"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 94.2
+metric = "accuracy"
+variant = "max effort"
+source = "https://huggingface.co/moonshotai/Kimi-K3.1-Pro"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 59.7
+metric = "resolution rate"
+harness = "Claude Code"
+variant = "max effort"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-10-24"

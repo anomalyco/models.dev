@@ -1,0 +1,13 @@
+schema = 2
+base_model = "zhipuai/glm-5.1"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[cost.text.input]
+price = 1.05
+cache = { read = 0.205 }
+
+[cost.text.output]
+price = 3.5

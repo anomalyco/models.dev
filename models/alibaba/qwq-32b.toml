@@ -2,7 +2,7 @@
 schema = 2
 name = "QwQ 32B"
 description = "Open reasoning model from the Qwen team for math, coding, and step-by-step problem solving"
-family = "qwen"
+family = "qwq"
 open_weights = true
 knowledge = "2024-04"
 release_date = "2025-03-05"
@@ -25,3 +25,11 @@ output = 8_192
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/Qwen/QwQ-32B"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 65.34
+metric = "accuracy"
+variant = "Epoch AI; QwQ-32B"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-08-28"

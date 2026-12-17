@@ -1,12 +1,14 @@
 import Index from "../index.html";
 import { getRenderedPage, Models, Providers, SearchIndexJson, renderDocument } from "./render";
 import {
+  buildCatalogIndexV2,
+  buildProviderShardsV2,
   filterCatalogByModelType,
   filterModelsByModelType,
   filterProvidersByModelType,
   generateV2,
   InvalidModelTypeError,
-  includedProviders,
+  includedOptIn,
   parseModelTypes,
   providerView,
 } from "@models.dev/core";
@@ -15,6 +17,8 @@ import path from "path";
 const ProvidersV2 = await generateV2(
   path.join(import.meta.dir, "..", "..", "..", "providers"),
 );
+const ShardsV2 = buildProviderShardsV2(ProvidersV2);
+const ShardsV2Map = new Map(Object.entries(ShardsV2));
 
 const assetPort = Number(Bun.env.ASSET_PORT ?? 16000);
 
@@ -115,6 +119,27 @@ Bun.serve({
     },
     "/experimental/v2.0/api.json": (req) =>
       catalogResponse(req, "experimental_v2.0_api"),
+    "/experimental/v2.0/index.json": (req) =>
+      Response.json(
+        buildCatalogIndexV2(providerView(ShardsV2, includedOptIn(new URL(req.url).searchParams))),
+        { headers: { "Cache-Control": "public, max-age=3600" } },
+      ),
+    "/experimental/v2.0/providers/*": (req) => {
+      const pathname = new URL(req.url).pathname;
+      const prefix = "/experimental/v2.0/providers/";
+      const rest = pathname.slice(prefix.length);
+      const id = rest.endsWith(".json") ? rest.slice(0, -5) : "";
+      const shard = id ? ShardsV2Map.get(id) : undefined;
+      if (!shard) {
+        return Response.json({ error: "Provider not found" }, { status: 404 });
+      }
+      return new Response(shard.json, {
+        headers: {
+          "Content-Type": "application/json",
+          "Cache-Control": "public, max-age=3600",
+        },
+      });
+    },
     "/search-index.json": () =>
       new Response(SearchIndexJson, {
         headers: {
@@ -142,10 +167,7 @@ function catalogResponse(
 
   const value = endpoint === "experimental_v2.0_api"
     ? filterProvidersByModelType(
-        providerView(
-          ProvidersV2,
-          includedProviders(new URL(req.url).searchParams).has("openai-codex"),
-        ),
+        providerView(ProvidersV2, includedOptIn(new URL(req.url).searchParams)),
         filter === "default" ? "all" : filter,
       )
     : endpoint === "api"

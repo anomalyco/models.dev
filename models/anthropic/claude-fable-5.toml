@@ -87,3 +87,50 @@ score = 17.4
 metric = "success rate"
 source = "https://www.anthropic.com/news/claude-fable-5-mythos-5"
 date = "2026-06-09"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 34.05
+metric = "resolution rate"
+harness = "Claude Code"
+variant = "max effort"
+version = "3.0"
+source = "https://www.tbench.ai/?efforts=all&version=3.0"
+date = "2026-07-13"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 44.55
+metric = "resolution rate"
+harness = "Claude Code"
+variant = "max effort"
+version = "4.0"
+source = "https://www.tbench.ai/?efforts=all&version=4.0"
+date = "2026-06-09"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 44.85
+metric = "resolution rate"
+harness = "Claude Code"
+variant = "max effort"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-06-09"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 69.9
+metric = "pass@1"
+harness = "mini-swe-agent"
+variant = "xhigh effort"
+version = "1.1"
+source = "https://deepswe.datacurve.ai/"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 85.86
+metric = "accuracy"
+variant = "Epoch AI; claude-fable-5_max"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-08-06"
