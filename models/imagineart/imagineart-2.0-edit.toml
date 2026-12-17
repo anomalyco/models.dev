@@ -1,0 +1,34 @@
+# Sources (accessed 2026-12-17):
+# - https://docs.imagine.art/api/model-reference (swap outfits, backgrounds and styles while keeping identity intact)
+# - https://platform.imagine.art/docs and public GET https://api.imagine.art/v1/models
+#   (model ID imagineart-2.0-edit on POST /image/generate; inputs: a prompt, required image_urls and optional aspect ratio)
+# - No separate release announcement found; dated to the API model reference
+#   update that lists it (2026-12-01, https://docs.imagine.art/api/model-reference).
+# Output: the API returns image URLs and does not document the file format, so output stays generic.
+schema = 2
+v2_only = true
+type = "image"
+name = "ImagineArt 2.0 Edit"
+description = "ImagineArt image editing model that changes outfits, backgrounds and styles from a prompt while keeping identity intact"
+family = "imagineart"
+open_weights = false
+release_date = "2026-12-01"
+
+[modalities]
+input = ["text", "image"]
+output = ["image"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0
+
+[[links]]
+url = "https://platform.imagine.art/docs"
+type = "docs"

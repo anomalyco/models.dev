@@ -1,0 +1,34 @@
+# Sources (accessed 2026-12-17):
+# - https://docs.imagine.art/api/model-reference (upscale an image up to 16x)
+# - https://platform.imagine.art/docs and public GET https://api.imagine.art/v1/models
+#   (model ID imagineart-image-enhance on POST /image/generate; inputs: a required image_url and optional scale of 2, 4, 8 or 16)
+# - No separate release announcement found; dated to the API model reference
+#   update that lists it (2026-12-01, https://docs.imagine.art/api/model-reference).
+# Output: the API returns image URLs and does not document the file format, so output stays generic.
+schema = 2
+v2_only = true
+type = "image"
+name = "ImagineArt Image Enhance"
+description = "ImagineArt upscaler that enhances an image up to 16x"
+family = "imagineart"
+open_weights = false
+release_date = "2026-12-01"
+
+[modalities]
+input = ["image"]
+output = ["image"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0
+
+[[links]]
+url = "https://platform.imagine.art/docs"
+type = "docs"

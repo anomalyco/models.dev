@@ -1,0 +1,34 @@
+# Sources (accessed 2026-12-17):
+# - https://www.imagine.art/api (photographic images in 20 built-in styles, up to 2K)
+# - https://platform.imagine.art/docs and public GET https://api.imagine.art/v1/models
+#   (model ID imagineart-1.5-pro on POST /image/generate; inputs: a prompt, aspect ratio and optional style, so input is text only)
+# - No separate release announcement found; dated to the API model reference
+#   update that lists it (2026-12-01, https://docs.imagine.art/api/model-reference).
+# Output: the API returns image URLs and does not document the file format, so output stays generic.
+schema = 2
+v2_only = true
+type = "image"
+name = "ImagineArt 1.5 Pro"
+description = "Photographic ImagineArt image model with 20 built-in styles, generating up to 2K from a text prompt"
+family = "imagineart"
+open_weights = false
+release_date = "2026-12-01"
+
+[modalities]
+input = ["text"]
+output = ["image"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0
+
+[[links]]
+url = "https://platform.imagine.art/docs"
+type = "docs"
