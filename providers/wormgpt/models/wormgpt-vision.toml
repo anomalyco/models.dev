@@ -1,0 +1,45 @@
+# WormGPT Vision is WormGPT's own line; the provider-agnostic entry lives in
+# `models/wormgpt/wormgpt-vision.toml`. This file carries only what the host serves differently from
+# that entry: the retail price it publishes, its API surface, the host capabilities and the
+# reasoning controls its reasoning table documents. Everything else is inherited — name,
+# description, modalities, limits and dates — so the model appears under WormGPT's own name,
+# "WormGPT Vision", and a cap equal to the catalog entry's is never restated here.
+# vision: this line takes one image per request (https://wormgpt.app/api-docs.html → الصور).
+# stream_usage: api-docs.html documents `stream` (SSE) and `stream_options.include_usage`
+# ("إرسال الـ usage في نهاية البث"), so usage is reported at the end of a stream.
+# Sources (accessed 2026-12-14):
+# - https://wormgpt.app/models — public API price table "سعر API / مليون توكن"
+#   (retail USD per 1M tokens, input / output) for every published line.
+# - https://wormgpt.app/api-pricing — machine-checkable restatement of the same table
+#   plus each line's reasoning effort levels and default.
+# - https://wormgpt.app/api-docs.html — OpenAI-compatible surface: POST /chat/completions,
+#   POST /responses, GET /models, GET /models/{id}, SSE streaming, function calling,
+#   response_format json_object/json_schema, reasoning_effort, thinking, web_search.
+# - https://wormgpt.app/.well-known/opencode — env WORMGPT_API_KEY and
+#   baseURL https://wormgpt.app/v1 for the canonical model ids used here.
+# reasoning: per-line controls come from the reasoning table on https://wormgpt.app/api-pricing
+# (columns: reasoning_effort, default, thinking). V3 and V4 are listed as effort = passthrough with
+# default = auto, so no enumerated ladder is published or authored for them; V5, V6 and V8 list
+# levels, and V1, V2, V7 and Vision take neither field.
+# structured_output: the gateway accepts response_format (json_object and json_schema),
+# turns the schema into a strict instruction block, and normalizes the reply to
+# schema-shaped JSON, so a caller always receives schema-valid output.
+# Sampling controls: api-docs.html documents temperature (0-2) and top_p (0-1) on
+# /chat/completions; top_k is not accepted on any endpoint, so it is false.
+# Cost: wormgpt-vision is metered at one image credit per request, not per token
+# (https://wormgpt.app/pricing — credits are included in the paid plans' monthly image
+# allowance), so this file publishes no [cost.*] block. A 0.00 token price would instead
+# publish the model as free in v1 output. No per-request credit price is published in
+# USD (https://wormgpt.app/api-pricing lists token prices only), so it cannot be encoded
+# as [cost.image.input] with a cited amount.
+schema = 2
+base_model = "wormgpt/wormgpt-vision"
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[capabilities]
+structured_output = true
+stream_usage = true

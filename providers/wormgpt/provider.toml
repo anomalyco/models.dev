@@ -1,0 +1,33 @@
+# Public metadata source: https://wormgpt.app/api-pricing (accessed 2026-12-14)
+# OpenAI-compatible gateway: POST /chat/completions, POST /responses, GET /models,
+# GET /models/{id}, image endpoints — https://wormgpt.app/api-docs.html
+# Authentication: Authorization: Bearer wg_live_... or X-API-Key.
+# Every model id here is callable with a self-serve API key. Keys are created from the
+# account dashboard on any plan; the plan tier decides which lines a key may call
+# (free -> v1, v2 · plus -> v3, v4, v5, v7, vision · pro -> v6, v8), which matches the
+# plan table at https://wormgpt.app/pricing. No line is an allowlist-only research
+# preview; upgrading is self-serve and immediate, so nothing here is withheld.
+# The catalog is hand-authored AND synced: packages/core/src/sync/providers/wormgpt.ts
+# reads the public https://wormgpt.app/api-pricing.json (USD per 1M tokens, limits,
+# reasoning effort ladders) and refreshes those fields; a run against the live catalog
+# reports all nine files unchanged, so the file data here matches that endpoint.
+# Operator (independent of the host's own pages where possible):
+# - The domain wormgpt.app is registered through HOSTINGER operations, UAB (RDAP ->
+#   Google Registry, handle E1701C667-APP, registered 2026-07-30), nameservers on Cloudflare.
+# - The operator's public GitHub account is `wormgpt-app` (created 2025-07-29, company
+#   "WormGPT"), with five public repositories including the open-source `wormagent` agent,
+#   whose live site https://wormagent.net calls this API and defaults to WormGPT V8.
+# - Governing terms: https://wormgpt.app/terms (effective 2026-09-26); contacts published at
+#   https://wormgpt.app/contact and /.well-known/security.txt (abuse@wormgpt.app,
+#   legal@wormgpt.app).
+# - Stated limits: the host publishes NO upstream lab identity, no weights and no benchmarks
+#   for any line, and there is no third-party coverage. Nothing here asserts that a third-party
+#   lab model is being served; the lines are published under the host's own names.
+# The sync never deletes a file: api-pricing.json is a price table, not a claimed
+# inventory of served lines, so a line it stops listing is reported and kept.
+name = "WormGPT"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["WORMGPT_API_KEY"]
+api = "https://wormgpt.app/v1"
+doc = "https://wormgpt.app/api-docs.html"

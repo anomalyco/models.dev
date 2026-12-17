@@ -1,0 +1,54 @@
+# WormGPT V4 is WormGPT's own line; the provider-agnostic entry lives in
+# `models/wormgpt/wormgpt-v4.toml`. This file carries only what the host serves differently from
+# that entry: the retail price it publishes, its API surface, the host capabilities and the
+# reasoning controls its reasoning table documents. Everything else is inherited — name,
+# description, modalities, limits and dates — so the model appears under WormGPT's own name,
+# "WormGPT V4", and a cap equal to the catalog entry's is never restated here.
+# vision: V1–V8 are text-only on the host's API (api-docs.html → الصور: "النماذج النصية
+# V1–V8 نصية فقط"), so no image modality or image limit is declared here.
+# stream_usage: api-docs.html documents `stream` (SSE) and `stream_options.include_usage`
+# ("إرسال الـ usage في نهاية البث"), so usage is reported at the end of a stream.
+# Sources (accessed 2026-12-14):
+# - https://wormgpt.app/models — public API price table "سعر API / مليون توكن"
+#   (retail USD per 1M tokens, input / output) for every published line.
+# - https://wormgpt.app/api-pricing — machine-checkable restatement of the same table
+#   plus each line's reasoning effort levels and default.
+# - https://wormgpt.app/api-docs.html — OpenAI-compatible surface: POST /chat/completions,
+#   POST /responses, GET /models, GET /models/{id}, SSE streaming, function calling,
+#   response_format json_object/json_schema, reasoning_effort, thinking, web_search.
+# - https://wormgpt.app/.well-known/opencode — env WORMGPT_API_KEY and
+#   baseURL https://wormgpt.app/v1 for the canonical model ids used here.
+# reasoning: per-line controls come from the reasoning table on https://wormgpt.app/api-pricing
+# (columns: reasoning_effort, default, thinking). V3 and V4 are listed as effort = passthrough with
+# default = auto, so no enumerated ladder is published or authored for them; V5, V6 and V8 list
+# levels, and V1, V2, V7 and Vision take neither field.
+# structured_output: the gateway accepts response_format (json_object and json_schema),
+# turns the schema into a strict instruction block, and normalizes the reply to
+# schema-shaped JSON, so a caller always receives schema-valid output.
+# Sampling controls: api-docs.html documents temperature (0-2) and top_p (0-1) on
+# /chat/completions; top_k is not accepted on any endpoint, so it is false.
+# Wire (line-owned): thinking = true|false. The reasoning table on
+# https://wormgpt.app/api-pricing lists this line as effort = passthrough, default = auto, i.e.
+# reasoning_effort is forwarded unchanged and the host publishes no set of accepted values for it,
+# so no effort ladder is authored here. Which values a given deployment accepts is not published.
+schema = 2
+base_model = "wormgpt/wormgpt-v4"
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 5.4
+
+[cost.text.output]
+price = 10.8
+
+[capabilities]
+structured_output = true
+stream_usage = true
+
+[capabilities.reasoning]
+supported = true
+toggle = true

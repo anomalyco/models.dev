@@ -1,0 +1,41 @@
+# WormGPT Vision — WormGPT's own line, served by the host's OpenAI-compatible API
+# (https://wormgpt.app/v1). Sources (accessed 2026-12-14): https://wormgpt.app/models (public
+# price/limit table), https://wormgpt.app/api-pricing (machine-checkable restatement plus
+# per-line reasoning controls), https://wormgpt.app/api-docs.html (request surface).
+# No upstream lab identity is published by the host for this line, so there is no base_model to
+# factor through and the entry is authored in full. The model is published under the host's own
+# name, "WormGPT Vision"; the provider file `providers/wormgpt/models/wormgpt-vision.toml` overrides only what
+# the host serves differently (price, provider limits, reasoning controls, API surface).
+# release_date: the host publishes no launch date. 2026-11-16 is the earliest date it publishes
+# for this line at all: https://wormgpt.app/models carries <lastmod>2026-11-16</lastmod> in
+# https://wormgpt.app/sitemap.xml, and no earlier snapshot exists (the Wayback Machine has none of
+# /models or /api-pricing). It is the first observable publication date, not a claimed launch date.
+# reasoning: this line takes no reasoning control on the host's API (reasoning_effort and
+# thinking appear in the reasoning table as "—"), so reasoning is false here.
+# vision: https://wormgpt.app/api-docs.html → الصور says "النموذج wormgpt-vision يقبل صورة
+# واحدة لكل طلب عبر messages" (one image per request), so this entry takes image parts and
+# declares the one-image cap.
+# tools: https://wormgpt.app/api-pricing.json publishes a per-line `tools` boolean; this line
+# is `tools = false` there, and that is the value authored above.
+schema = 2
+name = "WormGPT Vision"
+description = "WormGPT Vision — image understanding, metered per image credit rather than per token."
+open_weights = false
+release_date = "2026-11-16"
+last_updated = "2026-12-14"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 128_000
+output = 4_096
+image = { max_per_request = 1 }
