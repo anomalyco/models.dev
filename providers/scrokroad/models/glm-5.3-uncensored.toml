@@ -1,0 +1,28 @@
+# Sources (accessed 2026-12-17): https://scrokroad.com/models/glm-5.3-uncensored and https://scrokroad.com/pricing
+#   context 1,048,576 tokens; max output 131,072 tokens (reasoning included);
+#   USD per 1M tokens: input 2.10, cached input 0.31, output 4.10; APIs: OpenAI chat, Anthropic messages.
+# Lineage: page "GLM-5.3 Uncensored by Z.ai. Uncensored: refusal behaviour removed from the weights; otherwise the same model."
+# Reasoning levels on the model page: low, medium, high, xhigh, max. reasoning_effort on Chat Completions, reasoning returned as
+#   reasoning_content (https://scrokroad.com/docs/tools).
+schema = 2
+base_model = "zhipuai/glm-5.3"
+name = "GLM-5.3 Uncensored"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 2.10
+cache = { read = 0.31 }
+
+[cost.text.output]
+price = 4.10
