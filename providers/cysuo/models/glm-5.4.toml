@@ -3,6 +3,9 @@
 # CNY per 1M tokens: input 8, cache read 2, output 28.
 # CNY→USD rate: 6.711881, 2026-12-17, source: https://open.er-api.com/v6/latest/USD
 # Model page lists OpenAI and Anthropic protocols, structured output, and cache; the GLM-5.4 intro notes visual understanding.
+# Cysuo documents Chat Completions at https://cysuo.com/docs/api-reference/chat/openai/chatcompletions
+# and Anthropic Messages at https://cysuo.com/docs/api-reference/chat/anthropic/messages (accessed 2026-12-17).
+# No Cysuo Responses endpoint is documented, so this entry does not declare the Responses API.
 # The catalog currently classifies this route as text and has no multimodal-input tag, so image/video/PDF are not enabled here.
 # Context 1M and max output 131,072 from the Guangzhou model detail page.
 # Reasoning: host reasoning_effort low|medium|high intersected with GLM-5.4's low|high|max controls.
@@ -20,9 +23,6 @@ cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
-
-[api.responses]
-sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
