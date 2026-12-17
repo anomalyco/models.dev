@@ -15,6 +15,13 @@
 # https://www.alibabacloud.com/help/en/model-studio/web-search (accessed 2026-12-16).
 # Tools: tool_choice auto|none|required|named on every API except Responses (no required with
 # more than one tool); no strict tool mode (sources in provider.toml).
+# system_updates on every API: live on dashscope.aliyuncs.com 2026-12-17 (first user message ~4k tokens,
+# then an assistant turn, a role "system" message asking for the single word BANANA and a user question;
+# Responses takes it as a system input item, Anthropic Messages as a role "system" entry in messages):
+# input/cached tokens, control -> late: Chat Completions 4046/4032 -> 4073/3968, 4073/4032, followed 2/2;
+# Responses 4048/3968 -> 4075/3968, 4075/3968, followed 2/2; Anthropic Messages 4048/3968 -> 4075/3968,
+# 4075/3968, followed 2/2. Control-after stayed cached and answered Paris on every API.
+# effort_updates stays unset: no in-history effort message on these APIs.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 
@@ -25,6 +32,7 @@ structured_output = true
 top_k = false
 stream_usage = true
 cache = { implicit = { min_tokens = 1_024 } }
+system_updates = true
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
