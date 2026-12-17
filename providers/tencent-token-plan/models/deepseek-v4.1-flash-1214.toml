@@ -14,10 +14,10 @@
 #   receipt time (points page above). v1 exposes only the off-peak base.
 # API: https://cloud.tencent.com/document/product/1823/132248
 # Controls copy this plan's deepseek-v4.1-flash-1017 entry: thinking.type = enabled|disabled; reasoning_effort = low|high|max
-# Mid-conversation: system_updates left out. Tencent marks only some DeepSeek ids, not this one, as served by the lab
-#   (原厂直供: https://cloud.tencent.com/document/product/1823/130079), so it doesn't say whether this id relays the lab's API or runs Tencent's
-#   own deployment, and TokenHub's Chat Completions field reference gives the message order as system (optional) → user → assistant → user
-#   (https://cloud.tencent.com/document/product/1823/135872, Messages 参数). No TokenHub key to check it live.
+# Mid-conversation: system_updates left out. This id is Tencent's own deployment, not the vendor-direct (原厂直供) DeepSeek service
+#   (https://cloud.tencent.com/document/product/1823/130079), so DeepSeek's API behavior doesn't carry over. Tencent doesn't document
+#   where its deployment puts a late system message, and its Chat Completions field reference gives the order as system (optional) →
+#   user → assistant → user (https://cloud.tencent.com/document/product/1823/135872, Messages 参数). No TokenHub key to check it live.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 
