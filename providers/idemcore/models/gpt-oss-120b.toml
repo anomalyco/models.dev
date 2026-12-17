@@ -11,6 +11,7 @@ schema = 2
 base_model = "openai/gpt-oss-120b"
 
 [capabilities]
+reasoning = { supported = true }
 temperature = false
 
 [limit]
