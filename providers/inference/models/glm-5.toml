@@ -1,0 +1,20 @@
+# Reasoning (checked 2026-12-09): https://api.inference.net/v1/models omits
+# reasoning_efforts for glm-5, https://inference.net/models/glm-5/ lists
+# "Reasoning efforts: Not supported", and https://docs.inference.net/api/reasoning
+# states models absent from the table have no first-party effort dial.
+schema = 2
+base_model = "zhipuai/glm-5"
+
+[capabilities]
+reasoning = { supported = true }
+cache = { implicit = true }
+
+[limit]
+context = 204_800
+
+[cost.text.input]
+price = 0.95
+cache = { read = 0.2 }
+
+[cost.text.output]
+price = 2.55

@@ -1,0 +1,28 @@
+# Sources (checked 2026-12-09):
+# - Live catalog entry (context_length, max_completion_tokens, reasoning_efforts,
+#   input_modalities, pricing): https://api.inference.net/v1/models
+# - Model page (display name, abliterated Kimi K3.1 Pro cybersecurity variant,
+#   open self-serve availability): https://inference.net/models/kimi-k3-1-pro-cyber/
+# - Vision input MIME formats: https://docs.inference.net/api/vision
+# Inference serves an abliterated cybersecurity variant of Kimi K3.1 Pro; the
+# derivative weights are not separately published as open weights.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+name = "Kimi K3.1 Pro Cyber"
+description = "Abliterated cybersecurity-focused variant of Kimi K3.1 Pro for authorized AppSec, pentesting, and red teaming, with 1M context, reasoning, vision, and tool calling"
+open_weights = false
+
+[modalities]
+input = ["text", "image/webp", "image/png", "image/gif", "image/jpeg"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.2 }
+
+[cost.text.output]
+price = 10
