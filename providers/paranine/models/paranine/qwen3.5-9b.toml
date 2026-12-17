@@ -1,0 +1,31 @@
+# Source: GET https://sovereign.paranine.com/v1/models (read 2026-12-09): USD prices, context_window,
+#   max_output_tokens and modalities. The list gives supports_tools = false for this route, so tools are off here
+#   (the lab and other hosts have them). The file name is the list's route id, verbatim.
+# Output: the list's max_output_tokens (262,144) equals its context_window, which is the whole window rather than an
+#   output cap, so the lab's 65,536 is kept (as models/thinkingmachines/inkling-2-mini.toml reads such a value).
+# Controls: reasoning_effort only. docs.paranine.com/guides/chat-completions: a parameter outside OpenAI's chat
+#   completions API is refused with 400 unknown_parameter, so there is no budget (thinking_budget) or separate
+#   toggle (thinking, enable_thinking, reasoning, chat_template_kwargs were each refused live, 2026-12-09).
+# Effort: none|low|medium|high, the same-surface peer set (providers/ovhcloud/models/qwen3.5-9b.toml, from OVHcloud's
+#   catalog; sync.md's OVHcloud notes). Tested live 2026-12-09: no reasoning by default or with none; high turns it on;
+#   max is refused (400), so it is left out. low and medium were not tested and come from the peer set.
+# Reasoning comes back in message.reasoning (observed live 2026-12-09). v1's interleaved.field only allows
+#   reasoning_content|reasoning_details, so no reasoning_field is set (as in providers/infersia).
+schema = 2
+base_model = "alibaba/qwen3.5-9b"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "none" }, effort = ["none", "low", "medium", "high"] }
+tools = { supported = false }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.114506
+cache = { read = 0.057236 }
+
+[cost.text.output]
+price = 0.171742

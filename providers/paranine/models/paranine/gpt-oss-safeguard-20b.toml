@@ -1,0 +1,23 @@
+# Source: GET https://sovereign.paranine.com/v1/models (read 2026-12-09): USD prices, context_window,
+#   max_output_tokens and modalities (the list gives no supports_tools, so tools come from the lab). The file
+#   name is the list's route id, verbatim.
+# Controls: reasoning_effort only. docs.paranine.com/guides/chat-completions: a parameter outside OpenAI's chat
+#   completions API is refused with 400 unknown_parameter, so there is no budget (thinking_budget) or separate
+#   toggle (thinking, enable_thinking, reasoning, chat_template_kwargs were each refused live, 2026-12-09).
+# Effort: low|medium|high, the GPT-OSS levels (as on Bedrock and Eden AI). Live 2026-12-09: minimal is refused.
+# Where reasoning comes back was not observed (no successful test response), so no reasoning_field is set.
+schema = 2
+base_model = "openai/gpt-oss-safeguard-20b"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+
+[limit]
+context = 8_192
+output = 1_024
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

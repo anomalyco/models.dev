@@ -1,0 +1,6 @@
+name = "paranine"
+env = ["P9_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://sovereign.paranine.com/v1"
+doc = "https://docs.paranine.com"

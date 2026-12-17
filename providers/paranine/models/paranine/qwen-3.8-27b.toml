@@ -1,0 +1,33 @@
+# Source: GET https://sovereign.paranine.com/v1/models (read 2026-12-09): USD prices, context_window,
+#   max_output_tokens, modalities and supports_tools. The file name is the list's route id, verbatim.
+# Output: the list's max_output_tokens (131,072) equals its context_window, the whole window rather than an output
+#   cap, so the lab's 131,072 is kept (it is also the context).
+# Controls: reasoning_effort only. docs.paranine.com/guides/chat-completions: a parameter outside OpenAI's chat
+#   completions API is refused with 400 unknown_parameter, so there is no budget (thinking_budget) or separate
+#   toggle (thinking, enable_thinking, reasoning, chat_template_kwargs were each refused live, 2026-12-09).
+# Effort: none|low|medium|xhigh. The lab's levels are low|medium|xhigh (providers/alibaba), and its enable_thinking
+#   toggle and thinking_budget are not OpenAI parameters, so this gateway refuses them (see above). Relays that take
+#   reasoning_effort only turn reasoning off with none (providers/concentrate, crusoe, doubleword, edenai), so none is
+#   included as the off level, as on qwen4-35b-a3b here.
+# Reasoning comes back in message.reasoning_content (observed live 2026-12-09).
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "xhigh"] }
+
+[limit]
+context = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.287253
+
+[cost.text.output]
+price = 2.333932
