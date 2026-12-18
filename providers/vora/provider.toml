@@ -1,0 +1,23 @@
+# Vora Compute serves open-weight models on GPUs in the European Union through
+# Chat Completions, stateless OpenAI Responses, and Anthropic Messages APIs at
+# https://api.voracompute.com/v1.
+# Billing: one flat plan per person covers every deployed model in the API and in
+# Chat, with no token or request cap. New individual subscriptions started by 31 December
+# 2026 (CET) cost 9.90 EUR/month for 12 months or 99 EUR for the first year.
+# The standard rate is 29.90 EUR/month or 299 EUR/year (24.92 EUR/month).
+# All prices are per person, plus applicable tax. Models have no per-token
+# price. API keys require a paid plan or pilot grant. The 15-message free
+# trial covers only Chat.
+# Limits: up to 4 concurrent requests per individual account across keys and Chat.
+# Each paid Teams seat adds up to 4 concurrent requests to the shared limit.
+# Fair use applies. See https://inference.voracompute.com/docs/teams
+# https://voracompute.com/inference (plan and price)
+# https://inference.voracompute.com/docs/models (models, limits, parameters)
+# https://inference.voracompute.com/docs/agents (OpenCode: provider ID vora,
+# VORA_API_KEY) (accessed 2026-12-06)
+name = "Vora Compute"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["VORA_API_KEY"]
+api = "https://api.voracompute.com/v1"
+doc = "https://inference.voracompute.com/docs/models"
