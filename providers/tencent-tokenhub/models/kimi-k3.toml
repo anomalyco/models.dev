@@ -11,6 +11,10 @@
 #   links to the 原厂 docs: https://cloud.tencent.com/document/product/1823/132232) but documents neither a late system message nor
 #   Moonshot's tool-carrying system message, and TokenHub's Chat Completions field reference gives the message order as system (optional) → user → assistant → user
 #   (https://cloud.tencent.com/document/product/1823/135872, Messages 参数). No TokenHub key to check it live.
+# Wire check (2026-12-18): POST /v1/chat/completions with thinking.type = "disabled" on
+# https://tokenhub.tencentmaas.com/v1 returned HTTP 401 (401002) with a Singapore credential.
+# The switch worked on Singapore's https://tokenhub-intl.tencentcloudmaas.com/v1. The configured
+# URL uses separate authentication, so its controls follow the documentation cited above.
 schema = 2
 base_model = "moonshotai/kimi-k3"
 
