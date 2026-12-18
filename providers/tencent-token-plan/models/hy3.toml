@@ -1,5 +1,6 @@
-# Deprecated: Hy3 (hy3) goes offline on 2026-12-30 00:00 Beijing time; from then Token Plan requests to
+# Offline: Hy3 (hy3) goes offline on 2026-12-30 00:00 Beijing time; from then Token Plan requests to
 #   hy3 are auto-switched to hy4-flash (notice dated 2026-11-30): https://cloud.tencent.com/announce/detail/2602
+# Status: left active. Tencent announces a future offline date, not a current deprecation; the status changes on that date.
 # hy3-preview: on the Hy Token Plan only, the hy3-preview id is still accepted and routed to Hy3,
 #   billed like hy3 (https://cloud.tencent.com/document/product/1823/130060). This is the plan, not
 #   TokenHub pay-as-you-go, which retired hy3-preview (https://cloud.tencent.com/announce/detail/2391).
@@ -19,7 +20,6 @@
 #   Tencent documents no in-history effort or tool change.
 schema = 2
 base_model = "tencent/hy3"
-status = "deprecated"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high"] }

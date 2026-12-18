@@ -1,6 +1,7 @@
-# Deprecated: kimi-k2.6 goes offline on 2027-01-07 00:00 Beijing time; from then requests are auto-switched
+# Offline: kimi-k2.6 goes offline on 2027-01-07 00:00 Beijing time; from then requests are auto-switched
 #   to kimi-k2.8-preview for pay-as-you-go users who have it enabled and for Token Plan keys
 #   (notice dated 2026-12-04): https://cloud.tencent.com/announce/detail/2607
+# Status: left active. Tencent announces a future offline date, not a current deprecation; the status changes on that date.
 # Pricing (USD per million tokens, intl list price, accessed 2026-11-24):
 #   https://intl.cloud.tencent.com/document/product/1300/78937 (input 0.858, output 3.566, cache hit 0.145).
 #   China list: https://cloud.tencent.com/document/product/1823/130055
@@ -15,7 +16,6 @@
 #   (https://cloud.tencent.com/document/product/1823/135872, Messages 参数). No TokenHub key to check it live.
 schema = 2
 base_model = "moonshotai/kimi-k2.6"
-status = "deprecated"
 
 [capabilities]
 reasoning = { supported = true, toggle = true }
