@@ -1,0 +1,15 @@
+# ModelHub API relay gateway for Seedance video generation (sources accessed 2026-12-18):
+# - Public model catalog (unauthenticated): GET https://modelhub.cc/v1/models
+# - Docs & API spec: https://modelhub.cc/en/quick-start, https://modelhub.cc/llms-full.txt
+# - Pricing: https://modelhub.cc/en/pricing (prepaid USD credit packages at a fixed conversion
+#   rate of 1 USD = 600 platform credits; CNY packages at https://modelhub.cc/pricing use 1 CNY = 100 credits).
+# - Native async video API: POST https://modelhub.cc/v1/videos/generations, poll GET /v1/videos/tasks/{taskId}
+#   (Authorization: Bearer <MODELHUB_API_KEY>). An OpenAI-compatible surface is also available at
+#   https://modelhub.cc/openai/v1 (POST /openai/v1/videos).
+# - opencodeai = "none": @opencode/ai has no ModelHub package, and ModelHub serves media endpoints rather than chat.
+name = "ModelHub"
+env = ["MODELHUB_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "none"
+api = "https://modelhub.cc/v1"
+doc = "https://modelhub.cc/en/models"

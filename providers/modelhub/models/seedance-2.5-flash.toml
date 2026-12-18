@@ -1,0 +1,54 @@
+# Sources (accessed 2026-12-18):
+# - Live catalog & credit rates: GET https://modelhub.cc/v1/models (id: seedance-2.5-flash)
+# - USD credit package rate: https://modelhub.cc/en/pricing (fixed 1 USD = 600 platform credits;
+#   $10 = 6,000 credits, $20 = 12,000 credits, $50 = 30,000 credits, $100 = 60,000 credits).
+# - API & media rules: https://modelhub.cc/en/quick-start, https://modelhub.cc/llms-full.txt
+#   Async POST https://modelhub.cc/v1/videos/generations, poll GET /v1/videos/tasks/{taskId};
+#   also reachable via OpenAI-compatible POST https://modelhub.cc/openai/v1/videos.
+#   Duration 4-30s; modes first_last_frames and omni_reference (up to 30 images, 10 videos, 10 audios,
+#   50 assets total); generate_audio defaults to true (same price with or without audio).
+# - Modalities: ModelHub processes reference images as JPEG, PNG or WebP (animated images unsupported),
+#   reference videos as MP4/MOV, reference audio as MP3/WAV/M4A, and outputs MP4 only (no QuickTime MOV).
+#   Output keeps the generic "audio" entry because synchronized sound (generate_audio, default true) is
+#   muxed inside the MP4 container rather than returned as a separate file.
+# - Pricing (USD per second of billed duration at 1 USD = 600 credits, rounded to 6 decimals):
+#   720p (default) 28 credits/s ($0.046667), 480p 22 credits/s ($0.036667). When reference videos are
+#   provided, total actual reference-video duration (rounded up to the next whole second) is added to
+#   output duration for billing.
+schema = 2
+v2_only = true
+base_model = "bytedance-seed/seedance-2.5-flash"
+
+[modalities]
+input = [
+  "text",
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "video/mp4",
+  "video/quicktime",
+  "audio/mpeg",
+  "audio/wav",
+  "audio/mp4",
+]
+output = ["video/mp4", "audio"]
+
+[limit.image]
+max_per_request = 30
+max_bytes = 10_485_760
+min_width = 300
+min_height = 300
+max_width = 6_000
+max_height = 6_000
+
+[api.videos]
+path = "/videos/generations"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.video.output]
+unit = "second"
+price = 0.046667
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "480p" } }
+price = 0.036667
