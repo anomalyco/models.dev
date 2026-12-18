@@ -1,0 +1,8 @@
+schema = 2
+base_model = "morph/morph-v3-fast"
+
+[cost.text.input]
+price = 1.075
+
+[cost.text.output]
+price = 1.6125

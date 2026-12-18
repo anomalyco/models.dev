@@ -1,0 +1,8 @@
+schema = 2
+base_model = "alibaba/qwen3-coder-next"
+
+[cost.text.input]
+price = 0.153
+
+[cost.text.output]
+price = 1.02

@@ -1,0 +1,12 @@
+schema = 2
+base_model = "alibaba/qwen3-vl-8b-instruct"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[cost.text.input]
+price = 0.335938
+
+[cost.text.output]
+price = 1.007813

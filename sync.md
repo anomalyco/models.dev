@@ -33,6 +33,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync togetherai` syncs only Together AI.
 - `bun models:sync morph` syncs only Morph.
 - `bun models:sync nearai` syncs only NEAR AI Cloud.
+- `bun models:sync bladecp` syncs only BladeCP.
 - `bun models:sync obscurify` syncs only Obscurify.ai.
 - `bun models:sync volcengine` syncs Volcengine Ark's public text model data.
 - `bun models:sync aggregators --dry-run` prints changes without writing model files.
@@ -266,6 +267,17 @@ EmpirioLabs is implemented in `packages/core/src/sync/providers/empiriolabs.ts`.
 - Reasoning options come from the published `reasoning` object: `supported_efforts` becomes an effort option (with `none` when thinking can be switched off), an on/off-only model gets a toggle, and an always-on model with no published levels gets `[]`. Each file's header names the wire field.
 - Only rows whose `output_modalities` include `text` sync. Keln also lists decision-output models (e.g. `cloudflare/clef`); they cannot serve chat, so they are filtered out at parse time and their files are removed like retired models.
 - Rows without a lab base or published controls are reported and keep their files; models absent from the API are removed. Empty, malformed and duplicate-ID inventories fail before writes.
+
+## BladeCP Notes
+
+BladeCP is implemented in `packages/core/src/sync/providers/bladecp.ts`.
+
+- Run it with `bun models:sync bladecp`. The source is public; no API key or workflow secret is needed.
+- Source: `https://api.bladecp.com/api/v1/public/ai/models?currency=USD`, the models on sale with USD prices in micros per million tokens, the context and output limits the chat endpoint enforces, the `tools`, `vision` and `reasoning` tags, and `reasoningEfforts`, the `reasoning_effort` values the endpoint validates against.
+- IDs are Hugging Face repos or `<lab>/<model>` slugs. The lab model comes from the existing file, then the DeepInfra and model metadata resolvers, then the `base_model` most hosts of the same ID point at. A model with none of these is reported, not created.
+- The sync owns the input and output prices, `limit.context`, `limit.output`, tools, image input (the lab's exact image types) and the reasoning controls: the catalog's effort levels, or none for a reasoning model that takes no level. `available: false` is a paused model and keeps its file.
+- A model whose lab file is `v2_only` is written `v2_only` too.
+- Models absent from the catalog are removed, so a catalog of fewer than 100 rows, or one that no longer lists more than a quarter of the local files, fails before writing. A few models leaving and coming back stays well inside that; a larger retirement is deleted by hand, and the next run compares with the files that are left.
 
 ## OrcaRouter Notes
 

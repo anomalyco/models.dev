@@ -1,0 +1,15 @@
+schema = 2
+base_model = "amazon/nova-2-lite-v1"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 0.443438
+
+[cost.text.output]
+price = 3.695313

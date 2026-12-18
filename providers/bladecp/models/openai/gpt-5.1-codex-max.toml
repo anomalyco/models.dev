@@ -1,0 +1,11 @@
+schema = 2
+base_model = "openai/gpt-5.1-codex-max"
+
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 1.679688
+
+[cost.text.output]
+price = 13.4375

@@ -1,0 +1,15 @@
+schema = 2
+base_model = "anthropic/claude-sonnet-4-6"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 4.03125
+
+[cost.text.output]
+price = 20.15625

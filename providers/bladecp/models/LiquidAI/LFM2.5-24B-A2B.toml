@@ -1,0 +1,15 @@
+schema = 2
+base_model = "liquid/lfm2.5-24b-a2b"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 128_000
+output = 128_000
+
+[cost.text.input]
+price = 0.06375
+
+[cost.text.output]
+price = 0.8925

@@ -1,0 +1,15 @@
+schema = 2
+base_model = "openai/gpt-6.1-sol"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 1.679688
+
+[cost.text.output]
+price = 8.398438

@@ -1,0 +1,8 @@
+schema = 2
+base_model = "cognitivecomputations/dolphin-mistral-24b-venice-edition"
+
+[cost.text.input]
+price = 0.26875
+
+[cost.text.output]
+price = 1.209375

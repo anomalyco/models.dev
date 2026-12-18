@@ -1,0 +1,11 @@
+schema = 2
+base_model = "meta/llama-4-maverick-17b-instruct"
+
+[limit]
+context = 524_288
+
+[cost.text.input]
+price = 0.470313
+
+[cost.text.output]
+price = 1.34375

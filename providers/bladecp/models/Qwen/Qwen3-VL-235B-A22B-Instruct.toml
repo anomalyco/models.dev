@@ -1,0 +1,11 @@
+schema = 2
+base_model = "alibaba/qwen3-vl-235b-a22b-instruct"
+
+[limit]
+context = 262_144
+
+[cost.text.input]
+price = 0.255
+
+[cost.text.output]
+price = 1.122

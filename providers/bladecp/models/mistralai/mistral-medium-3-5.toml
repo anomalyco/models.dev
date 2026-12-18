@@ -1,0 +1,15 @@
+schema = 2
+base_model = "mistral/mistral-medium-3-5"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 2.015625
+
+[cost.text.output]
+price = 10.078125

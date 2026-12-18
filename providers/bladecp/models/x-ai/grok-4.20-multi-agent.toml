@@ -1,0 +1,18 @@
+schema = 2
+base_model = "xai/grok-4.20-multi-agent-0309"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 2_000_000
+
+[cost.text.input]
+price = 1.679688
+
+[cost.text.output]
+price = 3.359375

@@ -1,0 +1,11 @@
+schema = 2
+base_model = "radixark/daisyrose-27b"
+
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 0.201563
+
+[cost.text.output]
+price = 2.519525

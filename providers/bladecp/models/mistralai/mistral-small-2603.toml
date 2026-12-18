@@ -1,0 +1,14 @@
+schema = 2
+base_model = "mistral/mistral-small-2603"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 262_144
+
+[cost.text.input]
+price = 0.201563
+
+[cost.text.output]
+price = 0.80625

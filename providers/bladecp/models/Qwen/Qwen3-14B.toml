@@ -1,0 +1,14 @@
+schema = 2
+base_model = "alibaba/qwen3-14b"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 40_960
+
+[cost.text.input]
+price = 0.153
+
+[cost.text.output]
+price = 0.306

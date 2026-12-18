@@ -1,0 +1,15 @@
+schema = 2
+base_model = "meta/muse-ember-1.0"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 0.134375
+
+[cost.text.output]
+price = 0.671875

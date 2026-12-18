@@ -1,0 +1,19 @@
+schema = 2
+base_model = "thinkingmachines/inkling-small"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 524_288
+output = 524_288
+
+[cost.text.input]
+price = 0.604688
+
+[cost.text.output]
+price = 1.6125

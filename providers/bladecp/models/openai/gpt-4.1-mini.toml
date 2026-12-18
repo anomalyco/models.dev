@@ -1,0 +1,12 @@
+schema = 2
+base_model = "openai/gpt-4.1-mini"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[cost.text.input]
+price = 0.5375
+
+[cost.text.output]
+price = 2.15

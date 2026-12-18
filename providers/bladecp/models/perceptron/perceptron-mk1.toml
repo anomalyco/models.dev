@@ -1,0 +1,15 @@
+schema = 2
+base_model = "perceptron/perceptron-mk1"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 0.201563
+
+[cost.text.output]
+price = 2.015625

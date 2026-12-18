@@ -1,0 +1,11 @@
+schema = 2
+base_model = "google/gemini-3-pro-image-preview"
+
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 1.34375
+
+[cost.text.output]
+price = 8.0625

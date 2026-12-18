@@ -1,0 +1,11 @@
+schema = 2
+base_model = "tencent/hy4"
+
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 1.120688
+
+[cost.text.output]
+price = 3.360713

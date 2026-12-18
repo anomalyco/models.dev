@@ -1,0 +1,11 @@
+schema = 2
+base_model = "google/gemma-3-4b-it"
+
+[capabilities]
+tools = { supported = false }
+
+[cost.text.input]
+price = 0.051
+
+[cost.text.output]
+price = 0.06375

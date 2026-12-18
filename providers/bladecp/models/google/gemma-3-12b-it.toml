@@ -1,0 +1,8 @@
+schema = 2
+base_model = "google/gemma-3-12b-it"
+
+[cost.text.input]
+price = 0.06375
+
+[cost.text.output]
+price = 0.19125

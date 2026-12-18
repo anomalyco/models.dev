@@ -1,0 +1,11 @@
+schema = 2
+base_model = "mistral/pixtral-large-2502"
+
+[capabilities]
+tools = { supported = false }
+
+[cost.text.input]
+price = 2.6875
+
+[cost.text.output]
+price = 8.0625

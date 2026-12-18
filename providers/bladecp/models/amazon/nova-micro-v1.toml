@@ -1,0 +1,8 @@
+schema = 2
+base_model = "amazon/nova-micro-v1"
+
+[cost.text.input]
+price = 0.047032
+
+[cost.text.output]
+price = 0.188125

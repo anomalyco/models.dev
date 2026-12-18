@@ -1,0 +1,15 @@
+schema = 2
+base_model = "alibaba/qwen3.6-flash"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 0.251953
+
+[cost.text.output]
+price = 1.511713

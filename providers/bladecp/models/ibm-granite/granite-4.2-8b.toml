@@ -1,0 +1,11 @@
+schema = 2
+base_model = "ibm/granite-4.2-8b"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low"] }
+
+[cost.text.input]
+price = 0.0765
+
+[cost.text.output]
+price = 0.19125

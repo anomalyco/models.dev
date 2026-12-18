@@ -1,0 +1,15 @@
+schema = 2
+base_model = "openai/gpt-6-astra"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 8.398438
+
+[cost.text.output]
+price = 41.992188

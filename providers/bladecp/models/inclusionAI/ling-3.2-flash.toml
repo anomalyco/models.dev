@@ -1,0 +1,18 @@
+schema = 2
+base_model = "inclusionai/ling-3.2-flash"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 0.403125
+
+[cost.text.output]
+price = 1.209375

@@ -1,0 +1,11 @@
+schema = 2
+base_model = "zhipuai/glm-4.5-air"
+
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 0.188125
+
+[cost.text.output]
+price = 1.155625

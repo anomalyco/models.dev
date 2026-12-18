@@ -1,0 +1,6 @@
+name = "BladeCP"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["BLADECP_AI_KEY"]
+api = "https://api.bladecp.com/api/v1/inference/v1"
+doc = "https://developers.bladecp.com/ai-models"

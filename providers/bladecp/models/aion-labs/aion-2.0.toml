@@ -1,0 +1,11 @@
+schema = 2
+base_model = "aion-labs/aion-2.0"
+
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 1.075
+
+[cost.text.output]
+price = 2.15
