@@ -1,5 +1,5 @@
 # Status: beta (preview). Shutdown 2027-03-31 (replacement gemini-live-1): https://ai.google.dev/gemini-api/docs/deprecations#live-api-preview-models (accessed 2026-12-18);
-#   not marked deprecated: Google lists only a future shutdown date (no deprecation notice), and status flips to deprecated on that date.
+#   not marked deprecated: Google lists only a future shutdown date (no deprecation notice), so status is flipped to deprecated by hand on that date (a maintainer follow-up is scheduled for it).
 # Sources:
 # - https://ai.google.dev/gemini-api/docs/models/gemini-2.5-flash-native-audio-preview-12-2025
 # - https://ai.google.dev/gemini-api/docs/pricing
