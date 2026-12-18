@@ -1,6 +1,7 @@
 # Source: Voight model catalog, GET https://gateway.voight.xyz/v1/models (accessed 2026-12-18).
 # Reasoning: served with Ollama, whose OpenAI-compatible endpoint takes reasoning_effort low|medium|high for gpt-oss.
 # top_k: not in Voight's catalog supported_parameters, so it is not published here.
+# Wire: Voight takes max_completion_tokens or max_tokens and always forwards max_tokens (it normalizes the output cap).
 schema = 2
 base_model = "openai/gpt-oss-20b"
 

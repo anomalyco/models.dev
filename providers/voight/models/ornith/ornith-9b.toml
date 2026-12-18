@@ -3,6 +3,7 @@
 # Reasoning: always on; Voight documents no caller control for this model.
 # Voight's catalog lists supported_parameters: max_tokens, temperature, top_p, stop, stream, tools, tool_choice (no reasoning control).
 # top_k: not in Voight's catalog supported_parameters, so it is not published here.
+# Wire: Voight takes max_completion_tokens or max_tokens and always forwards max_tokens (it normalizes the output cap).
 schema = 2
 base_model = "deepreinforce/ornith-1.0-9b"
 
