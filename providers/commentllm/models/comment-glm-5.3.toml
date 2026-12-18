@@ -1,0 +1,51 @@
+# Sources (accessed 2026-12-16):
+# - Catalog, no key needed: https://api.commentllm.com/v1/models (same data at https://commentllm.com/api/models) for this ID:
+#   context_window 1048576, max_output_tokens 32768, modalities text, status ga,
+#   USD per 1M tokens input 1.3 / cached input 0.195 / output 2.6.
+# - Model page: https://commentllm.com/models/comment-glm-5.3
+# - API reference: https://commentllm.com/docs (Endpoints, Reasoning, Images, Structured output, Tool calling):
+#   Chat Completions, Responses and Anthropic Messages on https://api.commentllm.com/v1.
+# CommentLLM hosts an abliterated variant of the shared GLM-5.3 base model.
+# Effort: reasoning_effort = low|high|max on Chat Completions, reasoning.effort on Responses.
+#   Reasoning cannot be turned off: none is accepted and served as low (docs, Reasoning), so it is not listed.
+#   Aliases on both: minimal -> low, medium -> the model's default (same as leaving it out), xhigh -> max.
+#   Messages uses its own scale: output_config.effort low/medium -> low, high -> default, xhigh -> high, max -> max;
+#   thinking.type = disabled is served as low.
+# Reasoning text: message.reasoning_content on Chat Completions, a reasoning item on Responses, thinking blocks on Messages.
+#   A policy that checks responses, which the account owner can turn on, withholds it.
+# structured_output: json_object and json_schema on Chat Completions (response_format) and Responses (text.format);
+#   json_schema on Messages (output_config.format). Docs, Structured output.
+# Sampling: temperature and top_p are accepted; top_k is not (docs, Endpoints).
+# Cached input is billed at the cached rate when the backend reports a cache hit; there is
+#   no charge for cache writes and no cache_control marker.
+# Limits: this host's context (1,048,576) and output cap (32,768) differ from the lab file's.
+schema = 2
+base_model = "zhipuai/glm-5.3"
+name = "GLM 5.3 Abliterated"
+description = "Abliterated variant of GLM-5.3 hosted by CommentLLM for authorized security work."
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+top_k = false
+
+[limit]
+context = 1_048_576
+output = 32_768
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1.3
+cache = { read = 0.195 }
+
+[cost.text.output]
+price = 2.6
