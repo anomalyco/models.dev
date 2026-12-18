@@ -210,8 +210,8 @@ const EFFORT_NOT_HONOURED: ReadonlySet<string> = new Set([
  * The review read the coincidence as a unit-mapping bug and asked for a
  * re-check. It is not one: DeepSeek retired `deepseek-chat` as a model and
  * routes the id to its current Flash build, so the host bills it on the Flash
- * grid — 0.3 in / 1.2 out / 0.006 cached, times the host margin, which is
- * exactly the 0.39 / 1.56 / 0.0078 both rows carry.
+ * grid: 0.15 in / 0.6 out / 0.003 cached with a 2x weekday peak on both rows
+ * (checked 2026-12-18; both carried 0.39 / 1.56 / 0.0078 before).
  *
  * The check was worth running anyway. It turned up the real defect beside the
  * prices: the row still carried V3's name and a 128K context for a model with
