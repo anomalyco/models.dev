@@ -187,6 +187,63 @@ test("reports future price changes without applying them", () => {
   expect(commandCodeCost(change("2027-01-01T00:00:00Z")).input).toBe(2);
 });
 
+test("prices a dated promo on a paid ID at the list rates and reports it", () => {
+  const now = new Date("2026-12-18T00:00:00Z");
+  const promo = pricing({
+    apiId: "lab/paid-model",
+    tiers: [
+      {
+        context: "≤ 256K",
+        rates: { input: 0.5, output: 2, cacheRead: 0.05 },
+        listRates: { input: 1, output: 4, cacheRead: 0.1 },
+      },
+      {
+        context: "> 256K",
+        rates: { input: 1, output: 4, cacheRead: 0.1 },
+        listRates: { input: 2, output: 8, cacheRead: 0.2 },
+      },
+    ],
+    deal: { label: "50% off", discountPercent: 50, term: "until December 31", expires: "2026-12-31T23:59:59Z" },
+  } as Partial<CommandCodePricing>);
+  expect(commandCodeCost(promo)).toEqual({
+    input: 1,
+    output: 4,
+    cache_read: 0.1,
+    cache_write: undefined,
+    tiers: [{ tier: { type: "context", size: 256_000 }, input: 2, output: 8, cache_read: 0.2, cache_write: undefined }],
+  });
+  const notices = commandCodeNotices(promo, undefined, now);
+  expect(notices).toHaveLength(1);
+  expect(notices[0]).toContain('dated deal "50% off" (until December 31) until 2026-12-31T23:59:59Z');
+
+  // An open-ended deal stays in the billed price.
+  const openEnded = { ...promo, deal: { label: "50% off", discountPercent: 50, term: "" } };
+  expect(commandCodeCost(openEnded).input).toBe(0.5);
+  expect(commandCodeNotices(openEnded, undefined, now)).toEqual([]);
+
+  const noList = pricing({
+    apiId: "lab/paid-model",
+    tiers: [{ rates: { input: 0.5, output: 2 } }],
+    deal: { discountPercent: 50, expires: "2026-12-31T23:59:59Z" },
+  } as Partial<CommandCodePricing>);
+  expect(() => commandCodeCost(noList)).toThrow("no list rates");
+});
+
+test("keeps the billed $0 on :free IDs with a dated deal", () => {
+  const now = new Date("2026-12-18T00:00:00Z");
+  const free = pricing({
+    apiId: "stealth/crux-alpha:free",
+    tiers: [{ rates: { input: 0, output: 0, cacheRead: 0 }, listRates: { input: 1, output: 5, cacheRead: 0.1 } }],
+    deal: {
+      label: "Free",
+      discountPercent: 100,
+      term: "until 00:00 UTC on December 22",
+      expires: "2026-12-22T00:00:00Z",
+    },
+  } as Partial<CommandCodePricing>);
+  expect(commandCodeCost(free)).toMatchObject({ input: 0, output: 0, cache_read: 0 });
+  expect(commandCodeNotices(free, undefined, now)).toEqual([]);
+});
 test("joins served IDs with prices and keeps unpriced IDs for the report", () => {
   const models = parseCommandCodeModels(payload(many(80), [...many(80).map((model) => model.apiId), "lab/unpriced"]));
   expect(models).toHaveLength(81);

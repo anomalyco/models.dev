@@ -87,7 +87,19 @@ const Rates = z
   })
   .passthrough();
 
-const PricingTier = z.object({ context: z.string().optional(), rates: Rates }).passthrough();
+const PricingTier = z
+  .object({ context: z.string().optional(), rates: Rates, listRates: Rates.nullish() })
+  .passthrough();
+
+// A discount on the billed `rates`. `expires` is set when the deal is a temporary promo.
+const Deal = z
+  .object({
+    label: z.string().optional(),
+    discountPercent: z.number().finite(),
+    term: z.string().optional(),
+    expires: z.string().nullish(),
+  })
+  .passthrough();
 
 const PricingModel = z
   .object({
@@ -95,6 +107,7 @@ const PricingModel = z
     contextWindow: z.number().int().positive(),
     tiers: z.array(PricingTier).min(1),
     timeOfDay: z.object({ peak: Rates, offPeak: Rates }).passthrough().nullish(),
+    deal: Deal.nullish(),
     scheduledChange: z.object({ effective: z.string(), note: z.string().optional() }).passthrough().nullish(),
   })
   .passthrough();
@@ -148,13 +161,28 @@ const sameRates = (a: z.infer<typeof Rates>, b: z.infer<typeof Rates>) =>
   (a.cacheRead ?? null) === (b.cacheRead ?? null) &&
   (a.cacheWrite ?? null) === (b.cacheWrite ?? null);
 
+/** A temporary promo (a deal with an end date) on a paid ID. `:free` IDs keep their billed $0. */
+export function datedDeal(pricing: CommandCodePricing) {
+  const deal = pricing.deal;
+  if (deal == null || deal.expires == null || pricing.apiId.endsWith(":free")) return undefined;
+  return { ...deal, expires: deal.expires };
+}
+
 /**
  * v1 cost for a priced model. `rates` are what Command Code bills, discounts included (`listRates` are the
- * undiscounted prices). With time-of-day pricing they are the off-peak rates; the peak factor stays in the file's
- * `cost.multipliers`.
+ * undiscounted prices), so open-ended deals stay in the price. A dated promo on a paid ID uses `listRates` instead:
+ * the base price is the standard price, and the promo belongs in a dated multiplier. With time-of-day pricing the
+ * rates are the off-peak ones; the peak factor stays in the file's `cost.multipliers`.
  */
 export function commandCodeCost(pricing: CommandCodePricing) {
-  const [first, ...rest] = pricing.tiers;
+  const promo = datedDeal(pricing);
+  const [first, ...rest] = pricing.tiers.map((tier) => {
+    if (promo === undefined) return { context: tier.context, rates: tier.rates };
+    if (tier.listRates == null) {
+      throw new Error(`Command Code model ${pricing.apiId} has a dated deal but no list rates for its standard price`);
+    }
+    return { context: tier.context, rates: tier.listRates };
+  });
   const price = (rates: z.infer<typeof Rates>) => ({
     input: round(rates.input),
     output: round(rates.output),
@@ -209,6 +237,15 @@ export function commandCodeNotices(
       const current = JSON.stringify(authored.factor);
       notices.push(`Command Code ${id}: peak is now ${factor}x off-peak, but the file's multiplier is ${current}.`);
     }
+  }
+  const promo = datedDeal(pricing);
+  if (promo && new Date(promo.expires) > now) {
+    const name = promo.label ?? `${promo.discountPercent}% off`;
+    const term = promo.term ? ` (${promo.term})` : "";
+    notices.push(
+      `Command Code ${id} has a dated deal "${name}"${term} until ${promo.expires}; the file uses the list price, ` +
+        "so add a cost.multipliers entry for the promo window.",
+    );
   }
   const change = pricing.scheduledChange;
   if (change && new Date(change.effective) > now) {
