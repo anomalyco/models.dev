@@ -33,6 +33,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync morph` syncs only Morph.
 - `bun models:sync nearai` syncs only NEAR AI Cloud.
 - `bun models:sync obscurify` syncs only Obscurify.ai.
+- `bun models:sync volcengine` syncs Volcengine Ark's public text model data.
 - `bun models:sync aggregators --dry-run` prints changes without writing model files.
 - `bun models:sync aggregators --new-only` creates new model files but skips updates and removals.
 - `bun models:sync <provider> --open-issues` opens GitHub issues for missing models (on by default only when `GITHUB_ACTIONS=true`).
@@ -166,6 +167,16 @@ Each provider writes to a fixed provider branch like `automation/sync-models-ope
 CI automatically picks up providers registered in `providers` in `packages/core/src/sync/index.ts`. Adding a new sync provider there is enough to get a provider-specific sync branch, labels, title, and PR naming convention. The workflow only needs manual updates when a new provider requires new secrets or other environment variables.
 
 Actions are pinned by commit SHA. Keep new workflow actions pinned the same way.
+
+## Volcengine Notes
+
+- Source: only the public `https://ark.volcengine.com/region:cn-beijing/docs/model-list.md`. No API key or additional workflow secret is required.
+- The model list has no prices, so the sync never creates files (`skipCreates`). A new public text model is reported as a missing-model issue; allowlist and invite-only rows and models on their way out are skipped.
+- Existing files keep everything hand-authored: prices, price bands, cache, batch, multipliers, service tiers, reasoning controls and defaults, API tables and headers. The sync only updates limits, turns on documented tool calling and structured output (a missing label never turns them off), and sets `status = "deprecated"`.
+- Only a tag saying the model is stopped now (`已停止新购` "new purchases stopped", `停止售卖`, `已停售`, `已下线`) sets `deprecated`. `即将下线` ("going offline soon") is an announced future retirement: the status is left alone and the model is reported with its date when the tag has one (Ark's stop-sale dates are on https://ark.volcengine.com/region:cn-beijing/docs/model-deprecation-notice.md). A status already in the file is never cleared.
+- Reasoning labels that disagree with the file's controls are reported as notices; controls are never changed.
+- Exact integer token limits update directly. A `k` value is used only when its decimal or binary reading matches the file's precise value; other values keep the existing limit and add a notice.
+- Models absent from the list are kept (`deleteMissing: false`). Malformed tables, duplicate IDs and an empty inventory fail before any write.
 
 ## Eden AI Notes
 
