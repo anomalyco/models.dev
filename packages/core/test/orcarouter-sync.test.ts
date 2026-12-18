@@ -11,6 +11,7 @@ import {
   orcarouter,
   orcaRouterReasoning,
   peakMultipliers,
+  PricingResponse,
   type OrcaRouterModel,
 } from "../src/sync/providers/orcarouter.js";
 
@@ -107,6 +108,70 @@ test("peak windows become one UTC multiplier per factor", () => {
     factor: 2,
   }]);
   expect(peakMultipliers(undefined)).toBeUndefined();
+});
+
+// The rows that broke the 2026-12-18 sync (https://api.orcarouter.ai/api/pricing): DeepSeek V4.1 Flash's
+// peak windows apply Monday to Friday only.
+const weekdayRows = [
+  {
+    model_name: "deepseek/deepseek-v4.1-flash",
+    timed_pricing: { timezone: "UTC", windows: [{ start: "01:00", end: "04:00", multiplier: 2, days: ["mon", "tue", "wed", "thu", "fri"] }, { start: "06:00", end: "10:00", multiplier: 2, days: ["mon", "tue", "wed", "thu", "fri"] }] },
+  },
+  {
+    model_name: "deepseek/deepseek-v4.1-flash-1017",
+    timed_pricing: { timezone: "UTC", windows: [{ start: "01:00", end: "04:00", multiplier: 2, days: ["mon", "tue", "wed", "thu", "fri"] }, { start: "06:00", end: "10:00", multiplier: 2, days: ["mon", "tue", "wed", "thu", "fri"] }] },
+  },
+];
+
+test("a peak window's days become a utc_days condition on the multiplier", () => {
+  const pricing = PricingResponse.parse({
+    data: [...weekdayRows, ...Array.from({ length: 20 }, (_, at) => ({ model_name: `filler/${at}`, model_ratio: 1 }))]
+      .map((row) => ({ model_ratio: 0.075, ...row })),
+  });
+  for (const ratios of pricing.data.slice(0, 2)) {
+    expect(peakMultipliers(ratios)).toEqual([{
+      when: {
+        utc_days: { in: ["mon", "tue", "wed", "thu", "fri"] },
+        any: [
+          { all: [{ utc_hours: { gte: "01:00" } }, { utc_hours: { lt: "04:00" } }] },
+          { all: [{ utc_hours: { gte: "06:00" } }, { utc_hours: { lt: "10:00" } }] },
+        ],
+      },
+      factor: 2,
+    }]);
+  }
+});
+
+test("windows of one factor with different days keep their own utc_days", () => {
+  const ratios = {
+    model_name: "example/mixed",
+    model_ratio: 1,
+    timed_pricing: {
+      timezone: "UTC" as const,
+      windows: [
+        { start: "01:00", end: "04:00", multiplier: 2, days: ["fri", "mon"] as ("mon" | "fri")[] },
+        { start: "06:00", end: "10:00", multiplier: 2 },
+      ],
+    },
+  };
+  expect(peakMultipliers(ratios)).toEqual([{
+    when: {
+      any: [
+        { all: [{ utc_days: { in: ["mon", "fri"] } }, { all: [{ utc_hours: { gte: "01:00" } }, { utc_hours: { lt: "04:00" } }] }] },
+        { all: [{ utc_hours: { gte: "06:00" } }, { utc_hours: { lt: "10:00" } }] },
+      ],
+    },
+    factor: 2,
+  }]);
+});
+
+test("peak window days that can't be represented exactly throw", () => {
+  const row = (window: Record<string, unknown>) => ({ model_name: "example/x", model_ratio: 1, timed_pricing: { timezone: "UTC", windows: [window] } });
+  const filler = Array.from({ length: 20 }, (_, at) => ({ model_name: `filler/${at}`, model_ratio: 1 }));
+  expect(() => PricingResponse.parse({ data: [row({ start: "01:00", end: "04:00", multiplier: 2, days: ["monday"] }), ...filler] })).toThrow();
+  expect(() => PricingResponse.parse({ data: [row({ start: "01:00", end: "04:00", multiplier: 2, days: [] }), ...filler] })).toThrow();
+  expect(() => peakMultipliers(row({ start: "22:00", end: "02:00", multiplier: 2, days: ["mon"] }) as never)).toThrow("crosses midnight");
+  expect(() => peakMultipliers(row({ start: "01:00", end: "04:00", multiplier: 2, days: ["mon", "mon"] }) as never)).toThrow("repeats a day");
 });
 
 test("a new model is priced from the catalog, with cache write from the pricing ratio and float noise rounded", () => {

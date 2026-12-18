@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { MissingReasoningOptionsError } from "../missing-reasoning-options.js";
 import type { SyncProvider } from "../index.js";
+import { UtcDayV2, UtcDayV2Values } from "../../schema-v2.js";
 import { perTokenToPerMillion } from "./inceptron.js";
 import { factorBaseModel, modelMetadata, rawLabModel, resolveModelMetadataBaseModel } from "./openrouter.js";
 
@@ -61,6 +62,8 @@ const TimeWindow = z.object({
   start: z.string().regex(/^\d{2}:\d{2}$/),
   end: z.string().regex(/^\d{2}:\d{2}$/),
   multiplier: z.number().positive(),
+  // The UTC weekdays the window applies on (DeepSeek V4.1 Flash: mon to fri); absent means every day.
+  days: z.array(UtcDayV2).min(1).optional(),
 }).strict();
 
 const PricingModel = z.object({
@@ -143,22 +146,40 @@ export function contextTiers(model: CatalogModel) {
   return tiers.length > 0 ? tiers : undefined;
 }
 
-/** Peak-hour windows as one v2 multiplier per factor. Every day: the host states no weekday condition. */
+/**
+ * Peak-hour windows as one v2 multiplier per factor. A window's `days` adds `utc_days` (once for the
+ * factor when all its windows list the same days); a window without `days` applies every day. A window
+ * with `days` that crosses midnight is ambiguous (which day's hours after midnight?) and throws.
+ */
 export function peakMultipliers(ratios: PricingModel | undefined) {
   const windows = ratios?.timed_pricing?.windows;
   if (windows === undefined) return undefined;
-  const byFactor = new Map<number, Doc[]>();
+  const byFactor = new Map<number, Array<{ hours: Doc; days: UtcDayV2[] | undefined }>>();
   for (const window of windows) {
     if (window.multiplier === 1) continue;
+    if (window.days !== undefined && window.end <= window.start) {
+      throw new Error(`${ratios!.model_name}: peak window ${window.start}-${window.end} with days crosses midnight`);
+    }
+    if (window.days !== undefined && new Set(window.days).size !== window.days.length) {
+      throw new Error(`${ratios!.model_name}: peak window ${window.start}-${window.end} repeats a day: ${window.days.join(", ")}`);
+    }
     const hours = window.end > window.start
       ? { all: [{ utc_hours: { gte: window.start } }, { utc_hours: { lt: window.end } }] }
       : { any: [{ utc_hours: { gte: window.start } }, { utc_hours: { lt: window.end } }] };
-    byFactor.set(window.multiplier, [...(byFactor.get(window.multiplier) ?? []), hours]);
+    const listed = window.days === undefined ? undefined : UtcDayV2Values.filter((day) => window.days!.includes(day));
+    const days = listed === undefined || listed.length === UtcDayV2Values.length ? undefined : listed;
+    byFactor.set(window.multiplier, [...(byFactor.get(window.multiplier) ?? []), { hours, days }]);
   }
-  const multipliers = [...byFactor].map(([factor, hours]) => ({
-    when: hours.length === 1 ? hours[0] : { any: hours },
-    factor,
-  }));
+  const multipliers = [...byFactor].map(([factor, list]) => {
+    const key = (days: UtcDayV2[] | undefined) => JSON.stringify(days ?? null);
+    if (list.every((item) => key(item.days) === key(list[0]!.days))) {
+      const hours = list.length === 1 ? list[0]!.hours : { any: list.map((item) => item.hours) };
+      const days = list[0]!.days;
+      return { when: days === undefined ? hours : { utc_days: { in: days }, ...hours }, factor };
+    }
+    const conditions = list.map((item) => (item.days === undefined ? item.hours : { all: [{ utc_days: { in: item.days } }, item.hours] }));
+    return { when: { any: conditions }, factor };
+  });
   return multipliers.length > 0 ? multipliers : undefined;
 }
 
