@@ -1,10 +1,12 @@
 # This ID serves DeepSeek V4.1 Flash 1017; the lab file carries its name, weights, output limit (Workers AI publishes no output cap) and image formats (https://api-docs.deepseek.com/guides/vision).
 # Cache: implicit prefix caching; cached-input price on Search, and live repeats read cached tokens (https://developers.cloudflare.com/workers-ai/features/prompt-caching/).
 # Mid-conversation: live 2026-10-23 (/ai/v1/chat/completions, x-session-affinity, ~7k-token first user message): a system message after the assistant turn keeps the cached prefix and is followed.
-# Deprecated: from 2026-12-28 Workers AI serves this ID with @cf/deepseek-ai/deepseek-v4.1-flash-1214 ("Requests to @cf/deepseek-ai/deepseek-v4.1-flash-1017 will continue to work and will be served by 1214"): https://developers.cloudflare.com/changelog/post/2026-12-14-deepseek-v4.1-flash-1214-workers-ai/
+# Workers AI bulk Search (2026-12-15) returned deprecation_date = "2026-12-28" for this ID.
+# GET /ai/models/search?format=openrouter&include_deprecated=true&per_page=1000&page=1
+# Keep 1017 available until that date, when Workers AI starts routing requests for this ID to 1214.
+# https://developers.cloudflare.com/changelog/post/2026-12-14-deepseek-v4.1-flash-1214-workers-ai/
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
-status = "deprecated"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
