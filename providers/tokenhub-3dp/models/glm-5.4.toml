@@ -1,0 +1,20 @@
+# Price source: https://cn.token.3dpclub.com/v1/models (public, no auth) and https://token.3dpclub.com/models/glm-5.4, USD per 1M tokens, checked 2026-12-07.
+# Listed multiplier: 0.3x of the list price (1.4 in / 4.4 out), taken from this model's base_* fields (not the global 0.2 fallback).
+# Cache: implicit prefix caching. Read is billed at base_cache_input. Write is billed at base_cache_write (same as the input price here); models.dev has no separate write slot in this file, and this is not a $0 write.
+# TokenHub does not implement Anthropic cache_control.
+# Reasoning: TokenHub requires thinking on glm-5.4 (effort low/high/max; not toggleable). Confirmed by the operator, 2026-12-07.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[capabilities]
+# Thinking cannot be turned off on this model: omit reasoning_effort / thinking, or set it off, and the request returns 400.
+# Use reasoning_effort=low|high|max (OpenAI-style) or thinking.type=enabled (Anthropic-style). No toggle.
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.42
+cache = { read = 0.0781 }
+
+[cost.text.output]
+price = 1.32
