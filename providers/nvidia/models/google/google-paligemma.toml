@@ -2,6 +2,7 @@
 # described Gemini.
 # Limits: catalog page https://build.nvidia.com/google/google-paligemma.md (accessed 2026-12-11) lists
 # "Context Length: 8,192 tokens" and no separate output limit, so output is capped at the context.
+# Mid-conversation: system_updates left out, not probed: on 2026-12-18 POST /v1/chat/completions returned 404 for google/paligemma.
 schema = 2
 name = "paligemma"
 description = "Vision-language model for answering questions about images and text"

@@ -1,3 +1,4 @@
+# Mid-conversation: system_updates left out, not probed: on 2026-12-18 POST /v1/chat/completions returned 404 "Specified function ... is not found" for this ID.
 schema = 2
 base_model = "nvidia/llama-3.1-nemotron-safety-guard-8b-v3"
 name = "llama-3.1-nemotron-safety-guard-8b-v3"

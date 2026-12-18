@@ -12,6 +12,9 @@
 #   2026-12-15, max_tokens 262,145 returned 200 and 1,048,577 returned 400 "Max tokens must not exceed 1048576".
 # Inputs (live 2026-12-15): PNG, JPEG and WebP images are read; GIF, BMP and TIFF return 415.
 # Pricing: hosted on NVIDIA's API trial tier; no per-token rate is published, so 0 (see providers/nvidia/provider.toml).
+# Mid-conversation: system_updates left out. Live 2026-12-18 (Chat Completions, ~6.7k-token prefix warmed twice, then the same prefix + assistant turn + a system message ("reply only with the single word X") + a user turn; cached/prompt tokens), a system message after the assistant
+#   turn is accepted and the cached prefix survives (control 6336/6828 -> 6336/6851), but the model followed it only 1 of 8 times and
+#   no chat template is published to show where the message lands, so a cache hit alone isn't enough.
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
 
