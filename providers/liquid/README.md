@@ -12,7 +12,7 @@ Prices
 - The exchange runs an auction for each request, so the charge varies. A price in a file is a guide: the typical price of the model, with the exchange fee.
 - The exchange has no list price. Its docs name `reference_price` as the price to list in a catalogue: each hour the exchange takes the lowest rate of each independent supplier, then the median across suppliers, and `reference_price` is the median of those samples over the last 24 hours, with the fee.
 - The fee is 5% of the supplier's charge, with no minimum (https://liquidinference.ai/docs/fees). A fixed fee for each job is not in the price.
-- The current prices are the `reference_price` values fetched on 2026-12-18.
+- The current prices are the `reference_price` values fetched on 2026-12-17; three entries (deepseek-v4-flash-0731, deepseek-v4.1-flash, qwen3.8-27b) were refreshed on 2026-12-18, as each file's header notes.
 
 Why one read of the book is not a price
 - An offer stays on the book for minutes, and the seller quotes it again on a timer. A late quote takes the offer off the book until the next one.
