@@ -7,6 +7,8 @@
 #   No video or audio input. Reference images with a clear real human face are rejected.
 #   Image formats are the lab's documented list: the gateway forwards the image URL unchanged and was not
 #   tested per format.
+# Modalities: only the input list differs from the lab entry. The schema requires input and output together
+#   in a [modalities] table (validation fails without output), so output repeats the lab's value.
 # Failed jobs are refunded in full automatically.
 schema = 2
 v2_only = true
@@ -14,6 +16,7 @@ base_model = "bytedance-seed/seedance-2.0-mini"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/webp", "image/bmp", "image/tiff", "image/gif", "image/heic", "image/heif"]
+output = ["video/mp4"]
 
 [api.videos]
 path = "/videos/generations"
