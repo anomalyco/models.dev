@@ -1,0 +1,17 @@
+# Pricing, context and output: https://api.wowrouter.org/v1/models (id meta/muse-ember-1.1:free, accessed 2026-12-13)
+# and https://wowrouter.org/models/meta/muse-ember-1.1:free
+# Reasoning: WowRouter forwards reasoning_effort in the OpenAI-compatible body to the upstream;
+# levels follow providers/openrouter/models/meta/muse-ember-1.1:free.toml.
+# Free on WowRouter: input and output are $0.
+schema = 2
+base_model = "meta/muse-ember-1.1"
+name = "Muse Ember 1.1 (free)"
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"] }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

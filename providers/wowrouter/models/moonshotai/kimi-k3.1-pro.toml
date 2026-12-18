@@ -1,0 +1,18 @@
+# Pricing, context and output: https://api.wowrouter.org/v1/models (id moonshotai/kimi-k3.1-pro, accessed 2026-12-13)
+# and https://wowrouter.org/models/moonshotai/kimi-k3.1-pro
+# Reasoning: WowRouter forwards reasoning_effort in the OpenAI-compatible body to the upstream;
+# levels follow providers/tokenharbor/models/kimi-k3.1-pro.toml.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+
+[limit]
+output = 693_000
+
+[cost.text.input]
+price = 0.2783
+
+[cost.text.output]
+price = 8.91
