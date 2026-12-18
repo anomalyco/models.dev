@@ -7,10 +7,10 @@
 # Verda documents discounted cached input but no explicit cache-control mechanism.
 # Pricing and prompt-caching support: https://verda.com/models/deepseek-v4-1-flash (accessed 2026-11-30).
 # Page identifies model ID deepseek-4-1-flash-1017.
-# Standard USD per million tokens: input 0.30, cached input 0.012, output 1.20.
-# Promo: -75% on every text price from 2026-12-02T11:15Z, with no end date, per the offer window
-# Verda's public catalog publishes (pricing.offer.*.valid_from, valid_until null):
-# https://api.verda.com/v1/inference/catalog?currency=usd (accessed 2026-12-11).
+# Base prices are the offer prices in effect now: input 0.075, cached input 0.003, output 0.30
+# (pricing.input, cache_read, output; -75% off list from 2026-12-02T11:15Z with no end date,
+# pricing.offer.*.valid_until null). List price: input 0.30, cached input 0.012, output 1.20
+# (pricing.offer.*.list_price): https://api.verda.com/v1/inference/catalog?currency=usd (accessed 2026-12-18).
 # Maximum output: Verda Console model page, accessed 2026-11-16: "Max output tokens: 393,216".
 
 schema = 2
@@ -28,12 +28,8 @@ output = 393_216
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 0.30
-cache = { read = 0.012 }
+price = 0.075
+cache = { read = 0.003 }
 
 [cost.text.output]
-price = 1.20
-
-[[cost.multipliers]]
-when = { any = [{ date = { gt = "2026-12-02" } }, { date = { equals = "2026-12-02" }, utc_hours = { gte = "11:15" } }] }
-factor = { text = 0.25 }
+price = 0.30
