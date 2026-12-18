@@ -1,0 +1,69 @@
+# Sources (accessed 2026-12-18):
+# - Model ID and output specs: https://ark.volcengine.com/region:cn-beijing/docs/model-list.md#video-generation
+#   and https://ark.volcengine.com/region:cn-beijing/docs/seedance-2-5-and-2-6.md (Doubao-Seedance-2.6 "已公开上线",
+#   publicly launched, with online trial and API calls).
+# - CNY list prices (元/M token, online inference; offline inference not offered for this model):
+#   https://ark.volcengine.com/region:cn-beijing/docs/model-pricing.md#2864f00a
+# - API: async POST https://ark.cn-beijing.volces.com/api/v3/contents/generations/tasks, then poll
+#   GET .../tasks/{id}: https://ark.volcengine.com/region:cn-beijing/docs/create-video-generation-task-api.md
+#   @ai-sdk/bytedance (https://www.npmjs.com/package/@ai-sdk/bytedance) posts to contents/generations/tasks
+#   and reads ARK_API_KEY; its default base URL is BytePlus (https://ark.ap-southeast.bytepluses.com/api/v3),
+#   so base_url points at Ark Beijing.
+# - Opening Seedance 2.6 or 2.5 series models needs an account balance over 200 CNY, a savings plan or a resource pack:
+#   https://ark.volcengine.com/region:cn-beijing/docs/seedance-2-5-and-2-6.md
+# CNY->USD rate: 6.713024, 2026-12-18, source: https://open.er-api.com/v6/latest/USD
+# Billed per million tokens; tokens ~= (input video seconds + output seconds) x width x height x fps / 1024,
+# exact count in usage.completion_tokens. With video input there is a minimum token charge, not modelled here.
+# Prices: 720p 70 CNY (42 with input video), 1080p 77 CNY (46 with input video), 4k 31 CNY (19 with input video).
+# Seedance 2.6 has no 480p output, so the base price is 720p.
+# Output formats mp4 (default) and mov via output_format, as on the Seedance 2.5 series. Keeps the lab's
+# generic audio entry for the synchronized sound track. input repeats the lab list only because the schema
+# requires input whenever [modalities] is overridden.
+schema = 2
+v2_only = true
+base_model = "bytedance-seed/seedance-2.6"
+
+[modalities]
+input = [
+  "text",
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/bmp",
+  "image/tiff",
+  "image/gif",
+  "image/heic",
+  "image/heif",
+  "video/mp4",
+  "video/quicktime",
+  "audio/wav",
+  "audio/mpeg",
+]
+output = ["video/mp4", "video/quicktime", "audio"]
+
+[api.videos]
+base_url = "https://ark.cn-beijing.volces.com/api/v3"
+sdk = { aisdk = "@ai-sdk/bytedance", opencodeai = "@opencode/ai/providers/volcengine/videos" }
+
+[cost.video.output]
+price = 10.42749
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "1080p" } }
+price = 11.47024
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "4k" } }
+price = 4.61789
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "720p" }, input_video = { equals = true } }
+price = 6.25649
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "1080p" }, input_video = { equals = true } }
+price = 6.85235
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "4k" }, input_video = { equals = true } }
+price = 2.83032
