@@ -440,6 +440,7 @@ export const ModelFamilyValues = [
   "seed-pro",
   "seed-translation",
   "seed-embedding",
+  "coze-turbo",
   "tongyi-embedding-vision",
   "tongyi-embedding-vision-flash",
 
