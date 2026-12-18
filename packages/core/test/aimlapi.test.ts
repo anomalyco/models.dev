@@ -141,7 +141,22 @@ test("a wire alias on a different base reproduces its card, host input modalitie
     const original = await readFile(card, "utf8");
     // Start without the modalities block: the sync has to write it.
     await writeFile(file, original.replace(/\[modalities\]\ninput = \["text"\]\noutput = \["text"\]\n\n/, ""));
-    const row = catalogRow("deepseek/deepseek-chat", "DeepSeek Chat (V4.1 Flash)", { provided: 0.39, generated: 1.56, cached: 0.0078 }, ["none", "low", "high"]);
+    const regular = { provided: 0.15, cached: 0.003, generated: 0.6 };
+    const peak = { provided: 0.3, cached: 0.006, generated: 1.2 };
+    const schedule = {
+      timezone: "UTC",
+      defaultUnits: units(regular),
+      rules: [
+        { id: "chinese-public-holiday", priority: 100, when: { calendar: { id: "deepseek-cn-public-holidays" } }, units: units(regular) },
+        {
+          id: "weekday-peak",
+          priority: 50,
+          when: { weekdays: ["MON", "TUE", "WED", "THU", "FRI"], windows: [{ start: "01:00", end: "04:00" }, { start: "06:00", end: "10:00" }] },
+          units: units(peak),
+        },
+      ],
+    };
+    const row = { ...catalogRow("deepseek/deepseek-chat", "DeepSeek Chat (V4.1 Flash)", regular, ["none", "low", "high"]), pricing: { units: units(regular), schedule } };
     const run = () => syncProvider({
       ...aimlapi,
       modelsDir,
