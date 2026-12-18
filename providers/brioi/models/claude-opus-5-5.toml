@@ -1,0 +1,22 @@
+# Effort: output_config.effort = low|medium|high|xhigh|max on /v1/messages (lab-mapped).
+# Cost: Brioi public price feed https://brioi.com/pricing/data.json (starting rate, USD per 1M tokens, retrieved 2026-12-18).
+# Docs: https://docs.brioi.com (native Anthropic Messages + OpenAI Chat Completions supported on https://vip.brioi.com/v1).
+schema = 2
+base_model = "anthropic/claude-opus-5-5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.06
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.3

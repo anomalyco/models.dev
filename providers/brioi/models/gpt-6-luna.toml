@@ -1,0 +1,22 @@
+# Effort: reasoning_effort = none|low|medium|high|xhigh|max (lab-mapped; off via effort=none, no separate toggle).
+# Cost: Brioi public price feed https://brioi.com/pricing/data.json (starting rate, USD per 1M tokens, retrieved 2026-12-18).
+# Live verified 2026-12-18 via POST https://vip.brioi.com/v1/chat/completions (vision + tool call, 3867ms TTFT): https://brioi.com/articles/skydive-alternatives-benchmark/data.json
+schema = 2
+base_model = "openai/gpt-6-luna"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = { min_tokens = 1_024 } }
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.0024
+cache = { read = 0.0002 }
+
+[cost.text.output]
+price = 0.012

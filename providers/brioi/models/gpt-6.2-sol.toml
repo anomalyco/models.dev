@@ -1,0 +1,22 @@
+# Effort: reasoning_effort = low|medium|high|xhigh|max on /v1/chat/completions and reasoning.effort on /v1/responses (lab-mapped).
+# Cost: Brioi public price feed https://brioi.com/pricing/data.json (starting rate, USD per 1M tokens, retrieved 2026-12-18).
+# Live verified 2026-12-18 via POST https://vip.brioi.com/v1/responses (vision + tool call, 4976ms TTFT): https://brioi.com/articles/skydive-alternatives-benchmark/data.json
+schema = 2
+base_model = "openai/gpt-6.2-sol"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = { min_tokens = 1_024 } }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.048
+cache = { read = 0.0024 }
+
+[cost.text.output]
+price = 0.24

@@ -1,0 +1,20 @@
+# Toggle: thinking.type = enabled|disabled (lab-mapped).
+# Effort: reasoning_effort = low|high|max (lab-mapped).
+# Cost: Brioi public price feed https://brioi.com/pricing/data.json (starting rate, USD per 1M tokens, retrieved 2026-12-18).
+schema = 2
+base_model = "moonshotai/kimi-k3"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.17
+cache = { read = 0.117 }
+
+[cost.text.output]
+price = 5.85

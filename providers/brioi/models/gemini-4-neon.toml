@@ -1,0 +1,16 @@
+# Effort: reasoning_effort = low|medium|high|xhigh (lab-mapped).
+# Cost: Brioi public price feed https://brioi.com/pricing/data.json (starting rate, USD per 1M tokens, retrieved 2026-12-18).
+schema = 2
+base_model = "google/gemini-4-neon"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.247
+cache = { read = 0.0124 }
+
+[cost.text.output]
+price = 1.24
