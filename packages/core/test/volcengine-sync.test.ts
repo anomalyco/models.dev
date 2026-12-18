@@ -9,6 +9,11 @@ import { classifyAutoMerge } from "../src/sync/auto-merge.js";
 import { modelV2ToV1 } from "../src/translate.js";
 import { fetchVolcengineModels, parseVolcengineModels, volcengine } from "../src/sync/providers/volcengine.js";
 
+// Lab-only fields such as benchmarks are not valid in a provider model.
+function providerFields({ benchmarks: _benchmarks, ...fields }: Record<string, any>) {
+  return fields;
+}
+
 const peerID = "doubao-seed-2-1-pro-260915";
 const newID = "doubao-seed-2-1-pro-261101";
 const unknownID = "new-model-family-261101";
@@ -150,7 +155,7 @@ factor = { text = 0.5 }
         expect(created.capabilities.batch).toBe(true);
         expect(created.cost).toEqual({ multipliers: [{ when: { batch: { equals: true } }, factor: { text: 0.5 } }] });
       }
-      expect(modelV2ToV1({ ...lab, ...created, capabilities: { ...lab.capabilities, ...created.capabilities }, id: newID }).cost).toBeUndefined();
+      expect(modelV2ToV1({ ...providerFields(lab), ...created, capabilities: { ...lab.capabilities, ...created.capabilities }, id: newID }).cost).toBeUndefined();
       expect(await Bun.file(peerPath).text()).toBe(peer);
       expect(await syncProvider(provider, { openIssues: false })).toMatchObject({ created: 0, updated: 0, deleted: 0, unchanged: 2 });
     } finally {
@@ -482,7 +487,7 @@ price = 30
       expect(first).toMatchObject({ created: 1, updated: 0, deleted: 0 });
       const created = Bun.TOML.parse(await Bun.file(path.join(modelsDir, `${newID}.toml`)).text()) as Record<string, any>;
       expect(created.capabilities.tools).toEqual(peerSupports ? { supported: expected, choice: ["auto"] } : expected ? undefined : { supported: false });
-      expect(modelV2ToV1({ ...lab, ...created, capabilities: { ...lab.capabilities, ...created.capabilities }, id: newID }).tool_call).toBe(expected);
+      expect(modelV2ToV1({ ...providerFields(lab), ...created, capabilities: { ...lab.capabilities, ...created.capabilities }, id: newID }).tool_call).toBe(expected);
       expect(created.capabilities.reasoning.default).toEqual({ type: "effort", value: "high" });
       expect(created.cost).toBeUndefined();
       expect(await Bun.file(peerPath).text()).toBe(peer);
