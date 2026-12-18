@@ -1,0 +1,8 @@
+# Voight Gateway: one OpenAI-compatible API (also Anthropic Messages) for open and frontier models.
+# Catalog: GET https://gateway.voight.xyz/v1/models. Docs: https://docs.voight.xyz/gateway/introduction
+name = "Voight"
+env = ["VOIGHT_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://gateway.voight.xyz/v1"
+doc = "https://docs.voight.xyz/gateway/introduction"

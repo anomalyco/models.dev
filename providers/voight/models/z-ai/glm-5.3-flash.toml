@@ -1,0 +1,20 @@
+# Source: Voight model catalog, GET https://gateway.voight.xyz/v1/models (accessed 2026-12-18).
+# Reasoning: Voight relays Z.ai's API and passes the request fields through; controls as on providers/zai.
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+
+[limit]
+output = 32_768
+
+[cost.text.input]
+price = 0.12
+
+[cost.text.output]
+price = 0.4

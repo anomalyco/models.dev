@@ -1,0 +1,17 @@
+# Source: Voight model catalog, GET https://gateway.voight.xyz/v1/models (accessed 2026-12-18).
+# Reasoning: Voight relays Z.ai's API and passes the request fields through; controls as on providers/zai.
+schema = 2
+base_model = "zhipuai/glm-4.7"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true }
+
+[limit]
+context = 200_000
+output = 32_768
+
+[cost.text.input]
+price = 0.6
+
+[cost.text.output]
+price = 2.2

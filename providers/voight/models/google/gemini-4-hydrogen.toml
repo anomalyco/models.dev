@@ -1,0 +1,20 @@
+# Source: Voight model catalog, GET https://gateway.voight.xyz/v1/models (accessed 2026-12-18).
+# Reasoning: Voight relays Google's OpenAI-compatible Chat Completions endpoint and passes reasoning_effort through; levels as documented for that endpoint (providers/google).
+schema = 2
+base_model = "google/gemini-4-hydrogen"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "medium", "high", "xhigh"] }
+
+[limit]
+output = 32_768
+
+[cost.text.input]
+price = 1.05
+
+[cost.text.output]
+price = 5.25
