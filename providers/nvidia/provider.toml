@@ -13,8 +13,10 @@ opencodeai = "@opencode/ai/providers/openai-compatible"
 # every price is 0 (accessed 2026-10-21).
 # Catalog: https://build.nvidia.com/models.md (106 models, accessed 2026-10-21). GET /v1/models still lists many
 # retired ids and omits live ones, so it isn't used for lifecycle. A retired id returns 410 Gone with its end-of-life
-# date; an id that is gone from the catalog and returns 404 ("Function ... Not found for account" or "page not
-# found") is also marked deprecated (probed 2026-10-21).
+# date, and its file is removed once that date has passed (the catalog can keep listing it; NVIDIA's FLUX.1 endpoints
+# were 410 from 2026-12-06 while still listed). An id that NVIDIA says is deprecated but still serves is marked
+# status = "deprecated"; one only scheduled for end of life stays active until that date. An id that is gone from the
+# catalog and returns 404 ("Function ... Not found for account" or "page not found") is rechecked before removal.
 # APIs: Chat Completions on integrate.api.nvidia.com (also /v1/embeddings); retrieval, genai, cosmos and biology
 # models on ai.api.nvidia.com / health.api.nvidia.com; speech through Riva. /v1/responses and /v1/messages return 404.
 # Mid-conversation probes (live 2026-10-21): warm a ~8k-token prefix, send a control turn with the same settings,
