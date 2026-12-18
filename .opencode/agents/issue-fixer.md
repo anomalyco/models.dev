@@ -4,24 +4,52 @@ mode: primary
 hidden: true
 model: opencode/glm-5.2
 color: "#44BA81"
-permission:
-  bash: deny
-  task: deny
-  read:
-    "*": allow
-    ".git": deny
-    ".git/**": deny
-    "*.env": deny
-    "*.env.*": deny
-  external_directory: deny
-  edit:
-    "*": deny
-    "models/**/*.toml": allow
-    "providers/**/*.toml": allow
-    ".git": deny
-    ".git/**": deny
-    "**/.git": deny
-    "**/.git/**": deny
+permissions:
+  - action: shell
+    resource: "*"
+    effect: deny
+  - action: subagent
+    resource: "*"
+    effect: deny
+  - action: read
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: ".git"
+    effect: deny
+  - action: read
+    resource: ".git/**"
+    effect: deny
+  - action: read
+    resource: "*.env"
+    effect: deny
+  - action: read
+    resource: "*.env.*"
+    effect: deny
+  - action: external_directory
+    resource: "*"
+    effect: deny
+  - action: edit
+    resource: "*"
+    effect: deny
+  - action: edit
+    resource: "models/**/*.toml"
+    effect: allow
+  - action: edit
+    resource: "providers/**/*.toml"
+    effect: allow
+  - action: edit
+    resource: ".git"
+    effect: deny
+  - action: edit
+    resource: ".git/**"
+    effect: deny
+  - action: edit
+    resource: "**/.git"
+    effect: deny
+  - action: edit
+    resource: "**/.git/**"
+    effect: deny
 ---
 
 You are the automated issue fixer for models.dev.

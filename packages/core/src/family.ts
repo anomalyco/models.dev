@@ -54,6 +54,7 @@ export const ModelFamilyValues = [
   "gemini-flash-lite",
   "gemini-embedding",
   "gemini-live",
+  "gemini-live-duplex",
   "gemini-live-translate",
   "gemini-tts-flash",
   "gemini-tts-flash-lite",
@@ -872,6 +873,7 @@ export const ModelFamilyValues = [
   "turion-jev",
   "uae",
   "unslopnemo",
+  "visionpsy",
   "vispark-vision-large",
   "vispark-vision-medium",
   "vispark-vision-small",
@@ -887,6 +889,7 @@ export const ModelFamilyValues = [
   "voyage-rerank",
   "voyage-rerank-lite",
   "weaver",
+  "whittle",
   "wizardlm",
 ] as const;
 

@@ -332,12 +332,13 @@ Merge Gateway is implemented in `packages/core/src/sync/providers/merge-gateway.
 
 Cloudflare Workers AI is implemented in `packages/core/src/sync/providers/cloudflare-workers-ai.ts`.
 
-- Source endpoint: `https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_WORKERS_AI_SYNC_ACCOUNT_ID/ai/models/search?format=openrouter`.
+- First page: `https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_WORKERS_AI_SYNC_ACCOUNT_ID/ai/models/search?format=openrouter&include_deprecated=true&per_page=1000&page=1`.
 - Required auth: `CLOUDFLARE_WORKERS_AI_SYNC_ACCOUNT_ID` and `CLOUDFLARE_WORKERS_AI_SYNC_API_TOKEN`.
 - Use a dedicated token scoped to Workers AI read access so sync automation does not share deploy credentials.
 - The endpoint is parsed as Cloudflare's OpenRouter-like Workers AI metadata.
 - Model IDs map directly to TOML paths under `providers/cloudflare-workers-ai/models`.
-- A `deprecation_date` (set once Cloudflare schedules a retirement) sets `status = "deprecated"`; otherwise an existing status is kept.
+- Search exposes Cloudflare's planned deprecation date as `deprecation_date` (`YYYY-MM-DD`). Sync sets `status = "deprecated"` on or after that UTC date. A future date clears an early deprecation and preserves alpha or beta status. An absent or invalid date leaves the file's status alone.
+- [Workers AI Model Search](https://developers.cloudflare.com/api/ai/models/methods/list/) includes models for up to three months after deprecation with `include_deprecated=true`. This lets sync catch up on missed dates without recreating removed models.
 - This target only manages Workers AI; the separate Cloudflare AI Gateway target handles proxied third-party models.
 
 ## Cloudflare AI Gateway Notes

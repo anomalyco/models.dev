@@ -4,6 +4,8 @@
 # Price: https://api.deepinfra.com/models/list (accessed 2026-11-30) lists $0.20 in / $2.50 out per 1M tokens, cached input at 0.25x,
 # with a 25% discount and no end date (discount_ends_at = null), so the discounted $0.15 / $1.875 (cached $0.0375) is recorded.
 # No service tiers: the catalog lists no priority/flex rates or tags for this model.
+# Mid-conversation: system_updates left out, not probed: the DeepInfra key and the OpenRouter key (used for Deep Infra-pinned probes before) had no balance on 2026-12-18. Deep Infra's docs don't say where a later system message goes, and
+#   most models probed on this host lost the cached prefix to one (Qwen3.7-Max, Qwen3.8-Max, DeepSeek V3.1, Kimi K2.6, gpt-oss-120b), so nothing is inferred.
 schema = 2
 base_model = "radixark/daisyrose-27b"
 

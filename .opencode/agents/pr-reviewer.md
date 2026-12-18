@@ -3,18 +3,37 @@ description: Reviews pull request diffs for actionable correctness, security, an
 mode: primary
 model: opencode/glm-5.2
 color: "#7C6FE8"
-permission:
-  "*": deny
-  read:
-    "*": allow
-    ".git": deny
-    ".git/**": deny
-    "*.env": deny
-    "*.env.*": deny
-  glob: allow
-  grep: allow
-  mark-pr-ready: allow
-  external_directory: deny
+permissions:
+  - action: "*"
+    resource: "*"
+    effect: deny
+  - action: read
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: ".git"
+    effect: deny
+  - action: read
+    resource: ".git/**"
+    effect: deny
+  - action: read
+    resource: "*.env"
+    effect: deny
+  - action: read
+    resource: "*.env.*"
+    effect: deny
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: mark-pr-ready
+    resource: "*"
+    effect: allow
+  - action: external_directory
+    resource: "*"
+    effect: deny
 ---
 
 You are the automated pull request reviewer for models.dev.

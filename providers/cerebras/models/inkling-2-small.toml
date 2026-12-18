@@ -18,6 +18,8 @@
 #   chunk.
 # Effort: reasoning_effort = none|minimal|low|medium|high|xhigh|max, default high.
 # APIs on this host: OpenAI Chat Completions (/v1/chat/completions), /v1/models, /public/v1/models.
+# Mid-conversation: system_updates left out, not probed: on 2026-12-18 the Cerebras key returned 402 "Payment required". Cerebras's docs don't say
+#   where a later system message goes, and other hosts' results don't carry over (Cerebras rejects one on its Qwen models).
 schema = 2
 base_model = "thinkingmachines/inkling-2-small"
 status = "beta"
