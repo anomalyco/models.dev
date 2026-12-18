@@ -6,7 +6,8 @@
 # - https://generativelanguage.googleapis.com/v1beta/models (1,048,576 input / 65,536 output tokens; no temperature,
 #   topP or topK listed)
 # `video` is the 1 FPS stream of image/jpeg frames sent with input.video.append
-# (https://ai.google.dev/gemini-api/docs/live-api/duplex); static images and files are not supported.
+# (https://ai.google.dev/gemini-api/docs/live-api/duplex). Static images and files are not supported, so there is no
+# separate image input.
 schema = 2
 v2_only = true
 type = "realtime"
@@ -17,7 +18,7 @@ open_weights = false
 release_date = "2026-12-16"
 
 [modalities]
-input = ["text", "image/jpeg", "video", "audio/pcm"]
+input = ["text", "video", "audio/pcm"]
 output = ["text", "audio/pcm"]
 
 [capabilities]
