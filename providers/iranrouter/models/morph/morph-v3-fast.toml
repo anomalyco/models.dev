@@ -1,0 +1,7 @@
+# Catalog: https://iranrouter.com/v1/models (public). Docs: https://iranrouter.com/en/docs
+# IranRouter bills in Iranian rial, not USD, so cost is intentionally omitted.
+schema = 2
+base_model = "morph/morph-v3-fast"
+
+[capabilities]
+structured_output = true

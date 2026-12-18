@@ -1,0 +1,12 @@
+# Catalog: https://iranrouter.com/v1/models (public). Docs: https://iranrouter.com/en/docs
+# IranRouter bills in Iranian rial, not USD, so cost is intentionally omitted.
+schema = 2
+base_model = "liquid/lfm2.5-24b-a2b"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+context = 128_000
+output = 8192

@@ -1,0 +1,8 @@
+# Catalog: https://iranrouter.com/v1/models (public). Docs: https://iranrouter.com/en/docs
+# IranRouter bills in Iranian rial, not USD, so cost is intentionally omitted.
+schema = 2
+base_model = "openai/gpt-5-nano"
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high"] }
+structured_output = true

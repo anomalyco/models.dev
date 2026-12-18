@@ -1,0 +1,11 @@
+# Catalog: https://iranrouter.com/v1/models (public). Docs: https://iranrouter.com/en/docs
+# IranRouter bills in Iranian rial, not USD, so cost is intentionally omitted.
+schema = 2
+base_model = "google/gemini-2.5-flash-image"
+
+[capabilities]
+structured_output = true
+
+[limit]
+context = 32_768
+output = 8192

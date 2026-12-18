@@ -1,0 +1,10 @@
+# Catalog: https://iranrouter.com/v1/models (public). Docs: https://iranrouter.com/en/docs
+# IranRouter bills in Iranian rial, not USD, so cost is intentionally omitted.
+schema = 2
+base_model = "google/gemma-3-12b-it"
+
+[capabilities]
+structured_output = true
+
+[limit]
+output = 16_384

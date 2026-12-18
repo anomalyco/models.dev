@@ -1,0 +1,10 @@
+# Catalog: https://iranrouter.com/v1/models (public). Docs: https://iranrouter.com/en/docs
+# IranRouter bills in Iranian rial, not USD, so cost is intentionally omitted.
+schema = 2
+base_model = "alibaba/qwen2-5-vl-72b-instruct"
+
+[capabilities]
+structured_output = true
+
+[limit]
+context = 128_000
