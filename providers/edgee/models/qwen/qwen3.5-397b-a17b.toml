@@ -14,7 +14,7 @@ reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
 output = 262_144
 
 [cost.text.input]
-price = 0.648
+price = 0.642
 
 [cost.text.output]
-price = 3.888
+price = 3.852
