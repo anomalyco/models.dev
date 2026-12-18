@@ -7,6 +7,7 @@
 # so it is not published (Fireworks/Chutes report the same for these weights).
 schema = 2
 base_model = "thinkingmachines/inkling-2-mini"
+status = "beta"
 
 [capabilities]
 reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"] }

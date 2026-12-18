@@ -15,6 +15,7 @@ description = "auto is not a single model but a router: each request goes to whi
 family = "auto"
 open_weights = false
 release_date = "2026-12-17"
+status = "beta"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png"]

@@ -8,6 +8,7 @@
 # off value is not exposed, so no caller control is published.
 schema = 2
 base_model = "tencent/hy4-flash"
+status = "beta"
 
 [capabilities]
 reasoning = { supported = true }
