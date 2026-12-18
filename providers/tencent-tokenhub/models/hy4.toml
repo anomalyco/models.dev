@@ -1,7 +1,11 @@
 # Pricing (USD per million tokens, intl list price, accessed 2026-11-24):
 #   https://intl.cloud.tencent.com/document/product/1300/78937 (input 0.834, output 2.501, cache hit 0.042).
 #   China list: CNY 6 / 18 / 0.3, https://cloud.tencent.com/document/product/1823/130055
-#   A 50% promotion runs until 2026-12-31; list prices are used here.
+#   Promotion: Hy4 inference is billed at 50% of list price until 2026-12-31 23:59:59 Beijing time (China price list
+#   above, updated 2026-12-18; same notice on the intl Model Pricing page, Singapore, updated 2026-12-16:
+#   https://staticintl.cloudcachetci.com/doc/pdf/product/pdf/1300_78935_en.pdf). Prices here are list prices with the
+#   promotion as a dated multiplier. Its date condition is a UTC day, so it runs about 8 hours past the real end
+#   (2026-12-31 16:00 UTC). Tencent doesn't say the promotion covers batch inference, so the multiplier excludes batch.
 # Capabilities (structured output, function calling, caching): https://cloud.tencent.com/document/product/1823/130051
 # Effort: reasoning_effort = high|no_think (default high). no_think turns thinking off, so it is
 #   "none" here with no separate toggle (thinking.type also exists, default enabled).
@@ -39,3 +43,7 @@ price = 2.501
 [[cost.multipliers]]
 when = { batch = { equals = true } }
 factor = { text = 0.5 }
+
+[[cost.multipliers]]
+when = { date = { lt = "2027-01-01" }, not = { batch = { equals = true } } }
+factor = 0.5
