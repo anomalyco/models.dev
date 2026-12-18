@@ -29,6 +29,7 @@ const optInProviders = {
   "openai-codex": { id: "openai-codex", models: { text: textModel } },
 };
 const expandedProviders = { ...v2Providers, ...optInProviders };
+const rssFeed = '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"></rss>\n';
 function withOptIn(ids: readonly string[]) {
   return {
     ...v2Providers,
@@ -361,6 +362,28 @@ describe("experimental v2.0 provider shards and index", () => {
       expect(response.headers.get("retry-after")).toBe("60");
       expect(response.headers.get("cache-control")).toBe("no-store");
     }
+  });
+});
+
+describe("rss feed", () => {
+  test("serves /rss and /rss.xml from the static feed asset with feed headers", async () => {
+    for (const path of ["/rss", "/rss.xml"]) {
+      const response = await request(path);
+
+      expect(response.status).toBe(200);
+      expect(response.headers.get("content-type")).toBe("application/rss+xml; charset=utf-8");
+      expect(response.headers.get("cache-control")).toBe("public, max-age=3600");
+      expect(await response.text()).toBe(rssFeed);
+    }
+  });
+
+  test("answers HEAD with the feed headers and no body", async () => {
+    const head = await request("/rss", undefined, undefined, { method: "HEAD" });
+
+    expect(head.status).toBe(200);
+    expect(head.headers.get("content-type")).toBe("application/rss+xml; charset=utf-8");
+    expect(head.headers.get("cache-control")).toBe("public, max-age=3600");
+    expect(await head.text()).toBe("");
   });
 });
 
@@ -715,6 +738,9 @@ function asset(input: Request) {
       },
       models: { decision: decisionModel },
     });
+  }
+  if (pathname === "/_rss.xml") {
+    return new Response(rssFeed, { headers: { etag: '"rss"' } });
   }
   if (pathname === "/logos/default.svg") {
     return new Response("<svg>default</svg>", {
