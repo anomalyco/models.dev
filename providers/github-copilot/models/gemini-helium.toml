@@ -1,0 +1,27 @@
+# Sources (accessed 2026-12-18):
+# - https://github.blog/changelog/2026-12-18-gemini-helium-in-github-copilot/ (GA; Pro, Pro+, Max, Business and Enterprise; billed at
+#   provider list pricing; gradual rollout)
+# - https://ai.google.dev/gemini-api/docs/pricing#gemini-helium (Standard: $1.50 input / $0.075 cache read / $7.50 output per 1M tokens).
+#   GitHub's models-and-pricing table doesn't list Helium yet.
+# Reasoning: low|medium|high|xhigh, as this host's gemini-4-hydrogen (Helium succeeds Hydrogen). Google's API also takes minimal; left out
+#   until Copilot's GET /models lists it.
+# Input MIME types: this host's gemini-4-neon list (authenticated GET /models, 2026-12-18); audio and video content parts get a 400 there
+#   on both /chat/completions and /interactions. Limits inherit the lab.
+# Mid-conversation flags: left out, as on this host's other Gemini entries.
+schema = 2
+base_model = "google/gemini-helium"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+
+[cost.text.input]
+price = 1.5
+cache = { read = 0.075 }
+
+[cost.text.output]
+price = 7.5
