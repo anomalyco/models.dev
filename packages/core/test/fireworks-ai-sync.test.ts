@@ -189,7 +189,7 @@ test("does not report retired pricing rows or their aliases as missing models", 
     await syncProvider(provider, { openIssues: true });
     expect(issues).toHaveBeenCalledTimes(1);
     // Documented routes without a file are reported too; this test is about the retired rows.
-    expect(issues.mock.calls[0]?.[1]?.filter((id) => !id.endsWith("-us") && !id.endsWith("-flex")))
+    expect(issues.mock.calls[0]?.[1]?.filter((id) => /\/(retired|new)(-latest)?$/.test(id)))
       .toEqual(["accounts/fireworks/models/new"]);
   } finally {
     issues.mockRestore();
