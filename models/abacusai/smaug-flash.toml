@@ -1,0 +1,59 @@
+# Sources:
+# - https://huggingface.co/abacusai/Smaug-Flash (model card: agentic-coding fine-tune of
+#   deepseek-ai/DeepSeek-V4-Flash-0731 by Abacus.AI, MIT license, text modality, 1,048,576-token
+#   context, recommended max output 384K tokens at high/max reasoning effort)
+# - https://abacus.ai/smaug (benchmarks, base model)
+# - https://www.prnewswire.com/news-releases/abacusai-launches-the-smaug-line-of-open-weight-models-optimized-for-enterprise-agentic-ai-use-cases-302875524.html
+#   (released 2026-09-10)
+# Tools: the base model supports tool calling and the card says the weights keep the official
+# release's interface. Sampling: open weights, so temperature/top_p/top_k are host runtime features.
+# Knowledge cutoff is not published for the fine-tune.
+schema = 2
+name = "Smaug Flash"
+description = "Abacus.AI agentic-coding fine-tune of DeepSeek V4 Flash 0731"
+family = "smaug-flash"
+open_weights = true
+release_date = "2026-09-10"
+license = "MIT"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 1_048_576
+output = 384_000
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/abacusai/Smaug-Flash"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 56.6
+metric = "resolve rate"
+version = "1.1"
+source = "https://abacus.ai/smaug"
+date = "2026-09-10"
+
+[[benchmarks]]
+name = "AutomationBench"
+score = 38.83
+metric = "strict pass rate"
+dataset = "public"
+source = "https://abacus.ai/smaug"
+date = "2026-09-10"
+
+[[benchmarks]]
+name = "NL2Repo"
+score = 73.3
+metric = "resolve rate"
+source = "https://abacus.ai/smaug"
+date = "2026-09-10"
