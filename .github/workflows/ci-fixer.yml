@@ -139,7 +139,7 @@ jobs:
 
       - name: Install opencode
         if: steps.budget.outputs.run == 'true' && steps.budget-cache.outputs.cache-hit != 'true'
-        run: npm install -g opencode-ai@1.19.4
+        run: npm install -g @opencode/cli@2.6.3
 
       - name: Collect failed logs
         if: steps.budget.outputs.run == 'true' && steps.budget-cache.outputs.cache-hit != 'true'
@@ -166,8 +166,7 @@ jobs:
         if: steps.budget.outputs.run == 'true' && steps.budget-cache.outputs.cache-hit != 'true'
         env:
           OPENCODE_API_KEY: ${{ env.OPENCODE_API_KEY }}
-          OPENCODE_PERMISSION: '{"bash":"deny"}'
-          OPENCODE_CONFIG_CONTENT: '{"snapshot":false}'
+          OPENCODE_CONFIG_CONTENT: '{"snapshots":false,"permissions":[{"action":"*","resource":"*","effect":"deny"},{"action":"read","resource":"*","effect":"allow"},{"action":"glob","resource":"*","effect":"allow"},{"action":"grep","resource":"*","effect":"allow"},{"action":"edit","resource":"*","effect":"allow"},{"action":"webfetch","resource":"*","effect":"allow"},{"action":"websearch","resource":"*","effect":"allow"},{"action":"skill","resource":"*","effect":"allow"}]}'
         run: |
           set -o pipefail
           RESPONSE_FILE="$RUNNER_TEMP/ci-fixer-response.md"
@@ -187,7 +186,7 @@ jobs:
           Failed log excerpt:
           EOF
             cat "$LOG_FILE"
-          } | opencode run --agent ci-fixer -m opencode/muse-spark-1.3 --variant xhigh | tee "$RESPONSE_FILE"
+          } | opencode run --standalone --agent ci-fixer -m opencode/muse-spark-1.3#xhigh | tee "$RESPONSE_FILE"
 
       - name: Prepare changes
         id: changes
