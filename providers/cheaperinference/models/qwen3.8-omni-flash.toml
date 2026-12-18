@@ -1,0 +1,19 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/alibaba/models/qwen3.8-omni-flash.toml
+schema = 2
+base_model = "alibaba/qwen3.8-omni-flash"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "xhigh" }, effort = ["none", "low", "medium", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.0975
+cache = { read = 0.0104 }
+
+[cost.text.output]
+price = 0.3055

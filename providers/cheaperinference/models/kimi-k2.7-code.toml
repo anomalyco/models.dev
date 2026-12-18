@@ -1,0 +1,22 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/moonshotai/models/kimi-k2.7-code.toml
+schema = 2
+base_model = "moonshotai/kimi-k2.7-code"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.60306
+cache = { read = 0.120612 }
+
+[cost.text.output]
+price = 2.5392

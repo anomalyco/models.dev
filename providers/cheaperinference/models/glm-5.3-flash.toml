@@ -1,0 +1,30 @@
+# https://api.cheaperinference.com/public/models (endpoints, capabilities, limits and default prices).
+# PDF via file.file_data on Chat Completions: https://www.cheaperinference.com/docs.
+# Reasoning controls follow providers/zhipuai/models/glm-5.3-flash.toml.
+# API max_output_tokens 1_048_576 exceeds the usable window or lab output cap. Keep the lower limit.
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.06435
+cache = { read = 0.01287 }
+
+[cost.text.output]
+price = 0.2145

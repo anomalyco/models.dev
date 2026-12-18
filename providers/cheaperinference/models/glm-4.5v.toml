@@ -1,0 +1,24 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/zhipuai/models/glm-4.5v.toml
+# Toggle: thinking.type = enabled|disabled
+schema = 2
+base_model = "zhipuai/glm-4.5v"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 65_536
+output = 16_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.39
+cache = { read = 0.0715 }
+
+[cost.text.output]
+price = 1.17

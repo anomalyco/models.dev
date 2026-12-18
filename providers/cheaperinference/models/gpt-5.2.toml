@@ -1,0 +1,20 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/openai/models/gpt-5.2.toml
+schema = 2
+base_model = "openai/gpt-5.2"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 256_000
+input = 256_000
+
+[cost.text.input]
+price = 1.364628
+cache = { read = 0.13646281075 }
+
+[cost.text.output]
+price = 10.917025

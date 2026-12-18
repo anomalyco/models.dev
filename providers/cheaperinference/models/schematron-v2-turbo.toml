@@ -1,0 +1,12 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+schema = 2
+base_model = "inference-net/schematron-v2-turbo"
+
+[capabilities]
+structured_output = true
+
+[cost.text.input]
+price = 0.0195
+
+[cost.text.output]
+price = 0.0975

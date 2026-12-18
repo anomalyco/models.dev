@@ -1,0 +1,17 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/anthropic/models/claude-haiku-4-5.toml
+# Toggle: thinking.type = enabled|disabled
+schema = 2
+base_model = "anthropic/claude-haiku-4-5"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, budget = { min = 1_024 } }
+structured_output = true
+cache = { explicit = true }
+
+[cost.text.input]
+price = 0.825974
+cache = { read = 0.082597443, write = { "5m" = 1.0324680375, "1h" = 1.65194886 } }
+
+[cost.text.output]
+price = 4.129872

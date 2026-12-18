@@ -1,0 +1,17 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/anthropic/models/claude-sonnet-5.toml
+# Toggle: thinking.type = adaptive|disabled
+schema = 2
+base_model = "anthropic/claude-sonnet-5"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { explicit = true }
+
+[cost.text.input]
+price = 1.3
+cache = { read = 0.13, write = { "5m" = 1.625, "1h" = 2.6 } }
+
+[cost.text.output]
+price = 6.5

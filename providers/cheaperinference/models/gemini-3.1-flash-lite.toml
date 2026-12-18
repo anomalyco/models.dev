@@ -1,0 +1,16 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/google/models/gemini-3.1-flash-lite.toml
+schema = 2
+base_model = "google/gemini-3.1-flash-lite"
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.1625
+cache = { read = 0.01625 }
+
+[cost.text.output]
+price = 0.975

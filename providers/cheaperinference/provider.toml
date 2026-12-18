@@ -1,0 +1,9 @@
+# https://api.cheaperinference.com/public/models lists model IDs, endpoints and prices.
+# Chat prices follow the default routing quote in USD per million tokens. Quotes change
+# with capacity. Batch-only IDs cannot be called on the synchronous chat API.
+name = "Cheaper Inference"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["CHEAPER_INFERENCE_API_KEY"]
+api = "https://api.cheaperinference.com/v1"
+doc = "https://www.cheaperinference.com/docs"
