@@ -1,5 +1,6 @@
 # Model: https://docs.mistral.ai/models/mistral-5-flash ("Mistral 5 Flash", Public Preview, API IDs mistral-5-flash and mistral-5-0-flash;
-#   context 1M, max output 256K; Batching listed), accessed 2026-12-18. Lab card: https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview.
+#   context 1M, max output 256K; Batching listed), accessed 2026-12-18. limit.output = 256,000 is that page's maxOutputTokens
+#   (the lab file's 262,144 is OpenRouter's endpoint figure). Lab card: https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview.
 # Pricing: https://docs.mistral.ai/inference/pricing and https://mistral.ai/news/mistral-5/ ("Starting today in Preview, ... Mistral 5 Flash
 #   ... $0.21 input / M, $0.025 cached input / M, and $0.60 output / M tokens"), accessed 2026-12-18.
 # Lifecycle: Public Preview, so status beta (https://docs.mistral.ai/inference/model-lifecycle allows changes before GA).
@@ -34,6 +35,9 @@ stream_usage = true
 prompt_cache_key = true
 cache = { implicit = { min_tokens = 64 } }
 batch = true
+
+[limit]
+output = 256_000
 
 [cost.text.input]
 price = 0.21
