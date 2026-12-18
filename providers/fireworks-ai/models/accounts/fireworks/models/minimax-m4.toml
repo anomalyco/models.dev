@@ -2,9 +2,10 @@
 # - GET https://api.fireworks.ai/v1/serverless/models: display_name "MiniMax M4", standard serverless pricing $0.80 input / $0.05 cached input /
 #   $3.10 output per 1M tokens, context_length 1048576, input_modalities text+image, output text.
 # - https://docs.fireworks.ai/serverless/pricing: MiniMax M4 $0.80 / $0.05 / $3.10 standard; not labeled Preview (unlike e.g.
-#   "NVIDIA Nemotron 3 Ultra (Preview)" in the same table), so no status. The page also lists Priority at $1.20 / $0.075 / $4.65, but
-#   the serverless feed has no priority row for this model yet, and the Fireworks sync treats that feed as authoritative for the
-#   priority mode (it adds the mode once the row appears), so no priority multiplier or mode here.
+#   "NVIDIA Nemotron 3 Ultra (Preview)" in the same table), so no status.
+# - Priority: the pricing page (the source of truth for Priority availability, per the page) lists $1.20 / $0.075 / $4.65, 1.5x Standard
+#   (accessed 2026-12-18). The serverless feed has no Priority row for this model, so the sync keeps this authored multiplier until one appears.
+#   Live 2026-12-18: Chat Completions with service_tier = "priority" came back with service_tier "priority"; without it, null.
 # - GET https://api.fireworks.ai/v1/accounts/fireworks/models/minimax-m4: provider MiniMax, 2.74T-parameter MoE, state READY,
 #   contextLength 1048576, supportsImageInput and supportsTools true. Lab identity: models/minimax/MiniMax-M4.toml.
 # - Effort: $.reasoning_effort = low|medium|high|xhigh|max, copied from minimax-m3p1-flash.toml and the lab (always-on thinking:
@@ -49,3 +50,10 @@ cache = { read = 0.05 }
 
 [cost.text.output]
 price = 3.1
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = 1.5
+
+[experimental.modes.priority]
+body = { service_tier = "priority" }

@@ -484,9 +484,11 @@ function experimental(
   existing: ExistingModel["experimental"],
 ): ExistingModel["experimental"] {
   const modes = { ...existing?.modes };
-  // Priority is currently the only Fireworks flag-based serverless mode. The
-  // endpoint is authoritative for its availability as well as its pricing.
-  delete modes.priority;
+  // Priority is currently the only Fireworks flag-based serverless mode. A
+  // Priority row in the endpoint sets the mode and its price. Without one, an
+  // authored mode is kept: the pricing page is the source of truth for Priority
+  // availability, and it lists Priority for some models the endpoint doesn't.
+  // https://docs.fireworks.ai/serverless/pricing
   for (const mode of model.flagModes) {
     modes[mode.serverless_mode] = {
       cost: pricing(mode, cost),
