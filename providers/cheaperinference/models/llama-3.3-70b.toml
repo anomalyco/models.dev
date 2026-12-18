@@ -6,7 +6,7 @@ base_model = "meta/llama-3.3-70b-instruct"
 output = 4_096
 
 [cost.text.input]
-price = 0.123624
+price = 0.123768
 
 [cost.text.output]
-price = 0.123624
+price = 0.123768

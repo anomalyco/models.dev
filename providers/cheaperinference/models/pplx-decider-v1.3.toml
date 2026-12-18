@@ -8,7 +8,7 @@ base_model = "perplexity/pplx-decider-v1.3"
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "none" }
 
 [cost.text.input]
-price = 0.013
+price = 0.01436
 
 [cost.text.output]
 price = 0

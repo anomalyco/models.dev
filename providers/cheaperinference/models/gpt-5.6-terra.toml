@@ -10,13 +10,13 @@ cache = { implicit = true, explicit = true }
 batch = true
 
 [cost.text.input]
-price = 0.948823
-cache = { read = 0.094882278, write = 1.186028475 }
+price = 0.8
+cache = { read = 0.08, write = 1 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 272_000 } }
-price = 1.89764556
-cache = { read = 0.189764556, write = 2.37205695 }
+price = 1.6
+cache = { read = 0.16, write = 2 }
 
 [[cost.text.input.overrides]]
 when = { batch = { equals = true } }
@@ -29,11 +29,11 @@ price = 1.98
 cache = { read = 0.198, write = 2.475 }
 
 [cost.text.output]
-price = 5.692937
+price = 4.8
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 272_000 } }
-price = 8.53940502
+price = 7.2
 
 [[cost.text.output.overrides]]
 when = { batch = { equals = true } }

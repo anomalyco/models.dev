@@ -1,0 +1,32 @@
+# Host-specific alias, with no published underlying checkpoint.
+# https://api.cheaperinference.com/public/models (ID, capabilities and price).
+# Date is the month this provider listing was verified, not a weights release.
+schema = 2
+v2_only = true
+type = "transcription"
+name = "Venice xAI STT v1"
+description = "Speech-to-text transcription via Venice, billed per audio second."
+open_weights = false
+release_date = "2026-12"
+
+[modalities]
+input = ["audio"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0
+
+[api.transcriptions]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/transcriptions" }
+
+[cost.audio.input]
+unit = "second"
+price = 0.000018777777778

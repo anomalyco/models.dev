@@ -307,9 +307,9 @@ export const cheaperinference = {
     if (!/^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(row.id)) return;
     if (row.model_type === "text" && row.batch_without_base) return;
     const old = context.v2?.(row.id);
-    // Opaque video aliases use the full provider definition. A catalog price
+    // Opaque media aliases use the full provider definition. A catalog price
     // alone is not evidence for mapping them to a particular set of weights.
-    if (old && !old.base_model && old.type === "video" && row.model_type === "video") {
+    if (old && !old.base_model && row.model_type !== "text" && old.type === row.model_type) {
       return translateMedia(row, undefined, old as LabModelV2, old);
     }
     const base = old ? old.base_model : canonical(row);

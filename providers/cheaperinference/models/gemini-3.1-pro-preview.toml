@@ -14,13 +14,13 @@ context = 1_000_000
 output = 32_768
 
 [cost.text.input]
-price = 1.467052
-cache = { read = 0.146705214 }
+price = 1.436
+cache = { read = 0.1436 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 200_000 } }
-price = 2.93410428
-cache = { read = 0.293410428 }
+price = 2.872
+cache = { read = 0.2872 }
 
 [[cost.text.input.overrides]]
 when = { batch = { equals = true } }
@@ -33,11 +33,11 @@ price = 1.98
 cache = { read = 0.396 }
 
 [cost.text.output]
-price = 8.802313
+price = 8.616
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 200_000 } }
-price = 13.20346926
+price = 12.924
 
 [[cost.text.output.overrides]]
 when = { batch = { equals = true } }

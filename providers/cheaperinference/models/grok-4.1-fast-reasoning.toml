@@ -11,7 +11,7 @@ structured_output = true
 context = 1_000_000
 
 [cost.text.input]
-price = 0.189215
+price = 0.198
 
 [cost.text.output]
-price = 0.473037
+price = 0.495

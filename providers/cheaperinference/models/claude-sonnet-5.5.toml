@@ -10,8 +10,8 @@ cache = { explicit = true }
 batch = true
 
 [cost.text.input]
-price = 1.91884
-cache = { read = 0.095941996, write = { "5m" = 2.3985499, "1h" = 3.83767984 } }
+price = 1.822398
+cache = { read = 0.091119916, write = { "5m" = 2.2779979, "1h" = 3.64479664 } }
 
 [[cost.text.input.overrides]]
 when = { batch = { equals = true } }
@@ -19,7 +19,7 @@ price = 0.99
 cache = { read = 0.0495, write = { "5m" = 1.2375, "1h" = 1.98 } }
 
 [cost.text.output]
-price = 9.5942
+price = 9.111992
 
 [[cost.text.output.overrides]]
 when = { batch = { equals = true } }

@@ -3,6 +3,7 @@ import { expect, test } from "bun:test";
 import { formatModelV2 } from "../src/model-file-v2.js";
 import { AuthoredModelV2, type LabModelV2 } from "../src/schema-v2.js";
 import { mediaRow, translateMedia, type MediaRow } from "../src/sync/providers/cheaperinference-media.js";
+import { cheaperinference } from "../src/sync/providers/cheaperinference.js";
 
 function quote(type: MediaRow["model_type"], path: string, rates: Record<string, string>, id = "sample") {
   const scope = { model: id, protocol: path.replaceAll("/", "_"), serviceTier: "standard", pricingVariant: "default", zdr: false };
@@ -147,4 +148,14 @@ test("a host-only alias refreshes its price without losing its inline identity",
   const changed = translateMedia(row, undefined, lab, inline)!;
   expect(changed.v2.base_model).toBeUndefined();
   expect(changed.v2).toMatchObject({ ...inline, cost: { video: { output: { unit: "second", price: 0.2 } } } });
+});
+
+test("a standalone transcription route refreshes its per-second price only for its own API type", () => {
+  const row = quote("transcription", "audio/transcriptions", { audio_seconds: "0.000019" }, "venice-xai-stt-v1");
+  const doc = { schema: 2, v2_only: true, type: "transcription", name: "Venice xAI STT v1" };
+  const context = { existing: () => undefined, authored: () => undefined, v2: () => doc };
+  expect(cheaperinference.translateModel(row, context)?.v2).toMatchObject({
+    ...doc, cost: { audio: { input: { unit: "second", price: 0.000019 } } },
+  });
+  expect(cheaperinference.translateModel({ ...row, model_type: "video" }, context)).toBeUndefined();
 });

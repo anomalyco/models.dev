@@ -8,7 +8,7 @@ base_model = "google/gemini-3.8-flash-tts"
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/speech" }
 
 [cost.text.input]
-price = 0.359
+price = 0.427
 
 [cost.audio.output]
-price = 6.462
+price = 7.686

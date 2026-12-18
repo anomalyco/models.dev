@@ -9,23 +9,23 @@ structured_output = true
 context = 256_000
 
 [cost.text.input]
-price = 0.06903
+price = 0.09963
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 32_000 } }
-price = 0.11505
+price = 0.16605
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 128_000 } }
-price = 0.18408
+price = 0.26568
 
 [cost.text.output]
-price = 0.34515
+price = 0.49815
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 32_000 } }
-price = 0.57525
+price = 0.83025
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 128_000 } }
-price = 0.9204
+price = 1.3284

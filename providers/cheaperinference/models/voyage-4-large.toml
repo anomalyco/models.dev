@@ -8,7 +8,7 @@ base_model = "voyageai/voyage-4-large"
 sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/embeddings" }
 
 [cost.text.input]
-price = 0.078
+price = 0.08616
 
 [cost.text.output]
 price = 0
