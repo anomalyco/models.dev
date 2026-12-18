@@ -6,6 +6,8 @@
 # Toggle: reasoning.enabled = true|false (reasoning_effort = "none" also disables); https://docs.deepinfra.com/chat/reasoning
 #   Controls copied from this host's Ling-3.0-flash-VL (providers/deepinfra/models/inclusionAI/Ling-3.0-flash-VL.toml, which
 #   LingSante is fine-tuned from): binary thinking switch, no graded effort. Not re-probed on this ID.
+# Mid-conversation: system_updates left out, not probed: the DeepInfra key and the OpenRouter key (used for Deep Infra-pinned probes before) had no balance on 2026-12-18. Deep Infra's docs don't say where a later system message goes, and
+#   most models probed on this host lost the cached prefix to one (Qwen3.5-397B, Qwen3.7-Max, DeepSeek V3.1, Kimi K2.6, gpt-oss-120b), so nothing is inferred.
 schema = 2
 base_model = "inclusionai/lingsante-3.1-air-vl"
 status = "deprecated"
