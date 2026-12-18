@@ -1,4 +1,4 @@
-# Sources (checked 2026-12-14):
+# Sources (checked 2026-12-18):
 # - Public alias, text-only API, limits, reasoning and supplier attribution:
 #   https://oathbreaker.ai/models/glm-5-3-flash-abliterated
 # - Request fields, tool choice and default effort: https://oathbreaker.ai/docs
@@ -10,7 +10,9 @@
 # Lab weights and benchmarks are never inherited by provider entries; the canonical
 # model link identifies the GLM-5.3-Flash lineage, not equivalent benchmark results.
 # release_date is the Oathbreaker alias's public launch, not the base model launch.
-# Context is shared by input, safety headroom and requested output.
+# Context is 1,048,576 GLM tokens (131,072 before 2026-12-17) shared by input, safety
+# headroom and requested output; the request body is at most 6,291,456 bytes
+# (limit.request_bytes).
 # Effort: reasoning_effort = low|high|max. If the field is omitted, the gateway sends no
 # effort parameter and the model's own default applies; before 2026-12-13 it sent low.
 # Stated under reasoning_effort in https://oathbreaker.ai/docs and in
@@ -44,8 +46,9 @@ cache = { implicit = true }
 stream_usage = true
 
 [limit]
-context = 131_072
+context = 1_048_576
 output = 32_768
+request_bytes = 6_291_456
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
