@@ -643,5 +643,7 @@ export type ModelFamily =
   | "whittle"
   | "wizardlm"
   | "yi"
+  | "yoob-asr-pro"
+  | "yoob-asr-turbo"
   | "z-image-turbo"
   | "zephyr"

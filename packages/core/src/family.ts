@@ -893,6 +893,8 @@ export const ModelFamilyValues = [
   "weaver",
   "whittle",
   "wizardlm",
+  "yoob-asr-pro",
+  "yoob-asr-turbo",
 ] as const;
 
 export const ModelFamily = z.enum(ModelFamilyValues);
