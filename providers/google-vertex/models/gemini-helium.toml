@@ -1,9 +1,11 @@
 # Sources:
 # - https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/helium
 # - https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing
-# Model page (accessed 2026-12-18): GA, release date December 18, 2026; context window 1,048,576; maximum output
-# 1,048,576; five thinking levels MINIMAL, LOW, MEDIUM, HIGH (default) and XHIGH, with thinking_budget returning
-# HTTP 400; temperature 1.0, topP 0.95 and topK 64 fixed (custom values ignored); implicit context caching only
+# Model page (accessed 2026-12-18): GA, release date December 18, 2026; context window 1,048,576. The page's
+# "maximum output tokens 1,048,576" is the unified-window ceiling: single-segment output is capped at 65,536, and
+# longer outputs need long decodes/background execution, so the inherited limit.output = 65,536 is correct.
+# Five thinking levels MINIMAL, LOW, MEDIUM, HIGH (default) and XHIGH, with thinking_budget returning HTTP 400;
+# temperature 1.0, topP 0.95 and topK 64 fixed (custom values ignored); implicit context caching only
 # (in-memory and durable); GenerateContent API and Interactions API supported; Batch inference and Priority PayGo
 # supported; no Flex tier. Available to verified enterprise customers in global and us multi-region only.
 # Pricing (global Standard): $1.50 input, $7.50 output, $0.075 cache read, $1.875 cache write from 2027-01-12,
