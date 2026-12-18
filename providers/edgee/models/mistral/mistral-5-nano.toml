@@ -1,0 +1,18 @@
+# Price, context and output: Edgee model catalog https://api.edgee.app/v1/models, mistral route
+# Effort: reasoning_effort = low|high|max (Edgee catalog reasoning_efforts)
+schema = 2
+base_model = "mistral/mistral-5-nano"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[limit]
+context = 1_000_000
+
+[cost.text.input]
+price = 0.105
+cache = { read = 0.0125 }
+
+[cost.text.output]
+price = 0.3
