@@ -1,0 +1,6 @@
+name = "Ace Data Cloud"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["ACEDATACLOUD_API_KEY"]
+api = "https://api.acedata.cloud/v1"
+doc = "https://platform.acedata.cloud/models"
