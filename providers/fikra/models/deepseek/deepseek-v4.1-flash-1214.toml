@@ -1,0 +1,36 @@
+# Fikra relays DeepSeek V4.1 Flash 1214 (the 2026-12-14 build) on both BytePlus
+# ModelArk and Alibaba Model Studio, failing over in code. Prices from
+# https://fikraapi.co.ke/pricing (accessed 2026-12-18); upstream list is 0.15/0.60
+# off-peak, and Fikra applies a flat 20 percent margin at whichever rate is live.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash 1214"
+status = "stable"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required"] }
+reasoning = { supported = true, default = { type = "toggle", value = "enabled" }, toggle = true }
+structured_output = true
+system_updates = true
+top_k = false
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 393_216
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 0.1875
+cache = { read = 0.00375 }
+
+[cost.text.output]
+price = 0.75
+reasoning = 0.75
+
+[[cost.multipliers]]
+when = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, any = [{ all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }, { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }] }
+factor = 2
