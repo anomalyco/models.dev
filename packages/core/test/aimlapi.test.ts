@@ -62,7 +62,7 @@ test("intersects the host enum with the lab ladder and drops the rest", () => {
 test("`none` survives only where measured as a real off switch", () => {
   // Same lab, same host enum; only the measurement differs.
   expect(resolveLadder("deepseek/deepseek-v4-pro", "deepseek/deepseek-v4-pro", HOST)).toContain("none");
-  expect(resolveLadder("deepseek/deepseek-v4-flash", "deepseek/deepseek-v4-flash", HOST)).toContain("none");
+  expect(resolveLadder("deepseek/deepseek-v4-flash", "deepseek/deepseek-v4.1-flash-1214", HOST)).toContain("none");
 });
 
 test("`none` is kept where the lab itself lists it", () => {
@@ -125,7 +125,7 @@ test("a wire alias resolves through the measurements of the id it answers as", (
   // Its base is now V4.1 Flash 1214, which has only a peer ladder; `none` survives
   // through the alias's measurement, not the peer's word.
   expect(resolveLadder("deepseek/deepseek-chat", "deepseek/deepseek-v4.1-flash-1214", host)).toEqual(
-    resolveLadder("deepseek/deepseek-v4-flash", "deepseek/deepseek-v4-flash", host),
+    resolveLadder("deepseek/deepseek-v4-flash", "deepseek/deepseek-v4.1-flash-1214", host),
   );
   expect(resolveLadder("deepseek/deepseek-chat", "deepseek/deepseek-v4.1-flash-1214", host)).toEqual(["none", "low", "high"]);
 });

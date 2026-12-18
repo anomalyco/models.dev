@@ -702,6 +702,10 @@ function isChatTextModel(model: AimlapiModel): boolean {
  * 2026-12-18; providers/deepseek/models/deepseek-v4-flash.toml records the
  * same). The row's 2026-09-10 release date is when the id moved to V4.1, not
  * which checkpoint serves it today.
+ *
+ * `deepseek-v4-flash` is that same route under its own name (it answers
+ * `"model": "deepseek-flash"` too), so it is based on 1214 as well, as
+ * DeepSeek's own card for the name is.
  */
 /**
  * Ids whose host ROW must not override the lab entry it factors onto.
@@ -719,6 +723,24 @@ const STALE_HOST_ROW: ReadonlySet<string> = new Set([
 ]);
 
 /**
+ * Ids whose host row's input modalities are published even where they differ
+ * from the lab entry.
+ *
+ * Every other row inherits the lab's modalities: the host's lists are coarser
+ * than the labs' (they leave out pdf, audio and video the lab entries carry),
+ * so taking them everywhere would narrow most cards for no reason. An id
+ * factored onto a different model is the exception, because the lab entry
+ * describes a model and not this route. `deepseek-chat` and
+ * `deepseek-v4-flash` are text-only here (`modalities.input` ["text"]), while
+ * `deepseek/deepseek-v4.1-flash` on the same host takes images. Checked
+ * against API_ENDPOINT on 2026-12-18.
+ */
+const HOST_INPUT_MODALITIES: ReadonlySet<string> = new Set([
+  "deepseek/deepseek-chat",
+  "deepseek/deepseek-v4-flash",
+]);
+
+/**
  * Ids whose host display NAME is stale while the rest of the row is fine.
  *
  * `google/gemini-2.5-flash-lite` still reads "Gemini 2.5 Flash Lite Preview"
@@ -727,30 +749,18 @@ const STALE_HOST_ROW: ReadonlySet<string> = new Set([
  * same mistake corrected for `openai/o1`. The host-side fix is open
  * (aimlapi/aimlapi#6178); until it ships the override is dropped so the lab's
  * name inherits. Limits and everything else still come from the host row.
- */
-/**
- * Ids whose host row's input modalities are published even where they differ
- * from the lab entry.
  *
- * Every other row inherits the lab's modalities: the host's lists are coarser
- * than the labs' (they leave out pdf, audio and video the lab entries carry),
- * so taking them everywhere would narrow most cards for no reason. An id
- * factored onto a different model is the exception, because the lab entry
- * describes a model and not this route. `deepseek-chat` is text-only here
- * (`modalities.input` ["text"], as is `deepseek-v4-flash`, the id it answers
- * as), while `deepseek/deepseek-v4.1-flash` on the same host takes images.
- * Checked against API_ENDPOINT on 2026-12-18.
+ * `deepseek/deepseek-v4-flash` still reads "DeepSeek V4 Flash" although
+ * DeepSeek serves that name with V4.1 Flash 1214 (see BASE_MODEL_OVERRIDES).
  */
-const HOST_INPUT_MODALITIES: ReadonlySet<string> = new Set([
-  "deepseek/deepseek-chat",
-]);
-
 const STALE_HOST_NAME: ReadonlySet<string> = new Set([
   "google/gemini-2.5-flash-lite",
+  "deepseek/deepseek-v4-flash",
 ]);
 
 const BASE_MODEL_OVERRIDES: Readonly<Record<string, string>> = {
   "deepseek/deepseek-chat": "deepseek/deepseek-v4.1-flash-1214",
+  "deepseek/deepseek-v4-flash": "deepseek/deepseek-v4.1-flash-1214",
   // Upstream spellings (dashed versions, vendor-org aliases) of models whose
   // lab entry lives under the canonical spelling. The host serves only the
   // spelling on the left, so the card is published under it and factored onto
