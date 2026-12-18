@@ -2,7 +2,10 @@
 # described Gemini.
 # Limits: catalog page https://build.nvidia.com/google/google-paligemma.md (accessed 2026-12-11) lists
 # "Context Length: 8,192 tokens" and no separate output limit, so output is capped at the context.
-# Mid-conversation: system_updates left out, not probed: on 2026-12-18 POST /v1/chat/completions returned 404 for google/paligemma.
+# API: served on POST https://ai.api.nvidia.com/v1/vlm/google/paligemma (https://build.nvidia.com/google/google-paligemma/apireference.md;
+#   still listed in https://build.nvidia.com/models.md on 2026-12-18), not on /v1/chat/completions, which returns 404 for google/paligemma.
+#   Live 2026-12-18 the VLM route answered 503 "content safety screening is temporarily unavailable" (transient).
+# Mid-conversation: system_updates left out, not probed (the VLM route was unavailable on 2026-12-18).
 schema = 2
 name = "paligemma"
 description = "Vision-language model for answering questions about images and text"
