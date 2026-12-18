@@ -7,5 +7,5 @@ name = "MiniMax Token Plan (minimax.cn)"
 env = ["MINIMAX_API_KEY"]
 npm = "@ai-sdk/anthropic"
 opencodeai = "@opencode/ai/providers/minimax/messages"
-doc = "https://platform.minimaxi.com/docs/token-plan/intro"
+doc = "https://platform.minimaxi.com/docs/m-plan/intro"
 api = "https://api.minimax.cn/anthropic/v1"

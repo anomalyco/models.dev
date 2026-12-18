@@ -1,6 +1,6 @@
 # Sources (accessed 2026-12-02):
 # - Plan availability: https://platform.minimax.io/docs/m-plan/intro — H3 Image is included on every M Plan tier
-#   (Go, Explore, Build); H3 Image Highspeed and H3 video are Explore/Build only.
+#   (Go, Explore, Build, Scale); H3 Image Highspeed and H3 video are Explore/Build/Scale only (accessed 2026-12-18).
 # - API: POST https://api.minimax.io/v1/images/generations and POST https://api.minimax.io/v1/images/edits
 #   (https://platform.minimax.io/docs/guides/image-generation). The M Plan key reaches these endpoints; its
 #   chat provider default is the Anthropic-compatible /anthropic/v1 base, which does not serve images.

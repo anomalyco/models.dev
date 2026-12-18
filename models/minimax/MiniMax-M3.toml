@@ -1,7 +1,8 @@
 # Input formats: images JPEG/PNG/GIF/WEBP, videos MP4/AVI/MOV/MKV (MediaSource schema in
 # https://platform.minimax.io/docs/api-reference/text-chat-anthropic).
-# Sampling: temperature and top_p are request parameters; top_k is ignored
-# (https://platform.minimax.io/docs/api-reference/text-anthropic-api).
+# Sampling: the open weights take temperature and top_p as request parameters; top_k is ignored. MiniMax's own API
+#   now fixes temperature at 1 and top_p at 0.95 on MiniMax models (https://platform.minimax.io/docs/guides/text-models-matrix,
+#   https://platform.minimax.io/docs/api-reference/text-anthropic-api, accessed 2026-12-18), so its provider files set both false.
 # Output: max_tokens maximum is 524,288 (512K), recommended 131,072, for MiniMax-M3.1-Flash and MiniMax-M3
 #   (CreateMessageReq.max_tokens in https://platform.minimax.io/docs/api-reference/text-chat-anthropic, checked 2026-12-02).
 schema = 2
