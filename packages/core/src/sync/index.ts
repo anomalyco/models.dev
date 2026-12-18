@@ -55,6 +55,7 @@ import { keln } from "./providers/keln.js";
 import { kenari } from "./providers/kenari.js";
 import { kimchi } from "./providers/kimchi.js";
 import { kilo } from "./providers/kilo.js";
+import { koi } from "./providers/koi.js";
 import { llmgateway, llmgatewayProviders } from "./providers/llmgateway.js";
 import { mergeGateway } from "./providers/merge-gateway.js";
 import { meta } from "./providers/meta.js";
@@ -256,6 +257,7 @@ export const providers: {
   kenari: SyncProvider<any>;
   kimchi: SyncProvider<any>;
   kilo: SyncProvider<any>;
+  koi: SyncProvider<any>;
   llmgateway: SyncProvider<any>;
   "llmgateway-providers": SyncProvider<any>;
   "merge-gateway": SyncProvider<any>;
@@ -323,6 +325,7 @@ export const providers: {
   kenari,
   kimchi,
   kilo,
+  koi,
   llmgateway,
   "llmgateway-providers": llmgatewayProviders,
   "merge-gateway": mergeGateway,
@@ -385,7 +388,7 @@ export const groups = {
     "vercel",
   ],
   cloudflare: ["cloudflare-ai-gateway", "cloudflare-workers-ai"],
-  direct: ["aiand", "alibaba", "amazon-bedrock", "ambient", "anthropic", "azure", "baseten", "cerebras", "chutes", "cortecs", "deepinfra", "deepseek", "digitalocean", "engy", "fireworks-ai", "friendli", "github-copilot", "google", "groq", "hyper", "meta", "mistral", "moonshotai", "morph", "nearai", "nebius", "nvidia", "obscurify", "ollama-cloud", "openai", "ovhcloud", "pioneer", "sambanova", "saygm", "thinkingmachines", "tinfoil", "togetherai", "venice", "wandb", "xai"],
+  direct: ["aiand", "alibaba", "amazon-bedrock", "ambient", "anthropic", "azure", "baseten", "cerebras", "chutes", "cortecs", "deepinfra", "deepseek", "digitalocean", "engy", "fireworks-ai", "friendli", "github-copilot", "google", "groq", "hyper", "koi", "meta", "mistral", "moonshotai", "morph", "nearai", "nebius", "nvidia", "obscurify", "ollama-cloud", "openai", "ovhcloud", "pioneer", "sambanova", "saygm", "thinkingmachines", "tinfoil", "togetherai", "venice", "wandb", "xai"],
 } as const;
 
 type ProviderID = keyof typeof providers;
