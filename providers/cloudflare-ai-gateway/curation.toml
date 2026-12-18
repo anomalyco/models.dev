@@ -789,6 +789,17 @@ base_model = "recraft/recraft-v3-vector"
 [models."recraft-ai/recraft-20b-svg"]
 base_model = "recraft/recraft-v2-vector"
 
+# Arrow 2 and Arrow 2 Telos write SVG markup as tokens. Quiver bills one output token price that also covers reasoning
+# (https://docs.quiver.ai/developers/models/arrow-2, https://docs.quiver.ai/developers/models/arrow-2-telos), so the bare
+# output_tokens price is the text output price.
+[models."quiverai/arrow-2"]
+output_tokens = "text"
+note = ["output_tokens is the text output price: Quiver bills Arrow 2's SVG markup and reasoning as output tokens at $20 per 1M (https://docs.quiver.ai/developers/models/arrow-2)."]
+
+[models."quiverai/arrow-2-telos"]
+output_tokens = "text"
+note = ["output_tokens is the text output price: Quiver bills Arrow 2 Telos's SVG markup and reasoning as output tokens at $30 per 1M (https://docs.quiver.ai/developers/models/arrow-2-telos)."]
+
 # LTX-2.3 Pro endpoints (https://docs.ltx.io/changelog/2026/3/5). Audio-to-video bills per second of input audio and
 # retake per second of input video (https://docs.ltx.io/pricing); both outputs are as long as that input (the audio sets
 # the video's length; retake keeps the rest of the clip), so these are per second of output video.

@@ -2,6 +2,9 @@
 # Deprecated: GitHub deprecates this model in Copilot on 2026-12-18, moved from the 2026-12-14 date in the advance notice:
 #   https://github.blog/changelog/2026-12-15-github-copilot-models-deprecated-on-december-14-2026/
 #   (advance notice: https://github.blog/changelog/2026-11-13-upcoming-deprecation-of-selected-github-copilot-models-in-december)
+# Mid-conversation flags: left out. GitHub documents none, and this model wasn't probed (no Copilot token).
+#   Copilot's proxy sits between the client and the model's host, and its Grok relay ignored a late developer message that
+#   xAI's API accepts (live 2026-11-26, https://github.com/anomalyco/models.dev/pull/14800), so other hosts' results aren't carried over.
 schema = 2
 base_model = "moonshotai/kimi-k3"
 status = "deprecated"

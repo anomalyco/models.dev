@@ -1,3 +1,4 @@
+# Mid-conversation: system_updates left out. Vercel routes this model only to scaledown (https://ai-gateway.vercel.sh/v1/models/scaledown/scaledown-extract-1/endpoints, 2026-12-18); neither Vercel nor scaledown documents mid-conversation system messages, OpenRouter's probe of Extract showed no cache signal (providers/openrouter/models/scaledown/extract.toml), and the Vercel account can't be probed (402, no credit, 2026-12-18).
 schema = 2
 name = "Extract-1"
 description = "General-purpose chat model for instruction following, writing, and analysis"

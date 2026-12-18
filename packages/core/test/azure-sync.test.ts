@@ -171,6 +171,8 @@ test("Azure reports priced global token meters no file uses, but not ignored, im
   const items = [
     item("MAI Models", "MAI-Thinking-1 Inp glbl", 2), item("MAI Models", "MAI-Thinking-1 Cd Inp glbl", 0.2), item("MAI Models", "MAI-Thinking-1 Opt glbl", 8),
     item("MAI Models", "Image 2.6 Text Input Glbl", 5), item("MAI Models", "Img 2.6 Flash Text In Glbl", 1.75), item("MAI Models", "Provisioned Managed Global", 1, "1/Hour"),
+    item("MAI Models", "MAI-Cyber-1-Flash Inp glbl", 0.6), item("MAI Models", "MAI-Code-2-Flash Inp glbl", 0.05),
+    item("MAI Models", "Cyber 1.1 Inp glbl"), item("MAI Models", "Cyber-2-Flash Input glbl"),
     item("Azure Mistral Models", "Large 4 Inp Glbl", 0.7), item("Azure Mistral Models", "Large 5 Inp Glbl", 1),
     item("Azure Grok Models", "Grok-4 Inp glbl", 0.003, "1K"), item("Azure Grok Models", "4.8 Inp Glbl L", 4),
     item("Azure Deepseek Models", "R1 Inp glbl", 0.00135, "1K"),

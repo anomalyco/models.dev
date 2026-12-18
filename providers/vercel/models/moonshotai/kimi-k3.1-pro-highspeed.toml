@@ -1,3 +1,4 @@
+# Mid-conversation: system_updates left out. Not carried over from this host's kimi-k3.1-pro (set on [api.chat-completions] from a live run, 2026-10-27): this model also routes to bedrock (alibaba, bedrock, fireworks, moonshotai: https://ai-gateway.vercel.sh/v1/models/moonshotai/kimi-k3.1-pro-highspeed/endpoints, 2026-12-18), where Converse takes system text only in its top-level system field and messages are user or assistant turns (https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Message.html), so a later system message can't stay in place; the Vercel account can't be probed (402, no credit, 2026-12-18).
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro-highspeed"
 description = "Kimi multimodal agent model for visual understanding, coding, and planning"
