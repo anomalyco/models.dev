@@ -1,3 +1,5 @@
+# Mid-conversation (Chat Completions): system_updates on [api.chat-completions]. This alias redirects to the latest Kimi Pro model (https://openrouter.ai/api/v1/models), which is moonshotai/kimi-k3.1-pro, the only Kimi Pro here; that file has it from a live probe (2026-10-27, Moonshot AI).
+# Per API: system_updates on [api.chat-completions] only, where it was tested. Responses and Messages are untested for this model.
 schema = 2
 name = "Kimi Pro Latest"
 description = "Kimi multimodal agent model for visual understanding, coding, and planning"
@@ -20,6 +22,7 @@ context = 1_048_576
 output = 693_000
 
 [api.chat-completions]
+capabilities = { system_updates = true }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }

@@ -6,6 +6,7 @@
 # https://openrouter.ai/api/v1/models/juice/juice-1/endpoints, 2026-12-17) on the $4 / $22 list price; no end date published.
 # Modalities: OpenRouter's documented image formats (https://openrouter.ai/docs/guides/overview/multimodal/image-understanding),
 # narrowed to the lab's list (no AVIF).
+# Mid-conversation: system_updates unset. Its only endpoint (Juice) prices no prompt caching, so a probe has no cache signal to show placement, OpenRouter documents nothing for it, and a live probe couldn't finish (credits ran out, 2026-12-18).
 schema = 2
 base_model = "magicpath/juice-1"
 

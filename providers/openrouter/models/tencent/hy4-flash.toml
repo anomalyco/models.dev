@@ -1,5 +1,7 @@
 # Toggle: reasoning.enabled = true|false
 # https://openrouter.ai/docs/guides/best-practices/reasoning-tokens
+# Mid-conversation (Chat Completions): system_updates on [api.chat-completions], as on tencent/hy4.toml (this host's previous Hy model). Live 2026-12-18 pinned with provider.only = ["Fireworks"]: a role "system" message after the assistant turn was followed (BANANA) and kept in place (control 12674/12673 cached -> late 12697/0 on the first run, a replica miss, then 12697/12696 on the repeat, which reads the late message itself from cache).
+# Per API: system_updates on [api.chat-completions] only, where it was tested. Responses and Messages are untested for this model.
 schema = 2
 base_model = "tencent/hy4-flash"
 description = "Tencent Hy reasoning model for coding, instruction following, and agent tasks"
@@ -10,6 +12,7 @@ structured_output = true
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 
 [api.chat-completions]
+capabilities = { system_updates = true }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
