@@ -17,6 +17,7 @@
 # Service tiers: priority|flex (Converse serviceTier.type) per the model card (1.75x/0.5x of Standard); flex answered live 2026-11-09.
 # Modalities: Converse image blocks are png|jpeg|gif|webp (https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_ImageBlock.html); the model card lists text and image input only (no video).
 # Structured outputs: Converse outputConfig.textFormat json_schema and toolSpec.strict both worked live 2026-11-09 (https://docs.aws.amazon.com/bedrock/latest/userguide/structured-output.html).
+# Mid-conversation (Converse): AWS documents system-role messages and tool changes for Claude only (https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-mid-conversation-system.html); live 2026-12-18 this profile rejects them ("This model doesn't support system messages"). No per-turn effort on Converse.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro-highspeed"
 name = "Kimi K3.1 Pro Highspeed (India)"
