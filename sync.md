@@ -27,6 +27,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync openai` syncs only OpenAI catalog availability.
 - `bun models:sync ollama-cloud` syncs Ollama Cloud catalog availability.
 - `bun models:sync nvidia` reports NVIDIA models missing from the local catalog.
+- `bun models:sync entrim` syncs Entrim prices, lifecycle status and limits, and removes retired models.
 - `bun models:sync groq` syncs Groq prices and limits for existing text models.
 - `bun models:sync github-copilot` syncs GitHub Copilot pricing and removes models GitHub has retired.
 - `bun models:sync tinfoil` syncs only Tinfoil.
@@ -664,6 +665,19 @@ Some provider scripts in `packages/core/script/generate-*.ts` are not wired into
 - Reasoning follows the feed's `thinking` flag: an explicit `false` clears reasoning support, and a silent value keeps the authored value. A reasoner on this host is always-on with no caller control; an authored `[]` is kept and a new reasoner gets `reasoning_options = []`.
 - Input modalities are the lab's MIME list filtered to the kinds RouteLLM accepts, so a narrower RouteLLM surface does not widen the model or fall back to generic `image`. An authored MIME list (its order, variants and any narrower MIME set) survives when it covers the same accepted kinds; otherwise the lab's accepted MIME list replaces it.
 - Local models absent from the feed are retained and reported for manual lifecycle review (`deleteMissing: false`): the feed is public and unauthenticated, so one response that drops a served model must not delete its file. A feed row with no lab metadata and no local file is returned from `missingModelID` so the issue flow can author its lab definition instead of the sync inventing dates or weights. An empty feed fails the run.
+
+## Entrim Notes
+
+Entrim is implemented in `packages/core/src/sync/providers/entrim.ts`.
+
+- Run it with `bun models:sync entrim` or `bun entrim:sync`.
+- Source endpoint: `https://api.entrim.ai/v1/models`; no auth required.
+- Every model ID maps directly to its TOML path under `providers/entrim/models`. Per-token USD string prices become per-1M prices rounded to six decimals.
+- The list owns `cost` (input, output and cache read), lifecycle `status` and limits. `status: "stable"` clears `status`; `"beta"` and `"alpha"` map to the schema values; `"deprecated"` or a `retires_at` date sets `status = "deprecated"`.
+- Limits are normally taken from `max_input_tokens` and `max_output_tokens`. When the API renders a lab-decimal window in binary (1,048,576 for 1M, 393,216 for 384K), the authored decimal value is kept, as on the existing DeepSeek and GLM entries.
+- Everything else is hand-authored and preserved: capabilities, reasoning controls, cache kinds, API tables and headers.
+- Models whose `retires_at` date has passed are removed, and models missing from the full list are removed as well. An empty or duplicate list fails before any writes.
+- `skipCreates` and `trackMissingModels` are set: new remote IDs open deduped `[missing-model]` issues for a human to author their controls.
 
 ## Groq Notes
 
