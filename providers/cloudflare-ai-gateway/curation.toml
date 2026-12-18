@@ -938,6 +938,19 @@ note = [
 ]
 reasoning_options = [{ type = "effort", values = ["none", "low", "high", "max"] }]
 
+# DeepSeek V4.1 Flash 1214 (catalog id deepseek/deepseek-v4.1-flash-1214). The catalog lists Chat Completions and Responses,
+# metadata "Reasoning effort": "none, low, high, max", and upstreams workers-ai ($0.30 / $0.006 cached / $1.20 per 1M) then
+# subconscious ($0.21 / $0.0045 / $0.90); the model-level price is workers-ai's (see billedPricing). Effort matches Workers AI's
+# page for the same model (https://developers.cloudflare.com/workers-ai/models/deepseek-v4.1-flash-1214/: none, low, high
+# (default), max) and this host's 1017 entry. Not checked live; structured_output is left out.
+[models."deepseek/deepseek-v4.1-flash-1214"]
+note = [
+  "Off: reasoning_effort = none; effort: low|high|max (default high; catalog metadata \"Reasoning effort\": none, low, high, max; not checked live).",
+  "Price: catalog model_providers workers-ai, the first upstream and the catalog's model-level price ($0.30 / $0.006 / $1.20); subconscious is listed second at $0.21 / $0.0045 / $0.90.",
+  "Sources: https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/catalog/models ; https://developers.cloudflare.com/workers-ai/models/deepseek-v4.1-flash-1214/ ; providers/cloudflare-ai-gateway/models/deepseek-ai/deepseek-v4.1-flash-1017.toml",
+]
+reasoning_options = [{ type = "effort", values = ["none", "low", "high", "max"] }]
+
 # GLM-5.3 (catalog id z-ai/glm-5.3; the lab dir is zhipuai). Cloudflare's page lists Chat Completions and Responses,
 # $1.40 input / $0.26 cached / $4.40 output per 1M, served by Workers AI and Subconscious
 # (https://developers.cloudflare.com/ai/models/z-ai/glm-5.3/); prices come from the catalog's provider_details (subconscious).
