@@ -1,0 +1,32 @@
+# Sources (accessed 2026-12-16):
+# Token Factory catalog JSON:
+# https://developer.amd.com.cn/radeon/api/tokenfactory/model?id=model_gateway%3AQwen4-35B-A3B
+# - "Qwen4-35B-A3B served by the AMD GPU Cloud", publisher Qwen, context_length 1048576,
+#   input_modalities text+image, vision/tools/reasoning true, supported_parameters temperature, max_tokens, top_p,
+#   stream, response_format, tools, tool_choice, reasoning_effort (no top_k).
+# - Pricing note "Free to use. Points show relative usage, not a charge." The listed 0.035 / 0.07 / 0.0007 per MTok
+#   are usage points, so every price is 0.
+# Model page: https://amd-aim.github.io/radeon-cloud-docs/zh-cn/models/qwen4-35b-a3b/
+# - Context 1,048,576 (prompt + output), text + image input (image_url), JSON output (json_object and json_schema).
+# - Effort: reasoning_effort = none|minimal|low|medium|high|xhigh|max (default high when omitted); the model has
+#   off/low/high/xhigh tiers (none -> off, minimal/low -> low, medium/high -> high, xhigh/max -> xhigh); other values 400.
+# Image MIME types follow the lab file; the host lists no video input.
+# APIs on this host: OpenAI Chat Completions (/v1/chat/completions), as on this host's other models.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "high" } }
+structured_output = true
+top_k = false
+
+[cost.text.input]
+price = 0
+cache = { read = 0 }
+
+[cost.text.output]
+price = 0

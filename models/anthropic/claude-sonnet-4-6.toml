@@ -109,3 +109,20 @@ score = 78.5
 metric = "success rate"
 source = "https://www.anthropic.com/news/claude-sonnet-5"
 date = "2026-06-30"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 29.9
+metric = "pass@1"
+harness = "mini-swe-agent"
+variant = "high effort"
+version = "1.1"
+source = "https://deepswe.datacurve.ai/"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 78.79
+metric = "accuracy"
+variant = "Epoch AI; claude-sonnet-4-6_max"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-08-06"

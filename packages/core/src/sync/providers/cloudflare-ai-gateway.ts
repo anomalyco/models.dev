@@ -111,6 +111,7 @@ const CatalogEntry = z.object({
   // not with unified billing (https://developers.cloudflare.com/ai-gateway/features/unified-billing/).
   model_providers: z.array(z.object({
     provider: z.string(),
+    pricing: z.record(z.unknown()).nullish(),
     byok_only: z.boolean().nullish(),
   }).passthrough()).nullish(),
 }).passthrough();
@@ -119,9 +120,7 @@ const CatalogEntry = z.object({
 const CatalogModel = CatalogEntry.extend({
   task: z.literal(TEXT_GENERATION),
   context_length: z.number().int().positive().nullish(),
-  // A model can have several upstreams (moonshotai/kimi-k3.1-pro: moonshot, then primalabs). The first is the
-  // price Cloudflare publishes on the model's page (https://developers.cloudflare.com/ai/models/moonshotai/kimi-k3.1-pro/),
-  // so that's the one read (provider_details[0]).
+  // A model can have several upstreams (moonshotai/kimi-k3.1-pro: moonshot, then primalabs); see billedPricing.
   provider_details: z.array(ProviderDetail).min(1).nullish(),
 });
 
@@ -150,9 +149,7 @@ const UNSYNCED_TASKS = new Set([
 const MediaCatalogModel = CatalogEntry.extend({
   task: z.string().refine((task) => MEDIA_TASKS[task] !== undefined, "task must be a synced media task"),
   name: z.string().min(1).optional(),
-  // A model can have several upstreams (moonshotai/kimi-k3.1-pro: moonshot, then primalabs). The first is the
-  // price Cloudflare publishes on the model's page (https://developers.cloudflare.com/ai/models/moonshotai/kimi-k3.1-pro/),
-  // so that's the one read (provider_details[0]).
+  // A model can have several upstreams; see billedPricing.
   provider_details: z.array(ProviderDetail).min(1).nullish(),
 });
 
@@ -518,7 +515,7 @@ const VIDEO_FORMATS: Record<string, string> = {
 };
 // Request fields that carry each input kind in the catalog's image and video schemas.
 const TEXT_FIELD = /^(prompt|instruction|structured_instruction|voice_script)$/;
-const IMAGE_FIELD = /^(image|images|image_input|image_uri|image_urls|input_image|input_images|person_image|garment_images|reference_images|prompt_images|image_style_references|start_image|end_image|first_frame_image|last_frame_image)$/;
+const IMAGE_FIELD = /^(image|images|image_input|image_uri|image_urls|input_image|input_images|person_image|garment_images|reference_images|references|prompt_images|image_style_references|start_image|end_image|first_frame_image|last_frame_image)$/;
 const VIDEO_FIELD = /^(video|video_uri|input_video|reference_video|reference_videos)$/;
 const AUDIO_FIELD = /^(audio|audio_uri|reference_audio|reference_audios)$/;
 
@@ -563,11 +560,18 @@ export function buildCloudflareAiGatewayMediaModel(
     throw new Error(`${id}: no lab file and no curated base_model; add it to skip or map it`);
   }
   const lab = Bun.TOML.parse(readFileSync(path.join(MODELS_ROOT, `${base}.toml`), "utf8")) as LabFile;
-  if ((lab.type ?? "chat") !== type) {
-    throw new Error(`${id}: lab ${base} is a ${lab.type ?? "chat"} model, not ${type}; map it to a ${type} lab`);
+  const labType = lab.type ?? "chat";
+  // A chat lab that also outputs the task's media (Arrow 2 writes SVG on Quiver's Responses API)
+  // is served here as a media model, so the file sets the type.
+  const servesMedia = labType === "chat"
+    && (type === "image" || type === "video")
+    && (lab.modalities?.output ?? []).some((mime) => mime.startsWith(`${type}/`));
+  if (labType !== type && !servesMedia) {
+    throw new Error(`${id}: lab ${base} is a ${labType} model, not ${type}; map it to a ${type} lab`);
   }
 
   const doc: Record<string, unknown> = { schema: 2, v2_only: true, base_model: base };
+  if (labType !== type) doc.type = type;
   // The catalog has no lifecycle field, so a hand-set status (e.g. deprecated) is kept.
   if (status !== undefined) doc.status = status;
   // Cloudflare's name for an alias, unless it's just the lab's name with a vendor prefix
@@ -581,15 +585,18 @@ export function buildCloudflareAiGatewayMediaModel(
   }
   const modalities = curated.modalities ?? routeModalities(type, schemaInput, lab);
   if (modalities !== undefined && !sameModalities(modalities, lab.modalities)) doc.modalities = modalities;
-  // The /ai/run input schema has no tools field and no reasoning control: a model that
-  // reasons does so with no caller control (an empty reasoning_options in v1).
+  // The /ai/run input schema has no tools field. A model that reasons does so with no caller
+  // control (an empty reasoning_options in v1) unless the schema lists reasoning_effort levels.
   const capabilities: Record<string, unknown> = {};
   if (lab.capabilities?.tools?.supported === true) capabilities.tools = { supported: false };
-  if (lab.capabilities?.reasoning?.supported === true) capabilities.reasoning = { supported: true };
+  if (lab.capabilities?.reasoning?.supported === true) {
+    const effort = EffortValues.min(1).safeParse(enumValues(schemaProperties(schemaInput).reasoning_effort));
+    capabilities.reasoning = effort.success ? { supported: true, effort: effort.data } : { supported: true };
+  }
   if (Object.keys(capabilities).length > 0) doc.capabilities = capabilities;
   doc.api = RUN_API;
 
-  const pricing = catalog.provider_details?.[0]?.pricing;
+  const pricing = billedPricing(catalog);
   if (pricing === undefined) return { doc, unpriced: ["(no provider_details)"] };
   const { cost, unpriced } = mediaCost(pricing, type, curated.output_tokens, schemaInput);
   if (cost !== undefined) doc.cost = cost;
@@ -1279,21 +1286,39 @@ async function mapLimit<T, R>(items: T[], limit: number, transform: (item: T) =>
   return results;
 }
 
-// Structured provider_details is the source of truth. A curated cost is only allowed
+// Structured catalog pricing (billedPricing) is the source of truth. A curated cost is only allowed
 // (and then required) when Cloudflare omits it, so a stale override can't outlive it.
 function catalogCost(catalog: CatalogModel, curated: CuratedModel): NonNullable<SyncedBaseModel["cost"]> {
   const id = catalog.model_id;
-  const detail = catalog.provider_details?.[0];
-  if (detail !== undefined) {
+  const pricing = billedPricing(catalog);
+  if (pricing !== undefined) {
     if (curated.cost !== undefined) {
       throw new Error(`${id}: catalog now has provider_details pricing; remove the curated cost`);
     }
-    return proxiedCost(detail.pricing, id);
+    return proxiedCost(pricing, id);
   }
   if (curated.cost === undefined) {
     throw new Error(`${id}: catalog has no provider_details pricing; add a curated cost`);
   }
   return curated.cost;
+}
+
+// The price unified billing charges: the first upstream in model_providers (Cloudflare's order of preference) that
+// isn't BYOK-only and has a price. On every catalog row that price is the model-level `pricing` the catalog shows
+// (checked 2026-12-18), while provider_details can lead with a BYOK-only upstream (z-ai/glm-5.3: aws-bedrock, then
+// blackbox) or leave the billed one out (deepseek/deepseek-v4.1-flash-1214: workers-ai is only in model_providers).
+// That upstream's provider_details entry is read when it has one, since some prices are flat only there (minimax/m3);
+// with no priced upstream listed, provider_details[0] is read.
+export function billedPricing(catalog: CatalogEntry): Record<string, number> | undefined {
+  const billed = catalog.model_providers?.find((provider) => provider.byok_only !== true && provider.pricing != null);
+  if (billed === undefined) return catalog.provider_details?.[0]?.pricing;
+  const detail = catalog.provider_details?.find((entry) => entry.id === billed.provider);
+  if (detail !== undefined) return detail.pricing;
+  const pricing = z.record(Price).safeParse(billed.pricing);
+  if (!pricing.success) {
+    throw new Error(`${catalog.model_id}: unsupported model_providers pricing for ${billed.provider}: ${JSON.stringify(billed.pricing)}`);
+  }
+  return pricing.data;
 }
 
 function proxiedCost(pricing: Record<string, number>, id: string): NonNullable<SyncedBaseModel["cost"]> {

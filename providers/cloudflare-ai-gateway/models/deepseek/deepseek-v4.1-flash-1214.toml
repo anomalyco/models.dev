@@ -1,0 +1,26 @@
+# Route: REST API POST /ai/v1/chat/completions (https://developers.cloudflare.com/ai-gateway/usage/rest-api/): no per-turn effort or tool-change mechanism.
+# system_updates unset: every request returned 500 (code 2002) on 2026-10-19, so it could not be checked live.
+# Off: reasoning_effort = none; effort: low|high|max (default high; catalog metadata "Reasoning effort": none, low, high, max; not checked live).
+# Price: catalog model_providers workers-ai, the first upstream and the catalog's model-level price ($0.30 / $0.006 / $1.20); subconscious is listed second at $0.21 / $0.0045 / $0.90.
+# Sources: https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/catalog/models ; https://developers.cloudflare.com/workers-ai/models/deepseek-v4.1-flash-1214/ ; providers/cloudflare-ai-gateway/models/deepseek-ai/deepseek-v4.1-flash-1017.toml
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+
+[api.responses]
+base_url = "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/cloudflare-ai-gateway" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.006 }
+
+[cost.text.output]
+price = 1.2

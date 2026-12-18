@@ -66,3 +66,41 @@ score = 29.0
 metric = "pass@1"
 source = "https://x.ai/news/grok-4-5"
 date = "2026-07-08"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 15.68
+metric = "resolution rate"
+harness = "Cursor CLI"
+variant = "xhigh effort"
+version = "3.0"
+source = "https://www.tbench.ai/?efforts=all&version=3.0"
+date = "2026-07-15"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 12.42
+metric = "resolution rate"
+harness = "Grok Build"
+variant = "high effort"
+version = "4.0"
+source = "https://www.tbench.ai/?efforts=all&version=4.0"
+date = "2026-07-16"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 12.42
+metric = "resolution rate"
+harness = "Grok Build"
+variant = "high effort"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-07-16"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 93.43
+metric = "accuracy"
+variant = "Epoch AI; grok-4.5_high"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-07-08"

@@ -57,3 +57,11 @@ top_k = false
 context = 262_144
 input = 229_376
 output = 131_072
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 88.13
+metric = "accuracy"
+variant = "Epoch AI; doubao-seed-2.0-lite-260428_high"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-10-28"

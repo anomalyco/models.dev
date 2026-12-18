@@ -5,8 +5,8 @@
 # Mid-conversation (live, aiden-azury-group, 2026-10-19; probe in notes/azure-mid-conversation-probe.ts): Azure OpenAI Responses and Chat Completions accept
 # system/developer messages in place; Responses accepts `additional_tools` items (https://developers.openai.com/api/docs/guides/tools-tool-search#add-tools-at-a-specific-point-in-the-input);
 # `configuration_update` returns 400 "not supported with this model" except on GPT-6 (accepted on gpt-6-luna; https://developers.openai.com/api/docs/guides/reasoning).
-# Web search: billed as Grounding with Bing Search, $14 per 1,000 Bing search requests (https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/web-search#web-search-usage-and-billing): https://www.microsoft.com/en-us/bing/apis/grounding-pricing
-# Token-only multipliers (object factor, so cost.web_search is unscaled): web search is billed separately as Grounding with Bing Search (https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/web-search#web-search-usage-and-billing).
+# Web search: the Responses web_search tool runs on Web IQ and is billed per request (https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/web-search#web-search-usage-and-billing); Web IQ Web Search is $7 per 1,000 calls (https://learn.microsoft.com/en-us/web-iq/resources/pricing), Retail Prices meter "Microsoft Web IQ | Web Transactions" (https://prices.azure.com/api/retail/prices?$filter=productName%20eq%20%27Microsoft%20Web%20IQ%27).
+# Token-only multipliers (object factor, so cost.web_search is unscaled): web search is billed separately as Web IQ requests (https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/web-search#web-search-usage-and-billing).
 # tools.updates: left out. This model has no prompt caching (no cached-input price), so there is no cache for a tool change to keep.
 schema = 2
 base_model = "openai/gpt-5.4-pro"
@@ -38,7 +38,7 @@ when = { context = { gt = 272_000 } }
 price = 270
 
 [cost.web_search]
-price = 14
+price = 7
 
 [[cost.multipliers]]
 when = { region = { in = ["us", "eu"] } }

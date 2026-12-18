@@ -1,0 +1,33 @@
+# Sources:
+# - https://docs.typesafe.ai/models.md (Jev 1.16, model ID `jev-1.16.0`: 64k per-request / 32k per-question context, input
+#   text and images, LTSafe 24-month lifespan from its December 16, 2026 launch; aliases: `jev-latest` still points to
+#   jev-1.14.0, `jev-preview` points to jev-1.16.0)
+# - https://docs.typesafe.ai/changelog#jev-1-16 (released December 16, 2026; improved images and long-context handling,
+#   both still opt-in through Danger Zone headers)
+# - https://docs.typesafe.ai/images.md (PNG or JPEG images, `TypeSafe-Danger-Zone-Images: true` header)
+# The 64k context limit covers the state plus all questions in one request (262k with the opt-in
+# `TypeSafe-Danger-Zone-Long-Context: true` header).
+# Output: typed decision probabilities, no generated text, so there is nothing to sample (temperature/top_p/top_k
+#   false).
+schema = 2
+type = "decision"
+name = "Jev 1.16"
+family = "jev"
+description = "System One model for fast, typed probabilistic decisions over text or structured state"
+open_weights = false
+release_date = "2026-12-16"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg"]
+output = ["decision"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 64_000
+output = 0

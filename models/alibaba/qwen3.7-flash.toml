@@ -22,3 +22,11 @@ top_k = true
 context = 1_000_000
 input = 991_808
 output = 131_072
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 82.32
+metric = "accuracy"
+variant = "Epoch AI; qwen3.7-flash"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-08-07"

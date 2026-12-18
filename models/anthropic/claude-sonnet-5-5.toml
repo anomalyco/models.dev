@@ -73,3 +73,65 @@ metric = "partial score"
 version = "2.1"
 source = "https://www.anthropic.com/claude-sonnet-5-5"
 date = "2026-09-28"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 81.3
+metric = "resolve rate"
+variant = "max effort; average of five trials"
+source = "https://www.anthropic.com/claude-sonnet-5-5-system-card"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 71
+metric = "resolve rate"
+variant = "max effort; average of five trials"
+version = "1.1"
+source = "https://www.anthropic.com/claude-sonnet-5-5-system-card"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 56.9
+metric = "accuracy"
+variant = "max effort; no tools"
+source = "https://www.anthropic.com/claude-sonnet-5-5-system-card"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 63.94
+metric = "resolution rate"
+harness = "Claude Code"
+variant = "max effort"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-09-28"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 95.79
+metric = "pass@1"
+harness = "mini-swe-agent"
+variant = "xhigh effort"
+dataset = "full"
+version = "2"
+source = "https://labs.scale.com/leaderboard/swe_bench_pro_public_v2"
+date = "2026-10-12"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 70.59
+metric = "pass@1"
+harness = "mini-swe-agent"
+variant = "xhigh effort"
+dataset = "hard"
+version = "2"
+source = "https://labs.scale.com/leaderboard/swe_bench_pro_public_v2"
+date = "2026-10-12"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 95.58
+metric = "accuracy"
+variant = "Epoch AI; claude-sonnet-5-5_max"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-09-29"

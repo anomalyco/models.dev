@@ -28,6 +28,7 @@
 # bedrock-runtime /openai/v1, not on Mantle (a Mantle Chat Completions request returned 404 "does not exist"), and no
 # Bedrock file or SDK entry point here covers that endpoint yet, so they are not published. Their effort control and web
 # search are therefore not part of this entry.
+# Mid-conversation (Converse): AWS documents system-role messages and tool changes for Claude only (https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-mid-conversation-system.html); live 2026-12-18 this profile rejects them ("This model doesn't support system messages"). No per-turn effort on Converse.
 schema = 2
 base_model = "amazon/ergo-1.0"
 name = "Ergo 1.0 (US)"

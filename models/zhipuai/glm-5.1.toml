@@ -54,3 +54,19 @@ metric = "pass@1"
 harness = "Claude Code"
 version = "2.1"
 source = "https://artificialanalysis.ai/agents/coding-agents"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 18.9
+metric = "pass@1"
+variant = "Mercor APEX"
+version = "1.1"
+source = "https://www.mercor.com/apex/oss-benchmarks/oss-deep-swe-leaderboard/"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 89.9
+metric = "accuracy"
+variant = "Epoch AI; glm-5.1"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-08-10"

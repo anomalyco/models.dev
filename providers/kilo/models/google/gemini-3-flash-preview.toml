@@ -11,12 +11,12 @@ reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "h
 structured_output = true
 
 [cost.text.input]
-price = 0.25
-cache = { read = 0.025, write = 0.041667 }
+price = 0.5
+cache = { read = 0.05, write = 0.083333 }
 
 [cost.text.output]
-price = 1.5
-reasoning = 1.5
+price = 3
+reasoning = 3
 
 [cost.web_search]
 price = 14

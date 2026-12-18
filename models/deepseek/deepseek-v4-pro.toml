@@ -219,3 +219,12 @@ score = 51.8
 metric = "pass@1"
 variant = "preview checkpoint; max effort"
 source = "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 62.8
+metric = "pass@1"
+harness = "mini-swe-agent"
+variant = "max effort"
+version = "1.1"
+source = "https://deepswe.datacurve.ai/"

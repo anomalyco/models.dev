@@ -1,0 +1,21 @@
+# https://aistudio.google.com/docs/decisions-api: POST /v1beta/decisions.
+# https://aistudio.google.com/docs/pricing#gemini-decision-2: $0.10/M input tokens across all modalities,
+# no output tokens or context caching.
+schema = 2
+v2_only = true
+base_model = "google/gemini-decision-2"
+
+[capabilities]
+cache = false
+
+[limit]
+output = 1
+
+[api.gemini-decisions]
+sdk = { opencodeai = "@opencode/ai/providers/google/decisions", aisdk = "none" }
+
+[cost.text.input]
+price = 0.1
+
+[cost.text.output]
+price = 0

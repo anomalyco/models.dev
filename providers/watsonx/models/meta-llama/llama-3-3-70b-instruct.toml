@@ -1,5 +1,8 @@
 # Source: https://www.ibm.com/products/watsonx-ai/pricing (accessed 2026-08-08)
 # Model details: https://www.ibm.com/docs/en/watsonx/saas?topic=solutions-supported-foundation-models (accessed 2026-08-08)
+# Mid-conversation flags: left out. IBM's watsonx.ai chat API takes system messages in its message list but documents
+#   nothing about one sent after the conversation starts, per-turn effort or tool changes
+#   (https://www.ibm.com/docs/en/watsonx/saas?topic=code-chat), and it wasn't probed (no watsonx key).
 schema = 2
 base_model = "meta/llama-3.3-70b-instruct"
 

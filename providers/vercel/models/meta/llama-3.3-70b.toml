@@ -1,6 +1,7 @@
 # Was a symlink to providers/llama/models/llama-3.3-70b-instruct.toml; replaced with a regular file
 # when the Llama API entries were deprecated. Text-only, so attachment is false (Vercel's catalog
 # lists input ["text"]: https://ai-gateway.vercel.sh/v1/models, checked 2026-10-21).
+# Mid-conversation: system_updates left out. Vercel routes this model only to bedrock (https://ai-gateway.vercel.sh/v1/models/meta/llama-3.3-70b/endpoints, 2026-12-18), and Bedrock Converse takes system text only in its top-level system field and messages are user or assistant turns (https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Message.html), so a later system message can't stay in place. Same as this host's llama-3.1-70b (live 2026-10-19).
 schema = 2
 base_model = "meta/llama-3.3-70b-instruct"
 description = "Open Llama instruction model for multilingual chat, reasoning, and coding"

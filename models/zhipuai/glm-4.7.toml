@@ -37,3 +37,11 @@ name = "Terminal Bench 2.0"
 score = 33.4
 metric = "score"
 source = "https://huggingface.co/zai-org/GLM-4.7"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 83.33
+metric = "accuracy"
+variant = "Epoch AI; glm-4.7"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-01-29"

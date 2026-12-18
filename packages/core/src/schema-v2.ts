@@ -460,6 +460,8 @@ export const ApiProtocolV2Values = [
   "live",
   // Google Live API: the `BidiGenerateContent` WebSocket.
   "bidi-generate-content",
+  // Google Live Interactions API: `/v1beta/interactions/{id}:webrtc` (WebRTC) and `/v1beta/interactions/live` (WebSocket).
+  "live-interactions",
   // Google Lyria RealTime: the `BidiGenerateMusic` WebSocket.
   "bidi-generate-music",
   "rerank",

@@ -1,0 +1,19 @@
+# Catalog: GET https://openrouter.ai/api/v1/models?output_modalities=decisions row "langchain/raven-1:free" ($0 input and
+#   output, 5,000,000 context, one LangChain endpoint: https://openrouter.ai/api/v1/models/langchain/raven-1:free/endpoints).
+# Beta: LangChain says "raven-1 is in beta" and "free until January 1, 2027, 00:00 UTC"
+#   (https://docs.langchain.com/langsmith/trajectory-model-openrouter). The list price after that is $0.00075 per
+#   request plus $0.0025 per 1M input tokens, tokens beyond 200K at 20%
+#   (https://www.langchain.com/blog/raven-1-evaluating-agent-trajectories).
+schema = 2
+base_model = "langchain/raven-1"
+name = "raven-1 (free)"
+status = "beta"
+
+[api.systemone]
+sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/openrouter/decisions" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

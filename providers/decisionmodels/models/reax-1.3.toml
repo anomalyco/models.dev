@@ -5,8 +5,11 @@
 #   REAX miner. Weights: decisionmodels/REAX-1.3 (Apache-2.0); lineage and notices are in the model card. One question per request.
 # Input billing counts both parts, so input_tokens is about twice the text length; the limit below is a billed-token limit.
 # release_date: 2026-11-03 is the date the weights and the hosted id were published.
+# Retirement: 2027-01-08 00:00 UTC. Recommended successor: s1-pro.
+# Sources (accessed 2026-12-15): https://api.decisionmodels.io/v1/models , https://decisionmodels.io/changelog
 schema = 2
 type = "decision"
+status = "deprecated"
 name = "REAX 1.3"
 description = "Open decision model by Decision Models for text decisions: one typed noul, choice or score question per request, answered with probabilities"
 open_weights = true

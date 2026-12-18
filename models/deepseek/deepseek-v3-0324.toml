@@ -24,3 +24,11 @@ output = 163_840
 label = "Model weights"
 url = "https://huggingface.co/deepseek-ai/DeepSeek-V3-0324"
 format = "safetensors"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 67.61
+metric = "accuracy"
+variant = "Epoch AI; DeepSeek-V3-0324"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2025-04-01"

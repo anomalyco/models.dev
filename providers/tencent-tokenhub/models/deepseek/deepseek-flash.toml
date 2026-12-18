@@ -13,12 +13,19 @@
 #   Toggle: thinking.type = enabled|disabled (default enabled)
 #   Effort: reasoning_effort = low|high|max
 # Reasoning guide: https://cloud.tencent.com/document/product/1823/131208 (updated 2026-11-16)
+# Mid-conversation: system_updates from the relayed lab API. This id is served by DeepSeek itself (原厂直供 / Vendor Direct,
+#   "由 DeepSeek 直接提供的模型服务": https://cloud.tencent.com/document/product/1823/132248 and 130079), and TokenHub keeps the native
+#   semantics of the standard protocols (https://cloud.tencent.com/document/product/1823/130079, TokenHub 相对标准 API 的变化).
+#   DeepSeek's API accepts a system message mid-conversation and keeps it in place on deepseek-flash
+#   (https://api-docs.deepseek.com/guides/tool_calls#inserting-tool-calls-mid-conversation; GET /models system_prompt_update =
+#   "in-history"; see providers/deepseek/models/deepseek-flash.toml). Not checked live (no TokenHub key).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 structured_output = true
+system_updates = true
 top_k = false
 cache = { implicit = true }
 

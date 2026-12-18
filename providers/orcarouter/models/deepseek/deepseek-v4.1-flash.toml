@@ -1,8 +1,8 @@
 # Toggle: thinking true|false
 # Controls follow the host's deepseek-v4-flash entries.
-# Peak hours (accessed 2026-11-30): https://api.orcarouter.ai/api/pricing lists
-# timed_pricing in UTC: 01:00-04:00 and 06:00-10:00 at 2x, on every day (the host
-# gives no weekday or holiday condition).
+# Peak hours (accessed 2026-12-18): https://api.orcarouter.ai/api/pricing lists
+# timed_pricing in UTC: 01:00-04:00 and 06:00-10:00 at 2x, Monday to Friday (the
+# windows' days; the host gives no holiday condition).
 # Prices: https://api.orcarouter.ai/api/pricing and https://api.orcarouter.ai/api/v1/models (accessed 2026-11-30).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
@@ -22,5 +22,5 @@ cache = { read = 0.003 }
 price = 0.6
 
 [[cost.multipliers]]
-when = { any = [{ all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }, { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }] }
+when = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, any = [{ all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }, { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }] }
 factor = 2
