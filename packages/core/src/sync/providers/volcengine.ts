@@ -1,8 +1,6 @@
 import { z } from "zod";
 
 import type { ExistingModel, SyncProvider, SyncedModel } from "../index.js";
-import { inheritCapabilities } from "../inherit.js";
-import { factorBaseModel, modelMetadata } from "./openrouter.js";
 
 const MODELS_ENDPOINT = "https://ark.volcengine.com/region:cn-beijing/docs/model-list.md";
 const Docs = z.object({ models: z.string() });
@@ -12,7 +10,10 @@ export type VolcengineModel = {
   tools: boolean;
   structured: boolean;
   reasoning: boolean;
-  retiring: boolean;
+  // "stopped": a tag saying new purchases have stopped or the model is offline now.
+  // "offline-soon": 即将下线, a retirement that is announced but not yet in effect.
+  lifecycle: "active" | "offline-soon" | "stopped";
+  offlineDate?: string;
   limits: Partial<Record<LimitName, string>>;
 };
 
@@ -87,6 +88,15 @@ function limit(label: string, value: string) {
   return value.match(new RegExp(`${label}[^:：]*[:：]\\s*([^\\s]+(?:\\s+[a-zA-Z][a-zA-Z0-9]*)?)`))?.[1]?.replace(/\s/g, "");
 }
 
+const STOPPED = /已停止新购|停止新购|停止售卖|已停售|已下线/;
+const OFFLINE_SOON = /即将下线/;
+
+function lifecycle(cell: string): Pick<VolcengineModel, "lifecycle" | "offlineDate"> {
+  const state = STOPPED.test(cell) ? "stopped" : OFFLINE_SOON.test(cell) ? "offline-soon" : "active";
+  const date = state === "active" ? undefined : cell.match(/\d{4}-\d{1,2}-\d{1,2}/)?.[0];
+  return { lifecycle: state, ...(date === undefined ? {} : { offlineDate: date }) };
+}
+
 export function parseVolcengineModels(raw: unknown): VolcengineModel[] {
   const docs = Docs.parse(raw);
   const found = tables(textModels(docs.models));
@@ -109,7 +119,7 @@ export function parseVolcengineModels(raw: unknown): VolcengineModel[] {
         tools: /工具调用/.test(row[1]!),
         structured: /结构化输出/.test(row[1]!),
         reasoning: /深度思考/.test(row[1]!),
-        retiring: /即将下线/.test(row[0]!),
+        ...lifecycle(row[0]!),
         limits: {
           context: limit("上下文窗口", limits),
           input: limit("最大输入", limits),
@@ -128,16 +138,6 @@ export async function fetchVolcengineModels(fetcher: typeof fetch = fetch) {
   return { models: await response.text() };
 }
 
-// These are audited model identities and same-family host references, not a
-// heuristic conversion of provider names into canonical lab IDs. Unknown new
-// families go through the missing-model issue workflow instead of guessing.
-const FAMILIES = [
-  [/^doubao-seed-2-1-pro-\d{6}$/, "bytedance-seed/seed-2.1-pro", "doubao-seed-2-1-pro-260915"],
-  [/^doubao-seed-2-1-lite-\d{6}$/, "bytedance-seed/seed-2.1-lite", "doubao-seed-2-1-lite-260915"],
-  [/^glm-5-3-flash-\d{6}$/, "zhipuai/glm-5.3-flash", "glm-5-3-flash-260828"],
-  [/^kimi-k3-1-pro-\d{6}$/, "moonshotai/kimi-k3.1-pro", "kimi-k3-1-pro-261024"],
-] as const;
-
 // The docs use k for both decimal and binary token counts across models. An
 // exact integer is usable directly; a k display is usable only when it matches
 // the already-curated precise value for this model or its same-family peer.
@@ -152,29 +152,26 @@ function tokens(display: string | undefined, known: number | undefined) {
   return Number.isSafeInteger(number) && number > 0 ? number : undefined;
 }
 
-function documentedLimits(model: VolcengineModel, known: ExistingModel | undefined, newVersion = false) {
+function documentedLimits(model: VolcengineModel, known: ExistingModel | undefined) {
   const values = Object.fromEntries((["context", "input", "output"] as const).map((key) => [
     key, tokens(model.limits[key], known?.limit?.[key]),
   ]));
-  // For a new version only, an identical input/context display shares the
-  // already-verified context value when the peer has no separate input cap.
-  if (newVersion && known?.limit?.input === undefined && values.context !== undefined
-    && model.limits.input?.toLowerCase() === model.limits.context?.toLowerCase()) {
-    values.input = values.context;
-  }
   return Object.fromEntries(Object.entries(values).filter(([, value]) => value !== undefined)) as Partial<NonNullable<ExistingModel["limit"]>>;
 }
 
+// The model list has no prices, so a new ID can't become a complete file:
+// skipCreates reports it through the missing-model issue workflow instead.
 export const volcengine = {
   id: "volcengine",
   name: "Volcengine Ark",
   modelsDir: "providers/volcengine/models",
+  skipCreates: true,
   deleteMissing: false,
-  sourceID(model) { return model.retiring ? undefined : model.id; },
-  missingModelID(model) { return model.retiring ? undefined : model.id; },
+  // Models on their way out are not worth a missing-model issue.
+  sourceID(model) { return model.lifecycle === "active" ? model.id : undefined; },
   skippedNotice(ids) {
     return ids.length === 0 ? [] : [
-      `Volcengine models requiring canonical metadata, precise limits or host reasoning controls: ${ids.map((id) => `\`${id}\``).join(", ")}`,
+      `Volcengine models missing from the catalog (the model list has no prices, so they need manual entries): ${ids.map((id) => `\`${id}\``).join(", ")}`,
     ];
   },
   missingNotice(paths) {
@@ -184,101 +181,26 @@ export const volcengine = {
   parseModels: parseVolcengineModels,
   translateModel(model, context) {
     const authored = context.authored(model.id);
-    if (authored !== undefined) {
-      const existing = context.existing(model.id);
-      const limits = documentedLimits(model, existing);
-      const changes = Object.fromEntries(Object.entries(limits).filter(([key, value]) => existing?.limit?.[key as LimitName] !== value));
-      const unresolved = Object.entries(model.limits).filter(([key, value]) => value !== undefined && limits[key as LimitName] === undefined);
-      return {
-        id: model.id,
-        model: {
-          ...authored,
-          ...(model.tools && existing?.tool_call !== true ? { tool_call: true } : {}),
-          ...(model.structured && existing?.structured_output !== true ? { structured_output: true } : {}),
-          ...(model.retiring ? { status: "deprecated" } : {}),
-          ...(Object.keys(changes).length > 0 ? { limit: { ...authored.limit, ...changes } } : {}),
-        } as SyncedModel,
-        notices: [
-          ...(unresolved.length === 0 ? [] : [`Volcengine ${model.id}: retained precise limits for ambiguous documentation values (${unresolved.map(([key, value]) => `${key}=${value}`).join(", ")}).`]),
-          ...(model.reasoning === Boolean(existing?.reasoning) ? [] : [`Volcengine ${model.id}: documentation reasoning=${model.reasoning} differs from curated reasoning=${Boolean(existing?.reasoning)}; manually review this model's host reasoning controls. Existing controls were retained.`]),
-        ],
-      };
-    }
-
-    if (model.retiring) return undefined;
-    const family = FAMILIES.find(([pattern]) => pattern.test(model.id));
-    if (family === undefined) return undefined;
-    const [, base, peerID] = family;
-    const peer = context.authored(peerID);
-    const resolvedPeer = context.existing(peerID);
-    if (peer?.base_model !== base || resolvedPeer?.reasoning !== model.reasoning
-      || (model.reasoning && peer.reasoning_options === undefined)) return undefined;
-    const limits = documentedLimits(model, resolvedPeer, true);
-    if (limits.context === undefined || limits.output === undefined
-      || (model.limits.input !== undefined && limits.input === undefined)) return undefined;
-    // The canonical file must already exist on dev; new labs and model
-    // identities are authored separately by the missing-model issue workflow.
-    let canonical: Record<string, unknown>;
-    try { canonical = modelMetadata(base); } catch { return undefined; }
-    const controls = peer.reasoning_options ?? [];
-    if (controls.some((option) => option.type === "budget_tokens")) return undefined;
-    const effort = controls.find((option) => option.type === "effort");
-    const peerV2 = context.v2?.(peerID);
-    const peerCapabilities = peerV2?.capabilities as Record<string, unknown> | undefined;
-    const tools = model.tools ? true : resolvedPeer.tool_call;
-    // Same-canonical dated versions are not selected by the shared predecessor
-    // finder. Use our explicitly audited peer with the shared capability merge;
-    // source-declared values win, and price rates/limits are never inherited here.
-    const inherited: Record<string, unknown> = {
-      capabilities: {
-        ...(model.structured ? { structured_output: true } : {}),
-        ...(tools === undefined ? {} : { tools: { supported: tools } }),
-      },
-      ...(peerV2?.api === undefined ? {} : { api: structuredClone(peerV2.api) }),
-    };
-    const copied = peerV2 === undefined ? [] : inheritCapabilities(inherited, peerV2);
-    const hostCapabilities = inherited.capabilities as Record<string, unknown>;
-    const v2Set = Object.fromEntries([
-      ["modalities", peerV2?.modalities],
-      ["api", inherited.api],
-      ["recommended_api", peerV2?.api === undefined ? undefined : peerV2.recommended_api],
-      ["capabilities.reasoning", peerCapabilities?.reasoning],
-      // The shared helper pairs inherited batch support with its relative
-      // discount. Keep that multiplier, never the peer's token price rates.
-      ["cost.multipliers", (inherited.cost as Record<string, unknown> | undefined)?.multipliers],
-      ...copied.map((key) => [key, key.split(".").reduce<unknown>((value, part) => (value as Record<string, unknown> | undefined)?.[part], inherited)]),
-      ...(copied.some((key) => key.startsWith("capabilities.tools.")) && tools !== undefined ? [["capabilities.tools.supported", tools]] : []),
-      ...["temperature", "top_p", "top_k"].map((key) => [`capabilities.${key}`, peerCapabilities?.[key]]),
-    ].filter(([, value]) => value !== undefined));
-    const header = [
-      `# Source: ${MODELS_ENDPOINT}`,
-      `# Host reasoning controls and API compatibility: curated ${peerID}.`,
-      ...(controls.some((option) => option.type === "toggle") ? ["# Toggle: thinking.type = enabled|disabled"] : []),
-      ...(effort === undefined ? [] : [`# Effort: reasoning_effort = ${effort.values.join("|")}`]),
-      "# Token price rates are not provided by the model list and are intentionally omitted.",
-      ...(copied.length === 0 ? [] : [`# Hand-set capabilities (${copied.join(", ")}) come from curated ${peerID}, this host/family/API peer.`]),
-    ].join("\n");
+    if (authored === undefined) return undefined;
+    const existing = context.existing(model.id);
+    const limits = documentedLimits(model, existing);
+    const changes = Object.fromEntries(Object.entries(limits).filter(([key, value]) => existing?.limit?.[key as LimitName] !== value));
+    const unresolved = Object.entries(model.limits).filter(([key, value]) => value !== undefined && limits[key as LimitName] === undefined);
     return {
       id: model.id,
       model: {
-        ...factorBaseModel(base, {
-          name: `${canonical.name} (${model.id.slice(-6)})`,
-          reasoning: model.reasoning,
-          reasoning_options: peer.reasoning_options,
-          tool_call: tools,
-          structured_output: typeof hostCapabilities.structured_output === "boolean" ? hostCapabilities.structured_output : undefined,
-          temperature: peer.temperature,
-          modalities: peer.modalities,
-          limit: limits,
-          provider: peer.provider,
-          interleaved: peer.interleaved,
-        }, limits),
-        // v1 reduces MIME formats to generic modalities. Keep the authored
-        // v1 side when v2Set restores the peer's actual MIME restrictions.
-        ...(peerV2?.modalities === undefined ? {} : { modalities: peer.modalities ?? resolvedPeer.modalities }),
+        ...authored,
+        ...(model.tools && existing?.tool_call !== true ? { tool_call: true } : {}),
+        ...(model.structured && existing?.structured_output !== true ? { structured_output: true } : {}),
+        // Only a tag saying the model is stopped now deprecates it. The file's own status is never cleared.
+        ...(model.lifecycle === "stopped" ? { status: "deprecated" } : {}),
+        ...(Object.keys(changes).length > 0 ? { limit: { ...authored.limit, ...changes } } : {}),
       } as SyncedModel,
-      header,
-      v2Set,
+      notices: [
+        ...(unresolved.length === 0 ? [] : [`Volcengine ${model.id}: retained precise limits for ambiguous documentation values (${unresolved.map(([key, value]) => `${key}=${value}`).join(", ")}).`]),
+        ...(model.reasoning === Boolean(existing?.reasoning) ? [] : [`Volcengine ${model.id}: documentation reasoning=${model.reasoning} differs from curated reasoning=${Boolean(existing?.reasoning)}; manually review this model's host reasoning controls. Existing controls were retained.`]),
+        ...(model.lifecycle !== "offline-soon" || existing?.status === "deprecated" ? [] : [`Volcengine ${model.id}: tagged 即将下线 (going offline soon${model.offlineDate === undefined ? ", no date in the model list" : ` on ${model.offlineDate}`}); status left unchanged. Check https://ark.volcengine.com/region:cn-beijing/docs/model-deprecation-notice.md for the stop-sale (EOM) date.`]),
+      ],
     };
   },
 } satisfies SyncProvider<VolcengineModel>;
