@@ -1,0 +1,8 @@
+name = "BullModel"
+env = ["BULLMODEL_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+# Unified OpenAI-compatible & Anthropic-compatible AI model gateway with real-time pricing catalog:
+# https://www.bullmodel.com/assets/price-compare.json & https://www.bullmodel.com/assets/model-catalog.json
+doc = "https://www.bullmodel.com/docs/?utm_source=modelsdev&utm_medium=provider"
+api = "https://api.bullmodel.com/v1"

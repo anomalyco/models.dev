@@ -1,0 +1,14 @@
+# Live pricing: https://www.bullmodel.com/assets/price-compare.json (retrieved 2026-12-18)
+# Capabilities & context limits: https://www.bullmodel.com/assets/model-catalog.json (retrieved 2026-12-18)
+schema = 2
+base_model = "anthropic/claude-opus-4-6"
+
+[capabilities]
+cache = { implicit = true }
+
+[cost.text.input]
+price = 3.439995
+cache = { read = 0.344 }
+
+[cost.text.output]
+price = 17.199975

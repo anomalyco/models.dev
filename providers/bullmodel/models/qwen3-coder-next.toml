@@ -1,0 +1,14 @@
+# Live pricing: https://www.bullmodel.com/assets/price-compare.json (retrieved 2026-12-18)
+# Capabilities & context limits: https://www.bullmodel.com/assets/model-catalog.json (retrieved 2026-12-18)
+schema = 2
+base_model = "alibaba/qwen3-coder-next"
+
+[capabilities]
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.02688
+cache = { read = 0.01568 }
+
+[cost.text.output]
+price = 0.1792
