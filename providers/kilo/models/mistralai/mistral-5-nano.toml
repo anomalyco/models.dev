@@ -6,6 +6,7 @@ description = "Mistral 5 Nano aka NemoChonk is a frontier multimodal (text and i
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
+temperature = false
 
 [cost.text.input]
 price = 0.105

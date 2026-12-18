@@ -6,6 +6,7 @@ description = "Mistral 5 Flash aka NemoChonk is a frontier multimodal (text and 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
+temperature = false
 
 [cost.text.input]
 price = 0.21
