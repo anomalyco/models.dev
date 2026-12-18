@@ -725,6 +725,23 @@ const STALE_HOST_ROW: ReadonlySet<string> = new Set([
  * (aimlapi/aimlapi#6178); until it ships the override is dropped so the lab's
  * name inherits. Limits and everything else still come from the host row.
  */
+/**
+ * Ids whose host row's input modalities are published even where they differ
+ * from the lab entry.
+ *
+ * Every other row inherits the lab's modalities: the host's lists are coarser
+ * than the labs' (they leave out pdf, audio and video the lab entries carry),
+ * so taking them everywhere would narrow most cards for no reason. An id
+ * factored onto a different model is the exception, because the lab entry
+ * describes a model and not this route. `deepseek-chat` is text-only here
+ * (`modalities.input` ["text"], as is `deepseek-v4-flash`, the id it answers
+ * as), while `deepseek/deepseek-v4.1-flash` on the same host takes images.
+ * Checked against API_ENDPOINT on 2026-12-18.
+ */
+const HOST_INPUT_MODALITIES: ReadonlySet<string> = new Set([
+  "deepseek/deepseek-chat",
+]);
+
 const STALE_HOST_NAME: ReadonlySet<string> = new Set([
   "google/gemini-2.5-flash-lite",
 ]);
@@ -1530,6 +1547,9 @@ export const aimlapi = {
           name:
             STALE_HOST_ROW.has(model.id) || STALE_HOST_NAME.has(model.id) ? undefined : (info.name ?? undefined),
           reasoning_options: reasoningOptions,
+          modalities: HOST_INPUT_MODALITIES.has(model.id)
+            ? { input: normalizeModalities(model.modalities?.input) }
+            : undefined,
           status: model.deprecated ? "deprecated" : undefined,
           interleaved: INTERLEAVED_FIELD[measuredAs(model.id)]
             ? { field: INTERLEAVED_FIELD[measuredAs(model.id)]! }

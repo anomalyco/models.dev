@@ -122,10 +122,40 @@ test("a wire alias resolves through the measurements of the id it answers as", (
   // `deepseek-chat` answers `"model": "deepseek-flash"` exactly as
   // `deepseek-v4-flash` does, so the probes run against the latter (`none`
   // switches reasoning off; `medium` is inert) apply to the alias too.
-  expect(resolveLadder("deepseek/deepseek-chat", "deepseek/deepseek-v4-flash", host)).toEqual(
+  // Its base is now V4.1 Flash, which has only a peer ladder; `none` survives
+  // through the alias's measurement, not the peer's word.
+  expect(resolveLadder("deepseek/deepseek-chat", "deepseek/deepseek-v4.1-flash", host)).toEqual(
     resolveLadder("deepseek/deepseek-v4-flash", "deepseek/deepseek-v4-flash", host),
   );
-  expect(resolveLadder("deepseek/deepseek-chat", "deepseek/deepseek-v4-flash", host)).toEqual(["none", "low", "high"]);
+  expect(resolveLadder("deepseek/deepseek-chat", "deepseek/deepseek-v4.1-flash", host)).toEqual(["none", "low", "high"]);
+});
+
+test("a wire alias on a different base reproduces its card, host input modalities included", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "sync-aimlapi-deepseek-chat-"));
+  const modelsDir = path.join(root, "providers", "aimlapi", "models");
+  const card = path.join(import.meta.dirname, "..", "..", "..", "providers", "aimlapi", "models", "deepseek", "deepseek-chat.toml");
+  try {
+    await symlink(path.join(import.meta.dirname, "..", "..", "..", "models"), path.join(root, "models"));
+    await mkdir(path.join(modelsDir, "deepseek"), { recursive: true });
+    const file = path.join(modelsDir, "deepseek", "deepseek-chat.toml");
+    const original = await readFile(card, "utf8");
+    // Start without the modalities block: the sync has to write it.
+    await writeFile(file, original.replace(/\[modalities\]\ninput = \["text"\]\noutput = \["text"\]\n\n/, ""));
+    const row = catalogRow("deepseek/deepseek-chat", "DeepSeek Chat (V4.1 Flash)", { provided: 0.39, generated: 1.56, cached: 0.0078 }, ["none", "low", "high"]);
+    const run = () => syncProvider({
+      ...aimlapi,
+      modelsDir,
+      async fetchModels() {
+        return { data: [{ ...row, modalities: { input: ["text"], output: ["text"] } }] };
+      },
+    }, {});
+
+    await run();
+    expect(await readFile(file, "utf8")).toBe(original);
+    expect((await run()).files).toEqual([]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });
 
 // Sync owns updates and removals for models already on disk, but never

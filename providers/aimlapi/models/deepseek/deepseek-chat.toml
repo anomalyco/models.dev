@@ -1,11 +1,4 @@
 # Alias: answers "model" as deepseek-v4-flash; measured through that id.
-# Lab: GET https://api.aimlapi.com/models names this id "DeepSeek Chat (V4.1 Flash)",
-# released 2026-09-10: "DeepSeek retired the standalone model behind it and routes the
-# id to its current Flash build, so requests are served by DeepSeek V4.1 Flash"
-# (checked 2026-12-18). DeepSeek's own legacy deepseek-v4-flash name is served by
-# V4.1 Flash too (https://api-docs.deepseek.com/).
-# Text only on this id, unlike deepseek/deepseek-v4.1-flash here: the same list gives
-# modalities.input ["text"] (https://api.aimlapi.com/v1/models?include=modalities).
 # Off: reasoning_effort = none (0 reasoning tokens); no toggle field on this surface.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
