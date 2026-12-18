@@ -122,12 +122,12 @@ test("a wire alias resolves through the measurements of the id it answers as", (
   // `deepseek-chat` answers `"model": "deepseek-flash"` exactly as
   // `deepseek-v4-flash` does, so the probes run against the latter (`none`
   // switches reasoning off; `medium` is inert) apply to the alias too.
-  // Its base is now V4.1 Flash, which has only a peer ladder; `none` survives
+  // Its base is now V4.1 Flash 1214, which has only a peer ladder; `none` survives
   // through the alias's measurement, not the peer's word.
-  expect(resolveLadder("deepseek/deepseek-chat", "deepseek/deepseek-v4.1-flash", host)).toEqual(
+  expect(resolveLadder("deepseek/deepseek-chat", "deepseek/deepseek-v4.1-flash-1214", host)).toEqual(
     resolveLadder("deepseek/deepseek-v4-flash", "deepseek/deepseek-v4-flash", host),
   );
-  expect(resolveLadder("deepseek/deepseek-chat", "deepseek/deepseek-v4.1-flash", host)).toEqual(["none", "low", "high"]);
+  expect(resolveLadder("deepseek/deepseek-chat", "deepseek/deepseek-v4.1-flash-1214", host)).toEqual(["none", "low", "high"]);
 });
 
 test("a wire alias on a different base reproduces its card, host input modalities included", async () => {

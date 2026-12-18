@@ -695,10 +695,13 @@ function isChatTextModel(model: AimlapiModel): boolean {
  * bills the id on the Flash grid and has since corrected its own row's name
  * and limits; this is the same correction on the catalogue side.
  *
- * Its Flash build is V4.1 Flash now: the host's row reads "DeepSeek Chat (V4.1
- * Flash)", released 2026-09-10, and DeepSeek serves its own legacy
- * `deepseek-v4-flash` name with V4.1 Flash (https://api-docs.deepseek.com/,
- * checked 2026-12-18), so the base is V4.1 Flash, not V4 Flash.
+ * Its Flash build is V4.1 Flash 1214 now. The host's row reads "DeepSeek Chat
+ * (V4.1 Flash)" and says the id follows DeepSeek's current Flash build, and
+ * DeepSeek serves its legacy `deepseek-v4-flash` name, which this id answers
+ * as, with DeepSeek-V4.1-Flash-1214 (https://api-docs.deepseek.com/, checked
+ * 2026-12-18; providers/deepseek/models/deepseek-v4-flash.toml records the
+ * same). The row's 2026-09-10 release date is when the id moved to V4.1, not
+ * which checkpoint serves it today.
  */
 /**
  * Ids whose host ROW must not override the lab entry it factors onto.
@@ -747,7 +750,7 @@ const STALE_HOST_NAME: ReadonlySet<string> = new Set([
 ]);
 
 const BASE_MODEL_OVERRIDES: Readonly<Record<string, string>> = {
-  "deepseek/deepseek-chat": "deepseek/deepseek-v4.1-flash",
+  "deepseek/deepseek-chat": "deepseek/deepseek-v4.1-flash-1214",
   // Upstream spellings (dashed versions, vendor-org aliases) of models whose
   // lab entry lives under the canonical spelling. The host serves only the
   // spelling on the left, so the card is published under it and factored onto
