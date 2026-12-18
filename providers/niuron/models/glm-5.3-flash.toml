@@ -1,0 +1,18 @@
+# Reasoning: Niuron's Chat Completions forwards reasoning_effort unchanged and does not forward
+#   provider-specific thinking fields (provider-authored, checked against the gateway 2026-12-02).
+# Effort: reasoning_effort = low|high|max, forwarded to Z.ai (thinking.type only accepts enabled there).
+# Prices: https://api.niuron.ai/v1/pricing (input, output, cache, long_context and off_peak rates per model,
+#   accessed 2026-12-02). Niuron bills each request at the lab's list price.
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 0.5
