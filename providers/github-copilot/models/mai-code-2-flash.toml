@@ -3,6 +3,9 @@
 # Effort: low|medium|high|xhigh|max, the model card's set. Copilot's other entries carry their vendor's full effort set, so this follows the card.
 #   VS Code's Copilot extension reads effort levels from Copilot's per-model metadata and hardcodes none per model.
 #   The API layout and structured_output follow MAI-Code-1.1-Flash on this host.
+# Mid-conversation flags: left out. GitHub documents none, and this model wasn't probed (no Copilot token). MAI-Code-2 on
+#   this host follows a late developer message on /responses (live 2026-11-26, https://github.com/anomalyco/models.dev/pull/14800), but it is a different family
+#   (mai-code, not mai-code-flash), and that probe found per-model differences on the same route, so its result isn't carried over.
 schema = 2
 base_model = "microsoft/mai-code-2-flash"
 
