@@ -15,6 +15,7 @@ base_model = "nvidia/nemotron-3.5-lightning"
 [capabilities]
 reasoning = { supported = true, toggle = true }
 cache = { implicit = true }
+structured_output = true
 
 [limit]
 context = 1_048_576

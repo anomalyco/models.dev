@@ -1,3 +1,7 @@
+# Structured output: every chat model returned schema-valid JSON for response_format
+# json_schema (strict) on 2 of 2 requests (FlexAI staging, 2026-12-17), and
+# GET /v1/models lists structured_outputs in supported_parameters for each.
+# PaddleOCR-VL is left out: the catalog does not list it.
 name = "FlexAI"
 npm = "@ai-sdk/openai-compatible"
 opencodeai = "@opencode/ai/providers/openai-compatible"

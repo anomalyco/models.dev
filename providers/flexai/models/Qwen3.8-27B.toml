@@ -5,13 +5,15 @@
 # Measured on FlexAI 2026-10-29 (length of reasoning_content, 3 prompts, no max_tokens,
 # every reply finish_reason stop):
 #   default 0/0/0 · enable_thinking=false 0/0/0 · enable_thinking=true 149/940/1707
-# No effort levels are declared. chat_template_kwargs.reasoning_effort reaches the
-# template (an invalid value returns 400 "Supported types are xhigh (default), medium,
-# and low"), but it has no measurable effect: on the hardest prompt, 3 runs per level
-# with thinking on, median reasoning_content is thinking-on 2067 · low 1827 ·
-# medium 1830 · xhigh 2183, with overlapping ranges. Top-level reasoning_effort
-# medium/high/max return 400 and low has no effect. Accepted values that do not
-# change reasoning give the caller no control.
+# Effort: chat_template_kwargs.reasoning_effort = low | medium | xhigh (with thinking on), the lab set;
+# any other value returns 400 "Supported types are xhigh (default), medium, and low".
+# Top-level reasoning_effort medium/high/max return 400 and low has no effect; don't use it.
+# Measured on FlexAI staging 2026-12-17 (median reasoning_content chars, 4 runs per level, thinking on):
+#   prompt 1 low 1841 · medium 2331 · xhigh 1821
+#   prompt 2 low 486 · medium 528 · xhigh 377
+#   prompt 3 low 2133 · medium 2187 · xhigh 23728 (every xhigh run 14379-33466, every low/medium run under 2600)
+# The field reaches the model and xhigh reasons far longer on a hard problem; low and medium do not
+# separate on these prompts. The lab's set is declared.
 # No budget is declared. thinking_budget is accepted but ignored (staging 2026-11-30,
 # thinking on, max_tokens 4096, one arithmetic prompt; reasoning_content chars):
 #   unbudgeted 2034/6926 · chat_template_kwargs.thinking_budget=128 2426/5266 · top-level thinking_budget=128 3184
@@ -28,8 +30,9 @@ input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/we
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"] }
 cache = { implicit = true }
+structured_output = true
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
