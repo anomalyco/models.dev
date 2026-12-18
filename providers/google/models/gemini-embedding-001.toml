@@ -1,4 +1,5 @@
-# Status: deprecated, shutdown 2028-05-14 (replacement gemini-embedding-2): https://ai.google.dev/gemini-api/docs/deprecations
+# Shutdown 2028-05-14 (replacement gemini-embedding-2): https://ai.google.dev/gemini-api/docs/deprecations#embedding-models (accessed 2026-12-18);
+#   not marked deprecated: Google lists only a future shutdown date (no deprecation notice), so status is flipped to deprecated by hand on that date (a maintainer follow-up is scheduled for it).
 # v2 capabilities and prices:
 # - https://generativelanguage.googleapis.com/v1beta/models (topP/topK per model)
 # APIs: embedContent, and /embeddings on the OpenAI-compatible endpoint (https://ai.google.dev/gemini-api/docs/openai#embeddings, confirmed live 2026-10-22).
@@ -12,7 +13,6 @@ family = "gemini-embedding"
 open_weights = false
 knowledge = "2025-05"
 release_date = "2025-07-14"
-status = "deprecated"
 
 [modalities]
 input = ["text"]
