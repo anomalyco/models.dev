@@ -127,6 +127,12 @@ test("reports future retirement dates as notices naming the model and date", () 
     "Tinker retires `thinkingmachines/Inkling:peft:262144:sampling-nvfp4` on 2027-01-31; it stays active until then.",
   ]);
   expect(retirementNotices(models, "2027-01-31")).toEqual([]);
+
+  // The runner reads notices through sourceNotices, which uses today's date.
+  const [farFuture] = parseTinkerModels({ models: [trainingRow({ retirement_date: "9999-12-31" })], serverless: [] });
+  expect(thinkingmachines.sourceNotices([farFuture!])).toEqual([
+    "Tinker retires `Qwen/Qwen3-8B` on 9999-12-31; it stays active until then.",
+  ]);
 });
 
 test("reports IDs without a hand-authored file instead of creating one", () => {
