@@ -1,3 +1,4 @@
+# Mid-conversation: system_updates unset. It is served by Meta and Google here (https://openrouter.ai/api/v1/models/meta/muse-ember-1.1/endpoints, 2026-12-18). Meta's API keeps a late system message in place (providers/meta/models/muse-ember-1.1.toml), but Google serves Muse only on Vertex's Responses API, which documents no in-place system message (providers/google-vertex/models/muse-ember-1.0.toml), and neither route was tested here.
 schema = 2
 base_model = "meta/muse-ember-1.1"
 description = "Open Llama multimodal model for image understanding and text reasoning"
