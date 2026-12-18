@@ -1,0 +1,31 @@
+# https://qwen.ai/blog?id=qwen3tts-0115
+# https://github.com/QwenLM/Qwen3-TTS
+# https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice
+schema = 2
+v2_only = true
+type = "speech"
+name = "Qwen3-TTS 0.6B"
+description = "Multilingual speech synthesis with nine preset voices"
+family = "qwen-tts"
+open_weights = true
+release_date = "2026-01-21"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text"]
+output = ["audio/wav"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 0
+output = 0
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice"

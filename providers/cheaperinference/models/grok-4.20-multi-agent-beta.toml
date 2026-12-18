@@ -1,0 +1,25 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/kilo/models/x-ai/grok-4.20-multi-agent-beta.toml
+schema = 2
+base_model = "xai/grok-4.20-multi-agent-beta"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.881044
+cache = { read = 0.14096705 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 199_999 } }
+price = 1.762088125
+cache = { read = 0.2819341 }
+
+[cost.text.output]
+price = 1.762088
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 199_999 } }
+price = 3.52417625

@@ -1,0 +1,25 @@
+# https://ai-gateway.vercel.sh/v1/models (liquid/d1.2)
+# https://docs.liquid.ai/lfm/models/d1
+schema = 2
+v2_only = true
+type = "decision"
+name = "Liquid d1.2"
+description = "Multimodal classifier for routing and scoring text and images with calibrated probabilities"
+family = "liquid-decision"
+open_weights = false
+release_date = "2026-11-16"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif"]
+output = ["decision"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 65_536
+output = 0

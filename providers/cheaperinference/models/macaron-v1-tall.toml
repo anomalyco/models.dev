@@ -1,0 +1,13 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/alibaba/models/mindlab/macaron-v1-tall.toml
+schema = 2
+base_model = "mindlab/macaron-v1-tall"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+
+[cost.text.input]
+price = 0.28314
+
+[cost.text.output]
+price = 1.63592

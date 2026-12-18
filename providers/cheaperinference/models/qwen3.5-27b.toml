@@ -9,7 +9,7 @@ reasoning = { supported = true, default = { type = "toggle", value = true }, tog
 structured_output = true
 
 [cost.text.input]
-price = 0.18402
+price = 0.19305
 
 [cost.text.output]
-price = 1.47216
+price = 1.5444

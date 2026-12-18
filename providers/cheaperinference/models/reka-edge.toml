@@ -6,7 +6,7 @@ base_model = "rekaai/reka-edge"
 structured_output = true
 
 [cost.text.input]
-price = 0.0926
+price = 0.065
 
 [cost.text.output]
-price = 0.0926
+price = 0.065

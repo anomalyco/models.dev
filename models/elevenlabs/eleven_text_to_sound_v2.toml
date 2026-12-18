@@ -1,0 +1,25 @@
+# https://ai-gateway.vercel.sh/v1/models (elevenlabs/sound-effects-v2)
+# https://elevenlabs.io/docs/overview/capabilities/sound-effects
+# Release date from https://spiral.ai/integrations/gemini-cli/elevenlabs-sound-effects-v2
+schema = 2
+v2_only = true
+type = "audio"
+name = "Eleven Sound Effects v2"
+description = "Sound effects and loops generated from written descriptions"
+open_weights = false
+release_date = "2025-09-02"
+
+[modalities]
+input = ["text"]
+output = ["audio/mpeg"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

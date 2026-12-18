@@ -1,0 +1,20 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/google/models/gemini-omni-1.2-flash.toml
+schema = 2
+v2_only = true
+base_model = "google/gemini-omni-1.2-flash"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 1_048_576
+output = 57_920
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.975
+
+[cost.text.output]
+price = 5.85

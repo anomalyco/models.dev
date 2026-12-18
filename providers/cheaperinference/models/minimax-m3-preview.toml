@@ -1,0 +1,18 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/venice/models/minimax-m3-preview.toml
+schema = 2
+base_model = "minimax/MiniMax-M3"
+name = "MiniMax-M3 (Preview)"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 524_288
+output = 65_536
+
+[cost.text.input]
+price = 0.2562
+
+[cost.text.output]
+price = 1.0248

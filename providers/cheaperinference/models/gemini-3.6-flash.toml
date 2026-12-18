@@ -7,13 +7,23 @@ base_model = "google/gemini-3.6-flash"
 reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["minimal", "low", "medium", "high"] }
 structured_output = true
 cache = { implicit = true }
+batch = true
 
 [limit]
 context = 1_000_000
 
 [cost.text.input]
-price = 0.622507
-cache = { read = 0.0622507485 }
+price = 0.4875
+cache = { read = 0.04875 }
+
+[[cost.text.input.overrides]]
+when = { batch = { equals = true } }
+price = 0.37125
+cache = { read = 0.037125 }
 
 [cost.text.output]
-price = 3.112537
+price = 2.4375
+
+[[cost.text.output.overrides]]
+when = { batch = { equals = true } }
+price = 1.85625

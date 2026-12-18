@@ -8,10 +8,20 @@ base_model = "anthropic/claude-opus-4-8"
 reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 cache = { explicit = true }
+batch = true
 
 [cost.text.input]
-price = 3.351777
-cache = { read = 0.335177705, write = { "5m" = 4.1897213125, "1h" = 6.7035541 } }
+price = 3.25
+cache = { read = 0.325, write = { "5m" = 4.0625, "1h" = 6.5 } }
+
+[[cost.text.input.overrides]]
+when = { batch = { equals = true } }
+price = 2.475
+cache = { read = 0.2475, write = { "5m" = 3.09375, "1h" = 4.95 } }
 
 [cost.text.output]
-price = 16.758885
+price = 16.25
+
+[[cost.text.output.overrides]]
+when = { batch = { equals = true } }
+price = 12.375

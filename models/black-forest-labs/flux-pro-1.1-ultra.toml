@@ -1,0 +1,24 @@
+# Model specifications and release date from providers/vercel/models/bfl/flux-pro-1.1-ultra.toml
+schema = 2
+v2_only = true
+type = "image"
+name = "FLUX1.1 [pro] Ultra"
+description = "Higher-resolution FLUX1.1 Pro variant with support for up to four megapixels."
+family = "flux"
+open_weights = false
+release_date = "2024-11-01"
+
+[modalities]
+input = ["text"]
+output = ["image/jpeg", "image/png", "image/webp"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 512
+output = 0

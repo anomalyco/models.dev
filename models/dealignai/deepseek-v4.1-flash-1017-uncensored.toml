@@ -1,0 +1,29 @@
+# Metadata from providers/venice/models/deepseek-v4-1-flash-1017-uncensored.toml
+# https://venice.ai/models/deepseek-v4-1-flash-1017-uncensored
+# Weights and release history at https://huggingface.co/dealignai/DeepSeek-V4.1-Flash-1017-UNCENSORED-FP8
+# Supported formats follow models/deepseek/deepseek-v4.1-flash-1017.toml.
+schema = 2
+name = "DeepSeek V4.1 Flash 1017 Uncensored"
+description = "DealignAI fine-tune of the October DeepSeek V4.1 Flash checkpoint for multimodal chat"
+family = "deepseek"
+open_weights = true
+release_date = "2026-10-18"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 1_000_000
+output = 131_072
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/dealignai/DeepSeek-V4.1-Flash-1017-UNCENSORED-FP8"

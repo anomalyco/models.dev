@@ -1,0 +1,25 @@
+# https://www.liquid.ai/blog/d1-ultra
+# https://docs.liquid.ai/lfm/models/d1
+schema = 2
+v2_only = true
+type = "decision"
+name = "Liquid d1 Ultra"
+description = "Multimodal decision model for low-latency assessment of text and images"
+family = "liquid-decision"
+open_weights = false
+release_date = "2026-10-15"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif"]
+output = ["decision"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 65_536
+output = 0

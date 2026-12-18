@@ -54,12 +54,13 @@ test("rejects malformed or empty snapshots before any writes", () => {
 });
 
 test("only emits verified chat IDs and never reuses a cheaper alias price", () => {
+  expect(() => translate({ id: "glm-5.3-flash-batch" })).toThrow("no chat");
   const models = [
     glm, { ...glm, model_type: "image" }, { ...glm, is_visible: false },
     { ...glm, supported_endpoints: ["/v1/messages"] },
   ];
   expect(provider.parseModels({ models })).toHaveLength(1);
-  for (const id of ["../glm-5.3-flash", "glm-5.3-flash-batch", "unknown-9999"]) {
+  for (const id of ["../glm-5.3-flash", "glm-5.3-flash-fast", "unknown-9999"]) {
     expect(translate({ id })).toBeUndefined();
   }
 });
@@ -138,4 +139,40 @@ test("only the default chat scope contributes prices, including later bands and 
   expect(() => translate({ ...quote, pricing_scopes: [] })).toThrow("default quote");
   expect(() => translate({ ...quote, default_pricing_scope: batch })).toThrow("no chat");
   expect(() => translate({ ...quote, default_pricing_scope: { ...scope, zdr: true } })).toThrow("no chat");
+});
+
+test("a verified speed alias keeps its separate quote, name and request ID", () => {
+  const fast = translate({ id: "gpt-5.4-mini-fast", provider_name: "OpenAI", input_per_million: "0.42" })!;
+  expect(fast.id).toBe("gpt-5.4-mini-fast");
+  expect(fast.v2.base_model).toBe("openai/gpt-5.4-mini");
+  expect(fast.v2.name).toContain("Fast");
+  expect(fast.v2.cost).toMatchObject({ text: { input: { price: 0.42 } } });
+});
+
+test("Responses-only routes never default to Chat Completions", () => {
+  const pro = translate({ id: "gpt-5.4-pro", provider_name: "OpenAI", supported_endpoints: ["/v1/responses"],
+    default_pricing_scope: { protocol: "responses", serviceTier: "standard", pricingVariant: "default", zdr: false },
+  })!;
+  expect(Object.keys(pro.v2.api as object)).toEqual(["responses"]);
+  expect(pro.v2.base_model).toBe("openai/gpt-5.4-pro");
+});
+
+test("batch prices stay on their own conditions and never change the interactive price", () => {
+  const batch = { ...glm, id: glm.id + "-batch", input_per_million: "0.035", output_per_million: "0.11",
+    input_token_price_threshold: 999, input_per_million_above_threshold: "0.055",
+    default_pricing_scope: { protocol: "chat_completions", serviceTier: "batch", pricingVariant: "default", zdr: false },
+  };
+  const rows = provider.parseModels({ models: [batch, glm] });
+  expect(rows).toHaveLength(1);
+  const out = provider.translateModel(rows[0]!, { existing: () => undefined, authored: () => undefined })!;
+  expect(out.id).toBe(glm.id);
+  expect(out.v2.capabilities).toMatchObject({ batch: true });
+  const when = { batch: { equals: true } };
+  expect(out.v2.cost).toMatchObject({ text: {
+    input: { price: 0.06, overrides: [{ when, price: 0.035 }, { when: { ...when, context: { gt: 999 } }, price: 0.055 }] },
+    output: { price: 0.2, overrides: [{ when, price: 0.11 }] },
+  } });
+  const refreshed = translate({}, out.v2)!;
+  expect(refreshed.v2.capabilities).not.toHaveProperty("batch");
+  expect(refreshed.v2.cost).toEqual(translate()!.v2.cost);
 });

@@ -1,0 +1,14 @@
+# Default USD rates: https://api.cheaperinference.com/public/models
+# API: https://www.cheaperinference.com/docs#api-reference
+schema = 2
+v2_only = true
+base_model = "cohere/rerank-v4.0-pro"
+
+[limit]
+context = 32_000
+
+[api.rerank]
+sdk = { aisdk = "@ai-sdk/cohere", opencodeai = "none" }
+
+[metadata]
+usd_per_search_unit = 0.002475

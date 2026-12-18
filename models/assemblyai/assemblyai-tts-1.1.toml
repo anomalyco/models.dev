@@ -1,0 +1,25 @@
+# https://ai-gateway.vercel.sh/v1/models (assemblyai/tts-1.1)
+# https://www.assemblyai.com/docs/tts/getting-started/select-the-model.md
+schema = 2
+v2_only = true
+type = "speech"
+name = "AssemblyAI TTS-1.1"
+description = "Multilingual speech synthesis for voice agents with watermarked audio"
+family = "assemblyai-tts"
+open_weights = false
+release_date = "2026-12-09"
+
+[modalities]
+input = ["text"]
+output = ["audio/pcm", "audio/wav", "audio/mpeg"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

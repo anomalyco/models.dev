@@ -1,0 +1,26 @@
+# Default USD rates: https://api.cheaperinference.com/public/models
+# API: https://www.cheaperinference.com/docs#api-reference
+schema = 2
+v2_only = true
+base_model = "kuaishou/kling-v2.5-turbo"
+name = "Kling VIDEO 2.5 Turbo (Text to video)"
+
+[modalities]
+input = ["text"]
+output = ["video/mp4"]
+
+[api.videos]
+path = "/videos/generations"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.video.output]
+unit = "second"
+price = 0.06004
+
+[[cost.video.output.overrides]]
+when = { mode = { equals = "pro" } }
+price = 0.06004
+
+[[cost.video.output.overrides]]
+when = { mode = { equals = "std" } }
+price = 0.036024

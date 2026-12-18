@@ -6,7 +6,7 @@ base_model = "inference-net/schematron-v2-turbo"
 structured_output = true
 
 [cost.text.input]
-price = 0.0195
+price = 0.0297
 
 [cost.text.output]
-price = 0.0975
+price = 0.1485

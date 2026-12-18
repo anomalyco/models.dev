@@ -1,0 +1,30 @@
+# Default USD rates: https://api.cheaperinference.com/public/models
+# API: https://www.cheaperinference.com/docs#api-reference
+schema = 2
+v2_only = true
+base_model = "kuaishou/kling-v2.6"
+name = "Kling VIDEO 2.6 (Image to video)"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["video/mp4"]
+
+[api.videos]
+path = "/videos/generations"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.video.output]
+unit = "second"
+price = 0.0693
+
+[[cost.video.output.overrides]]
+when = { mode = { equals = "pro" }, generate_audio = { equals = true } }
+price = 0.1386
+
+[[cost.video.output.overrides]]
+when = { mode = { equals = "pro" } }
+price = 0.0693
+
+[[cost.video.output.overrides]]
+when = { mode = { equals = "std" } }
+price = 0.04158

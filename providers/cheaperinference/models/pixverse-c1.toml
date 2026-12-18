@@ -1,0 +1,45 @@
+# Default USD rates: https://api.cheaperinference.com/public/models
+# API: https://www.cheaperinference.com/docs#api-reference
+schema = 2
+v2_only = true
+base_model = "pixverse/pixverse-c1"
+
+[api.videos]
+path = "/videos/generations"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.video.output]
+unit = "second"
+price = 0.06175
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "1080p" }, generate_audio = { equals = true } }
+price = 0.078
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "360p" }, generate_audio = { equals = true } }
+price = 0.026
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "540p" }, generate_audio = { equals = true } }
+price = 0.0325
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "720p" }, generate_audio = { equals = true } }
+price = 0.04225
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "1080p" } }
+price = 0.06175
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "360p" } }
+price = 0.0195
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "540p" } }
+price = 0.026
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "720p" } }
+price = 0.0325

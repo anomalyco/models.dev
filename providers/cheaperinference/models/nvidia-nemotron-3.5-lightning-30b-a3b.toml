@@ -1,0 +1,22 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/openrouter/models/nvidia/nemotron-3.5-lightning.toml
+# Toggle: reasoning.enabled = true|false
+schema = 2
+base_model = "nvidia/nemotron-3.5-lightning"
+name = "NVIDIA Nemotron 3.5 Lightning 30B A3B"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_000_000
+output = 32_768
+
+[cost.text.input]
+price = 0.04578
+cache = { read = 0.01526 }
+
+[cost.text.output]
+price = 0.11445

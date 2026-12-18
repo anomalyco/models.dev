@@ -1,0 +1,45 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+schema = 2
+base_model = "xai/grok-4.20-0309-non-reasoning"
+
+[capabilities]
+structured_output = true
+cache = { implicit = true }
+batch = true
+
+[limit]
+context = 2_000_000
+
+[cost.text.input]
+price = 0.8125
+cache = { read = 0.13 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 200_000 } }
+price = 1.625
+cache = { read = 0.26 }
+
+[[cost.text.input.overrides]]
+when = { batch = { equals = true } }
+price = 0.99
+cache = { read = 0.1584 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 200_000 }, batch = { equals = true } }
+price = 1.98
+cache = { read = 0.3168 }
+
+[cost.text.output]
+price = 1.625
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 200_000 } }
+price = 3.25
+
+[[cost.text.output.overrides]]
+when = { batch = { equals = true } }
+price = 1.98
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 200_000 }, batch = { equals = true } }
+price = 3.96

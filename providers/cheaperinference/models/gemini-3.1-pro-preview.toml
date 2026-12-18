@@ -7,23 +7,42 @@ base_model = "google/gemini-3.1-pro-preview"
 reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "medium", "high"] }
 structured_output = true
 cache = { implicit = true }
+batch = true
 
 [limit]
 context = 1_000_000
 output = 32_768
 
 [cost.text.input]
-price = 1.531548
-cache = { read = 0.153154764 }
+price = 1.467052
+cache = { read = 0.146705214 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 200_000 } }
-price = 3.06309528
-cache = { read = 0.306309528 }
+price = 2.93410428
+cache = { read = 0.293410428 }
+
+[[cost.text.input.overrides]]
+when = { batch = { equals = true } }
+price = 0.99
+cache = { read = 0.198 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 200_000 }, batch = { equals = true } }
+price = 1.98
+cache = { read = 0.396 }
 
 [cost.text.output]
-price = 9.189286
+price = 8.802313
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 200_000 } }
-price = 13.78392876
+price = 13.20346926
+
+[[cost.text.output.overrides]]
+when = { batch = { equals = true } }
+price = 5.94
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 200_000 }, batch = { equals = true } }
+price = 8.91

@@ -3,7 +3,7 @@ schema = 2
 base_model = "mistral/pixtral-large-2502"
 
 [cost.text.input]
-price = 1.616484
+price = 1.459261
 
 [cost.text.output]
-price = 4.849451
+price = 4.377783

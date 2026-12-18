@@ -1,0 +1,24 @@
+# Release https://www.prnewswire.com/news-releases/vidu-showcases-china-speed-in-advancing-ai-video-into-production-at-global-creativity-week-302675040.html
+# Text and image modes https://api.venice.ai/api/v1/models?type=video
+schema = 2
+v2_only = true
+type = "video"
+name = "Vidu Q3"
+description = "ShengShu video model that combines prompt or image conditioning with native audio generation."
+open_weights = false
+release_date = "2026-01-30"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["video/mp4"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

@@ -1,0 +1,45 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/anthropic/models/claude-haiku-5-5.toml
+# Toggle: thinking.type = adaptive|disabled (disable at high effort or lower)
+schema = 2
+base_model = "anthropic/claude-haiku-5-5"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
+structured_output = true
+cache = { explicit = true }
+batch = true
+
+[cost.text.input]
+price = 0.085689
+cache = { read = 0.008568944, write = { "5m" = 0.1071118, "1h" = 0.17137888 } }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 100_000 } }
+price = 0.4284472
+cache = { read = 0.04284472, write = { "5m" = 0.535559, "1h" = 0.8568944 } }
+
+[[cost.text.input.overrides]]
+when = { batch = { equals = true } }
+price = 0.0495
+cache = { read = 0.00495, write = { "5m" = 0.061875, "1h" = 0.099 } }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 100_000 }, batch = { equals = true } }
+price = 0.2475
+cache = { read = 0.02475, write = { "5m" = 0.309375, "1h" = 0.495 } }
+
+[cost.text.output]
+price = 0.428447
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 100_000 } }
+price = 2.142236
+
+[[cost.text.output.overrides]]
+when = { batch = { equals = true } }
+price = 0.2475
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 100_000 }, batch = { equals = true } }
+price = 1.2375

@@ -8,10 +8,20 @@ base_model = "anthropic/claude-haiku-4-5"
 reasoning = { supported = true, toggle = true, budget = { min = 1_024 } }
 structured_output = true
 cache = { explicit = true }
+batch = true
 
 [cost.text.input]
-price = 0.825974
-cache = { read = 0.082597443, write = { "5m" = 1.0324680375, "1h" = 1.65194886 } }
+price = 0.799633
+cache = { read = 0.079963336, write = { "5m" = 0.9995417, "1h" = 1.59926672 } }
+
+[[cost.text.input.overrides]]
+when = { batch = { equals = true } }
+price = 0.495
+cache = { read = 0.0495, write = { "5m" = 0.61875, "1h" = 0.99 } }
 
 [cost.text.output]
-price = 4.129872
+price = 3.998167
+
+[[cost.text.output.overrides]]
+when = { batch = { equals = true } }
+price = 2.475

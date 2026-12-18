@@ -7,14 +7,24 @@ base_model = "openai/gpt-5.2"
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
 structured_output = true
 cache = { implicit = true }
+batch = true
 
 [limit]
 context = 256_000
 input = 256_000
 
 [cost.text.input]
-price = 1.364628
-cache = { read = 0.13646281075 }
+price = 1.1375
+cache = { read = 0.11375 }
+
+[[cost.text.input.overrides]]
+when = { batch = { equals = true } }
+price = 0.86625
+cache = { read = 0.086625 }
 
 [cost.text.output]
-price = 10.917025
+price = 9.1
+
+[[cost.text.output.overrides]]
+when = { batch = { equals = true } }
+price = 6.93

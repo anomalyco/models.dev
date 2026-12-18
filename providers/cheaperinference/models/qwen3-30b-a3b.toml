@@ -1,0 +1,18 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/openrouter/models/qwen/qwen3-30b-a3b.toml
+# Toggle: enable_thinking = true|false
+schema = 2
+base_model = "alibaba/qwen3-30b-a3b"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+
+[limit]
+context = 256_000
+
+[cost.text.input]
+price = 0.078
+
+[cost.text.output]
+price = 0.325

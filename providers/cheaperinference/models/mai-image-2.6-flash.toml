@@ -1,0 +1,20 @@
+# Default USD rates: https://api.cheaperinference.com/public/models
+# API: https://www.cheaperinference.com/docs#api-reference
+schema = 2
+v2_only = true
+base_model = "microsoft/mai-image-2.6-flash"
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+
+[cost.text.input]
+price = 1.7325
+
+[cost.text.output]
+price = 18.81
+
+[cost.image.input]
+price = 2.475
+
+[cost.image.output]
+price = 18.81

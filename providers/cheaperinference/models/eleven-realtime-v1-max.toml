@@ -1,0 +1,13 @@
+# Default USD rates: https://api.cheaperinference.com/public/models
+# API: https://www.cheaperinference.com/docs#api-reference
+schema = 2
+v2_only = true
+base_model = "elevenlabs/eleven-realtime-v1-max"
+
+[api.realtime]
+base_url = "wss://api.cheaperinference.com/v1"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.audio.input]
+unit = "second"
+price = 0.000660033

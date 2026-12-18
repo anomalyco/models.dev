@@ -1,14 +1,20 @@
-import { existsSync, readFileSync } from "node:fs";
-import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
 
 import type { AuthoredModelV2, CacheCostV2, LabModelV2 } from "../../schema-v2.js";
 import type { SyncProvider, SyncedV2Model } from "../index.js";
 import { rawLabModel, resolveModelMetadataBaseModel } from "./openrouter.js";
+import { withBatchVariants } from "../batch.js";
+import { chatBase } from "./cheaperinference-bases.js";
+import { controls } from "./cheaperinference-controls.js";
+import { mediaRow, translateMedia, type MediaRow } from "./cheaperinference-media.js";
+import { audioBases } from "./cheaperinference-audio-bases.js";
+import { imageBases } from "./cheaperinference-image-bases.js";
+import { videoBases } from "./cheaperinference-video-bases.js";
 
 const URL = "https://api.cheaperinference.com/public/models";
 const CHAT = "/v1/chat/completions";
+const RESPONSES = "/v1/responses";
 
 // USD per million tokens, already discounted. Never coerce missing or empty
 // strings to free, or use the reference_* (maker) or optional ZDR prices.
@@ -47,6 +53,9 @@ const tier = z.object({
 });
 
 const model = z.object({
+  model_type: z.literal("text"),
+  supported_endpoints: z.array(z.string()),
+  reasoning_capability_mode: z.string().nullish(),
   id: z.string().min(1),
   provider_name: z.string().nullable(),
   features: z.array(z.string()),
@@ -63,7 +72,9 @@ const model = z.object({
   above_threshold: tier.nullish(),
   tiers: z.array(contextTier).optional(),
 });
-type Model = z.infer<typeof model>;
+type TextQuote = z.infer<typeof model>;
+type Model = TextQuote & { batch_variant?: TextQuote; batch_without_base?: boolean };
+type CatalogRow = Model | MediaRow;
 
 const catalog = z.object({
   models: z.array(z.object({
@@ -83,19 +94,23 @@ export async function fetchCheaperInferenceModels(fetcher: (url: string) => Prom
   return response.json();
 }
 
-function parseModels(raw: unknown) {
+function parseModels(raw: unknown): CatalogRow[] {
   const ids = new Set<string>();
-  const rows = catalog.parse(raw).models
-    .filter(row => row.is_visible && row.model_type === "text" && row.supported_endpoints.includes(CHAT))
-    .filter(({ default_pricing_scope: quote }) => !quote || (
-      quote.protocol === "chat_completions" && quote.serviceTier === "standard"
-      && quote.pricingVariant === "default" && !quote.zdr
-    ))
-    .map(row => {
-      const id = row.id.toLowerCase();
-      if (ids.has(id)) throw new Error(`Duplicate Cheaper Inference model: ${row.id}`);
-      ids.add(id);
-      const quotes = row.pricing_scopes?.filter(p => isDeepStrictEqual(p.scope, row.default_pricing_scope));
+  const text: TextQuote[] = [];
+  const media: MediaRow[] = [];
+  for (const row of catalog.parse(raw).models) {
+    if (!row.is_visible) continue;
+    const quote = row.default_pricing_scope;
+    if (quote?.zdr) continue;
+    if (row.model_type === "text") {
+      const chat = row.supported_endpoints.includes(CHAT);
+      const responses = row.supported_endpoints.includes(RESPONSES);
+      if (!chat && !responses) continue;
+      if (quote && (quote.protocol !== (chat ? "chat_completions" : "responses")
+        || quote.pricingVariant !== "default"
+        || quote.serviceTier !== (row.id.endsWith("-batch") ? "batch" : "standard"))) continue;
+      if (row.id.endsWith("-batch") && !quote) continue;
+      const quotes = row.pricing_scopes?.filter(p => isDeepStrictEqual(p.scope, quote));
       if (quotes && quotes.length !== 1) throw new Error(`Missing or ambiguous default quote: ${row.id}`);
       const parsed = model.parse({ ...row, tiers: quotes?.[0]?.tiers });
       if (parsed.tiers) {
@@ -106,57 +121,46 @@ function parseModels(raw: unknown) {
       if (parsed.above_threshold && parsed.above_threshold.input_token_price_threshold !== parsed.input_token_price_threshold) {
         throw new Error(`Conflicting Cheaper Inference thresholds: ${row.id}`);
       }
-      return parsed;
-    });
-  if (!rows.length) throw new Error("Cheaper Inference returned no chat models");
-  return rows;
-}
-
-const labs: Record<string, string> = {
-  "z.ai": "zhipuai", moonshot: "moonshotai", "moonshot ai": "moonshotai",
-  spacexai: "xai", "mistral ai": "mistral", "liquid ai": "liquid",
-};
-
-// Only a real lab file with the same ID (allowing punctuation differences)
-// can seed a new file. Never strip a release date, -fast, -batch or -free.
-function canonical(row: Model) {
-  const name = row.provider_name?.toLowerCase();
-  const lab = name && (labs[name] ?? name);
-  const id = row.id.replace(/^claude-([a-z]+)-(\d+)\.(\d+)/, "claude-$1-$2-$3");
-  const base = (lab && resolveModelMetadataBaseModel(`${lab}/${id}`)) || resolveModelMetadataBaseModel(id);
-  if (base && base.split("/").at(-1)?.toLowerCase() === id.toLowerCase()) return base;
-}
-
-// Some labs serve a dated model under a moving alias. Only take controls
-// from that alias while its file still points at precisely this lab model.
-function controls(base: string, root: string) {
-  const [lab, id] = base.split("/");
-  if (!lab || !id) return;
-  const candidates = [id];
-  if (lab === "deepseek") candidates.push("deepseek-flash", "deepseek-v4-flash", "deepseek-v4-pro");
-  for (const candidate of candidates) {
-    const file = path.join(root, "providers", lab, "models", `${candidate}.toml`);
-    if (!existsSync(file)) continue;
-    const source = readFileSync(file, "utf8");
-    const peer = Bun.TOML.parse(source) as Partial<AuthoredModelV2>;
-    if ((peer.base_model ?? `${lab}/${candidate}`) !== base) continue;
-    const reasoning = peer.capabilities?.reasoning;
-    if (!reasoning?.supported) continue;
-    // A native toggle or budget needs a corresponding wire control on
-    // this relay. Leave unfamiliar ones for a reviewed, hand-authored file.
-    const toggle = lab === "alibaba" ? "enable_thinking = true|false"
-      : lab === "anthropic" ? source.match(/^# Toggle: (thinking\.type = [a-z|]+)/m)?.[1]
-      : ["deepseek", "zhipuai", "moonshotai"].includes(lab) ? "thinking.type = enabled|disabled"
-      : undefined;
-    if (reasoning.toggle && !toggle) continue;
-    if (reasoning.budget && !["anthropic", "alibaba"].includes(lab)) continue;
-    const field = peer.api?.["chat-completions"]?.compatibility?.reasoning_field;
-    return {
-      reasoning, field,
-      header: `# Reasoning controls: providers/${lab}/models/${candidate}.toml\n`
-        + (reasoning.toggle ? `# Toggle: ${toggle}\n` : ""),
-    };
+      text.push(parsed);
+    } else {
+      // Keep forward compatibility with new API families lacking a catalog protocol.
+      if (!mediaRow.shape.model_type.safeParse(row.model_type).success || quote?.serviceTier !== "standard") continue;
+      media.push(mediaRow.parse(row));
+    }
+    const id = row.id.toLowerCase();
+    if (ids.has(id)) throw new Error(`Duplicate Cheaper Inference model: ${row.id}`);
+    ids.add(id);
   }
+  if (!text.some(r => !r.id.endsWith("-batch")) && !media.length) throw new Error("Cheaper Inference returned no chat or media models");
+  return [...withBatchVariants(text, "-batch"), ...media];
+}
+
+const aliases: Record<string, string> = { ...audioBases, ...imageBases, ...videoBases };
+function canonical(row: CatalogRow) {
+  if (row.model_type === "text") return chatBase(row);
+  if (Object.hasOwn(aliases, row.id)) return aliases[row.id];
+  // The resolver only accepts a bare ID when it is unambiguous across labs.
+  return resolveModelMetadataBaseModel(row.id);
+}
+
+function variantName(id: string, labName: string) {
+  const labels: Record<string, string> = {
+    "beam": "Beam (alias)",
+    "venice-uncensored-1.2": "Venice Uncensored 1.2",
+    "venice-flux-1.1-pro": "FLUX1.1 Pro (Venice Pro)",
+    "venice-minimax-h3-enhanced": "MiniMax H3 Enhanced (Venice)",
+    "qwen-3-30b": "Qwen3 30B",
+    "qwen3-coder-30b-a3b": "Qwen3 Coder 30B A3B",
+    "qwen3-vl-instruct": "Qwen3 VL Instruct",
+    "nvidia-nemotron-3.5-lightning-30b-a3b": "NVIDIA Nemotron 3.5 Lightning 30B A3B",
+    "gpt-5.1-thinking-fast": "GPT-5.1 Thinking Fast",
+  };
+  if (Object.hasOwn(labels, id)) return labels[id];
+  if (id.startsWith("venice-")) return labName + " (Venice)";
+  if (id.startsWith("uncensored-")) return labName + " (Uncensored)";
+  if (id.startsWith("e2ee-")) return labName + " (E2EE)";
+  const variant = id.match(/-(ultrafast|fast|uncensored|abliterated|free|contributor|thinking|heretic|pro|preview|distilled)$/)?.[1];
+  if (variant && !labName.toLowerCase().endsWith(variant)) return labName + " (" + variant[0]!.toUpperCase() + variant.slice(1) + ")";
 }
 
 function newEntry(row: Model, base: string, lab: LabModelV2, root: string): SyncedV2Model | undefined {
@@ -167,12 +171,18 @@ function newEntry(row: Model, base: string, lab: LabModelV2, root: string): Sync
     if (!row.supports_reasoning && !row.features.includes("reasoning")) {
       capabilities.reasoning = { supported: false };
     } else {
-      const info = controls(base, root);
+      const info = controls(base, root, row);
       if (!info) return;
       capabilities.reasoning = info.reasoning;
       header += info.header;
       if (info.field) api = { "chat-completions": { compatibility: { reasoning_field: info.field } } };
     }
+  }
+  if (!row.supported_endpoints.includes(CHAT)) {
+    api = { responses: { sdk: { aisdk: "@ai-sdk/openai", opencodeai: "@opencode/ai/providers/openai-compatible/responses" } } };
+  } else if (lab.type === "video") {
+    // Omni accepts a chat request, even when its response is a video.
+    api ??= { "chat-completions": {} };
   }
   if (row.features.includes("structured-output")) capabilities.structured_output = true;
   const implicit = row.features.includes("implicit-caching");
@@ -182,8 +192,8 @@ function newEntry(row: Model, base: string, lab: LabModelV2, root: string): Sync
     id: row.id,
     header,
     v2: {
-      schema: 2, base_model: base,
-      ...(lab.v2_only && { v2_only: true }),
+      schema: 2, base_model: base, name: variantName(row.id, lab.name),
+      ...((lab.v2_only || lab.type === "video") && { v2_only: true }),
       ...(Object.keys(capabilities).length && { capabilities }),
       ...(api && { api }),
     },
@@ -192,7 +202,7 @@ function newEntry(row: Model, base: string, lab: LabModelV2, root: string): Sync
 
 // Only base token prices and the plain long-context band belong to this
 // source. Keep hand-authored service tiers, cache TTLs and other modalities.
-function prices(row: Model, previous: AuthoredModelV2["cost"]) {
+function prices(row: Model, previous: AuthoredModelV2["cost"]): NonNullable<AuthoredModelV2["cost"]> {
   const input = previous?.text?.input;
   const output = previous?.text?.output;
   const explicit = row.features.includes("explicit-caching");
@@ -209,7 +219,10 @@ function prices(row: Model, previous: AuthoredModelV2["cost"]) {
     } else if (typeof next.write !== "object") delete next.write;
     return Object.keys(next).length ? next : undefined;
   }
-  const keep = ({ when }: { when: object }) => !("context" in when && Object.keys(when).length === 1);
+  const keep = ({ when }: { when: object }) => {
+    const keys = Object.keys(when);
+    return !(keys.every(k => k === "context" || k === "batch") && ("context" in when || "batch" in when));
+  };
   const inputs = (input?.overrides ?? []).filter(keep);
   const outputs = (output?.overrides ?? []).filter(keep);
   const band = row.above_threshold;
@@ -236,6 +249,18 @@ function prices(row: Model, previous: AuthoredModelV2["cost"]) {
     });
     if (aboveOutput !== null) outputs.push({ when, price: aboveOutput });
   }
+  // Batch and synchronous quotes move independently, even at different context
+  // boundaries. Preserve the absolute batch prices as v2-only conditional rates.
+  if (row.batch_variant) {
+    const batch = prices(row.batch_variant, undefined).text!;
+    const condition = { batch: { equals: true } };
+    const bi = batch.input!;
+    const bo = batch.output!;
+    inputs.push({ when: condition, price: bi.price, cache: bi.cache });
+    outputs.push({ when: condition, price: bo.price });
+    for (const tier of bi.overrides ?? []) inputs.push({ ...tier, when: { ...tier.when, ...condition } });
+    for (const tier of bo.overrides ?? []) outputs.push({ ...tier, when: { ...tier.when, ...condition } });
+  }
   return {
     ...previous,
     text: {
@@ -260,7 +285,6 @@ function limits(row: Model, lab: LabModelV2["limit"], previous: AuthoredModelV2[
   if (Number.isFinite(output) && output !== lab.output) limit.output = output;
   else delete limit.output;
   if (context && lab.input && lab.input > context) limit.input = Math.min(context, previous?.input ?? Infinity);
-
   return Object.keys(limit).length ? limit : undefined;
 }
 
@@ -275,25 +299,42 @@ export const cheaperinference = {
   fetchModels: () => fetchCheaperInferenceModels(),
   parseModels,
   sourceID: row => row.id,
-  skippedNotice: ids => ids.length ? [`No verified chat lab or controls for: ${ids.join(", ")}`] : [],
+  skippedNotice: ids => ids.length ? [`No verified base, controls or protocol for: ${ids.join(", ")}`] : [],
   missingNotice: files => files.length ? [`Kept files absent from the current quote: ${files.join(", ")}`] : [],
   translateModel(row, context): SyncedV2Model | undefined {
     if (!/^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(row.id)) return;
+    if (row.model_type === "text" && row.batch_without_base) return;
     const old = context.v2?.(row.id);
+    // Opaque video aliases use the full provider definition. A catalog price
+    // alone is not evidence for mapping them to a particular set of weights.
+    if (old && !old.base_model && old.type === "video" && row.model_type === "video") {
+      return translateMedia(row, undefined, old as LabModelV2, old);
+    }
     const base = old ? old.base_model : canonical(row);
     if (typeof base !== "string") return;
     const lab = rawLabModel(base) as LabModelV2 | undefined;
-    if (!lab || (lab.type ?? "chat") !== "chat" || !lab.modalities.output.includes("text")) return;
+    if (!lab) return;
+    if (row.model_type !== "text") {
+      const result = translateMedia(row, base, lab, old);
+      const name = variantName(row.id, lab.name);
+      if (result && name && !old?.name && !result.v2.name) result.v2.name = name;
+      return result;
+    }
+    if ((lab.type ?? "chat") !== "chat" && !(lab.type === "video" && row.id.startsWith("gemini-omni-"))) return;
     const entry = old ? { id: row.id, v2: old } : newEntry(row, base, lab, context.catalogRoot ?? ".");
     if (!entry) return;
     const current = entry.v2 as Partial<AuthoredModelV2>;
+    const capabilities = { ...current.capabilities };
+    if (row.batch_variant) capabilities.batch = true;
+    else delete capabilities.batch;
     return {
       ...entry,
       v2: {
         ...entry.v2,
+        capabilities: Object.keys(capabilities).length ? capabilities : undefined,
         cost: prices(row, current.cost),
         limit: limits(row, lab.limit, current.limit),
       },
     };
   },
-} satisfies SyncProvider<Model>;
+} satisfies SyncProvider<CatalogRow>;

@@ -1,0 +1,24 @@
+# Metadata from providers/vercel/models/interfaze/interfaze-beta.toml
+# https://ai-gateway.vercel.sh/v1/models (interfaze/interfaze-beta)
+# Temperature from providers/kilo/models/interfaze/interfaze-beta.toml.
+# The catalog lists media inputs without specifying individual file formats.
+schema = 2
+name = "Interfaze Beta"
+description = "Multimodal model combining specialized neural networks with language models for document and image analysis"
+open_weights = false
+release_date = "2025-10-07"
+
+[modalities]
+input = ["text", "image", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = false
+top_k = false
+
+[limit]
+context = 1_000_000
+output = 32_000

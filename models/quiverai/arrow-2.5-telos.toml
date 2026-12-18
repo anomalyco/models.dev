@@ -1,0 +1,25 @@
+# Metadata from providers/vercel/models/quiverai/arrow-2.5-telos.toml
+# https://ai-gateway.vercel.sh/v1/models (quiverai/arrow-2.5-telos)
+# Sampling follows the Arrow 2 SVG endpoint documented at https://docs.quiver.ai/api-reference/create-svgs/generate-svg.
+# Supported formats follow models/quiverai/arrow-2.toml.
+schema = 2
+name = "Arrow 2.5 Telos"
+description = "Higher-refinement Arrow 2.5 variant for generating, editing and animating SVG graphics"
+family = "arrow"
+open_weights = false
+release_date = "2026-12-15"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif", "image/svg+xml"]
+output = ["text", "image/svg+xml"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 131_072
+output = 125_000

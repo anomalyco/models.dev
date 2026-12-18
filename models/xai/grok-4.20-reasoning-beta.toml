@@ -1,0 +1,25 @@
+# Metadata from providers/vercel/models/spacexai/grok-4.20-reasoning-beta.toml
+# https://ai-gateway.vercel.sh/v1/models (spacexai/grok-4.20-reasoning-beta)
+# Sampling follows the corresponding Grok 4.20 model.
+# Supported formats follow models/xai/grok-4.20-0309-reasoning.toml.
+schema = 2
+name = "Grok 4.20 Beta Reasoning"
+description = "Grok model for multi-step reasoning over documents and tool use"
+family = "grok"
+open_weights = false
+release_date = "2026-03-11"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 2_000_000
+output = 2_000_000

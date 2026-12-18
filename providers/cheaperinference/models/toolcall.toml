@@ -1,0 +1,9 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+schema = 2
+base_model = "scaledown/toolcall"
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

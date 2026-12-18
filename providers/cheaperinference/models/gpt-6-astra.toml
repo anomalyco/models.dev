@@ -7,6 +7,7 @@ base_model = "openai/gpt-6-astra"
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 cache = { implicit = true, explicit = true }
+batch = true
 
 [cost.text.input]
 price = 6.5
@@ -17,9 +18,18 @@ when = { context = { gt = 272_000 } }
 price = 13
 cache = { read = 1.3, write = 16.25 }
 
+[[cost.text.input.overrides]]
+when = { batch = { equals = true } }
+price = 4.95
+cache = { read = 0.495, write = 6.1875 }
+
 [cost.text.output]
 price = 32.5
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 272_000 } }
 price = 48.75
+
+[[cost.text.output.overrides]]
+when = { batch = { equals = true } }
+price = 24.75

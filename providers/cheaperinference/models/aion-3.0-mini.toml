@@ -1,0 +1,17 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/openrouter/models/aion-labs/aion-3.0-mini.toml
+schema = 2
+base_model = "aion-labs/aion-3.0-mini"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+context = 128_000
+
+[cost.text.input]
+price = 0.38955
+
+[cost.text.output]
+price = 0.7791

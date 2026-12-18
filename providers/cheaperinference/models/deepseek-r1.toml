@@ -1,0 +1,17 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/vercel/models/deepseek/deepseek-r1.toml
+schema = 2
+base_model = "deepseek/deepseek-r1"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 160_000
+output = 8_192
+
+[cost.text.input]
+price = 0.887563
+
+[cost.text.output]
+price = 3.550252

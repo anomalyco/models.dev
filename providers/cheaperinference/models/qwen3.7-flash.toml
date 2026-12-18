@@ -16,26 +16,26 @@ output = 65_536
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 0.02297
-cache = { read = 0.00459394476, write = 0.02909498348 }
+price = 0.024482
+cache = { read = 0.00489641694, write = 0.03101064062 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 31_999 } }
-price = 0.076565746
-cache = { read = 0.0153131492, write = 0.0957071825 }
+price = 0.081606949
+cache = { read = 0.0163213898, write = 0.10200868625 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 255_999 } }
-price = 0.153131492
-cache = { read = 0.0306262984, write = 0.191414365 }
+price = 0.163213898
+cache = { read = 0.0326427796, write = 0.2040173725 }
 
 [cost.text.output]
-price = 0.099535
+price = 0.106089
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 31_999 } }
-price = 0.306262984
+price = 0.326427796
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 255_999 } }
-price = 0.612525968
+price = 0.652855592

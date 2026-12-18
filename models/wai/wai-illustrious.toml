@@ -1,0 +1,24 @@
+# https://api.venice.ai/api/v1/models?type=all (wai-Illustrious, date of availability from created)
+# https://civitai.com/models/827184?modelVersionId=1761560
+schema = 2
+v2_only = true
+type = "image"
+name = "Anime (WAI)"
+description = "Anime (WAI) is an open-weight image checkpoint for anime-style illustration."
+open_weights = true
+release_date = "2025-01-11"
+
+[modalities]
+input = ["text"]
+output = ["image/png"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

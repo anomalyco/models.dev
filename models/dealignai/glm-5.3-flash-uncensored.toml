@@ -1,0 +1,29 @@
+# Metadata from providers/venice/models/glm-5-3-flash-uncensored.toml
+# https://venice.ai/models/glm-5-3-flash-uncensored
+# Weights and release history at https://huggingface.co/dealignai/GLM-5.3-Flash-UNCENSORED-FP8
+# Supported formats follow models/zhipuai/glm-5.3-flash.toml.
+schema = 2
+name = "GLM 5.3 Flash Uncensored"
+description = "DealignAI fine-tune of GLM 5.3 Flash for visual reasoning and tool use"
+family = "glm"
+open_weights = true
+release_date = "2026-08-26"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "video/mp4", "video/x-matroska", "video/quicktime", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 1_048_576
+output = 131_072
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/dealignai/GLM-5.3-Flash-UNCENSORED-FP8"

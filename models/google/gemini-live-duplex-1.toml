@@ -1,0 +1,25 @@
+# https://ai-gateway.vercel.sh/v1/models (google/gemini-live-duplex-1)
+# providers/vercel/models/google/gemini-live-duplex-1.toml
+schema = 2
+v2_only = true
+type = "realtime"
+name = "Gemini Live Duplex 1"
+description = "Full-duplex Gemini voice model for simultaneous listening and speaking"
+family = "gemini-live"
+open_weights = false
+release_date = "2026-12-16"
+
+[modalities]
+input = ["text", "audio/pcm"]
+output = ["text", "audio/pcm"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = false }
+temperature = true
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

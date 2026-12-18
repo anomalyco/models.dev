@@ -1,0 +1,21 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/vercel/models/meituan/longcat-2.5.toml
+# Toggle: reasoning.enabled = true|false
+schema = 2
+base_model = "meituan/longcat-2.5"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 131_072
+
+[cost.text.input]
+price = 0.286575
+cache = { read = 0.0057315 }
+
+[cost.text.output]
+price = 1.127195

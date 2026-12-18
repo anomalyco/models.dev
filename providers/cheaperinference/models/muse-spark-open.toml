@@ -1,0 +1,16 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/openrouter/models/meta/muse-spark-open.toml
+schema = 2
+base_model = "meta/muse-spark-open"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 1.009751
+cache = { read = 0.1211700645 }
+
+[cost.text.output]
+price = 3.433152

@@ -1,0 +1,28 @@
+# Default USD rates: https://api.cheaperinference.com/public/models
+# API: https://www.cheaperinference.com/docs#api-reference
+schema = 2
+v2_only = true
+base_model = "black-forest-labs/flux-2-klein-4b"
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+
+[cost.image.output]
+unit = "image"
+price = 0.0114128
+
+[[cost.image.output.overrides]]
+when = { megapixels = { equals = 1 } }
+price = 0.011413
+
+[[cost.image.output.overrides]]
+when = { megapixels = { equals = 2 } }
+price = 0.012228
+
+[[cost.image.output.overrides]]
+when = { megapixels = { equals = 3 } }
+price = 0.013043
+
+[[cost.image.output.overrides]]
+when = { megapixels = { equals = 4 } }
+price = 0.013858

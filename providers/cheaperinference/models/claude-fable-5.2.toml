@@ -7,10 +7,20 @@ base_model = "anthropic/claude-fable-5-2"
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "high" } }
 structured_output = true
 cache = { explicit = true }
+batch = true
 
 [cost.text.input]
-price = 7.57406
-cache = { read = 0.18935149, write = { "5m" = 9.4675745, "1h" = 15.1481192 } }
+price = 7.915857
+cache = { read = 0.197896436, write = { "5m" = 9.8948218, "1h" = 15.83171488 } }
+
+[[cost.text.input.overrides]]
+when = { batch = { equals = true } }
+price = 3.96
+cache = { read = 0.099, write = 4.95 }
 
 [cost.text.output]
-price = 37.870298
+price = 39.579287
+
+[[cost.text.output.overrides]]
+when = { batch = { equals = true } }
+price = 19.8

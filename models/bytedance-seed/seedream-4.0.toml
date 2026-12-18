@@ -1,0 +1,24 @@
+# Model specifications and release date from providers/vercel/models/bytedance/seedream-4.0.toml
+schema = 2
+v2_only = true
+type = "image"
+name = "Seedream 4.0"
+description = "ByteDance image generator and editor accepting text prompts and reference images."
+family = "seedream"
+open_weights = false
+release_date = "2025-09-09"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["image/jpeg"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

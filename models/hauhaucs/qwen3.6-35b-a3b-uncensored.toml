@@ -1,0 +1,28 @@
+# Metadata from models/alibaba/qwen3.6-35b-a3b.toml
+# https://cdn.venice.ai/models/e2ee-qwen3-6-35b-a3b-uncensored-p
+# Weights and release history at https://huggingface.co/HauhauCS/Qwen3.6-35B-A3B-Uncensored-HauhauCS-Aggressive
+schema = 2
+name = "Qwen3.6 35B A3B Uncensored"
+description = "HauhauCS fine-tune of Qwen3.6 35B A3B for instruction following and chat"
+family = "qwen"
+open_weights = true
+release_date = "2026-04-17"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic", "video/mp4", "video/x-msvideo", "video/x-matroska", "video/quicktime", "video/x-flv", "video/x-ms-wmv"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 262_144
+output = 65_536
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/HauhauCS/Qwen3.6-35B-A3B-Uncensored-HauhauCS-Aggressive"

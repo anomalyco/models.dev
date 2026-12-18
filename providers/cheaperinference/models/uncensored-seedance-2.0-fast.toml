@@ -1,0 +1,26 @@
+# Default USD rates: https://api.cheaperinference.com/public/models
+# API: https://www.cheaperinference.com/docs#api-reference
+schema = 2
+v2_only = true
+base_model = "bytedance-seed/seedance-2.0-fast"
+name = "Seedance 2.0 Fast (Uncensored)"
+
+[api.videos]
+path = "/videos/generations"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.video.output]
+unit = "second"
+price = 0.68
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "1080p" } }
+price = 0.68
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "480p" } }
+price = 0.1598
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "720p" } }
+price = 0.3196
