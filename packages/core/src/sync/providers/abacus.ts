@@ -69,15 +69,17 @@ export const abacus = {
   modelsDir: "providers/abacus/models",
   // The generated header reports current feed values and is rewritten every sync.
   authoritativeHeaders: true,
-  // /v1/models is the served catalog and authoritative for availability: ids
-  // it no longer lists are removed, including any locally marked `deprecated`
-  // for manual review.
-  deleteMissing: true,
-  retainSkipped: true,
-  // Refuse a feed with fewer than half the local catalog's models: the public
-  // endpoint could otherwise turn a truncated-but-valid response into a mass
-  // deletion.
-  minSourceFraction: 0.5,
+  // The public feed is unauthenticated and one response can drop a served
+  // model, so ids it no longer lists are retained and reported for manual
+  // lifecycle review instead of being deleted on a single absence.
+  deleteMissing: false,
+  missingNotice(paths) {
+    if (paths.length === 0) return [];
+    return [
+      `${paths.length} local Abacus models were absent from the RouteLLM feed or skipped by the sync and were retained for manual lifecycle review.`,
+      `Retained local paths: ${paths.map((item) => `\`${item}\``).join(", ")}`,
+    ];
+  },
   async fetchModels() {
     const response = await fetch(API_ENDPOINT);
     if (!response.ok) {
@@ -93,8 +95,6 @@ export const abacus = {
     return models;
   },
   sourceID(model) {
-    // Every skipped feed row is named so retainSkipped keeps any existing
-    // hand-authored file for it when deleteMissing is on.
     return model.id;
   },
   missingModelID(model, context) {
@@ -338,12 +338,17 @@ function isNarrower(values: string[], full: string[] | undefined) {
   return full !== undefined && values.length < full.length;
 }
 
-// Keep the authored order (and MIME variants) when the feed still accepts the
-// same set; otherwise fall back to the lab list, filtered to the accepted kinds.
+// Keep the authored MIME list (order, variants and any narrower MIME set) when
+// it covers the same accepted kinds; otherwise fall back to the lab list,
+// filtered to the accepted kinds.
 function narrowInputs(labInput: string[], previous: string[] | undefined, accepted: Set<string>) {
   const fromLab = labInput.filter((value) => accepted.has(modalityKind(value)));
   const fromPrevious = previous?.filter((value) => accepted.has(modalityKind(value)));
-  return fromPrevious !== undefined && fromPrevious.length === fromLab.length ? fromPrevious : fromLab;
+  if (fromPrevious === undefined) return fromLab;
+  const labKinds = new Set(fromLab.map(modalityKind));
+  const previousKinds = new Set(fromPrevious.map(modalityKind));
+  const sameKinds = labKinds.size === previousKinds.size && [...labKinds].every((kind) => previousKinds.has(kind));
+  return sameKinds ? fromPrevious : fromLab;
 }
 
 function header(

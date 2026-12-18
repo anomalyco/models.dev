@@ -57,6 +57,32 @@ test("narrows input modalities to the kinds the feed accepts, keeping lab MIME t
   });
 });
 
+test("keeps an authored narrower MIME list that covers the accepted kinds", () => {
+  const built = buildAbacusModel(
+    abacusModel({ id: "grok-4.3", provider: "xai", input_modalities: ["text", "image"] }),
+    undefined,
+    { modalities: { input: ["text", "image/jpeg", "image/png"], output: ["text"] } },
+  );
+  expect(built?.v2Set?.["modalities.input"]).toEqual(["text", "image/jpeg", "image/png"]);
+});
+
+test("replaces an authored MIME list that no longer covers the accepted kinds", () => {
+  const built = buildAbacusModel(
+    abacusModel({ id: "grok-4.3", provider: "xai", input_modalities: ["text", "image"] }),
+    undefined,
+    { modalities: { input: ["text"], output: ["text"] } },
+  );
+  expect(built?.v2Set?.["modalities.input"]).toEqual(["text", "image/jpeg", "image/png", "image/webp"]);
+});
+
+test("retains local models absent from the feed instead of deleting them", () => {
+  expect(abacus.deleteMissing).toBe(false);
+  expect(abacus.missingNotice?.(["gone.toml"])).toEqual([
+    "1 local Abacus models were absent from the RouteLLM feed or skipped by the sync and were retained for manual lifecycle review.",
+    "Retained local paths: `gone.toml`",
+  ]);
+});
+
 test("does not write a modality override when the feed accepts every lab kind", () => {
   const built = buildAbacusModel(abacusModel({
     id: "zai-org/GLM-5.3",
