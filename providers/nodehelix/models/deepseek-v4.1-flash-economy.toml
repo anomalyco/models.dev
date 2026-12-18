@@ -1,0 +1,41 @@
+# Catalog and limits: https://nodehelix.io/api/ai/models (public, no key). Prices: https://nodehelix.io/pricing.md
+# USD per million tokens, read from the host's public catalogue on 2026-12-18.
+#   Billing is from a prepaid IDR balance; USD is the published price.
+# Economy tier: same weights as deepseek-v4.1-flash, cost-optimised serving for batch and background work,
+#   no latency promise. Hence the same lab model with a host-specific name.
+# Time of day: peak is Mon-Fri 01:00-04:00 and 06:00-10:00 UTC (09:00-12:00 and 14:00-18:00 UTC+8), no holiday
+#   exception. Peak 0.168 / 0.00336 cached / 0.672. Off-peak (all other hours, all weekend) is exactly half:
+#   0.084 / 0.00168 / 0.336. Base prices below are PEAK so the single v1 price never under-quotes; the
+#   multiplier halves them off-peak. A request is priced by the time it starts.
+# Reasoning: the model returns reasoning_content, billed at the output rate. The gateway relays a fixed list of
+#   Chat Completions fields (see provider.toml) and drops reasoning_effort and thinking, so no caller control
+#   is declared.
+# Output: max_tokens defaults to 1024 and is capped at 32768 per request.
+# Cache: implicit prefix cache, read price below, no write price.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+name = "DeepSeek V4.1 Flash Economy"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+top_k = false
+cache = { implicit = true }
+
+[limit]
+context = 1_024_000
+output = 32_768
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 0.168
+cache = { read = 0.00336 }
+
+[cost.text.output]
+price = 0.672
+
+[[cost.multipliers]]
+when = { not = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, any = [{ all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }, { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }] } }
+factor = 0.5

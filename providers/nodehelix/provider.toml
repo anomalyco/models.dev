@@ -1,0 +1,16 @@
+# NodeHelix: OpenAI-compatible AI gateway, prepaid IDR wallet (QRIS or bank Virtual Account), pay per use.
+# Operated by PT Trifidia Cipta Korpora (Indonesia). Multi-model relay, not a lab.
+# Catalog (public, no key): https://nodehelix.io/api/ai/models and https://nodehelix.io/api/v1/models
+# Prices (public, no key): https://nodehelix.io/pricing.md (USD and IDR per model), https://nodehelix.io/llms.txt
+# APIs: POST /chat/completions (SSE streaming, tools, response_format), POST /images/generations,
+#   async POST /videos/generations then GET /videos/generations/{job_id}.
+# Auth: Authorization: Bearer nh_sk_...
+# Chat Completions takes `max_tokens` (default 1024, capped at 32768 per request); other OpenAI fields relayed are
+#   tools, tool_choice, parallel_tool_calls, response_format, temperature, top_p, stop, presence_penalty,
+#   frequency_penalty, seed. Fields outside that list are dropped, including reasoning_effort and thinking.
+name = "NodeHelix"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["NODEHELIX_API_KEY"]
+api = "https://nodehelix.io/api/v1"
+doc = "https://nodehelix.io/docs"
