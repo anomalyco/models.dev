@@ -6,7 +6,7 @@ schema = 2
 base_model = "alibaba/qwen3.7-flash"
 
 [capabilities]
-reasoning = { supported = true, toggle = true, budget = {  } }
+reasoning = { supported = true, toggle = true, budget = {} }
 structured_output = true
 
 [limit]

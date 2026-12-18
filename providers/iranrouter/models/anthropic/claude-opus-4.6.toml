@@ -6,7 +6,7 @@ schema = 2
 base_model = "anthropic/claude-opus-4-6"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"], budget = {  } }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"], budget = {} }
 structured_output = true
 
 [api.chat-completions]
