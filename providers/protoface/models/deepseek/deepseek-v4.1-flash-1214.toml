@@ -1,0 +1,29 @@
+# Prices and served limits: https://llm.protoface.com/v1/models (accessed 2026-12-18).
+# Model ID and API examples: https://protoface.com/models/deepseek-deepseek-v4.1-flash-1214
+# Chat API: https://docs.protoface.com/api-reference/llm/chat-completions
+# Effort: reasoning_effort = none|low|high|max; none disables thinking, so no separate toggle.
+# The graded baseline follows DeepSeek and same-surface peers; all four levels answered live on 2026-12-18.
+# The LLM catalog reports a 1,048,576-token context and output cap, overriding the lab's limits.
+# Output and input share that context window; requesting the entire window for output leaves no room for input.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.089
+cache = { read = 0.0025 }
+
+[cost.text.output]
+price = 0.35

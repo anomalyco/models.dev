@@ -238,6 +238,14 @@ Hugging Face is implemented in `packages/core/src/sync/providers/huggingface.ts`
 - Deprecated rows get the feed's deprecation time, shutdown time and replacement in their header.
 - The checked-in fixture proves clean generation, idempotence, malformed/truncated-feed rejection and preservation of authored status/protocol/cost details. Unexpected reasoner mappings fail closed rather than publishing no-control.
 
+## Protoface Notes
+
+- Run `bun models:sync protoface --dry-run --no-issues`. Registration includes Protoface in the provider-specific sync matrix.
+- Source: public `https://llm.protoface.com/v1/models`. Prices are already USD per million tokens; `pricing.input`, `pricing.cached_input` and `pricing.output` map to text input, cache read and text output prices.
+- This module updates those three prices on existing authored entries only. Exact model IDs, canonical lab identity, capabilities, APIs, limits and leading source comments remain authored. It does not use the media catalog or require a key.
+- New IDs are reported for manual review and are never created automatically. Missing IDs are retained (`deleteMissing: false`); automatic missing-model issues are disabled (`trackMissingModels: false`). Empty, malformed, duplicate-ID and invalid-price feeds fail before writes.
+- Focused tests cover feed rejection, price updates, metadata preservation, missing/new IDs and runner idempotence. After a local sync, run `bun validate` and repeat the dry run expecting no changes.
+
 ## Prime Inference Notes
 
 - Run with `bun models:sync prime` or `bun prime:sync`. Registration enables the hourly provider-specific workflow; no API key or new workflow secret is required.

@@ -1,0 +1,34 @@
+# Prices, output cap and vision support: https://llm.protoface.com/v1/models (accessed 2026-12-18).
+# Model and API examples: https://protoface.com/models/moonshotai-kimi-k3.1-pro
+# Input modalities: https://api.protoface.com/v1/models lists text and image, not video.
+# Chat API: https://docs.protoface.com/api-reference/llm/chat-completions
+# Effort: reasoning_effort = none|low|high|max; all four levels answered on Protoface on 2026-12-18.
+# The graded baseline is Kimi's low|high|max; Protoface's none returned no reasoning tokens through the Protoface API.
+# The description omits the lab's always-on claim because Protoface supports none.
+# Image formats follow the lab's image input list; its video inputs are not advertised by the Protoface API.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+description = "Multimodal Kimi model with a 1M-token context window for coding, 3D creation and financial research"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.2 }
+
+[cost.text.output]
+price = 10

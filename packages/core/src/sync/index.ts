@@ -74,6 +74,7 @@ import { openrouter } from "./providers/openrouter.js";
 import { ovhcloud } from "./providers/ovhcloud.js";
 import { pioneer } from "./providers/pioneer.js";
 import { prime } from "./providers/prime.js";
+import { protoface } from "./providers/protoface.js";
 import { respan } from "./providers/respan.js";
 import { requesty } from "./providers/requesty.js";
 import { sambaNova } from "./providers/sambanova.js";
@@ -279,6 +280,7 @@ export const providers: {
   ovhcloud: SyncProvider<any>;
   pioneer: SyncProvider<any>;
   prime: SyncProvider<any>;
+  protoface: SyncProvider<any>;
   respan: SyncProvider<any>;
   requesty: SyncProvider<any>;
   sambanova: SyncProvider<any>;
@@ -348,6 +350,7 @@ export const providers: {
   ovhcloud,
   pioneer,
   prime,
+  protoface,
   respan,
   requesty,
   sambanova: sambaNova,
@@ -389,6 +392,7 @@ export const groups = {
     "orcarouter",
     "openrouter",
     "prime",
+    "protoface",
     "respan",
     "vercel",
   ],

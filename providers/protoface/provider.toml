@@ -1,0 +1,8 @@
+# LLM API and setup: https://docs.protoface.com/guides/llm-inference
+# Public LLM catalog: https://llm.protoface.com/v1/models (no credentials required).
+name = "Protoface"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["PROTOFACE_API_KEY"]
+api = "https://llm.protoface.com/v1"
+doc = "https://docs.protoface.com/guides/llm-inference"
