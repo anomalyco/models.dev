@@ -1,0 +1,37 @@
+# Sources (accessed 2026-12-17):
+# - Model card: https://huggingface.co/Zyphra/ZAYA1.5-8B-Diffusion (8.8B total / 1.3B active MoE with diffusion draft
+#   heads; "Context length 131,072 tokens"; tool calling via the zaya tool-call parser; hybrid thinking that
+#   chat_template_kwargs.enable_thinking can force on or off; Apache 2.0)
+# - Release: https://zyphra.com/our-work/zaya1.5-8b-diffusion (December 10, 2026).
+# Output: no separate cap is published, so output = context.
+schema = 2
+name = "ZAYA1.5-8B-Diffusion"
+description = "Self-speculative diffusion MoE model for fast agentic coding, tool use and reasoning"
+family = "zaya"
+open_weights = true
+release_date = "2026-12-10"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 131_072
+output = 131_072
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/Zyphra/ZAYA1.5-8B-Diffusion"
+format = "safetensors"
+
+[[links]]
+url = "https://zyphra.com/our-work/zaya1.5-8b-diffusion"
+type = "announcement"

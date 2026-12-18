@@ -1,0 +1,33 @@
+# Sources (accessed 2026-12-17):
+# - Model card: https://huggingface.co/Nanbeige/Nanbeige4.3-3B (Looped Transformer, 3B non-embedding parameters; context
+#   "up to 524,288 tokens (512K)", config max_position_embeddings 524,288; enable_thinking on by default and can be turned
+#   off; tool-use chat template; Apache 2.0)
+# - Output: the card's recommended Max New Tokens is 131,072 for reasoning and chat tasks (65,536 for agentic tasks).
+# - Release: Nanbeige's announcement on X, 2026-12-09 (https://x.com/nanbeige/status/2130603795818389678).
+schema = 2
+name = "Nanbeige4.3-3B"
+description = "Compact looped-transformer model for local agents, tool use and reasoning"
+family = "nanbeige"
+open_weights = true
+release_date = "2026-12-09"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 524_288
+output = 131_072
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/Nanbeige/Nanbeige4.3-3B"
+format = "safetensors"
