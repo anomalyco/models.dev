@@ -1,0 +1,17 @@
+# Source: https://cosvexa.ai/models/gpt-oss-120b (read 2026-12-19): API id gpt-oss-120b,
+# 131K context, 11.1 credits in / 51 credits out per 1M tokens (1 credit = US$0.01), every plan.
+# Reasoning: the Chat Completions endpoint takes no reasoning_effort field, so there is no caller
+# control on this host. The endpoint accepts temperature but not top_p or top_k.
+schema = 2
+base_model = "openai/gpt-oss-120b"
+
+[capabilities]
+reasoning = { supported = true }
+top_p = false
+top_k = false
+
+[cost.text.input]
+price = 0.111
+
+[cost.text.output]
+price = 0.51
