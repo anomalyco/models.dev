@@ -2,7 +2,9 @@
 # Reasoning: reasoning_effort, https://docs.fastrun.si/guides/reasoning. Reasoning text comes in message.reasoning (delta.reasoning when streaming); v1's interleaved.field only allows reasoning_content|reasoning_details, so no reasoning_field is set.
 # Pricing: https://docs.fastrun.si/pricing (USD per million tokens)
 # Cache: repeated prompt prefixes are cached automatically, no cache_control markers (https://docs.fastrun.si/guides/prompt-caching)
-# Reasons by default; reasoning_effort = none|low|high.
+# Reasons by default; reasoning_effort = none|low|high (https://docs.fastrun.si/guides/reasoning). none turns reasoning off:
+# live-checked 2026-12-18 on a multi-step arithmetic prompt, none answered with no reasoning text, high with 947 characters.
+# limit.output 943_718 is fastrun's documented maximum output (https://docs.fastrun.si/models).
 schema = 2
 base_model = "zhipuai/glm-5.4"
 
@@ -11,7 +13,6 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
-tools = { supported = true }
 reasoning = { supported = true, effort = ["none", "low", "high"] }
 cache = { implicit = true }
 structured_output = true
