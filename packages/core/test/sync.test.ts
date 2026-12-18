@@ -22,6 +22,7 @@ import {
   buildDeepInfraModel,
   deepinfra,
   deepInfraV2Set,
+  isDeprecated as isDeepInfraDeprecated,
   resolveDeepInfraBaseModel,
   type DeepInfraModel,
 } from "../src/sync/providers/deepinfra.js";
@@ -4216,15 +4217,31 @@ test("DeepInfra records an open-ended discount and keeps the regular price for a
   expect(buildDeepInfraModel(dated, existing).cost).toMatchObject({ input: 0.75, output: 2.4, cache_read: 0.14, cache_write: 0.9375 });
 });
 
-test("DeepInfra marks models with a scheduled deprecation and doesn't create them", () => {
+test("DeepInfra marks a model deprecated once its date passes, and reports a scheduled date instead", () => {
+  const now = Math.floor(Date.now() / 1000);
+  const past: DeepInfraModel = { ...deepInfraModel("tencent/Hy4-preview", []), deprecated: now - 24 * 60 * 60 };
   const scheduled: DeepInfraModel = {
     ...deepInfraModel("tencent/Hy4-preview", []),
-    deprecated: Math.floor(Date.now() / 1000) + 7 * 24 * 60 * 60,
+    deprecated: now + 7 * 24 * 60 * 60,
+    replaced_by: "tencent/Hy4",
   };
-  expect(buildDeepInfraModel(scheduled, { base_model: "tencent/hy4-preview" })).toMatchObject({ status: "deprecated" });
+  expect(isDeepInfraDeprecated(past)).toBe(true);
+  expect(isDeepInfraDeprecated(scheduled)).toBe(false);
+  expect(isDeepInfraDeprecated({ ...scheduled, deprecated: String(now - 60) })).toBe(true);
+  expect(buildDeepInfraModel(past, { base_model: "tencent/hy4-preview" })).toMatchObject({ status: "deprecated" });
+  // A scheduled date leaves the model active and clears a mark set before the date.
+  expect(buildDeepInfraModel(scheduled, { base_model: "tencent/hy4-preview", status: "deprecated" }).status).toBeUndefined();
+
+  const date = new Date((now + 7 * 24 * 60 * 60) * 1000).toISOString().slice(0, 10);
+  expect(deepinfra.sourceNotices?.([past, scheduled, deepInfraModel("tencent/Hy4", [])])).toEqual([
+    `Deep Infra schedules \`tencent/Hy4-preview\` for deprecation on ${date} (replaced by \`tencent/Hy4\`); it's marked deprecated once that date passes.`,
+  ]);
+
+  // Neither is created as a new entry, and both are skipped without a missing-model report.
   const context = { existing: () => undefined, authored: () => undefined, v2: () => undefined };
+  expect(deepinfra.translateModel(past, context)).toBeUndefined();
   expect(deepinfra.translateModel(scheduled, context)).toBeUndefined();
-  // Deprecated models are skipped on purpose, so they aren't reported.
+  expect(deepinfra.sourceID?.(past)).toBeUndefined();
   expect(deepinfra.sourceID?.(scheduled)).toBeUndefined();
   expect(deepinfra.sourceID?.(deepInfraModel("tencent/Hy4", []))).toBe("tencent/Hy4");
 });
@@ -4244,6 +4261,9 @@ test("DeepInfra marks deprecated embedding models and clears the mark when they'
   expect(deepinfra.translateModel(embedding(1_795_454_295), context(file)))
     .toEqual({ id: "google/embeddinggemma-300m", v2: { ...file, status: "deprecated" } });
   expect(deepinfra.translateModel(embedding(null), context({ ...file, status: "deprecated" })))
+    .toEqual({ id: "google/embeddinggemma-300m", v2: file });
+  const scheduled = Math.floor(Date.now() / 1000) + 7 * 24 * 60 * 60;
+  expect(deepinfra.translateModel(embedding(scheduled), context({ ...file, status: "deprecated" })))
     .toEqual({ id: "google/embeddinggemma-300m", v2: file });
 });
 
