@@ -10,9 +10,9 @@
 # These are the model's declared levels (the reasoning effort options on its model page). The gateway
 # moves an effort a model does not declare to the nearest declared one, upward first, and names the change
 # in the x-wiro-adjusted-parameters response header; none is rejected unless declared.
-# Same toggle and levels as providers/volcengine/models/deepseek-v4-flash-ga-260731.toml. Live 2026-11-08
-# on this model: reasoning.enabled = false gave an answer with 0 reasoning tokens, and
-# reasoning_effort = max answered with x-wiro-adjusted-parameters: reasoning.effort=high.
+# These are this host's own controls for V4 Flash. Live 2026-11-08 on this model: reasoning.enabled
+# = false gave an answer with 0 reasoning tokens, and reasoning_effort = max answered with
+# x-wiro-adjusted-parameters: reasoning.effort=high.
 # Structured output: json_object and json_schema with strict (catalog structured_output_modes, strict_json_schema).
 # Cache: the catalog prices cached input (input_cache_read) and no request field controls caching,
 # so cache = { implicit = true }. Cached tokens are billed at these catalog rates (checked live
