@@ -6,14 +6,15 @@
 # API: https://cloud.tencent.com/document/product/1823/132232
 # Effort: reasoning_effort = low|high|max (default max); thinking cannot be disabled.
 # Reasoning guide: https://cloud.tencent.com/document/product/1823/131208 (updated 2026-11-16)
-# Wire behaviour, 2026-12-15 (probe direct to tokenhub-intl.tencentcloudmaas.com, recorded in vanjobber's files): although
-#   Tencent's guides say thinking cannot be turned off, thinking {type: "disabled"} is accepted: the reply names this
-#   model, reports 0 reasoning tokens, and its prompt is 67 tokens shorter (K3's thinking prompt), so `toggle = true`.
+# Wire check (2026-12-18): POST /v1/chat/completions with thinking.type = "disabled" on
+# https://tokenhub.tencentmaas.com/v1 returned HTTP 401 (401002) with a Singapore credential.
+# The switch worked on Singapore's https://tokenhub-intl.tencentcloudmaas.com/v1. The configured
+# URL uses separate authentication, so its controls follow the documentation cited above.
 schema = 2
 base_model = "moonshotai/kimi-k3"
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
 
