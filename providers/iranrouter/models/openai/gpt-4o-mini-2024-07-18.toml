@@ -2,6 +2,7 @@
 # IranRouter bills in Iranian rial, not USD, so cost is intentionally omitted.
 schema = 2
 base_model = "openai/gpt-4o-mini"
+name = "GPT-4o-mini (2024-07-18)"
 
 [capabilities]
 structured_output = true

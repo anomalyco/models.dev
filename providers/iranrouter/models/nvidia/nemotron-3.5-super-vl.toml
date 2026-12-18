@@ -1,7 +1,9 @@
 # Catalog: https://iranrouter.com/v1/models (public). Docs: https://iranrouter.com/en/docs
 # IranRouter bills in Iranian rial, not USD, so cost is intentionally omitted.
+# Toggle: reasoning.enabled = true|false in the reasoning object, passed through (https://iranrouter.com/en/docs/reasoning)
 schema = 2
 base_model = "nvidia/nemotron-3.5-super-vl-120b-a12b"
+name = "Nemotron 3.5 Super VL"
 
 [capabilities]
 reasoning = { supported = true, toggle = true }

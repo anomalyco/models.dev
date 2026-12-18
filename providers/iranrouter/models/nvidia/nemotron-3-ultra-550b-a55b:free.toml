@@ -1,7 +1,10 @@
 # Catalog: https://iranrouter.com/v1/models (public). Docs: https://iranrouter.com/en/docs
 # IranRouter bills in Iranian rial, not USD, so cost is intentionally omitted.
+# Effort: reasoning_effort, or reasoning.effort in the reasoning object, passed through (https://iranrouter.com/en/docs/reasoning)
+# Budget: reasoning.max_tokens in the reasoning object, passed through (https://iranrouter.com/en/docs/reasoning)
 schema = 2
 base_model = "nvidia/nemotron-3-ultra-550b-a55b"
+name = "Nemotron 3 Ultra (free)"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "medium", "high"], budget = {  } }
@@ -11,7 +14,6 @@ structured_output = true
 context = 262_144
 
 [api.chat-completions]
-compatibility = { reasoning_field = "reasoning_details" }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }

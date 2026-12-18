@@ -1,5 +1,6 @@
 # Catalog: https://iranrouter.com/v1/models (public). Docs: https://iranrouter.com/en/docs
 # IranRouter bills in Iranian rial, not USD, so cost is intentionally omitted.
+# Effort: reasoning_effort, or reasoning.effort in the reasoning object, passed through (https://iranrouter.com/en/docs/reasoning)
 schema = 2
 base_model = "upstage/solar-mini-4-5"
 
