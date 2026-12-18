@@ -1,0 +1,40 @@
+# Pricing, context, output, cache and text-only modalities:
+# https://tokenharbor.ai/models/deepseek-v4.1-flash-1214-fast (accessed 2026-12-18)
+# The model page lists modalities "text" only (no image input, no Multimodal
+# capability), so [modalities] input overrides the lab's text+image input.
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|high|max
+# Controls follow this host's DeepSeek V4.1 Flash 1017 Fast entry (same host,
+# same family and API), with the toggle as the off switch and no separate "none"
+# level.
+# Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
+# price on the model page); no per-host minimum or TTL is published, so none is
+# claimed.
+# top_k: false follows the first-party DeepSeek Chat Completions provider baseline,
+# which documents no top_k and sets top_k = false
+# (providers/deepseek/models/deepseek-v4-flash.toml:16,52); the lab model keeps
+# top_k = true and this host overrides it. Token Harbor's rate-limit docs are silent
+# on top_k, so this is a model-level choice, not a host-wide restriction.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash 1214 Fast"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+top_k = false
+cache = { implicit = true }
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[limit]
+context = 1_048_576
+output = 128_000
+
+[cost.text.input]
+price = 0.5
+cache = { read = 0.01 }
+
+[cost.text.output]
+price = 2
