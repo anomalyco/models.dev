@@ -47,6 +47,7 @@ import { fireworksAi } from "./providers/fireworks-ai.js";
 import { friendli } from "./providers/friendli.js";
 import { githubCopilot } from "./providers/github-copilot.js";
 import { google } from "./providers/google.js";
+import { aniron } from "./providers/aniron.js";
 import { groq } from "./providers/groq.js";
 import { hyper } from "./providers/hyper.js";
 import { hostingerRouter } from "./providers/hostinger-router.js";
@@ -228,6 +229,7 @@ export interface SyncResult {
 export const providers: {
   abacus: SyncProvider<any>;
   aiand: SyncProvider<any>;
+  aniron: SyncProvider<any>;
   alibaba: SyncProvider<any>;
   aimlapi: SyncProvider<any>;
   ambient: SyncProvider<any>;
@@ -322,6 +324,7 @@ export const providers: {
   friendli,
   "github-copilot": githubCopilot,
   google,
+  aniron,
   groq,
   hyper,
   "hostinger-router": hostingerRouter,
@@ -371,6 +374,7 @@ export const groups = {
   aggregators: [
     "abacus",
     "aimlapi",
+    "aniron",
     "concentrate",
     "crossmodel",
     "edenai",
