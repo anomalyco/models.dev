@@ -1,11 +1,15 @@
 # Source: https://routellm.abacus.ai/v1/models
-# RouteLLM input_modalities: ['text', 'image']
-# RouteLLM output_modalities: ['text']
+# RouteLLM reasoning: /v1/models exposes only `thinking`; the provider API has no
+# toggle, effort or budget request field (provider.toml audit, 2026-06-25).
+# RouteLLM input_modalities: ["text","image"]
+# RouteLLM output_modalities: ["text"]
 # RouteLLM context_length: 1000000
 # RouteLLM max_completion_tokens: 128000
 # RouteLLM input_token_rate: 0.000005
 # RouteLLM output_token_rate: 0.000025
+# RouteLLM cached_input_token_rate: None
 # RouteLLM thinking: True
+# RouteLLM tools: True
 schema = 2
 base_model = "anthropic/claude-opus-4-7"
 
