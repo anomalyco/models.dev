@@ -1,7 +1,9 @@
 # Toggle: thinking.type = enabled|disabled (lab-mapped).
 # Effort: reasoning_effort = low|high|max (lab-mapped).
-# Cost: Brioi public price feed https://brioi.com/pricing/data.json (starting rate, USD per 1M tokens, retrieved 2026-12-18).
-# Live verified 2026-12-18 via POST https://vip.brioi.com/v1/chat/completions (vision + tool call, 2840ms at max_tokens=800): https://brioi.com/articles/skydive-alternatives-benchmark/data.json
+# Cost & protocols: Brioi public price feed https://brioi.com/pricing/data.json (starting rate, USD per 1M tokens, supportedProtocols: ["anthropic", "openai"], retrieved 2026-12-18).
+# Live verified 2026-12-18:
+# - POST https://vip.brioi.com/v1/chat/completions (vision + tool call, 2840ms at max_tokens=800): https://brioi.com/articles/skydive-alternatives-benchmark/data.json
+# - POST https://vip.brioi.com/v1/messages (Anthropic Messages API, HTTP 200 type="message" with thinking + text blocks, id=chatcmpl-387cd34d3e0144ada63f0c07).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 
