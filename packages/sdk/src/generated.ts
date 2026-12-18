@@ -564,6 +564,7 @@ export type ModelFamily =
   | "skyfall"
   | "skywork"
   | "smart-turn"
+  | "smaug-flash"
   | "solar"
   | "solar-mini"
   | "solar-mini-free"

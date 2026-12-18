@@ -860,6 +860,7 @@ export const ModelFamilyValues = [
   "scribe",
   "sea-lion",
   "skyfall",
+  "smaug-flash",
   "sonar-reasoning-pro",
   "sonic",
   "span",
