@@ -1,6 +1,11 @@
 # Cache: none. The model page lists no cached-input price (prefix caching is enabled per model:
 # https://developers.cloudflare.com/workers-ai/features/prompt-caching/).
 # Mid-conversation: not probed (the account must first accept the Llama 3.2 license); no effort control.
+# system_updates: Llama 3.2 Vision's chat template lifts only a leading system message and renders every later message, system included,
+#   in place under its own <|start_header_id|>role<|end_header_id|> header (https://huggingface.co/meta-llama/Llama-3.2-11B-Vision-Instruct,
+#   chat_template.json, main message loop; ungated copy: https://huggingface.co/unsloth/Llama-3.2-11B-Vision-Instruct/blob/main/chat_template.json),
+#   and on this host Llama 3.3 (same Llama 3 header format) accepts a late system message, adds a role header in place and follows it
+#   (@cf/meta/llama-3.3-70b-instruct-fp8-fast, live 2026-10-19).
 schema = 2
 base_model = "meta/llama-3.2-11b-vision-instruct"
 name = "Llama 3.2 11B Vision Instruct"
@@ -8,6 +13,7 @@ description = "Open Llama multimodal model for image understanding and text reas
 
 [capabilities]
 tools = { supported = false }
+system_updates = true
 cache = false
 structured_output = false
 
