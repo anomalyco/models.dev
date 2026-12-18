@@ -4,4 +4,5 @@ schema = 2
 base_model = "writer/palmyra-x5"
 
 [capabilities]
+reasoning = { supported = false }
 structured_output = false
