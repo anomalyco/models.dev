@@ -6,9 +6,11 @@
 #   Responses and Messages answered too. Thinking-only like GLM 5.3: reasoning_effort = "none" and thinking.type = disabled return 400
 #   ("GLM-5.3 is a thinking-only model"); low|high|max gave 11 / 12 / 208 reasoning tokens on "Is 391 prime?".
 # Cache: prompt caching is on by default for every Serverless model, prefix-based, no request field (https://docs.fireworks.ai/guides/prompt-caching).
-# Mid-conversation: system_updates left out. Live 2026-12-18 (Chat Completions, ~5.5k-token prefix), a system message after the assistant turn is
-#   accepted, but the cache only ever covers the first 4096 tokens (control 4096/5553 -> 4096/5573), which doesn't reach the message, and the
-#   model followed it 1 of 4 times, so where it lands can't be told.
+# Mid-conversation (live 2026-12-18, Chat Completions, ~5.5k-token prefix warmed twice, then the same prefix + assistant turn + a system
+#   message "reply only with the single word X" + a user turn; cached/prompt tokens): accepted and tokenized in place (prompt_tokens
+#   5553 -> 5573), and the cache still served its full 4096-token window (control 4096/5553 -> 4096/5573 x4), so nothing was moved in front
+#   of the prefix; a message hoisted to the top would break the cached prefix at the start. Same reading as this host's ember-1.
+#   system_updates = true on [api.chat-completions]; Responses and Messages are untested. The model followed the late instruction 1 of 4 times.
 schema = 2
 base_model = "paperinstruments/ultramarine-1-flash"
 
@@ -18,6 +20,7 @@ cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
