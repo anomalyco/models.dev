@@ -1,3 +1,4 @@
+# Mid-conversation: system_updates left out. Vercel routes this model only to mistral (https://ai-gateway.vercel.sh/v1/models/mistral/mistral-5-nano/endpoints, 2026-12-18); neither Vercel nor mistral documents mid-conversation system messages (Mistral's own provider entry doesn't list this model), this host has no earlier model in its family, and its other Mistral models split (mistral-small and mistral-large-4 kept the message in place, mistral-medium-3.5 and codestral hoisted it, live 2026-10-19), and the Vercel account can't be probed (402, no credit, 2026-12-18).
 schema = 2
 name = "Mistral 5 Nano"
 description = "Efficient Mistral model for fast chat, extraction, and production assistants"

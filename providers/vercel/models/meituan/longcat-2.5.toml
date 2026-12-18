@@ -1,3 +1,4 @@
+# Mid-conversation: system_updates left out. Vercel routes this model only to meituan (https://ai-gateway.vercel.sh/v1/models/meituan/longcat-2.5/endpoints, 2026-12-18); neither Vercel nor meituan documents mid-conversation system messages (LongCat's own entry doesn't set it: providers/longcat/models/LongCat-2.5.toml), there is no earlier model in the family on this host, and the Vercel account can't be probed (402, no credit, 2026-12-18).
 schema = 2
 base_model = "meituan/longcat-2.5"
 name = "LongCat 2.5"
