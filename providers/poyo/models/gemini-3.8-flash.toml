@@ -1,7 +1,7 @@
 # Sources:
-# - https://poyo.ai/models (pricing: PoYo bills credits at $0.005 each; per-1M-token prices converted to USD, accessed 2026-11-24)
+# - https://poyo.ai/models (pricing: PoYo bills credits at $0.005 each; per-1M-token prices converted to USD, accessed 2026-11-24; every value re-checked against https://poyo.ai/models/gemini-3-8-flash on 2026-12-18)
 # - PoYo GET https://api.poyo.ai/v1/models lists "gemini-3.8-flash" (accessed 2026-11-24)
-# - Reasoning: PoYo forwards reasoning_effort on /v1/chat/completions to the upstream API (converted for Anthropic models); effort levels follow the first-party API
+# - Reasoning: PoYo's /v1/chat/completions passes the `reasoning_effort` field through unchanged to the upstream API; effort levels follow the first-party API. No separate on/off field is documented on this surface, so `toggle` is not set.
 schema = 2
 base_model = "google/gemini-3.8-flash"
 
