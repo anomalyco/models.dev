@@ -130,17 +130,27 @@ test("a wire alias resolves through the measurements of the id it answers as", (
   expect(resolveLadder("deepseek/deepseek-chat", "deepseek/deepseek-v4.1-flash-1214", host)).toEqual(["none", "low", "high"]);
 });
 
-test("a wire alias on a different base reproduces its card, host input modalities included", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "sync-aimlapi-deepseek-chat-"));
+test("the Flash route's cards on a different base reproduce, host input modalities included", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "sync-aimlapi-deepseek-flash-"));
   const modelsDir = path.join(root, "providers", "aimlapi", "models");
-  const card = path.join(import.meta.dirname, "..", "..", "..", "providers", "aimlapi", "models", "deepseek", "deepseek-chat.toml");
+  const cards = path.join(import.meta.dirname, "..", "..", "..", "providers", "aimlapi", "models", "deepseek");
+  // deepseek-chat answers as deepseek-v4-flash; both are based on V4.1 Flash 1214.
+  const names: Record<string, string> = {
+    "deepseek-chat": "DeepSeek Chat (V4.1 Flash)",
+    "deepseek-v4-flash": "DeepSeek V4 Flash",
+  };
   try {
     await symlink(path.join(import.meta.dirname, "..", "..", "..", "models"), path.join(root, "models"));
     await mkdir(path.join(modelsDir, "deepseek"), { recursive: true });
-    const file = path.join(modelsDir, "deepseek", "deepseek-chat.toml");
-    const original = await readFile(card, "utf8");
-    // Start without the modalities block: the sync has to write it.
-    await writeFile(file, original.replace(/\[modalities\]\ninput = \["text"\]\noutput = \["text"\]\n\n/, ""));
+    const originals: Record<string, string> = {};
+    for (const id of Object.keys(names)) {
+      originals[id] = await readFile(path.join(cards, `${id}.toml`), "utf8");
+      // Start without the modalities block: the sync has to write it.
+      await writeFile(
+        path.join(modelsDir, "deepseek", `${id}.toml`),
+        originals[id]!.replace(/\[modalities\]\ninput = \["text"\]\noutput = \["text"\]\n\n/, ""),
+      );
+    }
     const regular = { provided: 0.15, cached: 0.003, generated: 0.6 };
     const peak = { provided: 0.3, cached: 0.006, generated: 1.2 };
     const schedule = {
@@ -156,17 +166,27 @@ test("a wire alias on a different base reproduces its card, host input modalitie
         },
       ],
     };
-    const row = { ...catalogRow("deepseek/deepseek-chat", "DeepSeek Chat (V4.1 Flash)", regular, ["none", "low", "high"]), pricing: { units: units(regular), schedule } };
+    const rows = Object.entries(names).map(([id, name]) => {
+      const row = catalogRow(`deepseek/${id}`, name, regular, ["none", "low", "high"]);
+      return {
+        ...row,
+        info: { name, contextLength: id === "deepseek-chat" ? 1_048_576 : 1_000_000, outputMax: 384_000 },
+        modalities: { input: ["text"], output: ["text"] },
+        pricing: { units: units(regular), schedule },
+      };
+    });
     const run = () => syncProvider({
       ...aimlapi,
       modelsDir,
       async fetchModels() {
-        return { data: [{ ...row, modalities: { input: ["text"], output: ["text"] } }] };
+        return { data: rows };
       },
     }, {});
 
     await run();
-    expect(await readFile(file, "utf8")).toBe(original);
+    for (const id of Object.keys(names)) {
+      expect(await readFile(path.join(modelsDir, "deepseek", `${id}.toml`), "utf8")).toBe(originals[id]!);
+    }
     expect((await run()).files).toEqual([]);
   } finally {
     await rm(root, { recursive: true, force: true });
