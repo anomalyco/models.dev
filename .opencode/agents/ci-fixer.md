@@ -4,30 +4,70 @@ mode: primary
 hidden: true
 model: opencode/glm-5.2
 color: "#E07A5F"
-permission:
-  bash: deny
-  task: deny
-  read:
-    "*": allow
-    ".git": deny
-    ".git/**": deny
-    "*.env": deny
-    "*.env.*": deny
-  external_directory: deny
-  edit:
-    "*": deny
-    "models/**/*.toml": allow
-    "providers/**/*.toml": allow
-    "packages/**/*": allow
-    "package.json": allow
-    "bun.lock": allow
-    "sst.config.ts": allow
-    "sst-env.d.ts": allow
-    "tsconfig.json": allow
-    ".git": deny
-    ".git/**": deny
-    "**/.git": deny
-    "**/.git/**": deny
+permissions:
+  - action: shell
+    resource: "*"
+    effect: deny
+  - action: subagent
+    resource: "*"
+    effect: deny
+  - action: read
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: ".git"
+    effect: deny
+  - action: read
+    resource: ".git/**"
+    effect: deny
+  - action: read
+    resource: "*.env"
+    effect: deny
+  - action: read
+    resource: "*.env.*"
+    effect: deny
+  - action: external_directory
+    resource: "*"
+    effect: deny
+  - action: edit
+    resource: "*"
+    effect: deny
+  - action: edit
+    resource: "models/**/*.toml"
+    effect: allow
+  - action: edit
+    resource: "providers/**/*.toml"
+    effect: allow
+  - action: edit
+    resource: "packages/**/*"
+    effect: allow
+  - action: edit
+    resource: "package.json"
+    effect: allow
+  - action: edit
+    resource: "bun.lock"
+    effect: allow
+  - action: edit
+    resource: "sst.config.ts"
+    effect: allow
+  - action: edit
+    resource: "sst-env.d.ts"
+    effect: allow
+  - action: edit
+    resource: "tsconfig.json"
+    effect: allow
+  - action: edit
+    resource: ".git"
+    effect: deny
+  - action: edit
+    resource: ".git/**"
+    effect: deny
+  - action: edit
+    resource: "**/.git"
+    effect: deny
+  - action: edit
+    resource: "**/.git/**"
+    effect: deny
 ---
 
 You are the automated dev CI fixer for models.dev.
