@@ -1,0 +1,41 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/alibaba/models/qwen3.7-flash.toml
+# Toggle: enable_thinking = true|false
+schema = 2
+base_model = "alibaba/qwen3.7-flash"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true, budget = { max = 262_144 } }
+structured_output = true
+cache = { implicit = true, explicit = true }
+
+[limit]
+output = 65_536
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.024482
+cache = { read = 0.00489641694, write = 0.03101064062 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 31_999 } }
+price = 0.081606949
+cache = { read = 0.0163213898, write = 0.10200868625 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 255_999 } }
+price = 0.163213898
+cache = { read = 0.0326427796, write = 0.2040173725 }
+
+[cost.text.output]
+price = 0.106089
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 31_999 } }
+price = 0.326427796
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 255_999 } }
+price = 0.652855592

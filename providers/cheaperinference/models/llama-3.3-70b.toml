@@ -1,0 +1,12 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+schema = 2
+base_model = "meta/llama-3.3-70b-instruct"
+
+[limit]
+output = 4_096
+
+[cost.text.input]
+price = 0.123768
+
+[cost.text.output]
+price = 0.123768

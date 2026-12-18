@@ -1,0 +1,24 @@
+# Default USD rates: https://api.cheaperinference.com/public/models
+# API: https://www.cheaperinference.com/docs#api-reference
+schema = 2
+v2_only = true
+base_model = "openai/gpt-image-2.5-flare"
+
+[capabilities]
+cache = { implicit = true }
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+
+[cost.text.input]
+price = 4.4326979
+cache = { read = 1.108174475 }
+
+[cost.text.output]
+price = 26.5961874
+
+[cost.image.input]
+price = 7.09231664
+
+[cost.image.output]
+price = 26.5961874

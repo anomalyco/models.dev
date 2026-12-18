@@ -1,0 +1,13 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/vercel/models/nvidia/nemotron-nano-12b-v2-vl.toml
+schema = 2
+base_model = "nvidia/nemotron-nano-12b-v2-vl"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+
+[cost.text.input]
+price = 0.13
+
+[cost.text.output]
+price = 0.39

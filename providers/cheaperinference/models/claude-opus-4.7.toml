@@ -1,0 +1,27 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/anthropic/models/claude-opus-4-7.toml
+# Toggle: thinking.type = adaptive|disabled
+schema = 2
+base_model = "anthropic/claude-opus-4-7"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { explicit = true }
+batch = true
+
+[cost.text.input]
+price = 3.261187
+cache = { read = 0.326118735, write = { "5m" = 4.0764841875, "1h" = 6.5223747 } }
+
+[[cost.text.input.overrides]]
+when = { batch = { equals = true } }
+price = 2.475
+cache = { read = 0.2475, write = { "5m" = 3.09375, "1h" = 4.95 } }
+
+[cost.text.output]
+price = 16.305937
+
+[[cost.text.output.overrides]]
+when = { batch = { equals = true } }
+price = 12.375

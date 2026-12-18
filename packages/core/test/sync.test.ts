@@ -4722,8 +4722,11 @@ test("Chutes links an unmapped ID to the lab file whose weights are the chute's 
   const glm = buildChutesModel({ id: "zai-org/GLM-5.3", root: "zai-org/GLM-5.3", created: 0 }, undefined);
   expect(glm).toMatchObject({ base_model: "zhipuai/glm-5.3" });
 
+  const listed = buildChutesModel({ id: "dealignai/GLM-5.3-Flash-UNCENSORED-TEE", root: "dealignai/GLM-5.3-Flash-UNCENSORED-FP8", created: 0 }, undefined);
+  expect(listed).toMatchObject({ base_model: "dealignai/glm-5.3-flash-uncensored" });
+
   // A quantized or fine-tuned repo no lab file lists stays a standalone model.
-  const unlisted = buildChutesModel({ id: "dealignai/GLM-5.3-Flash-UNCENSORED-TEE", root: "dealignai/GLM-5.3-Flash-UNCENSORED-FP8", created: 0 }, undefined);
+  const unlisted = buildChutesModel({ id: "unlisted/GLM-5.3-Flash-Example-TEE", root: "unlisted/GLM-5.3-Flash-Example-FP8", created: 0 }, undefined);
   expect(unlisted).not.toHaveProperty("base_model");
 });
 
@@ -5420,7 +5423,8 @@ test("resolves Venice Pro routes to canonical OpenAI metadata", () => {
 });
 
 test("does not resolve Venice fine-tunes to the lab model they share an id with", () => {
-  expect(resolveVeniceBaseModel("qwen-3-6-plus", "Qwen 3.6 Plus Uncensored")).toBeUndefined();
+  expect(resolveVeniceBaseModel("qwen-3-6-plus", "Qwen 3.6 Plus Uncensored")).toBe("venice/qwen3.6-plus-uncensored");
+  expect(resolveVeniceBaseModel("qwen-3-6-plus", "Qwen 3.6 Plus Abliterated")).toBeUndefined();
   expect(resolveVeniceBaseModel("qwen-3-6-plus", "Qwen 3.6 Plus")).toBe("alibaba/qwen3.6-plus");
 });
 
@@ -7545,7 +7549,11 @@ test("Vercel GPT-6 Luna Decisions takes images though the catalog has no vision 
       type: "evaluation",
     }],
   });
-  expect(buildVercelModel(luna!, undefined).modalities?.input).toEqual(["text", "image"]);
+  const model = buildVercelModel(luna!, undefined);
+  expect(model).toMatchObject({ base_model: "openai/gpt-6-luna-decisions" });
+  const lab = Bun.TOML.parse(readFileSync(path.join(import.meta.dirname, "../../..", "models/openai/gpt-6-luna-decisions.toml"), "utf8")) as { modalities: { input: string[] } };
+  const types = new Set((model.modalities?.input ?? lab.modalities.input).map(value => value.split("/")[0]));
+  expect([...types]).toEqual(["text", "image"]);
 });
 
 test("Vercel empty existing reasoning_options falls back to the route base menu", () => {

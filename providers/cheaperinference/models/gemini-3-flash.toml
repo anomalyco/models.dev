@@ -1,0 +1,38 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/google/models/gemini-3-flash-preview.toml
+schema = 2
+base_model = "google/gemini-3-flash-preview"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["minimal", "low", "medium", "high"] }
+structured_output = true
+cache = { implicit = true }
+batch = true
+
+[limit]
+context = 256_000
+
+[cost.text.input]
+price = 0.3776
+cache = { read = 0.03776 }
+
+[[cost.text.input.overrides]]
+when = { batch = { equals = true } }
+price = 0.2475
+cache = { read = 0.0495 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 200_000 }, batch = { equals = true } }
+price = 0.2475
+cache = { read = 0.0495 }
+
+[cost.text.output]
+price = 2.2656
+
+[[cost.text.output.overrides]]
+when = { batch = { equals = true } }
+price = 1.485
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 200_000 }, batch = { equals = true } }
+price = 1.485

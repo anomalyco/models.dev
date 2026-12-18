@@ -1,0 +1,12 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+schema = 2
+base_model = "dealignai/deepseek-v4.1-flash-uncensored"
+
+[capabilities]
+reasoning = { supported = false }
+
+[cost.text.input]
+price = 0.04851
+
+[cost.text.output]
+price = 0.37125

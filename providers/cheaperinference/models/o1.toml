@@ -1,0 +1,16 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/vercel/models/openai/o1.toml
+schema = 2
+base_model = "openai/o1"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 9.75
+cache = { read = 4.875 }
+
+[cost.text.output]
+price = 39

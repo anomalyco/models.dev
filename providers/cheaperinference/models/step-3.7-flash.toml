@@ -1,0 +1,19 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/stepfun/models/step-3.7-flash.toml
+schema = 2
+base_model = "stepfun/step-3.7-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.198
+cache = { read = 0.0396 }
+
+[cost.text.output]
+price = 1.1385

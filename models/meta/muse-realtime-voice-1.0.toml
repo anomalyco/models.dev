@@ -1,0 +1,24 @@
+# https://ai-gateway.vercel.sh/v1/models (meta/muse-realtime-voice-1.0)
+# https://research.meta.ai/blog/muse-realtime-voice
+schema = 2
+v2_only = true
+type = "realtime"
+name = "Muse Realtime Voice 1.0"
+description = "Speech-to-speech model that delegates background tasks during a live conversation"
+open_weights = false
+release_date = "2026-12-17"
+
+[modalities]
+input = ["audio/pcm"]
+output = ["audio/pcm"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

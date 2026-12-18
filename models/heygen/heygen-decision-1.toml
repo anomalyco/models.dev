@@ -1,0 +1,24 @@
+# https://ai-gateway.vercel.sh/v1/models (heygen/heygen-decision-1)
+# First listed in providers/openrouter/models/heygen/heygen-decision-1.toml
+schema = 2
+v2_only = true
+type = "decision"
+name = "HeyGen Decision 1"
+description = "Classification and rubric scoring over text, images and video"
+open_weights = false
+release_date = "2026-11-13"
+
+[modalities]
+input = ["text", "image", "video"]
+output = ["decision"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 131_072
+output = 0

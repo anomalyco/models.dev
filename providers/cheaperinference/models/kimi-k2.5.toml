@@ -1,0 +1,21 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/openrouter/models/moonshotai/kimi-k2.5.toml
+# Toggle: thinking.type = enabled|disabled
+schema = 2
+base_model = "moonshotai/kimi-k2.5"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 256_000
+output = 65_536
+
+[cost.text.input]
+price = 0.39
+cache = { read = 0.065 }
+
+[cost.text.output]
+price = 1.95

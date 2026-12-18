@@ -1,0 +1,17 @@
+# Default USD rates: https://api.cheaperinference.com/public/models
+# API: https://www.cheaperinference.com/docs#api-reference
+schema = 2
+v2_only = true
+base_model = "typesafe/jev-1.16.0"
+
+[limit]
+context = 32_000
+
+[api.decisions]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "none" }
+
+[cost.text.input]
+price = 0.02079
+
+[cost.text.output]
+price = 0

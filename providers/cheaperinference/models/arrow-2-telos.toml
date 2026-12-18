@@ -1,0 +1,18 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/vercel/models/quiverai/arrow-2-telos.toml
+schema = 2
+base_model = "quiverai/arrow-2-telos"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+cache = { implicit = true }
+
+[limit]
+context = 131_072
+
+[cost.text.input]
+price = 3.9
+cache = { read = 0.39 }
+
+[cost.text.output]
+price = 19.5

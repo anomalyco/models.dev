@@ -1,0 +1,23 @@
+# https://ai-gateway.vercel.sh/v1/models (modaic/mo)
+schema = 2
+v2_only = true
+type = "decision"
+name = "Mo"
+description = "Zero-shot judgments over text, structured data and images"
+open_weights = false
+release_date = "2026-11-19"
+
+[modalities]
+input = ["text", "image"]
+output = ["decision"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 262_144
+output = 0

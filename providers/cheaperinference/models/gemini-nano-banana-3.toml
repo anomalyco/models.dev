@@ -1,0 +1,34 @@
+# Default USD rates: https://api.cheaperinference.com/public/models
+# API: https://www.cheaperinference.com/docs#api-reference
+# Reasoning controls: providers/google/models/gemini-nano-banana-3.toml
+schema = 2
+v2_only = true
+base_model = "google/gemini-nano-banana-3"
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "medium", "high"] }
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+
+[cost.text.input]
+price = 1.485
+
+[cost.text.output]
+price = 7.425
+
+[cost.image.output]
+unit = "image"
+price = 0.033264
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "1k" } }
+price = 0.033264
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "2k" } }
+price = 0.049896
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "4k" } }
+price = 0.112266

@@ -1,0 +1,16 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/openrouter/models/sakana/fugu-ultra-v2.toml
+schema = 2
+base_model = "sakana/fugu-ultra-v2"
+
+[capabilities]
+reasoning = { supported = true, effort = ["high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 4.087675
+cache = { read = 0.40876749 }
+
+[cost.text.output]
+price = 24.526049

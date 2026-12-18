@@ -1,0 +1,28 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/xai/models/grok-4.7.toml
+schema = 2
+base_model = "xai/grok-4.7"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 250_000
+
+[cost.text.input]
+price = 1.387758
+cache = { read = 0.34693956 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 199_999 } }
+price = 2.77551648
+cache = { read = 0.69387912 }
+
+[cost.text.output]
+price = 4.163275
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 199_999 } }
+price = 8.32654944

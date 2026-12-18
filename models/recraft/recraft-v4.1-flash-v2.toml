@@ -1,0 +1,23 @@
+# Model specifications and release date from providers/openrouter/models/recraft/recraft-v4.1-flash-v2.toml
+schema = 2
+v2_only = true
+type = "image"
+name = "Recraft V4.1 Flash V2"
+description = "Second revision of the fast Recraft V4.1 image generation model."
+open_weights = false
+release_date = "2026-11-13"
+
+[modalities]
+input = ["text"]
+output = ["image/png"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 65_536
+output = 0

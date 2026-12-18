@@ -1,0 +1,29 @@
+# Metadata from providers/venice/models/venice-uncensored-role-play.toml
+# https://venice.ai/models/venice-uncensored-role-play
+# Weights and release history at https://huggingface.co/dphnAI/24B-3.2-RP-K2-final
+# The catalog lists media inputs without specifying individual file formats.
+schema = 2
+name = "Venice Role Play Uncensored"
+description = "Dolphin role-play model for interactive fiction and character dialogue"
+family = "venice"
+open_weights = true
+release_date = "2026-02-20"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 128_000
+output = 4_096
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/dphnAI/24B-3.2-RP-K2-final"

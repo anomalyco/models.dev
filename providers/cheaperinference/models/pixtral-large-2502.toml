@@ -1,0 +1,9 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+schema = 2
+base_model = "mistral/pixtral-large-2502"
+
+[cost.text.input]
+price = 1.459261
+
+[cost.text.output]
+price = 4.377783

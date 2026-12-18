@@ -1,0 +1,16 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/openrouter/models/elorian/glimpse.toml
+# Toggle: reasoning.enabled = true|false
+schema = 2
+base_model = "elorian-labs/glimpse-1.0"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.514467
+cache = { read = 0.0514467024 }
+
+[cost.text.output]
+price = 2.572335

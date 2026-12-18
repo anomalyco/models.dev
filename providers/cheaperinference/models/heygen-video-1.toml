@@ -1,0 +1,45 @@
+# Default USD rates: https://api.cheaperinference.com/public/models
+# API: https://www.cheaperinference.com/docs#api-reference
+schema = 2
+v2_only = true
+base_model = "heygen/heygen-video-1"
+
+[api.videos]
+path = "/videos/generations"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.video.output]
+unit = "second"
+price = 0.07425
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "1080p" }, mode = { equals = "image_to_video" } }
+price = 0.07425
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "1080p" }, mode = { equals = "text_to_video" } }
+price = 0.07425
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "2k" }, mode = { equals = "image_to_video" } }
+price = 0.07425
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "2k" }, mode = { equals = "text_to_video" } }
+price = 0.07425
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "480p" }, mode = { equals = "image_to_video" } }
+price = 0.01485
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "480p" }, mode = { equals = "text_to_video" } }
+price = 0.01485
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "768p" }, mode = { equals = "image_to_video" } }
+price = 0.02673
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "768p" }, mode = { equals = "text_to_video" } }
+price = 0.02673

@@ -1,0 +1,17 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/openrouter/models/tencent/hy4-flash.toml
+# Toggle: reasoning.enabled = true|false
+schema = 2
+base_model = "tencent/hy4-flash"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.03465
+cache = { read = 0.001485 }
+
+[cost.text.output]
+price = 0.139095

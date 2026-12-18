@@ -1,0 +1,33 @@
+# Host-specific alias, with no published underlying checkpoint.
+# https://api.cheaperinference.com/public/models (ID, capabilities and price).
+# Date is the month this provider listing was verified, not a weights release.
+schema = 2
+v2_only = true
+type = "video"
+name = "Venice Video Gen"
+description = "Venice video generation route with per-second billing."
+open_weights = false
+release_date = "2026-12"
+
+[modalities]
+input = ["text", "video"]
+output = ["video/mp4"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0
+
+[api.videos]
+path = "/videos/generations"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.video.output]
+unit = "second"
+price = 0.133848

@@ -1,0 +1,24 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+schema = 2
+base_model = "openai/gpt-4.1"
+
+[capabilities]
+structured_output = true
+cache = { implicit = true }
+batch = true
+
+[cost.text.input]
+price = 1.98
+cache = { read = 0.495 }
+
+[[cost.text.input.overrides]]
+when = { batch = { equals = true } }
+price = 0.99
+cache = { read = 0.2475 }
+
+[cost.text.output]
+price = 7.92
+
+[[cost.text.output.overrides]]
+when = { batch = { equals = true } }
+price = 3.96

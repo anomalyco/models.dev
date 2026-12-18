@@ -481,6 +481,8 @@ export const ApiProtocolV2Values = [
   "fim",
   "moderations",
   "ocr",
+  // Typed extraction requests with stateParts and fields.
+  "extractions",
 ] as const;
 
 export const ApiProtocolV2 = z.enum(ApiProtocolV2Values);

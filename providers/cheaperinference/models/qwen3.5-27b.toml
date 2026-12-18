@@ -1,0 +1,15 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/alibaba/models/qwen3.5-27b.toml
+# Toggle: enable_thinking = true|false
+schema = 2
+base_model = "alibaba/qwen3.5-27b"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true, budget = {} }
+structured_output = true
+
+[cost.text.input]
+price = 0.19305
+
+[cost.text.output]
+price = 1.5444

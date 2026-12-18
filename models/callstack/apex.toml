@@ -1,0 +1,24 @@
+# Metadata from providers/vercel/models/callstack/apex.toml
+# https://ai-gateway.vercel.sh/v1/models (callstack/apex)
+# Temperature from providers/kilo/models/callstack/apex.toml.
+# The catalog lists media inputs without specifying individual file formats.
+schema = 2
+name = "Apex"
+description = "Coding model for building mobile and web applications with React and React Native"
+open_weights = false
+release_date = "2026-10-08"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = false
+top_k = false
+
+[limit]
+context = 262_144
+output = 131_072

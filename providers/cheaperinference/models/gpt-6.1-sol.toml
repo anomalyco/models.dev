@@ -1,0 +1,44 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/openai/models/gpt-6.1-sol.toml
+schema = 2
+base_model = "openai/gpt-6.1-sol"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true, explicit = true }
+batch = true
+
+[cost.text.input]
+price = 1.330911
+cache = { read = 0.066545554, write = 1.66363885 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 2.66182216
+cache = { read = 0.133091108, write = 3.3272777 }
+
+[[cost.text.input.overrides]]
+when = { batch = { equals = true } }
+price = 0.99
+cache = { read = 0.0495, write = 1.2375 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 }, batch = { equals = true } }
+price = 1.98
+cache = { read = 0.099, write = 2.475 }
+
+[cost.text.output]
+price = 6.654555
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 9.9818331
+
+[[cost.text.output.overrides]]
+when = { batch = { equals = true } }
+price = 4.95
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 }, batch = { equals = true } }
+price = 7.425

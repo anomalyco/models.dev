@@ -1,0 +1,23 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/alibaba/models/qwen3.7-plus.toml
+# Toggle: enable_thinking = true|false
+schema = 2
+base_model = "alibaba/qwen3.7-plus"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true, budget = {} }
+cache = { implicit = true, explicit = true }
+
+[limit]
+context = 256_000
+output = 32_768
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.301114
+cache = { read = 0.0602227056, write = 0.37639191 }
+
+[cost.text.output]
+price = 1.204454

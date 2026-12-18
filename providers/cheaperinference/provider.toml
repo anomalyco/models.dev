@@ -1,0 +1,9 @@
+# https://api.cheaperinference.com/public/models lists model IDs, endpoints and prices.
+# Prices follow the default route. Batch quotes are attached to their base models.
+# See https://www.cheaperinference.com/docs for the API protocols and authentication.
+name = "Cheaper Inference"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["CHEAPER_INFERENCE_API_KEY"]
+api = "https://api.cheaperinference.com/v1"
+doc = "https://www.cheaperinference.com/docs"

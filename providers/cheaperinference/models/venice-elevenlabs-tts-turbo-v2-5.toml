@@ -1,0 +1,13 @@
+# Default USD rates: https://api.cheaperinference.com/public/models
+# API: https://www.cheaperinference.com/docs#api-reference
+schema = 2
+v2_only = true
+base_model = "elevenlabs/eleven_turbo_v2_5"
+name = "Eleven Turbo v2.5 (Venice)"
+
+[api.speech]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/speech" }
+
+[cost.text.input]
+unit = "character"
+price = 38.37623762376238

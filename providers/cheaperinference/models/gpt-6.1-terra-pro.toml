@@ -1,0 +1,15 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/openai/models/gpt-6.1-terra.toml
+schema = 2
+base_model = "openai/gpt-6.1-terra"
+name = "GPT-6.1 Terra (Pro)"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[cost.text.input]
+price = 0.855622
+
+[cost.text.output]
+price = 4.27811

@@ -1,0 +1,23 @@
+# https://ai-gateway.vercel.sh/v1/models (scaledown/scaledown-classify-1)
+schema = 2
+v2_only = true
+type = "decision"
+name = "ScaleDown Classify-1"
+description = "Encoder for assigning probabilities to custom classification labels"
+open_weights = false
+release_date = "2026-10-13"
+
+[modalities]
+input = ["text", "image", "application/pdf"]
+output = ["decision"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

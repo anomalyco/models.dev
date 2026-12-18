@@ -1,0 +1,31 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/google/models/gemini-2.5-flash-lite.toml
+# Toggle: providerOptions.google.thinkingConfig.thinkingBudget = 0 (off)
+# Budget: providerOptions.google.thinkingConfig.thinkingBudget
+schema = 2
+base_model = "google/gemini-2.5-flash-lite"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "toggle", value = false }, toggle = true, budget = { min = 512, max = 24_576 } }
+structured_output = true
+cache = { implicit = true }
+batch = true
+
+[limit]
+output = 65_535
+
+[cost.text.input]
+price = 0.065
+cache = { read = 0.0065 }
+
+[[cost.text.input.overrides]]
+when = { batch = { equals = true } }
+price = 0.0495
+cache = { read = 0.0099 }
+
+[cost.text.output]
+price = 0.26
+
+[[cost.text.output.overrides]]
+when = { batch = { equals = true } }
+price = 0.198

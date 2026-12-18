@@ -1,0 +1,15 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+schema = 2
+base_model = "cohere/command-a"
+
+[capabilities]
+structured_output = true
+
+[limit]
+output = 8_000
+
+[cost.text.input]
+price = 1.625
+
+[cost.text.output]
+price = 6.5

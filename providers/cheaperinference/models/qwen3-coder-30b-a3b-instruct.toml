@@ -1,0 +1,31 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+schema = 2
+base_model = "alibaba/qwen3-coder-30b-a3b-instruct"
+
+[capabilities]
+structured_output = true
+
+[limit]
+context = 256_000
+
+[cost.text.input]
+price = 0.09963
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 32_000 } }
+price = 0.16605
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 128_000 } }
+price = 0.26568
+
+[cost.text.output]
+price = 0.49815
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 32_000 } }
+price = 0.83025
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 128_000 } }
+price = 1.3284

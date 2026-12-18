@@ -1,0 +1,16 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/openrouter/models/qwen/qwen3.8-max-prime.toml
+schema = 2
+base_model = "alibaba/qwen3.8-max-prime"
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true, explicit = true }
+
+[cost.text.input]
+price = 3.400898
+cache = { read = 0.425112245, write = 4.25112245 }
+
+[cost.text.output]
+price = 10.202694

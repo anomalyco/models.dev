@@ -1,0 +1,23 @@
+# Metadata from providers/vercel/models/scaledown/toolcall.toml
+# https://ai-gateway.vercel.sh/v1/models (scaledown/toolcall)
+# Temperature from providers/kilo/models/scaledown/toolcall.toml. The gateway lists a zero text output limit for this tool-only model.
+schema = 2
+name = "Toolcall"
+description = "Selects a function and its arguments from a conversation and a list of available tools"
+open_weights = false
+release_date = "2026-12-01"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = false }
+temperature = true
+top_p = false
+top_k = false
+
+[limit]
+context = 1_000_000
+output = 0

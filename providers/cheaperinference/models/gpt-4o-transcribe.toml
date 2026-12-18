@@ -1,0 +1,17 @@
+# Default USD rates: https://api.cheaperinference.com/public/models
+# API: https://www.cheaperinference.com/docs#api-reference
+schema = 2
+v2_only = true
+base_model = "openai/gpt-4o-transcribe"
+
+[api.transcriptions]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/transcriptions" }
+
+[cost.text.input]
+price = 3.9
+
+[cost.text.output]
+price = 6.5
+
+[cost.audio.input]
+price = 3.9
