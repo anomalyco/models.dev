@@ -1,0 +1,32 @@
+# Sources: https://api.fikraapi.co.ke/v1/models/glm-5.3 (accessed 2026-12-11):
+# context 327680, max output 131072, input $1.225 / cached $0.225 / output $3.85 per 1M.
+# Thinking-only, as the lab serves it: no toggle.
+schema = 2
+v2_only = true
+base_model = "zhipuai/glm-5.3"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 327_680
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1.225
+cache = { read = 0.225 }
+
+[cost.text.output]
+price = 3.85

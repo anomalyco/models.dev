@@ -1,0 +1,27 @@
+# Fikra's model router. One id that maps a prompt onto a suitable catalog
+# model, priced at the router's blended rate. No other host serves this id.
+# Sources (accessed 2026-12-11):
+# - https://api.fikraapi.co.ke/v1/models/fikra-auto: context 262144, max output
+#   65536, $0.045 input / $0.35 output per 1M.
+schema = 2
+v2_only = true
+name = "Fikra Auto"
+description = "Fikra router that sends each prompt to a suitable model in the catalog at one blended price"
+family = "model-router"
+open_weights = false
+release_date = "2026-11-20"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 262_144
+output = 65_536
