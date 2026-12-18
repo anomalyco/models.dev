@@ -1,3 +1,4 @@
+# Mid-conversation: system_updates left out. Vercel routes this model only to quiverai (https://ai-gateway.vercel.sh/v1/models/quiverai/arrow-2.5-telos/endpoints, 2026-12-18); neither Vercel nor quiverai documents mid-conversation system messages, this host's arrow-2-telos (previous model in the family) was inconclusive live, and the Vercel account can't be probed (402, no credit, 2026-12-18).
 schema = 2
 name = "Arrow 2.5 Telos"
 description = "Multimodal reasoning model for visual analysis, planning, and tool use"
