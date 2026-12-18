@@ -105,3 +105,21 @@ metric = "pass@5"
 variant = "with tools"
 dataset = "main"
 source = "https://api-docs.deepseek.com/updates/"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 38.48
+metric = "resolution rate"
+harness = "Claude Code"
+variant = "max effort"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-10-17"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 93.18
+metric = "accuracy"
+variant = "Epoch AI; deepseek-v4.1-flash-1017_max"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-10-19"

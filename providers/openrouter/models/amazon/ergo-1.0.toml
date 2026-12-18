@@ -1,5 +1,6 @@
 # Catalog: https://openrouter.ai/api/v1/models (amazon/ergo-1.0, accessed 2026-12-01): reasoning is mandatory, with
 # reasoning.effort low|medium|high|xhigh|max; web search $0.01 per request.
+# Mid-conversation: system_updates unset. OpenRouter doesn't document mid-conversation system messages for this model, and it routes to about a dozen upstreams, including Amazon Bedrock (https://openrouter.ai/api/v1/models/amazon/ergo-1.0/endpoints, 2026-12-18); none was probed.
 schema = 2
 base_model = "amazon/ergo-1.0"
 description = "Reasoning model for deliberate analysis, multi-step problem solving, and tool use"
@@ -19,11 +20,8 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 1
-cache = { read = 0.03 }
+price = 0.78
+cache = { read = 0.02574 }
 
 [cost.text.output]
-price = 3
-
-[cost.web_search]
-price = 12
+price = 2.34

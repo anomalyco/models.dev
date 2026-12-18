@@ -1,4 +1,6 @@
 # Lab identity: https://deepinfra.com/openai/gpt-oss-20b (Hugging Face repo openai/gpt-oss-20b)
+# Mid-conversation: system_updates left out, as on this host's openai/gpt-oss-120b, where a system message after the assistant turn
+#   was obeyed but the cached prefix was lost (live 2026-12-15 via OpenRouter pinned to Deep Infra). This ID is not probed: the DeepInfra key and the OpenRouter key (used for Deep Infra-pinned probes before) had no balance on 2026-12-18.
 schema = 2
 base_model = "openai/gpt-oss-20b"
 description = "Open-weight GPT model for self-hosted reasoning and instruction-following workloads"

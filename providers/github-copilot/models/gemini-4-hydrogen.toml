@@ -4,6 +4,10 @@
 # - https://ai.google.dev/gemini-api/docs/models/gemini-4-hydrogen
 # Reasoning: effort low|medium|high|xhigh from the lab entry providers/google/models/gemini-4-hydrogen.toml. Copilot's other Gemini 4 entries list low|medium|high, but this relay passes the lab's levels through.
 # Input MIME types: copied from the gemini-4-argon/carbon Copilot entries (same Copilot vision list); not read for Hydrogen itself (no Copilot token). Limits inherit the lab.
+# Mid-conversation flags: left out. GitHub documents none, and Copilot serves Gemini on /chat/completions only (provider.toml).
+#   Google documents in-place mid-conversation instructions for its Interactions API only
+#   (https://docs.cloud.google.com/gemini/platform/models/capabilities/interactions/developer-guide#mid-conversation-instructions),
+#   so the google and google-vertex Gemini 4 entries set system_updates on [api.interactions] alone. Not probed here (no Copilot token).
 schema = 2
 base_model = "google/gemini-4-hydrogen"
 

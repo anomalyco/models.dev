@@ -7,6 +7,10 @@
 #   input, $10 output), model-release-status.yml (GA), model-supported-plans.yml, model-supported-clients.yml.
 # Input MIME types, reasoning effort and structured output follow this host's kimi-k3 file (from authenticated GET
 #   https://api.githubcopilot.com/models, 2026-10-21); K3.1 Pro has the same low/high/max effort as K3 on Moonshot's API.
+# Mid-conversation flags: left out. GitHub documents none, and this model wasn't probed (no Copilot token).
+#   Copilot hosts it on Fireworks AI, whose Chat Completions keeps a late system message in place
+#   (providers/fireworks-ai/models/accounts/fireworks/models/kimi-k3p1-pro.toml), but Copilot's own proxy sits in between:
+#   its Grok relay ignored a late developer message that xAI's API accepts (live 2026-11-26, https://github.com/anomalyco/models.dev/pull/14800).
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 

@@ -37,7 +37,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
           ref: dev
           persist-credentials: false
@@ -66,13 +66,12 @@ jobs:
           echo "ISSUE_FILE=$ISSUE_FILE" >> "$GITHUB_ENV"
 
       - name: Install opencode
-        run: curl -fsSL https://opencode.ai/install | bash -s -- --version 1.19.4
+        run: npm install -g @opencode/cli@2.6.3
 
       - name: Run issue fixer
         env:
           OPENCODE_API_KEY: ${{ env.OPENCODE_API_KEY }}
-          OPENCODE_PERMISSION: '{"bash":"deny"}'
-          OPENCODE_CONFIG_CONTENT: '{"snapshot":false}'
+          OPENCODE_CONFIG_CONTENT: '{"snapshots":false,"permissions":[{"action":"*","resource":"*","effect":"deny"},{"action":"read","resource":"*","effect":"allow"},{"action":"glob","resource":"*","effect":"allow"},{"action":"grep","resource":"*","effect":"allow"},{"action":"edit","resource":"*","effect":"allow"},{"action":"webfetch","resource":"*","effect":"allow"},{"action":"websearch","resource":"*","effect":"allow"},{"action":"skill","resource":"*","effect":"allow"}]}'
         run: |
           set -euo pipefail
           EVENTS_FILE="$RUNNER_TEMP/issue-fixer-events.jsonl"
@@ -89,7 +88,7 @@ jobs:
             + "If it is a feature request, a request to track a new kind of information, a question, or any miscellaneous non-catalog-data request, do not edit files. Respond briefly that it needs maintainer review and no automated fix was opened."
           ' "$ISSUE_FILE" > "$PROMPT_FILE"
 
-          opencode run --agent issue-fixer -m opencode/muse-spark-1.3 --variant xhigh --format json < "$PROMPT_FILE" | tee "$EVENTS_FILE"
+          opencode run --standalone --agent issue-fixer -m opencode/muse-spark-1.3#xhigh --format json < "$PROMPT_FILE" | tee "$EVENTS_FILE"
 
           if ! jq -ers 'map(select(.type == "text") | .part.text) | last | select(length > 0)' "$EVENTS_FILE" > "$RESPONSE_FILE"; then
             echo "Issue fixer did not produce a final response." >&2

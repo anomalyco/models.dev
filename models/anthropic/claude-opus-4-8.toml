@@ -74,3 +74,50 @@ variant = "high effort"
 dataset = "Diamond"
 source = "https://www.anthropic.com/news/claude-fable-5-mythos-5"
 date = "2026-06-09"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 21.08
+metric = "resolution rate"
+harness = "Claude Code"
+variant = "max effort"
+version = "3.0"
+source = "https://www.tbench.ai/?efforts=all&version=3.0"
+date = "2026-07-12"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 23.64
+metric = "resolution rate"
+harness = "Claude Code"
+variant = "max effort"
+version = "4.0"
+source = "https://www.tbench.ai/?efforts=all&version=4.0"
+date = "2026-05-28"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 23.64
+metric = "resolution rate"
+harness = "Claude Code"
+variant = "max effort"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-05-28"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 59
+metric = "pass@1"
+harness = "mini-swe-agent"
+variant = "max effort"
+version = "1.1"
+source = "https://deepswe.datacurve.ai/"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 91.04
+metric = "accuracy"
+variant = "Epoch AI; claude-opus-4-8_max"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-06-07"

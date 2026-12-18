@@ -22,7 +22,3 @@ cache = { read = 0.27 }
 
 [cost.text.output]
 price = 27
-reasoning = 0
-
-[cost.web_search]
-price = 14

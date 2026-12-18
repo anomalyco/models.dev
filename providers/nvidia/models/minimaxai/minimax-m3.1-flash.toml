@@ -14,12 +14,16 @@
 #   serving limit (the card's Specifications section also lists 262,144).
 # Pricing: hosted on NVIDIA's API trial tier; no per-token rate is published, so 0
 # (see providers/nvidia/provider.toml).
+# Mid-conversation (live Chat Completions probe 2026-12-18, ~5.7k-token prefix warmed twice, then the same prefix + assistant turn + a system message ("reply only with the single word X") + a user turn; cached/prompt tokens): a system message after
+#   the assistant turn is accepted, kept in place and obeyed 4 of 4 (control 5682/5683 -> 5661/5706, 5705/5706, 5678/5707, 5678/5706),
+#   so system_updates = true.
 schema = 2
 base_model = "minimax/MiniMax-M3.1-Flash"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = true
+system_updates = true
 
 [limit]
 context = 262_144

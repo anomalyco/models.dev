@@ -1,3 +1,4 @@
+# Mid-conversation: system_updates unset. The route only answers with a tool call and rejects requests without a tools array (live 400, 2026-12-18), its only endpoint (ScaleDown) prices no caching, and nothing documents system message placement for it.
 schema = 2
 name = "Toolcall Fast (free)"
 description = "Efficient model for low-latency assistance, extraction, and routine automation"

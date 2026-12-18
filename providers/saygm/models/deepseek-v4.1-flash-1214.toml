@@ -1,0 +1,23 @@
+# Prices: SayGM route_ceiling, the highest eligible offer and so the most a request can
+# settle at (https://api.saygm.com/v1/models, nano-dollars / 1e9, read 2026-12-18).
+# Non-confidential id (gateway_provider deepseek, chat.completions); controls and layout follow this host's
+# deepseek-v4.1-flash-1017 (same gateway route, DeepSeek API fields).
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|high|max
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+structured_output = true
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.2472
+cache = { read = 0.004944 }
+
+[cost.text.output]
+price = 0.9888

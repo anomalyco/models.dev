@@ -42,3 +42,18 @@ score = 5.24
 metric = "resolve rate"
 dataset = "public"
 source = "https://labs.scale.com/leaderboard/swe_bench_pro_public"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 66.98
+metric = "accuracy"
+variant = "Epoch AI; Llama-4-Maverick-17B-128E-Instruct-FP8"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2025-04-08"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 5.68
+metric = "accuracy"
+variant = "Scale SEAL; Llama 4 Maverick"
+source = "https://labs.scale.com/leaderboard/humanitys_last_exam"

@@ -17,8 +17,8 @@ reasoning = { supported = true, toggle = true }
 structured_output = true
 
 [cost.text.input]
-price = 0.249
-cache = { read = 0.09462 }
+price = 0.31
+cache = { read = 0.1178 }
 
 [cost.text.output]
-price = 2.43
+price = 3.04

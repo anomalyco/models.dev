@@ -20,6 +20,7 @@ import { isSchemaV2, labModelV2ToV1, modelV2ToV1, withoutV1ReasoningCost } from 
 import { keepInheritedNote, withPredecessorCapabilities } from "./inherit.js";
 import { openMissingModelIssues } from "./missing-issues.js";
 import { MissingReasoningOptionsError } from "./missing-reasoning-options.js";
+import { abacus } from "./providers/abacus.js";
 import { aiand } from "./providers/aiand.js";
 import { alibaba } from "./providers/alibaba.js";
 import { aimlapi } from "./providers/aimlapi.js";
@@ -84,6 +85,7 @@ import { togetherai } from "./providers/togetherai.js";
 import { tokenvalley } from "./providers/tokenvalley.js";
 import { vercel } from "./providers/vercel.js";
 import { venice } from "./providers/venice.js";
+import { volcengine } from "./providers/volcengine.js";
 import { wandb } from "./providers/wandb.js";
 import { xai } from "./providers/xai.js";
 
@@ -146,10 +148,11 @@ export interface SyncProvider<SourceModel> {
   sourceID?(model: SourceModel): string | undefined;
   /**
    * Return the ID when a source model skipped by translateModel needs a
-   * missing-model issue. Existing local metadata for that ID is preserved.
-   * Return undefined for intentional skips.
+   * missing-model issue. Existing local metadata for that ID is preserved,
+   * available through `context.existing`. Return undefined for intentional
+   * skips.
    */
-  missingModelID?(model: SourceModel): string | undefined;
+  missingModelID?(model: SourceModel, context?: { existing(id: string): ExistingModel | undefined }): string | undefined;
   skippedNotice?(ids: string[]): string[];
   /** Notices about the source list as a whole, such as a model the module expects but the source lacks. */
   sourceNotices?(models: SourceModel[]): string[];
@@ -223,6 +226,7 @@ export interface SyncResult {
 }
 
 export const providers: {
+  abacus: SyncProvider<any>;
   aiand: SyncProvider<any>;
   alibaba: SyncProvider<any>;
   aimlapi: SyncProvider<any>;
@@ -288,9 +292,11 @@ export const providers: {
   tokenvalley: SyncProvider<any>;
   vercel: SyncProvider<any>;
   venice: SyncProvider<any>;
+  volcengine: SyncProvider<any>;
   wandb: SyncProvider<any>;
   xai: SyncProvider<any>;
 } = {
+  abacus,
   aiand,
   alibaba,
   aimlapi,
@@ -356,12 +362,14 @@ export const providers: {
   tokenvalley,
   vercel,
   venice,
+  volcengine,
   wandb,
   xai,
 };
 
 export const groups = {
   aggregators: [
+    "abacus",
     "aimlapi",
     "concentrate",
     "crossmodel",
@@ -389,7 +397,7 @@ export const groups = {
     "vercel",
   ],
   cloudflare: ["cloudflare-ai-gateway", "cloudflare-workers-ai"],
-  direct: ["aiand", "alibaba", "amazon-bedrock", "ambient", "anthropic", "azure", "baseten", "cerebras", "chutes", "cortecs", "deepinfra", "deepseek", "digitalocean", "engy", "fireworks-ai", "friendli", "github-copilot", "google", "groq", "hyper", "meta", "mistral", "moonshotai", "morph", "nearai", "nebius", "nvidia", "obscurify", "ollama-cloud", "openai", "ovhcloud", "pioneer", "sambanova", "saygm", "thinkingmachines", "tinfoil", "togetherai", "venice", "wandb", "xai"],
+  direct: ["aiand", "alibaba", "amazon-bedrock", "ambient", "anthropic", "azure", "baseten", "cerebras", "chutes", "cortecs", "deepinfra", "deepseek", "digitalocean", "engy", "fireworks-ai", "friendli", "github-copilot", "google", "groq", "hyper", "meta", "mistral", "moonshotai", "morph", "nearai", "nebius", "nvidia", "obscurify", "ollama-cloud", "openai", "ovhcloud", "pioneer", "sambanova", "saygm", "thinkingmachines", "tinfoil", "togetherai", "venice", "volcengine", "wandb", "xai"],
 } as const;
 
 type ProviderID = keyof typeof providers;
@@ -471,7 +479,11 @@ export async function syncProvider<SourceModel>(
     if (translated === undefined) {
       const skippedID = provider.sourceID?.(sourceModel);
       if (skippedID !== undefined) skippedRemote.push(skippedID);
-      const missingID = provider.missingModelID?.(sourceModel);
+      const missingID = provider.missingModelID?.(sourceModel, {
+        existing(id) {
+          return existing.get(`${id}.toml`)?.toml;
+        },
+      });
       if (missingID !== undefined) missingRemote.add(missingID);
       continue;
     }

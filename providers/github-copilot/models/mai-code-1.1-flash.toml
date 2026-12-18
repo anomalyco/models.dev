@@ -1,6 +1,9 @@
 # Pricing: https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing
 # Capabilities and limits verified against the GitHub Copilot /models API on 2026-08-12.
 # Input MIME types: capabilities.limits.vision.supported_media_types from authenticated GET https://api.githubcopilot.com/models (2026-10-21).
+# Mid-conversation flags: left out. GitHub documents none, and this model wasn't probed (no Copilot token). MAI-Code-2 on
+#   this host follows a late developer message on /responses (live 2026-11-26, https://github.com/anomalyco/models.dev/pull/14800), but it is a different family
+#   (mai-code, not mai-code-flash), and that probe found per-model differences on the same route, so its result isn't carried over.
 schema = 2
 base_model = "microsoft/mai-code-1.1-flash"
 

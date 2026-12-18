@@ -17,6 +17,12 @@
 # Web search: server tool web_search (Beta, Messages and Responses APIs), $0.01 per request
 #   (https://platform.minimax.io/docs/guides/server-tools, https://platform.minimax.io/docs/pricing/overview#tools/tools).
 # system_updates on every API. Live on api.minimax.io 2026-12-15 (~4.6k-token first user message, then an assistant turn, a role "system" message asking for the single word BANANA and a user question; Responses takes it as a system input item, Anthropic Messages as a role "system" entry in messages): input/cached tokens, control -> late: Anthropic Messages 4768/2688 -> 4804/2688, 4804/128, followed 1/2; Chat Completions 4768/2688 -> 4804/128, 4804/2688, followed 2/2; Responses 4768/2688 -> 4804/2688, 4804/4736, followed 2/2 (this ID's implicit cache hits are uneven, control included). The Create Message schema's mid_conv_system block (https://platform.minimax.io/docs/api-reference/text-chat-anthropic) is accepted but dropped (input tokens unchanged, not followed) and role "user_system" returns 400, so the role "system" message is the working form. effort_updates and tools.updates stay unset: no in-history effort or tool message is documented, and the tool list sits in the cached prefix.
+# US hosting: MiniMax also serves MiniMax-M4-Highspeed through partners on a dedicated U.S. endpoint, api-us.minimax.io
+#   ("US Hosting (by partners)": same model ID, pay-as-you-go only, zero data retention by default), at 1.5x the standard
+#   prices ($2.40 in / $9.30 out / $0.15 cache read per 1M tokens)
+#   (https://platform.minimax.io/docs/pricing/overview.md, https://platform.minimax.io/docs/guides/models-intro,
+#   accessed 2026-12-17). Modeled as a region = "us" multiplier on text prices, as xAI's US regional endpoint is in
+#   providers/xai/models/grok-4.6.toml; the pricing page lists no separate US web_search price, so the multiplier names text only.
 schema = 2
 base_model = "minimax/MiniMax-M4-Highspeed"
 
@@ -47,3 +53,7 @@ price = 6.2
 
 [cost.web_search]
 price = 10
+
+[[cost.multipliers]]
+when = { region = { equals = "us" } }
+factor = { text = 1.5 }

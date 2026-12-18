@@ -4,9 +4,11 @@
 # Limits (China (Beijing)): context 32,768, max input 32,768, max output 32,768 (https://docs.qwencloud.com/models/qwen-plus-character.md Beijing tab; https://help.aliyun.com/zh/model-studio/role-play, accessed 2026-12-16).
 # max_tokens_field: Model Studio's Chat API lists this model outside max_completion_tokens support (https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions, accessed 2026-10-24)
 # system_updates on every API: follows qwen-plus-character on Alibaba Cloud Model Studio international (providers/alibaba), the same model on the same Model Studio API. Recorded there for a late role "system" message: Chat Completions: accepted, followed and kept the implicit cache (2026-11-30). Probe numbers are in that file's header. Not probed on this endpoint (our key is international pay-as-you-go only). effort_updates stays unset: no in-history effort message on these APIs.
+# Description: Qwen's role-playing model for persona-driven chat (https://help.aliyun.com/zh/model-studio/role-play, accessed 2026-12-17), as on providers/alibaba.
+# knowledge and release_date are unsourced: no Model Studio page states them for this model in China (Beijing).
 schema = 2
 name = "Qwen Plus Character"
-description = "Qwen instruction model for multilingual chat, reasoning, and tool use"
+description = "Qwen role-playing model for character chat with consistent personas and empathetic dialogue"
 family = "qwen-plus"
 open_weights = false
 knowledge = "2024-04"

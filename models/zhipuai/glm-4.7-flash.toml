@@ -31,3 +31,11 @@ name = "SWE-Bench Verified"
 score = 59.2
 metric = "resolved"
 source = "https://huggingface.co/zai-org/GLM-4.7-Flash"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 60.54
+metric = "accuracy"
+variant = "Epoch AI; glm-4.7-flash"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-08-30"
