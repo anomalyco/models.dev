@@ -1,14 +1,18 @@
 # Source: https://routellm.abacus.ai/v1/models
-# RouteLLM input_modalities: ['text', 'image']
-# RouteLLM output_modalities: ['text']
+# RouteLLM reasoning: /v1/models exposes only `thinking`; the provider API has no
+# toggle, effort or budget request field (provider.toml audit, 2026-06-25).
+# Structured output: RouteLLM Chat Completions documents response_format json_object/json_schema
+# (https://abacus.ai/help/route-llm/chat-completions, accessed 2026-12-16).
+# RouteLLM max_completion_tokens 32768 is above the lab's 30000 cap; the lab limit is inherited.
+# RouteLLM input_modalities: ["text","image"]
+# RouteLLM output_modalities: ["text"]
 # RouteLLM context_length: 1000000
 # RouteLLM max_completion_tokens: 32768
-# RouteLLM max_completion_tokens 32,768 is above the lab's 30,000 output cap; treated as the
-# API parameter ceiling, so the stale host override is cleared and the lab value is inherited.
 # RouteLLM input_token_rate: 0.00000125
 # RouteLLM output_token_rate: 0.0000025
 # RouteLLM cached_input_token_rate: 0.0000002
 # RouteLLM thinking: True
+# RouteLLM tools: True
 schema = 2
 base_model = "xai/grok-4.3"
 

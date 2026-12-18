@@ -1,12 +1,17 @@
 # Source: https://routellm.abacus.ai/v1/models
-# RouteLLM input_modalities: ['text', 'image', 'audio']
-# RouteLLM output_modalities: ['text']
+# RouteLLM reasoning: /v1/models exposes only `thinking`; the provider API has no
+# toggle, effort or budget request field (provider.toml audit, 2026-06-25).
+# Structured output: RouteLLM Chat Completions documents response_format json_object/json_schema
+# (https://abacus.ai/help/route-llm/chat-completions, accessed 2026-12-16).
+# RouteLLM input_modalities: ["text","image","audio"]
+# RouteLLM output_modalities: ["text"]
 # RouteLLM context_length: 1048576
 # RouteLLM max_completion_tokens: 65536
 # RouteLLM input_token_rate: 0.0000003
 # RouteLLM output_token_rate: 0.0000025
 # RouteLLM cached_input_token_rate: 0.00000003
 # RouteLLM thinking: True
+# RouteLLM tools: True
 schema = 2
 base_model = "google/gemini-3.5-flash-lite"
 
