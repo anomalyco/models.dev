@@ -27,6 +27,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync ollama-cloud` syncs Ollama Cloud catalog availability.
 - `bun models:sync nvidia` reports NVIDIA models missing from the local catalog.
 - `bun models:sync groq` syncs Groq prices and limits for existing text models.
+- `bun models:sync liquid` syncs Architect Inference's reference prices for existing models.
 - `bun models:sync github-copilot` syncs GitHub Copilot pricing and removes models GitHub has retired.
 - `bun models:sync tinfoil` syncs only Tinfoil.
 - `bun models:sync togetherai` syncs only Together AI.
@@ -617,6 +618,19 @@ SayGM is implemented in `packages/core/src/sync/providers/saygm.ts`.
 - `skipCreates` and `trackMissingModels` are set: a created file would guess the reasoning controls. Unseen available ids open deduped `[missing-model]` issues; rows with `available: false` are ignored.
 - `deleteMissing` is `false`: the list is unauthenticated and `{"data":[]}` passes the schema. A model that leaves the list or is listed as unavailable is retained and reported.
 - A `price_range` in another currency fails the run.
+
+## Architect Inference Notes
+
+Architect Inference is implemented in `packages/core/src/sync/providers/liquid.ts`.
+
+- Run it with `bun models:sync liquid`.
+- Source endpoint: `https://router.inference.ai.exchange/v1/exchange/models`; no auth required. The body is a JSON array with one row for each model, keyed by `model`, which is the file name.
+- The exchange runs an auction for each request, so the charge varies. The sync publishes `reference_price`, the typical price with the exchange fee: each hour the exchange takes the lowest rate of each independent seller and the median across sellers, then publishes the median of the last 24 hours of those samples. A late quote or a seller with two offers does not move it, so the 6-hour sync does not open a price change for each gap in the book.
+- The endpoint owns only `cost.input`, `cost.cache_read` and `cost.output` of a file that has a cost. A kind that `reference_price` omits keeps its authored value. Prices are USD per 1M tokens and are rounded to nine decimals, the exchange's nano-USD unit.
+- `reference_price` is absent for about two hours after the exchange restarts. A row without it changes no file.
+- Everything else is hand-authored: the listing bar, reasoning controls, limits, modalities and header comments (`providers/liquid/README.md`).
+- `skipCreates` is set and `trackMissingModels` is `false`: the list prices every chat model on the exchange, and most do not pass the listing bar. A row with no file is skipped with no notice and no issue.
+- `deleteMissing` is `false`: a model leaves the list for a few minutes when a seller's quote is late. A priced file that is not on the list is retained and reported. `architect.auto.toml` has no row and no price, so it is not reported.
 
 ## Standalone Generators
 
