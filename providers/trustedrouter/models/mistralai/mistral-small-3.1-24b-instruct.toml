@@ -2,7 +2,6 @@
 # Prices are USD per million tokens; lab facts are inherited via base_model.
 # Mid-conversation: system_updates, effort_updates and tools.updates are unset; TrustedRouter documents none of them.
 schema = 2
-v2_only = true
 base_model = "mistral/mistral-small-3.1-24b-instruct"
 name = "@cf/mistralai/mistral-small-3.1-24b-instruct"
 

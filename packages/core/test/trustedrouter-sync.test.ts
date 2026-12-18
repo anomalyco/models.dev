@@ -106,7 +106,8 @@ test("only public, tool-capable text chat models with prices are synced", () => 
 
 test("models factor onto the lab base and keep TrustedRouter's prices and published efforts", () => {
   const translated = trustedrouter.translateModel(model(), none)!;
-  expect(translated.v2Set?.v2_only).toBe(true);
+  // Chat models publish to v1 like other relays' chat models.
+  expect(translated.v2Set?.v2_only).toBeUndefined();
   expect(translated.model).toMatchObject({
     base_model: "anthropic/claude-sonnet-4-5",
     cost: { input: 3.165, output: 15.825, cache_read: 0.3165 },

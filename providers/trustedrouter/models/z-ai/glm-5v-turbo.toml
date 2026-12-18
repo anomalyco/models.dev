@@ -5,7 +5,6 @@
 # efforts for the model, narrowed to what the gateway honors on every route (https://trustedrouter.com/docs).
 # Mid-conversation: system_updates, effort_updates and tools.updates are unset; TrustedRouter documents none of them.
 schema = 2
-v2_only = true
 base_model = "zhipuai/glm-5v-turbo"
 name = "GLM 5V Turbo"
 description = "GLM vision model for visual reasoning, documents, and multimodal agents"

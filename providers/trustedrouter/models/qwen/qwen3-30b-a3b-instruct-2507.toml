@@ -2,7 +2,6 @@
 # Prices are USD per million tokens; lab facts are inherited via base_model.
 # Mid-conversation: system_updates, effort_updates and tools.updates are unset; TrustedRouter documents none of them.
 schema = 2
-v2_only = true
 base_model = "alibaba/qwen3-30b-a3b-instruct-2507"
 name = "Qwen3 30B A3B Instruct 2507"
 description = "Qwen instruction model for multilingual chat, reasoning, and tool use"

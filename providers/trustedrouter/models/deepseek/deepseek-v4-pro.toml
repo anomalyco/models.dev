@@ -6,7 +6,6 @@
 # Cache: implicit; the selected provider caches prompt prefixes automatically (https://trustedrouter.com/docs/prompt-caching).
 # Mid-conversation: system_updates, effort_updates and tools.updates are unset; TrustedRouter documents none of them.
 schema = 2
-v2_only = true
 base_model = "deepseek/deepseek-v4-pro"
 name = "DeepSeek V4 Pro 0423"
 description = "Flagship DeepSeek model for coding, reasoning, and agentic work"

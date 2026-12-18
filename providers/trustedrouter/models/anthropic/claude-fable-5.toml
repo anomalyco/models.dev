@@ -6,7 +6,6 @@
 # Cache: explicit; Anthropic cache_control breakpoints pass through to the provider (https://trustedrouter.com/docs/prompt-caching).
 # Mid-conversation: system_updates, effort_updates and tools.updates are unset; TrustedRouter documents none of them.
 schema = 2
-v2_only = true
 base_model = "anthropic/claude-fable-5"
 
 [modalities]

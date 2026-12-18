@@ -2,7 +2,6 @@
 # Prices are USD per million tokens; lab facts are inherited via base_model.
 # Mid-conversation: system_updates, effort_updates and tools.updates are unset; TrustedRouter documents none of them.
 schema = 2
-v2_only = true
 base_model = "moonshotai/kimi-k2-0905"
 description = "Kimi model for long-context chat, coding, and agentic reasoning"
 
