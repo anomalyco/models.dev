@@ -7,7 +7,7 @@
 #   No video or audio input. Reference images with a clear real human face are rejected.
 #   Image formats are the lab's documented list: the gateway forwards the image URL unchanged and was not
 #   tested per format.
-# Output: MP4 with the synchronized sound as a track inside the file, as the lab entry lists it.
+# Output modalities are inherited from the lab entry (MP4, with the synchronized sound as a track inside it).
 # Failed jobs are refunded in full automatically.
 schema = 2
 v2_only = true
@@ -15,7 +15,6 @@ base_model = "bytedance-seed/seedance-2.5"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/webp", "image/bmp", "image/tiff", "image/gif", "image/heic", "image/heif"]
-output = ["video/mp4", "audio"]
 
 [api.videos]
 path = "/videos/generations"
