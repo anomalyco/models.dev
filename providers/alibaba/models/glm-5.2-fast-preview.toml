@@ -1,0 +1,50 @@
+# Sources (accessed 2026-12-15):
+# - Model page: https://docs.qwencloud.com/models/glm-5-2-fast.md (glm-5.2-fast-preview: high-speed GLM-5.2, capabilities aligned
+#   with GLM-5.2; text in/out; function calling, structured output, web search, partial mode and cache supported; max input
+#   1,048,576, max output 131,072; Singapore, International scope: $2.8 input / $8.8 output / $0.56 cache hit per 1M tokens).
+# - Price list: https://docs.qwencloud.com/developer-guides/getting-started/model-prices.md (International row: $2.800 / $8.800).
+# - Model Studio catalog API (GET https://dashscope-intl.aliyuncs.com/api/v1/models): input_token 2.8, output_token 8.8,
+#   input_token_cache 0.56, context_window 1000000, max_output_tokens 131072.
+# - Implicit cache list: https://docs.qwencloud.com/developer-guides/run-and-scale/context-cache.md
+# Status beta: a self-serve preview ID (no retirement announced). No separate lab model: a host speed variant of GLM-5.2.
+# Live on dashscope-intl.aliyuncs.com 2026-12-15: Chat Completions with enable_thinking=false (no reasoning) and reasoning_effort=max
+# (reasoning_content), strict json_schema enforced, a function tool call returned; Anthropic Messages and Responses both answered.
+# Reasoning controls, tools and API layout follow this host's glm-5.2 file:
+# Toggle: enable_thinking true|false
+# Effort: reasoning_effort = high|max (default high; low/medium map to high, xhigh to max) per the Chat API reference
+# (https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions)
+# system_updates on every API: follows this host's glm-5.2 file (same model family on the same Model Studio APIs), where a late role "system" message kept the cached prefix and was followed on Chat Completions (2026-10-19/23), Responses and Anthropic Messages (2026-12-15). effort_updates stays unset.
+# Web search: $10 per 1,000 calls in Singapore (agent policy, also the Responses and Anthropic web_search tool rate): https://www.alibabacloud.com/help/en/model-studio/web-search
+# Tools: tool_choice auto|none on every API; no strict tool mode (sources in provider.toml).
+schema = 2
+base_model = "zhipuai/glm-5.2"
+name = "GLM-5.2 Fast Preview"
+status = "beta"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none"] }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, toggle = true, effort = ["high", "max"] }
+structured_output = true
+stream_usage = true
+cache = { implicit = { min_tokens = 1_024 } }
+system_updates = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/alibaba/responses" }
+
+[api.messages]
+base_url = "https://dashscope-intl.aliyuncs.com/apps/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/alibaba/messages" }
+
+[cost.text.input]
+price = 2.8
+cache = { read = 0.56 }
+
+[cost.text.output]
+price = 8.8
+
+[cost.web_search]
+price = 10

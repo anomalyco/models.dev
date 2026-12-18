@@ -1,0 +1,25 @@
+# Model and context: https://www.gnani.ai/resources/evon-v3-5
+# The November 2026 SDK release documents the hosted v3.5 preview:
+# https://github.com/Gnani-AI-Mintlify/gnani-vachana/blob/main/CHANGELOG.md#0110---2026-11-17
+# Sampling and maximum output: https://docs.gnani.ai/api/LLM/chat-completions
+schema = 2
+name = "Evon v3.5"
+description = "Gnani AI's multilingual text model for conversations, reasoning and tool calling in Indian languages and English."
+family = "evon"
+open_weights = false
+release_date = "2026-11"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 131_072
+output = 131_072

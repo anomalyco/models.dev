@@ -1,0 +1,38 @@
+# Capabilities the catalog doesn't state (capabilities.structured_output) come from google/gemini-4-hydrogen, this host's previous model in the family.
+# Mid-conversation: system_updates left out. Vercel routes this model to google and vertex (https://ai-gateway.vercel.sh/v1/models/google/gemini-4-neon-fast/endpoints, 2026-12-18) over generateContent, where Content.role is "user" or "model" and system text goes only in systemInstruction (https://ai.google.dev/api/caching#Content); this host's gemini-4-argon hoisted a mid-conversation system message there (live 2026-10-19, cache miss). Google's system_input step exists only on its Interactions API (providers/google/models/gemini-4-carbon.toml), which Vercel doesn't serve.
+schema = 2
+base_model = "google/gemini-4-neon"
+name = "Gemini 4 Neon (Fast)"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+cache = { implicit = true }
+structured_output = true
+
+[limit]
+context = 1_000_000
+
+[api.chat-completions]
+
+[api.responses]
+base_url = "https://ai-gateway.vercel.sh/v1"
+sdk = { aisdk = "@ai-sdk/open-responses", opencodeai = "@opencode/ai/providers/vercel-ai-gateway/responses" }
+
+[api.messages]
+base_url = "https://ai-gateway.vercel.sh/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/vercel-ai-gateway/messages" }
+
+[cost.text.input]
+price = 5.4
+cache = { read = 0.27 }
+
+[cost.text.output]
+price = 27
+
+[cost.web_search]
+price = 14

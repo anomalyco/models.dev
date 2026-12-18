@@ -1,23 +1,11 @@
+# Mid-conversation: system_updates unset. It is served by Meta and Google here (https://openrouter.ai/api/v1/models/meta/muse-ember/endpoints, 2026-12-18). Meta's API keeps a late system message in place (providers/meta/models/muse-ember-1.0.toml), and a live 2026-12-18 run pinned to Meta followed it (BANANA), but Google serves Muse only on Vertex's Responses API, which documents no in-place system message (providers/google-vertex/models/muse-ember-1.0.toml), and that route wasn't tested.
 schema = 2
-name = "Muse Ember"
-description = "Open Llama multimodal model for image understanding and text reasoning"
-family = "muse"
-open_weights = false
-release_date = "2026-11-09"
-
-[modalities]
-input = ["text", "image", "video", "application/pdf", "audio"]
-output = ["text"]
+base_model = "meta/muse-ember-1.0"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"] }
 structured_output = true
-temperature = true
-
-[limit]
-context = 1_048_576
-output = 943_718
 
 [api.chat-completions]
 
@@ -29,10 +17,7 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthro
 
 [cost.text.input]
 price = 0.1
-cache = { read = 0.004, write = 0.125 }
+cache = { read = 0.004 }
 
 [cost.text.output]
 price = 0.5
-
-[cost.web_search]
-price = 2.5

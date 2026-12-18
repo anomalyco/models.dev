@@ -1,0 +1,25 @@
+# Price: NEAR AI's catalog, GET https://cloud-api.near.ai/v1/models (accessed 2026-12-04):
+# $4.00 input, $20.00 output, $0.20 cache read per 1M tokens (input_cache_read 0.0000002/token).
+# Reasoning controls, structured_output and modalities follow NEAR AI's previous Gemini route,
+# providers/nearai/models/google/gemini-3.8-flash.toml: on this relay reasoning_effort was
+# accepted but changed nothing (verified live 2026-09-11), so there is no caller control.
+# No NEARAI_API_KEY was available to re-test this route.
+# Text and image only: the catalog lists input_modalities ["text", "image"], and a type: "file"
+# part failed schema deserialisation on every NEAR AI route when tested on 2026-09-11.
+schema = 2
+base_model = "google/gemini-4-carbon"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[cost.text.input]
+price = 4
+cache = { read = 0.2 }
+
+[cost.text.output]
+price = 20

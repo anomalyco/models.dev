@@ -1,0 +1,35 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/qwen4-max (accessed 2026-11-28)
+# Effort: reasoning_effort = low|xhigh (authenticated Token Harbor catalog,
+# 2026-11-28); the Qwen thinking guide documents the qwen4-max hybrid mode and its
+# low/high/xhigh mapping.
+# Budget: thinking_budget 1..262144 (positive integer, not 0) cannot be combined
+# with reasoning_effort; the first-party Alibaba entry
+# (providers/alibaba/models/qwen4-max.toml) also accepts it. Off is not exposed on
+# this host: the first-party Alibaba entry documents none as an effort level, but
+# Token Harbor does not publish it here, so there is no separate toggle.
+# Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
+# price on the model page); no per-host minimum or TTL is published, so none is
+# claimed.
+# Modalities: https://tokenharbor.ai/models/qwen4-max lists text, image and
+# video only (accessed 2026-11-29), so the lab's PDF input is dropped.
+schema = 2
+base_model = "alibaba/qwen4-max"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic", "video/mp4", "video/x-msvideo", "video/x-matroska", "video/quicktime", "video/x-flv", "video/x-ms-wmv"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "xhigh"], budget = { min = 1, max = 262_144 } }
+cache = { implicit = true }
+
+[limit]
+output = 128_000
+
+[cost.text.input]
+price = 1.5
+cache = { read = 0.075, write = 1.875 }
+
+[cost.text.output]
+price = 4.5

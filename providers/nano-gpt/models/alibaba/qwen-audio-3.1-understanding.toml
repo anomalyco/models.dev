@@ -1,0 +1,26 @@
+schema = 2
+name = "Qwen Audio 3.1 Understanding"
+description = "Qwen Audio 3.1 Understanding is Alibaba Cloud's audio-language model integrating multilingual ASR, speaker-diarized transcription, music and environmental sound understanding, and audio question answering. Accepts one audio clip (WAV, MP3, FLAC, OPUS, M4A, AAC, WEBM, AIFF, MP4, or WMA; up to 20 minutes / 25 MB inline) paired with a text prompt."
+family = "qwen"
+open_weights = false
+release_date = "2026-12-08"
+
+[modalities]
+input = ["text", "audio"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+structured_output = false
+
+[limit]
+context = 64_000
+input = 64_000
+output = 64_000
+
+[cost.text.input]
+price = 0.9
+
+[cost.text.output]
+price = 0.41

@@ -6,6 +6,7 @@
 # Cache: implicit = true, prompt_cache_key = true. Caching is automatic and `prompt_cache_key` is a routing hint (https://docs.venice.ai/guides/features/prompt-caching).
 schema = 2
 base_model = "deepseek/deepseek-v4-flash-0731"
+status = "deprecated"
 
 [capabilities]
 tools = { supported = true }

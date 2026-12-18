@@ -1,5 +1,5 @@
-# Price: https://regolo.ai/pricing lists EUR (accessed 2026-10-21); converted to USD at the ECB rate 1 EUR = 1.1215 USD (2026-10-20).
-# EUR 1.00 / 4.20 per 1M tokens.
+# Prices listed in EUR on Regolo; converted to USD at the ECB rate 1 EUR = 1.0820 USD (2026-12-11)
+# Data: https://api.regolo.ai/model_group/info (accessed 2026-12-14); EUR 0.60 / 3.40 per 1M tokens
 schema = 2
 base_model = "alibaba/qwen3.5-122b-a10b"
 name = "Qwen3.5-122B"
@@ -15,7 +15,7 @@ reasoning = { supported = true }
 output = 16_384
 
 [cost.text.input]
-price = 1.1215
+price = 0.65
 
 [cost.text.output]
-price = 4.7103
+price = 3.68

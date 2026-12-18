@@ -1,16 +1,33 @@
-# Stable Hy4. Tencent has not published a separate price row for the stable id (the China-site
-#   price table lists only "Hy4 preview", accessed 2026-10-21), so it carries the Hy4 preview
-#   listing: CNY 6 / 18 / 0.3 per MTok (input / output / cache hit) → USD 0.834 / 2.501 / 0.042
-#   per MTok via list_price / tax_rate * FX. Revisit when a stable-id row appears.
-# Effort: reasoning_effort = none|high (default high). "none" is how thinking is turned off on
-#   this id, so per AGENTS.md there is no separate toggle entry.
-# https://cloud.tencent.com/document/product/1823/130055
-# https://cloud.tencent.com/document/product/1823/131208
+# Pricing (USD per million tokens, intl list price, accessed 2026-11-24):
+#   https://intl.cloud.tencent.com/document/product/1300/78937 (input 0.834, output 2.501, cache hit 0.042).
+#   China list: CNY 6 / 18 / 0.3, https://cloud.tencent.com/document/product/1823/130055
+#   A 50% promotion runs until 2026-12-31; list prices are used here.
+# Capabilities (structured output, function calling, caching): https://cloud.tencent.com/document/product/1823/130051
+# Effort: reasoning_effort = high|no_think (default high). no_think turns thinking off, so it is
+#   "none" here with no separate toggle (thinking.type also exists, default enabled).
+#   https://cloud.tencent.com/document/product/1823/131208 (updated 2026-11-16)
+# Reasoning is returned at choices[].message.reasoning_content (https://cloud.tencent.com/document/product/1823/131208).
+# Batch: Hy4 is on TokenHub batch inference (supported models: hy4, hy4-preview, hy3), a COS-based flow: JSONL input
+#   uploaded to the user's own COS bucket, tasks created/polled via TokenHub's batch endpoints, results written back to COS
+#   (https://cloud.tencent.com/document/product/1823/130849). Batch price on the China list (批量推理场景, Guangzhou and
+#   Singapore): CNY 3 / 9 / 0.15 input / output / cache hit, exactly half of the online 6 / 18 / 0.3, cache included
+#   (https://cloud.tencent.com/document/product/1823/130055, updated 2026-12-10). The intl USD page lists no batch section,
+#   so the 50% factor is applied to the USD list prices.
+# Mid-conversation: system_updates left out. Tencent's Hy guide requires the order system (optional) → user → assistant → user → …,
+#   ending with user (https://cloud.tencent.com/document/product/1823/132252, 多轮对话), and TokenHub's Chat Completions field reference gives
+#   the same order (https://cloud.tencent.com/document/product/1823/135872, Messages 参数).
+#   Tencent documents no in-history effort or tool change.
 schema = 2
 base_model = "tencent/hy4"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "high"] }
+structured_output = true
+cache = { implicit = true }
+batch = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0.834
@@ -18,3 +35,7 @@ cache = { read = 0.042 }
 
 [cost.text.output]
 price = 2.501
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

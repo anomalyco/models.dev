@@ -1,3 +1,4 @@
+# Max output 128K tokens: https://platform.claude.com/docs/en/about-claude/models/overview (All models table); GET https://api.anthropic.com/v1/models reports max_tokens = 128000 (2026-11-24).
 schema = 2
 name = "Claude Sonnet 4.6"
 description = "Claude workhorse for coding agents, careful analysis, and production cost control"
@@ -20,7 +21,7 @@ top_k = true
 
 [limit]
 context = 1_000_000
-output = 64_000
+output = 128_000
 
 [[benchmarks]]
 name = "SWE-Atlas Codebase QnA"
@@ -108,3 +109,20 @@ score = 78.5
 metric = "success rate"
 source = "https://www.anthropic.com/news/claude-sonnet-5"
 date = "2026-06-30"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 29.9
+metric = "pass@1"
+harness = "mini-swe-agent"
+variant = "high effort"
+version = "1.1"
+source = "https://deepswe.datacurve.ai/"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 78.79
+metric = "accuracy"
+variant = "Epoch AI; claude-sonnet-4-6_max"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-08-06"

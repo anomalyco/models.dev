@@ -1,0 +1,32 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/minimax-m3.1-flash (accessed 2026-11-28)
+# Effort: reasoning_effort = low|medium|high|xhigh|max; the catalog reports no
+# effort levels for this id, so the levels follow the first-party MiniMax host
+# entry (providers/minimax/models/MiniMax-M3.1-Flash.toml); the lab file carries
+# only reasoning = { supported = true }.
+# Token Harbor lists text and image input, so the lab's video modalities are
+# dropped here.
+# Cache: automatic prefix caching, 512-token minimum (catalog
+# supports_prompt_cache and a cache-read price; the minimum follows the
+# underlying model's MiniMax host entry, providers/minimax/models).
+schema = 2
+base_model = "minimax/MiniMax-M3.1-Flash"
+name = "Minimax M3.1 Flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = { min_tokens = 512 } }
+
+[limit]
+output = 128_000
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.015 }
+
+[cost.text.output]
+price = 0.6

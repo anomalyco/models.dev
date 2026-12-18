@@ -1,0 +1,19 @@
+# Capabilities the catalog doesn't state (capabilities.cache) come from qwen3-8-27b, this host's previous model in the family.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"], budget = { min = 1_024, max = 32_768 } }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 131_072
+output = 33_792
+
+[cost.text.input]
+price = 0.057
+cache = { read = 0.0028 }
+
+[cost.text.output]
+price = 0.339

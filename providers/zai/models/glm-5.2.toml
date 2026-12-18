@@ -7,9 +7,11 @@
 # Toggle: thinking.type = enabled|disabled (default enabled)
 # Effort: reasoning_effort = high|max (default max); none|minimal skip thinking, low|medium map to
 # high, xhigh maps to max
-# Mid-conversation (live 2026-10-23 on api.z.ai and open.bigmodel.cn, ~7k-token first user message):
-# a late system message is followed but not kept in place (cached tokens drop to ~0 vs ~7.5k on the
-# unchanged control), so system_updates is left out.
+# Mid-conversation (live 2026-12-15 on api.z.ai Chat Completions, thinking disabled, ~11k-token first user message, three
+# rounds with a different late instruction each): a late system message keeps the cached prefix and is followed 3/3
+# [cached/prompt tokens, control -> test, first round: 11008/11080 -> 11008/11103]. This replaces the 2026-10-23 probe, where the cache
+# dropped to ~0. Messages and Responses have no documented or tested in-place system message, so system_updates sits
+# on [api.chat-completions] only, as on GLM-5 and GLM-5.3.
 # Flipping thinking.type on the next request drops the cache.
 # Adding or removing tools between turns drops the cache (2026-10-19).
 # Changing reasoning_effort between turns also drops the cache.
@@ -29,6 +31,7 @@ cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+capabilities = { system_updates = true }
 
 [api.messages]
 base_url = "https://api.z.ai/api/anthropic/v1"

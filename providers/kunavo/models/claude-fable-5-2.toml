@@ -1,0 +1,24 @@
+# Price: https://kunavo.com/pricing.json (read 2026-11-22), USD per 1M tokens.
+# Cache: read 0.025x and write 1.25x input, the vendor's structure at Kunavo's rate.
+# https://kunavo.com/docs/messages lists this ID for POST /v1/messages.
+# Messages only. Kunavo forwards the native fields for this model.
+# Effort: output_config.effort. The default is Anthropic’s, not injected by Kunavo.
+# The default Chat Completions adapter drops reasoning_effort, reasoning
+# and thinking for Claude: https://kunavo.com/docs/chat#reasoning
+schema = 2
+base_model = "anthropic/claude-fable-5-2"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "high" } }
+
+[api.chat-completions]
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 5.6
+cache = { read = 0.14, write = 7 }
+
+[cost.text.output]
+price = 28

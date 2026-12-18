@@ -1,15 +1,26 @@
 # OCI list price, pay as you go, USD per 1M tokens (public price list parts B112086/B112087/
-# B112589-B112592, accessed 2026-09-14); the higher band applies above 200K prompt tokens.
+# B112589-B112592, accessed 2026-09-14); the long-context band starts at 200K prompt tokens (see below).
 # OCI also sells a priority tier (service_tier = priority) at twice these prices: the priority multiplier.
 # Model is hosted by xAI and called through OCI. Limits from
 # https://docs.oracle.com/en-us/iaas/Content/generative-ai/xai-grok-4-6.htm (500K context).
-# Effort: reasoning_effort mirrors xAI's controls for this model.
+# Long-context pricing applies "when a prompt reaches 200,000 tokens" (model page), so the overrides use gte.
+# The model page lists "Cached Input Tokens: Yes".
+# Effort: reasoning_effort mirrors xAI's controls for this model, default high as on xAI's own API
+# (providers/xai/models/grok-4.6.toml) and OCI's Grok 4.7 page ("high (default)",
+# https://docs.oracle.com/en-us/iaas/Content/generative-ai/x-ai-grok-4-7.htm).
+# Mid-conversation flags: left out. OCI's OpenAI-compatible endpoint documents no mid-conversation system message,
+#   per-turn effort or tool-change mechanism (https://docs.oracle.com/en-us/iaas/Content/generative-ai/openai-compatible-api.htm),
+#   and it wasn't probed (no OCI key).
+#   OCI relays this model to xAI, whose own API accepts system messages in any order, but OCI doesn't document the relay as a
+#   pass-through, and another relay of Grok (GitHub Copilot) ignored a late developer message that xAI accepts
+#   (live 2026-11-26, https://github.com/anomalyco/models.dev/pull/14800), so xAI's behavior isn't carried over.
 schema = 2
 base_model = "xai/grok-4.6"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "medium", "high", "xhigh"] }
 structured_output = true
+cache = { implicit = true }
 service_tier = ["priority"]
 
 [cost.text.input]
@@ -17,7 +28,7 @@ price = 2
 cache = { read = 0.5 }
 
 [[cost.text.input.overrides]]
-when = { context = { gt = 200_000 } }
+when = { context = { gte = 200_000 } }
 price = 4
 cache = { read = 1 }
 
@@ -25,9 +36,12 @@ cache = { read = 1 }
 price = 6
 
 [[cost.text.output.overrides]]
-when = { context = { gt = 200_000 } }
+when = { context = { gte = 200_000 } }
 price = 12
 
 [[cost.multipliers]]
 when = { service_tier = { equals = "priority" } }
-factor = 2
+factor = { text = 2 }
+
+[experimental.modes.priority]
+body = { service_tier = "priority" }

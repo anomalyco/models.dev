@@ -8,10 +8,12 @@
 #   then poll GET /api/v1/tasks/{task_id} (https://www.alibabacloud.com/help/en/model-studio/wan-video-editing-api-reference)
 # - Inputs: input video MP4 or MOV; reference images JPEG, JPG, PNG, BMP or WEBP; output MP4 (H.264)
 # @ai-sdk/alibaba does not map an input video to edit, so no SDK is listed.
+# Deprecated: Model Studio retires this model on 2027-03-01 (UTC+8) and new purchases close 2026-12-30 (notice https://www.alibabacloud.com/notice/detail?id=2345, listed on https://www.alibabacloud.com/help/en/model-studio/model-depreciation; accessed 2026-12-03).
 schema = 2
 v2_only = true
 base_model = "alibaba/wan2.7"
 name = "Wan2.7 Video Edit"
+status = "deprecated"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/bmp", "image/webp", "video/mp4", "video/quicktime"]

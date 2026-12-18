@@ -1,0 +1,26 @@
+# Mid-conversation: system_updates unset. Its only endpoint is Chutes (https://openrouter.ai/api/v1/models/amazon/ergo-1.0:tee/endpoints, 2026-12-18); OpenRouter documents nothing for it and a live probe couldn't finish (credits ran out, 2026-12-18).
+schema = 2
+base_model = "amazon/ergo-1.0"
+name = "Amazon Ergo (TEE)"
+description = "Reasoning model for deliberate analysis, multi-step problem solving, and tool use"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+temperature = true
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.85
+cache = { read = 0.028475 }
+
+[cost.text.output]
+price = 2.65

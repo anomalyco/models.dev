@@ -1,0 +1,35 @@
+# Mid-conversation (Chat Completions, live 2026-12-16, pinned with provider.only = ["Minimax"], its only endpoint): system_updates on [api.chat-completions]: a role "system" message after the assistant turn keeps the cached prefix and is followed (prompt/cached tokens, control -> late: 9644/9636 -> 9683/9636; the model replied BANANA as told).
+# Per API: system_updates on [api.chat-completions] only, where it was tested. Responses and Messages are untested for this model.
+schema = 2
+base_model = "minimax/MiniMax-M4"
+description = "MiniMax multimodal coding model for long-context reasoning and agent tasks"
+
+[modalities]
+input = ["text", "image", "video"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+temperature = true
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+
+[limit]
+context = 1_048_576
+output = 524_288
+
+[api.chat-completions]
+capabilities = { system_updates = true }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.8
+cache = { read = 0.05 }
+
+[cost.text.output]
+price = 3.1

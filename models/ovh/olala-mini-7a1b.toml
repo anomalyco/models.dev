@@ -1,0 +1,42 @@
+# Sources (accessed 2026-11-30):
+# - https://corporate.ovhcloud.com/en-ie/newsroom/news/ovh-olala-mini/ (press release 2026-11-17: official launch
+#   at the OVHcloud AI Summit on 2026-11-19; 32,000-token context; Apache 2.0)
+# - https://huggingface.co/OVHaiLLM/Olala-v1.0-mini-7A1B (model card: 6.8B total / ~1B active; text-only;
+#   context 32K tokens input + output, no separate answer-length limit; tool calling; reasoning effort
+#   disabled|low|medium|high; sampling temperature 0.8, top_p 0.9, top_k 40)
+# - https://www.ovhcloud.com/en/public-cloud/ai-endpoints/catalog/olala-v1-0-mini-7a1b/ (release date and catalog date 2026-11-18)
+# Release date: 2026-11-18, when OVH's catalog lists the model as released and callable. The 2026-11-17 press release
+# says the weights "will be available", and the 2026-11-19 summit was the launch event. Hub createdAt 2026-10-30 is a private repo.
+# Family: "olala-mini" (line Olala, tier mini; the card calls it the Olala-v1.0-mini family and OVH plans a larger v2.0).
+# Output: the context covers input + output with no separate cap, so output = context.
+# Knowledge cutoff: not stated.
+schema = 2
+name = "Olala mini 7A1B"
+description = "Small open-weight hybrid Mamba-3/attention MoE reasoning model (6.8B total, about 1B active) for chat and tool use"
+family = "olala-mini"
+open_weights = true
+release_date = "2026-11-18"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 32_000
+output = 32_000
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/OVHaiLLM/Olala-v1.0-mini-7A1B"
+
+[[links]]
+url = "https://corporate.ovhcloud.com/en-ie/newsroom/news/ovh-olala-mini/"
+type = "announcement"

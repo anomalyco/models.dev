@@ -1,0 +1,38 @@
+# Price: https://kunavo.com/pricing.json (read 2026-11-22), USD per 1M tokens.
+# Cache: read 0.1x and write 1.25x input, the vendor's structure at Kunavo's rate.
+# Long context: past 100_000 input tokens the whole request bills at
+# 5x input (cache too) and 5x output, as the vendor bills it.
+# https://kunavo.com/docs/messages lists this ID for POST /v1/messages.
+# Messages only. Kunavo forwards the native fields for this model.
+# Toggle: thinking.type = adaptive|disabled.
+# disabled works only at low, medium or high effort (not xhigh or max).
+# https://platform.claude.com/docs/en/build-with-claude/effort#recommended-effort-levels-for-claude-haiku-5-5
+# Effort: output_config.effort. The default is Anthropic’s, not injected by Kunavo.
+# The default Chat Completions adapter drops reasoning_effort, reasoning
+# and thinking for Claude: https://kunavo.com/docs/chat#reasoning
+schema = 2
+base_model = "anthropic/claude-haiku-5-5"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
+
+[api.chat-completions]
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.07
+cache = { read = 0.007, write = 0.0875 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 100_000 } }
+price = 0.35
+cache = { read = 0.035, write = 0.4375 }
+
+[cost.text.output]
+price = 0.35
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 100_000 } }
+price = 1.75

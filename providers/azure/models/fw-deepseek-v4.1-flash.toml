@@ -1,0 +1,43 @@
+# Availability: FW-DeepSeek-V4.1-Flash is GA on Fireworks on Foundry, pay-per-token Global Standard and Data Zone Standard (US): https://learn.microsoft.com/en-us/azure/foundry/how-to/fireworks/fireworks-model-catalog#pay-per-token (accessed 2026-11-25)
+# Controls, structured output and cache follow Fireworks' own entry for the same weights (providers/fireworks-ai/models/accounts/fireworks/models/deepseek-v4p1-flash.toml); Foundry runs Fireworks' serving.
+# Toggle: thinking.type = enabled|disabled; Effort: reasoning_effort = low|high|max (same file).
+# Pricing: Azure Fireworks Models product, global "FW DS-V4.1-Flash Gl Inp" 0.000375/1K, "Gl Cd Inp" 0.000008/1K, "Gl Opt" 0.0015/1K; US data zone "FW DS V4.1 Flash Inp/Cd Inp/Opt - US DZ" 0.45 / 0.009 / 1.8 per 1M (1.2x input and output, 1.125x cached): https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure Fireworks Models' (accessed 2026-11-25)
+# APIs: every Fireworks catalog model takes the OpenAI/v1 Chat Completions and Responses APIs on the Foundry resource
+#   (https://{resource}.services.ai.azure.com/openai/v1/...): https://learn.microsoft.com/en-us/azure/foundry/how-to/fireworks/enable-fireworks-models
+#   An administrator must first register the Fireworks.EnableDeploy feature on the subscription (same page); Fireworks on Foundry is GA.
+#   Shape copied from this host's Grok files (Chat Completions via the Azure package, then Responses).
+# Mid-conversation: Foundry Chat Completions is a documented pass-through to Fireworks' inference engine ("The prompt is passed from the Microsoft Foundry endpoint
+#   across the Microsoft-Fireworks boundary… a disclosed pass-through model", https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/bringing-open-models-to-fireworks-on-microsoft-foundry/4550173),
+#   and Foundry's prompt caching uses Fireworks' own session controls (x-session-affinity, user, prompt_cache_key: https://learn.microsoft.com/en-us/azure/foundry/how-to/fireworks/enable-fireworks-models).
+#   system_updates on [api.chat-completions] follows providers/fireworks-ai/models/accounts/fireworks/models/deepseek-v4p1-flash.toml's live Chat Completions probe (2026-10-21):
+#   after a system message sent after the first turn, 7498 of 7653 prompt tokens still came from the cache. Not set on Responses: Foundry's /openai/v1/responses route runs Foundry's own Responses implementation. No effort_updates or tools.updates (that file has neither).
+# Limits: 1,048,576-token context window (https://ai.azure.com/catalog/models/FW-DeepSeek-V4.1-Flash, Quick facts, accessed 2026-11-25); output is the lab's.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+name = "FW-DeepSeek-V4.1-Flash"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+sdk = { opencodeai = "@opencode/ai/providers/azure/chat" }
+compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
+
+[api.responses]
+
+[cost.text.input]
+price = 0.375
+cache = { read = 0.008 }
+
+[cost.text.output]
+price = 1.5
+
+[[cost.multipliers]]
+when = { region = { equals = "us" } }
+factor = { text = { input = { price = 1.2, cache = { read = 1.125 } }, output = 1.2 } }

@@ -37,7 +37,7 @@ opencodeai = "@opencode/ai/providers/alibaba/chat"
 #   it isn't listed there.
 # - qwen-max forces a named tool but ignores required and Messages any, so it lists auto|none|tool.
 # - These accept required and named choices but ignore them on every API, so they keep auto|none:
-#   glm-5.1, glm-5.2, glm-5.3, kimi-k2.7-code, qwen3-omni-flash, qwen3-vl-30b-a3b, qwen3-vl-plus,
+#   glm-5.1, glm-5.2, glm-5.3, kimi-k2.7-code, qwen3-omni-flash, qwen3-vl-plus,
 #   qwen3.7-max, and qwen3.8-2.4t-a95b (always thinks).
 # - glm-5, kimi-k2.5, kimi-k2.6 and MiniMax-M2.5 aren't served on dashscope-intl, so they keep auto|none.
 # Single-API (Chat Completions only) models still list auto|none. No strict flag for function tools is

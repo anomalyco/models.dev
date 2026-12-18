@@ -1,9 +1,10 @@
+# Knowledge cutoff: Oct 01, 2023 on https://developers.openai.com/api/docs/models/gpt-4o, which lists gpt-4o-2024-05-13 among its snapshots (no separate snapshot page).
 schema = 2
 name = "GPT-4o (2024-05-13)"
 description = "GPT model for general reasoning, writing, coding, and tool-assisted tasks"
 family = "gpt"
 open_weights = false
-knowledge = "2023-09"
+knowledge = "2023-10"
 release_date = "2024-05-13"
 
 [modalities]
@@ -34,3 +35,11 @@ score = 30.9
 metric = "percent correct"
 source = "https://openrouter.ai/openai/gpt-4o-2024-05-13/benchmarks"
 date = "2026-03-11"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 48.9
+metric = "accuracy"
+variant = "Epoch AI; gpt-4o-2024-05-13"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2025-01-27"

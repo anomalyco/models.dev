@@ -16,7 +16,6 @@ prompt_cache_key = true
 service_tier = ["flex"]
 
 [limit]
-context = 202_752
 output = 16_384
 
 [api.chat-completions]

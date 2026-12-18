@@ -1,0 +1,29 @@
+# https://deepinfra.com/Qwen/Qwen4-Max
+# GET https://api.deepinfra.com/models/list (2026-11-16): $1.413 input / $4.24 output / $0.071 cache read per MTok,
+#   max_tokens 1_000_000, tags reasoning, tools, json, structured-output, multimodal, input-video. Partner model
+#   (is_partner = true), so the route proxies Alibaba Model Studio.
+# Effort: reasoning_effort = none|low|high|xhigh. none disables reasoning (https://docs.deepinfra.com/chat/reasoning), so no
+#   separate toggle. Graded levels follow the lab (https://www.alibabacloud.com/help/en/model-studio/qwen4-max:
+#   low|high|xhigh). Not probed live: no DeepInfra key was available.
+# Modalities: the lab's types without PDF. Deep Infra tags this route multimodal + input-video with no document tag, and PDF input is unverified (no balance to probe).
+# Mid-conversation: system_updates left out, not probed: the DeepInfra key and the OpenRouter key (used for Deep Infra-pinned probes before) had no balance on 2026-12-18. Deep Infra's docs don't say where a later system message goes, and
+#   most models probed on this host lost the cached prefix to one (Qwen3.7-Max, Qwen3.8-Max, DeepSeek V3.1, Kimi K2.6, gpt-oss-120b), so nothing is inferred.
+schema = 2
+base_model = "alibaba/qwen4-max"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic", "video/mp4", "video/x-msvideo", "video/x-matroska", "video/quicktime", "video/x-flv", "video/x-ms-wmv"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+prompt_cache_key = true
+
+[cost.text.input]
+price = 1.413
+cache = { read = 0.071 }
+
+[cost.text.output]
+price = 4.24

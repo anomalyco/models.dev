@@ -1,0 +1,31 @@
+# "A faster, lower-cost version of MiniMax-H3-Max" (480P/768P, 5-15s; text-to-video, image-to-video, first/last frame and
+#   reference-to-video with image, video and audio references):
+#   https://platform.minimax.io/docs/api-reference/video-generation-v2-create
+# fal: "a post-trained variant of MiniMax H3", https://fal.ai/models/minimax/h3-max-turbo/text-to-video
+# Announced 2026-09-02 by fal: https://x.com/fal/status/2095210540083884453
+# Inputs and output follow MiniMax-H3-Max on the same endpoint (images JPG/JPEG/PNG/WEBP/HEIC/HEIF, videos MP4/MOV,
+#   audio WAV/MP3; output MP4 with the generated sound as a track inside it).
+# No published weights.
+schema = 2
+v2_only = true
+type = "video"
+name = "MiniMax H3 Max Turbo"
+description = "Faster, lower-cost version of MiniMax H3 Max, post-trained by fal.ai on MiniMax H3, at 480p and 768p"
+family = "minimax-h-max"
+open_weights = false
+release_date = "2026-09-02"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "video/mp4", "video/quicktime", "audio/wav", "audio/mpeg"]
+output = ["video/mp4"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

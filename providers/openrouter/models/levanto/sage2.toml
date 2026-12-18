@@ -1,0 +1,26 @@
+# Catalog: GET https://openrouter.ai/api/v1/models?output_modalities=decisions row "levanto/sage2" ("Levanto: Sage 2",
+#   text -> decisions, 32,768 context, $0.10 input / $1 output per 1M tokens), served only by Near AI
+#   (https://openrouter.ai/api/v1/models/levanto/sage2/endpoints, 2026-12-17).
+# Same Sage 2 model as the lab's levanto-sage-2 (NEAR AI lists levanto/sage2 as its successor ID with the same
+#   name and description: https://cloud-api.near.ai/v1/models).
+# Text only: OpenRouter lists text input, and Levanto takes images on /decide only, not System One
+#   (https://docs.levanto.ai/systemone.md).
+# Reasoning: no caller control through the System One body, so Sage's default (off) applies.
+schema = 2
+base_model = "levanto/levanto-sage-2"
+
+[modalities]
+input = ["text"]
+output = ["decision"]
+
+[capabilities]
+reasoning = { supported = false }
+
+[api.systemone]
+sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/openrouter/decisions" }
+
+[cost.text.input]
+price = 0.1
+
+[cost.text.output]
+price = 1

@@ -1,10 +1,12 @@
 # Effort: reasoning_effort = low|medium|high (top level, as on Poe's other OpenAI/xAI bots in https://api.poe.com/v1/models)
+# Status: https://poe.com/Grok-3-Mini is titled "Grok-3-Mini_DEPRECATED" (2026-11-30).
 schema = 2
 name = "Grok 3 Mini"
 description = "Fast Grok model for responsive chat, reasoning, and tool-assisted work"
 family = "grok"
 open_weights = false
 release_date = "2025-04-11"
+status = "deprecated"
 
 [modalities]
 input = ["text"]

@@ -1,0 +1,16 @@
+# structured_output: the gateway catalog lists structured_outputs = true and response_format for hy4-flash (https://api.llmgateway.io/v1/models, checked 2026-11-30), as on hy4, this host's previous model in the family.
+schema = 2
+base_model = "tencent/hy4-flash"
+base_model_omit = ["limit.input"]
+name = "Hy4 Flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[cost.text.input]
+price = 0.07
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.281

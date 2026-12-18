@@ -1,9 +1,10 @@
+# Knowledge: "Reliable knowledge cutoff: Jan 2025" (training data cutoff Jul 2025): https://platform.claude.com/docs/en/models/sonnet-4-5/overview
 schema = 2
 name = "Claude Sonnet 4.5"
 description = "Balanced Claude model for coding, analysis, agent workflows, and cost control"
 family = "claude-sonnet"
 open_weights = false
-knowledge = "2025-07-31"
+knowledge = "2025-01-31"
 release_date = "2025-09-29"
 
 [modalities]
@@ -20,3 +21,18 @@ top_k = true
 [limit]
 context = 200_000
 output = 64_000
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 82.32
+metric = "accuracy"
+variant = "Epoch AI; claude-sonnet-4-5-20250929_59K"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2025-10-28"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 13.72
+metric = "accuracy"
+variant = "Scale SEAL; claude-sonnet-4-5-20250929-thinking"
+source = "https://labs.scale.com/leaderboard/humanitys_last_exam"

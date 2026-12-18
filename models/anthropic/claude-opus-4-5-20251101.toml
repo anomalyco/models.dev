@@ -29,3 +29,18 @@ score = 45.89
 metric = "resolve rate"
 dataset = "public"
 source = "https://labs.scale.com/leaderboard/swe_bench_pro_public"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 86.05
+metric = "accuracy"
+variant = "Epoch AI; claude-opus-4-5-20251101_32K"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2025-11-24"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 25.2
+metric = "accuracy"
+variant = "Scale SEAL; claude-opus-4-5-20251101-thinking"
+source = "https://labs.scale.com/leaderboard/humanitys_last_exam"

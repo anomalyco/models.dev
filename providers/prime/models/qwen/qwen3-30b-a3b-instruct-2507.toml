@@ -9,9 +9,6 @@ name = "Qwen3 30B A3B Instruct 2507"
 [capabilities]
 structured_output = true
 
-[limit]
-output = 235_929
-
 [cost.text.input]
 price = 0.13
 

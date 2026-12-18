@@ -1,1 +1,28 @@
-../../../morph/models/morph-v3-large.toml
+# Source: https://ai-gateway.vercel.sh/v1/models (accessed 2026-11-24): 81,920 context, 16,384 output, no temperature parameter.
+# Mid-conversation: system_updates left out. Vercel routes this model only to morph (https://ai-gateway.vercel.sh/v1/models/morph/morph-v3-large/endpoints, 2026-12-18); neither Vercel nor morph documents mid-conversation system messages, OpenRouter's probe of morph-v3-fast showed no cache signal (providers/openrouter/models/morph/morph-v3-fast.toml), and the Vercel account can't be probed (402, no credit, 2026-12-18).
+schema = 2
+base_model = "morph/morph-v3-large"
+
+[capabilities]
+structured_output = true
+temperature = false
+
+[limit]
+context = 81_920
+output = 16_384
+
+[api.chat-completions]
+
+[api.responses]
+base_url = "https://ai-gateway.vercel.sh/v1"
+sdk = { aisdk = "@ai-sdk/open-responses", opencodeai = "@opencode/ai/providers/vercel-ai-gateway/responses" }
+
+[api.messages]
+base_url = "https://ai-gateway.vercel.sh/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/vercel-ai-gateway/messages" }
+
+[cost.text.input]
+price = 0.9
+
+[cost.text.output]
+price = 1.9

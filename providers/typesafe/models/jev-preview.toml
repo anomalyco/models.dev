@@ -1,0 +1,24 @@
+# Sources (accessed 2026-12-17): https://docs.typesafe.ai/models.md, https://docs.typesafe.ai/images.md
+# USD 0.021 per 1M input tokens, TypeSafe's 50% introductory rate for jev-1.16.0 through 2026-12-31 (UTC); the standard
+#   USD 0.042 applies from 2027-01-01 00:00 UTC. Output tokens are free. POST https://api.typesafe.ai/v1/systemone.
+# Alias: jev-preview currently points to jev-1.16.0 (https://docs.typesafe.ai/models.md#aliases).
+schema = 2
+v2_only = true
+base_model = "typesafe/jev-1.16.0"
+name = "Jev Preview"
+
+[capabilities]
+structured_output = true
+
+[api.systemone]
+sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/typesafe-ai/decisions" }
+
+[cost.text.input]
+price = 0.021
+
+[[cost.text.input.overrides]]
+when = { date = { gte = "2027-01-01" } }
+price = 0.042
+
+[cost.text.output]
+price = 0

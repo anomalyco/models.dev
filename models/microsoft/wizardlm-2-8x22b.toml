@@ -3,6 +3,7 @@
 # Sampling: open weights; temperature, top_p and top_k are standard sampling controls for this checkpoint.
 schema = 2
 name = "WizardLM 2 8x22B"
+family = "wizardlm"
 description = "Microsoft WizardLM instruction-tuned Mixtral MoE for multilingual dialogue and complex tasks"
 open_weights = true
 release_date = "2024-04-15"
@@ -26,3 +27,11 @@ output = 8_000
 [[weights]]
 label = "Hugging Face archive"
 url = "https://huggingface.co/alpindale/WizardLM-2-8x22B"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 43.43
+metric = "accuracy"
+variant = "Epoch AI; WizardLM-2-8x22B"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2025-01-27"

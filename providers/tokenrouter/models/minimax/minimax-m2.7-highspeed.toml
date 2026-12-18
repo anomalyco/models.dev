@@ -1,0 +1,20 @@
+# Pricing (USD/MTok): https://tokenrouter-backend-api.tokenrouter.com/backend-api/api/pricing, accessed 2026-12-01
+#   input = model_ratio x 2; output and cache scale off input
+# No controls: most relay peers list none.
+schema = 2
+v2_only = true
+base_model = "minimax/MiniMax-M2.7-highspeed"
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.6
+cache = { read = 0.06 }
+
+[cost.text.output]
+price = 2.4
