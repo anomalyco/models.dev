@@ -385,6 +385,7 @@ export type ModelFamily =
   | "muse-glimmer"
   | "muse-glimmer-free"
   | "muse-image"
+  | "muse-realtime"
   | "muse-spark"
   | "muse-spark-free"
   | "muse-transcribe"
