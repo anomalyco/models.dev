@@ -4,12 +4,17 @@
 # - Reasoning modes and per-endpoint request fields:
 #   https://docs.abliteration.ai/capabilities/thinking
 # - Image MIME types and limits: https://docs.abliteration.ai/capabilities/images
-# - Pricing ($1 per 1M tokens input, $2 per 1M output, $0.10 per 1M cached input):
+# - Pricing ($1 per 1M tokens input, $2 per 1M output, $0.10 per 1M cached input;
+#   cache creation is billed at the standard input rate):
 #   https://docs.abliteration.ai/pricing
 #   https://abliteration.ai/pricing#api-pricing
+# - Pi integration configuration (limits, modalities, costs, caching behavior):
+#   https://docs.abliteration.ai/integrations/pi
 # - Launch announcement (DeepSeek-V4.1-Flash-1017 base, cheaper alternative to
 #   the GLM-5.3-based Large v2):
 #   https://x.com/abliteration_ai/status/2113655358942278072
+# - Successor: abliterated-model-large-flash-v2 (DeepSeek-V4.1-Flash-1214)
+#   https://docs.abliteration.ai/models
 # Four distinct reasoning depths: none, low, high (default), max. Off is
 # effort=none, so there is no separate toggle option. Other ladder values are
 # accepted aliases: minimal -> low, medium -> high, xhigh -> high.
@@ -19,7 +24,7 @@ name = "Abliterated Model Large Flash"
 description = "DeepSeek-V4.1-Flash model abliterated and finetuned for cyber, ML red teaming, and agent testing"
 open_weights = false
 release_date = "2026-10-23"
-last_updated = "2026-10-24"
+last_updated = "2026-12-18"
 
 [modalities]
 input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
@@ -27,7 +32,7 @@ output = ["text"]
 
 [capabilities]
 tools = { supported = true }
-reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"], default = { type = "effort", value = "high" } }
 structured_output = true
 temperature = true
 

@@ -3,9 +3,15 @@
 #   https://docs.abliteration.ai/models
 # - Reasoning effort ladder and per-endpoint request fields:
 #   https://docs.abliteration.ai/capabilities/thinking
-# - Pricing ($5 per 1M tokens, flat input + output):
+# - Pricing ($3 per 1M tokens input, $5 per 1M output, $0.30 per 1M cached input;
+#   cache creation is billed at the standard input rate):
 #   https://docs.abliteration.ai/pricing
 #   https://abliteration.ai/pricing#api-pricing
+# - Deprecated in the vendor model list; remains available for existing integrations:
+#   https://docs.abliteration.ai/models
+#   https://docs.abliteration.ai/faq
+# - Pi integration configuration (costs, caching behavior):
+#   https://docs.abliteration.ai/integrations/pi
 # - Launch announcement (base model, fine-tuning, benchmarks):
 #   https://abliteration.ai/blog/introducing-abliterated-model-large
 # Two distinct reasoning depths: high and max. The API also accepts the other
@@ -18,7 +24,8 @@ name = "Abliterated Model Large"
 description = "GLM-5.2 model abliterated and finetuned for cyber, ML red teaming, and agent testing"
 open_weights = false
 release_date = "2026-07-25"
-last_updated = "2026-07-28"
+last_updated = "2026-12-18"
+status = "deprecated"
 
 [modalities]
 input = ["text"]
@@ -26,7 +33,7 @@ output = ["text"]
 
 [capabilities]
 tools = { supported = true }
-reasoning = { supported = true, toggle = true, effort = ["none", "high", "max"] }
+reasoning = { supported = true, effort = ["none", "high", "max"], default = { type = "effort", value = "high" } }
 structured_output = true
 temperature = true
 
@@ -36,8 +43,8 @@ input = 1_000_000
 output = 999_990
 
 [cost.text.input]
-price = 5
-cache = { read = 0.5 }
+price = 3
+cache = { read = 0.3 }
 
 [cost.text.output]
 price = 5
