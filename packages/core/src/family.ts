@@ -872,6 +872,7 @@ export const ModelFamilyValues = [
   "turion-jev",
   "uae",
   "unslopnemo",
+  "visionpsy",
   "vispark-vision-large",
   "vispark-vision-medium",
   "vispark-vision-small",
@@ -887,6 +888,7 @@ export const ModelFamilyValues = [
   "voyage-rerank",
   "voyage-rerank-lite",
   "weaver",
+  "whittle",
   "wizardlm",
 ] as const;
 

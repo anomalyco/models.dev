@@ -1,0 +1,51 @@
+# Sources (accessed 2026-12-17):
+# - Docs: https://www.literal-labs.ai/docs/whittle/ (built from Qwen3.5-9B with ternary weights; thinking mode that each
+#   runtime can turn off or limit; optional Qwen3.5-9B vision tower for images; .whittlebin and GGUF files; Literal Labs
+#   Non-Production Licence (version 1.0); sampling follows the parent model card's recommendations)
+# - Announcement: https://www.literal-labs.ai/benchmarks/whittle-9b-ternary-llm.html (published 1 December 2026; text and
+#   images in, text out; "Context 262,144 tokens, as Qwen3.5 9B's"; tool calling example)
+# - Hugging Face: https://huggingface.co/literal-labs/whittle-9b (gated; license_name literal-labs-non-production-1.0)
+# Output: no cap of its own is published; the docs defer to the parent card, whose Best Practices give a max output length
+#   of 81,920 tokens (https://huggingface.co/Qwen/Qwen3.5-9B).
+# Input MIME types: not documented; the same image types as models/alibaba/qwen3.5-9b.toml (same vision tower). Video is
+#   not mentioned, so it is left out.
+schema = 2
+name = "Whittle 9B"
+description = "Ternary vision-language model built from Qwen3.5 9B for on-device reasoning and tool use"
+family = "whittle"
+open_weights = true
+release_date = "2026-12-01"
+license = "Literal Labs Non-Production Licence 1.0"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 262_144
+output = 81_920
+
+[[weights]]
+label = "Hugging Face (native)"
+url = "https://huggingface.co/literal-labs/whittle-9b"
+format = "whittlebin"
+
+[[weights]]
+label = "Hugging Face (GGUF)"
+url = "https://huggingface.co/literal-labs/whittle-9b-gguf"
+format = "gguf"
+
+[[links]]
+url = "https://www.literal-labs.ai/docs/whittle/"
+type = "docs"
+
+[[links]]
+url = "https://www.literal-labs.ai/benchmarks/whittle-9b-ternary-llm.html"
+type = "announcement"
