@@ -1,6 +1,9 @@
 # Effort: reasoning_effort = low|medium|high|xhigh|max on /v1/chat/completions and reasoning.effort on /v1/responses (lab-mapped).
 # Cost: Brioi public price feed https://brioi.com/pricing/data.json (starting rate, USD per 1M tokens, retrieved 2026-12-18).
-# Live verified 2026-12-18 via POST https://vip.brioi.com/v1/responses (vision + tool call, 4976ms TTFT): https://brioi.com/articles/skydive-alternatives-benchmark/data.json
+# Live verified 2026-12-18 via POST https://vip.brioi.com/v1/responses (vision + function tool call, 4976ms TTFT): https://brioi.com/articles/skydive-alternatives-benchmark/data.json
+# Custom tools (freeform), live-probed 2026-12-18 on https://vip.brioi.com:
+# - /v1/responses: unconstrained text returned custom_tool_call "HELLO\n" (resp_071eebcab31fac03016b24af396eb487d2af0b4ef6222e69a9), regex ^ZZ[0-9]{3}$ enforced "ZZ123" (resp_0d730832ee7ad183016b24af39723087d1aaf6367b6cacef41), lark start: "QX-" DIGIT DIGIT enforced "QX-42" (resp_0513d057bca72169016b24af395d6487d2b1c5bf86bbf368e1).
+# - /v1/chat/completions: custom tools dropped by gateway translation layer (model reported tool unavailable across text/regex/lark), so freeform is omitted on chat-completions.
 schema = 2
 base_model = "openai/gpt-6.2-sol"
 
@@ -11,6 +14,7 @@ cache = { implicit = { min_tokens = 1_024 } }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+capabilities = { tools = { freeform = ["text", "lark", "regex"] } }
 
 [api.chat-completions]
 

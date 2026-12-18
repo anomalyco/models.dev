@@ -1,11 +1,10 @@
-# Toggle: thinking.type = enabled|disabled (lab-mapped).
-# Effort: reasoning_effort = low|high|max (lab-mapped).
+# Effort: reasoning_effort = low|high|max (lab-mapped; matches providers/moonshotai/models/kimi-k3.toml — always-on reasoning, no toggle).
 # Cost: Brioi public price feed https://brioi.com/pricing/data.json (starting rate, USD per 1M tokens, retrieved 2026-12-18).
 schema = 2
 base_model = "moonshotai/kimi-k3"
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
 

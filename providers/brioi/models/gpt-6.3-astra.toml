@@ -1,5 +1,8 @@
 # Effort: reasoning_effort = low|medium|high|xhigh|max on /v1/chat/completions and reasoning.effort on /v1/responses (lab-mapped).
 # Cost: Brioi public price feed https://brioi.com/pricing/data.json (starting rate + >272k long-context band, USD per 1M tokens, retrieved 2026-12-18).
+# Custom tools (freeform), live-probed 2026-12-18 on https://vip.brioi.com:
+# - /v1/responses: regex ^ZZ[0-9]{3}$ enforced native custom_tool_call "ZZ123" (resp_067eb86336938baa016b24af3be0b487d28151d90454fb153d); unconstrained text (resp_02021fc29763fe68016b24af4c6c9087d2bf348adc75b297d3) and lark (resp_03e1bfa913498b40016b24af48730c87d2bb1999163702c472) were downgraded to JSON function_call on an upstream route, so only ["regex"] is declared.
+# - /v1/chat/completions: custom tools dropped by gateway translation layer (model reported tool unavailable across text/regex/lark), so freeform is omitted on chat-completions.
 schema = 2
 base_model = "openai/gpt-6.3-astra"
 
@@ -10,6 +13,7 @@ cache = { implicit = { min_tokens = 1_024 } }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+capabilities = { tools = { freeform = ["regex"] } }
 
 [api.chat-completions]
 
