@@ -23,6 +23,7 @@ base_model = "xiaomi/mimo-v2.6-flash-mopd"
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high"] }
 cache = { implicit = true }
+structured_output = true
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
