@@ -68,6 +68,7 @@ export type ModelFamily =
   | "command-light"
   | "command-r"
   | "command-r-plus"
+  | "coze-turbo"
   | "csm"
   | "cydonia"
   | "d3"

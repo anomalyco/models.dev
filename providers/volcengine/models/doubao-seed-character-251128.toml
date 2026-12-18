@@ -1,0 +1,37 @@
+# Model ID, limits and capabilities: https://ark.volcengine.com/region:cn-beijing/docs/model-list.md (accessed 2026-12-18):
+#   still listed (文本生成, 工具调用; 128K context, 96K input, 32K output) next to doubao-seed-character-260628.
+#   Not called live (no Ark key).
+# CNY list prices (在线推理（常规）, row Doubao-Seed-Character, which has no per-version split):
+#   https://ark.volcengine.com/region:cn-beijing/docs/model-pricing.md (accessed 2026-12-18):
+#   input [0, 32K]: CNY 0.80 input / 0.16 cache hit / 2.00 output per M tokens;
+#   input (32K, 128K]: CNY 1.20 input / 0.16 cache hit / 6.00 output. 32K = 32,768 tokens, as on doubao-seed-character-260628.
+# CNY→USD rate: 6.713024, 2026-12-18, source: https://open.er-api.com/v6/latest/USD
+# Reasoning: none. The model list says models without the 深度思考 tag (it names doubao-seed-character-251128) don't
+#   support deep thinking.
+# Cache: implicit prefix caching on the Chat API, per the model list's 上下文缓存能力 table (Chat API listed for this ID)
+#   and https://ark.volcengine.com/region:cn-beijing/docs/context-cache.md.
+# Structured output: left out; the model list's 结构化输出能力 table doesn't list this ID.
+# Mid-conversation flags: left out, see provider.toml (Ark documents no in-place late system message and no
+#   in-history effort or tool message, and says changing the System Prompt mid-session resets the cache).
+#   Doubao Seed is closed weights, so Ark's docs are the only source.
+schema = 2
+base_model = "bytedance-seed/seed-character-251128"
+
+[capabilities]
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.11917
+cache = { read = 0.02383 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 32_768 } }
+price = 0.17876
+cache = { read = 0.02383 }
+
+[cost.text.output]
+price = 0.29793
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 32_768 } }
+price = 0.89378
