@@ -1,0 +1,29 @@
+# Prices and served limits: https://llm.protoface.com/v1/models (accessed 2026-12-18).
+# Model and API examples: https://protoface.com/models/z-ai-glm-5.3
+# Chat API: https://docs.protoface.com/api-reference/llm/chat-completions
+# Effort: reasoning_effort = low|high|max; all three graded levels answered on Protoface on 2026-12-18.
+# The graded baseline follows Z.ai's low|high|max. Accepted none can still emit reasoning, so it is not an off control.
+# The LLM catalog reports 1,048,576 context/output, overriding the lab's limits.
+# The output cap shares the context window with input, so both cannot simultaneously use the full window.
+schema = 2
+base_model = "zhipuai/glm-5.3"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.9
+cache = { read = 0.2 }
+
+[cost.text.output]
+price = 4
