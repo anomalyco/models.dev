@@ -4,7 +4,12 @@ schema = 2
 v2_only = true
 base_model = "google/gemini-live-duplex-1"
 
+[modalities]
+input = ["text", "audio/pcm"]
+output = ["text", "audio/pcm"]
+
 [capabilities]
+reasoning = { supported = false }
 cache = { implicit = true }
 
 [api.realtime]
