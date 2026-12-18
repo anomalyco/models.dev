@@ -1,0 +1,20 @@
+# Always reasons: reasoning.effort = "none" is rejected with HTTP 400; reasoning.enabled = false drops reasoning_content from the response but the trace is still generated and billed (reasoning_tokens 643 against 473-543 by default).
+# Live check 2026-10-26: effort levels are accepted but do not order the trace (reasoning_tokens low 349-462, high 653-816, max 575; two samples per level, one for max), so no level is listed.
+# Prices, limits, input modalities, tools and cache are synced by bun models:sync io-net from GET https://api.intelligence.io.solutions/api/v1/models.
+# Reasoning controls were verified live against POST /chat/completions on 2026-10-26; provider.toml describes the method.
+schema = 2
+base_model = "reflection/beam-1.0-501b-a23b"
+
+[capabilities]
+reasoning = { supported = true }
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.35
+cache = { read = 0.175 }
+
+[cost.text.output]
+price = 1.12

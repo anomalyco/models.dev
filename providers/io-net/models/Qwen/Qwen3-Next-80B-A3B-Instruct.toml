@@ -1,16 +1,20 @@
-# Prices: GET https://api.intelligence.io.solutions/api/v1/models input/output/cache_read_token_price (USD per token, 2026-10-21); io.net documents this endpoint as the pricing source and lists no cache-write price.
+# /models advertises a 262,144-token window but the endpoint rejects requests above 131,072 tokens, so the smaller value is used.
+# Prices, limits, input modalities, tools and cache are synced by bun models:sync io-net from GET https://api.intelligence.io.solutions/api/v1/models.
 # knowledge: unsourced host value kept from the v1 file so v1 doesn't change.
 schema = 2
 base_model = "alibaba/qwen3-next-80b-a3b-instruct"
 name = "Qwen 3 Next 80B Instruct"
 knowledge = "2024-12"
 
+[capabilities]
+cache = false
+
 [limit]
+context = 131_072
 output = 4_096
 
 [cost.text.input]
-price = 0.11875
-cache = { read = 0.059375 }
+price = 0.09925
 
 [cost.text.output]
-price = 1.2625
+price = 1.1825

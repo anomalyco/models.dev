@@ -1,12 +1,37 @@
-name = "IO.NET"
-env = ["IOINTELLIGENCE_API_KEY"]
-npm = "@ai-sdk/openai-compatible"
-opencodeai = "@opencode/ai/providers/openai-compatible"
+# IO Intelligence (io.net) is a multi-model relay: every model under models/ is a third-party model served
+# behind one OpenAI-compatible endpoint, so the entries use base_model and only override what io.net changes.
+# `bun models:sync io-net` syncs the model list, prices, context and output limits, input modalities, tool
+# calling and prompt caching from https://api.intelligence.io.solutions/api/v1/models (USD per token there,
+# per million here). Its max_tokens is the only statement of a served output limit: the endpoint accepts any
+# max_tokens up to the context window. Where it publishes none, a file keeps its output limit or inherits the
+# lab's, capped to the context window. Cached deployments reuse prefixes with no cache_control markers, so
+# their cache is implicit.
 # Reasoning HTTP format (accessed 2026-06-25): POST /api/v1/chat/completions uses
 # `reasoning.effort` = none, low, medium, or high; none disables and omission uses
 # the model default. Legacy top-level `reasoning_effort` accepts low, medium, or
 # high. Always-reasoning models may reject or ignore none. No token budget field
 # is documented; response reasoning is `choices[0].message.reasoning_content`.
 # https://io.net/docs/guides/intelligence/reasoning-for-chat-completions
+# The guide (accessed 2026-12-02) adds minimal, xhigh and max, maps a level a model does not offer to the
+# nearest one it does, and accepts the same values in `reasoning_effort`.
+# Which controls each model actually honours was verified live per model on 2026-10-13 (Beam 1.0 and
+# Nemotron 3.5 Super VL, added after that, on 2026-10-26):
+#   Toggle: reasoning.enabled = true|false; reasoning.effort = "none" also switches thinking off and is the
+#           form every toggle-able model honours (three deployments ignore reasoning.enabled; see their files).
+#   Effort: reasoning.effort = low|medium|high (max and xhigh are accepted too). A level is only listed on a
+#           model where it measurably changed usage.completion_tokens_details.reasoning_tokens; on the others
+#           it is accepted but has no effect, so only the on/off control is listed. The always-on models checked
+#           reject reasoning.effort = "none" with HTTP 400, and most reject reasoning.enabled = false as well.
+#   How forwarding was measured: one fixed prompt ("How many positive integers n with 1 <= n <= 1000 satisfy:
+#           n^2 + n + 1 is divisible by 7? Think it through, then give only the final number.") at temperature 0.7,
+#           max_tokens 8000, two to five samples per level, reading usage.completion_tokens_details.reasoning_tokens.
+#           A level is listed only where the samples ordered cleanly with no overlap between levels; each model file
+#           carries its measured ranges so the check can be repeated with any IO Intelligence key.
+# The sync does not author reasoning controls: a model that newly reports reasoning opens a missing-model issue
+# and waits for a check like the one above.
+name = "IO.NET"
+env = ["IOINTELLIGENCE_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
 doc = "https://io.net/docs/guides/intelligence/io-intelligence"
 api = "https://api.intelligence.io.solutions/api/v1"
