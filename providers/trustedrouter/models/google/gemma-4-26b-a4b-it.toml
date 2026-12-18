@@ -15,8 +15,8 @@ structured_output = true
 cache = { implicit = true }
 
 [cost.text.input]
-price = 0.045682
-cache = { read = 0.01 }
+price = 0.0422
+cache = { read = 0.011394 }
 
 [cost.text.output]
-price = 0.167745
+price = 0.15403

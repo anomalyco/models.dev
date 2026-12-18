@@ -12,8 +12,12 @@ description = "MiniMax multimodal coding model for long-context reasoning and ag
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
-structured_output = false
+structured_output = true
 cache = { implicit = true }
+temperature = true
+
+[limit]
+context = 1_048_576
 
 [cost.text.input]
 price = 0.844

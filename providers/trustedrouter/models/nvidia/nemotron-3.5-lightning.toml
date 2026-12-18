@@ -15,9 +15,12 @@ reasoning = { supported = true, toggle = true }
 structured_output = true
 cache = { implicit = true }
 
+[limit]
+output = 65_536
+
 [cost.text.input]
-price = 0.05275
-cache = { read = 0.01055 }
+price = 0.045365
+cache = { read = 0.022683 }
 
 [cost.text.output]
-price = 0.1688
+price = 0.16247

@@ -15,8 +15,7 @@ structured_output = true
 cache = { implicit = true }
 
 [limit]
-context = 131_072
-output = 65_536
+context = 163_840
 
 [cost.text.input]
 price = 0.2743

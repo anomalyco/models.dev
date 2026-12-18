@@ -7,8 +7,7 @@ name = "Llama 3.1 8B Instruct"
 description = "Open Llama instruction model for multilingual chat, reasoning, and coding"
 
 [capabilities]
-structured_output = false
-temperature = false
+structured_output = true
 
 [limit]
 context = 131_072
