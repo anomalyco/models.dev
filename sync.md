@@ -9,6 +9,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 ## Commands
 
 - `bun models:sync aggregators` syncs every provider in the `aggregators` group.
+- `bun models:sync abacus` syncs only Abacus.
 - `bun models:sync aiand` syncs only ai&.
 - `bun models:sync openrouter` syncs only OpenRouter.
 - `bun models:sync orcarouter` syncs only OrcaRouter.
@@ -644,6 +645,19 @@ Some provider scripts in `packages/core/script/generate-*.ts` are not wired into
 - `preserveDescriptions` is off: the runner must not re-inject a pre-factor authored description when the translator leaves it unset, or a full-inline → factored transition would recreate a lab-identical override. Created files get a leading header from `translateModel` naming the single reasoning wire path (`reasoning_effort`, "none" = off). `toggle` and `budget_tokens` controls are parsed (so a feed that publishes one never aborts the run) but never written, from feed or authored file: ai& has no separate on/off or token-budget field, so they cannot be true of this host.
 - `interleaved` comes from the feed when published, else the authored value, else `{ field = "reasoning_content" }` for reasoners — every ai& reasoner streams thinking in `message.reasoning_content`, so a new reasoner is never created without its side channel.
 - A reasoner never gets an invented `[]`: an omitted feed list keeps the authored controls, and a non-empty list whose effort values the schema doesn't know yet does too; when neither yields a schema-valid set the model fails with `MissingReasoningOptionsError` — the runner preserves the local file and routes the id to the missing-model issue flow. Only an explicit `[]` published by the feed is written as "no caller control".
+
+## Abacus Notes
+
+- Endpoint: `GET https://routellm.abacus.ai/v1/models` (public, no auth). `ABACUS_MODELS_URL` overrides it for staging dry runs.
+- Only `model_type = "text_generation"` rows are synced; rows with other model types are outside the synced source set. Within text rows, those whose resolved lab model is non-chat (image, transcription, audio, video, …) are skipped; the sync does not carry per-model skip lists. `sourceID` names every skipped text row in the sync report, and an existing hand-authored file for a skipped row is kept.
+- `base_model` comes from the authored TOML when present, else from the lab metadata tree. The module tries the feed id, its id without the vendor prefix, and the feed's `provider`-qualified forms (including the id after a `<provider>.` prefix for region-prefixed serving ids). Serving-tier ids that resolve to an earlier lab id are handled by the shared resolver and get a generic variant name (`<lab name> <suffix>`), using the feed's display name or description when they add detail; an authored display name or description is kept.
+- Lab-owned fields are never asserted from the feed; only host deltas and the authored file's own values are written, so new files factor against the lab model instead of copying the feed's display copy.
+- Headers are authoritative (`authoritativeHeaders: true`): every sync writes a uniform header from the current feed response. It mirrors the feed fields and records only generic host evidence: the reasoning audit, the Chat Completions freeform note for GPT-5+ ids, the structured-output citation when an authored capability enables it, and computed limit-cap notes. It never carries model-id-specific note maps.
+- RouteLLM is authoritative for rates (per-token strings), context/output limits, input/output modality kinds, and the `thinking` and `tools` flags. Rates convert by x1e6 to USD per million tokens. A silent feed field preserves the authored host value, an explicit `false` clears the corresponding support, and authored cache-write prices, TTLs, cost tiers and other cost fields the feed does not state survive a price rewrite.
+- A feed limit below the lab cap overrides the lab limit. A feed value above the lab cap inherits the lab limit and clears a stale authored override, unless the feed still states the exact authored extension, which is kept. A silent feed field preserves the authored limit. Non-empty feed modality arrays are required; an absent or empty one fails the parse rather than writing empty modalities.
+- Reasoning follows the feed's `thinking` flag: an explicit `false` clears reasoning support, and a silent value keeps the authored value. A reasoner on this host is always-on with no caller control; an authored `[]` is kept and a new reasoner gets `reasoning_options = []`.
+- Input modalities are the lab's MIME list filtered to the kinds RouteLLM accepts, so a narrower RouteLLM surface does not widen the model or fall back to generic `image`. An authored MIME list (its order, variants and any narrower MIME set) survives when it covers the same accepted kinds; otherwise the lab's accepted MIME list replaces it.
+- Local models absent from the feed are retained and reported for manual lifecycle review (`deleteMissing: false`): the feed is public and unauthenticated, so one response that drops a served model must not delete its file. A feed row with no lab metadata and no local file is returned from `missingModelID` so the issue flow can author its lab definition instead of the sync inventing dates or weights. An empty feed fails the run.
 
 ## Groq Notes
 
