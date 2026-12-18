@@ -5,10 +5,10 @@
 #   $0.15 audio, $0.05 image/video; explicit caching not supported)
 # - https://ai.google.dev/gemini-api/docs/live-api/live-interactions (thinking_level "minimal" (default when omitted),
 #   "low", "medium", "high")
-# APIs: Google also serves it on the Live Interactions API (WebRTC /v1beta/interactions/{id}:webrtc and WebSocket
-#   /v1beta/interactions/live; https://ai.google.dev/gemini-api/docs/changelog, December 16, 2026, and
-#   https://ai.google.dev/gemini-api/docs/models/gemini-live-1), which has no protocol value yet, so only
-#   BidiGenerateContent is listed.
+# APIs: BidiGenerateContent (listed first, as on gemini-4-live, since partner integrations use it) and the Live
+#   Interactions API (WebRTC /v1beta/interactions/{id}:webrtc and WebSocket /v1beta/interactions/live;
+#   https://ai.google.dev/gemini-api/docs/changelog, December 16, 2026, and
+#   https://ai.google.dev/gemini-api/docs/models/gemini-live-1).
 # Structured outputs, Batch, Flex and Priority are listed as not supported on the model page.
 # No mid-conversation flags: Live API context updates and Live Interactions interaction.update replace session config,
 # not messages kept in place in the history (same as gemini-4-live).
@@ -24,6 +24,9 @@ structured_output = false
 cache = { implicit = true }
 
 [api.bidi-generate-content]
+sdk = { opencodeai = "none" }
+
+[api.live-interactions]
 sdk = { opencodeai = "none" }
 
 [cost.text.input]
