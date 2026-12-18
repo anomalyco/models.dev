@@ -794,6 +794,7 @@ export const ModelFamilyValues = [
   "muse-ember",
   "muse-glimmer",
   "muse-image",
+  "muse-realtime",
   "muse-spark",
   "muse-transcribe",
   "muse-video",
