@@ -1,4 +1,5 @@
 # Status: beta. The model page says "This model is in early research preview from the Cloudflare Workers AI team" (https://developers.cloudflare.com/workers-ai/models/clairic-flash/, accessed 2026-12-15).
+# system_updates left out: Cloudflare describes Clairic as a System One-style model that answers typed fields from a state (https://developers.cloudflare.com/workers-ai/models/clairic-flash/), so there's no chat turn order to place a system message in.
 schema = 2
 name = "Clairic Flash"
 description = "Efficient model for low-latency assistance, extraction, and routine automation"

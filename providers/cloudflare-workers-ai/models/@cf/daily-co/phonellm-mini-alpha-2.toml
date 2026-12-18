@@ -3,13 +3,17 @@
 # Price: https://developers.cloudflare.com/workers-ai/platform/pricing/ (accessed 2026-11-25).
 # Tools: the request schema's tool_choice takes none|auto|required or a named function
 #   (https://developers.cloudflare.com/workers-ai/models/phonellm-mini-alpha-2/sync-input.json).
-# Not set (not checked live): structured_output (the schema advertises response_format for most models), cache
-#   (the page lists no cached-input price) and mid-conversation flags.
+# Not set (not checked live): structured_output (the schema advertises response_format for most models) and cache
+#   (the page lists no cached-input price).
+# system_updates: Workers AI renders the model's chat template (the schema's chat_template_kwargs.enable_thinking is a template variable), and the template
+#   renders a system message after the first in place as <|im_start|>system, like a user turn
+#   (https://huggingface.co/pipecat-ai/phonellm-mini-alpha-2/blob/main/chat_template.jinja lines 176-177). Not probed live.
 schema = 2
 base_model = "pipecat-ai/phonellm-mini-alpha-2"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+system_updates = true
 
 [limit]
 context = 262_140
