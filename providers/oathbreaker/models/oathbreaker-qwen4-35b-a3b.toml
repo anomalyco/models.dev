@@ -1,4 +1,4 @@
-# Sources (checked 2026-12-14):
+# Sources (checked 2026-12-18):
 # - Public alias, admission budget, output cap, tools, effort and request fields:
 #   https://oathbreaker.ai/docs and https://oathbreaker.ai/models/qwen4-35b-a3b-abliterated
 # - USD per million tokens (standard rate; members pay 25% less): https://oathbreaker.ai/pricing
@@ -11,11 +11,13 @@
 # Qwen4-35B-A3B lineage, not equivalent results.
 # release_date is when this alias went public on Oathbreaker (2026-12-05), not the base
 # model launch.
-# Limits: a request is admitted when an estimate of its input tokens (a proxy tokenizer
-# count plus safety headroom) and the requested output tokens fit a 131,072-token budget,
-# and the request body is at most 1,048,576 bytes (limit.request_bytes). The estimate can
-# run ahead of a client's own count, so limit.context is half the budget, the
-# context_length GET /v1/models reports for this alias: 65,536.
+# Limits (changed 2026-12-17; previously a 131,072-token budget, 65,536 context_length
+# and 1,048,576 request_bytes): a request is admitted when an estimate of its input tokens
+# (a proxy tokenizer count plus safety headroom) and the requested output tokens fit a
+# 1,048,576-token budget, and the request body is at most 6,291,456 bytes
+# (limit.request_bytes). The estimate can run ahead of a client's own count, so
+# limit.context is half the budget, the context_length GET /v1/models reports for this
+# alias: 524,288.
 # The API accepts up to 24,576 output tokens (default 8,192), including reasoning
 # (limit.output).
 # Effort: reasoning_effort = low|high|max. If the field is omitted, the gateway sends no
@@ -56,9 +58,9 @@ cache = { implicit = true }
 stream_usage = true
 
 [limit]
-context = 65_536
+context = 524_288
 output = 24_576
-request_bytes = 1_048_576
+request_bytes = 6_291_456
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
