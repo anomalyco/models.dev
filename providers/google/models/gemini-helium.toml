@@ -1,0 +1,80 @@
+# Sources (accessed 2026-12-18):
+# - https://ai.google.dev/gemini-api/docs/pricing#gemini-helium (paid tier per 1M tokens, one rate for all input types: Standard $1.50 input,
+#   $0.075 cache read, $7.50 output including thinking; Batch and Flex $0.75 / $0.0375 / $3.75; Priority $2.70 / $0.135 / $13.50;
+#   implicit caching only; Grounding with Google Search $14 per 1,000 requests after 5,000 free per month). Flat across the context window.
+# - https://ai.google.dev/gemini-api/docs/models/gemini-helium (Batch, Flex and Priority supported; structured outputs, function calling,
+#   Search grounding supported; context caching implicit only; thinking minimal, low, medium, high, xhigh)
+# - https://ai.google.dev/gemini-api/docs/whats-new-gemini-helium (high is the default thinking level; same core request schema as Gemini 4 Hydrogen)
+# - https://ai.google.dev/gemini-api/docs/caching (Gemini Helium: 4,096-token implicit cache minimum, 95% read discount)
+# - https://ai.google.dev/gemini-api/docs/flex-inference, https://ai.google.dev/gemini-api/docs/priority-inference (Helium listed)
+# APIs: generateContent and Interactions (https://ai.google.dev/gemini-api/docs/changelog#12-18-2026) and the OpenAI-compatible Chat
+#   Completions endpoint (https://ai.google.dev/gemini-api/docs/openai). Live 2026-12-18: generateContent accepted thinkingLevel
+#   minimal|low|medium|high|xhigh, Chat Completions accepted reasoning_effort minimal..xhigh, Interactions accepted thinking_level minimal,
+#   and cachedContents.create was rejected ("Explicit caching is not supported for models/gemini-helium").
+# Mid-conversation updates: Interactions system_input steps (text plus added_tools/removed_tools) are supported on gemini-helium
+#   (https://aistudio.google.com/docs/mid-conversation-instructions), as on the Gemini 4 models, so system_updates and tools.updates sit on
+#   [api.interactions] only. generateContent and Chat Completions have none (Content.role is "user" or "model": https://ai.google.dev/api/caching#Content).
+# tools.strict/choice and temperature follow gemini-4-hydrogen on the same APIs (functionCallingConfig AUTO, ANY, NONE, VALIDATED).
+# recommended_api: Google recommends Interactions for all new projects (https://ai.google.dev/gemini-api/docs/interactions-overview).
+# Cache writes from 2027-01-12: "cache writes on all Gemini 4 models cost 1.25x your service tier's base input rate"; Batch jobs are excluded
+#   (https://ai.google.dev/gemini-api/docs/caching#gemini-4-caching-pricing-changes). Helium is listed under "All Gemini 4 models" on
+#   https://ai.google.dev/gemini-api/docs/models, so it gets the same overrides as gemini-4-hydrogen.
+# Token-only multipliers (object factor, so cost.web_search is unscaled): Grounding keeps its price under Priority, Flex and Batch.
+schema = 2
+base_model = "google/gemini-helium"
+recommended_api = "interactions"
+
+[capabilities]
+tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["minimal", "low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = { min_tokens = 4_096 } }
+service_tier = ["flex", "priority"]
+temperature = true
+batch = true
+
+[api.generate-content]
+
+[api.chat-completions]
+base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
+sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/providers/openai-compatible" }
+
+[api.interactions]
+sdk = { opencodeai = "@opencode/ai/providers/google/interactions" }
+capabilities = { system_updates = true, tools = { updates = ["add", "remove", "replace"] } }
+
+[cost.text.input]
+price = 1.5
+cache = { read = 0.075 }
+
+[[cost.text.input.overrides]]
+when = { date = { gte = "2027-01-12" }, not = { batch = { equals = true } } }
+price = 1.5
+cache = { read = 0.075, write = 1.875 }
+
+[cost.text.output]
+price = 7.5
+
+[cost.audio.input]
+price = 1.5
+cache = { read = 0.075 }
+
+[[cost.audio.input.overrides]]
+when = { date = { gte = "2027-01-12" }, not = { batch = { equals = true } } }
+price = 1.5
+cache = { read = 0.075, write = 1.875 }
+
+[cost.web_search]
+price = 14
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = { text = 1.8, audio = 1.8 }
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "flex" } }
+factor = { text = 0.5, audio = 0.5 }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5, audio = 0.5 }
