@@ -6,6 +6,7 @@
 # Sampling: open weights, so temperature/top_p/top_k are runtime features of the host. The checkpoint's
 #   generation_config.json sets temperature 1.0 and top_p 0.95; the MiMo API pins both in thinking mode
 #   (https://mimo.mi.com/docs/en-US/api/chat/openai-api).
+# License: MIT (Hugging Face model card: https://huggingface.co/XiaomiMiMo/MiMo-V2.5, checked 2026-12-18).
 schema = 2
 name = "MiMo-V2.5"
 description = "Open MiMo model for multimodal coding agents and long-context automation"
@@ -13,6 +14,7 @@ family = "mimo"
 open_weights = true
 knowledge = "2024-12"
 release_date = "2026-04-22"
+license = "MIT"
 
 [modalities]
 input = [
