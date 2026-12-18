@@ -11,7 +11,7 @@ structured_output = true
 output = 58_982
 
 [api.chat-completions]
-compatibility = { reasoning_field = "reasoning" }
+compatibility = { reasoning_field = "reasoning_details" }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
