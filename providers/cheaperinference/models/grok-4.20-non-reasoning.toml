@@ -7,9 +7,6 @@ structured_output = true
 cache = { implicit = true }
 batch = true
 
-[limit]
-context = 2_000_000
-
 [cost.text.input]
 price = 0.8125
 cache = { read = 0.13 }

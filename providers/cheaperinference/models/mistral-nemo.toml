@@ -5,9 +5,6 @@ base_model = "mistral/mistral-nemo"
 [capabilities]
 structured_output = true
 
-[limit]
-context = 131_072
-
 [cost.text.input]
 price = 0.024766
 

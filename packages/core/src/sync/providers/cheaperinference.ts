@@ -82,7 +82,7 @@ const catalog = z.object({
     model_type: z.string(),
     supported_endpoints: z.array(z.string()),
     is_visible: z.boolean(),
-    zero_data_retention: z.literal(false),
+    zero_data_retention: z.boolean(),
     default_pricing_scope: scope.nullish(),
     pricing_scopes: z.array(z.object({ scope, tiers: z.unknown() })).optional(),
   }).passthrough()).min(1),
@@ -99,7 +99,7 @@ function parseModels(raw: unknown): CatalogRow[] {
   const text: TextQuote[] = [];
   const media: MediaRow[] = [];
   for (const row of catalog.parse(raw).models) {
-    if (!row.is_visible) continue;
+    if (!row.is_visible || row.zero_data_retention) continue;
     const quote = row.default_pricing_scope;
     if (quote?.zdr) continue;
     if (row.model_type === "text") {
@@ -202,7 +202,7 @@ function newEntry(row: Model, base: string, lab: LabModelV2, root: string): Sync
 
 // Only base token prices and the plain long-context band belong to this
 // source. Keep hand-authored service tiers, cache TTLs and other modalities.
-function prices(row: Model, previous: AuthoredModelV2["cost"]): NonNullable<AuthoredModelV2["cost"]> {
+function prices(row: Model, previous: AuthoredModelV2["cost"], context: number): NonNullable<AuthoredModelV2["cost"]> {
   const input = previous?.text?.input;
   const output = previous?.text?.output;
   const explicit = row.features.includes("explicit-caching");
@@ -233,7 +233,7 @@ function prices(row: Model, previous: AuthoredModelV2["cost"]): NonNullable<Auth
   const plain = !band || band.applies_when === "prompt_tokens_above_threshold";
   if (plain && row.tiers && row.tiers.length > 1) {
     for (const { minContext, rates } of row.tiers.slice(1)) {
-      if (minContext > (row.context_length ?? Infinity)) continue;
+      if (minContext > context) continue;
       const when = { context: { gt: minContext - 1 } };
       inputs.push({
         when, price: rates.input_tokens,
@@ -241,7 +241,7 @@ function prices(row: Model, previous: AuthoredModelV2["cost"]): NonNullable<Auth
       });
       outputs.push({ when, price: rates.output_tokens });
     }
-  } else if (plain && gt !== null && gt < (row.context_length ?? Infinity)) {
+  } else if (plain && gt !== null && gt < context) {
     const when = { context: { gt } };
     if (aboveInput !== null) inputs.push({
       when, price: aboveInput,
@@ -252,7 +252,7 @@ function prices(row: Model, previous: AuthoredModelV2["cost"]): NonNullable<Auth
   // Batch and synchronous quotes move independently, even at different context
   // boundaries. Preserve the absolute batch prices as v2-only conditional rates.
   if (row.batch_variant) {
-    const batch = prices(row.batch_variant, undefined).text!;
+    const batch = prices(row.batch_variant, undefined, Math.min(context, row.batch_variant.context_length ?? Infinity)).text!;
     const condition = { batch: { equals: true } };
     const bi = batch.input!;
     const bo = batch.output!;
@@ -276,12 +276,14 @@ function prices(row: Model, previous: AuthoredModelV2["cost"]): NonNullable<Auth
 
 function limits(row: Model, lab: LabModelV2["limit"], previous: AuthoredModelV2["limit"]) {
   const limit = { ...previous };
-  const context = row.context_length ?? previous?.context ?? lab.context;
-  if (context !== lab.context) limit.context = context;
+  // The host can narrow a lab window. An optimistic feed value must never
+  // expand it, including when refreshing a previously committed override.
+  const context = Math.min(row.context_length ?? previous?.context ?? Infinity, lab.context || Infinity);
+  if (Number.isFinite(context) && context !== lab.context) limit.context = context;
   else delete limit.context;
   // The feed sometimes echoes context as maximum output. Keep the lab
   // cap unless the host imposes a lower one; never exceed served context.
-  const output = Math.min(context ?? Infinity, lab.output ?? Infinity, row.max_output_tokens ?? previous?.output ?? Infinity);
+  const output = Math.min(context, lab.output ?? Infinity, row.max_output_tokens ?? previous?.output ?? Infinity);
   if (Number.isFinite(output) && output !== lab.output) limit.output = output;
   else delete limit.output;
   if (context && lab.input && lab.input > context) limit.input = Math.min(context, previous?.input ?? Infinity);
@@ -327,13 +329,14 @@ export const cheaperinference = {
     const capabilities = { ...current.capabilities };
     if (row.batch_variant) capabilities.batch = true;
     else delete capabilities.batch;
+    const limit = limits(row, lab.limit, current.limit);
     return {
       ...entry,
       v2: {
         ...entry.v2,
         capabilities: Object.keys(capabilities).length ? capabilities : undefined,
-        cost: prices(row, current.cost),
-        limit: limits(row, lab.limit, current.limit),
+        cost: prices(row, current.cost, limit?.context ?? (lab.limit.context || Infinity)),
+        limit,
       },
     };
   },

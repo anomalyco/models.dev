@@ -6,9 +6,6 @@ base_model = "nvidia/nemotron-nano-12b-v2-vl"
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
 
-[limit]
-context = 131_072
-
 [cost.text.input]
 price = 0.13
 

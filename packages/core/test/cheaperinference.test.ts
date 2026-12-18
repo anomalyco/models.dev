@@ -53,6 +53,13 @@ test("rejects malformed or empty snapshots before any writes", () => {
   expect(provider.deleteMissing).toBe(false);
 });
 
+test("a row restricted to zero data retention cannot suppress standard prices", () => {
+  const restricted = { ...glm, zero_data_retention: true, input_per_million: "0.90" };
+  const rows = provider.parseModels({ models: [restricted, glm] });
+  expect(rows).toHaveLength(1);
+  expect(rows[0]).toMatchObject({ id: glm.id, input_per_million: 0.06 });
+});
+
 test("only emits verified chat IDs and never reuses a cheaper alias price", () => {
   expect(() => translate({ id: "glm-5.3-flash-batch" })).toThrow("no chat");
   const models = [
@@ -65,16 +72,25 @@ test("only emits verified chat IDs and never reuses a cheaper alias price", () =
   }
 });
 
-test("GLM inherits the lower lab output cap, with its chat controls and advertised prices", () => {
+test("GLM inherits the lower lab context and output caps, with its chat controls and advertised prices", () => {
   const { v2, id } = translate()!;
   expect(v2.base_model).toBe("zhipuai/glm-5.3-flash");
-  expect(v2.limit).toEqual({ context: 1_048_576 });
+  expect(v2.limit).toBeUndefined();
   expect(v2.cost).toEqual({ text: { input: { price: 0.06, cache: { read: 0.012 } }, output: { price: 0.2 } } });
   const doc = Bun.TOML.parse(formatModelV2(v2)) as Record<string, unknown>;
   const resolved = modelV2ToV1({ ...doc, id }, { provider: provider.id });
+  expect(resolved.limit).toBeUndefined();
   expect(resolved.interleaved).toEqual({ field: "reasoning_content" });
   expect(resolved.reasoning_options).toContainEqual({ type: "effort", values: ["low", "high", "max"] });
   expect(formatModelV2(translate({}, doc)!.v2)).toEqual(formatModelV2(v2));
+});
+
+test("removes oversized windows and unreachable pricing bands while respecting smaller host windows", () => {
+  const old = { ...translate()!.v2, limit: { context: 1_048_576 } };
+  const refreshed = translate({ input_token_price_threshold: 1_000_000, input_per_million_above_threshold: "0.30" }, old)!.v2;
+  expect(refreshed.limit).toBeUndefined();
+  expect(refreshed.cost).toEqual(translate()!.v2.cost);
+  expect(translate({ context_length: 64_000 })!.v2.limit).toEqual({ context: 64_000, output: 64_000 });
 });
 
 test("refreshes rates and limits while preserving authored controls and unrelated pricing", () => {
@@ -86,7 +102,7 @@ test("refreshes rates and limits while preserving authored controls and unrelate
     input_per_million: "0.05", cache_write_per_million: "0.000000000000000000000000",
   }, old)!.v2;
   expect(updated.capabilities).toEqual(old.capabilities);
-  expect(updated.limit).toEqual({ context: 1_048_576, output: 8_192 });
+  expect(updated.limit).toEqual({ output: 8_192 });
   expect(updated.cost).toMatchObject({
     text: { input: { price: 0.05, cache: { write: { "5m": 0, "1h": 2 } } } }, web_search: { price: 5 },
   });

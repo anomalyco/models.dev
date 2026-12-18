@@ -5,9 +5,6 @@ base_model = "dealignai/deepseek-v4.1-flash-uncensored"
 [capabilities]
 reasoning = { supported = false }
 
-[limit]
-context = 1_048_576
-
 [cost.text.input]
 price = 0.04851
 

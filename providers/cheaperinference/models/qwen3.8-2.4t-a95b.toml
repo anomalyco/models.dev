@@ -7,9 +7,6 @@ base_model = "alibaba/qwen3.8-2.4t-a95b"
 reasoning = { supported = true, default = { type = "effort", value = "xhigh" }, effort = ["low", "medium", "xhigh"], budget = { min = 0, max = 262_144 } }
 cache = { implicit = true }
 
-[limit]
-context = 1_000_000
-
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
 

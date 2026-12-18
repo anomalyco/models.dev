@@ -7,9 +7,6 @@ base_model = "xai/grok-4"
 reasoning = { supported = true }
 structured_output = true
 
-[limit]
-context = 2_000_000
-
 [cost.text.input]
 price = 1.98
 

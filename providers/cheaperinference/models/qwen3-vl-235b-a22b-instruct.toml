@@ -6,9 +6,6 @@ base_model = "alibaba/qwen3-vl-235b-a22b-instruct"
 structured_output = true
 cache = { implicit = true }
 
-[limit]
-context = 256_000
-
 [cost.text.input]
 price = 0.21152
 cache = { read = 0.07050666666666666 }

@@ -8,7 +8,6 @@ base_model = "google/gemini-omni-1.2-flash"
 reasoning = { supported = true }
 
 [limit]
-context = 1_048_576
 output = 57_920
 
 [api.chat-completions]

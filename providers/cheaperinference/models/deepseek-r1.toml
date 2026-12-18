@@ -7,7 +7,6 @@ base_model = "deepseek/deepseek-r1"
 reasoning = { supported = true }
 
 [limit]
-context = 160_000
 output = 8_192
 
 [cost.text.input]

@@ -6,9 +6,6 @@ name = "Qwen3 VL Instruct"
 [capabilities]
 cache = { implicit = true }
 
-[limit]
-context = 262_144
-
 [cost.text.input]
 price = 0.1365
 cache = { read = 0.065 }

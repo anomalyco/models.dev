@@ -10,7 +10,6 @@ structured_output = true
 cache = { implicit = true }
 
 [limit]
-context = 65_536
 output = 16_000
 
 [api.chat-completions]

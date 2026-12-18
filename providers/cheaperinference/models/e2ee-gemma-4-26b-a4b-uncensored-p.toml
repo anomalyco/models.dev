@@ -6,9 +6,6 @@ name = "Gemma 4 26B A4B IT Heretic (E2EE)"
 [capabilities]
 structured_output = true
 
-[limit]
-context = 262_144
-
 [cost.text.input]
 price = 0.2275
 

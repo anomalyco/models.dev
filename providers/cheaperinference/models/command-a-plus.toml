@@ -8,9 +8,6 @@ base_model = "cohere/command-a-plus-05-2026"
 reasoning = { supported = true, toggle = true }
 structured_output = true
 
-[limit]
-context = 192_000
-
 [cost.text.input]
 price = 0.203728
 
