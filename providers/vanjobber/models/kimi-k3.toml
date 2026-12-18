@@ -9,6 +9,8 @@
 # with no reasoning. The default request returned reasoning. The gateway uses this Singapore endpoint.
 # Max output: the gateway rejects max_tokens or max_completion_tokens above 1,000,000.
 # The price list above shows "1,000k" in the Max output column (decimal thousands of tokens).
+# Cache billing: api.vanjobber.com does not charge separately for cache writes. Tokens not read
+# from cache are billed at the standard input rate.
 schema = 2
 base_model = "moonshotai/kimi-k3"
 
