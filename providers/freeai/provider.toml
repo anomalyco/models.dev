@@ -1,0 +1,6 @@
+name = "FreeAI"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["FREEAI_API_KEY"]
+api = "https://www.freeai.com/api/v1"
+doc = "https://www.freeai.com/"
