@@ -1,0 +1,21 @@
+# Source: https://api.lowrouter.ai/v1/models?currency=usd (synced 2026-12-10): this ID has 12 routes.
+# Cost is the default route, infomaniak/mistralai/ministral-3-14b-instruct-2512/ch-gva (routing_reason lowest_carbon_intensity);
+# that route bills in EUR, converted by LowRouter at 1.0907 USD/EUR (ECB monthly fixing, 2026-12-01).
+# Another route can serve a request (the key's routing policy, or a failover); usage.cost on the
+# response carries the amount debited.
+# Limit: context_length 128000 and max_output_tokens 4096 in https://api.lowrouter.ai/v1/models (read 2026-12-10).
+schema = 2
+base_model = "mistral/ministral-3-14b-instruct-2512"
+
+[capabilities]
+structured_output = true
+
+[limit]
+context = 128_000
+output = 4_096
+
+[cost.text.input]
+price = 0.3272
+
+[cost.text.output]
+price = 0.4363
