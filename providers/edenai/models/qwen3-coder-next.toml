@@ -5,7 +5,7 @@ base_model = "alibaba/qwen3-coder-next"
 structured_output = true
 
 [cost.text.input]
-price = 0.160665
+price = 0.16056
 
 [cost.text.output]
-price = 0.85688
+price = 0.85632
