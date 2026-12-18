@@ -1,10 +1,22 @@
+# Toggle: thinking.type = enabled|disabled
 # Live pricing: https://www.bullmodel.com/assets/price-compare.json (retrieved 2026-12-18)
 # Capabilities & context limits: https://www.bullmodel.com/assets/model-catalog.json (retrieved 2026-12-18)
 schema = 2
 base_model = "zhipuai/glm-4.7-flash"
 
 [capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
 cache = { implicit = true }
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+base_url = "https://api.bullmodel.com/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
 price = 0.000872

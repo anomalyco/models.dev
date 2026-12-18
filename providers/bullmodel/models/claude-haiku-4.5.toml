@@ -1,10 +1,22 @@
+# Toggle: thinking.type = enabled|disabled on /v1/messages; reasoning_effort = low|medium|high on /v1/chat/completions
 # Live pricing: https://www.bullmodel.com/assets/price-compare.json (retrieved 2026-12-18)
 # Capabilities & context limits: https://www.bullmodel.com/assets/model-catalog.json (retrieved 2026-12-18)
 schema = 2
 base_model = "anthropic/claude-haiku-4-5"
 
 [capabilities]
-cache = { implicit = true }
+reasoning = { supported = true, toggle = true, budget = { min = 1_024 } }
+structured_output = true
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, min_tokens = 4_096 }, implicit = true }
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+base_url = "https://api.bullmodel.com/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
 price = 0.823109

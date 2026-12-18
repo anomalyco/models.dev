@@ -1,8 +1,14 @@
+# Multi-model LLM API gateway exposing OpenAI Chat Completions (/v1/chat/completions),
+# OpenAI Responses (/v1/responses), and Anthropic Messages (/v1/messages) over one API key.
+# POST /v1/chat/completions forwards `reasoning_effort` (none|minimal|low|medium|high|xhigh|max)
+# per upstream model capabilities; POST /v1/messages accepts native `thinking` (`enabled`|`disabled`,
+# `budget_tokens`) and `output_config.effort`.
+# Live catalog & USD/MTok pricing:
+#   https://www.bullmodel.com/assets/price-compare.json
+#   https://www.bullmodel.com/assets/model-catalog.json
 name = "BullModel"
 env = ["BULLMODEL_API_KEY"]
 npm = "@ai-sdk/openai-compatible"
 opencodeai = "@opencode/ai/providers/openai-compatible"
-# Unified OpenAI-compatible & Anthropic-compatible AI model gateway with real-time pricing catalog:
-# https://www.bullmodel.com/assets/price-compare.json & https://www.bullmodel.com/assets/model-catalog.json
 doc = "https://www.bullmodel.com/docs/?utm_source=modelsdev&utm_medium=provider"
 api = "https://api.bullmodel.com/v1"
