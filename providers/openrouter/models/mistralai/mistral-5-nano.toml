@@ -6,6 +6,7 @@ description = "Efficient Mistral model for fast chat, extraction, and production
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+temperature = false
 
 [api.chat-completions]
 
