@@ -25,3 +25,11 @@ output = 32_000
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/deepseek-ai/DeepSeek-R1-0528-Qwen3-8B"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 9.28
+metric = "accuracy"
+variant = "Epoch AI; deepseek-r1-0528-qwen3-8b"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-08-28"

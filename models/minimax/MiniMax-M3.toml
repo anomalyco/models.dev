@@ -74,3 +74,37 @@ score = 70.06
 metric = "success rate"
 source = "https://www.minimax.io/blog/minimax-m3"
 date = "2026-06-01"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 9.1
+metric = "pass@1"
+variant = "Mercor APEX; high effort"
+version = "1.1"
+source = "https://www.mercor.com/apex/oss-benchmarks/oss-deep-swe-leaderboard/"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 7.27
+metric = "resolution rate"
+harness = "mini-swe-agent"
+version = "4.0"
+source = "https://www.tbench.ai/?efforts=all&version=4.0"
+date = "2026-06-01"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 7.58
+metric = "resolution rate"
+harness = "mini-swe-agent"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-06-01"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 90.91
+metric = "accuracy"
+variant = "Epoch AI; MiniMax-M3"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-08-10"

@@ -4,6 +4,8 @@
 # Limits: input 128,000 and output 128,000 tokens per the SpaceXAI table in https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure?pivots=azure-direct-others (accessed 2026-11-25).
 #   Azure lists output separately for each Grok row (grok-4.3: 8,192; grok-4.6: 128,000 max with a 200,000 window), so 128,000 is its documented cap here.
 #   The lab's 30,000 comes from a gateway listing (models/xai/grok-4.1-fast.toml), not from xAI or Azure.
+# Data zone (Azure Retail Prices API, Azure Grok Models product, accessed 2026-12-15): "Grok 4.1 Inp DZone" 0.00022 / "Grok 4.1 Outp DZone" 0.00055 per 1K vs "Grok 4.1 Inp Glbl" 0.0002 / "Grok 4.1 Outp Glbl" 0.0005 (1.1x); the same data-zone meters in eastus2 (US) and swedencentral (EU).
+#   So US and EU data-zone deployments cost 1.1x the global price, which is the base: https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure Grok Models'
 schema = 2
 name = "Grok 4.1 Fast (Non-Reasoning)"
 description = "Fast Grok model for responsive chat, reasoning, and tool-assisted work"
@@ -36,3 +38,7 @@ cache = { read = 0.05 }
 
 [cost.text.output]
 price = 0.5
+
+[[cost.multipliers]]
+when = { region = { in = ["us", "eu"] } }
+factor = { text = 1.1 }

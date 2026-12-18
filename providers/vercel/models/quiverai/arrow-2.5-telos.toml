@@ -1,0 +1,37 @@
+# Mid-conversation: system_updates left out. Vercel routes this model only to quiverai (https://ai-gateway.vercel.sh/v1/models/quiverai/arrow-2.5-telos/endpoints, 2026-12-18); neither Vercel nor quiverai documents mid-conversation system messages, this host's arrow-2-telos (previous model in the family) was inconclusive live, and the Vercel account can't be probed (402, no credit, 2026-12-18).
+schema = 2
+name = "Arrow 2.5 Telos"
+description = "Multimodal reasoning model for visual analysis, planning, and tool use"
+family = "arrow"
+open_weights = false
+release_date = "2026-12-15"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+cache = { implicit = true }
+
+[limit]
+context = 131_072
+output = 125_000
+
+[api.chat-completions]
+
+[api.responses]
+base_url = "https://ai-gateway.vercel.sh/v1"
+sdk = { aisdk = "@ai-sdk/open-responses", opencodeai = "@opencode/ai/providers/vercel-ai-gateway/responses" }
+
+[api.messages]
+base_url = "https://ai-gateway.vercel.sh/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/vercel-ai-gateway/messages" }
+
+[cost.text.input]
+price = 6
+cache = { read = 0.6, write = 7.5 }
+
+[cost.text.output]
+price = 30

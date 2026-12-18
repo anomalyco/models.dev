@@ -28,3 +28,39 @@ top_k = true
 [limit]
 context = 1_000_000
 output = 262_144
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 75.7
+version = "1.1"
+source = "https://qwen.ai/blog?id=qwen4-max"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 48.5
+variant = "xhigh effort"
+version = "4.0"
+source = "https://www.alibabacloud.com/blog/qwen4-max-one-flagship-for-complex-work-at-a-price-that-scales_603806"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 51.7
+source = "https://qwen.ai/blog?id=qwen4-max"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 45.15
+metric = "resolution rate"
+harness = "mini-swe-agent"
+variant = "xhigh effort"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-11-16"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 94
+metric = "accuracy"
+variant = "Epoch AI; qwen4-max_xhigh"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-11-20"

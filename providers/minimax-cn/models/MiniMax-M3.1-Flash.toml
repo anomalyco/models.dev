@@ -6,20 +6,17 @@
 #   source: https://open.er-api.com/v6/latest/USD
 # Effort: output_config.effort = low|medium|high|xhigh|max, default max. Thinking cannot be
 #   disabled: thinking.type = disabled or effort none returns 400.
-# Caching: automatic prefix cache from 512 input tokens; cache_control is not supported.
+# Caching: automatic prefix cache; cache_control is not supported. The caching doc (https://platform.minimax.io/docs/api-reference/text-prompt-caching, accessed 2026-12-15) states no minimum prompt length, and ~330-token prompts read 320-332 cached tokens on their second call (Chat Completions on MiniMax-M3, MiniMax-M3.1-Flash and MiniMax-M4, live 2026-12-15), so min_tokens isn't set.
 # max_tokens up to 524,288 (CreateMessageReq.max_tokens). service_tier is not supported.
 # tool_choice: only auto (ToolChoice schema); any/tool/none are accepted and ignored.
 # Structured output: not documented; output_format/output_config.format are accepted but the
 #   schema is not enforced.
-# Mid-conversation: role "system" messages after the first turn are accepted in place and keep
-#   the cache (the documented mid_conv_system block is accepted too). Changing the tool list drops
-#   the cache (prefix order is tools → system → messages).
 #   Changing effort also drops the cache.
 # Live checks on api.minimax.io, 2026-10-19 (no api.minimax.cn key; the CN docs describe the same API).
-# Per-API flags: system_updates sits on [api.messages] only. The late system message was checked in place on the Anthropic-compatible Messages endpoint (live 2026-10-23); Chat Completions dropped it in a passthrough test, and Responses has no documented or tested in-place system message.
 # Web search: server tool web_search (Beta, Messages and Responses APIs), ¥0.03 per request = ¥30 per 1,000
 #   (https://platform.minimaxi.com/docs/guides/server-tools, https://platform.minimaxi.com/docs/pricing/overview#tools/tools).
 #   CNY→USD rate: 6.679299, 2026-11-24, source: https://open.er-api.com/v6/latest/USD
+# system_updates on every API: follows MiniMax-M3.1-Flash on api.minimax.io (providers/minimax), the same model behind the same three APIs. There, live 2026-12-15, a late role "system" message was accepted, followed and kept the cached prefix on Anthropic Messages, Chat Completions and Responses (Anthropic Messages 4779/4757 -> 4815/4764, 4815/4814, followed 2/2; Chat Completions 4779/4736 -> 4815/4736 (x2), followed 2/2; Responses 4779/4736 -> 4815/4736, 4815/4800, followed 2/2). Not probed on api.minimax.cn (our key is international only). The mid_conv_system block is accepted but dropped there. effort_updates and tools.updates stay unset: no in-history effort or tool message is documented, and the tool list sits in the cached prefix.
 schema = 2
 base_model = "minimax/MiniMax-M3.1-Flash"
 
@@ -27,10 +24,10 @@ base_model = "minimax/MiniMax-M3.1-Flash"
 tools = { supported = true, choice = ["auto"] }
 reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = false
-cache = { implicit = { min_tokens = 512 } }
+cache = { implicit = true }
+system_updates = true
 
 [api.messages]
-capabilities = { system_updates = true }
 
 [api.chat-completions]
 base_url = "https://api.minimax.cn/v1"

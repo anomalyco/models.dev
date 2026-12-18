@@ -11,6 +11,11 @@
 #   Video is not listed for this model on Fireworks (only GLM 5.3 Flash supports Serverless video per https://docs.fireworks.ai/guides/video-audio-inputs),
 #   so lab video inputs are dropped. Output is inherited from the lab.
 # Context: GET https://api.fireworks.ai/v1/serverless/models and List Models report context_length 1_048_576 (2026-11-24), above the lab's 1,000,000.
+# Mid-conversation (system_updates on [api.chat-completions]): the model's chat template renders a later system/developer message in place
+#   ("Mid-conversation system/developer messages keep their position", https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash/blob/main/chat_template.jinja
+#   line 230; MiniMax M3 differs: its late system message isn't kept or followed, see minimax-m3.toml). Live Chat Completions probe 2026-12-15, ~7k-token prefix,
+#   one x-session-affinity key, cached/prompt tokens: control 7075/7076 -> late system message ("reply only BANANA") 7075/7124, obeyed 2 of 2.
+#   Responses and Messages weren't tested.
 schema = 2
 base_model = "minimax/MiniMax-M3.1-Flash"
 
@@ -28,6 +33,7 @@ context = 1_048_576
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }

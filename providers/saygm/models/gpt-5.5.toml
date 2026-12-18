@@ -19,17 +19,17 @@ base_url = "https://api.saygm.com/v1"
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
-price = 4.9955
-cache = { read = 0.49955 }
+price = 4.532
+cache = { read = 0.4532 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 272_000 } }
-price = 9.991
-cache = { read = 0.9991 }
+price = 9.064
+cache = { read = 0.9064 }
 
 [cost.text.output]
-price = 29.973
+price = 27.192
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 272_000 } }
-price = 44.9595
+price = 40.788

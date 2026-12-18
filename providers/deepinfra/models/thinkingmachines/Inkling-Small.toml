@@ -10,6 +10,7 @@
 #   runs, while low gave 15-85, high 27-132 and the default 63.
 schema = 2
 base_model = "thinkingmachines/inkling-small"
+status = "deprecated"
 
 [capabilities]
 tools = { supported = true }

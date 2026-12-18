@@ -128,3 +128,51 @@ metric = "score"
 variant = "no tools; highest available effort; safeguards on"
 source = "https://www.anthropic.com/claude-fable-and-mythos-5-2"
 date = "2026-11-09"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 93
+metric = "resolve rate"
+variant = "max effort; average of five trials"
+source = "https://www.anthropic.com/claude-fable-5-2-mythos-5-2-system-card"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 74.3
+metric = "resolve rate"
+variant = "max effort; average of five trials"
+version = "1.1"
+source = "https://www.anthropic.com/claude-fable-5-2-mythos-5-2-system-card"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 73.2
+metric = "accuracy"
+variant = "max effort; no tools"
+source = "https://www.anthropic.com/claude-fable-5-2-mythos-5-2-system-card"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 65.76
+metric = "resolution rate"
+harness = "Claude Code"
+variant = "max effort"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-11-09"
+
+[[benchmarks]]
+name = "BrowseComp"
+score = 86.2
+metric = "accuracy"
+variant = "Kaggle leaderboard"
+source = "https://www.kaggle.com/benchmarks/openai/browsecomp"
+date = "2026-12-16"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 93.88
+metric = "accuracy"
+variant = "Epoch AI; claude-fable-5-2_max"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-11-06"

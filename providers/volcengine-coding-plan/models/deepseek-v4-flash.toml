@@ -16,6 +16,11 @@
 # specifications.token_limits = context_window 1048576, max_input_token_length 1048576, max_output_token_length 393216.
 # The Coding Plan overview's 支持模型 table lists deepseek-v4-flash with 上下文窗口 1024K / 最大输出 384K
 # (https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-plan-overview.md, accessed 2026-12-09).
+# Mid-conversation flags: left out, see provider.toml (Ark documents no in-place late system message and no
+#   in-history effort or tool message, and says changing the System Prompt mid-session resets the cache).
+#   DeepSeek's own API is no guide here: it hoists a late system message on deepseek-v4-pro (GET /models
+#   system_prompt_update = "leading-only", providers/deepseek/models/deepseek-v4-pro.toml) even though the V4 encoder
+#   renders one in place, so neither the lab's API nor the template settles what Ark does.
 schema = 2
 base_model = "deepseek/deepseek-v4-flash-0731"
 

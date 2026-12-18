@@ -1,4 +1,4 @@
-# Sources (checked 2026-11-13):
+# Sources (checked 2026-12-14):
 # - Public alias, limits, supported request fields, reasoning and billing:
 #   https://oathbreaker.ai/docs
 # - Provider/variant attribution: https://oathbreaker.ai/models/glm-5-3-abliterated
@@ -11,7 +11,13 @@
 # release_date is this Oathbreaker alias's initial release in the provider's
 # release history; it is not the base model or upstream variant launch date.
 # Context is 131,072 GLM tokens shared by input, safety headroom and requested output.
-# Effort: reasoning_effort = low|high|max (default low); no off toggle or reasoning budget.
+# Effort: reasoning_effort = low|high|max. If the field is omitted, the gateway sends high
+# on a request without tools and low on an agent request (tools, tool_choice or tool
+# results); before 2026-12-13 it always sent low. With no single default,
+# capabilities.reasoning.default is left out.
+# Stated under reasoning_effort in https://oathbreaker.ai/docs and in
+# https://oathbreaker.ai/llms.txt (request fields).
+# No off toggle or reasoning budget.
 # max_tokens and max_completion_tokens are both supported; output includes reasoning.
 # Cache reads are implicit and billed only when reported by upstream usage.
 # No strict JSON Schema.
@@ -29,7 +35,7 @@ release_date = "2026-11-09"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
-reasoning = { supported = true, effort = ["low", "high", "max"], default = { type = "effort", value = "low" } }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = false
 top_k = false
 cache = { implicit = true }

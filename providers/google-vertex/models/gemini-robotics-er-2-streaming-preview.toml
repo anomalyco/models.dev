@@ -1,0 +1,52 @@
+# Sources (accessed 2026-12-15):
+# - https://docs.cloud.google.com/gemini/platform/models/gemini/robotics-er-2-streaming (model ID gemini-robotics-er-2-streaming-preview,
+#   "Launch stage: Preview", released 2026-12-08; Gemini Live API only; global endpoint only; Standard PayGo only; input token limit 131,072,
+#   output token limit 32,768; thinking, system instructions, structured output, function calling and Google Search grounding supported;
+#   context caching not supported)
+# - https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing (Gemini Robotics-ER 2 Streaming (Live API) - Preview:
+#   $1.00 input (text, image, video, audio) and $5.00 output per 1M tokens through 2026-12-31, $2.00 / $10.00 from 2027-01-01;
+#   the introductory rate is delivered as 50% credits back)
+# Status beta: Preview launch stage, self-serve Standard PayGo.
+# Output limit: Vertex's model page lists 32,768 output tokens (the base model's 65,536 is the Gemini API's).
+# Reasoning: thinking is supported, but the model page documents no thinking level or budget for the Live API, so no controls are listed
+#   (as in the google provider's file).
+# Live API WebSocket: wss://{HOST}/ws/google.cloud.aiplatform.v1.LlmBidiService/BidiGenerateContent (https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/start-manage-session).
+#   The host is pinned to the global endpoint (aiplatform.googleapis.com), as in gemini-3.5-live-translate-preview, because this model is
+#   served on the global endpoint only.
+#   No @opencode/ai entry point speaks the Live API, so opencodeai = "none".
+# Mid-conversation updates: false. Vertex documents no in-place system message, per-turn thinking or tool-change mechanism for this model.
+# Grounding with Google Search: $14 per 1,000 grounding queries (https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing).
+# Token-only multiplier (object factor, so cost.web_search is unscaled by the 2027-01-01 increase).
+schema = 2
+v2_only = true
+base_model = "google/gemini-robotics-er-2-streaming-preview"
+status = "beta"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+cache = false
+
+[limit]
+output = 32_768
+
+[api.bidi-generate-content]
+base_url = "wss://aiplatform.googleapis.com/ws/google.cloud.aiplatform.v1.LlmBidiService"
+path = "/BidiGenerateContent"
+sdk = { opencodeai = "none" }
+
+[cost.text.input]
+price = 1
+
+[cost.text.output]
+price = 5
+
+[cost.audio.input]
+price = 1
+
+[cost.web_search]
+price = 14
+
+[[cost.multipliers]]
+when = { date = { gte = "2027-01-01" } }
+factor = { text = 2, audio = 2 }

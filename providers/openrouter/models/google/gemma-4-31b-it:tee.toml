@@ -1,5 +1,6 @@
 # Toggle: reasoning.enabled = true|false
 # https://openrouter.ai/docs/guides/best-practices/reasoning-tokens
+# Mid-conversation (Chat Completions, live 2026-12-16, pinned with provider.only): system_updates unset: Chutes, its only endpoint, reported no cached tokens (7 on every request), so placement is unknown.
 schema = 2
 base_model = "google/gemma-4-31b-it"
 name = "Gemma 4 31B (TEE)"
@@ -27,8 +28,8 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.096
-cache = { read = 0.05664 }
+price = 0.12
+cache = { read = 0.0708 }
 
 [cost.text.output]
-price = 0.296
+price = 0.37

@@ -5,6 +5,9 @@
 # larger API cap, so 16,384 is used here.
 # Effort: reasoning_effort = low|medium|high (accepted on this endpoint, 2026-09-14).
 # Reasoning is streamed in `reasoning_content` deltas.
+# Mid-conversation flags: left out. OCI's OpenAI-compatible endpoint documents no mid-conversation system message,
+#   per-turn effort or tool-change mechanism (https://docs.oracle.com/en-us/iaas/Content/generative-ai/openai-compatible-api.htm),
+#   and it wasn't probed (no OCI key).
 schema = 2
 base_model = "openai/gpt-oss-20b"
 

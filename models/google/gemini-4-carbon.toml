@@ -57,3 +57,44 @@ top_k = false
 [limit]
 context = 1_048_576
 output = 65_536
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 65.2
+metric = "success rate"
+variant = "Artificial Analysis"
+version = "4.0"
+source = "https://deepmind.google/models/model-cards/gemini-4-carbon/"
+date = "2026-11-10"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 59.04
+metric = "accuracy"
+variant = "high effort"
+source = "https://lastexam.ai/"
+
+[[benchmarks]]
+name = "BrowseComp"
+score = 87
+metric = "accuracy"
+variant = "Kaggle leaderboard"
+source = "https://www.benchleader.com/benchmarks/kaggle_browsecomp"
+date = "2026-11-25"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 96.5
+metric = "accuracy"
+variant = "high effort"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 64.55
+metric = "resolution rate"
+harness = "Antigravity CLI"
+variant = "high effort"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-10-28"

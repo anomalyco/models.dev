@@ -6,6 +6,7 @@ description = "Decision model for typed evaluation of shared state"
 family = "pplx-decider-flash"
 open_weights = false
 release_date = "2026-10-16"
+status = "deprecated"
 
 [modalities]
 input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]

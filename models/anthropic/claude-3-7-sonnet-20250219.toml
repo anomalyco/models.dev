@@ -27,3 +27,18 @@ score = 64.9
 metric = "percent correct"
 source = "https://aider.chat/docs/leaderboards/"
 date = "2025-02-24"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 78.5
+metric = "accuracy"
+variant = "Epoch AI; claude-3-7-sonnet-20250219_64K"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2025-05-26"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 8.04
+metric = "accuracy"
+variant = "Scale SEAL; Claude 3.7 Sonnet (Thinking)"
+source = "https://labs.scale.com/leaderboard/humanitys_last_exam"

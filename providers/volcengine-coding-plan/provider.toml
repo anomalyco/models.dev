@@ -16,7 +16,8 @@ opencodeai = "@opencode/ai/providers/openai-compatible"
 # every model but only some values have effect, so each file declares just the
 # levels it honours, measured on this endpoint (n=4-6 per level, 2026-08-27):
 #   doubao-seed-2.1-turbo / 2.0-lite / evolving -> none|low|high
-#       (medium overlaps low, xhigh and max overlap high rather than exceeding it)
+#       (medium overlaps low, xhigh and max overlap high rather than exceeding it;
+#        evolving gained max with Ark's 2026-12 mapping, see its file)
 #   glm-5.3                                     -> low|high|max
 #       (rejects none and minimal outright; medium aliases low, xhigh aliases max)
 #   deepseek-v4-flash / -pro                    -> toggle only
@@ -53,5 +54,18 @@ opencodeai = "@opencode/ai/providers/openai-compatible"
 # Sources:
 # https://www.volcengine.com/docs/82379/1928261
 # https://www.volcengine.com/docs/82379/2546386
+# Mid-conversation flags (system_updates, effort_updates, tools.updates) are left out on every model here
+# (reviewed 2026-12-17 from Ark's docs; no Ark key, so nothing was probed):
+# - system_updates: the Chat API reference (https://ark.volcengine.com/region:cn-beijing/docs/chat-api) documents the
+#   system message without saying where one sent after the first turn goes or whether the cached prefix before it
+#   survives, and Ark's agent guide (https://ark.volcengine.com/region:cn-beijing/docs/agent-model-invocation-practice,
+#   推荐使用方式) says any mid-session change to the System Prompt resets the context cache.
+# - effort_updates: no in-history effort message is documented; the same guide says changing thinking or
+#   reasoning_effort mid-session resets the cache.
+# - tools.updates: no in-history tool message is documented; the same guide says changing tool definitions resets the cache.
+# - DeepSeek, GLM and Kimi run on Ark's own serving stack, which departs from the labs' APIs (the DeepSeek-V4.1-Flash
+#   page's Ark-vs-DeepSeek table: video input, developer role, required tool_choice in thinking mode,
+#   https://ark.volcengine.com/region:cn-beijing/docs/deepseek-v4-1-flash), so the labs' own API behavior isn't
+#   evidence for Ark, and Ark doesn't document rendering requests through the open-weights chat templates.
 doc = "https://www.volcengine.com/docs/82379/1928261"
 api = "https://ark.cn-beijing.volces.com/api/coding/v3"

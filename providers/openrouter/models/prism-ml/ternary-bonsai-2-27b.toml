@@ -1,3 +1,4 @@
+# Mid-conversation: system_updates unset. Its only endpoint is Darkbloom; OpenRouter documents nothing for it, there's no previous model in the family here, and a live probe couldn't finish (credits ran out, 2026-12-18).
 schema = 2
 name = "Ternary Bonsai 2 27B"
 description = "Multimodal reasoning model for visual analysis, planning, and tool use"

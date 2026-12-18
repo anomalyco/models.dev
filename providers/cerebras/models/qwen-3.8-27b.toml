@@ -16,6 +16,8 @@
 #   the first assistant turn returns 400 "System message must be at the beginning." Changing reasoning_effort, adding a
 #   tool, or removing every tool drops the cached prefix to 0 tokens (2048 cached when unchanged).
 # APIs on this host: OpenAI Chat Completions (/v1/chat/completions), /v1/models, /public/v1/models.
+# Mid-conversation: system_updates left out. Live 2026-12-15 a system message after the assistant turn returns 400 "Failed to apply chat template
+#   to messages due to error: System message must be at the beginning." (https://huggingface.co/Qwen/Qwen3.8-27B/blob/main/chat_template.jinja line 106).
 schema = 2
 base_model = "alibaba/qwen3.8-27b"
 

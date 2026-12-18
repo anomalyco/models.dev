@@ -1,0 +1,23 @@
+# Sources (accessed 2026-12-18):
+# https://ollama.com/pricing — clef-2 $0.24 input per 1M tokens, no cached-input or output charge (same row as clef).
+# https://ollama.com/library/clef-2/tags — clef-2:35b-a3b-cloud tag; GET https://ollama.com/api/tags lists clef-2:35b-a3b
+#   with capabilities decision and vision. POST https://ollama.com/api/show (model clef-2:35b-a3b): family clef2,
+#   clef2.context_length 65536, capabilities decision and vision. Lab identity Cloudflare Clef 2.
+# Ollama Cloud serves Clef models via SystemOne (POST /v1/systemone), as for this host's clef:27b; input-only billing matches lab output 0.
+# Images: top-level `images` list of raw base64, per SystemOneRequest in https://docs.ollama.com/openapi.yaml (as clef:27b).
+schema = 2
+v2_only = true
+base_model = "cloudflare/clef-2"
+
+[capabilities]
+structured_output = true
+
+[api.systemone]
+sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/typesafe-ai/decisions" }
+compatibility = { media_input = "root" }
+
+[cost.text.input]
+price = 0.24
+
+[cost.text.output]
+price = 0

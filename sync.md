@@ -9,6 +9,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 ## Commands
 
 - `bun models:sync aggregators` syncs every provider in the `aggregators` group.
+- `bun models:sync abacus` syncs only Abacus.
 - `bun models:sync aiand` syncs only ai&.
 - `bun models:sync openrouter` syncs only OpenRouter.
 - `bun models:sync orcarouter` syncs only OrcaRouter.
@@ -33,6 +34,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync morph` syncs only Morph.
 - `bun models:sync nearai` syncs only NEAR AI Cloud.
 - `bun models:sync obscurify` syncs only Obscurify.ai.
+- `bun models:sync volcengine` syncs Volcengine Ark's public text model data.
 - `bun models:sync aggregators --dry-run` prints changes without writing model files.
 - `bun models:sync aggregators --new-only` creates new model files but skips updates and removals.
 - `bun models:sync <provider> --open-issues` opens GitHub issues for missing models (on by default only when `GITHUB_ACTIONS=true`).
@@ -52,6 +54,8 @@ Sync runs also write `.sync/model-sync-report.md` for the automation workflow PR
 - Calls the provider module to fetch, parse, and translate source models.
 - Validates translated models with `AuthoredModel` before writing.
 - Patches the result into the existing v2 file (new files are written in v2). Provider modules return the v1-shaped `AuthoredModel` (`reasoning_options`, `cost.input`, `tool_call`, `attachment`, `interleaved`, …), so the per-provider notes below use those names; the runner maps them to v2 fields (`capabilities.reasoning`, `cost.text.input.price`, `capabilities.tools`, modalities, `[api.*] compatibility`) and keeps v2 data it doesn't own (cache, overrides, multipliers). Hand-authored files always use v2 fields (see `AGENTS.md`).
+- Gives a new file (unless `inheritPredecessorCapabilities` is false) the hand-set capabilities its catalog doesn't state from the same host's previous model in the family (`packages/core/src/sync/inherit.ts`): the latest earlier release of the same family and type, from a `base_model` file or a full file named after a lab model (a host's own alias or fine-tune doesn't count). From a predecessor with the same API tables it copies mid-conversation flags, tool details, cache, `structured_output`, batch and API-table capabilities; when no predecessor has the same tables, it copies only `system_updates`, `effort_updates` and `tools.updates` for the APIs both files list. A header line names the predecessor.
+- Keeps a file's `tools.updates` and `tools.async` when a synced `tool_call` change rewrites its tools table and the model still takes tools.
 - Formats TOML consistently for all synced providers.
 - Compares authored TOML shapes before writing so existing factored TOMLs stay factored instead of being expanded.
 - Replaces symlinked files safely by removing the symlink before writing.
@@ -165,6 +169,16 @@ CI automatically picks up providers registered in `providers` in `packages/core/
 
 Actions are pinned by commit SHA. Keep new workflow actions pinned the same way.
 
+## Volcengine Notes
+
+- Source: only the public `https://ark.volcengine.com/region:cn-beijing/docs/model-list.md`. No API key or additional workflow secret is required.
+- The model list has no prices, so the sync never creates files (`skipCreates`). A new public text model is reported as a missing-model issue; allowlist and invite-only rows and models on their way out are skipped.
+- Existing files keep everything hand-authored: prices, price bands, cache, batch, multipliers, service tiers, reasoning controls and defaults, API tables and headers. The sync only updates limits, turns on documented tool calling and structured output (a missing label never turns them off), and sets `status = "deprecated"`.
+- Only a tag saying the model is stopped now (`已停止新购` "new purchases stopped", `停止售卖`, `已停售`, `已下线`) sets `deprecated`. `即将下线` ("going offline soon") is an announced future retirement: the status is left alone and the model is reported with its date when the tag has one (Ark's stop-sale dates are on https://ark.volcengine.com/region:cn-beijing/docs/model-deprecation-notice.md). A status already in the file is never cleared.
+- Reasoning labels that disagree with the file's controls are reported as notices; controls are never changed.
+- Exact integer token limits update directly. A `k` value is used only when its decimal or binary reading matches the file's precise value; other values keep the existing limit and add a notice.
+- Models absent from the list are kept (`deleteMissing: false`). Malformed tables, duplicate IDs and an empty inventory fail before any write.
+
 ## Eden AI Notes
 
 - Source endpoint: `https://api.edenai.run/v3/models?view=models`; no authentication required. It lists one entry per routable model name (`claude-sonnet-5.5`), which Eden AI routes to one of the providers nested under `endpoints` (https://www.edenai.co/docs/v3/llms/provider-routing).
@@ -187,6 +201,7 @@ Concentrate is implemented in `packages/core/src/sync/providers/concentrate.ts`.
 - Concentrate picks a route per request, so each price is the most expensive route's at that prompt size (an upper bound for requests at the default service tier): the standard price, `input_gte` tiers from any route as context overrides, cache reads/writes and web search. Prices a caller opts into with `service_tier` (such as `priority`) are not published. A model whose route bills cache reads is marked as caching, `{ implicit = true }` unless the reference entry details it.
 - Reasoning copies the lab's first-party controls (else OpenRouter's, else another peer's) on the levels Concentrate accepts, with `none` as the off switch. An off switch with no graded levels (a lab toggle) is published as `toggle`, with `reasoning.effort = none` as its wire path; the full list the routes accept is never published. A reasoning model left with no controls where the reference has them is skipped unless a live probe showed it always on (`ALWAYS_ON`). Claude keeps Anthropic's toggle, budget and cache and is served over Messages; when Anthropic's file is gone (a retired model a cloud still serves), they come from the file of a cloud Concentrate routes it to (Bedrock, Vertex, Azure), matched by lab ID or one of the catalog's `aliases`; other models use the provider's Responses default, which carries reasoning natively (no `interleaved` field). Where a route accepts custom tools (`supports.tools.custom_tools`) and a live probe showed a regex grammar enforced (`GRAMMAR_ENFORCED`), the lab's `freeform` formats are published. Decision models set `structured_output` and turn off sampling flags System One does not take.
 - Decision models are served over System One at `/v1/systemone`. `redact-v1` (PII redaction) is skipped.
+- The module rebuilds each file from the catalog, so an existing file's `system_updates`, `effort_updates`, `tools.updates` and API-table capabilities, and the header lines that source them, are carried into the rebuilt file where it doesn't state them.
 - A chat model Concentrate lists again on decision routes only (`gpt-6-luna-decisions`, GPT-6 Luna on OpenAI's Decisions API) keeps the chat model as `base_model` and is published as a v2-only `type = "decision"` model under the catalog's name: decision output, no tools or reasoning, output limit 0, implicit caching when a route bills cache reads, and `limit.input` omitted when it exceeds the context.
 - `NOT_MODELS` also skips models whose Concentrate entry is being corrected, models that didn't complete a tool call end to end in OpenCode, Claude Opus 4.1, which Anthropic has retired, and models whose reasoning showed up inconsistently live, and older models with edge-case data. Removing an ID from the list brings the model back on the next sync.
 
@@ -329,12 +344,13 @@ Merge Gateway is implemented in `packages/core/src/sync/providers/merge-gateway.
 
 Cloudflare Workers AI is implemented in `packages/core/src/sync/providers/cloudflare-workers-ai.ts`.
 
-- Source endpoint: `https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_WORKERS_AI_SYNC_ACCOUNT_ID/ai/models/search?format=openrouter`.
+- First page: `https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_WORKERS_AI_SYNC_ACCOUNT_ID/ai/models/search?format=openrouter&include_deprecated=true&per_page=1000&page=1`.
 - Required auth: `CLOUDFLARE_WORKERS_AI_SYNC_ACCOUNT_ID` and `CLOUDFLARE_WORKERS_AI_SYNC_API_TOKEN`.
 - Use a dedicated token scoped to Workers AI read access so sync automation does not share deploy credentials.
 - The endpoint is parsed as Cloudflare's OpenRouter-like Workers AI metadata.
 - Model IDs map directly to TOML paths under `providers/cloudflare-workers-ai/models`.
-- A `deprecation_date` (set once Cloudflare schedules a retirement) sets `status = "deprecated"`; otherwise an existing status is kept.
+- Search exposes Cloudflare's planned deprecation date as `deprecation_date` (`YYYY-MM-DD`). Sync sets `status = "deprecated"` on or after that UTC date. A future date clears an early deprecation and preserves alpha or beta status. An absent or invalid date leaves the file's status alone.
+- [Workers AI Model Search](https://developers.cloudflare.com/api/ai/models/methods/list/) includes models for up to three months after deprecation with `include_deprecated=true`. This lets sync catch up on missed dates without recreating removed models.
 - This target only manages Workers AI; the separate Cloudflare AI Gateway target handles proxied third-party models.
 
 ## Cloudflare AI Gateway Notes
@@ -629,6 +645,19 @@ Some provider scripts in `packages/core/script/generate-*.ts` are not wired into
 - `preserveDescriptions` is off: the runner must not re-inject a pre-factor authored description when the translator leaves it unset, or a full-inline → factored transition would recreate a lab-identical override. Created files get a leading header from `translateModel` naming the single reasoning wire path (`reasoning_effort`, "none" = off). `toggle` and `budget_tokens` controls are parsed (so a feed that publishes one never aborts the run) but never written, from feed or authored file: ai& has no separate on/off or token-budget field, so they cannot be true of this host.
 - `interleaved` comes from the feed when published, else the authored value, else `{ field = "reasoning_content" }` for reasoners — every ai& reasoner streams thinking in `message.reasoning_content`, so a new reasoner is never created without its side channel.
 - A reasoner never gets an invented `[]`: an omitted feed list keeps the authored controls, and a non-empty list whose effort values the schema doesn't know yet does too; when neither yields a schema-valid set the model fails with `MissingReasoningOptionsError` — the runner preserves the local file and routes the id to the missing-model issue flow. Only an explicit `[]` published by the feed is written as "no caller control".
+
+## Abacus Notes
+
+- Endpoint: `GET https://routellm.abacus.ai/v1/models` (public, no auth). `ABACUS_MODELS_URL` overrides it for staging dry runs.
+- Only `model_type = "text_generation"` rows are synced; rows with other model types are outside the synced source set. Within text rows, those whose resolved lab model is non-chat (image, transcription, audio, video, …) are skipped; the sync does not carry per-model skip lists. `sourceID` names every skipped text row in the sync report, and an existing hand-authored file for a skipped row is kept.
+- `base_model` comes from the authored TOML when present, else from the lab metadata tree. The module tries the feed id, its id without the vendor prefix, and the feed's `provider`-qualified forms (including the id after a `<provider>.` prefix for region-prefixed serving ids). Serving-tier ids that resolve to an earlier lab id are handled by the shared resolver and get a generic variant name (`<lab name> <suffix>`), using the feed's display name or description when they add detail; an authored display name or description is kept.
+- Lab-owned fields are never asserted from the feed; only host deltas and the authored file's own values are written, so new files factor against the lab model instead of copying the feed's display copy.
+- Headers are authoritative (`authoritativeHeaders: true`): every sync writes a uniform header from the current feed response. It mirrors the feed fields and records only generic host evidence: the reasoning audit, the Chat Completions freeform note for GPT-5+ ids, the structured-output citation when an authored capability enables it, and computed limit-cap notes. It never carries model-id-specific note maps.
+- RouteLLM is authoritative for rates (per-token strings), context/output limits, input/output modality kinds, and the `thinking` and `tools` flags. Rates convert by x1e6 to USD per million tokens. A silent feed field preserves the authored host value, an explicit `false` clears the corresponding support, and authored cache-write prices, TTLs, cost tiers and other cost fields the feed does not state survive a price rewrite.
+- A feed limit below the lab cap overrides the lab limit. A feed value above the lab cap inherits the lab limit and clears a stale authored override, unless the feed still states the exact authored extension, which is kept. A silent feed field preserves the authored limit. Non-empty feed modality arrays are required; an absent or empty one fails the parse rather than writing empty modalities.
+- Reasoning follows the feed's `thinking` flag: an explicit `false` clears reasoning support, and a silent value keeps the authored value. A reasoner on this host is always-on with no caller control; an authored `[]` is kept and a new reasoner gets `reasoning_options = []`.
+- Input modalities are the lab's MIME list filtered to the kinds RouteLLM accepts, so a narrower RouteLLM surface does not widen the model or fall back to generic `image`. An authored MIME list (its order, variants and any narrower MIME set) survives when it covers the same accepted kinds; otherwise the lab's accepted MIME list replaces it.
+- Local models absent from the feed are retained and reported for manual lifecycle review (`deleteMissing: false`): the feed is public and unauthenticated, so one response that drops a served model must not delete its file. A feed row with no lab metadata and no local file is returned from `missingModelID` so the issue flow can author its lab definition instead of the sync inventing dates or weights. An empty feed fails the run.
 
 ## Groq Notes
 

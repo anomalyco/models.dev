@@ -1,0 +1,32 @@
+# ModelScope API inference.
+# Sources (live-checked 2026-12-01 on https://api-inference.modelscope.cn/v1):
+# - Toggle: enable_thinking true|false (default on; off stops reasoning)
+# - Reasoning streams as `reasoning_content`; replay it on multi-turn requests
+# - Effort: reasoning_effort = high|max (per the lab's zhipuai entry and the
+#   siliconflow peer baseline); "none" disables thinking (checked live)
+# - tool_choice auto|none|named, response_format json_object and
+#   stream_options.include_usage usage chunk (checked live on this model)
+# The OpenAI Responses API is also served on this gateway
+# (POST /v1/responses, checked live 2026-12-01).
+# Cost is free-tier quota (no public USD per-token rate).
+schema = 2
+base_model = "zhipuai/glm-5.2"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "tool"] }
+reasoning = { supported = true, toggle = true, effort = ["high", "max"] }
+structured_output = true
+stream_usage = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

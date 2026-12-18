@@ -11,8 +11,9 @@
 # response reported low. A request-level medium control reported medium.
 # Store: https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/responses and https://learn.microsoft.com/en-us/azure/foundry/openai/latest
 # Cache controls: https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/prompt-caching
-# Web search is billed separately per 1,000 Bing requests: https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/web-search#web-search-usage-and-billing
-# https://www.microsoft.com/en-us/bing/apis/grounding-pricing
+# Web search runs on Web IQ and is billed separately per request: https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/web-search#web-search-usage-and-billing
+# Web IQ Web Search is $7 per 1,000 calls: https://learn.microsoft.com/en-us/web-iq/resources/pricing
+# Retail Prices meter "Microsoft Web IQ | Web Transactions": https://prices.azure.com/api/retail/prices?$filter=productName%20eq%20%27Microsoft%20Web%20IQ%27
 # Standard pricing, cache write TTLs, and Data Zone rates: https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/gpt-6-2-astra-and-gpt-6-2-sol-now-generally-available-in-microsoft-foundry/4574122
 # Data Zone is +10% in the US and +20% in the EU and APAC. Short-context input per million tokens is $2.00 global, $2.20 US, and $2.40 EU/APAC.
 # Responses on EU Data Zone (2026-11-18): Flex returned flex; Priority returned default.
@@ -20,6 +21,7 @@
 # The Flex guide's availability table does not yet list GPT-6.2 and describes Global Standard only.
 # The 272K long-context cutoff follows the OpenAI model card and the existing Azure GPT-6.1 Sol entry:
 # https://developers.openai.com/api/docs/models/gpt-6.2-sol
+# tools.updates = ["add", "remove"] on [api.responses], not the previous model's ["add", "remove", "replace"]: Azure documents additional_tools additions only (https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/tool-search#add-tools-at-a-specific-point-in-the-input, checked 2026-12-15), removals worked live, and the live replace above kept the old schema. The previous model's "replace" follows OpenAI's own API and wasn't tested on Azure.
 # Mid-conversation, tool and cache flags backfilled 2026-11-18 from gpt-6.1-sol.toml on this host (same API layout; the sync doesn't carry them).
 schema = 2
 base_model = "openai/gpt-6.2-sol"
@@ -57,7 +59,7 @@ when = { context = { gt = 272_000 } }
 price = 15
 
 [cost.web_search]
-price = 14
+price = 7
 
 [[cost.multipliers]]
 when = { service_tier = { equals = "flex" } }

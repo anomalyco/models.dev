@@ -4,6 +4,13 @@
 # Always thinks: reasoning_effort = "low" | "high" | "max" (default "high"); none/disabled returns HTTP 400.
 # Switching reasoning effort invalidates the context cache. Cost is zeroed per this provider's subscription convention.
 # prompt_cache_key is required for good cache hit rates on Kimi Code Plan (https://platform.kimi.ai/docs/api/chat).
+# Mid-conversation: same flags as k3.1-pro on this host (same K3.1 Pro model at higher speed), whose late system message
+#   and tool-carrying system message were probed live on https://api.kimi.com/coding/v1/chat/completions (2026-10-27). Moonshot's
+#   GET /v1/models reports supports_dynamic_tools = true for kimi-k3.1-pro-highspeed (checked 2026-12-15), and the
+#   K3.1 Pro encoding renders a system message in place and a system message with `tools` as an in-place tool-declare
+#   (https://huggingface.co/moonshotai/Kimi-K3.1-Pro/blob/main/encoding_k3.py, build_chat_segments).
+# Per-API flags: system_updates and tools.updates sit on [api.chat-completions] only, as on k3.1-pro; the form is documented
+#   for Chat Completions at https://platform.kimi.ai/docs/guide/use-dynamic-tool-loading.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro-highspeed"
 
@@ -15,6 +22,7 @@ cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true, tools = { updates = ["add"] } }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/moonshot/responses" }

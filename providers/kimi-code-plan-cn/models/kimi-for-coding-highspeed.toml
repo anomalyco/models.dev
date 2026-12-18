@@ -4,6 +4,10 @@
 # K2.7 Code HighSpeed with thinking always on (no effort setting).
 # prompt_cache_key is required for good cache hit rates on Kimi Code Plan (https://platform.kimi.ai/docs/api/chat).
 # Cost is zeroed per this provider's subscription convention.
+# Mid-conversation: system_updates on [api.chat-completions], as on kimi-for-coding on this host. K2.7 Code HighSpeed
+#   keeps a late system message in place on Moonshot's own platform (live 2026-10-27, providers/moonshotai), and the
+#   K2.7 Code chat template renders a system message in place (https://huggingface.co/moonshotai/Kimi-K2.7-Code/blob/main/chat_template.jinja,
+#   set_roles). No tools.updates: GET /v1/models reports tools.dynamic_load = false for kimi-k2.7-code-highspeed (checked 2026-12-15).
 schema = 2
 base_model = "moonshotai/kimi-k2.7-code-highspeed"
 name = "Kimi For Coding HighSpeed"
@@ -19,6 +23,7 @@ output = 32_768
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/moonshot/responses" }
