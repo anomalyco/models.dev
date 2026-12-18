@@ -1,4 +1,5 @@
 # Effort: reasoning_effort = minimal|low|medium|high|xhigh|max (Meta's API rejects none: "Supported values: [minimal, low, medium, high, xhigh, max]"; default max). Cloudflare's schema enum (none..max) is a generic list marked model-dependent; not checked live on the gateway. Sources: https://dev.meta.ai/docs/reasoning ; providers/meta/models/muse-ember-1.1.toml
+# system_updates left out: the catalog's only upstream is Meta (2026-12-18), and on this REST route distinct mid-conversation system messages to Meta's Muse models miss the warm cache while plain turns hit it (hoisted; live 2026-10-19 on muse-spark-1.1, see meta/muse-spark-1.3.toml). The /ai/v1/responses route wasn't checked.
 schema = 2
 base_model = "meta/muse-ember-1.1"
 

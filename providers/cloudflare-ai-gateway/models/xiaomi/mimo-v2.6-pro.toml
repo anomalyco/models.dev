@@ -1,5 +1,6 @@
 # Toggle: reasoning_effort = none turns thinking off; any other level leaves it on (POST /ai/v1/chat/completions; Xiaomi maps none -> off only, so no graded effort).
 # Sources: providers/xiaomi/models/mimo-v2.6-pro.toml ; providers/aihubmix/models/mimo-v2.6-pro.toml
+# system_updates left out: the catalog's only upstream is Prima Labs, not Xiaomi (GET /ai/catalog/models/xiaomi/mimo-v2.6-pro, 2026-12-18), and Prima Labs doesn't document where a mid-conversation system message goes; Xiaomi's own API results (providers/xiaomi) don't carry over. Not probed (our gateway key reads the catalog only).
 schema = 2
 base_model = "xiaomi/mimo-v2.6-pro"
 
