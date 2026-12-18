@@ -1,0 +1,21 @@
+# Sources (accessed 2026-12-01):
+# - Catalog: https://docs.euown.eu/llm/models — 16K context window; use the chat endpoint with one page
+#   image per request and the prompt "OCR:" (or "Table Recognition:" for a table); text and image input.
+# - Pricing (EUR per 1M tokens: 0.313 input / 0.0313 cache read / 1.25 output) from euown's published EUR price list (https://www.euown.ai/pricing, prices in effect 2026-11-16);
+#   converted at the ECB euro reference rate 1 EUR = 1.0894 USD (2026-11-30).
+schema = 2
+base_model = "paddlepaddle/paddleocr-vl-1.6"
+
+[capabilities]
+cache = { implicit = true }
+
+[limit]
+context = 16_384
+output = 16_384
+
+[cost.text.input]
+price = 0.34098
+cache = { read = 0.034098 }
+
+[cost.text.output]
+price = 1.36175

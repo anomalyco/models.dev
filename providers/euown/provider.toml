@@ -1,0 +1,13 @@
+# euown (SustAInable BV, Ghent, Belgium) operates an OpenAI-compatible inference API on its own GPU
+# hardware in Belgium. Keys are issued from the Console (https://app.euown.eu); requests authenticate
+# with "Authorization: Bearer <key>" (https://docs.euown.eu/llm/authentication).
+# The endpoint speaks the OpenAI wire format for /v1/chat/completions, /v1/embeddings, /v1/rerank and
+# /v1/audio/transcriptions (https://docs.euown.eu/llm). Reasoning models return their thinking in a
+# separate "reasoning" field on the message and delta (https://docs.euown.eu/llm/streaming).
+# The legacy host https://llm.upgreat.ai/v1 serves the same API.
+name = "euown"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["EUOWN_API_KEY"]
+api = "https://llm.euown.eu/v1"
+doc = "https://docs.euown.eu/llm"

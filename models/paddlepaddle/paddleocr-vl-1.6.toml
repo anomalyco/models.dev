@@ -1,0 +1,32 @@
+# https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.6 (Apache-2.0, 0.9B NaViT + ERNIE-4.5-0.3B)
+# Released 2026-05-28 with PaddleOCR 3.6.0 (https://github.com/PaddlePaddle/PaddleOCR/releases/tag/v3.6.0);
+# technical report 2026-06-03: https://arxiv.org/abs/2606.03264
+# Context: max_position_embeddings 131,072 (config.json).
+# Sampling: the PaddleOCR docs recommend greedy decoding (temperature 0), but temperature/top_p/top_k
+# are runtime features of the host (same treatment as models/deepseek/deepseek-ocr-2.toml).
+# `image` stays generic: the card and repo name no image formats.
+schema = 2
+name = "PaddleOCR-VL 1.6"
+description = "Compact 0.9B document-parsing vision-language model for OCR, tables, formulas, charts and seals in 109 languages"
+family = "paddleocr"
+open_weights = true
+release_date = "2026-05-28"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 131_072
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.6"

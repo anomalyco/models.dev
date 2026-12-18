@@ -1,0 +1,34 @@
+# https://huggingface.co/numind/NuExtract3 (Apache-2.0, 4B VLM fine-tuned from Qwen/Qwen3.5-4B)
+# Released 2026-05-19: https://numind.ai/blog/nuextract-3-release
+# Context: max_position_embeddings 262,144 (config.json).
+# Max output: the model card's evaluation uses "a maximum of 65000 output token"; no smaller cap documented.
+# Sampling: the card's benchmark runs at temperature 0.25; temperature/top_p/top_k are runtime features
+# of the host. `image` stays generic: the card and repo (https://github.com/numindai/nuextract) name no image formats.
+# Reasoning: the card documents switchable reasoning ("Reasoning and non-reasoning inference modes");
+# controls are per host and not stated here.
+schema = 2
+name = "NuExtract 3"
+description = "Unified 4B vision-language model for structured extraction (documents to JSON) and OCR (documents to Markdown)"
+family = "nuextract"
+open_weights = true
+release_date = "2026-05-19"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 262_144
+output = 65_000
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/numind/NuExtract3"

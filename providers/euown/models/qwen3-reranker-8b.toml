@@ -1,0 +1,22 @@
+# Sources (accessed 2026-12-01):
+# - Catalog: https://docs.euown.eu/llm/models — reranking via POST /v1/rerank with {"query", "documents"};
+#   returns a "relevance_score" per document (the Cohere request/response shape); billed on input tokens
+#   only; a document longer than the context is cut to 8K tokens.
+# - Context: euown serves an 8K window (smaller than the lab's 32,768).
+# - Pricing (EUR 0.157 input per 1M tokens) from euown's published EUR price list (https://www.euown.ai/pricing, prices in effect 2026-11-16); converted at the ECB euro
+#   reference rate 1 EUR = 1.0894 USD (2026-11-30).
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen3-reranker-8b"
+
+[api.rerank]
+sdk = { aisdk = "@ai-sdk/cohere", opencodeai = "none" }
+
+[limit]
+context = 8_192
+
+[cost.text.input]
+price = 0.171036
+
+[cost.text.output]
+price = 0

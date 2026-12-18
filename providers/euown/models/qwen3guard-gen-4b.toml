@@ -1,0 +1,22 @@
+# Sources (accessed 2026-12-01):
+# - Catalog: https://docs.euown.eu/llm/models — 16K context window; call it like a chat model, send the
+#   conversation to check and read "Safety: …" and "Categories: …" from the reply (plus "Refusal: …"
+#   when the last message is from the assistant); euown recommends temperature 0 and max_tokens 64.
+# - Pricing (EUR per 1M tokens: 0.141 input / 0.0141 cache read / 0.141 output) from euown's published EUR price list (https://www.euown.ai/pricing, prices in effect 2026-11-16);
+#   converted at the ECB euro reference rate 1 EUR = 1.0894 USD (2026-11-30).
+schema = 2
+base_model = "alibaba/qwen3guard-gen-4b"
+
+[capabilities]
+cache = { implicit = true }
+
+[limit]
+context = 16_384
+output = 16_384
+
+[cost.text.input]
+price = 0.153605
+cache = { read = 0.015361 }
+
+[cost.text.output]
+price = 0.153605
