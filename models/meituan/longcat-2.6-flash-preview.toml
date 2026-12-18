@@ -8,7 +8,7 @@
 schema = 2
 name = "LongCat-2.6-Flash-Preview"
 description = "Meituan's fast multimodal reasoning model preview for agentic coding, with visual understanding and a 1M-token context window"
-family = "longcat"
+family = "longcat-flash"
 open_weights = false
 release_date = "2026-12-18"
 
