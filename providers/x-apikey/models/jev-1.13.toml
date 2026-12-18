@@ -10,7 +10,7 @@ structured_output = true
 sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/typesafe-ai/decisions" }
 
 [cost.text.input]
-price = 0.0042
+price = 0.042
 
 [cost.text.output]
 price = 0
