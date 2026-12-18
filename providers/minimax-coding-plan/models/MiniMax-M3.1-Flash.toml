@@ -12,6 +12,10 @@
 #   Changing effort also drops the cache.
 # Live checks on api.minimax.io, 2026-10-19.
 # system_updates on every API: the plan serves the pay-as-you-go API on the same host, where MiniMax-M3.1-Flash was live-checked 2026-12-15 (providers/minimax): a late role "system" message was accepted, followed and kept the cached prefix on Anthropic Messages, Chat Completions and Responses (Anthropic Messages 4779/4757 -> 4815/4764, 4815/4814, followed 2/2; Chat Completions 4779/4736 -> 4815/4736 (x2), followed 2/2; Responses 4779/4736 -> 4815/4736, 4815/4800, followed 2/2). The mid_conv_system block is accepted but dropped. effort_updates and tools.updates stay unset: no in-history effort or tool message is documented, and the tool list sits in the cached prefix.
+# Sampling (accessed 2026-12-18): MiniMax's API fixes temperature at 1 and top_p at 0.95 on MiniMax models, so
+#   neither can be set ("Not supported (fixed `1`)" / "(fixed `0.95`)" in https://platform.minimax.io/docs/guides/text-models-matrix
+#   and https://platform.minimaxi.com/docs/guides/text-models-matrix; "Fixed at `1` on MiniMax models" in
+#   https://platform.minimax.io/docs/api-reference/text-anthropic-api and https://platform.minimaxi.com/docs/api-reference/text-anthropic-api).
 schema = 2
 base_model = "minimax/MiniMax-M3.1-Flash"
 
@@ -21,6 +25,8 @@ reasoning = { supported = true, default = { type = "effort", value = "max" }, ef
 structured_output = false
 cache = { implicit = true }
 system_updates = true
+temperature = false
+top_p = false
 
 [api.messages]
 
