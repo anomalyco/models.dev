@@ -20,16 +20,13 @@
 #   prompt length; the "from 512 input tokens" in the older MiniMax files is from earlier versions of that page.
 #   min_tokens is not set because 512 is not a minimum for DeepSeek-Flash: a 491-token prompt returned
 #   cache_read_input_tokens 384 on its second call (Messages, live 2026-12-14).
-# Mid-conversation flags are left out. The Create Message schema's mid_conv_system block
-#   (https://platform.minimax.io/docs/api-reference/text-chat-anthropic) is silently dropped for DeepSeek-Flash: input
-#   tokens did not change and the instruction was not followed (live 2026-12-14). A role "system" message mid-history
-#   was followed, but no MiniMax doc covers it for this model.
 # Pricing: CNY per 1M tokens, peak 2.00 in / 8.00 out / 0.04 cache read, off-peak 1.00 / 4.00 / 0.02 (half price).
 #   CNY→USD rate: 6.674984, 2026-12-03 (https://open.er-api.com/v6/latest/USD), the rate the newest minimax-cn file
 #   (MiniMax-M4) uses; older minimax-cn files use other dated rates.
 #   The CN page gives peak as 09:00-12:00 and 14:00-18:00 Beijing time on workdays, the same hours as the UTC multiplier.
 #   Base prices are off-peak; the multiplier (copied from providers/deepseek/models/deepseek-flash.toml) doubles them at peak.
 # Web search: no price published for third-party models, so none is set.
+# system_updates on every API: follows DeepSeek-Flash on api.minimax.io (providers/minimax), the same model behind the same three APIs. There, live 2026-12-15, a late role "system" message was accepted, followed and kept the cached prefix on Anthropic Messages, Chat Completions and Responses (Anthropic Messages 4890/4864 -> 4925/4864 (x2), followed 2/2; Chat Completions 4890/4864 -> 4925/4864 (x2), followed 2/2; Responses 4891/4864 -> 4926/4864 (x2), followed 1/2). Not probed on api.minimax.cn (our key is international only). The mid_conv_system block is accepted but dropped there. effort_updates and tools.updates stay unset: no in-history effort or tool message is documented, and the tool list sits in the cached prefix.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 
@@ -38,6 +35,7 @@ tools = { supported = true, choice = ["auto"] }
 reasoning = { supported = true, default = { type = "effort", value = "high" }, toggle = true, effort = ["low", "high", "max"] }
 top_k = false
 cache = { implicit = true }
+system_updates = true
 
 [limit]
 output = 393_216

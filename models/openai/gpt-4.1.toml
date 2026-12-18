@@ -28,3 +28,18 @@ score = 52.4
 metric = "percent correct"
 source = "https://aider.chat/docs/leaderboards/"
 date = "2025-04-14"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 66.92
+metric = "accuracy"
+variant = "Epoch AI; gpt-4.1-2025-04-14"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2025-04-14"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 5.4
+metric = "accuracy"
+variant = "Scale SEAL; GPT-4.1"
+source = "https://labs.scale.com/leaderboard/humanitys_last_exam"

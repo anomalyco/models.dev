@@ -1,0 +1,16 @@
+schema = 2
+base_model = "google/gemini-decision-2"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "image/gif", "image/bmp", "image/tiff", "application/pdf"]
+output = ["text"]
+
+[api.decisions]
+base_url = "https://ai-gateway.vercel.sh/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/vercel-ai-gateway/decisions" }
+
+[cost.text.input]
+price = 0.1
+
+[cost.text.output]
+price = 0

@@ -4,6 +4,7 @@
 # Status: beta; listed under Preview Models on https://console.groq.com/docs/models.
 # Flex: https://console.groq.com/docs/flex-processing (all models, paid customers, on-demand pricing).
 # Responses: POST https://api.groq.com/openai/v1/responses ("all models support the Responses API", stateless; https://console.groq.com/docs/responses-api); returned 200 live (2026-10-22).
+# Mid-conversation: system_updates left out. A classifier that returns one attack probability for its 512-token input, with no instructions to follow.
 schema = 2
 base_model = "meta/llama-prompt-guard-2-22m"
 description = "Safety model for policy screening, moderation, and risk-aware routing workflows"

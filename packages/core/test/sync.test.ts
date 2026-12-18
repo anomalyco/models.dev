@@ -68,6 +68,7 @@ import {
   buildOpenRouterMediaModel,
   buildOpenRouterModel,
   mediaCost,
+  videoSkuNotices,
   mediaType,
   openrouter,
   providerDirForMetadataLab,
@@ -679,6 +680,53 @@ test("does not invent NanoGPT reasoning controls or absent prices", () => {
   expect(invalid?.cost).toEqual({ input: 0.9, output: 2.7, cache_read: 0.2 });
 });
 
+test("NanoGPT writes the off-peak price for a scheduled time-of-day price", () => {
+  // DeepSeek V4.1 Flash 1214 on NanoGPT: list 0.30/1.20 (cache read 0.006) per 1M, half off outside peak hours.
+  const list = { inputPer1kTokens: 0.0003, outputPer1kTokens: 0.0012, cacheReadInputPer1kTokens: 0.000006 };
+  const scheduled = (pricing: NanoGptModel["pricing"], discount: number | null, effective = list) =>
+    nanoGptModel({
+      id: "example/scheduled-model",
+      pricing,
+      effective_pricing: {
+        list_price: list,
+        effective_price: effective,
+        pricing_type: "scheduled",
+        discount_percentage: discount,
+      },
+    });
+  const offPeak = { input: 0.15, output: 0.6, cache_read: 0.003 };
+
+  // A row that reports the discount while `pricing` holds the list price still gives the off-peak price.
+  const peak = buildNanoGptModel(
+    scheduled({ prompt: 0.3, completion: 1.2, cacheReadInputPer1kTokens: 0.000006 }, 50),
+    undefined,
+  );
+  expect(peak).toMatchObject({ cost: offPeak });
+
+  // An off-peak run writes the same price.
+  const discounted = buildNanoGptModel(
+    scheduled({ prompt: 0.15, completion: 0.6, cacheReadInputPer1kTokens: 0.000003 }, 50),
+    undefined,
+  );
+  expect(discounted).toMatchObject({ cost: offPeak });
+
+  // NanoGPT's peak-hour row (fetched 2026-12-15 06:02 UTC): list price in `pricing` and `effective_price`,
+  // `discount_percentage: 0`. The file keeps its off-peak cost.
+  const existing = { cost: offPeak, limit: { context: 500_000, input: 500_000, output: 64_000 } };
+  const unreported = buildNanoGptModel(
+    scheduled({ prompt: 0.3, completion: 1.2, cacheReadInputPer1kTokens: 0.000006 }, 0),
+    existing as never,
+  );
+  expect(unreported).toMatchObject({ cost: offPeak });
+
+  // Other pricing types keep using the fetch-time price.
+  const observed = buildNanoGptModel(nanoGptModel({
+    pricing: { prompt: 0.3, completion: 1.2 },
+    effective_pricing: { list_price: list, effective_price: list, pricing_type: "observed", discount_percentage: 0 },
+  }), undefined);
+  expect(observed).toMatchObject({ cost: { input: 0.3, output: 1.2 } });
+});
+
 test("accepts only NanoGPT's supported reasoning effort values", () => {
   expect(NanoGptResponse.safeParse({
     data: [nanoGptModel({ reasoning_efforts: ["none", "max"] })],
@@ -777,6 +825,72 @@ test("factors NanoGPT variants against canonical models without retaining wrong 
 
   expect(north).toMatchObject({ base_model: "cohere/north-mini-code-1-0" });
   expect(north).not.toHaveProperty("open_weights");
+});
+
+test("NanoGPT keeps a linked variant's hand-authored model facts and exact input formats", () => {
+  const source = nanoGptModel({
+    id: "deepseek/deepseek-v4.1-flash-1214-abliterated",
+    name: "DeepSeek V4.1 Flash 1214 Abliterated",
+    open_weights: false,
+    architecture: { input_modalities: ["text", "image"], output_modalities: ["text"] },
+  });
+  const authored = {
+    base_model: "deepseek/deepseek-v4.1-flash-1214",
+    name: "DeepSeek V4.1 Flash 1214 Abliterated",
+    open_weights: false,
+    release_date: "2026-06-01",
+    modalities: { input: ["text", "image"] as const, output: ["text"] as const },
+  };
+  const existing = { ...authored, limit: { context: 500_000, input: 500_000, output: 64_000 } };
+  const exact = { input: ["text", "image/png", "image/jpeg", "image/webp"], output: ["text"] };
+  const linked = buildNanoGptModel(source, existing as never, authored.base_model, authored as never, exact);
+
+  expect(linked).toMatchObject({
+    base_model: "deepseek/deepseek-v4.1-flash-1214",
+    open_weights: false,
+    release_date: "2026-06-01",
+    modalities: { input: ["text", "image"], output: ["text"] },
+  });
+
+  // A hand-set fact the catalog no longer reports goes back to the lab's.
+  const stale = buildNanoGptModel(
+    { ...source, open_weights: true, created: Date.parse("2026-07-01T00:00:00Z") / 1_000 },
+    existing as never,
+    authored.base_model,
+    authored as never,
+  );
+  expect(stale).not.toHaveProperty("open_weights");
+  expect(stale).not.toHaveProperty("release_date");
+
+  // Values that restate the lab file are left to it.
+  const lab = { input: ["text", "image/jpeg", "image/png", "image/gif", "image/webp"], output: ["text"] };
+  const restated = buildNanoGptModel(
+    { ...source, open_weights: true, created: Date.parse("2026-12-14T00:00:00Z") / 1_000 },
+    existing as never,
+    authored.base_model,
+    { ...authored, open_weights: true, release_date: "2026-12-14" } as never,
+    lab,
+  );
+  expect(restated).not.toHaveProperty("open_weights");
+  expect(restated).not.toHaveProperty("release_date");
+  expect(restated).not.toHaveProperty("modalities");
+
+  // A catalog that reports another input kind replaces the authored list.
+  const video = buildNanoGptModel(
+    { ...source, architecture: { input_modalities: ["text", "image", "video"], output_modalities: ["text"] } },
+    existing as never,
+    authored.base_model,
+    authored as never,
+  );
+  expect(video).toMatchObject({ modalities: { input: ["text", "image", "video"] } });
+
+  // Files the sync links for the first time still take the lab's facts.
+  const unlinked = buildNanoGptModel(source, { ...existing, base_model: undefined } as never, authored.base_model, {
+    ...authored,
+    base_model: undefined,
+  } as never);
+  expect(unlinked).not.toHaveProperty("open_weights");
+  expect(unlinked).not.toHaveProperty("release_date");
 });
 
 test("factored NanoGPT models inherit missing intrinsic metadata without zero overrides", () => {
@@ -2332,7 +2446,7 @@ test("uses DigitalOcean effort lists over curated values", () => {
   expect(model).not.toHaveProperty("base_model");
 });
 
-test("normalizes DigitalOcean x-high effort tokens and uses lifecycle status", () => {
+test("normalizes DigitalOcean x-high effort tokens and marks catalog previews beta", () => {
   const model = buildDigitalOceanModel(digitalOceanModel({
     name: "Nemotron Super (Public Preview)",
     lifecycle_status: "active",
@@ -2358,7 +2472,72 @@ test("normalizes DigitalOcean x-high effort tokens and uses lifecycle status", (
   expect(model).toMatchObject({
     reasoning_options: [{ type: "effort", values: ["low", "xhigh", "max"] }],
   });
-  expect(model.status).toBeUndefined();
+  expect(model.status).toBe("beta");
+});
+
+test("sets DigitalOcean beta from a public-preview lifecycle or a preview catalog name", () => {
+  const existing = {
+    name: "MiniMax M3.1-Flash",
+    description: "MiniMax model",
+    release_date: "2026-11-01",
+    last_updated: "2026-11-01",
+    attachment: false,
+    reasoning: true,
+    reasoning_options: [{ type: "effort" as const, values: ["low", "high"] }],
+    tool_call: true,
+    open_weights: true,
+    cost: { input: 0.3, output: 1.2 },
+    limit: { context: 1_048_576, output: 1_048_576 },
+    modalities: { input: ["text" as const], output: ["text" as const] },
+  };
+  const named = buildDigitalOceanModel(digitalOceanModel({ name: "MiniMax M3.1-Flash (Public Preview)", lifecycle_status: "active" }), existing);
+  const lifecycle = buildDigitalOceanModel(digitalOceanModel({ name: "MiniMax M3.1-Flash", lifecycle_status: "public_preview" }), existing);
+  const active = buildDigitalOceanModel(digitalOceanModel({ name: "MiniMax M3.1-Flash", lifecycle_status: "active" }), existing);
+  expect(named.status).toBe("beta");
+  expect(lifecycle.status).toBe("beta");
+  expect(active.status).toBeUndefined();
+});
+
+test("keeps an authored DigitalOcean beta on an active model and replaces it on deprecation", () => {
+  const existing = {
+    name: "Preview model",
+    description: "Curated model",
+    release_date: "2026-01-01",
+    last_updated: "2026-01-01",
+    attachment: false,
+    reasoning: true,
+    reasoning_options: [{ type: "effort" as const, values: ["low", "high"] }],
+    tool_call: true,
+    open_weights: false,
+    status: "beta" as const,
+    cost: { input: 1, output: 2 },
+    limit: { context: 128_000, output: 32_000 },
+    modalities: { input: ["text" as const], output: ["text" as const] },
+  };
+  expect(buildDigitalOceanModel(digitalOceanModel({ name: "Preview model", lifecycle_status: "active" }), existing).status).toBe("beta");
+  expect(buildDigitalOceanModel(digitalOceanModel({ name: "Preview model", lifecycle_status: "end_of_life" }), existing).status).toBe("deprecated");
+});
+
+test("keeps a recorded DigitalOcean deprecation over a stale preview catalog name", () => {
+  const model = buildDigitalOceanModel(digitalOceanModel({
+    name: "Arcee Trinity Large Thinking (Public Preview)",
+    lifecycle_status: "active",
+  }), {
+    name: "Arcee Trinity Large Thinking (Public Preview)",
+    description: "Curated model",
+    release_date: "2026-01-01",
+    last_updated: "2026-01-01",
+    attachment: false,
+    reasoning: true,
+    reasoning_options: [{ type: "effort", values: ["low", "high"] }],
+    tool_call: true,
+    open_weights: true,
+    status: "deprecated",
+    cost: { input: 1, output: 2 },
+    limit: { context: 128_000, output: 32_000 },
+    modalities: { input: ["text"], output: ["text"] },
+  });
+  expect(model.status).toBe("deprecated");
 });
 
 test("preserves DigitalOcean status when lifecycle metadata is blank", () => {
@@ -8353,6 +8532,12 @@ test("OpenRouter media files keep a name only when it differs from the lab", () 
   expect(rerank("cohere/rerank-4-pro", "Cohere: Rerank Four Pro")).toMatchObject({ name: "Rerank Four Pro" });
 });
 
+test("OpenRouter Muse Image 2 and Muse Video 2 map to Meta's versioned lab files", () => {
+  expect(resolveMediaBaseModel("meta/muse-image")).toBe("meta/muse-image-1.0");
+  expect(resolveMediaBaseModel("meta/muse-image-2")).toBe("meta/muse-image-2.0");
+  expect(resolveMediaBaseModel("meta/muse-video-2")).toBe("meta/muse-video-2.0");
+});
+
 test("OpenRouter transcription routes on chat labs take the endpoint's capabilities", () => {
   const doc = buildOpenRouterMediaModel(openRouterMediaModel({
     id: "mistralai/voxtral-mini-3b-2507",
@@ -8705,6 +8890,16 @@ test("prices OpenRouter input video seconds as video input with resolution overr
   expect(videoCostOf({ input_video_seconds: "0.05" })).toBeUndefined();
 });
 
+test("prices OpenRouter video_output_seconds and video_input_seconds SKUs in USD per second", () => {
+  // Muse Video 2 (https://openrouter.ai/api/v1/videos/models), $0.08 per second in and out as on Meta's pricing page.
+  expect(videoCostOf({ video_input_seconds: "0.08", video_output_seconds_720p: "0.08" })).toEqual({
+    video: {
+      input: { unit: "second", price: 0.08 },
+      output: { unit: "second", price: 0.08 },
+    },
+  });
+});
+
 test("prices OpenRouter video models with audio and mode overrides", () => {
   // With and without audio, most specific override last.
   expect(videoCostOf({
@@ -8790,6 +8985,65 @@ test("leaves the cost out of OpenRouter video models with unrepresentable SKUs",
   expect(videoCostOf({ duration_seconds: "0.1", per_scene_fee: "1" })).toBeUndefined();
   expect(videoCostOf({ duration_seconds: "0.1", video_tokens: "0.000007" })).toBeUndefined();
   expect(mediaCost(openRouterVideoModel(undefined), "video")).toBeUndefined();
+});
+
+test("leaves OpenRouter video SKUs with no CostV2 form out of the price, with a notice each", () => {
+  // HappyWan Prime's opt-in HDR tier (dynamic_range passthrough) has no request condition.
+  const skus = {
+    duration_seconds_480p: "0.068",
+    duration_seconds_1080p: "0.28",
+    duration_seconds_4k: "0.51",
+    duration_seconds_4k_hdr: "0.59",
+    input_video_seconds_480p: "0.0408",
+    input_video_seconds_4k: "0.31",
+  };
+  expect(videoCostOf(skus)).toEqual({
+    video: {
+      input: { unit: "second", price: 0.0408, overrides: [{ when: { resolution: { equals: "4K" } }, price: 0.31 }] },
+      output: {
+        unit: "second",
+        price: 0.068,
+        overrides: [
+          { when: { resolution: { equals: "1080p" } }, price: 0.28 },
+          { when: { resolution: { equals: "4K" } }, price: 0.51 },
+        ],
+      },
+    },
+  });
+  expect(videoSkuNotices("alibaba/happywan-prime", skus)).toEqual([
+    "alibaba/happywan-prime: video SKU duration_seconds_4k_hdr has no CostV2 form, so it's left out of the price",
+  ]);
+  expect(videoSkuNotices("examplelab/director-1", { duration_seconds: "0.1" })).toEqual([]);
+});
+
+test("keeps the file's video cost when no OpenRouter video SKU can be read", () => {
+  const skus = { cents_per_second_output: "28", minimum_cents_per_generation: "56" };
+  const cost = { video: { output: { unit: "second", price: 0.28 } } };
+  const doc = buildOpenRouterMediaModel(openRouterVideoModel(skus), "video", { cost });
+  expect(doc.cost).toEqual(cost);
+  expect(buildOpenRouterMediaModel(openRouterVideoModel(skus), "video")).not.toHaveProperty("cost");
+  expect(videoSkuNotices("runway/aleph-2", skus)).toEqual([
+    "runway/aleph-2: no video price can be read from its pricing SKUs (cents_per_second_output, minimum_cents_per_generation), so the file's video cost is kept",
+  ]);
+  // Long-video rates (HeyGen Video's long_*) have no published threshold, so no price either.
+  expect(videoCostOf({ duration_seconds_480p: "0.02", long_duration_seconds_480p: "0.02" })).toBeUndefined();
+});
+
+test("keeps the file's video cost on OpenRouter chat models whose video SKUs can't be read", () => {
+  const [source] = openrouter.parseModels({ data: [openRouterModel({
+    id: "google/gemini-omni-1.2-flash",
+    architecture: { input_modalities: ["text", "image"], output_modalities: ["text", "video"] },
+    video_pricing_skus: { cents_per_megapixel_second_precise: "3.5" },
+  })] });
+  const video = { output: { unit: "second", price: 0.1 } };
+  const kept = openrouter.translateModel(source!, { ...translateContext, v2: () => ({ cost: { video } }) }) as {
+    v2Set: Record<string, unknown>;
+  };
+  expect(kept.v2Set["cost.video"]).toEqual(video);
+  const none = openrouter.translateModel(source!, { ...translateContext, v2: () => undefined }) as {
+    v2Set: Record<string, unknown>;
+  };
+  expect(none.v2Set["cost.video"]).toBeUndefined();
 });
 
 test("factors OpenRouter video models onto lab files with the videos protocol", () => {
@@ -9713,6 +9967,46 @@ test("Kilo sync keeps v2-only data and leaves model facts to the lab in v2 files
   expect(next.cost.text.input.price).toBe(5);
   for (const fact of ["family", "open_weights", "knowledge", "release_date", "last_updated"]) {
     expect(next).not.toHaveProperty(fact);
+  }
+});
+
+test("Kilo sync generates a description when the catalog's is empty", async () => {
+  // google/lyria-4 was first listed with `description: ""` (Sync Model Catalogs run 49685351497).
+  const row = (description: string) => ({
+    id: "google/lyria-4",
+    name: "Google: Lyria 4",
+    created: 1_797_376_078,
+    description,
+    context_length: 1_048_576,
+    architecture: { input_modalities: ["text", "audio"], output_modalities: ["text", "audio"] },
+    pricing: { prompt: "0", completion: "0" },
+    top_provider: { context_length: 1_048_576, max_completion_tokens: 65_536 },
+    supported_parameters: ["max_tokens", "response_format", "seed", "temperature", "top_p"],
+  });
+
+  for (const description of ["", "  \n "]) {
+    const [model] = kilo.parseModels({ data: [row(description)] });
+    expect((buildKiloModel(model!, undefined) as Record<string, any>).description).not.toBe("");
+  }
+  const [described] = kilo.parseModels({ data: [row(" Lyria 4  is Google's music model. ")] });
+  expect(buildKiloModel(described!, undefined)).toMatchObject({ description: "Lyria 4 is Google's music model." });
+
+  // The engine's schema check is what rejected the empty description.
+  const root = await mkdtemp(path.join(tmpdir(), "models-dev-kilo-description-"));
+  const modelsDir = path.join(root, "providers", "kilo", "models");
+  await mkdir(modelsDir, { recursive: true });
+  await copyFile(
+    path.join(import.meta.dirname, "..", "..", "..", "providers", "kilo", "provider.toml"),
+    path.join(root, "providers", "kilo", "provider.toml"),
+  );
+  try {
+    const result = await syncProvider(
+      { ...kilo, modelsDir, fetchModels: async () => ({ data: [row("")] }) },
+      { dryRun: true },
+    );
+    expect(result).toMatchObject({ created: 1, updated: 0, deleted: 0 });
+  } finally {
+    await rm(root, { recursive: true, force: true });
   }
 });
 

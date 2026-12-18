@@ -1,0 +1,32 @@
+# Sources (accessed 2026-12-17):
+# Launch announcement (CN, dated 2026-12-14): https://sensetime.com/cn/news/sensenova-6-9-flash-launch-20261214-1902
+# Launch announcement (EN): https://www.sensetime.com/en/news/sensenova-6-9-flash-20261216-1725
+# Host API docs: https://platform.sensenova.cn/docs
+# - GET /v1/models entry for sensenova-6.9-flash: created 1797177600 (= 2026-12-14 00:00 CST, matching the
+#   announcement date), input_modalities text+image, output_modalities text, context_length 1048576,
+#   max_output_length 393216.
+# - Image input: jpg/jpeg/png/webp only, per the 6.9 image section. Video input is documented for deepseek-flash
+#   on this host, not for 6.9, so no video modality here.
+# - No public pricing page exists; the announcement is the only official price source (see the provider file).
+# - No weights: a Hugging Face search for "SenseNova-6.9" returns nothing, so this is an API-only model.
+schema = 2
+name = "SenseNova 6.9 Flash"
+description = "SenseNova multimodal agent model for office work and visual creation, with deep thinking, tool calling and long context"
+family = "sensenova-flash"
+open_weights = false
+release_date = "2026-12-14"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 1_048_576
+output = 393_216

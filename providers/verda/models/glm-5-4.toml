@@ -8,7 +8,9 @@
 # Image MIME types follow the canonical lab entry; video/PDF are excluded here.
 # Pricing and caching: https://verda.com/models/glm-5-4
 # Standard USD per million tokens: input 1.40, cached input 0.26, output 4.40.
-# Temporary promotional pricing is excluded because no expiry date is published.
+# Promo: -30% on every text price from 2026-12-02T04:00Z until 2026-12-15T21:59Z, per the
+# offer window Verda's public catalog publishes (pricing.offer.*.valid_from / valid_until):
+# https://api.verda.com/v1/inference/catalog?currency=usd (accessed 2026-12-11).
 # Prompt caching is supported; no explicit cache-control mechanism is documented.
 
 schema = 2
@@ -34,3 +36,10 @@ cache = { read = 0.26 }
 
 [cost.text.output]
 price = 4.40
+
+[[cost.multipliers]]
+when = { all = [
+  { any = [{ date = { gt = "2026-12-02" } }, { date = { equals = "2026-12-02" }, utc_hours = { gte = "04:00" } }] },
+  { any = [{ date = { lt = "2026-12-15" } }, { date = { equals = "2026-12-15" }, utc_hours = { lt = "21:59" } }] },
+] }
+factor = { text = 0.7 }

@@ -32,6 +32,8 @@ type Catalog = {
   key?: string;
   // Replaces every chat model's endpoints page body.
   endpointsBody?: unknown;
+  // Answers every chat model's endpoints page with this HTTP status instead.
+  endpointsStatus?: number;
 };
 
 async function fetchWith(catalog: Catalog, requests: { url: string; auth: boolean }[] = []) {
@@ -47,6 +49,7 @@ async function fetchWith(catalog: Catalog, requests: { url: string; auth: boolea
     if (url.includes("/videos/models")) return json({ data: [] });
     if (url.includes("output_modalities=speech")) return json({ data: (catalog.images ?? []).map(imageModel) });
     if (url.includes("/api/v1/models/") && url.endsWith("/endpoints")) {
+      if (catalog.endpointsStatus !== undefined) return new Response("not found", { status: catalog.endpointsStatus });
       if (catalog.endpointsBody !== undefined) return json(catalog.endpointsBody);
       const id = decodeURIComponent(url.split("/api/v1/models/")[1]!.replace(/\/endpoints$/, ""));
       return json({ data: { endpoints: Array(catalog.endpoints?.[id] ?? 1).fill({}) } });
@@ -166,4 +169,56 @@ test("a malformed endpoints response fails the fetch", async () => {
     open: [textModel("a/served"), textModel("a/byok")],
     endpointsBody: { endpoints: [] },
   })).rejects.toThrow();
+});
+
+test("a priced chat model with no parameters is created when an endpoint works, and reported when none does", async () => {
+  const design = { ...textModel("examplelab/design-1", "0.000004"), supported_parameters: [] } as OpenRouterModel;
+  const noFiles = { existing: () => undefined, authored: () => undefined };
+
+  const served = openrouter.parseModels(await fetchWith({ open: [design], endpointsBody: { data: { endpoints: [{ status: 0 }] } } }));
+  const live = served.find((model) => model.id === design.id)!;
+  expect(live.served_without_parameters).toBe(true);
+  expect(openrouter.sourceID(live)).toBeUndefined();
+  const translated = openrouter.translateModel(live, noFiles) as { model: Record<string, unknown> };
+  expect(translated.model).toMatchObject({ tool_call: false, reasoning: false });
+
+  const down = openrouter.parseModels(await fetchWith({ open: [design], endpointsBody: { data: { endpoints: [{ status: -10 }] } } }));
+  const stub = down.find((model) => model.id === design.id)!;
+  expect(stub.served_without_parameters).toBeUndefined();
+  expect(openrouter.translateModel(stub, noFiles)).toBeUndefined();
+  expect(openrouter.sourceID(stub)).toBe(design.id);
+  expect(openrouter.skippedNotice([stub.id])).toEqual([
+    "examplelab/design-1: listed as unavailable (a -1 price, or no parameters and no working endpoint), so no new file is created",
+  ]);
+
+  // A served stub never downgrades an existing file that has tools or reasoning on.
+  const authored = { name: "Design 1", tool_call: true, reasoning: true } as never;
+  const kept = openrouter.translateModel(live, { existing: () => authored, authored: () => authored });
+  expect(kept).toEqual({ id: design.id, model: authored });
+  const structured = { name: "Design 1", tool_call: false, reasoning: false, structured_output: true } as never;
+  expect(openrouter.translateModel(live, { existing: () => structured, authored: () => structured })).toEqual({ id: design.id, model: structured });
+  const sampled = { name: "Design 1", tool_call: false, reasoning: false, structured_output: false, temperature: true } as never;
+  expect(openrouter.translateModel(live, { existing: () => sampled, authored: () => sampled })).toEqual({ id: design.id, model: sampled });
+  // An existing file that already has them all off keeps syncing.
+  const off = { name: "Design 1", tool_call: false, reasoning: false, structured_output: false, temperature: false } as never;
+  expect(openrouter.translateModel(live, { existing: () => off, authored: () => off })).toMatchObject({ id: design.id, v2Set: expect.anything() });
+
+  // A 404 or an unreadable endpoints page doesn't fail the fetch; the model stays unavailable.
+  for (const catalog of [{ endpointsStatus: 404 }, { endpointsBody: { unexpected: true } }]) {
+    const missing = openrouter.parseModels(await fetchWith({ open: [design], ...catalog })).find((model) => model.id === design.id)!;
+    expect(missing.served_without_parameters).toBeUndefined();
+    expect(openrouter.translateModel(missing, noFiles)).toBeUndefined();
+    expect(openrouter.sourceID(missing)).toBe(design.id);
+  }
+
+  // Other HTTP failures still fail the fetch.
+  expect(fetchWith({ open: [design], endpointsStatus: 503 })).rejects.toThrow("OpenRouter request failed: 503");
+
+  // A router priced -1 is never checked and is reported the same way.
+  const requests: { url: string; auth: boolean }[] = [];
+  const router = { ...design, id: "examplelab/router", pricing: { prompt: "-1", completion: "-1" } } as OpenRouterModel;
+  const routed = openrouter.parseModels(await fetchWith({ open: [router] }, requests)).find((model) => model.id === router.id)!;
+  expect(requests.some((request) => request.url.endsWith("/examplelab/router/endpoints"))).toBe(false);
+  expect(openrouter.translateModel(routed, noFiles)).toBeUndefined();
+  expect(openrouter.sourceID(routed)).toBe(router.id);
 });

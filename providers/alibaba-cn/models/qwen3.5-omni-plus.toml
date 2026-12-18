@@ -7,7 +7,7 @@
 #   needs stream=true (https://help.aliyun.com/zh/model-studio/qwen-omni), tool_choice auto|none, no context cache.
 # Structured output: JSON mode (json_object) lists the Qwen3.5-Omni-Plus series: https://help.aliyun.com/zh/model-studio/json-mode.
 # Web search: $0.573411 per 1,000 calls in China (Beijing), as on qwen3.8-omni-flash here: https://www.alibabacloud.com/help/en/model-studio/web-search.
-# Not probed live (the available key is international-only), so system_updates is left unset.
+# system_updates on every API: follows qwen3.5-omni-plus on Alibaba Cloud Model Studio international (providers/alibaba), the same model on the same Model Studio API. Recorded there for a late role "system" message: Chat Completions: accepted in place and followed in 2 of 2 runs (2026-12-01); no cache (cache = false). Probe numbers are in that file's header. Not probed on this endpoint (our key is international pay-as-you-go only). effort_updates stays unset: no in-history effort message on these APIs.
 schema = 2
 base_model = "alibaba/qwen3.5-omni-plus"
 
@@ -16,6 +16,7 @@ tools = { supported = true, choice = ["auto", "none"] }
 structured_output = true
 stream_usage = true
 cache = false
+system_updates = true
 
 [cost.text.input]
 price = 1.047805

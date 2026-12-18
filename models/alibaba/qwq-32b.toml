@@ -25,3 +25,11 @@ output = 8_192
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/Qwen/QwQ-32B"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 65.34
+metric = "accuracy"
+variant = "Epoch AI; QwQ-32B"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-08-28"

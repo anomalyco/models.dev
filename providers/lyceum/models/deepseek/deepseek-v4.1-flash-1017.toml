@@ -1,0 +1,38 @@
+# Pinned 1017 build kept alongside 1214: https://docs.lyceum.technology/docs/inference/serverless#model-ids and https://lyceum.technology/models/.
+# Limits and prices: GET https://api.lyceum.technology/openai/v1/models (2026-12-15) reports display_name "DeepSeek V4.1 Flash 1017"
+#   (deepseek-ai/DeepSeek-V4.1-Flash-1017), context_length 1,048,576, max_output_tokens 131,072 and USD unit prices of 0.00000033 input,
+#   0.000000033 cached input and 0.0000013 output, so 0.33 / 0.033 / 1.30 USD per million tokens.
+#   Same prices on https://lyceum.technology/models/ and https://lyceum.technology/models.md.
+# Effort: reasoning_effort none|low|high|max (none = off). Live check 2026-12-15: every level returned 200, "none" returned no reasoning
+#   tokens, and the trace came back in message.reasoning_content. https://docs.lyceum.technology/docs/inference/serverless#controlling-reasoning
+# Tools: auto, none, required and named tool_choice all enforced (parallel tool calls included).
+#   https://docs.lyceum.technology/docs/inference/serverless#function-calling-and-tools
+# Images: https://docs.lyceum.technology/docs/inference/serverless#which-models-accept-images. JPEG, PNG and WebP data URLs answered
+#   correctly in the 2026-12-15 live check; GIF returned 502, so image/gif is dropped from the lab's input list.
+# Cache: automatic prefix cache (https://docs.lyceum.technology/docs/inference/serverless#prompt-caching); a repeated 7,028-token prompt
+#   reported 6,912 cached tokens in the 2026-12-15 live check.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.33
+cache = { read = 0.033 }
+
+[cost.text.output]
+price = 1.3

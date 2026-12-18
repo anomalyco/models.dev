@@ -200,6 +200,53 @@ output = 32_000
     });
   });
 
+  test("v2 preserves nested limits, overrides, and omissions without changing v1", async () => {
+    await withFixture(async (root) => {
+      await write(root, "providers/provider/provider.toml", providerToml("Provider"));
+      await write(
+        root,
+        "models/lab/model.toml",
+        modelMetadataToml().replace("reasoning = { supported = true }", "reasoning = { supported = false }") + `
+[limit.image]
+max_per_request = 8
+max_bytes = 1024
+
+[limit.pdf]
+max_per_request = 3
+max_pages = 99
+`,
+      );
+      await write(
+        root,
+        "providers/provider/models/model.toml",
+        `schema = 2
+base_model = "lab/model"
+base_model_omit = ["limit.pdf.max_pages"]
+
+[limit]
+request_bytes = 4096
+
+[limit.image]
+max_per_request = 4
+`,
+      );
+
+      const providersDir = path.join(root, "providers");
+      const v2 = await generateV2(providersDir);
+      expect(v2.provider?.models.model?.limit).toMatchObject({
+        request_bytes: 4096,
+        image: { max_per_request: 4, max_bytes: 1024 },
+      });
+      expect(v2.provider?.models.model?.limit?.pdf).toEqual({ max_per_request: 3 });
+
+      const v1 = await generate(providersDir);
+      const limit = v1.provider?.models.model?.limit;
+      for (const field of ["image", "pdf", "request_bytes"]) {
+        expect(limit).not.toHaveProperty(field);
+      }
+    });
+  });
+
   test("base_model can inherit sibling fields from partial object overrides", async () => {
     await withFixture(async (root) => {
       await write(root, "providers/provider/provider.toml", providerToml("Provider"));

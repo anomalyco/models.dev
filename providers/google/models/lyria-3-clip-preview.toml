@@ -7,8 +7,10 @@
 # Paid tier is billed per generation ($0.04 per 30s song), not per token.
 # No cost: per-song billing has no unit in v1 or v2 yet, and $0 token prices would read as free.
 # Interactions API: https://ai.google.dev/gemini-api/docs/interactions-overview (confirmed live 2026-10-22). OpenCode's google/interactions reads text output only.
+# Status: beta (preview; no retirement announced). https://ai.google.dev/gemini-api/docs/deprecations lists it with "No shutdown date announced" (accessed 2026-12-15); previews are listed as beta per the 2026-12-15 preview policy.
 schema = 2
 base_model = "google/lyria-3-clip-preview"
+status = "beta"
 
 [capabilities]
 structured_output = false

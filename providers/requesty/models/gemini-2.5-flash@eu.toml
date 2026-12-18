@@ -6,7 +6,7 @@ name = "Gemini 2.5 Flash (EU)"
 
 [capabilities]
 tools = { supported = true }
-reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"] }
+reasoning = { supported = true }
 structured_output = true
 system_updates = true
 

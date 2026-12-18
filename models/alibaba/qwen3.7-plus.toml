@@ -25,3 +25,32 @@ top_k = true
 [limit]
 context = 1_000_000
 output = 131_072
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 16.5
+metric = "resolve rate"
+version = "1.1"
+source = "https://huggingface.co/Qwen/Qwen3.8-Flash-Next"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 64
+metric = "success rate"
+harness = "Terminus"
+version = "2.1"
+source = "https://huggingface.co/Qwen/Qwen3.8-27B"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 57.6
+metric = "resolve rate"
+source = "https://huggingface.co/Qwen/Qwen3.8-27B"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 87.88
+metric = "accuracy"
+variant = "Epoch AI; qwen3.7-plus"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-08-07"

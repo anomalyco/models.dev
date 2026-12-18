@@ -107,6 +107,12 @@ const CatalogEntry = z.object({
   context_length: z.number().int().positive().nullish(),
   provider_details: z.array(ProviderDetail).nullish(),
   request_formats: z.array(z.string()).nullish(),
+  // The upstreams that serve the model. byok_only marks one reachable only with the caller's own provider key,
+  // not with unified billing (https://developers.cloudflare.com/ai-gateway/features/unified-billing/).
+  model_providers: z.array(z.object({
+    provider: z.string(),
+    byok_only: z.boolean().nullish(),
+  }).passthrough()).nullish(),
 }).passthrough();
 // Some proxied rows (e.g. reflection-ai/beam-1.0-501b-a23b at launch) ship with
 // provider_details = null. Those need a curated cost; see catalogCost.
@@ -202,6 +208,8 @@ const CloudflareResponse = z.object({
 const SourceModel = z.object({
   catalog: z.union([CatalogModel, MediaCatalogModel]),
   schemaInput: z.unknown().optional(),
+  // Listed in the catalog with no unified-billing upstream; see unserved.
+  unserved: z.literal(true).optional(),
 });
 
 const NoteLines = z.array(z.string().refine((value) => !/[\r\n]/.test(value)));
@@ -257,12 +265,21 @@ export const cloudflareAiGateway = {
   preserveDescriptions: false,
   authoritativeHeaders: true,
   sourceID(source) {
-    return source.catalog.model_id;
+    // Unserved models are reported by sourceNotices, not as models that need a lab file.
+    return source.unserved === true ? undefined : source.catalog.model_id;
   },
   // Curation skips are filtered out in fetchModels, so every skip that reaches here
   // is an unmapped model that needs a lab file or a curated base_model.
   missingModelID(source) {
+    if (source.unserved === true) return undefined;
     return sourceBase(source) === undefined ? source.catalog.model_id : undefined;
+  },
+  sourceNotices(sources) {
+    const ids = sources.filter((source) => source.unserved === true).map((source) => `\`${source.catalog.model_id}\``);
+    if (ids.length === 0) return [];
+    return [
+      `${ids.length} catalog models have no unified-billing upstream (none, or only BYOK-only ones), so they are treated as unserved and their files removed: ${ids.join(", ")}`,
+    ];
   },
   skippedNotice(ids) {
     if (ids.length === 0) return [];
@@ -302,10 +319,10 @@ export const cloudflareAiGateway = {
         console.warn(`warning: unknown Cloudflare AI Gateway catalog task: ${task}`);
       }
     }
-    const sources = await mapLimit([...emittedModels, ...emittedMedia], 6, async (model) => ({
-      catalog: model,
-      schemaInput: await loadCatalogSchemaInput(model.model_id),
-    }));
+    const listsUpstreams = catalog.some((model) => (model.model_providers?.length ?? 0) > 0);
+    const sources = await mapLimit([...emittedModels, ...emittedMedia], 6, async (model) => unserved(model, listsUpstreams)
+      ? { catalog: model, unserved: true as const }
+      : { catalog: model, schemaInput: await loadCatalogSchemaInput(model.model_id) });
 
     const liveIDs = new Set([...textModels, ...mediaModels].map((model) => model.model_id));
     for (const id of Object.keys(curation.models)) {
@@ -318,6 +335,7 @@ export const cloudflareAiGateway = {
     return SourceModel.array().parse(raw);
   },
   translateModel(source, context) {
+    if (source.unserved === true) return undefined;
     const id = source.catalog.model_id;
     const curated = curation.models[id] ?? {};
     const isText = source.catalog.task === TEXT_GENERATION;
@@ -500,7 +518,7 @@ const VIDEO_FORMATS: Record<string, string> = {
 };
 // Request fields that carry each input kind in the catalog's image and video schemas.
 const TEXT_FIELD = /^(prompt|instruction|structured_instruction|voice_script)$/;
-const IMAGE_FIELD = /^(image|images|image_input|image_uri|image_urls|input_image|input_images|person_image|garment_images|reference_images|prompt_images|image_style_references|start_image|end_image|first_frame_image|last_frame_image)$/;
+const IMAGE_FIELD = /^(image|images|image_input|image_uri|image_urls|input_image|input_images|person_image|garment_images|reference_images|references|prompt_images|image_style_references|start_image|end_image|first_frame_image|last_frame_image)$/;
 const VIDEO_FIELD = /^(video|video_uri|input_video|reference_video|reference_videos)$/;
 const AUDIO_FIELD = /^(audio|audio_uri|reference_audio|reference_audios)$/;
 
@@ -545,11 +563,18 @@ export function buildCloudflareAiGatewayMediaModel(
     throw new Error(`${id}: no lab file and no curated base_model; add it to skip or map it`);
   }
   const lab = Bun.TOML.parse(readFileSync(path.join(MODELS_ROOT, `${base}.toml`), "utf8")) as LabFile;
-  if ((lab.type ?? "chat") !== type) {
-    throw new Error(`${id}: lab ${base} is a ${lab.type ?? "chat"} model, not ${type}; map it to a ${type} lab`);
+  const labType = lab.type ?? "chat";
+  // A chat lab that also outputs the task's media (Arrow 2 writes SVG on Quiver's Responses API)
+  // is served here as a media model, so the file sets the type.
+  const servesMedia = labType === "chat"
+    && (type === "image" || type === "video")
+    && (lab.modalities?.output ?? []).some((mime) => mime.startsWith(`${type}/`));
+  if (labType !== type && !servesMedia) {
+    throw new Error(`${id}: lab ${base} is a ${labType} model, not ${type}; map it to a ${type} lab`);
   }
 
   const doc: Record<string, unknown> = { schema: 2, v2_only: true, base_model: base };
+  if (labType !== type) doc.type = type;
   // The catalog has no lifecycle field, so a hand-set status (e.g. deprecated) is kept.
   if (status !== undefined) doc.status = status;
   // Cloudflare's name for an alias, unless it's just the lab's name with a vendor prefix
@@ -563,11 +588,14 @@ export function buildCloudflareAiGatewayMediaModel(
   }
   const modalities = curated.modalities ?? routeModalities(type, schemaInput, lab);
   if (modalities !== undefined && !sameModalities(modalities, lab.modalities)) doc.modalities = modalities;
-  // The /ai/run input schema has no tools field and no reasoning control: a model that
-  // reasons does so with no caller control (an empty reasoning_options in v1).
+  // The /ai/run input schema has no tools field. A model that reasons does so with no caller
+  // control (an empty reasoning_options in v1) unless the schema lists reasoning_effort levels.
   const capabilities: Record<string, unknown> = {};
   if (lab.capabilities?.tools?.supported === true) capabilities.tools = { supported: false };
-  if (lab.capabilities?.reasoning?.supported === true) capabilities.reasoning = { supported: true };
+  if (lab.capabilities?.reasoning?.supported === true) {
+    const effort = EffortValues.min(1).safeParse(enumValues(schemaProperties(schemaInput).reasoning_effort));
+    capabilities.reasoning = effort.success ? { supported: true, effort: effort.data } : { supported: true };
+  }
   if (Object.keys(capabilities).length > 0) doc.capabilities = capabilities;
   doc.api = RUN_API;
 
@@ -1106,6 +1134,15 @@ async function loadCatalogSchemaInput(id: string): Promise<unknown> {
     success: z.literal(true),
     result: z.object({ schema: z.object({ input: z.unknown().optional() }).passthrough() }).passthrough(),
   }).passthrough().parse(json).result.schema.input;
+}
+
+// A catalog entry with no upstream, or only BYOK-only ones, can't be called with unified billing: after OpenAI shut
+// openai/o3-mini and openai/o4-mini down on 2026-10-23, the catalog kept both with model_providers = null while every
+// other entry lists its upstreams. When no entry lists upstreams, the catalog has stopped reporting them, so nothing
+// counts as unserved.
+export function unserved(model: CatalogEntry, catalogListsUpstreams: boolean) {
+  if (!catalogListsUpstreams) return false;
+  return !(model.model_providers ?? []).some((provider) => provider.byok_only !== true);
 }
 
 function credentials() {

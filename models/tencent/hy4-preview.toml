@@ -30,3 +30,79 @@ output = 65_536
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/tencent/Hy4-preview"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 65.7
+metric = "resolve rate"
+harness = "SWE-agent"
+variant = "highest available reasoning effort"
+source = "https://huggingface.co/tencent/Hy4-preview"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 64.3
+metric = "resolve rate"
+harness = "mini-SWE-agent"
+variant = "highest available reasoning effort"
+version = "1.1"
+source = "https://huggingface.co/tencent/Hy4"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 85.4
+metric = "success rate"
+harness = "Claude Code"
+variant = "highest available reasoning effort, 500 turns, 12 hours"
+version = "2.1"
+source = "https://huggingface.co/tencent/Hy4-preview"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 55.4
+metric = "accuracy"
+variant = "highest available reasoning effort, with tools"
+dataset = "text-only subset"
+source = "https://huggingface.co/tencent/Hy4-preview"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 92.3
+metric = "accuracy"
+variant = "highest available reasoning effort"
+source = "https://huggingface.co/tencent/Hy4-preview"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 43.4
+metric = "accuracy"
+variant = "highest available reasoning effort, without tools"
+dataset = "text-only subset"
+source = "https://huggingface.co/tencent/Hy4-preview"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 26.3
+metric = "success rate"
+harness = "Claude Code"
+variant = "highest available reasoning effort, 500 turns, 13 hours"
+version = "4.0"
+source = "https://huggingface.co/tencent/Hy4"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 57.3
+metric = "accuracy"
+variant = "highest available reasoning effort, with tools, Hy4 release evaluation"
+dataset = "text-only subset"
+source = "https://huggingface.co/tencent/Hy4"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 19.09
+metric = "resolution rate"
+harness = "Claude Code"
+variant = "max effort"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-08-28"

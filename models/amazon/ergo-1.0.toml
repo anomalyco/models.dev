@@ -33,3 +33,21 @@ output = 131_072
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/Amazon-FMR/Ergo"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 33.94
+metric = "resolution rate"
+harness = "mini-swe-agent"
+variant = "max effort"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-12-01"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 91.54
+metric = "accuracy"
+variant = "Epoch AI; Ergo"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-12-02"

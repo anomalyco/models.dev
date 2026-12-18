@@ -1,0 +1,36 @@
+# Beta: Kimi K2.8 Preview is a preview model (self-serve on the plan), so status = "beta".
+# Pricing: Token Plan Personal Edition (international) list credit coefficients, checked 2026-12-17:
+#   Cache-missed input / output / cached input: 156.25 / 625 / 39.063 credits per million tokens; no cache-write rate published.
+#   https://intl.cloud.tencent.com/document/product/1300/81316 (updated 2026-12-16); promotions excluded
+#   (121.875 / 487.5 / 30.469 from 2026-12-14 to 2026-12-31 12:00 Beijing time).
+# Cost omitted: a credit has no single USD value. Plans sell 1,000 / 2,600 / 7,900 / 15,900 credits for
+#   USD 7 / 17 / 51 / 103 a month (Lite / Standard / Pro / Max), i.e. USD 0.007 / 0.006538 / 0.006456 /
+#   0.006478 per credit (https://intl.cloud.tencent.com/document/product/1300/81315, updated 2026-12-16), and no per-credit price is published.
+#   Unknown does not mean free.
+# Availability: Token Plan Overview > Available models, https://intl.cloud.tencent.com/document/product/1300/81315 (updated 2026-12-16)
+# Specifications: https://intl.cloud.tencent.com/document/product/1300/78934 (updated 2026-12-16): 1M context, 1M input,
+#   1M output; deep reasoning, structured output, function calling, caching. The lab file sets no output limit, so it is
+#   set here (same as tencent-token-plan/kimi-k2.8-preview).
+# Implicit cache: https://cloud.tencent.com/document/product/1823/131410
+# API: https://cloud.tencent.com/document/product/1823/132232
+# Effort: reasoning_effort = none|low|high|max (default max); none turns thinking off, so no separate toggle.
+#   Copied from tencent-token-plan/kimi-k2.8-preview, which follows the Kimi Code docs for this model
+#   (https://www.kimi.com/code/docs/en/kimi-code/models.html).
+# Mid-conversation: system_updates left out (as on tencent-token-plan). Tencent marks only some DeepSeek ids, not this one, as served by the lab
+#   (原厂直供: https://cloud.tencent.com/document/product/1823/130079), so it doesn't say whether this id relays the lab's API or runs Tencent's
+#   own deployment, and TokenHub's Chat Completions field reference gives the message order as system (optional) → user → assistant → user
+#   (https://cloud.tencent.com/document/product/1823/135872, Messages 参数). No Token Plan key to check it live.
+schema = 2
+base_model = "moonshotai/kimi-k2.8-preview"
+status = "beta"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

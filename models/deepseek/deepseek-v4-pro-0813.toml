@@ -108,3 +108,39 @@ score = 67.2
 metric = "score"
 dataset = "internal"
 source = "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro-0813"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 56.3
+metric = "pass@1"
+variant = "Mercor APEX; max effort"
+version = "1.1"
+source = "https://www.mercor.com/apex/oss-benchmarks/oss-deep-swe-leaderboard/"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 6.67
+metric = "resolution rate"
+harness = "Claude Code"
+variant = "max effort"
+version = "4.0"
+source = "https://www.tbench.ai/?efforts=all&version=4.0"
+date = "2026-08-13"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 6.67
+metric = "resolution rate"
+harness = "Claude Code"
+variant = "max effort"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-08-13"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 91.67
+metric = "accuracy"
+variant = "Epoch AI; deepseek-v4-pro-0813_max"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-08-18"

@@ -50,3 +50,61 @@ output = 1_048_576
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/moonshotai/Kimi-K3.1-Pro"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 65.7
+metric = "success rate"
+harness = "Claude Code"
+variant = "max effort"
+version = "4.0"
+source = "https://huggingface.co/moonshotai/Kimi-K3.1-Pro"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 75.5
+metric = "resolve rate"
+harness = "Claude Code"
+variant = "max effort"
+version = "1.1"
+source = "https://huggingface.co/moonshotai/Kimi-K3.1-Pro"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 70
+metric = "accuracy"
+variant = "max effort, with tools"
+dataset = "full set"
+source = "https://huggingface.co/moonshotai/Kimi-K3.1-Pro"
+
+[[benchmarks]]
+name = "BrowseComp"
+score = 92.1
+metric = "accuracy"
+variant = "max effort, 200K context compaction, 500 steps"
+source = "https://huggingface.co/moonshotai/Kimi-K3.1-Pro"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 51.1
+metric = "accuracy"
+variant = "max effort, without tools"
+dataset = "full set"
+source = "https://huggingface.co/moonshotai/Kimi-K3.1-Pro"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 94.2
+metric = "accuracy"
+variant = "max effort"
+source = "https://huggingface.co/moonshotai/Kimi-K3.1-Pro"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 59.7
+metric = "resolution rate"
+harness = "Claude Code"
+variant = "max effort"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-10-24"

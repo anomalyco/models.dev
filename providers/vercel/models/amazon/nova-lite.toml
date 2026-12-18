@@ -1,5 +1,6 @@
 # Source: https://ai-gateway.vercel.sh/v1/models (accessed 2026-11-24): 300,000 context, 8,192 output.
 # Modalities: the catalog lists text, image and PDF input (no video); Nova image formats PNG, JPEG, GIF, WEBP as on Amazon Bedrock (https://docs.aws.amazon.com/nova/latest/userguide/modalities-image.html)
+# Mid-conversation: system_updates left out. Vercel routes this model only to bedrock (https://ai-gateway.vercel.sh/v1/models/amazon/nova-lite/endpoints, 2026-12-18), and Bedrock Converse takes system text only in its top-level system field and messages are user or assistant turns (https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Message.html), so a later system message can't stay in place. Same as this host's amazon/nova-2-lite (live 2026-10-19).
 schema = 2
 base_model = "amazon/nova-lite"
 

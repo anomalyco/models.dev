@@ -14,6 +14,12 @@
 # API: https://cloud.tencent.com/document/product/1823/132248
 # Documented upstream version: DeepSeek-V4-Pro-0813.
 # Controls: thinking.type = enabled|disabled; reasoning_effort = low|high|max
+# Mid-conversation: system_updates left out. Tencent lists this id in its own row with no 原厂直供 (vendor-direct) mark, separate
+#   from the DeepSeek-served deepseek/* rows (model list https://cloud.tencent.com/document/product/1823/130051, price list 130055 and
+#   protocol overview 130079, checked 2026-12-17), so DeepSeek's API behavior can't be assumed to carry over. Tencent doesn't document
+#   where this deployment puts a late system message, and its Chat Completions field reference gives the order as system (optional) →
+#   user → assistant → user (https://cloud.tencent.com/document/product/1823/135872, Messages 参数). No TokenHub key to check it live.
+#   Either way the flag stays out: DeepSeek itself moves a late system message to the top on V4-Pro (providers/deepseek/models/deepseek-v4-pro.toml).
 schema = 2
 base_model = "deepseek/deepseek-v4-pro-0813"
 

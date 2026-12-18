@@ -1,3 +1,4 @@
+# Mid-conversation: system_updates unset. OpenRouter doesn't document mid-conversation system messages for this model, and it routes to about 60 upstreams (https://openrouter.ai/api/v1/models/deepseek/deepseek-v4.1-flash-1214/endpoints, 2026-12-18) that place them differently, as on deepseek/deepseek-v4.1-flash-1017.toml here (hoisted on Decart for deepseek-v4.1-flash).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 description = "Fast DeepSeek model for efficient chat, coding help, and agent loops"
@@ -20,62 +21,8 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.15
-cache = { read = 0.003 }
-
-[[cost.text.input.overrides]]
-when = { utc_days = { in = ["sat", "sun"] } }
-price = 0.15
-cache = { read = 0.003 }
-
-[[cost.text.input.overrides]]
-when = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, utc_hours = { lt = "01:00" } }
-price = 0.15
-cache = { read = 0.003 }
-
-[[cost.text.input.overrides]]
-when = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }
-price = 0.3
-cache = { read = 0.006 }
-
-[[cost.text.input.overrides]]
-when = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, all = [{ utc_hours = { gte = "04:00" } }, { utc_hours = { lt = "06:00" } }] }
-price = 0.15
-cache = { read = 0.003 }
-
-[[cost.text.input.overrides]]
-when = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }
-price = 0.3
-cache = { read = 0.006 }
-
-[[cost.text.input.overrides]]
-when = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, utc_hours = { gte = "10:00" } }
-price = 0.15
-cache = { read = 0.003 }
+price = 0.034
+cache = { read = 0.009 }
 
 [cost.text.output]
-price = 0.6
-
-[[cost.text.output.overrides]]
-when = { utc_days = { in = ["sat", "sun"] } }
-price = 0.6
-
-[[cost.text.output.overrides]]
-when = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, utc_hours = { lt = "01:00" } }
-price = 0.6
-
-[[cost.text.output.overrides]]
-when = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }
-price = 1.2
-
-[[cost.text.output.overrides]]
-when = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, all = [{ utc_hours = { gte = "04:00" } }, { utc_hours = { lt = "06:00" } }] }
-price = 0.6
-
-[[cost.text.output.overrides]]
-when = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }
-price = 1.2
-
-[[cost.text.output.overrides]]
-when = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, utc_hours = { gte = "10:00" } }
-price = 0.6
+price = 0.46

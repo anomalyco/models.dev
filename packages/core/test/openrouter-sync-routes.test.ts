@@ -186,3 +186,12 @@ test("Particle AI routes link to the lab's Particle-1", () => {
 test("TNG's R1T2 Chimera route links to the lab file despite the different slug", () => {
   expect(resolveCanonicalBaseModel("tngtech/deepseek-r1t2-chimera")).toBe("tngtech/deepseek-tng-r1t2-chimera");
 });
+
+test("Levanto's Sage 2 route links to the lab's levanto-sage-2", () => {
+  expect(resolveCanonicalBaseModel("levanto/sage2")).toBe("levanto/levanto-sage-2");
+});
+
+test("LangChain's raven-1 routes link to the lab file, free or paid", () => {
+  expect(resolveCanonicalBaseModel("langchain/raven-1")).toBe("langchain/raven-1");
+  expect(resolveCanonicalBaseModel("langchain/raven-1:free")).toBe("langchain/raven-1");
+});

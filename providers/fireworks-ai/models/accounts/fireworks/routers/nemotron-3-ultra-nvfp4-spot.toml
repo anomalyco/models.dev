@@ -9,9 +9,12 @@
 # Not deprecated, like accounts/fireworks/models/nemotron-3-ultra-nvfp4: Fireworks withdrew the deprecation on 2026-12-07 (https://docs.fireworks.ai/updates/changelog, 2026-11-25 entry).
 # Reasoning controls, modalities, limits, structured output, cache and mid-conversation flags follow accounts/fireworks/models/nemotron-3-ultra-nvfp4
 #   (same model, host and API; see that file for its sources and live tests, not re-run on this route). No Priority mode on Spot.
+# Status beta: same preview model as accounts/fireworks/models/nemotron-3-ultra-nvfp4; https://docs.fireworks.ai/serverless/pricing labels it
+#   "NVIDIA Nemotron 3 Ultra (Preview)", with this Spot price in its Spot column (checked 2026-12-16).
 schema = 2
 base_model = "nvidia/nemotron-3-ultra-550b-a55b"
 name = "Nemotron 3 Ultra 550B A55B Spot"
+status = "beta"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "medium", "high"] }

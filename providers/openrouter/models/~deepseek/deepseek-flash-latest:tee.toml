@@ -1,3 +1,4 @@
+# Mid-conversation: system_updates unset. This alias now redirects to deepseek/deepseek-v4.1-flash-1214:tee, served by Tinfoil (live 2026-12-18); that route wasn't probed for placement and OpenRouter documents nothing for it.
 schema = 2
 name = "DeepSeek Flash Latest (TEE)"
 description = "Fast DeepSeek model for efficient chat, coding help, and agent loops"

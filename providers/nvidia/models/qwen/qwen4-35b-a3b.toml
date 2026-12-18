@@ -1,0 +1,41 @@
+# Sources (accessed 2026-12-15):
+# - https://build.nvidia.com/qwen/qwen4-35b-a3b (Build.NVIDIA.com release 2026-12-14; input text and image, video
+#   "not advertised as available through this endpoint"; 1,048,576-token combined context; Function Calling,
+#   Structured Output and Reasoning listed as Supported)
+# - https://build.nvidia.com/qwen/qwen4-35b-a3b/apireference (NIM Chat schema)
+# - GET https://integrate.api.nvidia.com/v1/models lists qwen/qwen4-35b-a3b (supports_thinking, supports_tools,
+#   supports_structured_output, context_window 1048576)
+# Toggle: chat_template_kwargs.enable_thinking = true|false (default true); reasoning is returned in
+# `reasoning_content`.
+# Output: NVIDIA caps only the combined window ("Maximum generated tokens, including reasoning. Input plus generated
+#   tokens must fit the 1,048,576-token context.", https://build.nvidia.com/qwen/qwen4-35b-a3b/apireference); live
+#   2026-12-15, max_tokens 262,145 returned 200 and 1,048,577 returned 400 "Max tokens must not exceed 1048576".
+# Inputs (live 2026-12-15): PNG, JPEG and WebP images are read; GIF, BMP and TIFF return 415.
+# Pricing: hosted on NVIDIA's API trial tier; no per-token rate is published, so 0 (see providers/nvidia/provider.toml).
+# Mid-conversation (live 2026-12-18, Chat Completions, ~6.7k-token prefix warmed twice, then the same prefix + assistant turn + a system
+#   message "reply only with the single word X" + a user turn; cached/prompt tokens): accepted and kept in place in 8 of 8 tests, the warmed
+#   prefix stays cached (control 6336/6828 -> 6336/6851 x7, 6336/6852) and prompt_tokens grow by the message (+23), so system_updates = true.
+#   The model followed the late instruction only 1 of 8 times; the flag records what the API accepts, not whether the model obeys.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[limit]
+output = 1_048_576
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+system_updates = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

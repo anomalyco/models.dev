@@ -14,7 +14,8 @@ tools = { supported = true }
 reasoning = { supported = true }
 
 [limit]
-context = 262_144
+context = 1_048_576
+input = 917_504
 output = 131_072
 
 [api.chat-completions]

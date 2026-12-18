@@ -53,3 +53,10 @@ top_k = true
 [limit]
 context = 1_048_576
 output = 65_536
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 10.96
+metric = "accuracy"
+variant = "Scale SEAL; Gemini 2.5 Flash Preview (May 2025)"
+source = "https://labs.scale.com/leaderboard/humanitys_last_exam"
