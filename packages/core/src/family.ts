@@ -360,6 +360,7 @@ export const ModelFamilyValues = [
 
   // Longcat
   "longcat",
+  "longcat-flash",
 
   // Magistral
   "magistral-small",

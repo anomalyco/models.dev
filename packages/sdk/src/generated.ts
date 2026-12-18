@@ -302,6 +302,7 @@ export type ModelFamily =
   | "llama-prompt-guard"
   | "llava"
   | "longcat"
+  | "longcat-flash"
   | "longcat-free"
   | "ltx"
   | "lucid"
