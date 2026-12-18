@@ -1,4 +1,4 @@
-# Voight Gateway: one OpenAI-compatible API (also Anthropic Messages) for open and frontier models.
+# Voight Gateway: one OpenAI-compatible Chat Completions API for open and frontier models. Its Responses and Anthropic Messages endpoints translate requests to Chat Completions, so only chat-completions is listed.
 # Catalog: GET https://gateway.voight.xyz/v1/models. Docs: https://docs.voight.xyz/gateway/introduction
 name = "Voight"
 env = ["VOIGHT_API_KEY"]

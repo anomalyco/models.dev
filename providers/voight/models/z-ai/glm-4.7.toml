@@ -3,10 +3,12 @@
 # Wire: Voight takes max_completion_tokens or max_tokens and always forwards max_tokens (it normalizes the output cap).
 # Reasoning comes back in reasoning_content, as from Z.ai (Voight passes the stream through).
 # Toggle: thinking.type = enabled|disabled (passed through to Z.ai).
+# top_k: not in Voight's catalog supported_parameters, so it is not published here.
 schema = 2
 base_model = "zhipuai/glm-4.7"
 
 [capabilities]
+top_k = false
 reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true }
 
 [limit]

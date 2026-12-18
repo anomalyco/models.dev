@@ -2,6 +2,7 @@
 # Reasoning: Voight relays Z.ai's API and passes the request fields through; controls as on providers/zai.
 # Wire: Voight takes max_completion_tokens or max_tokens and always forwards max_tokens (it normalizes the output cap).
 # Reasoning comes back in reasoning_content, as from Z.ai (Voight passes the stream through).
+# top_k: not in Voight's catalog supported_parameters, so it is not published here.
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 
@@ -10,6 +11,7 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
+top_k = false
 reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
 
 [limit]

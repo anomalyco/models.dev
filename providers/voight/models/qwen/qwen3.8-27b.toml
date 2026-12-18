@@ -3,6 +3,7 @@
 # Reasoning: always on; Voight documents no caller control for this model.
 # Served by an upstream OpenAI-compatible inference host that Voight relays.
 # Voight's catalog lists supported_parameters: max_tokens, temperature, top_p, stop, stream, tools, tool_choice (no reasoning control).
+# top_k: not in Voight's catalog supported_parameters, so it is not published here.
 schema = 2
 base_model = "alibaba/qwen3.8-27b"
 
@@ -11,6 +12,7 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
+top_k = false
 reasoning = { supported = true }
 
 [limit]
