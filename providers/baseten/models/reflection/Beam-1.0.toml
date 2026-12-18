@@ -4,6 +4,8 @@
 # Limits: 1,048,576 context, 131,072 max output (GET https://inference.baseten.co/v1/models, overview table), the lab's.
 # Sampling: temperature, top_p, stop (https://docs.baseten.co/inference/model-apis/overview).
 # Price: $0.40 input, $0.04 cached input, $1.20 output per 1M tokens (https://www.baseten.co/pricing/, accessed 2026-11-24).
+# Mid-conversation: system_updates left out. Live 2026-12-18 on Chat Completions (assistant turn sent back with reasoning_content), a system message
+#   after the assistant turn returns 200 but is dropped: prompt_tokens stay at the control's 6609 and the instruction is never followed (0 of 3).
 schema = 2
 base_model = "reflection/beam-1.0-501b-a23b"
 name = "Beam"
