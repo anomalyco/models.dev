@@ -1,0 +1,72 @@
+# Sources (accessed 2026-12-18):
+# - Model page: https://docs.cloud.google.com/gemini/platform/models/gemini/decision (gemini-decision-2, launch stage Preview, released
+#   December 2026; Decisions API only; Standard PayGo and Priority PayGo on shared capacity, no Provisioned Throughput, batch or
+#   context caching; global endpoint and us / eu multi-region; input token limit 262,144, output token limit 0).
+#   Input MIME types are that page's "Supported MIME types" per modality (no GIF/BMP/TIFF images, Vertex's own audio and video lists).
+# - Self-serve Preview, no access request: https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes (December 15, 2026:
+#   "The Decisions API and Gemini Decision 2 (gemini-decision-2) are available in Preview on the Gemini platform").
+# - API: POST https://aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/global/decisions with {model, input, questions},
+#   the same body as the Gemini API's Decisions API: https://docs.cloud.google.com/gemini/platform/models/capabilities/decisions/developer-guide
+# - Pricing: https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing ("Gemini Decision 2 (Preview)", per 1M input
+#   tokens across text, image, audio, video and PDF; questions count as input; output isn't billed; flat up to 256K):
+#   Standard $0.10 global, $0.11 non-global (1.1x); Priority $0.18 global (1.8x), $0.198 non-global.
+# - Priority PayGo: X-Vertex-AI-LLM-Shared-Request-Type: priority header (model page).
+# Layout follows Google's own gemini-decision-2 file (providers/google); Vertex has no earlier decision model.
+schema = 2
+v2_only = true
+base_model = "google/gemini-decision-2"
+status = "beta"
+
+[modalities]
+input = [
+  "text",
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/heic",
+  "image/heif",
+  "audio/x-aac",
+  "audio/flac",
+  "audio/mp3",
+  "audio/m4a",
+  "audio/mpeg",
+  "audio/mpga",
+  "audio/mp4",
+  "audio/ogg",
+  "audio/pcm",
+  "audio/wav",
+  "audio/webm",
+  "video/x-flv",
+  "video/quicktime",
+  "video/mpeg",
+  "video/mpegs",
+  "video/mpg",
+  "video/mp4",
+  "video/webm",
+  "video/wmv",
+  "video/3gpp",
+  "application/pdf",
+]
+output = ["decision"]
+
+[capabilities]
+cache = false
+service_tier = ["priority"]
+
+[api.gemini-decisions]
+base_url = "https://${GOOGLE_VERTEX_ENDPOINT}/v1beta1/projects/${GOOGLE_VERTEX_PROJECT}/locations/${GOOGLE_VERTEX_LOCATION}"
+sdk = { opencodeai = "@opencode/ai/providers/google-vertex/decisions", aisdk = "none" }
+
+[cost.text.input]
+price = 0.1
+
+[cost.text.output]
+price = 0
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = 1.8
+
+[[cost.multipliers]]
+when = { not = { region = { equals = "global" } } }
+factor = 1.1
