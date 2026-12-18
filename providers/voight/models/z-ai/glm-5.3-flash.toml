@@ -1,5 +1,7 @@
 # Source: Voight model catalog, GET https://gateway.voight.xyz/v1/models (accessed 2026-12-18).
 # Reasoning: Voight relays Z.ai's API and passes the request fields through; controls as on providers/zai.
+# Wire: Voight takes max_completion_tokens or max_tokens and always forwards max_tokens (it normalizes the output cap).
+# Reasoning comes back in reasoning_content, as from Z.ai (Voight passes the stream through).
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 
@@ -18,3 +20,6 @@ price = 0.12
 
 [cost.text.output]
 price = 0.4
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

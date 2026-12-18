@@ -1,6 +1,7 @@
 # Source: Voight model catalog, GET https://gateway.voight.xyz/v1/models (accessed 2026-12-18).
 # Served from open weights (Ollama tag ornith:9b, Ornith 1.0 9B) on GPUs Voight operates.
 # Reasoning: always on; Voight documents no caller control for this model.
+# Voight's catalog lists supported_parameters: max_tokens, temperature, top_p, stop, stream, tools, tool_choice (no reasoning control).
 schema = 2
 base_model = "deepreinforce/ornith-1.0-9b"
 
