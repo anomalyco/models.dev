@@ -1,0 +1,34 @@
+# Sources (accessed 2026-11-29):
+# - Pricing: https://cursor.com/docs/models-and-pricing
+# - Context/capabilities: https://cursor.com/docs
+# - Live AvailableModels + pricing/context/image maps: cursor-opencode-provider
+#   (src/pricing-data.ts, src/image-input-data.ts, AvailableModels cache)
+# Host: multi-model relay (Cursor agent protocol via npm cursor-opencode-provider).
+# No [api.*]: Cursor speaks Connect-RPC, not chat-completions/messages.
+# Cache: Cursor publishes cache-read/write token prices but no cache_control/TTL docs; authored as implicit.
+# Reasoning always-on on this host (AvailableModels lists no thinking/effort params).
+schema = 2
+base_model = "google/gemini-3.1-pro-preview"
+
+[capabilities]
+reasoning = { supported = true }
+cache = { implicit = true }
+
+[limit]
+context = 1_000_000
+
+[cost.text.input]
+price = 2
+cache = { read = 0.2 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 200_000 } }
+price = 4
+cache = { read = 0.4 }
+
+[cost.text.output]
+price = 12
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 200_000 } }
+price = 18
