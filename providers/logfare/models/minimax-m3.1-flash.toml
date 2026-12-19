@@ -1,0 +1,27 @@
+# Source: https://logfare.ai/docs (accessed 2026-11-30)
+# Free tier: Logfare's "Models & access" section documents all tiers as free,
+# with premium/pro models requiring opt-in consent.
+# Model metadata from GET https://logfare.ai/v1/models:
+#   - context_length: 1048576, max_completion_tokens: 524288
+#   - architecture: input ["text","image","video"], output ["text"]
+#   - supported_parameters includes "structured_outputs" and "tools"
+#   - reasoning: supported_efforts ["max","xhigh","high","medium","low"], default "max"
+schema = 2
+base_model = "minimax/MiniMax-M3.1-Flash"
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 1_000_000
+output = 512_000
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
