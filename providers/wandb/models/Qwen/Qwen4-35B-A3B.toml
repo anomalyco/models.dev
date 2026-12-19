@@ -1,3 +1,6 @@
+# Mid-conversation: CoreWeave serves this model on POST /v1/chat/completions; reasoning and tools are per-request fields with no per-turn effort or tool-change mechanism (effort_updates = false, tools.updates = false). https://docs.wandb.ai/inference
+# Input MIME types: the lab's image list; CoreWeave's catalog reports image input without formats (https://trace.wandb.ai/inference/modelsdev/models).
+# Output: CoreWeave's catalog lists limit.output = context (1048576) for this model, as it does for its other models (https://trace.wandb.ai/inference/modelsdev/models).
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
 name = "Qwen4 35B A3B"
