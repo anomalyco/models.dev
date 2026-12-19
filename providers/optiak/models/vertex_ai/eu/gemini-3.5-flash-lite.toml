@@ -1,0 +1,10 @@
+# Optiak gateway contract: https://docs.optiak.dev/openapi.json
+# Model routing and available fields: https://docs.optiak.dev/gateway/models-and-routing#model-ids
+# Upstream model metadata: https://github.com/anomalyco/models.dev/blob/dev/providers/google-vertex/models/gemini-3.5-flash-lite.toml
+# Upstream thinking controls at https://docs.cloud.google.com/gemini/platform/models/capabilities/thinking
+schema = 2
+base_model = "google/gemini-3.5-flash-lite"
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high"] }
+structured_output = true
