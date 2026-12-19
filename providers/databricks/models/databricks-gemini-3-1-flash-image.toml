@@ -9,7 +9,7 @@
 # Reasoning: Databricks doesn't list controls for this model; generationConfig.thinkingConfig.thinkingLevel passes through as on Google's API (minimal|high), matching providers/google and providers/google-vertex.
 # Pricing (accessed 2026-12-04): DBU rates from https://www.databricks.com/product/pricing/proprietary-foundation-model-serving x USD 0.070/DBU (prop_model_serving).
 # Standard DBU per 1M tokens: text input 8.929, text output 53.571, image output 1,071.43 (list USD 0.625, 3.75 and 75). No cache-read rate is listed.
-# Gemini promotion: listed DBU rates exclude a 20% discount that runs through 2027-01-31, so base prices are 80% of list (USD 0.5, 3 and 60) and a 1.25x multiplier applies from 2027-02-01.
+# Gemini promotion (pricing page footnote *, accessed 2026-12-18): "promotional pricing is 20% lower than shown. The promotion expires on Jan 31, 2027, after which date all prices will revert to the DBU rates shown in this table." Base prices are the listed standard rates; a 0.8x multiplier applies before 2027-02-01.
 # The pricing page marks this model with a 10% DBU uplift when regional processing (data residency) is enabled: the 1.1x multiplier when region is not global.
 # Not listed on the priority-mode page and no priority rates; no service tier.
 # Batch inference is billed per DBU-hour, not per token; not modeled.
@@ -33,17 +33,17 @@ base_url = "https://${DATABRICKS_HOST}/ai-gateway/gemini/v1beta"
 sdk = { aisdk = "@ai-sdk/google", opencodeai = "@opencode/ai/providers/google" }
 
 [cost.text.input]
-price = 0.5
+price = 0.625
 
 [cost.text.output]
-price = 3
+price = 3.75
 
 [cost.image.output]
-price = 60
+price = 75
 
 [[cost.multipliers]]
-when = { date = { gte = "2027-02-01" } }
-factor = 1.25
+when = { date = { lt = "2027-02-01" } }
+factor = 0.8
 
 [[cost.multipliers]]
 when = { not = { region = { equals = "global" } } }

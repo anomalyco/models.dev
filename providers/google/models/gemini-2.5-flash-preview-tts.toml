@@ -1,4 +1,5 @@
-# Status: deprecated, shutdown 2026-12-18 (replacement gemini-3.8-flash-tts or gemini-3.8-flash-lite-tts): https://ai.google.dev/gemini-api/docs/deprecations
+# Status: beta (preview). Shutdown 2027-01-30 (replacement gemini-3.8-flash-tts or gemini-3.8-flash-lite-tts), moved from 2026-12-18: https://ai.google.dev/gemini-api/docs/deprecations#audio-preview-models (accessed 2026-12-18);
+#   not marked deprecated: Google lists only a future shutdown date (no deprecation notice), so status is flipped to deprecated by hand on that date (a maintainer follow-up is scheduled for it).
 # v2 capabilities and prices:
 # - https://ai.google.dev/gemini-api/docs/models/gemini-2.5-flash-preview-tts
 # - https://ai.google.dev/gemini-api/docs/speech-generation (audio/l16 default output)
@@ -14,7 +15,7 @@ family = "gemini-tts-flash"
 open_weights = false
 knowledge = "2025-01"
 release_date = "2025-05-01"
-status = "deprecated"
+status = "beta"
 
 [modalities]
 input = ["text"]

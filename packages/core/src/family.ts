@@ -360,6 +360,7 @@ export const ModelFamilyValues = [
 
   // Longcat
   "longcat",
+  "longcat-flash",
 
   // Magistral
   "magistral-small",
@@ -440,6 +441,7 @@ export const ModelFamilyValues = [
   "seed-pro",
   "seed-translation",
   "seed-embedding",
+  "coze-turbo",
   "tongyi-embedding-vision",
   "tongyi-embedding-vision-flash",
 
@@ -793,6 +795,7 @@ export const ModelFamilyValues = [
   "muse-ember",
   "muse-glimmer",
   "muse-image",
+  "muse-realtime",
   "muse-spark",
   "muse-transcribe",
   "muse-video",
@@ -824,6 +827,7 @@ export const ModelFamilyValues = [
   "orion-plus",
   "orion-pro",
   "orpheus",
+  "ovis-ocr",
   "p-image-edit",
   "paddleocr",
   "pangu-flash",
@@ -860,6 +864,7 @@ export const ModelFamilyValues = [
   "scribe",
   "sea-lion",
   "skyfall",
+  "smaug-flash",
   "sonar-reasoning-pro",
   "sonic",
   "span",
@@ -891,6 +896,7 @@ export const ModelFamilyValues = [
   "weaver",
   "whittle",
   "wizardlm",
+  "xiaomi-ocr",
 ] as const;
 
 export const ModelFamily = z.enum(ModelFamilyValues);

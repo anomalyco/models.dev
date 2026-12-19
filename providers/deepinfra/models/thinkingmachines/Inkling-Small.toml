@@ -1,3 +1,6 @@
+# Deprecation: Deep Infra's catalog schedules deprecated = 1798122140 (2026-12-24T14:22:20Z), replaced_by = "thinkingmachines/Inkling-2-Small" (https://api.deepinfra.com/models/list, read 2026-12-18).
+#   After that date Deep Infra forwards requests to a recommended replacement (https://docs.deepinfra.com/models.md#model-deprecation), so the file stays active
+#   until then and the sync marks it deprecated once the date passes.
 # Output limit: capped at the 524,288 context; no host cap is documented and the 1,048,576 from the base model or host listing is larger.
 # Mid-conversation (live probe, Chat Completions, 2026-10-21; notes/deepinfra-baseten-v2-2026-10-21/probe.ts):
 #   a system message after turn 1 is kept in place (cached prefix survives, instruction followed) [cached/prompt tokens, control -> test: 11776/11915 -> 11904/11931; 11776/11915 -> 11904/11931]
@@ -10,7 +13,6 @@
 #   runs, while low gave 15-85, high 27-132 and the default 63.
 schema = 2
 base_model = "thinkingmachines/inkling-small"
-status = "deprecated"
 
 [capabilities]
 tools = { supported = true }

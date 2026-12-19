@@ -3,7 +3,11 @@
 # Input/output/cache-read: 20/80/0.4 points per million tokens (off-peak).
 # 20 points = CNY 1; USD/MTok = points / 20 / 6.701737.
 # FX: USD 1 = CNY 6.701737, 2026-12-15, https://open.er-api.com/v6/latest/USD
-# Prepaid-credit equivalents, not extra pay-as-you-go fees; promotions excluded.
+# Prepaid-credit equivalents, not extra pay-as-you-go fees.
+# Promotion: deepseek-v4.1-flash-1214 is billed at 30% of the list rate (6/24/0.12 points off-peak, 12/48/0.24 at peak, from 2026-12-15) on the General Token Plan until
+#   2026-12-31 12:00:00 Beijing time (04:00 UTC), "Token Plan 个人版限时优惠活动" (updated 2026-12-15):
+#   https://cloud.tencent.com/document/product/1823/140042. Prices here are list rates with the promotion as a dated
+#   multiplier; its date condition is a UTC day, so it ends at 00:00 UTC on 2026-12-31, 4 hours before the real end.
 # Availability: General Token Plan > Available models, https://cloud.tencent.com/document/product/1823/130060 (updated 2026-12-15)
 # Specifications: https://cloud.tencent.com/document/product/1823/130051 (updated 2026-12-15): 1M context, 1M input,
 #   384k output; thinking, structured output, function calling, cache, image understanding. Limits match the lab file.
@@ -41,3 +45,7 @@ price = 0.59686
 [[cost.multipliers]]
 when = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, any = [{ all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }, { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }] }
 factor = 2
+
+[[cost.multipliers]]
+when = { date = { lt = "2026-12-31" } }
+factor = 0.3

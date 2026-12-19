@@ -1,18 +1,18 @@
 # Source: https://routellm.abacus.ai/v1/models
 # RouteLLM reasoning: /v1/models exposes only `thinking`; the provider API has no
 # toggle, effort or budget request field (provider.toml audit, 2026-06-25).
+# Structured output: RouteLLM Chat Completions documents response_format json_object/json_schema
+# (https://abacus.ai/help/route-llm/chat-completions, accessed 2026-12-16).
+# RouteLLM context_length 1048576 is above the lab's 1000000 cap; the lab limit is inherited.
 # RouteLLM input_modalities: ["text","image"]
 # RouteLLM output_modalities: ["text"]
 # RouteLLM context_length: 1048576
-# RouteLLM context_length 1,048,576 is above the lab's 1,000,000 cap; it is the API
-# parameter ceiling, so the lab limit is inherited (sync.md).
 # RouteLLM max_completion_tokens: 131072
 # RouteLLM input_token_rate: 0.00000015
 # RouteLLM output_token_rate: 0.0000005
 # RouteLLM cached_input_token_rate: 0.00000003
 # RouteLLM thinking: None
-# Structured output: RouteLLM Chat Completions documents response_format json_object/json_schema
-# (https://abacus.ai/help/route-llm/chat-completions, accessed 2026-12-16).
+# RouteLLM tools: True
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 

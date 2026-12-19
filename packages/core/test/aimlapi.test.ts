@@ -5,7 +5,7 @@ import path from "node:path";
 
 import { patchModelV2 } from "../src/model-file-v2.js";
 import { preserveStructuredOutput, syncProvider, type ExistingModel } from "../src/sync/index.js";
-import { aimlapi, labEffortValues, labLadder, peakMultiplier, resolveLadder } from "../src/sync/providers/aimlapi.js";
+import { aimlapi, labEffortValues, labLadder, peakMultiplier, regularUnits, resolveLadder } from "../src/sync/providers/aimlapi.js";
 import { providerDirForMetadataLab } from "../src/sync/providers/openrouter.js";
 import { modelV2ToV1 } from "../src/translate.js";
 
@@ -636,6 +636,114 @@ test("a promotion writes the regular price and a dated multiplier, removed when 
     expect((Bun.TOML.parse(after) as Record<string, any>).cost.multipliers).toBeUndefined();
     expect(after).not.toContain("# Prices:");
     expect((await run(false)).files).toEqual([]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+// The catalog's shape for google/gemini-helium on 2026-12-19: one rule that
+// charges 1.25x for uncached input (text, image, audio, video) from 2027-01-12,
+// Google's Gemini 4 cache write change, and keeps cached input and output.
+function geminiUnits(input: number) {
+  const unit = (content: string, origin: string, price: number, phase = "inference") => ({ name: "token", content, origin, phase, price, per: 1_000_000 });
+  return [
+    unit("text", "provided", input),
+    unit("text", "cached", 0.075),
+    unit("video", "provided", input),
+    unit("image", "provided", input),
+    unit("audio", "provided", input),
+    unit("text", "generated", 7.5),
+    unit("text", "generated", 7.5, "reasoning"),
+  ];
+}
+
+function geminiSchedule(effectiveFrom: string) {
+  return {
+    timezone: "UTC",
+    defaultUnits: geminiUnits(1.5),
+    rules: [{ id: "google-gemini-4-cache-write", priority: 1, when: { effectiveFrom }, units: geminiUnits(1.875) }],
+  };
+}
+
+const geminiFactor = { text: { input: { price: 1.25 } }, video: { input: { price: 1.25 } }, image: { input: { price: 1.25 } }, audio: { input: { price: 1.25 } } };
+
+test("a price change from a date becomes a dated multiplier with a factor per price", () => {
+  const before = new Date("2026-12-19T00:00:00Z");
+  expect(peakMultiplier(geminiSchedule("2027-01-12T00:00:00Z"), before)).toEqual({ when: { date: { gte: "2027-01-12" } }, factor: geminiFactor });
+  expect(peakMultiplier(geminiSchedule("2027-01-12T08:30:00Z"), before)).toEqual({
+    when: { any: [{ date: { gt: "2027-01-12" } }, { date: { equals: "2027-01-12" }, utc_hours: { gte: "08:30" } }] },
+    factor: geminiFactor,
+  });
+  expect(regularUnits(geminiSchedule("2027-01-12T00:00:00Z"), before)).toEqual(geminiUnits(1.5));
+  // Once it takes effect, the rule's prices are the regular ones.
+  const after = new Date("2027-01-12T00:00:00Z");
+  expect(peakMultiplier(geminiSchedule("2027-01-12T00:00:00Z"), after)).toBeUndefined();
+  expect(regularUnits(geminiSchedule("2027-01-12T00:00:00Z"), after)).toEqual(geminiUnits(1.875));
+
+  expect(() => peakMultiplier(geminiSchedule("2027-01-12T00:00:30Z"), before)).toThrow("schedule rule google-gemini-4-cache-write starts at 2027-01-12T00:00:30Z, not a whole UTC minute");
+  const withWindow = geminiSchedule("2027-01-12T00:00:00Z");
+  (withWindow.rules[0]!.when as Record<string, unknown>).weekdays = ["MON"];
+  expect(() => peakMultiplier(withWindow, before)).toThrow("schedule rule google-gemini-4-cache-write combines effectiveFrom with other rules or conditions");
+  // Reasoning tokens are billed at the output price, so they can't change apart from it.
+  const split = geminiSchedule("2027-01-12T00:00:00Z");
+  split.rules[0]!.units.at(-1)!.price = 9;
+  expect(() => peakMultiplier(split, before)).toThrow("schedule rule google-gemini-4-cache-write scales text.output.price by more than one factor");
+});
+
+test("the catalog row that broke the 2026-12-19 run parses", () => {
+  const row = {
+    ...catalogRow("google/gemini-helium", "Gemini Helium", {}, ["low", "medium", "high"]),
+    pricing: { units: geminiUnits(1.5), schedule: geminiSchedule("2099-01-12T00:00:00Z") },
+  };
+  expect(aimlapi.parseModels({ data: [row] }).map((model) => model.id)).toEqual(["google/gemini-helium"]);
+});
+
+test("a dated price change writes today's price and a per-price multiplier, flattened once it takes effect", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "sync-aimlapi-price-change-"));
+  const modelsDir = path.join(root, "providers", "aimlapi", "models");
+  try {
+    await symlink(path.join(import.meta.dirname, "..", "..", "..", "models"), path.join(root, "models"));
+    await mkdir(path.join(modelsDir, "google"), { recursive: true });
+    const file = path.join(modelsDir, "google", "gemini-helium.toml");
+    await writeFile(file, [
+      "schema = 2",
+      'base_model = "google/gemini-helium"',
+      "",
+      "[capabilities]",
+      'reasoning = { supported = true, effort = ["low", "medium", "high"] }',
+      "",
+      "[cost.text.input]",
+      "price = 1.5",
+      "cache = { read = 0.075 }",
+      "",
+      "[cost.text.output]",
+      "price = 7.5",
+      "",
+    ].join("\n"));
+    const run = (effectiveFrom: string) => syncProvider({
+      ...aimlapi,
+      modelsDir,
+      async fetchModels() {
+        const row = catalogRow("google/gemini-helium", "Gemini Helium", {}, ["low", "medium", "high"]);
+        return { data: [{ ...row, pricing: { units: geminiUnits(1.5), schedule: geminiSchedule(effectiveFrom) } }] };
+      },
+    }, {});
+
+    await run("2099-01-12T00:00:00Z");
+    const text = await readFile(file, "utf8");
+    const doc = Bun.TOML.parse(text) as Record<string, any>;
+    expect(doc.cost.text.input).toEqual({ price: 1.5, cache: { read: 0.075 } });
+    expect(doc.cost.text.output).toEqual({ price: 7.5 });
+    expect(doc.cost.multipliers).toEqual([{ when: { date: { gte: "2099-01-12" } }, factor: geminiFactor }]);
+    expect(text).toContain("# Prices: the catalog's regular rate. From 2099-01-12 00:00 UTC its pricing schedule charges text input 1.25x, video input 1.25x, image input 1.25x, audio input 1.25x (the multiplier).");
+    expect((await run("2099-01-12T00:00:00Z")).files).toEqual([]);
+
+    await run("2020-01-12T00:00:00Z");
+    const after = await readFile(file, "utf8");
+    const flattened = Bun.TOML.parse(after) as Record<string, any>;
+    expect(flattened.cost.text.input).toEqual({ price: 1.875, cache: { read: 0.075 } });
+    expect(flattened.cost.multipliers).toBeUndefined();
+    expect(after).not.toContain("# Prices:");
   } finally {
     await rm(root, { recursive: true, force: true });
   }

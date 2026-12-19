@@ -1,8 +1,8 @@
-# Pricing (USD per million tokens): the intl USD price list has no DeepSeek-V4.1-Flash-1214 row yet
-#   (https://intl.cloud.tencent.com/document/product/1300/78937, updated 2026-12-14). The China list prices
-#   deepseek-v4.1-flash-1214 exactly like deepseek-v4.1-flash-1017: CNY 1 / 4 / 0.02 input / output / cache hit off-peak,
-#   2 / 8 / 0.04 at peak (https://cloud.tencent.com/document/product/1823/130055, updated 2026-12-15). So this uses the
-#   1017 intl USD row (input 0.15, output 0.6, cache hit 0.003; doubled at peak); replace with the 1214 USD row once listed.
+# Pricing (USD per million tokens, intl list price, Singapore): deepseek-v4.1-flash-1214 input 0.15, output 0.6,
+#   cache hit 0.003 off-peak; 0.3 / 1.2 / 0.006 at peak. Intl Model Pricing, updated 2026-12-16
+#   (https://intl.cloud.tencent.com/document/product/1300/78937; same table in the Billing PDF,
+#   https://staticintl.cloudcachetci.com/doc/pdf/product/pdf/1300_78935_en.pdf).
+#   China list: CNY 1 / 4 / 0.02 off-peak, 2 / 8 / 0.04 at peak, https://cloud.tencent.com/document/product/1823/130055
 # Peak: Mon-Fri 09:00-12:00 and 14:00-18:00 Beijing time (UTC 01:00-04:00, 06:00-10:00), by request receipt time.
 # Availability and limits: https://cloud.tencent.com/document/product/1823/130051 (updated 2026-12-15): "DeepSeek-V4.1-Flash-1214"
 #   (deepseek-v4.1-flash-1214), 1M context, 1M input, 384k output; thinking, structured output, function calling, cache,
