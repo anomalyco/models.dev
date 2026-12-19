@@ -16,6 +16,7 @@ output = ["text"]
 [capabilities]
 reasoning = { supported = true, toggle = true }
 structured_output = true
+temperature = false
 
 [cost.text.input]
 price = 1.266

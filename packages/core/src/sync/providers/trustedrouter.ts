@@ -389,6 +389,7 @@ export const trustedrouter = {
     if (manualReasoning && controls === undefined) throw new MissingReasoningOptionsError(model.id, unstated);
     const row = probe === undefined ? model : withProbedReasoning(model, probe);
     const labInput = labMimeList(baseModel);
+    const labOutputMime = labMimeList(baseModel, "output");
     const built = buildOpenRouterModel(toOpenRouterShape(row, baseModel), existing, baseModel);
     if (manualReasoning || manualGPT) {
       // Missing wire parameters would otherwise generate reasoning=false.
@@ -404,7 +405,8 @@ export const trustedrouter = {
       model: built,
       keepHeader: manualReasoning || manualGPT,
       v2Set: {
-        "modalities.input": (current: unknown) => labMimeInput(current, labInput),
+        // Input and output kinds map to the lab's exact MIME entries.
+        modalities: (current: unknown) => labMimeModalities(current, labInput, labOutputMime),
         // The catalog says a model caches but not how in detail (TTLs, breakpoints),
         // so a file's cache kinds are kept and otherwise filled from the row.
         ...(cache === undefined ? {} : {
@@ -479,20 +481,32 @@ export function labMimeInput(current: unknown, lab: string[] | undefined) {
   return input.length === lab.length && input.every((value, index) => value === lab[index]) ? undefined : input;
 }
 
+// Both lists of a file's [modalities] table, mapped with labMimeInput. A list that
+// matches the lab is written out in full while the other list differs (the table
+// needs both); when both match, the table is left out and the lab's is inherited.
+export function labMimeModalities(current: unknown, labInput: string[] | undefined, labOutput: string[] | undefined) {
+  if (current === null || typeof current !== "object") return current;
+  const table = current as { input?: unknown; output?: unknown };
+  const input = labMimeInput(table.input, labInput);
+  const output = labMimeInput(table.output, labOutput);
+  if (input === undefined && output === undefined) return undefined;
+  return { ...table, input: input ?? labInput ?? table.input, output: output ?? labOutput ?? table.output };
+}
+
 const KIND_ORDER = ["text", "image", "pdf", "audio", "video"];
 function kindRank(kind: string) {
   const index = KIND_ORDER.indexOf(kind === "file" ? "pdf" : kind);
   return index === -1 ? KIND_ORDER.length : index;
 }
 
-// The lab file's own input list, with MIME types (modelMetadata gives v1 kinds).
+// The lab file's own input or output list, with MIME types (modelMetadata gives v1 kinds).
 const LAB_MODELS = path.join(import.meta.dir, "../../../../../models");
-function labMimeList(baseModel: string) {
+function labMimeList(baseModel: string, direction: "input" | "output" = "input") {
   const file = path.join(LAB_MODELS, `${baseModel}.toml`);
   if (!existsSync(file)) return undefined;
-  const lab = Bun.TOML.parse(readFileSync(file, "utf8")) as { modalities?: { input?: unknown } };
-  const input = lab.modalities?.input;
-  return Array.isArray(input) && input.every((value) => typeof value === "string") ? input as string[] : undefined;
+  const lab = Bun.TOML.parse(readFileSync(file, "utf8")) as { modalities?: { input?: unknown; output?: unknown } };
+  const list = lab.modalities?.[direction];
+  return Array.isArray(list) && list.every((value) => typeof value === "string") ? list as string[] : undefined;
 }
 
 export async function fetchTrustedRouterModels(fetcher: typeof fetch = fetch) {

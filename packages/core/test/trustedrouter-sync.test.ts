@@ -15,6 +15,7 @@ import {
   PROBED_REASONING,
   labDocumentedKinds,
   labMimeInput,
+  labMimeModalities,
   trustedrouter,
   MIN_LIVE_MODELS,
   TrustedRouterResponse,
@@ -246,8 +247,8 @@ test("input kinds the lab does not document are dropped, never published as raw 
     reasoning: { mandatory: true, supported_efforts: ["max", "high", "low"] },
   }), none)!;
   expect(JSON.stringify((glm.model as { modalities?: unknown }).modalities ?? {})).not.toContain("image");
-  const input = glm.v2Set!["modalities.input"] as (current: unknown) => unknown;
-  expect(input(["text", "image"])).toBeUndefined();
+  const modalities = glm.v2Set!.modalities as (current: unknown) => unknown;
+  expect(JSON.stringify(modalities({ input: ["text", "image"], output: ["text"] }) ?? {})).not.toContain("image");
 });
 
 test("headers state the reasoning wire fields each file uses", () => {
@@ -581,4 +582,18 @@ test("a hand-authored reasoner rejoins sync without losing its controls or tool 
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+});
+
+test("output kinds map to the lab's exact MIME entries, and a table that matches the lab is inherited", () => {
+  const input = ["text", "image/png", "image/jpeg"];
+  const output = ["text", "image/png", "image/jpeg"];
+  // Generic image output takes the lab's MIME list; the narrower input stays.
+  expect(labMimeModalities({ input: ["text"], output: ["text", "image"] }, input, output))
+    .toEqual({ input: ["text"], output });
+  // Output matches the lab, input differs: both lists are written.
+  expect(labMimeModalities({ input: ["text"], output: ["text", "image"] }, input, ["text", "image/png"]))
+    .toEqual({ input: ["text"], output: ["text", "image/png"] });
+  // Both match the lab: the table is left out.
+  expect(labMimeModalities({ input: ["text", "image"], output: ["text", "image"] }, input, output)).toBeUndefined();
+  expect(labMimeModalities(undefined, input, output)).toBeUndefined();
 });
