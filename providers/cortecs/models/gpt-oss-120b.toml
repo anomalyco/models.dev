@@ -14,8 +14,8 @@ context = 131_000
 output = 131_000
 
 [cost.text.input]
-price = 0.089
+price = 0.086
 cache = { read = 0.01 }
 
 [cost.text.output]
-price = 0.446
+price = 0.428
