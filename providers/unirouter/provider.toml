@@ -1,0 +1,6 @@
+name = "UniRouter"
+env = ["UNIROUTER_API_KEY"]
+npm = "@ai-sdk/anthropic"
+opencodeai = "@opencode/ai/providers/anthropic-compatible"
+api = "https://unirouter.xyz/v1"
+doc = "https://unirouter.xyz/docs"
