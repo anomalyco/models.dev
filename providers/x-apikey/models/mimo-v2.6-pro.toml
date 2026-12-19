@@ -1,0 +1,19 @@
+# Pricing: https://x-apikey.com/api/pricing (USD, quoted natively by the gateway)
+# Prices are quoted in USD by the gateway (https://x-apikey.com/api/status: display_currency = USD, usd_exchange_rate = 1), so the published numbers are used verbatim with no conversion.
+# Effort: reasoning_effort = low|medium|high
+schema = 2
+base_model = "xiaomi/mimo-v2.6-pro"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.174
+cache = { read = 0.00144 }
+
+[cost.text.output]
+price = 0.348
