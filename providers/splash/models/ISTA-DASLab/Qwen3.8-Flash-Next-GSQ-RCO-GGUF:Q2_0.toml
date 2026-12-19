@@ -8,7 +8,10 @@
 # the Q2_0 GGUF was checked 2026-12-19 and matches the HF repo's. The server
 # renders the other named effort levels onto the template's set (docs/server.md
 # "Default reasoning effort"), so off is the toggle, not an effort level.
-# Splash publishes no thinking_token_budget bounds, so budget has none.
+# The lab entry's "Thinking always on" note describes the model card's
+# surface; this host's docs/api.md /status table reports reasoning_switch
+# true for the Qwen families, so the template's switch is live here. Splash
+# publishes no thinking_token_budget bounds, so budget has none.
 # Modalities: vision loads from the GGUF repo's mmproj projector (docs/models.md
 # "Vision"); no video is served — the lab entry's video MIME types are
 # Alibaba's cloud surface. The image MIME types are the four docs/api.md

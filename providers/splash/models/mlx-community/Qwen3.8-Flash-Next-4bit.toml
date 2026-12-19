@@ -6,8 +6,11 @@
 # 2026-12-19 — takes an enable_thinking toggle (default true) and
 # reasoning_effort = low|medium|xhigh (default xhigh), so toggle and effort;
 # off is the toggle, not an effort level. The server renders the other named
-# effort levels as aliases (docs/server.md "Default reasoning effort"). Splash
-# publishes no thinking_token_budget bounds, so budget has none.
+# effort levels as aliases (docs/server.md "Default reasoning effort"). The
+# lab entry's "Thinking always on" note describes the model card's surface;
+# this host's docs/api.md /status table reports reasoning_switch true for the
+# Qwen families, so the template's switch is live here. Splash publishes no
+# thinking_token_budget bounds, so budget has none.
 # Modalities: the MLX repo bundles the vision tower (vision_tower weights in
 # the safetensors index, with the image preprocessor config); no video is
 # served — the lab entry's video MIME types are Alibaba's cloud surface. The
