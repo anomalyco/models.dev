@@ -9,6 +9,8 @@ name = "GPT-6 Luna Decisions"
 [capabilities]
 tools = { supported = false }
 reasoning = { supported = false }
+temperature = false
+top_p = false
 
 [limit]
 output = 0
