@@ -1,24 +1,15 @@
+# Sources:
+# https://openrouter.ai/meta/muse-glimmer-1.5
+# https://openrouter.ai/api/v1/models/meta/muse-glimmer-1.5/endpoints
+# Effort: reasoning_effort = low|medium|high|xhigh (https://dev.meta.ai/docs/muse-glimmer/settings#muse-glimmer-1-5)
+# Mid-conversation: follows providers/openrouter/models/meta/muse-glimmer-30b.toml (no system_updates, effort_updates or tools.updates).
 schema = 2
-name = "Muse Glimmer 1.5"
-description = "Open Llama multimodal model for image understanding and text reasoning"
-family = "muse-glimmer"
-open_weights = true
-knowledge = "2026-02-28"
-release_date = "2026-12-18"
-
-[modalities]
-input = ["text", "image", "video"]
-output = ["text"]
+base_model = "meta/muse-glimmer-1.5"
 
 [capabilities]
-tools = { supported = false }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 structured_output = true
-temperature = true
-
-[limit]
-context = 1_048_576
-output = 943_718
 
 [api.chat-completions]
 
