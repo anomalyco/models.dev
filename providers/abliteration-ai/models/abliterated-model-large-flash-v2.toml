@@ -5,6 +5,8 @@
 #   https://docs.abliteration.ai/capabilities/thinking
 # - Prompt caching (automatic prefix caching, cache creation billed at standard input rate):
 #   https://docs.abliteration.ai/capabilities/prompt-caching
+# - Sampling parameters (temperature and top_p accepted; no top_k on /v1/chat/completions):
+#   https://docs.abliteration.ai/api-reference/chat-completions
 # - Image MIME types and limits (identical to base_model): https://docs.abliteration.ai/capabilities/images
 # - Pricing ($1 per 1M tokens input, $2 per 1M output, $0.10 per 1M cached input):
 #   https://docs.abliteration.ai/pricing
@@ -25,6 +27,7 @@ release_date = "2026-12-15"
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "max"] }
 structured_output = true
+top_k = false
 cache = { implicit = true }
 
 [limit]
