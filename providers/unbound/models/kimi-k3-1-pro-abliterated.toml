@@ -1,0 +1,27 @@
+# https://useunbound.ai/opencode/models.json and https://useunbound.ai/openapi.json
+schema = 2
+v2_only = true
+base_model = "yetalabs/kimi-k3.1-pro-abliterated"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high"] }
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 1_040_384
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.84275
+cache = { read = 0.184275 }
+
+[cost.text.output]
+price = 3.6855

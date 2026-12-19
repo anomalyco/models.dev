@@ -1,0 +1,29 @@
+# https://useunbound.ai/opencode/models.json and https://useunbound.ai/openapi.json
+schema = 2
+v2_only = true
+base_model = "openai/gpt-6-astra"
+base_model_omit = ["limit.input"]
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 272_000
+output = 8_192
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 3.221649485
+cache = { read = 0.32216495 }
+
+[cost.text.output]
+price = 16.108247424
