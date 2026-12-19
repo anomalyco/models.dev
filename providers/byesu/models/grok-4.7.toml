@@ -1,0 +1,16 @@
+# Pricing & cache read ($0.04 in / $0.12 out / $0.01 cache read per 1M tokens, 0.02x tier):
+# https://byesu.com/start#prices and https://docs.byesu.com/en/guide/prompt-caching (accessed 2026-12-07)
+schema = 2
+base_model = "xai/grok-4.7"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.04
+cache = { read = 0.01 }
+
+[cost.text.output]
+price = 0.12
