@@ -1,0 +1,54 @@
+# Sources (accessed 2026-12-14):
+# - This id serves Qwen 3.5 122B: Proton's Lumo 2.0 launch communication (2026-06-30) as reported
+#   by Heise (https://heise.de/en/news/Lumo-2-0-available-Proton-expands-chatbot-with-new-features-11346398.html)
+#   and https://drweb.de/lumo-2-0-protons-verschluesselter-ki-assistent-bekommt-bildgenerierung-und-reasoning
+#   ("Lumo Lite basiert auf Qwen 3.5 mit 122 Milliarden Parametern... Proton trainiert keine eigenen
+#   Modelle"); corroborated by Proton's own Artificial Analysis scores (Lite 34, Max 51) and r/lumo.
+#   Proton swaps engines over time (Max rode GLM 5.2 then GLM 5.3), so re-point base_model and
+#   update this comment when that happens.
+# - https://developer.proton.me/lumo-api/reference/chat-completions: reasoning_effort =
+#   none|medium|high|max (default none), tool_choice auto|none|required|named function,
+#   response_format json_object/json_schema, max_tokens, and implicit prompt caching.
+# - GET https://lumo-api.proton.me/v1/models: capabilities.vision true, context 131072.
+# - https://developer.proton.me/lumo-api/guides/work-with-images: every vision model accepts
+#   PNG, JPEG, GIF and WebP as base64 data URLs (up to 10 images per request).
+# - Live probe 2026-12-14: max_tokens is honoured and max_completion_tokens is silently
+#   ignored (10 -> finish length/10 tokens vs finish stop/201 tokens), so the chat
+#   completions API takes the legacy max_tokens field. Reasoning at effort high arrives
+#   in message.reasoning; v2's reasoning_field accepts "reasoning", but v1's interleaved
+#   field only allows reasoning_content|reasoning_details, so none is set.
+# - Implicit prompt caching is live: usage.prompt_tokens_details.cached_tokens is nonzero on
+#   fresh short prompts (probe 2026-12-14), and streamed responses carry usage with
+#   stream_options.include_usage, so stream_usage = true.
+# - Sampling params: temperature/top_p/top_k inherit from the lab file. The endpoint accepts
+#   them without error (probe 2026-12-14, no range validation) but Proton's own client
+#   never sends them, so their effect on the served model is unverified.
+# - https://proton.me/blog/lumo-code-api: prices in USD per 1M tokens.
+schema = 2
+base_model = "alibaba/qwen3.5-122b-a10b"
+name = "Lumo Lite"
+description = "Fast, efficient model for everyday tasks."
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["none", "medium", "high", "max"], default = { type = "effort", value = "none" } }
+structured_output = true
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 131_072
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 0.25
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 1
