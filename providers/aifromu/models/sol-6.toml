@@ -1,0 +1,30 @@
+# AI From U serves GPT-6 Sol as "sol-6" through its OpenAI-compatible gateway (https://api.aifromu.com/v1).
+# Mapping is public: https://aifromu.com/blog/codex-cli-custom-provider ("sol-6 is GPT-6 Sol").
+# Limits and reasoning efforts: the gateway's own Codex model catalogue (GET https://api.aifromu.com/v1/models?client_version=0.179.0):
+#   context_window 272,000, efforts low, medium, high, xhigh, max ("ultra" is also listed there but is not a models.dev effort value).
+#   Request field: reasoning_effort (Chat Completions) / reasoning.effort (Responses).
+# Modalities: text and images, the catalogue's input_modalities.
+# Cost: AI From U sells prepaid 30-day credit plans and bills per token class. Prices are USD per 1M tokens on the entry plan
+#   (Starter: $30 for 185,000,000 credits) at 1.1 credits per input token, 0.55 per cached input token and 5.5 per output token,
+#   https://aifromu.com/llms.txt and https://aifromu.com/models (accessed 2026-12-19). Larger plans cost less per credit. One rate at every
+#   context length, no cache-write charge beyond the input price.
+schema = 2
+base_model = "openai/gpt-6-sol"
+base_model_omit = ["limit.input"]
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[limit]
+context = 272_000
+
+[cost.text.input]
+price = 0.1784
+cache = { read = 0.0892 }
+
+[cost.text.output]
+price = 0.8919
