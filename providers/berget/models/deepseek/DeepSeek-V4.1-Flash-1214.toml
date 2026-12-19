@@ -1,0 +1,39 @@
+# DeepSeek V4.1 Flash 1214 served by Berget AI on Swedish NVIDIA B300
+# infrastructure (SGLang TP4/EP4, Airon).
+# Context: 1,048,576 tokens (served manifest has no smaller context override;
+# vendor model card specifies native 1M context).
+# Output: 262,144 tokens (Berget's configured defaultMaxTokens; vendor model
+# card recommends max_tokens >=256K).
+# https://api.berget.ai/v1/openrouter/models
+#
+# Berget bills in EUR: 0.50 EUR/M input, 0.10 EUR/M cached input,
+# 1.50 EUR/M output. Converted to USD at the ECB reference rate of
+# 1.0733 USD/EUR (2026-12-15):
+#   0.50 EUR/M -> 0.53665 USD/M input
+#   0.10 EUR/M -> 0.10733 USD/M cached input
+#   1.50 EUR/M -> 1.60995 USD/M output
+# Vendor chat template accepts none|minimal|low|medium|high|xhigh|max and
+# integers 1-100; DeepSeek clients map none to thinking off and the distinct
+# native effort levels are low|high|max (default high).
+# The lab model advertises image input. Berget's deployment has not had an
+# image round-trip verified, so vision remains inherited rather than added
+# as a confirmed provider override during the Hidden preview.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["none", "low", "high", "max"] }
+
+[limit]
+context = 1_048_576
+output = 262_144
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.53665
+cache = { read = 0.10733 }
+
+[cost.text.output]
+price = 1.60995
