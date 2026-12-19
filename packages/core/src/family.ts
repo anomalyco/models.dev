@@ -707,6 +707,7 @@ export const ModelFamilyValues = [
   "drex",
   "e5-base",
   "e5-large",
+  "e5-mistral",
   "e5-multilingual",
   "elevenlabs-flash",
   "elevenlabs-multilingual",
