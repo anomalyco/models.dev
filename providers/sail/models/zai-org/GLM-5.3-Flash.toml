@@ -1,0 +1,28 @@
+# Limits and reasoning controls: Sail GET /v1/models (2026-12-15).
+# https://docs.sailresearch.com/api-reference/models-api/list-supported-models
+# Image formats: https://docs.sailresearch.com/images
+# Default (ASAP) rates: https://docs.sailresearch.com/pricing
+# Chat Completions reasoning field: https://docs.sailresearch.com/support#chat-completions-api
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif"]
+output = ["text"]
+
+[limit]
+context = 1_048_576
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"], default = { type = "effort", value = "max" } }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.11
+cache = { read = 0.02 }
+
+[cost.text.output]
+price = 0.5
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
