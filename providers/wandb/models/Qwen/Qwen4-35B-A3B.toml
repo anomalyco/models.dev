@@ -1,0 +1,22 @@
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+name = "Qwen4 35B A3B"
+description = "Qwen4 35B A3B is a multimodal MoE model with 3B active parameters, a 1M-token context window, and strong coding and agentic capabilities."
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+
+[limit]
+output = 1_048_576
+
+[cost.text.input]
+price = 0.06
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.36
