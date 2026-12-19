@@ -1,0 +1,11 @@
+# Availability and limits: https://moreunix.com/docs
+# Moreunix AI sells subscription plans, not per-token prices, so cost is intentionally omitted.
+# Reasoning probed on Chat Completions 2026-12-06: reasoning_content is returned for every setting, including none; low is shorter than high.
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
