@@ -1,4 +1,6 @@
-# Pricing from https://aicraftapi.net/pricing.html (accessed 2026-10-16), USD per million tokens.
+# Pricing from https://aicraftapi.net/pricing.html (accessed 2026-12-19), USD per million tokens.
+# Text output and image output are billed at the same rate on this host: the live billing
+# expression prices completion tokens and image output tokens at 33.15 ($/M each).
 # Model id as published in the AICraft Model Catalog.
 # Images: POST /v1/images/generations (route present: an unauthenticated POST returns 401,
 # unknown routes return 404; checked 2026-11-14).
