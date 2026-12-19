@@ -18,7 +18,10 @@
 # /v1/models reports it, and `splash opencode` passes it at launch.
 # Anthropic Messages: POST http://127.0.0.1:8000/v1/messages verified live
 # 2026-12-19; [api.messages] omits base_url and inherits the provider's api,
-# the Messages client appends /messages.
+# the Messages client appends /messages. Structured output holds on it too:
+# output_config.format json_schema, always strict (docs/api.md "Structured
+# output"), verified live the same day — a schema-conforming answer, and a 400
+# naming an unenforced keyword — so structured_output covers all three APIs.
 schema = 2
 v2_only = true
 base_model = "alibaba/qwen3.8-flash-next"
