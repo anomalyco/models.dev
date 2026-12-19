@@ -1,0 +1,8 @@
+# Pricing (machine-readable, no key needed): https://spicygate.cc/api/pricing.json (2026-12-16)
+# API docs and authentication (Bearer key): https://spicygate.cc/docs
+name = "SpicyGate"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["SPICYGATE_API_KEY"]
+api = "https://spicygate.cc/v1"
+doc = "https://spicygate.cc/models"
