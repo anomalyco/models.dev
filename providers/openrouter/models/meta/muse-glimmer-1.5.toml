@@ -1,0 +1,36 @@
+schema = 2
+name = "Muse Glimmer 1.5"
+description = "Open Llama multimodal model for image understanding and text reasoning"
+family = "muse-glimmer"
+open_weights = true
+knowledge = "2026-02-28"
+release_date = "2026-12-18"
+
+[modalities]
+input = ["text", "image", "video"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+temperature = true
+
+[limit]
+context = 1_048_576
+output = 943_718
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.04 }
+
+[cost.text.output]
+price = 1.2
