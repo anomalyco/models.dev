@@ -1,0 +1,32 @@
+# bInference relays this model: each request is forwarded as sent to the host serving it.
+# Reasoning levels: reasoning.effort, as GET https://binference.io/api/v1/models lists them
+# (reasoning.supported_efforts, 2026-11-30). Off is effort=none, so there is no toggle.
+# Chat Completions returns reasoning in message.reasoning and honors max_completion_tokens
+# (checked live 2026-11-30), so no compatibility fields are set.
+# Limits and prices: GET https://binference.io/api/v1/models (2026-11-30). Cache prices are what bInference
+# bills for cached tokens on this model.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.0408
+cache = { read = 0.0144 }
+
+[cost.text.output]
+price = 0.4536
