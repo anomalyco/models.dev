@@ -1,0 +1,12 @@
+# Flat-rate coding plan, formerly Wideband (wideband.dev still works). $25 a month
+# per stream (one request at a time per stream) for DeepSeek V4.1 Flash; Pro, $99
+# a month per stream, adds Kimi K3.1 Pro. No per-token billing, so models declare
+# cost 0 (the coding-plan convention). OpenAI-compatible Chat Completions at
+# POST https://baudwell.com/v1/chat/completions.
+# https://baudwell.com/docs
+name = "Baudwell"
+env = ["BAUDWELL_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+doc = "https://baudwell.com/docs"
+api = "https://baudwell.com/v1"
