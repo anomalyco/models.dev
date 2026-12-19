@@ -83,6 +83,7 @@ import { moonshotai } from "./providers/moonshotai.js";
 import { thinkingmachines } from "./providers/thinkingmachines.js";
 import { tinfoil } from "./providers/tinfoil.js";
 import { togetherai } from "./providers/togetherai.js";
+import { tokenlane } from "./providers/tokenlane.js";
 import { vercel } from "./providers/vercel.js";
 import { venice } from "./providers/venice.js";
 import { volcengine } from "./providers/volcengine.js";
@@ -290,6 +291,7 @@ export const providers: {
   thinkingmachines: SyncProvider<any>;
   tinfoil: SyncProvider<any>;
   togetherai: SyncProvider<any>;
+  tokenlane: SyncProvider<any>;
   vercel: SyncProvider<any>;
   venice: SyncProvider<any>;
   volcengine: SyncProvider<any>;
@@ -360,6 +362,7 @@ export const providers: {
   thinkingmachines,
   tinfoil,
   togetherai,
+  tokenlane,
   vercel,
   venice,
   volcengine,
@@ -393,6 +396,7 @@ export const groups = {
     "openrouter",
     "prime",
     "respan",
+    "tokenlane",
     "vercel",
   ],
   cloudflare: ["cloudflare-ai-gateway", "cloudflare-workers-ai"],
