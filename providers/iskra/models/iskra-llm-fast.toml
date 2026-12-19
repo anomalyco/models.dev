@@ -1,0 +1,24 @@
+# https://github.com/iskradevs/iskra-integrations#provider-reference
+# Host-specific routing preset. Date and limits refer to the coding client profile.
+# Iskra meters usage in MT. No fixed USD prices are published for this route.
+schema = 2
+v2_only = true
+name = "Iskra Fast"
+description = "Iskra's fast route for text chat and client-side tool calls. The underlying model can change with the deployment."
+open_weights = false
+release_date = "2026-12-12"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 32_768
+output = 4_096
