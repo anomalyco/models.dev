@@ -1,0 +1,24 @@
+# Mangaba Router branded model (host-unique alias), from the public catalog at
+# https://mangabarouter.store/modelos (accessed 2026-12-13).
+# Reasoning is always on for this alias; use a generous max_tokens.
+schema = 2
+name = "Mangaba Raciocinio"
+description = "Step-by-step reasoning model for analysis, calculations and careful decisions"
+open_weights = false
+release_date = "2026-12-05"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+
+[limit]
+context = 262_144
+output = 32_768
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
