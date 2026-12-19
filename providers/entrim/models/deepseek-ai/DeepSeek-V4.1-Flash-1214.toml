@@ -1,7 +1,7 @@
 # Sources (accessed 2026-12-18):
-# - GET https://api.entrim.ai/v1/models: status beta; limits render as 1,048,576 input / 393,216
-#   output (1M / 384K in binary, so the lab's decimal limits are kept, as on this host's 1017
-#   entry); USD per 1M tokens input 0.20, output 0.60, cache read 0.005.
+# - GET https://api.entrim.ai/v1/models: prices, status and limits, kept current by the Entrim
+#   sync. Limits render as 1,048,576 input / 393,216 output (1M / 384K in binary, so the lab's
+#   decimal limits are kept).
 # - Controls, tools, structured output and cache copy this host's deepseek-ai/DeepSeek-V4.1-Flash-1017
 #   entry: same endpoint and family, so the reasoning_effort 1-100 dial (low|high|max presets,
 #   none off), reasoning_content wire format and implicit KV-cache carry over. Not re-probed on
