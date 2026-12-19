@@ -248,6 +248,17 @@ Hugging Face is implemented in `packages/core/src/sync/providers/huggingface.ts`
 - Models absent from the API or explicitly lacking tool/text support are removed. Empty, malformed and duplicate-ID inventories fail before writes. Internal/frontier namespaces, deployment-qualified IDs and uppercase namespaces are excluded; exact wire IDs are preserved on case-insensitive filesystems.
 - Cache prices are omitted when unavailable, including removal of stale cache rates. Unpublished input-token limits are omitted; generic `file` input does not imply PDF support. Reasoning options use the published per-model `reasoning_effort` values, including `none` when advertised.
 
+## ProBro Notes
+
+ProBro is implemented in `packages/core/src/sync/providers/probro.ts`.
+
+- Run with `bun models:sync probro` or `bun probro:sync`. Source: the public `https://probro.xyz/v1/catalog` endpoint; no API key or workflow secret is required.
+- Both `active` and `activeUncensored` chat routes sync. Duplicate `data` rows (a feed addition overlapping a saved catalog entry) are merged by ID: modalities are unioned, while card title and context prefer whichever row has them; conflicting kinds, duplicate active IDs and malformed prices fail before writes.
+- Retail `rates` win when present; rows fall back to their own `price` so manually added routes missing from the legacy rate map are still synced.
+- IDs resolve through existing lab files. Variant suffixes (`-uncensored`, `-abliterated`, `-obliterated`, `-thinking`, `-tee`) strip to the shared lab base and derive readable names; host-only IDs have explicit aliases, and manual catalog cards can resolve by display title.
+- Provider files are override-only: cost, real modality differences and host output cap (8,192 tokens) come from ProBro; reasoning controls follow the lab's first-party entry. Hydra 1 Flash has no lab file and is written as a complete provider model.
+- Active routes own creates and updates. Missing routes are retained (`deleteMissing: false`) because active feeds reflect temporary route availability; they are reported for manual review. Unresolvable active models keep existing files and use the missing-model issue flow.
+
 ## EmpirioLabs Notes
 
 EmpirioLabs is implemented in `packages/core/src/sync/providers/empiriolabs.ts`.
