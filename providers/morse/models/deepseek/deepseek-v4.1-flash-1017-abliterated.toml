@@ -1,0 +1,43 @@
+# Sources: Morse model catalog (https://api.trymorse.ai/v1/catalog) and https://trymorse.ai/inference/models, accessed 2026-11-30.
+# No base_model: this is an abliterated variant of DeepSeek V4.1 Flash 1017, so its weights differ from the
+# lab's model. It is a standalone definition and publishes no canonical_model_id (same as #14944).
+# Release date: first listed on Morse on 2026-11-04 (catalog `created`). Structured output: the catalog lists
+# `structured_outputs` for this model; checked 2026-11-30 with a live `response_format` json_schema call.
+# Output and top_k differ from deepseek/deepseek-v4.1-flash-1017 because Morse serves this id on its own endpoint:
+# the catalog lists 65,536 max output tokens and no `top_k` in supported_parameters for it (both tiers), against
+# 943,718 output and `top_k` for the 1017 id. Context is DeepSeek's documented 1,000,000 window, as the 1017 file
+# inherits (the catalog lists 1,048,576 for both ids).
+schema = 2
+name = "DeepSeek V4.1 Flash 1017 Uncensored"
+description = "Abliterated (uncensored) variant of DeepSeek V4.1 Flash 1017 hosted by Morse."
+family = "deepseek-flash"
+open_weights = true
+knowledge = "2025-05"
+release_date = "2026-11-04"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+temperature = true
+top_p = true
+top_k = false
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_000_000
+output = 65_536
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.5
+cache = { read = 0.05 }
+
+[cost.text.output]
+price = 1.5
