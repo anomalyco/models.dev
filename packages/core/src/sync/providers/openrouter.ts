@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { describeModel } from "../../describe.js";
@@ -25,6 +25,7 @@ const IMAGE_ENDPOINTS_URL = (id: string) => `https://openrouter.ai/api/v1/images
 // https://openrouter.ai/docs/guides/overview/multimodal/video-generation#via-the-video-models-api
 const VIDEO_MODELS_ENDPOINT = "https://openrouter.ai/api/v1/videos/models";
 const MODELS_DIR = path.join(import.meta.dirname, "..", "..", "..", "..", "..", "models");
+const OPENROUTER_MODELS_DIR = path.join(import.meta.dirname, "..", "..", "..", "..", "..", "providers", "openrouter", "models");
 const modelMetadataByID = new Map<string, Record<string, unknown>>();
 const modelMetadataFilesByProvider = new Map<string, Set<string>>();
 let allModelMetadataIDs: string[] | undefined;
@@ -67,16 +68,22 @@ export function isPlaceholderOutputLimit(model: Pick<OpenRouterModel, "context_l
     .some((context) => context !== null && context > 0 && output === Math.floor((context * 9) / 10));
 }
 
-// OpenRouter's metadata still lists the preview's efforts for these models, but requests
-// are rejected upstream. Mistral Large 4: `none` returns 400 "supported values: high, low,
-// medium" and `reasoning.enabled = false` is rejected the same way (live 2026-10-31).
-// Amazon Ergo 1.0: OpenRouter lists reasoning as mandatory with no efforts, but Ergo takes
-// low|medium|high|xhigh|max (https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html),
-// as the amazon/ergo-1.0 route's hand-authored file records. Its :tee route is the same model.
+// OpenRouter's metadata is stale or omits controls that the upstream routes accept:
+// - Mistral Large 4: `none` returns 400 "supported values: high, low, medium" and
+//   `reasoning.enabled = false` is rejected the same way (live 2026-10-31).
+// - GPT OSS Safeguard 20B: OpenRouter lists `{ mandatory: true }` with no efforts, while its
+//   upstream Bedrock and Groq routes take Harmony `low|medium|high` effort
+//   (https://huggingface.co/openai/gpt-oss-safeguard-20b,
+//   https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-openai.html,
+//   https://console.groq.com/docs/model/openai/gpt-oss-safeguard-20b).
+// - Gemini 2.5 Pro Preview: deprecated route retiring 2026-12-28 (endpoints empty on OpenRouter,
+//   so `supports_max_tokens` is omitted), while Gemini 2.5 Pro uses `thinkingBudget` via
+//   `reasoning.max_tokens` (https://openrouter.ai/docs/guides/best-practices/reasoning-tokens,
+//   https://ai.google.dev/gemini-api/docs/models/gemini-2.5-pro).
 const REASONING_OVERRIDES: Record<string, NonNullable<OpenRouterModel["reasoning"]>> = {
   "mistralai/mistral-large-4-0": { mandatory: true, supported_efforts: ["high", "medium", "low"] },
-  "amazon/ergo-1.0": { mandatory: true, supported_efforts: ["max", "xhigh", "high", "medium", "low"] },
-  "amazon/ergo-1.0:tee": { mandatory: true, supported_efforts: ["max", "xhigh", "high", "medium", "low"] },
+  "openai/gpt-oss-safeguard-20b": { mandatory: true, supported_efforts: ["high", "medium", "low"] },
+  "google/gemini-2.5-pro-preview": { mandatory: true, supports_max_tokens: true },
 };
 
 const CANONICAL_PROVIDER_PREFIXES = {
@@ -219,7 +226,7 @@ const OpenRouterModelFields = z.object({
     max_completion_tokens: z.number().nullable(),
   }),
   supported_parameters: z.array(z.string()),
-  // The date OpenRouter retires the route. A dated route is deprecated; a hand-set status stays when the date goes away.
+  // The date OpenRouter retires the route. A dated route is deprecated; clearing the date clears a deprecated status while keeping other hand-set statuses (such as beta).
   expiration_date: z.string().nullable().optional(),
   // Images API endpoint records, attached by fetchModels for image models.
   image_endpoints: z.array(OpenRouterImageEndpoint).optional(),
@@ -259,11 +266,7 @@ export const OpenRouterResponse = z.object({
 
 export type OpenRouterModel = z.infer<typeof OpenRouterModel>;
 
-export const openrouter = {
-  id: "openrouter",
-  name: "OpenRouter",
-  modelsDir: "providers/openrouter/models",
-  async fetchModels() {
+export async function fetchOpenRouterModels(modelsDir = OPENROUTER_MODELS_DIR) {
     const headers = process.env.OPENROUTER_API_KEY
       ? { Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}` }
       : undefined;
@@ -310,20 +313,27 @@ export const openrouter = {
       !model.id.startsWith("~") && !model.id.startsWith("openrouter/") && !model.id.endsWith(":batch") && !isUnavailable(model);
     const endpointCount = async (id: string) =>
       OpenRouterModelEndpoints.parse(await get(MODEL_ENDPOINTS_URL(id), false)).data.endpoints.length;
-    const unchecked = text.data.filter((model) => model.public_only && checkable(model));
+    // With a key, only public-only rows can be unserved (keyed rows are served). Without a key,
+    // check any candidate that has no local file yet so an unkeyed run never creates restricted
+    // or BYOK-only models that list zero shared endpoints.
+    const unchecked = text.data.filter((model) =>
+      checkable(model) && (headers !== undefined ? model.public_only : !existsSync(path.join(modelsDir, `${model.id}.toml`))),
+    );
     await Promise.all(unchecked.map(async (model) => {
       if (await endpointCount(model.id) === 0) model.no_endpoints = true;
     }));
     const unserved = unchecked.filter((model) => model.no_endpoints).length;
-    // The public-only set can be all unserved models (2026-12-04: Claude Mythos and GPT-5.6 Cyber,
+    // The checked set can be all unserved models (2026-12-04: Claude Mythos and GPT-5.6 Cyber,
     // restricted to approved accounts, and BYOK-only GPT-5.2 Chat), so its share proves nothing.
-    // Models the keyed list has are served; if they list no endpoints either, the endpoints API changed.
-    if (unserved > 0) {
-      const controls = text.data.filter((model) => !model.public_only && checkable(model)).slice(0, 3);
+    // Models outside it (keyed rows, or existing catalog files when unkeyed) are served; if none
+    // of them list endpoints either, the endpoints API changed.
+    if (unserved > 0 && unserved === unchecked.length) {
+      const uncheckedIDs = new Set(unchecked.map((model) => model.id));
+      const controls = text.data.filter((model) => !uncheckedIDs.has(model.id) && checkable(model)).slice(0, 3);
       const served = await Promise.all(controls.map((model) => endpointCount(model.id)));
       if (!served.some((count) => count > 0)) {
         throw new Error(
-          `OpenRouter listed no endpoints for ${unserved} of ${unchecked.length} public-only models, nor for ${controls.length} served control models`,
+          `OpenRouter listed no endpoints for ${unserved} of ${unchecked.length} ${headers !== undefined ? "public-only" : "new"} models, nor for ${controls.length} served control models`,
         );
       }
     }
@@ -367,7 +377,14 @@ export const openrouter = {
       throw new Error(`OpenRouter image endpoints answered 404 for ${missing} of ${images.length} image models`);
     }
     return { data: [...text.data, ...extra] };
-  },
+}
+
+export const openrouter = {
+  id: "openrouter",
+  name: "OpenRouter",
+  modelsDir: "providers/openrouter/models",
+  authoritativeHeaders: true,
+  fetchModels: () => fetchOpenRouterModels(),
   parseModels(raw) {
     return withBatchVariants(OpenRouterResponse.parse(raw).data.map(withStableBasePrice), ":batch");
   },
@@ -420,15 +437,18 @@ export const openrouter = {
     const type = mediaType(model);
     if (type !== undefined) {
       const current = context.v2?.(model.id);
+      const existingHeader = context.header?.(model.id);
       if (isUnavailableMedia(model)) {
-        return current === undefined ? undefined : { id: model.id, v2: current };
+        return current === undefined
+          ? undefined
+          : { id: model.id, v2: current, ...(existingHeader === undefined ? {} : { header: existingHeader }) };
       }
       if (current === undefined && needsMediaLabFile(model)) return undefined;
       const v2 = withMediaBatch(model, type, buildOpenRouterMediaModel(model, type, current), current);
       return {
         id: model.id,
         v2,
-        header: deprecationHeader(model) + MEDIA_HEADERS[type],
+        header: openRouterHeader(existingHeader, deprecationHeader(model) + MEDIA_HEADERS[type], model.expiration_date),
         // The sync writes batch support from the catalog's batch variant, so a new file without one inherits none.
         unsupported: isPlainObject(v2.capabilities) && v2.capabilities.batch === true ? undefined : ["capabilities.batch"],
       };
@@ -446,7 +466,10 @@ export const openrouter = {
       && [current?.tool_call, current?.reasoning, current?.structured_output, current?.temperature].includes(true);
     if (isUnavailable(model) || downgrades) {
       const authored = context.authored(model.id);
-      return authored === undefined ? undefined : { id: model.id, model: authored as SyncedModel };
+      const existingHeader = context.header?.(model.id);
+      return authored === undefined
+        ? undefined
+        : { id: model.id, model: authored as SyncedModel, ...(existingHeader === undefined ? {} : { header: existingHeader }) };
     }
     const built = buildOpenRouterModel(model, context.existing(model.id));
     // Factoring compares v1 modality kinds, which collapse all image formats.
@@ -493,12 +516,12 @@ export const openrouter = {
         toolChoice(model.supported_parameters.includes("tool_choice"), "base_model" in built ? labToolChoice(built.base_model) : undefined, current),
       ...batch?.v2Set,
     };
+    const hasToggle = translated.reasoning_options?.some((option) => option.type === "toggle") ?? false;
+    const generatedHeader = (hasToggle ? TOGGLE_HEADER_BLOCK : "") + deprecationHeader(model);
     return {
       id: model.id,
       model: translated,
-      header: (translated.reasoning_options?.some((option) => option.type === "toggle")
-        ? "# Toggle: reasoning.enabled = true|false\n# https://openrouter.ai/docs/guides/best-practices/reasoning-tokens\n"
-        : "") + deprecationHeader(model) || undefined,
+      header: openRouterHeader(context.header?.(model.id), generatedHeader, model.expiration_date, hasToggle),
       v2Set,
       // A new file doesn't inherit batch support the catalog doesn't list.
       unsupported: batch !== undefined && batch.factor === undefined ? ["capabilities.batch"] : undefined,
@@ -552,11 +575,35 @@ function isUnavailable(model: OpenRouterModel) {
 }
 
 function openRouterStatus<T extends string>(model: OpenRouterModel, current: T | undefined) {
-  return model.expiration_date ? "deprecated" : current;
+  if (model.expiration_date) return "deprecated";
+  // OpenRouter explicitly sends `expiration_date: null` when a route is not deprecated.
+  // Callers sharing buildOpenRouterModel (e.g. Workers AI) omit the field (`undefined`)
+  // and manage curated statuses on their own lifecycle rules.
+  if (model.expiration_date === null && current === "deprecated") return undefined;
+  return current;
 }
 
-function deprecationHeader(model: OpenRouterModel) {
+const TOGGLE_HEADER_BLOCK = "# Toggle: reasoning.enabled = true|false\n# https://openrouter.ai/docs/guides/best-practices/reasoning-tokens\n";
+const DEPRECATION_HEADER_PATTERN = /^# Deprecated: GET \/api\/v1\/models lists expiration_date [^\n]*\n?/gm;
+
+function deprecationHeader(model: Pick<OpenRouterModel, "expiration_date">) {
   return model.expiration_date ? `# Deprecated: GET /api/v1/models lists expiration_date ${model.expiration_date}\n` : "";
+}
+
+function openRouterHeader(
+  existing: string | undefined,
+  generated: string,
+  expirationDate: string | null | undefined,
+  hasToggle?: boolean,
+) {
+  if (!existing) return generated || undefined;
+  let next = expirationDate
+    ? existing.replace(DEPRECATION_HEADER_PATTERN, deprecationHeader({ expiration_date: expirationDate }))
+    : existing.replace(DEPRECATION_HEADER_PATTERN, "");
+  if (hasToggle === false) {
+    next = next.replace(TOGGLE_HEADER_BLOCK, "");
+  }
+  return next || undefined;
 }
 
 function isDecisionModel(model: OpenRouterModel) {
@@ -1909,7 +1956,7 @@ export function buildOpenRouterModel(
   // and rotated models pick up new efforts/budget support. Fall back to authored
   // only when the API omits a reasoning object.
   const reasoning_options = reasoning
-    ? openRouterReasoningOptions(REASONING_OVERRIDES[model.id] ?? model.reasoning) ?? existing?.reasoning_options
+    ? openRouterReasoningOptions(REASONING_OVERRIDES[model.id] ?? model.reasoning, existing?.reasoning_options) ?? existing?.reasoning_options
     : undefined;
   const context = model.context_length;
   const family = inferFamily(model, name);
@@ -2026,7 +2073,10 @@ export function buildOpenRouterModel(
 
 const EFFORT_ORDER = ["none", "minimal", "low", "medium", "high", "xhigh", "max"];
 
-function openRouterReasoningOptions(reasoning: OpenRouterModel["reasoning"]): SyncedFullModel["reasoning_options"] {
+function openRouterReasoningOptions(
+  reasoning: OpenRouterModel["reasoning"],
+  existing?: ExistingModel["reasoning_options"],
+): SyncedFullModel["reasoning_options"] {
   if (reasoning === undefined) return undefined;
 
   const options: NonNullable<SyncedFullModel["reasoning_options"]> = [];
@@ -2047,10 +2097,11 @@ function openRouterReasoningOptions(reasoning: OpenRouterModel["reasoning"]): Sy
   }
 
   if (reasoning.supports_max_tokens === true) {
-    options.push({ type: "budget_tokens" });
+    const existingBudget = existing?.find((option) => option.type === "budget_tokens");
+    options.push(existingBudget ?? { type: "budget_tokens" });
   }
 
-  return options.length > 0 ? options : undefined;
+  return options;
 }
 
 // Routes of a lab model that differ only in price or serving: `:free` (free tier) and
