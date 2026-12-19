@@ -1,0 +1,15 @@
+# MegaBrain sells prepaid API credit for Claude, GPT, Gemini, Grok, Kimi, GLM,
+# DeepSeek, Qwen and image/video models on one key. OpenAI Chat Completions and
+# Responses at https://getmegabrain.com/api/gateway/v1, Anthropic Messages at
+# https://getmegabrain.com/api/anthropic/v1/messages. Keys start with `mb-v1-`
+# and are sent as `Authorization: Bearer` (or `x-api-key` on Messages).
+# GET /api/gateway/v1/models lists the served ids with prices and context.
+# Prices: https://getmegabrain.com/pricing.json (machine-readable, read
+# 2026-12-03), the USD a buyer pays per 1M tokens, copied with no conversion.
+# Each model has one flat rate at every context length.
+name = "MegaBrain"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["MEGABRAIN_API_KEY"]
+api = "https://getmegabrain.com/api/gateway/v1"
+doc = "https://getmegabrain.com/docs/gateway"
