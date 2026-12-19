@@ -1,0 +1,6 @@
+name = "Modelry"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.tokenaimodels.com/v1"
+doc = "https://tokenaimodels.com/docs"
+env = ["MODELRY_API_KEY"]
