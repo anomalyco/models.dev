@@ -1,9 +1,11 @@
-# Sources (accessed 2026-12-15):
+# Sources (accessed 2026-12-15, re-checked 2026-12-19):
 # - Model card, limits (1M context, 262,144 max output), capabilities, DeepSeek-V4.1-Flash-1214 base:
 #   https://docs.abliteration.ai/models
-# - Reasoning modes and per-endpoint request fields:
+# - Reasoning modes and per-endpoint request fields (default high):
 #   https://docs.abliteration.ai/capabilities/thinking
-# - Image MIME types and limits: https://docs.abliteration.ai/capabilities/images
+# - Prompt caching (automatic prefix caching, cache creation billed at standard input rate):
+#   https://docs.abliteration.ai/capabilities/prompt-caching
+# - Image MIME types and limits (identical to base_model): https://docs.abliteration.ai/capabilities/images
 # - Pricing ($1 per 1M tokens input, $2 per 1M output, $0.10 per 1M cached input):
 #   https://docs.abliteration.ai/pricing
 #   https://abliteration.ai/pricing#api-pricing
@@ -14,20 +16,16 @@
 # accepted aliases: minimal -> low, medium -> high, xhigh -> high.
 # effort: API: {"reasoning_effort": "<value>"} on /v1/chat/completions
 schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
 name = "Abliterated Model Large Flash V2"
-description = "DeepSeek-V4.1-Flash model abliterated and finetuned for cyber, ML red teaming, and agent testing"
+description = "DeepSeek-V4.1-Flash-1214 model abliterated and finetuned for cyber, ML red teaming, and agent testing"
 open_weights = false
 release_date = "2026-12-15"
 
-[modalities]
-input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
-output = ["text"]
-
 [capabilities]
-tools = { supported = true }
-reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "max"] }
 structured_output = true
-temperature = true
+cache = { implicit = true }
 
 [limit]
 context = 1_048_576
