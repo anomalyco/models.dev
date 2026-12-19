@@ -1,0 +1,35 @@
+# Pricing: https://jzstoken.com/model-pricing/nano-banana-pro-4k-vip (checked 2026-12-16).
+# Prices are the unrounded amounts from https://jzstoken.com/api/pricing. Detail pages round some of them.
+# No lab file has this exact id. This file does not use base_model and does not inherit another model's limits or modalities.
+# tools.supported and reasoning.supported are false because the page says tool calling,
+# structured output, and maximum output tokens are not certified and should be left blank.
+# The schema requires those booleans. An omitted value is published as false. This is not a measurement that the API rejects tools or reasoning.
+# open_weights is false because the page publishes no weights.
+# release_date and last_updated are the pricing row's last-updated date. The page does not publish a model release date, and release_date is required.
+# v2_only: v1 prices are per text token, so a per-image price would be dropped and the v1 row would have no cost.
+# API: POST https://jzstoken.com/api/v1/images/generations.
+# Output MIME types are not published, so output is the generic image modality.
+# Image input is not published and the page does not print a request body, so input modalities are left empty. limit is omitted.
+schema = 2
+v2_only = true
+type = "image"
+name = "nano-banana-pro-4k-vip"
+description = "nano-banana-pro-4k-vip API access via JZS Token — Google / Gemini, $0.1744 per image."
+open_weights = false
+release_date = "2026-12-16"
+last_updated = "2026-12-16"
+
+[modalities]
+input = []
+output = ["image"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+
+[cost.image.output]
+unit = "image"
+price = 0.174367

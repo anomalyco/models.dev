@@ -169,9 +169,16 @@ const ModelLimit = LimitBase.extend({
   output: z.number().min(0, "Output tokens must be positive").optional(),
 }).strict();
 
-const ProviderModelLimit = LimitBase.extend({
-  output: z.number().min(0, "Output tokens must be positive"),
-}).strict();
+// Context and output are optional. A host can sell a model and explicitly
+// leave the token window unmeasured, and a file must be able to omit that
+// number instead of inventing one. Lab metadata still uses ModelLimit.
+const ProviderModelLimit = z
+  .object({
+    context: z.number().min(0, "Context window must be positive").optional(),
+    input: z.number().min(0, "Input tokens must be positive").optional(),
+    output: z.number().min(0, "Output tokens must be positive").optional(),
+  })
+  .strict();
 
 const UrlString = z.string().url("Must be a valid URL");
 
@@ -274,7 +281,7 @@ const ModelBase = z.object({
   last_updated: DateString,
   modalities: Modalities,
   open_weights: z.boolean(),
-  limit: ProviderModelLimit,
+  limit: ProviderModelLimit.optional(),
   status: z.enum(["alpha", "beta", "deprecated"]).optional(),
   experimental: z
     .object({
