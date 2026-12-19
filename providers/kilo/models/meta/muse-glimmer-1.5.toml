@@ -1,0 +1,27 @@
+schema = 2
+name = "Meta: Muse Glimmer 1.5"
+description = "Muse Glimmer 1.5 is a 30B dense, open-weight multimodal model from Meta Superintelligence Labs, built for agentic and coding workflows that run locally on a single consumer GPU. Compared with..."
+family = "muse-glimmer"
+open_weights = false
+release_date = "2026-12-18"
+
+[modalities]
+input = ["text", "image", "video", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+temperature = true
+
+[limit]
+context = 1_048_576
+output = 943_718
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.04 }
+
+[cost.text.output]
+price = 1.2
