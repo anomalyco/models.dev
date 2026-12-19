@@ -3,7 +3,6 @@
 # Mid-conversation: system_updates, effort_updates and tools.updates are unset; TrustedRouter documents none of them.
 schema = 2
 base_model = "mistral/mistral-small-3.1-24b-instruct"
-name = "@cf/mistralai/mistral-small-3.1-24b-instruct"
 
 [modalities]
 input = ["text"]

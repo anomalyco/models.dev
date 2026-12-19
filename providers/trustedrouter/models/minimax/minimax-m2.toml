@@ -4,7 +4,6 @@
 # Mid-conversation: system_updates, effort_updates and tools.updates are unset; TrustedRouter documents none of them.
 schema = 2
 base_model = "minimax/MiniMax-M2"
-name = "minimax-m2"
 description = "MiniMax model for chat, coding, office work, and agentic tasks"
 
 [capabilities]

@@ -6,7 +6,7 @@
 # Mid-conversation: system_updates, effort_updates and tools.updates are unset; TrustedRouter documents none of them.
 schema = 2
 base_model = "zhipuai/glm-5.3"
-name = "GLM 5.3 Fast on Fireworks"
+name = "GLM 5.3 Fast"
 description = "Efficient GLM model for fast reasoning, coding, and agent workflows"
 
 [capabilities]

@@ -107,7 +107,7 @@ function toOpenRouterShape(model: TrustedRouterModel, baseModel: string): OpenRo
   };
   return {
     id: model.id,
-    name: model.name,
+    name: displayName(model, baseModel),
     created: model.created,
     hugging_face_id: null,
     knowledge_cutoff: null,
@@ -133,6 +133,18 @@ function toOpenRouterShape(model: TrustedRouterModel, baseModel: string): OpenRo
     supported_parameters: supportedParameters(model, baseModel),
     reasoning,
   };
+}
+
+// The catalog's `name` is sometimes not a display name: an upstream route ID
+// (`@cf/qwen/...`, `Qwen/Qwen2.5-72B-Instruct`), the bare model ID, or a name
+// that ends with the serving host ("Kimi K3 Fast on Fireworks"). The host
+// suffix and surrounding spaces are dropped, and an ID falls back to the lab's
+// name, so the file inherits it instead of overriding it.
+export function displayName(model: Pick<TrustedRouterModel, "id" | "name">, baseModel: string) {
+  const name = model.name.replace(/^[^:]+:\s+/, "").trim().replace(/\s+on [A-Z][\w.-]*$/, "");
+  if (!name.includes("/") && name !== model.id.split("/").slice(1).join("/")) return name;
+  const lab = (modelMetadata(baseModel) as { name?: unknown }).name;
+  return typeof lab === "string" ? lab : name;
 }
 
 const REASONING_PARAMETERS = ["reasoning", "include_reasoning", "reasoning_effort"];

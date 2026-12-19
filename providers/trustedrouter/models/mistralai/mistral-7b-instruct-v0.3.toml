@@ -3,7 +3,6 @@
 # Mid-conversation: system_updates, effort_updates and tools.updates are unset; TrustedRouter documents none of them.
 schema = 2
 base_model = "mistral/mistral-7b-instruct-v0.3"
-name = "mistralai/Mistral-7B-Instruct-v0.3"
 description = "Mistral model for multilingual chat, reasoning, and tool-assisted workflows"
 
 [capabilities]

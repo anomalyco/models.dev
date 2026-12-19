@@ -6,7 +6,7 @@
 # Mid-conversation: system_updates, effort_updates and tools.updates are unset; TrustedRouter documents none of them.
 schema = 2
 base_model = "moonshotai/kimi-k3"
-name = "Kimi K3 Fast on Fireworks"
+name = "Kimi K3 Fast"
 description = "Kimi multimodal agent model for visual understanding, coding, and planning"
 
 [modalities]

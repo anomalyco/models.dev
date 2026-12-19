@@ -7,7 +7,7 @@
 # Mid-conversation: system_updates, effort_updates and tools.updates are unset; TrustedRouter documents none of them.
 schema = 2
 base_model = "google/gemma-4-26b-a4b-it"
-name = "Gemma 4 26B A4B "
+name = "Gemma 4 26B A4B"
 
 [capabilities]
 reasoning = { supported = true, toggle = true }

@@ -4,7 +4,6 @@
 # Mid-conversation: system_updates, effort_updates and tools.updates are unset; TrustedRouter documents none of them.
 schema = 2
 base_model = "nousresearch/hermes-2-pro-llama-3-8b"
-name = "NousResearch/Hermes-2-Pro-Llama-3-8B"
 description = "Open Llama instruction model for multilingual chat, reasoning, and coding"
 
 [capabilities]

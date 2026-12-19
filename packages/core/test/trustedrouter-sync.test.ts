@@ -6,6 +6,7 @@ import path from "node:path";
 import { syncProvider, syncProviderMatrix } from "../src/sync/index.js";
 import { MissingReasoningOptionsError } from "../src/sync/missing-reasoning-options.js";
 import {
+  displayName,
   fetchTrustedRouterModels,
   FREEFORM_REJECTED,
   GPT5_FREEFORM_UNSTATED,
@@ -76,7 +77,25 @@ test("TrustedRouter is registered for scheduled sync and fetches its public cata
   expect(request!.headers.get("authorization")).toBeNull();
 
   const unavailable = (async () => new Response("Unavailable", { status: 503 })) as unknown as typeof fetch;
-  expect(fetchTrustedRouterModels(unavailable)).rejects.toThrow("503");
+  await expect(fetchTrustedRouterModels(unavailable)).rejects.toThrow("503");
+});
+
+test("an ID or host-suffixed catalog name falls back to the lab's display name", () => {
+  const lab = "mistral/mistral-small-3.1-24b-instruct";
+  const id = "mistralai/mistral-small-3.1-24b-instruct";
+  expect(displayName({ id, name: "@cf/mistralai/mistral-small-3.1-24b-instruct" }, lab)).toBe("Mistral Small 3.1 24B");
+  expect(displayName({ id: "qwen/qwen2.5-72b-instruct", name: "Qwen/Qwen2.5-72B-Instruct" }, "alibaba/qwen2.5-72b-instruct"))
+    .toBe("Qwen2.5 72B Instruct");
+  expect(displayName({ id: "openai/gpt-oss-120b", name: "gpt-oss-120b" }, "openai/gpt-oss-120b")).toBe("GPT OSS 120B");
+  expect(displayName({ id: "moonshotai/kimi-k3-fast", name: "Kimi K3 Fast on Fireworks" }, "moonshotai/kimi-k3")).toBe("Kimi K3 Fast");
+  expect(displayName({ id: "google/gemma-4-26b-a4b-it", name: "Gemma 4 26B A4B " }, "google/gemma-4-26b-a4b-it")).toBe("Gemma 4 26B A4B");
+  expect(displayName({ id: "anthropic/claude-sonnet-4.5", name: "Anthropic: Claude Sonnet 4.5" }, "anthropic/claude-sonnet-4-5"))
+    .toBe("Claude Sonnet 4.5");
+  // A lab-named row inherits the lab's name: no `name` is written.
+  const translated = trustedrouter.translateModel(model({ id, name: "@cf/mistralai/mistral-small-3.1-24b-instruct",
+    architecture: { input_modalities: ["text"], output_modalities: ["text"] }, reasoning: undefined,
+    supported_parameters: ["tools", "tool_choice", "temperature"], pricing: { prompt: "0.0000001", completion: "0.0000003" } }), none)!;
+  expect((translated.model as { name?: string }).name).toBeUndefined();
 });
 
 test("empty and duplicate inventories fail before any catalog writes", () => {
@@ -86,7 +105,7 @@ test("empty and duplicate inventories fail before any catalog writes", () => {
 
 test("a catalog under the floor fails before any catalog writes", async () => {
   const serve = (count: number) => (async () => Response.json(catalog(count))) as unknown as typeof fetch;
-  expect(fetchTrustedRouterModels(serve(MIN_LIVE_MODELS - 1))).rejects.toThrow("truncated response");
+  await expect(fetchTrustedRouterModels(serve(MIN_LIVE_MODELS - 1))).rejects.toThrow("truncated response");
   expect((await fetchTrustedRouterModels(serve(MIN_LIVE_MODELS))).data).toHaveLength(MIN_LIVE_MODELS);
 });
 

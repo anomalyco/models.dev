@@ -3,7 +3,6 @@
 # Mid-conversation: system_updates, effort_updates and tools.updates are unset; TrustedRouter documents none of them.
 schema = 2
 base_model = "alibaba/qwen2.5-coder-0.5b"
-name = "Qwen/Qwen2.5-Coder-0.5B"
 description = "Qwen coding model for software agents, repository edits, and code reasoning"
 
 [capabilities]
