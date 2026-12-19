@@ -22,6 +22,7 @@ import { openMissingModelIssues } from "./missing-issues.js";
 import { MissingReasoningOptionsError } from "./missing-reasoning-options.js";
 import { abacus } from "./providers/abacus.js";
 import { aiand } from "./providers/aiand.js";
+import { aicraft } from "./providers/aicraft.js";
 import { alibaba } from "./providers/alibaba.js";
 import { aimlapi } from "./providers/aimlapi.js";
 import { ambient } from "./providers/ambient.js";
@@ -228,6 +229,7 @@ export interface SyncResult {
 export const providers: {
   abacus: SyncProvider<any>;
   aiand: SyncProvider<any>;
+  aicraft: SyncProvider<any>;
   alibaba: SyncProvider<any>;
   aimlapi: SyncProvider<any>;
   ambient: SyncProvider<any>;
@@ -298,6 +300,7 @@ export const providers: {
 } = {
   abacus,
   aiand,
+  aicraft,
   alibaba,
   aimlapi,
   ambient,
@@ -370,6 +373,7 @@ export const providers: {
 export const groups = {
   aggregators: [
     "abacus",
+    "aicraft",
     "aimlapi",
     "concentrate",
     "crossmodel",
