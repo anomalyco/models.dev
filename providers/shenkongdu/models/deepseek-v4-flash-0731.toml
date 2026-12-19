@@ -1,0 +1,22 @@
+# Source: https://shenkongdu.com/models (2026-12-12)
+# Costs are USD (catalog USD fields on /models; not CNY list prices).
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|high|max
+# OpenAI-compat relay: forwards lab thinking controls (providers/deepseek + novita peers).
+schema = 2
+base_model = "deepseek/deepseek-v4-flash-0731"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.37
+cache = { read = 0.04 }
+
+[cost.text.output]
+price = 1.11
