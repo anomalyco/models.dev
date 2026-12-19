@@ -1,0 +1,11 @@
+# Source: GET https://api.uttapen.ir/v1/models (public, no key; 2026-12-17). Uttapen bills in Toman (IRT);
+# USD below = Toman price per 1M tokens / 391340.38125 (Uttapen's list rate, 2026-12-17).
+schema = 2
+base_model = "alibaba/qwen3-coder-flash"
+
+[cost.text.input]
+price = 0.195
+cache = { read = 0.039, write = 0.24375 }
+
+[cost.text.output]
+price = 0.975

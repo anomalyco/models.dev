@@ -1,0 +1,16 @@
+# Source: GET https://api.uttapen.ir/v1/models (public, no key; 2026-12-17). Uttapen bills in Toman (IRT);
+# USD below = Toman price per 1M tokens / 391340.38125 (Uttapen's list rate, 2026-12-17).
+# Reasoning: Uttapen forwards OpenRouter-style `reasoning` {enabled, effort, max_tokens} and `reasoning_effort`; controls copied from same-model relay peers (providers/openrouter first).
+schema = 2
+base_model = "alibaba/qwen3.6-35b-a3b"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+
+[cost.text.input]
+price = 0.12
+cache = { read = 0.108 }
+
+[cost.text.output]
+price = 0.9
