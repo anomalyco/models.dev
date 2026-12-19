@@ -1,0 +1,9 @@
+# deAPI OpenAI-compatible API: https://docs.deapi.ai/openai-compatibility (accessed 2026-12-01). Base URL
+# https://oai.deapi.ai/v1, bearer key (`Authorization: Bearer sk-dp-...`, the same key as deAPI's native API).
+# Chat models answer on POST /v1/chat/completions; POST /v1/responses is not implemented.
+name = "deAPI"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["DEAPI_API_KEY"]
+api = "https://oai.deapi.ai/v1"
+doc = "https://docs.deapi.ai/openai-compatibility"

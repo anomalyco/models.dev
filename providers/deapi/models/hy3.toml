@@ -1,0 +1,37 @@
+# Sources (accessed 2026-12-01):
+# - https://docs.deapi.ai/openai-compatibility#chat-completions-llms (Available LLMs: context, max output, input,
+#   prices per 1M tokens, json_schema and stop support; Request fields: reasoning_effort values; Tool calling;
+#   Image input; Reasoning; Usage and cost)
+# - GET https://oai.deapi.ai/v1/models (authenticated: context_length, top_provider.max_completion_tokens,
+#   architecture.input_modalities, supported_parameters, pricing per token; same values as the docs table)
+# - Live requests on 2026-12-01: every reasoning_effort value, tool_choice auto / required / named function,
+#   json_schema, stop and image input.
+# Chat Completions only (POST /v1/responses answers 404); reasoning comes back in reasoning_content.
+# Effort: reasoning_effort = none|low|high; Tencent's levels (as on providers/tencent-token-plan); none turns thinking off;
+#   deAPI also accepts the other documented values, which add no distinct level.
+# Tools: tool_choice auto, none and a named function; required answers 400 unsupported_parameter.
+# stop: accepted only with reasoning_effort none; with reasoning on it answers 400.
+# Limits: context 262,144, max output 131,072.
+# Cache: automatic; usage.prompt_tokens_details.cached_tokens is billed at the cached-input price.
+schema = 2
+base_model = "tencent/hy3"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "tool"] }
+reasoning = { supported = true, effort = ["none", "low", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 262_144
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.1386
+cache = { read = 0.03465 }
+
+[cost.text.output]
+price = 0.5544

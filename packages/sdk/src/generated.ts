@@ -645,5 +645,6 @@ export type ModelFamily =
   | "whittle"
   | "wizardlm"
   | "yi"
+  | "z-anime"
   | "z-image-turbo"
   | "zephyr"

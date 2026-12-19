@@ -125,6 +125,7 @@ export const ModelFamilyValues = [
   "qwen-tts-plus",
   "qwen-image-turbo",
   "z-image-turbo",
+  "z-anime",
   "qwen-vl-max",
   "qwen-mt-plus",
   "qwen-turbo",
