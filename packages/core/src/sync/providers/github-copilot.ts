@@ -294,10 +294,10 @@ export function buildGitHubCopilotModel(
   authored: ExistingModel,
 ): SyncedModel {
   // Only update token rates, leaving audio/reasoning rates and all other
-  // fields untouched. A model that's no longer priced keeps its last prices.
+  // fields untouched. A model that's no longer priced keeps its last prices,
+  // and a future retirement date keeps the authored status until it passes.
   const cost = model.rows.length === 0 ? authored.cost : { ...authored.cost, ...buildGitHubCopilotCost(model) };
-  const status = model.retirementDate === undefined ? authored.status : "deprecated";
-  return { ...authored, cost, status } as SyncedModel;
+  return { ...authored, cost } as SyncedModel;
 }
 
 export const githubCopilot = {
@@ -350,6 +350,9 @@ export const githubCopilot = {
       v2Set: model.rows.length === 0
         ? undefined
         : { "cost.multipliers": (current: unknown) => withPromoMultiplier(current, model.promo) },
+      notices: model.retirementDate === undefined
+        ? undefined
+        : [`GitHub Copilot schedules \`${id}\` for retirement on ${model.retirementDate}; it is removed once that date passes.`],
     };
   },
 } satisfies SyncProvider<GitHubCopilotPricingModel>;
