@@ -1,0 +1,13 @@
+# Advertised enabled model ID: https://beiluoxi.xyz/api/provider/pricing
+# Source snapshot fetched 2026-12-19; data.updated_at = 2026-12-11T11:44:16Z.
+# Its catalog group is image生图-1k2k4k. The host documents /v1/images/generations
+# and /v1/images/edits at https://beiluoxi.xyz/help/.
+# Price is omitted: the host publishes CNY per-call pricing; no USD conversion is inferred.
+# Host-specific capabilities and limits are omitted. Base metadata comes from models.dev.
+# New provider model is published in v2 only to preserve the existing v1 API output.
+schema = 2
+v2_only = true
+base_model = "openai/gpt-image-2"
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
