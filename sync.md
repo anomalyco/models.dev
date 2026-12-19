@@ -268,6 +268,10 @@ EmpirioLabs is implemented in `packages/core/src/sync/providers/empiriolabs.ts`.
 - Only rows whose `output_modalities` include `text` sync. Keln also lists decision-output models (e.g. `cloudflare/clef`); they cannot serve chat, so they are filtered out at parse time and their files are removed like retired models.
 - Rows without a lab base or published controls are reported and keep their files; models absent from the API are removed. Empty, malformed and duplicate-ID inventories fail before writes.
 
+## ModAPI
+
+The sync reads https://modapi.ai/api/pricing and updates existing model files using the lowest group ratio among public Tier groups. Groups listed in locked_groups, if any, are excluded; the list is empty as of 2026-12-15, since every group is open to every account. The sync updates text input and output prices, including context-length bands. It writes cache prices only for entries that declare implicit or explicit caching. A 12-hour cache write (`cc12h`) is published beside the 30-minute write; a formula with both 1-hour and 12-hour writes leaves the model for review. For Alibaba models with a cache declaration, the default request path determines the price. Models that lose all public Tier groups are removed. The sync stops before writing anything if the catalog lists fewer than 80 public models, or if 20% or more of the existing model files are missing from it. Time-of-day prices remain manually maintained. New models, reasoning controls, API settings and header comments stay hand-authored.
+
 ## OrcaRouter Notes
 
 OrcaRouter is implemented in `packages/core/src/sync/providers/orcarouter.ts`.
