@@ -1,11 +1,12 @@
 # https://developers.cloudflare.com/workers-ai/models/clairic-flash/ (accessed 2026-12-19)
-# System One-style extraction model: /ai/run takes model + state + typed fields and returns typed answers with confidence,
-# not chat completions (https://developers.cloudflare.com/workers-ai/models/clairic-flash/schema-input.json).
+# System One-style extraction model: /ai/run takes model + state + typed fields
+# (https://developers.cloudflare.com/workers-ai/models/clairic-flash/schema-input.json), not chat completions, and
+# returns strongly typed answers with confidence scores and probabilities (model page).
 # Images: embedded PNG, JPEG or WebP; PDFs: optional `documents[]` of embedded PDFs, up to 32 images and PDF pages combined,
 # 4 MiB each (schema-input.json, accessed 2026-12-19).
 # API: POST /accounts/{ACCOUNT_ID}/ai/run/@cf/cloudflare/clairic-flash (https://developers.cloudflare.com/workers-ai/models/clairic-flash/).
-# type = "extraction" is deliberately not a known schema type (same as @cf/cloudflare/clairic, #11326); v1 has no such type,
-# so the model is v2_only.
+# type = "extraction" is a v2-only model type that v1 does not publish (same as @cf/cloudflare/clairic, #11326), so the
+# model sets v2_only = true.
 # Status: beta. The model page says "This model is in early research preview from the Cloudflare Workers AI team" (https://developers.cloudflare.com/workers-ai/models/clairic-flash/, accessed 2026-12-19).
 schema = 2
 v2_only = true
