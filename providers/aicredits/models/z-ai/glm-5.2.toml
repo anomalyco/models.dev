@@ -1,0 +1,15 @@
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = high|max
+# Prices: what AICredits charges, in USD (billed in INR). Source: https://api.aicredits.in/v1/models
+schema = 2
+base_model = "zhipuai/glm-5.2"
+
+[cost.text.input]
+price = 0.6503
+cache = { read = 0.1213 }
+
+[cost.text.output]
+price = 3.015
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["high", "max"] }
