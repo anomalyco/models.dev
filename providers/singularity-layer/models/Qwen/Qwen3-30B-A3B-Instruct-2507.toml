@@ -1,0 +1,13 @@
+# Sources (read 2026-12-14): GET https://grid.x402compute.cc/v1/models lists Qwen/Qwen3-30B-A3B-Instruct-2507 as a chat model with
+# context_window 262144 and max_completion_tokens 32768; GET https://grid.x402compute.cc/v1/providers?model=Qwen/Qwen3-30B-A3B-Instruct-2507
+# lists the cheapest online buyer price (Grid fee included, launch pricing) as USD 0.0792 / 0.2398
+# per 1M input / output tokens.
+# Tools: OpenAI `tools` / `tool_choice` are passed through to the serving node, and `tool_calls` come back.
+schema = 2
+base_model = "alibaba/qwen3-30b-a3b-instruct-2507"
+
+[cost.text.input]
+price = 0.0792
+
+[cost.text.output]
+price = 0.2398

@@ -1,0 +1,27 @@
+# Sources (read 2026-12-14): GET https://grid.x402compute.cc/v1/models lists mistralai/Mistral-Large-4 as a chat model with
+# context_window 262144 and max_completion_tokens 32768; GET https://grid.x402compute.cc/v1/providers?model=mistralai/Mistral-Large-4
+# lists the cheapest online buyer price (Grid fee included, launch pricing) as USD 0.5599 / 1.6797
+# per 1M input / output tokens.
+# Tools: OpenAI `tools` / `tool_choice` are passed through to the serving node, and `tool_calls` come back.
+# Input is text only here: the Grid accepts images only on models it marks as vision models, and never on streams.
+# Reasoning: the reply carries it as `reasoning` and `reasoning_content`. The level is set only through
+# a `reasoning: { effort }` object; a top-level `reasoning_effort` is ignored, so no control is listed.
+schema = 2
+base_model = "mistral/mistral-large-4"
+
+[capabilities]
+reasoning = { supported = true }
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[limit]
+context = 262_144
+output = 32_768
+
+[cost.text.input]
+price = 0.5599
+
+[cost.text.output]
+price = 1.6797
