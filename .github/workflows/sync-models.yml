@@ -49,6 +49,7 @@ jobs:
         with:
           secret-ids: |
             ANTHROPIC_API_KEY,models.dev/release/ANTHROPIC_API_KEY
+            ANYAPI_API_KEY,models.dev/release/ANYAPI_API_KEY
             BASETEN_API_KEY,models.dev/release/BASETEN_API_KEY
             DASHSCOPE_API_KEY,models.dev/release/DASHSCOPE_API_KEY
             CLOUDFLARE_WORKERS_AI_SYNC_API_TOKEN,models.dev/release/CLOUDFLARE_WORKERS_AI_SYNC_API_TOKEN
@@ -81,6 +82,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ANTHROPIC_API_KEY: ${{ env.ANTHROPIC_API_KEY }}
+          ANYAPI_API_KEY: ${{ env.ANYAPI_API_KEY }}
           BASETEN_API_KEY: ${{ env.BASETEN_API_KEY }}
           DASHSCOPE_API_KEY: ${{ env.DASHSCOPE_API_KEY }}
           DEEPINFRA_API_KEY: ${{ env.DEEPINFRA_API_KEY }}
