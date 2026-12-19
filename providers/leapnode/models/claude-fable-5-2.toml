@@ -1,0 +1,22 @@
+# Prices: LeapNode Overseas Models (国外模型) group, https://leapnode.ai/pricing (CNY per 1M tokens), checked 2026-12-06.
+# CNY: input 10.88, cache read 0.272, cache write 13.6 (5m) / 21.76 (1h), output 54.4.
+# USD = CNY / 6.6859 (CNY per USD, open.er-api.com 06 Dec 2026), 4 significant digits.
+# Reasoning controls and structured output follow providers/anthropic/models/claude-fable-5-2.toml: LeapNode relays the request body unchanged.
+# API: Anthropic Messages at https://api.leapnode.ai/v1/messages; prompt caching uses cache_control (5m and 1h).
+schema = 2
+base_model = "anthropic/claude-fable-5-2"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { explicit = { ttl = ["5m", "1h"] } }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1.627
+cache = { read = 0.04068, write = { "5m" = 2.034, "1h" = 3.255 } }
+
+[cost.text.output]
+price = 8.136

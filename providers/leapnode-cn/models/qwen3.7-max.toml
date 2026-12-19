@@ -1,0 +1,20 @@
+# Prices: LeapNode Chinese Models (国产模型) group, https://leapnode.ai/pricing (CNY per 1M tokens), checked 2026-12-06.
+# CNY: input 2.4, cache read 0.48, output 7.2.
+# USD = CNY / 6.6859 (CNY per USD, open.er-api.com 06 Dec 2026), 4 significant digits.
+# Reasoning controls and structured output follow providers/alibaba/models/qwen3.7-max.toml: LeapNode relays the request body unchanged.
+# Toggle: enable_thinking true|false (default off; true turns it on, probed on LeapNode Chat Completions 2026-12-06)
+# API: Chat Completions at https://api.leapnode.ai/v1/chat/completions.
+schema = 2
+base_model = "alibaba/qwen3.7-max"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, budget = {} }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.359
+cache = { read = 0.07179 }
+
+[cost.text.output]
+price = 1.077
