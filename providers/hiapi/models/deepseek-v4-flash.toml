@@ -4,6 +4,7 @@
 # Verified live 2026-11-25 on https://api.hiapi.ai/v1 and again 2026-11-27 on https://api.hiapi.sh/v1: POST /chat/completions returns 200.
 # Effort: reasoning_effort = low|high|max, passed through; follows providers/deepseek and zenmux. "low" checked live 2026-11-27.
 # Limits: https://hiapi.ai/docs/models.json lists context 1,000,000 / output 384,000 (accessed 2026-11-27); equal to the lab entry, so no [limit] override.
+# Output cap: HiAPI documents max_tokens for Chat Completions, as does DeepSeek (https://hiapi.ai/en/docs/api-references/text-reasoning/openai-chat-completions, accessed 2026-12-19).
 schema = 2
 base_model = "deepseek/deepseek-v4-flash"
 
@@ -12,7 +13,7 @@ reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 cache = { implicit = true }
 
 [api.chat-completions]
-compatibility = { reasoning_field = "reasoning_content" }
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
 
 [cost.text.input]
 price = 0.14
