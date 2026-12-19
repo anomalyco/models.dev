@@ -644,6 +644,7 @@ export type ModelFamily =
   | "whisper"
   | "whittle"
   | "wizardlm"
+  | "xing"
   | "yi"
   | "z-image-turbo"
   | "zephyr"
