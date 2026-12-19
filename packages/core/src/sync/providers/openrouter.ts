@@ -68,11 +68,22 @@ export function isPlaceholderOutputLimit(model: Pick<OpenRouterModel, "context_l
     .some((context) => context !== null && context > 0 && output === Math.floor((context * 9) / 10));
 }
 
-// OpenRouter's metadata still lists the preview's efforts for this model, but requests
-// are rejected upstream. Mistral Large 4: `none` returns 400 "supported values: high, low,
-// medium" and `reasoning.enabled = false` is rejected the same way (live 2026-10-31).
+// OpenRouter's metadata is stale or omits controls that the upstream routes accept:
+// - Mistral Large 4: `none` returns 400 "supported values: high, low, medium" and
+//   `reasoning.enabled = false` is rejected the same way (live 2026-10-31).
+// - GPT OSS Safeguard 20B: OpenRouter lists `{ mandatory: true }` with no efforts, while its
+//   upstream Bedrock and Groq routes take Harmony `low|medium|high` effort
+//   (https://huggingface.co/openai/gpt-oss-safeguard-20b,
+//   https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-openai.html,
+//   https://console.groq.com/docs/model/openai/gpt-oss-safeguard-20b).
+// - Gemini 2.5 Pro Preview: deprecated route retiring 2026-12-28 (endpoints empty on OpenRouter,
+//   so `supports_max_tokens` is omitted), while Gemini 2.5 Pro uses `thinkingBudget` via
+//   `reasoning.max_tokens` (https://openrouter.ai/docs/guides/best-practices/reasoning-tokens,
+//   https://ai.google.dev/gemini-api/docs/models/gemini-2.5-pro).
 const REASONING_OVERRIDES: Record<string, NonNullable<OpenRouterModel["reasoning"]>> = {
   "mistralai/mistral-large-4-0": { mandatory: true, supported_efforts: ["high", "medium", "low"] },
+  "openai/gpt-oss-safeguard-20b": { mandatory: true, supported_efforts: ["high", "medium", "low"] },
+  "google/gemini-2.5-pro-preview": { mandatory: true, supports_max_tokens: true },
 };
 
 const CANONICAL_PROVIDER_PREFIXES = {
@@ -1945,7 +1956,7 @@ export function buildOpenRouterModel(
   // and rotated models pick up new efforts/budget support. Fall back to authored
   // only when the API omits a reasoning object.
   const reasoning_options = reasoning
-    ? openRouterReasoningOptions(REASONING_OVERRIDES[model.id] ?? model.reasoning) ?? existing?.reasoning_options
+    ? openRouterReasoningOptions(REASONING_OVERRIDES[model.id] ?? model.reasoning, existing?.reasoning_options) ?? existing?.reasoning_options
     : undefined;
   const context = model.context_length;
   const family = inferFamily(model, name);
@@ -2062,7 +2073,10 @@ export function buildOpenRouterModel(
 
 const EFFORT_ORDER = ["none", "minimal", "low", "medium", "high", "xhigh", "max"];
 
-function openRouterReasoningOptions(reasoning: OpenRouterModel["reasoning"]): SyncedFullModel["reasoning_options"] {
+function openRouterReasoningOptions(
+  reasoning: OpenRouterModel["reasoning"],
+  existing?: ExistingModel["reasoning_options"],
+): SyncedFullModel["reasoning_options"] {
   if (reasoning === undefined) return undefined;
 
   const options: NonNullable<SyncedFullModel["reasoning_options"]> = [];
@@ -2083,7 +2097,8 @@ function openRouterReasoningOptions(reasoning: OpenRouterModel["reasoning"]): Sy
   }
 
   if (reasoning.supports_max_tokens === true) {
-    options.push({ type: "budget_tokens" });
+    const existingBudget = existing?.find((option) => option.type === "budget_tokens");
+    options.push(existingBudget ?? { type: "budget_tokens" });
   }
 
   return options;

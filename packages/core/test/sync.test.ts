@@ -5053,13 +5053,24 @@ test("syncs OpenRouter reasoning efforts from model metadata", () => {
   });
 });
 
-test("overrides OpenRouter reasoning metadata that the upstream API rejects", () => {
-  const model = buildOpenRouterModel(openRouterModel({
+test("overrides OpenRouter reasoning metadata that the upstream API rejects or omits", () => {
+  const mistral = buildOpenRouterModel(openRouterModel({
     id: "mistralai/mistral-large-4-0",
     reasoning: { mandatory: false, supported_efforts: ["high", "none"] },
   }), undefined);
+  expect(mistral.reasoning_options).toEqual([{ type: "effort", values: ["low", "medium", "high"] }]);
 
-  expect(model.reasoning_options).toEqual([{ type: "effort", values: ["low", "medium", "high"] }]);
+  const safeguard = buildOpenRouterModel(openRouterModel({
+    id: "openai/gpt-oss-safeguard-20b",
+    reasoning: { mandatory: true },
+  }), { reasoning: true, reasoning_options: [{ type: "effort", values: ["low", "medium", "high"] }] });
+  expect(safeguard.reasoning_options).toEqual([{ type: "effort", values: ["low", "medium", "high"] }]);
+
+  const gemini = buildOpenRouterModel(openRouterModel({
+    id: "google/gemini-2.5-pro-preview",
+    reasoning: { mandatory: true },
+  }), { reasoning: true, reasoning_options: [{ type: "budget_tokens", min: 128, max: 32_768 }] });
+  expect(gemini.reasoning_options).toEqual([{ type: "budget_tokens", min: 128, max: 32_768 }]);
 });
 
 test("clears stale OpenRouter reasoning options when API reports mandatory reasoning with no controls", () => {
