@@ -1,0 +1,27 @@
+# Source: https://router.xiu.ai/api/pricing (max tier, USD per 1M tokens, retrieved 2026-12-05)
+schema = 2
+base_model = "openai/gpt-5.6-terra"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[cost.text.input]
+price = 0.14
+cache = { read = 0.014, write = 0.175 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 0.28
+cache = { read = 0.028, write = 0.35 }
+
+[cost.text.output]
+price = 0.84
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 1.26
+
+[api.responses]
+base_url = "https://router-api.xiu.ai/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }

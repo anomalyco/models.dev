@@ -1,0 +1,14 @@
+# Source: https://router.xiu.ai/api/pricing (max tier, USD per 1M tokens, retrieved 2026-12-05)
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
+
+[cost.text.input]
+price = 1.16
+cache = { read = 0.116, write = 1.16 }
+
+[cost.text.output]
+price = 5.8

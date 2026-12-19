@@ -1,0 +1,18 @@
+# Source: https://router.xiu.ai/api/pricing (max tier, USD per 1M tokens, retrieved 2026-12-05)
+schema = 2
+base_model = "anthropic/claude-sonnet-5"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[cost.text.input]
+price = 0.6
+cache = { read = 0.06, write = { "5m" = 0.75, "1h" = 1.2 } }
+
+[cost.text.output]
+price = 3
+
+[api.messages]
+base_url = "https://router-api.xiu.ai/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }

@@ -1,0 +1,14 @@
+# Source: https://router.xiu.ai/api/pricing (max tier, USD per 1M tokens, retrieved 2026-12-05)
+schema = 2
+base_model = "google/gemini-4-argon"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["low", "medium", "high"] }
+structured_output = true
+
+[cost.text.input]
+price = 0.4
+cache = { read = 0.02 }
+
+[cost.text.output]
+price = 2
