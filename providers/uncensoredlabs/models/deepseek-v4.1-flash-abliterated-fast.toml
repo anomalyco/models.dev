@@ -1,0 +1,38 @@
+# Sources (accessed 2026-12-03):
+# - https://uncensoredlabs.dev/v1/models: classification "abliterated", context_length 1048576,
+#   max_output_tokens 65536, pricing $0.12/1M input, $0.025/1M cached input, $0.45/1M output,
+#   capabilities ["text", "streaming", "tools", "images"], reasoning_efforts ["none", "low", "high", "max"].
+# - https://uncensoredlabs.dev/openapi.json and https://uncensoredlabs.dev/llms.txt:
+#   Chat Completions, Responses, and Anthropic Messages share https://uncensoredlabs.dev/v1;
+#   response_format supported; top_k is not in ChatRequest; prompt caching is automatic.
+# Off is reasoning_effort = "none"; graded levels, no separate toggle.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+name = "DeepSeek V4.1 Flash 1017 Fast Abliterated"
+description = "Fast abliterated DeepSeek V4.1 Flash 1017 with 1M context, vision input, reasoning, and tool calling, served by UncensoredLabs"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+top_k = false
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 65_536
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.12
+cache = { read = 0.025 }
+
+[cost.text.output]
+price = 0.45

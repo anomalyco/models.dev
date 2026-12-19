@@ -1,0 +1,39 @@
+# Sources (accessed 2026-12-03):
+# - https://uncensoredlabs.dev/v1/models: classification "abliterated", context_length 1048576,
+#   max_output_tokens 131072, pricing $1.50/1M input, $0.15/1M cached input, $3.00/1M output,
+#   capabilities ["text", "streaming", "tools", "images"], reasoning_efforts ["low", "high", "max"].
+# - https://uncensoredlabs.dev/openapi.json and https://uncensoredlabs.dev/llms.txt:
+#   Text and image input supported (no video); Chat Completions, Responses, and Anthropic Messages share
+#   https://uncensoredlabs.dev/v1; response_format supported; prompt caching is automatic.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+name = "Kimi K3.1 Pro Abliterated"
+description = "Abliterated Kimi K3.1 Pro with 1M context, vision input, reasoning, and tool calling, served by UncensoredLabs"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1.5
+cache = { read = 0.15 }
+
+[cost.text.output]
+price = 3

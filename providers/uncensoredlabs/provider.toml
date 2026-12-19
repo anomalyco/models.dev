@@ -1,0 +1,16 @@
+# UncensoredLabs is an OpenAI- and Anthropic-compatible API gateway serving
+# standard and abliterated open-weights frontier models.
+# Sources (accessed 2026-12-03):
+# - Policy, trial, and API overview: https://uncensoredlabs.dev/llms.txt
+# - Live catalog (IDs, limits, pricing, capabilities, reasoning_efforts): https://uncensoredlabs.dev/v1/models
+# - OpenAPI specification (Chat Completions, Responses, Messages): https://uncensoredlabs.dev/openapi.json
+# - Documentation: https://uncensoredlabs.dev/docs
+# OpenAI Chat Completions (/v1/chat/completions), stateless Responses (/v1/responses),
+# and Anthropic Messages (/v1/messages) share https://uncensoredlabs.dev/v1.
+# Logo: the UncensoredLabs braces mark from https://uncensoredlabs.dev/favicon.svg using currentColor.
+name = "UncensoredLabs"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["UNCENSOREDLABS_API_KEY"]
+api = "https://uncensoredlabs.dev/v1"
+doc = "https://uncensoredlabs.dev/docs"
