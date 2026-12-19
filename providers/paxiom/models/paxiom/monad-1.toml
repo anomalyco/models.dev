@@ -1,0 +1,36 @@
+# Sources:
+# - Live catalog: https://api.paxiom.org/v1/models (accessed 2026-12-17)
+# - Whitepaper & benchmarks: https://paxiom.org/whitepaper.html and https://paxiom.org/benchmarks.html
+# - Pricing: $0.28 / 1M input tokens, $0.85 / 1M output tokens; 32,768 context, 16,384 max output.
+# - Always-on enclave verified reasoning; accepts max_completion_tokens and max_tokens.
+schema = 2
+name = "Paxiom Monad-1"
+description = "Hardware-attested AMD SEV-SNP verified reasoning and prompt-injection confined engine"
+family = "model-router"
+open_weights = false
+release_date = "2026-12-16"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true }
+structured_output = true
+temperature = true
+top_p = true
+top_k = false
+cache = false
+
+[limit]
+context = 32_768
+output = 16_384
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.28
+
+[cost.text.output]
+price = 0.85
