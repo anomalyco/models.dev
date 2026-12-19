@@ -6,14 +6,14 @@ description = "DeepSeek V4.1 Flash 1214 is DeepSeek’s December 14 update for c
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
-temperature = false
 
 [limit]
 context = 1_048_576
+output = 393_216
 
 [cost.text.input]
-price = 0.6
-cache = { read = 0.01 }
+price = 0.55
+cache = { read = 0.077 }
 
 [cost.text.output]
-price = 1.45
+price = 1.4
