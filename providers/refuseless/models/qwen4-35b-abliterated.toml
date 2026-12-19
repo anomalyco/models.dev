@@ -1,0 +1,37 @@
+# Prices/limits: Refuseless console Models page (2026-12-05); not yet on https://docs.refuseless.com/models (accessed 2026-12-05).
+# Reasoning levels: the provider's console-generated OpenCode config (2026-12-05) lists none plus
+# low|medium|high|xhigh|max; the public docs effort table does not cover this id yet.
+# Chat effort, none/off alias, caching and usage: https://docs.refuseless.com/api/chat-completions
+# Responses effort: https://docs.refuseless.com/api/responses
+# Wire: reasoning_effort (Chat) / reasoning.effort (Responses).
+# Vision formats (PNG, JPEG, GIF, WebP): https://docs.refuseless.com/guides/vision (text and images only, no video)
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+name = "Qwen4 35B Abliterated"
+description = "Abliterated variant of Qwen4 35B-A3B hosted by Refuseless."
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+stream_usage = true
+
+[limit]
+context = 1_048_576
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.05
+cache = { read = 0.0075 }
+
+[cost.text.output]
+price = 0.16

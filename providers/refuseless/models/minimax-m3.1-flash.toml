@@ -13,7 +13,7 @@ base_model = "minimax/MiniMax-M3.1-Flash"
 name = "MiniMax M3.1 Flash"
 
 [modalities]
-input = ["text"]
+input = ["text", "image/png", "image/jpeg", "image/gif", "image/webp"]
 output = ["text"]
 
 [capabilities]
@@ -23,6 +23,7 @@ stream_usage = true
 
 [limit]
 context = 1_048_576
+output = 512_000
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
