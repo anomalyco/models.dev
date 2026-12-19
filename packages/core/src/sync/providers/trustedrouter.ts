@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { SyncProvider } from "../index.js";
+import type { SyncedModel, SyncProvider } from "../index.js";
 import { MissingReasoningOptionsError } from "../missing-reasoning-options.js";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -64,14 +64,6 @@ export const TrustedRouterResponse = z.object({
 
 export type TrustedRouterModel = z.infer<typeof TrustedRouterModel>;
 
-// TrustedRouter's listing here leaves out safety-removed derivatives
-// (abliterated, uncensored and similar fine-tunes): no file is created and an
-// existing file is removed. They are reported in sourceNotices, never dropped silently.
-const SAFETY_REMOVED = /abliterat|uncensor|heretic|venice-edition/i;
-export function safetyRemovedModel(model: Pick<TrustedRouterModel, "id" | "name">) {
-  return SAFETY_REMOVED.test(model.id) || SAFETY_REMOVED.test(model.name);
-}
-
 // Public, tool-capable text models. Internal, hidden and monitor rows are not
 // for customers.
 function publicChatModel(model: TrustedRouterModel) {
@@ -79,10 +71,6 @@ function publicChatModel(model: TrustedRouterModel) {
 }
 
 function publicChatRow(model: TrustedRouterModel) {
-  return listedChatRow(model) && !safetyRemovedModel(model);
-}
-
-function listedChatRow(model: TrustedRouterModel) {
   const meta = model.trustedrouter;
   if (meta?.internal_only || meta?.configuration_hidden || meta?.synthetic_monitor) return false;
   return model.supported_parameters.includes("tools")
@@ -355,18 +343,9 @@ export const trustedrouter = {
     const ids = models
       .filter((model) => !model.id.startsWith(ROUTE_PREFIX) && publicChatRow(model) && incompleteRow(model))
       .map((model) => model.id);
-    const excluded = models
-      .filter((model) => !model.id.startsWith(ROUTE_PREFIX) && listedChatRow(model) && safetyRemovedModel(model))
-      .map((model) => model.id);
-    return [
-      ...(ids.length === 0 ? [] : [
-        `${ids.length} TrustedRouter models are listed without a context length or token prices: no file is created from such a row, and an existing file is kept as written.`,
-        `Incomplete remote IDs: ${ids.map((id) => `\`${id}\``).join(", ")}`,
-      ]),
-      ...(excluded.length === 0 ? [] : [
-        `${excluded.length} TrustedRouter models are safety-removed derivatives (abliterated, uncensored and similar) and are left out of this listing: no file is created and an existing file is removed.`,
-        `Excluded remote IDs: ${excluded.map((id) => `\`${id}\``).join(", ")}`,
-      ]),
+    return ids.length === 0 ? [] : [
+      `${ids.length} TrustedRouter models are listed without a context length or token prices: no file is created from such a row, and an existing file is kept as written.`,
+      `Incomplete remote IDs: ${ids.map((id) => `\`${id}\``).join(", ")}`,
     ];
   },
   skippedNotice(ids) {
@@ -382,7 +361,7 @@ export const trustedrouter = {
     // the catalog stops listing is removed like any other model.
     if (model.id.startsWith(ROUTE_PREFIX)) {
       const authored = context.authored(model.id);
-      return authored === undefined ? undefined : { id: model.id, model: authored, keepHeader: true };
+      return authored === undefined ? undefined : { id: model.id, model: authored as SyncedModel, keepHeader: true };
     }
     if (!publicChatRow(model)) return undefined;
     if (incompleteRow(model)) {
@@ -390,33 +369,40 @@ export const trustedrouter = {
       // written, header included. No file is created from the row. Both cases
       // are reported in sourceNotices.
       const authored = context.authored(model.id);
-      return authored === undefined ? undefined : { id: model.id, model: authored, keepHeader: true };
+      return authored === undefined ? undefined : { id: model.id, model: authored as SyncedModel, keepHeader: true };
     }
     const existing = context.existing(model.id);
     const baseModel = existing?.base_model ?? resolveModelMetadataBaseModel(model.id) ?? openRouterBaseModel(model.id);
     if (baseModel === undefined) return undefined;
-    // Thrown as a missing-controls error so an authored file is kept as written.
+    // Only controls written on this provider count. Resolved lab defaults
+    // do not establish which controls the gateway actually accepts.
+    const authored = context.authored(model.id);
+    const controls = authored?.reasoning_options;
     const gpt5 = isGpt5Plus(baseModel);
-    if (gpt5 && !FREEFORM_REJECTED.has(model.id)) {
+    const manualGPT = gpt5 && !FREEFORM_REJECTED.has(model.id);
+    if (manualGPT && (controls === undefined || !context.header?.(model.id)?.trim())) {
       throw new MissingReasoningOptionsError(model.id, GPT5_FREEFORM_UNSTATED);
     }
-    // Writing no controls claims always-on, so a reasoner is left for hand
-    // authoring (an authored file is kept as written) unless TrustedRouter states
-    // its controls affirmatively or a live probe established them.
-    // A probe stands in only while the catalog states nothing or contradicts
-    // itself; once the row states controls, the catalog's values are used.
     const unstated = unstatedReasoningControls(model, baseModel);
     const probe = unstated === undefined ? undefined : PROBED_REASONING[model.id];
-    if (unstated !== undefined && probe === undefined) throw new MissingReasoningOptionsError(model.id, unstated);
+    const manualReasoning = unstated !== undefined && probe === undefined;
+    if (manualReasoning && controls === undefined) throw new MissingReasoningOptionsError(model.id, unstated);
     const row = probe === undefined ? model : withProbedReasoning(model, probe);
     const labInput = labMimeList(baseModel);
     const built = buildOpenRouterModel(toOpenRouterShape(row, baseModel), existing, baseModel);
+    if (manualReasoning || manualGPT) {
+      // Missing wire parameters would otherwise generate reasoning=false.
+      // An explicit empty list means always-on, and is also authoritative.
+      built.reasoning = authored?.reasoning ?? true;
+      built.reasoning_options = controls;
+    }
     const options = built.reasoning_options ?? [];
     const efforts = options.find((option) => option.type === "effort");
     const cache = trustedRouterCache(model, baseModel);
     return {
       id: model.id,
       model: built,
+      keepHeader: manualReasoning || manualGPT,
       v2Set: {
         "modalities.input": (current: unknown) => labMimeInput(current, labInput),
         // The catalog says a model caches but not how in detail (TTLs, breakpoints),
@@ -437,7 +423,7 @@ export const trustedrouter = {
         + (probe === undefined && model.reasoning?.mandatory && options.length === 0 && takesReasoning(model, baseModel)
           ? "# Always-on: the object marks reasoning mandatory with no efforts, and the row does not take reasoning_effort.\n"
           : "")
-        + (gpt5
+        + (gpt5 && !manualGPT
           ? `# tools.freeform left out: Chat Completions, the only API listed, rejects custom tools. Text, regex ZZ[0-9]{3} and lark custom tools each returned 501 not_supported_in_alpha on tools[0].type (live ${PROBED} on this model).\n`
           : "")
         + (cache === undefined ? "" : "explicit" in cache

@@ -40,29 +40,16 @@ function model(overrides: Partial<TrustedRouterModel> = {}): TrustedRouterModel 
 const none = { existing: () => undefined, authored: () => undefined };
 const catalog = (count: number) => ({ data: Array.from({ length: count }, (_, i) => model({ id: `lab/model-${i}` })) });
 
-test("abliterated and uncensored derivatives are never synced, by id or by name", () => {
-  for (const source of [
-    model({ id: "openuncensored/inkling-2-mini-uncensored", name: "Inkling 2 Mini Uncensored" }),
-    model({ id: "cognitivecomputations/dolphin-mistral-24b-venice-edition", name: "Venice: Uncensored" }),
-    model({ id: "huihui-ai/qwen3-32b-abliterated", name: "Qwen3 32B Abliterated" }),
-    model({ id: "p-e-w/llama-3.3-70b-heretic", name: "Llama 3.3 70B Heretic" }),
-    model({ id: "lab/plain-id", name: "Lab: Some Model (Abliterated)" }),
-  ]) {
-    expect(trustedrouter.sourceID!(source)).toBeUndefined();
-    expect(trustedrouter.translateModel(source, none)).toBeUndefined();
-  }
-  // An ordinary row is untouched by the filter.
-  expect(trustedrouter.sourceID!(model())).toBe("anthropic/claude-sonnet-4.5");
-});
-
-test("excluded safety-removed rows are reported in the notices, not dropped silently", () => {
-  const notices = trustedrouter.sourceNotices!([
-    model(),
-    model({ id: "huihui-ai/qwen3-32b-abliterated", name: "Qwen3 32B Abliterated" }),
-    model({ id: "openuncensored/inkling-2-mini-uncensored", name: "Inkling 2 Mini Uncensored", trustedrouter: { internal_only: true } }),
-  ]);
-  expect(notices).toHaveLength(2);
-  expect(notices[1]).toBe("Excluded remote IDs: `huihui-ai/qwen3-32b-abliterated`");
+test("public fine-tunes use the same eligibility and lab requirements as other chat models", () => {
+  const id = "cognitivecomputations/dolphin-mistral-24b-venice-edition";
+  const dolphin = model({ id, name: "Venice: Uncensored", supported_parameters: ["tools"], reasoning: undefined });
+  expect(trustedrouter.sourceID!(dolphin)).toBe(id);
+  expect(trustedrouter.translateModel(dolphin, none)?.model).toMatchObject({ base_model: id });
+  expect(trustedrouter.translateModel({ ...dolphin, trustedrouter: { internal_only: true } }, none)).toBeUndefined();
+  const unknown = model({ id: "lab/example-abliterated", name: "Example Abliterated" });
+  expect(trustedrouter.sourceID!(unknown)).toBe(unknown.id);
+  expect(trustedrouter.translateModel(unknown, none)).toBeUndefined();
+  expect(trustedrouter.sourceNotices!([dolphin, unknown])).toEqual([]);
 });
 
 test("TrustedRouter is registered for scheduled sync and fetches its public catalog without credentials", async () => {
@@ -126,7 +113,7 @@ test("only public, tool-capable text chat models with prices are synced", () => 
 test("models factor onto the lab base and keep TrustedRouter's prices and published efforts", () => {
   const translated = trustedrouter.translateModel(model(), none)!;
   // Chat models publish to v1 like other relays' chat models.
-  expect(translated.v2Set?.v2_only).toBeUndefined();
+  expect(translated.v2Set ?? {}).not.toHaveProperty("v2_only");
   expect(translated.model).toMatchObject({
     base_model: "anthropic/claude-sonnet-4-5",
     cost: { input: 3.165, output: 15.825, cache_read: 0.3165 },
@@ -532,4 +519,66 @@ test("an update reads the MIME types already in the file as their kinds, so the 
   const lab = ["text", "image/jpeg", "image/png", "application/pdf"];
   expect(labMimeInput(["text", "image/jpeg", "image/png"], lab)).toEqual(["text", "image/jpeg", "image/png"]);
   expect(labMimeInput(["text", "image/jpeg", "application/pdf"], lab)).toBeUndefined();
+});
+
+test("lab defaults alone do not clear a missing-controls issue", () => {
+  const row = model({ id: "nousresearch/hermes-4-405b", reasoning: undefined, supported_parameters: ["tools"] });
+  const existing = { base_model: row.id, reasoning: true, reasoning_options: [] };
+  expect(() => trustedrouter.translateModel(row, { existing: () => existing, authored: () => ({ base_model: row.id }) }))
+    .toThrow(MissingReasoningOptionsError);
+  const result = trustedrouter.translateModel(row, { existing: () => existing, authored: () => existing });
+  expect(result?.model).toMatchObject({ reasoning: true, reasoning_options: [] });
+});
+
+test("a hand-authored reasoner rejoins sync without losing its controls or tool evidence", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "sync-trustedrouter-authored-"));
+  const dir = path.join(root, "providers", "trustedrouter", "models");
+  try {
+    const ids = ["nousresearch/hermes-4-405b", "openai/gpt-5.4-pro"];
+    for (const id of ids) {
+      const lab = path.join(root, "models", id + ".toml");
+      await mkdir(path.dirname(lab), { recursive: true });
+      await copyFile(path.join(import.meta.dir, "../../../models", id + ".toml"), lab);
+      await Bun.write(path.join(dir, id + ".toml"), [
+        "# Authored reasoning and custom tool evidence for this route.",
+        "schema = 2",
+        `base_model = "${id}"`,
+        "[capabilities]",
+        'reasoning = { supported = true, effort = ["low", "high"] }',
+        ...(id.startsWith("openai/") ? ['tools = { supported = true, freeform = ["text"] }'] : []),
+        "[cost.text.input]",
+        "price = 1",
+        "[cost.text.output]",
+        "price = 2",
+        "",
+      ].join("\n"));
+    }
+    const rows = ids.map((id) => model({
+      id, name: id, reasoning: undefined, supported_parameters: ["tools"], context_length: 96000,
+    }));
+    const provider = { ...trustedrouter, modelsDir: dir, async fetchModels() { return { data: rows }; } };
+    for (const price of [3, 4]) {
+      for (const row of rows) row.pricing.prompt = String(price / 1e6);
+      const result = await syncProvider(provider);
+      expect(result.updated).toBe(2);
+      expect(result.notices).toEqual([]);
+      for (const id of ids) {
+        const text = await readFile(path.join(dir, id + ".toml"), "utf8");
+        expect(text.startsWith("# Authored reasoning and custom tool evidence")).toBe(true);
+        expect(text).not.toContain("501");
+        const parsed = Bun.TOML.parse(text);
+        expect(parsed).toMatchObject({
+          capabilities: {
+            reasoning: { supported: true, effort: ["low", "high"] },
+            ...(id.startsWith("openai/") ? { tools: { freeform: ["text"] } } : {}),
+          },
+          cost: { text: { input: { price } } },
+          limit: { context: 96000 },
+        });
+      }
+    }
+    expect((await syncProvider(provider)).updated).toBe(0);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });
