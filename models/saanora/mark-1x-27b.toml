@@ -1,0 +1,34 @@
+# Mark 1x-27B, Saanora's reasoning language model (API model ID mark-1x-27b). Sources (accessed 2026-12-03):
+# - https://api.saanora.com/docs/models: for chat, reasoning, maths and code; 262,144-token context for input and
+#   output together; text and image input (an https URL or a base64 data URL); text and tool-call output, with the
+#   reasoning returned separately. First snapshot: mark-1x-27b-2026-11-19.
+# - https://api.saanora.com/docs/api-reference: max_tokens / max_completion_tokens defaults to 32,768 and only has to
+#   fit the context together with the input; no separate output cap is published, so the output limit is the context.
+#   temperature and top_p (defaults 0.6 and 0.95), top_k and min_p are request fields.
+# Image input: the docs name no image formats, so the input stays generic `image`.
+schema = 2
+name = "Mark 1x-27B"
+description = "Reasoning language model for chat, reasoning, maths and code, with image input and tool calling"
+family = "mark"
+open_weights = false
+release_date = "2026-11-19"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 262_144
+output = 262_144
+
+[[links]]
+label = "Model docs"
+url = "https://api.saanora.com/docs/models"
+type = "docs"

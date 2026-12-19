@@ -327,6 +327,7 @@ export type ModelFamily =
   | "mai-voice"
   | "mai-voice-flash"
   | "mammoth"
+  | "mark"
   | "melotts"
   | "mercury"
   | "mercury-coder"
