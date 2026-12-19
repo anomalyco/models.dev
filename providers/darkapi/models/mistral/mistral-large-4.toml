@@ -1,0 +1,24 @@
+# Host data (USD per million tokens): https://darkapi.ai/api/v1/models/mistral%2Fmistral-large-4
+# limit.output is the per-choice gateway cap, independent of the lab model's output limit.
+# Reasoning: reasoning_effort on Chat Completions follows providers/mistral/models/mistral-large-4.toml
+# and providers/tokenharbor/models/mistral-large-4.toml, as prescribed for compatible relays.
+schema = 2
+v2_only = true
+base_model = "mistral/mistral-large-4"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+cache = { implicit = true }
+
+[limit]
+context = 256_000
+output = 32_768
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.58
+cache = { read = 0.058, write = 0.725 }
+
+[cost.text.output]
+price = 1.74
