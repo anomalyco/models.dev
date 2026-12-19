@@ -7,7 +7,8 @@
 # END TOKENVALLEY PRICING
 # API: https://docs.tokenvalley.ai/01-Getting-Started-and-API-Reference.html#_3-1-endpoints
 # Toggle: thinking.type = enabled|disabled. Effort: reasoning_effort = low|high|max.
-# Controls/cache baseline: providers/tencent-tokenhub/models/deepseek-v4.1-flash-1017.toml and providers/novita-ai/models/deepseek/deepseek-v4.1-flash-1017.toml.
+# TokenHub controls and implicit cache follow providers/tencent-tokenhub/models/deepseek-v4.1-flash-1017.toml
+# Novita documents the 1017 reasoning toggle and effort levels in providers/novita-ai/models/deepseek/deepseek-v4.1-flash-1017.toml
 # TokenValley's public directory lists Tencent/DeepSeek-V4.1-Flash for this model.
 # TokenHub ignores client-supplied top_k on Chat Completions (generation controls):
 # https://cloud.tencent.com/document/product/1823/135872

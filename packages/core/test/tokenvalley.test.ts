@@ -4,6 +4,8 @@ import { readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
+import { generate } from "../src/generate.js";
+import { generateV2 } from "../src/generate-v2.js";
 import { syncProvider } from "../src/sync/index.js";
 import { tokenvalley } from "../src/sync/providers/tokenvalley.js";
 import { formatModelV2 } from "../src/model-file-v2.js";
@@ -100,6 +102,25 @@ test("the current public snapshot matches the shipped catalog and sync is idempo
   }
   expect(await local.sync()).toMatchObject({ created: 0, updated: 0, deleted: 0, unchanged: local.files.length });
   expect(await local.snapshot()).toEqual(after);
+});
+
+test("a price refresh preserves GLM inputs and HY4 sampling controls in the published catalog", async () => {
+  const local = await setup();
+  const glm = ["glm-5.3-flash", "glm-5.3-flashx"];
+  const hy = ["hy4", "hy4-flash"];
+  for (const id of [...glm, ...hy]) {
+    local.row(id).billing_expr = 'tier("flat", p * 2 + c * 6 + cr * 0.4)';
+  }
+  expect((await local.sync()).updated).toBe(4);
+
+  const providers = path.join(local.root, "providers");
+  const v1 = (await generate(providers)).tokenvalley!.models;
+  const v2 = (await generateV2(providers)).tokenvalley!.models;
+  for (const id of glm) {
+    expect(v1[id]!.modalities.input).toEqual(["text", "image", "video"]);
+    expect(v2[id]!.modalities.input).toEqual(["text", "image/jpeg", "image/png", "video/mp4", "video/x-matroska", "video/quicktime"]);
+  }
+  for (const id of hy) expect(v2[id]!.capabilities.top_k).toBe(false);
 });
 
 test("refreshes selected-group provenance while preserving hand-authored header notes", async () => {

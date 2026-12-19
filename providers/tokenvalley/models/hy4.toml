@@ -8,8 +8,10 @@
 # API: https://docs.tokenvalley.ai/01-Getting-Started-and-API-Reference.html#_3-1-endpoints
 # Effort: reasoning_effort = none|high; native TokenHub calls the off value no_think.
 # Controls/cache baseline: providers/tencent-tokenhub/models/hy4.toml and providers/novita-ai/models/tencent/hy4.toml.
-# TokenValley's public directory lists Tencent/Hy4 for this model.
-# TokenHub ignores client-supplied top_k on Chat Completions (generation controls):
+# TokenValley lists only channel 25 (Tencent/Hy4, group tencent/tokenhub/Hy4).
+# The Hy guide says hy4 and hy4-flash use the common Chat Completions rules.
+# https://cloud.tencent.com/document/product/1823/132252
+# Under 生成控制参数, TokenHub ignores client top_k. Only platform configuration can set it.
 # https://cloud.tencent.com/document/product/1823/135872
 # Live 2026-11-30: reasoning_effort=high returned reasoning_content and a text answer.
 schema = 2

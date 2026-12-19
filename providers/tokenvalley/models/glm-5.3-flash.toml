@@ -9,12 +9,18 @@
 # Effort: reasoning_effort = low|high|max; thinking is always enabled (no toggle or token budget).
 # Controls/cache baseline: providers/tencent-tokenhub/models/glm-5.3-flash.toml and providers/zhipuai/models/glm-5.3-flash.toml.
 # TokenValley's public directory lists Tencent/GLM-5.3-Flash for this model.
+# TokenHub lists multimodal input without specifying PDF (https://cloud.tencent.com/document/product/1823/130051).
+# Keep the image and video formats from the matching TokenHub entry. PDF is unconfirmed across both routes.
 # TokenHub ignores client-supplied top_k on Chat Completions (generation controls):
 # https://cloud.tencent.com/document/product/1823/135872
 # Ksyun also serves this ID. The Tencent route precludes advertising top_k across routes.
 # Live 2026-11-30: Chat Completions accepted reasoning_effort=low and returned reasoning_content and a text answer.
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "video/mp4", "video/x-matroska", "video/quicktime"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
