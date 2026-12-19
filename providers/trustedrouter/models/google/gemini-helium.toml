@@ -7,10 +7,10 @@
 # Mid-conversation: system_updates, effort_updates and tools.updates are unset; TrustedRouter documents none of them.
 schema = 2
 base_model = "google/gemini-helium"
-description = "Gemini model for general assistance, reasoning, and multimodal workflows"
+description = "Gemini multimodal model for text, image, audio, video, and document tasks"
 
 [modalities]
-input = ["text"]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif"]
 output = ["text"]
 
 [capabilities]
