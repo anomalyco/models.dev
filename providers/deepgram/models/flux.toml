@@ -1,0 +1,16 @@
+# Model id: @ai-sdk/deepgram takes the voice family (`flux`); `voice` and `language` compose the upstream
+# id, e.g. flux-haley-en, served by POST /v2/speak
+# (https://ai-sdk.dev/providers/ai-sdk-providers/deepgram, "Flux TTS").
+# Pricing (pay as you go, accessed 2026-12-06): $0.045 per 1,000 input characters.
+# https://deepgram.com/pricing
+schema = 2
+v2_only = true
+base_model = "deepgram/flux-tts"
+
+[api.speech]
+base_url = "https://api.deepgram.com"
+path = "/v2/speak"
+
+[cost.text.input]
+unit = "character"
+price = 45

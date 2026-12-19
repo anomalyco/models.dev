@@ -1,0 +1,13 @@
+# Deepgram API: https://developers.deepgram.com/docs/models-languages-overview
+# Media routes (accessed 2026-12-06): POST https://api.deepgram.com/v1/listen (pre-recorded
+# transcription), POST https://api.deepgram.com/v1/speak (Aura), POST https://api.deepgram.com/v2/speak
+# (Flux); the AI SDK picks the route from the model id
+# (https://ai-sdk.dev/providers/ai-sdk-providers/deepgram).
+# Covered: Nova-3 and Nova-2 transcription, and Aura-2, Aura and Flux TTS. Voice ids and domain variants
+# (medical, phonecall, ...) are options on these families; Whisper and the older Nova/Enhanced/Base
+# families are not included yet.
+name = "Deepgram"
+npm = "@ai-sdk/deepgram"
+opencodeai = "none"
+env = ["DEEPGRAM_API_KEY"]
+doc = "https://developers.deepgram.com/docs/models-languages-overview"

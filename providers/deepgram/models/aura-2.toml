@@ -1,0 +1,16 @@
+# Model id: @ai-sdk/deepgram takes the voice family (`aura-2`); `voice` and `language` compose the
+# upstream id, e.g. aura-2-thalia-en, served by POST /v1/speak
+# (https://ai-sdk.dev/providers/ai-sdk-providers/deepgram, "Speech Models").
+# Pricing (pay as you go, accessed 2026-12-06): $0.030 per 1,000 input characters.
+# https://deepgram.com/pricing
+schema = 2
+v2_only = true
+base_model = "deepgram/aura-2"
+
+[api.speech]
+base_url = "https://api.deepgram.com"
+path = "/v1/speak"
+
+[cost.text.input]
+unit = "character"
+price = 30
