@@ -1,0 +1,40 @@
+# LithosAI Chat Completions (https://api.lithosai.cloud/v1), model "zai-org/GLM-5.3-Flash-ultra-chat".
+# Model docs: https://docs.lithosai.com/models/glm-5-3-flash (family; docs do not list this ID)
+# Console lists "GLM-5.3-Flash (Ultra Chat)" (released 2026-08-25); tuned for short-context chat applications,
+# not coding agents (FP4).
+# Pricing (https://console.lithosai.cloud/models, accessed 2026-12-16): $0.90 input, $0.18 cached input,
+# $3.00 output per 1M tokens; no discounted pair is shown. Cached input is implicit, with no write price.
+# Thinking is always on. reasoning_effort defaults to max and maps minimal, medium and xhigh to max; live
+# 2026-12-16: none and thinking.type=disabled are accepted but do not turn thinking off, so they are omitted.
+# Live 2026-12-16: strict json_schema enforced (a prompt asking for plain APPLE under an enum ["BANANA"]
+# schema returned {"answer":"BANANA"}); tool_choice auto/none/required and named all worked; PNG image read.
+# Input follows the existing GLM-5.3-Flash entry on this host: JPEG, PNG, static GIF and WebP; PDF and video omitted.
+# Context: console lists 1,048,576; output limit inherits from the lab file (131,072 per family docs).
+# API reference: https://docs.lithosai.com/openapi.yaml
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+name = "GLM-5.3-Flash Ultra Chat"
+description = "GLM-5.3-Flash, tuned for short-context chat applications, not coding agents (FP4)"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+capabilities = { tools = { choice = ["auto", "none", "required", "tool"] } }
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.9
+cache = { read = 0.18 }
+
+[cost.text.output]
+price = 3
