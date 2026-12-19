@@ -1,0 +1,10 @@
+# Cosvexa is a commercial multi-model AI workspace with an OpenAI-compatible API
+# (chat completions and the model list). Keys start with cvx_ and are sent as
+# Authorization: Bearer. Prices are billed in Cosvexa credits; 1 credit = US$0.01.
+# Source: https://cosvexa.ai/docs/api and https://cosvexa.ai/models (read 2026-12-19).
+name = "Cosvexa"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["COSVEXA_API_KEY"]
+api = "https://cosvexa.ai/api/v1"
+doc = "https://cosvexa.ai/docs/api"
