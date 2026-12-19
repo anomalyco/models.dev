@@ -1,0 +1,7 @@
+# API base URL, authentication and environment variable: https://compute.cheap/docs/quickstart
+name = "Compute Cheap"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["COMPUTE_CHEAP_API_KEY"]
+api = "https://inference.compute.cheap/v1"
+doc = "https://compute.cheap/docs"
