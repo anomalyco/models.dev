@@ -1,0 +1,9 @@
+# The OpenAI-compatible base URL is `/api`, not `/v1`: Chat Completions is POST
+# https://chat.maritaca.ai/api/chat/completions.
+# https://docs.maritaca.ai/pt/api/openai-compatibilidade (accessed 2026-11-29)
+name = "Maritaca AI"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["MARITACA_API_KEY"]
+api = "https://chat.maritaca.ai/api"
+doc = "https://docs.maritaca.ai/pt/modelos"

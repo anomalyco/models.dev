@@ -4,6 +4,11 @@ export const ModelFamilyValues = [
   // Arcee
   "trinity-mini",
 
+  // Maritaca AI (Sabiá line: S5 succeeds Sabiá 4; Sabiazinho is the small tier)
+  "sabia",
+  "sabia-small",
+  "sabia-nano",
+
   // OpenAI/GPT style
   "gpt",
   "gpt-codex",

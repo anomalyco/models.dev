@@ -1,0 +1,33 @@
+# Weights, license, architecture and context: https://huggingface.co/maritaca-ai/S5-nano
+# ("a 4B-parameter model built by Maritaca AI on Qwen3.5-4B through continued pretraining
+# followed by post-training"; "The context window supports up to 262,144 tokens"; pipeline image-text-to-text,
+# vision encoder included in the weights).
+# release_date: creation date of the Hugging Face repo (createdAt 2026-11-02 in
+# https://huggingface.co/api/models/maritaca-ai/S5-nano); Maritaca has no announcement post for it.
+# Output limit (32K) and native reasoning: https://docs.maritaca.ai/pt/modelos (accessed 2026-11-29)
+schema = 2
+name = "S5 Nano"
+description = "4B open-weights model built on Qwen3.5-4B through continued pretraining and post-training, with native reasoning and a 256K-token context."
+family = "sabia-nano"
+open_weights = true
+release_date = "2026-11-02"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 262_144
+output = 32_000
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/maritaca-ai/S5-nano"
