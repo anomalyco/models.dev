@@ -162,6 +162,36 @@ test("an unserved public-only chat model fails the fetch when there's no control
   })).rejects.toThrow("listed no endpoints for 1 of 1 public-only models, nor for 0 served control models");
 });
 
+test("without a key, new chat models with zero endpoints are skipped while served ones pass", async () => {
+  const requests: { url: string; auth: boolean }[] = [];
+  const raw = await fetchWith({
+    open: [textModel("openai/gpt-4o"), textModel("a/byok"), textModel("a/served")],
+    endpoints: { "a/byok": 0, "a/served": 1 },
+  }, requests);
+  const models = openrouter.parseModels(raw);
+  expect(models.find((model) => model.id === "a/byok")?.no_endpoints).toBe(true);
+  expect(models.find((model) => model.id === "a/served")?.no_endpoints).toBeUndefined();
+  expect(models.find((model) => model.id === "openai/gpt-4o")?.no_endpoints).toBeUndefined();
+  expect(requests.some((request) => request.url.endsWith("/openai/gpt-4o/endpoints"))).toBe(false);
+  expect(requests.every((request) => !request.auth)).toBe(true);
+});
+
+test("without a key, all new models unserved checks an existing catalog model as control", async () => {
+  const requests: { url: string; auth: boolean }[] = [];
+  const raw = await fetchWith({
+    open: [textModel("openai/gpt-4o"), textModel("a/byok")],
+    endpoints: { "openai/gpt-4o": 1, "a/byok": 0 },
+  }, requests);
+  const models = openrouter.parseModels(raw);
+  expect(models.find((model) => model.id === "a/byok")?.no_endpoints).toBe(true);
+  expect(requests.some((request) => request.url.endsWith("/openai/gpt-4o/endpoints"))).toBe(true);
+
+  await expect(fetchWith({
+    open: [textModel("openai/gpt-4o"), textModel("a/byok")],
+    endpoints: { "openai/gpt-4o": 0, "a/byok": 0 },
+  })).rejects.toThrow("listed no endpoints for 1 of 1 new models, nor for 1 served control models");
+});
+
 test("a malformed endpoints response fails the fetch", async () => {
   expect(fetchWith({
     key: "sk-or-test",

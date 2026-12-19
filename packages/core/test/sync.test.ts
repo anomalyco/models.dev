@@ -5062,17 +5062,32 @@ test("overrides OpenRouter reasoning metadata that the upstream API rejects", ()
   expect(model.reasoning_options).toEqual([{ type: "effort", values: ["low", "medium", "high"] }]);
 });
 
-test("gives Amazon Ergo's :tee route the efforts OpenRouter's metadata leaves out", () => {
+test("clears stale OpenRouter reasoning options when API reports mandatory reasoning with no controls", () => {
   for (const id of ["amazon/ergo-1.0", "amazon/ergo-1.0:tee"]) {
     const model = buildOpenRouterModel(openRouterModel({
       id,
       reasoning: { mandatory: true, default_enabled: true },
-    }), undefined);
-    expect(model).toMatchObject({
-      base_model: "amazon/ergo-1.0",
+    }), {
+      reasoning: true,
       reasoning_options: [{ type: "effort", values: ["low", "medium", "high", "xhigh", "max"] }],
     });
+    expect(model).toMatchObject({
+      base_model: "amazon/ergo-1.0",
+      reasoning_options: [],
+    });
+    expect(preserveReasoningOptions(model, {
+      reasoning: true,
+      reasoning_options: [{ type: "effort", values: ["low", "medium", "high", "xhigh", "max"] }],
+    }).reasoning_options).toEqual([]);
   }
+  const sonar = buildOpenRouterModel(openRouterModel({
+    id: "perplexity/sonar-deep-research",
+    reasoning: { mandatory: true },
+  }), {
+    reasoning: true,
+    reasoning_options: [{ type: "toggle" }],
+  });
+  expect(sonar.reasoning_options).toEqual([]);
 });
 
 test("syncs OpenRouter toggles without an effort selector", () => {
@@ -5227,7 +5242,7 @@ test("OpenRouter's 90%-of-context max_completion_tokens is a placeholder", () =>
   }
 });
 
-test("OpenRouter marks routes with an expiration_date deprecated and keeps a hand-set status", () => {
+test("OpenRouter marks routes with an expiration_date deprecated and clears deprecation when the date goes away", () => {
   // openai/gpt-5 on https://openrouter.ai/api/v1/models (2026-11-30).
   const row = {
     id: "openai/gpt-5",
@@ -5250,14 +5265,45 @@ test("OpenRouter marks routes with an expiration_date deprecated and keeps a han
   expect(buildOpenRouterModel(dated!, { status: "beta" }).status).toBe("deprecated");
   expect((openrouter.translateModel(dated!, translateContext) as { header?: string }).header)
     .toBe("# Deprecated: GET /api/v1/models lists expiration_date 2026-12-11\n");
-  // A date that goes away doesn't clear a status set by hand.
-  expect(buildOpenRouterModel(undated!, { status: "deprecated" }).status).toBe("deprecated");
+  // When expiration_date returns to null, deprecated status clears while hand-set beta/alpha stays.
+  expect(buildOpenRouterModel(undated!, { status: "deprecated" }).status).toBeUndefined();
+  expect(buildOpenRouterModel(undated!, { status: "beta" }).status).toBe("beta");
   expect(buildOpenRouterModel(undated!, undefined).status).toBeUndefined();
   expect((openrouter.translateModel(undated!, translateContext) as { header?: string }).header).toBeUndefined();
+  // Stale expiration_date header lines are stripped when the date clears while other comments stay.
+  const existingHeader = "# Mid-conversation: system_updates = true\n# Deprecated: GET /api/v1/models lists expiration_date 2026-12-11\n";
+  expect((openrouter.translateModel(undated!, { ...translateContext, header: () => existingHeader }) as { header?: string }).header)
+    .toBe("# Mid-conversation: system_updates = true\n");
+  // Existing files without a deprecation header keep their comments untouched when dated.
+  const plainHeader = "# Mid-conversation: system_updates = true\n";
+  expect((openrouter.translateModel(dated!, { ...translateContext, header: () => plainHeader }) as { header?: string }).header)
+    .toBe(plainHeader);
+  // Existing deprecation header dates update in place.
+  const [later] = openrouter.parseModels({ data: [{ ...row, expiration_date: "2027-01-15" }] });
+  expect((openrouter.translateModel(later!, { ...translateContext, header: () => existingHeader }) as { header?: string }).header)
+    .toBe("# Mid-conversation: system_updates = true\n# Deprecated: GET /api/v1/models lists expiration_date 2027-01-15\n");
 
   const media = openRouterMediaModel({ expiration_date: "2026-12-11" });
+  const undatedMedia = openRouterMediaModel({ expiration_date: null });
   expect(buildOpenRouterMediaModel(media, "speech").status).toBe("deprecated");
-  expect(buildOpenRouterMediaModel(openRouterMediaModel(), "speech", { status: "deprecated" }).status).toBe("deprecated");
+  expect(buildOpenRouterMediaModel(undatedMedia, "speech", { status: "deprecated" }).status).toBeUndefined();
+  expect(buildOpenRouterMediaModel(undatedMedia, "speech", { status: "beta" }).status).toBe("beta");
+  const mediaHeader = "# Deprecated: GET /api/v1/models lists expiration_date 2026-12-11\n# Synced from speech\n";
+  expect((openrouter.translateModel(undatedMedia, {
+    existing: () => undefined,
+    authored: () => undefined,
+    v2: () => ({ schema: 2, v2_only: true, base_model: "openai/tts-1", status: "deprecated" }),
+    header: () => mediaHeader,
+  }) as { header?: string }).header).toBe("# Synced from speech\n");
+
+  // Unavailable routes keep their existing header untouched under authoritativeHeaders.
+  const [router] = openrouter.parseModels({ data: [{ ...row, pricing: { prompt: "-1", completion: "-1" } }] });
+  const routerAuthored = { name: "Router" } as ExistingModel;
+  expect(openrouter.translateModel(router!, {
+    existing: () => routerAuthored,
+    authored: () => routerAuthored,
+    header: () => plainHeader,
+  })).toEqual({ id: router!.id, model: routerAuthored, header: plainHeader });
 });
 
 test("OpenRouter takes the lab's output limit when the catalog's is a placeholder", () => {
