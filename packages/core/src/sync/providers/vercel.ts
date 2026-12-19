@@ -157,11 +157,7 @@ export const vercel = {
       return {
         id: model.id,
         v2,
-        header: MEDIA_HEADERS[mediaType]
-          + realtimePriceNote(model)
-          + (v2.capabilities?.reasoning?.toggle === true
-            ? "# Toggle: reasoning.enabled = true|false\n# https://vercel.com/docs/ai-gateway/sdks-and-apis/openai-chat-completions/reasoning\n"
-            : ""),
+        header: MEDIA_HEADERS[mediaType] + realtimePriceNote(model),
         ...(conflict === undefined
           ? {}
           : { notices: [`${model.id}: prices not synced, ${model.video_pricing_issue ?? conflict}; the file keeps its cost`] }),
