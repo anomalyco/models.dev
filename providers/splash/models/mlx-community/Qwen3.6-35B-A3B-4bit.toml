@@ -13,6 +13,9 @@
 # PDFs it takes (64 pages or fewer). Limits stay the lab's architectural
 # maxima; the served window depends on the Mac's memory, /v1/models reports
 # it, and `splash opencode` passes it at launch.
+# Anthropic Messages: POST http://127.0.0.1:8000/v1/messages verified live
+# 2026-12-19; [api.messages] omits base_url and inherits the provider's api,
+# the Messages client appends /messages.
 schema = 2
 v2_only = true
 base_model = "alibaba/qwen3.6-35b-a3b"
@@ -31,9 +34,6 @@ compatibility = { reasoning_field = "reasoning_content" }
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
-# Anthropic Messages: verified live 2026-12-19 — POST
-# http://127.0.0.1:8000/v1/messages answers in Anthropic format; base_url is
-# inherited from the provider's api, the Messages client appends /messages.
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
