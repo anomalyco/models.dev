@@ -1,0 +1,29 @@
+# Source (accessed 2026-12-19): https://inference.phala.com/v1/models and https://phala.com/models/phala/qwen3.8-27b-uncensored
+# Model: Phala's abliteration adapter on the official Qwen3.8 27B FP8 weights: https://huggingface.co/PhalaCloud/Qwen3.8-27B-Uncensored-LoRA
+# Phala announces deprecation on 2026-12-28 (catalog deprecation_date 2026-12-28T15:00:00Z, model page "This model will be
+#   deprecated on Dec 28, 2026"); still active until then.
+# Controls copied from providers/phala/models/qwen/qwen3.8-27b.toml (same engine; catalog reasoning.mandatory false,
+#   default_enabled true, reasoning_effort listed): reasoning.enabled toggle, reasoning_effort low|medium|xhigh, reasoning.max_tokens budget.
+# Limits: catalog context_length 1000000, max_output_length 262144; cache: pricing.input_cache_read.
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+name = "Qwen3.8 27B Uncensored"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "xhigh" }, toggle = true, effort = ["low", "medium", "xhigh"], budget = {} }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_000_000
+output = 262_144
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.05 }
+
+[cost.text.output]
+price = 1.5
