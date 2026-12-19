@@ -27,7 +27,7 @@ const Formats = z.union([z.boolean(), z.record(z.boolean())]).optional();
 const Route = z.object({
   pricing: z.array(Price),
   supports: z.object({
-    endpoint: z.object({ chat: z.boolean(), decisions: z.boolean().optional() }).passthrough(),
+    endpoint: z.object({ chat: z.boolean(), decisions: z.boolean().optional(), embeddings: z.boolean().optional() }).passthrough(),
     prompt_cache_breakpoint: z.boolean().optional(),
     tools: z.object({ function_calling: z.boolean(), custom_tools: z.boolean().optional() }).passthrough(),
     reasoning: z.object({ effort: z.record(z.boolean()).optional() }).passthrough().optional(),
@@ -55,6 +55,7 @@ type Money = z.infer<typeof Money>;
 // Fast, highspeed and contributor IDs serve the same weights on other capacity or pricing.
 const BASE_MODEL_ALIASES: Record<string, string> = {
   "codestral": "mistral/codestral-2508",
+  "codestral-embed": "mistral/codestral-embed-2505",
   "deepseek-r1-distill-32b": "deepseek/deepseek-r1-distill-qwen-32b",
   "deepseek-v4-1-fast": "deepseek/deepseek-v4.1-flash-1017",
   "deepseek-v4-1-flash-fast": "deepseek/deepseek-v4.1-flash",
@@ -150,7 +151,9 @@ export function resolveConcentrateBaseModel(model: ConcentrateModel) {
 
 export function buildConcentrateModel(model: ConcentrateModel): SyncedV2Model | undefined {
   const chat = Object.entries(model.providers).filter(([, route]) => route.supports.endpoint.chat);
-  const routes = chat.length > 0 ? chat : Object.entries(model.providers).filter(([, route]) => route.supports.endpoint.decisions);
+  const decisions = Object.entries(model.providers).filter(([, route]) => route.supports.endpoint.decisions);
+  const embeddings = Object.entries(model.providers).filter(([, route]) => route.supports.endpoint.embeddings);
+  const routes = chat.length > 0 ? chat : decisions.length > 0 ? decisions : embeddings;
   const base = resolveConcentrateBaseModel(model);
   if (NOT_MODELS.has(model.id) || routes.length === 0 || base === undefined) return undefined;
 
@@ -168,6 +171,29 @@ export function buildConcentrateModel(model: ConcentrateModel): SyncedV2Model | 
   const firstParty = labCapabilities(base, lab === "anthropic" ? routes.map(([slug]) => slug) : [], model.aliases ?? []);
   const thresholds = [...new Set(routes.flatMap(([, route]) => tiers(route).map((tier) => Number(tier.condition!.input_gte))))];
   const price = chosen && cost(chosen, thresholds.filter((size) => size < limit.context).sort((a, b) => a - b).map((size) => [size, top(size)!] as const), firstParty?.cache?.explicit?.ttl ?? firstParty?.cache?.implicit?.ttl);
+
+  // Embedding models answer OpenAI's embeddings format at /v1/embeddings, which takes text (or token IDs) only.
+  // Published in v2 only, as the other relay syncs publish embedding models.
+  if (chat.length === 0 && decisions.length === 0) {
+    const context = limit.context === labFile?.limit?.context ? undefined : limit.context;
+    const header = [
+      "# Embeddings: POST /v1/embeddings in OpenAI's format, text input only (https://concentrate.ai/docs/api-reference/endpoint/embeddings)",
+      ...(context === undefined ? [] : [`# Limit: max_input_tokens ${model.max_input_tokens} at ${API_ENDPOINT}, capped at the lab's`]),
+    ];
+    return {
+      id: model.id,
+      v2: clean({
+        schema: 2,
+        v2_only: true,
+        base_model: base,
+        modalities: modalities(routes.map(([, route]) => route.supports), labFile, false),
+        limit: clean({ context }),
+        api: { embeddings: { sdk: { opencodeai: "@opencode/ai/providers/openai-compatible/embeddings" } } },
+        cost: price,
+      }),
+      header: header.join("\n"),
+    };
+  }
 
   // Decision models answer TypeSafe's System One format at /v1/systemone.
   if (chat.length === 0) {

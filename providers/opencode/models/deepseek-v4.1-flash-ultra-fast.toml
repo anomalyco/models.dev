@@ -6,6 +6,7 @@
 # Cache: implicit (cached tokens reported without cache markers).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
+family = "deepseek-flash-ultra-fast"
 name = "DeepSeek V4.1 Flash 1214 Ultra Fast"
 release_date = "2026-12-07"
 

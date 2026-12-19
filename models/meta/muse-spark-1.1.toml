@@ -105,3 +105,13 @@ score = 76.3
 metric = "accuracy"
 source = "https://ai.meta.com/blog/introducing-muse-spark-meta-model-api/"
 date = "2026-07-09"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 51.5
+metric = "resolve rate"
+harness = "mini-swe-agent"
+dataset = "private"
+version = "1"
+source = "https://labs.scale.com/leaderboard/swe_bench_pro"
+date = "2026-07-09"

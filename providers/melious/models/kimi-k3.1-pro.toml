@@ -1,0 +1,66 @@
+# Cost: Melious list price for the default `balanced` route -- EUR 1.80 in / EUR 9.00
+# out / EUR 0.18 cache read per 1M tokens -- converted at 1.0733 USD/EUR (ECB euro
+# reference rate, 2026-12-15; prices from GET /v1/models?include_meta=true on
+# 2026-12-15: 1.80 x 1.0733 = 1.93194, 9.00 x 1.0733 = 9.6597, 0.18 x 1.0733 =
+# 0.193194). Cache read: the API catalog bills usage.cached_tokens at
+# cache_read_cost_per_million_eur = 0.18 (the hub page shows a EUR 0.20 cache-hit
+# figure for the balanced route; the catalog's billed rate is what is published).
+# Sources: GET https://api.melious.ai/v1/models?include_meta=true and
+# https://melious.ai/hub/models/kimi-k3.1-pro (both accessed 2026-12-15)
+# FX: https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/eurofxref-graph-usd.en.html
+# Status: the hub page labels the model "Preview" ("During the preview, capacity is
+# limited and speed and limits may change"), so it is listed as beta.
+# Modalities: the host serves text and image only -- the catalog reports
+# input_modalities ["text","image"] and the hub says it "takes text and image
+# input" -- so the lab's video input formats are dropped and the image MIME types
+# are inherited from the lab file. `output = ["text"]` is required by the schema in
+# every [modalities] table and is identical to the lab's output.
+# Effort: the lab publishes low/high/max for this model (default max, no off toggle --
+# providers/moonshotai/models/kimi-k3.1-pro.toml). The host folds its
+# none|minimal|low|medium|high|xhigh|max ladder to off/low/high and only forwards max
+# as sent to glm-5.3/glm-5.3-flash, so max folds into high here: not a distinct
+# depth, but kept to match the lab's level set, same as the deepseek-v4.1-flash
+# siblings. Measured on this deployment 2026-12-16, 4 samples: `none` returns
+# usage.reasoning_tokens = 0 with no reasoning_content, so the off state is
+# published as `none` inside the effort list -- no toggle. low/high/max return
+# reasoning tokens and reasoning_content (57/169/153 reasoning tokens on the probe
+# prompt). No reasoning budget is forwarded, so no budget.
+# https://melious.ai/docs/reference/chat-completions#reasoning (accessed 2026-10-28)
+# https://melious.ai/hub/models/kimi-k3.1-pro (accessed 2026-12-15)
+# Reasoning text is returned in choices[].message.reasoning_content. cache read:
+# usage.cached_tokens are billed at Melious's discounted prefix-cache rate.
+# Cache: implicit prefix caching (providers/melious/provider.toml); no TTLs or
+# minimums are documented, so `cache = { implicit = true }`.
+# limit: the catalog reports context_length 1_048_576 and max_output_tokens null,
+# matching the lab entry's 1_048_576 / 1_048_576, so [limit] is inherited unchanged.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+status = "beta"
+
+[modalities]
+input = [
+  "text",
+  "image/jpeg",
+  "image/png",
+  "image/gif",
+  "image/webp",
+  "image/bmp",
+  "image/heic",
+  "image/heif",
+]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.93194
+cache = { read = 0.193194 }
+
+[cost.text.output]
+price = 9.6597

@@ -1,22 +1,9 @@
 schema = 2
-type = "decision"
-name = "Gemini Decision 2"
-description = "Gemini Decision 2 is Google's next-generation evaluation model for classification, routing, and scoring, delivering higher accuracy and lower latency than Gemini Decision 1. It answers up to 1,000 structured Boolean, Choice, and Score questions per call with calibrated probabilities and confidence values across text, images, video, audio, and PDFs (with configurable visual resolution) up to a 262,144-token context window."
-family = "gemini-decision"
-open_weights = false
-release_date = "2026-12-15"
+base_model = "google/gemini-decision-2"
 
 [modalities]
-input = ["text", "image", "application/pdf"]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "image/gif", "image/bmp", "image/tiff", "application/pdf"]
 output = ["text"]
-
-[capabilities]
-tools = { supported = false }
-reasoning = { supported = false }
-
-[limit]
-context = 262_144
-output = 0
 
 [api.decisions]
 base_url = "https://ai-gateway.vercel.sh/v1"

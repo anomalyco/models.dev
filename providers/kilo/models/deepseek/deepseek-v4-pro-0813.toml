@@ -16,7 +16,7 @@ output = 393_216
 
 [cost.text.input]
 price = 1.32
-cache = { read = 0.044 }
+cache = { read = 0.132 }
 
 [cost.text.output]
 price = 3.96

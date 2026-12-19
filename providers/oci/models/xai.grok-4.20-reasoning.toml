@@ -8,6 +8,12 @@
 # accessed 2026-11-25); the model page lists "Priority Processing: Supported for both the reasoning and
 # non-reasoning models" and "Cached Input Tokens: Yes".
 # Only text and base64 images were verified through this endpoint; PDF input is not declared.
+# Mid-conversation flags: left out. OCI's OpenAI-compatible endpoint documents no mid-conversation system message,
+#   per-turn effort or tool-change mechanism (https://docs.oracle.com/en-us/iaas/Content/generative-ai/openai-compatible-api.htm),
+#   and it wasn't probed (no OCI key).
+#   OCI relays this model to xAI, whose own API accepts system messages in any order, but OCI doesn't document the relay as a
+#   pass-through, and another relay of Grok (GitHub Copilot) ignored a late developer message that xAI accepts
+#   (live 2026-11-26, https://github.com/anomalyco/models.dev/pull/14800), so xAI's behavior isn't carried over.
 schema = 2
 base_model = "xai/grok-4.20-0309-reasoning"
 

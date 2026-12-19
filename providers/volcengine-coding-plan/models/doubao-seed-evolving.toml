@@ -18,6 +18,9 @@
 # Input: text, image and video only. The plan's 支持模型 table lists doubao-seed-evolving with 文本、图片、视频
 # (https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-plan-overview, accessed 2026-12-15), so
 # the audio input the lab file gained with Ark's 2026/12/16 update is left out here.
+# Mid-conversation flags: left out, see provider.toml (Ark documents no in-place late system message and no
+#   in-history effort or tool message, and says changing the System Prompt mid-session resets the cache).
+#   Doubao Seed is closed weights, so Ark's docs are the only source.
 schema = 2
 base_model = "bytedance-seed/seed-evolving"
 

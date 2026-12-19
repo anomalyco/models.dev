@@ -14,6 +14,7 @@
 # Web search: $10 per 1,000 calls in Singapore (agent policy, also the Responses and Anthropic web_search tool rate): https://www.alibabacloud.com/help/en/model-studio/web-search.
 # Tools: tool_choice auto|none|required|named on every API except Responses (no required with more than one tool); no strict tool mode (sources in provider.toml).
 # Output limit: the catalog API lists max_output_tokens 393216, above the lab file's 384,000 (same as the 1017 snapshot on this host).
+# system_updates on every API, as on deepseek-v4.1-flash-1017. Live on dashscope-intl.aliyuncs.com 2026-12-17 (~9k-token first user message, thinking off, then an assistant turn, a role "system" message asking for the single word BANANA and a user question; Responses takes it as a system input item, Anthropic Messages as a role "system" entry in messages): input/cached tokens, control -> late: Chat Completions 9008/8960 -> 9025/8960, 9025/9024; Responses 9008/8960 -> 9024/8960, 9024/8960; Anthropic Messages 48+8960 cache read -> 65+8960, 65+8960; followed 2/2 on each API. effort_updates stays unset: no in-history effort message exists on any of these APIs.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 
@@ -24,13 +25,13 @@ structured_output = true
 top_k = false
 stream_usage = true
 cache = { implicit = { min_tokens = 1_024 } }
+system_updates = true
 
 [limit]
 output = 393_216
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
-capabilities = { system_updates = true }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/alibaba/responses" }

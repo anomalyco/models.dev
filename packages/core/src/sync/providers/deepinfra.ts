@@ -40,6 +40,8 @@ export const DeepInfraModel = z.object({
   max_tokens: z.number().int().positive().nullish(),
   // null when active; a unix timestamp (possibly in the future) when scheduled.
   deprecated: z.union([z.number(), z.string(), z.boolean()]).nullish(),
+  // The model requests are forwarded to once the deprecation date passes.
+  replaced_by: z.string().nullish(),
   private: z.number().nullish(),
 }).passthrough();
 
@@ -63,9 +65,16 @@ export const deepinfra = {
   // DeepInfra rotates served models frequently; never delete local TOMLs
   // automatically — surface them for manual lifecycle review instead.
   deleteMissing: false,
-  // Deprecated models are skipped on purpose, so only real gaps are reported.
+  // Deprecated and scheduled models are skipped on purpose, so only real gaps are reported.
   sourceID(model) {
-    return isDeprecated(model) ? undefined : model.model_name;
+    return isDeprecated(model) || isScheduled(model) ? undefined : model.model_name;
+  },
+  sourceNotices(models) {
+    return models.filter((model) => isScheduled(model)).map((model) => {
+      const date = new Date(deprecationTime(model)!).toISOString().slice(0, 10);
+      const replacement = model.replaced_by ? ` (replaced by \`${model.replaced_by}\`)` : "";
+      return `Deep Infra schedules \`${model.model_name}\` for deprecation on ${date}${replacement}; it's marked deprecated once that date passes.`;
+    });
   },
   skippedNotice(ids) {
     if (ids.length === 0) return [];
@@ -121,8 +130,8 @@ export const deepinfra = {
     const outputCost = perMillion(model.pricing?.cents_per_output_token);
 
     // Don't introduce brand-new entries for models that are already deprecated
-    // or scheduled to be; existing entries are kept and marked instead.
-    if (existing === undefined && isDeprecated(model)) return undefined;
+    // or scheduled to be; existing entries are kept and marked on the date.
+    if (existing === undefined && (isDeprecated(model) || isScheduled(model))) return undefined;
     // A brand-new model we can neither inherit nor price has nothing to author.
     if (existing === undefined && baseModel === undefined) {
       return skip(id, "no `models/` lab file matches this ID; add one, or a full provider TOML");
@@ -257,14 +266,31 @@ function deepInfraReasons(model: DeepInfraModel, baseModel: string | undefined) 
   return baseModel !== undefined && modelMetadata(baseModel).reasoning === true;
 }
 
-// Numeric values are unix (seconds) timestamps, past or scheduled. A scheduled
-// model is still served until then, but marked so clients can move off it.
-function isDeprecated(model: DeepInfraModel) {
+// Numeric values are unix (seconds) timestamps, past or scheduled. Deep Infra
+// serves a model until its deprecation date and forwards requests to its
+// replacement afterwards (https://docs.deepinfra.com/models.md#model-deprecation),
+// so a scheduled date only counts once it has passed.
+function deprecationTime(model: DeepInfraModel) {
+  const deprecated = model.deprecated;
+  if (typeof deprecated === "number") return deprecated * 1000;
+  if (typeof deprecated !== "string" || deprecated.trim() === "") return undefined;
+  const seconds = Number(deprecated);
+  const time = Number.isFinite(seconds) ? seconds * 1000 : Date.parse(deprecated);
+  return Number.isNaN(time) ? undefined : time;
+}
+
+export function isDeprecated(model: DeepInfraModel, now = Date.now()) {
   const deprecated = model.deprecated;
   if (deprecated === undefined || deprecated === null || deprecated === false) {
     return false;
   }
-  return Boolean(deprecated);
+  const time = deprecationTime(model);
+  return time === undefined ? Boolean(deprecated) : time <= now;
+}
+
+function isScheduled(model: DeepInfraModel, now = Date.now()) {
+  const time = deprecationTime(model);
+  return time !== undefined && time > now;
 }
 
 const skipReasons = new Map<string, string>();

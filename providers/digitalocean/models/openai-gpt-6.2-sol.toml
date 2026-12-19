@@ -1,3 +1,6 @@
+# Mid-conversation: system_updates left out. Live 2026-12-18 on POST /v1/chat/completions (~5.5k-token prefix warmed twice, then the same prefix +
+#   assistant turn + a system message "reply only with the single word X" + a user turn; cached/prompt tokens): the message is accepted and
+#   obeyed, but the cached prefix is lost every time (control 5516/5519 -> 0/5542, 0/5541 on two new texts) while repeat controls keep hitting (5516/5519), so it isn't kept in place.
 schema = 2
 base_model = "openai/gpt-6.2-sol"
 name = "OpenAI GPT-6.2 Sol"

@@ -27,3 +27,222 @@ output = 8_192
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 89.52
+metric = "accuracy"
+variant = "BF16; 8 repeats"
+source = "https://research.nvidia.com/labs/nemotron/files/NVIDIA-Nemotron-3.5-Super-and-Lightning-Technical-Report.pdf"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 31.79
+metric = "accuracy"
+variant = "BF16; no tools"
+dataset = "text-only"
+source = "https://research.nvidia.com/labs/nemotron/files/NVIDIA-Nemotron-3.5-Super-and-Lightning-Technical-Report.pdf"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 46.01
+metric = "accuracy"
+harness = "NVIDIA internal harness"
+variant = "BF16; with tools (Python and web search)"
+dataset = "text-only"
+source = "https://research.nvidia.com/labs/nemotron/files/NVIDIA-Nemotron-3.5-Super-and-Lightning-Technical-Report.pdf"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 29.2
+metric = "accuracy"
+variant = "BF16"
+dataset = "full set"
+source = "https://research.nvidia.com/labs/nemotron/files/NVIDIA-Nemotron-3.5-Super-and-Lightning-Technical-Report.pdf"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 51.78
+metric = "resolved"
+harness = "OpenCode"
+variant = "BF16; 3 runs"
+source = "https://research.nvidia.com/labs/nemotron/files/NVIDIA-Nemotron-3.5-Super-and-Lightning-Technical-Report.pdf"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 60.67
+metric = "accuracy"
+harness = "Terminus 2"
+variant = "BF16; 8 runs; 3h timeout"
+version = "2.1"
+source = "https://research.nvidia.com/labs/nemotron/files/NVIDIA-Nemotron-3.5-Super-and-Lightning-Technical-Report.pdf"
+
+[[benchmarks]]
+name = "BrowseComp"
+score = 78.91
+metric = "accuracy"
+harness = "NeMo Gym"
+variant = "BF16; Exa deep mode"
+source = "https://research.nvidia.com/labs/nemotron/files/NVIDIA-Nemotron-3.5-Super-and-Lightning-Technical-Report.pdf"
+
+[[benchmarks]]
+name = "BrowseComp"
+score = 72.35
+metric = "accuracy"
+harness = "OpenCode"
+variant = "BF16"
+source = "https://research.nvidia.com/labs/nemotron/files/NVIDIA-Nemotron-3.5-Super-and-Lightning-Technical-Report.pdf"
+
+[[benchmarks]]
+name = "BrowseComp"
+score = 78
+harness = "NeMo Gym"
+variant = "BF16; offline"
+source = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 1
+harness = "NeMo Gym"
+variant = "BF16; offline"
+version = "4.0"
+source = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 24.65
+harness = "NeMo Gym"
+variant = "BF16; offline"
+source = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 49.45
+metric = "resolved"
+harness = "Claude Code 2.1.126"
+variant = "BF16; 2 repeats; Git history removed"
+dataset = "731 tasks"
+source = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 47.4
+metric = "resolved"
+harness = "mini-swe-agent 2.4.5"
+variant = "BF16; 2 repeats; Git history removed"
+dataset = "731 tasks"
+source = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 47.26
+metric = "resolved"
+harness = "Codex 0.144.6"
+variant = "BF16; 2 repeats; Git history removed"
+dataset = "731 tasks"
+source = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 47.2
+metric = "resolved"
+harness = "Hermes 0.18.2"
+variant = "BF16; 2 repeats; Git history removed"
+dataset = "731 tasks"
+source = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 46.92
+metric = "resolved"
+harness = "Pi 0.80.10"
+variant = "BF16; 2 repeats; Git history removed"
+dataset = "731 tasks"
+source = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 41.04
+metric = "resolved"
+harness = "OpenCode 1.17.8"
+variant = "BF16; 2 repeats; Git history removed"
+dataset = "731 tasks"
+source = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 59.55
+metric = "accuracy"
+harness = "Claude Code 2.1.126"
+variant = "BF16; 3 repeats"
+dataset = "89 tasks"
+version = "2.1"
+source = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 54.68
+metric = "accuracy"
+harness = "mini-swe-agent 2.4.5"
+variant = "BF16; 3 repeats"
+dataset = "89 tasks"
+version = "2.1"
+source = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 61.8
+metric = "accuracy"
+harness = "Codex 0.144.6"
+variant = "BF16; 3 repeats"
+dataset = "89 tasks"
+version = "2.1"
+source = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 61.42
+metric = "accuracy"
+harness = "Hermes 0.18.2"
+variant = "BF16; 3 repeats"
+dataset = "89 tasks"
+version = "2.1"
+source = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 48.31
+metric = "accuracy"
+harness = "Pi 0.80.10"
+variant = "BF16; 3 repeats"
+dataset = "89 tasks"
+version = "2.1"
+source = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 55.06
+metric = "accuracy"
+harness = "OpenCode 1.17.8"
+variant = "BF16; 3 repeats"
+dataset = "89 tasks"
+version = "2.1"
+source = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 0.3
+metric = "resolution rate"
+harness = "mini-swe-agent"
+version = "4.0"
+source = "https://www.tbench.ai/?efforts=all&version=4.0"
+date = "2026-10-15"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 0.3
+metric = "resolution rate"
+harness = "mini-swe-agent"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-10-15"

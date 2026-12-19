@@ -139,6 +139,11 @@ describe("v2 catalog generation", () => {
     const providersV2 = await generateV2(providersDir);
 
     expect(Object.keys(providersV2).length).toBeGreaterThan(0);
+    expect(providersV2["snowflake-cortex"]?.models["claude-sonnet-5"]?.limit).toMatchObject({
+      output: 64_000,
+      request_bytes: 20_971_520,
+      image: { max_per_request: 20 },
+    });
     expect(providersV2["azure-cognitive-services"]).toBeUndefined();
     expect(providersV2["google-vertex-anthropic"]).toBeUndefined();
     expect(providersV2.opencode?.models["jev-1.13"]?.api).toEqual({

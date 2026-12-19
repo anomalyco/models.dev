@@ -145,3 +145,38 @@ version = "2.1"
 harness = "Muse Code"
 source = "https://research.meta.ai/blog/introducing-muse-spark-1-3"
 date = "2026-09-02"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 14.55
+metric = "resolution rate"
+harness = "Muse Code"
+variant = "xhigh effort"
+version = "4.0"
+source = "https://www.tbench.ai/?efforts=all&version=4.0"
+date = "2026-09-02"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 14.85
+metric = "resolution rate"
+harness = "Muse Code"
+variant = "xhigh effort"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-09-02"
+
+[[benchmarks]]
+name = "BrowseComp"
+score = 78.2
+metric = "accuracy"
+variant = "Kaggle leaderboard"
+source = "https://www.kaggle.com/benchmarks/openai/browsecomp"
+date = "2026-12-16"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 94.14
+metric = "accuracy"
+variant = "Artificial Analysis; Muse Spark 1.3 (Xhigh)"
+source = "https://artificialanalysis.ai/evaluations/gpqa-diamond"

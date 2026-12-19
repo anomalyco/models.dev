@@ -11,6 +11,11 @@
 # API: https://cloud.tencent.com/document/product/1823/132232
 # Effort: reasoning_effort = low|high|max; thinking cannot be disabled.
 # max_completion_tokens allows 1048576; 131072 is the default, not the maximum.
+# Mid-conversation: system_updates and tools.updates left out. Tencent marks only some DeepSeek ids, not this one, as served by the lab
+#   (原厂直供: https://cloud.tencent.com/document/product/1823/130079). The Kimi guide follows Moonshot's API (prompt_cache_options, ms:// files,
+#   links to the 原厂 docs: https://cloud.tencent.com/document/product/1823/132232) but documents neither a late system message nor
+#   Moonshot's tool-carrying system message, and TokenHub's Chat Completions field reference gives the message order as system (optional) → user → assistant → user
+#   (https://cloud.tencent.com/document/product/1823/135872, Messages 参数). No TokenHub key to check it live.
 schema = 2
 base_model = "moonshotai/kimi-k3"
 

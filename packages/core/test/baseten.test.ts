@@ -59,6 +59,28 @@ test("uses Baseten's catalog output limit without an authored override", () => {
   });
 });
 
+test("Baseten keeps documented limits over the catalog's for listed slugs", () => {
+  const model = basetenModel({
+    id: "openai/gpt-oss-120b",
+    name: "OpenAI GPT 120B",
+    context_length: 128_072,
+    max_completion_tokens: 128_072,
+  });
+  const built = buildBasetenModel(model, undefined, "openai/gpt-oss-120b");
+
+  // The documented 131,072 / 131,072 match the lab, so the file inherits them.
+  expect(built).toMatchObject({ base_model: "openai/gpt-oss-120b" });
+  expect((built as { limit?: unknown }).limit).toBeUndefined();
+
+  const translated = baseten.translateModel(model, {
+    existing: () => ({ base_model: "openai/gpt-oss-120b" }),
+    authored: () => ({ base_model: "openai/gpt-oss-120b" }),
+  });
+  expect(translated && "notices" in translated ? translated.notices : undefined).toEqual([
+    "`openai/gpt-oss-120b` keeps its documented limits (131072 context, 131072 output); the catalog lists context_length 128072 and max_completion_tokens 128072.",
+  ]);
+});
+
 test("Baseten base_model entries carry no model facts or generated description", () => {
   const built = buildBasetenModel(
     basetenModel({ id: "zai-org/GLM-5.3", name: "GLM 5.3" }),

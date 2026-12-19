@@ -9,8 +9,8 @@ const API_ENDPOINT = "https://probro.xyz/v1/catalog";
 const HOST_OUTPUT_CAP = 8_192;
 const RATE_PATTERN = /^\s*(?:0|[1-9]\d*)(?:\.\d+)?\s*\/\s*(?:0|[1-9]\d*)(?:\.\d+)?\s*$/;
 const HEADER = [
-  "# Source: ProBro public catalog https://probro.xyz/v1/catalog and docs https://probro.xyz/en/docs/ (accessed 2026-12-16).",
-  "# Host output cap 8,192 tokens; input modalities use the lab's MIME types for each ProBro catalog category; reasoning controls follow the lab's provider entry (ProBro forwards Chat Completions request fields upstream).",
+  "# Source: ProBro public catalog https://probro.xyz/v1/catalog and docs https://probro.xyz/en/docs/ (accessed 2026-12-19).",
+  "# Host output cap 8,192 tokens; input modalities use the lab's MIME types for each ProBro catalog category; reasoning controls follow the lab's provider entry when mapped (ProBro forwards Chat Completions request fields upstream).",
 ].join("\n") + "\n";
 
 type ReasoningEffortValues = Extract<NonNullable<SyncedBaseModel["reasoning_options"]>[number], { type: "effort" }>["values"];
@@ -22,7 +22,7 @@ type ReasoningControls = {
 };
 
 // Per-model reasoning controls copied from the first-party provider entry of each base model in this repo.
-// The two models without a first-party entry yet use the agreed effort sets of OpenRouter and NanoGPT peers.
+// Remaining models without a first-party entry use the agreed peer effort sets.
 const REASONING_CONTROLS: Record<string, ReasoningControls> = {
   "alibaba/qwen3.7-flash": { toggle: true, budget: { max: 262_144 } },
   "alibaba/qwen3.7-max": { toggle: true, budget: {} },
@@ -45,6 +45,8 @@ const REASONING_CONTROLS: Record<string, ReasoningControls> = {
   "deepseek/deepseek-v4.1-flash": { toggle: true, effort: ["low", "high", "max"] },
   "deepseek/deepseek-v4.1-flash-1017": { toggle: true, effort: ["low", "high", "max"] },
   "deepseek/deepseek-v4.1-flash-1214": { toggle: true, effort: ["low", "high", "max"] },
+  "google/gemini-helium": { effort: ["minimal", "low", "medium", "high", "xhigh"] },
+  "google/gemma-4-31b-it": { effort: ["none", "high"] },
   "google/gemini-3.1-flash-lite": { effort: ["minimal", "low", "medium", "high"] },
   "google/gemini-3.5-flash-lite": { effort: ["minimal", "low", "medium", "high"] },
   "google/gemini-3.6-flash": { effort: ["minimal", "low", "medium", "high"] },
@@ -57,6 +59,7 @@ const REASONING_CONTROLS: Record<string, ReasoningControls> = {
   "minimax/MiniMax-M3": { toggle: true },
   "minimax/MiniMax-M3.1-Flash": { effort: ["low", "medium", "high", "xhigh", "max"] },
   "minimax/MiniMax-M4": { effort: ["low", "medium", "high", "xhigh", "max"] },
+  "mistral/mistral-5-nano": { effort: ["low", "high", "max"] },
   "mistral/mistral-large-4": { effort: ["low", "medium", "high"] },
   "mistral/mistral-medium-3-5": { effort: ["none", "high"] },
   "moonshotai/kimi-k2.7-code": {},
@@ -133,6 +136,9 @@ const CANONICAL_BASE_MODELS: Record<string, string> = {
   "devstral-2-123b-instruct-2512": "mistral/devstral-2512",
   "nemotron-3-5-bolt-free": "nvidia/nemotron-3.5-bolt-e4b",
   "minimax-m3-1-flash-free": "minimax/MiniMax-M3.1-Flash",
+  "gemini-4-helium": "google/gemini-helium",
+  "gemma-4-31b-gembrain-uncensored": "google/gemma-4-31b-it",
+  "abliterated-model-large-flash": "deepseek/deepseek-v4.1-flash-1017",
 };
 
 const NAME_OVERRIDES: Record<string, string> = {
@@ -147,6 +153,8 @@ const NAME_OVERRIDES: Record<string, string> = {
   "gpt-5-6-luna-pro": "GPT-5.6 Luna Pro",
   "nemotron-3-5-bolt-free": "Nemotron 3.5 Bolt (Free)",
   "minimax-m3-1-flash-free": "MiniMax M3.1 Flash (Free)",
+  "gemma-4-31b-gembrain-uncensored": "Gemma 4 31B Gembrain Uncensored",
+  "abliterated-model-large-flash": "Abliterated Large Flash",
 };
 
 export const ProBroDataModel = z
@@ -155,12 +163,47 @@ export const ProBroDataModel = z
     kind: z.string().min(1),
     price: z.string().optional(),
     modalities: z.array(z.enum(["text", "audio", "image", "video", "pdf", "file"])).optional(),
+    use: z.string().optional(),
+    context_length: z.number().int().nonnegative().optional(),
+    // Public cards carry the owner-visible title for manually added catalog entries.
+    card: z.array(z.unknown()).optional(),
   })
   .passthrough();
+
+// ProBro can list the same model twice while a fresh feed addition and a saved
+// catalog entry overlap. Merge duplicate rows instead of rejecting the whole run.
+function mergeProBroRows(rows: ProBroDataModel[]) {
+  const byID = new Map<string, ProBroDataModel>();
+  for (const row of rows) {
+    const previous = byID.get(row.id);
+    if (previous === undefined) {
+      byID.set(row.id, row);
+      continue;
+    }
+    const merged: ProBroDataModel = { ...previous, ...row };
+    if (previous.modalities !== undefined || row.modalities !== undefined) {
+      merged.modalities = [...new Set([...(previous.modalities ?? []), ...(row.modalities ?? [])])];
+    } else {
+      delete merged.modalities;
+    }
+    if (row.card === undefined && previous.card !== undefined) merged.card = previous.card;
+    if (row.context_length === undefined && previous.context_length !== undefined) {
+      merged.context_length = previous.context_length;
+    }
+    byID.set(row.id, merged);
+  }
+  return byID;
+}
+
+function proBroCardTitle(row: ProBroDataModel | undefined) {
+  const title = row?.card?.[2];
+  return typeof title === "string" && title.trim() !== "" ? title.trim() : undefined;
+}
 
 export const ProBroCatalog = z
   .object({
     active: z.array(z.string().min(1)).min(1, "ProBro returned no active models"),
+    activeUncensored: z.array(z.string().min(1)).optional(),
     data: z.array(ProBroDataModel).min(1, "ProBro returned no catalog rows"),
     rates: z.record(z.string()).optional(),
   })
@@ -169,15 +212,33 @@ export const ProBroCatalog = z
     if (new Set(catalog.active).size !== catalog.active.length) {
       context.addIssue({ code: z.ZodIssueCode.custom, message: "ProBro returned duplicate active model IDs" });
     }
-    if (new Set(catalog.data.map((row) => row.id)).size !== catalog.data.length) {
-      context.addIssue({ code: z.ZodIssueCode.custom, message: "ProBro returned duplicate catalog model IDs" });
+    const uncensored = catalog.activeUncensored ?? [];
+    if (new Set(uncensored).size !== uncensored.length) {
+      context.addIssue({ code: z.ZodIssueCode.custom, message: "ProBro returned duplicate active uncensored model IDs" });
     }
-    const rows = new Map(catalog.data.map((row) => [row.id, row]));
-    for (const id of catalog.active) {
+    const kinds = new Map<string, string>();
+    for (const row of catalog.data) {
+      const kind = kinds.get(row.id);
+      if (kind !== undefined && kind !== row.kind) {
+        context.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["data", row.id],
+          message: "ProBro returned conflicting kinds for a duplicate catalog model",
+        });
+      }
+      kinds.set(row.id, row.kind);
+    }
+    const rows = mergeProBroRows(catalog.data);
+    for (const id of new Set([...catalog.active, ...uncensored])) {
       if (rows.get(id)?.kind !== "chat") continue;
       const rate = catalog.rates?.[id];
       if (rate !== undefined && !RATE_PATTERN.test(rate)) {
         context.addIssue({ code: z.ZodIssueCode.custom, path: ["rates", id], message: "Invalid ProBro price" });
+      } else if (rate === undefined) {
+        const price = rows.get(id)?.price;
+        if (price !== undefined && parseProBroRate(undefined, price) === undefined) {
+          context.addIssue({ code: z.ZodIssueCode.custom, path: ["data", id, "price"], message: "Invalid ProBro catalog price" });
+        }
       }
     }
   });
@@ -189,6 +250,7 @@ export type ProBroSourceModel = {
   input?: number;
   output?: number;
   modalities?: string[];
+  name?: string;
 };
 
 type ProBroModality = "text" | "image" | "audio" | "video" | "pdf";
@@ -220,23 +282,29 @@ function baseModalityCategories(input: string[] | undefined) {
   return [...values].sort();
 }
 
+function parseProBroRatePair(text: string | undefined) {
+  if (text === undefined) return undefined;
+  const parts = text.split("/");
+  if (parts.length !== 2) return undefined;
+  const [inputText, outputText] = parts;
+  const input = Number(inputText?.trim());
+  const output = Number(outputText?.trim());
+  if (
+    inputText === undefined || outputText === undefined
+    || inputText.trim() === "" || outputText.trim() === ""
+    || !Number.isFinite(input) || !Number.isFinite(output)
+    || input < 0 || output < 0
+  ) return undefined;
+  return {
+    input: Math.round(input * 1_000_000) / 1_000_000,
+    output: Math.round(output * 1_000_000) / 1_000_000,
+  };
+}
+
 export function parseProBroRate(rate: string | undefined, price: string | undefined) {
-  if (rate !== undefined) {
-    const [inputText, outputText] = rate.split("/");
-    const input = Number(inputText?.trim());
-    const output = Number(outputText?.trim());
-    if (
-      inputText === undefined || outputText === undefined
-      || !Number.isFinite(input) || !Number.isFinite(output)
-      || input < 0 || output < 0
-    ) return undefined;
-    return {
-      input: Math.round(input * 1_000_000) / 1_000_000,
-      output: Math.round(output * 1_000_000) / 1_000_000,
-    };
-  }
-  if (price !== undefined && /^\s*0\s*\/\s*0\s*$/.test(price)) return { input: 0, output: 0 };
-  return undefined;
+  // `rates` is the authoritative retail price map; rows fall back to their
+  // catalog price for manually added models that are not in the legacy map yet.
+  return parseProBroRatePair(rate) ?? parseProBroRatePair(price);
 }
 
 export async function fetchProBroCatalog(fetcher: typeof fetch = fetch) {
@@ -294,9 +362,30 @@ function prefixesFor(id: string) {
   return [];
 }
 
-export function resolveProBroBaseModel(id: string) {
-  const explicit = CANONICAL_BASE_MODELS[id];
-  if (explicit !== undefined) return explicit;
+const VARIANT_SUFFIX_LABELS: Record<string, string> = {
+  uncensored: "Uncensored",
+  abliterated: "Abliterated",
+  obliterated: "Obliterated",
+  thinking: "Thinking",
+  tee: "TEE",
+};
+
+// Variant suffixes such as -uncensored, -abliterated, -thinking and -tee describe
+// derived checkpoints. Strip them to find the shared lab model and keep the labels
+// for a readable provider name.
+function stripVariantSuffixes(id: string) {
+  const labels: string[] = [];
+  let core = id;
+  for (;;) {
+    const match = /^(.*)-(uncensored|abliterated|obliterated|thinking|tee)$/i.exec(core);
+    if (match === null) break;
+    labels.unshift(VARIANT_SUFFIX_LABELS[match[2]!.toLowerCase()]!);
+    core = match[1]!;
+  }
+  return { core, suffix: labels.join(" ") };
+}
+
+function resolveDirectBaseModel(id: string) {
   for (const variant of idVariants(id)) {
     for (const prefix of prefixesFor(variant)) {
       const resolved = resolveCanonicalBaseModel(`${prefix}/${variant}`);
@@ -306,6 +395,48 @@ export function resolveProBroBaseModel(id: string) {
     if (unique !== undefined) return unique;
   }
   return undefined;
+}
+
+function slugifyDisplayName(name: string) {
+  return name
+    .normalize("NFKD")
+    .replace(/\([^)]*\)/g, " ")
+    .toLowerCase()
+    .replace(/[^a-z0-9.]+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+export type ProBroBaseResolution = { baseModel: string; nameSuffix?: string };
+
+export function resolveProBroBaseModelInfo(id: string, displayName?: string): ProBroBaseResolution | undefined {
+  const explicit = CANONICAL_BASE_MODELS[id];
+  if (explicit !== undefined) return { baseModel: explicit };
+  const direct = resolveDirectBaseModel(id);
+  if (direct !== undefined) return { baseModel: direct };
+  const stripped = stripVariantSuffixes(id);
+  if (stripped.core !== id) {
+    const base = resolveDirectBaseModel(stripped.core);
+    if (base !== undefined) return { baseModel: base, nameSuffix: stripped.suffix };
+  }
+  if (displayName !== undefined) {
+    const slug = slugifyDisplayName(displayName);
+    if (slug !== "") {
+      for (const variant of idVariants(slug)) {
+        const unique = resolveModelMetadataBaseModel(variant);
+        if (unique !== undefined) return { baseModel: unique };
+        for (const prefix of prefixesFor(variant)) {
+          const resolved = resolveCanonicalBaseModel(`${prefix}/${variant}`);
+          if (resolved !== undefined) return { baseModel: resolved };
+        }
+      }
+    }
+  }
+  return undefined;
+}
+
+export function resolveProBroBaseModel(id: string, displayName?: string) {
+  return resolveProBroBaseModelInfo(id, displayName)?.baseModel;
 }
 
 type LabMetadata = {
@@ -324,10 +455,62 @@ export function probroV2Set(baseModel: string | undefined) {
   return topK === true ? { "capabilities.top_k": false } : undefined;
 }
 
+type FullModelSpec = {
+  name: string;
+  description: string;
+  open_weights: boolean;
+  release_date: string;
+  modalities: { input: string[]; output: string[] };
+  capabilities: Record<string, unknown>;
+  limit: { context?: number; output: number };
+};
+
+// Models unique to the host (no shared lab file) are written as full provider
+// entries. Hydra 1 Flash is a ProBro route with its own model card.
+const FULL_PROVIDER_MODELS: Record<string, FullModelSpec> = {
+  "hydra-1-flash": {
+    name: "Hydra 1 Flash",
+    description: "Hydra 1 Flash is a reasoning model with a 1,048,576-token context window, tool calling and configurable reasoning effort.",
+    open_weights: true,
+    release_date: "2026-12-17",
+    modalities: { input: ["text"], output: ["text"] },
+    capabilities: {
+      tools: { supported: true },
+      reasoning: { supported: true, effort: ["low", "high", "max"] },
+      structured_output: false,
+    },
+    limit: { context: 1_048_576, output: HOST_OUTPUT_CAP },
+  },
+};
+
+export function buildProBroFullModel(
+  model: ProBroSourceModel,
+  rate: { input: number; output: number },
+  spec = FULL_PROVIDER_MODELS[model.id],
+) {
+  if (spec === undefined) return undefined;
+  return {
+    schema: 2,
+    name: model.name ?? spec.name,
+    description: spec.description,
+    open_weights: spec.open_weights,
+    release_date: spec.release_date,
+    modalities: spec.modalities,
+    capabilities: spec.capabilities,
+    limit: spec.limit,
+    cost: {
+      text: {
+        input: { price: rate.input },
+        output: { price: rate.output },
+      },
+    },
+  };
+}
+
 export function buildProBroModel(
   model: ProBroSourceModel,
   existing: ExistingModel | undefined,
-  baseModel = existing?.base_model ?? resolveProBroBaseModel(model.id),
+  baseModel = existing?.base_model ?? resolveProBroBaseModel(model.id, model.name),
   rate = parseProBroRate(
     model.input !== undefined && model.output !== undefined ? `${model.input} / ${model.output}` : undefined,
     undefined,
@@ -342,8 +525,15 @@ export function buildProBroModel(
   const metadata = modelMetadata(baseModel) as LabMetadata;
 
   const baseName = typeof metadata.name === "string" ? metadata.name : undefined;
-  const name = NAME_OVERRIDES[model.id]
+  const variantSuffix = stripVariantSuffixes(model.id).suffix;
+  const explicitName = NAME_OVERRIDES[model.id]
+    ?? model.name
     ?? (existing?.name !== undefined && existing.name !== baseName ? existing.name : undefined);
+  const name = explicitName !== undefined
+    ? explicitName === baseName ? undefined : explicitName
+    : variantSuffix !== "" && baseName !== undefined
+      ? `${baseName} ${variantSuffix}`
+      : undefined;
   const hostInput = normalizeProBroModalities(model.modalities);
   const baseInput = baseModalityCategories(metadata.modalities?.input);
   const modalityDelta: Pick<SyncedBaseModel, "modalities"> | undefined = hostInput !== undefined && JSON.stringify([...hostInput].sort()) !== JSON.stringify(baseInput)
@@ -401,29 +591,39 @@ export const probro = {
   },
   parseModels(raw) {
     const catalog = ProBroCatalog.parse(raw);
-    const rows = new Map(catalog.data.map((row) => [row.id, row]));
+    const rows = mergeProBroRows(catalog.data);
     const models: ProBroSourceModel[] = [];
-    for (const id of catalog.active) {
+    for (const id of new Set([...catalog.active, ...(catalog.activeUncensored ?? [])])) {
       const row = rows.get(id);
       if (row === undefined || row.kind !== "chat") continue;
       const rate = parseProBroRate(catalog.rates?.[id], row.price);
       const modalities = normalizeProBroModalities(row.modalities);
-      const base = rate === undefined ? { id } : { id, input: rate.input, output: rate.output };
-      models.push(modalities === undefined ? base : { ...base, modalities });
+      const name = proBroCardTitle(row);
+      const base: ProBroSourceModel = rate === undefined ? { id } : { id, input: rate.input, output: rate.output };
+      const withModalities = modalities === undefined ? base : { ...base, modalities };
+      models.push(name === undefined ? withModalities : { ...withModalities, name });
     }
     if (models.length === 0) throw new Error("ProBro returned no active chat models");
     return models.sort((a, b) => a.id.localeCompare(b.id));
   },
   translateModel(model, context) {
     const authored = context.authored(model.id);
+    const rate = model.input !== undefined && model.output !== undefined
+      ? { input: model.input, output: model.output }
+      : authored?.cost?.input !== undefined && authored.cost.output !== undefined
+        ? { input: authored.cost.input, output: authored.cost.output }
+        : undefined;
+    const fullSpec = FULL_PROVIDER_MODELS[model.id];
+    if (fullSpec !== undefined) {
+      if (rate === undefined) return undefined;
+      const v2 = buildProBroFullModel(model, rate, fullSpec);
+      return v2 === undefined ? undefined : { id: model.id, v2, header: HEADER };
+    }
     const existingBase = authored?.base_model;
     const baseModel = existingBase !== undefined && rawLabModel(existingBase) !== undefined
       ? existingBase
-      : resolveProBroBaseModel(model.id);
+      : resolveProBroBaseModel(model.id, model.name);
     if (baseModel === undefined) return undefined;
-    const rate = model.input !== undefined && model.output !== undefined
-      ? { input: model.input, output: model.output }
-      : undefined;
     const built = buildProBroModel(model, authored, baseModel, rate);
     if (built === undefined) return undefined;
     return {

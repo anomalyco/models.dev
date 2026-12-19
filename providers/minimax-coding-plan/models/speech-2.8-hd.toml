@@ -1,6 +1,6 @@
 # Sources (accessed 2026-12-02):
 # - Plan availability: https://platform.minimax.io/docs/m-plan/intro — the speech model is included on every M Plan tier
-#   (Go, Explore, Build).
+#   (Go, Explore, Build, Scale; accessed 2026-12-18).
 # - API: POST https://api.minimax.io/v1/t2a_v2 (https://platform.minimax.io/docs/api-reference/speech-t2a-http)
 # - MiniMax's M Plan CLI synthesises speech with speech-2.8-hd by default (https://platform.minimax.io/docs/m-plan/minimax-cli),
 #   and the M Plan key reaches this endpoint.

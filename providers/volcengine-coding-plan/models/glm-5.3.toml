@@ -15,6 +15,9 @@
 # measurements above rather than from that table.
 # No toggle: both reasoning_effort=none|minimal and thinking.type=disabled are
 # rejected with 'not supported by this model'.
+# Mid-conversation flags: left out, see provider.toml (Ark documents no in-place late system message and no
+#   in-history effort or tool message, and says changing the System Prompt mid-session resets the cache).
+#   Z.ai's late-system-message results (providers/zai) were measured on Z.ai's own API, not Ark's.
 schema = 2
 base_model = "zhipuai/glm-5.3"
 

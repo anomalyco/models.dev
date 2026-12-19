@@ -34,3 +34,33 @@ name = "SWE-Bench Verified"
 score = 77.2
 metric = "resolved"
 source = "https://huggingface.co/Qwen/Qwen3.6-27B"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 13.3
+metric = "resolve rate"
+harness = "Claude Code"
+version = "1.1"
+source = "https://huggingface.co/Qwen/Qwen3.8-27B"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 63.4
+metric = "success rate"
+harness = "Terminus"
+version = "2.1"
+source = "https://huggingface.co/Qwen/Qwen3.8-27B"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 53.5
+metric = "resolve rate"
+source = "https://huggingface.co/Qwen/Qwen3.8-27B"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 85.86
+metric = "accuracy"
+variant = "Epoch AI; qwen3.6-27b"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-08-07"

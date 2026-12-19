@@ -113,12 +113,19 @@ export const baseten = {
     }
     const pinned = authored?.limit?.output;
     const listed = model.max_completion_tokens;
+    const documented = DOCUMENTED_LIMITS[model.id];
+    const notices = [
+      ...(pinned !== undefined && listed !== undefined && pinned !== listed
+        ? [`\`${model.id}\` keeps its hand-set limit.output ${pinned}; the catalog lists max_completion_tokens ${listed}.`]
+        : []),
+      ...(documented !== undefined && (documented.context !== model.context_length || (pinned === undefined && documented.output !== listed))
+        ? [`\`${model.id}\` keeps its documented limits (${documented.context} context, ${documented.output} output); the catalog lists context_length ${model.context_length} and max_completion_tokens ${listed}.`]
+        : []),
+    ];
     return {
       id: model.id,
       model: built,
-      notices: pinned !== undefined && listed !== undefined && pinned !== listed
-        ? [`\`${model.id}\` keeps its hand-set limit.output ${pinned}; the catalog lists max_completion_tokens ${listed}.`]
-        : undefined,
+      notices: notices.length > 0 ? notices : undefined,
       // Model APIs cache prompt prefixes automatically and bill cached input
       // at the catalog's input_cache_read price.
       v2Set: {
@@ -302,12 +309,13 @@ export function buildBasetenModel(
     : existing?.cost;
   // Explicit provider limits are serving overrides and sync pins. Baseten's
   // catalog has returned a model's context window as its completion limit.
-  const outputLimit = authored?.limit?.output ?? model.max_completion_tokens;
+  const documented = DOCUMENTED_LIMITS[model.id];
+  const outputLimit = authored?.limit?.output ?? documented?.output ?? model.max_completion_tokens;
   if (outputLimit === undefined) {
     throw new Error(`Baseten model ${model.id} has incomplete token limits required for sync`);
   }
   const limit = {
-    context: model.context_length,
+    context: documented?.context ?? model.context_length,
     input: existing?.limit?.input,
     output: outputLimit,
   };
@@ -387,6 +395,14 @@ export function buildBasetenModel(
   }
   return values as SyncedFullModel;
 }
+
+// Limits from the Model APIs supported-models table ("Use the limits in this table when configuring requests";
+// https://docs.baseten.co/inference/model-apis/overview) where GET /v1/models reports a different context window,
+// so the file can inherit the documented values instead of the catalog's.
+const DOCUMENTED_LIMITS: Record<string, { context: number; output: number }> = {
+  // Table: 131k / 131k; /v1/models: context_length and max_completion_tokens 128,072.
+  "openai/gpt-oss-120b": { context: 131_072, output: 131_072 },
+};
 
 // Slugs whose lab ID can't be derived from the slug, each mapped to one exact lab file.
 const LAB_ALIASES: Record<string, string> = {
