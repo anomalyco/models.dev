@@ -5,7 +5,7 @@ import { MissingReasoningOptionsError } from "../missing-reasoning-options.js";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import { buildOpenRouterModel, modelMetadata, resolveModelMetadataBaseModel, type OpenRouterModel } from "./openrouter.js";
+import { buildOpenRouterModel, modelMetadata, rawLabModel, resolveModelMetadataBaseModel, type OpenRouterModel } from "./openrouter.js";
 
 // TrustedRouter serves OpenRouter's model ids and catalog shape, so models
 // translate through the OpenRouter builder and resolve the same lab bases.
@@ -405,6 +405,8 @@ export const trustedrouter = {
       model: built,
       keepHeader: manualReasoning || manualGPT,
       v2Set: {
+        // A model the lab keeps out of v1 is kept out on this host too.
+        ...(rawLabModel(baseModel)?.v2_only === true ? { v2_only: true } : {}),
         // Input and output kinds map to the lab's exact MIME entries.
         modalities: (current: unknown) => labMimeModalities(current, labInput, labOutputMime),
         // The catalog says a model caches but not how in detail (TTLs, breakpoints),

@@ -597,3 +597,38 @@ test("output kinds map to the lab's exact MIME entries, and a table that matches
   expect(labMimeModalities({ input: ["text", "image"], output: ["text", "image"] }, input, output)).toBeUndefined();
   expect(labMimeModalities(undefined, input, output)).toBeUndefined();
 });
+
+test("a lab model marked v2_only stays out of v1 on this host: a new file takes the flag and an existing one gains it", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "sync-trustedrouter-v2only-"));
+  const dir = path.join(root, "providers", "trustedrouter", "models");
+  const lab = "google/gemini-nano-banana-3";
+  const source = model({
+    id: lab,
+    name: "Nano Banana 3",
+    context_length: 131_072,
+    architecture: { input_modalities: ["image", "text"], output_modalities: ["image", "text"] },
+    pricing: { prompt: "0.0000015825", completion: "0.00003165" },
+    top_provider: { context_length: 131_072, max_completion_tokens: 65_536 },
+    supported_parameters: ["tools", "tool_choice", "temperature", "reasoning", "reasoning_effort", "include_reasoning"],
+    reasoning: { mandatory: false, supported_efforts: ["high", "minimal", "none"] },
+  });
+  expect(trustedrouter.translateModel(source, none)!.v2Set).toMatchObject({ v2_only: true });
+  try {
+    await mkdir(path.join(root, "models", "google"), { recursive: true });
+    await copyFile(path.join(import.meta.dir, "../../../models", `${lab}.toml`), path.join(root, "models", `${lab}.toml`));
+    await mkdir(dir, { recursive: true });
+    const sync = () => syncProvider({ ...trustedrouter, modelsDir: dir, async fetchModels() { return { data: [source] }; } });
+    expect((await sync()).created).toBe(1);
+    const file = path.join(dir, `${lab}.toml`);
+    const created = await readFile(file, "utf8");
+    expect((Bun.TOML.parse(created) as { v2_only?: unknown }).v2_only).toBe(true);
+
+    // A file written before the flag was carried over gains it on the next sync.
+    await Bun.write(file, created.replace("v2_only = true\n", ""));
+    expect(await sync()).toMatchObject({ created: 0, updated: 1, deleted: 0 });
+    expect((Bun.TOML.parse(await readFile(file, "utf8")) as { v2_only?: unknown }).v2_only).toBe(true);
+    expect(await sync()).toMatchObject({ created: 0, updated: 0, deleted: 0 });
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
