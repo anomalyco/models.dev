@@ -1,0 +1,25 @@
+# Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
+# Input: text only. Ironlane serves POST /v1/images/generations (a text prompt), not image edits.
+# Reasoning: no caller control; Ironlane's image endpoint takes no reasoning field.
+# Image output: priced per 1M image tokens, as Ironlane's catalog lists this model (not per image).
+schema = 2
+base_model = "google/gemini-3-pro-image"
+
+[modalities]
+input = ["text"]
+output = ["text", "image/png", "image/jpeg"]
+
+[capabilities]
+reasoning = { supported = true }
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+
+[cost.text.input]
+price = 2
+
+[cost.text.output]
+price = 12
+
+[cost.image.output]
+price = 120

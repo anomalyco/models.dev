@@ -1,0 +1,16 @@
+# Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
+# Served by RedPill (Phala) through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
+# Cache: implicit; cached input bills at RedPill (Phala)'s cached price (https://ironlane.ai/docs/api/chat-completions).
+schema = 2
+v2_only = true
+base_model = "zhipuai/glm-ocr"
+
+[capabilities]
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.03
+cache = { read = 0.01 }
+
+[cost.text.output]
+price = 0.03

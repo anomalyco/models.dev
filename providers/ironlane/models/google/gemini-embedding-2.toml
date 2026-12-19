@@ -1,0 +1,9 @@
+# Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
+schema = 2
+base_model = "google/gemini-embedding-2"
+
+[api.embeddings]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/embeddings" }
+
+[cost.text.input]
+price = 0.2

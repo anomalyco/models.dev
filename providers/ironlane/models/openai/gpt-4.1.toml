@@ -1,0 +1,15 @@
+# Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
+# Served by LLM API through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
+# Cache: implicit; cached input bills at LLM API's cached price (https://ironlane.ai/docs/api/chat-completions).
+schema = 2
+base_model = "openai/gpt-4.1"
+
+[capabilities]
+cache = { implicit = true }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.5 }
+
+[cost.text.output]
+price = 8

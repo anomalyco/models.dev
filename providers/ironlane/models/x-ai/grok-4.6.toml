@@ -1,0 +1,36 @@
+# Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
+# Served by NEAR AI Cloud through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
+# Input: as NEAR AI Cloud takes this model (providers/nearai/models/x-ai/grok-4.6.toml).
+# Effort: reasoning_effort = low|medium|high|xhigh; Ironlane forwards reasoning_effort to NEAR AI Cloud as sent (live through Ironlane, 2026-12-13: x-ai/grok-4.6 used 402 reasoning tokens at reasoning_effort low and 897 at high); levels from providers/xai/models/grok-4.6.toml.
+# Cache: implicit; cached input bills at NEAR AI Cloud's cached price (https://ironlane.ai/docs/api/chat-completions).
+# Limits: Ironlane's catalog lists these, lower than the lab's.
+# Context tiers: from 200,000 prompt tokens, NEAR AI Cloud's prices change as the catalog lists them (when = { context = { gte = N } }).
+schema = 2
+base_model = "xai/grok-4.6"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+cache = { implicit = true }
+
+[limit]
+output = 450_000
+
+[cost.text.input]
+price = 2
+cache = { read = 0.5 }
+
+[[cost.text.input.overrides]]
+when = { context = { gte = 200_000 } }
+price = 4
+cache = { read = 1 }
+
+[cost.text.output]
+price = 6
+
+[[cost.text.output.overrides]]
+when = { context = { gte = 200_000 } }
+price = 12

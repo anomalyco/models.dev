@@ -1,0 +1,17 @@
+# Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
+# Served by Relace through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
+# Toggle: reasoning_effort low or high turns thinking on, at the same depth; with no reasoning_effort it's off. Ironlane forwards reasoning_effort to Relace as sent (live through Ironlane, 2026-12-13: deepseek/deepseek-v4-flash-0731 used 0 reasoning tokens with no reasoning_effort, 318 at reasoning_effort low and 392 at high).
+# Cache: implicit; cached input bills at Relace's cached price (https://ironlane.ai/docs/api/chat-completions).
+schema = 2
+base_model = "deepseek/deepseek-v4-pro"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, default = { type = "toggle", value = false } }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.5
+cache = { read = 0.09 }
+
+[cost.text.output]
+price = 3

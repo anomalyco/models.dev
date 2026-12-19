@@ -1,0 +1,22 @@
+# Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
+# Served by Greenference through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
+# Toggle: reasoning_effort low or high turns thinking on, at the same depth; with no reasoning_effort it's off. Ironlane forwards reasoning_effort to Greenference as sent (live through Ironlane, 2026-12-13: google/gemma-4-31b-it used 0 reasoning tokens with no reasoning_effort, 1712 at reasoning_effort low and 1490 at high).
+# Cache: implicit; cached input bills at Greenference's cached price (https://ironlane.ai/docs/api/chat-completions).
+# Limits: Ironlane's catalog lists these, lower than the lab's.
+schema = 2
+base_model = "google/gemma-4-31b-it"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, default = { type = "toggle", value = false } }
+cache = { implicit = true }
+
+[limit]
+context = 256_000
+output = 16_384
+
+[cost.text.input]
+price = 0.1485
+cache = { read = 0.05775 }
+
+[cost.text.output]
+price = 0.42

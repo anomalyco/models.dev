@@ -1,0 +1,36 @@
+# Prices: Ironlane public model catalog (https://app-api.ironlane.ai/api/models), synced by packages/core/src/sync/providers/ironlane.ts; the default provider's list price, USD per 1M tokens (or per stated unit).
+# Served by Alibaba Cloud (Qwen) through Ironlane's OpenAI-compatible route: messages and content parts are passed on as sent.
+# Cache: none listed; Alibaba Cloud (Qwen) has no cached-input price in Ironlane's catalog.
+# Context tiers: from 32,001 / 128,001 / 256,001 prompt tokens, Alibaba Cloud (Qwen)'s prices change as the catalog lists them (when = { context = { gte = N } }).
+schema = 2
+base_model = "alibaba/qwen3-coder-flash"
+
+[cost.text.input]
+price = 0.3
+
+[[cost.text.input.overrides]]
+when = { context = { gte = 32_001 } }
+price = 0.5
+
+[[cost.text.input.overrides]]
+when = { context = { gte = 128_001 } }
+price = 0.8
+
+[[cost.text.input.overrides]]
+when = { context = { gte = 256_001 } }
+price = 1.6
+
+[cost.text.output]
+price = 1.5
+
+[[cost.text.output.overrides]]
+when = { context = { gte = 32_001 } }
+price = 2.5
+
+[[cost.text.output.overrides]]
+when = { context = { gte = 128_001 } }
+price = 4
+
+[[cost.text.output.overrides]]
+when = { context = { gte = 256_001 } }
+price = 9.6
