@@ -74,6 +74,7 @@ import { openrouter } from "./providers/openrouter.js";
 import { ovhcloud } from "./providers/ovhcloud.js";
 import { phala } from "./providers/phala.js";
 import { pioneer } from "./providers/pioneer.js";
+import { plugsky } from "./providers/plugsky.js";
 import { prime } from "./providers/prime.js";
 import { respan } from "./providers/respan.js";
 import { requesty } from "./providers/requesty.js";
@@ -280,6 +281,7 @@ export const providers: {
   ovhcloud: SyncProvider<any>;
   phala: SyncProvider<any>;
   pioneer: SyncProvider<any>;
+  plugsky: SyncProvider<any>;
   prime: SyncProvider<any>;
   respan: SyncProvider<any>;
   requesty: SyncProvider<any>;
@@ -350,6 +352,7 @@ export const providers: {
   ovhcloud,
   phala,
   pioneer,
+  plugsky,
   prime,
   respan,
   requesty,
@@ -388,6 +391,7 @@ export const groups = {
     "nano-gpt",
     "novita-ai",
     "ofox",
+    "plugsky",
     "requesty",
     "orcarouter",
     "openrouter",
