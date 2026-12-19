@@ -1,0 +1,15 @@
+# Sources (accessed 2026-12-14):
+# - https://36524api.top/api/pricing — public host model ID, limits, modalities and reasoning capabilities.
+# - https://36524api.top/pricing — public model directory.
+# 36524 API is an OpenAI-compatible multi-model relay; base_model names the underlying lab model.
+# The host also exposes 'ultra'; models.dev v2 does not define that effort value, so it is omitted.
+schema = 2
+base_model = "google/gemini-3-pro-preview"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "video/mp4", "video/mpeg", "video/mov", "video/avi", "video/x-flv", "video/mpg", "video/webm", "video/wmv", "video/3gpp", "audio/wav", "audio/mp3", "audio/aiff", "audio/aac", "audio/ogg", "audio/flac", "audio/mpeg", "audio/m4a", "audio/l16", "audio/opus", "audio/alaw", "audio/mulaw", "audio/webm"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
