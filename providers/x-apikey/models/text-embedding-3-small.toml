@@ -1,0 +1,14 @@
+# Pricing: https://x-apikey.com/api/pricing (USD, quoted natively by the gateway)
+# Prices are quoted in USD by the gateway (https://x-apikey.com/api/status: display_currency = USD, usd_exchange_rate = 1), so the published numbers are used verbatim with no conversion.
+schema = 2
+v2_only = true
+base_model = "openai/text-embedding-3-small"
+
+[api.embeddings]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/embeddings" }
+
+[cost.text.input]
+price = 0.013
+
+[cost.text.output]
+price = 0
