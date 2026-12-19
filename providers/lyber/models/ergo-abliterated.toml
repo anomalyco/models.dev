@@ -1,0 +1,20 @@
+# Sources (2026-12-10): https://www.lyber.ai/docs/models/
+# https://www.lyber.ai/pricing/#models
+# Reasoning API: https://www.lyber.ai/docs/capabilities/thinking/
+# Reasoning is always on; compatibility effort aliases all run as high.
+schema = 2
+base_model = "lyber/ergo-abliterated"
+
+[capabilities]
+reasoning = { supported = true }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 1.1
+cache = { read = 0.33 }
+
+[cost.text.output]
+price = 3.33
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

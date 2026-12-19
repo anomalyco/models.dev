@@ -1,0 +1,26 @@
+# Lyber hosted release, December 15, 2026:
+# https://www.lyber.ai/blog/introducing-deepseek-v4-1-flash-1214/
+# Model card, input modalities and token limits:
+# https://www.lyber.ai/models/deepseek-v4-1-flash-1214/
+# https://api.lyber.ai/v1/catalog
+schema = 2
+name = "DeepSeek V4.1 Flash 1214 Uncensored"
+description = "Uncensored DeepSeek V4.1 Flash 1214 derivative offered through Lyber-hosted inference for reasoning, coding and tool use."
+family = "deepseek-flash"
+open_weights = false
+release_date = "2026-12-15"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 1_048_576
+output = 262_144
