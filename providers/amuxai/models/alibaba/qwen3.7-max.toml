@@ -1,0 +1,25 @@
+# Toggle: enable_thinking = true|false
+# Limit: max_output 64000 at https://gateway.amux.ai/v1/models, capped at the lab's
+schema = 2
+base_model = "alibaba/qwen3.7-max"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, budget = {} }
+structured_output = true
+cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["system", "messages"], min_tokens = 1_024 } }
+
+[limit]
+output = 64_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.625
+cache = { read = 0.325, explicit = { read = 0.1625, write = 2.0313 } }
+
+[cost.text.output]
+price = 4.875
+
+[cost.web_search]
+price = 6.5

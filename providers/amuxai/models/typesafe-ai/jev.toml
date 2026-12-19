@@ -1,0 +1,23 @@
+# Modalities: Amux AI lists typesafe-ai/jev input as text only (https://gateway.amux.ai/v1/models).
+# Limit: context_length 32000 at https://gateway.amux.ai/v1/models, capped at the lab's
+schema = 2
+base_model = "typesafe/jev-latest"
+
+[modalities]
+input = ["text"]
+output = ["decision"]
+
+[capabilities]
+structured_output = true
+
+[limit]
+context = 32_000
+
+[api.systemone]
+sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/typesafe-ai/decisions" }
+
+[cost.text.input]
+price = 0.0336
+
+[cost.text.output]
+price = 0

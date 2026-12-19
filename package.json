@@ -20,6 +20,7 @@
     "v1:check": "bun ./packages/core/script/v1-check.ts",
     "abacus:sync": "bun ./packages/core/script/sync-models.ts abacus",
     "aimlapi:sync": "bun ./packages/core/script/sync-models.ts aimlapi",
+    "amuxai:sync": "bun ./packages/core/script/sync-models.ts amuxai",
     "anthropic:sync": "bun ./packages/core/script/sync-models.ts anthropic",
     "baseten:sync": "bun ./packages/core/script/sync-models.ts baseten",
     "deepinfra:sync": "bun ./packages/core/script/sync-models.ts deepinfra",

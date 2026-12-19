@@ -1,0 +1,29 @@
+schema = 2
+base_model = "xai/grok-4.3"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.0625
+cache = { read = 0.01 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 200_000 } }
+price = 0.125
+cache = { read = 0.02 }
+
+[cost.text.output]
+price = 0.125
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 200_000 } }
+price = 0.25
+
+[cost.web_search]
+price = 0.25

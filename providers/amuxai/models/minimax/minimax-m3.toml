@@ -1,0 +1,32 @@
+# Toggle: thinking.type = adaptive|disabled
+# Limit: context_length 1000000, max_output 512000 at https://gateway.amux.ai/v1/models, capped at the lab's
+schema = 2
+base_model = "minimax/MiniMax-M3"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = false
+cache = { implicit = { min_tokens = 512 } }
+
+[limit]
+context = 1_000_000
+output = 512_000
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.39
+cache = { read = 0.078 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 512_000 } }
+price = 0.78
+cache = { read = 0.156 }
+
+[cost.text.output]
+price = 1.56
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 512_000 } }
+price = 3.12

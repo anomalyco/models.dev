@@ -1,0 +1,30 @@
+# Freeform: custom-tool grammar enforcement (text/lark/regex) has not been live-probed across all active routes on https://gateway.amux.ai/v1/responses; omitted until verified.
+schema = 2
+base_model = "openai/gpt-6-luna"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["30m", "12h"], max_breakpoints = 4, min_tokens = 1_024 } }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.08
+cache = { read = 0.008, write = { "30m" = 0.1 } }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 0.16
+cache = { read = 0.016, write = { "30m" = 0.2 } }
+
+[cost.text.output]
+price = 0.4
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 0.6
+
+[cost.web_search]
+price = 8

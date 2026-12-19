@@ -1,0 +1,21 @@
+# Limit: max_output 64000 at https://gateway.amux.ai/v1/models, capped at the lab's
+schema = 2
+base_model = "tencent/hy4-preview"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 64_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.6255
+cache = { read = 0.0315 }
+
+[cost.text.output]
+price = 1.8758
