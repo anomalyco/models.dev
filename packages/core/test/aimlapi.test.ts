@@ -95,11 +95,11 @@ test("an empty intersection is unresolved, not the host enum", () => {
 });
 
 test("a base with no lab entry falls back to the OpenRouter peer's ladder, intersected", () => {
-  // No `providers/tencent/models/hy3.toml`; OpenRouter lists none/low/high.
-  expect(labLadder("tencent/hy3")).toEqual({ kind: "effort", values: ["none", "low", "high"], source: "peer" });
-  expect(resolveLadder("tencent/hy3", "tencent/hy3", ["low", "medium", "high"])).toEqual(["low", "high"]);
+  // No `providers/tencent/models/hy4.toml`; OpenRouter lists none/low/high.
+  expect(labLadder("tencent/hy4")).toEqual({ kind: "effort", values: ["none", "low", "high"], source: "peer" });
+  expect(resolveLadder("tencent/hy4", "tencent/hy4", ["low", "medium", "high"])).toEqual(["low", "high"]);
   // A peer-listed `none` is not taken on trust the way a lab-listed one is.
-  expect(resolveLadder("tencent/hy3", "tencent/hy3", ["none", "low", "medium", "high"])).toEqual(["low", "high"]);
+  expect(resolveLadder("tencent/hy4", "tencent/hy4", ["none", "low", "medium", "high"])).toEqual(["low", "high"]);
   // OpenRouter files Alibaba under `qwen/` (no providers/alibaba/models/qwen3.8-max-prime.toml).
   expect(labLadder("alibaba/qwen3.8-max-prime")).toEqual({ kind: "effort", values: ["minimal", "low", "medium", "high", "xhigh"], source: "peer" });
   // Once Alibaba's own file exists, it wins over the peer.
@@ -545,6 +545,99 @@ test("an unexpected pricing schedule fails the sync run instead of skipping the 
     const message = `deepseek/deepseek-v4-pro: ${error}`;
     expect(() => aimlapi.parseModels({ data: [row] })).toThrow(message);
     await expect(syncProvider({ ...aimlapi, async fetchModels() { return { data: [row] }; } }, { dryRun: true })).rejects.toThrow(message);
+  }
+});
+
+// The catalog's shape for aimlapi/qwen4-35b-a3b-uncensored on 2026-12-18: one
+// `free` rule that zeroes every price until `effectiveUntil`, no weekdays.
+function freeSchedule(effectiveUntil: string) {
+  const regular = { provided: 0.026, cached: 0.026, generated: 0.195 };
+  return {
+    timezone: "UTC",
+    defaultUnits: units(regular),
+    rules: [{ id: "free", priority: 1, when: { effectiveUntil }, units: units({ provided: 0, cached: 0, generated: 0 }) }],
+  };
+}
+
+test("a free promotion with an end time becomes a dated multiplier until it ends", () => {
+  const before = new Date("2026-12-18T00:36:00Z");
+  expect(peakMultiplier(freeSchedule("2026-12-19T08:00:00Z"), before)).toEqual({
+    when: { any: [{ date: { lt: "2026-12-19" } }, { date: { equals: "2026-12-19" }, utc_hours: { lt: "08:00" } }] },
+    factor: 0,
+  });
+  expect(peakMultiplier(freeSchedule("2026-12-19T00:00:00Z"), before)).toEqual({ when: { date: { lt: "2026-12-19" } }, factor: 0 });
+  // Once it ends, the regular prices apply.
+  expect(peakMultiplier(freeSchedule("2026-12-19T08:00:00Z"), new Date("2026-12-19T08:00:00Z"))).toBeUndefined();
+
+  expect(() => peakMultiplier(freeSchedule("2026-12-19T08:00:30Z"), before)).toThrow("schedule rule free ends at 2026-12-19T08:00:30Z, not a whole UTC minute");
+  expect(() => peakMultiplier(freeSchedule("2026-12-19T08:00:00+08:00"), before)).toThrow("not a whole UTC minute");
+  const withPeak = freeSchedule("2026-12-19T08:00:00Z");
+  (withPeak.rules[0]!.when as Record<string, unknown>).weekdays = ["MON"];
+  expect(() => peakMultiplier(withPeak, before)).toThrow("schedule rule free combines effectiveUntil with other rules or conditions");
+});
+
+test("the catalog row that broke the 2026-12-18 run parses", () => {
+  const row = {
+    ...catalogRow("aimlapi/qwen4-35b-a3b-uncensored", "Qwen4 35B A3B Uncensored", { provided: 0.026, cached: 0.026, generated: 0.195 }, []),
+    pricing: { units: units({ provided: 0, cached: 0, generated: 0 }), schedule: freeSchedule("2099-12-19T08:00:00Z") },
+  };
+  expect(aimlapi.parseModels({ data: [row] }).map((model) => model.id)).toEqual(["aimlapi/qwen4-35b-a3b-uncensored"]);
+});
+
+test("a promotion writes the regular price and a dated multiplier, removed when the catalog drops it", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "sync-aimlapi-promo-"));
+  const modelsDir = path.join(root, "providers", "aimlapi", "models");
+  try {
+    await symlink(path.join(import.meta.dirname, "..", "..", "..", "models"), path.join(root, "models"));
+    await mkdir(path.join(modelsDir, "deepseek"), { recursive: true });
+    const file = path.join(modelsDir, "deepseek", "deepseek-v4-pro.toml");
+    await writeFile(file, [
+      "schema = 2",
+      'base_model = "deepseek/deepseek-v4-pro"',
+      "",
+      "[capabilities]",
+      'reasoning = { supported = true, effort = ["none", "low", "high"] }',
+      "",
+      "[api.chat-completions]",
+      'compatibility = { reasoning_field = "reasoning_content" }',
+      "",
+      "[cost.text.input]",
+      "price = 0.66",
+      "cache = { read = 0.022 }",
+      "",
+      "[cost.text.output]",
+      "price = 1.98",
+      "",
+    ].join("\n"));
+    const free = { provided: 0, cached: 0, generated: 0 };
+    const promo = { ...deepseekSchedule(free), rules: [{ id: "free", priority: 1, when: { effectiveUntil: "2099-01-02T08:00:00Z" }, units: units(free) }] };
+    const run = (promoted = true) => syncProvider({
+      ...aimlapi,
+      modelsDir,
+      async fetchModels() {
+        const row = catalogRow("deepseek/deepseek-v4-pro", "DeepSeek V4 Pro", promoted ? free : regular(), ["none", "low", "high"]);
+        return { data: [promoted ? { ...row, pricing: { units: units(free), schedule: promo } } : row] };
+      },
+    }, {});
+
+    await run();
+    const text = await readFile(file, "utf8");
+    const doc = Bun.TOML.parse(text) as Record<string, any>;
+    expect(doc.cost.text.input).toEqual({ price: 0.66, cache: { read: 0.022 } });
+    expect(doc.cost.text.output).toEqual({ price: 1.98 });
+    expect(doc.cost.multipliers).toEqual([
+      { when: { any: [{ date: { lt: "2099-01-02" } }, { date: { equals: "2099-01-02" }, utc_hours: { lt: "08:00" } }] }, factor: 0 },
+    ]);
+    expect(text).toContain("# Prices: the catalog's regular rate. Its pricing schedule makes the model free until 2099-01-02 08:00 UTC (the multiplier).");
+    expect((await run()).files).toEqual([]);
+
+    await run(false);
+    const after = await readFile(file, "utf8");
+    expect((Bun.TOML.parse(after) as Record<string, any>).cost.multipliers).toBeUndefined();
+    expect(after).not.toContain("# Prices:");
+    expect((await run(false)).files).toEqual([]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
   }
 });
 

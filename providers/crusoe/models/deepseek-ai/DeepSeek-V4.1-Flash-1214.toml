@@ -1,0 +1,39 @@
+# Model id, context and prices: GET https://api.inference.crusoecloud.com/v1/models (accessed 2026-12-16) lists
+#   deepseek-ai/DeepSeek-V4.1-Flash-1214 with context_length 1048576 (lab file: 1000000), max_completion_tokens 0
+#   (not stated, so the lab's output limit is kept), prompt 0.29, completion 1.20 and input_cache_reads 0.007 per
+#   1M tokens. Launch note: https://docs.crusoe.ai/updates/index.html . The pricing page does not list this id yet.
+# Effort: reasoning_effort = none|low|high|max, the same controls as this host's DeepSeek-V4.1-Flash. Probed live
+#   2026-12-16 (POST /v1/chat/completions, temperature 0). Reasoning tokens on a one-step arithmetic prompt:
+#   none 0, low 13, high 13, max 17, and 13 with the field omitted; medium is accepted and returned 13. "none"
+#   also returned 0 reasoning tokens on a multi-step prompt.
+# Reasoning text is returned in message.reasoning, also alongside tool_calls. No reasoning_field is set, as on
+#   this host's other models (v1's interleaved.field only allows reasoning_content|reasoning_details).
+# Structured output: a strict json_schema response_format returned schema-valid JSON. A tool call was returned.
+# Input: the catalog lists this id as multimodal ("image-text-to-text"). A PNG image_url part was accepted; the
+#   lab's other image formats were not sent, so input matches this host's DeepSeek-V4.1-Flash (text, image/png).
+# Cache: the catalog prices input_cache_reads for this model and lists prompt_cache_key and cache_salt in
+#   supported_parameters, with no cache_control parameter, so implicit, as measured on this host's
+#   DeepSeek-V4.1-Flash. A cache hit was not measured on this id.
+# Fast tier (service_tier = "fast", https://docs.crusoe.ai/serverless-inference/fast-tier) is left out: its
+#   price is not published in the catalog or on the pricing page.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[modalities]
+input = ["text", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 0.29
+cache = { read = 0.007 }
+
+[cost.text.output]
+price = 1.2

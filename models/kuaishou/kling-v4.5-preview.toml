@@ -1,0 +1,31 @@
+# Sources (accessed 2026-12-16):
+# - https://kling.ai/blog/kling45preview-is-now-live-subscribers-get-early-access (released 2026-12-14 as an early look at
+#   Kling 4.5: 3-45 second videos in one pass, prompts up to 16,000 tokens, native dialogue, music and sound effects, 480p
+#   Draft Mode and 1080p output)
+# - https://kling.ai/feature/kling-4-5-preview ("Start with text or an image and generate up to 45 seconds of video in one pass")
+# - https://www.accessnewswire.com/newsroom/en/sports-leisure-and-entertainment/kling-ai-launches-kling-4.5-preview-bringing-45-second-video-gener-1553326
+# Input: Kling documents text and image prompts but no image formats for this model yet, so the image input is generic.
+# Output: MP4 like Kling VIDEO 4.0 (models/kuaishou/kling-v4.0.toml); generated sound is a track inside the MP4.
+schema = 2
+v2_only = true
+type = "video"
+name = "Kling 4.5 Preview"
+family = "kling"
+description = "Preview of Kling 4.5 that generates 3 to 45 seconds of video with native dialogue, music and sound in one pass, with a 480p draft mode"
+open_weights = false
+release_date = "2026-12-14"
+
+[modalities]
+input = ["text", "image"]
+output = ["video/mp4"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

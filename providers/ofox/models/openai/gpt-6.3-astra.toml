@@ -1,0 +1,43 @@
+# Sources (accessed 2026-12-12):
+# - Ofox model page: https://ofox.ai/models/openai/gpt-6.3-astra ($8.4 input / $42 output per MTok)
+# - Ofox catalog API: https://api.ofox.ai/v2/models/catalog?include=provider_price&search=gpt-6.3 (provider_price override, is_override = true:
+#   input 8.4, output 42, cache read 0.42, cache write 10.5 per MTok; above 272,000 tokens 16.8 / 63 / 0.84 / 21; list price 8 / 40 / 0.4 / 10,
+#   above 272,000 tokens 16 / 60 / 0.8 / 20; context 1,050,000, max output 128,000; endpoint /v1/responses only; audio_input false)
+# - OpenAI model docs (reasoning): https://developers.openai.com/api/docs/models/gpt-6.3-astra
+# Modalities: Ofox's catalog lists audio_input = false and describes the model as text and image input, so the lab's audio inputs are dropped.
+#   PDF stays, as on the Ofox gpt-6.2-astra entry.
+# Mid-conversation (Ofox Responses, https://ofox.ai/docs/api/openai/responses): system_updates, effort_updates, tools.updates unset, as on the
+# Ofox gpt-6.2-astra entry: Ofox's reference doesn't document passing them through.
+# Cache: automatic prefix caching (https://ofox.ai/docs/develop/models/gpt#caching).
+# Effort: reasoning.effort = low|medium|high|xhigh|max, the lab set (OpenAI rejects none on GPT-6.3 Astra), as on Ofox gpt-6.2-astra. Not probed on Ofox (no key).
+schema = 2
+base_model = "openai/gpt-6.3-astra"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.responses]
+base_url = "https://api.ofox.ai/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai/responses" }
+
+[cost.text.input]
+price = 8.4
+cache = { read = 0.42, write = 10.5 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 16.8
+cache = { read = 0.84, write = 21 }
+
+[cost.text.output]
+price = 42
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 63

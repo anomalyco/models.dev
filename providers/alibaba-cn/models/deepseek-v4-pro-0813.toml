@@ -2,9 +2,10 @@
 # Capabilities: Chat API https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions; structured output https://www.alibabacloud.com/help/en/model-studio/json-mode; context cache https://www.alibabacloud.com/help/en/model-studio/context-cache (tool definitions count as part of the system message, so changing tools changes the prefix).
 # Toggle: enable_thinking true|false (default on); Effort: reasoning_effort = low|high|max (default high) per the Chat API reference. top_k: the DeepSeek series does not support it.
 # Peak/off-peak pricing: busy hours 08:00-22:00 UTC+8, idle 22:00-08:00 UTC+8 (14:00-24:00 UTC) at half price. Base = busy price, idle multiplier 0.5.
-# Cache: implicit (context-cache model lists); the hit price is not published ("see the console").
+# Cache: implicit, hits at 10% of the same period's input price in China (Beijing) (https://help.aliyun.com/zh/model-studio/context-cache, 如何计费, accessed 2026-12-15): $0.1272 busy.
 # Web search: $0.573411 per 1,000 calls in China (Beijing) (agent policy, also the Responses and Anthropic web_search tool rate): https://www.alibabacloud.com/help/en/model-studio/web-search (accessed 2026-10-23).
 # Tools: tool_choice auto|none|required|named on every API except Responses (no required with more than one tool); no strict tool mode (sources in provider.toml).
+# system_updates on every API: follows deepseek-v4-pro-0813 on Alibaba Cloud Model Studio international (providers/alibaba), the same model on the same Model Studio APIs. Recorded there for a late role "system" message: Chat Completions: kept the cached prefix and was followed (2026-10-19/23); Responses: kept the cached prefix and was followed (2026-12-15); Anthropic Messages: kept the cached prefix and was followed (2026-12-15). Probe numbers are in that file's header. Not probed on this endpoint (our key is international pay-as-you-go only). effort_updates stays unset: no in-history effort message on these APIs. Encoder note: the V4 encoder (https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro/blob/main/encoding/encoding_dsv4.py, line 42 and lines 265-266; the 0813 encoder at line 280) renders a late system message in place as bare text without a role marker, so the prefix before it is unchanged; DeepSeek's /models "leading-only" describes DeepSeek's own API, not this host.
 schema = 2
 v2_only = true
 base_model = "deepseek/deepseek-v4-pro-0813"
@@ -15,6 +16,7 @@ reasoning = { supported = true, default = { type = "effort", value = "high" }, t
 top_k = false
 stream_usage = true
 cache = { implicit = { min_tokens = 1_024 } }
+system_updates = true
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
@@ -29,6 +31,7 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/alibab
 
 [cost.text.input]
 price = 1.272
+cache = { read = 0.1272 }
 
 [cost.text.output]
 price = 3.816

@@ -1,4 +1,4 @@
-# Native model details: 16,000-token context and 2,000 max output tokens.
+# Native model details: 16,000-token context, 2,000 max output tokens and a Sep 30, 2024 knowledge cutoff.
 # https://developers.openai.com/api/docs/models/gpt-realtime-whisper
 # Realtime audio MIME types: https://developers.openai.com/api/reference/resources/realtime (audio/pcm, audio/pcmu, audio/pcma)
 schema = 2
@@ -7,6 +7,7 @@ name = "GPT Realtime Whisper"
 description = "Streaming speech-to-text model for low-latency transcript deltas from live audio"
 family = "whisper"
 open_weights = false
+knowledge = "2024-09-30"
 release_date = "2026-05-07"
 
 [modalities]

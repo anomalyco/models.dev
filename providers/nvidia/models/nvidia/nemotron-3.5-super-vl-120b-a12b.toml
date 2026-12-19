@@ -1,8 +1,12 @@
 # Toggle: chat_template_kwargs.enable_thinking = true|false
 # Mid-conversation (live 2026-10-21, ~8k-token prefix, control turn then changed turn): a late system message was
 # followed and kept the cache in 2 of 2 trials; adding a tool dropped the cache to 0.
+# Status beta: the catalog describes it as "Nemotron 3.5 Super early-access reasoning model"
+#   (https://build.nvidia.com/nvidia/nemotron-3.5-super-vl-120b-a12b, https://build.nvidia.com/models.md), and it is
+#   self-serve: a standard NVIDIA API key got 200 on 2026-12-15.
 schema = 2
 base_model = "nvidia/nemotron-3.5-super-vl-120b-a12b"
+status = "beta"
 
 [capabilities]
 reasoning = { supported = true, toggle = true }

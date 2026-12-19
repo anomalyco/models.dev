@@ -38,3 +38,29 @@ url = "https://huggingface.co/thinkingmachines/Inkling-Small"
 label = "Hugging Face (NVFP4)"
 url = "https://huggingface.co/thinkingmachines/Inkling-Small-NVFP4"
 quantization = "nvfp4"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 0.91
+metric = "resolution rate"
+harness = "mini-swe-agent"
+version = "4.0"
+source = "https://www.tbench.ai/?efforts=all&version=4.0"
+date = "2026-07-30"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 0.91
+metric = "resolution rate"
+harness = "mini-swe-agent"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-07-30"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 88.51
+metric = "accuracy"
+variant = "Epoch AI; inkling-small_xhigh"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-08-14"

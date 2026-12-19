@@ -2,7 +2,7 @@ schema = 2
 base_model = "openai/gpt-6.3-astra"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]
+input = ["application/pdf", "image", "text", "audio", "video"]
 output = ["text"]
 
 [capabilities]

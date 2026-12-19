@@ -26,3 +26,11 @@ output = 262_144
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/moonshotai/Kimi-K2-Thinking"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 84.22
+metric = "accuracy"
+variant = "Epoch AI; kimi-k2-thinking-turbo"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2025-11-11"

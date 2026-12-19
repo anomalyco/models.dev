@@ -9,6 +9,9 @@
 #   Mantle Chat Completions has no documented strict tool use: the structured outputs page lists Converse, InvokeModel and Mantle's Anthropic Messages
 #   as supported APIs, not Mantle Chat Completions, so strict sits on [api.converse] only.
 # Batch: https://docs.aws.amazon.com/bedrock/latest/userguide/batch-inference-supported.html lists nvidia.nemotron-nano-3-30b for single-Region batch in us-east-1; USE1-Nemotron-Nano-3-30B-input-tokens-batch and USE1-Nemotron-Nano-3-30B-output-tokens-batch = $0.03/$0.12 per MTok, 50% of on-demand $0.06/$0.24 (https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json), accessed 2026-12-01.
+# Mantle Chat Completions (live 2026-12-16, us-east-1): a ~5.5K-token prefix [system, user, assistant] warmed 3x, then a late role "system" message ("reply only with <fruit>", a different fruit each call) plus a user turn.
+#   system_updates on [api.chat-completions] only (Converse rejects role "system" messages for this model: "This model doesn't support system messages", re-checked 2026-12-16).
+#   nvidia.nemotron-nano-3-30b: obeyed 6/6, system tokens counted (6,664 vs 6,642); no cache reads on this model, and the template renders a later system message in place (https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16/blob/main/chat_template.jinja, line 176).
 schema = 2
 base_model = "nvidia/nemotron-3-nano-30b-a3b"
 name = "NVIDIA Nemotron Nano 3 30B"
@@ -30,6 +33,7 @@ capabilities = { tools = { strict = true } }
 [api.chat-completions]
 base_url = "https://bedrock-mantle.${AWS_REGION}.api.aws/v1"
 sdk = { aisdk = "@ai-sdk/amazon-bedrock/mantle", opencodeai = "@opencode/ai/providers/amazon-bedrock/mantle/chat" }
+capabilities = { system_updates = true }
 
 [cost.text.input]
 price = 0.06

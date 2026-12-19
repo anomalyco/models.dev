@@ -8,7 +8,6 @@ input = ["text", "application/pdf"]
 output = ["text"]
 
 [capabilities]
-structured_output = true
 reasoning = { supported = true, toggle = true }
 cache = { implicit = true }
 
@@ -17,7 +16,7 @@ output = 228_000
 
 [cost.text.input]
 price = 0.05
-cache = { read = 0.03 }
+cache = { read = 0.025 }
 
 [cost.text.output]
 price = 0.2

@@ -1,3 +1,4 @@
+# Mid-conversation: system_updates unset. This alias now redirects to deepseek/deepseek-v4.1-flash-1214:tee, served by Tinfoil (live 2026-12-18); that route wasn't probed for placement and OpenRouter documents nothing for it.
 schema = 2
 name = "DeepSeek Flash Latest (TEE)"
 description = "Fast DeepSeek model for efficient chat, coding help, and agent loops"
@@ -13,11 +14,11 @@ output = ["text"]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
-temperature = false
+temperature = true
 
 [limit]
 context = 1_048_576
-output = 943_718
+output = 393_216
 
 [api.chat-completions]
 
@@ -28,8 +29,8 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.3
-cache = { read = 0.006 }
+price = 0.55
+cache = { read = 0.077 }
 
 [cost.text.output]
-price = 1.2
+price = 1.4

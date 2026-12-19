@@ -1,5 +1,6 @@
 # Synced from https://ai-gateway.vercel.sh/v1/models (type realtime)
 # https://vercel.com/docs/ai-gateway/modalities/realtime
+# Reasoning: the catalog lists reasoning_options effort minimal|low|medium|high|xhigh and the reasoning parameter (https://ai-gateway.vercel.sh/v1/models, 2026-12-17)
 schema = 2
 base_model = "openai/gpt-realtime-2"
 name = "gpt-realtime-2"
@@ -9,7 +10,7 @@ input = ["text", "audio/pcm", "audio/pcmu", "audio/pcma"]
 output = ["text", "audio/pcm", "audio/pcmu", "audio/pcma"]
 
 [capabilities]
-reasoning = { supported = false }
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh"] }
 temperature = true
 cache = { implicit = true }
 

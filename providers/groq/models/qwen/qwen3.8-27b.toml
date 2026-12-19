@@ -8,6 +8,8 @@
 # Modalities on Groq: text + images in, text out (no video).
 # Status: beta; listed under Preview Models on https://console.groq.com/docs/models.
 # Responses: POST https://api.groq.com/openai/v1/responses ("all models support the Responses API", stateless; https://console.groq.com/docs/responses-api); returned 200 live (2026-10-22).
+# Mid-conversation: system_updates left out. Live 2026-12-15 a system message after the assistant turn was accepted and obeyed, but Groq
+#   returned no cached-token usage, so placement couldn't be checked (the stock Qwen3.8 template rejects it, so Groq renders its own).
 schema = 2
 base_model = "alibaba/qwen3.8-27b"
 status = "beta"

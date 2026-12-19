@@ -8,8 +8,10 @@
 #   Mantle Chat Completions has no documented strict tool use: the structured outputs page lists Converse, InvokeModel and Mantle's Anthropic Messages
 #   as supported APIs, not Mantle Chat Completions, so strict sits on [api.converse] only.
 # Batch: https://docs.aws.amazon.com/bedrock/latest/userguide/batch-inference-supported.html lists mistral.ministral-3-3b-instruct for single-Region batch in us-east-1; USE1-Ministral-3-3b-Instruct-input-tokens-batch and USE1-Ministral-3-3b-Instruct-output-tokens-batch = $0.05/$0.05 per MTok, 50% of on-demand $0.1/$0.1 (https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json), accessed 2026-12-01.
+# Status: Legacy 2026-10-25, EOL 2027-04-25 per https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-mistral-ai-ministral-3b.html (accessed 2026-12-13).
 schema = 2
 base_model = "mistral/ministral-3-3b-instruct-2512"
+status = "deprecated"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]

@@ -1,8 +1,10 @@
+# Status: beta. The model page says "This model is in early research preview from the Cloudflare Workers AI team" (https://developers.cloudflare.com/workers-ai/models/clairic-flash/, accessed 2026-12-15).
 schema = 2
 name = "Clairic Flash"
 description = "Efficient model for low-latency assistance, extraction, and routine automation"
 open_weights = true
 release_date = "2026-10-29"
+status = "beta"
 
 [modalities]
 input = ["text", "image"]

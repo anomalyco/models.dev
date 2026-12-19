@@ -510,9 +510,10 @@ const PricingUnit = z
   })
   .passthrough();
 
-// Time-of-day pricing. `units` beside it are the prices in force when the
+// Scheduled pricing. `units` beside it are the prices in force when the
 // catalog was fetched; `defaultUnits` are the regular prices, and each rule
-// replaces them while its `when` holds (highest priority first).
+// replaces them while its `when` holds (highest priority first): a weekday time
+// window, a holiday calendar, or a promotion that ends at `effectiveUntil`.
 const PricingSchedule = z
   .object({
     timezone: z.string(),
@@ -524,6 +525,7 @@ const PricingSchedule = z
         calendar: z.object({ id: z.string() }).passthrough().nullish(),
         weekdays: z.array(z.string()).nullish(),
         windows: z.array(z.object({ start: z.string(), end: z.string() })).nullish(),
+        effectiveUntil: z.string().nullish(),
       }).passthrough(),
       units: z.array(PricingUnit),
     }).passthrough()),
@@ -1020,20 +1022,25 @@ function cacheWritePrices(
 }
 
 /**
- * The catalog's pricing schedule as a time-of-day multiplier, or undefined when
- * the model has none. Only the shape DeepSeek's peak pricing uses is accepted:
- * one weekday rule over UTC windows that scales every price by the same factor,
- * and calendar rules at a higher priority that keep the regular prices (public
- * holidays). Anything else throws, and parseModels fails the sync run on it.
+ * The catalog's pricing schedule as a multiplier, or undefined when the model
+ * has none. Two shapes are accepted. DeepSeek's peak pricing: one weekday rule
+ * over UTC windows that scales every price by the same factor, and calendar
+ * rules at a higher priority that keep the regular prices (public holidays).
+ * A promotion: a single rule that scales every price by the same factor (0 when
+ * free) until its `effectiveUntil` time, written as a date window; once that
+ * time has passed the regular prices apply and there is no multiplier.
+ * Anything else throws, and parseModels fails the sync run on it.
  */
 export function peakMultiplier(
   schedule: z.infer<typeof PricingSchedule> | null | undefined,
+  now: Date = new Date(),
 ): { when: Record<string, unknown>; factor: number } | undefined {
   if (schedule == null || schedule.rules.length === 0) return undefined;
   if (schedule.timezone !== "UTC") throw new Error(`pricing schedule in ${schedule.timezone}, not UTC`);
   const priced = schedule.rules.filter((rule) => scheduleFactor(schedule.defaultUnits, rule.units) !== 1);
   const peak = priced[0];
   if (priced.length !== 1 || peak === undefined) throw new Error(`expected one priced schedule rule, found ${priced.length}`);
+  if (peak.when.effectiveUntil != null) return promoMultiplier(schedule, peak, now);
   const { weekdays, windows, calendar } = peak.when;
   if (calendar != null || !weekdays?.length || !windows?.length) throw new Error(`schedule rule ${peak.id} is not a weekday time window`);
   const days = weekdays.map((day) => UtcDayV2.parse(day.toLowerCase()));
@@ -1058,6 +1065,30 @@ export function peakMultiplier(
       any: windows.map((window) => ({ all: [{ utc_hours: { gte: window.start } }, { utc_hours: { lt: window.end } }] })),
     },
     factor: scheduleFactor(schedule.defaultUnits, peak.units),
+  };
+}
+
+function promoMultiplier(
+  schedule: z.infer<typeof PricingSchedule>,
+  rule: z.infer<typeof PricingSchedule>["rules"][number],
+  now: Date,
+): { when: Record<string, unknown>; factor: number } | undefined {
+  const { effectiveUntil, ...conditions } = rule.when;
+  if (schedule.rules.length !== 1 || Object.values(conditions).some((value) => value != null)) {
+    throw new Error(`schedule rule ${rule.id} combines effectiveUntil with other rules or conditions`);
+  }
+  // `date` compares YYYY-MM-DD and `utc_hours` HH:MM, so the end must fall on a whole UTC minute.
+  const end = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})(?::00(?:\.0+)?)?Z$/.exec(effectiveUntil ?? "");
+  if (end === null || Number.isNaN(Date.parse(effectiveUntil!))) {
+    throw new Error(`schedule rule ${rule.id} ends at ${effectiveUntil}, not a whole UTC minute`);
+  }
+  if (Date.parse(effectiveUntil!) <= now.getTime()) return undefined;
+  const [, date, time] = end;
+  return {
+    when: time === "00:00"
+      ? { date: { lt: date } }
+      : { any: [{ date: { lt: date } }, { date: { equals: date }, utc_hours: { lt: time } }] },
+    factor: scheduleFactor(schedule.defaultUnits, rule.units),
   };
 }
 
@@ -1086,13 +1117,20 @@ function assertSchedules(models: readonly AimlapiModel[]) {
   }
 }
 
-function isTimeOfDay(multiplier: unknown) {
-  return /"utc_(?:days|hours)"/.test(JSON.stringify((multiplier as { when?: unknown } | null)?.when ?? {}));
+function isScheduled(multiplier: unknown) {
+  return /"(?:utc_days|utc_hours|date)"/.test(JSON.stringify((multiplier as { when?: unknown } | null)?.when ?? {}));
 }
 
 const HOLIDAY_NAMES: Record<string, string> = { CN: "Chinese" };
 
 function peakLine(multiplier: { when: Record<string, unknown>; factor: number }) {
+  if (multiplier.when["utc_days"] === undefined) {
+    const date = multiplier.when["date"] as { lt: string } | undefined;
+    const sameDay = (multiplier.when["any"] as Array<{ date: { equals?: string }; utc_hours?: { lt: string } }> | undefined)?.[1];
+    const until = date === undefined ? `${sameDay!.date.equals} ${sameDay!.utc_hours!.lt}` : `${date.lt} 00:00`;
+    const rate = multiplier.factor === 0 ? "makes the model free" : `charges ${multiplier.factor}x`;
+    return `# Prices: the catalog's regular rate. Its pricing schedule ${rate} until ${until} UTC (the multiplier). ${API_ENDPOINT}\n`;
+  }
   const windows = (multiplier.when["any"] as Array<{ all: Array<{ utc_hours: { gte?: string; lt?: string } }> }>)
     .map((window) => `${window.all[0]!.utc_hours.gte}-${window.all[1]!.utc_hours.lt}`);
   const holiday = (multiplier.when["not"] as { holiday?: { equals: string } } | undefined)?.holiday?.equals;
@@ -1466,7 +1504,7 @@ export const aimlapi = {
       v2Set: {
         ...(cacheWrite === undefined ? {} : { "cost.text.input.cache.write": cacheWrite.v2 }),
         "cost.multipliers": (current: unknown) => {
-          const kept = (Array.isArray(current) ? current : []).filter((multiplier) => !isTimeOfDay(multiplier));
+          const kept = (Array.isArray(current) ? current : []).filter((multiplier) => !isScheduled(multiplier));
           const next = peak === undefined ? kept : [...kept, peak];
           return next.length > 0 ? next : undefined;
         },

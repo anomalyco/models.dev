@@ -1,0 +1,40 @@
+# ModelScope API inference.
+# Sources: listed on https://api-inference.modelscope.cn/v1/models (2026-12-17);
+# live probes the same day answered Throttling.ServiceOverloaded, so the controls
+# below are inherited from this host's DeepSeek-V4.1-Flash-1017 (live-checked
+# 2026-12-01) per AGENTS.md Evidence rule 3 — the lab keeps the same set
+# (providers/deepseek/models/deepseek-flash.toml: toggle + low|high|max):
+# - Toggle: enable_thinking true|false (default on; off stops reasoning)
+# - Effort: reasoning_effort = low|high|max per DeepSeek's native levels
+#   (https://api-docs.deepseek.com/guides/thinking_mode);
+#   "none" also accepted on the wire (turns thinking off)
+# - DeepSeek's native thinking.type does not route through this gateway; the
+#   Qwen-style enable_thinking does
+# - Reasoning streams as `reasoning_content`; replay it on multi-turn requests
+# - tool_choice auto|none|named, response_format json_object and
+#   stream_options.include_usage per the gateway family tests (see
+#   deepseek-ai/DeepSeek-V4.1-Flash-1017)
+# The OpenAI Responses API is also served on this gateway
+# (POST /v1/responses, checked live 2026-12-01).
+# Cost is free-tier quota (no public USD per-token rate).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "tool"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+stream_usage = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

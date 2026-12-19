@@ -140,3 +140,83 @@ source = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 29.1
+metric = "accuracy"
+harness = "OpenCode 1.17.8"
+variant = "BF16"
+dataset = "89 tasks"
+version = "2.1"
+source = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 27
+metric = "accuracy"
+harness = "Copilot 1.0.71"
+variant = "BF16"
+dataset = "89 tasks"
+version = "2.1"
+source = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 29
+metric = "accuracy"
+harness = "Claude Code 2.1.126"
+variant = "BF16"
+dataset = "89 tasks"
+version = "2.1"
+source = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 24.5
+metric = "accuracy"
+harness = "Pi 0.80.10"
+variant = "BF16"
+dataset = "89 tasks"
+version = "2.1"
+source = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 29.7
+metric = "accuracy"
+harness = "mini-swe-agent 2.4.5"
+variant = "BF16"
+dataset = "89 tasks"
+version = "2.1"
+source = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 26.1
+metric = "accuracy"
+harness = "OpenHands 1.36.1"
+variant = "BF16"
+dataset = "89 tasks"
+version = "2.1"
+source = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 25.8
+metric = "accuracy"
+harness = "Hermes 0.18.2"
+variant = "BF16"
+dataset = "89 tasks"
+version = "2.1"
+source = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 2.9
+metric = "accuracy"
+harness = "Codex 0.144.6"
+variant = "BF16"
+dataset = "89 tasks"
+version = "2.1"
+source = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"

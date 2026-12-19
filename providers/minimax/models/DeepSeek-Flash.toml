@@ -1,0 +1,61 @@
+# DeepSeek-Flash is MiniMax's pay-as-you-go listing of DeepSeek V4.1 Flash; the pricing page names the current version
+#   DeepSeek-V4.1-Flash-1214 (https://platform.minimax.io/docs/pricing/overview#models/text).
+# Sources (accessed 2026-12-14):
+# - Model and API ID: https://platform.minimax.io/docs/guides/models-intro,
+#   https://platform.minimax.io/docs/guides/text-generation ("the third-party model `DeepSeek-Flash`").
+# - Limits and controls: https://platform.minimax.io/docs/guides/text-models-matrix (Text and Image input, 1M context,
+#   max output 384K, thinking on by default and toggleable, effort default high, no service_tier) and
+#   https://platform.minimax.io/docs/api-reference/text-anthropic-api (video is not supported on DeepSeek-Flash;
+#   tool_choice: only auto).
+# - Output limit: Chat Completions accepts max_tokens 393,216 and rejects 393,217 ("does not support max tokens >
+#   393216"), live on api.minimax.io 2026-12-14.
+# Toggle: thinking.type = enabled|adaptive|disabled (Messages; reasoning on Chat Completions/Responses), default on.
+#   effort none also disables thinking.
+# Effort: output_config.effort (Messages), reasoning_effort (Chat Completions), reasoning.effort (Responses). MiniMax
+#   accepts low|medium|high|xhigh|max (default high); the levels follow DeepSeek's own entry
+#   (providers/deepseek/models/deepseek-flash.toml), where medium/xhigh map to high.
+# APIs: Messages, Chat Completions and Responses all answered DeepSeek-Flash live (2026-12-14).
+# Caching: automatic prefix caching (https://platform.minimax.io/docs/api-reference/text-prompt-caching); cache read
+#   price on the pricing page. The caching doc (English and Chinese, accessed 2026-12-14) no longer states a minimum
+#   prompt length; the "from 512 input tokens" in the older MiniMax files is from earlier versions of that page.
+#   min_tokens is not set because 512 is not a minimum for DeepSeek-Flash: a 491-token prompt returned
+#   cache_read_input_tokens 384 on its second call (Messages, live 2026-12-14).
+# Pricing: USD per 1M tokens, peak 0.30 in / 1.20 out / 0.006 cache read, off-peak 0.15 / 0.60 / 0.003 (50% off).
+#   Peak is 01:00-04:00 and 06:00-10:00 UTC Monday through Friday, excluding Chinese public holidays.
+#   Base prices are off-peak; the multiplier (copied from providers/deepseek/models/deepseek-flash.toml) doubles them at peak.
+# Web search: no price published for third-party models, so none is set.
+# system_updates on every API. Live on api.minimax.io 2026-12-15 (~4.6k-token first user message, then an assistant turn, a role "system" message asking for the single word BANANA and a user question; Responses takes it as a system input item, Anthropic Messages as a role "system" entry in messages): input/cached tokens, control -> late: Anthropic Messages 4890/4864 -> 4925/4864 (x2), followed 2/2; Chat Completions 4890/4864 -> 4925/4864 (x2), followed 2/2; Responses 4891/4864 -> 4926/4864 (x2), followed 1/2. The Create Message schema's mid_conv_system block (https://platform.minimax.io/docs/api-reference/text-chat-anthropic) is accepted but dropped (input tokens unchanged, not followed) and role "user_system" returns 400, so the role "system" message is the working form. DeepSeek's own API documents in-history system messages for this model (providers/deepseek/models/deepseek-flash.toml). effort_updates and tools.updates stay unset: no in-history effort or tool message is documented, and the tool list sits in the cached prefix.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+tools = { supported = true, choice = ["auto"] }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, toggle = true, effort = ["low", "high", "max"] }
+top_k = false
+cache = { implicit = true }
+system_updates = true
+
+[limit]
+output = 393_216
+
+[api.messages]
+
+[api.chat-completions]
+base_url = "https://api.minimax.io/v1"
+sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/providers/minimax/chat" }
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+base_url = "https://api.minimax.io/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/minimax/responses" }
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.6
+
+[[cost.multipliers]]
+when = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, not = { holiday = { equals = "CN" } }, any = [{ all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }, { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }] }
+factor = 2

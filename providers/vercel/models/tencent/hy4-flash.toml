@@ -1,3 +1,4 @@
+# Mid-conversation: system_updates left out. Vercel routes this model to fireworks and tencent (https://ai-gateway.vercel.sh/v1/models/tencent/hy4-flash/endpoints, 2026-12-18). Tencent's Hy guide requires the order system (optional), user, assistant, user, … (https://cloud.tencent.com/document/product/1823/132252), and neither host sets it (providers/fireworks-ai/models/accounts/fireworks/models/hy4-flash.toml, providers/tencent-tokenhub/models/hy4-flash.toml). This host's hy4 is a different family (hy).
 schema = 2
 base_model = "tencent/hy4-flash"
 base_model_omit = ["limit.input"]
