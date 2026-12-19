@@ -1,0 +1,22 @@
+# airub.ru: claude-fable-5-2. Prices are the rouble prices from https://airub.ru/models converted at the Bank of Russia
+# rate of 2026-12-11 (82.7717 RUB per USD); clients pay in roubles. USD per 1M tokens.
+schema = 2
+base_model = "anthropic/claude-fable-5-2"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { explicit = { ttl = ["5m", "1h"] } }
+structured_output = true
+
+[api.messages]
+base_url = "https://api.airub.ru/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 4.833
+cache = { read = 0.1208, write = { "5m" = 6.041, "1h" = 9.665 } }
+
+[cost.text.output]
+price = 24.16
