@@ -489,7 +489,7 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 - The sync owns input, cache read and output prices, context and output limits (written only where they differ from the lab's), reasoning efforts (`off` is written as `none`) and the default effort, `status = "deprecated"`, and `release_date` from `created` on files that set one. A file that inherits the lab's release date keeps inheriting it, since an ID moved to a newer build keeps its old `created`.
 - While a `when = { date = ... }` multiplier is in force, the API reports the discounted price, so the sync divides by the factor and the file keeps the list price and the multiplier.
 - Kept from the file: name, description, `base_model`, image MIME types, `cache`, `top_k`, sampling flags, `stream_usage`, API tables and multipliers.
-- New IDs are not created (`skipCreates`, no missing-model issues): each needs a hand-authored base model and image types. IDs the endpoint no longer lists are removed.
+- New IDs are not created (`skipCreates`, no missing-model issues): each needs a hand-authored base model and image types. IDs the endpoint no longer lists are removed, so a list with fewer than four models, or with duplicate IDs, fails before any write.
 
 ## Obscurify.ai Notes
 

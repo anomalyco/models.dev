@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { ExistingModel, SyncProvider, SyncedModel } from "../index.js";
 
 const API_ENDPOINT = "https://api.notholy.com/v1/models";
+const MIN_MODELS = 4;
 
 // Prices are decimal strings in USD per 1M tokens (`pricing.unit`).
 const Price = z
@@ -40,7 +41,9 @@ export const NotHolyModel = z
 export const NotHolyResponse = z
   .object({
     object: z.literal("list"),
-    data: z.array(NotHolyModel).min(1),
+    // Absence deletes a file, so a truncated list that still parses must not
+    // read as a mass retirement. The catalog has listed five or more IDs.
+    data: z.array(NotHolyModel).min(MIN_MODELS, "Truncated NotHoly catalog"),
   })
   .passthrough()
   .refine((value) => new Set(value.data.map((model) => model.id)).size === value.data.length, {

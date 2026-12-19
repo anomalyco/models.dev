@@ -73,7 +73,7 @@ test("leaves an inherited release date alone and marks deprecated IDs", () => {
   expect(built.model).toMatchObject({ status: "deprecated" });
 });
 
-test("skips IDs without a file and rejects duplicate IDs", () => {
+test("skips IDs without a file and rejects duplicate IDs and truncated lists", () => {
   const none = { existing: () => undefined, authored: () => undefined };
   const raw = (id: string) => ({
     ...notholyModel({ id }),
@@ -81,6 +81,8 @@ test("skips IDs without a file and rejects duplicate IDs", () => {
   });
 
   expect(notholy.translateModel(notholyModel(), none)).toBeUndefined();
-  expect(NotHolyResponse.safeParse({ object: "list", data: [raw("a"), raw("a")] }).success).toBe(false);
-  expect(NotHolyResponse.safeParse({ object: "list", data: [raw("a")] }).success).toBe(true);
+  const list = (...ids: string[]) => ({ object: "list", data: ids.map(raw) });
+  expect(NotHolyResponse.safeParse(list("a", "a", "b", "c")).success).toBe(false);
+  expect(NotHolyResponse.safeParse(list("a", "b", "c")).success).toBe(false);
+  expect(NotHolyResponse.safeParse(list("a", "b", "c", "d")).success).toBe(true);
 });
