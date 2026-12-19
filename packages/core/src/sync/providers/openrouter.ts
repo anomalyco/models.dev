@@ -255,12 +255,7 @@ export const OpenRouterResponse = z.object({
 
 export type OpenRouterModel = z.infer<typeof OpenRouterModel>;
 
-export const openrouter = {
-  id: "openrouter",
-  name: "OpenRouter",
-  modelsDir: "providers/openrouter/models",
-  authoritativeHeaders: true,
-  async fetchModels() {
+export async function fetchOpenRouterModels(modelsDir = OPENROUTER_MODELS_DIR) {
     const headers = process.env.OPENROUTER_API_KEY
       ? { Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}` }
       : undefined;
@@ -311,7 +306,7 @@ export const openrouter = {
     // check any candidate that has no local file yet so an unkeyed run never creates restricted
     // or BYOK-only models that list zero shared endpoints.
     const unchecked = text.data.filter((model) =>
-      checkable(model) && (headers !== undefined ? model.public_only : !existsSync(path.join(OPENROUTER_MODELS_DIR, `${model.id}.toml`))),
+      checkable(model) && (headers !== undefined ? model.public_only : !existsSync(path.join(modelsDir, `${model.id}.toml`))),
     );
     await Promise.all(unchecked.map(async (model) => {
       if (await endpointCount(model.id) === 0) model.no_endpoints = true;
@@ -371,7 +366,14 @@ export const openrouter = {
       throw new Error(`OpenRouter image endpoints answered 404 for ${missing} of ${images.length} image models`);
     }
     return { data: [...text.data, ...extra] };
-  },
+}
+
+export const openrouter = {
+  id: "openrouter",
+  name: "OpenRouter",
+  modelsDir: "providers/openrouter/models",
+  authoritativeHeaders: true,
+  fetchModels: () => fetchOpenRouterModels(),
   parseModels(raw) {
     return withBatchVariants(OpenRouterResponse.parse(raw).data.map(withStableBasePrice), ":batch");
   },
@@ -503,13 +505,12 @@ export const openrouter = {
         toolChoice(model.supported_parameters.includes("tool_choice"), "base_model" in built ? labToolChoice(built.base_model) : undefined, current),
       ...batch?.v2Set,
     };
-    const generatedHeader = (translated.reasoning_options?.some((option) => option.type === "toggle")
-      ? "# Toggle: reasoning.enabled = true|false\n# https://openrouter.ai/docs/guides/best-practices/reasoning-tokens\n"
-      : "") + deprecationHeader(model);
+    const hasToggle = translated.reasoning_options?.some((option) => option.type === "toggle") ?? false;
+    const generatedHeader = (hasToggle ? TOGGLE_HEADER_BLOCK : "") + deprecationHeader(model);
     return {
       id: model.id,
       model: translated,
-      header: openRouterHeader(context.header?.(model.id), generatedHeader, model.expiration_date),
+      header: openRouterHeader(context.header?.(model.id), generatedHeader, model.expiration_date, hasToggle),
       v2Set,
       // A new file doesn't inherit batch support the catalog doesn't list.
       unsupported: batch !== undefined && batch.factor === undefined ? ["capabilities.batch"] : undefined,
@@ -571,6 +572,7 @@ function openRouterStatus<T extends string>(model: OpenRouterModel, current: T |
   return current;
 }
 
+const TOGGLE_HEADER_BLOCK = "# Toggle: reasoning.enabled = true|false\n# https://openrouter.ai/docs/guides/best-practices/reasoning-tokens\n";
 const DEPRECATION_HEADER_PATTERN = /^# Deprecated: GET \/api\/v1\/models lists expiration_date [^\n]*\n?/gm;
 
 function deprecationHeader(model: Pick<OpenRouterModel, "expiration_date">) {
@@ -581,13 +583,16 @@ function openRouterHeader(
   existing: string | undefined,
   generated: string,
   expirationDate: string | null | undefined,
+  hasToggle?: boolean,
 ) {
   if (!existing) return generated || undefined;
-  if (expirationDate) {
-    return existing.replace(DEPRECATION_HEADER_PATTERN, deprecationHeader({ expiration_date: expirationDate }));
+  let next = expirationDate
+    ? existing.replace(DEPRECATION_HEADER_PATTERN, deprecationHeader({ expiration_date: expirationDate }))
+    : existing.replace(DEPRECATION_HEADER_PATTERN, "");
+  if (hasToggle === false) {
+    next = next.replace(TOGGLE_HEADER_BLOCK, "");
   }
-  const stripped = existing.replace(DEPRECATION_HEADER_PATTERN, "");
-  return stripped || undefined;
+  return next || undefined;
 }
 
 function isDecisionModel(model: OpenRouterModel) {

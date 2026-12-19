@@ -5080,14 +5080,21 @@ test("clears stale OpenRouter reasoning options when API reports mandatory reaso
       reasoning_options: [{ type: "effort", values: ["low", "medium", "high", "xhigh", "max"] }],
     }).reasoning_options).toEqual([]);
   }
-  const sonar = buildOpenRouterModel(openRouterModel({
+  const sonarRow = openRouterModel({
     id: "perplexity/sonar-deep-research",
     reasoning: { mandatory: true },
-  }), {
+  });
+  const sonar = buildOpenRouterModel(sonarRow, {
     reasoning: true,
     reasoning_options: [{ type: "toggle" }],
   });
   expect(sonar.reasoning_options).toEqual([]);
+  const staleToggleHeader = "# Toggle: reasoning.enabled = true|false\n# https://openrouter.ai/docs/guides/best-practices/reasoning-tokens\n# Mid-conversation: system_updates unset\n";
+  expect((openrouter.translateModel(sonarRow, {
+    existing: () => ({ reasoning: true, reasoning_options: [{ type: "toggle" }] }),
+    authored: () => undefined,
+    header: () => staleToggleHeader,
+  }) as { header?: string }).header).toBe("# Mid-conversation: system_updates unset\n");
 });
 
 test("syncs OpenRouter toggles without an effort selector", () => {
