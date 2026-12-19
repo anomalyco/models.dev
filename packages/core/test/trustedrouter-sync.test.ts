@@ -18,6 +18,7 @@ import {
   labMimeModalities,
   trustedrouter,
   MIN_LIVE_MODELS,
+  PROBED_BUDGET,
   TrustedRouterResponse,
   type TrustedRouterModel,
 } from "../src/sync/providers/trustedrouter.js";
@@ -631,4 +632,64 @@ test("a lab model marked v2_only stays out of v1 on this host: a new file takes 
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+});
+
+test("a budget is published only on the catalog's flag or a recorded probe, and a refused one is stated in the header", () => {
+  const options = (translated: ReturnType<typeof trustedrouter.translateModel>) =>
+    (translated!.model as { reasoning_options?: unknown }).reasoning_options;
+  const efforts = [{ type: "toggle" }, { type: "effort", values: ["low", "high"] }];
+  // Neither the row nor a probe states a budget: none is published and the header is silent.
+  const unstated = trustedrouter.translateModel(model(), none)!;
+  expect(options(unstated)).toEqual(efforts);
+  expect(unstated.header).not.toContain("udget");
+  // The catalog's own flag.
+  const stated = trustedrouter.translateModel(
+    model({ reasoning: { mandatory: false, supported_efforts: ["high", "low"], supports_max_tokens: true } }),
+    none,
+  )!;
+  expect(options(stated)).toEqual([...efforts, { type: "budget_tokens" }]);
+  expect(stated.header).toContain("# Budget: reasoning.max_tokens = <thinking tokens>\n");
+  const id = model().id;
+  try {
+    PROBED_BUDGET[id] = { honored: true, min: 1024, note: "reasoning tokens followed the budget" };
+    const honored = trustedrouter.translateModel(model(), none)!;
+    expect(options(honored)).toEqual([...efforts, { type: "budget_tokens", min: 1024 }]);
+    expect(honored.header).toContain("# Budget probed live");
+    // A catalog that states the flag is used instead of the probe.
+    const refusedByCatalog = trustedrouter.translateModel(
+      model({ reasoning: { mandatory: false, supported_efforts: ["high", "low"], supports_max_tokens: false } }),
+      none,
+    )!;
+    expect(options(refusedByCatalog)).toEqual(efforts);
+    PROBED_BUDGET[id] = { honored: false, note: "1024 and 8192 returned the same reasoning token count as no budget" };
+    const ignored = trustedrouter.translateModel(model(), none)!;
+    expect(options(ignored)).toEqual(efforts);
+    expect(ignored.header).toContain("# No budget: reasoning.max_tokens probed live");
+  } finally {
+    delete PROBED_BUDGET[id];
+  }
+});
+
+test("the recorded budget probes: an always-on model gains a budget, and a model that ignored one says so", () => {
+  // Gemini 2.5 Pro's row publishes no reasoning object; its reasoning probe is always-on.
+  const gemini = trustedrouter.translateModel(model({
+    id: "google/gemini-2.5-pro",
+    name: "Gemini 2.5 Pro",
+    supported_parameters: ["tools", "max_tokens", "reasoning_effort", "seed"],
+    reasoning: undefined,
+  }), none)!;
+  expect((gemini.model as { reasoning_options?: unknown }).reasoning_options).toEqual([{ type: "budget_tokens" }]);
+  expect(gemini.header).toContain("Always-on: reasoning came back on every request");
+  expect(gemini.header).toContain("# Budget: reasoning.max_tokens = <thinking tokens>\n");
+  expect(gemini.header).toContain("# Budget probed live 2026-12-19");
+
+  const ultra = trustedrouter.translateModel(model({
+    id: "nvidia/nemotron-3-ultra-550b-a55b",
+    name: "NVIDIA: Nemotron 3 Ultra",
+    reasoning: { mandatory: false, supported_efforts: ["high", "medium", "none"] },
+  }), none)!;
+  expect((ultra.model as { reasoning_options?: unknown }).reasoning_options).toEqual([{ type: "effort", values: ["none", "medium", "high"] }]);
+  expect(ultra.header).not.toContain("# Budget:");
+  expect(ultra.header).toContain("# No budget: reasoning.max_tokens probed live 2026-12-19");
+  expect(ultra.header).toContain("turned reasoning on");
 });

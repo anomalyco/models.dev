@@ -41,6 +41,9 @@ export const TrustedRouterModel = z.object({
   reasoning: z.object({
     mandatory: z.boolean(),
     supported_efforts: Efforts.nullable().optional(),
+    // OpenRouter's flag for a thinking-token budget (reasoning.max_tokens). The
+    // catalog does not publish it (2026-12-19); it is read when it does.
+    supports_max_tokens: z.boolean().optional(),
   }).passthrough().optional(),
   trustedrouter: z.object({
     route_kind: z.string().nullish(),
@@ -84,7 +87,7 @@ function incompleteRow(model: TrustedRouterModel) {
   return model.context_length == null || model.pricing.prompt === undefined || model.pricing.completion === undefined;
 }
 
-function toOpenRouterShape(model: TrustedRouterModel, baseModel: string): OpenRouterModel {
+function toOpenRouterShape(model: TrustedRouterModel, baseModel: string, budget = false): OpenRouterModel {
   // The catalog publishes no output cap, so the lab's output limit stands.
   const labOutput = (modelMetadata(baseModel).limit as { output?: number } | undefined)?.output ?? null;
   const reasoning = model.reasoning === undefined ? undefined : {
@@ -92,6 +95,8 @@ function toOpenRouterShape(model: TrustedRouterModel, baseModel: string): OpenRo
     // OpenRouter reads null as every effort, and an empty list would publish an
     // empty effort control; TrustedRouter's empty or null list means on/off only.
     supported_efforts: model.reasoning.supported_efforts?.length ? model.reasoning.supported_efforts : undefined,
+    // A budget is published only on the catalog's flag or a live probe.
+    supports_max_tokens: budget || undefined,
   };
   return {
     id: model.id,
@@ -193,7 +198,8 @@ export function unstatedReasoningControls(model: TrustedRouterModel, baseModel: 
 //   only where it returned no reasoning.
 // - always-on (mandatory, no efforts): reasoning came back on every request,
 //   reasoning.enabled = false was ignored or rejected, and an invalid effort was
-//   accepted with no change in reasoning, so the caller has no control.
+//   accepted with no change in reasoning, so the caller has no toggle or effort
+//   (a thinking-token budget is probed separately, in PROBED_BUDGET).
 // Models whose probes were inconclusive or failed to route stay held back. A
 // probe applies only while the row is unstated or contradictory: when the
 // catalog states well-formed controls, they are used instead.
@@ -276,6 +282,64 @@ export const PROBED_REASONING: Record<string, ProbedReasoning> = {
   "zai-org/glm-4.6v": ALWAYS_ON("novita"),
   "zai-org/glm-4.7": ALWAYS_ON("novita"),
   "zai-org/glm-5": ALWAYS_ON("novita", "reasoning.enabled = false and effort none still returned reasoning"),
+};
+
+// reasoning.max_tokens is OpenRouter's thinking-token budget. The catalog's
+// `reasoning` object has no budget field and the docs do not say which routes
+// take one, so a budget is published only from the catalog's
+// `supports_max_tokens` flag, should it appear, or from a live probe recorded
+// here. Each probed model got the same prompt with no reasoning fields, with
+// reasoning.max_tokens = 1024 and with reasoning.max_tokens = 8192, and
+// usage.completion_tokens_details.reasoning_tokens was compared:
+// - honored: reasoning tokens followed the budget, so `budget` is published,
+//   without bounds (no host named any and none were probed). Claude Opus 4.6's
+//   route reports no reasoning token count: there a budget returned reasoning
+//   text where a request without one returned none, and the gateway sends the
+//   value to Anthropic as thinking.budget_tokens;
+// - not honored: reasoning ran past the budget or did not follow it, so the
+//   file stays without a budget and its header records the result.
+// One request per variant. A model in neither place publishes no budget and
+// says nothing about one.
+export const PROBED_BUDGET_DATE = "2026-12-19";
+export interface ProbedBudget {
+  honored: boolean;
+  min?: number;
+  max?: number;
+  /** What the probe showed, for the file header. */
+  note: string;
+}
+export const PROBED_BUDGET: Record<string, ProbedBudget> = {
+  "google/gemini-2.5-pro": {
+    honored: true,
+    note: "reasoning_tokens were 4,856 with no reasoning fields, 692 with reasoning.max_tokens = 1024 and 6,446 with 8192 "
+      + "(one request each); bounds were not probed",
+  },
+  "qwen/qwen3.8-flash": {
+    honored: true,
+    note: "reasoning_tokens were 2,212 with no reasoning fields, exactly 1,024 with reasoning.max_tokens = 1024 and 958 with 8192 "
+      + "(one request each); bounds were not probed",
+  },
+  "anthropic/claude-opus-4.6": {
+    honored: true,
+    note: "this route reports no reasoning token count; no reasoning text came back with no reasoning fields, and reasoning text "
+      + "well under the budget came back with reasoning.max_tokens = 1024 and 8192 (one request each); the gateway sends the value "
+      + "to Anthropic as thinking.budget_tokens; bounds were not probed",
+  },
+  "qwen/qwen3.7-flash": {
+    honored: false,
+    note: "not honored: reasoning_tokens were 16,330 with no reasoning fields, 21,073 with reasoning.max_tokens = 1024 and 16,958 "
+      + "with 8192 (one request each)",
+  },
+  "nvidia/nemotron-3-super-120b-a12b": {
+    honored: false,
+    note: "not honored: reasoning_tokens were 1,117 with no reasoning fields, 1,381 with reasoning.max_tokens = 1024 and 1,197 "
+      + "with 8192 (one request each)",
+  },
+  "nvidia/nemotron-3-ultra-550b-a55b": {
+    honored: false,
+    note: "not honored as a budget: no reasoning came back with no reasoning fields; reasoning.max_tokens = 1024 turned reasoning on "
+      + "and it ran to the request's output limit (1,824 reasoning_tokens), and 8192 returned 1,446 (one request each)",
+  },
 };
 
 // The row with a probed `reasoning` object in place of the catalog's. A row
@@ -388,9 +452,18 @@ export const trustedrouter = {
     const manualReasoning = unstated !== undefined && probe === undefined;
     if (manualReasoning && controls === undefined) throw new MissingReasoningOptionsError(model.id, unstated);
     const row = probe === undefined ? model : withProbedReasoning(model, probe);
+    // The catalog's own flag wins; a probe stands in while it states nothing.
+    const statedBudget = model.reasoning?.supports_max_tokens;
+    const probedBudget = statedBudget === undefined && !manualReasoning && !manualGPT ? PROBED_BUDGET[model.id] : undefined;
+    const budget = row.reasoning !== undefined && (statedBudget === true || probedBudget?.honored === true);
     const labInput = labMimeList(baseModel);
     const labOutputMime = labMimeList(baseModel, "output");
-    const built = buildOpenRouterModel(toOpenRouterShape(row, baseModel), existing, baseModel);
+    const built = buildOpenRouterModel(toOpenRouterShape(row, baseModel, budget), existing, baseModel);
+    if (probedBudget?.honored && (probedBudget.min !== undefined || probedBudget.max !== undefined)) {
+      built.reasoning_options = built.reasoning_options?.map((option) => option.type === "budget_tokens"
+        ? { ...option, ...(probedBudget.min === undefined ? {} : { min: probedBudget.min }), ...(probedBudget.max === undefined ? {} : { max: probedBudget.max }) }
+        : option);
+    }
     if (manualReasoning || manualGPT) {
       // Missing wire parameters would otherwise generate reasoning=false.
       // An explicit empty list means always-on, and is also authoritative.
@@ -419,6 +492,10 @@ export const trustedrouter = {
         + "# Prices are USD per million tokens; lab facts are inherited via base_model.\n"
         + (options.some((option) => option.type === "toggle") ? "# Toggle: reasoning.enabled = true|false\n" : "")
         + (efforts && "values" in efforts ? `# Effort: reasoning.effort = ${efforts.values.join("|")}\n` : "")
+        + (options.some((option) => option.type === "budget_tokens") ? "# Budget: reasoning.max_tokens = <thinking tokens>\n" : "")
+        + (probedBudget === undefined ? "" : probedBudget.honored
+          ? `# Budget probed live ${PROBED_BUDGET_DATE} on POST https://api.trustedrouter.com/v1/chat/completions: ${probedBudget.note}.\n`
+          : `# No budget: reasoning.max_tokens probed live ${PROBED_BUDGET_DATE} on POST https://api.trustedrouter.com/v1/chat/completions: ${probedBudget.note}.\n`)
         + (probe !== undefined
           ? `# Reasoning probed live ${PROBED} on POST https://api.trustedrouter.com/v1/chat/completions: ${probe.note}.\n`
           : model.reasoning === undefined ? "" :
