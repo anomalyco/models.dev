@@ -1,0 +1,22 @@
+# Pricing: https://dl.new/pricing (accessed 2026-12-06).
+# Cost: Plus is $20/month. 1.5M tokens/week = 6.5M/month = $3.08 blended; input = output = 48;
+# cache_read = cache_write = 2% of input = 0.96.
+# Effort: reasoning_effort = low|high|max; always-on, no toggle.
+# Limits: max_output_tokens is 131,072, as GET https://api.dl.new/v1/models publishes for this
+#   id (accessed 2026-12-06); context is inherited from the lab entry.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[limit]
+output = 131_072
+
+[cost.text.input]
+price = 48
+cache = { read = 0.96, write = 0.96 }
+
+[cost.text.output]
+price = 48
