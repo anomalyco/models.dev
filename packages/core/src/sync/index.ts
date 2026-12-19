@@ -50,6 +50,7 @@ import { google } from "./providers/google.js";
 import { groq } from "./providers/groq.js";
 import { hyper } from "./providers/hyper.js";
 import { hostingerRouter } from "./providers/hostinger-router.js";
+import { hostlinku } from "./providers/hostlinku.js";
 import { huggingface } from "./providers/huggingface.js";
 import { inceptron } from "./providers/inceptron.js";
 import { keln } from "./providers/keln.js";
@@ -209,6 +210,7 @@ export interface SyncedV2Model {
   id: string;
   v2: Record<string, unknown>;
   header?: string;
+  notices?: string[];
   /** Capability paths the source states are unsupported, as on `SyncedModel`. A new file doesn't inherit them. */
   unsupported?: string[];
 }
@@ -255,6 +257,7 @@ export const providers: {
   groq: SyncProvider<any>;
   hyper: SyncProvider<any>;
   "hostinger-router": SyncProvider<any>;
+  hostlinku: SyncProvider<any>;
   huggingface: SyncProvider<any>;
   inceptron: SyncProvider<any>;
   keln: SyncProvider<any>;
@@ -325,6 +328,7 @@ export const providers: {
   groq,
   hyper,
   "hostinger-router": hostingerRouter,
+  hostlinku,
   huggingface,
   inceptron,
   keln,
@@ -376,6 +380,7 @@ export const groups = {
     "edenai",
     "empiriolabs",
     "hostinger-router",
+    "hostlinku",
     "huggingface",
     "inceptron",
     "keln",

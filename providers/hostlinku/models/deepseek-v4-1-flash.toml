@@ -1,0 +1,24 @@
+# Native Chat Completions, inputs and limits: https://api.hostlinku.com/api/public/models/deepseek-v4-1-flash
+# USD per 1M tokens: https://api.hostlinku.com/api/public/models/deepseek-v4-1-flash/pricing (cache read only).
+# Reasoning controls and response field follow providers/deepseek/models/deepseek-flash.toml.
+# Host reports 1_048_576 / 393_216 tokens. Keep the 1214 lab caps of 1_000_000 / 384_000.
+# Toggle: thinking.type = enabled|disabled (reasoning_effort = "none" also disables)
+# Effort: reasoning_effort = low|high|max
+# Hostlinku catalog: DeepSeek-V4.1-Flash (1214), released 2026-12-14 (Dedicated).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.18
+cache = { read = 0.0036 }
+
+[cost.text.output]
+price = 0.72
