@@ -1,0 +1,23 @@
+schema = 2
+name = "Flint 1.1"
+description = "39.8B parameter (~2.5B active) MoE model built for local coding agents and multi-tool workflows"
+family = "flint"
+open_weights = true
+knowledge = "2026-06"
+release_date = "2026-12-02"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+tools = { supported = true, choice = ["auto", "none", "tool"] }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 262_144
+output = 32_768
