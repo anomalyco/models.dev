@@ -1,0 +1,18 @@
+# Prices, limits and capabilities: https://cosmosin.io/models/glm-5.4 (2026-12-10)
+# Effort: reasoning_effort = low|high|max
+# Thinking cannot be turned off on CosmosIn: reasoning_effort = none and thinking.type = disabled both still return reasoning. Tested through https://api.cosmosin.io/v1 on 2026-12-10.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+stream_usage = true
+
+[cost.text.input]
+price = 0.1
+cache = { read = 0.026 }
+
+[cost.text.output]
+price = 0.31
