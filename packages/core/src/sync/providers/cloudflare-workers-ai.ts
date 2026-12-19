@@ -33,11 +33,13 @@ const SERVED_CONTEXT = new Map([
   ["@cf/zai-org/glm-5.3", 1_048_576],
 ]);
 // Search reports only text and image input for Clef Omni, but its request schema also takes `audio` and `videos`
-// (https://developers.cloudflare.com/workers-ai/models/clef-omni/), and Clairic's takes embedded PDFs in `documents`
-// (https://developers.cloudflare.com/workers-ai/models/clairic/). The sync adds the kinds search leaves out.
+// (https://developers.cloudflare.com/workers-ai/models/clef-omni/), and Clairic / Clairic Flash take embedded PDFs in
+// `documents` (https://developers.cloudflare.com/workers-ai/models/clairic/,
+// https://developers.cloudflare.com/workers-ai/models/clairic-flash/). The sync adds the kinds search leaves out.
 const EXTRA_INPUTS = new Map([
   ["@cf/cloudflare/clef-omni", ["audio", "video"]],
   ["@cf/cloudflare/clairic", ["file"]],
+  ["@cf/cloudflare/clairic-flash", ["file"]],
 ]);
 // Search still reports Clairic at $0.10 per M input tokens, but Cloudflare has billed $0.24 since 2026-12-01 per its
 // model page (https://developers.cloudflare.com/workers-ai/models/clairic/) and the pricing page

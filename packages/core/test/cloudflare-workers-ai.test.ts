@@ -238,12 +238,14 @@ test("adds Clef Omni's audio and video inputs, which search leaves out", () => {
   expect(buildWorkersAiModel(source!, undefined).modalities?.input).toEqual(["text", "image", "audio", "video"]);
 });
 
-test("adds Clairic's PDF input, which search leaves out", () => {
-  const row = searchRow("@cf/cloudflare/clairic", 65_536);
-  const [source] = cloudflareWorkersAi.parseModels({
-    result: { data: [{ ...row, architecture: { ...row.architecture, input_modalities: ["text", "image"] } }] },
-  });
-  expect(buildWorkersAiModel(source!, undefined).modalities?.input).toEqual(["text", "image", "pdf"]);
+test("adds Clairic and Clairic Flash's PDF input, which search leaves out", () => {
+  for (const id of ["@cf/cloudflare/clairic", "@cf/cloudflare/clairic-flash"]) {
+    const row = searchRow(id, 65_536);
+    const [source] = cloudflareWorkersAi.parseModels({
+      result: { data: [{ ...row, architecture: { ...row.architecture, input_modalities: ["text", "image"] } }] },
+    });
+    expect(buildWorkersAiModel(source!, undefined).modalities?.input).toEqual(["text", "image", "pdf"]);
+  }
 });
 
 test("prices Clairic from its model page, not search's stale input price", () => {
