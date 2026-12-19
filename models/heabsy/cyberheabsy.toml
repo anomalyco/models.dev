@@ -1,0 +1,29 @@
+# Sources (accessed 2026-12-01):
+# - Heabsy catalog (https://heabsy.com/models): CyberHeabsy by Heabsy, 1M context, Reasoning, Tool calling.
+#   The catalog also tags Vision but names no image types, and NanoGPT serves it text only, so input is text only here.
+# - Release date, output limit and description: NanoGPT's entry for the same model
+#   (providers/nano-gpt/models/heabsy/cyberheabsy.toml): released 2026-09-27, 65,536 output tokens, a low-refusal
+#   model for authorized security research with tool calling and optional reasoning.
+# - Weights are not published (closed model served by Heabsy and its resellers).
+# - Sampling: Heabsy's API is OpenAI-compatible (temperature, top_p); top_k is not an OpenAI parameter.
+schema = 2
+v2_only = true
+name = "CyberHeabsy"
+description = "Low-refusal model for authorized security research, with tool calling and optional reasoning"
+open_weights = false
+release_date = "2026-09-27"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 1_048_576
+output = 65_536

@@ -1,0 +1,36 @@
+# Sources (accessed 2026-12-01):
+# - Ghost id, context window and USD prices per 1M tokens: https://thesapientdirective.com/ghost/api/index.md
+#   and https://thesapientdirective.com/ghost/api/docs/models/
+# - Ghost gateway catalog (models.yaml) row `ghost-x2`: reasoning_parser: qwen3, native_tools: true, no image_input, max_model_len 262144
+# - Request fields: the gateway rebuilds every upstream chat-completions body from a fixed list (model, messages,
+#   max_tokens, temperature, tools, tool_choice, plus its own thinking switch), so a caller's reasoning_effort,
+#   chat_template_kwargs, top_p and top_k never reach the model.
+# - Modified weights: https://huggingface.co/orcarouter/Qwen3.8-Flash-Next-Uncensored-FP8 (refusal-removed
+#   Qwen/Qwen3.8-Flash-Next), served by vLLM on Ghost's own GPU. Images are stripped before forwarding (no image_input).
+# - Reasoning: the gateway sends chat_template_kwargs.enable_thinking=false unless the request sets thinking: true,
+#   so the lab's always-on thinking is a toggle here, off by default; the lab's reasoning_effort ladder is dropped.
+#   Live 2026-12-01 (ghost-x1): thinking true returned 254 reasoning characters before the answer; the default request
+#   answered in 3 tokens with none; reasoning_effort "low" alone changed nothing.
+# - Reasoning arrives in delta.reasoning (live, same probe). reasoning_field = "reasoning" is valid in v2, but v1's
+#   interleaved.field only allows reasoning_content|reasoning_details, so none is set rather than a wrong one.
+# Toggle: thinking = true|false (top-level request field, default false)
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen3.8-flash-next"
+name = "Ghost X2"
+description = "Ghost's flagship uncensored model for reasoning, code and research, with optional thinking"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true, default = { type = "toggle", value = false } }
+top_p = false
+top_k = false
+
+[cost.text.input]
+price = 0.2
+
+[cost.text.output]
+price = 0.8
