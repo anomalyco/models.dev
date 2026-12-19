@@ -1,0 +1,47 @@
+# Sources (accessed 2026-12-18):
+# - GET https://api.entrim.ai/v1/models: prices, status and limits, kept current by the Entrim
+#   sync. Limits render as 1,048,576 input / 131,072 output (1M in binary, so the lab's decimal
+#   context is kept).
+# - Identity and input types: GLM 5.3 Flash with refusals removed, built from dealignai's
+#   uncensored GLM 5.3 Flash checkpoint, with text, image and video input:
+#   https://entrim.ai/ai-models/glm/glm-5-3-flash-uncensored-api
+# - No PDF input on Entrim: their spec lists Text, Image and Video only (the lab file's PDF path
+#   is Z.AI-specific), so application/pdf is dropped from the inherited input list.
+# - Controls, tools, structured output and cache copy this host's zai-org/GLM-5.3-Flash entry:
+#   same endpoint and family, so reasoning_effort = low|high|max (default max, no off switch),
+#   reasoning_content wire format and implicit KV-cache carry over. Not re-probed on this variant.
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+name = "GLM 5.3 Flash Uncensored"
+description = "GLM 5.3 Flash with its refusals removed, keeping native image and video input, for authorized security work"
+
+[modalities]
+input = [
+  "text",
+  "image/jpeg",
+  "image/png",
+  "video/mp4",
+  "video/x-matroska",
+  "video/quicktime",
+]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, strict = true, choice = ["auto", "required"] }
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = [
+  "low",
+  "high",
+  "max",
+] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.2
+cache = { read = 0.02 }
+
+[cost.text.output]
+price = 0.5
