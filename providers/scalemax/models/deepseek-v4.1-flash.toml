@@ -1,0 +1,31 @@
+# Price: https://api.scalemax.pro/v1/models (public, fetched 2026-12-02) lists $0.3 input / $1.2 output per 1M tokens,
+# one flat rate at every context length (long_context = null).
+# Human-readable page: https://scalemax.pro/models/deepseek-v4.1-flash
+# Reasoning: always on for this ID on this host, with no caller control. The catalog reports reasoning_effort = false:
+# a request that sends reasoning_effort is accepted and the field is dropped before the upstream call, and no request
+# field turns the model's reasoning off. So neither an effort list nor a toggle is declared.
+# The reasoning text is returned in reasoning_content.
+# APIs: Chat Completions and Responses at https://api.scalemax.pro/v1 (the catalog reports responses = true), and
+# Anthropic Messages at https://api.scalemax.pro/v1/messages.
+# Cache: no cache-read price is published, so none is declared.
+# Source for the reasoning, API and tool lines: gateway behaviour as deployed on 2026-12-02 (I run ScaleMax).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[capabilities]
+reasoning = { supported = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.3
+
+[cost.text.output]
+price = 1.2
