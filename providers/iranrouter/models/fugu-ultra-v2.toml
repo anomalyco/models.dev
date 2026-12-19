@@ -1,0 +1,18 @@
+# Synced from IranRouter's public catalog by the iranrouter sync module.
+# Docs: https://iranrouter.net/docs
+# Models: https://iranrouter.net/models
+# Catalog: GET https://iranrouter.net/api/v1/models (pricing_per_million is USD/MTok)
+# IranRouter is an OpenAI-compatible multi-model relay; reasoning controls follow lab / same-surface peers.
+# Effort: reasoning_effort (OpenAI-compatible chat-completions; same levels as the lab peer)
+schema = 2
+base_model = "sakana/fugu-ultra-v2"
+
+[capabilities]
+reasoning = { supported = true, effort = ["high", "xhigh", "max"] }
+structured_output = true
+
+[cost.text.input]
+price = 5
+
+[cost.text.output]
+price = 30
