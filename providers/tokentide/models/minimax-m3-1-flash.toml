@@ -1,0 +1,38 @@
+schema = 2
+base_model = "minimax/MiniMax-M3.1-Flash"
+name = "MiniMax M3.1 Flash"
+description = "MiniMax multimodal coding model for long-context reasoning and agent tasks"
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+cache = { implicit = true }
+prompt_cache_key = true
+
+[limit]
+output = 131_072
+
+[api.chat-completions]
+
+[api.responses]
+base_url = "https://api.tokentide.app/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+# Tokentide Standard opening price (0.77x list at 00:00 UTC); falls through the UTC day on the published tide table (https://tokentide.app/pricing).
+[cost.text.input]
+price = 0.1444
+
+[cost.text.output]
+price = 0.5775
+
+[[cost.multipliers]]
+when = { all = [{ utc_hours = { gte = "12:00" } }, { utc_hours = { lt = "16:00" } }] }
+factor = 0.97
+
+[[cost.multipliers]]
+when = { all = [{ utc_hours = { gte = "16:00" } }, { utc_hours = { lt = "20:00" } }] }
+factor = 0.92
+
+[[cost.multipliers]]
+when = { utc_hours = { gte = "20:00" } }
+factor = 0.83
