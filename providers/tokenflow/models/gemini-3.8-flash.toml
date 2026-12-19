@@ -1,0 +1,14 @@
+# GET https://api.oneailab.cn/v1/models (2026-12-16) lists "gemini-3.8-flash".
+# Chat Completions controls follow providers/google/models/gemini-3.8-flash.toml via the TokenFlow relay.
+# Effort: reasoning_effort = low|medium|high
+# Host-specific input formats follow the TokenFlow CN model metadata.
+schema = 2
+v2_only = true
+base_model = "google/gemini-3.8-flash"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }

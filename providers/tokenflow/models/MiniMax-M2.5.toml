@@ -1,0 +1,16 @@
+# GET https://api.oneailab.cn/v1/models (2026-12-16) lists "MiniMax-M2.5".
+# Chat Completions controls follow providers/minimax-cn/models/MiniMax-M2.5.toml via the TokenFlow relay.
+# Thinking is always on. No caller control is shared across the active routes.
+# Host-specific token limits follow the TokenFlow CN model metadata.
+schema = 2
+v2_only = true
+base_model = "minimax/MiniMax-M2.5"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+output = 58_982
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

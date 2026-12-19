@@ -1,0 +1,18 @@
+# GET https://api.oneailab.cn/v1/models (2026-12-16) lists "deepseek-v4.1-flash-1214".
+# The CN model catalog reports 1,048,576 context tokens and 393,216 maximum output tokens.
+# Controls follow providers/deepseek/models/deepseek-flash.toml and TokenFlow's other V4.1 Flash route.
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|high|max
+schema = 2
+v2_only = true
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+
+[limit]
+context = 1_048_576
+output = 393_216
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
