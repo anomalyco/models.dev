@@ -1,0 +1,34 @@
+# Source: https://cloud.tencent.com/document/product/1823/138195 (accessed 2026-11-30).
+# The public API guide is dated 2026-09-17; release_date records the month of that
+# documented availability, not an independently verified announcement day.
+# The native asynchronous task API accepts text, image, video and audio references;
+# it documents media categories rather than an exhaustive set of accepted MIME types.
+# Token limits do not apply to this video task API; zero follows existing media entries.
+# Its request schema has no tool calling, reasoning or text sampling controls.
+schema = 2
+v2_only = true
+type = "video"
+name = "WAND Vega Video 1.0 Lite"
+family = "wand-vega-video-lite"
+description = "Tencent Cloud WAND video model for text-to-video, first-and-last-frame generation and multimodal reference generation, producing clips from 4 to 15 seconds."
+open_weights = false
+release_date = "2026-09"
+
+[modalities]
+input = ["text", "image", "video", "audio"]
+output = ["video"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0
+
+[[links]]
+url = "https://cloud.tencent.com/document/product/1823/138195"
+type = "docs"
