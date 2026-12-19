@@ -1,0 +1,6 @@
+name = "APIPool"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["APIPOOL_API_KEY"]
+api = "https://app.apipool.dev/v1"
+doc = "https://app.apipool.dev/docs"
