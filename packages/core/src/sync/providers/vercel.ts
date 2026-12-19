@@ -1203,14 +1203,13 @@ export function realtimePriceNote(model: VercelModel) {
     : `# Price: session duration billed as audio input per second; $${Number(message)} per client message not represented\n`;
 }
 
+// Realtime sessions use the WebSocket /v4/ai/realtime-model surface, which does not
+// document a reasoning on/off wire field, so sync only effort and budget controls here.
 function realtimeReasoning(model: VercelModel): Doc | undefined {
   const options = catalogReasoningOptions(model);
   if (options === undefined) return undefined;
-  const effortHasNone = options.some((option) => option.type === "effort" && option.values.includes("none"));
-  const normalized = effortHasNone ? options.filter((option) => option.type !== "toggle") : options;
   const support: Doc = { supported: true };
-  for (const option of normalized) {
-    if (option.type === "toggle") support.toggle = true;
+  for (const option of options) {
     if (option.type === "effort") support.effort = option.values;
     if (option.type === "budget_tokens") {
       support.budget = Object.fromEntries(
@@ -1218,7 +1217,7 @@ function realtimeReasoning(model: VercelModel): Doc | undefined {
       );
     }
   }
-  return support;
+  return Object.keys(support).length > 1 ? support : undefined;
 }
 
 function routeCapabilities(model: VercelModel, type: MediaType): Doc {

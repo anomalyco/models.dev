@@ -10657,17 +10657,8 @@ test("Vercel realtime media models sync reasoning_options from the catalog", () 
     temperature: true,
   });
 
-  // Toggle is deduplicated when effort includes "none", and kept when it doesn't.
-  const withNone = buildVercelMediaModel(
-    vercelMedia({
-      id: "example/rt-none",
-      type: "realtime",
-      reasoning_options: [{ type: "toggle" }, { type: "effort", values: ["none", "low", "high"] }],
-    }),
-    "realtime",
-  );
-  expect(withNone.capabilities.reasoning).toEqual({ supported: true, effort: ["none", "low", "high"] });
-
+  // Realtime sessions do not document a reasoning toggle wire field, so toggle is omitted
+  // while effort and budget_tokens are synced.
   const withToggleAndBudget = buildVercelMediaModel(
     vercelMedia({
       id: "example/rt-budget",
@@ -10676,7 +10667,17 @@ test("Vercel realtime media models sync reasoning_options from the catalog", () 
     }),
     "realtime",
   );
-  expect(withToggleAndBudget.capabilities.reasoning).toEqual({ supported: true, toggle: true, budget: { min: 1_024 } });
+  expect(withToggleAndBudget.capabilities.reasoning).toEqual({ supported: true, budget: { min: 1_024 } });
+
+  const toggleOnly = buildVercelMediaModel(
+    vercelMedia({
+      id: "example/rt-toggle-only",
+      type: "realtime",
+      reasoning_options: [{ type: "toggle" }],
+    }),
+    "realtime",
+  );
+  expect(toggleOnly.capabilities.reasoning).toEqual({ supported: false });
 });
 
 test("Vercel peak pricing becomes a utc_hours multiplier, split at midnight", () => {
