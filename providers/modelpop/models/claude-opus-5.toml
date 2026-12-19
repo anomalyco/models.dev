@@ -1,0 +1,10 @@
+# Pricing verified against https://modelpop.dev/api/pricing and https://modelpop.dev/pricing/claude-opus-5 (2026-12-13)
+schema = 2
+base_model = "anthropic/claude-opus-5"
+
+[cost.text.input]
+price = 1.55
+cache = { read = 0.155 }
+
+[cost.text.output]
+price = 7.75

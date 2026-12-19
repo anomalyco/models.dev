@@ -1,0 +1,10 @@
+# Pricing verified against https://modelpop.dev/api/pricing and https://modelpop.dev/pricing/gemini-4-hydrogen (2026-12-13)
+schema = 2
+base_model = "google/gemini-4-hydrogen"
+
+[cost.text.input]
+price = 0.4
+cache = { read = 0.02 }
+
+[cost.text.output]
+price = 2

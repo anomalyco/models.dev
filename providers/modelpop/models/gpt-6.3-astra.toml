@@ -1,0 +1,10 @@
+# Pricing verified against https://modelpop.dev/api/pricing and https://modelpop.dev/pricing/gpt-6.3-astra (2026-12-13)
+schema = 2
+base_model = "openai/gpt-6.3-astra"
+
+[cost.text.input]
+price = 1.8
+cache = { read = 0.09 }
+
+[cost.text.output]
+price = 9
