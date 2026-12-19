@@ -10,6 +10,7 @@ tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 temperature = true
+batch = true
 
 [api.chat-completions]
 
@@ -25,3 +26,7 @@ cache = { read = 0.02574 }
 
 [cost.text.output]
 price = 2.34
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = { price = 0.6410256, cache = { read = 0.58275 } }, output = 0.6410256 } }
