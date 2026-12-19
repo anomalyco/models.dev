@@ -1,0 +1,17 @@
+# Source: Fluence Inference public catalog (https://api.fluence.cloud/v1/models) and docs (https://inference.fluence.cloud/docs).
+# Prices, limits, tools, and structured_output are synced from GET /v1/models (USD per million tokens, Chat Completions).
+schema = 2
+base_model = "deepseek/deepseek-chat"
+
+[capabilities]
+structured_output = true
+
+[limit]
+context = 163_840
+output = 16_000
+
+[cost.text.input]
+price = 0.355584
+
+[cost.text.output]
+price = 0.988968
