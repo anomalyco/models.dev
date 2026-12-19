@@ -33,6 +33,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync togetherai` syncs only Together AI.
 - `bun models:sync morph` syncs only Morph.
 - `bun models:sync nearai` syncs only NEAR AI Cloud.
+- `bun models:sync notholy` syncs only NotHoly.
 - `bun models:sync obscurify` syncs only Obscurify.ai.
 - `bun models:sync phala` syncs only Phala.
 - `bun models:sync volcengine` syncs Volcengine Ark's public text model data.
@@ -480,6 +481,15 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 - A new model whose lab entry has `reasoning = true` is not created. The endpoint says nothing about how a route turns reasoning on, off or up, so the run opens a deduped GitHub issue asking for the route's controls to be researched and hand-authored in `capabilities.reasoning`. Once that file exists, the sync keeps it priced like any other. Reasoning is judged from the lab entry, never from `supported_features`.
 - A live model with no lab entry is not created either, and opens a missing-model issue. `openai/privacy-filter` is skipped silently because the token-cost schema cannot describe it.
 - Absence removes a model, so the fetch refuses a response carrying fewer than twenty models: a truncated list that still parses would otherwise be indistinguishable from a mass retirement. A local entry the catalog cannot price is republished unchanged rather than dropped, because dropping it would delete a route that is still served.
+
+## NotHoly Notes
+
+- NotHoly is implemented in `packages/core/src/sync/providers/notholy.ts`.
+- Source endpoint: the public `https://api.notholy.com/v1/models` (no API key). It is NotHoly's served catalog; prices are decimal strings in USD per 1M tokens.
+- The sync owns input, cache read and output prices, context and output limits (written only where they differ from the lab's), reasoning efforts (`off` is written as `none`) and the default effort, `status = "deprecated"`, and `release_date` from `created` on files that set one. A file that inherits the lab's release date keeps inheriting it, since an ID moved to a newer build keeps its old `created`.
+- While a `when = { date = ... }` multiplier is in force, the API reports the discounted price, so the sync divides by the factor and the file keeps the list price and the multiplier.
+- Kept from the file: name, description, `base_model`, image MIME types, `cache`, `top_k`, sampling flags, `stream_usage`, API tables and multipliers.
+- New IDs are not created (`skipCreates`, no missing-model issues): each needs a hand-authored base model and image types. IDs the endpoint no longer lists are removed.
 
 ## Obscurify.ai Notes
 
