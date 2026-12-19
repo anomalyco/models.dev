@@ -1,0 +1,10 @@
+# Fikra API is an OpenAI-compatible inference endpoint in Nairobi that relays
+# pinned open-weight models. Source: https://docs.fikraapi.co.ke (accessed 2026-12-18).
+# Model ids and prices are read from https://api.fikraapi.co.ke/v1/models, which is
+# the same registry the site renders. Prices below are the published retail rates.
+name = "Fikra"
+env = ["FIKRA_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.fikraapi.co.ke/v1"
+doc = "https://docs.fikraapi.co.ke"
