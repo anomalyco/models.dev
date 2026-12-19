@@ -1,0 +1,42 @@
+# Splash serves this model under its Hugging Face repo ID with the quant
+# variant — the exact string Chat Completions and Responses accept as `model`
+# and /v1/models lists (https://github.com/incoai/splash README Models table
+# and docs/api.md, accessed 2026-12-19).
+# Reasoning: no caller control reaches it — Flint's template has no thinking
+# switch, its generation prompt is the assistant header alone "whatever the
+# effort or enable_thinking", and both "reach its template and change
+# nothing"; the model decides each turn whether to reason (docs/server.md
+# "Default reasoning effort"). So reasoning is supported with no toggle,
+# effort or budget. Flint is text-only: the GGUF repo ships no mmproj
+# projector. Limits stay the lab's architectural maxima; the served window
+# depends on the Mac's memory, /v1/models reports it, and `splash opencode`
+# passes it at launch.
+schema = 2
+v2_only = true
+base_model = "recursive/flint"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+# Anthropic Messages: verified live 2026-12-19 — POST
+# http://127.0.0.1:8000/v1/messages answers in Anthropic format; base_url is
+# inherited from the provider's api, the Messages client appends /messages.
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

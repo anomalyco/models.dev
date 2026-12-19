@@ -1,9 +1,10 @@
 # Splash (https://github.com/incoai/splash) is a local inference engine for Apple
 # silicon. It serves an OpenAI-compatible API at http://127.0.0.1:8000/v1 (Chat
 # Completions, Completions and Responses) and Anthropic Messages at
-# http://127.0.0.1:8000, for the model its `serve` started; model IDs are the
-# served Hugging Face repo IDs with their quant variant, as /v1/models lists them
-# (https://github.com/incoai/splash/blob/main/docs/api.md, accessed 2026-12-18).
+# http://127.0.0.1:8000/v1/messages, for the model its `serve` started; model
+# IDs are the served Hugging Face repo IDs with their quant variant, as
+# /v1/models lists them (https://github.com/incoai/splash/blob/main/docs/api.md,
+# accessed 2026-12-18).
 # Authentication is off by default and any API key works; with --api-key
 # (SPLASH_API_KEY) clients send the server's key (docs/server.md, accessed
 # 2026-12-18). `splash opencode` configures OpenCode at launch with the served

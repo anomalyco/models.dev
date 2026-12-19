@@ -34,6 +34,12 @@ compatibility = { reasoning_field = "reasoning_content" }
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
+# Anthropic Messages: verified live 2026-12-19 — POST
+# http://127.0.0.1:8000/v1/messages answers in Anthropic format; base_url is
+# inherited from the provider's api, the Messages client appends /messages.
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
 [cost.text.input]
 price = 0
 
