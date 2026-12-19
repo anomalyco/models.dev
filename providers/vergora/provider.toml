@@ -1,0 +1,8 @@
+name = "Vergora"
+env = ["VERGORA_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+# Aggregator: one OpenAI-compatible key across text/image/video models from multiple labs.
+# Public per-model price table: https://vergora.ai/pricing (retrieved 2026-12-11)
+api = "https://asiasouth.up.railway.app/v1"
+doc = "https://vergora.ai/docs"
