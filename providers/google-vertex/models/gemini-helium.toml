@@ -1,0 +1,95 @@
+# Sources:
+# - https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/helium
+# - https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing
+# Model page (accessed 2026-12-18): GA, release date December 18, 2026; context window 1,048,576. The page's
+# "maximum output tokens 1,048,576" is the unified-window ceiling: single-segment output is capped at 65,536, and
+# longer outputs need long decodes/background execution, so the inherited limit.output = 65,536 is correct.
+# Five thinking levels MINIMAL, LOW, MEDIUM, HIGH (default) and XHIGH, with thinking_budget returning HTTP 400;
+# temperature 1.0, topP 0.95 and topK 64 fixed (custom values ignored); implicit context caching only
+# (in-memory and durable); GenerateContent API and Interactions API supported; Batch inference and Priority PayGo
+# supported; no Flex tier. Available to verified enterprise customers in global and us multi-region only.
+# Pricing (global Standard): $1.50 input, $7.50 output, $0.075 cache read, $1.875 cache write from 2027-01-12,
+# flat across the 1M window. Non-global (us) is 10% more ($1.65 / $8.25 / $0.0825 / $2.0625). Priority is 1.8x
+# ($2.70 / $13.50 / $0.135 / $3.375) and Batch is 0.5x ($0.75 / $3.75 / $0.0375 / $0.9375). Standard PayGo also has
+# usage tiers ($1.35 and $1.20 input), which models.dev does not model yet, so the base rate is used.
+# https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing#gemini-4 (accessed 2026-12-18).
+# Cache writes from 2027-01-12: "Pricing for cache write effective January 12, 2027" (same row as Gemini 4
+# Hydrogen and Gemini Helium), so the date override below carries the write price.
+# Mid-conversation updates: generateContent has none (systemInstruction, thinkingConfig and tools are request-level;
+# Content.role is user or model), while Interactions (v1beta1, preview on Vertex for all Gemini 4 models since
+# 2026-12-07) takes a system_input step with text and added_tools/removed_tools. Sources:
+# https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes,
+# https://docs.cloud.google.com/gemini/platform/models/capabilities/interactions/developer-guide#mid-conversation-instructions
+# Input MIME types ("Supported MIME types" per modality): https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/helium
+# The documented text/plain document type is covered by `text`. Office and OpenDocument inputs are documented on the
+# Vertex page but left out to match the Gemini 4 model files.
+# Grounding with Google Search: $14 per 1,000 grounding queries (each query the model runs is billed). Price:
+# https://cloud.google.com/vertex-ai/generative-ai/pricing; support (supported models list):
+# https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-google-search
+# Token-only multipliers (object factor, so cost.web_search is unscaled): Priority PayGo
+# (https://cloud.google.com/vertex-ai/generative-ai/docs/priority-paygo); batch inference
+# (https://cloud.google.com/model-garden/pricing); non-global region costs 10% more.
+# APIs: generateContent and Interactions (https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/interactions-api).
+# tools.strict/choice: function_calling_config modes AUTO, ANY, NONE and VALIDATED ("ensures function schema adherence",
+# which strict tools map to); ANY with allowed_function_names forces a tool:
+# https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tools/function-calling#function-calling-modes
+# recommended_api: Vertex lists this model as supporting Interactions:
+# https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions#supported-models
+schema = 2
+base_model = "google/gemini-helium"
+recommended_api = "interactions"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "video/x-flv", "video/quicktime", "video/mpeg", "video/mpegs", "video/mpg", "video/mp4", "video/webm", "video/wmv", "video/3gpp", "audio/x-aac", "audio/flac", "audio/mp3", "audio/m4a", "audio/mpeg", "audio/mpga", "audio/mp4", "audio/ogg", "audio/pcm", "audio/wav", "audio/webm", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["minimal", "low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = { min_tokens = 4_096 } }
+service_tier = ["priority"]
+batch = true
+
+[api.generate-content]
+
+[api.interactions]
+base_url = "https://${GOOGLE_VERTEX_ENDPOINT}/v1beta1/projects/${GOOGLE_VERTEX_PROJECT}/locations/${GOOGLE_VERTEX_LOCATION}"
+sdk = { opencodeai = "@opencode/ai/providers/google-vertex/interactions" }
+capabilities = { system_updates = true, tools = { updates = ["add", "remove", "replace"] } }
+
+[cost.text.input]
+price = 1.5
+cache = { read = 0.075 }
+
+[[cost.text.input.overrides]]
+when = { date = { gte = "2027-01-12" } }
+price = 1.5
+cache = { read = 0.075, write = 1.875 }
+
+[cost.text.output]
+price = 7.5
+
+[cost.audio.input]
+price = 1.5
+cache = { read = 0.075 }
+
+[[cost.audio.input.overrides]]
+when = { date = { gte = "2027-01-12" } }
+price = 1.5
+cache = { read = 0.075, write = 1.875 }
+
+[cost.web_search]
+price = 14
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = { text = 1.8, audio = 1.8 }
+
+[[cost.multipliers]]
+when = { not = { region = { equals = "global" } } }
+factor = { text = 1.1, audio = 1.1 }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5, audio = 0.5 }
