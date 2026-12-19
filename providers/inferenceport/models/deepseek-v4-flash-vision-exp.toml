@@ -1,0 +1,23 @@
+# Reasoning option source: https://github.com/anomalyco/models.dev/blob/dev/providers/openrouter/models/deepseek/deepseek-v4-flash-vision-exp.toml
+# Effort: reasoning_effort for OpenAI-compatible requests, with relay-specific option set as cited.
+# Catalog: https://inferenceport.ai/marketplace.html
+# Pricing: https://inferenceport.ai/pricing.html
+schema = 2
+base_model = "deepseek/deepseek-v4-flash-vision-exp"
+
+[modalities]
+input = ["text","image/jpeg","image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+
+[limit]
+output = 32000
+
+[cost.text.input]
+price = 0.33
+
+[cost.text.output]
+price = 0.33

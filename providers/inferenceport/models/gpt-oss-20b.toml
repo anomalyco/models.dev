@@ -1,0 +1,23 @@
+# Reasoning option source: https://github.com/anomalyco/models.dev/blob/dev/providers/openrouter/models/openai/gpt-oss-20b.toml
+# Effort: reasoning_effort for OpenAI-compatible requests, with relay-specific option set as cited.
+# Host-specific catalog row: gpt-oss-20b reports context_length=8000 and supported_features=[json_mode,streaming]; no tools. Output capped to context.
+# Authenticated GET https://api.inferenceport.ai/v1/models ; https://docs.inferenceport.ai/en/latest/api/p2g-api.html#model-listing
+# Host restrictions: InferencePort marketplace catalog lists the reduced limits and/or supported features.
+# Provider catalog: https://inferenceport.ai/marketplace.html
+# API: https://docs.inferenceport.ai/en/latest/api/p2g-api.html
+schema = 2
+base_model = "openai/gpt-oss-20b"
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+
+[limit]
+context = 8000
+output = 8000
+
+[cost.text.input]
+price = 0.03
+
+[cost.text.output]
+price = 0.14

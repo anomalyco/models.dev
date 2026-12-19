@@ -1,0 +1,16 @@
+# Catalog: https://inferenceport.ai/marketplace.html
+# Pricing: https://inferenceport.ai/pricing.html
+schema = 2
+v2_only = true
+base_model = "cohere/embed-v4.0"
+
+[modalities]
+input = ["text"]
+output = ["embedding"]
+
+[api.embeddings]
+sdk = { opencodeai = "none" }
+
+[cost.text.input]
+price = 0.12
+

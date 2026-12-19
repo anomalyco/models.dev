@@ -1,0 +1,22 @@
+# Effort: reasoning_effort; levels follow the matching OpenRouter Chat Completions peer.
+# Catalog: https://inferenceport.ai/marketplace.html
+# Pricing: https://inferenceport.ai/pricing.html
+schema = 2
+base_model = "meta/muse-glimmer-30b"
+
+[modalities]
+input = ["text","image/jpeg","image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low","medium","high","xhigh"] }
+structured_output = true
+
+[limit]
+output = 32000
+
+[cost.text.input]
+price = 0.69
+
+[cost.text.output]
+price = 0.69

@@ -1,0 +1,19 @@
+# Reasoning effort: reasoning_effort (Chat Completions); option set follows same-generation relay entries.
+# Catalog: https://inferenceport.ai/marketplace.html
+# Pricing: https://inferenceport.ai/pricing.html
+schema = 2
+base_model = "alibaba/qwen4-max"
+
+[modalities]
+input = ["text","image/jpeg","image/png","video/mp4"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none","low","high","xhigh"] }
+structured_output = true
+
+[cost.text.input]
+price = 1.425
+
+[cost.text.output]
+price = 4.275
