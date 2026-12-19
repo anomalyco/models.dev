@@ -1,0 +1,23 @@
+# Pricing: https://powertokens.ai/pricing (USD per 1M tokens, checked 2026-12-01)
+# Request fields: https://docs.powertokens.ai/en/zmodelChat/zhipu/glm-5.2.md
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort; none|minimal skip thinking, low|medium map to high,
+# xhigh maps to max, so effective levels are high|max (same as providers/zhipuai)
+# Caching: automatic (relayed to Z.ai; same as providers/zhipuai); cache reads are billed on the pricing page.
+# structured_output: left out; the PowerTokens request schema for this model lists no response_format.
+schema = 2
+base_model = "zhipuai/glm-5.2"
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true, toggle = true, effort = ["high", "max"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.4
+cache = { read = 0.26, write = 0 }
+
+[cost.text.output]
+price = 4.4

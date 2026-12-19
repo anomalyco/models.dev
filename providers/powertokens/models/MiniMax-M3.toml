@@ -1,0 +1,30 @@
+# Pricing: https://powertokens.ai/pricing (USD per 1M tokens, checked 2026-12-01)
+# Two prompt-length bands: up to 512K tokens, and above 512K.
+# Request fields: https://docs.powertokens.ai/en/zmodelChat/minimax/miniMax-M3.md
+# Toggle: thinking.type = adaptive|disabled (relayed to MiniMax; same as providers/minimax)
+# Caching: automatic prefix cache from 512 input tokens (relayed to MiniMax; same as providers/minimax).
+schema = 2
+base_model = "minimax/MiniMax-M3"
+
+[capabilities]
+cache = { implicit = { min_tokens = 512 } }
+reasoning = { supported = true, toggle = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.6
+cache = { read = 0.12 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 512_000 } }
+price = 1.2
+cache = { read = 0.24 }
+
+[cost.text.output]
+price = 2.4
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 512_000 } }
+price = 4.8

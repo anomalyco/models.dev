@@ -1,0 +1,12 @@
+# OpenAI-compatible gateway: POST https://api.powertokens.ai/v1/chat/completions.
+# These entries list only Chat Completions. The gateway's Anthropic Messages and
+# Responses endpoints are not catalogued here yet, so no model sets [api.messages]
+# or [api.responses].
+# Model IDs: GET https://api.powertokens.ai/v1/models (checked 2026-12-01)
+# Endpoint matrix: https://docs.powertokens.ai/en/ecosystem-tools/text-model-protocols.md
+name = "PowerTokens"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["POWERTOKENS_API_KEY"]
+api = "https://api.powertokens.ai/v1"
+doc = "https://docs.powertokens.ai/en/ecosystem-tools/opencode"
