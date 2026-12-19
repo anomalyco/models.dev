@@ -1,11 +1,11 @@
-# Tracks the current Gemini Flash release (gemini-3.7-flash).
+# Tracks the current Gemini Flash release (gemini-3.8-flash), matching models/google/gemini-3.8-flash.toml and
+# providers/google/models/gemini-flash-latest.toml (no published knowledge cutoff; https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash).
 schema = 2
 name = "Gemini Flash Latest"
-description = "High-efficiency Gemini model for agentic workflows, coding, and multimodal reasoning"
+description = "Google's most intelligent Flash model, engineered for long-horizon software engineering, autonomous agents, and complex enterprise workflows"
 family = "gemini-flash"
 open_weights = false
-knowledge = "2026-03"
-release_date = "2026-08-13"
+release_date = "2026-09-02"
 
 [modalities]
 input = [

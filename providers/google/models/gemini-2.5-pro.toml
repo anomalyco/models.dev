@@ -1,7 +1,7 @@
 # Status: deprecated, shutdown 2026-12-01: API requests now route to gemini-3.8-flash and are "billed at Gemini 3.8 Flash rates" (https://ai.google.dev/gemini-api/docs/deprecations#gemini-2.5-pro-models,
 #   https://ai.google.dev/gemini-api/docs/pricing#gemini-3.8-flash, accessed 2026-12-01). Prices are 3.8 Flash's: $1.50 input, $0.15 cache read, $1.00 cache storage, $7.50 output (standard),
 #   no >200k tier, 3.8 Flash's Priority/Flex factors (1.8x / 0.5x on input, cache read and output) and its introductory 0.5x through 2026-12-31.
-#   The pricing page's Gemini 2.5 Pro table still shows the old $1.25 / $10 rates under the routing notice. Grounding stays at $35 per 1,000 prompts: the notice names token rates only.
+#   The pricing page's Gemini 2.5 Pro table still shows the old $1.25 / $10 rates under the routing notice. Grounding with Google Search switches from per-prompt ($35) to per-query billing ($14 / 1,000 queries) per https://ai.google.dev/gemini-api/docs/deprecations#gemini-2.5-pro-models and https://ai.google.dev/gemini-api/docs/pricing#pricing-for-tools (accessed 2026-12-19).
 # Batch: gemini-2.5-pro lists batchGenerateContent in https://generativelanguage.googleapis.com/v1beta/models (checked 2026-12-02); the rate follows the Batch tab of
 #   gemini-3.8-flash (https://ai.google.dev/gemini-api/docs/pricing#gemini-3.8-flash): input, output and cache reads are halved; cache storage and grounding keep their price.
 # v2 capabilities and prices:
@@ -12,7 +12,7 @@
 # - https://ai.google.dev/gemini-api/docs/priority-inference
 # Mid-conversation updates: https://ai.google.dev/api/caching#Content (role is "user" or "model");
 # systemInstruction, thinking config and tools are request-level in generateContent and Interactions.
-# Grounding with Google Search: $35 per 1,000 grounded prompts (one charge per prompt, however many queries it runs). Price: https://ai.google.dev/gemini-api/docs/pricing#gemini-2.5-pro; support ("Search grounding: Supported"): https://ai.google.dev/gemini-api/docs/models/gemini-2.5-pro
+# Grounding with Google Search: $14 per 1,000 search queries (switched from per-prompt to per-query billing on routing to gemini-3.8-flash): https://ai.google.dev/gemini-api/docs/deprecations#gemini-2.5-pro-models, https://ai.google.dev/gemini-api/docs/pricing#pricing-for-tools
 # Token-only multipliers (object factor, so cost.web_search is unscaled): Grounding keeps its price under Priority, Flex and the scheduled increases (https://ai.google.dev/gemini-api/docs/pricing).
 # APIs: generateContent, the OpenAI-compatible Chat Completions endpoint (https://ai.google.dev/gemini-api/docs/openai) and Interactions (https://ai.google.dev/gemini-api/docs/interactions-overview); Chat Completions and Interactions confirmed live 2026-10-22.
 # tools.strict/choice: functionCallingConfig modes AUTO, ANY, NONE and VALIDATED (constrained decoding of function calls, which strict tools map to); ANY with one allowedFunctionNames entry forces that tool: https://ai.google.dev/api/caching#FunctionCallingConfig, https://ai.google.dev/gemini-api/docs/function-calling#function_calling_modes (Interactions tool_choice has the same modes). Chat Completions accepted tool_choice required/named and strict tools live on Gemini 3.8 Flash 2026-10-24.
@@ -53,7 +53,7 @@ cache = { read = 0.15, storage = 1 }
 price = 7.5
 
 [cost.web_search]
-price = 35
+price = 14
 
 [[cost.multipliers]]
 when = { service_tier = { equals = "priority" } }
