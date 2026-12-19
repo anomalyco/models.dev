@@ -4,7 +4,11 @@
 # Input/output/cache-read: 130/540/34 points per million tokens; no cache-write rate published.
 # 20 points = CNY 1; USD/MTok = points / 20 / 6.701737.
 # FX: USD 1 = CNY 6.701737, 2026-12-15, https://open.er-api.com/v6/latest/USD
-# Prepaid-credit equivalents, not extra pay-as-you-go fees; promotions excluded.
+# Prepaid-credit equivalents, not extra pay-as-you-go fees.
+# Promotion: kimi-k2.8-preview is billed at 80% of the list rate (104/432/27.2 points input/output/cache-read, from 2026-12-14) on the General Token Plan until
+#   2026-12-31 12:00:00 Beijing time (04:00 UTC), "Token Plan 个人版限时优惠活动" (updated 2026-12-15):
+#   https://cloud.tencent.com/document/product/1823/140042. Prices here are list rates with the promotion as a dated
+#   multiplier; its date condition is a UTC day, so it ends at 00:00 UTC on 2026-12-31, 4 hours before the real end.
 # Availability: General Token Plan > Available models, https://cloud.tencent.com/document/product/1823/130060 (updated 2026-12-15)
 #   It is also the switch target for this plan's kimi-k2.7-code, offline 2027-01-07 (https://cloud.tencent.com/announce/detail/2607).
 # Specifications: https://cloud.tencent.com/document/product/1823/130051 (updated 2026-12-15): 1M context, 1M input,
@@ -40,3 +44,7 @@ cache = { read = 0.253666 }
 
 [cost.text.output]
 price = 4.028806
+
+[[cost.multipliers]]
+when = { date = { lt = "2026-12-31" } }
+factor = 0.8

@@ -22,6 +22,7 @@ import {
   buildDeepInfraModel,
   deepinfra,
   deepInfraV2Set,
+  isDeprecated as isDeepInfraDeprecated,
   resolveDeepInfraBaseModel,
   type DeepInfraModel,
 } from "../src/sync/providers/deepinfra.js";
@@ -119,6 +120,8 @@ import { generate } from "../src/generate.js";
 import { buildWandbModel, labMimeModalities, mergeReasoningOptions, type WandbModel } from "../src/sync/providers/wandb.js";
 import { buildChutesModel } from "../src/sync/providers/chutes.js";
 import { buildXAIModel, xai } from "../src/sync/providers/xai.js";
+import { buildPhalaModel, phala, PhalaResponse, type PhalaModel } from "../src/sync/providers/phala.js";
+import { AuthoredModelV2 } from "../src/schema-v2.js";
 
 function anthropicModel(overrides: Partial<AnthropicModel> = {}): AnthropicModel {
   return {
@@ -4216,15 +4219,31 @@ test("DeepInfra records an open-ended discount and keeps the regular price for a
   expect(buildDeepInfraModel(dated, existing).cost).toMatchObject({ input: 0.75, output: 2.4, cache_read: 0.14, cache_write: 0.9375 });
 });
 
-test("DeepInfra marks models with a scheduled deprecation and doesn't create them", () => {
+test("DeepInfra marks a model deprecated once its date passes, and reports a scheduled date instead", () => {
+  const now = Math.floor(Date.now() / 1000);
+  const past: DeepInfraModel = { ...deepInfraModel("tencent/Hy4-preview", []), deprecated: now - 24 * 60 * 60 };
   const scheduled: DeepInfraModel = {
     ...deepInfraModel("tencent/Hy4-preview", []),
-    deprecated: Math.floor(Date.now() / 1000) + 7 * 24 * 60 * 60,
+    deprecated: now + 7 * 24 * 60 * 60,
+    replaced_by: "tencent/Hy4",
   };
-  expect(buildDeepInfraModel(scheduled, { base_model: "tencent/hy4-preview" })).toMatchObject({ status: "deprecated" });
+  expect(isDeepInfraDeprecated(past)).toBe(true);
+  expect(isDeepInfraDeprecated(scheduled)).toBe(false);
+  expect(isDeepInfraDeprecated({ ...scheduled, deprecated: String(now - 60) })).toBe(true);
+  expect(buildDeepInfraModel(past, { base_model: "tencent/hy4-preview" })).toMatchObject({ status: "deprecated" });
+  // A scheduled date leaves the model active and clears a mark set before the date.
+  expect(buildDeepInfraModel(scheduled, { base_model: "tencent/hy4-preview", status: "deprecated" }).status).toBeUndefined();
+
+  const date = new Date((now + 7 * 24 * 60 * 60) * 1000).toISOString().slice(0, 10);
+  expect(deepinfra.sourceNotices?.([past, scheduled, deepInfraModel("tencent/Hy4", [])])).toEqual([
+    `Deep Infra schedules \`tencent/Hy4-preview\` for deprecation on ${date} (replaced by \`tencent/Hy4\`); it's marked deprecated once that date passes.`,
+  ]);
+
+  // Neither is created as a new entry, and both are skipped without a missing-model report.
   const context = { existing: () => undefined, authored: () => undefined, v2: () => undefined };
+  expect(deepinfra.translateModel(past, context)).toBeUndefined();
   expect(deepinfra.translateModel(scheduled, context)).toBeUndefined();
-  // Deprecated models are skipped on purpose, so they aren't reported.
+  expect(deepinfra.sourceID?.(past)).toBeUndefined();
   expect(deepinfra.sourceID?.(scheduled)).toBeUndefined();
   expect(deepinfra.sourceID?.(deepInfraModel("tencent/Hy4", []))).toBe("tencent/Hy4");
 });
@@ -4244,6 +4263,9 @@ test("DeepInfra marks deprecated embedding models and clears the mark when they'
   expect(deepinfra.translateModel(embedding(1_795_454_295), context(file)))
     .toEqual({ id: "google/embeddinggemma-300m", v2: { ...file, status: "deprecated" } });
   expect(deepinfra.translateModel(embedding(null), context({ ...file, status: "deprecated" })))
+    .toEqual({ id: "google/embeddinggemma-300m", v2: file });
+  const scheduled = Math.floor(Date.now() / 1000) + 7 * 24 * 60 * 60;
+  expect(deepinfra.translateModel(embedding(scheduled), context({ ...file, status: "deprecated" })))
     .toEqual({ id: "google/embeddinggemma-300m", v2: file });
 });
 
@@ -10744,4 +10766,122 @@ test("Vercel writes pixel and duration bands as range conditions", () => {
   expect(video.cost?.video?.output?.overrides).toEqual([
     { when: { resolution: { equals: "480p" }, duration: { gt: 15 } }, price: 0.045 },
   ]);
+});
+
+function phalaModel(overrides: Partial<PhalaModel> = {}): PhalaModel {
+  return {
+    id: "z-ai/glm-5.2",
+    context_length: 1_048_576,
+    output_modalities: ["text"],
+    pricing: { prompt: "0.00000126", completion: "0.000003", input_cache_read: "0.00000022" },
+    supported_features: [],
+    ...overrides,
+  };
+}
+
+test("syncs Phala per-token USD prices and context while preserving authored fields", () => {
+  const model = buildPhalaModel(phalaModel({ max_output_length: 1_048_576 }), {
+    ...existingTinfoilGLM,
+    base_model_omit: ["limit.input"],
+  });
+  expect(model).toMatchObject({
+    base_model: "zhipuai/glm-5.2",
+    base_model_omit: ["limit.input"],
+    reasoning_options: existingTinfoilGLM.reasoning_options,
+    cost: { input: 1.26, output: 3, cache_read: 0.22 },
+    limit: { context: 1_048_576 },
+  });
+  // Output remains inherited from the lab instead of copying max_output_length.
+  expect(model.limit).not.toHaveProperty("output");
+});
+
+test("rounds Phala price conversion and removes an unpublished cache rate", () => {
+  const model = buildPhalaModel(phalaModel({
+    pricing: { prompt: "0.000000042", completion: "0" },
+  }), {
+    ...existingTinfoilGLM,
+    cost: { input: 1, output: 2, cache_read: 0.22, cache_write: 0.5 },
+  });
+  expect(model.cost).toEqual({ input: 0.042, output: 0, cache_write: 0.5 });
+});
+
+test.each(["", " ", "-1", "NaN", "Infinity", "invalid"])("rejects invalid Phala token price %j", (prompt) => {
+  expect(() => phala.parseModels({
+    data: [phalaModel({ pricing: { prompt, completion: "0" } })],
+  })).toThrow();
+});
+
+test("rejects empty and duplicate Phala inventories", () => {
+  expect(() => PhalaResponse.parse({ data: [] })).toThrow();
+  expect(() => phala.parseModels({ data: [phalaModel(), phalaModel()] })).toThrow("Duplicate Phala model IDs");
+});
+
+test("Phala price updates keep v2 controls, output arrays and the Kev System One entry", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "sync-phala-"));
+  const repo = path.join(import.meta.dirname, "..", "..", "..");
+  const modelsDir = path.join(root, "providers", "phala", "models");
+  function parseModel(toml: string, id: string) {
+    const { schema, ...model } = Bun.TOML.parse(toml) as Record<string, unknown>;
+    expect(schema).toBe(2);
+    return AuthoredModelV2.parse({ ...model, id });
+  }
+  const entries = [
+    { id: "qwen/qwen3.8-27b", base: "alibaba/qwen3.8-27b", context: 1_000_000 },
+    { id: "moonshotai/kimi-k2.6", base: "moonshotai/kimi-k2.6", context: 262_144 },
+    { id: "jaredpalmer/kev-4b", base: "jaredpalmer/kev-4b", context: 8_192 },
+  ];
+  try {
+    await mkdir(modelsDir, { recursive: true });
+    await copyFile(path.join(repo, "providers/phala/provider.toml"), path.join(modelsDir, "../provider.toml"));
+    for (const { id, base } of entries) {
+      const metadata = path.join(root, "models", `${base}.toml`);
+      const model = path.join(modelsDir, `${id}.toml`);
+      await mkdir(path.dirname(metadata), { recursive: true });
+      await mkdir(path.dirname(model), { recursive: true });
+      await copyFile(path.join(repo, "models", `${base}.toml`), metadata);
+      await copyFile(path.join(repo, "providers/phala/models", `${id}.toml`), model);
+    }
+    const provider = {
+      ...phala,
+      modelsDir,
+      async fetchModels() {
+        return { data: [
+          ...entries.map(({ id, context }) => phalaModel({
+            id,
+            context_length: context,
+            output_modalities: id === "jaredpalmer/kev-4b" ? ["decisions"] : ["text"],
+            pricing: { prompt: "0.00001", completion: "0" },
+          })),
+          phalaModel({ id: "new-chat-model" }),
+        ] };
+      },
+    };
+    const result = await syncProvider(provider);
+    expect(result).toMatchObject({ created: 0, updated: 3, deleted: 0 });
+    expect(result.notices.join(" ")).toContain("new-chat-model");
+    for (const { id } of entries) {
+      const source = await Bun.file(path.join(repo, "providers/phala/models", `${id}.toml`)).text();
+      const written = await Bun.file(path.join(modelsDir, `${id}.toml`)).text();
+      const { cost: _beforeCost, ...before } = parseModel(source, id);
+      const { cost, ...after } = parseModel(written, id);
+      expect(after).toEqual(before);
+      expect(cost).toEqual({ text: { input: { price: 10 }, output: { price: 0 } } });
+      expect(written.startsWith(source.slice(0, source.indexOf("schema = 2")))).toBe(true);
+    }
+    expect(await syncProvider(provider)).toMatchObject({ created: 0, updated: 0, deleted: 0, unchanged: 3 });
+    const partial = await syncProvider({
+      ...provider,
+      async fetchModels() {
+        return { data: [
+          phalaModel({ id: "qwen/qwen3.8-27b", context_length: undefined, pricing: { prompt: "0.00001", completion: "0" } }),
+          phalaModel({ id: "openai/whisper-large-v3", output_modalities: ["transcription"], context_length: undefined }),
+        ] };
+      },
+    });
+    expect(partial).toMatchObject({ created: 0, updated: 0, deleted: 0, unchanged: 3 });
+    expect(partial.notices.join(" ")).toContain("moonshotai/kimi-k2.6.toml");
+    expect(partial.notices.join(" ")).toContain("jaredpalmer/kev-4b.toml");
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });

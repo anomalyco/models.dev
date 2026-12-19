@@ -4,9 +4,10 @@
 #   Mistral 5 Ecosystem Open-Weight License (modified MIT).
 # API: GET https://api.mistral.ai/v1/models lists mistral-5-nano (alias mistral-5-0-nano) with
 #   max_context_length 1048576, vision and function_calling (2026-12-17); OpenRouter lists it as released 2026-12-17.
-# Output: Mistral publishes no output cap (the API accepted max_tokens of 2,000,000 on 2026-12-17); 262,144 is the
-#   max_completion_tokens of OpenRouter's Mistral-served endpoint
-#   (https://openrouter.ai/api/v1/models/mistralai/mistral-5-nano/endpoints, accessed 2026-12-17).
+# Output: Mistral documents a 256,000-token max output (https://docs.mistral.ai/models/mistral-5-nano, maxOutputTokens 256000,
+#   accessed 2026-12-18; providers/mistral sets it as an override). 262,144 is the max_completion_tokens of OpenRouter's
+#   Mistral-served endpoint (https://openrouter.ai/api/v1/models/mistralai/mistral-5-nano/endpoints, accessed 2026-12-17),
+#   kept here so relays that inherit this file stay unchanged.
 # Image formats: https://docs.mistral.ai/studio/conversations/vision (PNG, JPEG, WEBP, non-animated GIF)
 # Sampling: Mistral's chat API has no top_k (https://docs.mistral.ai/api/endpoint/chat).
 # Knowledge cutoff not published.
