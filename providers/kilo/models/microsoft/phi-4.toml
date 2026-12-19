@@ -12,7 +12,7 @@ reasoning = { supported = false }
 structured_output = true
 
 [cost.text.input]
-price = 0.056
+price = 0.07
 
 [cost.text.output]
-price = 0.112
+price = 0.14

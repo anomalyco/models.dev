@@ -1,0 +1,22 @@
+# Effort: generationConfig.thinkingConfig.thinkingLevel = low|medium|high on the native Gemini API — the lab and every peer stop at high for Carbon, and the host rejects xhigh, none and invalid values (400). Measured thoughtsTokenCount: low 0, medium 65, high 101. Chat Completions reports no reasoning tokens at any level, so the control is only published off the native API.
+# structured_output is not published: response_format json_schema returns 200 but the body ignores the schema.
+# Cost: 302.AI price list https://dash-api.302.ai/products/price?page_size=2000 (2026-12-17): input $4, output $20; cache read $0.2 and no write price per maintainer guidance https://github.com/anomalyco/models.dev/pull/14289#issuecomment-7817438315.
+schema = 2
+base_model = "google/gemini-4-carbon"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+cache = { implicit = true }
+
+[api.generate-content]
+base_url = "https://api.302.ai/v1beta"
+sdk = { aisdk = "@ai-sdk/google", opencodeai = "@opencode/ai/providers/google" }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 4
+cache = { read = 0.2 }
+
+[cost.text.output]
+price = 20

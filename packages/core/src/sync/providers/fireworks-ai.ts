@@ -141,8 +141,11 @@ const DOCUMENTED_MODELS = [
   "accounts/fireworks/routers/deepseek-v4p1-flash-1017-us",
   "accounts/fireworks/routers/glm-5p3-us",
   "accounts/fireworks/routers/glm-5p3-flash-us",
-  // Ultramarine 1 Flash (US), a fine-tune List Models flags supportsServerless=false:
-  // https://docs.fireworks.ai/serverless/pricing
+  // Spot: https://docs.fireworks.ai/guides/spot-serverless, https://docs.fireworks.ai/serverless/pricing
+  "accounts/fireworks/routers/minimax-m3p1-flash-spot",
+  // Ultramarine 1 Flash, a fine-tune List Models flags supportsServerless=false, under
+  // its global ID and the older -us ID: https://docs.fireworks.ai/serverless/pricing
+  "accounts/fireworks/models/ultramarine-1-flash",
   "accounts/fireworks/models/ultramarine-1-flash-us",
 ];
 
@@ -481,9 +484,11 @@ function experimental(
   existing: ExistingModel["experimental"],
 ): ExistingModel["experimental"] {
   const modes = { ...existing?.modes };
-  // Priority is currently the only Fireworks flag-based serverless mode. The
-  // endpoint is authoritative for its availability as well as its pricing.
-  delete modes.priority;
+  // Priority is currently the only Fireworks flag-based serverless mode. A
+  // Priority row in the endpoint sets the mode and its price. Without one, an
+  // authored mode is kept: the pricing page is the source of truth for Priority
+  // availability, and it lists Priority for some models the endpoint doesn't.
+  // https://docs.fireworks.ai/serverless/pricing
   for (const mode of model.flagModes) {
     modes[mode.serverless_mode] = {
       cost: pricing(mode, cost),

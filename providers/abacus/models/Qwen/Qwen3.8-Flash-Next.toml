@@ -1,6 +1,9 @@
 # Source: https://routellm.abacus.ai/v1/models
 # RouteLLM reasoning: /v1/models exposes only `thinking`; the provider API has no
 # toggle, effort or budget request field (provider.toml audit, 2026-06-25).
+# Structured output: RouteLLM Chat Completions documents response_format json_object/json_schema
+# (https://abacus.ai/help/route-llm/chat-completions, accessed 2026-12-16).
+# RouteLLM context_length 1000000 extends the lab's 262144 cap; the authored host limit is kept.
 # RouteLLM input_modalities: ["text","image","video"]
 # RouteLLM output_modalities: ["text"]
 # RouteLLM context_length: 1000000
@@ -9,11 +12,7 @@
 # RouteLLM output_token_rate: 0.00000047
 # RouteLLM cached_input_token_rate: 0.000000016
 # RouteLLM thinking: None
-# Context: the lab documents 262,144 native, extensible to 1M; RouteLLM advertises
-# the 1,000,000 extended window (feed accessed 2026-11-12), so the host value is
-# published instead of the native cap.
-# Structured output: RouteLLM Chat Completions documents response_format json_object/json_schema
-# (https://abacus.ai/help/route-llm/chat-completions, accessed 2026-12-16).
+# RouteLLM tools: True
 schema = 2
 base_model = "alibaba/qwen3.8-flash-next"
 

@@ -111,6 +111,7 @@ const CatalogEntry = z.object({
   // not with unified billing (https://developers.cloudflare.com/ai-gateway/features/unified-billing/).
   model_providers: z.array(z.object({
     provider: z.string(),
+    pricing: z.record(z.unknown()).nullish(),
     byok_only: z.boolean().nullish(),
   }).passthrough()).nullish(),
 }).passthrough();
@@ -119,9 +120,7 @@ const CatalogEntry = z.object({
 const CatalogModel = CatalogEntry.extend({
   task: z.literal(TEXT_GENERATION),
   context_length: z.number().int().positive().nullish(),
-  // A model can have several upstreams (moonshotai/kimi-k3.1-pro: moonshot, then primalabs). The first is the
-  // price Cloudflare publishes on the model's page (https://developers.cloudflare.com/ai/models/moonshotai/kimi-k3.1-pro/),
-  // so that's the one read (provider_details[0]).
+  // A model can have several upstreams (moonshotai/kimi-k3.1-pro: moonshot, then primalabs); see billedPricing.
   provider_details: z.array(ProviderDetail).min(1).nullish(),
 });
 
@@ -150,9 +149,7 @@ const UNSYNCED_TASKS = new Set([
 const MediaCatalogModel = CatalogEntry.extend({
   task: z.string().refine((task) => MEDIA_TASKS[task] !== undefined, "task must be a synced media task"),
   name: z.string().min(1).optional(),
-  // A model can have several upstreams (moonshotai/kimi-k3.1-pro: moonshot, then primalabs). The first is the
-  // price Cloudflare publishes on the model's page (https://developers.cloudflare.com/ai/models/moonshotai/kimi-k3.1-pro/),
-  // so that's the one read (provider_details[0]).
+  // A model can have several upstreams; see billedPricing.
   provider_details: z.array(ProviderDetail).min(1).nullish(),
 });
 
@@ -599,7 +596,7 @@ export function buildCloudflareAiGatewayMediaModel(
   if (Object.keys(capabilities).length > 0) doc.capabilities = capabilities;
   doc.api = RUN_API;
 
-  const pricing = catalog.provider_details?.[0]?.pricing;
+  const pricing = billedPricing(catalog);
   if (pricing === undefined) return { doc, unpriced: ["(no provider_details)"] };
   const { cost, unpriced } = mediaCost(pricing, type, curated.output_tokens, schemaInput);
   if (cost !== undefined) doc.cost = cost;
@@ -1289,21 +1286,39 @@ async function mapLimit<T, R>(items: T[], limit: number, transform: (item: T) =>
   return results;
 }
 
-// Structured provider_details is the source of truth. A curated cost is only allowed
+// Structured catalog pricing (billedPricing) is the source of truth. A curated cost is only allowed
 // (and then required) when Cloudflare omits it, so a stale override can't outlive it.
 function catalogCost(catalog: CatalogModel, curated: CuratedModel): NonNullable<SyncedBaseModel["cost"]> {
   const id = catalog.model_id;
-  const detail = catalog.provider_details?.[0];
-  if (detail !== undefined) {
+  const pricing = billedPricing(catalog);
+  if (pricing !== undefined) {
     if (curated.cost !== undefined) {
       throw new Error(`${id}: catalog now has provider_details pricing; remove the curated cost`);
     }
-    return proxiedCost(detail.pricing, id);
+    return proxiedCost(pricing, id);
   }
   if (curated.cost === undefined) {
     throw new Error(`${id}: catalog has no provider_details pricing; add a curated cost`);
   }
   return curated.cost;
+}
+
+// The price unified billing charges: the first upstream in model_providers (Cloudflare's order of preference) that
+// isn't BYOK-only and has a price. On every catalog row that price is the model-level `pricing` the catalog shows
+// (checked 2026-12-18), while provider_details can lead with a BYOK-only upstream (z-ai/glm-5.3: aws-bedrock, then
+// blackbox) or leave the billed one out (deepseek/deepseek-v4.1-flash-1214: workers-ai is only in model_providers).
+// That upstream's provider_details entry is read when it has one, since some prices are flat only there (minimax/m3);
+// with no priced upstream listed, provider_details[0] is read.
+export function billedPricing(catalog: CatalogEntry): Record<string, number> | undefined {
+  const billed = catalog.model_providers?.find((provider) => provider.byok_only !== true && provider.pricing != null);
+  if (billed === undefined) return catalog.provider_details?.[0]?.pricing;
+  const detail = catalog.provider_details?.find((entry) => entry.id === billed.provider);
+  if (detail !== undefined) return detail.pricing;
+  const pricing = z.record(Price).safeParse(billed.pricing);
+  if (!pricing.success) {
+    throw new Error(`${catalog.model_id}: unsupported model_providers pricing for ${billed.provider}: ${JSON.stringify(billed.pricing)}`);
+  }
+  return pricing.data;
 }
 
 function proxiedCost(pricing: Record<string, number>, id: string): NonNullable<SyncedBaseModel["cost"]> {

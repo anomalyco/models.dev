@@ -8,7 +8,7 @@
 # Output keeps the base model's image/png and image/jpeg (a [modalities] override needs both arrays); Vertex documents no other format.
 # Limits: Vertex lists a 32,768-token context window and 32,768 maximum output tokens (the Gemini API's 65,536 context doesn't apply here):
 #   https://docs.cloud.google.com/gemini/platform/models/gemini/2-5-flash-image (accessed 2026-12-17). Output is inherited.
-# Deprecated: retirement 2027-03-15, replacement gemini-3.1-flash-lite-image: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-versions
+# Deprecated now: "Gemini 2.5 Flash Image is deprecated and will be retired on March 15, 2027" (https://docs.cloud.google.com/gemini/platform/models/gemini/2-5-flash-image, accessed 2026-12-18). Replacement gemini-3.1-flash-lite-image: https://docs.cloud.google.com/gemini/platform/models/model-versions
 # Batch: Vertex batch inference serves this model (https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/batch-inference) and the Flex/Batch table bills input, text output and image output at 50%: https://cloud.google.com/model-garden/pricing (accessed 2026-12-01). Batch image output is limited to 1K resolution.
 schema = 2
 base_model = "google/gemini-2.5-flash-image"

@@ -1,7 +1,8 @@
-# Sources (checked 2026-12-02):
-# - Public aliases, context budget, output cap, tools, effort and request fields:
-#   https://oathbreaker.ai/docs
-# - USD per million tokens: https://oathbreaker.ai/pricing
+# Sources (checked 2026-12-18):
+# - Public aliases, checkpoint split (1017 vs 1214), context budget, output cap, tools,
+#   effort and request fields: https://oathbreaker.ai/docs and
+#   https://oathbreaker.ai/models/deepseek-v4-1-flash-abliterated
+# - USD per million tokens (standard rate; members pay 25% less): https://oathbreaker.ai/pricing
 # - Public availability and current limits/prices: https://oathbreaker.ai/llms.txt
 # - context_length, the window a client should plan with (no key needed):
 #   https://oathbreaker.ai/v1/models
@@ -12,12 +13,13 @@
 # model link identifies the DeepSeek V4.1 Flash 1017 lineage, not equivalent results.
 # release_date is when this alias first appeared in Oathbreaker's public llms.txt
 # (observed 2026-11-16), not the base model launch.
-# Limits (changed 2026-12-02; the gateway used to admit this model by UTF-8 bytes): a
-# request is admitted when its estimated input tokens, safety headroom and the requested
-# output tokens fit in a 131,072-token budget, and the request body is at most 1,048,576
-# bytes (limit.request_bytes). Input is estimated with a GLM tokenizer as a proxy for this
-# model's own, so the estimate can run ahead of a client's count. limit.context is the
-# context_length the gateway publishes for clients to plan with: 65,536, half the budget.
+# Limits (changed 2026-12-17; previously a 131,072-token budget, 65,536 context_length
+# and 1,048,576 request_bytes): a request is admitted when its estimated input tokens,
+# safety headroom and the requested output tokens fit in a 1,048,576-token budget, and
+# the request body is at most 6,291,456 bytes (limit.request_bytes). Input is estimated
+# with a GLM tokenizer as a proxy for this model's own, so the estimate can run ahead of
+# a client's count. limit.context is the context_length the gateway publishes for
+# clients to plan with: 524,288, half the budget.
 # Effort: reasoning_effort = low|high|max. If the field is omitted, the gateway sends no
 # effort parameter and the upstream model default applies; no default is documented.
 # The gateway also accepts none, minimal and medium (run as low) and xhigh (run as high), so
@@ -30,9 +32,13 @@
 # stateless (previous_response_id and stored items are rejected, so clients send store: false
 # and the whole conversation) and Messages translates Anthropic-format requests. They are
 # left out of the API list on purpose.
-# This alias serves the same model and limits as oathbreaker-deepseek-v4.1-flash on a
-# faster serving route that costs more to run, so it is priced higher ($0.50 / $1.50 vs
-# $0.40 / $1.20 per 1M input / output tokens; cached input $0.05 on both).
+# As of 2026-12-18 (verified on https://oathbreaker.ai/models/deepseek-v4-1-flash-abliterated
+# and GET https://oathbreaker.ai/v1/models), this faster serving route remains on the 1017
+# checkpoint, while oathbreaker-deepseek-v4.1-flash and oathbreaker-deepseek-v4.1-flash-1214
+# serve the 1214 checkpoint; all three share the same limits (524,288 context_length,
+# 6,291,456 request_bytes). It costs
+# more to run, so it is priced higher ($0.50 / $1.50 vs $0.40 / $1.20 per 1M input / output
+# tokens; cached input $0.05 on both).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 name = "Oathbreaker DeepSeek V4.1 Flash Abliterated Fast"
@@ -53,9 +59,9 @@ cache = { implicit = true }
 stream_usage = true
 
 [limit]
-context = 65_536
+context = 524_288
 output = 32_768
-request_bytes = 1_048_576
+request_bytes = 6_291_456
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
