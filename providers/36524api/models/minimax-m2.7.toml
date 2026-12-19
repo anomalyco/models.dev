@@ -3,6 +3,8 @@
 # - https://36524api.top/pricing — public model directory.
 # 36524 API is an OpenAI-compatible multi-model relay; base_model names the underlying lab model.
 # The host also exposes 'ultra'; models.dev v2 does not define that effort value, so it is omitted.
+# Toggle: reasoning.enabled = true|false
+# Effort: reasoning_effort = low|medium|high|max
 schema = 2
 base_model = "minimax/MiniMax-M2.7"
 name = "minimax-m2.7"

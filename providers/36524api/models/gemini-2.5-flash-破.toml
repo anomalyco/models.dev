@@ -4,6 +4,8 @@
 # 36524 API is an OpenAI-compatible multi-model relay; base_model names the underlying lab model.
 # Host-specific prompt-armored route; context, modalities and limits below are the public host values.
 # The host also exposes 'ultra'; models.dev v2 does not define that effort value, so it is omitted.
+# Toggle: reasoning.enabled = true|false
+# Effort: reasoning_effort = low|medium|high|max
 schema = 2
 base_model = "google/gemini-2.5-flash"
 name = "gemini-2.5-flash-破"

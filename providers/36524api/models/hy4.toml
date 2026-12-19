@@ -3,6 +3,7 @@
 # - https://36524api.top/pricing — public model directory.
 # 36524 API is an OpenAI-compatible multi-model relay; base_model names the underlying lab model.
 # The host also exposes 'ultra'; models.dev v2 does not define that effort value, so it is omitted.
+# Off is effort=none; graded levels, no toggle.
 schema = 2
 base_model = "tencent/hy4"
 
@@ -11,7 +12,7 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["none", "high"] }
+reasoning = { supported = true, effort = ["none", "high"] }
 
 [limit]
 context = 256000

@@ -5,6 +5,8 @@
 # Host-specific prompt-armored route; context, modalities and limits below are the public host values.
 # Host alias mapped to the existing underlying lab model; only documented host differences are overridden.
 # The host also exposes 'ultra'; models.dev v2 does not define that effort value, so it is omitted.
+# Toggle: reasoning.enabled = true|false
+# Effort: reasoning_effort = low|medium|high|max
 schema = 2
 base_model = "moonshotai/kimi-k2.8-preview"
 name = "kimi-k2.8-破"
