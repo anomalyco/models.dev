@@ -720,7 +720,10 @@ base_model = "google/veo-3.1-fast-generate-preview"
 [models."google/gemini-omni-flash"]
 base_model = "google/gemini-omni-flash-preview"
 modalities = { input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "video/mp4", "video/mpeg", "video/mov", "video/avi", "video/x-flv", "video/mpg", "video/webm", "video/wmv", "video/3gpp"], output = ["video/mp4"] }
-note = ["Input: the schema also has an `audio` reference field, which Google's Omni docs don't list as an input, so it's left out."]
+note = [
+  "Input: the schema also has an `audio` reference field, which Google's Omni docs don't list as an input, so it's left out.",
+  "Status: beta. Cloudflare's catalog tags it Preview and its page describes it as a preview video generation model (https://developers.cloudflare.com/ai/models/google/gemini-omni-flash/), so the file sets status by hand.",
+]
 
 [models."google/gemini-omni-1.2-flash"]
 modalities = { input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "video/mp4", "video/mpeg", "video/mov", "video/avi", "video/x-flv", "video/mpg", "video/webm", "video/wmv", "video/3gpp"], output = ["video/mp4"] }
