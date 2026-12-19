@@ -4,7 +4,6 @@
 # Reasoning field not set: two chat-completions probes on this host (2026-12-02) returned choices = null with
 #   0 completion tokens, so where it returns reasoning is unverified.
 schema = 2
-v2_only = true
 base_model = "minimax/MiniMax-M2-Her"
 
 [capabilities]

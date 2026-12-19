@@ -2,7 +2,6 @@
 #   input = model_ratio x 2; output and cache scale off input; context tiers from tiered_pricing
 # Controls: providers/openai/models/gpt-6.2-astra.toml
 schema = 2
-v2_only = true
 base_model = "openai/gpt-6.2-astra"
 
 [capabilities]

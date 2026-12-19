@@ -3,7 +3,6 @@
 # Toggle: thinking.type = adaptive|disabled
 # Reasoning controls: copied from providers/minimax/models/MiniMax-M3.toml; not probed on this host.
 schema = 2
-v2_only = true
 base_model = "minimax/MiniMax-M3"
 
 [capabilities]

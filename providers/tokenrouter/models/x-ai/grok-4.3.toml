@@ -2,7 +2,6 @@
 #   input = model_ratio x 2; output and cache scale off input; context tiers from tiered_pricing
 # Reasoning controls: copied from providers/xai/models/grok-4.3.toml; not probed on this host.
 schema = 2
-v2_only = true
 base_model = "xai/grok-4.3"
 
 [capabilities]

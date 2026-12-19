@@ -10,7 +10,6 @@
 #   2026-12-02). The v2 enum allows "reasoning", but validate also builds v1, whose interleaved.field takes only
 #   reasoning_content | reasoning_details, so the value fails CI even on a v2_only file (run on 3e726746).
 schema = 2
-v2_only = true
 base_model = "alibaba/qwen3.5-plus"
 
 [capabilities]
