@@ -1,0 +1,37 @@
+# Sources (accessed 2026-11-30):
+# - Live catalog: GET https://api.seinari.ai/v1/models (public). context_length 1048576; pricing
+#   uncached_input_usd_per_1m 0.5, cached_input_usd_per_1m 0.05, output_usd_per_1m 1.35;
+#   input_modalities ["text"]; capabilities tools, json_mode, prompt_caching, reasoning.
+# - Live Chat Completions tests 2026-11-30: reasoning returned in `reasoning_content`; streamed usage
+#   reports prompt_tokens_details.cached_tokens (automatic prefix cache, no cache_control);
+#   `max_completion_tokens` is honored (8 → finish_reason length, 8 tokens).
+# Effort: reasoning_effort = low|medium|high (Chat Completions), the levels StepFun documents for
+#   step-5-preview (https://platform.stepfun.com/docs/zh/api-reference/chat/chat-completion-create).
+#   Seinari's endpoint accepts the reasoning_effort field (live test 2026-11-30).
+# modalities.output is restated because schema-v2 (ModalitiesV2) requires both keys whenever
+#   [modalities] is present; only input differs from the base model (text only).
+schema = 2
+base_model = "stepfun/step-5-preview"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
+cache = { implicit = {} }
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.50
+cache = { read = 0.05 }
+
+[cost.text.output]
+price = 1.35
