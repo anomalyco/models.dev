@@ -8,6 +8,7 @@
 # Reasoning: no caller control through the System One body, so Sage's default (off) applies.
 schema = 2
 base_model = "levanto/levanto-sage-2"
+name = "Sage2"
 
 [modalities]
 input = ["text"]
