@@ -1,0 +1,15 @@
+# Prices: GET https://api.flex.ai/v1/models (input_per_mtok, output_per_mtok,
+#   cached_input_per_mtok), 2026-12-09, unchanged on 2026-12-15.
+schema = 2
+base_model = "alibaba/qwen3-coder-30b-a3b-instruct"
+
+[capabilities]
+cache = { implicit = true }
+structured_output = true
+
+[cost.text.input]
+price = 0.07
+cache = { read = 0.0105 }
+
+[cost.text.output]
+price = 0.28
