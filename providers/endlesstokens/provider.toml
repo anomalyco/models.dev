@@ -1,0 +1,10 @@
+# endlesstokens serves an OpenAI-compatible Chat Completions API at https://api.endlesstokens.ai/v1.
+# Access is sold as time (passes), not per token, so model files carry no [cost].
+# Setup guide: https://portal.endlesstokens.ai/setup
+# Public model catalogue (model ids): https://portal.endlesstokens.ai/api/catalogue
+name = "endlesstokens"
+env = ["ENDLESSTOKENS_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.endlesstokens.ai/v1"
+doc = "https://portal.endlesstokens.ai/setup"
