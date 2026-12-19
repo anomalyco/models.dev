@@ -1,0 +1,20 @@
+# Sources (accessed 2026-12-17):
+# - API: POST https://api.imagine.art/v1/image/generate with model = "imagineart-image-enhance",
+#   then poll GET /generations/{id}/status (https://platform.imagine.art/docs)
+# - Pricing: public GET https://api.imagine.art/v1/cost (10 at 2x credits; 1 credit = $0.003,
+#   from imagineart-1.5 at 10 credits = $0.03 on https://www.imagine.art/api) = $0.03 per image at 2x; scale 4 costs 2x, 8 costs 4x and 16 costs 8x (GET /cost factors)
+# No cost condition matches scale, so only the default 2x price is recorded.
+# sdk = "none": no @ai-sdk or @opencode/ai package supports this API yet.
+schema = 2
+v2_only = true
+base_model = "imagineart/imagineart-image-enhance"
+
+[api.images]
+base_url = "https://api.imagine.art/v1"
+path = "/image/generate"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.image.output]
+unit = "image"
+price = 0.03
+
