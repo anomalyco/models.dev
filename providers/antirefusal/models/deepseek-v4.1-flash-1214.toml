@@ -1,0 +1,36 @@
+# ID, rates, limits and processing (2026-12-20): https://antirefusal.com/models.json
+# https://antirefusal.com/en/pricing?model=original#connect and https://antirefusal.com/en/guides/http-400
+# Both output cap fields work individually. Limit input to the documented text setup.
+# Original weights and limits: https://refuseless.com/models/deepseek-v4.1-flash-1214
+# Chat Completions: reasoning_effort = none|low|high|max; none aliases off. Default low.
+# https://docs.refuseless.com/api/chat-completions and the model entry on https://refuseless.com/pricing
+# https://docs.refuseless.com/guides/reasoning excludes medium and xhigh, despite the pricing site's longer list.
+# Sampling follows providers/deepseek/models/deepseek-flash.toml. Forwarding checked with a mock upstream.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+description = "Original model on the prepaid individual pilot. A Refuseless partner processes every request and may retain conversations. Version pinning is unconfirmed."
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"], default = { type = "effort", value = "low" } }
+cache = { implicit = true }
+stream_usage = true
+top_k = false
+
+[limit]
+context = 1_048_576
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.075
+cache = { read = 0.075 }
+
+[cost.text.output]
+price = 0.37
+reasoning = 0.37

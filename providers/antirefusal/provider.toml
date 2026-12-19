@@ -1,0 +1,8 @@
+# Provider setup and model selection (2026-12-20): https://antirefusal.com/en/pricing#connect
+# https://antirefusal.com/models.json and https://antirefusal.com/en/quickstart
+name = "Anti-Refusal"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["ANTI_REFUSAL_API_KEY"]
+api = "https://api.antirefusal.com/v1"
+doc = "https://antirefusal.com/en/pricing#connect"

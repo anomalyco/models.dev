@@ -1,0 +1,39 @@
+# ID, rates, limits and processing (2026-12-20): https://antirefusal.com/models.json
+# https://antirefusal.com/en/models/deepseek-v4-1-flash maps this undated alias to the advertised 1214 tune:
+# https://refuseless.com/models/deepseek-v4.1-flash-abliterated
+# The tuned checkpoint is pending upload: https://huggingface.co/Refuseless/deepseek-v4.1-flash-1214-abliterated
+# Both cap fields work individually: https://antirefusal.com/en/guides/http-400
+# Chat Completions: reasoning_effort = none|low|high|max; none aliases off. Default low.
+# https://docs.refuseless.com/api/models and https://docs.refuseless.com/api/chat-completions
+# https://docs.refuseless.com/guides/reasoning excludes medium and xhigh, despite the pricing site's longer list.
+# Sampling follows providers/deepseek/models/deepseek-flash.toml. Forwarding checked with a mock upstream.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash 1214 Abliterated"
+description = "Tuned to reduce refusals on the prepaid individual pilot. Refuseless may use partners at peak times and requires zero retention for this variant. The alias has no version selector. Pinning is unconfirmed."
+open_weights = false
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"], default = { type = "effort", value = "low" } }
+cache = { implicit = true }
+stream_usage = true
+top_k = false
+
+[limit]
+context = 1_048_576
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.075
+cache = { read = 0.075 }
+
+[cost.text.output]
+price = 0.37
+reasoning = 0.37
