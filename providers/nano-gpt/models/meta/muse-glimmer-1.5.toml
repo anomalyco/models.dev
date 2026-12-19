@@ -1,0 +1,27 @@
+schema = 2
+name = "Meta Muse Glimmer 1.5"
+description = "Meta's 29.8B dense multimodal model supports text, images and files in a 1M-token context. It reasons at four effort levels and supports tool calling and structured text output."
+family = "muse-glimmer"
+open_weights = true
+release_date = "2026-12-19"
+
+[modalities]
+input = ["text", "image", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+output = 1_048_576
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.04 }
+
+[cost.text.output]
+price = 1.2
