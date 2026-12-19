@@ -1,3 +1,8 @@
+# Messages API: Poe's Anthropic-compatible endpoint proxies Anthropic's Messages API
+# (POST https://api.poe.com/v1/messages; inherited base https://api.poe.com/v1 + /messages):
+# https://creator.poe.com/docs/external-applications/anthropic-compatible-api (accessed 2026-12-09)
+# Messages reasoning: {"thinking": {"type": "enabled", "budget_tokens": <n>}} or
+# {"thinking": {"type": "disabled"}} on [api.messages] (native Anthropic syntax).
 # Status: https://poe.com/Claude-Sonnet-3.7 is titled "Claude-Sonnet-3.7_DEPRECATED" (2026-10-21).
 schema = 2
 base_model = "anthropic/claude-3-7-sonnet-20250219"
@@ -5,12 +10,17 @@ name = "Claude-Sonnet-3.7"
 status = "deprecated"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, toggle = true, budget = { min = 1_024 } }
 temperature = false
 
 [limit]
 context = 196_608
 output = 128_000
+
+[api.chat-completions]
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
 price = 2.6
