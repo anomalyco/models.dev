@@ -54,6 +54,7 @@ import { huggingface } from "./providers/huggingface.js";
 import { inceptron } from "./providers/inceptron.js";
 import { keln } from "./providers/keln.js";
 import { kenari } from "./providers/kenari.js";
+import { crowllm } from "./providers/crowllm.js";
 import { kimchi } from "./providers/kimchi.js";
 import { kilo } from "./providers/kilo.js";
 import { llmgateway, llmgatewayProviders } from "./providers/llmgateway.js";
@@ -259,6 +260,7 @@ export const providers: {
   inceptron: SyncProvider<any>;
   keln: SyncProvider<any>;
   kenari: SyncProvider<any>;
+  crowllm: SyncProvider<any>;
   kimchi: SyncProvider<any>;
   kilo: SyncProvider<any>;
   llmgateway: SyncProvider<any>;
@@ -329,6 +331,7 @@ export const providers: {
   inceptron,
   keln,
   kenari,
+  crowllm,
   kimchi,
   kilo,
   llmgateway,
@@ -373,6 +376,7 @@ export const groups = {
     "aimlapi",
     "concentrate",
     "crossmodel",
+    "crowllm",
     "edenai",
     "empiriolabs",
     "hostinger-router",
