@@ -9,7 +9,7 @@ opencodeai = "@opencode/ai/providers/openai-compatible"
 #
 # Model ids are copied verbatim from GET https://aicraftapi.net/v1/models.
 # Some ids carry a vendor prefix (for example deepseek/deepseek-v4-pro) and
-# live in a subdirectory; others are bare ids (for example claude-4.5-sonnet)
+# live in a subdirectory; others are bare ids (for example claude-4.6-sonnet)
 # and live directly under models/. The path minus .toml is the wire id in both
 # cases. The catalog is published at https://aicraftapi.net/models.html
 #

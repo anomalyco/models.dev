@@ -1,4 +1,4 @@
-# Pricing from https://aicraftapi.net/pricing.html (accessed 2026-10-16), USD per million tokens.
+# Pricing from https://aicraftapi.net/pricing.html (accessed 2026-12-19), USD per million tokens.
 # Model id as published in the AICraft Model Catalog.
 # Images: POST /v1/images/generations (route present: an unauthenticated POST returns 401,
 # unknown routes return 404; checked 2026-11-14).
@@ -17,7 +17,7 @@ sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
 price = 0.2762
 
 [cost.text.output]
-price = 33.15
+price = 1.6575
 
 [cost.image.output]
 price = 33.15
