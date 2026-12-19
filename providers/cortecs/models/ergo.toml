@@ -1,7 +1,8 @@
 # Catalog: https://api.cortecs.ai/v1/models (ergo, owned_by "Amazon FMR", accessed 2026-12-15): EUR 0.916 in, 2.749 out, 0.027 cache read per 1M;
 #   context 1,048,576, max_output_tokens 131,072; text input; features reasoning, tools (no json_mode); routed to arkane.
 #   ergo:latest is an Auto-Update alias that resolves to ergo (https://docs.cortecs.ai/routing/auto-update).
-# USD at the Cortecs sync's EUR_TO_USD = 1.114 (packages/core/src/sync/providers/cortecs.ts), rounded to 3 decimals like the sync.
+# USD at the Cortecs sync's EUR_TO_USD = 1.0704, the ECB reference rate for 2026-12-18 (https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml)
+#   (packages/core/src/sync/providers/cortecs.ts), rounded to 3 decimals like the sync.
 # Effort: reasoning_effort = low|medium|high|xhigh|max, Ergo's native levels (Bedrock model card
 #   https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html; OpenRouter's catalog lists the same reasoning.effort set).
 #   Cortecs takes reasoning_effort none|minimal|low|medium|high|xhigh|max and maps a level the model lacks to the next lower one it has
@@ -20,8 +21,8 @@ cache = { implicit = true }
 structured_output = false
 
 [cost.text.input]
-price = 1.02
-cache = { read = 0.03 }
+price = 0.98
+cache = { read = 0.029 }
 
 [cost.text.output]
-price = 3.062
+price = 2.943

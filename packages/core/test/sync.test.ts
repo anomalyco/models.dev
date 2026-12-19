@@ -11,7 +11,7 @@ import {
   parseAnthropicPricing,
   type AnthropicModel,
 } from "../src/sync/providers/anthropic.js";
-import { buildCortecsModel, cortecs, exactModalities, type CortecsModel } from "../src/sync/providers/cortecs.js";
+import { buildCortecsModel, cortecs, EUR_TO_USD, exactModalities, type CortecsModel } from "../src/sync/providers/cortecs.js";
 import {
   buildCrossModel,
   crossmodel,
@@ -4898,6 +4898,15 @@ function cortecsModel(overrides: Partial<CortecsModel> = {}): CortecsModel {
     ...overrides,
   };
 }
+
+test("Cortecs converts EUR catalog prices to USD at the ECB rate, rounded to 3 decimals", () => {
+  expect(EUR_TO_USD).toBe(1.0704);
+  const model = buildCortecsModel(cortecsModel({
+    id: "unlisted-model",
+    pricing: { currency: "EUR", input_token: 0.051, output_token: 0.31, cache_read_cost: 0.003, cache_write_cost: 10.435 },
+  }), undefined, undefined);
+  expect(model.cost).toMatchObject({ input: 0.055, output: 0.332, cache_read: 0.003, cache_write: 11.17 });
+});
 
 test("Cortecs skips Auto-Update aliases of listed models", () => {
   const row = (id: string, resolved_model?: string) => ({
