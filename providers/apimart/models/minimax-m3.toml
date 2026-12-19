@@ -1,0 +1,26 @@
+# Price: APIMart default (Gold) tier, USD per 1M tokens, from https://apimart.ai/model/llm/minimax-m3
+#   (Input $0.24 / Cached input $0.048 / Output $0.96), accessed 2026-12-01.
+#   APIMart bills in credits (10 credits = 1 USD); higher membership tiers get up to 10% off.
+# Toggle: thinking.type = enabled|disabled (disabled -> 0 reasoning tokens, 2/2 runs). enable_thinking = false no longer
+#   disables thinking (66 and 73 reasoning tokens) (live-tested on APIMart /v1 and /api/v1 chat completions, 2026-12-02).
+# Cache: implicit; a repeated 6.8k-token prompt returned cached_tokens = 6800 (live-tested on APIMart POST /v1/chat/completions, 2026-12-01).
+# Structured output: not enforced. With a strict json_schema response_format and a plain-text prompt, minimax-m3 returned
+#   plain text twice (gpt-5.5 control returned schema-conforming JSON) (live-tested on APIMart POST /v1/chat/completions, 2026-12-01);
+#   matches providers/minimax/models/MiniMax-M3.toml (structured_output = false).
+schema = 2
+base_model = "minimax/MiniMax-M3"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = false
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.24
+cache = { read = 0.048 }
+
+[cost.text.output]
+price = 0.96

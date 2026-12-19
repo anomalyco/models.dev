@@ -1,0 +1,20 @@
+# APIMart: multi-model relay / OpenAI-compatible gateway (APIMART PTE. LTD., Singapore).
+# Endpoint + auth: POST https://api.apimart.ai/api/v1/chat/completions, Authorization: Bearer <key>
+#   https://docs.apimart.ai/en/api-reference/texts/general/chat-completions-nostream ("stream" default: false; accessed 2026-12-02)
+# Why /api/v1 and not /v1: APIMart serves the same gateway on both paths (a prompt cached through /v1 is a cache hit on
+#   /api/v1), but /v1 defaults to "stream": true (https://docs.apimart.ai/en/api-reference/texts/general/chat-completions),
+#   so a request without "stream" gets SSE back. @ai-sdk/openai-compatible doGenerate sends no "stream" field, so it needs
+#   /api/v1, which returns a JSON chat.completion when "stream" is omitted (live-tested 2026-12-02; APIMart confirmed
+#   /api/v1 is a supported long-term endpoint). Streaming with stream_options.include_usage, tool calls and error bodies
+#   behave the same on /api/v1.
+# Model files cite live tests on /v1 with "stream": false (2026-12-01). Re-run on both paths on 2026-12-02 with identical
+#   results: toggles (deepseek-v4.1-flash, qwen3.8-max, minimax-m3, kimi-k3 400), effort 400s (gpt-5.5 max, deepseek-v4-pro
+#   none), freeform rejection (gpt-5.4), minimax-m3 structured output, explicit cache (claude-opus-5-5, claude-sonnet-5-5,
+#   claude-fable-5.2) and implicit cache (gpt-5.5, deepseek-v4-pro, minimax-m3, qwen3.8-max).
+# Model list: https://apimart.ai/llms.txt "Language models" (accessed 2026-11-30)
+name = "APIMart"
+env = ["APIMART_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.apimart.ai/api/v1"
+doc = "https://docs.apimart.ai/en"
