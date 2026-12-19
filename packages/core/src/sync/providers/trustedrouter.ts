@@ -450,10 +450,11 @@ export const trustedrouter = {
 
 // Same ids as OpenRouter: when the lab name doesn't resolve directly, reuse the
 // base_model OpenRouter's entry for the id already points at.
-const OPENROUTER_MODELS = path.join(import.meta.dir, "../../../../../providers/openrouter/models");
+const OPENROUTER_MODELS = path.resolve(import.meta.dir, "../../../../../providers/openrouter/models");
 function openRouterBaseModel(id: string) {
-  const file = path.join(OPENROUTER_MODELS, `${id}.toml`);
-  if (!existsSync(file)) return undefined;
+  const file = path.resolve(OPENROUTER_MODELS, `${id}.toml`);
+  // A remote ID never reads outside OpenRouter's directory.
+  if (!file.startsWith(OPENROUTER_MODELS + path.sep) || !existsSync(file)) return undefined;
   const base = (Bun.TOML.parse(readFileSync(file, "utf8")) as { base_model?: unknown }).base_model;
   return typeof base === "string" ? base : undefined;
 }
