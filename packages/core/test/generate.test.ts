@@ -163,6 +163,42 @@ price = 2.50
     });
   });
 
+  test("deprecation_date inherits from the lab model, unless omitted or overridden", async () => {
+    await withFixture(async (root) => {
+      await write(root, "providers/host/provider.toml", providerToml("Host"));
+      await write(
+        root,
+        "models/lab/model.toml",
+        modelMetadataToml().replace("[modalities]", 'deprecation_date = "2027-01-31"\n\n[modalities]'),
+      );
+      const entry = (extra: string) => `schema = 2
+base_model = "lab/model"
+${extra}
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 1.25
+
+[cost.text.output]
+price = 2.50
+`;
+      await write(root, "providers/host/models/inherited.toml", entry(""));
+      await write(root, "providers/host/models/omitted.toml", entry('base_model_omit = ["deprecation_date"]'));
+      await write(root, "providers/host/models/overridden.toml", entry('deprecation_date = "2027-06-30"'));
+
+      const models = (await generateV2(path.join(root, "providers"))).host?.models;
+      expect(models?.inherited?.deprecation_date).toBe("2027-01-31");
+      expect(models?.omitted?.deprecation_date).toBeUndefined();
+      expect(models?.overridden?.deprecation_date).toBe("2027-06-30");
+
+      // v1 never carries it, inherited or authored.
+      const catalog = await generateCatalog(root);
+      expect(catalog.providers.host?.models.inherited).not.toHaveProperty("deprecation_date");
+      expect(catalog.providers.host?.models.overridden).not.toHaveProperty("deprecation_date");
+    });
+  });
+
   test("base_model_omit removes inherited metadata fields", async () => {
     await withFixture(async (root) => {
       await write(root, "providers/provider/provider.toml", providerToml("Provider"));
