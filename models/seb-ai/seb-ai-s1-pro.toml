@@ -1,0 +1,32 @@
+# Seb AI S1 Pro — first-party lab file (Seb AI Inc).
+# Sources: https://sebaioffical.lovable.app/docs (accessed 2026-11-30) and
+# live GET /models (no key) returning id `seb-ai-s1-pro`.
+# No context window, pricing, knowledge cutoff or reasoning controls are
+# published by Seb AI, so those fields are left unset rather than invented.
+# [limit] is present but empty: the schema requires the table, and every
+# field inside it is optional.
+# release_date is approximate: the month these models were first verified
+# publicly available (Nov 2026). Correct it if Seb AI publishes an earlier
+# launch date.
+# Sampling parameters (temperature / top_p / top_k) are not documented in
+# the Seb AI API docs, so they are recorded as unsupported.
+# Tool calling and reasoning are supported by Seb AI (confirmed by Seb AI Inc, 30 Nov 2026).
+# No reasoning controls (toggle/effort/budget) are documented, so none are declared.
+schema = 2
+name = "Seb AI S1 Pro"
+description = "Analytical and technical depth"
+open_weights = false
+release_date = "2026-11"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
