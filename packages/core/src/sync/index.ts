@@ -211,6 +211,8 @@ export interface SyncedV2Model {
   header?: string;
   /** Capability paths the source states are unsupported, as on `SyncedModel`. A new file doesn't inherit them. */
   unsupported?: string[];
+  /** Source data the module skipped, listed with the sync's notices. */
+  notices?: string[];
 }
 
 export interface SyncResult {
