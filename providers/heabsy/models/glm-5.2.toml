@@ -1,0 +1,26 @@
+# Effort: reasoning_effort = none|high|max
+# GLM 5.2 — relayed by Heabsy (OpenAI-compatible gateway, partner-hosted upstream).
+# Model ID: requests use model = "glm-5.2" (https://heabsy.com/models lists it as GLM 5.2).
+# API reference: https://api.heabsy.com/docs
+# Feed (accessed 2026-12-09, https://api.heabsy.com/site/v1/models, entry "glm-5.2"): context 1,048,576, max output 131,072; $0.84 input, $0.117 cached input, $2.64 output per 1M tokens.
+# Context 1,048,576 on this host (base model file lists 1,000,000), so limit.context is overridden.
+# Reasoning controls: probed live on api.heabsy.com on 2026-12-09: no reasoning by default; reasoning_effort turns it on.
+# Reasoning text comes back in message.reasoning. reasoning_field = "reasoning" is valid in v2, but v1's
+# interleaved.field only takes reasoning_content|reasoning_details, so no reasoning_field is set.
+# Cache: automatic prefix cache, billed at the cached-input price.
+schema = 2
+base_model = "zhipuai/glm-5.2"
+
+[limit]
+context = 1_048_576
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "none" }, effort = ["none", "high", "max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.84
+cache = { read = 0.117 }
+
+[cost.text.output]
+price = 2.64

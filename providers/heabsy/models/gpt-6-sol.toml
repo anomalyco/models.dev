@@ -1,0 +1,27 @@
+# Effort: reasoning_effort = none|low|medium|high|xhigh|max
+# GPT 6 Sol — relayed by Heabsy (OpenAI-compatible gateway, partner-hosted upstream).
+# Model ID: requests use model = "gpt-6-sol" (https://heabsy.com/models lists it as GPT 6 Sol).
+# API reference: https://api.heabsy.com/docs
+# Feed (accessed 2026-12-09, https://api.heabsy.com/site/v1/models, entry "gpt-6-sol"): context 1,050,000, max output 128,000; $2.4 input, $0.24 cached input, $12 output per 1M tokens.
+# The feed lists text and the three image formats image/png, image/jpeg, image/webp; the base model file lists more formats, so modalities.input is overridden.
+# Reasoning controls: probed live on api.heabsy.com on 2026-12-09: reasons without controls; none turns it off.
+# Reasoning text comes back in message.reasoning. reasoning_field = "reasoning" is valid in v2, but v1's
+# interleaved.field only takes reasoning_content|reasoning_details, so no reasoning_field is set.
+# Cache: automatic prefix cache, billed at the cached-input price.
+schema = 2
+base_model = "openai/gpt-6-sol"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 2.4
+cache = { read = 0.24 }
+
+[cost.text.output]
+price = 12

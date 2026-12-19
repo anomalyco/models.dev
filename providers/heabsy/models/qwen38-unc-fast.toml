@@ -1,0 +1,44 @@
+# Effort: reasoning_effort = none|low|medium|xhigh
+# Qwen3.8 27B Uncensored Fast — Qwen3.8 27B uncensored build quantized and calibrated by Heabsy, served by Heabsy on dedicated GPUs in the EEA (zero data retention).
+# Model ID: requests use model = "qwen38-unc-fast" (https://heabsy.com/models lists it as Qwen3.8 27B Uncensored Fast by Heabsy).
+# API reference: https://api.heabsy.com/docs
+# Feed (accessed 2026-12-09, https://api.heabsy.com/site/v1/models, entry "qwen38-unc-fast"): context 1,048,576, max output 235,929; $0.8299 input, $0.15 cached input, $2.62 output per 1M tokens.
+# Model card: https://huggingface.co/heabsy/Qwen3.8-27B-Uncensored-Fast (card and license only, no weight files published, so open_weights = false).
+# release_date / last_updated: createdAt / lastModified of that Hugging Face repo (read 2026-12-09).
+# Tools and reasoning: the feed description says "reasoning returned separately, tool calling enabled".
+# Modalities: text and the three image formats the feed lists.
+# Sampling: temperature/top_p/top_k as the feed's supported_parameters for this entry list them (temperature listed, top_p listed, top_k not listed).
+# Reasoning controls: probed live on api.heabsy.com on 2026-12-09: no reasoning without controls or with reasoning_effort=none; low|medium|xhigh turn it on.
+# Reasoning text comes back in message.reasoning. reasoning_field = "reasoning" is valid in v2, but v1's
+# interleaved.field only takes reasoning_content|reasoning_details, so no reasoning_field is set.
+# Cache: automatic prefix cache, billed at the cached-input price.
+schema = 2
+name = "Qwen3.8 27B Uncensored Fast"
+description = "Heabsy-quantized uncensored Qwen3.8 27B, vision input, separate reasoning and tool calling"
+family = "qwen"
+open_weights = false
+release_date = "2026-10-14"
+last_updated = "2026-10-16"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, default = { type = "effort", value = "none" }, effort = ["none", "low", "medium", "xhigh"] }
+temperature = true
+top_p = true
+top_k = false
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 235_929
+
+[cost.text.input]
+price = 0.8299
+cache = { read = 0.15 }
+
+[cost.text.output]
+price = 2.62
