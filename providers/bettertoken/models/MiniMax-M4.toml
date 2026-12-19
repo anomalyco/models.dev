@@ -1,0 +1,20 @@
+# Prices from https://bettertoken.ai/api/pricing, checked 2026-12-04. USD per 1M tokens.
+# OpenAI-compatible Chat Completions: POST https://bettertoken.ai/v1/chat/completions
+# Reasoning and structured output follow providers/minimax/models/MiniMax-M4.toml.
+schema = 2
+base_model = "minimax/MiniMax-M4"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = false
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.464
+cache = { read = 0.029 }
+
+[cost.text.output]
+price = 1.798
