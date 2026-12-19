@@ -1,0 +1,39 @@
+# Verified live 2026-10-31 against POST https://api.hop-base.com/v1/chat/completions with this exact
+# model ID: non-streaming, streaming (stream_options.include_usage returns usage), and a
+# tool call (tool_choice auto) that returned a well-formed function call.
+# Limits: this 260628 snapshot has 256,000-token context and 131,072 max output tokens
+# (https://hop-base.com/llms.txt; overrides the lab file's 1,024,000 / 256,000, which tracks the
+# newer 260915 snapshot, as in providers/volcengine/models/doubao-seed-2-1-pro-260628.toml).
+# tool_choice none|required|named all honoured.
+# Effort: reasoning_effort = none|minimal|low|medium|high|xhigh|max, all accepted live; none and
+# minimal return 0 reasoning tokens, so no separate toggle is declared (thinking.type = disabled is
+# also accepted). An unknown value returns HTTP 400. Relative effort was not benchmarked.
+# Reasoning text is returned in message.reasoning_content and delta.reasoning_content.
+# Images: a red PNG data URL returned "Red"; HopBase documents image input (public URL or base64)
+# rather than video for Doubao Seed chat (https://hop-base.com/llms.txt), so input is narrowed to
+# text and common image types here.
+# Structured output: json_schema with strict = true returned an enum-valid object.
+# Cache: automatic context caching is enabled by default for all Doubao Seed chat models on HopBase
+# (https://hop-base.com/llms.txt, matching providers/volcengine/models/doubao-seed-2-1-pro-260628.toml).
+# Pricing: per-account against official list-price benchmarks (https://hop-base.com/pricing), so
+# `[cost]` is intentionally omitted.
+schema = 2
+base_model = "bytedance-seed/seed-2.1-pro"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 256_000
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

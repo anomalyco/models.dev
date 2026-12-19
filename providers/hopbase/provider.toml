@@ -1,0 +1,22 @@
+# HopBase multi-model AI gateway (OpenAI- and Anthropic-compatible): https://hop-base.com
+# Docs: https://hop-base.com/en/docs
+# Public model catalog: https://hop-base.com/models
+# Machine-readable integration contract: https://hop-base.com/llms.txt
+# Default Chat Completions endpoint: POST https://api.hop-base.com/v1/chat/completions (Bearer auth).
+# Reasoning HTTP format (Chat Completions): `reasoning_effort`; DeepSeek V4 and Doubao Seed Character
+# also take `thinking.type` = enabled|disabled. Plaintext reasoning, where returned, is in
+# `choices[].message.reasoning_content` / `delta.reasoning_content`.
+# Pricing: HopBase pricing is negotiated per account against official vendor list-price benchmarks
+# published at https://hop-base.com/pricing and https://api.hop-base.com/api/v1/models/pricing, so
+# `[cost]` is intentionally omitted across model files rather than publishing list benchmarks as a
+# universal rate.
+# Hand-authored, no sync module: GET https://api.hop-base.com/v1/models requires an API key and is
+# scoped to that key's groups, while GET https://api.hop-base.com/api/v1/models/pricing publishes
+# official vendor list-price benchmarks without capabilities, modalities, output limits, or lifecycle
+# metadata.
+name = "HopBase"
+env = ["HOPBASE_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.hop-base.com/v1"
+doc = "https://hop-base.com/en/docs"

@@ -1,0 +1,28 @@
+# Verified live 2026-11-10 against POST https://api.hop-base.com/v1/messages (Anthropic Messages,
+# x-api-key auth) with this exact model ID and a regular customer API key. HopBase serves Claude
+# models over Messages only, so this file overrides the provider's Chat Completions endpoint
+# (base_url inherits https://api.hop-base.com/v1 from provider.toml; @ai-sdk/anthropic appends /messages).
+# Streaming returned message_delta usage and message_stop. tool_choice auto returned a well-formed
+# tool_use; a strict tool returned tool_use; tool_choice any returns HTTP 400 "tool_choice: type
+# \"tool\" and \"any\" are not supported for this model", as on Anthropic (choice = ["auto", "none"]
+# inherited from the lab file).
+# Effort: output_config.effort = low|medium|high|xhigh|max all accepted.
+# Images: a red 64x64 PNG returned "Red".
+# Cache: HopBase passes Anthropic `cache_control` markers through verbatim (both 5m and 1h TTLs,
+# 512-token minimum, up to 4 breakpoints across tools, system, and messages). On live check,
+# cache_control on the system block wrote 6,026 tokens and the repeat read 6,026. Only explicit
+# caching is declared because HopBase documents `cache_control` markers and makes no promise for
+# prompts sent without them.
+# Model page: https://hop-base.com/en/docs/protocols/anthropic-sdk
+# Pricing: per-account against official list-price benchmarks (https://hop-base.com/pricing), so
+# `[cost]` is intentionally omitted.
+schema = 2
+base_model = "anthropic/claude-fable-5-2"
+
+[capabilities]
+tools = { supported = true, strict = true }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
