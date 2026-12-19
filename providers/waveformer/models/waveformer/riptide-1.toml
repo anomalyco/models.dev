@@ -1,0 +1,35 @@
+# Sources (accessed 2026-12-09):
+# - Live public model catalog: https://api.waveformer.ai/v1/models and https://api.waveformer.ai/v1/openrouter/models
+# - Docs & ZDR policy: https://waveformer.ai/docs and https://waveformer.ai/zdr
+# First-party Waveformer AI proprietary model (strict Zero Data Retention by default, X-Waveformer-ZDR: true).
+# Effort: reasoning_effort = none|low|medium|high|xhigh|max (off is effort=none; no separate toggle).
+# Input image formats from /v1/openrouter/models: image/png, image/jpeg, image/webp, image/gif.
+schema = 2
+name = "Waveformer Riptide 1"
+description = "Waveformer AI's production coding, reasoning, and agentic multimodal model with native text and vision understanding, 262K context, 128K max output, tool calling, structured outputs, configurable reasoning effort, and strict Zero Data Retention by default."
+open_weights = false
+release_date = "2026-12-06"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 262_144
+output = 131_072
+
+[cost.text.input]
+price = 0.2
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 0.8
