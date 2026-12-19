@@ -1,0 +1,59 @@
+# Sources (accessed 2026-12-09):
+# - https://xfield.cloud.brutal.ai/api/v1/models/qwen-3.8-27b-uncensored: name, created 2026-10-15 (release_date: first listed on this API),
+#   context_length 131072, input_modalities text|image, pricing USD per token prompt 0.0000012 / input_cache_read 0.0000003 / completion 0.0000035
+#   (USD per 1M tokens: input 1.2 / cached input 0.3 / output 3.5). No charge for cache writes.
+# - Model page: https://brutal.ai/en/models/qwen-3-8-27b
+# - Max output: 32K (https://brutal.ai/en/models/docs/limits-and-errors, Max output per model).
+# - Chat Completions, Responses and Messages on the same base URL: https://brutal.ai/en/models/docs/openai-and-anthropic
+# - Reasoning arrives in message.reasoning / delta.reasoning; every stream ends with a usage chunk without stream_options:
+#   https://brutal.ai/en/models/docs/streaming, https://brutal.ai/en/models/docs/reasoning (both checked live 2026-12-09).
+#   reasoning_field = "reasoning" is valid in v2, but v1's interleaved.field only allows reasoning_content|reasoning_details,
+#   so no reasoning_field is set rather than a wrong one.
+# - Prompt caching is automatic (https://brutal.ai/en/models/docs/models); tools on every model and protocol
+#   (https://brutal.ai/en/models/docs/tool-calling).
+# - Live 2026-12-09: response_format json_schema (strict) answered with the schema's keys.
+# - Images: up to 4 per message (https://brutal.ai/en/models/docs/models); JPEG, PNG, WebP and GIF data URIs read correctly live 2026-12-09.
+# Lineage: Uncensored build of Qwen's open-weight Qwen 3.8 27B (Qwen/Qwen3.8-27B); the served checkpoint is not named on the site.
+#   Standalone definition (no base_model): the weights served differ from the lab's.
+# Reasoning: a switch, not levels; off by default. Any effort other than none turns thinking on and the level makes
+#   no difference (https://brutal.ai/en/models/docs/reasoning, Per-model defaults; /models: effort_mode toggle, default_effort none).
+# Toggle: reasoning_effort = none|high, or reasoning = { enabled = true|false }
+schema = 2
+name = "Qwen 3.8 27B Uncensored"
+description = "Uncensored build of Qwen 3.8 27B with refusals removed: a dense 27B vision-language model for chat, drafting and short tasks"
+family = "qwen"
+open_weights = false
+release_date = "2026-10-15"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, toggle = true, default = { type = "toggle", value = false } }
+structured_output = true
+stream_usage = true
+cache = { implicit = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 131_072
+output = 32_768
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1.2
+cache = { read = 0.3 }
+
+[cost.text.output]
+price = 3.5
