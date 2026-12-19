@@ -902,6 +902,9 @@ export const ModelFamilyValues = [
   "xiaomi-ocr",
 ] as const;
 
+// v1 is closed to new family values; v2 can add new product lines.
+export const V2OnlyModelFamilyValues = ["exaone", "k-exaone"] as const;
+
 export const ModelFamily = z.enum(ModelFamilyValues);
 export type ModelFamily = z.infer<typeof ModelFamily>;
 
