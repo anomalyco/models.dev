@@ -24,9 +24,9 @@ const LifecycleStatus = z.enum(["stable", "beta", "alpha", "deprecated"]);
 export const EntrimModel = z
   .object({
     id: z.string().min(1),
-    beta: z.boolean().optional(),
-    max_input_tokens: z.number().int().nonnegative().optional(),
-    max_output_tokens: z.number().int().nonnegative().optional(),
+    // Zero and negative values parse; updateBound treats them as missing.
+    max_input_tokens: z.number().int().optional(),
+    max_output_tokens: z.number().int().optional(),
     status: LifecycleStatus,
     retires_at: z.string().regex(/^\d{4}-\d{2}-\d{2}(?:$|[T ])/).nullable().optional(),
     pricing: Pricing.optional(),
@@ -51,9 +51,9 @@ export const entrim = {
   // reviewed by hand. A created file would guess them.
   skipCreates: true,
   trackMissingModels: true,
-  // The public list is the complete catalog: a model that drops out is removed.
-  // parseEntrimModels rejects an empty or duplicate list before deletion runs.
-  deleteMissing: true,
+  // The list is about ten rows, so a response cut short looks like a real one. Only
+  // a row whose retires_at date has arrived (retiredIDs) removes a file.
+  deleteMissing: false,
   sourceID(model) {
     return isRetired(model) ? undefined : model.id;
   },
@@ -64,6 +64,12 @@ export const entrim = {
     if (ids.length === 0) return [];
     return [
       `${ids.length} Entrim models have no local catalog file and were not created; author their capabilities and controls from live probes: ${ids.map((id) => `\`${id}\``).join(", ")}`,
+    ];
+  },
+  missingNotice(paths) {
+    if (paths.length === 0) return [];
+    return [
+      `${paths.length} local Entrim models are missing from the public list and were retained; a human removes retired models: ${paths.map((path) => `\`${path}\``).join(", ")}`,
     ];
   },
   async fetchModels() {
@@ -146,7 +152,8 @@ function buildLimit(
   return Object.keys(limit).length === 0 ? undefined : limit;
 
   function updateBound(key: "context" | "output", api: number | undefined) {
-    if (api === undefined) return;
+    // A non-positive limit is a bad row, not a smaller window: treat it as missing.
+    if (api === undefined || api <= 0) return;
     const current = limit[key];
     if (current === api) return;
     const resolved = existing?.limit?.[key];
@@ -165,11 +172,9 @@ function binaryRenderingAsDecimal(value: number): number | undefined {
   return kib % 1024 === 0 ? (kib / 1024) * 1_000_000 : kib * 1_000;
 }
 
+// Only `status` says what the model is now; a future `retires_at` takes effect on that date.
 function lifecycleStatus(model: EntrimModel): "alpha" | "beta" | "deprecated" | undefined {
-  if (model.status === "deprecated" || model.retires_at != null) return "deprecated";
-  if (model.status === "beta" || (model.status !== "stable" && model.beta === true)) return "beta";
-  if (model.status === "alpha") return "alpha";
-  return undefined;
+  return model.status === "stable" ? undefined : model.status;
 }
 
 function isRetired(model: EntrimModel | EntrimSourceModel, today = todayUTC()) {

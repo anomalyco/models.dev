@@ -131,7 +131,6 @@ const API_LIST = {
 function row(overrides: Partial<EntrimModel> = {}): EntrimModel {
   return {
     id: "zai-org/GLM-5.3",
-    beta: false,
     max_input_tokens: 1_000_000,
     max_output_tokens: 131_072,
     status: "stable",
@@ -179,7 +178,7 @@ const read = (modelsDir: string, id: string) => readFile(path.join(modelsDir, `$
 test("entrim is registered for scheduled and direct sync runs without creating files", () => {
   expect(providers.entrim).toBe(entrim);
   expect(groups.direct).toContain("entrim");
-  expect(entrim).toMatchObject({ skipCreates: true, trackMissingModels: true, deleteMissing: true });
+  expect(entrim).toMatchObject({ skipCreates: true, trackMissingModels: true, deleteMissing: false });
   expect(entrim.skippedNotice([])).toEqual([]);
 });
 
@@ -254,7 +253,8 @@ test("maps status and keeps the lab's decimal limits when the API renders them i
   expect(buildEntrimModel(row({ status: "beta" }), {}).status).toBe("beta");
   expect(buildEntrimModel(row({ status: "alpha" }), {}).status).toBe("alpha");
   expect(buildEntrimModel(row({ status: "stable" }), { status: "beta" }).status).toBeUndefined();
-  expect(buildEntrimModel(row({ status: "stable", retires_at: "2026-12-28" }), {}).status).toBe("deprecated");
+  expect(buildEntrimModel(row({ status: "stable", retires_at: "2026-12-28" }), {}).status).toBeUndefined();
+  expect(buildEntrimModel(row({ status: "beta", retires_at: "2026-12-28" }), {}).status).toBe("beta");
 
   const qwen = buildEntrimModel(
     row({ id: "Qwen/Qwen3.8-27B", max_input_tokens: 262_144, max_output_tokens: 65_536 }),
@@ -314,31 +314,46 @@ test("new remote IDs open a missing-model report instead of creating a file", as
   });
 });
 
-test("retired models and models absent from the full list are removed", async () => {
+test("a model is removed once its retirement date arrives", async () => {
   const qwen = "Qwen/Qwen3.8-27B";
-  await inRoot([qwen], async (modelsDir) => {
-    const catalog = { object: "list", data: [row({ id: "zai-org/GLM-5.3" })] };
-    const provider = entrimAt(modelsDir, () => catalog, "2026-12-21");
-    expect(provider.sourceID!(parseEntrimModels({
-      object: "list",
-      data: [{ ...API_LIST.data.at(-1)!, id: "another/retired", retires_at: "2026-12-21" }],
-    }, "2026-12-21")[0]!)).toBeUndefined();
-    expect(provider.retiredIDs!(parseEntrimModels({
-      object: "list",
-      data: [{ ...API_LIST.data.at(-1)!, id: "another/retired", retires_at: "2026-12-21" }],
-    }, "2026-12-21"))).toEqual(["another/retired"]);
+  const catalog = { object: "list", data: [API_LIST.data.at(-1)!] };
+  const retired = parseEntrimModels(catalog, "2026-12-21");
+  expect(entrim.sourceID(retired[0]!)).toBeUndefined();
+  expect(entrim.retiredIDs(retired)).toEqual([qwen]);
 
-    expect(await syncProvider(provider)).toMatchObject({ created: 0, updated: 0, deleted: 1, files: [
+  await inRoot([qwen], async (modelsDir) => {
+    const before = entrimAt(modelsDir, () => catalog, "2026-12-20");
+    expect(await syncProvider(before)).toMatchObject({ updated: 0, deleted: 0, unchanged: 1 });
+    const onDate = entrimAt(modelsDir, () => catalog, "2026-12-21");
+    expect(await syncProvider(onDate)).toMatchObject({ created: 0, updated: 0, deleted: 1, files: [
       { status: "deleted", path: path.join(modelsDir, `${qwen}.toml`) },
     ] });
   });
+});
 
-  await inRoot([qwen], async (modelsDir) => {
-    const before = entrimAt(modelsDir, () => ({ object: "list", data: [API_LIST.data.at(-1)!] }), "2026-12-20");
-    expect(await syncProvider(before)).toMatchObject({ updated: 0, deleted: 0, unchanged: 1 });
-    const onDate = entrimAt(modelsDir, () => ({ object: "list", data: [API_LIST.data.at(-1)!] }), "2026-12-21");
-    expect(await syncProvider(onDate)).toMatchObject({ deleted: 1 });
+test("a list cut short keeps the files it leaves out and reports them", async () => {
+  const ids = Object.keys(SHIPPED);
+  await inRoot(ids, async (modelsDir) => {
+    const result = await syncProvider(entrimAt(modelsDir, () => ({ object: "list", data: API_LIST.data.slice(0, 1) })));
+    expect(result).toMatchObject({ created: 0, updated: 0, deleted: 0, unchanged: ids.length });
+    expect(result.notices.join(" ")).toContain("`zai-org/GLM-5.3.toml`");
+    for (const id of ids) expect(await read(modelsDir, id)).toBe(SHIPPED[id]!.text);
   });
+});
+
+test("zero and negative limits count as missing", async () => {
+  const id = "zai-org/GLM-5.3";
+  const authored = { base_model: "zhipuai/glm-5.3", limit: { context: 200_000, output: 64_000 } } as any;
+  for (const bad of [0, -1]) {
+    const model = row({ max_input_tokens: bad, max_output_tokens: bad });
+    expect(buildEntrimModel(model, authored).limit).toEqual(authored.limit);
+    expect(buildEntrimModel(model, { base_model: "zhipuai/glm-5.3" }).limit).toBeUndefined();
+    await inRoot([id], async (modelsDir) => {
+      const provider = entrimAt(modelsDir, () => ({ object: "list", data: [model] }));
+      expect(await syncProvider(provider)).toMatchObject({ updated: 0, deleted: 0, unchanged: 1 });
+      expect(await read(modelsDir, id)).toBe(SHIPPED[id]!.text);
+    });
+  }
 });
 
 test("an empty or duplicate list fails before deleting anything", async () => {

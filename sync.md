@@ -673,10 +673,10 @@ Entrim is implemented in `packages/core/src/sync/providers/entrim.ts`.
 - Run it with `bun models:sync entrim` or `bun entrim:sync`.
 - Source endpoint: `https://api.entrim.ai/v1/models`; no auth required.
 - Every model ID maps directly to its TOML path under `providers/entrim/models`. Per-token USD string prices become per-1M prices rounded to six decimals.
-- The list owns `cost` (input, output and cache read), lifecycle `status` and limits. `status: "stable"` clears `status`; `"beta"` and `"alpha"` map to the schema values; `"deprecated"` or a `retires_at` date sets `status = "deprecated"`.
-- Limits are normally taken from `max_input_tokens` and `max_output_tokens`. When the API renders a lab-decimal window in binary (1,048,576 for 1M, 393,216 for 384K), the authored decimal value is kept, as on the existing DeepSeek and GLM entries.
+- The list owns `cost` (input, output and cache read), lifecycle `status` and limits. `status: "stable"` clears `status`; `"beta"` and `"alpha"` map to the schema values; `"deprecated"` sets `status = "deprecated"`. A future `retires_at` date does not change the status.
+- Limits are normally taken from `max_input_tokens` and `max_output_tokens`. When the API renders a lab-decimal window in binary (1,048,576 for 1M, 393,216 for 384K), the authored decimal value is kept, as on the existing DeepSeek and GLM entries. A zero or negative limit counts as missing and keeps the current limit.
 - Everything else is hand-authored and preserved: capabilities, reasoning controls, cache kinds, API tables and headers.
-- Models whose `retires_at` date has passed are removed, and models missing from the full list are removed as well. An empty or duplicate list fails before any writes.
+- A listed model is removed once its `retires_at` date arrives (UTC). Models missing from the list are retained and reported for manual review (`deleteMissing: false`): the list is about ten rows, so a response cut short must not delete files. An empty or duplicate list fails before any writes.
 - `skipCreates` and `trackMissingModels` are set: new remote IDs open deduped `[missing-model]` issues for a human to author their controls.
 
 ## Groq Notes
