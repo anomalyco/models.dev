@@ -1,0 +1,31 @@
+# Effort: reasoning.effort = low|medium|high, default medium (Router One catalog, POST https://api.router.one/api/v1/models, read 2026-12-07).
+# Endpoint: Responses only. https://router.one/models/gpt-6-2-astra.md lists POST /v1/chat/completions and POST /v1/responses;
+# per https://router.one/facts/api-compatibility.md (read 2026-12-07), GPT-6.2 Astra supports Chat Completions but tool calling
+# requires the Responses API, which Router One serves natively for this id.
+# Prices (USD per 1M tokens): https://router.one/models.md, read 2026-12-07. Whole-request tiers: request input above
+# 272,000 tokens moves the whole request to the second band; an input exactly at the threshold stays in the first.
+schema = 2
+base_model = "openai/gpt-6.2-astra"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"], default = { type = "effort", value = "medium" } }
+
+[api.responses]
+base_url = "https://api.router.one/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai/responses" }
+
+[cost.text.input]
+price = 1.6
+cache = { read = 0.08, write = 2 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 3.2
+cache = { read = 0.16, write = 4 }
+
+[cost.text.output]
+price = 8
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 12
