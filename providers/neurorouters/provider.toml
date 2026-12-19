@@ -1,0 +1,9 @@
+# Sources (2026-12-09). Docs: https://neurorouters.com/docs
+# - Model IDs: GET https://neurorouters.com/api/v1/models (requires Bearer key)
+# - Public pricing and context windows: https://neurorouters.com/models and https://neurorouters.com/models/<vendor>/<model>
+name = "NeuroRouters"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["NEUROROUTERS_API_KEY"]
+api = "https://neurorouters.com/api/v1"
+doc = "https://neurorouters.com/docs"

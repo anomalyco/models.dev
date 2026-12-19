@@ -1,0 +1,9 @@
+# Pricing from https://neurorouters.com/models/qwen/qwen3-vl-8b-instruct (accessed 2026-12-09).
+schema = 2
+base_model = "alibaba/qwen3-vl-8b-instruct"
+
+[cost.text.input]
+price = 0.25
+
+[cost.text.output]
+price = 0.75
