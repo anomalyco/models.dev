@@ -8,6 +8,7 @@
 # writes priced the same).
 # Context/output limits (1,048,576 / 1,048,576) inherit from models/moonshotai/kimi-k3.1-pro.toml;
 # tool strictness and choice follow providers/moonshotai/models/kimi-k3.1-pro.toml.
+# Mid-conversation system_updates, prompt_cache_key and tools.updates follow the first-party entry (providers/moonshotai/models/kimi-k3.1-pro.toml).
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 

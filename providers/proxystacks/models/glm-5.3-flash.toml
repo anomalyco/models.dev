@@ -7,6 +7,7 @@
 # (input $0.105, output $0.35, cache read $0.021, cache write $0.105 per MTok — the rate card
 # sets cache write equal to the $0.105 input rate; Zhipu automatic prefix caching exposes no TTL
 # selector, so write is published as a flat rate).
+# Mid-conversation system_updates follows the first-party entry (providers/zhipuai/models/glm-5.3-flash.toml).
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 

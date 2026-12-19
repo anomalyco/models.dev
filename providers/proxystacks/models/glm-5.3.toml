@@ -6,6 +6,7 @@
 # https://proxystacks.com/api/public/model-rates , https://proxystacks.com/en/pricing
 # (input $0.98, output $3.08, cache read $0.182 per MTok; the rate card lists no cache-write
 # price for glm-5.3).
+# Mid-conversation system_updates follows the first-party entry (providers/zhipuai/models/glm-5.3.toml).
 schema = 2
 base_model = "zhipuai/glm-5.3"
 
