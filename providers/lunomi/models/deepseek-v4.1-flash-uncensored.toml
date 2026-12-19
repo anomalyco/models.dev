@@ -1,0 +1,33 @@
+# Lunomi forwards xhigh unchanged. Only minimal -> low and medium -> high are aliases.
+# Effort: reasoning_effort = none|low|high|xhigh|max (minimal maps to low and medium to high)
+# Controls: https://lunomi.io/docs#thinking
+# Prices and limits: https://lunomi.io/pricing.json (checked 2026-12-14)
+# JSON Schema via response_format: https://lunomi.io/docs#openai
+# Automatic prefix caching: https://lunomi.io/docs#caching
+# Checkpoint 1214 on the undated API aliases and text-only input: https://lunomi.io/docs#models
+# ModalitiesV2 requires input and output together. This host serves text only.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash 1214 Uncensored"
+description = "Text-only DeepSeek V4.1 Flash 1214 fine-tuned by Lunomi with reasoning effort controls"
+open_weights = false
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.18
+cache = { read = 0.035 }
+
+[cost.text.output]
+price = 0.75
+
+[limit]
+context = 1_048_576
+output = 32_768
