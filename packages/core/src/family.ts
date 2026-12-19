@@ -309,6 +309,7 @@ export const ModelFamilyValues = [
 
   // Audio/Speech
   "whisper",
+  "kb-whisper",
   "elevenlabs",
   "lyria",
   "lyria-pro",
@@ -485,6 +486,9 @@ export const ModelFamilyValues = [
 
   // Parakeet
   "parakeet",
+
+  // Pianissimo
+  "pianissimo",
 
   // NeMo
   "nemoretriever",

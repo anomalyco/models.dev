@@ -1,30 +1,16 @@
-# evroc catalogue: https://docs.evroc.com/products/think/supported-models.html (2026-10-21) lists this under embedding.
-# API: POST https://models.think.evroc.com/v1/embeddings (https://docs.evroc.com/products/think/openai-compatibility.html)
+# API: https://models.think.evroc.com/v1/embeddings
+# Limits: https://docs.evroc.com/products/think/supported-models.html (max input 512 tokens)
+# Prices: EUR at https://evroc.com/ai-services/think-models/ (2026-12-04), converted at 1.08 USD/EUR (€0.1/1M tokens in/out)
+# Display name ("E5 Multi-Lingual Large Embeddings 0.6B"): evroc's supported-models card, deliberate host choice.
 schema = 2
-type = "embedding"
+base_model = "intfloat/multilingual-e5-large-instruct"
 name = "E5 Multi-Lingual Large Embeddings 0.6B"
-description = "Embedding model for semantic search, retrieval, clustering, and ranking pipelines"
-family = "text-embedding"
-open_weights = true
-release_date = "2024-06-01"
-
-[modalities]
-input = ["text"]
-output = ["text"]
-
-[capabilities]
-tools = { supported = false }
-reasoning = { supported = false }
-
-[limit]
-context = 512
-output = 512
 
 [api.embeddings]
 sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/embeddings" }
 
 [cost.text.input]
-price = 0.114
+price = 0.108
 
 [cost.text.output]
-price = 0.114
+price = 0.108
