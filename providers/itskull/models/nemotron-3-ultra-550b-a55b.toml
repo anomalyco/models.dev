@@ -1,0 +1,16 @@
+# ITSKULL serves NVIDIA Nemotron 3 Ultra 550B A55B via its OpenAI-compatible gateway (https://itskulluae.com/v1).
+# Pricing: ITSKULL gateway catalog https://itskulluae.com/v1/models (USD per million tokens).
+# Reasoning: reasoning_effort = none|medium|high; reasoning_budget = -1..32768 (NVIDIA NIM / OpenRouter peers).
+schema = 2
+base_model = "nvidia/nemotron-3-ultra-550b-a55b"
+
+[capabilities.reasoning]
+supported = true
+effort = ["none", "medium", "high"]
+budget = { min = -1, max = 32768 }
+
+[cost.text.input]
+price = 1.5
+
+[cost.text.output]
+price = 6.45
