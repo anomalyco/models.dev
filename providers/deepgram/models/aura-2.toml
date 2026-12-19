@@ -1,0 +1,13 @@
+# Sources: https://deepgram.com/pricing (Aura-2 pay-as-you-go $0.030/1k
+# characters = $30 per 1M characters, accessed 2026-12-09);
+# https://developers.deepgram.com/docs/tts-media-output-settings
+schema = 2
+v2_only = true
+base_model = "deepgram/aura-2"
+
+[api.speech]
+base_url = "https://api.deepgram.com"
+
+[cost.text.input]
+unit = "character"
+price = 30
