@@ -1,0 +1,15 @@
+# Pricing: https://brocod.ing/api/pricing (fetched 2026-12-03).
+# input = model_ratio * 2, output = input * completion_ratio, cache read = input * cache_ratio (USD per 1M tokens).
+# Effort: mapped from providers/anthropic/models/claude-fable-5-2.toml (gateway, not probed here).
+schema = 2
+base_model = "anthropic/claude-fable-5-2"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "high" } }
+
+[cost.text.input]
+price = 0.9655
+cache = { read = 0.0638 }
+
+[cost.text.output]
+price = 4.3132
