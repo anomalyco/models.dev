@@ -1,0 +1,6 @@
+name = "OmniRouter"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["OMNI_API_KEY"]
+api = "https://omnirouter.omniailabg.com/v1"
+doc = "https://omnirouter.omniailabg.com/omni-router/docs"
