@@ -1,0 +1,43 @@
+# New in v2 only: System One decision serving of Alibaba's Apache-2.0 Qwen3.5 4B on POST `/typesafe/v1/systemone`
+# (https://neon.com/docs/ai-gateway/decisions, accessed 2026-12-09).
+# Identity & lab: Databricks classifies OpenJev (Qwen3.5 4B) under Alibaba Cloud / Qwen with Qwen3.5-4B's Apache-2.0
+# license (https://docs.databricks.com/aws/en/machine-learning/model-serving/foundation-model-overview,
+# https://docs.databricks.com/aws/en/machine-learning/model-serving/acceptable-use-models), and
+# https://neon.com/models.json lists `lab = "alibaba"`, `family = "openjev"`, `release_date = "2026-10-01"`, and
+# `limit.context = 131072`. Follows the same `base_model` + `type = "decision"` override pattern as
+# `providers/opencode/models/gpt-6-luna-decision.toml` while overriding `family` so it stays out of the `qwen` chat family.
+# Cost: https://neon.com/models.json openjev-qwen35-4b (USD 0.042 / 1M input tokens, output free, accessed 2026-12-09).
+# Verified live 2026-12-09 on POST `/typesafe/v1/systemone` (text and PNG `assets` without `TypeSafe-Danger-Zone-Images` header).
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen3.5-4b"
+type = "decision"
+name = "OpenJev (Qwen 3.5 4B)"
+family = "openjev"
+description = "Open-weights System One decision model based on Qwen3.5 4B that returns probabilities and confidence for typed yes/no, choice, and score questions"
+release_date = "2026-10-01"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg"]
+output = ["decision"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 131_072
+output = 0
+
+[api.systemone]
+base_url = "${NEON_AI_GATEWAY_BASE_URL}/typesafe/v1"
+sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/typesafe-ai/decisions" }
+
+[cost.text.input]
+price = 0.042
+
+[cost.text.output]
+price = 0

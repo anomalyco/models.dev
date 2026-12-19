@@ -1,0 +1,38 @@
+# Cost: https://neon.com/models.json kimi-k3-1-pro (USD / 1M tokens, accessed 2026-12-09).
+# Modalities: Neon publishes text and image input only (no video), matching Databricks' hosted endpoint.
+# Effort: Chat Completions `reasoning_effort` = none|low|high|max (`none` disables reasoning; `thinking.type = "disabled"`
+# is ignored and still emits `reasoning_content`). `neon.com/models.json` lists a broader set (`none|minimal|low|medium|high|max`
+# plus toggle), but the live gateway enforces `none|low|high|max`, matching Databricks' underlying endpoint
+# (`providers/databricks/models/databricks-kimi-k3-1-pro.toml`).
+# Temperature: Neon accepts `temperature` (temperature=0.5 returns 200), overriding lab false.
+# Structured output: `response_format: json_schema` returns 200.
+# Limit: `neon.com/models.json` lists `output = 65536`, but the live gateway enforces 1,048,576 (`max_tokens = 1_048_576`
+# returns 200; `max_tokens = 1_048_577` returns 400 "max_tokens exceeds the model's maximum output token limit"), matching
+# the lab and Databricks' underlying endpoint.
+# Reasoning field: responses return `reasoning_content` on the assistant message.
+# Measured live 2026-12-09.
+# Cache: implicit. neon.com/models.json publishes a cache_read price for this model (accessed 2026-12-09), and none of
+# Neon's routes for it take a cache-control field (Neon documents cache_control only for Claude on /anthropic/v1/messages).
+# Catalog: https://neon.com/models.json and https://neon.com/docs/ai-gateway/overview (accessed 2026-12-09).
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+temperature = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.2 }
+
+[cost.text.output]
+price = 10
