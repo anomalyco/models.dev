@@ -33,6 +33,7 @@ import { baseten } from "./providers/baseten.js";
 import { chutes } from "./providers/chutes.js";
 import { cloudflareAiGateway } from "./providers/cloudflare-ai-gateway.js";
 import { cloudflareWorkersAi } from "./providers/cloudflare-workers-ai.js";
+import { commandcode } from "./providers/commandcode.js";
 import { concentrate } from "./providers/concentrate.js";
 import { cortecs } from "./providers/cortecs.js";
 import { crossmodel } from "./providers/crossmodel.js";
@@ -239,6 +240,7 @@ export const providers: {
   chutes: SyncProvider<any>;
   "cloudflare-ai-gateway": SyncProvider<any>;
   "cloudflare-workers-ai": SyncProvider<any>;
+  commandcode: SyncProvider<any>;
   concentrate: SyncProvider<any>;
   cortecs: SyncProvider<any>;
   crossmodel: SyncProvider<any>;
@@ -309,6 +311,7 @@ export const providers: {
   chutes,
   "cloudflare-ai-gateway": cloudflareAiGateway,
   "cloudflare-workers-ai": cloudflareWorkersAi,
+  commandcode,
   concentrate,
   cortecs,
   crossmodel,
@@ -371,6 +374,7 @@ export const groups = {
   aggregators: [
     "abacus",
     "aimlapi",
+    "commandcode",
     "concentrate",
     "crossmodel",
     "edenai",
