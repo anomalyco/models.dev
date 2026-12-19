@@ -1,0 +1,18 @@
+# Pricing: https://www.modellix.ai/portal/v1/llm-model-pricing
+# GLM Chat Completions documents max_tokens as the output cap: https://docs.z.ai/api-reference/llm/chat-completion
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 0.135
+cache = { read = 0.027, write = 0 }
+
+[cost.text.output]
+price = 0.45

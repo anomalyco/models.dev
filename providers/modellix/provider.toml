@@ -1,0 +1,12 @@
+# Pricing, context windows and Latest alias targets come from https://www.modellix.ai/portal/v1/llm-model-pricing
+# Rates here are USD per million tokens. Each context window is the smaller of the Modellix and base-model limits.
+# Freeform GPT tools: https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create/
+# Cached reads and writes: https://docs.modellix.ai/llm/api/api#request-logs
+# Claude uses cache_control on content blocks: https://platform.claude.com/docs/en/build-with-claude/prompt-caching
+# For models declaring reasoning_field, visible reasoning is returned in choices[].message.reasoning_content.
+name = "Modellix"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["MODELLIX_API_KEY"]
+api = "https://llm.modellix.ai/v1"
+doc = "https://docs.modellix.ai/llm/api/api"
