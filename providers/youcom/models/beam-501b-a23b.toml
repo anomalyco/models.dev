@@ -1,0 +1,18 @@
+# Prices: https://you.com/product/inference-router/models (accessed 2026-12-08)
+# Effort: reasoning_effort = low|medium|high|xhigh|max
+# Reflection's levels; none and minimal are rejected (400) on this endpoint. Tested live 2026-12-08.
+# Snapshot: You.com's model page (https://you.com/product/inference-router/models/beam-501b-a23b) lists release Oct 5, 2026 and links huggingface.co/reflection/Beam-1.0-501B-A23B, matching this base_model.
+# Cache: automatic prefix caching, no markers; a repeated ~13k-token prompt returned usage.prompt_tokens_details.cached_tokens on the next request (tested live 2026-12-08).
+schema = 2
+base_model = "reflection/beam-1.0-501b-a23b"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.125
+cache = { read = 0.015 }
+
+[cost.text.output]
+price = 0.4
