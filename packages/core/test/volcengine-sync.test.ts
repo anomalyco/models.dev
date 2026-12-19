@@ -16,10 +16,13 @@ function canonicalText(id: string) {
   return Bun.file(path.join(import.meta.dirname, "..", "..", "..", "models", `${id}.toml`)).text();
 }
 
-function modelRow(id: string, note = "", limits = ["1024k", "1024k", "256k"]) {
+function modelRow(id: string, note = "", limits = ["1024k", "1024k", "256k"], outputLabel = "最大输出") {
+  const outputCell = outputLabel === "最大回答"
+    ? `[最大回答(默认 4k)](/docs/text-generation#limit): ${limits[2]}`
+    : `${outputLabel}: ${limits[2]}`;
   return `|[${id}](https://ark.volcengine.com/region:cn-beijing/model/detail?Id=test) ${note} |深度思考 |上下文窗口: ${limits[0]} |最大 RPM: 500 | \\
 | |文本生成 |最大输入: ${limits[1]} |最大 TPM: 1000000 | \\
-| |工具调用 |[最大回答(默认 4k)](/docs/text-generation#limit): ${limits[2]} | | \\
+| |工具调用 |${outputCell} | | \\
 | |结构化输出 |最大思维链: 256k | |`;
 }
 
@@ -76,6 +79,12 @@ test("parses public text model continuations, capabilities, limits and lifecycle
     { id: retiringID, tools: true, structured: true, reasoning: true, lifecycle: "offline-soon", offlineDate: "2027-01-22", limits },
     { id: stoppedID, tools: true, structured: true, reasoning: true, lifecycle: "stopped", limits },
   ]);
+  // Legacy 最大回答 label remains supported alongside the current 最大输出 label.
+  expect(parseVolcengineModels({ models: modelDocs([modelRow(newID, "", ["1024k", "1024k", "384k"], "最大回答")]) })[0]?.limits).toEqual({
+    context: "1024k",
+    input: "1024k",
+    output: "384k",
+  });
   // A document-level explanation of allowlisting must not hide public rows.
   expect(parseVolcengineModels({ models: modelDocs([modelRow(newID)]).replace("## 推荐模型", "白名单功能的说明\n## 推荐模型") })).toHaveLength(1);
 });
