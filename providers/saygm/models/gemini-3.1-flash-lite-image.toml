@@ -12,10 +12,10 @@ base_url = "https://api.saygm.com/v1beta"
 sdk = { aisdk = "@ai-sdk/google", opencodeai = "@opencode/ai/providers/google" }
 
 [cost.text.input]
-price = 0.12875
+price = 0.206
 
 [cost.text.output]
-price = 0.7725
+price = 1.236
 
 [cost.image.output]
-price = 15.45
+price = 24.72

@@ -5,6 +5,7 @@
 # archived 2026-08-04: https://web.archive.org/web/20260804151728/https://groq.com/pricing).
 # Limits: https://console.groq.com/docs/models (context window 131_072, max completion tokens 131_072).
 # Responses: POST https://api.groq.com/openai/v1/responses ("all models support the Responses API"; the docs use llama-3.3-70b-versatile in their examples; https://console.groq.com/docs/responses-api). Enterprise-only now, so not probed.
+# Mid-conversation: system_updates left out, not probed: the model is enterprise-only now (not in GET /openai/v1/models for a developer key, 2026-12-18).
 schema = 2
 base_model = "meta/llama-3.1-8b-instruct"
 name = "Llama 3.1 8B"

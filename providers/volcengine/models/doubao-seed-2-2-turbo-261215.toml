@@ -14,6 +14,9 @@
 # PDF input: Ark's 文档理解 (document understanding) takes PDF files on the Chat and Responses APIs
 # for every model in the model list's 视觉理解能力 table, which includes this one
 # (https://ark.volcengine.com/region:cn-beijing/docs/document-understanding.md). The other input types are the lab file's.
+# Mid-conversation flags: left out, see provider.toml (Ark documents no in-place late system message and no
+#   in-history effort or tool message, and says changing the System Prompt mid-session resets the cache).
+#   Doubao Seed is closed weights, so Ark's docs are the only source.
 schema = 2
 base_model = "bytedance-seed/seed-2.2-turbo"
 

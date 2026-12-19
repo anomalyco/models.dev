@@ -39,6 +39,28 @@ describe("Concentrate sync", () => {
     expect(fresh.v2).toEqual(v2(entry));
   });
 
+  test("embedding models are built for /v1/embeddings, text only, in v2 only", () => {
+    const embed = (pricing: unknown[]) => ({ ...route({ chat: false, pricing }), supports: { ...route({ chat: false }).supports, endpoint: { chat: false, decisions: false, embeddings: true } } });
+    const entry = { ...model("embed-v4.0", "cohere", {
+      // A region surcharge is not the standard price; the most expensive route's standard price is.
+      azure: embed([{ condition: { region: "us" }, tokens: tokens(0.5, 0) }, { tokens: tokens(0.1, 0) }]),
+      cohere: embed([{ tokens: tokens(0.12, 0) }]),
+    }, false), max_input_tokens: 100_000 };
+    const built = buildConcentrateModel(entry) as { v2: Record<string, any>; header: string };
+    expect(built.v2).toEqual({
+      schema: 2,
+      v2_only: true,
+      base_model: "cohere/embed-v4.0",
+      // The lab takes images, but /v1/embeddings takes text only.
+      modalities: { input: ["text"], output: ["embedding"] },
+      limit: { context: 100_000 },
+      api: { embeddings: { sdk: { opencodeai: "@opencode/ai/providers/openai-compatible/embeddings" } } },
+      cost: { text: { input: { price: 0.12 }, output: { price: 0 } } },
+    });
+    expect(built.header).toContain("POST /v1/embeddings");
+    expect(resolveConcentrateBaseModel(model("codestral-embed", "mistral", {}))).toBe("mistral/codestral-embed-2505");
+  });
+
   test("maps Concentrate IDs onto models.dev lab IDs", () => {
     const resolve = (id: string, author: string) => resolveConcentrateBaseModel(model(id, author, {}));
     expect(resolve("gpt-5.5", "openai")).toBe("openai/gpt-5.5");

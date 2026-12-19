@@ -21,3 +21,10 @@ top_k = false
 [limit]
 context = 200_000
 output = 100_000
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 8.12
+metric = "accuracy"
+variant = "Scale SEAL; o1 Pro"
+source = "https://labs.scale.com/leaderboard/humanitys_last_exam"

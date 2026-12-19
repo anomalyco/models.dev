@@ -1,0 +1,63 @@
+# Sources (accessed 2026-12-18):
+# - Release note (202612, 新发布, provider 字节跳动): https://ark.volcengine.com/region:cn-beijing/docs/model-release-announcement.md
+#   ("Coze 系列首款模型，专门面向企业生产场景进行增强。模型在 Coding 与 Agent 两条主线上同步提升").
+# - Model card: https://ark.volcengine.com/models/coze-2-2-turbo.md (vendor 字节跳动, version 261215, Chat and
+#   VisualQuestionAnswering).
+# - Model list: https://www.volcengine.com/docs/82379/1330310 (Markdown copy:
+#   https://ark.volcengine.com/region:cn-beijing/docs/model-list.md). coze-2-2-turbo-261215 is listed under 文本生成,
+#   视觉理解, 音频理解, GUI 任务处理, 工具调用, 上下文缓存 and 结构化输出 (深度思考, 多模态理解); 上下文窗口 1024K,
+#   最大输入 1024K, 最大输出 256K, 最大思维链 256K.
+# Lab: ByteDance's model (vendor 字节跳动 on Ark), filed with ByteDance's other Ark models under bytedance-seed.
+# release_date: announced at Volcengine's FORCE conference on 2026-12-16, when TRAE also revealed its anonymous Kuka-T
+#   model as Coze-2.2-Turbo (https://tech.ifeng.com/c/8yuBxkTvHIC); listed as 新发布 in Ark's 202612 release note.
+#   The 261215 stamp in the model ID is a day earlier.
+# Image formats: Volcengine Ark image understanding, 图片格式说明 table, Content Type column as written
+#   (JPEG, PNG, GIF, WEBP, BMP, TIFF, ICO, DIB, ICNS, SGI, JPEG2000, HEIC/HEIF; DIB is image/bmp, HEIF is image/heic):
+#   https://www.volcengine.com/docs/82379/1362931
+# Video formats: Volcengine Ark video understanding, 视频格式说明 table (MP4 video/mp4, AVI video/x-msvideo,
+#   MOV video/quicktime): https://www.volcengine.com/docs/82379/1895586
+# Audio formats: Volcengine Ark audio understanding, 音频格式说明, 纯音频格式
+#   (mp3 audio/mpeg, wav audio/wav, aac audio/aac, m4a audio/x-m4a):
+#   https://www.volcengine.com/docs/82379/1362907
+# Sampling: the Ark Chat API takes temperature and top_p and has no top_k: https://www.volcengine.com/docs/82379/1494384
+schema = 2
+name = "Coze 2.2 Turbo"
+description = "First model in ByteDance's Coze series, tuned for enterprise production work with stronger coding and agent capabilities and better token efficiency"
+family = "coze-turbo"
+open_weights = false
+release_date = "2026-12-16"
+
+[modalities]
+input = [
+  "text",
+  "image/jpeg",
+  "image/png",
+  "image/gif",
+  "image/webp",
+  "image/bmp",
+  "image/tiff",
+  "image/x-icon",
+  "image/x-icns",
+  "image/sgi",
+  "image/jp2",
+  "image/heic",
+  "audio/mpeg",
+  "audio/wav",
+  "audio/aac",
+  "audio/x-m4a",
+  "video/mp4",
+  "video/x-msvideo",
+  "video/quicktime",
+]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 1_048_576
+output = 262_144

@@ -34,3 +34,19 @@ name = "SWE-Bench Verified"
 score = 76.4
 metric = "resolved"
 source = "https://huggingface.co/Qwen/Qwen3.5-397B-A17B"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 0
+metric = "pass@1"
+variant = "Mercor APEX"
+version = "1.1"
+source = "https://www.mercor.com/apex/oss-benchmarks/oss-deep-swe-leaderboard/"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 85.86
+metric = "accuracy"
+variant = "Epoch AI; qwen3.5-397b-a17b"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-08-07"

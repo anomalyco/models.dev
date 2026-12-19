@@ -8,6 +8,9 @@
 # Live 2026-11-24 (reasoning_effort none): a PNG image was read correctly; a function tool came back as a tool call; a strict
 #   json_schema response_format returned matching JSON. Video and other image types weren't probed.
 # Cache and prompt_cache_key: Together's automatic prefix cache (provider.toml).
+# Mid-conversation: system_updates left out. OpenRouter's Chat Completions probe of this model routed to Together (2026-10-19) found a later
+#   system message hoisted to the top (providers/openrouter/models/elorian/glimpse.toml). Not re-probed here: on 2026-12-18 the Together key
+#   returned 402 "Credit limit exceeded".
 schema = 2
 base_model = "elorian-labs/glimpse-1.0"
 

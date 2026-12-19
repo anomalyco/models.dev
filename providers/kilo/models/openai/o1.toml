@@ -9,11 +9,7 @@ structured_output = true
 
 [cost.text.input]
 price = 15
-cache = { read = 7.5, write = 0 }
+cache = { read = 7.5 }
 
 [cost.text.output]
 price = 60
-reasoning = 0
-
-[cost.web_search]
-price = 14

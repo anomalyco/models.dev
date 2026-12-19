@@ -1,5 +1,6 @@
 # Source: https://docs.mistral.ai/models/zai-glm-5-4 (accessed 2026-12-02; GA, released 2026-12-02; API ID zai-glm-5-4;
-# $1.4 input / $0.14 cached input / $4.4 output; 1M context, 128,000 max output). /v1/models lists
+# $1.4 input / $0.18 cached input / $4.4 output, cached input raised from $0.14 on 2026-12-16 per the model page and the
+# pricing table at https://docs.mistral.ai/inference/pricing, accessed 2026-12-17; 1M context, 128,000 max output). /v1/models lists
 # max_context_length 1,048,576.
 # Inputs: text and images. Mistral's launch post (https://mistral.ai/news/glm-5-4, 2026-12-02) says "featuring advanced
 # reasoning, image input support", the model page's description says "GLM 5.4 also takes images" (its input list still
@@ -49,7 +50,7 @@ output = 128_000
 
 [cost.text.input]
 price = 1.4
-cache = { read = 0.14 }
+cache = { read = 0.18 }
 
 [cost.text.output]
 price = 4.4

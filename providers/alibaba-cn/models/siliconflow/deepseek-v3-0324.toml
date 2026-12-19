@@ -3,6 +3,7 @@
 # top_k: Alibaba's Chat API does not support top_k on DeepSeek models (https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions, accessed 2026-10-19).
 # max_tokens_field: Model Studio's Chat API lists this model outside max_completion_tokens support (https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions, accessed 2026-10-24)
 # Tools: tool_choice auto|none on every API; no strict tool mode (sources in provider.toml).
+# Mid-conversation flags left unset: this SiliconFlow-served ID is Beijing-only and wasn't probed (the available key is international-only), and neither Model Studio nor SiliconFlow documents late system messages. DeepSeek-V3-0324's open-weights chat template collects every system message into the leading system prompt (https://huggingface.co/deepseek-ai/DeepSeek-V3-0324/blob/main/tokenizer_config.json, chat_template), so a vLLM/SGLang-style backend moves a late one to the top. No in-history effort or tool mechanism is documented either.
 schema = 2
 base_model = "deepseek/deepseek-v3-0324"
 name = "siliconflow/deepseek-v3-0324"

@@ -103,3 +103,50 @@ variant = "max effort; production safeguards with fallback"
 version = "3.2.0"
 source = "https://www.anthropic.com/claude-fable-and-mythos-5-1"
 date = "2026-09-01"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 81.2
+metric = "resolve rate"
+variant = "max effort; average of five trials"
+source = "https://www.anthropic.com/claude-fable-5-1-mythos-5-1-system-card"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 67.4
+metric = "resolve rate"
+variant = "max effort; average of five trials"
+version = "1.1"
+source = "https://www.anthropic.com/claude-fable-5-1-mythos-5-1-system-card"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 57.58
+metric = "resolution rate"
+harness = "Claude Code"
+variant = "xhigh effort"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-09-01"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 99.1
+metric = "pass@1"
+harness = "Claude Code"
+variant = "high effort"
+dataset = "full"
+version = "2"
+source = "https://labs.scale.com/leaderboard/swe_bench_pro_public_v2"
+date = "2026-10-07"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 92.2
+metric = "pass@1"
+harness = "Claude Code"
+variant = "high effort"
+dataset = "hard"
+version = "2"
+source = "https://labs.scale.com/leaderboard/swe_bench_pro_public_v2"
+date = "2026-09-22"

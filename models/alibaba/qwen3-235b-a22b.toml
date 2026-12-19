@@ -41,3 +41,11 @@ score = 21.41
 metric = "resolve rate"
 dataset = "public"
 source = "https://labs.scale.com/leaderboard/swe_bench_pro_public"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 70.71
+metric = "accuracy"
+variant = "Epoch AI; qwen3-235b-a22b"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2025-06-03"

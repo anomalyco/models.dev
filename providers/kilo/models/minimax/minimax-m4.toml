@@ -5,7 +5,7 @@ description = "MiniMax M4 is a flagship open-weight multimodal reasoning model f
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
-structured_output = false
+structured_output = true
 temperature = true
 
 [limit]

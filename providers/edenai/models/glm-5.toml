@@ -5,9 +5,6 @@ base_model = "zhipuai/glm-5"
 reasoning = { supported = true }
 structured_output = true
 
-[limit]
-context = 1_048_576
-
 [cost.text.input]
 price = 0.6
 cache = { read = 0.12 }

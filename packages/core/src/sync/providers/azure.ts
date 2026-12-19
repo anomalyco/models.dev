@@ -61,6 +61,11 @@ const IGNORED_LABELS: Record<string, Record<string, string>> = {
     "grok-4": "registration required", "code fast 1": "registration required",
   },
   "Azure Kimi": { "k2 thinking": "retired", "model 6": "meter names no model", "model 7": "meter names no model" },
+  // MAI Cyber deploys only after an approved request, for Codename MDASH; MAI-Code-2-Flash shows only for approved subscriptions.
+  "MAI Models": {
+    "cyber 1.1": "approval required", "cyber-2-flash": "approval required", "mai-cyber-1-flash": "approval required",
+    "mai-code-2-flash": "approved subscriptions only",
+  },
 };
 const IGNORED_PREFIXES: Record<string, RegExp> = { "MAI Models": /^(image|img) / };
 const REGION = "eastus2";

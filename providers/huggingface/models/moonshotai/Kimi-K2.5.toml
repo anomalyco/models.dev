@@ -10,6 +10,7 @@ description = "Kimi multimodal agent model for visual understanding, coding, and
 tools = { supported = true }
 reasoning = { supported = true }
 temperature = true
+cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
@@ -19,6 +20,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 
 [cost.text.input]
 price = 0.6
+cache = { read = 0.1 }
 
 [cost.text.output]
 price = 3
