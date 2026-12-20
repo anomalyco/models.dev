@@ -39,9 +39,9 @@ export const MIN_LIVE_MODELS = 30;
 // Facts Hubris states outside its catalogue row (live probes), keyed by Hubris model id.
 export const MODEL_NOTES: Record<string, string> = {
   "amazon/ergo-1.0":
-    "# The catalogue row lists no efforts for this model; the levels are the ones AWS documents and the first-party Bedrock\n"
-    + "# entry probed live (providers/amazon-bedrock/models/us.amazon.ergo-1.0.toml). Probed 2026-12-12 through Hubris:\n"
-    + "# reasoning.effort low and high both return 200.\n",
+    "# No effort control published: AWS documents that effort values are accepted but do not change how much the model\n"
+    + "# reasons (providers/amazon-bedrock/models/us.amazon.ergo-1.0.toml). Probed 2026-12-20 through Hubris on one prompt:\n"
+    + "# reasoning.effort low used 1,460 reasoning tokens and high 905.\n",
   "openai/gpt-oss-safeguard-20b":
     "# The catalogue row lists no efforts for this model; the levels are the gpt-oss reasoning levels every relay of this model\n"
     + "# publishes. Probed 2026-12-13: reasoning.effort low and high both return 200.\n",
@@ -49,8 +49,9 @@ export const MODEL_NOTES: Record<string, string> = {
     "# The catalogue row lists no efforts for this model; the levels are Perplexity's reasoning_effort (providers/perplexity).\n"
     + "# Probed 2026-12-13 on one prompt: effort low used 11,622 completion tokens, high hit the 12,000 max_tokens cap.\n",
   "perplexity/sonar-reasoning-pro":
-    "# No effort control published: probed 2026-12-13, reasoning.effort minimal, low and high gave the same answer at the same\n"
-    + "# cost, with no reasoning tokens reported (Perplexity documents reasoning_effort for sonar-deep-research only).\n",
+    "# The catalogue row lists no efforts for this model; the levels are Perplexity's reasoning_effort for it\n"
+    + "# (providers/perplexity/models/sonar-reasoning-pro.toml). Probed 2026-12-20: reasoning.effort low and high both\n"
+    + "# return 200; Perplexity reports no reasoning tokens for this model, so the probe cannot show the effect.\n",
   "deepseek/deepseek-r1-0528":
     "# No effort control published: DeepSeek documents none for R1; probed 2026-12-13, reasoning.effort low used 2,400\n"
     + "# reasoning tokens and high 1,632 on the same prompt.\n",
@@ -84,9 +85,9 @@ export const MODEL_NOTES: Record<string, string> = {
 };
 // Rows whose `reasoning` object misstates the model, keyed by Hubris model id.
 export const REASONING_OVERRIDES: Record<string, { mandatory: boolean; supported_efforts: string[] }> = {
-  "amazon/ergo-1.0": { mandatory: true, supported_efforts: ["low", "medium", "high", "xhigh", "max"] },
   "openai/gpt-oss-safeguard-20b": { mandatory: true, supported_efforts: ["low", "medium", "high"] },
   "perplexity/sonar-deep-research": { mandatory: true, supported_efforts: ["minimal", "low", "medium", "high"] },
+  "perplexity/sonar-reasoning-pro": { mandatory: true, supported_efforts: ["minimal", "low", "medium", "high"] },
   "google/gemini-3-pro-image": { mandatory: true, supported_efforts: ["low", "high"] },
   "google/gemini-3-pro-image-preview": { mandatory: true, supported_efforts: ["low", "high"] },
 };

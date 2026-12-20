@@ -125,17 +125,30 @@ test("reasoning controls come from the feed for a new file", () => {
 
 test("a row that misstates its reasoning takes the documented efforts and says where they come from", () => {
   const row = model({
+    id: "perplexity/sonar-reasoning-pro",
+    owned_by: "perplexity",
+    supported_parameters: ["reasoning", "max_tokens"],
+    reasoning: { mandatory: true, supported_efforts: [] },
+  });
+  const sonar = translate(row) as { model: { reasoning_options?: unknown }; header: string };
+  expect(sonar.model.reasoning_options).toEqual([{ type: "effort", values: ["minimal", "low", "medium", "high"] }]);
+  expect(sonar.header).toContain("reasoning.effort = minimal|low|medium|high");
+  expect(sonar.header).toContain("always reasons, no off switch");
+  expect(sonar.header).toContain("providers/perplexity/models/sonar-reasoning-pro.toml");
+  expect(sonar.header).not.toContain("no request field switches it off");
+});
+
+test("a model whose efforts are accepted but inert publishes no effort ladder", () => {
+  const row = model({
     id: "amazon/ergo-1.0",
     owned_by: "amazon",
     supported_parameters: ["tools", "reasoning", "structured_outputs", "max_tokens"],
     reasoning: { mandatory: true, supported_efforts: [] },
   });
   const ergo = translate(row) as { model: { reasoning_options?: unknown }; header: string };
-  expect(ergo.model.reasoning_options).toEqual([{ type: "effort", values: ["low", "medium", "high", "xhigh", "max"] }]);
-  expect(ergo.header).toContain("reasoning.effort = low|medium|high|xhigh|max");
-  expect(ergo.header).toContain("always reasons, no off switch");
+  expect(ergo.model.reasoning_options).toEqual([]);
+  expect(ergo.header).toContain("no request field switches it off");
   expect(ergo.header).toContain("providers/amazon-bedrock/models/us.amazon.ergo-1.0.toml");
-  expect(ergo.header).not.toContain("no request field switches it off");
 });
 
 test("an override also corrects an existing file's controls and reasoning line, keeping its other facts", () => {
