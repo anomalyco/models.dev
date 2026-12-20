@@ -4,6 +4,7 @@
 schema = 2
 name = "Unlimited SVG"
 description = "Baidu's image-to-SVG model traces raster images into editable vector paths and returns SVG markup."
+family = "unlimited-svg"
 open_weights = true
 release_date = "2026-12-01"
 license = "MIT"

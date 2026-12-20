@@ -4,7 +4,7 @@
 schema = 2
 name = "ERNIE Light DT 1.0"
 description = "Baidu's lightweight reasoning model for long documents, structured text generation and function calls."
-family = "ernie"
+family = "ernie-light-dt"
 open_weights = false
 release_date = "2026-11-12"
 
