@@ -2,6 +2,7 @@
 # Anthropic Messages: POST https://bettertoken.ai/v1/messages
 # Reasoning and structured output follow providers/anthropic/models/claude-haiku-4-5-20251001.toml.
 # Toggle: thinking.type = enabled|disabled
+# The cited pricing snapshot provides only a 5m cache write rate. No 1h rate is inferred.
 schema = 2
 base_model = "anthropic/claude-haiku-4-5-20251001"
 
