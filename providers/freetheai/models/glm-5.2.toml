@@ -1,0 +1,19 @@
+# Prices and limits: https://freetheai.org/models/glm-5-2 (accessed 2026-12-20)
+# Price: the highest any provider of this model charges; requests go to the cheapest by default.
+# Output: the smallest limit among its providers, so every one of them can serve the request.
+# Reasoning controls and top_k follow the first-party entry (providers/zhipuai/models/glm-5.2.toml).
+schema = 2
+base_model = "zhipuai/glm-5.2"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["high", "max"] }
+top_k = false
+
+[limit]
+output = 50_000
+
+[cost.text.input]
+price = 1.12
+
+[cost.text.output]
+price = 3.52

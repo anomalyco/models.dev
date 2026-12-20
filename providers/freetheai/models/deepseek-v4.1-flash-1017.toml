@@ -1,0 +1,19 @@
+# Prices and limits: https://freetheai.org/models/deepseek-v4-1-flash-1017 (accessed 2026-12-20)
+# Price: the highest any provider of this model charges; requests go to the cheapest by default.
+# Output: the smallest limit among its providers, so every one of them can serve the request.
+# Reasoning controls and top_k follow the first-party entry (providers/deepseek/models/deepseek-v4-flash.toml).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+top_k = false
+
+[limit]
+output = 65_536
+
+[cost.text.input]
+price = 0.27
+
+[cost.text.output]
+price = 1.08

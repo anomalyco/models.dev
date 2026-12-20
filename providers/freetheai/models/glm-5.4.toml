@@ -1,0 +1,24 @@
+# Prices and limits: https://freetheai.org/models/glm-5-4 (accessed 2026-12-20)
+# Price: the highest any provider of this model charges; requests go to the cheapest by default.
+# Output: the smallest limit among its providers, so every one of them can serve the request.
+# Reasoning controls and top_k follow the first-party entry (providers/zhipuai/models/glm-5.4.toml).
+# Input: the model page lists text and images only.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+top_k = false
+
+[limit]
+output = 128_000
+
+[cost.text.input]
+price = 1.26
+
+[cost.text.output]
+price = 3.9

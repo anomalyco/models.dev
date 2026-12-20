@@ -1,0 +1,11 @@
+# FreeTheAI is a marketplace gateway: several independent providers can serve one model,
+# each at its own price, and a key uses the cheapest one by default.
+# Base URL and endpoints: https://freetheai.org/llms.txt (accessed 2026-12-20)
+# Prices: https://freetheai.org/models (accessed 2026-12-20)
+# Each price here is the highest any provider of that model charges, so it is an upper bound.
+name = "FreeTheAI"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.freetheai.org/v1"
+env = ["FREETHEAI_API_KEY"]
+doc = "https://docs.freetheai.org"
