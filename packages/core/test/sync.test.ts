@@ -11,7 +11,7 @@ import {
   parseAnthropicPricing,
   type AnthropicModel,
 } from "../src/sync/providers/anthropic.js";
-import { buildCortecsModel, cortecs, exactModalities, type CortecsModel } from "../src/sync/providers/cortecs.js";
+import { buildCortecsModel, cortecs, EUR_TO_USD, exactModalities, type CortecsModel } from "../src/sync/providers/cortecs.js";
 import {
   buildCrossModel,
   crossmodel,
@@ -4899,6 +4899,15 @@ function cortecsModel(overrides: Partial<CortecsModel> = {}): CortecsModel {
   };
 }
 
+test("Cortecs converts EUR catalog prices to USD at the ECB rate, rounded to 3 decimals", () => {
+  expect(EUR_TO_USD).toBe(1.0704);
+  const model = buildCortecsModel(cortecsModel({
+    id: "unlisted-model",
+    pricing: { currency: "EUR", input_token: 0.051, output_token: 0.31, cache_read_cost: 0.003, cache_write_cost: 10.435 },
+  }), undefined, undefined);
+  expect(model.cost).toMatchObject({ input: 0.055, output: 0.332, cache_read: 0.003, cache_write: 11.17 });
+});
+
 test("Cortecs skips Auto-Update aliases of listed models", () => {
   const row = (id: string, resolved_model?: string) => ({
     id,
@@ -5044,26 +5053,59 @@ test("syncs OpenRouter reasoning efforts from model metadata", () => {
   });
 });
 
-test("overrides OpenRouter reasoning metadata that the upstream API rejects", () => {
-  const model = buildOpenRouterModel(openRouterModel({
+test("overrides OpenRouter reasoning metadata that the upstream API rejects or omits", () => {
+  const mistral = buildOpenRouterModel(openRouterModel({
     id: "mistralai/mistral-large-4-0",
     reasoning: { mandatory: false, supported_efforts: ["high", "none"] },
   }), undefined);
+  expect(mistral.reasoning_options).toEqual([{ type: "effort", values: ["low", "medium", "high"] }]);
 
-  expect(model.reasoning_options).toEqual([{ type: "effort", values: ["low", "medium", "high"] }]);
+  const safeguard = buildOpenRouterModel(openRouterModel({
+    id: "openai/gpt-oss-safeguard-20b",
+    reasoning: { mandatory: true },
+  }), { reasoning: true, reasoning_options: [{ type: "effort", values: ["low", "medium", "high"] }] });
+  expect(safeguard.reasoning_options).toEqual([{ type: "effort", values: ["low", "medium", "high"] }]);
+
+  const gemini = buildOpenRouterModel(openRouterModel({
+    id: "google/gemini-2.5-pro-preview",
+    reasoning: { mandatory: true },
+  }), { reasoning: true, reasoning_options: [{ type: "budget_tokens", min: 128, max: 32_768 }] });
+  expect(gemini.reasoning_options).toEqual([{ type: "budget_tokens", min: 128, max: 32_768 }]);
 });
 
-test("gives Amazon Ergo's :tee route the efforts OpenRouter's metadata leaves out", () => {
+test("clears stale OpenRouter reasoning options when API reports mandatory reasoning with no controls", () => {
   for (const id of ["amazon/ergo-1.0", "amazon/ergo-1.0:tee"]) {
     const model = buildOpenRouterModel(openRouterModel({
       id,
       reasoning: { mandatory: true, default_enabled: true },
-    }), undefined);
-    expect(model).toMatchObject({
-      base_model: "amazon/ergo-1.0",
+    }), {
+      reasoning: true,
       reasoning_options: [{ type: "effort", values: ["low", "medium", "high", "xhigh", "max"] }],
     });
+    expect(model).toMatchObject({
+      base_model: "amazon/ergo-1.0",
+      reasoning_options: [],
+    });
+    expect(preserveReasoningOptions(model, {
+      reasoning: true,
+      reasoning_options: [{ type: "effort", values: ["low", "medium", "high", "xhigh", "max"] }],
+    }).reasoning_options).toEqual([]);
   }
+  const sonarRow = openRouterModel({
+    id: "perplexity/sonar-deep-research",
+    reasoning: { mandatory: true },
+  });
+  const sonar = buildOpenRouterModel(sonarRow, {
+    reasoning: true,
+    reasoning_options: [{ type: "toggle" }],
+  });
+  expect(sonar.reasoning_options).toEqual([]);
+  const staleToggleHeader = "# Toggle: reasoning.enabled = true|false\n# https://openrouter.ai/docs/guides/best-practices/reasoning-tokens\n# Mid-conversation: system_updates unset\n";
+  expect((openrouter.translateModel(sonarRow, {
+    existing: () => ({ reasoning: true, reasoning_options: [{ type: "toggle" }] }),
+    authored: () => undefined,
+    header: () => staleToggleHeader,
+  }) as { header?: string }).header).toBe("# Mid-conversation: system_updates unset\n");
 });
 
 test("syncs OpenRouter toggles without an effort selector", () => {
@@ -5218,7 +5260,7 @@ test("OpenRouter's 90%-of-context max_completion_tokens is a placeholder", () =>
   }
 });
 
-test("OpenRouter marks routes with an expiration_date deprecated and keeps a hand-set status", () => {
+test("OpenRouter marks routes with an expiration_date deprecated and clears deprecation when the date goes away", () => {
   // openai/gpt-5 on https://openrouter.ai/api/v1/models (2026-11-30).
   const row = {
     id: "openai/gpt-5",
@@ -5241,14 +5283,45 @@ test("OpenRouter marks routes with an expiration_date deprecated and keeps a han
   expect(buildOpenRouterModel(dated!, { status: "beta" }).status).toBe("deprecated");
   expect((openrouter.translateModel(dated!, translateContext) as { header?: string }).header)
     .toBe("# Deprecated: GET /api/v1/models lists expiration_date 2026-12-11\n");
-  // A date that goes away doesn't clear a status set by hand.
-  expect(buildOpenRouterModel(undated!, { status: "deprecated" }).status).toBe("deprecated");
+  // When expiration_date returns to null, deprecated status clears while hand-set beta/alpha stays.
+  expect(buildOpenRouterModel(undated!, { status: "deprecated" }).status).toBeUndefined();
+  expect(buildOpenRouterModel(undated!, { status: "beta" }).status).toBe("beta");
   expect(buildOpenRouterModel(undated!, undefined).status).toBeUndefined();
   expect((openrouter.translateModel(undated!, translateContext) as { header?: string }).header).toBeUndefined();
+  // Stale expiration_date header lines are stripped when the date clears while other comments stay.
+  const existingHeader = "# Mid-conversation: system_updates = true\n# Deprecated: GET /api/v1/models lists expiration_date 2026-12-11\n";
+  expect((openrouter.translateModel(undated!, { ...translateContext, header: () => existingHeader }) as { header?: string }).header)
+    .toBe("# Mid-conversation: system_updates = true\n");
+  // Existing files without a deprecation header keep their comments untouched when dated.
+  const plainHeader = "# Mid-conversation: system_updates = true\n";
+  expect((openrouter.translateModel(dated!, { ...translateContext, header: () => plainHeader }) as { header?: string }).header)
+    .toBe(plainHeader);
+  // Existing deprecation header dates update in place.
+  const [later] = openrouter.parseModels({ data: [{ ...row, expiration_date: "2027-01-15" }] });
+  expect((openrouter.translateModel(later!, { ...translateContext, header: () => existingHeader }) as { header?: string }).header)
+    .toBe("# Mid-conversation: system_updates = true\n# Deprecated: GET /api/v1/models lists expiration_date 2027-01-15\n");
 
   const media = openRouterMediaModel({ expiration_date: "2026-12-11" });
+  const undatedMedia = openRouterMediaModel({ expiration_date: null });
   expect(buildOpenRouterMediaModel(media, "speech").status).toBe("deprecated");
-  expect(buildOpenRouterMediaModel(openRouterMediaModel(), "speech", { status: "deprecated" }).status).toBe("deprecated");
+  expect(buildOpenRouterMediaModel(undatedMedia, "speech", { status: "deprecated" }).status).toBeUndefined();
+  expect(buildOpenRouterMediaModel(undatedMedia, "speech", { status: "beta" }).status).toBe("beta");
+  const mediaHeader = "# Deprecated: GET /api/v1/models lists expiration_date 2026-12-11\n# Synced from speech\n";
+  expect((openrouter.translateModel(undatedMedia, {
+    existing: () => undefined,
+    authored: () => undefined,
+    v2: () => ({ schema: 2, v2_only: true, base_model: "openai/tts-1", status: "deprecated" }),
+    header: () => mediaHeader,
+  }) as { header?: string }).header).toBe("# Synced from speech\n");
+
+  // Unavailable routes keep their existing header untouched under authoritativeHeaders.
+  const [router] = openrouter.parseModels({ data: [{ ...row, pricing: { prompt: "-1", completion: "-1" } }] });
+  const routerAuthored = { name: "Router" } as ExistingModel;
+  expect(openrouter.translateModel(router!, {
+    existing: () => routerAuthored,
+    authored: () => routerAuthored,
+    header: () => plainHeader,
+  })).toEqual({ id: router!.id, model: routerAuthored, header: plainHeader });
 });
 
 test("OpenRouter takes the lab's output limit when the catalog's is a placeholder", () => {
@@ -10396,11 +10469,12 @@ test("Vercel service tiers become service_tier values and text-only multipliers"
     { when: { service_tier: { equals: "flex" } }, factor: { text: { input: { price: 0.5 }, output: { price: 0.5 } } } },
   ]);
 
-  // Authored audio factors, other tiers and other multipliers stay.
+  // Authored audio factors on surviving tiers and non-tier multipliers stay; dropped tiers are cleared.
   const region = { when: { region: { equals: "eu" } }, factor: 1.1 };
-  expect(set["capabilities.service_tier"]!(["standby"])).toEqual(["flex", "priority", "standby"]);
+  expect(set["capabilities.service_tier"]!(["standby"])).toEqual(["flex", "priority"]);
   expect(set["cost.multipliers"]!([
     { when: { service_tier: { equals: "priority" } }, factor: { text: 2, audio: 1.8 } },
+    { when: { service_tier: { equals: "standby" } }, factor: { text: 0.5 } },
     region,
   ])).toEqual([
     { when: { service_tier: { equals: "priority" } }, factor: { text: 1.8, audio: 1.8 } },
@@ -10408,9 +10482,21 @@ test("Vercel service tiers become service_tier values and text-only multipliers"
     { when: { service_tier: { equals: "flex" } }, factor: { text: { input: { price: 0.5 }, output: { price: 0.5 } } } },
   ]);
 
-  // Unknown tiers and unreadable shapes are skipped.
+  // Pricing with no service_tiers clears stale service tiers and their multipliers while keeping other multipliers.
+  const cleared = serviceTierCost({ pricing: { input: "0.000001", output: "0.000002" } }) as Record<string, (current: unknown) => unknown>;
+  expect(cleared["capabilities.service_tier"]!(["flex", "priority"])).toBeUndefined();
+  expect(cleared["cost.multipliers"]!([
+    { when: { service_tier: { equals: "priority" } }, factor: { text: 2 } },
+    region,
+  ])).toEqual([region]);
+  expect(cleared["cost.multipliers"]!([
+    { when: { service_tier: { equals: "priority" } }, factor: { text: 2 } },
+  ])).toBeUndefined();
+
+  // Unknown tiers, unreadable shapes, and unpriced models leave authored tiers untouched.
   expect(serviceTierCost({ pricing: { input: "0.000001", output: "0.000002", service_tiers: { turbo: { input: "0.000002", output: "0.000004" } } } })).toEqual({});
   expect(serviceTierCost({ pricing: { input: "0.000001", output: "0.000002", service_tiers: "flex" } })).toEqual({});
+  expect(serviceTierCost({ pricing: undefined })).toEqual({});
 });
 
 test("Vercel output overrides replace a max_tokens that only repeats the context window", () => {
@@ -10454,12 +10540,13 @@ test("Vercel keeps web search unscaled by making plain tier factors text-only", 
   const multipliers = (pricing: object) =>
     (tierMultipliers({ pricing }) as Record<string, (current: unknown) => unknown>)["cost.multipliers"];
 
-  // gpt-4.1-nano: web search price, no catalog tiers, an authored priority factor.
-  expect(multipliers({ input: "0.0000001", output: "0.0000004", web_search: "14" })!([priority, region]))
+  // Unreadable service_tiers keeps authored tier factors, still converting plain numbers to text-only.
+  expect(multipliers({ input: "0.0000001", output: "0.0000004", web_search: "14", service_tiers: "unknown" })!([priority, region]))
     .toEqual([{ ...priority, factor: { text: 2 } }, region]);
   expect(multipliers({ input: "0.0000001", output: "0.0000004", web_search: "14" })!(undefined)).toBeUndefined();
-  // No web search price: plain factors are left alone.
-  expect(multipliers({ input: "0.0000001", output: "0.0000004" })).toBeUndefined();
+  // Pricing without service_tiers drops stale service tier multipliers while keeping non-tier multipliers.
+  expect(multipliers({ input: "0.0000001", output: "0.0000004", web_search: "14" })!([priority, region]))
+    .toEqual([region]);
   // With catalog tiers too, the tier factor is synced on top.
   expect(multipliers({
     input: "0.000001",
@@ -10469,6 +10556,192 @@ test("Vercel keeps web search unscaled by making plain tier factors text-only", 
   })!([{ when: { service_tier: { equals: "flex" } }, factor: 0.4 }])).toEqual([
     { when: { service_tier: { equals: "flex" } }, factor: { text: 0.5 } },
   ]);
+});
+
+test("Vercel tieredPrice keeps base price when tiers omit the zero band", () => {
+  const [model] = vercel.parseModels({
+    data: [{
+      id: "spacexai/grok-4.20-non-reasoning-beta",
+      name: "Grok 4.20 Beta Non-Reasoning",
+      created: 1_755_815_280,
+      context_window: 2_000_000,
+      max_tokens: 2_000_000,
+      type: "language",
+      pricing: {
+        input: "0.00000125",
+        input_tiers: [{ cost: "0.00000125", min: 0, max: 200_001 }, { cost: "0.0000025", min: 200_001 }],
+        output: "0.0000025",
+        output_tiers: [{ cost: "0.0000025", min: 0, max: 200_001 }, { cost: "0.000005", min: 200_001 }],
+        input_cache_read: "0.0000002",
+        input_cache_read_tiers: [{ cost: "0.0000004", min: 200_001 }],
+      },
+    }],
+  });
+
+  expect(buildVercelModel(model!, undefined).cost).toEqual({
+    input: 1.25,
+    output: 2.5,
+    cache_read: 0.2,
+    tiers: [{
+      tier: { type: "context", size: 200_001 },
+      input: 2.5,
+      output: 5,
+      cache_read: 0.4,
+    }],
+  });
+});
+
+test("Vercel buildCost clears stale context tiers when catalog pricing is flat", () => {
+  const [model] = vercel.parseModels({
+    data: [{
+      id: "anthropic/claude-sonnet-4.6",
+      name: "Claude Sonnet 4.6",
+      created: 1_755_815_280,
+      context_window: 1_000_000,
+      max_tokens: 128_000,
+      type: "language",
+      pricing: {
+        input: "0.000003",
+        output: "0.000015",
+        input_cache_read: "0.0000003",
+        input_cache_write: "0.00000375",
+      },
+    }],
+  });
+
+  const synced = buildVercelModel(model!, {
+    base_model: "anthropic/claude-sonnet-4-6",
+    cost: {
+      input: 3,
+      output: 15,
+      cache_read: 0.3,
+      cache_write: 3.75,
+      tiers: [{ tier: { type: "context", size: 200_000 }, input: 6, output: 22.5, cache_read: 0.6, cache_write: 7.5 }],
+    },
+  });
+  expect(synced.cost).toEqual({ input: 3, output: 15, cache_read: 0.3, cache_write: 3.75 });
+  expect(synced.cost).not.toHaveProperty("tiers");
+});
+
+test("Vercel clears removed web_search and drops experimental modes for removed service tiers", () => {
+  const [noSearch] = vercel.parseModels({
+    data: [{
+      id: "anthropic/claude-sonnet-4.5",
+      name: "Claude Sonnet 4.5",
+      created: 1_755_815_280,
+      context_window: 1_000_000,
+      max_tokens: 64_000,
+      type: "language",
+      pricing: { input: "0.000003", output: "0.000015" },
+    }],
+  });
+  const translated = vercel.translateModel(noSearch!, {
+    existing: () => ({ base_model: "anthropic/claude-sonnet-4-5-20250929" }),
+    authored: () => undefined,
+  }) as { v2Set: Record<string, unknown> };
+  expect("cost.web_search" in translated.v2Set).toBe(true);
+  expect(translated.v2Set["cost.web_search"]).toBeUndefined();
+
+  const [noTiers] = vercel.parseModels({
+    data: [{
+      id: "openai/gpt-5",
+      name: "GPT-5",
+      created: 1_755_815_280,
+      context_window: 400_000,
+      max_tokens: 128_000,
+      type: "language",
+      pricing: { input: "0.00000125", output: "0.00001" },
+    }],
+  });
+  const pruned = buildVercelModel(noTiers!, {
+    base_model: "openai/gpt-5",
+    experimental: {
+      modes: {
+        fast: { provider: { body: { service_tier: "priority" } } },
+        flex: { provider: { body: { service_tier: "flex" } } },
+        custom: { provider: { body: { speed: "fast" } } },
+      },
+    },
+  });
+  expect(pruned.experimental).toEqual({
+    modes: { custom: { provider: { body: { speed: "fast" } } } },
+  });
+
+  const allPruned = buildVercelModel(noTiers!, {
+    base_model: "openai/gpt-5",
+    experimental: {
+      modes: {
+        fast: { provider: { body: { service_tier: "priority" } } },
+      },
+    },
+  });
+  expect(allPruned.experimental).toBeUndefined();
+});
+
+test("Vercel realtime media models sync reasoning_options from the catalog", () => {
+  const duplex = buildVercelMediaModel(
+    vercelMedia({
+      id: "google/gemini-live-duplex-1",
+      name: "Gemini Live Duplex 1",
+      type: "realtime",
+      temperature: true,
+      reasoning_options: [{ type: "effort", values: ["low", "medium", "high"] }],
+    }),
+    "realtime",
+    {
+      schema: 2,
+      v2_only: true,
+      base_model: "google/gemini-live-duplex-1",
+      capabilities: { reasoning: { supported: false }, temperature: true },
+    },
+  );
+  expect(duplex.capabilities).toEqual({
+    reasoning: { supported: true, effort: ["low", "medium", "high"] },
+    temperature: true,
+  });
+
+  const muse = buildVercelMediaModel(
+    vercelMedia({
+      id: "meta/muse-realtime-voice-1.0",
+      name: "Muse Realtime Voice 1.0",
+      type: "realtime",
+      temperature: true,
+      reasoning_options: [{ type: "effort", values: ["minimal", "low", "medium", "high", "xhigh"] }],
+    }),
+    "realtime",
+    {
+      schema: 2,
+      v2_only: true,
+      base_model: "meta/muse-realtime-voice-1.0",
+      capabilities: { reasoning: { supported: false }, temperature: true },
+    },
+  );
+  expect(muse.capabilities).toEqual({
+    reasoning: { supported: true, effort: ["minimal", "low", "medium", "high", "xhigh"] },
+    temperature: true,
+  });
+
+  // Realtime sessions do not document a reasoning toggle wire field, so toggle is omitted
+  // while effort and budget_tokens are synced.
+  const withToggleAndBudget = buildVercelMediaModel(
+    vercelMedia({
+      id: "example/rt-budget",
+      type: "realtime",
+      reasoning_options: [{ type: "toggle" }, { type: "budget_tokens", min: 1_024 }],
+    }),
+    "realtime",
+  );
+  expect(withToggleAndBudget.capabilities.reasoning).toEqual({ supported: true, budget: { min: 1_024 } });
+
+  const toggleOnly = buildVercelMediaModel(
+    vercelMedia({
+      id: "example/rt-toggle-only",
+      type: "realtime",
+      reasoning_options: [{ type: "toggle" }],
+    }),
+    "realtime",
+  );
+  expect(toggleOnly.capabilities.reasoning).toEqual({ supported: false });
 });
 
 test("Vercel peak pricing becomes a utc_hours multiplier, split at midnight", () => {

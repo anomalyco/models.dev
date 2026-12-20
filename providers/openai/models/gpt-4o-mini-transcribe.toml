@@ -1,7 +1,7 @@
 # Deprecated: OpenAI shuts this model down on 2027-02-26 (https://developers.openai.com/api/docs/deprecations, accessed 2026-12-17).
 # Sources:
 # https://developers.openai.com/api/docs/models/gpt-4o-mini-transcribe
-# https://developers.openai.com/api/docs/pricing
+# https://developers.openai.com/api/docs/pricing#transcription-and-speech (audio input $3.00, text input $1.25, text output $5.00 per 1M tokens, checked 2026-12-19)
 # https://developers.openai.com/api/docs/deprecations
 schema = 2
 v2_only = true
@@ -21,4 +21,4 @@ price = 1.25
 price = 5
 
 [cost.audio.input]
-price = 1.25
+price = 3

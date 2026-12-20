@@ -1,6 +1,7 @@
-# The Google model (base_model) on a Google AI plan. Only what differs or is route-specific is set here.
-# Availability: "Gemini Helium and Gemini 4 Hydrogen are available on all plans, including Free"
-#   (https://aistudio.google.com/docs/google-ai-plans, accessed 2026-12-18).
+# The Google model (base_model) on a Google AI Ultra plan. Only what differs or is route-specific is set here.
+# Availability: listed under Available models for Google's fixed 30-day third-party Google AI Ultra pilot (through
+#   2027-01-09; personal Google AI Ultra subscribers only) at https://aistudio.google.com/docs/google-ai-plan-in-other-apps
+#   (accessed 2026-12-19).
 # Model: https://ai.google.dev/gemini-api/docs/models/gemini-helium (thinking levels minimal, low, medium, high, xhigh;
 #   high is the default per https://ai.google.dev/gemini-api/docs/whats-new-gemini-helium).
 # API: Interactions only, at the per-user quota path (see provider.toml).

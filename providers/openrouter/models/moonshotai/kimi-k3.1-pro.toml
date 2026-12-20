@@ -13,6 +13,9 @@ structured_output = true
 temperature = true
 batch = true
 
+[limit]
+output = 770_000
+
 [api.chat-completions]
 capabilities = { system_updates = true }
 
@@ -23,11 +26,11 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 1.35
-cache = { read = 0.135 }
+price = 0.207
+cache = { read = 0.155 }
 
 [cost.text.output]
-price = 6.75
+price = 8.1
 
 [[cost.multipliers]]
 when = { batch = { equals = true } }

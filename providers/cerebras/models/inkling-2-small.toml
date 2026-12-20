@@ -7,8 +7,10 @@
 #   reasoning. Streaming, structured outputs, strict tools, parallel tools, prompt caching and prompt_cache_key supported.
 # - Pricing page https://www.cerebras.ai/pricing (Developer tier table: Inkling 2 Small $0.19/M input, $1.50/M output;
 #   footnote: "Available for evaluation on Cerebras until January 13, 2027"). The public catalog
-#   (https://api.cerebras.ai/public/v1/models/inkling-2-small) still reports pricing "0" with preview: true, so the docs'
-#   price is used.
+#   (https://api.cerebras.ai/public/v1/models, checked 2026-12-19) now reports the same pricing ("0.00000019" /
+#   "0.0000015" per token) with preview: true.
+# - Tool calling https://inference-docs.cerebras.ai/capabilities/tool-use.md (accessed 2026-12-19): supports strict tool
+#   schemas and all tool_choice modes (none, auto, required, named function).
 # - Status beta: Preview on https://inference-docs.cerebras.ai/models/overview.md. No access request form; the model is in
 #   /v1/models for our ordinary Cerebras key, and the model page documents Free Trial and Developer limits for it.
 # - Prompt caching https://inference-docs.cerebras.ai/capabilities/prompt-caching: automatic prefix caching in 128-token
@@ -29,7 +31,7 @@ input = ["text", "image/png", "image/jpeg"]
 output = ["text"]
 
 [capabilities]
-tools = { supported = true, strict = true }
+tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 top_k = false

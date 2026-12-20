@@ -1,0 +1,35 @@
+# Catalog and price: https://cloud-api.near.ai/v1/models (moonshotai/kimi-k3.1-pro, owned_by nearai, text-only input,
+#   327,680-token context, $2 in / $10 out / $0.20 cache read per 1M; accessed 2026-12-19). Now served in NEAR AI's
+#   attested TEE rather than relayed to Moonshot; this host's earlier passthrough route was removed in #16877.
+#   https://near.ai/models/moonshotai/kimi-k3.1-pro
+# The catalog sets no max output, so the output cap is the context window (the lab's 1,048,576 exceeds it).
+# Effort: reasoning_effort = low|high|max (default max); always thinks, no off toggle. This is the self-hosted
+#   serving control on the model card (https://huggingface.co/moonshotai/Kimi-K3.1-Pro) and the control on this
+#   host's earlier route. Not live-probed (no NEARAI_API_KEY).
+# TEE reasoning output in reasoning_content: https://docs.near.ai/cloud/reasoning-models
+# Cache: https://docs.near.ai/cloud/guides/prompt-caching
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 327_680
+output = 327_680
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.2 }
+
+[cost.text.output]
+price = 10

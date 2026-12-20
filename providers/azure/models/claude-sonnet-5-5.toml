@@ -12,6 +12,9 @@
 # Web search: $10 per 1,000 searches; Foundry bills Claude in CCUs at Anthropic's standard per-feature rates: https://platform.claude.com/docs/en/about-claude/pricing#claude-in-microsoft-foundry-pricing
 # tools.updates follows OpenAI's own Responses API (live 2026-11-17 there: add, redefine and removal 3/3 on gpt-6-astra and gpt-5.6-sol); Azure wasn't re-tested (no key here).
 # tools.async: Anthropic lists async tools on Microsoft Foundry for this model (hosted on Anthropic: every async model; hosted on Azure: Opus 5.5, Opus 5, Sonnet 5.5, Sonnet 5, Haiku 5.5, Opus 4.8): https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools#api-support. Not tested on Foundry.
+# Cache read: $0.10/MTok (5% of $2 input) on Anthropic standard CCU rates: https://platform.claude.com/docs/en/about-claude/pricing#model-pricing
+# Cache writes: 1h TTL is 2x base input on Foundry (Anthropic standard CCU rates): https://platform.claude.com/docs/en/about-claude/pricing#prompt-caching
+# Data residency: Azure-hosted US Data Zone Standard deployments incur a 1.1x token-only multiplier (web_search unscaled): https://platform.claude.com/docs/en/about-claude/pricing#claude-in-microsoft-foundry-pricing
 schema = 2
 base_model = "anthropic/claude-sonnet-5-5"
 
@@ -29,10 +32,14 @@ capabilities = { tools = { async = true } }
 
 [cost.text.input]
 price = 2
-cache = { read = 0.2, write = 2.5 }
+cache = { read = 0.1, write = { "5m" = 2.5, "1h" = 4 } }
 
 [cost.text.output]
 price = 10
 
 [cost.web_search]
 price = 10
+
+[[cost.multipliers]]
+when = { region = { equals = "us" } }
+factor = { text = 1.1 }

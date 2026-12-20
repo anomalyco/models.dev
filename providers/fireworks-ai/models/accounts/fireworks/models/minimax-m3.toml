@@ -2,8 +2,13 @@
 # https://docs.fireworks.ai/guides/reasoning (accessed 2026-06-25)
 # Lab identity: MiniMax M3 (List Models displayName "Minimax M3", modelType minimax_m3_vl, 428B):
 #   GET https://api.fireworks.ai/v1/accounts/fireworks/models (2026-10-21)
-# Serving: GET https://api.fireworks.ai/v1/serverless/models lists text input only and
-#   context_length 512000 (the lab serves 1M with image and video input).
+# Serving: GET https://api.fireworks.ai/v1/serverless/models still lists text input only and
+#   context_length 512000, but Fireworks documents image, video (up to 4 videos per request, .mp4 example),
+#   and text input on Serverless (https://docs.fireworks.ai/guides/video-audio-inputs, accessed 2026-12-20).
+#   Live 2026-12-20 (Chat Completions): both image_url (JPEG) and video_url (MP4) answered HTTP 200 and described
+#   the media; base64 video data URLs are rejected (HTTP(S) URLs required). Image types follow the lab JPEG/PNG/GIF/WEBP
+#   subset accepted by Fireworks (https://docs.fireworks.ai/guides/querying-vision-language-models#known-limitations,
+#   matching sibling minimax-m3p1-flash.toml).
 # Structured output: response_format json_schema is supported (https://docs.fireworks.ai/structured-responses/structured-response-formatting)
 #   and returned schema-shaped JSON without being asked for JSON in a live test (2026-10-21).
 # Cache: prompt caching is on by default for every Serverless model, prefix-based, no request field; route with `user` or
@@ -18,10 +23,9 @@
 #   Fireworks also serves Anthropic Messages (POST /inference/v1/messages) and Responses (POST /inference/v1/responses); only Chat Completions was tested.
 schema = 2
 base_model = "minimax/MiniMax-M3"
-description = "Fireworks text-only MiniMax coding model for long-context reasoning and agent tasks"
 
 [modalities]
-input = ["text"]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "video/mp4"]
 output = ["text"]
 
 [capabilities]

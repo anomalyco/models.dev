@@ -1,0 +1,55 @@
+# Sources (accessed 2026-12-20):
+# - Model id, name, 1,048,576 context, 65,536 max output, text and image input and USD prices
+#   per 1M tokens: https://api.unrestricted.sh/v1/models (prices are kept current by the sync
+#   in packages/core/src/sync/providers/unrestricted.ts)
+# - Prices, context, "Input types: Text and images", reasoning in reasoning_content, tool
+#   calls: https://unrestricted.sh/models/deepseek-v4.1-flash-1214-uncensored and
+#   https://unrestricted.sh/pricing
+# - Output limit (65,536) and reasoning_effort (none turns thinking off, any other level is
+#   passed through to the model): https://unrestricted.sh/reference
+# - Cache: cached-input prices apply when a tool resends the start of a conversation
+#   (https://unrestricted.sh/pricing); no cache markers are documented, so caching is implicit.
+# An abliterated build of DeepSeek V4.1 Flash 1214 (models/deepseek/deepseek-v4.1-flash-1214.toml),
+# so base_model with the host's name, as on providers/hopper/models/deepseek-v4.1-flash-1017-abliterated.toml
+# and providers/oathbreaker/models/oathbreaker-deepseek-v4.1-flash-1214.toml. Live on this API
+# since 2026-12-15 (the provider's own date); release_date stays the lab's.
+# This id replaced deepseek-v4.1-flash-uncensored (retired 2026-12-16, now an alias of this model).
+# Effort: reasoning_effort = none|low|high|max (none = thinking off, so no separate toggle).
+# none is documented in /reference; low|high|max are DeepSeek V4.1's native levels, as on this
+# host's deepseek-v4.1-flash-uncensored. No default is declared: /reference says DeepSeek
+# answers without thinking when no level is set, but the live request without a level
+# returned reasoning.
+# Live-tested on Unrestricted's /v1/chat/completions (2026-12-20):
+# - image input: solid-colour 64x64 PNG, JPEG, WebP and GIF data URLs in image_url; the model
+#   named the colour of each (red, blue, green, yellow), 4/4. These are the lab file's formats.
+# - structured_output: a strict json_schema response_format (3 required fields,
+#   additionalProperties false) returned schema-valid JSON in 2/2 runs, on a prompt asking
+#   for a poem, so the schema is enforced rather than followed by chance.
+# - temperature: at temperature 0 three runs shared their first 7 to 22 words (two were
+#   identical); at 1.8 three runs differed within the first 3 words.
+# - tools: a function call was returned and its tool result was used in the next turn.
+# - effort: none returned 0 reasoning tokens; low, high and max returned reasoning_content.
+# - cache: a repeated 7,183-token prompt reported 7,168 cached tokens (0 on the first send).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash 1214 Abliterated"
+description = "Abliterated DeepSeek V4.1 Flash 1214 for coding and chat"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 65_536
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.43
+cache = { read = 0.072 }
+
+[cost.text.output]
+price = 1.485

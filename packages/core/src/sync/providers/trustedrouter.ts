@@ -498,10 +498,10 @@ export const trustedrouter = {
           : `# No budget: reasoning.max_tokens probed live ${PROBED_BUDGET_DATE} on POST https://api.trustedrouter.com/v1/chat/completions: ${probedBudget.note}.\n`)
         + (probe !== undefined
           ? `# Reasoning probed live ${PROBED} on POST https://api.trustedrouter.com/v1/chat/completions: ${probe.note}.\n`
-          : model.reasoning === undefined ? "" :
+          : model.reasoning === undefined || manualReasoning ? "" :
           "# Reasoning controls are TrustedRouter's published `reasoning` object (OpenRouter's request shape): OpenRouter's\n"
           + "# efforts for the model, narrowed to what the gateway honors on every route (https://trustedrouter.com/docs).\n")
-        + (probe === undefined && model.reasoning?.mandatory && options.length === 0 && takesReasoning(model, baseModel)
+        + (probe === undefined && !manualReasoning && model.reasoning?.mandatory && options.length === 0 && takesReasoning(model, baseModel)
           ? "# Always-on: the object marks reasoning mandatory with no efforts, and the row does not take reasoning_effort.\n"
           : "")
         + (gpt5 && !manualGPT

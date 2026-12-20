@@ -1,0 +1,36 @@
+# Prices (USD/MTok), limits and preview status: https://docs.munito.ai/models/allenai-molmo3-4b
+# and https://docs.munito.ai/pricing (accessed 2026-12-10). Served in the EU; the global host routes there.
+# The model page lists only Chat Completions for this preview, so no Responses/Messages tables are published.
+# Prompt caching is automatic with no cache-write fee: https://docs.munito.ai/features/prompt-caching
+# Images only on this route: the host's vision docs list no video for Molmo 3 4B
+# (https://docs.munito.ai/features/vision).
+schema = 2
+base_model = "allenai/molmo3-4b"
+status = "beta"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp", "image/tiff", "image/avif"]
+output = ["text"]
+
+[capabilities]
+cache = { implicit = true }
+service_tier = ["flex", "priority"]
+
+[limit]
+context = 12_800
+output = 11_520
+
+[cost.text.input]
+price = 0.25
+cache = { read = 0.25 }
+
+[cost.text.output]
+price = 0.75
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "flex" } }
+factor = { text = { input = { price = 0.52, cache = { read = 0.52 } }, output = 0.506667 } }
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = { text = { input = { price = 1.76, cache = { read = 1.76 } }, output = 1.733333 } }

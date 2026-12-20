@@ -1214,13 +1214,22 @@ test("writes media models as v2-only files and a second sync is a no-op", async 
 });
 
 test("turns off tools and reasoning controls the /ai/run image route doesn't take", () => {
+  // Lab already has tools = { supported = false }, so no redundant tools override is emitted.
   const { doc } = buildCloudflareAiGatewayMediaModel(
     { model_id: "google/nano-banana-2-lite", task: "Text-to-Image", provider_details: providerDetails({ input_tokens: 0.25, output_tokens: 30 }) },
     { properties: { prompt: {}, image_input: {}, output_format: { enum: ["jpg", "png"] } } },
     { base_model: "google/gemini-3.1-flash-lite-image", output_tokens: "image" },
   );
-  expect(doc.capabilities).toEqual({ tools: { supported: false }, reasoning: { supported: true } });
+  expect(doc.capabilities).toEqual({ reasoning: { supported: true } });
   expect(doc.cost).toEqual({ text: { input: { price: 0.25 } }, image: { output: { price: 30 } } });
+
+  // A lab with tools = { supported = true } gets tools turned off when served over /ai/run.
+  const { doc: withTools } = buildCloudflareAiGatewayMediaModel(
+    { model_id: "quiverai/arrow-2", task: "Text-to-Image", provider_details: providerDetails({ input_tokens: 4, output_tokens: 20 }) },
+    { properties: { prompt: {} } },
+    { output_tokens: "text" },
+  );
+  expect(withTools.capabilities).toEqual({ tools: { supported: false }, reasoning: { supported: true } });
 });
 
 test("serves a chat lab that outputs SVG as an image model, with the route's reasoning_effort levels", () => {

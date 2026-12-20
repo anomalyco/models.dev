@@ -1,0 +1,27 @@
+# Toggle: chat_template_kwargs.enable_thinking = true|false
+# Source: https://git.inference.coop/co-op/docs/src/branch/main/guides/models.md (accessed 2026-12-20):
+# served on the Regolo tier (EU hosting, zero data retention), €0.40/€0.60 per 1M tokens, 262K
+# context (matches base_model 262,144; measured through the gateway, 2026-11-13), image input,
+# native function calling.
+# EUR prices converted at ECB EUR→USD 1.0704 (2026-12-18; https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml),
+# matching the rate and 3-decimal rounding used in PR #16885.
+# Modalities, output limit and structured output follow the underlying host entry
+# (providers/regolo-ai/models/gemma4-31b.toml).
+# Reasoning toggle follows the underlying Regolo entry (providers/regolo-ai/models/gemma4-31b.toml) and
+# the co-op gateway's live-verified chat_template_kwargs passthrough on the same Regolo tier
+# (providers/inference-coop/models/regolo/qwen3.5-122b.toml; Gemma 4 31B IT template uses enable_thinking).
+schema = 2
+base_model = "google/gemma-4-31b-it"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+
+[limit]
+output = 100_000
+
+[cost.text.input]
+price = 0.428
+
+[cost.text.output]
+price = 0.642

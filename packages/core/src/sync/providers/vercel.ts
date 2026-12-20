@@ -478,8 +478,9 @@ function textOnlyTierFactors(current: unknown) {
 }
 
 function webSearchSet(model: VercelModel) {
+  if (model.pricing === undefined) return {};
   const cost = webSearchCost(model);
-  return cost === undefined ? {} : { "cost.web_search": cost };
+  return { "cost.web_search": cost };
 }
 
 const TierPrices = z.record(z.object({
@@ -493,32 +494,43 @@ const TIER_PRICE_KEYS = ["input", "output", "input_cache_read", "input_cache_wri
 // Existing Vercel files list priority before flex.
 const MULTIPLIER_ORDER = ["priority", "flex", "ultrafast", "fast", "standby"];
 
+function serviceTierFactors(pricing: VercelModel["pricing"]) {
+  if (pricing === undefined) return undefined;
+  const raw = pricing as Record<string, unknown>;
+  if (raw.service_tiers === undefined) return new Map<string, unknown>();
+  const parsed = TierPrices.safeParse(raw.service_tiers);
+  if (!parsed.success) return undefined;
+  const factors = new Map<string, unknown>();
+  for (const [tier, prices] of Object.entries(parsed.data)) {
+    if (!(ServiceTierV2Values as readonly string[]).includes(tier)) continue;
+    const factor = tierFactor(raw, prices);
+    if (factor !== undefined) factors.set(tier, factor);
+  }
+  // If the catalog listed tiers we couldn't recognize or compute, keep the file's tiers as they are.
+  if (Object.keys(parsed.data).length > 0 && factors.size === 0) return undefined;
+  return factors;
+}
+
 // `pricing.service_tiers` lists each tier's token prices. Each tier becomes a
 // `service_tier` value and a multiplier on text prices only (object factor, so
 // web_search is unscaled): `{ text = 2 }` when every listed price scales the
 // same, else per price. A price the tier doesn't list (Gemini flex cache reads)
-// keeps the standard rate. Tiers and multiplier parts the catalog doesn't state
-// (audio factors, tiers it dropped) stay as the file has them.
+// keeps the standard rate. Tiers the catalog drops are cleared along with their
+// multipliers; non-text factor parts (audio) on remaining tiers and other
+// multipliers (region, batch, peak) stay as the file has them.
 export function serviceTierCost(model: Pick<VercelModel, "pricing">) {
-  const pricing = (model.pricing ?? {}) as Record<string, unknown>;
-  const parsed = TierPrices.safeParse(pricing.service_tiers);
-  if (!parsed.success) return {};
-  const factors = new Map<string, unknown>();
-  for (const [tier, prices] of Object.entries(parsed.data)) {
-    if (!(ServiceTierV2Values as readonly string[]).includes(tier)) continue;
-    const factor = tierFactor(pricing, prices);
-    if (factor !== undefined) factors.set(tier, factor);
-  }
-  if (factors.size === 0) return {};
+  const factors = serviceTierFactors(model.pricing);
+  if (factors === undefined) return {};
   const tierOrder = (tier: string) => (ServiceTierV2Values as readonly string[]).indexOf(tier);
   const multiplierOrder = (tier: string) => MULTIPLIER_ORDER.indexOf(tier);
+  const nextTiers = [...factors.keys()].sort((a, b) => tierOrder(a) - tierOrder(b));
   return {
-    "capabilities.service_tier": (current: unknown) => {
-      const authored = Array.isArray(current) ? current as string[] : [];
-      return [...new Set([...authored, ...factors.keys()])].sort((a, b) => tierOrder(a) - tierOrder(b));
-    },
+    "capabilities.service_tier": () => (nextTiers.length > 0 ? nextTiers : undefined),
     "cost.multipliers": (current: unknown) => {
-      const list = Array.isArray(current) ? [...current] as Doc[] : [];
+      const list = (Array.isArray(current) ? [...current] as Doc[] : []).filter((rule) => {
+        const tier = tierRule(rule);
+        return tier === undefined || factors.has(tier);
+      });
       const tiers = [...factors.keys()].sort((a, b) => multiplierOrder(a) - multiplierOrder(b));
       for (const tier of tiers) {
         const text = factors.get(tier);
@@ -533,9 +545,30 @@ export function serviceTierCost(model: Pick<VercelModel, "pricing">) {
           factor: factor !== null && typeof factor === "object" ? { ...factor, text } : { text },
         };
       }
-      return list;
+      return list.length > 0 ? list : undefined;
     },
   };
+}
+
+function pruneExperimentalModes(
+  experimental: ExistingModel["experimental"],
+  factors: Map<string, unknown> | undefined,
+): ExistingModel["experimental"] {
+  if (experimental === undefined || factors === undefined) return experimental;
+  const modes = experimental.modes;
+  if (modes === undefined) return experimental;
+  const kept = Object.fromEntries(
+    Object.entries(modes).filter(([, mode]) => {
+      const tier = (mode as { provider?: { body?: { service_tier?: unknown } } })?.provider?.body?.service_tier;
+      return typeof tier !== "string"
+        || !(ServiceTierV2Values as readonly string[]).includes(tier)
+        || factors.has(tier);
+    }),
+  );
+  if (Object.keys(kept).length === Object.keys(modes).length) return experimental;
+  const { modes: _modes, ...rest } = experimental;
+  const next = Object.keys(kept).length > 0 ? { ...rest, modes: kept } : rest;
+  return Object.keys(next).length > 0 ? next : undefined;
 }
 
 function tierFactor(pricing: Record<string, unknown>, prices: Record<string, unknown>) {
@@ -713,7 +746,7 @@ export function buildVercelModel(
     open_weights: existing?.open_weights ?? false,
     status: model.deprecated_at !== undefined ? "deprecated" : existing?.status,
     interleaved: existing?.interleaved,
-    experimental: existing?.experimental,
+    experimental: pruneExperimentalModes(existing?.experimental, serviceTierFactors(model.pricing)),
     provider: model.type === "evaluation" ? DECISION_V1_PROVIDER : existing?.provider,
     cost,
     limit: { context, input, output },
@@ -820,7 +853,7 @@ function tieredPrice(value: string | undefined, tiers: z.infer<typeof PricingTie
     .sort((a, b) => a.start - b.start);
 
   return {
-    base: normalized[0]?.cost ?? base,
+    base: normalized.find((tier) => tier.start === 0)?.cost ?? base,
     thresholds: normalized.map((tier) => tier.start).filter((start) => start > 0),
     at(threshold: number) {
       return normalized.findLast((tier) => tier.start <= threshold)?.cost ?? base;
@@ -829,12 +862,6 @@ function tieredPrice(value: string | undefined, tiers: z.infer<typeof PricingTie
 }
 
 function buildCost(pricing: VercelModel["pricing"], existing?: ExistingModel["cost"]) {
-  const hasPricingTiers = [
-    pricing?.input_tiers,
-    pricing?.output_tiers,
-    pricing?.input_cache_read_tiers,
-    pricing?.input_cache_write_tiers,
-  ].some((tiers) => (tiers?.length ?? 0) > 0);
   const inputPrice = tieredPrice(pricing?.input, pricing?.input_tiers);
   const outputPrice = tieredPrice(pricing?.output, pricing?.output_tiers);
   const cacheReadPrice = tieredPrice(pricing?.input_cache_read, pricing?.input_cache_read_tiers);
@@ -877,7 +904,7 @@ function buildCost(pricing: VercelModel["pricing"], existing?: ExistingModel["co
     reasoning: existing?.reasoning,
     cache_read: cacheReadPrice.base,
     cache_write: cacheWritePrice.base,
-    tiers: hasPricingTiers ? (tiers.length > 0 ? tiers : undefined) : existing?.tiers,
+    tiers: tiers.length > 0 ? tiers : undefined,
   };
 }
 
@@ -1097,8 +1124,8 @@ export function buildVercelMediaModel(
       Object.entries(orderedCapabilities({ ...pickCapabilities(existing?.capabilities), ...route }))
         .filter(([key, value]) => !sameValue(value, lab.capabilities?.[key])),
     );
-    // Realtime session config has no reasoning control, so a reasoning lab model
-    // gets an explicit `supported = true` (no caller control) instead of
+    // When the catalog lists no reasoning controls for a realtime model, a reasoning
+    // lab model gets an explicit `supported = true` (no caller control) instead of
     // inheriting the lab's, which leaves v1 without reasoning_options.
     if (type === "realtime" && capabilities.reasoning === undefined && lab.capabilities?.reasoning?.supported === true) {
       capabilities.reasoning = { supported: true };
@@ -1176,11 +1203,30 @@ export function realtimePriceNote(model: VercelModel) {
     : `# Price: session duration billed as audio input per second; $${Number(message)} per client message not represented\n`;
 }
 
+// Realtime sessions use the WebSocket /v4/ai/realtime-model surface, which does not
+// document a reasoning on/off wire field, so sync only effort and budget controls here.
+function realtimeReasoning(model: VercelModel): Doc | undefined {
+  const options = catalogReasoningOptions(model);
+  if (options === undefined) return undefined;
+  const support: Doc = { supported: true };
+  for (const option of options) {
+    if (option.type === "effort") support.effort = option.values;
+    if (option.type === "budget_tokens") {
+      support.budget = Object.fromEntries(
+        Object.entries({ min: option.min, max: option.max }).filter(([, value]) => value !== undefined),
+      );
+    }
+  }
+  return Object.keys(support).length > 1 ? support : undefined;
+}
+
 function routeCapabilities(model: VercelModel, type: MediaType): Doc {
   if (type === "realtime") {
     const temperature = (model as { temperature?: unknown }).temperature;
+    const reasoning = realtimeReasoning(model);
     return {
       tools: { supported: true },
+      ...(reasoning === undefined ? {} : { reasoning }),
       ...(typeof temperature === "boolean" ? { temperature } : {}),
     };
   }

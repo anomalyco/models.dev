@@ -13,7 +13,7 @@ base_model = "zhipuai/glm-5.3-flash"
 name = "GLM 5.3 Flash Spot"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png"]
+input = ["text", "image/jpeg", "image/png", "video/mp4"]
 output = ["text"]
 
 [capabilities]

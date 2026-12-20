@@ -62,7 +62,7 @@ test("intersects the host enum with the lab ladder and drops the rest", () => {
 test("`none` survives only where measured as a real off switch", () => {
   // Same lab, same host enum; only the measurement differs.
   expect(resolveLadder("deepseek/deepseek-v4-pro", "deepseek/deepseek-v4-pro", HOST)).toContain("none");
-  expect(resolveLadder("deepseek/deepseek-v4-flash", "deepseek/deepseek-v4-flash", HOST)).toContain("none");
+  expect(resolveLadder("deepseek/deepseek-v4-flash", "deepseek/deepseek-v4.1-flash-1214", HOST)).toContain("none");
 });
 
 test("`none` is kept where the lab itself lists it", () => {
@@ -122,10 +122,75 @@ test("a wire alias resolves through the measurements of the id it answers as", (
   // `deepseek-chat` answers `"model": "deepseek-flash"` exactly as
   // `deepseek-v4-flash` does, so the probes run against the latter (`none`
   // switches reasoning off; `medium` is inert) apply to the alias too.
-  expect(resolveLadder("deepseek/deepseek-chat", "deepseek/deepseek-v4-flash", host)).toEqual(
-    resolveLadder("deepseek/deepseek-v4-flash", "deepseek/deepseek-v4-flash", host),
+  // Its base is now V4.1 Flash 1214, which has only a peer ladder; `none` survives
+  // through the alias's measurement, not the peer's word.
+  expect(resolveLadder("deepseek/deepseek-chat", "deepseek/deepseek-v4.1-flash-1214", host)).toEqual(
+    resolveLadder("deepseek/deepseek-v4-flash", "deepseek/deepseek-v4.1-flash-1214", host),
   );
-  expect(resolveLadder("deepseek/deepseek-chat", "deepseek/deepseek-v4-flash", host)).toEqual(["none", "low", "high"]);
+  expect(resolveLadder("deepseek/deepseek-chat", "deepseek/deepseek-v4.1-flash-1214", host)).toEqual(["none", "low", "high"]);
+});
+
+test("the Flash route's cards on a different base reproduce, host input modalities included", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "sync-aimlapi-deepseek-flash-"));
+  const modelsDir = path.join(root, "providers", "aimlapi", "models");
+  const cards = path.join(import.meta.dirname, "..", "..", "..", "providers", "aimlapi", "models", "deepseek");
+  // deepseek-chat answers as deepseek-v4-flash; both are based on V4.1 Flash 1214.
+  const names: Record<string, string> = {
+    "deepseek-chat": "DeepSeek Chat (V4.1 Flash)",
+    "deepseek-v4-flash": "DeepSeek V4 Flash",
+  };
+  try {
+    await symlink(path.join(import.meta.dirname, "..", "..", "..", "models"), path.join(root, "models"));
+    await mkdir(path.join(modelsDir, "deepseek"), { recursive: true });
+    const originals: Record<string, string> = {};
+    for (const id of Object.keys(names)) {
+      originals[id] = await readFile(path.join(cards, `${id}.toml`), "utf8");
+      // Start without the modalities block: the sync has to write it.
+      await writeFile(
+        path.join(modelsDir, "deepseek", `${id}.toml`),
+        originals[id]!.replace(/\[modalities\]\ninput = \["text"\]\noutput = \["text"\]\n\n/, ""),
+      );
+    }
+    const regular = { provided: 0.15, cached: 0.003, generated: 0.6 };
+    const peak = { provided: 0.3, cached: 0.006, generated: 1.2 };
+    const schedule = {
+      timezone: "UTC",
+      defaultUnits: units(regular),
+      rules: [
+        { id: "chinese-public-holiday", priority: 100, when: { calendar: { id: "deepseek-cn-public-holidays" } }, units: units(regular) },
+        {
+          id: "weekday-peak",
+          priority: 50,
+          when: { weekdays: ["MON", "TUE", "WED", "THU", "FRI"], windows: [{ start: "01:00", end: "04:00" }, { start: "06:00", end: "10:00" }] },
+          units: units(peak),
+        },
+      ],
+    };
+    const rows = Object.entries(names).map(([id, name]) => {
+      const row = catalogRow(`deepseek/${id}`, name, regular, ["none", "low", "high"]);
+      return {
+        ...row,
+        info: { name, contextLength: id === "deepseek-chat" ? 1_048_576 : 1_000_000, outputMax: 384_000 },
+        modalities: { input: ["text"], output: ["text"] },
+        pricing: { units: units(regular), schedule },
+      };
+    });
+    const run = () => syncProvider({
+      ...aimlapi,
+      modelsDir,
+      async fetchModels() {
+        return { data: rows };
+      },
+    }, {});
+
+    await run();
+    for (const id of Object.keys(names)) {
+      expect(await readFile(path.join(modelsDir, "deepseek", `${id}.toml`), "utf8")).toBe(originals[id]!);
+    }
+    expect((await run()).files).toEqual([]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });
 
 // Sync owns updates and removals for models already on disk, but never
