@@ -37,6 +37,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync nearai` syncs only NEAR AI Cloud.
 - `bun models:sync infer` syncs only Infer by Flow7.
 - `bun models:sync obscurify` syncs only Obscurify.ai.
+- `bun models:sync unrestricted` syncs only Unrestricted prices.
 - `bun models:sync phala` syncs only Phala.
 - `bun models:sync volcengine` syncs Volcengine Ark's public text model data.
 - `bun models:sync aggregators --dry-run` prints changes without writing model files.
@@ -531,6 +532,15 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 
 - `bun models:sync phala` updates token prices and context windows for existing models from [Phala's public catalog](https://inference.phala.com/v1/models). Some transcription and image models omit `context_length`. When the field is absent, the local context is preserved.
 - New text models go through the missing-model issue flow. A partial response can omit active models, so the sync retains unlisted files and reports them for manual review.
+
+## Unrestricted Notes
+
+- Unrestricted is implemented in `packages/core/src/sync/providers/unrestricted.ts`.
+- Source endpoint: the public `https://api.unrestricted.sh/v1/models` (no API key).
+- Existing models are repriced from `pricing.input` and `pricing.output`, which the endpoint states in USD per 1M tokens. `pricing.cached_input` is synced only into files that already declare a cache price.
+- Limits, names, reasoning controls and other capabilities stay hand-authored from the live probes in each file's header.
+- New models are not created automatically (`skipCreates`) and open no missing-model issues (`trackMissingModels: false`). The endpoint lists only models serving at that moment, so local files missing from a response are kept (`deleteMissing: false`) and reported.
+- Retired ids that the API still accepts and serves as their successor are listed in `RETIRED_ALIASES` in `unrestricted.ts`. The endpoint no longer lists them, so their files (hand-marked `status = "deprecated"`) are repriced from the successor's row. Remove an id from the map together with its file once the API stops accepting it.
 
 ## OpenAI Notes
 
