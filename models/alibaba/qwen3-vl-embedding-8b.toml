@@ -1,0 +1,36 @@
+# Sources: https://huggingface.co/Qwen/Qwen3-VL-Embedding-8B and
+# https://arxiv.org/abs/2601.04720 (accessed 2026-12-20).
+# Image and video MIME types are not enumerated on the model card.
+schema = 2
+v2_only = true
+type = "embedding"
+name = "Qwen3-VL-Embedding-8B"
+description = "Open-weight multimodal embedding model for text, image, and video retrieval with up to 4,096-dimensional vectors"
+family = "qwen-embedding"
+open_weights = true
+release_date = "2026-01-08"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text", "image", "video"]
+output = ["embedding"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 32_768
+output = 0
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/Qwen/Qwen3-VL-Embedding-8B"
+
+[[links]]
+label = "Paper"
+url = "https://arxiv.org/abs/2601.04720"
+type = "paper"

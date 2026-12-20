@@ -1,0 +1,20 @@
+# Sources: https://aki.io/openai/v1/models and https://aki.io/models/flux-2-klein/ (2026-12-20).
+# EUR prices converted at 1.0704 USD/EUR (ECB, 2026-12-18).
+# AKI.IO links this to FLUX.2 klein 4B and reports a 128K context.
+schema = 2
+v2_only = true
+base_model = "black-forest-labs/flux-2-klein-4b"
+
+[modalities]
+input = ["text"]
+output = ["image"]
+
+[limit]
+context = 128_000
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+
+[cost.image.output]
+unit = "megapixel"
+price = 0.005352

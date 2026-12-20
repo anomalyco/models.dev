@@ -1,0 +1,29 @@
+# Sources: https://aki.io/openai/v1/models and https://aki.io/models/qwen-3-vl-ocr-8b/ (2026-12-20).
+# EUR prices converted at 1.0704 USD/EUR (ECB, 2026-12-18).
+# OCR alias of Qwen3-VL-8B-Instruct; host accepts image (not video) input and has no effort control.
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen3-vl-8b-instruct"
+name = "Qwen 3 VL OCR 8B"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+context = 65_536
+output = 65_536
+
+[cost.text.input]
+price = 0.16056
+
+[cost.text.output]
+price = 0.5352
+
+[cost.image.input]
+unit = "megapixel"
+price = 0.0010704

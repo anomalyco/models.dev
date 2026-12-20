@@ -1,0 +1,12 @@
+# Sources: https://aki.io/openai/v1/models and https://aki.io/models/qwen-image-edit/ (2026-12-20).
+# EUR prices converted at 1.0704 USD/EUR (ECB, 2026-12-18).
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen-image-edit"
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+
+[cost.image.output]
+unit = "megapixel"
+price = 0.128448
