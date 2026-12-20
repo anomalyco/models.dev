@@ -8,6 +8,7 @@
 # Tools: tool_choice auto|none|required|named on every API except Responses (no required with more than one tool); no strict tool mode (sources in provider.toml).
 # Output limit: the catalog API (GET https://dashscope-intl.aliyuncs.com/api/v1/models, accessed 2026-12-01) lists max_output_tokens 393216 for deepseek-v4.1-flash, above the lab file's 384,000; DeepSeek's own API files use the same 393,216.
 # system_updates on every API. Live on dashscope-intl.aliyuncs.com 2026-12-15 (~6k-token first user message, then an assistant turn, a role "system" message asking for the single word BANANA and a user question; Responses takes it as a system input item, Anthropic Messages as a role "system" entry in messages): input/cached tokens, control -> late: Responses 4894/4864 -> 4917/4864, 4917/4864, followed 2/2; Anthropic Messages 4867/4736 -> 4891/4736, 4891/4864, followed 2/2. Chat Completions was checked in place earlier (see above). effort_updates stays unset: no in-history effort message exists on any of these APIs.
+# Structured output: supported (JSON Object and JSON Schema) per https://docs.qwencloud.com/developer-guides/text-generation/structured-output.md, catalog API feature structured-outputs, and live Chat Completions json_schema probe on dashscope-intl.aliyuncs.com 2026-12-20 (HTTP 200, valid strict JSON).
 schema = 2
 v2_only = true
 base_model = "deepseek/deepseek-v4.1-flash"
@@ -15,6 +16,7 @@ base_model = "deepseek/deepseek-v4.1-flash"
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, default = { type = "effort", value = "high" }, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
 top_k = false
 stream_usage = true
 cache = { implicit = { min_tokens = 1_024 } }
