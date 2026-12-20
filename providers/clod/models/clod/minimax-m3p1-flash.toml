@@ -4,6 +4,7 @@ schema = 2
 base_model = "minimax/MiniMax-M3.1-Flash"
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 
 [limit]

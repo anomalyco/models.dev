@@ -1,11 +1,11 @@
 # CLōD catalog: https://app.clod.io/models.json and https://api.clod.io/v1/models (accessed 2026-12-20).
-# Toggle as the first-party Google entry; CLōD takes reasoning_effort (https://api.clod.io/openapi.json).
-# Free-tier model: never billed, within a daily allowance (https://api.clod.io/llms-full.txt), so prices are 0.
+# Off is reasoning_effort = none; on is reasoning_effort = high, as Kilo, Bedrock and AI& author this model;
+# CLōD's only documented reasoning control is reasoning_effort = none|minimal|low|medium|high|xhigh|max (https://api.clod.io/openapi.json). No separate on/off field is documented, so no toggle.
 schema = 2
 base_model = "google/gemma-4-31b-it"
 
 [capabilities]
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true, effort = ["none", "high"] }
 
 [limit]
 context = 256_000

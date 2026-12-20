@@ -4,6 +4,7 @@ schema = 2
 base_model = "nvidia/nemotron-3.5-super-vl-120b-a12b"
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, effort = ["none", "low", "high"] }
 
 [limit]

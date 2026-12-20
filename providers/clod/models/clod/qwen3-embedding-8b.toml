@@ -7,8 +7,7 @@ base_model = "alibaba/qwen3-embedding-8b"
 context = 32_000
 
 [api.embeddings]
-base_url = "https://api.clod.io/v1"
-sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/providers/openai-compatible" }
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/embeddings" }
 
 [cost.text.input]
 price = 0.01

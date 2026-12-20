@@ -1,10 +1,13 @@
 # CLōD catalog: https://app.clod.io/models.json and https://api.clod.io/v1/models (accessed 2026-12-20).
-# Toggle + effort as the first-party Zhipu entry; CLōD takes reasoning_effort (https://api.clod.io/openapi.json).
+# Off is reasoning_effort = none; effort high|max as the first-party Zhipu entry; same-model relays that turn
+# thinking off with reasoning_effort (LLM Gateway/zai, Cline Pass, NanoGPT) author none|high|max.
+# CLōD's only documented reasoning control is reasoning_effort = none|minimal|low|medium|high|xhigh|max (https://api.clod.io/openapi.json); no separate on/off field is documented, so no toggle.
 schema = 2
 base_model = "zhipuai/glm-5.2"
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["high", "max"] }
+cache = { implicit = true }
+reasoning = { supported = true, effort = ["none", "high", "max"] }
 structured_output = true
 
 [limit]
