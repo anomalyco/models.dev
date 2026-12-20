@@ -113,6 +113,12 @@ export const empiriolabs = {
   modelsDir: "providers/empiriolabs/models",
   sourceID: syncID,
   missingModelID: syncID,
+  sourceNotices(models) {
+    return models.filter(requestOnly).map(({ id }) =>
+      "`" + id + "` uses per-request billing, which CostV2 cannot represent. "
+        + "The sync excludes this ID and removes any previous listing to avoid stale token prices."
+    );
+  },
   skippedNotice(ids) {
     if (ids.length === 0) return [];
     return [
