@@ -313,8 +313,8 @@ export function resolveTogetherBaseModel(id: string) {
   const lab = org === undefined ? undefined : LAB_PREFIXES[org];
   if (lab === undefined || rest.length === 0) return undefined;
   const name = rest.join("/");
-  // `-fast` IDs are a faster deployment of the same model (DeepSeek-V4.1-Flash-1017-fast).
-  for (const candidate of new Set([name, name.replace(/-fast$/i, ""), name.replace(/^NVIDIA-/i, "")])) {
+  // `-fast` and `-spot` IDs are serving tiers of the same model (e.g. DeepSeek-V4.1-Flash-1017-fast / -spot).
+  for (const candidate of new Set([name, name.replace(/-(fast|spot)$/i, ""), name.replace(/^NVIDIA-/i, "")])) {
     const match = resolveModelMetadataBaseModel(`${lab}/${candidate}`);
     if (match?.startsWith(`${lab}/`)) return match;
   }
