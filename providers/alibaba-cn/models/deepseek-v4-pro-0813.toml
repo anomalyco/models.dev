@@ -6,6 +6,7 @@
 # Web search: $0.573411 per 1,000 calls in China (Beijing) (agent policy, also the Responses and Anthropic web_search tool rate): https://www.alibabacloud.com/help/en/model-studio/web-search (accessed 2026-10-23).
 # Tools: tool_choice auto|none|required|named on every API except Responses (no required with more than one tool); no strict tool mode (sources in provider.toml).
 # system_updates on every API: follows deepseek-v4-pro-0813 on Alibaba Cloud Model Studio international (providers/alibaba), the same model on the same Model Studio APIs. Recorded there for a late role "system" message: Chat Completions: kept the cached prefix and was followed (2026-10-19/23); Responses: kept the cached prefix and was followed (2026-12-15); Anthropic Messages: kept the cached prefix and was followed (2026-12-15). Probe numbers are in that file's header. Not probed on this endpoint (our key is international pay-as-you-go only). effort_updates stays unset: no in-history effort message on these APIs. Encoder note: the V4 encoder (https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro/blob/main/encoding/encoding_dsv4.py, line 42 and lines 265-266; the 0813 encoder at line 280) renders a late system message in place as bare text without a role marker, so the prefix before it is unchanged; DeepSeek's /models "leading-only" describes DeepSeek's own API, not this host.
+# Structured output: supported per https://platform.qianwenai.com/docs/developer-guides/text-generation/structured-output.md (accessed 2026-12-20), matching providers/alibaba/models/deepseek-v4-pro-0813.toml.
 schema = 2
 v2_only = true
 base_model = "deepseek/deepseek-v4-pro-0813"
@@ -13,6 +14,7 @@ base_model = "deepseek/deepseek-v4-pro-0813"
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, default = { type = "effort", value = "high" }, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
 top_k = false
 stream_usage = true
 cache = { implicit = { min_tokens = 1_024 } }

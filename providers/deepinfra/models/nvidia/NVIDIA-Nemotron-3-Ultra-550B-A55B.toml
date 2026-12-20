@@ -11,6 +11,7 @@
 #   high 813 / 387, 420, 460. Off is clean and high runs above low/medium on average.
 # Mid-conversation, live Chat Completions probe 2026-12-15 via OpenRouter pinned to Deep Infra (provider.only = ["deepinfra"], allow_fallbacks = false; the DeepInfra key had no balance): a system message after the assistant turn
 #   is obeyed but not kept in place (the cached prefix is lost) [cached/prompt tokens, control -> test: 4608/4637 -> 0/4688], so system_updates is left out.
+# Output cap: max_output_tokens = 16384 on https://api.deepinfra.com/models/nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B (checked 2026-12-20).
 schema = 2
 base_model = "nvidia/nemotron-3-ultra-550b-a55b"
 
@@ -23,6 +24,7 @@ service_tier = ["flex", "priority"]
 
 [limit]
 context = 262_144
+output = 16_384
 
 [cost.text.input]
 price = 0.5

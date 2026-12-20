@@ -27,8 +27,8 @@ compatibility = { max_tokens_field = "max_tokens" }
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
-price = 0.93
-cache = { read = 0.08 }
+price = 1
+cache = { read = 0.1 }
 
 [cost.text.output]
-price = 4.99
+price = 5

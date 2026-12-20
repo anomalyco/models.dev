@@ -1,0 +1,20 @@
+# Pricing and endpoint (Chat Completions): https://opencode.ai/v2/docs/console/models/ (Zen list price from 2026-12-20).
+# Effort: reasoning_effort = none|high, as providers/togetherai/models/tencent/Hy4.toml (same upstream).
+# Live 2026-12-20: streaming, a tool call and reasoning at high effort pass on Zen.
+# Reasoning field: reasoning_content, as on opencode-go/hy4.
+schema = 2
+base_model = "tencent/hy4"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "high"] }
+
+[api.chat-completions]
+base_url = "https://opencode.ai/inference/openai/v1"
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.834
+cache = { read = 0.042 }
+
+[cost.text.output]
+price = 2.501
