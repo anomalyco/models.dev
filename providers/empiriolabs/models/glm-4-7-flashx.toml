@@ -6,6 +6,7 @@ name = "GLM 4.7 FlashX"
 reasoning = { supported = true, toggle = true }
 structured_output = true
 cache = { implicit = true }
+top_k = false
 
 [cost.text.input]
 price = 0.07

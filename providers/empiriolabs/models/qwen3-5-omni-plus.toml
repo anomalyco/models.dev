@@ -4,6 +4,7 @@ base_model_omit = ["limit.input"]
 
 [capabilities]
 structured_output = true
+top_k = false
 
 [limit]
 context = 196_608

@@ -263,6 +263,9 @@ Hugging Face is implemented in `packages/core/src/sync/providers/huggingface.ts`
 EmpirioLabs is implemented in `packages/core/src/sync/providers/empiriolabs.ts`.
 
 - Source endpoint: the public `https://api.empiriolabs.ai/v1/models`. Only `category = "text"` models without a `:` lane suffix are synced.
+- The sync keeps existing lab links and checks the lab weights index for a matching `hugging_face_id` before trying filename variants. Unresolved text IDs go to the shared missing-model issue workflow.
+- `document` and `file` inputs include PDF. A positive `pricing.request` with zero token rates means flat per-request billing. Leave cost absent in that case because there is no per-request cost unit.
+- Sampling controls follow the parameters supported by the provider. A batch flag with a positive discount supplies a text multiplier. Full-price batch support has no multiplier. Cache prices labelled as implicit reads or cached input also indicate caching.
 - Prices, limits, modalities, `supported_parameters` reasoning controls (`enable_thinking`, `reasoning_effort`, `thinking_budget`) and display names come from the catalog. Effort lists are sorted low to high.
 - `structured_output` is `"json_schema"`, `"json_object"` or `"none"` (https://docs.empiriolabs.ai/compatibility.md); `"none"` syncs as false.
 - `deprecated = true` sets `status = "deprecated"`; otherwise an existing status is kept.

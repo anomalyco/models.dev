@@ -6,6 +6,7 @@ base_model_omit = ["limit.input"]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 cache = { implicit = true }
+top_k = false
 
 [limit]
 context = 1_048_576

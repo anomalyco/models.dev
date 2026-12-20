@@ -8,10 +8,15 @@ schema = 2
 base_model = "bytedance-seed/seed-2.0-mini"
 base_model_omit = ["limit.input"]
 
+[modalities]
+input = ["text", "image", "audio", "video", "application/pdf"]
+output = ["text"]
+
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high"] }
 structured_output = true
 cache = { implicit = true }
+batch = true
 
 [limit]
 context = 229_156
