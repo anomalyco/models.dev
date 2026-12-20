@@ -362,7 +362,8 @@ test("rows that price cache reads publish the cache kind, Anthropic as explicit"
     model({ pricing: { prompt: "0.000003", completion: "0.000015" } }),
     none,
   )!;
-  expect(uncached.v2Set?.["capabilities.cache"]).toBeUndefined();
+  // No cache kind is written to a file that has none.
+  expect((uncached.v2Set?.["capabilities.cache"] as (current: unknown) => unknown)(undefined)).toBeUndefined();
   expect(uncached.header).not.toContain("# Cache:");
 });
 
@@ -487,6 +488,16 @@ test("a hand-authored cache table survives a sync; the row's claim fills only a 
     const after = Bun.TOML.parse(await readFile(file, "utf8")) as { capabilities?: { cache?: unknown }; cost?: { text?: { input?: { price?: number } } } };
     expect(after.cost?.text?.input?.price).toBe(4);
     expect(after.capabilities?.cache).toEqual({ explicit: { ttl: ["5m", "1h"], max_breakpoints: 4, min_tokens: 1024 } });
+
+    // The row stops pricing cache reads: the read price and the header line go, the authored details stay.
+    const { input_cache_read: _, ...uncached } = source.pricing;
+    source = model({ pricing: uncached });
+    expect(await sync()).toMatchObject({ created: 0, updated: 1, deleted: 0 });
+    const kept = await readFile(file, "utf8");
+    expect((Bun.TOML.parse(kept) as typeof after).capabilities?.cache).toEqual({ explicit: { ttl: ["5m", "1h"], max_breakpoints: 4, min_tokens: 1024 } });
+    expect(kept).not.toContain("# Cache:");
+    expect(kept).not.toContain("read =");
+    expect(await sync()).toMatchObject({ created: 0, updated: 0, deleted: 0 });
   } finally {
     await rm(root, { recursive: true, force: true });
   }
@@ -923,4 +934,79 @@ test("a public chat row with no lab base keeps an existing file and asks for lab
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+});
+
+test("a row that stops pricing cache reads loses the bare cache kind this sync wrote, on an existing file", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "sync-trustedrouter-cache-kind-"));
+  const dir = path.join(root, "providers", "trustedrouter", "models");
+  const labs = { "anthropic/claude-sonnet-4.5": "anthropic/claude-sonnet-4-5", "z-ai/glm-5.3": resolveLab("z-ai/glm-5.3") };
+  const { input_cache_read: _, ...uncached } = model().pricing;
+  type File = { capabilities?: { cache?: unknown }; cost: { text: { input: { price: number; cache?: unknown } } } };
+  try {
+    await mkdir(dir, { recursive: true });
+    for (const [id, lab] of Object.entries(labs)) {
+      await mkdir(path.dirname(path.join(root, "models", lab)), { recursive: true });
+      await copyFile(path.join(import.meta.dir, "../../../models", `${lab}.toml`), path.join(root, "models", `${lab}.toml`));
+      // Anthropic models cache with explicit markers, others implicitly.
+      const kind = id.startsWith("anthropic/") ? { explicit: true } : { implicit: true };
+      let source = model({ id });
+      const sync = () => syncProvider({ ...trustedrouter, modelsDir: dir, async fetchModels() { return { data: [source] }; } });
+      const read = async () => {
+        const text = await readFile(path.join(dir, `${id}.toml`), "utf8");
+        return { text, file: Bun.TOML.parse(text) as File };
+      };
+      expect(await sync()).toMatchObject({ created: 1 });
+      const created = await read();
+      expect(created.file.capabilities?.cache).toEqual(kind);
+      expect(created.file.cost.text.input.cache).toEqual({ read: 0.3165 });
+      expect(created.text).toContain("# Cache:");
+
+      // Updated in place, not regenerated: the kind, the price and the header line all go.
+      source = model({ id, pricing: uncached });
+      expect(translatedCache(source, kind)).toBeUndefined();
+      expect(await sync()).toMatchObject({ created: 0, updated: 1, deleted: 0 });
+      const after = await read();
+      expect(after.file.capabilities?.cache).toBeUndefined();
+      expect(after.file.cost.text.input).toEqual({ price: 3.165 });
+      expect(after.text).not.toContain("# Cache:");
+      expect(await sync()).toMatchObject({ created: 0, updated: 0, deleted: 0 });
+
+      // The price comes back: so does the kind.
+      source = model({ id });
+      expect(await sync()).toMatchObject({ updated: 1 });
+      expect((await read()).file.capabilities?.cache).toEqual(kind);
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+  // Only the bare kind is the sync's to remove; anything richer, or absent, is left as it is.
+  const source = model({ pricing: uncached });
+  for (const current of [
+    { explicit: { ttl: ["5m"] } }, { implicit: true, explicit: true }, { implicit: { min_tokens: 1024 } }, { implicit: false }, undefined,
+  ]) {
+    expect(translatedCache(source, current)).toEqual(current);
+  }
+});
+function translatedCache(source: TrustedRouterModel, current: unknown) {
+  const set = trustedrouter.translateModel(source, none)!.v2Set as unknown as Record<string, (current: unknown) => unknown>;
+  return set["capabilities.cache"]!(current);
+}
+function resolveLab(id: string) {
+  return (trustedrouter.translateModel(model({ id }), none)!.model as { base_model: string }).base_model;
+}
+
+test("a lone image price is the base price when the block states no default resolution", () => {
+  const priced = (parameters: unknown) => mediaImages(nanoBanana({
+    endpoint: "/v1/images",
+    parameters,
+    pricing: { currency: "USD", routes: { "google-ai-studio": [{ billable: "output_image", unit: "image", variant: "2k", cost_usd: 0.05 }] } },
+  }))!;
+  for (const parameters of [undefined, {}, { resolution: { type: "enum", values: ["1K", "2K"] } }, { resolution: { values: ["1K", "2K"], default: null } }]) {
+    expect(priced(parameters).cost).toEqual({ output: { unit: "image", price: 0.05 } });
+    expect(priced(parameters).notices).toEqual([]);
+  }
+  // With a default, the same lone price is for another resolution and is not published as the base.
+  expect(priced({ resolution: { values: ["1K", "2K"], default: "1K" } }).cost).toBeUndefined();
+  // A lone price for the default itself is the base.
+  expect(priced({ resolution: { values: ["1K", "2K"], default: "2K" } }).cost).toEqual({ output: { unit: "image", price: 0.05 } });
 });
