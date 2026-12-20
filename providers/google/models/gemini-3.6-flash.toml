@@ -22,6 +22,7 @@
 #   https://ai.google.dev/gemini-api/docs/whats-new-gemini-3.8#pricing ("introductory pricing through December 31, 2026, with standard pricing taking effect January 1, 2027"),
 #   https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-3-7-flash/ ("introductory price of half the original 3.6 Flash cost"; "Introductory pricing expires on December 31, 2026"),
 #   accessed 2026-12-19.
+# Tool retrieval (tools.search): supported on the Interactions API (v1beta, not generateContent) per https://ai.google.dev/gemini-api/docs/tool-retrieval#supported-models (accessed 2026-12-20).
 schema = 2
 base_model = "google/gemini-3.6-flash"
 recommended_api = "interactions"
@@ -42,6 +43,7 @@ sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/provider
 
 [api.interactions]
 sdk = { opencodeai = "@opencode/ai/providers/google/interactions" }
+capabilities = { tools = { search = true } }
 
 [cost.text.input]
 price = 1.5
