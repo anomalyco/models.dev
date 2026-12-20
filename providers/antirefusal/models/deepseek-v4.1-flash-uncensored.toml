@@ -10,7 +10,7 @@
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 name = "DeepSeek V4.1 Flash 1214 Abliterated"
-description = "Tuned to reduce refusals on the prepaid individual pilot. Refuseless may use partners at peak times and requires zero retention for this variant. The alias has no version selector. Pinning is unconfirmed."
+description = "Tuned to reduce refusals on the prepaid individual pilot. Requests can still be refused. The AI provider may use partners at peak times. It requires zero retention for this variant. The alias has no version selector. Pinning is unconfirmed."
 open_weights = false
 
 [modalities]

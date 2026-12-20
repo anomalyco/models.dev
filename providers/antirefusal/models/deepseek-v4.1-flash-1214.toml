@@ -8,7 +8,7 @@
 # Sampling follows providers/deepseek/models/deepseek-flash.toml. Forwarding checked with a mock upstream.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
-description = "Original model on the prepaid individual pilot. A Refuseless partner processes every request and may retain conversations. Version pinning is unconfirmed."
+description = "Original model on the prepaid individual pilot. A partner of the AI provider processes every request and may retain conversations. Version pinning is unconfirmed."
 
 [modalities]
 input = ["text"]
