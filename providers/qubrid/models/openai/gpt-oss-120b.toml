@@ -1,5 +1,8 @@
 # Prices, context and output: https://www.qubrid.com/models/gpt-oss-120b (accessed 2026-12-20).
-# Effort: reasoning_effort = low|medium|high (https://www.qubrid.com/docs/chat-completions).
+# Effort: reasoning_effort = low|medium|high (https://www.qubrid.com/docs/chat-completions). Live on api.qubrid.com 2026-12-20: none, xhigh and max return 400.
+# Reasoning text: this deployment returns it in `reasoning`, not `reasoning_content` like this host's other models (live 2026-12-20, normal and streamed).
+#   reasoning_field = "reasoning" is valid in v2, but v1's interleaved.field only allows reasoning_content|reasoning_details, so it is left out rather than set wrong.
+# Cache: repeated prompts are cached (live 2026-12-20: first token of the same 18,000-token prompt after 2.6 to 3.8 s, then 0.3 to 0.4 s), but not reported in usage or discounted, so there is no cached price.
 # top_k: fields outside the OpenAI API are dropped (https://www.qubrid.com/docs/chat-completions).
 schema = 2
 base_model = "openai/gpt-oss-120b"
@@ -8,6 +11,7 @@ base_model = "openai/gpt-oss-120b"
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
 structured_output = true
 top_k = false
+cache = { implicit = true }
 
 [cost.text.input]
 price = 0.025
