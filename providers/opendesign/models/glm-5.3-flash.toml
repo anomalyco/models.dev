@@ -1,0 +1,16 @@
+# Limits and modalities: OpenDesign GET /v1/models (accessed 2026-12-20); no PDF/file input on this host.
+# Effort: reasoning_effort = low|medium|high|max, API default high (verified on Chat Completions).
+# Pricing is not published per token (OpenDesign plans use credits); cost omitted.
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "video/mp4", "video/x-matroska", "video/quicktime"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "medium", "high", "max"] }
+
+[limit]
+context = 1_048_000
+output = 32_000

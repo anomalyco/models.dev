@@ -1,0 +1,15 @@
+# Limits and modalities: OpenDesign GET /v1/models (accessed 2026-12-20); text-only on this host.
+# Effort: reasoning_effort = low|medium|high|max (verified on OpenDesign Chat Completions).
+# Pricing is not published per token (OpenDesign plans use credits); cost omitted.
+schema = 2
+base_model = "minimax/MiniMax-M4"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "max"] }
+
+[limit]
+output = 32_000

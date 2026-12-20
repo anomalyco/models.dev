@@ -1,0 +1,12 @@
+# Limits and modalities: OpenDesign GET /v1/models (accessed 2026-12-20).
+# Effort: reasoning_effort = low|medium|high|max (verified on OpenDesign Chat Completions).
+# Pricing is not published per token (OpenDesign plans use credits); cost omitted.
+schema = 2
+base_model = "xiaomi/mimo-v2.6-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "max"] }
+
+[limit]
+context = 1_048_000
+output = 32_000

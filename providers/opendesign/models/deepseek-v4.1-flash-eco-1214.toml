@@ -1,0 +1,16 @@
+# Limits and modalities: OpenDesign GET /v1/models (accessed 2026-12-20); the -eco variant is text-only.
+# Effort: reasoning_effort = low|medium|high|max, API default high (verified on Chat Completions).
+# Pricing is not published per token (OpenDesign plans use credits); cost omitted.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "medium", "high", "max"] }
+
+[limit]
+context = 1_048_000
+output = 128_000

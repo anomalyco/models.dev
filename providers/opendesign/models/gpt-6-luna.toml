@@ -1,0 +1,8 @@
+# Limits and modalities: OpenDesign GET /v1/models (accessed 2026-12-20).
+# Effort: reasoning_effort = low|medium|high|max, API default medium (verified on Chat Completions).
+# Pricing is not published per token (OpenDesign plans use credits); cost omitted.
+schema = 2
+base_model = "openai/gpt-6-luna"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["low", "medium", "high", "max"] }

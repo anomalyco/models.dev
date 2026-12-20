@@ -1,0 +1,12 @@
+# OpenDesign Cloud API is OpenAI-compatible Chat Completions (the same key also serves
+# Responses and Anthropic Messages; https://open-design.ai/help/cloud-api/, accessed 2026-12-20).
+# reasoning_effort = low|medium|high|max verified on Chat Completions.
+# Per-token prices are not published; plans use credits and per-model multipliers
+# (https://open-design.ai/pricing/, https://open-design.ai/model-credits/, accessed 2026-12-20),
+# so provider models omit cost.
+name = "OpenDesign"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["OPENDESIGN_API_KEY"]
+api = "https://amr-link.open-design.ai/v1"
+doc = "https://open-design.ai/help/cloud-api/"
