@@ -87,6 +87,7 @@ import { munito, munitoEu } from "./providers/munito.js";
 import { thinkingmachines } from "./providers/thinkingmachines.js";
 import { tinfoil } from "./providers/tinfoil.js";
 import { togetherai } from "./providers/togetherai.js";
+import { trustedrouter } from "./providers/trustedrouter.js";
 import { unrestricted } from "./providers/unrestricted.js";
 import { vercel } from "./providers/vercel.js";
 import { venice } from "./providers/venice.js";
@@ -184,6 +185,11 @@ export interface SyncProvider<SourceModel> {
      * authoritativeHeaders is enabled.
      */
     header?: string;
+    /**
+     * Keep the existing file's leading comments even when authoritativeHeaders
+     * is enabled, for files the module keeps as written (hand-authored aliases).
+     */
+    keepHeader?: boolean;
     /**
      * v2 values the source states that v1 fields can't carry (e.g. a price per
      * cache TTL), keyed by dotted path as in `base_model_omit`. Each replaces
@@ -302,6 +308,7 @@ export const providers: {
   thinkingmachines: SyncProvider<any>;
   tinfoil: SyncProvider<any>;
   togetherai: SyncProvider<any>;
+  trustedrouter: SyncProvider<any>;
   unrestricted: SyncProvider<any>;
   vercel: SyncProvider<any>;
   venice: SyncProvider<any>;
@@ -378,6 +385,7 @@ export const providers: {
   thinkingmachines,
   tinfoil,
   togetherai,
+  trustedrouter,
   unrestricted,
   vercel,
   venice,
@@ -414,6 +422,7 @@ export const groups = {
     "openrouter",
     "prime",
     "respan",
+    "trustedrouter",
     "vercel",
   ],
   cloudflare: ["cloudflare-ai-gateway", "cloudflare-workers-ai"],
@@ -585,7 +594,7 @@ export async function syncProvider<SourceModel>(
     const translatedHeader = translated.header === undefined
       ? undefined
       : leadingComments(translated.header);
-    const header = provider.authoritativeHeaders
+    const header = provider.authoritativeHeaders && translated.keepHeader !== true
       ? keepInheritedNote(existing.get(relativePath)?.header, translatedHeader ?? "")
       : (existing.get(relativePath)?.header || translatedHeader) ?? "";
     desired.set(relativePath, {
