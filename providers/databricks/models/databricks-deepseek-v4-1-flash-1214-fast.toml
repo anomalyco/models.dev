@@ -1,7 +1,7 @@
 # Models, inputs and lifecycle (accessed 2026-12-20): https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/supported-models, https://docs.databricks.com/aws/en/machine-learning/retired-models-policy
-# Fast: supported-models says DeepSeek V4.1 Flash 1214 Fast "serves the same model as DeepSeek V4.1 Flash (1214) on a separate endpoint" (pay-per-token in us-east-1), so this file follows databricks-deepseek-v4-1-flash-1214.toml with its own name, limits and price.
+# Fast: supported-models says DeepSeek V4.1 Flash 1214 Fast "serves the same model as DeepSeek V4.1 Flash (1214) on a separate endpoint" (pay-per-token in us-east-1), so this file follows databricks-deepseek-v4-1-flash-1214.toml with its own name, image limit and price.
 # Images: JPEG, PNG, WebP, GIF (first frame only), up to 100 per API request and 67,108,864 pixels per image (https://docs.databricks.com/aws/en/machine-learning/model-serving/query-vision-models); formats match the lab.
-# Limits: supported-models gives a context window of up to 1,048,576 tokens, and https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/limits lists 393,216 maximum output tokens.
+# Limits: supported-models lists 1,048,576 context tokens and https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/limits lists 393,216 maximum output tokens, which are binary renderings (2^20 and 384*1024) of the base model's 1,000,000 / 384,000 limits; per repo convention the lab's decimal limits are inherited (matching databricks-deepseek-v4-1-flash-1214.toml and databricks-deepseek-v4-1-flash-1017-fast.toml).
 # Reasoning (accessed 2026-12-20): https://docs.databricks.com/aws/en/machine-learning/model-serving/query-reason-models
 # Effort: Chat `reasoning_effort` (Responses `reasoning.effort`) = none|low|high|xhigh|max, default max; minimal maps to low and medium to high, and "none" or "disabled" disables reasoning, so off is effort none with no separate toggle.
 # Pricing (accessed 2026-12-20): DBU rates from https://www.databricks.com/product/pricing/foundation-model-serving x USD 0.070/DBU (`foundation_model_apis` in https://www.databricks.com/en-pricing-assets/data/pricing/cards.json, AWS US East (N. Virginia); other regions are USD 0.070-0.112/DBU, not modeled).
@@ -21,8 +21,6 @@ structured_output = true
 cache = { implicit = true }
 
 [limit]
-context = 1_048_576
-output = 393_216
 image = { max_per_request = 100 }
 
 [api.chat-completions]
