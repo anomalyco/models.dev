@@ -1,11 +1,10 @@
-# Source: https://getapi.pro/llms-full.txt and https://getapi.pro/models/anthropic/claude-opus-5.5 (accessed 2026-12-20)
+# Source: https://getapi.pro/api/public/pricing.json and https://getapi.pro/models/anthropic/claude-opus-5.5 (accessed 2026-12-20)
 # Native Anthropic Messages pass-through preserves 5m/1h explicit prompt caching and extended thinking.
 # Fixed standard full-quality (1x) tier only; service_tier overrides are stripped at the gateway.
 schema = 2
 base_model = "anthropic/claude-opus-5-5"
 
 [capabilities]
-tools = { supported = true, choice = ["auto", "none"] }
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
 structured_output = true
 cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
