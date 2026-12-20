@@ -1,0 +1,16 @@
+# Prices, context and output: https://www.qubrid.com/models/gpt-oss-120b (accessed 2026-12-20).
+# Effort: reasoning_effort = low|medium|high (https://www.qubrid.com/docs/chat-completions).
+# top_k: fields outside the OpenAI API are dropped (https://www.qubrid.com/docs/chat-completions).
+schema = 2
+base_model = "openai/gpt-oss-120b"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
+top_k = false
+
+[cost.text.input]
+price = 0.025
+
+[cost.text.output]
+price = 0.14
