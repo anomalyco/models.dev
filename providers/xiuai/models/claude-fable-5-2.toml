@@ -1,0 +1,23 @@
+# Text rates in USD per 1M tokens, 2026-12-20: https://xiu.ai/models/claude-fable-5-2
+# Direct API and third-party client rates, including both cache write durations.
+# Claude Code has separate pricing: https://xiu.ai/claude#pricing
+# Messages cache_control: 5m by default, 1h on request. Breakpoints and durations may be adjusted.
+# https://xiu.ai/claude and https://xiu.ai/resources/api-quality-testing
+schema = 2
+base_model = "anthropic/claude-fable-5-2"
+
+[capabilities]
+cache = { explicit = { ttl = ["5m", "1h"] } }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "high" } }
+structured_output = true
+
+[cost.text.input]
+price = 2.64
+cache = { read = 0.066, write = { "5m" = 3.3, "1h" = 5.28 } }
+
+[cost.text.output]
+price = 13.2
+
+[api.messages]
+base_url = "https://router-api.xiu.ai/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
