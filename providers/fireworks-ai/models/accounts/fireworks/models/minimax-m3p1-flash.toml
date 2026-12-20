@@ -8,8 +8,10 @@
 # - Structured output: response_format json_schema (https://docs.fireworks.ai/structured-responses/structured-response-formatting)
 # - Image types: lab JPEG/PNG/GIF/WEBP subset that Fireworks accepts; Fireworks documents .png/.jpg/.jpeg/.gif/.bmp/.tiff/.ppm
 #   (https://docs.fireworks.ai/guides/querying-vision-language-models#known-limitations), webp also decoded in live tests on this host.
-#   Video is not listed for this model on Fireworks (only GLM 5.3 Flash supports Serverless video per https://docs.fireworks.ai/guides/video-audio-inputs),
-#   so lab video inputs are dropped. Output is inherited from the lab.
+# - Video input: Fireworks documents image, video (up to 4 videos per request, .mp4 example), and text input on
+#   Serverless (https://docs.fireworks.ai/guides/video-audio-inputs, accessed 2026-12-20). Live 2026-12-20
+#   (Chat Completions): video_url (MP4) answered HTTP 200 and described the clip; base64 video data URLs are rejected
+#   (HTTP(S) URLs required). Output is inherited from the lab.
 # Context: GET https://api.fireworks.ai/v1/serverless/models and List Models report context_length 1_048_576 (2026-11-24), above the lab's 1,000,000.
 # Mid-conversation (system_updates on [api.chat-completions]): the model's chat template renders a later system/developer message in place
 #   ("Mid-conversation system/developer messages keep their position", https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash/blob/main/chat_template.jinja
@@ -20,7 +22,7 @@ schema = 2
 base_model = "minimax/MiniMax-M3.1-Flash"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "video/mp4"]
 output = ["text"]
 
 [capabilities]
