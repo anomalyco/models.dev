@@ -1,0 +1,20 @@
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|high|max
+# Source: https://getapi.pro/llms-full.txt and https://getapi.pro/models/deepseek/deepseek-v4.1-flash-1214 (accessed 2026-12-20)
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.195
+cache = { read = 0.0039 }
+
+[cost.text.output]
+price = 0.78

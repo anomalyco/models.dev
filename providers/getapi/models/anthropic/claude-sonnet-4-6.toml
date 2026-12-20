@@ -1,0 +1,26 @@
+# Toggle: thinking.type = adaptive|enabled|disabled
+# Effort: output_config.effort = low|medium|high|max
+# Source: https://getapi.pro/llms-full.txt and https://getapi.pro/models/anthropic/claude-sonnet-4-6 (accessed 2026-12-20)
+# Native Anthropic Messages pass-through preserves 5m/1h explicit prompt caching and extended thinking.
+schema = 2
+base_model = "anthropic/claude-sonnet-4-6"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "max"], budget = { min = 1_024 } }
+structured_output = true
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 1_024 } }
+
+[api.messages]
+base_url = "https://api.getapi.pro/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { tools = { strict = true, search = true } }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.75
+cache = { read = 0.075, write = { "5m" = 0.9375, "1h" = 1.5 } }
+
+[cost.text.output]
+price = 3.75
