@@ -850,3 +850,45 @@ test("a malformed or partial media block never fails the row: what cannot be rea
   expect(mediaImages(nanoBanana(route([image({ variant: "2k", cost_usd: 0.05 }), image({})])))!.cost)
     .toEqual({ output: { unit: "image", price: 0.03, overrides: [{ when: { resolution: { equals: "2K" } }, price: 0.05 }] } });
 });
+
+test("a public chat row with no lab base keeps an existing file and asks for lab metadata; one with no file opens no issue", async () => {
+  const hosted = model({ id: "example/host-only-chat" });
+  const unfiled = model({ id: "example/unknown-chat" });
+  const withFile = { existing: (id: string) => (id === hosted.id ? {} : undefined) };
+  expect(trustedrouter.translateModel(hosted, none)).toBeUndefined();
+  expect(trustedrouter.missingModelID(hosted, withFile)).toBe(hosted.id);
+  // No file: listed in the skip notice only, so the catalog's many lab-less rows open no issues.
+  expect(trustedrouter.missingModelID(unfiled, withFile)).toBeUndefined();
+  expect(trustedrouter.missingModelID(hosted, none)).toBeUndefined();
+  // A row that is out of scope, or a routing alias, is an intentional skip: its file follows the catalog.
+  const anyFile = { existing: () => ({}) };
+  expect(trustedrouter.missingModelID(model({ id: hosted.id, supported_parameters: ["temperature"] }), anyFile)).toBeUndefined();
+  expect(trustedrouter.missingModelID(model({ id: hosted.id, trustedrouter: { internal_only: true } }), anyFile)).toBeUndefined();
+  expect(trustedrouter.missingModelID(model({ id: "trustedrouter/zdr" }), anyFile)).toBeUndefined();
+  // A row that resolves a lab base is translated, not skipped.
+  expect(trustedrouter.missingModelID(model(), anyFile)).toBeUndefined();
+
+  const root = await mkdtemp(path.join(tmpdir(), "sync-trustedrouter-standalone-"));
+  const dir = path.join(root, "providers", "trustedrouter", "models");
+  try {
+    await mkdir(path.join(dir, "example"), { recursive: true });
+    const file = path.join(dir, "example/host-only-chat.toml");
+    // A standalone (non-base_model) file, as a host-only model would be authored.
+    await copyFile(path.join(import.meta.dir, "../../../providers/trustedrouter/models/trustedrouter/zdr.toml"), file);
+    const before = await readFile(file, "utf8");
+    const result = await syncProvider(
+      { ...trustedrouter, modelsDir: dir, async fetchModels() { return { data: [hosted, unfiled] }; } },
+      { dryRun: true, openIssues: true },
+    );
+    expect(result).toMatchObject({ created: 0, updated: 0, deleted: 0, unchanged: 1 });
+    expect(await readFile(file, "utf8")).toBe(before);
+    const issues = result.notices.filter((notice) => notice.startsWith("Would open GitHub issue"));
+    expect(issues).toHaveLength(1);
+    expect(issues[0]).toContain("`example/host-only-chat`");
+    // Once the catalog stops listing the row, the file is removed like any other.
+    const gone = await syncProvider({ ...trustedrouter, modelsDir: dir, async fetchModels() { return { data: [unfiled] }; } });
+    expect(gone).toMatchObject({ deleted: 1 });
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

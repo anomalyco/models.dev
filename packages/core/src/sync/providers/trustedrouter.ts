@@ -368,8 +368,11 @@ export const GPT5_FREEFORM_UNSTATED =
 // Probed on Chat Completions (the only API these files list) per AGENTS.md: one
 // custom tool per format (text, regex ZZ[0-9]{3}, the same grammar in lark) with
 // tool_choice "required". Each returned 501 not_supported_in_alpha on
-// tools[0].type from the router, so `freeform` is left out. The pro models priced
-// above $20 per million input tokens were not probed and stay held back.
+// tools[0].type from the router, so `freeform` is left out. All 21 models below
+// were probed, including openai/gpt-5-pro, which was priced at $15.825 per million
+// input tokens. The pro models priced above $20 per million input tokens
+// (openai/gpt-5.2-pro, gpt-5.4-pro and gpt-5.5-pro) were not probed: they are not
+// in the set and stay held back.
 export const FREEFORM_REJECTED = new Set([
   "openai/gpt-5", "openai/gpt-5-mini", "openai/gpt-5-nano", "openai/gpt-5-pro", "openai/gpt-5.1", "openai/gpt-5.2",
   "openai/gpt-5.3-codex", "openai/gpt-5.4", "openai/gpt-5.4-mini", "openai/gpt-5.4-nano", "openai/gpt-5.5",
@@ -511,6 +514,20 @@ export const trustedrouter = {
       `${ids.length} TrustedRouter models are listed without a context length or token prices: no file is created from such a row, and an existing file is kept as written.`,
       `Incomplete remote IDs: ${ids.map((id) => `\`${id}\``).join(", ")}`,
     ];
+  },
+  // A public chat row with no lab base to inherit from is not written. Where a
+  // file already exists for it (a standalone file for a model only this host
+  // serves, or one whose lab file was since removed), the skip is not a
+  // retirement: the file is kept and one deduped missing-model issue asks for
+  // the lab metadata. A row with no file opens no issue: the catalog lists
+  // hundreds of models with no lab file, and they are listed in skippedNotice.
+  missingModelID(model, context) {
+    if (model.id.startsWith(ROUTE_PREFIX) || !publicChatModel(model)) return undefined;
+    const existing = context?.existing(model.id);
+    if (existing === undefined) return undefined;
+    return (existing.base_model ?? resolveModelMetadataBaseModel(model.id) ?? openRouterBaseModel(model.id)) === undefined
+      ? model.id
+      : undefined;
   },
   skippedNotice(ids) {
     return ids.length === 0 ? [] : [
