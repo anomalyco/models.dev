@@ -1,4 +1,5 @@
 # Catalog: https://api.trustedtokens.eu/v1/models.
+# Lifecycle: lifecycle.state = "experimental" in https://trustedtokens.eu/api/public/models (accessed 2026-12-20); hence status = "beta".
 # Pricing: the host publishes EUR per token; omitted here rather than converted to USD.
 # Reasoning: reasoning_effort = none|low|high|xhigh, default high (from GET /v1/models).
 schema = 2

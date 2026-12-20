@@ -1,4 +1,5 @@
 # Catalog: https://api.trustedtokens.eu/v1/models.
+# Lifecycle: lifecycle.state = "experimental" in https://trustedtokens.eu/api/public/models (accessed 2026-12-20); hence status = "beta".
 # Generated from the catalog API; no lab model matches this id.
 # release_date is the host catalog listing date, not the model's publication date.
 # Router: `auto` picks an available model per request; it is not a single model.
