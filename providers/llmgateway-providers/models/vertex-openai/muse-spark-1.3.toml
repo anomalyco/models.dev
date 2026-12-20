@@ -1,0 +1,17 @@
+schema = 2
+base_model = "meta/muse-spark-1.3"
+name = "Muse Spark 1.3 (Vertex AI (OpenAI-compatible))"
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh"] }
+structured_output = true
+
+[limit]
+output = 1_048_576
+
+[cost.text.input]
+price = 1.25
+cache = { read = 0.15 }
+
+[cost.text.output]
+price = 4.25
