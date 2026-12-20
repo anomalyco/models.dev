@@ -181,9 +181,7 @@ export const empiriolabs = {
       id: model.id,
       unsupported,
       model: built,
-      header: built.reasoning_options?.some((option) => option.type === "toggle")
-        ? "# Toggle: enable_thinking true|false\n"
-        : undefined,
+      header: reasoningHeader(built.reasoning_options),
       v2Set: Object.keys(v2Set).length > 0 ? v2Set : undefined,
     };
   },
@@ -270,6 +268,15 @@ function reasoningOptions(model: EmpiriolabsModel): SyncedModel["reasoning_optio
     return options.filter((option) => option.type !== "toggle");
   }
   return options;
+}
+
+function reasoningHeader(options: SyncedModel["reasoning_options"]) {
+  if (!options?.length) return undefined;
+  return options.map((option) => {
+    if (option.type === "toggle") return "# Toggle: enable_thinking = true|false\n";
+    if (option.type === "effort") return `# Effort: reasoning_effort = ${option.values.join("|")}\n`;
+    return "# Budget: thinking_budget (integer reasoning tokens)\n";
+  }).join("");
 }
 
 function parameterOutputLimit(model: EmpiriolabsModel) {

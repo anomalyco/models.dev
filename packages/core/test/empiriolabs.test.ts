@@ -273,3 +273,17 @@ test("adding PDF keeps the lab's exact image and video formats", () => {
   expect(exact).not.toContain("video");
   expect(resolve(exact)).toEqual(exact);
 });
+
+test("documents the actual reasoning controls and effort order in new headers", () => {
+  const context = { existing: () => undefined, authored: () => undefined };
+  const row = { id: "ernie-light-dt-1-0", context_length: 1_048_576, features: ["reasoning"] };
+  const effort = { name: "reasoning_effort", options: ["max", "low", "high"] };
+  const toggle = { name: "enable_thinking" };
+  const budget = { name: "thinking_budget" };
+  const model = empiriolabs.translateModel({ ...row, supported_parameters: [toggle, effort] }, context);
+  expect(model?.header).toBe("# Toggle: enable_thinking = true|false\n# Effort: reasoning_effort = low|high|max\n");
+  const withOff = { ...effort, options: ["high", "none"] };
+  const off = empiriolabs.translateModel({ ...row, supported_parameters: [toggle, withOff, budget] }, context);
+  expect(off?.header).toBe("# Effort: reasoning_effort = none|high\n# Budget: thinking_budget (integer reasoning tokens)\n");
+  expect(empiriolabs.translateModel(row, context)?.header).toBeUndefined();
+});
