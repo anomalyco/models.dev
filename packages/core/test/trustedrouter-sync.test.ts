@@ -727,6 +727,10 @@ function nanoBanana(media: unknown = NANO_BANANA_MEDIA, provider: string | null 
     trustedrouter: { route_kind: "model", provider, media },
   })] })[0]!;
 }
+// The API tables a file with none ends up with: a row without the images endpoint adds none.
+function plainApi(v2Set: Record<string, unknown> | undefined, current?: unknown) {
+  return (v2Set!.api as (current: unknown) => unknown)(current);
+}
 const IMAGES_TABLE = { path: "/images", sdk: { opencodeai: "@opencode/ai/providers/openai-compatible/images" } };
 
 test("a chat row with an images media block gains the images API and its per-image price by resolution", async () => {
@@ -768,8 +772,10 @@ test("a chat row with an images media block gains the images API and its per-ima
 
     expect(await sync(nanoBanana(null))).toMatchObject({ updated: 1 });
     const plain = await read();
-    expect(plain.api?.images).toBeUndefined();
+    // The images table goes, and the empty Chat Completions table written with it.
+    expect(plain.api).toBeUndefined();
     expect(plain.cost.image).toBeUndefined();
+    expect(await sync(nanoBanana(null))).toMatchObject({ created: 0, updated: 0, deleted: 0 });
   } finally {
     await rm(root, { recursive: true, force: true });
   }
@@ -779,10 +785,16 @@ test("a row without a media block is unchanged: no images API and no image price
   for (const source of [model(), model({ trustedrouter: { route_kind: "model", media: null } })]) {
     expect(mediaImages(source)).toBeUndefined();
     const translated = trustedrouter.translateModel(source, none)!;
-    expect(translated.v2Set).not.toHaveProperty("api");
-    expect(translated.v2Set).toMatchObject({ "api.images": undefined, "cost.image": undefined });
+    expect(plainApi(translated.v2Set)).toBeUndefined();
+    expect(translated.v2Set).toMatchObject({ "cost.image": undefined });
     expect(translated.header).not.toContain("Images:");
     expect(translated.notices).toBeUndefined();
+    // Only the images table and the bare Chat Completions table beside it are removed; other tables stay.
+    const responses = { sdk: { aisdk: "@ai-sdk/openai" } };
+    expect(plainApi(translated.v2Set, { "chat-completions": {}, images: IMAGES_TABLE })).toBeUndefined();
+    expect(plainApi(translated.v2Set, { "chat-completions": {}, responses, images: IMAGES_TABLE })).toEqual({ "chat-completions": {}, responses });
+    expect(plainApi(translated.v2Set, { "chat-completions": { path: "/chat" }, images: IMAGES_TABLE })).toEqual({ "chat-completions": { path: "/chat" } });
+    expect(plainApi(translated.v2Set, { "chat-completions": {} })).toEqual({ "chat-completions": {} });
   }
 });
 
@@ -822,8 +834,8 @@ test("a malformed or partial media block never fails the row: what cannot be rea
     expect(mapped.cost).toBeUndefined();
     expect(mapped.notices).toHaveLength(1);
     const translated = trustedrouter.translateModel(nanoBanana(media), none)!;
-    expect(translated.v2Set).toMatchObject({ "api.images": undefined, "cost.image": undefined });
-    expect(translated.v2Set).not.toHaveProperty("api");
+    expect(translated.v2Set).toMatchObject({ "cost.image": undefined });
+    expect(plainApi(translated.v2Set)).toBeUndefined();
     expect(translated.notices).toEqual(mapped.notices);
   }
   // The endpoint is read but the price is not: the API without an image price.
@@ -837,6 +849,9 @@ test("a malformed or partial media block never fails the row: what cannot be rea
     route([image({ variant: "2k" }), image({ variant: "4k" })]),
     route([image({ variant: "1k" }), image({ variant: "hd" })]),
     route([image({ variant: "1k" }), image({ variant: "2k" }), image({ variant: "2K" })]),
+    // The default resolution priced twice in two letter cases, and a lone price for a resolution that is not the default.
+    route([image({ variant: "1k" }), image({ variant: "1K" })]),
+    route([image({ variant: "2k" })]),
     { endpoint: "/v1/images", pricing: route([image({ variant: "1k" }), image({ variant: "2k" })]).pricing },
   ]) {
     const mapped = mediaImages(nanoBanana(media))!;
@@ -849,6 +864,18 @@ test("a malformed or partial media block never fails the row: what cannot be rea
     .toEqual({ output: { unit: "image", price: 0.03 } });
   expect(mediaImages(nanoBanana(route([image({ variant: "2k", cost_usd: 0.05 }), image({})])))!.cost)
     .toEqual({ output: { unit: "image", price: 0.03, overrides: [{ when: { resolution: { equals: "2K" } }, price: 0.05 }] } });
+  // A JSON null where a field is optional reads as absent, not as a malformed block.
+  expect(mediaImages(nanoBanana({ endpoint: "/v1/images", parameters: null, pricing: route([image({ variant: null })]).pricing }))!.cost)
+    .toEqual({ output: { unit: "image", price: 0.03 } });
+  expect(mediaImages(nanoBanana({ endpoint: "/v1/images", parameters: { resolution: null }, pricing: null }))!)
+    .toMatchObject({ api: { images: IMAGES_TABLE }, notices: [expect.any(String)] });
+  // Overrides follow the resolution enum's order, whatever order the prices are listed in.
+  const sizes = { ...NANO_BANANA_MEDIA.parameters, resolution: { type: "enum", values: ["1K", "2K", "4K"], default: "1K" } };
+  const listed = [image({ variant: "4k", cost_usd: 0.09 }), image({ variant: "1k" }), image({ variant: "2k", cost_usd: 0.05 })];
+  expect(mediaImages(nanoBanana({ ...route(listed), parameters: sizes }))!.cost!.output.overrides).toEqual([
+    { when: { resolution: { equals: "2K" } }, price: 0.05 },
+    { when: { resolution: { equals: "4K" } }, price: 0.09 },
+  ]);
 });
 
 test("a public chat row with no lab base keeps an existing file and asks for lab metadata; one with no file opens no issue", async () => {
@@ -876,18 +903,23 @@ test("a public chat row with no lab base keeps an existing file and asks for lab
     // A standalone (non-base_model) file, as a host-only model would be authored.
     await copyFile(path.join(import.meta.dir, "../../../providers/trustedrouter/models/trustedrouter/zdr.toml"), file);
     const before = await readFile(file, "utf8");
-    const result = await syncProvider(
-      { ...trustedrouter, modelsDir: dir, async fetchModels() { return { data: [hosted, unfiled] }; } },
-      { dryRun: true, openIssues: true },
-    );
-    expect(result).toMatchObject({ created: 0, updated: 0, deleted: 0, unchanged: 1 });
+    const source = (...data: TrustedRouterModel[]) => ({ ...trustedrouter, modelsDir: dir, async fetchModels() { return { data }; } });
+    // A real run: the file is still on disk, unchanged.
+    expect(await syncProvider(source(hosted, unfiled))).toMatchObject({ created: 0, updated: 0, deleted: 0, unchanged: 1 });
     expect(await readFile(file, "utf8")).toBe(before);
+    // The issue the run would open (dry run, so nothing is sent to GitHub): one, for the row with a file.
+    const result = await syncProvider(source(hosted, unfiled), { dryRun: true, openIssues: true });
     const issues = result.notices.filter((notice) => notice.startsWith("Would open GitHub issue"));
     expect(issues).toHaveLength(1);
     expect(issues[0]).toContain("`example/host-only-chat`");
+    // A row that is still listed but leaves scope (it drops tools) is an intentional skip: its file is removed.
+    const leftScope = model({ id: hosted.id, supported_parameters: ["temperature"] });
+    expect(await syncProvider(source(leftScope))).toMatchObject({ created: 0, updated: 0, deleted: 1 });
+    expect(await Bun.file(file).exists()).toBe(false);
+    await copyFile(path.join(import.meta.dir, "../../../providers/trustedrouter/models/trustedrouter/zdr.toml"), file);
     // Once the catalog stops listing the row, the file is removed like any other.
-    const gone = await syncProvider({ ...trustedrouter, modelsDir: dir, async fetchModels() { return { data: [unfiled] }; } });
-    expect(gone).toMatchObject({ deleted: 1 });
+    expect(await syncProvider(source(unfiled))).toMatchObject({ deleted: 1 });
+    expect(await Bun.file(file).exists()).toBe(false);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

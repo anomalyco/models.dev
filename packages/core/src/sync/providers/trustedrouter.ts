@@ -409,8 +409,11 @@ export function trustedRouterCache(model: TrustedRouterModel, baseModel: string)
 //   no image price.
 // - Price: the `output_image` entries, which must all be per image. The base
 //   price is the entry without a variant, else the one whose variant is the
-//   `resolution` parameter's default; every other variant becomes an override
-//   keyed on `resolution`, spelled as the parameter's enum spells it ("2K").
+//   `resolution` parameter's default, else a lone entry when the block states
+//   no default. Every other variant becomes an override keyed on `resolution`,
+//   spelled as the parameter's enum spells it ("2K") and in the enum's order;
+//   a variant that repeats another or the base (in any letter case) is not
+//   keyable.
 // - `input_text` restates the row's prompt price and is not read. Other
 //   billables are not mapped.
 // Anything else (another endpoint, another currency, a per-token or unkeyable
@@ -420,18 +423,18 @@ export function trustedRouterCache(model: TrustedRouterModel, baseModel: string)
 const MediaPrice = z.object({
   billable: z.string(),
   unit: z.string(),
-  variant: z.string().optional(),
+  variant: z.string().nullish(),
   cost_usd: z.number().nonnegative(),
 }).passthrough();
 const Media = z.object({
   endpoint: z.string(),
   parameters: z.object({
-    resolution: z.object({ values: z.array(z.string()).optional(), default: z.string().optional() }).passthrough().optional(),
-  }).passthrough().optional(),
+    resolution: z.object({ values: z.array(z.string()).nullish(), default: z.string().nullish() }).passthrough().nullish(),
+  }).passthrough().nullish(),
   pricing: z.object({
     currency: z.string(),
     routes: z.record(z.string(), z.array(MediaPrice)),
-  }).passthrough().optional(),
+  }).passthrough().nullish(),
 }).passthrough();
 const IMAGES_ENDPOINT = "/v1/images";
 const IMAGES_API = {
@@ -439,6 +442,17 @@ const IMAGES_API = {
   // TrustedRouter posts image requests to {api}/images, not OpenAI's /images/generations.
   images: { path: "/images", sdk: { opencodeai: "@opencode/ai/providers/openai-compatible/images" } },
 };
+// The file's API tables once the row no longer names the images endpoint: the
+// images table goes, and with it the empty Chat Completions table written next
+// to it, which only restates the provider's default API.
+function withoutImagesApi(current: unknown) {
+  if (current === null || typeof current !== "object" || !("images" in current)) return current;
+  const { images: _, ...rest } = current as Record<string, unknown>;
+  const [only, ...more] = Object.entries(rest);
+  if (only === undefined) return undefined;
+  const bare = more.length === 0 && only[0] === "chat-completions" && JSON.stringify(only[1]) === "{}";
+  return bare ? undefined : rest;
+}
 export interface MediaImages {
   /** The file's API tables, when the block names the images endpoint. */
   api?: typeof IMAGES_API;
@@ -457,7 +471,7 @@ export function mediaImages(model: TrustedRouterModel): MediaImages | undefined 
   const media = parsed.data;
   if (media.endpoint !== IMAGES_ENDPOINT) return skipped(`endpoint ${JSON.stringify(media.endpoint)} is not mapped`);
   const api = structuredClone(IMAGES_API);
-  if (media.pricing === undefined) return skipped("it states no pricing", api);
+  if (media.pricing == null) return skipped("it states no pricing", api);
   if (media.pricing.currency !== "USD") return skipped(`prices are in ${media.pricing.currency}, not USD`, api);
   const routes = Object.keys(media.pricing.routes).sort();
   const named = model.trustedrouter?.provider;
@@ -467,20 +481,24 @@ export function mediaImages(model: TrustedRouterModel): MediaImages | undefined 
   if (images.length === 0) return skipped(`route ${route} states no output_image price`, api);
   if (images.some((entry) => entry.unit !== "image")) return skipped(`route ${route} prices output images in a unit other than per image`, api);
   const resolution = media.parameters?.resolution;
-  const same = (a: string, b: string | undefined) => b !== undefined && a.toLowerCase() === b.toLowerCase();
-  const base = images.find((entry) => entry.variant === undefined)
+  const same = (a: string, b: string | null | undefined) => b != null && a.toLowerCase() === b.toLowerCase();
+  const base = images.find((entry) => entry.variant == null)
     ?? images.find((entry) => same(entry.variant!, resolution?.default))
-    ?? (images.length === 1 ? images[0] : undefined);
+    // A lone price is the base only when no default says it is for another resolution.
+    ?? (images.length === 1 && resolution?.default == null ? images[0] : undefined);
   if (base === undefined) return skipped(`route ${route} has no output_image price for the default resolution`, api);
   const overrides: NonNullable<NonNullable<MediaImages["cost"]>["output"]["overrides"]> = [];
   for (const entry of images) {
     if (entry === base) continue;
-    const value = entry.variant === undefined ? undefined : resolution?.values?.find((name) => same(name, entry.variant));
-    if (value === undefined || overrides.some((override) => override.when.resolution.equals === value)) {
+    const value = entry.variant == null ? undefined : resolution?.values?.find((name) => same(name, entry.variant));
+    if (value === undefined || same(value, base.variant) || overrides.some((override) => override.when.resolution.equals === value)) {
       return skipped(`route ${route} has an output_image variant that is not one distinct resolution value`, api);
     }
     overrides.push({ when: { resolution: { equals: value } }, price: entry.cost_usd });
   }
+  // Enum order, so a reordered pricing list does not rewrite the file.
+  const order = (override: (typeof overrides)[number]) => resolution!.values!.indexOf(override.when.resolution.equals);
+  overrides.sort((a, b) => order(a) - order(b));
   return {
     api,
     route,
@@ -517,10 +535,10 @@ export const trustedrouter = {
   },
   // A public chat row with no lab base to inherit from is not written. Where a
   // file already exists for it (a standalone file for a model only this host
-  // serves, or one whose lab file was since removed), the skip is not a
-  // retirement: the file is kept and one deduped missing-model issue asks for
-  // the lab metadata. A row with no file opens no issue: the catalog lists
-  // hundreds of models with no lab file, and they are listed in skippedNotice.
+  // serves), the skip is not a retirement: the file is kept and one deduped
+  // missing-model issue asks for the lab metadata. A row with no file opens no
+  // issue: the catalog lists hundreds of models with no lab file, and they are
+  // listed in skippedNotice.
   missingModelID(model, context) {
     if (model.id.startsWith(ROUTE_PREFIX) || !publicChatModel(model)) return undefined;
     const existing = context?.existing(model.id);
@@ -599,7 +617,7 @@ export const trustedrouter = {
       v2Set: {
         // The images endpoint and its per-image price follow the row's media
         // block, and go when the row stops stating them.
-        ...(media?.api === undefined ? { "api.images": undefined } : { api: media.api }),
+        api: media?.api ?? withoutImagesApi,
         "cost.image": media?.cost,
         // A model the lab keeps out of v1 is kept out on this host too.
         ...(rawLabModel(baseModel)?.v2_only === true ? { v2_only: true } : {}),
