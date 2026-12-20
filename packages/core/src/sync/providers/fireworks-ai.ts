@@ -133,6 +133,8 @@ const LEGACY_EMBEDDING_MODELS = [
 // out or doesn't flag them as serverless. Their files are kept as authored and
 // never deleted; if a source starts listing one, the normal sync takes over.
 const DOCUMENTED_MODELS = [
+  // Flex mode: https://docs.fireworks.ai/serverless/serverless-modes#flex
+  "accounts/fireworks/routers/deepseek-v4p1-flash-1017-flex",
   // US-only Serverless: https://docs.fireworks.ai/serverless/us-only-serverless
   "accounts/fireworks/routers/kimi-k3p1-pro-us",
   "accounts/fireworks/routers/kimi-k3-us",
