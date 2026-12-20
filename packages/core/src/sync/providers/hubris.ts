@@ -174,14 +174,13 @@ function reasoningControls(reasoning: HubrisModel["reasoning"]) {
       ? { options: [], header: "# Always reasons; no request field switches it off.\n" }
       : { options: [{ type: "toggle" as const }], header: `# Toggle: reasoning_effort = "none" turns thinking off (${REASONING_DOCS}).\n` };
   }
-  const effort = ReasoningOption.safeParse({ type: "effort", values: efforts });
+  // Off is the same field's "none" level, not a separate control: it is published inside the effort list, never as a toggle.
+  const values = reasoning.mandatory || efforts.includes("none") ? efforts : ["none", ...efforts];
+  const effort = ReasoningOption.safeParse({ type: "effort", values });
   if (!effort.success) return undefined;
-  const levels = `# Effort: top-level reasoning_effort or reasoning.effort = ${efforts.join("|")} (${REASONING_DOCS})`;
+  const levels = `# Effort: top-level reasoning_effort or reasoning.effort = ${values.join("|")} (${REASONING_DOCS})`;
   if (reasoning.mandatory) return { options: [effort.data], header: `${levels}; always reasons, no off switch.\n` };
-  if (!efforts.includes("none")) {
-    return { options: [{ type: "toggle" as const }, effort.data], header: `${levels}; reasoning_effort = "none" turns thinking off.\n` };
-  }
-  return { options: [effort.data], header: `${levels}.\n` };
+  return { options: [effort.data], header: `${levels}; "none" turns thinking off.\n` };
 }
 
 // Lines this module writes itself, and stale relay references of earlier hand-made files; every other

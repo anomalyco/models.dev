@@ -138,6 +138,19 @@ test("a row that misstates its reasoning takes the documented efforts and says w
   expect(sonar.header).not.toContain("no request field switches it off");
 });
 
+test("graded efforts that can be switched off publish none in the effort list, without a toggle", () => {
+  const row = model({
+    id: "openai/gpt-5.4",
+    owned_by: "openai",
+    supported_parameters: ["tools", "reasoning", "max_tokens"],
+    reasoning: { mandatory: false, supported_efforts: ["low", "medium", "high"] },
+  });
+  const out = translate(row) as { model: { reasoning_options?: unknown }; header: string };
+  expect(out.model.reasoning_options).toEqual([{ type: "effort", values: ["none", "low", "medium", "high"] }]);
+  expect(out.header).toContain("reasoning.effort = none|low|medium|high");
+  expect(out.header).not.toContain("Toggle");
+});
+
 test("a model whose efforts are accepted but inert publishes no effort ladder", () => {
   const row = model({
     id: "amazon/ergo-1.0",
