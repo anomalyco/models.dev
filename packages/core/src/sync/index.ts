@@ -89,6 +89,7 @@ import { thinkingmachines } from "./providers/thinkingmachines.js";
 import { tinfoil } from "./providers/tinfoil.js";
 import { togetherai } from "./providers/togetherai.js";
 import { trustedrouter } from "./providers/trustedrouter.js";
+import { unorouter } from "./providers/unorouter.js";
 import { unrestricted } from "./providers/unrestricted.js";
 import { vercel } from "./providers/vercel.js";
 import { venice } from "./providers/venice.js";
@@ -312,6 +313,7 @@ export const providers: {
   tinfoil: SyncProvider<any>;
   togetherai: SyncProvider<any>;
   trustedrouter: SyncProvider<any>;
+  unorouter: SyncProvider<any>;
   unrestricted: SyncProvider<any>;
   vercel: SyncProvider<any>;
   venice: SyncProvider<any>;
@@ -391,6 +393,7 @@ export const providers: {
   tinfoil,
   togetherai,
   trustedrouter,
+  unorouter,
   unrestricted,
   vercel,
   venice,
@@ -429,6 +432,7 @@ export const groups = {
     "prime",
     "respan",
     "trustedrouter",
+    "unorouter",
     "vercel",
   ],
   cloudflare: ["cloudflare-ai-gateway", "cloudflare-workers-ai"],

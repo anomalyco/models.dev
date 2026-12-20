@@ -14,6 +14,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync openrouter` syncs only OpenRouter.
 - `bun models:sync nodecode` syncs only Nodecode.
 - `bun models:sync orcarouter` syncs only OrcaRouter.
+- `bun models:sync unorouter` syncs only UnoRouter.
 - `bun models:sync cloudflare-workers-ai` syncs only Cloudflare Workers AI.
 - `bun models:sync cloudflare-ai-gateway` syncs only Cloudflare AI Gateway's proxied catalog.
 - `bun models:sync cloudflare` syncs the Cloudflare sync group.
@@ -300,6 +301,19 @@ OrcaRouter is implemented in `packages/core/src/sync/providers/orcarouter.ts`.
 - A new reasoning model is created from the catalog's per-model `reasoning` object, OrcaRouter's statement of what its Chat Completions endpoint does: `mandatory` (nothing turns thinking off), `supported_efforts` (`reasoning_effort` values that change something; `none` turns thinking off), `toggle_field` (the request field that turns thinking on and off when `none` doesn't; written to the header as the toggle's wire path) and `reasoning_field` (`reasoning_content` or `reasoning_details`). A switchable model with neither `none` nor a `toggle_field`, or a model without the object, is not created and opens a missing-model issue for researched controls: `supported_parameters` lists `reasoning_effort` on every reasoner, and the host's earlier model in a family often takes other levels. Existing files keep their authored controls.
 - The object is checked per model: a missing, partial or differently shaped object (an unknown effort value, no `mandatory`) leaves that model to the missing-model path and never fails the run. `orcarouter` is not in the reasoning auto-merge allowlist, so a sync PR that creates reasoning models waits for review.
 - Models absent from the public list are kept (`deleteMissing: false`): it omits some served models, including the routers. Truncated (fewer than 20 rows), duplicate and malformed lists fail before writing.
+
+## UnoRouter Notes
+
+UnoRouter is implemented in `packages/core/src/sync/providers/unorouter.ts`.
+
+- Run it with `bun models:sync unorouter`. Both sources are public. No API key or workflow secret is needed.
+- Sources: `https://api.unorouter.com/v1/models` (the served list, with `context_length`) and `https://api.unorouter.com/api/pricing` (prices as ratios, tags and modalities). Only rows in both sync.
+- Only online paid rows billed per token (`quota_type = 0`, `model_ratio` above 0, no `:free` suffix) with text in and text out only sync. Free rows, image, video, embedding and other generators are skipped.
+- Prices are list prices before group discounts: input is `model_ratio` x 2, output is input x `completion_ratio`, cache read is input x `cache_ratio` and cache write is input x `create_cache_ratio`. A cache ratio of 0 is left out. Prices are rounded to 6 decimals. A row with a cache price caches without any client control, so it gets `capabilities.cache = { implicit = true }` unless the file already lists its kinds.
+- IDs are bare and resolve through the metadata resolver (`:free` stripped). `claude-` IDs resolve under `anthropic/`, so dotted versions match the lab's dashed files. `or-` IDs pin a route to another host's copy of a model and get no generated file. Rows without a lab file are listed in the notices.
+- The host tag `Deprecated` sets `status = "deprecated"` (with a header note on new files) and its removal clears it. The context is written only when more than 5% below the lab's. Name, family, output caps and modalities overrides are kept from the file.
+- A non-reasoning model is created as a `base_model` overlay. The host doesn't publish per-model reasoning controls, so a reasoning model is synced only once its file has researched controls. That is a `toggle`, `effort` or `budget`, `supported = false` for a model whose reasoning the host strips, or a bare `supported = true` with a leading `# Always on:` header note giving the evidence. A new reasoning model, or an existing bare `reasoning = { supported = true }` without that note, is left as is and opens a missing-model issue for researched controls.
+- Files missing from the synced set are kept (`deleteMissing: false`) and listed in the notices, as the live lists can drop a served model for a few minutes. Truncated (fewer than 20 rows), duplicate and malformed lists fail before writing, and so does a served per-token row whose `metadata` has no readable modalities.
 
 ## Infer Notes
 
