@@ -224,3 +224,20 @@ test("preserves non-batch prices and distinguishes full-price batches from no ba
   expect(batch(0)?.["capabilities.batch"]).toBe(true);
   expect(batch(0, false)?.["capabilities.batch"]).toBeUndefined();
 });
+
+test("adding PDF keeps the lab's exact image and video formats", () => {
+  const context = { existing: () => undefined, authored: () => undefined };
+  const row = empiriolabs.translateModel({
+    id: "seed-2-0-code",
+    context_length: 256_000,
+    input_modalities: ["text", "image", "video", "document"],
+  }, context);
+  const resolve = row?.v2Set?.["modalities.input"] as (values: string[]) => string[];
+  const exact = resolve(["text", "image", "video", "application/pdf"]);
+  expect(exact).toContain("image/png");
+  expect(exact).toContain("video/mp4");
+  expect(exact).toContain("application/pdf");
+  expect(exact).not.toContain("image");
+  expect(exact).not.toContain("video");
+  expect(resolve(exact)).toEqual(exact);
+});

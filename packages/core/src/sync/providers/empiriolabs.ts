@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { batchV2Set } from "../batch.js";
 import type { ExistingModel, SyncProvider, SyncedFullModel, SyncedModel } from "../index.js";
+import { exactInputTypes } from "../mime.js";
 import { weightsIndex, weightsMatch } from "../weights.js";
 import { factorBaseModel, rawLabModel, resolveCanonicalBaseModel, resolveModelMetadataBaseModel } from "./openrouter.js";
 
@@ -133,6 +134,8 @@ export const empiriolabs = {
     const features = new Set(model.features ?? []);
     const v2Set: Record<string, unknown> = {};
     const unsupported: string[] = [];
+    // A new kind (e.g. PDF) must not collapse the lab formats for the other inputs.
+    if (model.input_modalities && baseModel) v2Set["modalities.input"] = exactInputTypes(baseModel);
     // Some models (including free tiers) list a cache row without a feature tag.
     const cacheRow = model.pricing_rows?.some(({ label }) => /^(implicit cache read|cached input)$/i.test(label ?? ""));
     if (features.has("cache") || features.has("prompt_cache") || cacheRow) {

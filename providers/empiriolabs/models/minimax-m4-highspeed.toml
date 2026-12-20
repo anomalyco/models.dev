@@ -3,7 +3,7 @@ base_model = "minimax/MiniMax-M4-Highspeed"
 name = "MiniMax M4 Highspeed"
 
 [modalities]
-input = ["text", "image"]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
 output = ["text"]
 
 [capabilities]
