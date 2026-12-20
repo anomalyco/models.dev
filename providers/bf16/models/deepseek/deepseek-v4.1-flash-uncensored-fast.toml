@@ -1,12 +1,12 @@
-# Catalog & pricing: https://api.bf16.ai/v1/models and https://bf16.ai/models/deepseek-v4-1-flash-uncensored-fast (accessed 2026-11-22).
-# Base weights: operator-confirmed DeepSeek-V4.1-Flash-1017 (October 17 build; catalog entry created 2026-11-14 in https://api.bf16.ai/v1/models). Because this unpinned wire id tracks the latest build, update base_model if DeepSeek ships a newer release.
-# Reasoning: reasoning_effort (Chat) / reasoning.effort (Responses) = none|low|high|max (matching DeepSeek V4.1 Flash relay peer baseline; effort=none disables thinking).
+# Catalog & pricing: https://api.bf16.ai/v1/models and https://bf16.ai/models/deepseek-v4-1-flash-uncensored-fast (verified 2026-12-20: $0.28 in / $0.055 cached / $1.12 out per 1M, 1,048,576 context, 131,072 max output).
+# Base weights: DeepSeek-V4.1-Flash-1214 (live /v1/models display_name "DeepSeek V4.1 Flash 1214 Fast (Uncensored)" and OpenAPI alias deepseek/deepseek-v4.1-flash-1214-uncensored-fast in https://raw.githubusercontent.com/BF16-AI/bf16-openapi/main/openapi.yaml). Because this unpinned wire id tracks the latest build, update base_model if DeepSeek ships a newer release.
+# Reasoning: reasoning_effort (Chat) / reasoning.effort (Responses) = none|low|high|max (matching DeepSeek V4.1 Flash 1214 relay peer baseline; effort=none disables thinking).
 # Tools: inherited from base_model (tools.supported = true); strict and per-API tool_choice omitted without per-surface probing.
 # Output cap: POST /v1/chat/completions accepts OpenAI max_completion_tokens (preferred; takes precedence over legacy max_tokens) per https://raw.githubusercontent.com/BF16-AI/bf16-openapi/main/openapi.yaml (ChatCompletionRequest).
 schema = 2
-base_model = "deepseek/deepseek-v4.1-flash-1017"
-name = "DeepSeek V4.1 Flash (Uncensored Fast)"
-description = "Low-latency uncensored variant of DeepSeek V4.1 Flash hosted by bf16.ai (~155 tok/s) with 1M context window and vision input."
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash 1214 Fast (Uncensored)"
+description = "High-speed uncensored variant of DeepSeek V4.1 Flash 1214 hosted by bf16.ai (~200+ tok/s) with 1M context window, vision input, and structured outputs."
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
@@ -16,7 +16,7 @@ stream_usage = true
 
 [limit]
 context = 1_048_576
-output = 130_000
+output = 131_072
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
