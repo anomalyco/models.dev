@@ -3,7 +3,7 @@
 # Images: JPEG, PNG, WebP, GIF (first frame only), up to 30 per API request and 67,108,864 pixels per image (https://docs.databricks.com/aws/en/machine-learning/model-serving/query-vision-models); formats match the lab.
 # Limits: maximum output 384,000 tokens (https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/limits), matching the lab.
 # Reasoning (accessed 2026-12-20): https://docs.databricks.com/aws/en/machine-learning/model-serving/query-reason-models
-# Effort: Chat `reasoning_effort` (Responses `reasoning.effort`) = none|low|high|xhigh|max, default max; minimal maps to low and medium to high, and "none" or "disabled" disables reasoning, so off is effort none with no separate toggle.
+# Effort: Chat `reasoning_effort` = none|low|high|xhigh|max, default max; minimal maps to low and medium to high, and "none" or "disabled" disables reasoning, so off is effort none with no separate toggle (OpenAI Responses is OpenAI-only; open models use Chat Completions here, matching databricks-deepseek-v4-1-flash-1017.toml).
 # Pricing (accessed 2026-12-20): DBU rates from https://www.databricks.com/product/pricing/foundation-model-serving x USD 0.070/DBU (`foundation_model_apis` in https://www.databricks.com/en-pricing-assets/data/pricing/cards.json, AWS US East (N. Virginia); other regions are USD 0.070-0.112/DBU, not modeled).
 # Standard DBU per 1M input/output/cache-read tokens: 3.571/14.286/0.071 (USD 0.24997/1.00002/0.00497, rounded to 0.25/1/0.005). The row has no data-residency uplift mark.
 # Priority: the pricing page has no priority row for this endpoint and the priority-mode page (https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/priority-mode) doesn't list it, so service_tier is not recorded.
