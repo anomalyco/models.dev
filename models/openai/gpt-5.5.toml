@@ -268,3 +268,12 @@ metric = "success rate"
 variant = "original prompts"
 source = "https://openai.com/index/introducing-gpt-5-5/"
 date = "2026-04-23"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 67
+metric = "pass@1"
+harness = "mini-swe-agent"
+variant = "xhigh effort"
+version = "1.1"
+source = "https://deepswe.datacurve.ai/"

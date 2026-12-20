@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { describeModel } from "../../describe.js";
@@ -25,6 +25,7 @@ const IMAGE_ENDPOINTS_URL = (id: string) => `https://openrouter.ai/api/v1/images
 // https://openrouter.ai/docs/guides/overview/multimodal/video-generation#via-the-video-models-api
 const VIDEO_MODELS_ENDPOINT = "https://openrouter.ai/api/v1/videos/models";
 const MODELS_DIR = path.join(import.meta.dirname, "..", "..", "..", "..", "..", "models");
+const OPENROUTER_MODELS_DIR = path.join(import.meta.dirname, "..", "..", "..", "..", "..", "providers", "openrouter", "models");
 const modelMetadataByID = new Map<string, Record<string, unknown>>();
 const modelMetadataFilesByProvider = new Map<string, Set<string>>();
 let allModelMetadataIDs: string[] | undefined;
@@ -46,6 +47,7 @@ const CANONICAL_BASE_MODEL_OVERRIDES = {
   "anthropic/claude-opus-4.7-fast": "anthropic/claude-opus-4-7",
   "anthropic/claude-opus-4.8-fast": "anthropic/claude-opus-4-8",
   "typesafe/jev-1.13": "typesafe/jev-1.13.0",
+  "levanto/sage2": "levanto/levanto-sage-2",
   "~typesafe/jev-latest": "typesafe/jev-latest",
   "tngtech/deepseek-r1t2-chimera": "tngtech/deepseek-tng-r1t2-chimera",
 } as const;
@@ -66,16 +68,22 @@ export function isPlaceholderOutputLimit(model: Pick<OpenRouterModel, "context_l
     .some((context) => context !== null && context > 0 && output === Math.floor((context * 9) / 10));
 }
 
-// OpenRouter's metadata still lists the preview's efforts for these models, but requests
-// are rejected upstream. Mistral Large 4: `none` returns 400 "supported values: high, low,
-// medium" and `reasoning.enabled = false` is rejected the same way (live 2026-10-31).
-// Amazon Ergo 1.0: OpenRouter lists reasoning as mandatory with no efforts, but Ergo takes
-// low|medium|high|xhigh|max (https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html),
-// as the amazon/ergo-1.0 route's hand-authored file records. Its :tee route is the same model.
+// OpenRouter's metadata is stale or omits controls that the upstream routes accept:
+// - Mistral Large 4: `none` returns 400 "supported values: high, low, medium" and
+//   `reasoning.enabled = false` is rejected the same way (live 2026-10-31).
+// - GPT OSS Safeguard 20B: OpenRouter lists `{ mandatory: true }` with no efforts, while its
+//   upstream Bedrock and Groq routes take Harmony `low|medium|high` effort
+//   (https://huggingface.co/openai/gpt-oss-safeguard-20b,
+//   https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-openai.html,
+//   https://console.groq.com/docs/model/openai/gpt-oss-safeguard-20b).
+// - Gemini 2.5 Pro Preview: deprecated route retiring 2026-12-28 (endpoints empty on OpenRouter,
+//   so `supports_max_tokens` is omitted), while Gemini 2.5 Pro uses `thinkingBudget` via
+//   `reasoning.max_tokens` (https://openrouter.ai/docs/guides/best-practices/reasoning-tokens,
+//   https://ai.google.dev/gemini-api/docs/models/gemini-2.5-pro).
 const REASONING_OVERRIDES: Record<string, NonNullable<OpenRouterModel["reasoning"]>> = {
   "mistralai/mistral-large-4-0": { mandatory: true, supported_efforts: ["high", "medium", "low"] },
-  "amazon/ergo-1.0": { mandatory: true, supported_efforts: ["max", "xhigh", "high", "medium", "low"] },
-  "amazon/ergo-1.0:tee": { mandatory: true, supported_efforts: ["max", "xhigh", "high", "medium", "low"] },
+  "openai/gpt-oss-safeguard-20b": { mandatory: true, supported_efforts: ["high", "medium", "low"] },
+  "google/gemini-2.5-pro-preview": { mandatory: true, supports_max_tokens: true },
 };
 
 const CANONICAL_PROVIDER_PREFIXES = {
@@ -88,6 +96,8 @@ const CANONICAL_PROVIDER_PREFIXES = {
   deepseek: { provider: "deepseek", metadata: "deepseek" },
   google: { provider: "google", metadata: "google" },
   inclusionai: { provider: "inclusionai", metadata: "inclusionai" },
+  juice: { provider: "magicpath", metadata: "magicpath" },
+  langchain: { provider: "langchain", metadata: "langchain" },
   liquid: { provider: "liquid", metadata: "liquid" },
   meta: { provider: "llama", metadata: "meta" },
   "meta-llama": { provider: "llama", metadata: "meta" },
@@ -167,6 +177,8 @@ export const OpenRouterModelEndpoints = z.object({
   data: z.object({ endpoints: z.array(z.unknown()) }),
 });
 
+const OpenRouterEndpointStatus = z.object({ status: z.number() });
+
 export const OpenRouterVideoModels = z.object({
   data: z.array(z.object({ id: z.string(), pricing_skus: z.record(z.string()).nullable().optional() }).passthrough()),
 });
@@ -214,7 +226,7 @@ const OpenRouterModelFields = z.object({
     max_completion_tokens: z.number().nullable(),
   }),
   supported_parameters: z.array(z.string()),
-  // The date OpenRouter retires the route. A dated route is deprecated; a hand-set status stays when the date goes away.
+  // The date OpenRouter retires the route. A dated route is deprecated; clearing the date clears a deprecated status while keeping other hand-set statuses (such as beta).
   expiration_date: z.string().nullable().optional(),
   // Images API endpoint records, attached by fetchModels for image models.
   image_endpoints: z.array(OpenRouterImageEndpoint).optional(),
@@ -224,6 +236,8 @@ const OpenRouterModelFields = z.object({
   public_only: z.boolean().optional(),
   // Set by fetchModels on a public-only chat model no shared endpoint serves (BYOK-only or restricted).
   no_endpoints: z.boolean().optional(),
+  // Set by fetchModels on a priced chat model that takes no parameters but has a working endpoint.
+  served_without_parameters: z.boolean().optional(),
   // Video SKU prices from the video models list, attached by fetchModels for video models.
   video_pricing_skus: z.record(z.string()).optional(),
   reasoning: z
@@ -252,11 +266,7 @@ export const OpenRouterResponse = z.object({
 
 export type OpenRouterModel = z.infer<typeof OpenRouterModel>;
 
-export const openrouter = {
-  id: "openrouter",
-  name: "OpenRouter",
-  modelsDir: "providers/openrouter/models",
-  async fetchModels() {
+export async function fetchOpenRouterModels(modelsDir = OPENROUTER_MODELS_DIR) {
     const headers = process.env.OPENROUTER_API_KEY
       ? { Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}` }
       : undefined;
@@ -303,23 +313,53 @@ export const openrouter = {
       !model.id.startsWith("~") && !model.id.startsWith("openrouter/") && !model.id.endsWith(":batch") && !isUnavailable(model);
     const endpointCount = async (id: string) =>
       OpenRouterModelEndpoints.parse(await get(MODEL_ENDPOINTS_URL(id), false)).data.endpoints.length;
-    const unchecked = text.data.filter((model) => model.public_only && checkable(model));
+    // With a key, only public-only rows can be unserved (keyed rows are served). Without a key,
+    // check any candidate that has no local file yet so an unkeyed run never creates restricted
+    // or BYOK-only models that list zero shared endpoints.
+    const unchecked = text.data.filter((model) =>
+      checkable(model) && (headers !== undefined ? model.public_only : !existsSync(path.join(modelsDir, `${model.id}.toml`))),
+    );
     await Promise.all(unchecked.map(async (model) => {
       if (await endpointCount(model.id) === 0) model.no_endpoints = true;
     }));
     const unserved = unchecked.filter((model) => model.no_endpoints).length;
-    // The public-only set can be all unserved models (2026-12-04: Claude Mythos and GPT-5.6 Cyber,
+    // The checked set can be all unserved models (2026-12-04: Claude Mythos and GPT-5.6 Cyber,
     // restricted to approved accounts, and BYOK-only GPT-5.2 Chat), so its share proves nothing.
-    // Models the keyed list has are served; if they list no endpoints either, the endpoints API changed.
-    if (unserved > 0) {
-      const controls = text.data.filter((model) => !model.public_only && checkable(model)).slice(0, 3);
+    // Models outside it (keyed rows, or existing catalog files when unkeyed) are served; if none
+    // of them list endpoints either, the endpoints API changed.
+    if (unserved > 0 && unserved === unchecked.length) {
+      const uncheckedIDs = new Set(unchecked.map((model) => model.id));
+      const controls = text.data.filter((model) => !uncheckedIDs.has(model.id) && checkable(model)).slice(0, 3);
       const served = await Promise.all(controls.map((model) => endpointCount(model.id)));
       if (!served.some((count) => count > 0)) {
         throw new Error(
-          `OpenRouter listed no endpoints for ${unserved} of ${unchecked.length} public-only models, nor for ${controls.length} served control models`,
+          `OpenRouter listed no endpoints for ${unserved} of ${unchecked.length} ${headers !== undefined ? "public-only" : "new"} models, nor for ${controls.length} served control models`,
         );
       }
     }
+    // An empty parameter list usually marks a degraded stub (see isUnavailable), but some served
+    // models take no parameters at all: juice/juice-1, a design model priced $4/$22 with one Juice
+    // endpoint (https://openrouter.ai/api/v1/models/juice/juice-1/endpoints, 2026-12-16). A priced
+    // one with an endpoint in status 0 is a real model. EndpointStatus is one of 0, -1, -2, -3, -5,
+    // -10 (https://openrouter.ai/openapi.json): 0 is the only non-negative value and what every
+    // served endpoint reports.
+    const parameterless = text.data.filter((model) =>
+      !model.id.startsWith("~") && !model.id.startsWith("openrouter/") && !model.id.endsWith(":batch")
+      && model.supported_parameters.length === 0 && !isDecisionModel(model) && !model.no_endpoints
+      && Number(model.pricing.prompt) >= 0 && Number(model.pricing.completion) >= 0
+      && Number(model.pricing.prompt) + Number(model.pricing.completion) > 0
+    );
+    // A missing (404) or unreadable endpoints page leaves the model treated as unavailable, as before;
+    // other HTTP failures fail the fetch, like the image endpoints below.
+    await Promise.all(parameterless.map(async (model) => {
+      const response = await fetch(MODEL_ENDPOINTS_URL(model.id), model.public_only ? undefined : { headers });
+      if (response.status === 404) return;
+      if (!response.ok) throw new Error(`OpenRouter request failed: ${response.status} ${response.statusText}`);
+      const parsed = OpenRouterModelEndpoints.safeParse(await response.json().catch(() => undefined));
+      if (parsed.data?.data.endpoints.some((endpoint) => OpenRouterEndpointStatus.safeParse(endpoint).data?.status === 0)) {
+        model.served_without_parameters = true;
+      }
+    }));
     const images = extra.filter((model) => mediaType(model) === "image");
     await Promise.all(images.map(async (model) => {
       // Some listed image models (openrouter/auto, a few :free variants) have no endpoints page and answer 404.
@@ -337,7 +377,14 @@ export const openrouter = {
       throw new Error(`OpenRouter image endpoints answered 404 for ${missing} of ${images.length} image models`);
     }
     return { data: [...text.data, ...extra] };
-  },
+}
+
+export const openrouter = {
+  id: "openrouter",
+  name: "OpenRouter",
+  modelsDir: "providers/openrouter/models",
+  authoritativeHeaders: true,
+  fetchModels: () => fetchOpenRouterModels(),
   parseModels(raw) {
     return withBatchVariants(OpenRouterResponse.parse(raw).data.map(withStableBasePrice), ":batch");
   },
@@ -354,6 +401,9 @@ export const openrouter = {
         if (type !== "embedding") return [`${model.batch_variant.id}: batch prices of ${type} models aren't synced`];
         return openRouterBatch(model).notices ?? [];
       }),
+      ...models
+        .filter((model) => !isUnavailableMedia(model))
+        .flatMap((model) => videoSkuNotices(model.id, model.video_pricing_skus)),
       ...[...TIME_BILLED_AUDIO]
         .filter((id) => !ids.has(id))
         .map((id) => `${id}: listed in TIME_BILLED_AUDIO but no longer in the OpenRouter catalog`),
@@ -369,12 +419,14 @@ export const openrouter = {
         .map((model) => `${model.id}: no Images API endpoints page (404), so no image price`),
     ];
   },
-  // Reported as skipped: routing aliases of free routes, which get no new file.
+  // Reported as skipped: routing aliases of free routes and unavailable chat routes, which get no new file.
   sourceID(model) {
-    return isFreeRoutingAlias(model) ? model.id : undefined;
+    return isFreeRoutingAlias(model) || (mediaType(model) === undefined && isUnavailable(model)) ? model.id : undefined;
   },
   skippedNotice(ids) {
-    return ids.map((id) => `${id}: routing alias of a free route, so no new file is created`);
+    return ids.map((id) => id.startsWith("~") && id.endsWith(":free")
+      ? `${id}: routing alias of a free route, so no new file is created`
+      : `${id}: listed as unavailable (a -1 price, or no parameters and no working endpoint), so no new file is created`);
   },
   // A media model with no lab file gets a missing-model issue instead of a standalone file.
   missingModelID(model) {
@@ -385,15 +437,18 @@ export const openrouter = {
     const type = mediaType(model);
     if (type !== undefined) {
       const current = context.v2?.(model.id);
+      const existingHeader = context.header?.(model.id);
       if (isUnavailableMedia(model)) {
-        return current === undefined ? undefined : { id: model.id, v2: current };
+        return current === undefined
+          ? undefined
+          : { id: model.id, v2: current, ...(existingHeader === undefined ? {} : { header: existingHeader }) };
       }
       if (current === undefined && needsMediaLabFile(model)) return undefined;
       const v2 = withMediaBatch(model, type, buildOpenRouterMediaModel(model, type, current), current);
       return {
         id: model.id,
         v2,
-        header: deprecationHeader(model) + MEDIA_HEADERS[type],
+        header: openRouterHeader(existingHeader, deprecationHeader(model) + MEDIA_HEADERS[type], model.expiration_date),
         // The sync writes batch support from the catalog's batch variant, so a new file without one inherits none.
         unsupported: isPlainObject(v2.capabilities) && v2.capabilities.batch === true ? undefined : ["capabilities.batch"],
       };
@@ -404,9 +459,17 @@ export const openrouter = {
     // those would wrongly flip `reasoning`/`tool_call`/`structured_output` to false
     // and strip `reasoning_options`. Leave the authored file untouched instead, and
     // skip the model entirely when we have nothing to preserve.
-    if (isUnavailable(model)) {
+    // A stub of a parametered model can keep a status-0 endpoint, so a parameterless route never
+    // downgrades a file that has tools, reasoning, structured output or temperature on.
+    const current = context.existing(model.id);
+    const downgrades = model.served_without_parameters === true
+      && [current?.tool_call, current?.reasoning, current?.structured_output, current?.temperature].includes(true);
+    if (isUnavailable(model) || downgrades) {
       const authored = context.authored(model.id);
-      return authored === undefined ? undefined : { id: model.id, model: authored as SyncedModel };
+      const existingHeader = context.header?.(model.id);
+      return authored === undefined
+        ? undefined
+        : { id: model.id, model: authored as SyncedModel, ...(existingHeader === undefined ? {} : { header: existingHeader }) };
     }
     const built = buildOpenRouterModel(model, context.existing(model.id));
     // Factoring compares v1 modality kinds, which collapse all image formats.
@@ -453,12 +516,12 @@ export const openrouter = {
         toolChoice(model.supported_parameters.includes("tool_choice"), "base_model" in built ? labToolChoice(built.base_model) : undefined, current),
       ...batch?.v2Set,
     };
+    const hasToggle = translated.reasoning_options?.some((option) => option.type === "toggle") ?? false;
+    const generatedHeader = (hasToggle ? TOGGLE_HEADER_BLOCK : "") + deprecationHeader(model);
     return {
       id: model.id,
       model: translated,
-      header: (translated.reasoning_options?.some((option) => option.type === "toggle")
-        ? "# Toggle: reasoning.enabled = true|false\n# https://openrouter.ai/docs/guides/best-practices/reasoning-tokens\n"
-        : "") + deprecationHeader(model) || undefined,
+      header: openRouterHeader(context.header?.(model.id), generatedHeader, model.expiration_date, hasToggle),
       v2Set,
       // A new file doesn't inherit batch support the catalog doesn't list.
       unsupported: batch !== undefined && batch.factor === undefined ? ["capabilities.batch"] : undefined,
@@ -505,18 +568,42 @@ function needsMediaLabFile(model: OpenRouterModel) {
 function isUnavailable(model: OpenRouterModel) {
   return (
     // Decision models take no sampling or tool parameters, so an empty list is normal for them.
-    (model.supported_parameters.length === 0 && !isDecisionModel(model)) ||
+    (model.supported_parameters.length === 0 && !isDecisionModel(model) && !model.served_without_parameters) ||
     Number(model.pricing.prompt) < 0 ||
     Number(model.pricing.completion) < 0
   );
 }
 
 function openRouterStatus<T extends string>(model: OpenRouterModel, current: T | undefined) {
-  return model.expiration_date ? "deprecated" : current;
+  if (model.expiration_date) return "deprecated";
+  // OpenRouter explicitly sends `expiration_date: null` when a route is not deprecated.
+  // Callers sharing buildOpenRouterModel (e.g. Workers AI) omit the field (`undefined`)
+  // and manage curated statuses on their own lifecycle rules.
+  if (model.expiration_date === null && current === "deprecated") return undefined;
+  return current;
 }
 
-function deprecationHeader(model: OpenRouterModel) {
+const TOGGLE_HEADER_BLOCK = "# Toggle: reasoning.enabled = true|false\n# https://openrouter.ai/docs/guides/best-practices/reasoning-tokens\n";
+const DEPRECATION_HEADER_PATTERN = /^# Deprecated: GET \/api\/v1\/models lists expiration_date [^\n]*\n?/gm;
+
+function deprecationHeader(model: Pick<OpenRouterModel, "expiration_date">) {
   return model.expiration_date ? `# Deprecated: GET /api/v1/models lists expiration_date ${model.expiration_date}\n` : "";
+}
+
+function openRouterHeader(
+  existing: string | undefined,
+  generated: string,
+  expirationDate: string | null | undefined,
+  hasToggle?: boolean,
+) {
+  if (!existing) return generated || undefined;
+  let next = expirationDate
+    ? existing.replace(DEPRECATION_HEADER_PATTERN, deprecationHeader({ expiration_date: expirationDate }))
+    : existing.replace(DEPRECATION_HEADER_PATTERN, "");
+  if (hasToggle === false) {
+    next = next.replace(TOGGLE_HEADER_BLOCK, "");
+  }
+  return next || undefined;
 }
 
 function isDecisionModel(model: OpenRouterModel) {
@@ -670,11 +757,13 @@ const MEDIA_HEADERS: Record<MediaType, string> = {
     "# https://openrouter.ai/docs/guides/overview/multimodal/image-generation",
   ].join("\n"),  video: [
     "# Synced from https://openrouter.ai/api/v1/models?output_modalities=video. Prices are the pricing_skus of",
-    "# https://openrouter.ai/api/v1/videos/models: per second of output (cents_per_* / 100, duration_seconds_* in USD)",
-    "# or per video token (video_tokens_*). SKU qualifiers are overrides on the plain or first SKU: resolution,",
-    "# generate_audio (true by default for models with audio), mode (text-to-video, image-to-video, reference-to-video)",
-    "# and input_video. Seconds of input video (input_video_seconds_*, USD) are [cost.video.input], tiered by output",
-    "# resolution. No [cost] when a SKU has no CostV2 form (minimum charge per generation, per megapixel-second).",
+    "# https://openrouter.ai/api/v1/videos/models: per second of output (cents_per_* / 100, duration_seconds_* and",
+    "# video_output_seconds_* in USD) or per video token (video_tokens_*). SKU qualifiers are overrides on the plain or",
+    "# first SKU: resolution, quality, generate_audio (true by default for models with audio), mode (text-to-video,",
+    "# image-to-video, reference-to-video) and input_video. Seconds of input video (input_video_seconds_* and",
+    "# video_input_seconds, USD) are [cost.video.input], tiered by output resolution. SKUs with no CostV2 form",
+    "# (an HDR tier) are left out. No [cost] when a minimum charge per generation or a long-video rate applies,",
+    "# or no SKU can be read (per megapixel-second).",
     "# https://openrouter.ai/docs/guides/overview/multimodal/video-generation",
   ].join("\n"),
 };
@@ -728,6 +817,8 @@ const MEDIA_BASE_MODEL_OVERRIDES: Record<string, string> = {
   // Krea serves Krea 3 on OpenRouter as K3 Edit (https://www.krea.ai/blog/introducing-krea-3).
   "krea/k3-edit": "krea/krea-3",
   "meta/muse-image": "meta/muse-image-1.0",
+  "meta/muse-image-2": "meta/muse-image-2.0",
+  "meta/muse-video-2": "meta/muse-video-2.0",
   "qwen/qwen-image-3": "alibaba/qwen-image-3.0",
   "qwen/qwen-image-3-pro": "alibaba/qwen-image-3.0-pro",
   // Video models whose lab file uses the lab's API name.
@@ -900,12 +991,26 @@ export function parseVideoSku(name: string, value: string): VideoSku | undefined
   if (name === "reference_images" || name === "reference_input_images") {
     return { target: "image", unit: "image", price: roundPrice(amount), when: {} };
   }
-  let match = new RegExp(`^cents_per_(?:second_output|video_output_second)(?:_${VIDEO_RESOLUTION})?$`).exec(name);
+  // FLUX 3.1 Video adds a quality tier (low, high) and reference-to-video SKUs:
+  // cents_per_second_output_low_720p, cents_per_second_reference_high_4k.
+  let match = new RegExp(
+    `^cents_per_(?:second_(output|reference)|video_output_second)(?:_(low|high))?(?:_${VIDEO_RESOLUTION})?$`,
+  ).exec(name);
   if (match !== null) {
-    return { target: "output", unit: "second", price: cents, when: videoWhen({ resolution: videoResolution(match[1]) }) };
+    return {
+      target: "output",
+      unit: "second",
+      price: cents,
+      when: videoWhen({
+        quality: match[2],
+        resolution: videoResolution(match[3]),
+        mode: match[1] === "reference" ? "reference-to-video" : undefined,
+      }),
+    };
   }
   // Seconds of input video (editing, extension, reference clips), tiered by the output resolution.
-  match = new RegExp(`^input_video_seconds(?:_${VIDEO_RESOLUTION})?$`).exec(name);
+  // Muse Video 2 names it video_input_seconds.
+  match = new RegExp(`^(?:input_video|video_input)_seconds(?:_${VIDEO_RESOLUTION})?$`).exec(name);
   if (match !== null) {
     return { target: "input", unit: "second", price: roundPrice(amount), when: videoWhen({ resolution: videoResolution(match[1]) }) };
   }
@@ -917,6 +1022,11 @@ export function parseVideoSku(name: string, value: string): VideoSku | undefined
       price: cents,
       when: videoWhen({ resolution: videoResolution(match[1]), input_video: true }),
     };
+  }
+  // USD per second of output video (Muse Video 2: video_output_seconds_720p).
+  match = new RegExp(`^video_output_seconds(?:_${VIDEO_RESOLUTION})?$`).exec(name);
+  if (match !== null) {
+    return { target: "output", unit: "second", price: roundPrice(amount), when: videoWhen({ resolution: videoResolution(match[1]) }) };
   }
   match = new RegExp(`^(text_to_video_|image_to_video_|reference_)?duration_seconds(?:_(with|without)_audio)?(?:_${VIDEO_RESOLUTION})?$`).exec(name);
   if (match !== null) {
@@ -947,17 +1057,36 @@ export function parseVideoSku(name: string, value: string): VideoSku | undefined
   return undefined;
 }
 
-// Video prices from OpenRouter's pricing SKUs. The plain SKU (else the first) is the base price;
-// each other SKU becomes an override on its qualifiers, more specific ones last so they win, and
-// SKUs that already price out the same are left out. Any SKU without a CostV2 form drops the cost.
-export function videoCost(skus: Record<string, string> | undefined) {
-  if (skus === undefined || Object.keys(skus).length === 0) return undefined;
+// Flat fees on every generation (a minimum charge, a per-scene fee) change what any request costs,
+// and long_* SKUs are rates for longer videos (HeyGen Video: a higher rate past 15 seconds, per
+// https://ai-gateway.vercel.sh/v1/models) whose threshold OpenRouter doesn't publish, so a model
+// that lists one gets no video price.
+const VIDEO_NO_PRICE_SKU = /^minimum_|_fee$|^long_/;
+
+// The model's SKUs with a CostV2 form, and the names of the others, left out of the price
+// (duration_seconds_4k_hdr: an opt-in HDR tier with no request condition). Undefined when a flat fee or a
+// long-video rate rules out any price.
+export function readVideoSkus(skus: Record<string, string>) {
   const parsed: VideoSku[] = [];
+  const skipped: string[] = [];
   for (const [name, value] of Object.entries(skus)) {
     const sku = parseVideoSku(name, value);
-    if (sku === undefined) return undefined;
-    parsed.push(sku);
+    if (sku !== undefined) parsed.push(sku);
+    else if (VIDEO_NO_PRICE_SKU.test(name)) return undefined;
+    else skipped.push(name);
   }
+  return { parsed, skipped };
+}
+
+// Video prices from OpenRouter's pricing SKUs. The plain SKU (else the first) is the base price;
+// each other SKU becomes an override on its qualifiers, more specific ones last so they win, and
+// SKUs that already price out the same are left out. SKUs without a CostV2 form are left out
+// (reported by videoSkuNotices); a flat fee, a long-video rate or no readable output SKU gives no cost.
+export function videoCost(skus: Record<string, string> | undefined) {
+  if (skus === undefined || Object.keys(skus).length === 0) return undefined;
+  const read = readVideoSkus(skus);
+  if (read === undefined) return undefined;
+  const parsed = read.parsed;
   const images = [...new Set(parsed.filter((sku) => sku.target === "image").map((sku) => sku.price))];
   const outputs = parsed.filter((sku) => sku.target === "output");
   const inputs = parsed.filter((sku) => sku.target === "input");
@@ -968,6 +1097,16 @@ export function videoCost(skus: Record<string, string> | undefined) {
     ...(images.length === 1 ? { image: { input: unitPrice("image", images[0]!, []) } } : {}),
     video: { ...(input === undefined ? {} : { input }), output },
   };
+}
+
+// One notice per SKU left out of a model's video price, or one when no price can be read and the
+// file's video cost is kept as is.
+export function videoSkuNotices(id: string, skus: Record<string, string> | undefined) {
+  if (skus === undefined || Object.keys(skus).length === 0) return [];
+  if (videoCost(skus) === undefined) {
+    return [`${id}: no video price can be read from its pricing SKUs (${Object.keys(skus).join(", ")}), so the file's video cost is kept`];
+  }
+  return readVideoSkus(skus)!.skipped.map((name) => `${id}: video SKU ${name} has no CostV2 form, so it's left out of the price`);
 }
 
 function tieredVideoPrice(skus: VideoSku[]) {
@@ -1092,6 +1231,8 @@ export function buildOpenRouterMediaModel(
   };
   const cost = mediaCost(model, type);
   if (cost !== undefined) doc.cost = cost;
+  // A video model whose SKUs give no price keeps the file's.
+  else if (type === "video" && current?.cost !== undefined) doc.cost = current.cost;
   for (const key of ["experimental", "metadata"]) {
     if (current?.[key] !== undefined) doc[key] = current[key];
   }
@@ -1613,7 +1754,9 @@ function catalogV2Set(model: OpenRouterModel, current: Record<string, unknown> |
       "cost.image": cost.image,
       "cost.audio": cost.audio,
       "cost.web_search": cost.webSearch,
-      ...(model.video_pricing_skus === undefined ? {} : { "cost.video": videoCost(model.video_pricing_skus)?.video }),
+      ...(model.video_pricing_skus === undefined
+        ? {}
+        : { "cost.video": videoCost(model.video_pricing_skus)?.video ?? (current?.cost as { video?: unknown } | undefined)?.video }),
     },
   };
 }
@@ -1813,7 +1956,7 @@ export function buildOpenRouterModel(
   // and rotated models pick up new efforts/budget support. Fall back to authored
   // only when the API omits a reasoning object.
   const reasoning_options = reasoning
-    ? openRouterReasoningOptions(REASONING_OVERRIDES[model.id] ?? model.reasoning) ?? existing?.reasoning_options
+    ? openRouterReasoningOptions(REASONING_OVERRIDES[model.id] ?? model.reasoning, existing?.reasoning_options) ?? existing?.reasoning_options
     : undefined;
   const context = model.context_length;
   const family = inferFamily(model, name);
@@ -1930,7 +2073,10 @@ export function buildOpenRouterModel(
 
 const EFFORT_ORDER = ["none", "minimal", "low", "medium", "high", "xhigh", "max"];
 
-function openRouterReasoningOptions(reasoning: OpenRouterModel["reasoning"]): SyncedFullModel["reasoning_options"] {
+function openRouterReasoningOptions(
+  reasoning: OpenRouterModel["reasoning"],
+  existing?: ExistingModel["reasoning_options"],
+): SyncedFullModel["reasoning_options"] {
   if (reasoning === undefined) return undefined;
 
   const options: NonNullable<SyncedFullModel["reasoning_options"]> = [];
@@ -1951,10 +2097,11 @@ function openRouterReasoningOptions(reasoning: OpenRouterModel["reasoning"]): Sy
   }
 
   if (reasoning.supports_max_tokens === true) {
-    options.push({ type: "budget_tokens" });
+    const existingBudget = existing?.find((option) => option.type === "budget_tokens");
+    options.push(existingBudget ?? { type: "budget_tokens" });
   }
 
-  return options.length > 0 ? options : undefined;
+  return options;
 }
 
 // Routes of a lab model that differ only in price or serving: `:free` (free tier) and

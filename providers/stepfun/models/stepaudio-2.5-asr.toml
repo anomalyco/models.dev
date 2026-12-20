@@ -6,6 +6,8 @@
 #   (https://platform.stepfun.com/docs/zh/guides/pricing/details, accessed 2026-11-24).
 #   Per minute: 0.45 / 60 = CNY 0.0075, at the rate below = USD 0.0011229 (rounded to 5 significant digits).
 # CNY→USD rate: 6.679299, 2026-11-24, source: https://open.er-api.com/v6/latest/USD
+# Input lists only the formats of the transcriptions API this file uses (mp3, pcm, ogg, wav); m4a is accepted by the
+#   SSE and file-recognition APIs only (https://platform.stepfun.com/docs/zh/api-reference/audio/transcriptions, accessed 2026-12-18).
 # release_date is unsourced.
 schema = 2
 type = "transcription"
@@ -17,7 +19,7 @@ release_date = "2026-04-24"
 last_updated = "2026-07-02"
 
 [modalities]
-input = ["audio/ogg", "audio/mpeg", "audio/wav", "audio/pcm", "audio/mp4"]
+input = ["audio/ogg", "audio/mpeg", "audio/wav", "audio/pcm"]
 output = ["text"]
 
 [capabilities]

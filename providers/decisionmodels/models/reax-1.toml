@@ -4,8 +4,11 @@
 #   Price book S1-LAUNCH-7 (accounts created from 2026-11-12); older accounts keep their earlier rates.
 # Model: REAX 1 by Decision Models, a fine-tune of Perplexity Decider v1.2 (Apache-2.0, derived from Qwen3.8-27B). reax-1 always points to the current release (pinned: reax-1-20261021). Up to 3 questions per request.
 # release_date: 2026-10-21 is the date of the pinned release reax-1-20261021.
+# Retirement: 2027-01-08 00:00 UTC. Recommended successor: s1-pro.
+# Sources (accessed 2026-12-15): https://api.decisionmodels.io/v1/models , https://decisionmodels.io/changelog
 schema = 2
 type = "decision"
+status = "deprecated"
 name = "REAX 1"
 description = "Open decision model fine-tuned by Decision Models for text decisions: up to three typed noul, choice or score questions per request, answered with probabilities"
 open_weights = true

@@ -59,3 +59,34 @@ top_k = false
 [limit]
 context = 1_048_576
 output = 65_536
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 65.2
+metric = "cheating-adjusted accuracy"
+harness = "Antigravity CLI 1.5.9"
+version = "4.1"
+source = "https://deepmind.google/models/model-cards/gemini-4-neon/"
+date = "2026-11-18"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 58.32
+metric = "accuracy"
+variant = "high effort"
+source = "https://lastexam.ai/"
+
+[[benchmarks]]
+name = "BrowseComp"
+score = 86.4
+metric = "accuracy"
+variant = "Kaggle leaderboard"
+source = "https://www.benchleader.com/benchmarks/kaggle_browsecomp"
+date = "2026-11-25"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 96.3
+metric = "accuracy"
+variant = "xhigh effort"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"

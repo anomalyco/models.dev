@@ -6,7 +6,7 @@ import type { ExistingModel, SyncProvider, SyncedModel } from "../index.js";
 // https://dashscope-intl.aliyuncs.com/api/v1/models (DASHSCOPE_API_KEY). It isn't documented, but the model list and
 // pricing pages are built from it. It syncs input, output and cache prices, flat or per context band (a band only
 // updates when the file already has one at the same threshold), peak prices where the file already models the off-peak
-// discount as a utc_hours multiplier, and deprecated status from the catalog's offline date. The implicit cache read is
+// discount as a time-schedule multiplier, and deprecated status from the catalog's offline date. The implicit cache read is
 // only written to files that declare implicit caching. Limits are only reported.
 // alibaba-cn isn't synced: dashscope.aliyuncs.com needs a China key.
 const ENDPOINT = "https://dashscope-intl.aliyuncs.com/api/v1/models";
@@ -254,11 +254,22 @@ export function withExplicitCacheWrite(model: SyncedModel, price: AlibabaPrice, 
   return { ...model, cost: next } as SyncedModel;
 }
 
-/** The file's off-peak discount: the factor of a utc_hours multiplier, plain or on text prices. */
+const SCHEDULE_KEYS = new Set(["utc_hours", "utc_days", "holiday"]);
+
+function onlySchedule(when: unknown): boolean {
+  if (when === null || typeof when !== "object" || Array.isArray(when)) return false;
+  const entries = Object.entries(when);
+  return entries.length > 0 && entries.every(([key, value]) =>
+    SCHEDULE_KEYS.has(key)
+    || (key === "not" && onlySchedule(value))
+    || ((key === "any" || key === "all") && Array.isArray(value) && value.length > 0 && value.every(onlySchedule))
+  );
+}
+
+/** The file's off-peak discount: the factor of a time-schedule multiplier (utc_hours / utc_days / holiday), plain or on text prices. */
 export function offPeakFactor(v2: Doc | undefined): number | undefined {
   for (const multiplier of (v2?.cost?.multipliers ?? []) as Doc[]) {
-    const keys = Object.keys(multiplier.when ?? {});
-    if (keys.length !== 1 || keys[0] !== "utc_hours") continue;
+    if (!onlySchedule(multiplier.when)) continue;
     if (typeof multiplier.factor === "number") return multiplier.factor;
     if (typeof multiplier.factor?.text === "number" && Object.keys(multiplier.factor).length === 1) return multiplier.factor.text;
   }

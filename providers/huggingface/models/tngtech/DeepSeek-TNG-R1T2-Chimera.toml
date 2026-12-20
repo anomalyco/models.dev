@@ -1,18 +1,18 @@
 # Router catalog https://router.huggingface.co/v1/models (accessed 2026-11-28): one live provider, Featherless
-#   (context_length 131072, $1 in / $2.625 out, supports_tools false, supports_structured_output true).
+#   (context_length 131072, $1 in / $2.625 out, supports_tools false, supports_structured_output true at the time).
 #   Output is capped at the served context.
 # Tools: the only live provider reports supports_tools = false.
 # Reasoning: always on; it reasons in a <think> block (https://huggingface.co/tngtech/DeepSeek-TNG-R1T2-Chimera),
 #   so no controls are authored (no caller control).
 # max_tokens_field: the router's Chat Completion API documents max_tokens and not max_completion_tokens (https://huggingface.co/docs/inference-providers/tasks/chat-completion, accessed 2026-10-24)
 # Price and context: synced from https://router.huggingface.co/v1/models (cheapest live provider's price, largest live context).
+# Structured output: no live provider supports it (featherless-ai: supports_structured_output false, https://router.huggingface.co/v1/models, accessed 2026-12-10).
 schema = 2
 base_model = "tngtech/deepseek-tng-r1t2-chimera"
 
 [capabilities]
 tools = { supported = false }
 reasoning = { supported = true }
-structured_output = true
 cache = { implicit = true }
 
 [limit]

@@ -199,8 +199,9 @@ test("a Vercel image model whose batch ratio differs by image size is skipped an
     vercelImageBatch(["0.0225", "0.0335", "0.151"]),
   ]);
   expect(translated.v2Set).not.toHaveProperty(["capabilities.batch"]);
-  // Web search registers a tier update; it must keep the file's multipliers, batch rule included.
-  const kept = [flex, batchRule({ text: 0.25 })];
+  // Web search registers a tier update; it must keep the file's non-tier multipliers, batch rule included.
+  const region = { when: { region: { equals: "eu" } }, factor: { text: 1.1 } };
+  const kept = [region, batchRule({ text: 0.25 })];
   expect(multipliers(translated, kept)).toEqual(kept);
   expect(translated.unsupported).toEqual(["capabilities.batch"]);
   expect(translated.notices).toEqual([
@@ -337,7 +338,14 @@ test("a model whose batch variant disappears loses its batch support and multipl
     "factor = { text = 0.5 }",
     "",
   ].join("\n"));
-  const base = vercelModel({ pricing: { input: "0.0000005", output: "0.000003", input_cache_read: "0.00000005" } });
+  const base = vercelModel({
+    pricing: {
+      input: "0.0000005",
+      output: "0.000003",
+      input_cache_read: "0.00000005",
+      service_tiers: { flex: { input: "0.00000025", output: "0.0000015", input_cache_read: "0.000000025" } },
+    },
+  });
   const batch = vercelModel({ id: "google/gemini-3-flash-batch", pricing: { input: "0.00000025", output: "0.0000015", input_cache_read: "0.00000005" } });
   let source = [base, batch];
   const provider: SyncProvider<string> = {

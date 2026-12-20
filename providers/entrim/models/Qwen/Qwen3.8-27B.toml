@@ -9,11 +9,14 @@
 #   relay baseline (Alibaba Model Studio, default xhigh); not independently verified on Entrim.
 # - Output limit: Entrim's /v1/models reports 65,536 output tokens and a max_tokens=65536 request
 #   was accepted live; the lab file says 32,768.
+# - Deprecated: /v1/models returns "status":"deprecated","retires_at":"2026-12-21" and the model
+#   page says it stays available until then (accessed 2026-12-18).
 # - Probes live 2026-11-08: json_schema structured output works; tool calling works with auto,
 #   required and strict accepted; vision works (64x64 red square answered "Red"); implicit
 #   KV-cache hits.
 schema = 2
 base_model = "alibaba/qwen3.8-27b"
+status = "deprecated"
 
 [limit]
 output = 65_536

@@ -1,7 +1,7 @@
 # Alias for the current Gemini Flash release (gemini-3.8-flash): live generateContent on gemini-flash-latest returned
 # modelVersion "gemini-3.8-flash" on 2026-11-23.
 # Keep reasoning_options and cost in sync with gemini-3.8-flash (https://ai.google.dev/gemini-api/docs/pricing#gemini-3.8-flash).
-# Flex and Priority do not scale cache storage. Rates double from 2027-01-01.
+# Flex and Priority do not scale cache storage.
 # description and knowledge (none stated) follow models/google/gemini-3.8-flash.toml.
 # Grounding with Google Search: $14 per 1,000 search queries, as for gemini-3.8-flash. Token-only multipliers (object factor), so cost.web_search is unscaled.
 # v2 capabilities and prices:
@@ -13,6 +13,13 @@
 # tools.strict/choice: functionCallingConfig modes AUTO, ANY, NONE and VALIDATED (constrained decoding of function calls, which strict tools map to); ANY with one allowedFunctionNames entry forces that tool: https://ai.google.dev/api/caching#FunctionCallingConfig, https://ai.google.dev/gemini-api/docs/function-calling#function_calling_modes (Interactions tool_choice has the same modes). Chat Completions accepted tool_choice required/named and strict tools live on Gemini 3.8 Flash 2026-10-24.
 # recommended_api: Google recommends Interactions for all new projects (https://ai.google.dev/gemini-api/docs/interactions-overview); Interactions answered this model live 2026-11-18.
 # Batch: gemini-flash-latest lists batchGenerateContent in https://generativelanguage.googleapis.com/v1beta/models (checked 2026-12-01); the pricing page doesn't list the alias, so the rate follows the Batch tab of the model it serves (https://ai.google.dev/gemini-api/docs/pricing#gemini-3.8-flash, accessed 2026-12-01): input, output and cache reads (text and audio) are halved; cache storage and Grounding with Google Search keep their price.
+# Introductory pricing (promotion): Google prices Gemini 3.6, 3.7 and 3.8 Flash at half the standard rate through 2026-12-31; standard
+#   rates ($1.50 input, $0.15 cache read, $1.00 / 1M tokens per hour cache storage, $7.50 output) apply from 2027-01-01. Base prices are
+#   the standard rates and the promotion is a dated 0.5x multiplier on every token and storage price. Sources:
+#   https://ai.google.dev/gemini-api/docs/pricing#gemini-3.8-flash and #gemini-3.6-flash ("through December 31, 2026" / "starting January 1, 2027"),
+#   https://ai.google.dev/gemini-api/docs/whats-new-gemini-3.8#pricing ("introductory pricing through December 31, 2026, with standard pricing taking effect January 1, 2027"),
+#   https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-3-7-flash/ ("introductory price of half the original 3.6 Flash cost"; "Introductory pricing expires on December 31, 2026"),
+#   accessed 2026-12-19.
 schema = 2
 recommended_api = "interactions"
 name = "Gemini Flash Latest"
@@ -50,15 +57,15 @@ sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/provider
 sdk = { opencodeai = "@opencode/ai/providers/google/interactions" }
 
 [cost.text.input]
-price = 0.75
-cache = { read = 0.075, storage = 0.5 }
+price = 1.5
+cache = { read = 0.15, storage = 1 }
 
 [cost.text.output]
-price = 3.75
+price = 7.5
 
 [cost.audio.input]
-price = 0.75
-cache = { read = 0.075, storage = 0.5 }
+price = 1.5
+cache = { read = 0.15, storage = 1 }
 
 [cost.web_search]
 price = 14
@@ -72,8 +79,8 @@ when = { service_tier = { equals = "flex" } }
 factor = { text = { input = { price = 0.5, cache = { read = 0.5 } }, output = 0.5 }, audio = { input = { price = 0.5, cache = { read = 0.5 } } } }
 
 [[cost.multipliers]]
-when = { date = { gte = "2027-01-01" } }
-factor = { text = 2, audio = 2 }
+when = { date = { lt = "2027-01-01" } }
+factor = { text = 0.5, audio = 0.5 }
 
 [[cost.multipliers]]
 when = { batch = { equals = true } }

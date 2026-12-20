@@ -1,6 +1,9 @@
 import { z } from "zod";
 
 export const ModelFamilyValues = [
+  // Affine (Bittensor Subnet 120)
+  "affine",
+
   // Arcee
   "trinity-mini",
 
@@ -54,6 +57,7 @@ export const ModelFamilyValues = [
   "gemini-flash-lite",
   "gemini-embedding",
   "gemini-live",
+  "gemini-live-duplex",
   "gemini-live-translate",
   "gemini-tts-flash",
   "gemini-tts-flash-lite",
@@ -144,6 +148,8 @@ export const ModelFamilyValues = [
   // DeepSeek
   "deepseek",
   "deepseek-flash",
+  "deepseek-flash-fast",
+  "deepseek-flash-ultra-fast",
   "deepseek-ocr",
   "deepseek-pro",
   "deepseek-r",
@@ -174,6 +180,8 @@ export const ModelFamilyValues = [
   "mistral-large",
   "mistral-medium",
   "mistral-small",
+  "mistral-flash",
+  "mistral-nano",
   "mistral-nemo",
   "ministral",
   "codestral",
@@ -236,6 +244,9 @@ export const ModelFamilyValues = [
   "minimax-speech",
   "minimax-asr",
   "hailuo",
+
+  // SenseTime SenseNova
+  "sensenova-flash",
 
   // Hunyuan
   "hunyuan",
@@ -352,6 +363,7 @@ export const ModelFamilyValues = [
 
   // Longcat
   "longcat",
+  "longcat-flash",
 
   // Magistral
   "magistral-small",
@@ -432,6 +444,7 @@ export const ModelFamilyValues = [
   "seed-pro",
   "seed-translation",
   "seed-embedding",
+  "coze-turbo",
   "tongyi-embedding-vision",
   "tongyi-embedding-vision-flash",
 
@@ -451,9 +464,11 @@ export const ModelFamilyValues = [
 
   // Ling & Ring (InclusionAI)
   "ling-flash",
+  "ling-air",
   "inkling",
   "inkling-small",
   "inkling-mini",
+  "inkling-mini-base",
   "ling-tiny",
   "lingsante",
   "ming-image",
@@ -732,6 +747,7 @@ export const ModelFamilyValues = [
   "jamba-large",
   "jamba-mini",
   "jev",
+  "juice",
   "kev",
   "kokoro",
   "kolibri",
@@ -758,6 +774,7 @@ export const ModelFamilyValues = [
   "mai-image",
   "mai-image-flash",
   "mai-image-pro",
+  "mai-thinking",
   "mai-transcribe",
   "mai-voice",
   "mai-voice-flash",
@@ -781,6 +798,7 @@ export const ModelFamilyValues = [
   "muse-ember",
   "muse-glimmer",
   "muse-image",
+  "muse-realtime",
   "muse-spark",
   "muse-transcribe",
   "muse-video",
@@ -790,6 +808,7 @@ export const ModelFamilyValues = [
   "nemotron-asr",
   "nemotron-bolt",
   "nemotron-cascade",
+  "nemotron-decision",
   "nemotron-embed",
   "nemotron-lightning",
   "nemotron-mini",
@@ -811,6 +830,7 @@ export const ModelFamilyValues = [
   "orion-plus",
   "orion-pro",
   "orpheus",
+  "ovis-ocr",
   "p-image-edit",
   "paddleocr",
   "pangu-flash",
@@ -827,10 +847,12 @@ export const ModelFamilyValues = [
   "pplx-decider-flash",
   "pplx-embed",
   "pplx-embed-context",
+  "raven",
   "recraft-creative-upscale",
   "recraft-crisp-upscale",
   "recraft-flash",
   "recraft-pro",
+  "recraft-remove-background",
   "relace-apply",
   "relace-search",
   "remm",
@@ -845,7 +867,9 @@ export const ModelFamilyValues = [
   "scribe",
   "sea-lion",
   "skyfall",
+  "smaug-flash",
   "sonar-reasoning-pro",
+  "sonic",
   "span",
   "subq-savant",
   "subq-snap",
@@ -857,6 +881,7 @@ export const ModelFamilyValues = [
   "turion-jev",
   "uae",
   "unslopnemo",
+  "visionpsy",
   "vispark-vision-large",
   "vispark-vision-medium",
   "vispark-vision-small",
@@ -872,7 +897,9 @@ export const ModelFamilyValues = [
   "voyage-rerank",
   "voyage-rerank-lite",
   "weaver",
+  "whittle",
   "wizardlm",
+  "xiaomi-ocr",
 ] as const;
 
 export const ModelFamily = z.enum(ModelFamilyValues);

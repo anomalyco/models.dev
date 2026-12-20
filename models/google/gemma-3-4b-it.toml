@@ -29,3 +29,11 @@ output = 131_072
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/google/gemma-3-4b-it"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 23.23
+metric = "accuracy"
+variant = "Epoch AI; gemma-3-4b-it"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-08-28"

@@ -169,7 +169,8 @@ export function buildKiloModel(
 ): SyncedModel {
   const params = new Set(model.supported_parameters);
   const name = model.name;
-  const apiDescription = model.description?.replaceAll(/\s+/g, " ").trim();
+  // Kilo lists new rows with an empty description until the upstream copy arrives.
+  const apiDescription = model.description?.replaceAll(/\s+/g, " ").trim() || undefined;
   const input = modalities(model.architecture.input_modalities, ["text"]);
   const output = modalities(model.architecture.output_modalities, ["text"]);
   const prompt = price(model.pricing.prompt);
