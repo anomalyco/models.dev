@@ -86,6 +86,7 @@ import { moonshotai } from "./providers/moonshotai.js";
 import { thinkingmachines } from "./providers/thinkingmachines.js";
 import { tinfoil } from "./providers/tinfoil.js";
 import { togetherai } from "./providers/togetherai.js";
+import { tokenrouter } from "./providers/tokenrouter.js";
 import { vercel } from "./providers/vercel.js";
 import { venice } from "./providers/venice.js";
 import { volcengine } from "./providers/volcengine.js";
@@ -298,6 +299,7 @@ export const providers: {
   thinkingmachines: SyncProvider<any>;
   tinfoil: SyncProvider<any>;
   togetherai: SyncProvider<any>;
+  tokenrouter: SyncProvider<any>;
   vercel: SyncProvider<any>;
   venice: SyncProvider<any>;
   volcengine: SyncProvider<any>;
@@ -371,6 +373,7 @@ export const providers: {
   thinkingmachines,
   tinfoil,
   togetherai,
+  tokenrouter,
   vercel,
   venice,
   volcengine,
@@ -401,6 +404,7 @@ export const groups = {
     "nano-gpt",
     "novita-ai",
     "ofox",
+    "tokenrouter",
     "requesty",
     "orcarouter",
     "openrouter",
