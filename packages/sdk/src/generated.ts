@@ -378,6 +378,7 @@ export type ModelFamily =
   | "mm-poly"
   | "model-router"
   | "molmo"
+  | "monad"
   | "moondream"
   | "morph-fast"
   | "morph-large"

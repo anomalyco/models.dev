@@ -1,0 +1,39 @@
+# Sources (accessed 2026-12-19):
+# - Live catalog: https://api.paxiom.org/v1/models
+#   - id = "paxiom/monad-1", created = 1797379200 (2026-12-16T00:00:00Z -> release_date = "2026-12-16")
+#   - context_length = 32768, max_output_tokens = 16384
+#   - pricing: $0.28 / 1M input tokens, $0.85 / 1M output tokens
+#   - supported_parameters: ["max_tokens", "max_completion_tokens", "temperature", "top_p", "stream", "stream_options", "tools", "tool_choice", "response_format"]
+# - Host API reference: https://paxiom.org/cloud.html (POST /v1/chat/completions documents function calling via tools and tool_choice, response_format json_object and json_schema structured outputs, temperature / top_p, and SSE streaming)
+# - Architecture, release date & benchmarks: https://paxiom.org/whitepaper.html ("Published December 16, 2026") and https://paxiom.org/benchmarks.html (standalone hardware-attested AMD SEV-SNP verified reasoning engine; always-on enclave reasoning with no caller effort or toggle parameter)
+schema = 2
+name = "Paxiom Monad-1"
+description = "Hardware-attested AMD SEV-SNP verified reasoning and prompt-injection confined engine"
+family = "monad"
+open_weights = false
+release_date = "2026-12-16"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+structured_output = true
+temperature = true
+top_p = true
+top_k = false
+cache = false
+
+[limit]
+context = 32_768
+output = 16_384
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.28
+
+[cost.text.output]
+price = 0.85
