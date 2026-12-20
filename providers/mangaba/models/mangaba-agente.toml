@@ -1,0 +1,30 @@
+# Mangaba Router, first-party host: Mangaba AI serves its own Mangaba-branded models (unique to this host), so this is a full definition with no base_model.
+# Catalog: https://router.mangaba.ia.br/modelos (context, modalities, tools, reasoning). API docs: https://router.mangaba.ia.br/docs
+# Cost: the catalog lists USD-equivalent prices of $0.60 input / $2.40 output per 1M tokens for the chat and agent models (billed in BRL).
+# limit.output: the router documents no output cap; 32,768 is a conservative cap so max_tokens plus the prompt fits the context window.
+schema = 2
+name = "Mangaba Agente"
+description = "Mangaba model for tool-using agents."
+open_weights = false
+release_date = "2026-12-20"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 262_144
+output = 32_768
+
+[cost.text.input]
+price = 0.6
+
+[cost.text.output]
+price = 2.4

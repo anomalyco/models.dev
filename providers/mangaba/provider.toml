@@ -1,0 +1,6 @@
+name = "Mangaba Router"
+env = ["MANGABA_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+doc = "https://router.mangaba.ia.br/modelos"
+api = "https://router.mangaba.ia.br/v1"
