@@ -3,6 +3,10 @@
 # Effort: reasoning.effort = none|minimal|high
 # Reasoning controls are TrustedRouter's published `reasoning` object (OpenRouter's request shape): OpenRouter's
 # efforts for the model, narrowed to what the gateway honors on every route (https://trustedrouter.com/docs).
+# Images: POST https://api.trustedrouter.com/v1/images, from the row's trustedrouter.media block.
+# cost.image.output is that block's per-image price on the google-ai-studio route.
+# cost.text.output is the row's pricing.completion as published, the only output token price the catalog states;
+# the media block prices output per image and states no text output price.
 # Mid-conversation: system_updates, effort_updates and tools.updates are unset; TrustedRouter documents none of them.
 schema = 2
 v2_only = true
@@ -19,8 +23,22 @@ reasoning = { supported = true, effort = ["none", "minimal", "high"] }
 structured_output = false
 temperature = true
 
+[api.chat-completions]
+
+[api.images]
+path = "/images"
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+
 [cost.text.input]
 price = 1.5825
 
 [cost.text.output]
 price = 31.65
+
+[cost.image.output]
+unit = "image"
+price = 0.035448
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "2K" } }
+price = 0.053172

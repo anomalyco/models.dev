@@ -16,6 +16,7 @@ import {
   labDocumentedKinds,
   labMimeInput,
   labMimeModalities,
+  mediaImages,
   trustedrouter,
   MIN_LIVE_MODELS,
   PROBED_BUDGET,
@@ -692,4 +693,160 @@ test("the recorded budget probes: an always-on model gains a budget, and a model
   expect(ultra.header).not.toContain("# Budget:");
   expect(ultra.header).toContain("# No budget: reasoning.max_tokens probed live 2026-12-19");
   expect(ultra.header).toContain("turned reasoning on");
+});
+
+// The live google/gemini-nano-banana-3 row's media block (2026-12-20).
+const NANO_BANANA_MEDIA = {
+  endpoint: "/v1/images",
+  parameters: {
+    n: { type: "range", min: 1, max: 1, default: 1 },
+    resolution: { type: "enum", values: ["1K", "2K"], default: "1K" },
+    size: { type: "enum", values: ["1024x1024", "2048x2048"], default: "1024x1024" },
+  },
+  pricing: {
+    currency: "USD",
+    routes: {
+      "google-ai-studio": [
+        { billable: "input_text", unit: "token", cost_usd: 1.5825e-06 },
+        { billable: "output_image", unit: "image", variant: "1k", cost_usd: 0.035448 },
+        { billable: "output_image", unit: "image", variant: "2k", cost_usd: 0.053172 },
+      ],
+    },
+  },
+};
+function nanoBanana(media: unknown = NANO_BANANA_MEDIA, provider: string | null = "google-ai-studio") {
+  return trustedrouter.parseModels({ data: [model({
+    id: "google/gemini-nano-banana-3",
+    name: "Google: Nano Banana 3",
+    context_length: 131_072,
+    architecture: { input_modalities: ["image", "text"], output_modalities: ["image", "text"] },
+    pricing: { prompt: "0.0000015825", completion: "0.00003165" },
+    top_provider: { context_length: 131_072, max_completion_tokens: 65_536 },
+    supported_parameters: ["tools", "tool_choice", "temperature", "reasoning", "reasoning_effort", "include_reasoning"],
+    reasoning: { mandatory: false, supported_efforts: ["high", "minimal", "none"] },
+    trustedrouter: { route_kind: "model", provider, media },
+  })] })[0]!;
+}
+const IMAGES_TABLE = { path: "/images", sdk: { opencodeai: "@opencode/ai/providers/openai-compatible/images" } };
+
+test("a chat row with an images media block gains the images API and its per-image price by resolution", async () => {
+  const translated = trustedrouter.translateModel(nanoBanana(), none)!;
+  expect(translated.v2Set).toMatchObject({
+    v2_only: true,
+    api: { "chat-completions": {}, images: IMAGES_TABLE },
+    "cost.image": {
+      output: { unit: "image", price: 0.035448, overrides: [{ when: { resolution: { equals: "2K" } }, price: 0.053172 }] },
+    },
+  });
+  expect(translated.notices).toBeUndefined();
+  expect(translated.header).toContain("# Images: POST https://api.trustedrouter.com/v1/images, from the row's trustedrouter.media block.\n");
+  expect(translated.header).toContain("per-image price on the google-ai-studio route");
+
+  // Written to the file, stable on a second sync, and removed again when the row drops the block.
+  const root = await mkdtemp(path.join(tmpdir(), "sync-trustedrouter-media-"));
+  const dir = path.join(root, "providers", "trustedrouter", "models");
+  const lab = "google/gemini-nano-banana-3";
+  try {
+    await mkdir(path.join(root, "models", "google"), { recursive: true });
+    await copyFile(path.join(import.meta.dir, "../../../models", `${lab}.toml`), path.join(root, "models", `${lab}.toml`));
+    await mkdir(dir, { recursive: true });
+    const sync = (source: TrustedRouterModel) =>
+      syncProvider({ ...trustedrouter, modelsDir: dir, async fetchModels() { return { data: [source] }; } });
+    expect(await sync(nanoBanana())).toMatchObject({ created: 1, updated: 0, deleted: 0 });
+    const read = async () => Bun.TOML.parse(await readFile(path.join(dir, `${lab}.toml`), "utf8")) as {
+      api?: Record<string, unknown>;
+      cost: { text: { input: { price: number }; output: { price: number } }; image?: unknown };
+    };
+    const file = await read();
+    expect(file.api).toEqual({ "chat-completions": {}, images: IMAGES_TABLE });
+    expect(file.cost.image).toEqual({
+      output: { unit: "image", price: 0.035448, overrides: [{ when: { resolution: { equals: "2K" } }, price: 0.053172 }] },
+    });
+    // Token prices stay the row's own.
+    expect(file.cost.text).toEqual({ input: { price: 1.5825 }, output: { price: 31.65 } });
+    expect(await sync(nanoBanana())).toMatchObject({ created: 0, updated: 0, deleted: 0 });
+
+    expect(await sync(nanoBanana(null))).toMatchObject({ updated: 1 });
+    const plain = await read();
+    expect(plain.api?.images).toBeUndefined();
+    expect(plain.cost.image).toBeUndefined();
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("a row without a media block is unchanged: no images API and no image price", () => {
+  for (const source of [model(), model({ trustedrouter: { route_kind: "model", media: null } })]) {
+    expect(mediaImages(source)).toBeUndefined();
+    const translated = trustedrouter.translateModel(source, none)!;
+    expect(translated.v2Set).not.toHaveProperty("api");
+    expect(translated.v2Set).toMatchObject({ "api.images": undefined, "cost.image": undefined });
+    expect(translated.header).not.toContain("Images:");
+    expect(translated.notices).toBeUndefined();
+  }
+});
+
+test("the media route is the row's own provider, else the only route; ambiguous routes publish no image price", () => {
+  const entry = (cost_usd: number) => [{ billable: "output_image", unit: "image", cost_usd }];
+  const routes = (names: Record<string, number>) => ({
+    ...NANO_BANANA_MEDIA,
+    pricing: { currency: "USD", routes: Object.fromEntries(Object.entries(names).map(([name, cost]) => [name, entry(cost)])) },
+  });
+  // The row's provider wins, whatever the listing order.
+  expect(mediaImages(nanoBanana(routes({ "a-route": 0.01, "google-ai-studio": 0.02 })))).toMatchObject({
+    route: "google-ai-studio", cost: { output: { unit: "image", price: 0.02 } },
+  });
+  // One route, and the row names another or none: that route.
+  expect(mediaImages(nanoBanana(routes({ "a-route": 0.01 }), null))).toMatchObject({ route: "a-route", cost: { output: { price: 0.01 } } });
+  // Several routes and none is the row's: the API is published, the price is not.
+  const ambiguous = mediaImages(nanoBanana(routes({ "a-route": 0.01, "b-route": 0.02 }), "c-route"))!;
+  expect(ambiguous.api).toBeDefined();
+  expect(ambiguous.cost).toBeUndefined();
+  expect(ambiguous.notices).toHaveLength(1);
+});
+
+test("a malformed or partial media block never fails the row: what cannot be read is left out and reported", () => {
+  const pricing = NANO_BANANA_MEDIA.pricing;
+  const route = (entries: unknown[]) => ({ ...NANO_BANANA_MEDIA, pricing: { currency: "USD", routes: { "google-ai-studio": entries } } });
+  const image = (extra: object) => ({ billable: "output_image", unit: "image", cost_usd: 0.03, ...extra });
+  // Not read at all: the file is the plain chat file.
+  for (const media of [
+    "yes", 7, [], {}, { endpoint: 5 },
+    { endpoint: "/v1/images", pricing: { currency: "USD", routes: [] } },
+    route([{ billable: "output_image", unit: "image", cost_usd: "0.03" }]),
+    route([{ billable: "output_image", unit: "image", cost_usd: -1 }]),
+    { ...NANO_BANANA_MEDIA, endpoint: "/v1/videos" },
+  ]) {
+    const mapped = mediaImages(nanoBanana(media))!;
+    expect(mapped.api).toBeUndefined();
+    expect(mapped.cost).toBeUndefined();
+    expect(mapped.notices).toHaveLength(1);
+    const translated = trustedrouter.translateModel(nanoBanana(media), none)!;
+    expect(translated.v2Set).toMatchObject({ "api.images": undefined, "cost.image": undefined });
+    expect(translated.v2Set).not.toHaveProperty("api");
+    expect(translated.notices).toEqual(mapped.notices);
+  }
+  // The endpoint is read but the price is not: the API without an image price.
+  for (const media of [
+    { endpoint: "/v1/images" },
+    { ...NANO_BANANA_MEDIA, pricing: { ...pricing, currency: "EUR" } },
+    { ...NANO_BANANA_MEDIA, pricing: { currency: "USD", routes: {} } },
+    route([{ billable: "input_text", unit: "token", cost_usd: 1.5825e-06 }]),
+    route([{ billable: "output_image", unit: "token", cost_usd: 0.00003 }]),
+    // No entry for the default resolution, a variant that is no resolution value, and a repeated variant.
+    route([image({ variant: "2k" }), image({ variant: "4k" })]),
+    route([image({ variant: "1k" }), image({ variant: "hd" })]),
+    route([image({ variant: "1k" }), image({ variant: "2k" }), image({ variant: "2K" })]),
+    { endpoint: "/v1/images", pricing: route([image({ variant: "1k" }), image({ variant: "2k" })]).pricing },
+  ]) {
+    const mapped = mediaImages(nanoBanana(media))!;
+    expect(mapped.api).toEqual({ "chat-completions": {}, images: IMAGES_TABLE });
+    expect(mapped.cost).toBeUndefined();
+    expect(mapped.notices).toHaveLength(1);
+  }
+  // A single price needs no resolution parameter, and an entry without a variant is the base price.
+  expect(mediaImages(nanoBanana({ endpoint: "/v1/images", pricing: route([image({ variant: "1k" })]).pricing }))!.cost)
+    .toEqual({ output: { unit: "image", price: 0.03 } });
+  expect(mediaImages(nanoBanana(route([image({ variant: "2k", cost_usd: 0.05 }), image({})])))!.cost)
+    .toEqual({ output: { unit: "image", price: 0.03, overrides: [{ when: { resolution: { equals: "2K" } }, price: 0.05 }] } });
 });

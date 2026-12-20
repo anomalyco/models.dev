@@ -17,11 +17,11 @@ cache = { implicit = true }
 
 [limit]
 context = 204_800
-output = 65_535
+output = 128_000
 
 [cost.text.input]
-price = 0.9917
-cache = { read = 0.179498 }
+price = 1.167358
+cache = { read = 0.583679 }
 
 [cost.text.output]
-price = 3.11225
+price = 3.667708

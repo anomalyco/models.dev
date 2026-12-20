@@ -50,6 +50,11 @@ export const TrustedRouterModel = z.object({
     internal_only: z.boolean().nullish(),
     configuration_hidden: z.boolean().nullish(),
     synthetic_monitor: z.boolean().nullish(),
+    // The row's default route, which names its entry in `media.pricing.routes`.
+    provider: z.string().nullish(),
+    // Present on rows also served by a media endpoint; read by mediaImages,
+    // leniently, so an unexpected shape never fails the catalog.
+    media: z.unknown(),
   }).passthrough().nullish(),
 }).passthrough();
 
@@ -386,6 +391,101 @@ export function trustedRouterCache(model: TrustedRouterModel, baseModel: string)
   return baseModel.startsWith("anthropic/") ? { explicit: true } : { implicit: true };
 }
 
+// A chat row that is also an image model carries `trustedrouter.media`: the
+// media endpoint that serves it (`/v1/images`, POST {api}/images, the request
+// path in TrustedRouter's OpenAPI document) and what that endpoint bills, per
+// route, e.g. on google/gemini-nano-banana-3 (2026-12-20):
+//   routes["google-ai-studio"] = [
+//     { billable: "input_text", unit: "token", cost_usd: 1.5825e-06 },
+//     { billable: "output_image", unit: "image", variant: "1k", cost_usd: 0.035448 },
+//     { billable: "output_image", unit: "image", variant: "2k", cost_usd: 0.053172 }]
+// It becomes an `[api.images]` table next to Chat Completions and a per-image
+// `[cost.image.output]`:
+// - Route: the row's own `trustedrouter.provider` when `routes` lists it, else
+//   the only route listed. Several routes with none named by the row publish
+//   no image price.
+// - Price: the `output_image` entries, which must all be per image. The base
+//   price is the entry without a variant, else the one whose variant is the
+//   `resolution` parameter's default; every other variant becomes an override
+//   keyed on `resolution`, spelled as the parameter's enum spells it ("2K").
+// - `input_text` restates the row's prompt price and is not read. Other
+//   billables are not mapped.
+// Anything else (another endpoint, another currency, a per-token or unkeyable
+// image entry, a shape this does not parse) is left out and reported in a
+// notice; the chat file is written as it would be without the block. Rows
+// that are not chat rows are out of scope and never reach this.
+const MediaPrice = z.object({
+  billable: z.string(),
+  unit: z.string(),
+  variant: z.string().optional(),
+  cost_usd: z.number().nonnegative(),
+}).passthrough();
+const Media = z.object({
+  endpoint: z.string(),
+  parameters: z.object({
+    resolution: z.object({ values: z.array(z.string()).optional(), default: z.string().optional() }).passthrough().optional(),
+  }).passthrough().optional(),
+  pricing: z.object({
+    currency: z.string(),
+    routes: z.record(z.string(), z.array(MediaPrice)),
+  }).passthrough().optional(),
+}).passthrough();
+const IMAGES_ENDPOINT = "/v1/images";
+const IMAGES_API = {
+  "chat-completions": {},
+  // TrustedRouter posts image requests to {api}/images, not OpenAI's /images/generations.
+  images: { path: "/images", sdk: { opencodeai: "@opencode/ai/providers/openai-compatible/images" } },
+};
+export interface MediaImages {
+  /** The file's API tables, when the block names the images endpoint. */
+  api?: typeof IMAGES_API;
+  /** `cost.image`, when the block states a per-image output price this can key. */
+  cost?: { output: { unit: "image"; price: number; overrides?: { when: { resolution: { equals: string } }; price: number }[] } };
+  route?: string;
+  notices: string[];
+}
+export function mediaImages(model: TrustedRouterModel): MediaImages | undefined {
+  const raw = model.trustedrouter?.media;
+  if (raw == null) return undefined;
+  const skipped = (reason: string, api?: typeof IMAGES_API): MediaImages =>
+    ({ api, notices: [`${model.id}: trustedrouter.media ${api ? "prices" : "block"} not synced: ${reason}`] });
+  const parsed = Media.safeParse(raw);
+  if (!parsed.success) return skipped("the block is not in the shape this sync reads");
+  const media = parsed.data;
+  if (media.endpoint !== IMAGES_ENDPOINT) return skipped(`endpoint ${JSON.stringify(media.endpoint)} is not mapped`);
+  const api = structuredClone(IMAGES_API);
+  if (media.pricing === undefined) return skipped("it states no pricing", api);
+  if (media.pricing.currency !== "USD") return skipped(`prices are in ${media.pricing.currency}, not USD`, api);
+  const routes = Object.keys(media.pricing.routes).sort();
+  const named = model.trustedrouter?.provider;
+  const route = named != null && routes.includes(named) ? named : routes.length === 1 ? routes[0] : undefined;
+  if (route === undefined) return skipped(`the row's route is not among the ${routes.length} priced routes`, api);
+  const images = media.pricing.routes[route]!.filter((entry) => entry.billable === "output_image");
+  if (images.length === 0) return skipped(`route ${route} states no output_image price`, api);
+  if (images.some((entry) => entry.unit !== "image")) return skipped(`route ${route} prices output images in a unit other than per image`, api);
+  const resolution = media.parameters?.resolution;
+  const same = (a: string, b: string | undefined) => b !== undefined && a.toLowerCase() === b.toLowerCase();
+  const base = images.find((entry) => entry.variant === undefined)
+    ?? images.find((entry) => same(entry.variant!, resolution?.default))
+    ?? (images.length === 1 ? images[0] : undefined);
+  if (base === undefined) return skipped(`route ${route} has no output_image price for the default resolution`, api);
+  const overrides: NonNullable<NonNullable<MediaImages["cost"]>["output"]["overrides"]> = [];
+  for (const entry of images) {
+    if (entry === base) continue;
+    const value = entry.variant === undefined ? undefined : resolution?.values?.find((name) => same(name, entry.variant));
+    if (value === undefined || overrides.some((override) => override.when.resolution.equals === value)) {
+      return skipped(`route ${route} has an output_image variant that is not one distinct resolution value`, api);
+    }
+    overrides.push({ when: { resolution: { equals: value } }, price: entry.cost_usd });
+  }
+  return {
+    api,
+    route,
+    cost: { output: { unit: "image", price: base.cost_usd, ...(overrides.length === 0 ? {} : { overrides }) } },
+    notices: [],
+  };
+}
+
 export const trustedrouter = {
   id: "trustedrouter",
   name: "TrustedRouter",
@@ -473,11 +573,17 @@ export const trustedrouter = {
     const options = built.reasoning_options ?? [];
     const efforts = options.find((option) => option.type === "effort");
     const cache = trustedRouterCache(model, baseModel);
+    const media = mediaImages(model);
     return {
       id: model.id,
       model: built,
       keepHeader: manualReasoning || manualGPT,
+      notices: media?.notices.length ? media.notices : undefined,
       v2Set: {
+        // The images endpoint and its per-image price follow the row's media
+        // block, and go when the row stops stating them.
+        ...(media?.api === undefined ? { "api.images": undefined } : { api: media.api }),
+        "cost.image": media?.cost,
         // A model the lab keeps out of v1 is kept out on this host too.
         ...(rawLabModel(baseModel)?.v2_only === true ? { v2_only: true } : {}),
         // Input and output kinds map to the lab's exact MIME entries.
@@ -507,6 +613,12 @@ export const trustedrouter = {
         + (gpt5 && !manualGPT
           ? `# tools.freeform left out: Chat Completions, the only API listed, rejects custom tools. Text, regex ZZ[0-9]{3} and lark custom tools each returned 501 not_supported_in_alpha on tools[0].type (live ${PROBED} on this model).\n`
           : "")
+        + (media?.api === undefined ? "" :
+          `# Images: POST https://api.trustedrouter.com${IMAGES_ENDPOINT}, from the row's trustedrouter.media block.\n`
+          + (media.cost === undefined ? ""
+            : `# cost.image.output is that block's per-image price on the ${media.route} route.\n`
+              + "# cost.text.output is the row's pricing.completion as published, the only output token price the catalog states;\n"
+              + "# the media block prices output per image and states no text output price.\n"))
         + (cache === undefined ? "" : "explicit" in cache
           ? `# Cache: explicit; Anthropic cache_control breakpoints pass through to the provider (${CACHE_DOCS}).\n`
           : `# Cache: implicit; the selected provider caches prompt prefixes automatically (${CACHE_DOCS}).\n`)
