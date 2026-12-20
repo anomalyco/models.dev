@@ -10,5 +10,5 @@ name = "BullModel"
 env = ["BULLMODEL_API_KEY"]
 npm = "@ai-sdk/openai-compatible"
 opencodeai = "@opencode/ai/providers/openai-compatible"
-doc = "https://www.bullmodel.com/docs/?utm_source=modelsdev&utm_medium=provider"
+doc = "https://www.bullmodel.com/docs/"
 api = "https://api.bullmodel.com/v1"
