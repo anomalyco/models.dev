@@ -540,6 +540,7 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 - Existing models are repriced from `pricing.input` and `pricing.output`, which the endpoint states in USD per 1M tokens. `pricing.cached_input` is synced only into files that already declare a cache price.
 - Limits, names, reasoning controls and other capabilities stay hand-authored from the live probes in each file's header.
 - New models are not created automatically (`skipCreates`) and open no missing-model issues (`trackMissingModels: false`). The endpoint lists only models serving at that moment, so local files missing from a response are kept (`deleteMissing: false`) and reported.
+- Retired ids that the API still accepts and serves as their successor are listed in `RETIRED_ALIASES` in `unrestricted.ts`. The endpoint no longer lists them, so their files (hand-marked `status = "deprecated"`) are repriced from the successor's row. Remove an id from the map together with its file once the API stops accepting it.
 
 ## OpenAI Notes
 
