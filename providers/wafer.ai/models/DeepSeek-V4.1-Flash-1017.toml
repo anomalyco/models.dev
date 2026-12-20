@@ -10,6 +10,8 @@
 #   GLM-5.3-Flash as models where none doesn't fully stop reasoning.
 # Reasoning text is returned in reasoning_content.
 # List prices re-read 2026-12-19 from GET https://pass.wafer.ai/v1/models (the microcents fields where set).
+# Live 2026-12-20 catalog also lists minimal and xlow alongside none|low|high|max (default none); xlow is outside
+# the schema enum and DeepSeek V4 weights map minimal -> low, so effort stays [none, low, high, max].
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 
