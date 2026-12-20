@@ -1,7 +1,8 @@
 # https://api.tokenlane.de/v1/models (2026-12-15) — deepseek/deepseek-v4.1-flash-1017
 # Prices use pricing.original in USD per million tokens.
 # Effort: reasoning_effort = none|low|medium|high|xhigh|max (default low).
-# Tokenlane publishes reasoning.supported_efforts and default_effort per model.
+# supported_efforts is now null (pass-through route). Keep the previously published
+# efforts for 1017. Tokenlane maps an unsupported level to the nearest available one.
 # reasoning.mandatory is false. Use none to disable reasoning on eligible routes.
 # https://tokenlane.de/docs/guides/reasoning
 # Cached input is billed without cache_control. https://tokenlane.de/docs/guides/prompt-caching

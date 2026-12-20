@@ -52,6 +52,22 @@ test("rejects a changed default, new level or mandatory reasoning", () => {
   }
 });
 
+test("a pass-through route keeps reviewed efforts but still checks the default and off switch", () => {
+  const translate = (overrides = {}) => {
+    const reasoning = { ...row.reasoning, supported_efforts: null, ...overrides };
+    const [source] = parseTokenlane({ ...catalog, data: [{ ...row, reasoning }] });
+    return tokenlane.translateModel(source!, context);
+  };
+  expect(translate()?.v2).toMatchObject({
+    capabilities: context.v2().capabilities,
+    cost: { text: { input: { price: 0.7 } } },
+  });
+  expect(() => translate({ mandatory: true })).toThrow("reasoning");
+  expect(() => translate({ default_effort: "high" })).toThrow("reasoning");
+  expect(() => translate({ supported_efforts: [] })).toThrow();
+  expect(() => translate({ supported_efforts: undefined })).toThrow();
+});
+
 test("refreshing prices preserves manual rates and clears only a missing cache read price", () => {
   const [source] = parseTokenlane({ ...catalog, data: [{ ...row, pricing: { ...row.pricing, original: { ...usd, input_cache_read: undefined } } }] });
   const input = { cache: { write: 2, read: 1 }, overrides: [{ price: 4 }] };

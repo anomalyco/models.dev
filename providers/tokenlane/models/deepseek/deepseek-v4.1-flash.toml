@@ -1,26 +1,29 @@
-# https://api.tokenlane.de/v1/models (2026-12-15) — deepseek/deepseek-v4.1-flash
-# The floating ID currently resolves to canonical_slug deepseek/deepseek-v4.1-flash-1017.
+# https://api.tokenlane.de/v1/models (2026-12-20 UTC) — deepseek/deepseek-v4.1-flash
+# The alias resolves to deepseek/deepseek-v4.1-flash-1214. Output cap from top_provider.
+# supported_parameters includes response_format but not structured_outputs or top_k.
 # Prices use pricing.original in USD per million tokens.
-# Effort: reasoning_effort = none|low|medium|high|xhigh|max (default low).
+# Effort: reasoning.effort = none|low|high|max (default low).
 # Tokenlane publishes reasoning.supported_efforts and default_effort per model.
 # reasoning.mandatory is false. Use none to disable reasoning on eligible routes.
 # https://tokenlane.de/docs/guides/reasoning
 # Cached input is billed without cache_control. https://tokenlane.de/docs/guides/prompt-caching
 schema = 2
-base_model = "deepseek/deepseek-v4.1-flash-1017"
+base_model = "deepseek/deepseek-v4.1-flash-1214"
 name = "DeepSeek V4.1 Flash"
 
 [capabilities]
 cache = { implicit = true }
-reasoning = { supported = true, default = { type = "effort", value = "low" }, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
-structured_output = true
+reasoning = { supported = true, default = { type = "effort", value = "low" }, effort = ["none", "low", "high", "max"] }
+structured_output = false
+top_k = false
 
 [limit]
 context = 1_048_576
+output = 8_000
 
 [cost.text.input]
-price = 0.2
-cache = { read = 0.006 }
+price = 0.25
+cache = { read = 0.005 }
 
 [cost.text.output]
-price = 0.8
+price = 1

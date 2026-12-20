@@ -13,7 +13,7 @@ const catalog = z.object({
   links: z.object({ next: z.null() }),
 });
 const reasoning = z.object({
-  supported_efforts: z.array(z.string()).nonempty(),
+  supported_efforts: z.array(z.string()).nonempty().nullable(),
   default_effort: z.string(),
   default_enabled: z.boolean(),
   mandatory: z.boolean(),
@@ -55,7 +55,9 @@ const authoredReasoning = z.object({
 
 function checkReasoning(id: string, file: unknown, remote: z.infer<typeof reasoning>) {
   const local = authoredReasoning.parse(file).capabilities.reasoning;
-  const levels = new Set(remote.supported_efforts);
+  // ModelReasoning in https://api.tokenlane.de/openapi.json: null means at least
+  // one route passes efforts through. Only the default and off switch are curated then.
+  const levels = new Set(remote.supported_efforts ?? local.effort.filter((level) => level !== "none"));
   if (!remote.mandatory) levels.add("none");
   const expected = remote.default_enabled ? remote.default_effort : "none";
   if (local.default.value !== expected || !levels.has(expected) ||
