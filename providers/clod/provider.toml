@@ -1,0 +1,16 @@
+# CLōD (LōD Technologies): OpenAI-compatible API for text, vision, embeddings, image, video and audio models.
+# Sources (accessed 2026-12-20):
+# - Base URL, auth and endpoints: https://api.clod.io/llms.txt and https://clod.io/docs
+# - Request schema (reasoning_effort = none|minimal|low|medium|high|xhigh|max; reasoning returned in
+#   choices[].message.reasoning_content): https://api.clod.io/openapi.json
+# - Model IDs, context, output caps, capabilities: https://api.clod.io/v1/models and https://app.clod.io/models.json
+# - Prices (USD): https://app.clod.io/models.json
+# - Free tier: no card; the free text models (clod/gemma-4-31b-it, clod/qwen3p5-9b, clod/trinity-mini) are never
+#   billed, within a daily allowance: https://api.clod.io/llms-full.txt
+# Effort: reasoning_effort = ... (per-model levels follow the lab or the host that serves the model upstream)
+name = "CLōD"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["CLOD_API_KEY"]
+api = "https://api.clod.io/v1"
+doc = "https://clod.io/docs"

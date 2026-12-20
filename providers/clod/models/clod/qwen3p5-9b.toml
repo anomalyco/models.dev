@@ -1,0 +1,18 @@
+# CLōD catalog: https://app.clod.io/models.json and https://api.clod.io/v1/models (accessed 2026-12-20).
+# Toggle; CLōD OpenAPI: reasoning_effort none turns thinking off on Qwen 3.5; CLōD takes reasoning_effort (https://api.clod.io/openapi.json).
+# Free-tier model: never billed, within a daily allowance (https://api.clod.io/llms-full.txt), so prices are 0.
+schema = 2
+base_model = "alibaba/qwen3.5-9b"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

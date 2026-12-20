@@ -1,0 +1,20 @@
+# CLōD catalog: https://app.clod.io/models.json and https://api.clod.io/v1/models (accessed 2026-12-20).
+# Toggle as the first-party Google entry; CLōD takes reasoning_effort (https://api.clod.io/openapi.json).
+# Free-tier model: never billed, within a daily allowance (https://api.clod.io/llms-full.txt), so prices are 0.
+schema = 2
+base_model = "google/gemma-4-31b-it"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+
+[limit]
+context = 256_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

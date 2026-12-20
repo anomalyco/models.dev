@@ -1,0 +1,21 @@
+# CLōD catalog: https://app.clod.io/models.json and https://api.clod.io/v1/models (accessed 2026-12-20).
+# DeepSeek V4 baseline: toggle + low|high|max; CLōD takes reasoning_effort (https://api.clod.io/openapi.json).
+schema = 2
+base_model = "deepseek/deepseek-v4-pro"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.32
+cache = { read = 0.13 }
+
+[cost.text.output]
+price = 3.96

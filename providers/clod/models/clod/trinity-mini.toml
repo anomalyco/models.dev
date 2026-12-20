@@ -1,0 +1,21 @@
+# CLōD catalog: https://app.clod.io/models.json and https://api.clod.io/v1/models (accessed 2026-12-20).
+# No documented reasoning control for Trinity Mini; CLōD takes reasoning_effort (https://api.clod.io/openapi.json).
+# Free-tier model: never billed, within a daily allowance (https://api.clod.io/llms-full.txt), so prices are 0.
+schema = 2
+base_model = "arcee-ai/trinity-mini"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 128_000
+output = 128_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
