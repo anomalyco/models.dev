@@ -1,0 +1,30 @@
+# Prices, context and output: https://www.qubrid.com/models/qwen4-35b-a3b (accessed 2026-12-20).
+# Effort: reasoning_effort = none|low|medium|high (none turns thinking off) (https://www.qubrid.com/docs/chat-completions).
+# Input: text and images only; no video or files (https://www.qubrid.com/docs/images).
+# top_k: fields outside the OpenAI API are dropped (https://www.qubrid.com/docs/chat-completions).
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+structured_output = true
+top_k = false
+cache = { implicit = true }
+
+[limit]
+context = 1_000_000
+output = 131_072
+
+[cost.text.input]
+price = 0.08
+cache = { read = 0.01 }
+
+[cost.text.output]
+price = 0.45
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
