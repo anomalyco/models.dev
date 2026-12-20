@@ -1,23 +1,26 @@
 # Source: https://git.inference.coop/co-op/docs/src/branch/main/guides/models.md (accessed 2026-12-20):
 # served on the Regolo tier (EU hosting, zero data retention), €0.40/€0.60 per 1M tokens, 262K
-# context, image input, native function calling.
-# EUR prices converted at ECB EUR→USD 1.0704 (2026-12-16), the rate used by PR #16885.
-# Modalities, reasoning controls, output limit and structured output copied from the underlying
-# host entry (providers/regolo-ai/models/gemma4-31b.toml); the co-op's measured context
-# (262,144) replaces the host entry's 100,000 (measured through the gateway, 2026-11-13).
+# context (matches base_model 262,144; measured through the gateway, 2026-11-13), image input,
+# native function calling.
+# EUR prices converted at ECB EUR→USD 1.0704 (2026-12-18; https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml),
+# matching the rate and 3-decimal rounding used in PR #16885.
+# Modalities, output limit and structured output follow the underlying host entry
+# (providers/regolo-ai/models/gemma4-31b.toml).
+# Reasoning: no caller toggle/effort control documented on the co-op gateway —
+# https://git.inference.coop/code/litellm/raw/branch/main/config.yaml configures drop_params: true
+# with plain model: openai/gemma4-31b and no chat_template_kwargs override.
 schema = 2
 base_model = "google/gemma-4-31b-it"
 
 [capabilities]
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true }
 structured_output = true
 
 [limit]
-context = 262_144
 output = 100_000
 
 [cost.text.input]
-price = 0.43
+price = 0.428
 
 [cost.text.output]
-price = 0.65
+price = 0.642
