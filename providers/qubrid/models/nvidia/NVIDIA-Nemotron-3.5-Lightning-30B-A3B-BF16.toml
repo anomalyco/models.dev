@@ -1,0 +1,16 @@
+# Prices, context and output: https://www.qubrid.com/models/nemotron-3.5-lightning (accessed 2026-12-20).
+# Toggle: reasoning_effort = "none" turns thinking off; leaving it out keeps it on.
+# top_k: fields outside the OpenAI API are dropped (https://www.qubrid.com/docs/chat-completions).
+schema = 2
+base_model = "nvidia/nemotron-3.5-lightning"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+top_k = false
+
+[cost.text.input]
+price = 0.03
+
+[cost.text.output]
+price = 0.12
