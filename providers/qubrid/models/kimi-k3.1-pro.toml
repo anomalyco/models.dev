@@ -1,5 +1,5 @@
 # Prices, context and output: https://www.qubrid.com/models/kimi-k3.1-pro (accessed 2026-12-20).
-# Effort: reasoning_effort = none|low|medium|high (none turns thinking off) (https://www.qubrid.com/docs/chat-completions).
+# Effort: reasoning_effort = none|low|high|max. Live on api.qubrid.com 2026-12-20: none returned no reasoning; low, high and max all reasoned.
 # Input: text and images only; no video or files (https://www.qubrid.com/docs/images).
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
@@ -9,7 +9,7 @@ input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
 
