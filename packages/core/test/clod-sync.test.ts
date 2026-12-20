@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { syncProvider } from "../src/sync/index.js";
 import { clod, ClodCatalog } from "../src/sync/providers/clod.js";
+import { limitErrors } from "../src/limits.js";
 
 type Row = Record<string, any>;
 
@@ -145,5 +146,57 @@ test("lab limits are read from the catalog root passed in options.dir", async ()
     const result = await syncProvider(provider(root, models), { openIssues: false, dir: root });
     expect(result.updated).toBe(1);
     expect(await read("trinity-mini")).not.toContain("context = 128_000");
+  });
+});
+
+test("a catalog limit change is written to the file, and a redundant override is dropped", async () => {
+  const { models } = await fixture();
+  await withRoot(async (root, read) => {
+    const original = await read("glm-5p3");
+    expect(original).toContain("output = 32_768");
+    const smaller = structuredClone(models) as Row[];
+    row(smaller, "clod/glm-5p3").max_output_tokens = 16_384;
+    const changed = await syncProvider(provider(root, smaller), { openIssues: false, dir: root });
+    expect(changed.updated).toBe(1);
+    expect(changed.notices ?? []).toEqual([]);
+    expect(await read("glm-5p3")).toContain("output = 16_384");
+    expect((await syncProvider(provider(root, smaller), { openIssues: false, dir: root })).unchanged).toBe(30);
+
+    const restored = await syncProvider(provider(root, models), { openIssues: false, dir: root });
+    expect(restored.updated).toBe(1);
+    expect(await read("glm-5p3")).toBe(original);
+  });
+});
+
+test("a Seed 2.0 context drop below the lab's limit.input omits the inherited input, and restores it", async () => {
+  const { models } = await fixture();
+  await withRoot(async (root, read) => {
+    const file = "seed-2-0-pro-260328";
+    const original = await read(file);
+    expect(original).not.toContain("base_model_omit");
+    const lab = Bun.TOML.parse(await Bun.file(path.join(root, "models/bytedance-seed/seed-2.0-pro.toml")).text()) as Row;
+    expect(lab.limit.input).toBe(229_376);
+
+    const dropped = structuredClone(models) as Row[];
+    row(dropped, "clod/" + file).context_size = 200_000;
+    const result = await syncProvider(provider(root, dropped), { openIssues: false, dir: root });
+    expect(result.updated).toBe(1);
+    expect(result.notices ?? []).toEqual([]);
+    const after = await read(file);
+    expect(after).toContain("context = 200_000");
+    expect(after).toContain('base_model_omit = ["limit.input"]');
+    expect((await syncProvider(provider(root, dropped), { openIssues: false, dir: root })).unchanged).toBe(30);
+
+    // Resolve the written file against its lab the way validation does, and check the limits.
+    const doc = Bun.TOML.parse(after) as Row;
+    const resolved = { ...lab.limit, ...(doc.limit ?? {}) } as Row;
+    for (const key of doc.base_model_omit ?? []) if (key === "limit.input") delete resolved.input;
+    expect(limitErrors([{ file, limit: resolved, modalities: { output: ["text"] } }])).toEqual([]);
+    // Without the omission the inherited input would be above the context.
+    expect(limitErrors([{ file, limit: { ...lab.limit, ...(doc.limit ?? {}) }, modalities: { output: ["text"] } }])).toHaveLength(1);
+
+    const restored = await syncProvider(provider(root, models), { openIssues: false, dir: root });
+    expect(restored.updated).toBe(1);
+    expect(await read(file)).toBe(original);
   });
 });

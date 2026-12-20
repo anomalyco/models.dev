@@ -75,7 +75,7 @@ type Doc = Record<string, any>;
 function labLimit(
   base: string | undefined,
   catalogRoot?: string,
-): { context?: number; output?: number } {
+): { context?: number; input?: number; output?: number } {
   if (!base) return {};
   const modelsDir = catalogRoot ? path.join(catalogRoot, "models") : MODELS_DIR;
   try {
@@ -150,6 +150,34 @@ export function buildClodResult(
     if (read === undefined) delete cost.cache_read;
     else cost.cache_read = read;
     next.cost = cost;
+  }
+  // Limits are v1-carried too: mirror the synced values onto the returned model so the
+  // writer accepts the patch. An undefined v2Set value drops a redundant override.
+  if ("limit.context" in v2Set || "limit.output" in v2Set || "limit.input" in v2Set) {
+    const limit: Doc = { ...((preserved as Doc).limit ?? {}) };
+    for (const key of ["context", "input", "output"]) {
+      if (!("limit." + key in v2Set)) continue;
+      if (v2Set["limit." + key] === undefined) delete limit[key];
+      else limit[key] = v2Set["limit." + key];
+    }
+    if (Object.keys(limit).length === 0) delete next.limit;
+    else next.limit = limit;
+  }
+
+  // An inherited lab limit.input above the synced context would fail validation, so drop
+  // it from the base_model merge while the context is below it, and restore it afterwards.
+  const omit = ((doc?.base_model_omit ?? (authored as Doc).base_model_omit ?? []) as string[]);
+  const ownInput = (doc?.limit as Doc | undefined)?.input as number | undefined;
+  const dropInput =
+    lab.input !== undefined && ownInput === undefined && effCtx !== undefined && lab.input > effCtx;
+  const keptOmit = omit.filter((key) => key !== "limit.input");
+  const nextOmit = dropInput ? [...keptOmit, "limit.input"] : keptOmit;
+  if (nextOmit.length > 0) next.base_model_omit = nextOmit;
+  // An empty list tells the writer to remove the file's own list.
+  else if (omit.length > 0) next.base_model_omit = [];
+  if (ownInput !== undefined && effCtx !== undefined && ownInput > effCtx) {
+    v2Set["limit.input"] = effCtx;
+    next.limit = { ...(next.limit ?? {}), input: effCtx };
   }
   return { id: model.id, model: next as SyncedModel, v2Set };
 }
