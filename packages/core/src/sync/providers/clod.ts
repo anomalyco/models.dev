@@ -119,9 +119,6 @@ export function buildClodResult(model: ClodModel, authored: ExistingModel, doc: 
     v2Set["limit.output"] = desiredOut;
   }
 
-  if (model.deprecated === true) v2Set["status"] = "deprecated";
-  else if (doc?.status === "deprecated") v2Set["status"] = undefined;
-
   // Drop cache.read removal when the file never had one, to keep the patch a no-op.
   if (v2Set["cost.text.input.cache.read"] === undefined && doc?.cost?.text?.input?.cache?.read === undefined) {
     delete v2Set["cost.text.input.cache.read"];
@@ -132,6 +129,10 @@ export function buildClodResult(model: ClodModel, authored: ExistingModel, doc: 
   // The v1 view of the returned model must carry the synced prices, or the
   // writer rejects the patched v2 file ("does not reproduce the synced fields").
   const next = { ...preserved, base_model: base } as Doc;
+  // status is a v1-carried field, so deprecation goes on the returned model;
+  // the patch then writes or clears it in the v2 file.
+  if (model.deprecated === true) next.status = "deprecated";
+  else if (next.status === "deprecated" || doc?.status === "deprecated") delete next.status;
   if ("cost.text.input.price" in v2Set && (authored as Doc).cost !== undefined) {
     const cost: Doc = { ...((authored as Doc).cost ?? {}) };
     cost.input = v2Set["cost.text.input.price"];
