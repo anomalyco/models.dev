@@ -6,19 +6,22 @@
 # Prices: catalog EUR converted at the Cortecs sync's EUR_TO_USD = 1.0704, the ECB euro reference rate for 2026-12-18
 #   (https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml; packages/core/src/sync/providers/cortecs.ts),
 #   rounded to 3 decimals like the sync.
-# Reasoning: always on with no caller-adjustable control on this route. Although Tencent's native API and model card
-#   document reasoning_effort = high|no_think (https://cloud.tencent.com/document/product/1823/131208,
-#   https://huggingface.co/tencent/Hy4-flash), Cortecs routes hy4-flash solely to TrustedTokens, whose public catalog
-#   lists tencent/Hy4-flash-FP8 with supported_reasoning_effort = ["high"] and default_reasoning_effort = "high" (no
-#   "none" off state, unlike TrustedTokens models that allow disabling thinking;
-#   https://trustedtokens.eu/api/public/models, accessed 2026-12-20). Under Cortecs's effort mapping
-#   (https://docs.cortecs.ai/routing/reasoning), when thinking cannot be disabled and only one level exists, every
-#   requested effort maps to that level. Not probed live: no Cortecs key here.
-# Cache: implicit prefix caching on the sole routed provider (trustedtokens; live-measured across
-#   providers/trustedtokens/models/* and priced as cache_read in https://trustedtokens.eu/api/public/models and
-#   cache_read_cost in https://api.cortecs.ai/v1/models; Cortecs detects provider-level cached_tokens automatically per
-#   https://docs.cortecs.ai/routing/prompt-caching, though trustedtokens is not yet named in its Supported Providers
-#   list).
+# Effort: reasoning_effort = high. Tencent's native API and model card document reasoning_effort = high|no_think
+#   (https://cloud.tencent.com/document/product/1823/131208, https://huggingface.co/tencent/Hy4-flash), but Cortecs
+#   routes hy4-flash solely to TrustedTokens, whose public catalog lists tencent/Hy4-flash-FP8 with
+#   supported_reasoning_effort = ["high"] and default_reasoning_effort = "high" (no "none" off state, unlike
+#   TrustedTokens models that allow disabling thinking; https://trustedtokens.eu/api/public/models, accessed
+#   2026-12-20). Cortecs maps every requested reasoning_effort to the model's sole available level
+#   (https://docs.cortecs.ai/routing/reasoning), so only high is published (matching
+#   providers/commandcode/models/tencent/hy4.toml when no_think is unavailable). Not probed live: no Cortecs key here.
+# Reasoning field: reasoning_content. Tencent documents Hy reasoning at choices[].message.reasoning_content
+#   (https://cloud.tencent.com/document/product/1823/131208), and sole routed upstream TrustedTokens returns reasoning
+#   at message.reasoning_content across its entries (providers/trustedtokens/models/*).
+# Cache: unset. https://docs.cortecs.ai/routing/prompt-caching ("Supported Providers", accessed 2026-12-20) names
+#   Bedrock, Vertex, Azure, Mistral, Inceptron, Tensorix, Aki, Entrim, Arkane, Sference and Substrate, then "Other
+#   Providers: Prompt caching is not currently supported"; trustedtokens is not named, so cache is left unset (as on
+#   providers/cortecs/models/nemotron-3.5-lightning-30b-a3b.toml). The catalog's cache_read_cost is kept because the
+#   Cortecs sync writes it. Not probed live: no Cortecs key here.
 # Mid-conversation: Cortecs serves this model on POST https://api.cortecs.ai/v1/chat/completions; reasoning_effort and
 #   tools are per-request fields with no per-turn effort or tool-change mechanism.
 #   https://docs.cortecs.ai/api/chat-completions
@@ -26,9 +29,11 @@ schema = 2
 base_model = "tencent/hy4-flash"
 
 [capabilities]
-reasoning = { supported = true }
-cache = { implicit = true }
+reasoning = { supported = true, effort = ["high"] }
 structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0.321
