@@ -1,6 +1,7 @@
 # Toggle: enable_thinking true|false
 schema = 2
 base_model = "baidu/ernie-5.5-flash-preview"
+status = "beta"
 
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high"] }

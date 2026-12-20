@@ -99,6 +99,7 @@ test("links weights without stripping a size from unrelated model IDs", () => {
   const [source] = empiriolabs.parseModels({ data: [{
     id: "muse-glimmer-1-5-30b",
     category: "text",
+    features: ["cache"],
     hugging_face_id: "meta-models/Muse-Glimmer-1.5-30B-NVFP4",
     context_length: 1_048_576,
     max_output_tokens: 32_768,
@@ -124,14 +125,45 @@ test("a new unmapped chat goes to missing-model review, variants and other categ
   expect(empiriolabs.missingModelID(models[0]!)).toBe("new-chat");
 });
 
-test("omits unrepresentable per-request prices and keeps true zero token prices", () => {
-  const model = { id: "mistral-small-3-1", context_length: 89_587 };
-  const price = { prompt: "0", completion: "0" };
-  const paid = buildEmpiriolabsModel({ ...model, pricing: { ...price, request: "0.0019" } }, undefined);
-  expect(paid).toMatchObject({ base_model: "mistral/mistral-small-3.1-24b-instruct" });
-  expect(paid?.cost).toBeUndefined();
-  const free = buildEmpiriolabsModel({ ...model, pricing: { ...price, request: "0" } }, undefined);
-  expect(free?.cost).toMatchObject({ input: 0, output: 0 });
+test("skips per-request-only models without reporting them as missing", () => {
+  const context = { existing: () => undefined, authored: () => undefined };
+  const fee = { prompt: "0", completion: "0", request: "0.0019" };
+  const row = { id: "mistral-small-3-1", context_length: 89_587, pricing: fee };
+  for (const model of [row, { ...row, id: "unknown", pricing: [fee] }]) {
+    expect(empiriolabs.translateModel(model, context)).toBeUndefined();
+    expect(empiriolabs.sourceID(model)).toBeUndefined();
+    expect(empiriolabs.missingModelID(model)).toBeUndefined();
+  }
+  const free = empiriolabs.translateModel({ ...row, pricing: { ...fee, request: "0" } }, context);
+  expect(free?.model.cost).toMatchObject({ input: 0, output: 0 });
+  const priced = { ...row, pricing: { ...fee, prompt: "0.000001" } };
+  expect(empiriolabs.translateModel(priced, context)?.model.cost?.input).toBe(1);
+});
+
+test("defaults only new preview IDs to beta and respects deprecation", () => {
+  const preview = { id: "ernie-5-5-flash-preview", context_length: 1_048_576 };
+  expect(buildEmpiriolabsModel(preview, undefined)?.status).toBe("beta");
+  expect(buildEmpiriolabsModel(preview, { status: "alpha" })?.status).toBe("alpha");
+  expect(buildEmpiriolabsModel(preview, {})?.status).toBeUndefined();
+  expect(buildEmpiriolabsModel({ ...preview, deprecated: true }, undefined)?.status).toBe("deprecated");
+  expect(buildEmpiriolabsModel({ ...preview, id: "nova-lite-2" }, undefined)?.status).toBeUndefined();
+});
+
+test("only publishes cache prices with a feature or cache pricing row, across all tiers", () => {
+  const tier = { prompt: "0.000001", completion: "0.000002", input_cache_read: "0.000001" };
+  const row = { id: "qwen3-6-flash", context_length: 262_144, pricing: [tier, { ...tier, min_context: 32_768 }] };
+  const cost = buildEmpiriolabsModel(row, undefined)?.cost;
+  expect(cost?.input).toBe(1);
+  expect(cost?.cache_read).toBeUndefined();
+  expect(cost?.tiers?.[0]?.cache_read).toBeUndefined();
+  for (const signal of [
+    { features: ["cache"] }, { features: ["prompt_cache"] },
+    { pricing_rows: [{ label: "Implicit cache read" }] }, { pricing_rows: [{ label: "Cached input" }] },
+  ]) {
+    const cached = buildEmpiriolabsModel({ ...row, ...signal }, undefined)?.cost;
+    expect(cached?.cache_read).toBe(1);
+    expect(cached?.tiers?.[0]?.cache_read).toBe(1);
+  }
 });
 
 test("represents file and document inputs as a single PDF modality", () => {

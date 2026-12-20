@@ -86,18 +86,33 @@ const EmpiriolabsResponse = z
 
 export type EmpiriolabsModel = z.infer<typeof EmpiriolabsModel>;
 
+// CostV2 has no per-request unit. Keep these out of both the catalog
+// and missing-model reports, without hiding genuinely free token models.
+function requestOnly(model: EmpiriolabsModel) {
+  if (!model.pricing) return false;
+  const tiers = Array.isArray(model.pricing) ? model.pricing : [model.pricing];
+  return tiers.length > 0 && tiers.every((tier) =>
+    tier.prompt === "0" && tier.completion === "0" && Number(tier.request) > 0
+  );
+}
+
+function syncID(model: EmpiriolabsModel) {
+  return requestOnly(model) ? undefined : model.id;
+}
+
+// input_cache_read alone can just repeat the input price. A dedicated
+// pricing row also covers free cache reads without a feature tag.
+function supportsCache(model: EmpiriolabsModel) {
+  return model.features?.includes("cache") || model.features?.includes("prompt_cache")
+    || model.pricing_rows?.some(({ label }) => /^(implicit cache read|cached input)$/i.test(label ?? "")) === true;
+}
+
 export const empiriolabs = {
   id: "empiriolabs",
   name: "EmpirioLabs AI",
   modelsDir: "providers/empiriolabs/models",
-  sourceID(model) {
-    return model.id;
-  },
-  // parseModels has already removed variants and non-chat categories.
-  // Let the shared issue workflow research missing lab metadata.
-  missingModelID(model) {
-    return model.id;
-  },
+  sourceID: syncID,
+  missingModelID: syncID,
   skippedNotice(ids) {
     if (ids.length === 0) return [];
     return [
@@ -121,6 +136,7 @@ export const empiriolabs = {
     );
   },
   translateModel(model, context) {
+    if (requestOnly(model)) return undefined;
     const existing = context.existing(model.id);
     const baseModel = existing?.base_model ?? resolveEmpiriolabsBaseModel(model.id, model.hugging_face_id);
     if (existing === undefined && baseModel === undefined) return undefined;
@@ -131,14 +147,11 @@ export const empiriolabs = {
     // The catalog flags prompt caching per model but not the mechanism
     // (implicit or explicit, TTLs), so a file's cache kinds are kept and
     // otherwise assumed implicit.
-    const features = new Set(model.features ?? []);
     const v2Set: Record<string, unknown> = {};
     const unsupported: string[] = [];
     // A new kind (e.g. PDF) must not collapse the lab formats for the other inputs.
     if (model.input_modalities && baseModel) v2Set["modalities.input"] = exactInputTypes(baseModel);
-    // Some models (including free tiers) list a cache row without a feature tag.
-    const cacheRow = model.pricing_rows?.some(({ label }) => /^(implicit cache read|cached input)$/i.test(label ?? ""));
-    if (features.has("cache") || features.has("prompt_cache") || cacheRow) {
+    if (supportsCache(model)) {
       v2Set["capabilities.cache"] = (current: unknown) =>
         current !== null && typeof current === "object" ? current : { implicit: true };
     } else if (model.features !== undefined) {
@@ -214,11 +227,11 @@ function nonZeroPrice(value: string | undefined) {
 
 type TierCost = { input: number; output: number; cache_read?: number };
 
-function tierCost(tier: z.infer<typeof EmpiriolabsPricingTier> | undefined): TierCost | undefined {
+function tierCost(tier: z.infer<typeof EmpiriolabsPricingTier> | undefined, cache: boolean): TierCost | undefined {
   const input = price(tier?.prompt);
   const output = price(tier?.completion);
   if (input === undefined || output === undefined) return undefined;
-  const cacheRead = nonZeroPrice(tier?.input_cache_read);
+  const cacheRead = cache ? nonZeroPrice(tier?.input_cache_read) : undefined;
   return { input, output, cache_read: cacheRead };
 }
 
@@ -371,20 +384,18 @@ export function buildEmpiriolabsModel(
     : Array.isArray(model.pricing)
     ? [...model.pricing].sort((a, b) => (a.min_context ?? 0) - (b.min_context ?? 0))
     : [model.pricing];
-  const baseCost = tierCost(pricingTiers[0]);
+  const cache = supportsCache(model);
+  const baseCost = tierCost(pricingTiers[0], cache);
   const contextTiers = pricingTiers
     .slice(1)
     .map((tier) => {
-      const tierPricing = tierCost(tier);
+      const tierPricing = tierCost(tier, cache);
       return tierPricing === undefined || tier.min_context === undefined || tier.min_context === null
         ? undefined
         : { tier: { type: "context" as const, size: tier.min_context }, ...tierPricing };
     })
     .filter((tier): tier is NonNullable<typeof tier> => tier !== undefined);
-  // A flat per-request price has no CostV2 unit. Zero token fields
-  // on such a model do not mean the request is free.
-  const fixed = baseCost?.input === 0 && baseCost.output === 0 && Number(pricingTiers[0]?.request) > 0;
-  const cost = fixed ? undefined : baseCost !== undefined
+  const cost = baseCost !== undefined
     ? {
         ...baseCost,
         reasoning: existing?.cost?.reasoning,
@@ -436,7 +447,9 @@ export function buildEmpiriolabsModel(
         || undefined,
     knowledge: standalone ? existing?.knowledge : undefined,
     open_weights: standalone ? existing?.open_weights : undefined,
-    status: model.deprecated === true ? "deprecated" : existing?.status,
+    status: model.deprecated === true
+      ? "deprecated"
+      : existing === undefined && model.id.endsWith("-preview") ? "beta" : existing?.status,
     interleaved: existing?.interleaved,
     cost,
     limit,

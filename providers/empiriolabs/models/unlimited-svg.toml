@@ -6,7 +6,6 @@ structured_output = false
 
 [cost.text.input]
 price = 0.3
-cache = { read = 0.3 }
 
 [cost.text.output]
 price = 1.2
