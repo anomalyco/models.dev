@@ -1,5 +1,6 @@
 # Source: https://getapi.pro/api/public/pricing.json and https://getapi.pro/models/anthropic/claude-opus-5.5 (accessed 2026-12-20)
-# Native Anthropic Messages pass-through preserves 5m/1h explicit prompt caching and extended thinking.
+# Protocol: native Anthropic Messages (/v1/messages) pass-through only (pricing.json lists protocols: ["anthropic"]); preserves 5m/1h explicit prompt caching and extended thinking.
+# Mid-conversation & Messages tool flags (system_updates, effort_updates, tools.updates, tools.async, tools.strict, tools.search) are left unset: Anthropic supports them, but GetAPI docs do not explicitly document passing each flag through.
 # Fixed standard full-quality (1x) tier only; service_tier overrides are stripped at the gateway.
 schema = 2
 base_model = "anthropic/claude-opus-5-5"
@@ -12,9 +13,6 @@ cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tool
 [api.messages]
 base_url = "https://api.getapi.pro/v1"
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
-capabilities = { system_updates = true, effort_updates = true, tools = { strict = true, search = true } }
-
-[api.chat-completions]
 
 [cost.text.input]
 price = 1

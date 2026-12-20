@@ -1,6 +1,6 @@
 # Toggle: thinking.type = enabled|disabled
 # Effort: reasoning_effort = low|high|max
-# Reasoning field: reasoning_content on /v1/chat/completions (native DeepSeek pass-through per https://getapi.pro/docs/api/protocols).
+# Chat Completions surface (native DeepSeek pass-through per https://getapi.pro/docs/api/protocols and https://api-docs.deepseek.com/api/create-chat-completion): returns reasoning in reasoning_content, caps output with max_tokens, and does not accept top_k.
 # Pricing source (verified 2026-12-20): https://getapi.pro/api/public/pricing.json publishes Input $0.195/1M (Official $0.3, Save 35%), Output $0.78/1M (Official $1.2, Save 35%), and Prompt Cache Read $0.0039/1M (Official $0.006, Save 35%).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
@@ -9,10 +9,11 @@ base_model = "deepseek/deepseek-v4.1-flash-1214"
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 structured_output = true
+top_k = false
 cache = { implicit = true }
 
 [api.chat-completions]
-compatibility = { reasoning_field = "reasoning_content" }
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
 
 [cost.text.input]
 price = 0.195

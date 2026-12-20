@@ -1,7 +1,8 @@
 # Source: https://getapi.pro/api/public/pricing.json and https://getapi.pro/models/openai/gpt-6.2-astra (accessed 2026-12-20)
 # Protocol pass-through: https://getapi.pro/docs/api/protocols (native OpenAI /v1/responses and /v1/chat/completions pass-through).
 # Custom tools (freeform = ["text", "lark", "regex"]) follow OpenAI first-party support on both Responses and Chat Completions for gpt-6.2-astra via unmodified pass-through.
-# Cache: supports OpenAI implicit prefix caching and 30m explicit cache writes ($0.8/1M per pricing.json, 1.25x input).
+# Cache: supports OpenAI implicit prefix caching and 30m/12h explicit cache writes; pricing.json rates publish Prompt Cache Read ($0.032/1M), 30m Cache Write ($0.8/1M, 1.25x input), and 12h Cache Write ($1.6/1M, 2.5x input).
+# Mid-conversation & Responses tool flags (system_updates, effort_updates, tools.updates, tools.async, tools.strict, tools.search) are left unset: GetAPI docs do not explicitly document passing them through.
 # Fixed standard full-quality (1x) tier only; service_tier overrides are stripped at the gateway.
 schema = 2
 base_model = "openai/gpt-6.2-astra"
@@ -10,7 +11,7 @@ base_model = "openai/gpt-6.2-astra"
 tools = { supported = true, choice = ["auto", "none", "required", "tool"], freeform = ["text", "lark", "regex"] }
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = true
-cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["30m"], max_breakpoints = 4, min_tokens = 1_024 } }
+cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["30m", "12h"], max_breakpoints = 4, min_tokens = 1_024 } }
 
 [api.responses]
 base_url = "https://api.getapi.pro/v1"
@@ -20,7 +21,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 
 [cost.text.input]
 price = 0.64
-cache = { read = 0.032, write = { "30m" = 0.8 } }
+cache = { read = 0.032, write = { "30m" = 0.8, "12h" = 1.6 } }
 
 [cost.text.output]
 price = 3.2
