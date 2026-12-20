@@ -12,6 +12,7 @@
 # tools: [...]}, no content) after the last user turn was answered with a call to the added tool and kept the
 # cache [cached/prompt tokens, control -> test: 8064/8228 -> 8064/8338]. A late system message was obeyed in
 # the same run [8064/8228 -> 8064/8247].
+# US-only inference: https://us-api.together.ai/v1 at 1.25x standard token rates ($3.75/$0.375/$18.75 per 1M; https://docs.together.ai/docs/serverless/geo-specific-inference.md, https://docs.together.ai/docs/serverless-models.md#us-only-inference, accessed 2026-12-20).
 schema = 2
 base_model = "moonshotai/kimi-k3"
 
@@ -36,3 +37,7 @@ cache = { read = 0.3 }
 
 [cost.text.output]
 price = 15
+
+[[cost.multipliers]]
+when = { region = { equals = "us" } }
+factor = { text = 1.25 }
