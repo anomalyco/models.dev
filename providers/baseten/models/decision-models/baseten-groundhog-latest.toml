@@ -1,0 +1,18 @@
+# Decision model: POST /v1/systemone (https://docs.baseten.co/inference/model-apis/decision-models)
+# Images go as image_url parts in a user message inside state.messages, which no media_input value describes (https://docs.baseten.co/reference/inference-api/system-one.md).
+# Context: 131,072 tokens (inherited from models/baseten/groundhog-1.toml), matching the Decision models supported-models
+# table (https://docs.baseten.co/inference/model-apis/decision-models#supported-models, accessed 2026-12-19).
+# GET /v1/models reports context_length 16,384, but POST /v1/systemone accepted a 22,105-token input with HTTP 200
+# (live 2026-12-19); the Baseten sync keeps the documented limit (DOCUMENTED_LIMITS in packages/core/src/sync/providers/baseten.ts).
+schema = 2
+v2_only = true
+base_model = "baseten/groundhog-1"
+
+[api.systemone]
+sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/baseten/decisions" }
+
+[cost.text.input]
+price = 0.035
+
+[cost.text.output]
+price = 0

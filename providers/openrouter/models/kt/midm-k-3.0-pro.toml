@@ -1,5 +1,7 @@
 # Toggle: reasoning.enabled = true|false
 # https://openrouter.ai/docs/guides/best-practices/reasoning-tokens
+# Mid-conversation (Chat Completions, live 2026-12-16, pinned with provider.only = ["KT"], its only endpoint): system_updates on [api.chat-completions]: a role "system" message after the assistant turn keeps the cached prefix and is followed (prompt/cached tokens, control -> late: 12426/8421 -> 12457/8421; the model replied BANANA as told).
+# Per API: system_updates on [api.chat-completions] only, where it was tested. Responses and Messages are untested for this model.
 schema = 2
 name = "Mi:dm K 3.0 Pro"
 description = "Flagship model for demanding analysis, coding, and production agent workflows"
@@ -21,6 +23,7 @@ context = 261_795
 output = 235_615
 
 [api.chat-completions]
+capabilities = { system_updates = true }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }

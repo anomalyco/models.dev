@@ -14,8 +14,8 @@ output = 32_768
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 1.4
-cache = { read = 0.26 }
+price = 0.55
+cache = { read = 0.14 }
 
 [cost.text.output]
-price = 4.4
+price = 1.93

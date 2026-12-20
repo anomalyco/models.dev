@@ -1,0 +1,33 @@
+# The Google model (base_model) on a Google AI Ultra plan. Only what differs or is route-specific is set here.
+# Availability: confirmed live 2026-12-01 on a Google AI Ultra account through OpenCode's Sign in with Google: a short
+#   prompt sent to interactions:createPerUserQuota was answered. Other model IDs are rejected on the per-user
+#   quota endpoint.
+# API: Interactions only, at the per-user quota path (see provider.toml).
+# Capabilities: reasoning controls, tools.strict/choice, structured_output, temperature and implicit cache as
+#   providers/google/models/gemini-4-hydrogen.toml lists them for the same model on the same Interactions format and base URL
+#   (sources there); limits and modalities come from the base model.
+# Left out: explicit caching (cachedContents) and batch are not supported on per-user quota. Flex/priority service
+#   tiers are not verified on this route, so they aren't listed. Mid-conversation system and tool updates
+#   (system_updates, tools.updates) aren't verified on the per-user quota path either, so they stay unset.
+# Cost: 0, as the other subscription providers publish it: usage counts against the Google AI Ultra plan, with no
+#   per-token price.
+schema = 2
+v2_only = true
+base_model = "google/gemini-4-hydrogen"
+
+[capabilities]
+tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = { min_tokens = 4_096 } }
+temperature = true
+
+[api.interactions]
+base_url = "https://generativelanguage.googleapis.com/v1beta"
+path = "/interactions:createPerUserQuota"
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

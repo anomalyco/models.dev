@@ -18,8 +18,8 @@ base_url = "https://api.ofox.ai/v1"
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai/responses" }
 
 [cost.text.input]
-price = 0.75
-cache = { read = 0.075 }
+price = 0.6375
+cache = { read = 0.0637 }
 
 [cost.text.output]
-price = 4.5
+price = 3.825

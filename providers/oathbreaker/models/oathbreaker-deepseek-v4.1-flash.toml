@@ -1,0 +1,69 @@
+# Sources (checked 2026-12-18):
+# - Public aliases, context budget, output cap, tools, effort and request fields:
+#   https://oathbreaker.ai/docs and https://oathbreaker.ai/models/deepseek-v4-1-flash-abliterated
+# - USD per million tokens (standard rate; members pay 25% less): https://oathbreaker.ai/pricing
+# - Public availability and current limits/prices: https://oathbreaker.ai/llms.txt
+# - context_length, the window a client should plan with (no key needed):
+#   https://oathbreaker.ai/v1/models
+# Oathbreaker serves an abliterated variant of DeepSeek V4.1 Flash through its
+# own gateway; it does not train the underlying DeepSeek model. As of 2026-12-14,
+# the primary route serves the DeepSeek V4.1 Flash 1214 checkpoint (also available
+# under the dedicated oathbreaker-deepseek-v4.1-flash-1214 identifier).
+# The exact served derivative is not published as downloadable Oathbreaker weights.
+# Lab weights and benchmarks are never inherited by provider entries; the canonical
+# model link identifies the DeepSeek V4.1 Flash 1214 lineage, not equivalent results.
+# release_date is when this alias first appeared in Oathbreaker's public llms.txt
+# (observed 2026-11-16), not the base model launch.
+# Limits (changed 2026-12-17; previously a 524,288-token budget, 262,144 context_length
+# and 3,145,728 request_bytes): a request is admitted when its estimated input tokens,
+# safety headroom and the requested output tokens fit in a 1,048,576-token budget, and
+# the request body is at most 6,291,456 bytes (limit.request_bytes). Input is estimated
+# with a GLM tokenizer as a proxy for this model's own, so the estimate can run ahead
+# of a client's count. limit.context is the context_length the gateway publishes for
+# clients to plan with: 524,288, half the budget.
+# Effort: reasoning_effort = low|high|max. If the field is omitted, the gateway sends no
+# effort parameter and the upstream model default applies; no default is documented.
+# The gateway also accepts none, minimal and medium (run as low) and xhigh (run as high), so
+# reasoning cannot be turned off; no thinking toggle field is accepted.
+# max_tokens and max_completion_tokens are supported (default 8,192); output includes reasoning.
+# Cache reads are implicit and billed only when reported by upstream usage.
+# No image input or strict tool schemas.
+# Only Chat Completions is listed. The gateway's /v1/responses and /v1/messages routes are
+# compatibility shims over the same Chat Completions pipeline, not native APIs: Responses is
+# stateless (previous_response_id and stored items are rejected, so clients send store: false
+# and the whole conversation) and Messages translates Anthropic-format requests. They are
+# left out of the API list on purpose.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "Oathbreaker DeepSeek V4.1 Flash Abliterated"
+description = "DeepSeek V4.1 Flash Abliterated served through Oathbreaker's text-only OpenAI-compatible Chat Completions API"
+open_weights = false
+release_date = "2026-11-16"
+last_updated = "2026-12-18"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = false
+top_k = false
+cache = { implicit = true }
+stream_usage = true
+
+[limit]
+context = 524_288
+output = 32_768
+request_bytes = 6_291_456
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.40
+cache = { read = 0.05 }
+
+[cost.text.output]
+price = 1.20

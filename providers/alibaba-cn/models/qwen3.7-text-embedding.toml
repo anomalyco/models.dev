@@ -2,9 +2,13 @@
 #   https://help.aliyun.com/zh/model-studio/text-embedding-synchronous-api (accessed 2026-11-08). Not probed live (the available key is international-only).
 # List price: CNY 0.5 per 1M input tokens. CNY→USD rate: 6.690826, 2026-11-08, source: https://open.er-api.com/v6/latest/USD
 # API: POST https://dashscope.aliyuncs.com/compatible-mode/v1/embeddings (OpenAI-compatible).
+# Batch: Bailian batch inference (Beijing, /v1/embeddings) serves it and bills input at 50%: https://help.aliyun.com/zh/model-studio/batch-inference and the Batch File prices on https://www.qianwenai.com/models/qwen3.7-text-embedding (accessed 2026-11-30).
 schema = 2
 v2_only = true
 base_model = "alibaba/qwen3.7-text-embedding"
+
+[capabilities]
+batch = true
 
 [api.embeddings]
 sdk = { opencodeai = "@opencode/ai/providers/alibaba/embeddings" }
@@ -14,3 +18,7 @@ price = 0.074729
 
 [cost.text.output]
 price = 0
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

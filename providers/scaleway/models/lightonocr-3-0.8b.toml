@@ -3,14 +3,20 @@
 # Scaleway pricing: https://www.scaleway.com/en/pricing/model-as-a-service/ (accessed 2026-10-14)
 # Billed in EUR: €2.20 input / €0.00 output per 1M tokens.
 # Converted at 1 EUR = 1.12 USD on 2026-10-14 (models.dev publishes USD).
+# Batch: Scaleway's Batches API (chat, responses, embeddings and transcriptions: https://www.scaleway.com/en/developers/api/generative-apis/batch) bills -50%; https://www.scaleway.com/en/pricing/model-as-a-service/ (accessed 2026-11-30) lists this model's batch price as €1.10 input per 1M tokens.
 schema = 2
 base_model = "lightonai/lightonocr-3-0.8b"
 
 [capabilities]
 structured_output = false
+batch = true
 
 [cost.text.input]
 price = 2.464
 
 [cost.text.output]
 price = 0
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

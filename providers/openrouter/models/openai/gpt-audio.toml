@@ -4,6 +4,7 @@
 schema = 2
 base_model = "openai/gpt-audio"
 description = "Speech generation model for controllable voice, narration, and audio delivery"
+status = "deprecated"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }

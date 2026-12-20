@@ -1,6 +1,8 @@
+# Mid-conversation: system_updates left out. Vercel routes this model only to particle (https://ai-gateway.vercel.sh/v1/models/particle/particle-1/endpoints, 2026-12-18); neither Vercel nor particle documents mid-conversation system messages, there is no earlier model in the family on this host, and the Vercel account can't be probed (402, no credit, 2026-12-18).
 schema = 2
 name = "Particle-1"
 description = "Multimodal reasoning model for visual analysis, planning, and tool use"
+family = "particle"
 open_weights = false
 release_date = "2026-10-28"
 
@@ -15,7 +17,7 @@ cache = { implicit = true }
 
 [limit]
 context = 1_048_576
-output = 131_072
+output = 1_048_576
 
 [api.chat-completions]
 
@@ -28,8 +30,8 @@ base_url = "https://ai-gateway.vercel.sh/v1"
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/vercel-ai-gateway/messages" }
 
 [cost.text.input]
-price = 0.125
-cache = { read = 0.015 }
+price = 0.07
+cache = { read = 0.03 }
 
 [cost.text.output]
 price = 0.5

@@ -1,0 +1,32 @@
+# Mid-conversation (Venice /api/v1/chat/completions): system_updates = false. Venice hoists a later system message into the leading system
+# block (live probes 2026-10-20 on 12 models, re-checked 2026-12-16 on 8 open models; see provider.toml). effort_updates and tools.updates = false:
+# reasoning effort and tools are request-level, with no per-turn field or tool-change message (https://docs.venice.ai/swagger.yaml).
+schema = 2
+base_model = "google/gemini-4-neon"
+
+[modalities]
+input = ["text", "image", "audio", "video"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+
+[limit]
+context = 1_000_000
+
+[api.chat-completions]
+
+[api.responses]
+base_url = "https://api.venice.ai/api/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 3.75
+cache = { read = 0.1875 }
+
+[cost.text.output]
+price = 18.75
+
+[cost.web_search]
+price = 10

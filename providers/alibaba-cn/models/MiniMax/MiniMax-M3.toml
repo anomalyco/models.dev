@@ -1,0 +1,47 @@
+# MiniMax-M3 served by MiniMax (稀宇科技直供) on Model Studio, China (Beijing) only. Sources (accessed 2026-11-29):
+# - Price list: https://help.aliyun.com/zh/model-studio/model-pricing (input up to 512K tokens: ¥2.1 input, ¥8.4 output;
+#   above 512K: ¥4.2 input, ¥16.8 output, per 1M). The model page
+#   https://help.aliyun.com/zh/model-studio/minimax-m3 shows only the upper band (¥4.2 / ¥16.8 / ¥0.84 cache hit).
+# - Model page: text, image and video in, text out; function calling, context cache, no structured output;
+#   1,048,576 context and input, matching the lab file.
+# - API guide: https://help.aliyun.com/zh/model-studio/minimax-api-by-minimax (OpenAI Chat Completions; thinking.type =
+#   adaptive|disabled, default adaptive, no reasoning_effort; tool_choice none|auto; implicit cache, hits billed at 20% of input
+#   (¥0.42 / ¥0.84 per band), 512-token minimum; temperature 1.0 and top_p 0.95 fixed; n only 1).
+# - Release: https://help.aliyun.com/zh/model-studio/newly-released-models (2026-06-01).
+# Toggle: thinking.type = adaptive|disabled (default adaptive = on). Live Beijing check by stevenlele (2026-11-29,
+#   https://github.com/anomalyco/models.dev/pull/14966): disabled returned content without reasoning_content; adaptive returned it.
+# CNY→USD rate: 6.674992, 2026-11-29, source: https://open.er-api.com/v6/latest/USD
+# Base URL: the docs show the workspace domain https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com; the existing
+#   https://dashscope.aliyuncs.com domain still works (https://help.aliyun.com/zh/model-studio/glm-zhipu), so the provider default is kept.
+# max_tokens_field: the Chat API reference lists max_completion_tokens support for Alibaba-hosted models and Zhipu-direct GLM
+#   only, "not other third-party-direct models" (https://help.aliyun.com/zh/model-studio/qwen-api-via-openai-chat-completions).
+# Not probed live (the available key is international-only), so system_updates and effort_updates are left unset.
+schema = 2
+base_model = "minimax/MiniMax-M3"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none"] }
+reasoning = { supported = true, toggle = true, default = { type = "toggle", value = true } }
+temperature = false
+top_p = false
+stream_usage = true
+cache = { implicit = { min_tokens = 512 } }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 0.314607
+cache = { read = 0.062921 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 512_000 } }
+price = 0.629214
+cache = { read = 0.125843 }
+
+[cost.text.output]
+price = 1.258428
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 512_000 } }
+price = 2.516857

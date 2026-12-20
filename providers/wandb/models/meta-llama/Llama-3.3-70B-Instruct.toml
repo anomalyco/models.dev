@@ -8,9 +8,6 @@ description = "Multilingual model excelling in conversational tasks, detailed in
 tools = { supported = true }
 structured_output = true
 
-[limit]
-output = 128_000
-
 [cost.text.input]
 price = 0.71
 cache = { read = 0.71 }

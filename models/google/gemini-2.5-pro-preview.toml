@@ -3,7 +3,7 @@
 schema = 2
 name = "Gemini 2.5 Pro Preview 06-05"
 description = "Advanced Gemini model for complex reasoning, coding, and multimodal analysis"
-family = "gemini"
+family = "gemini-pro"
 open_weights = false
 knowledge = "2025-01-31"
 release_date = "2025-06-05"
@@ -43,3 +43,18 @@ top_k = true
 [limit]
 context = 1_048_576
 output = 65_536
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 84.85
+metric = "accuracy"
+variant = "Epoch AI; gemini-2.5-pro-preview-06-05"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2025-06-05"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 21.64
+metric = "accuracy"
+variant = "Scale SEAL; gemini-2.5-pro-preview-06-05"
+source = "https://labs.scale.com/leaderboard/humanitys_last_exam"

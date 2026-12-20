@@ -1,0 +1,48 @@
+# Mid-conversation: system_updates left out. Live 2026-12-18 on POST /v1/chat/completions (~5.5k-token prefix warmed twice, then the same prefix +
+#   assistant turn + a system message "reply only with the single word X" + a user turn; cached/prompt tokens): the message is accepted and
+#   obeyed, but the cached prefix is lost every time (control 5516/5519 -> 0/5542, 0/5541 on two new texts) while repeat controls keep hitting (5516/5519), so it isn't kept in place.
+schema = 2
+base_model = "openai/gpt-6.2-astra"
+name = "OpenAI GPT-6.2 Astra"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+service_tier = ["priority"]
+
+[cost.text.input]
+price = 8
+cache = { read = 0.4 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 16
+cache = { read = 0.8 }
+
+[[cost.text.input.overrides]]
+when = { service_tier = { equals = "priority" } }
+price = 16
+cache = { read = 0.8 }
+
+[[cost.text.input.overrides]]
+when = { service_tier = { equals = "priority" }, context = { gt = 272_000 } }
+price = 32
+cache = { read = 1.6 }
+
+[cost.text.output]
+price = 40
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 60
+
+[[cost.text.output.overrides]]
+when = { service_tier = { equals = "priority" } }
+price = 80
+
+[[cost.text.output.overrides]]
+when = { service_tier = { equals = "priority" }, context = { gt = 272_000 } }
+price = 120

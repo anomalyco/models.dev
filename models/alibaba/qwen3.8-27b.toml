@@ -6,6 +6,9 @@
 # Hub lastModified 2026-08-14T15:00:01Z is the open-weight drop.
 # Do not use Hub createdAt 2026-08-05 (staged countdown page).
 # Input MIME types: images and video per https://www.alibabacloud.com/help/en/model-studio/vision (Image limits, Video limits; video lists extensions, registered MIME types used)
+# Output: the card's Best Practices recommend "Final Response: Set the maximum output length to 131,072 tokens"
+#   (262,144 for reasoning content when the framework caps it separately); the 32,768 on the card is only a benchmark max_tokens.
+#   Alibaba's Model Studio also caps qwen3.8-27b at 131,072 (providers/alibaba/models/qwen3.8-27b.toml).
 # Sampling: temperature, top_p and top_k are request parameters on Model Studio: https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions
 schema = 2
 name = "Qwen3.8 27B"
@@ -27,7 +30,7 @@ top_k = true
 
 [limit]
 context = 262_144
-output = 32_768
+output = 131_072
 
 [[weights]]
 label = "Hugging Face"

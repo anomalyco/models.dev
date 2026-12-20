@@ -19,7 +19,7 @@ context = 1_050_000
 [api.responses]
 base_url = "https://gateway.ai.cloudflare.com/v1/${CLOUDFLARE_ACCOUNT_ID}/${CLOUDFLARE_GATEWAY_ID}/openai"
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/cloudflare-ai-gateway" }
-capabilities = { effort_updates = true, tools = { strict = true, search = true, updates = true } }
+capabilities = { effort_updates = true, tools = { strict = true, search = true, updates = ["add", "remove", "replace"] } }
 
 [api.chat-completions]
 base_url = "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/v1"
@@ -27,7 +27,7 @@ sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/provider
 
 [cost.text.input]
 price = 10
-cache = { read = 1, write = 12 }
+cache = { read = 1, write = 12.5 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 272_000 } }

@@ -1,0 +1,17 @@
+# Pricing (USD/MTok): https://tokenrouter-backend-api.tokenrouter.com/backend-api/api/pricing, accessed 2026-12-01
+#   input = model_ratio x 2; output and cache scale off input
+# No controls: no peer entry exists and the lab file has none.
+schema = 2
+v2_only = true
+base_model = "openai/gpt-5-image-mini"
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 2.5
+cache = { read = 0.25 }
+
+[cost.text.output]
+price = 8

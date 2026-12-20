@@ -1,0 +1,32 @@
+# Catalog: GET https://openrouter.ai/api/v1/models row id "juice/juice-1" (canonical_slug "juice/juice-1-20261215",
+# which is only the model page URL: https://openrouter.ai/juice/juice-1-20261215)
+# (32,000 context, one endpoint served by Juice;
+# endpoints: /api/v1/chat/completions, /api/v1/responses, /api/v1/messages).
+# Price: $3.20 input / $17.60 output per 1M tokens, a 20% discount (discount 0.2 on
+# https://openrouter.ai/api/v1/models/juice/juice-1/endpoints, 2026-12-17) on the $4 / $22 list price; no end date published.
+# Modalities: OpenRouter's documented image formats (https://openrouter.ai/docs/guides/overview/multimodal/image-understanding),
+# narrowed to the lab's list (no AVIF).
+# Mid-conversation: system_updates unset. Its only endpoint (Juice) prices no prompt caching, so a probe has no cache signal to show placement, OpenRouter documents nothing for it, and a live probe couldn't finish (credits ran out, 2026-12-18).
+schema = 2
+base_model = "magicpath/juice-1"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
+output = ["text"]
+
+[capabilities]
+structured_output = false
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 3.2
+
+[cost.text.output]
+price = 17.6

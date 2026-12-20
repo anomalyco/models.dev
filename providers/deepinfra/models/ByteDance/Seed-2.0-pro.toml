@@ -16,6 +16,9 @@ structured_output = true
 cache = { implicit = true }
 prompt_cache_key = true
 
+[limit]
+context = 256_000
+
 [cost.text.input]
 price = 0.5
 cache = { read = 0.1 }

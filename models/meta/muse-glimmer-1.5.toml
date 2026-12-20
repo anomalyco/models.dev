@@ -1,0 +1,178 @@
+# Sources (accessed 2026-12-19):
+# - Announcement (2026-12-18): https://research.meta.ai/blog/muse-glimmer-1-5
+# - Overview, context (1,048,576 tokens), license (Apache 2.0): https://dev.meta.ai/docs/muse-glimmer
+# - Checkpoints: https://dev.meta.ai/docs/muse-glimmer/get-the-model#muse-glimmer-1-5
+# - Sampling (temperature 1.0, top_p 0.95, top_k 64) and reasoning effort (low/medium/high/xhigh, default xhigh):
+#   https://dev.meta.ai/docs/muse-glimmer/settings#muse-glimmer-1-5
+# - Model card, knowledge cutoff (2026-02-28), architecture (~29.6B dense) and benchmarks (xhigh effort):
+#   https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B
+# - Evaluation methodology: https://research.meta.ai/static/muse-glimmer-1-5-evaluation-methodology
+# `image` and `video` stay generic: Muse Glimmer 1.5 is self-hosted or served by third parties, not on Meta Model API
+# (https://dev.meta.ai/docs/models), and its prompting/deploy guides (https://dev.meta.ai/docs/muse-glimmer/prompting,
+# https://dev.meta.ai/docs/muse-glimmer/deploy) name no image or video MIME format lists.
+# No separate output-token cap is published, so output = context (matching models/meta/muse-glimmer-30b.toml).
+schema = 2
+name = "Muse Glimmer 1.5"
+description = "Muse Glimmer 1.5 is a 30-billion-parameter dense open-weight multimodal model from Meta Superintelligence Labs, distilled from Muse Wonder for local agentic and coding workflows with a 1M-token context window."
+family = "muse-glimmer"
+open_weights = true
+knowledge = "2026-02-28"
+release_date = "2026-12-18"
+license = "Apache 2.0"
+
+[modalities]
+input = ["text", "image", "video"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 1_048_576
+output = 1_048_576
+
+[[weights]]
+label = "Hugging Face (BF16)"
+url = "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B"
+
+[[weights]]
+label = "Hugging Face (NVFP4)"
+url = "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-NVFP4"
+
+[[weights]]
+label = "Hugging Face (GGUF)"
+url = "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF"
+
+[[weights]]
+label = "Hugging Face (INT4)"
+url = "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-INT4"
+
+[[links]]
+label = "Announcement"
+url = "https://research.meta.ai/blog/muse-glimmer-1-5"
+type = "announcement"
+
+[[links]]
+label = "Model card"
+url = "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B"
+type = "model_card"
+
+[[links]]
+label = "Developer docs"
+url = "https://dev.meta.ai/docs/muse-glimmer"
+type = "docs"
+
+[[benchmarks]]
+name = "Artificial Analysis Intelligence Index"
+score = 34
+metric = "index score"
+variant = "xhigh effort"
+version = "5.0.2"
+source = "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B"
+date = "2026-12-18"
+
+[[benchmarks]]
+name = "AA-Briefcase"
+score = 1547
+metric = "Elo"
+variant = "xhigh effort"
+version = "1.1"
+source = "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B"
+date = "2026-12-18"
+
+[[benchmarks]]
+name = "GDP.pdf"
+score = 26.8
+variant = "xhigh effort"
+source = "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B"
+date = "2026-12-18"
+
+[[benchmarks]]
+name = "AutomationBench"
+score = 65.0
+variant = "xhigh effort"
+source = "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B"
+date = "2026-12-18"
+
+[[benchmarks]]
+name = "Terminal-Bench-Science"
+score = 18.1
+variant = "xhigh effort"
+version = "0.1"
+source = "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B"
+date = "2026-12-18"
+
+[[benchmarks]]
+name = "Agent's Last Exam"
+score = 39.7
+metric = "pass rate"
+variant = "xhigh effort"
+version = "1.1"
+source = "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B"
+date = "2026-12-18"
+
+[[benchmarks]]
+name = "DeepSearchQA"
+score = 90.7
+variant = "xhigh effort"
+source = "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B"
+date = "2026-12-18"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 74.1
+variant = "xhigh effort"
+version = "1.1"
+harness = "mini_swe_agent_v2"
+source = "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B"
+date = "2026-12-18"
+
+[[benchmarks]]
+name = "FrontierCode-AA"
+score = 26.2
+variant = "xhigh effort"
+version = "2.0"
+source = "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B"
+date = "2026-12-18"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 34.9
+variant = "xhigh effort"
+version = "4.1"
+source = "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B"
+date = "2026-12-18"
+
+[[benchmarks]]
+name = "OSWorld"
+score = 32.1
+variant = "xhigh effort"
+version = "2.1"
+source = "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B"
+date = "2026-12-18"
+
+[[benchmarks]]
+name = "Video-MME"
+score = 66.0
+variant = "xhigh effort"
+version = "2"
+source = "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B"
+date = "2026-12-18"
+
+[[benchmarks]]
+name = "MMMU-Pro"
+score = 80
+variant = "xhigh effort"
+source = "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B"
+date = "2026-12-18"
+
+[[benchmarks]]
+name = "HLE-Diamond"
+score = 24.7
+variant = "xhigh effort"
+source = "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B"
+date = "2026-12-18"

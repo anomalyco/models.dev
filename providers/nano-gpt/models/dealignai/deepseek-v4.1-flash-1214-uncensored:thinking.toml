@@ -1,0 +1,27 @@
+schema = 2
+name = "DeepSeek V4.1 Flash 1214 Uncensored (DealignAI) Thinking"
+description = "DealignAI’s uncensored edition of DeepSeek V4.1 Flash 1214 supports text chat and tool calling. Reasoning is on by default. UncensuredAI confirms the 1214 release but does not report the exact checkpoint commit. Zero data retention applies."
+family = "deepseek"
+open_weights = false
+release_date = "2026-12-16"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "high"] }
+structured_output = false
+
+[limit]
+context = 262_144
+input = 262_144
+output = 128_000
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.01 }
+
+[cost.text.output]
+price = 0.6

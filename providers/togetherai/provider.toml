@@ -15,9 +15,12 @@ opencodeai = "@opencode/ai/providers/togetherai"
 # https://docs.together.ai/docs/serverless-models and GET https://api.together.xyz/v1/models.
 # Retirements: https://docs.together.ai/docs/deprecations. A removed model returns 400
 # "Unable to access non-serverless model" (checked live 2026-10-21).
-# APIs: Chat Completions only for these models (also legacy /v1/completions, embeddings,
-# images, audio, video, batch). No Responses or Anthropic Messages endpoint:
-# https://docs.together.ai/docs/inference/openai-compatibility
+# APIs: Chat Completions for every chat model (also legacy /v1/completions, embeddings, images,
+# audio, video, batch): https://docs.together.ai/docs/inference/openai-compatibility
+# Responses (POST /v1/responses) and Anthropic Messages (POST /v1/messages) since 2026-11-03, for the
+# serverless models in their "Supported models" tables only; those models list them as extra [api.*]
+# tables. Other models may accept the requests but Together doesn't support them there:
+# https://docs.together.ai/docs/inference/responses-api, https://docs.together.ai/docs/inference/messages-api
 # Output: Together has no output cap below the context window. max_tokens = 10,000,000 fails with
 # "maximum context length is N tokens" (or is clamped), never with a separate output limit (live 2026-10-21).
 # Batch discount applies only to openai/whisper-large-v3; chat models bill standard rates in batch:

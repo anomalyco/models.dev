@@ -1,0 +1,32 @@
+# Chutes catalog (accessed 2026-11-30): https://llm.chutes.ai/v1/models, id dealignai/GLM-5.3-Flash-UNCENSORED-TEE,
+#   root dealignai/GLM-5.3-Flash-UNCENSORED-FP8: USD per 1M tokens input 0.12 / cached input 0.012 / output 0.45,
+#   context_length 1048576, max_output_length 131072, input_modalities text, features json_mode, structured_outputs, tools, reasoning.
+# Weights: https://huggingface.co/dealignai/GLM-5.3-Flash-UNCENSORED-FP8, built on zai-org/GLM-5.3-Flash (MIT).
+#   Dates are the lab file's.
+# Input: text only on this host (the lab model also takes images, video and PDF).
+# Effort: chat_template_kwargs.reasoning_effort = low|high|max (anything else runs as max)
+#   From the served template https://huggingface.co/dealignai/GLM-5.3-Flash-UNCENSORED-FP8/blob/main/chat_template.jinja,
+#   which has no thinking on/off switch (no toggle), like Zhipu's own API for GLM-5.3-Flash.
+#   Chutes forwards chat_template_kwargs to the model's chat template (providers/chutes/provider.toml). Controls are derived from the
+#   chat template, not live-probed on Chutes (no key here).
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+name = "GLM 5.3 Flash UNCENSORED TEE"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 0.165
+cache = { read = 0.076065 }
+
+[cost.text.output]
+price = 0.55

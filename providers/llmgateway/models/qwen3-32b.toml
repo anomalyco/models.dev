@@ -10,7 +10,7 @@ reasoning = { supported = true }
 structured_output = false
 
 [limit]
-context = 40_960
+context = 32_768
 
 [cost.text.input]
 price = 0.36

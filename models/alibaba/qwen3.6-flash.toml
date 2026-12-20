@@ -3,7 +3,7 @@
 schema = 2
 name = "Qwen3.6 Flash"
 description = "Qwen vision-language model for visual reasoning, documents, and agent tasks"
-family = "qwen3.6"
+family = "qwen-flash"
 open_weights = false
 release_date = "2026-04-27"
 
@@ -21,3 +21,11 @@ top_k = true
 [limit]
 context = 1_000_000
 output = 65_536
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 83.33
+metric = "accuracy"
+variant = "Epoch AI; qwen3.6-flash"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-08-07"

@@ -6,7 +6,7 @@
 schema = 2
 name = "Seed-OSS-36B-Instruct"
 description = "Open ByteDance Seed model for long-context reasoning, tool use, and agents"
-family = "seed"
+family = "seed-oss"
 open_weights = true
 knowledge = "2024-07"
 release_date = "2025-08-20"
@@ -30,3 +30,11 @@ output = 524_288
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/ByteDance-Seed/Seed-OSS-36B-Instruct"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 71.53
+metric = "accuracy"
+variant = "Epoch AI; seed-oss-36b-instruct"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-08-30"

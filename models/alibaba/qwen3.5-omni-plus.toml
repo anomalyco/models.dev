@@ -1,0 +1,34 @@
+# Sources (accessed 2026-12-01):
+# - Release: Qwen announced Qwen3.5-Omni (Plus, Flash) on 2026-03-30: https://qwen.ai/blog?id=qwen3.5-omni,
+#   https://x.com/Alibaba_Qwen/status/2038636335272194241. Plus and Flash are API-only (open_weights false).
+# - Capabilities and limits: https://www.alibabacloud.com/help/en/model-studio/qwen-omni (text, image, audio and
+#   video input in any combination; text and speech output; no deep thinking; up to 3 hours of audio or 1 hour of video).
+#   Context 262,144, max input 196,608, max output 65,536 from the catalog API
+#   (GET https://dashscope-intl.aliyuncs.com/api/v1/models, model_info); "256K context" in the launch post.
+# - Input MIME types: images and video per https://www.alibabacloud.com/help/en/model-studio/vision, audio AMR/WAV/3GP/3GPP/AAC/MP3
+#   per https://www.alibabacloud.com/help/en/model-studio/qwen-omni (registered MIME types used, as on the other Qwen omni files).
+# - Output audio: "Only wav is supported" per https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions.
+# - Tools: function calling per https://www.alibabacloud.com/help/en/model-studio/qwen-function-calling (Qwen Omni list).
+# - Sampling: temperature, top_p and top_k are request parameters on Model Studio (Chat API reference above).
+schema = 2
+name = "Qwen3.5 Omni Plus"
+description = "Qwen3.5 omni model for text, image, audio and video understanding with text and speech output"
+family = "qwen-omni"
+open_weights = false
+release_date = "2026-03-30"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic", "audio/amr", "audio/wav", "audio/3gpp", "audio/aac", "audio/mpeg", "video/mp4", "video/x-msvideo", "video/x-matroska", "video/quicktime", "video/x-flv", "video/x-ms-wmv"]
+output = ["text", "audio/wav"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 262_144
+input = 196_608
+output = 65_536

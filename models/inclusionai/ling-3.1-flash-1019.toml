@@ -1,0 +1,57 @@
+# Sources (accessed 2026-11-28):
+# - Model card: https://huggingface.co/inclusionAI/Ling-3.1-flash-1019
+#   (560B total / 25B active parameters, 1M-token context window, an upgraded
+#   version of Ling-3.1-flash, MIT license, reasoning on/off and tool calling
+#   documented).
+# - License MIT: the model card's license field
+#   (https://huggingface.co/inclusionAI/Ling-3.1-flash-1019).
+# - Release date: 2026-10-30, the announcement date the existing standalone host
+#   entries use (providers/kilo/models/inclusionai/ling-3.1-flash-1019.toml,
+#   providers/vercel/models/inclusionai/ling-3.1-flash-1019.toml). The Hugging
+#   Face repository was created 2026-10-27
+#   (https://huggingface.co/api/models/inclusionAI/Ling-3.1-flash-1019); the
+#   announcement date is used so the sibling entries agree.
+# - Max output 262,144 follows the standalone host entries for this snapshot
+#   (providers/kilo/models/inclusionai/ling-3.1-flash-1019.toml line 20,
+#   providers/vercel/models/inclusionai/ling-3.1-flash-1019.toml), not the
+#   32,768 cap of the earlier Ling-3.1-flash. Token Harbor serves a 128,000 cap,
+#   set as a provider override.
+# - open_weights: true. The checkpoint is MIT-licensed, ungated and public: the
+#   Hugging Face API reports cardData.license = "mit", gated = false, 5,098
+#   downloads and 54 model-*.safetensors shards, and the model page lists
+#   Safetensors, 572B params, BF16/F8_E4M3 with a small F32 remainder
+#   (safetensors.parameters: F8_E4M3 570,628,505,600; BF16 1,491,619,712;
+#   F32 555,456)
+#   (https://api.huggingface.co/api/models/inclusionAI/Ling-3.1-flash-1019,
+#   https://huggingface.co/inclusionAI/Ling-3.1-flash-1019).
+# - Known discrepancy (follow-up, not fixed here): the two existing standalone
+#   host entries, providers/kilo/models/inclusionai/ling-3.1-flash-1019.toml:5
+#   and providers/vercel/models/inclusionai/ling-3.1-flash-1019.toml:5, still
+#   publish open_weights = false against this lab file's true. They are left
+#   untouched in this pass and should be revisited in a follow-up.
+schema = 2
+name = "Ling 3.1 Flash 1019"
+description = "Upgraded Ling-3.1-flash with a 1M-token context and stronger agentic and scientific performance"
+family = "ling-flash"
+open_weights = true
+release_date = "2026-10-30"
+license = "MIT"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 1_000_000
+output = 262_144
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/inclusionAI/Ling-3.1-flash-1019"

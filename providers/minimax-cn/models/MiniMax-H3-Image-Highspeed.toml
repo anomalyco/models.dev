@@ -1,9 +1,10 @@
-# Sources (accessed 2026-11-12):
+# Sources (accessed 2026-11-30):
 # - API: POST https://api.minimax.cn/v1/images/generations and POST https://api.minimax.cn/v1/images/edits
 #   (https://platform.minimaxi.com/docs/guides/image-generation)
 # - Pricing: CNY per 1M tokens (https://platform.minimaxi.com/docs/pricing/overview#models/image) — text input 15, image input 20, image output 50
 # CNY→USD rate: 6.685797, 2026-11-12, source: https://open.er-api.com/v6/latest/USD
-# Not modeled: launch offer of 50% off the whole request for outputs of at least 16,600,000 pixels, ending 2026-11-18 00:00 Beijing time.
+# 4K offer (no end date listed, checked 2026-11-30): 50% off the whole request when the delivered image has at least
+#   16,600,000 pixels (width x height), so the multiplier below records the discounted price. Regular prices are the ones above.
 schema = 2
 v2_only = true
 base_model = "minimax/MiniMax-H3-Image-Highspeed"
@@ -20,3 +21,7 @@ price = 2.9914
 
 [cost.image.output]
 price = 7.4785
+
+[[cost.multipliers]]
+when = { megapixels = { gte = 16.6 } }
+factor = 0.5

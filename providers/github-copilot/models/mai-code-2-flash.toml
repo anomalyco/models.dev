@@ -1,0 +1,29 @@
+# Pricing: https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing#fn-mai-code-2-flash-promo (accessed 2026-12-18): standard
+#   $0.10 / $0.01 / $0.50 per 1M from 2027-05-17; launch promotion of $0.05 input / $0.005 cached / $0.25 output per 1M until then, the 0.5 date multiplier.
+#   The Copilot sync owns both from the footnote and drops the multiplier once the date passes.
+# Effort: low|medium|high|xhigh|max, the model card's set. Copilot's other entries carry their vendor's full effort set, so this follows the card.
+#   VS Code's Copilot extension reads effort levels from Copilot's per-model metadata and hardcodes none per model.
+#   The API layout and structured_output follow MAI-Code-1.1-Flash on this host.
+# Mid-conversation flags: left out. GitHub documents none, and this model wasn't probed (no Copilot token). MAI-Code-2 on
+#   this host follows a late developer message on /responses (live 2026-11-26, https://github.com/anomalyco/models.dev/pull/14800), but it is a different family
+#   (mai-code, not mai-code-flash), and that probe found per-model differences on the same route, so its result isn't carried over.
+schema = 2
+base_model = "microsoft/mai-code-2-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai/responses" }
+
+[cost.text.input]
+price = 0.1
+cache = { read = 0.01 }
+
+[cost.text.output]
+price = 0.5
+
+[[cost.multipliers]]
+when = { date = { lt = "2027-05-17" } }
+factor = { text = 0.5 }

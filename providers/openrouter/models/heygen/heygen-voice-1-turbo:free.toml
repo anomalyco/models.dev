@@ -6,10 +6,11 @@ schema = 2
 v2_only = true
 base_model = "heygen/heygen-voice-1-turbo"
 name = "HeyGen Voice Turbo (free)"
+family = "heygen-voice-turbo-free"
 
 [api.speech]
 base_url = "https://openrouter.ai/api/v1"
-sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/protocols/openai-speech" }
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/speech" }
 
 [cost.text.input]
 unit = "character"

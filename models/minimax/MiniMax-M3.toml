@@ -1,11 +1,14 @@
 # Input formats: images JPEG/PNG/GIF/WEBP, videos MP4/AVI/MOV/MKV (MediaSource schema in
 # https://platform.minimax.io/docs/api-reference/text-chat-anthropic).
-# Sampling: temperature and top_p are request parameters; top_k is ignored
-# (https://platform.minimax.io/docs/api-reference/text-anthropic-api).
+# Sampling: the open weights take temperature and top_p as request parameters; top_k is ignored. MiniMax's own API
+#   now fixes temperature at 1 and top_p at 0.95 on MiniMax models (https://platform.minimax.io/docs/guides/text-models-matrix,
+#   https://platform.minimax.io/docs/api-reference/text-anthropic-api, accessed 2026-12-18), so its provider files set both false.
+# Output: max_tokens maximum is 524,288 (512K), recommended 131,072, for MiniMax-M3.1-Flash and MiniMax-M3
+#   (CreateMessageReq.max_tokens in https://platform.minimax.io/docs/api-reference/text-chat-anthropic, checked 2026-12-02).
 schema = 2
 name = "MiniMax-M3"
 description = "MiniMax multimodal model for long-context coding, perception, and agent planning"
-family = "minimax"
+family = "minimax-m"
 open_weights = true
 release_date = "2026-06-01"
 
@@ -22,7 +25,7 @@ top_k = false
 
 [limit]
 context = 1_048_576
-output = 512_000
+output = 524_288
 
 [[weights]]
 label = "Hugging Face"
@@ -72,3 +75,37 @@ score = 70.06
 metric = "success rate"
 source = "https://www.minimax.io/blog/minimax-m3"
 date = "2026-06-01"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 9.1
+metric = "pass@1"
+variant = "Mercor APEX; high effort"
+version = "1.1"
+source = "https://www.mercor.com/apex/oss-benchmarks/oss-deep-swe-leaderboard/"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 7.27
+metric = "resolution rate"
+harness = "mini-swe-agent"
+version = "4.0"
+source = "https://www.tbench.ai/?efforts=all&version=4.0"
+date = "2026-06-01"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 7.58
+metric = "resolution rate"
+harness = "mini-swe-agent"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-06-01"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 90.91
+metric = "accuracy"
+variant = "Epoch AI; MiniMax-M3"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-08-10"

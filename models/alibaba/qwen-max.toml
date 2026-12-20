@@ -2,7 +2,7 @@
 schema = 2
 name = "Qwen Max"
 description = "Flagship Qwen model for complex reasoning, coding, and agentic workflows"
-family = "qwen"
+family = "qwen-max"
 open_weights = false
 knowledge = "2024-04"
 release_date = "2024-04-03"
@@ -29,3 +29,11 @@ score = 21.8
 metric = "percent correct"
 source = "https://aider.chat/docs/leaderboards/"
 date = "2025-01-28"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 56.12
+metric = "accuracy"
+variant = "Epoch AI; qwen-max-2025-01-25"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2025-04-01"

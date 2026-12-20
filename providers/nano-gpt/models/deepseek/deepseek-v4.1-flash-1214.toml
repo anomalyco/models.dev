@@ -1,0 +1,36 @@
+# Peak-hour pricing: NanoGPT bills twice the off-peak rate Mon-Fri 01:00-04:00 and 06:00-10:00 UTC, with no
+# holiday exception documented.
+# - https://nano-gpt.com/api/models (accessed 2026-12-15 04:01 UTC, off-peak): "Input $0.15/m, Cached input $0.003/m,
+#   Output $0.60/m off-peak (doubles Mon-Fri 01:00-04:00 and 06:00-10:00 UTC)."
+# - https://nano-gpt.com/updates (December 14, 2026): "$0.15 input, $0.003 cached input, and $0.60 output per million
+#   tokens off-peak; rates double to $0.30 / $0.006 / $1.20 per million tokens Mon-Fri 01:00-04:00 and 06:00-10:00 UTC."
+# - https://nano-gpt.com/api/v1/models?detailed=true effective_pricing (pricing_type "scheduled"): off-peak row
+#   valid_from 2026-12-15T04:00Z, valid_until 06:00Z, discount_percentage 50; peak row valid_from 06:00Z, valid_until
+#   10:00Z, discount_percentage 0 (list price 0.30 / 0.006 / 1.20).
+# Modalities (image: NanoGPT Chat Completions accepts png, jpeg, webp): https://docs.nano-gpt.com/api-reference/endpoint/chat-completion#image-input
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+output = 393_216
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.6
+
+[[cost.multipliers]]
+when = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, any = [{ all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }, { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }] }
+factor = 2

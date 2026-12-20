@@ -1,9 +1,11 @@
 # Sources:
 # https://developers.openai.com/api/docs/models/gpt-realtime-2
 # https://developers.openai.com/api/docs/pricing
+# Deprecated: notice 2026-12-01, shutdown 2027-06-01, replacement gpt-realtime-2.1 (https://developers.openai.com/api/docs/deprecations; the model page also says "Status: Deprecated", accessed 2026-12-02).
 schema = 2
 v2_only = true
 base_model = "openai/gpt-realtime-2"
+status = "deprecated"
 
 [capabilities]
 reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh"] }

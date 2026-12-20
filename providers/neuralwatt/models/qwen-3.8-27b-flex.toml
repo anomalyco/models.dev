@@ -22,7 +22,6 @@ structured_output = true
 
 [limit]
 context = 262_128
-output = 131_072
 
 [api.chat-completions]
 legacy_interleaved = true

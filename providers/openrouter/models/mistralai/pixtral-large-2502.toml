@@ -1,0 +1,24 @@
+# Mid-conversation: system_updates unset. Its only endpoint is Amazon Bedrock (https://openrouter.ai/api/v1/models/mistralai/pixtral-large-2502/endpoints, 2026-12-18), whose Converse messages take only user and assistant roles with the system prompt separate (https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Message.html), as on amazon/nova-pro-v1.toml here.
+schema = 2
+base_model = "mistral/pixtral-large-2502"
+
+[capabilities]
+tools = { supported = false }
+structured_output = false
+
+[limit]
+output = 102_400
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 2
+
+[cost.text.output]
+price = 6
