@@ -2,6 +2,7 @@
 
 /** Model family identifiers used to group related models. */
 export type ModelFamily =
+  | "affine"
   | "agi"
   | "aion"
   | "aion-mini"
@@ -448,6 +449,7 @@ export type ModelFamily =
   | "orpheus"
   | "osmosis"
   | "oswe"
+  | "ovis-ocr"
   | "p-image-edit"
   | "paddleocr"
   | "palmyra"
@@ -644,6 +646,7 @@ export type ModelFamily =
   | "whisper"
   | "whittle"
   | "wizardlm"
+  | "xiaomi-ocr"
   | "yi"
   | "z-image-turbo"
   | "zephyr"

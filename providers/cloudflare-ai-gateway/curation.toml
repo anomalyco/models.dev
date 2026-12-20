@@ -720,7 +720,10 @@ base_model = "google/veo-3.1-fast-generate-preview"
 [models."google/gemini-omni-flash"]
 base_model = "google/gemini-omni-flash-preview"
 modalities = { input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "video/mp4", "video/mpeg", "video/mov", "video/avi", "video/x-flv", "video/mpg", "video/webm", "video/wmv", "video/3gpp"], output = ["video/mp4"] }
-note = ["Input: the schema also has an `audio` reference field, which Google's Omni docs don't list as an input, so it's left out."]
+note = [
+  "Input: the schema also has an `audio` reference field, which Google's Omni docs don't list as an input, so it's left out.",
+  "Status: beta. Cloudflare's catalog tags it Preview and its page describes it as a preview video generation model (https://developers.cloudflare.com/ai/models/google/gemini-omni-flash/), so the file sets status by hand.",
+]
 
 [models."google/gemini-omni-1.2-flash"]
 modalities = { input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "video/mp4", "video/mpeg", "video/mov", "video/avi", "video/x-flv", "video/mpg", "video/webm", "video/wmv", "video/3gpp"], output = ["video/mp4"] }
@@ -1083,6 +1086,22 @@ base_model = "alibaba/wan3.0-video"
 
 [models."alibaba/wan-3.0-prime"]
 base_model = "alibaba/wan3.0-video-prime"
+
+# Gemini Helium (issue https://github.com/anomalyco/models.dev/issues/17202) succeeds Gemini 4 Hydrogen and is in the
+# gateway catalog with request_formats chat-completions, served by Vertex AI and AI Studio, and no effort enum in its
+# schema. Effort values are the catalog's own metadata ("Thinking levels: minimal, low, medium, high (default), xhigh"),
+# which match Google's list (providers/google/models/gemini-helium.toml). Not live-probed on the gateway (no unified
+# billing balance, 2026-12-19). structured_output follows Hydrogen and the other same-route predecessors.
+# https://ai.google.dev/gemini-api/docs/models/gemini-helium
+# https://ai.google.dev/gemini-api/docs/thinking
+[models."google/gemini-helium"]
+structured_output = true
+note = [
+  "Route: REST API POST /ai/v1/chat/completions (https://developers.cloudflare.com/ai-gateway/usage/rest-api/), served by Vertex AI and AI Studio: no per-turn effort or tool-change mechanism.",
+  "Effort: reasoning_effort = minimal|low|medium|high|xhigh (catalog metadata thinking levels; maps to Gemini's thinking level; default high; not probed on the gateway).",
+  "Sources: https://ai.google.dev/gemini-api/docs/thinking ; https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+]
+reasoning_options = [{ type = "effort", values = ["minimal", "low", "medium", "high", "xhigh"] }]
 
 [models."alibaba/wan-2.7-i2v"]
 base_model = "alibaba/wan2.7"

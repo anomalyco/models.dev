@@ -3,8 +3,12 @@
 # Economy tier: the console and the Ark model list
 # (https://www.volcengine.com/docs/82379/1330310) state the economy variant
 # serves the exact same weights as deepseek-v4.1-flash, at lower cost and
-# slower generation; it is a distinct Model Name only on this host, so the
-# file points at the same lab model.
+# slower generation. The economy Model Name launched on Coding Plan on 2026-10-20
+# (https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-model-release.md),
+# and Ark only ships 261017 and 261214 economy snapshots (never a 260910 economy
+# snapshot, https://ark.volcengine.com/region:cn-beijing/docs/deepseek-v4-1-flash.md).
+# Unlike deepseek-v4.1-flash, the plan overview does not state that
+# deepseek-v4.1-flash-economy moved to 1214, so this points at the 1017 lab model.
 # Toggle: thinking.type = enabled|disabled, POST /api/coding/v3/chat/completions.
 # Effort: reasoning_effort = low|high|max.
 # Same baseline as deepseek-v4.1-flash: first-party DeepSeek V4 lab entries
@@ -26,7 +30,7 @@
 #   system_prompt_update = "leading-only", providers/deepseek/models/deepseek-v4-pro.toml) even though the V4 encoder
 #   renders one in place, so neither the lab's API nor the template settles what Ark does.
 schema = 2
-base_model = "deepseek/deepseek-v4.1-flash"
+base_model = "deepseek/deepseek-v4.1-flash-1017"
 
 [modalities]
 input = [

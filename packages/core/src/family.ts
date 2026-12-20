@@ -1,6 +1,9 @@
 import { z } from "zod";
 
 export const ModelFamilyValues = [
+  // Affine (Bittensor Subnet 120)
+  "affine",
+
   // Arcee
   "trinity-mini",
 
@@ -827,6 +830,7 @@ export const ModelFamilyValues = [
   "orion-plus",
   "orion-pro",
   "orpheus",
+  "ovis-ocr",
   "p-image-edit",
   "paddleocr",
   "pangu-flash",
@@ -895,6 +899,7 @@ export const ModelFamilyValues = [
   "weaver",
   "whittle",
   "wizardlm",
+  "xiaomi-ocr",
 ] as const;
 
 export const ModelFamily = z.enum(ModelFamilyValues);

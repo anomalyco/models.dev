@@ -1,3 +1,4 @@
+# Reasoning: always on with no caller effort control per https://openrouter.ai/api/v1/models (reasoning.mandatory = true, no supported_efforts; AWS model card corrected 2026-12-14: https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html).
 # Mid-conversation: system_updates unset. Its only endpoint is Chutes (https://openrouter.ai/api/v1/models/amazon/ergo-1.0:tee/endpoints, 2026-12-18); OpenRouter documents nothing for it and a live probe couldn't finish (credits ran out, 2026-12-18).
 schema = 2
 base_model = "amazon/ergo-1.0"
@@ -5,7 +6,7 @@ name = "Amazon Ergo (TEE)"
 description = "Reasoning model for deliberate analysis, multi-step problem solving, and tool use"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true }
 structured_output = true
 temperature = true
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }

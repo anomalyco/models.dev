@@ -3,7 +3,7 @@
 # Cache: automatic prefix caching on every routed provider (tensorix, arkane); the catalog lists a cache read price. https://docs.cortecs.ai/routing/prompt-caching
 # Input MIME types: the lab's types for each kind the Cortecs catalog lists (text and image; no video). https://api.cortecs.ai/v1/models input_modalities
 # Limit: the catalog's max_output_tokens is 65,536; its context (1,048,576) matches the lab.
-# Prices: catalog EUR (0.055 input, 0.33 output, 0.003 cache read) converted at 1.114 USD per EUR, the sync's rate as of 2026-07-30 (https://api.cortecs.ai/v1/models, accessed 2026-12-05).
+# Prices: catalog EUR (0.051 input, 0.31 output, 0.003 cache read) converted at 1.0704 USD per EUR, the sync's ECB reference rate for 2026-12-18 (https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml) (https://api.cortecs.ai/v1/models, accessed 2026-12-19).
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
 
@@ -20,8 +20,8 @@ structured_output = true
 output = 65_536
 
 [cost.text.input]
-price = 0.057
+price = 0.055
 cache = { read = 0.003 }
 
 [cost.text.output]
-price = 0.345
+price = 0.333

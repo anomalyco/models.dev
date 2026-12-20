@@ -1,6 +1,9 @@
 import { expect, test } from "bun:test";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 
-import { openrouter, type OpenRouterModel } from "../src/sync/providers/openrouter.js";
+import { fetchOpenRouterModels, openrouter, type OpenRouterModel } from "../src/sync/providers/openrouter.js";
 
 const imageModel = (id: string): OpenRouterModel => ({
   id,
@@ -34,6 +37,8 @@ type Catalog = {
   endpointsBody?: unknown;
   // Answers every chat model's endpoints page with this HTTP status instead.
   endpointsStatus?: number;
+  // Local model IDs already present in the test's isolated models directory.
+  localFiles?: string[];
 };
 
 async function fetchWith(catalog: Catalog, requests: { url: string; auth: boolean }[] = []) {
@@ -59,9 +64,16 @@ async function fetchWith(catalog: Catalog, requests: { url: string; auth: boolea
     if (catalog.missing?.has(id)) return new Response("not found", { status: 404 });
     return json({ endpoints: [] });
   }) as typeof fetch;
+  const modelsDir = mkdtempSync(path.join(tmpdir(), "openrouter-fetch-test-"));
+  for (const id of catalog.localFiles ?? []) {
+    const file = path.join(modelsDir, `${id}.toml`);
+    mkdirSync(path.dirname(file), { recursive: true });
+    writeFileSync(file, "schema = 2\n");
+  }
   try {
-    return await openrouter.fetchModels();
+    return await fetchOpenRouterModels(modelsDir);
   } finally {
+    rmSync(modelsDir, { recursive: true, force: true });
     globalThis.fetch = original;
     if (key === undefined) delete process.env.OPENROUTER_API_KEY;
     else process.env.OPENROUTER_API_KEY = key;
@@ -160,6 +172,39 @@ test("an unserved public-only chat model fails the fetch when there's no control
     open: [textModel("a/byok")],
     endpoints: { "a/byok": 0 },
   })).rejects.toThrow("listed no endpoints for 1 of 1 public-only models, nor for 0 served control models");
+});
+
+test("without a key, new chat models with zero endpoints are skipped while served ones pass", async () => {
+  const requests: { url: string; auth: boolean }[] = [];
+  const raw = await fetchWith({
+    localFiles: ["a/existing"],
+    open: [textModel("a/existing"), textModel("a/byok"), textModel("a/served")],
+    endpoints: { "a/byok": 0, "a/served": 1 },
+  }, requests);
+  const models = openrouter.parseModels(raw);
+  expect(models.find((model) => model.id === "a/byok")?.no_endpoints).toBe(true);
+  expect(models.find((model) => model.id === "a/served")?.no_endpoints).toBeUndefined();
+  expect(models.find((model) => model.id === "a/existing")?.no_endpoints).toBeUndefined();
+  expect(requests.some((request) => request.url.endsWith("/a/existing/endpoints"))).toBe(false);
+  expect(requests.every((request) => !request.auth)).toBe(true);
+});
+
+test("without a key, all new models unserved checks an existing catalog model as control", async () => {
+  const requests: { url: string; auth: boolean }[] = [];
+  const raw = await fetchWith({
+    localFiles: ["a/existing"],
+    open: [textModel("a/existing"), textModel("a/byok")],
+    endpoints: { "a/existing": 1, "a/byok": 0 },
+  }, requests);
+  const models = openrouter.parseModels(raw);
+  expect(models.find((model) => model.id === "a/byok")?.no_endpoints).toBe(true);
+  expect(requests.some((request) => request.url.endsWith("/a/existing/endpoints"))).toBe(true);
+
+  await expect(fetchWith({
+    localFiles: ["a/existing"],
+    open: [textModel("a/existing"), textModel("a/byok")],
+    endpoints: { "a/existing": 0, "a/byok": 0 },
+  })).rejects.toThrow("listed no endpoints for 1 of 1 new models, nor for 1 served control models");
 });
 
 test("a malformed endpoints response fails the fetch", async () => {

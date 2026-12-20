@@ -1,17 +1,21 @@
-# Sources (accessed 2026-12-04):
-#   https://docs.serenityedge.ai/docs/models (Orion is "Serenity's own model line"; orion-plus is the tier for volume and latency)
+# Sources (accessed 2026-12-19):
+#   https://docs.serenityedge.ai/docs/models (Orion is "Serenity's own model line"; orion-plus is the tier for volume and latency.
+#     "Orion versions": orion-plus resolves to orion-plus-27.1 since 18 December 2026; orion-plus-26.1, the version behind it
+#     until then, was retired that day. Context 1,048,576, max output 32,768, PNG/JPEG/GIF/WebP image input)
 #   https://api.serenityedge.ai/v1/models and https://api.serenityedge.ai/v1/models?format=openai
-#     (creator "Substrate AI / Serenity", created 1790035200 = 2026-09-22, context 262,144,
-#     max output 32,768, PNG/JPEG/WebP/GIF image input, temperature, top_p and top_k parameters)
+#     (orion-plus: alias_of "orion-plus-27.1", creator "Substrate AI / Serenity", created 1790035200 = 2026-09-22,
+#     context 1,048,576, max output 32,768, image/png, image/jpeg, image/webp, image/gif input, temperature, top_p and top_k parameters)
 #   https://substrate.ai/en/serenity-edge-brings-open-weight-models-to-europe-at-the-best-price
 #     ("Orion, our own model family ... It is not open weight")
+# This file is the moving orion-plus alias; the pinned version is substrate-ai/orion-plus-27.1.
 # Substrate AI publishes no knowledge cutoff for Orion, so none is set.
 schema = 2
 name = "Orion Plus"
 family = "orion-plus"
-description = "Substrate AI's efficient Orion chat and vision model for high-volume, latency-sensitive work: chat, classification and extraction"
+description = "Substrate AI's efficient Orion chat and vision model for high-volume work over long inputs: chat, classification and extraction, with a 1M-token context. Points to the newest Orion Plus version (27.1 since 2026-12-18)"
 open_weights = false
 release_date = "2026-09-22"
+last_updated = "2026-12-18"
 
 [modalities]
 input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
@@ -25,5 +29,5 @@ top_p = true
 top_k = true
 
 [limit]
-context = 262_144
+context = 1_048_576
 output = 32_768

@@ -1,12 +1,17 @@
-# Sources (accessed 2026-08-28):
+# Sources (accessed 2026-08-28; rechecked 2026-12-19):
 # https://console.groq.com/docs/model/qwen/qwen3.8-27b
 # https://console.groq.com/docs/models
 # https://console.groq.com/docs/reasoning
+# https://console.groq.com/docs/vision
+# https://console.groq.com/docs/flex-processing
 # Effort: reasoning_effort = none|default|low|medium|high
 # Pricing: $0.80/M input, $4.00/M output. Context 131,072 and max output 16,384 (model page, models page and
-# GET /openai/v1/models context_window, accessed 2026-10-21). Up to 3 input images, 20 MB max file size.
+# GET /openai/v1/models context_window, accessed 2026-10-21). Up to 3 input images (limit.image.max_per_request),
+# 20 MB max request size (limit.request_bytes = 20_971_520; https://console.groq.com/docs/vision).
 # Modalities on Groq: text + images in, text out (no video).
 # Status: beta; listed under Preview Models on https://console.groq.com/docs/models.
+# Flex: `service_tier: "flex"` is available for all models to paid customers at on-demand pricing
+# (https://console.groq.com/docs/flex-processing, https://console.groq.com/docs/service-tiers).
 # Responses: POST https://api.groq.com/openai/v1/responses ("all models support the Responses API", stateless; https://console.groq.com/docs/responses-api); returned 200 live (2026-10-22).
 # Mid-conversation: system_updates left out. Live 2026-12-15 a system message after the assistant turn was accepted and obeyed, but Groq
 #   returned no cached-token usage, so placement couldn't be checked (the stock Qwen3.8 template rejects it, so Groq renders its own).
@@ -21,10 +26,13 @@ output = ["text"]
 [capabilities]
 reasoning = { supported = true, effort = ["none", "default", "low", "medium", "high"] }
 structured_output = true
+service_tier = ["flex"]
 
 [limit]
 context = 131_072
 output = 16_384
+request_bytes = 20_971_520
+image = { max_per_request = 3 }
 
 [api.chat-completions]
 

@@ -11,6 +11,7 @@ description = "Native multimodal GLM model for efficient coding and long-horizon
 family = "glm-flash"
 open_weights = true
 release_date = "2026-08-26"
+license = "MIT"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "video/mp4", "video/x-matroska", "video/quicktime", "application/pdf"]

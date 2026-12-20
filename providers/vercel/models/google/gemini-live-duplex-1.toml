@@ -1,6 +1,7 @@
 # Synced from https://ai-gateway.vercel.sh/v1/models (type realtime)
 # https://vercel.com/docs/ai-gateway/modalities/realtime
 # Price: session duration billed as audio input per second
+# Reasoning: the catalog lists reasoning_options effort low|medium|high and the reasoning parameter (https://ai-gateway.vercel.sh/v1/models, 2026-12-19)
 schema = 2
 v2_only = true
 base_model = "google/gemini-live-duplex-1"
@@ -10,7 +11,7 @@ input = ["text", "audio/pcm"]
 output = ["text", "audio/pcm"]
 
 [capabilities]
-reasoning = { supported = false }
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
 temperature = true
 cache = { implicit = true }
 
