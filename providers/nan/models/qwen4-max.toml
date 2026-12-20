@@ -1,0 +1,22 @@
+# Source: https://nan.builders/docs/models (accessed 2026-12-20)
+# "Larger model" tier. Text + image input on this host, 1M context, 131K max
+# answer. reasoning_effort none turns reasoning off; minimal to max steer it.
+# max_tokens bounds reasoning plus answer.
+# Pricing: not listed. Credit rates are at https://cloud.nan.builders/tokens
+# (behind login).
+# https://nan.builders/docs/models#controlling-reasoning
+schema = 2
+base_model = "alibaba/qwen4-max"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_000_000
+output = 131_072
