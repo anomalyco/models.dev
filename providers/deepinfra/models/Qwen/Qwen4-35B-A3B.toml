@@ -6,6 +6,8 @@
 #   with reasoning_effort: low, high, xhigh, and none to turn thinking off, so no separate toggle. Same levels as the lab
 #   (providers/alibaba/models/qwen4-35b-a3b.toml) and Deep Infra's Qwen4-Max. Live via OpenRouter pinned to Deep Infra (provider.only = ["deepinfra"], 2026-12-11):
 #   none gave 0 reasoning tokens; low, high and xhigh were accepted and returned reasoning.
+# Mid-conversation: system_updates left out, not probed: the DeepInfra key and the OpenRouter key (used for Deep Infra-pinned probes before) had no balance on 2026-12-18. This host's Qwen models disagree: Qwen3.8-27B kept a later
+#   system message in place (live 2026-12-15), while Qwen3.7-Max, Qwen3.8-Max and Qwen3.8-Flash lost the cached prefix (live 2026-10-21).
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
 

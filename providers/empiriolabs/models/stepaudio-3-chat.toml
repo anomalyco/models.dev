@@ -1,0 +1,17 @@
+schema = 2
+base_model = "stepfun/stepaudio-3-chat"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+context = 262_144
+output = 131_072
+
+[cost.text.input]
+price = 1.5
+cache = { read = 0.3 }
+
+[cost.text.output]
+price = 3.5

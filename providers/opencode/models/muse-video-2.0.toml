@@ -1,0 +1,21 @@
+# Model: https://dev.meta.ai/docs/muse-video
+# API: Meta's Model API video jobs through OpenCode's public inference endpoint: POST /videos, GET /videos/{id} and
+#   GET /videos/{id}/content on https://opencode.ai/inference/meta/v1, Meta's own paths. Zen only.
+# Pricing: Meta's list price, https://dev.meta.ai/docs/pricing-rate-limits (accessed 2026-12-16): $0.08 per second of
+#   generated video and $0.08 per second of input video (reference_videos or previous_video). OpenCode bills the
+#   seconds the completed job reports.
+schema = 2
+v2_only = true
+base_model = "meta/muse-video-2.0"
+
+[api.videos]
+base_url = "https://opencode.ai/inference/meta/v1"
+sdk = { aisdk = "none", opencodeai = "@opencode/ai/providers/meta/videos" }
+
+[cost.video.output]
+unit = "second"
+price = 0.08
+
+[cost.video.input]
+unit = "second"
+price = 0.08

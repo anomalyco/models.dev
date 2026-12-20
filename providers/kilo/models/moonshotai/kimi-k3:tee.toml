@@ -1,0 +1,19 @@
+schema = 2
+base_model = "moonshotai/kimi-k3"
+name = "MoonshotAI: Kimi K3 (TEE)"
+description = "Kimi K3 is a 2.8T parameter open-weight multimodal reasoning model from Moonshot AI. It is suited for complex coding, knowledge work, and long-horizon agentic workflows, and is particularly strong at..."
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+temperature = true
+
+[limit]
+output = 65_535
+
+[cost.text.input]
+price = 1.85
+cache = { read = 0.140045 }
+
+[cost.text.output]
+price = 9.5

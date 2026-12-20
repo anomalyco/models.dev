@@ -1,5 +1,5 @@
 # Released 2026-12-07 (happywan-prime, International): https://www.alibabacloud.com/help/en/model-studio/newly-released-models
-# Model page: https://docs.qwencloud.com/models/happywan-prime.md (text, image, reference-to-video, editing and extension; up to 45 s at 480P/720P/1080P)
+# Model page: https://docs.qwencloud.com/models/happywan-prime.md (text, image, reference-to-video, editing and extension; up to 45 s at 480P/720P/1080P/4K, with HDR on 4K; accessed 2026-12-19)
 # Formats (https://docs.qwencloud.com/api-reference/video-generation/happywan-video/create-task.md, accessed 2026-12-07):
 #   images JPEG, JPG, PNG, BMP, WEBP, HEIC, HEIF, TIFF or GIF; video MP4 or MOV; audio WAV or MP3;
 #   output_format mp4 (default) or mov. Generated sound is a track inside the video, so no audio MIME type is listed.

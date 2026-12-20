@@ -1,0 +1,43 @@
+# Catalog: https://api.cortecs.ai/v1/models (hy4-flash, owned_by "Tencent", accessed 2026-12-20): EUR 0.3 in, 0.6 out,
+#   0.06 cache read per 1M; context_size 1,048,576, max_output_tokens 1,048,576 (the context window repeated, so the
+#   lab's 65,536 output limit is inherited); input_modalities text, image (lab MIME types inherited);
+#   supported_features json_mode, reasoning, tools; routed solely to trustedtokens. hy4-flash:latest is an Auto-Update
+#   alias that resolves to hy4-flash (https://docs.cortecs.ai/routing/auto-update).
+# Prices: catalog EUR converted at the Cortecs sync's EUR_TO_USD = 1.0704, the ECB euro reference rate for 2026-12-18
+#   (https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml; packages/core/src/sync/providers/cortecs.ts),
+#   rounded to 3 decimals like the sync.
+# Effort: reasoning_effort = high. Tencent's native API and model card document reasoning_effort = high|no_think
+#   (https://cloud.tencent.com/document/product/1823/131208, https://huggingface.co/tencent/Hy4-flash), but Cortecs
+#   routes hy4-flash solely to TrustedTokens, whose public catalog lists tencent/Hy4-flash-FP8 with
+#   supported_reasoning_effort = ["high"] and default_reasoning_effort = "high" (no "none" off state, unlike
+#   TrustedTokens models that allow disabling thinking; https://trustedtokens.eu/api/public/models, accessed
+#   2026-12-20). Cortecs maps every requested reasoning_effort to the model's sole available level
+#   (https://docs.cortecs.ai/routing/reasoning), so only high is published (matching
+#   providers/commandcode/models/tencent/hy4.toml when no_think is unavailable). Not probed live: no Cortecs key here.
+# Reasoning field: reasoning_content. Tencent documents Hy reasoning at choices[].message.reasoning_content
+#   (https://cloud.tencent.com/document/product/1823/131208), and sole routed upstream TrustedTokens returns reasoning
+#   at message.reasoning_content across its entries (providers/trustedtokens/models/*).
+# Cache: unset. https://docs.cortecs.ai/routing/prompt-caching ("Supported Providers", accessed 2026-12-20) names
+#   Bedrock, Vertex, Azure, Mistral, Inceptron, Tensorix, Aki, Entrim, Arkane, Sference and Substrate, then "Other
+#   Providers: Prompt caching is not currently supported"; trustedtokens is not named, so cache is left unset (as on
+#   providers/cortecs/models/nemotron-3.5-lightning-30b-a3b.toml). The catalog's cache_read_cost is kept because the
+#   Cortecs sync writes it. Not probed live: no Cortecs key here.
+# Mid-conversation: Cortecs serves this model on POST https://api.cortecs.ai/v1/chat/completions; reasoning_effort and
+#   tools are per-request fields with no per-turn effort or tool-change mechanism.
+#   https://docs.cortecs.ai/api/chat-completions
+schema = 2
+base_model = "tencent/hy4-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["high"] }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.321
+cache = { read = 0.064 }
+
+[cost.text.output]
+price = 0.642

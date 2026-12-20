@@ -5,6 +5,7 @@
 # - Text input $0.50 and audio output $6 through 2026-12-31, doubling from 2027-01-01.
 # - Priority is 1.8x and Flex 0.5x Standard.
 # - No text output price: the model outputs audio only and the pricing page lists audio output only (accessed 2026-11-29).
+# Interactions API: https://ai.google.dev/gemini-api/docs/interactions-overview#supported-models-agents (accessed 2026-12-19). OpenCode's google/interactions reads text output only.
 # Batch: https://ai.google.dev/gemini-api/docs/pricing#gemini-3.8-flash-lite-tts (Batch tab), https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash-lite-tts (Batch API: Supported), accessed 2026-12-01: text input and audio output are halved.
 schema = 2
 v2_only = true
@@ -18,6 +19,9 @@ batch = true
 
 [api.speech]
 sdk = { opencodeai = "@opencode/ai/providers/google/speech" }
+
+[api.interactions]
+sdk = { opencodeai = "none" }
 
 [cost.text.input]
 price = 0.5

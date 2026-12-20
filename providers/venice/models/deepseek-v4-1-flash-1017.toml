@@ -8,6 +8,7 @@ schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 name = "DeepSeek v4.1 Flash (1017)"
 description = "Fast DeepSeek model for efficient chat, coding help, and agent loops"
+status = "deprecated"
 
 [capabilities]
 tools = { supported = true }
@@ -26,11 +27,11 @@ base_url = "https://api.venice.ai/api/v1"
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
-price = 0.3
-cache = { read = 0.0075 }
+price = 0.22
+cache = { read = 0.006 }
 
 [cost.text.output]
-price = 1.2
+price = 0.89
 
 [cost.web_search]
 price = 10

@@ -2,6 +2,7 @@
 # Context 163,840: max_position_embeddings in https://huggingface.co/deepseek-ai/DeepSeek-V3.2/blob/main/config.json.
 # max_tokens_field: the router's Chat Completion API documents max_tokens and not max_completion_tokens (https://huggingface.co/docs/inference-providers/tasks/chat-completion, accessed 2026-10-24)
 # Price and context: synced from https://router.huggingface.co/v1/models (cheapest live provider's price, largest live context).
+# Structured output: live provider(s) (deepinfra, featherless-ai) advertise supports_structured_output true (https://router.huggingface.co/v1/models, accessed 2026-12-20).
 schema = 2
 base_model = "deepseek/deepseek-v3.2"
 name = "DeepSeek-V3.2"
@@ -10,10 +11,11 @@ description = "DeepSeek chat model for instruction following, coding, and analys
 [capabilities]
 tools = { supported = true }
 reasoning = { supported = true }
+structured_output = true
 cache = { implicit = true }
 
 [limit]
-context = 163_840
+context = 131_072
 output = 65_536
 
 [api.chat-completions]
@@ -23,8 +25,8 @@ compatibility = { max_tokens_field = "max_tokens" }
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
-price = 0.26
-cache = { read = 0.13 }
+price = 0.63
+cache = { read = 0.07 }
 
 [cost.text.output]
-price = 0.38
+price = 1.12

@@ -3,6 +3,7 @@
 # Mid-conversation (live probe, Chat Completions, 2026-10-21; notes/deepinfra-baseten-v2-2026-10-21/probe.ts):
 #   a system message after turn 1 is moved to the front or rejected (cached prefix lost) [cached/prompt tokens, control -> test: 12576/12615 -> 0/12628; 12576/12615 -> 0/12628]
 #   adding a tool between turns drops the cached prefix [cached/prompt tokens, control -> test: 12416/12436 -> 96/12496; 12416/12436 -> 96/12496]
+# Output limit: inherits lab 131,072, matching max_output_tokens = 131072 on https://api.deepinfra.com/models/zai-org/GLM-4.7 (checked 2026-12-20).
 schema = 2
 base_model = "zhipuai/glm-4.7"
 description = "Flagship GLM model for hybrid reasoning, coding, and agentic engineering"
@@ -14,9 +15,6 @@ structured_output = true
 cache = { implicit = true }
 prompt_cache_key = true
 service_tier = ["flex"]
-
-[limit]
-output = 16_384
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

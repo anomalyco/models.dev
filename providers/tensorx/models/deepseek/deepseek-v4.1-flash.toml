@@ -1,10 +1,15 @@
-# Toggle: chat_template_kwargs.thinking = true (default off). Effort: reasoning_effort = high|max, only with thinking on ("low"/"medium" map to "high").
-# https://docs.tensorx.ai/api-reference/reasoning (accessed 2026-10-21), DeepSeek V4 section.
+# Served by the deepseek/deepseek-v4.1-flash-1017 checkpoint from 2026-10-29 (checkpoint update, price unchanged):
+# https://docs.tensorx.ai/api-reference/model-deprecation (accessed 2026-12-15), "Checkpoint updates".
+# Effort: reasoning_effort = none|low|high|max; reasoning is off by default and "none" or omitted keeps it off
+# ("minimal" maps to low, "medium"/"xhigh" to high). chat_template_kwargs.thinking = true|false also works.
+# https://docs.tensorx.ai/api-reference/reasoning (accessed 2026-12-15), "DeepSeek V4.1 Flash".
+# Cache read $0.125: https://tensorx.ai/models/deepseek--deepseek-v4.1-flash-1017/ (JSON-LD offer; the page rounds to $0.13).
 schema = 2
-base_model = "deepseek/deepseek-v4.1-flash"
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+name = "DeepSeek V4.1 Flash"
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["high", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 
 [limit]
@@ -12,7 +17,7 @@ context = 1_048_576
 
 [cost.text.input]
 price = 0.5
-cache = { read = 0.13 }
+cache = { read = 0.125 }
 
 [cost.text.output]
 price = 1.5

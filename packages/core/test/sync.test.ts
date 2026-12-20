@@ -11,7 +11,7 @@ import {
   parseAnthropicPricing,
   type AnthropicModel,
 } from "../src/sync/providers/anthropic.js";
-import { buildCortecsModel, cortecs, exactModalities, type CortecsModel } from "../src/sync/providers/cortecs.js";
+import { buildCortecsModel, cortecs, EUR_TO_USD, exactModalities, type CortecsModel } from "../src/sync/providers/cortecs.js";
 import {
   buildCrossModel,
   crossmodel,
@@ -22,6 +22,7 @@ import {
   buildDeepInfraModel,
   deepinfra,
   deepInfraV2Set,
+  isDeprecated as isDeepInfraDeprecated,
   resolveDeepInfraBaseModel,
   type DeepInfraModel,
 } from "../src/sync/providers/deepinfra.js";
@@ -68,6 +69,7 @@ import {
   buildOpenRouterMediaModel,
   buildOpenRouterModel,
   mediaCost,
+  videoSkuNotices,
   mediaType,
   openrouter,
   providerDirForMetadataLab,
@@ -110,7 +112,7 @@ import { pioneer } from "../src/sync/providers/pioneer.js";
 import { buildGoogleModel, google, shouldTrackGoogleModel } from "../src/sync/providers/google.js";
 import { buildTinfoilModel, tinfoil, type TinfoilModel } from "../src/sync/providers/tinfoil.js";
 import { buildVeniceModel, resolveVeniceBaseModel, veniceV2Set, withResponsesApi, type VeniceModel } from "../src/sync/providers/venice.js";
-import { buildVercelMediaModel, buildVercelModel, chatApis, realtimePriceNote, contextOutput, peakPricing, serviceTierCost, tierMultipliers, vercel, vercelCache, vercelMediaCost, webSearchCost } from "../src/sync/providers/vercel.js";
+import { buildVercelMediaModel, buildVercelModel, chatApis, realtimePriceNote, contextOutput, peakPricing, serviceTierCost, tierMultipliers, vercel, vercelCache, vercelMediaCost, webSearchCost, withVideoInputVariants } from "../src/sync/providers/vercel.js";
 import { buildKiloModel, kilo } from "../src/sync/providers/kilo.js";
 import { formatModelV2, patchModelV2, sameV1Model } from "../src/model-file-v2.js";
 import { modelV2ToV1 } from "../src/translate.js";
@@ -118,6 +120,8 @@ import { generate } from "../src/generate.js";
 import { buildWandbModel, labMimeModalities, mergeReasoningOptions, type WandbModel } from "../src/sync/providers/wandb.js";
 import { buildChutesModel } from "../src/sync/providers/chutes.js";
 import { buildXAIModel, xai } from "../src/sync/providers/xai.js";
+import { buildPhalaModel, phala, PhalaResponse, type PhalaModel } from "../src/sync/providers/phala.js";
+import { AuthoredModelV2 } from "../src/schema-v2.js";
 
 function anthropicModel(overrides: Partial<AnthropicModel> = {}): AnthropicModel {
   return {
@@ -679,6 +683,53 @@ test("does not invent NanoGPT reasoning controls or absent prices", () => {
   expect(invalid?.cost).toEqual({ input: 0.9, output: 2.7, cache_read: 0.2 });
 });
 
+test("NanoGPT writes the off-peak price for a scheduled time-of-day price", () => {
+  // DeepSeek V4.1 Flash 1214 on NanoGPT: list 0.30/1.20 (cache read 0.006) per 1M, half off outside peak hours.
+  const list = { inputPer1kTokens: 0.0003, outputPer1kTokens: 0.0012, cacheReadInputPer1kTokens: 0.000006 };
+  const scheduled = (pricing: NanoGptModel["pricing"], discount: number | null, effective = list) =>
+    nanoGptModel({
+      id: "example/scheduled-model",
+      pricing,
+      effective_pricing: {
+        list_price: list,
+        effective_price: effective,
+        pricing_type: "scheduled",
+        discount_percentage: discount,
+      },
+    });
+  const offPeak = { input: 0.15, output: 0.6, cache_read: 0.003 };
+
+  // A row that reports the discount while `pricing` holds the list price still gives the off-peak price.
+  const peak = buildNanoGptModel(
+    scheduled({ prompt: 0.3, completion: 1.2, cacheReadInputPer1kTokens: 0.000006 }, 50),
+    undefined,
+  );
+  expect(peak).toMatchObject({ cost: offPeak });
+
+  // An off-peak run writes the same price.
+  const discounted = buildNanoGptModel(
+    scheduled({ prompt: 0.15, completion: 0.6, cacheReadInputPer1kTokens: 0.000003 }, 50),
+    undefined,
+  );
+  expect(discounted).toMatchObject({ cost: offPeak });
+
+  // NanoGPT's peak-hour row (fetched 2026-12-15 06:02 UTC): list price in `pricing` and `effective_price`,
+  // `discount_percentage: 0`. The file keeps its off-peak cost.
+  const existing = { cost: offPeak, limit: { context: 500_000, input: 500_000, output: 64_000 } };
+  const unreported = buildNanoGptModel(
+    scheduled({ prompt: 0.3, completion: 1.2, cacheReadInputPer1kTokens: 0.000006 }, 0),
+    existing as never,
+  );
+  expect(unreported).toMatchObject({ cost: offPeak });
+
+  // Other pricing types keep using the fetch-time price.
+  const observed = buildNanoGptModel(nanoGptModel({
+    pricing: { prompt: 0.3, completion: 1.2 },
+    effective_pricing: { list_price: list, effective_price: list, pricing_type: "observed", discount_percentage: 0 },
+  }), undefined);
+  expect(observed).toMatchObject({ cost: { input: 0.3, output: 1.2 } });
+});
+
 test("accepts only NanoGPT's supported reasoning effort values", () => {
   expect(NanoGptResponse.safeParse({
     data: [nanoGptModel({ reasoning_efforts: ["none", "max"] })],
@@ -777,6 +828,72 @@ test("factors NanoGPT variants against canonical models without retaining wrong 
 
   expect(north).toMatchObject({ base_model: "cohere/north-mini-code-1-0" });
   expect(north).not.toHaveProperty("open_weights");
+});
+
+test("NanoGPT keeps a linked variant's hand-authored model facts and exact input formats", () => {
+  const source = nanoGptModel({
+    id: "deepseek/deepseek-v4.1-flash-1214-abliterated",
+    name: "DeepSeek V4.1 Flash 1214 Abliterated",
+    open_weights: false,
+    architecture: { input_modalities: ["text", "image"], output_modalities: ["text"] },
+  });
+  const authored = {
+    base_model: "deepseek/deepseek-v4.1-flash-1214",
+    name: "DeepSeek V4.1 Flash 1214 Abliterated",
+    open_weights: false,
+    release_date: "2026-06-01",
+    modalities: { input: ["text", "image"] as const, output: ["text"] as const },
+  };
+  const existing = { ...authored, limit: { context: 500_000, input: 500_000, output: 64_000 } };
+  const exact = { input: ["text", "image/png", "image/jpeg", "image/webp"], output: ["text"] };
+  const linked = buildNanoGptModel(source, existing as never, authored.base_model, authored as never, exact);
+
+  expect(linked).toMatchObject({
+    base_model: "deepseek/deepseek-v4.1-flash-1214",
+    open_weights: false,
+    release_date: "2026-06-01",
+    modalities: { input: ["text", "image"], output: ["text"] },
+  });
+
+  // A hand-set fact the catalog no longer reports goes back to the lab's.
+  const stale = buildNanoGptModel(
+    { ...source, open_weights: true, created: Date.parse("2026-07-01T00:00:00Z") / 1_000 },
+    existing as never,
+    authored.base_model,
+    authored as never,
+  );
+  expect(stale).not.toHaveProperty("open_weights");
+  expect(stale).not.toHaveProperty("release_date");
+
+  // Values that restate the lab file are left to it.
+  const lab = { input: ["text", "image/jpeg", "image/png", "image/gif", "image/webp"], output: ["text"] };
+  const restated = buildNanoGptModel(
+    { ...source, open_weights: true, created: Date.parse("2026-12-14T00:00:00Z") / 1_000 },
+    existing as never,
+    authored.base_model,
+    { ...authored, open_weights: true, release_date: "2026-12-14" } as never,
+    lab,
+  );
+  expect(restated).not.toHaveProperty("open_weights");
+  expect(restated).not.toHaveProperty("release_date");
+  expect(restated).not.toHaveProperty("modalities");
+
+  // A catalog that reports another input kind replaces the authored list.
+  const video = buildNanoGptModel(
+    { ...source, architecture: { input_modalities: ["text", "image", "video"], output_modalities: ["text"] } },
+    existing as never,
+    authored.base_model,
+    authored as never,
+  );
+  expect(video).toMatchObject({ modalities: { input: ["text", "image", "video"] } });
+
+  // Files the sync links for the first time still take the lab's facts.
+  const unlinked = buildNanoGptModel(source, { ...existing, base_model: undefined } as never, authored.base_model, {
+    ...authored,
+    base_model: undefined,
+  } as never);
+  expect(unlinked).not.toHaveProperty("open_weights");
+  expect(unlinked).not.toHaveProperty("release_date");
 });
 
 test("factored NanoGPT models inherit missing intrinsic metadata without zero overrides", () => {
@@ -2332,7 +2449,7 @@ test("uses DigitalOcean effort lists over curated values", () => {
   expect(model).not.toHaveProperty("base_model");
 });
 
-test("normalizes DigitalOcean x-high effort tokens and uses lifecycle status", () => {
+test("normalizes DigitalOcean x-high effort tokens and marks catalog previews beta", () => {
   const model = buildDigitalOceanModel(digitalOceanModel({
     name: "Nemotron Super (Public Preview)",
     lifecycle_status: "active",
@@ -2358,7 +2475,72 @@ test("normalizes DigitalOcean x-high effort tokens and uses lifecycle status", (
   expect(model).toMatchObject({
     reasoning_options: [{ type: "effort", values: ["low", "xhigh", "max"] }],
   });
-  expect(model.status).toBeUndefined();
+  expect(model.status).toBe("beta");
+});
+
+test("sets DigitalOcean beta from a public-preview lifecycle or a preview catalog name", () => {
+  const existing = {
+    name: "MiniMax M3.1-Flash",
+    description: "MiniMax model",
+    release_date: "2026-11-01",
+    last_updated: "2026-11-01",
+    attachment: false,
+    reasoning: true,
+    reasoning_options: [{ type: "effort" as const, values: ["low", "high"] }],
+    tool_call: true,
+    open_weights: true,
+    cost: { input: 0.3, output: 1.2 },
+    limit: { context: 1_048_576, output: 1_048_576 },
+    modalities: { input: ["text" as const], output: ["text" as const] },
+  };
+  const named = buildDigitalOceanModel(digitalOceanModel({ name: "MiniMax M3.1-Flash (Public Preview)", lifecycle_status: "active" }), existing);
+  const lifecycle = buildDigitalOceanModel(digitalOceanModel({ name: "MiniMax M3.1-Flash", lifecycle_status: "public_preview" }), existing);
+  const active = buildDigitalOceanModel(digitalOceanModel({ name: "MiniMax M3.1-Flash", lifecycle_status: "active" }), existing);
+  expect(named.status).toBe("beta");
+  expect(lifecycle.status).toBe("beta");
+  expect(active.status).toBeUndefined();
+});
+
+test("keeps an authored DigitalOcean beta on an active model and replaces it on deprecation", () => {
+  const existing = {
+    name: "Preview model",
+    description: "Curated model",
+    release_date: "2026-01-01",
+    last_updated: "2026-01-01",
+    attachment: false,
+    reasoning: true,
+    reasoning_options: [{ type: "effort" as const, values: ["low", "high"] }],
+    tool_call: true,
+    open_weights: false,
+    status: "beta" as const,
+    cost: { input: 1, output: 2 },
+    limit: { context: 128_000, output: 32_000 },
+    modalities: { input: ["text" as const], output: ["text" as const] },
+  };
+  expect(buildDigitalOceanModel(digitalOceanModel({ name: "Preview model", lifecycle_status: "active" }), existing).status).toBe("beta");
+  expect(buildDigitalOceanModel(digitalOceanModel({ name: "Preview model", lifecycle_status: "end_of_life" }), existing).status).toBe("deprecated");
+});
+
+test("keeps a recorded DigitalOcean deprecation over a stale preview catalog name", () => {
+  const model = buildDigitalOceanModel(digitalOceanModel({
+    name: "Arcee Trinity Large Thinking (Public Preview)",
+    lifecycle_status: "active",
+  }), {
+    name: "Arcee Trinity Large Thinking (Public Preview)",
+    description: "Curated model",
+    release_date: "2026-01-01",
+    last_updated: "2026-01-01",
+    attachment: false,
+    reasoning: true,
+    reasoning_options: [{ type: "effort", values: ["low", "high"] }],
+    tool_call: true,
+    open_weights: true,
+    status: "deprecated",
+    cost: { input: 1, output: 2 },
+    limit: { context: 128_000, output: 32_000 },
+    modalities: { input: ["text"], output: ["text"] },
+  });
+  expect(model.status).toBe("deprecated");
 });
 
 test("preserves DigitalOcean status when lifecycle metadata is blank", () => {
@@ -4037,15 +4219,31 @@ test("DeepInfra records an open-ended discount and keeps the regular price for a
   expect(buildDeepInfraModel(dated, existing).cost).toMatchObject({ input: 0.75, output: 2.4, cache_read: 0.14, cache_write: 0.9375 });
 });
 
-test("DeepInfra marks models with a scheduled deprecation and doesn't create them", () => {
+test("DeepInfra marks a model deprecated once its date passes, and reports a scheduled date instead", () => {
+  const now = Math.floor(Date.now() / 1000);
+  const past: DeepInfraModel = { ...deepInfraModel("tencent/Hy4-preview", []), deprecated: now - 24 * 60 * 60 };
   const scheduled: DeepInfraModel = {
     ...deepInfraModel("tencent/Hy4-preview", []),
-    deprecated: Math.floor(Date.now() / 1000) + 7 * 24 * 60 * 60,
+    deprecated: now + 7 * 24 * 60 * 60,
+    replaced_by: "tencent/Hy4",
   };
-  expect(buildDeepInfraModel(scheduled, { base_model: "tencent/hy4-preview" })).toMatchObject({ status: "deprecated" });
+  expect(isDeepInfraDeprecated(past)).toBe(true);
+  expect(isDeepInfraDeprecated(scheduled)).toBe(false);
+  expect(isDeepInfraDeprecated({ ...scheduled, deprecated: String(now - 60) })).toBe(true);
+  expect(buildDeepInfraModel(past, { base_model: "tencent/hy4-preview" })).toMatchObject({ status: "deprecated" });
+  // A scheduled date leaves the model active and clears a mark set before the date.
+  expect(buildDeepInfraModel(scheduled, { base_model: "tencent/hy4-preview", status: "deprecated" }).status).toBeUndefined();
+
+  const date = new Date((now + 7 * 24 * 60 * 60) * 1000).toISOString().slice(0, 10);
+  expect(deepinfra.sourceNotices?.([past, scheduled, deepInfraModel("tencent/Hy4", [])])).toEqual([
+    `Deep Infra schedules \`tencent/Hy4-preview\` for deprecation on ${date} (replaced by \`tencent/Hy4\`); it's marked deprecated once that date passes.`,
+  ]);
+
+  // Neither is created as a new entry, and both are skipped without a missing-model report.
   const context = { existing: () => undefined, authored: () => undefined, v2: () => undefined };
+  expect(deepinfra.translateModel(past, context)).toBeUndefined();
   expect(deepinfra.translateModel(scheduled, context)).toBeUndefined();
-  // Deprecated models are skipped on purpose, so they aren't reported.
+  expect(deepinfra.sourceID?.(past)).toBeUndefined();
   expect(deepinfra.sourceID?.(scheduled)).toBeUndefined();
   expect(deepinfra.sourceID?.(deepInfraModel("tencent/Hy4", []))).toBe("tencent/Hy4");
 });
@@ -4065,6 +4263,9 @@ test("DeepInfra marks deprecated embedding models and clears the mark when they'
   expect(deepinfra.translateModel(embedding(1_795_454_295), context(file)))
     .toEqual({ id: "google/embeddinggemma-300m", v2: { ...file, status: "deprecated" } });
   expect(deepinfra.translateModel(embedding(null), context({ ...file, status: "deprecated" })))
+    .toEqual({ id: "google/embeddinggemma-300m", v2: file });
+  const scheduled = Math.floor(Date.now() / 1000) + 7 * 24 * 60 * 60;
+  expect(deepinfra.translateModel(embedding(scheduled), context({ ...file, status: "deprecated" })))
     .toEqual({ id: "google/embeddinggemma-300m", v2: file });
 });
 
@@ -4698,6 +4899,15 @@ function cortecsModel(overrides: Partial<CortecsModel> = {}): CortecsModel {
   };
 }
 
+test("Cortecs converts EUR catalog prices to USD at the ECB rate, rounded to 3 decimals", () => {
+  expect(EUR_TO_USD).toBe(1.0704);
+  const model = buildCortecsModel(cortecsModel({
+    id: "unlisted-model",
+    pricing: { currency: "EUR", input_token: 0.051, output_token: 0.31, cache_read_cost: 0.003, cache_write_cost: 10.435 },
+  }), undefined, undefined);
+  expect(model.cost).toMatchObject({ input: 0.055, output: 0.332, cache_read: 0.003, cache_write: 11.17 });
+});
+
 test("Cortecs skips Auto-Update aliases of listed models", () => {
   const row = (id: string, resolved_model?: string) => ({
     id,
@@ -4843,26 +5053,59 @@ test("syncs OpenRouter reasoning efforts from model metadata", () => {
   });
 });
 
-test("overrides OpenRouter reasoning metadata that the upstream API rejects", () => {
-  const model = buildOpenRouterModel(openRouterModel({
+test("overrides OpenRouter reasoning metadata that the upstream API rejects or omits", () => {
+  const mistral = buildOpenRouterModel(openRouterModel({
     id: "mistralai/mistral-large-4-0",
     reasoning: { mandatory: false, supported_efforts: ["high", "none"] },
   }), undefined);
+  expect(mistral.reasoning_options).toEqual([{ type: "effort", values: ["low", "medium", "high"] }]);
 
-  expect(model.reasoning_options).toEqual([{ type: "effort", values: ["low", "medium", "high"] }]);
+  const safeguard = buildOpenRouterModel(openRouterModel({
+    id: "openai/gpt-oss-safeguard-20b",
+    reasoning: { mandatory: true },
+  }), { reasoning: true, reasoning_options: [{ type: "effort", values: ["low", "medium", "high"] }] });
+  expect(safeguard.reasoning_options).toEqual([{ type: "effort", values: ["low", "medium", "high"] }]);
+
+  const gemini = buildOpenRouterModel(openRouterModel({
+    id: "google/gemini-2.5-pro-preview",
+    reasoning: { mandatory: true },
+  }), { reasoning: true, reasoning_options: [{ type: "budget_tokens", min: 128, max: 32_768 }] });
+  expect(gemini.reasoning_options).toEqual([{ type: "budget_tokens", min: 128, max: 32_768 }]);
 });
 
-test("gives Amazon Ergo's :tee route the efforts OpenRouter's metadata leaves out", () => {
+test("clears stale OpenRouter reasoning options when API reports mandatory reasoning with no controls", () => {
   for (const id of ["amazon/ergo-1.0", "amazon/ergo-1.0:tee"]) {
     const model = buildOpenRouterModel(openRouterModel({
       id,
       reasoning: { mandatory: true, default_enabled: true },
-    }), undefined);
-    expect(model).toMatchObject({
-      base_model: "amazon/ergo-1.0",
+    }), {
+      reasoning: true,
       reasoning_options: [{ type: "effort", values: ["low", "medium", "high", "xhigh", "max"] }],
     });
+    expect(model).toMatchObject({
+      base_model: "amazon/ergo-1.0",
+      reasoning_options: [],
+    });
+    expect(preserveReasoningOptions(model, {
+      reasoning: true,
+      reasoning_options: [{ type: "effort", values: ["low", "medium", "high", "xhigh", "max"] }],
+    }).reasoning_options).toEqual([]);
   }
+  const sonarRow = openRouterModel({
+    id: "perplexity/sonar-deep-research",
+    reasoning: { mandatory: true },
+  });
+  const sonar = buildOpenRouterModel(sonarRow, {
+    reasoning: true,
+    reasoning_options: [{ type: "toggle" }],
+  });
+  expect(sonar.reasoning_options).toEqual([]);
+  const staleToggleHeader = "# Toggle: reasoning.enabled = true|false\n# https://openrouter.ai/docs/guides/best-practices/reasoning-tokens\n# Mid-conversation: system_updates unset\n";
+  expect((openrouter.translateModel(sonarRow, {
+    existing: () => ({ reasoning: true, reasoning_options: [{ type: "toggle" }] }),
+    authored: () => undefined,
+    header: () => staleToggleHeader,
+  }) as { header?: string }).header).toBe("# Mid-conversation: system_updates unset\n");
 });
 
 test("syncs OpenRouter toggles without an effort selector", () => {
@@ -5017,7 +5260,7 @@ test("OpenRouter's 90%-of-context max_completion_tokens is a placeholder", () =>
   }
 });
 
-test("OpenRouter marks routes with an expiration_date deprecated and keeps a hand-set status", () => {
+test("OpenRouter marks routes with an expiration_date deprecated and clears deprecation when the date goes away", () => {
   // openai/gpt-5 on https://openrouter.ai/api/v1/models (2026-11-30).
   const row = {
     id: "openai/gpt-5",
@@ -5040,14 +5283,45 @@ test("OpenRouter marks routes with an expiration_date deprecated and keeps a han
   expect(buildOpenRouterModel(dated!, { status: "beta" }).status).toBe("deprecated");
   expect((openrouter.translateModel(dated!, translateContext) as { header?: string }).header)
     .toBe("# Deprecated: GET /api/v1/models lists expiration_date 2026-12-11\n");
-  // A date that goes away doesn't clear a status set by hand.
-  expect(buildOpenRouterModel(undated!, { status: "deprecated" }).status).toBe("deprecated");
+  // When expiration_date returns to null, deprecated status clears while hand-set beta/alpha stays.
+  expect(buildOpenRouterModel(undated!, { status: "deprecated" }).status).toBeUndefined();
+  expect(buildOpenRouterModel(undated!, { status: "beta" }).status).toBe("beta");
   expect(buildOpenRouterModel(undated!, undefined).status).toBeUndefined();
   expect((openrouter.translateModel(undated!, translateContext) as { header?: string }).header).toBeUndefined();
+  // Stale expiration_date header lines are stripped when the date clears while other comments stay.
+  const existingHeader = "# Mid-conversation: system_updates = true\n# Deprecated: GET /api/v1/models lists expiration_date 2026-12-11\n";
+  expect((openrouter.translateModel(undated!, { ...translateContext, header: () => existingHeader }) as { header?: string }).header)
+    .toBe("# Mid-conversation: system_updates = true\n");
+  // Existing files without a deprecation header keep their comments untouched when dated.
+  const plainHeader = "# Mid-conversation: system_updates = true\n";
+  expect((openrouter.translateModel(dated!, { ...translateContext, header: () => plainHeader }) as { header?: string }).header)
+    .toBe(plainHeader);
+  // Existing deprecation header dates update in place.
+  const [later] = openrouter.parseModels({ data: [{ ...row, expiration_date: "2027-01-15" }] });
+  expect((openrouter.translateModel(later!, { ...translateContext, header: () => existingHeader }) as { header?: string }).header)
+    .toBe("# Mid-conversation: system_updates = true\n# Deprecated: GET /api/v1/models lists expiration_date 2027-01-15\n");
 
   const media = openRouterMediaModel({ expiration_date: "2026-12-11" });
+  const undatedMedia = openRouterMediaModel({ expiration_date: null });
   expect(buildOpenRouterMediaModel(media, "speech").status).toBe("deprecated");
-  expect(buildOpenRouterMediaModel(openRouterMediaModel(), "speech", { status: "deprecated" }).status).toBe("deprecated");
+  expect(buildOpenRouterMediaModel(undatedMedia, "speech", { status: "deprecated" }).status).toBeUndefined();
+  expect(buildOpenRouterMediaModel(undatedMedia, "speech", { status: "beta" }).status).toBe("beta");
+  const mediaHeader = "# Deprecated: GET /api/v1/models lists expiration_date 2026-12-11\n# Synced from speech\n";
+  expect((openrouter.translateModel(undatedMedia, {
+    existing: () => undefined,
+    authored: () => undefined,
+    v2: () => ({ schema: 2, v2_only: true, base_model: "openai/tts-1", status: "deprecated" }),
+    header: () => mediaHeader,
+  }) as { header?: string }).header).toBe("# Synced from speech\n");
+
+  // Unavailable routes keep their existing header untouched under authoritativeHeaders.
+  const [router] = openrouter.parseModels({ data: [{ ...row, pricing: { prompt: "-1", completion: "-1" } }] });
+  const routerAuthored = { name: "Router" } as ExistingModel;
+  expect(openrouter.translateModel(router!, {
+    existing: () => routerAuthored,
+    authored: () => routerAuthored,
+    header: () => plainHeader,
+  })).toEqual({ id: router!.id, model: routerAuthored, header: plainHeader });
 });
 
 test("OpenRouter takes the lab's output limit when the catalog's is a placeholder", () => {
@@ -8353,6 +8627,12 @@ test("OpenRouter media files keep a name only when it differs from the lab", () 
   expect(rerank("cohere/rerank-4-pro", "Cohere: Rerank Four Pro")).toMatchObject({ name: "Rerank Four Pro" });
 });
 
+test("OpenRouter Muse Image 2 and Muse Video 2 map to Meta's versioned lab files", () => {
+  expect(resolveMediaBaseModel("meta/muse-image")).toBe("meta/muse-image-1.0");
+  expect(resolveMediaBaseModel("meta/muse-image-2")).toBe("meta/muse-image-2.0");
+  expect(resolveMediaBaseModel("meta/muse-video-2")).toBe("meta/muse-video-2.0");
+});
+
 test("OpenRouter transcription routes on chat labs take the endpoint's capabilities", () => {
   const doc = buildOpenRouterMediaModel(openRouterMediaModel({
     id: "mistralai/voxtral-mini-3b-2507",
@@ -8705,6 +8985,16 @@ test("prices OpenRouter input video seconds as video input with resolution overr
   expect(videoCostOf({ input_video_seconds: "0.05" })).toBeUndefined();
 });
 
+test("prices OpenRouter video_output_seconds and video_input_seconds SKUs in USD per second", () => {
+  // Muse Video 2 (https://openrouter.ai/api/v1/videos/models), $0.08 per second in and out as on Meta's pricing page.
+  expect(videoCostOf({ video_input_seconds: "0.08", video_output_seconds_720p: "0.08" })).toEqual({
+    video: {
+      input: { unit: "second", price: 0.08 },
+      output: { unit: "second", price: 0.08 },
+    },
+  });
+});
+
 test("prices OpenRouter video models with audio and mode overrides", () => {
   // With and without audio, most specific override last.
   expect(videoCostOf({
@@ -8790,6 +9080,65 @@ test("leaves the cost out of OpenRouter video models with unrepresentable SKUs",
   expect(videoCostOf({ duration_seconds: "0.1", per_scene_fee: "1" })).toBeUndefined();
   expect(videoCostOf({ duration_seconds: "0.1", video_tokens: "0.000007" })).toBeUndefined();
   expect(mediaCost(openRouterVideoModel(undefined), "video")).toBeUndefined();
+});
+
+test("leaves OpenRouter video SKUs with no CostV2 form out of the price, with a notice each", () => {
+  // HappyWan Prime's opt-in HDR tier (dynamic_range passthrough) has no request condition.
+  const skus = {
+    duration_seconds_480p: "0.068",
+    duration_seconds_1080p: "0.28",
+    duration_seconds_4k: "0.51",
+    duration_seconds_4k_hdr: "0.59",
+    input_video_seconds_480p: "0.0408",
+    input_video_seconds_4k: "0.31",
+  };
+  expect(videoCostOf(skus)).toEqual({
+    video: {
+      input: { unit: "second", price: 0.0408, overrides: [{ when: { resolution: { equals: "4K" } }, price: 0.31 }] },
+      output: {
+        unit: "second",
+        price: 0.068,
+        overrides: [
+          { when: { resolution: { equals: "1080p" } }, price: 0.28 },
+          { when: { resolution: { equals: "4K" } }, price: 0.51 },
+        ],
+      },
+    },
+  });
+  expect(videoSkuNotices("alibaba/happywan-prime", skus)).toEqual([
+    "alibaba/happywan-prime: video SKU duration_seconds_4k_hdr has no CostV2 form, so it's left out of the price",
+  ]);
+  expect(videoSkuNotices("examplelab/director-1", { duration_seconds: "0.1" })).toEqual([]);
+});
+
+test("keeps the file's video cost when no OpenRouter video SKU can be read", () => {
+  const skus = { cents_per_second_output: "28", minimum_cents_per_generation: "56" };
+  const cost = { video: { output: { unit: "second", price: 0.28 } } };
+  const doc = buildOpenRouterMediaModel(openRouterVideoModel(skus), "video", { cost });
+  expect(doc.cost).toEqual(cost);
+  expect(buildOpenRouterMediaModel(openRouterVideoModel(skus), "video")).not.toHaveProperty("cost");
+  expect(videoSkuNotices("runway/aleph-2", skus)).toEqual([
+    "runway/aleph-2: no video price can be read from its pricing SKUs (cents_per_second_output, minimum_cents_per_generation), so the file's video cost is kept",
+  ]);
+  // Long-video rates (HeyGen Video's long_*) have no published threshold, so no price either.
+  expect(videoCostOf({ duration_seconds_480p: "0.02", long_duration_seconds_480p: "0.02" })).toBeUndefined();
+});
+
+test("keeps the file's video cost on OpenRouter chat models whose video SKUs can't be read", () => {
+  const [source] = openrouter.parseModels({ data: [openRouterModel({
+    id: "google/gemini-omni-1.2-flash",
+    architecture: { input_modalities: ["text", "image"], output_modalities: ["text", "video"] },
+    video_pricing_skus: { cents_per_megapixel_second_precise: "3.5" },
+  })] });
+  const video = { output: { unit: "second", price: 0.1 } };
+  const kept = openrouter.translateModel(source!, { ...translateContext, v2: () => ({ cost: { video } }) }) as {
+    v2Set: Record<string, unknown>;
+  };
+  expect(kept.v2Set["cost.video"]).toEqual(video);
+  const none = openrouter.translateModel(source!, { ...translateContext, v2: () => undefined }) as {
+    v2Set: Record<string, unknown>;
+  };
+  expect(none.v2Set["cost.video"]).toBeUndefined();
 });
 
 test("factors OpenRouter video models onto lab files with the videos protocol", () => {
@@ -9716,6 +10065,46 @@ test("Kilo sync keeps v2-only data and leaves model facts to the lab in v2 files
   }
 });
 
+test("Kilo sync generates a description when the catalog's is empty", async () => {
+  // google/lyria-4 was first listed with `description: ""` (Sync Model Catalogs run 49685351497).
+  const row = (description: string) => ({
+    id: "google/lyria-4",
+    name: "Google: Lyria 4",
+    created: 1_797_376_078,
+    description,
+    context_length: 1_048_576,
+    architecture: { input_modalities: ["text", "audio"], output_modalities: ["text", "audio"] },
+    pricing: { prompt: "0", completion: "0" },
+    top_provider: { context_length: 1_048_576, max_completion_tokens: 65_536 },
+    supported_parameters: ["max_tokens", "response_format", "seed", "temperature", "top_p"],
+  });
+
+  for (const description of ["", "  \n "]) {
+    const [model] = kilo.parseModels({ data: [row(description)] });
+    expect((buildKiloModel(model!, undefined) as Record<string, any>).description).not.toBe("");
+  }
+  const [described] = kilo.parseModels({ data: [row(" Lyria 4  is Google's music model. ")] });
+  expect(buildKiloModel(described!, undefined)).toMatchObject({ description: "Lyria 4 is Google's music model." });
+
+  // The engine's schema check is what rejected the empty description.
+  const root = await mkdtemp(path.join(tmpdir(), "models-dev-kilo-description-"));
+  const modelsDir = path.join(root, "providers", "kilo", "models");
+  await mkdir(modelsDir, { recursive: true });
+  await copyFile(
+    path.join(import.meta.dirname, "..", "..", "..", "providers", "kilo", "provider.toml"),
+    path.join(root, "providers", "kilo", "provider.toml"),
+  );
+  try {
+    const result = await syncProvider(
+      { ...kilo, modelsDir, fetchModels: async () => ({ data: [row("")] }) },
+      { dryRun: true },
+    );
+    expect(result).toMatchObject({ created: 1, updated: 0, deleted: 0 });
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test("Kilo sync uses the lab's output limit instead of the 90%-of-context placeholder", () => {
   // models/openai/gpt-4.1-nano.toml: 1,047,576 context, 32,768 output.
   const source = (max_completion_tokens: number) => kilo.parseModels({
@@ -10080,11 +10469,12 @@ test("Vercel service tiers become service_tier values and text-only multipliers"
     { when: { service_tier: { equals: "flex" } }, factor: { text: { input: { price: 0.5 }, output: { price: 0.5 } } } },
   ]);
 
-  // Authored audio factors, other tiers and other multipliers stay.
+  // Authored audio factors on surviving tiers and non-tier multipliers stay; dropped tiers are cleared.
   const region = { when: { region: { equals: "eu" } }, factor: 1.1 };
-  expect(set["capabilities.service_tier"]!(["standby"])).toEqual(["flex", "priority", "standby"]);
+  expect(set["capabilities.service_tier"]!(["standby"])).toEqual(["flex", "priority"]);
   expect(set["cost.multipliers"]!([
     { when: { service_tier: { equals: "priority" } }, factor: { text: 2, audio: 1.8 } },
+    { when: { service_tier: { equals: "standby" } }, factor: { text: 0.5 } },
     region,
   ])).toEqual([
     { when: { service_tier: { equals: "priority" } }, factor: { text: 1.8, audio: 1.8 } },
@@ -10092,9 +10482,21 @@ test("Vercel service tiers become service_tier values and text-only multipliers"
     { when: { service_tier: { equals: "flex" } }, factor: { text: { input: { price: 0.5 }, output: { price: 0.5 } } } },
   ]);
 
-  // Unknown tiers and unreadable shapes are skipped.
+  // Pricing with no service_tiers clears stale service tiers and their multipliers while keeping other multipliers.
+  const cleared = serviceTierCost({ pricing: { input: "0.000001", output: "0.000002" } }) as Record<string, (current: unknown) => unknown>;
+  expect(cleared["capabilities.service_tier"]!(["flex", "priority"])).toBeUndefined();
+  expect(cleared["cost.multipliers"]!([
+    { when: { service_tier: { equals: "priority" } }, factor: { text: 2 } },
+    region,
+  ])).toEqual([region]);
+  expect(cleared["cost.multipliers"]!([
+    { when: { service_tier: { equals: "priority" } }, factor: { text: 2 } },
+  ])).toBeUndefined();
+
+  // Unknown tiers, unreadable shapes, and unpriced models leave authored tiers untouched.
   expect(serviceTierCost({ pricing: { input: "0.000001", output: "0.000002", service_tiers: { turbo: { input: "0.000002", output: "0.000004" } } } })).toEqual({});
   expect(serviceTierCost({ pricing: { input: "0.000001", output: "0.000002", service_tiers: "flex" } })).toEqual({});
+  expect(serviceTierCost({ pricing: undefined })).toEqual({});
 });
 
 test("Vercel output overrides replace a max_tokens that only repeats the context window", () => {
@@ -10138,12 +10540,13 @@ test("Vercel keeps web search unscaled by making plain tier factors text-only", 
   const multipliers = (pricing: object) =>
     (tierMultipliers({ pricing }) as Record<string, (current: unknown) => unknown>)["cost.multipliers"];
 
-  // gpt-4.1-nano: web search price, no catalog tiers, an authored priority factor.
-  expect(multipliers({ input: "0.0000001", output: "0.0000004", web_search: "14" })!([priority, region]))
+  // Unreadable service_tiers keeps authored tier factors, still converting plain numbers to text-only.
+  expect(multipliers({ input: "0.0000001", output: "0.0000004", web_search: "14", service_tiers: "unknown" })!([priority, region]))
     .toEqual([{ ...priority, factor: { text: 2 } }, region]);
   expect(multipliers({ input: "0.0000001", output: "0.0000004", web_search: "14" })!(undefined)).toBeUndefined();
-  // No web search price: plain factors are left alone.
-  expect(multipliers({ input: "0.0000001", output: "0.0000004" })).toBeUndefined();
+  // Pricing without service_tiers drops stale service tier multipliers while keeping non-tier multipliers.
+  expect(multipliers({ input: "0.0000001", output: "0.0000004", web_search: "14" })!([priority, region]))
+    .toEqual([region]);
   // With catalog tiers too, the tier factor is synced on top.
   expect(multipliers({
     input: "0.000001",
@@ -10153,6 +10556,192 @@ test("Vercel keeps web search unscaled by making plain tier factors text-only", 
   })!([{ when: { service_tier: { equals: "flex" } }, factor: 0.4 }])).toEqual([
     { when: { service_tier: { equals: "flex" } }, factor: { text: 0.5 } },
   ]);
+});
+
+test("Vercel tieredPrice keeps base price when tiers omit the zero band", () => {
+  const [model] = vercel.parseModels({
+    data: [{
+      id: "spacexai/grok-4.20-non-reasoning-beta",
+      name: "Grok 4.20 Beta Non-Reasoning",
+      created: 1_755_815_280,
+      context_window: 2_000_000,
+      max_tokens: 2_000_000,
+      type: "language",
+      pricing: {
+        input: "0.00000125",
+        input_tiers: [{ cost: "0.00000125", min: 0, max: 200_001 }, { cost: "0.0000025", min: 200_001 }],
+        output: "0.0000025",
+        output_tiers: [{ cost: "0.0000025", min: 0, max: 200_001 }, { cost: "0.000005", min: 200_001 }],
+        input_cache_read: "0.0000002",
+        input_cache_read_tiers: [{ cost: "0.0000004", min: 200_001 }],
+      },
+    }],
+  });
+
+  expect(buildVercelModel(model!, undefined).cost).toEqual({
+    input: 1.25,
+    output: 2.5,
+    cache_read: 0.2,
+    tiers: [{
+      tier: { type: "context", size: 200_001 },
+      input: 2.5,
+      output: 5,
+      cache_read: 0.4,
+    }],
+  });
+});
+
+test("Vercel buildCost clears stale context tiers when catalog pricing is flat", () => {
+  const [model] = vercel.parseModels({
+    data: [{
+      id: "anthropic/claude-sonnet-4.6",
+      name: "Claude Sonnet 4.6",
+      created: 1_755_815_280,
+      context_window: 1_000_000,
+      max_tokens: 128_000,
+      type: "language",
+      pricing: {
+        input: "0.000003",
+        output: "0.000015",
+        input_cache_read: "0.0000003",
+        input_cache_write: "0.00000375",
+      },
+    }],
+  });
+
+  const synced = buildVercelModel(model!, {
+    base_model: "anthropic/claude-sonnet-4-6",
+    cost: {
+      input: 3,
+      output: 15,
+      cache_read: 0.3,
+      cache_write: 3.75,
+      tiers: [{ tier: { type: "context", size: 200_000 }, input: 6, output: 22.5, cache_read: 0.6, cache_write: 7.5 }],
+    },
+  });
+  expect(synced.cost).toEqual({ input: 3, output: 15, cache_read: 0.3, cache_write: 3.75 });
+  expect(synced.cost).not.toHaveProperty("tiers");
+});
+
+test("Vercel clears removed web_search and drops experimental modes for removed service tiers", () => {
+  const [noSearch] = vercel.parseModels({
+    data: [{
+      id: "anthropic/claude-sonnet-4.5",
+      name: "Claude Sonnet 4.5",
+      created: 1_755_815_280,
+      context_window: 1_000_000,
+      max_tokens: 64_000,
+      type: "language",
+      pricing: { input: "0.000003", output: "0.000015" },
+    }],
+  });
+  const translated = vercel.translateModel(noSearch!, {
+    existing: () => ({ base_model: "anthropic/claude-sonnet-4-5-20250929" }),
+    authored: () => undefined,
+  }) as { v2Set: Record<string, unknown> };
+  expect("cost.web_search" in translated.v2Set).toBe(true);
+  expect(translated.v2Set["cost.web_search"]).toBeUndefined();
+
+  const [noTiers] = vercel.parseModels({
+    data: [{
+      id: "openai/gpt-5",
+      name: "GPT-5",
+      created: 1_755_815_280,
+      context_window: 400_000,
+      max_tokens: 128_000,
+      type: "language",
+      pricing: { input: "0.00000125", output: "0.00001" },
+    }],
+  });
+  const pruned = buildVercelModel(noTiers!, {
+    base_model: "openai/gpt-5",
+    experimental: {
+      modes: {
+        fast: { provider: { body: { service_tier: "priority" } } },
+        flex: { provider: { body: { service_tier: "flex" } } },
+        custom: { provider: { body: { speed: "fast" } } },
+      },
+    },
+  });
+  expect(pruned.experimental).toEqual({
+    modes: { custom: { provider: { body: { speed: "fast" } } } },
+  });
+
+  const allPruned = buildVercelModel(noTiers!, {
+    base_model: "openai/gpt-5",
+    experimental: {
+      modes: {
+        fast: { provider: { body: { service_tier: "priority" } } },
+      },
+    },
+  });
+  expect(allPruned.experimental).toBeUndefined();
+});
+
+test("Vercel realtime media models sync reasoning_options from the catalog", () => {
+  const duplex = buildVercelMediaModel(
+    vercelMedia({
+      id: "google/gemini-live-duplex-1",
+      name: "Gemini Live Duplex 1",
+      type: "realtime",
+      temperature: true,
+      reasoning_options: [{ type: "effort", values: ["low", "medium", "high"] }],
+    }),
+    "realtime",
+    {
+      schema: 2,
+      v2_only: true,
+      base_model: "google/gemini-live-duplex-1",
+      capabilities: { reasoning: { supported: false }, temperature: true },
+    },
+  );
+  expect(duplex.capabilities).toEqual({
+    reasoning: { supported: true, effort: ["low", "medium", "high"] },
+    temperature: true,
+  });
+
+  const muse = buildVercelMediaModel(
+    vercelMedia({
+      id: "meta/muse-realtime-voice-1.0",
+      name: "Muse Realtime Voice 1.0",
+      type: "realtime",
+      temperature: true,
+      reasoning_options: [{ type: "effort", values: ["minimal", "low", "medium", "high", "xhigh"] }],
+    }),
+    "realtime",
+    {
+      schema: 2,
+      v2_only: true,
+      base_model: "meta/muse-realtime-voice-1.0",
+      capabilities: { reasoning: { supported: false }, temperature: true },
+    },
+  );
+  expect(muse.capabilities).toEqual({
+    reasoning: { supported: true, effort: ["minimal", "low", "medium", "high", "xhigh"] },
+    temperature: true,
+  });
+
+  // Realtime sessions do not document a reasoning toggle wire field, so toggle is omitted
+  // while effort and budget_tokens are synced.
+  const withToggleAndBudget = buildVercelMediaModel(
+    vercelMedia({
+      id: "example/rt-budget",
+      type: "realtime",
+      reasoning_options: [{ type: "toggle" }, { type: "budget_tokens", min: 1_024 }],
+    }),
+    "realtime",
+  );
+  expect(withToggleAndBudget.capabilities.reasoning).toEqual({ supported: true, budget: { min: 1_024 } });
+
+  const toggleOnly = buildVercelMediaModel(
+    vercelMedia({
+      id: "example/rt-toggle-only",
+      type: "realtime",
+      reasoning_options: [{ type: "toggle" }],
+    }),
+    "realtime",
+  );
+  expect(toggleOnly.capabilities.reasoning).toEqual({ supported: false });
 });
 
 test("Vercel peak pricing becomes a utc_hours multiplier, split at midnight", () => {
@@ -10211,6 +10800,84 @@ test("Vercel peak pricing becomes a utc_hours multiplier, split at midnight", ()
   expect(flat.set([batch, stale])).toEqual([batch, stale]);
 });
 
+test("Vercel peak pricing with weekdays and a holiday calendar (DeepSeek V4.1 Flash 1214)", () => {
+  // https://ai-gateway.vercel.sh/v1/models, deepseek/deepseek-v4.1-flash-1214 (2026-12-14)
+  const pricing = {
+    input: "0.00000015",
+    output: "0.0000006",
+    input_cache_read: "0.000000003",
+    peak_pricing: {
+      multiplier: 2,
+      windows: [
+        { start_minute_utc: 60, end_minute_utc: 240, days_of_week: [1, 2, 3, 4, 5] },
+        { start_minute_utc: 360, end_minute_utc: 600, days_of_week: [1, 2, 3, 4, 5] },
+      ],
+      holiday_calendar: "cn",
+    },
+  };
+  // Same rule as providers/deepseek/models/deepseek-v4-flash.toml.
+  const peak = {
+    when: {
+      utc_days: { in: ["mon", "tue", "wed", "thu", "fri"] },
+      any: [
+        { all: [{ utc_hours: { gte: "01:00" } }, { utc_hours: { lt: "04:00" } }] },
+        { all: [{ utc_hours: { gte: "06:00" } }, { utc_hours: { lt: "10:00" } }] },
+      ],
+      not: { holiday: { equals: "CN" } },
+    },
+    factor: { text: 2 },
+  };
+  const batch = { when: { batch: { equals: true } }, factor: { text: 0.5 } };
+  const deepseek = peakPricing({ id: "deepseek/deepseek-v4.1-flash-1214", pricing });
+  expect(deepseek.notices).toEqual([]);
+  expect(deepseek.set(undefined)).toEqual([peak]);
+  // The sync owns the rule it wrote: it's replaced, then removed once the catalog drops the surcharge.
+  const stale = { ...peak, factor: { text: 1.5 } };
+  expect(deepseek.set([batch, stale])).toEqual([batch, peak]);
+  expect(peakPricing({ id: "x", pricing: { ...pricing, peak_pricing: undefined } }).set([peak, batch])).toEqual([batch]);
+
+  // Days that differ by window go on each window; every day of the week needs no utc_days. 0 and 7 are Sunday.
+  expect(peakPricing({
+    id: "x",
+    pricing: {
+      ...pricing,
+      peak_pricing: {
+        multiplier: 2,
+        windows: [
+          { start_minute_utc: 60, end_minute_utc: 240, days_of_week: [6, 0] },
+          { start_minute_utc: 360, end_minute_utc: 600, days_of_week: [0, 1, 2, 3, 4, 5, 6] },
+        ],
+      },
+    },
+  }).set(undefined)).toEqual([{
+    when: {
+      any: [
+        { all: [{ utc_days: { in: ["sat", "sun"] } }, { all: [{ utc_hours: { gte: "01:00" } }, { utc_hours: { lt: "04:00" } }] }] },
+        { all: [{ utc_hours: { gte: "06:00" } }, { utc_hours: { lt: "10:00" } }] },
+      ],
+    },
+    factor: { text: 2 },
+  }]);
+  expect(peakPricing({
+    id: "x",
+    pricing: { ...pricing, peak_pricing: { multiplier: 2, windows: [{ start_minute_utc: 60, end_minute_utc: 240, days_of_week: [7] }] } },
+  }).set(undefined)).toEqual([{
+    when: { utc_days: { in: ["sun"] }, all: [{ utc_hours: { gte: "01:00" } }, { utc_hours: { lt: "04:00" } }] },
+    factor: { text: 2 },
+  }]);
+
+  // A calendar CostV2 has no holiday for, or days on a window that crosses midnight (which day's hours?), keep the
+  // file's multipliers and give a notice.
+  for (const [peak_pricing, reason] of [
+    [{ ...pricing.peak_pricing, holiday_calendar: "jp" }, "unknown holiday calendar jp"],
+    [{ multiplier: 2, windows: [{ start_minute_utc: 1320, end_minute_utc: 120, days_of_week: [1] }] }, "a window with days_of_week crosses midnight"],
+  ] as const) {
+    const result = peakPricing({ id: "x", pricing: { ...pricing, peak_pricing } });
+    expect(result.notices).toEqual([`x: peak pricing not synced, ${reason}: ${JSON.stringify(peak_pricing)}`]);
+    expect(result.set([stale])).toEqual([stale]);
+  }
+});
+
 test("Vercel media models with peak pricing keep their base prices and are reported", () => {
   const [model] = vercel.parseModels({
     data: [{ id: "x/img", name: "Img", created: 0, type: "image", pricing: { image: "0.04", peak_pricing: { multiplier: 2, windows: [{ start_minute_utc: 540, end_minute_utc: 90 }] } } }],
@@ -10256,6 +10923,107 @@ test("Hugging Face caps a new file's output at a served context below the lab's 
   expect(doc.limit).toEqual({ context: 80_000, output: 80_000 });
 });
 
+// Rows from https://ai-gateway.vercel.sh/v1/models and the models' /endpoints pages (2026-12-14). The listing drops
+// has_video_input, so prices with and without an input video share the same conditions.
+const fluxVideoRow = () => ({
+  id: "bfl/flux-3.1-video", name: "FLUX 3.1 Video", created: 1_780_963_200, type: "video", context_window: 0, max_tokens: 0,
+  pricing: { video_duration_pricing: [
+    { resolution: "720p", cost_per_second: "0.06" }, { resolution: "1080p", cost_per_second: "0.11" },
+    { resolution: "2k", cost_per_second: "0.14" }, { resolution: "4k", cost_per_second: "0.205" },
+    { resolution: "720p", cost_per_second: "0.065" }, { resolution: "1080p", cost_per_second: "0.115" },
+    { resolution: "2k", cost_per_second: "0.15" }, { resolution: "4k", cost_per_second: "0.22" },
+  ] },
+});
+const klingVideoRow = () => ({
+  id: "klingai/kling-4.0", name: "Kling 4.0", created: 1_755_815_280, released: 1_793_145_600, type: "video", context_window: 0, max_tokens: 0,
+  modalities: { input: ["text"], output: ["video"] },
+  pricing: { video_duration_pricing: [
+    { resolution: "720p", cost_per_second: "0.157" }, { resolution: "1080p", cost_per_second: "0.235" },
+    { resolution: "4k", cost_per_second: "0.549" }, { resolution: "720p", cost_per_second: "0.094" },
+    { resolution: "1080p", cost_per_second: "0.141" }, { resolution: "4k", cost_per_second: "0.329" },
+  ] },
+});
+const videoEndpoints: Record<string, Record<string, unknown>[]> = {
+  "bfl/flux-3.1-video": [
+    { resolution: "720p", cost_per_second_usd: "0.06" }, { resolution: "1080p", cost_per_second_usd: "0.11" },
+    { resolution: "2k", cost_per_second_usd: "0.14" }, { resolution: "4k", cost_per_second_usd: "0.205" },
+    { resolution: "720p", has_video_input: true, cost_per_second_usd: "0.065" }, { resolution: "1080p", has_video_input: true, cost_per_second_usd: "0.115" },
+    { resolution: "2k", has_video_input: true, cost_per_second_usd: "0.15" }, { resolution: "4k", has_video_input: true, cost_per_second_usd: "0.22" },
+  ],
+  "klingai/kling-4.0": [
+    { resolution: "720p", cost_per_second_usd: "0.157" }, { resolution: "1080p", cost_per_second_usd: "0.235" },
+    { resolution: "4k", cost_per_second_usd: "0.549" }, { resolution: "720p", has_video_input: true, cost_per_second_usd: "0.094" },
+    { resolution: "1080p", has_video_input: true, cost_per_second_usd: "0.141" }, { resolution: "4k", has_video_input: true, cost_per_second_usd: "0.329" },
+  ],
+};
+const endpointsFetcher = (pages: Record<string, unknown>, requested: string[] = []) => async (url: string | URL) => {
+  const id = String(url).replace("https://ai-gateway.vercel.sh/v1/models/", "").replace(/\/endpoints$/, "");
+  requested.push(id);
+  const variants = pages[id];
+  if (variants === undefined) return { response: new Response(null, { status: 404 }) };
+  return { response: new Response("{}"), json: { data: { id, capabilities: { pricing: { variants } } } } };
+};
+
+test("Vercel reads input-video prices from the endpoints page when the listing can't tell them apart", async () => {
+  const heygen = { id: "heygen/heygen-video-1", name: "HeyGen", created: 0, type: "video", pricing: { video_duration_pricing: [{ resolution: "480p", cost_per_second: "0.01" }] } };
+  const chat = { id: "example/chat", name: "Chat", created: 0, type: "language", pricing: { input: "0.000001", output: "0.000002" } };
+  const requested: string[] = [];
+  const raw = await withVideoInputVariants({ data: [fluxVideoRow(), klingVideoRow(), heygen, chat] }, endpointsFetcher(videoEndpoints, requested));
+  // Only the models whose prices clash are looked up.
+  expect(requested).toEqual(["bfl/flux-3.1-video", "klingai/kling-4.0"]);
+  const models = vercel.parseModels(raw);
+  const flux = vercelMediaCost(models[0]!, "video");
+  expect(flux).toEqual({ cost: { video: { output: { unit: "second", price: 0.06, overrides: [
+    { when: { resolution: { equals: "1080p" } }, price: 0.11 },
+    { when: { resolution: { equals: "2k" } }, price: 0.14 },
+    { when: { resolution: { equals: "4k" } }, price: 0.205 },
+    { when: { resolution: { equals: "720p" }, input_video: { equals: true } }, price: 0.065 },
+    { when: { resolution: { equals: "1080p" }, input_video: { equals: true } }, price: 0.115 },
+    { when: { resolution: { equals: "2k" }, input_video: { equals: true } }, price: 0.15 },
+    { when: { resolution: { equals: "4k" }, input_video: { equals: true } }, price: 0.22 },
+  ] } } } });
+  expect(vercelMediaCost(models[1]!, "video").cost?.video?.output).toEqual({ unit: "second", price: 0.157, overrides: [
+    { when: { resolution: { equals: "1080p" } }, price: 0.235 },
+    { when: { resolution: { equals: "4k" } }, price: 0.549 },
+    { when: { resolution: { equals: "720p" }, input_video: { equals: true } }, price: 0.094 },
+    { when: { resolution: { equals: "1080p" }, input_video: { equals: true } }, price: 0.141 },
+    { when: { resolution: { equals: "4k" }, input_video: { equals: true } }, price: 0.329 },
+  ] });
+  const translated = vercel.translateModel(models[1]!, { existing: () => undefined, authored: () => undefined, v2: () => undefined }) as { notices?: string[] };
+  expect(translated.notices).toBeUndefined();
+});
+
+test("Vercel keeps a video file's cost when the endpoints page can't tell its prices apart", async () => {
+  const kept = { video: { output: { unit: "second", price: 0.06, overrides: [{ when: { resolution: { equals: "4k" } }, price: 0.205 }] } } };
+  const failures: [string, Parameters<typeof withVideoInputVariants>[1], string][] = [
+    ["404", endpointsFetcher({}), "returned 404"],
+    ["network error", async () => { throw new Error("socket hang up"); }, "failed: socket hang up"],
+    ["no variants", endpointsFetcher({ "bfl/flux-3.1-video": [] }), "lists no price variants"],
+    ["no has_video_input", endpointsFetcher({ "bfl/flux-3.1-video": videoEndpoints["bfl/flux-3.1-video"]!.map(({ has_video_input, ...rest }) => rest) }), "doesn't tell them apart either"],
+    ["other prices", endpointsFetcher({ "bfl/flux-3.1-video": videoEndpoints["klingai/kling-4.0"]! }), "prices differ from the listing's"],
+  ];
+  for (const [, fetcher, reason] of failures) {
+    const [model] = vercel.parseModels(await withVideoInputVariants({ data: [fluxVideoRow()] }, fetcher));
+    expect(model!.video_pricing_issue).toContain(reason);
+    // No overrides with the same conditions are ever written.
+    expect(vercelMediaCost(model!, "video")).toEqual({ conflict: expect.stringContaining("video_duration_pricing has 0.06 and 0.065 under the same conditions") });
+    const current = { schema: 2, v2_only: true, type: "video", name: "FLUX 3.1 Video", cost: structuredClone(kept) };
+    const translated = vercel.translateModel(model!, { existing: () => undefined, authored: () => undefined, v2: () => current }) as { v2: Record<string, any>; notices?: string[] };
+    expect(translated.v2.cost).toEqual(kept);
+    expect(translated.notices).toEqual([expect.stringMatching(/^bfl\/flux-3\.1-video: prices not synced, .*; the file keeps its cost$/)]);
+    expect(translated.notices![0]).toContain(reason);
+    // A new file gets no cost.
+    const created = vercel.translateModel(model!, { existing: () => undefined, authored: () => undefined, v2: () => undefined }) as { v2: Record<string, any> };
+    expect(created.v2.cost).toBeUndefined();
+  }
+  // Clashing prices reached without the lookup (e.g. a test feed) are refused the same way.
+  const [direct] = vercel.parseModels({ data: [klingVideoRow()] });
+  expect(vercelMediaCost(direct!, "video").conflict).toContain("video_duration_pricing has 0.157 and 0.094");
+  expect(vercelMediaCost(vercelMedia({ id: "x/img", type: "image", pricing: { image_dimension_quality_pricing: [
+    { size: "1024x1024", cost: "0.04" }, { size: "1024x1024", cost: "0.08" },
+  ] } }), "image").conflict).toContain("image_dimension_quality_pricing has 0.04 and 0.08");
+});
+
 test("Vercel writes pixel and duration bands as range conditions", () => {
   const image = vercelMediaCost(vercelMedia({ id: "bytedance/seedream-5.5", type: "image", pricing: { image: "0.035", image_dimension_quality_pricing: [
     { max_pixels: 2_601_123, cost: "0.02" },
@@ -10271,4 +11039,122 @@ test("Vercel writes pixel and duration bands as range conditions", () => {
   expect(video.cost?.video?.output?.overrides).toEqual([
     { when: { resolution: { equals: "480p" }, duration: { gt: 15 } }, price: 0.045 },
   ]);
+});
+
+function phalaModel(overrides: Partial<PhalaModel> = {}): PhalaModel {
+  return {
+    id: "z-ai/glm-5.2",
+    context_length: 1_048_576,
+    output_modalities: ["text"],
+    pricing: { prompt: "0.00000126", completion: "0.000003", input_cache_read: "0.00000022" },
+    supported_features: [],
+    ...overrides,
+  };
+}
+
+test("syncs Phala per-token USD prices and context while preserving authored fields", () => {
+  const model = buildPhalaModel(phalaModel({ max_output_length: 1_048_576 }), {
+    ...existingTinfoilGLM,
+    base_model_omit: ["limit.input"],
+  });
+  expect(model).toMatchObject({
+    base_model: "zhipuai/glm-5.2",
+    base_model_omit: ["limit.input"],
+    reasoning_options: existingTinfoilGLM.reasoning_options,
+    cost: { input: 1.26, output: 3, cache_read: 0.22 },
+    limit: { context: 1_048_576 },
+  });
+  // Output remains inherited from the lab instead of copying max_output_length.
+  expect(model.limit).not.toHaveProperty("output");
+});
+
+test("rounds Phala price conversion and removes an unpublished cache rate", () => {
+  const model = buildPhalaModel(phalaModel({
+    pricing: { prompt: "0.000000042", completion: "0" },
+  }), {
+    ...existingTinfoilGLM,
+    cost: { input: 1, output: 2, cache_read: 0.22, cache_write: 0.5 },
+  });
+  expect(model.cost).toEqual({ input: 0.042, output: 0, cache_write: 0.5 });
+});
+
+test.each(["", " ", "-1", "NaN", "Infinity", "invalid"])("rejects invalid Phala token price %j", (prompt) => {
+  expect(() => phala.parseModels({
+    data: [phalaModel({ pricing: { prompt, completion: "0" } })],
+  })).toThrow();
+});
+
+test("rejects empty and duplicate Phala inventories", () => {
+  expect(() => PhalaResponse.parse({ data: [] })).toThrow();
+  expect(() => phala.parseModels({ data: [phalaModel(), phalaModel()] })).toThrow("Duplicate Phala model IDs");
+});
+
+test("Phala price updates keep v2 controls, output arrays and the Kev System One entry", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "sync-phala-"));
+  const repo = path.join(import.meta.dirname, "..", "..", "..");
+  const modelsDir = path.join(root, "providers", "phala", "models");
+  function parseModel(toml: string, id: string) {
+    const { schema, ...model } = Bun.TOML.parse(toml) as Record<string, unknown>;
+    expect(schema).toBe(2);
+    return AuthoredModelV2.parse({ ...model, id });
+  }
+  const entries = [
+    { id: "qwen/qwen3.8-27b", base: "alibaba/qwen3.8-27b", context: 1_000_000 },
+    { id: "moonshotai/kimi-k2.6", base: "moonshotai/kimi-k2.6", context: 262_144 },
+    { id: "jaredpalmer/kev-4b", base: "jaredpalmer/kev-4b", context: 8_192 },
+  ];
+  try {
+    await mkdir(modelsDir, { recursive: true });
+    await copyFile(path.join(repo, "providers/phala/provider.toml"), path.join(modelsDir, "../provider.toml"));
+    for (const { id, base } of entries) {
+      const metadata = path.join(root, "models", `${base}.toml`);
+      const model = path.join(modelsDir, `${id}.toml`);
+      await mkdir(path.dirname(metadata), { recursive: true });
+      await mkdir(path.dirname(model), { recursive: true });
+      await copyFile(path.join(repo, "models", `${base}.toml`), metadata);
+      await copyFile(path.join(repo, "providers/phala/models", `${id}.toml`), model);
+    }
+    const provider = {
+      ...phala,
+      modelsDir,
+      async fetchModels() {
+        return { data: [
+          ...entries.map(({ id, context }) => phalaModel({
+            id,
+            context_length: context,
+            output_modalities: id === "jaredpalmer/kev-4b" ? ["decisions"] : ["text"],
+            pricing: { prompt: "0.00001", completion: "0" },
+          })),
+          phalaModel({ id: "new-chat-model" }),
+        ] };
+      },
+    };
+    const result = await syncProvider(provider);
+    expect(result).toMatchObject({ created: 0, updated: 3, deleted: 0 });
+    expect(result.notices.join(" ")).toContain("new-chat-model");
+    for (const { id } of entries) {
+      const source = await Bun.file(path.join(repo, "providers/phala/models", `${id}.toml`)).text();
+      const written = await Bun.file(path.join(modelsDir, `${id}.toml`)).text();
+      const { cost: _beforeCost, ...before } = parseModel(source, id);
+      const { cost, ...after } = parseModel(written, id);
+      expect(after).toEqual(before);
+      expect(cost).toEqual({ text: { input: { price: 10 }, output: { price: 0 } } });
+      expect(written.startsWith(source.slice(0, source.indexOf("schema = 2")))).toBe(true);
+    }
+    expect(await syncProvider(provider)).toMatchObject({ created: 0, updated: 0, deleted: 0, unchanged: 3 });
+    const partial = await syncProvider({
+      ...provider,
+      async fetchModels() {
+        return { data: [
+          phalaModel({ id: "qwen/qwen3.8-27b", context_length: undefined, pricing: { prompt: "0.00001", completion: "0" } }),
+          phalaModel({ id: "openai/whisper-large-v3", output_modalities: ["transcription"], context_length: undefined }),
+        ] };
+      },
+    });
+    expect(partial).toMatchObject({ created: 0, updated: 0, deleted: 0, unchanged: 3 });
+    expect(partial.notices.join(" ")).toContain("moonshotai/kimi-k2.6.toml");
+    expect(partial.notices.join(" ")).toContain("jaredpalmer/kev-4b.toml");
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });

@@ -10,11 +10,11 @@ temperature = true
 
 [cost.text.input]
 price = 4
-cache = { read = 0.2, write = 0.1875 }
+cache = { read = 0.2 }
 
 [cost.text.output]
 price = 20
-reasoning = 10
+reasoning = 20
 
 [cost.web_search]
 price = 14

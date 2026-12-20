@@ -13,6 +13,8 @@
 #   Live 2026-12-06 through OpenRouter pinned to Deep Infra (provider.only = ["deepinfra"], allow_fallbacks = false; direct calls
 #   returned 402, no balance): reasoning.enabled = false and effort "none" returned 0 reasoning tokens, the default returned 40.
 # Image formats: jpg, png, webp (https://docs.deepinfra.com/chat/vision, Limitations).
+# Mid-conversation, live Chat Completions probe 2026-12-15 via OpenRouter pinned to Deep Infra (provider.only = ["deepinfra"], allow_fallbacks = false; the DeepInfra key had no balance): a system message after the assistant turn
+#   is obeyed but not kept in place (the cached prefix is lost) [cached/prompt tokens, control -> test: 3584/4276 -> 0/4354], so system_updates is left out.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 

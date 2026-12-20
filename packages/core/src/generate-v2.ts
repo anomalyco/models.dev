@@ -26,6 +26,7 @@ import {
   type ExperimentalModeV2,
   type InputCostV2,
   type InputModalityV2,
+  type LimitV2,
   type ModelV2,
   type OutputCostV2,
   type OutputModalityV2,
@@ -167,8 +168,14 @@ function withV2Fields(
     mergeDeep(lab?.capabilities ?? {}, model.capabilities),
     authored.capabilities ?? {},
   ) as Omit<ModelV2["capabilities"], "tools"> & { tools: AuthoredToolsSupportV2 };
+  const v2Limits = {
+    limit: structuredClone(mergeDeep(v2OnlyLimits(lab?.limit), v2OnlyLimits(authored.limit))),
+  };
+  omitPaths(v2Limits, omit);
+
   const result: ModelV2 = {
     ...model,
+    limit: { ...model.limit, ...v2Limits.limit },
     modalities:
       authored.modalities ??
       (lab !== undefined && inheritsModalities ? lab.modalities : model.modalities),
@@ -183,6 +190,14 @@ function withV2Fields(
   if (authored.experimental !== undefined) result.experimental = authored.experimental;
   if (authored.metadata !== undefined) result.metadata = authored.metadata;
   return { model: result, tools: capabilities.tools, recommended: authored.recommended_api };
+}
+
+function v2OnlyLimits(limit?: LimitV2): Pick<LimitV2, "request_bytes" | "image" | "pdf"> {
+  return {
+    ...(limit?.request_bytes !== undefined ? { request_bytes: limit.request_bytes } : {}),
+    ...(limit?.image !== undefined ? { image: limit.image } : {}),
+    ...(limit?.pdf !== undefined ? { pdf: limit.pdf } : {}),
+  };
 }
 
 function withoutSchema(raw: Record<string, unknown>) {

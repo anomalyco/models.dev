@@ -1,0 +1,40 @@
+# Source: https://ai.azure.com/catalog/models/Mistral-Large-3 (Direct from Azure, version 1; "673B total parameters", Apache 2.0; input type text, image;
+#   context window 128k; token limits 4096 output; accessed 2026-12-15). The catalog's Quick facts say "Generally available (GA)", but Azure's
+#   Mistral table (https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure?pivots=azure-direct-others) and the retirement schedule (https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule, Mistral AI table, no retirement date) both list
+#   Mistral-Large-3 as Preview, so it's beta here until the docs agree.
+# Base model: Microsoft announced Mistral Large 3 on Foundry on 2025-12-02, the release day of mistral-large-2512 (Mistral Large 3):
+#   https://azure.microsoft.com/en-us/blog/introducing-mistral-large-3-in-microsoft-foundry-open-capable-and-ready-for-production-workloads/,
+#   https://docs.mistral.ai/models/mistral-large-3-25-12
+# Limits: 128k context and 4,096 output tokens from the catalog's Quick facts (the only Azure-specific limits).
+# Tool calling: yes, response formats text and JSON (Azure's Mistral table above). Structured output: Mistral's API returns schema-valid json_schema output
+#   for this model (providers/mistral/models/mistral-large-2512.toml).
+# API: Chat Completions only, as on this host's other Mistral files (mistral-small-2503, codestral-2501). Azure's Responses API lists OpenAI models
+#   only (https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/responses, Supported models).
+# Mid-conversation flags: left out. Azure's Chat Completions API documents no way to change tools or effort mid-conversation and doesn't document
+#   mid-conversation system messages.
+# Pricing (Azure Retail Prices API, Azure Mistral Models product, accessed 2026-12-15): global "Large 3 Inp glbl" 0.0005, "Large 3 Outp glbl" 0.0015
+#   per 1K (no cached meter). Data zone "Large 3 Inp / Outp Dzone" 0.00055 / 0.00165, the same in eastus2 (US) and swedencentral (EU), so US and EU
+#   data-zone deployments cost 1.1x: https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure Mistral Models'
+schema = 2
+base_model = "mistral/mistral-large-2512"
+status = "beta"
+
+[capabilities]
+structured_output = true
+
+[limit]
+context = 128_000
+output = 4_096
+
+[api.chat-completions]
+sdk = { opencodeai = "@opencode/ai/providers/azure/chat" }
+
+[cost.text.input]
+price = 0.5
+
+[cost.text.output]
+price = 1.5
+
+[[cost.multipliers]]
+when = { region = { in = ["us", "eu"] } }
+factor = { text = 1.1 }

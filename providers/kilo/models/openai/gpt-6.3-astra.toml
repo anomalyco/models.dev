@@ -1,6 +1,6 @@
 schema = 2
 base_model = "openai/gpt-6.3-astra"
-name = "OpenAI: GPT-6.3 Astra (new)"
+name = "OpenAI: GPT-6.3 Astra"
 description = "GPT-6.3 Astra is the flagship model in the GPT-6.3 series from OpenAI, built for the hardest work. It is suited for agentic coding, frontend and physical engineering, and professional work,..."
 
 [capabilities]

@@ -1,7 +1,14 @@
 # https://novita.ai/models/model-detail/deepseek-deepseek-v4-pro
 # Toggle: thinking.type = enabled|disabled
 # Effort: reasoning_effort = low|high|max (current first-party baseline; all three values verified on Novita).
-# system_updates = false: the turn after a mid-conversation system message missed the cache in two trials while control turns hit (live 2026-10-20).
+# Mid-conversation, live Chat Completions probes 2026-12-15 (one prompt_cache_key/user; cached/prompt tokens, control -> request with a system
+#   message after the assistant turn saying "reply only BANANA"): 6912/7295 -> 7168/7332, 4096/4350 -> 4096/4387, obeyed 4 of 4. A 2026-10-20 probe had seen cache misses after the
+#   late message; two trials now keep the prefix.
+# DeepSeek V4's encoder renders a later system message in place, as bare text with no role token
+#   (https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro/blob/main/encoding/encoding_dsv4.py, system_msg_template = "{content}" and the role == "system"
+#   branch); that is why the prefix cache before it survives. system_updates follows this host's own probe (the message is accepted, kept in place
+#   and followed), not DeepSeek's own API, which reports system messages as leading-only for V4 Pro.
+#   system_updates sits on [api.chat-completions], where it was tested; Messages and Responses are untested.
 # max_tokens_field: this route ignores max_completion_tokens while max_tokens caps output (live probe 2026-10-24)
 schema = 2
 base_model = "deepseek/deepseek-v4-pro"
@@ -18,6 +25,7 @@ output = 393_216
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+capabilities = { system_updates = true }
 
 [api.messages]
 base_url = "https://api.novita.ai/anthropic/v1"

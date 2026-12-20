@@ -102,3 +102,51 @@ metric = "score"
 variant = "max effort; with tools; production safeguards with fallback"
 source = "https://www.anthropic.com/claude-opus-5-5"
 date = "2026-09-22"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 89.9
+metric = "resolve rate"
+variant = "max effort; average of five trials"
+source = "https://www.anthropic.com/claude-opus-5-5-system-card"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 74.2
+metric = "resolve rate"
+variant = "max effort; average of five trials"
+version = "1.1"
+source = "https://www.anthropic.com/claude-opus-5-5-system-card"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 64.4
+metric = "accuracy"
+variant = "max effort; no tools"
+source = "https://www.anthropic.com/claude-opus-5-5-system-card"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 65.76
+metric = "resolution rate"
+harness = "Claude Code"
+variant = "max effort"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-09-22"
+
+[[benchmarks]]
+name = "BrowseComp"
+score = 81.8
+metric = "accuracy"
+variant = "Kaggle leaderboard"
+source = "https://www.kaggle.com/benchmarks/openai/browsecomp"
+date = "2026-12-16"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 90.59
+metric = "accuracy"
+variant = "Epoch AI; claude-opus-5-5_max"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-09-22"

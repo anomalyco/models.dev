@@ -5,8 +5,8 @@ base_model = "amazon/ergo-1.0"
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 
 [cost.text.input]
-price = 1.1
-cache = { read = 0.035 }
+price = 1.2
+cache = { read = 0.06 }
 
 [cost.text.output]
-price = 3.25
+price = 3.6

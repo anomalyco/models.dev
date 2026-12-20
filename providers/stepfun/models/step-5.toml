@@ -10,8 +10,8 @@
 #   (https://platform.stepfun.com/docs/zh/api-reference/chat/chat-completion-create, https://platform.stepfun.com/docs/zh/api-reference/chat/messages-create,
 #   https://platform.stepfun.com/docs/zh/api-reference/responses/responses-create).
 # Chat Completions returns reasoning in both `reasoning` and `reasoning_content`, as on step-5-preview.
-# Mid-conversation flags (system_updates, effort_updates, tools.updates) unset: undocumented, and no StepFun key to test.
 # max_tokens_field: StepFun's Chat Completions API documents max_tokens and not max_completion_tokens (https://platform.stepfun.com/docs/zh/api-reference/chat/chat-completion-create)
+# system_updates on [api.chat-completions]: StepFun's open-weights chat template renders a role "system" message after the first one in place as its own <|im_start|>system turn (https://huggingface.co/stepfun-ai/Step-5-Preview/blob/main/chat_template.jinja line 38: `(message.role == "system" and not loop.first)`), so the prefix before it is unchanged. Step 5 has no published weights; it follows step-5-preview, its predecessor on this API. Not probed (our StepFun key is rejected); Messages and Responses map to that template through StepFun's own converters, which aren't documented for late system messages, so they're left out. effort_updates and tools.updates stay unset: reasoning effort and the tool list are rendered into the leading system turn, so changing them rewrites the prefix, and no in-history message carries them.
 schema = 2
 base_model = "stepfun/step-5"
 
@@ -22,6 +22,7 @@ cache = { implicit = { min_tokens = 256 } }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+capabilities = { system_updates = true }
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }

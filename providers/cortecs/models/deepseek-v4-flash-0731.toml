@@ -2,9 +2,9 @@
 # Mapping: Tensorix, "Cortecs accepts the standard reasoning_effort parameter and automatically maps it to Tensorix's format"; DeepSeek "require[s] reasoning_effort to be provided to enable it" (same page).
 # Mapping: Sference, "reasoning_effort accepts: none, minimal, low, medium, high, xhigh" (same page).
 # Open: Cortecs documents no reasoning_effort mapping or native thinking/max control for its Inceptron and Scaleway routes (same page); left as is, see PR.
-# Cost converted from EUR at 1 EUR = 1.1515 USD (rate 2026-08-04).
+# Cost converted from EUR at the Cortecs sync's EUR_TO_USD = 1.0704, the ECB reference rate for 2026-12-18 (https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml).
 # EUR list: input €0.224 / output €0.269 / cache_read €0.056 per MTok.
-# https://api.cortecs.ai/v1/models (accessed 2026-08-04)
+# https://api.cortecs.ai/v1/models (accessed 2026-08-04, rechecked 2026-12-19)
 # Mid-conversation: Cortecs serves this model on POST https://api.cortecs.ai/v1/chat/completions; reasoning_effort and tools are per-request fields with no per-turn effort or tool-change mechanism (effort_updates = false, tools.updates = false). https://docs.cortecs.ai/api/chat-completions
 schema = 2
 base_model = "deepseek/deepseek-v4-flash-0731"
@@ -22,8 +22,8 @@ context = 1_048_576
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 0.25
-cache = { read = 0.062 }
+price = 0.24
+cache = { read = 0.06 }
 
 [cost.text.output]
-price = 0.3
+price = 0.288

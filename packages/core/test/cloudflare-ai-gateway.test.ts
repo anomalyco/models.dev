@@ -8,6 +8,7 @@ import * as missingIssues from "../src/sync/missing-issues.js";
 import { MissingReasoningOptionsError } from "../src/sync/missing-reasoning-options.js";
 import {
   buildCloudflareAiGatewayMediaModel,
+  billedPricing,
   buildCloudflareAiGatewayModel,
   cloudflareAiGateway,
   deriveReasoningOptions,
@@ -17,6 +18,7 @@ import {
   mediaNotes,
   routeModalities,
   splitLabTools,
+  unserved,
 } from "../src/sync/providers/cloudflare-ai-gateway.js";
 
 test("missing reasoning controls open issues without deleting existing models or blocking valid ones", async () => {
@@ -411,6 +413,61 @@ test("uses curated cost only when provider_details is null", () => {
   }, undefined, curated)).toThrow("remove the curated cost");
 });
 
+test("prices a model at its first priced upstream that unified billing can reach", () => {
+  const workersAi = { input_tokens: 0.3, output_tokens: 1.2, input_cached_tokens: 0.006 };
+  const subconscious = { input_tokens: 0.21, output_tokens: 0.9, input_cached_tokens: 0.0045 };
+  // deepseek/deepseek-v4.1-flash-1214 on 2026-12-18: workers-ai leads model_providers but is missing from provider_details.
+  const deepseek = {
+    model_id: "deepseek/deepseek-v4.1-flash-1214",
+    task: "Text Generation" as const,
+    provider_details: [{ id: "subconscious", pricing: subconscious }],
+    model_providers: [
+      { provider: "workers-ai", pricing: workersAi, byok_only: false },
+      { provider: "subconscious", pricing: subconscious, byok_only: false },
+    ],
+  };
+  expect(billedPricing(deepseek)).toEqual(workersAi);
+  expect(buildCloudflareAiGatewayModel(deepseek, undefined, {
+    reasoning_options: [{ type: "effort", values: ["none", "low", "high", "max"] }],
+  }).cost).toEqual({ input: 0.3, output: 1.2, cache_read: 0.006 });
+
+  // z-ai/glm-5.3: provider_details leads with a BYOK-only upstream; the reachable one is read from provider_details.
+  const blackbox = { input_tokens: 1.4, output_tokens: 4.4, input_cached_tokens: 0.26 };
+  expect(billedPricing({
+    model_id: "z-ai/glm-5.3",
+    task: "Text Generation",
+    provider_details: [
+      { id: "aws-bedrock", pricing: { input_tokens: 1.68, output_tokens: 5.28 } },
+      { id: "blackbox", pricing: blackbox },
+    ],
+    model_providers: [
+      { provider: "workers-ai", pricing: null, byok_only: false },
+      { provider: "aws-bedrock", pricing: { input_tokens: 1.68, output_tokens: 5.28 }, byok_only: true },
+      { provider: "blackbox", pricing: blackbox, byok_only: false },
+    ],
+  })).toEqual(blackbox);
+
+  // minimax/m3: model_providers nests context bands; the same upstream's flat provider_details entry is read.
+  const flat = { under_512k_per_1m_input_tokens: 0.3, over_512k_per_1m_input_tokens: 0.6 };
+  expect(billedPricing({
+    model_id: "minimax/m3",
+    task: "Text Generation",
+    provider_details: [{ id: "minimax", pricing: flat }],
+    model_providers: [{ provider: "minimax", pricing: { under_512k: { input_tokens: 0.3 } }, byok_only: false }],
+  })).toEqual(flat);
+
+  // Without upstream prices, provider_details[0] is read as before.
+  expect(billedPricing({ model_id: "openai/gpt-4.1", task: "Text Generation", provider_details: providerDetails({ input_tokens: 2, output_tokens: 8 }) }))
+    .toEqual({ input_tokens: 2, output_tokens: 8 });
+
+  expect(() => billedPricing({
+    model_id: "minimax/m3",
+    task: "Text Generation",
+    provider_details: [],
+    model_providers: [{ provider: "minimax", pricing: { under_512k: { input_tokens: 0.3 } }, byok_only: false }],
+  })).toThrow("minimax/m3: unsupported model_providers pricing for minimax");
+});
+
 test("names the catalog model when an entry fails validation", async () => {
   const originalFetch = globalThis.fetch;
   const originalToken = process.env.CLOUDFLARE_API_TOKEN;
@@ -627,6 +684,64 @@ test("syncs Jev through shared TypeSafe metadata without inventing tool support"
     restoreEnv("CLOUDFLARE_API_TOKEN", originalToken);
     restoreEnv("CLOUDFLARE_ACCOUNT_ID", originalAccount);
   }
+});
+
+test("treats catalog models with no unified-billing upstream as unserved", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalToken = process.env.CLOUDFLARE_API_TOKEN;
+  const originalAccount = process.env.CLOUDFLARE_ACCOUNT_ID;
+  process.env.CLOUDFLARE_API_TOKEN = "test";
+  process.env.CLOUDFLARE_ACCOUNT_ID = "test";
+  const schemaRequests: string[] = [];
+  const row = (model_id: string, model_providers?: unknown) => ({
+    model_id,
+    task: "Text Generation",
+    context_length: 200_000,
+    provider_details: providerDetails({ input_tokens: 1.1, output_tokens: 4.4 }),
+    ...(model_providers === undefined ? {} : { model_providers }),
+  });
+  globalThis.fetch = (async (input: string | URL | Request) => {
+    if (String(input).endsWith("/schema")) {
+      schemaRequests.push(String(input));
+      return new Response(null, { status: 404 });
+    }
+    return new Response(JSON.stringify(catalogPage([
+      row("openai/gpt-4.1", [{ provider: "openai", byok_only: false }]),
+      // Shaped like openai/o4-mini after OpenAI's shutdown: no upstream at all. Fictional IDs, so no curation skip
+      // filters them before the check.
+      row("example/no-upstream", null),
+      row("example/empty-upstream", []),
+      row("openai/gpt-4.1-mini", [{ provider: "openai", byok_only: true }]),
+      row("openai/gpt-4o", [{ provider: "openai" }, { provider: "azure", byok_only: true }]),
+    ])));
+  }) as typeof fetch;
+
+  try {
+    const models = cloudflareAiGateway.parseModels(await cloudflareAiGateway.fetchModels());
+    const context = { existing: () => undefined, authored: () => undefined };
+    const byID = new Map(models.map((model) => [model.catalog.model_id, model]));
+    for (const id of ["example/no-upstream", "example/empty-upstream", "openai/gpt-4.1-mini"]) {
+      const model = byID.get(id)!;
+      expect(model.unserved).toBe(true);
+      expect(cloudflareAiGateway.translateModel(model, context)).toBeUndefined();
+      expect(cloudflareAiGateway.sourceID(model)).toBeUndefined();
+      expect(cloudflareAiGateway.missingModelID(model)).toBeUndefined();
+    }
+    for (const id of ["openai/gpt-4.1", "openai/gpt-4o"]) {
+      expect(byID.get(id)!.unserved).toBeUndefined();
+      expect(cloudflareAiGateway.translateModel(byID.get(id)!, context)).toBeDefined();
+    }
+    expect(schemaRequests.some((url) => /no-upstream|empty-upstream|gpt-4\.1-mini/.test(url))).toBe(false);
+    expect(cloudflareAiGateway.sourceNotices(models)).toEqual([
+      "3 catalog models have no unified-billing upstream (none, or only BYOK-only ones), so they are treated as unserved and their files removed: `example/no-upstream`, `example/empty-upstream`, `openai/gpt-4.1-mini`",
+    ]);
+  } finally {
+    globalThis.fetch = originalFetch;
+    restoreEnv("CLOUDFLARE_API_TOKEN", originalToken);
+    restoreEnv("CLOUDFLARE_ACCOUNT_ID", originalAccount);
+  }
+  // A catalog that lists no upstreams at all has stopped reporting them; nothing is unserved then.
+  expect(unserved({ model_id: "example/no-upstream", task: "Text Generation", model_providers: null }, false)).toBe(false);
 });
 
 test("syncs Pareto through shared Unbiased metadata", () => {
@@ -1099,13 +1214,46 @@ test("writes media models as v2-only files and a second sync is a no-op", async 
 });
 
 test("turns off tools and reasoning controls the /ai/run image route doesn't take", () => {
+  // Lab already has tools = { supported = false }, so no redundant tools override is emitted.
   const { doc } = buildCloudflareAiGatewayMediaModel(
     { model_id: "google/nano-banana-2-lite", task: "Text-to-Image", provider_details: providerDetails({ input_tokens: 0.25, output_tokens: 30 }) },
     { properties: { prompt: {}, image_input: {}, output_format: { enum: ["jpg", "png"] } } },
     { base_model: "google/gemini-3.1-flash-lite-image", output_tokens: "image" },
   );
-  expect(doc.capabilities).toEqual({ tools: { supported: false }, reasoning: { supported: true } });
+  expect(doc.capabilities).toEqual({ reasoning: { supported: true } });
   expect(doc.cost).toEqual({ text: { input: { price: 0.25 } }, image: { output: { price: 30 } } });
+
+  // A lab with tools = { supported = true } gets tools turned off when served over /ai/run.
+  const { doc: withTools } = buildCloudflareAiGatewayMediaModel(
+    { model_id: "quiverai/arrow-2", task: "Text-to-Image", provider_details: providerDetails({ input_tokens: 4, output_tokens: 20 }) },
+    { properties: { prompt: {} } },
+    { output_tokens: "text" },
+  );
+  expect(withTools.capabilities).toEqual({ tools: { supported: false }, reasoning: { supported: true } });
+});
+
+test("serves a chat lab that outputs SVG as an image model, with the route's reasoning_effort levels", () => {
+  const { doc } = buildCloudflareAiGatewayMediaModel(
+    { model_id: "quiverai/arrow-2", task: "Text-to-Image", provider_details: providerDetails({ input_tokens: 4, output_tokens: 20 }) },
+    { properties: { prompt: {}, references: { type: "array" }, reasoning_effort: { enum: ["low", "medium", "high", "xhigh"] } } },
+    { output_tokens: "text" },
+  );
+  expect(doc.base_model).toBe("quiverai/arrow-2");
+  expect(doc.type).toBe("image");
+  expect(doc.modalities).toEqual({
+    input: ["text", "image/png", "image/jpeg", "image/webp", "image/gif", "image/svg+xml"],
+    output: ["image/svg+xml"],
+  });
+  expect(doc.capabilities).toEqual({
+    tools: { supported: false },
+    reasoning: { supported: true, effort: ["low", "medium", "high", "xhigh"] },
+  });
+  expect(doc.cost).toEqual({ text: { input: { price: 4 }, output: { price: 20 } } });
+  // A chat lab with no media output still needs a lab of the task's type.
+  expect(() => buildCloudflareAiGatewayMediaModel(
+    { model_id: "openai/gpt-4.1", task: "Text-to-Image", provider_details: providerDetails({ input_tokens: 1, output_tokens: 2 }) },
+    undefined,
+  )).toThrow("is a chat model, not image");
 });
 
 test("maps image pricing patterns to typed v2 costs", () => {

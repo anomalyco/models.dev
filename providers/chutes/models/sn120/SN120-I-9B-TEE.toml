@@ -1,0 +1,26 @@
+# Chutes catalog (accessed 2026-12-19): https://llm.chutes.ai/v1/models, id sn120/SN120-I-9B-TEE,
+#   root and hugging_face_id affine-sn120/Affine-I-9B (bf16, confidential_compute): USD per 1M tokens input 0.0306 /
+#   cached input 0.00306 / output 0.1223, context_length 262144, max_output_length 262144, input_modalities text, image
+#   (no formats), features json_mode, structured_outputs, tools, reasoning.
+# Weights: https://huggingface.co/affine-sn120/Affine-I-9B (Affine, Bittensor Subnet 120). Dates are the lab file's.
+# Toggle: chat_template_kwargs.enable_thinking = true|false. The served template
+#   https://huggingface.co/affine-sn120/Affine-I-9B/blob/main/chat_template.jinja opens an empty <think></think> when
+#   enable_thinking is false (thinking on by default) and has no effort switch. Chutes forwards chat_template_kwargs to the
+#   model's chat template (providers/chutes/provider.toml). Template-derived, not live-probed on Chutes (no key here).
+schema = 2
+base_model = "affine/affine-i-9b"
+name = "SN120 I 9B TEE"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+
+[limit]
+output = 262_144
+
+[cost.text.input]
+price = 0.0306
+cache = { read = 0.00306 }
+
+[cost.text.output]
+price = 0.1223
