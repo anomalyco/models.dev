@@ -66,16 +66,20 @@ export const clod = {
     const authored = context.authored(model.id);
     if (authored === undefined) return undefined;
     const doc = context.v2?.(model.id);
-    return buildClodResult(model, authored, doc);
+    return buildClodResult(model, authored, doc, context.catalogRoot);
   },
 } satisfies SyncProvider<ClodModel>;
 
 type Doc = Record<string, any>;
 
-function labLimit(base: string | undefined): { context?: number; output?: number } {
+function labLimit(
+  base: string | undefined,
+  catalogRoot?: string,
+): { context?: number; output?: number } {
   if (!base) return {};
+  const modelsDir = catalogRoot ? path.join(catalogRoot, "models") : MODELS_DIR;
   try {
-    const lab = Bun.TOML.parse(readFileSync(path.join(MODELS_DIR, `${base}.toml`), "utf8")) as Doc;
+    const lab = Bun.TOML.parse(readFileSync(path.join(modelsDir, `${base}.toml`), "utf8")) as Doc;
     return lab.limit ?? {};
   } catch {
     return {};
@@ -87,10 +91,15 @@ function labLimit(base: string | undefined): { context?: number; output?: number
  * reasoning controls, cache kind, API tables and comments are untouched.
  * Limit overrides are written only where CLōD differs from the lab entry.
  */
-export function buildClodResult(model: ClodModel, authored: ExistingModel, doc: Doc | undefined) {
+export function buildClodResult(
+  model: ClodModel,
+  authored: ExistingModel,
+  doc: Doc | undefined,
+  catalogRoot?: string,
+) {
   const { id: _id, ...preserved } = authored;
   const base = (doc?.base_model ?? (authored as Doc).base_model) as string | undefined;
-  const lab = labLimit(base);
+  const lab = labLimit(base, catalogRoot);
   const prices = Object.fromEntries(model.pricing.prices.map((p) => [p.key, p.price]));
   const free = model.free === true;
   const v2Set: Record<string, unknown> = {};

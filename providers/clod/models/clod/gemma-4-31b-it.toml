@@ -1,10 +1,14 @@
 # CLōD catalog: https://app.clod.io/models.json and https://api.clod.io/v1/models (accessed 2026-12-20).
 # Off is reasoning_effort = none; on is reasoning_effort = high, as Kilo, Bedrock and AI& author this model;
 # CLōD's only documented reasoning control is reasoning_effort = none|minimal|low|medium|high|xhigh|max (https://api.clod.io/openapi.json). No separate on/off field is documented, so no toggle.
+# Free-tier model, prices 0: free text models get 50 requests and 200K tokens a day; at the daily limit the API returns an error
+# (429 free_requests_exhausted), never a paid response, and free models are never billed (https://clod.io/pricing,
+# https://clod.io/llms-full.txt, https://api.clod.io/llms.txt). The catalog prices are list rates, not what free requests cost.
 schema = 2
 base_model = "google/gemma-4-31b-it"
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, effort = ["none", "high"] }
 
 [limit]

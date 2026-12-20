@@ -132,3 +132,18 @@ test("a truncated or malformed catalog is rejected", () => {
   expect(() => ClodCatalog.parse({ models: [] })).toThrow("truncated");
   expect(() => ClodCatalog.parse({ models: [{ id: "clod/x" }] })).toThrow();
 });
+
+test("lab limits are read from the catalog root passed in options.dir", async () => {
+  const { models } = await fixture();
+  await withRoot(async (root, read) => {
+    // CLōD's trinity-mini context (128,000) differs from the lab's 131,072, so the file overrides it.
+    const before = await read("trinity-mini");
+    expect(before).toContain("context = 128_000");
+    // Make the lab entry in this root agree with CLōD; the override is then redundant and must be dropped.
+    const lab = path.join(root, "models/arcee-ai/trinity-mini.toml");
+    await Bun.write(lab, (await Bun.file(lab).text()).replace("context = 131_072", "context = 128_000"));
+    const result = await syncProvider(provider(root, models), { openIssues: false, dir: root });
+    expect(result.updated).toBe(1);
+    expect(await read("trinity-mini")).not.toContain("context = 128_000");
+  });
+});
