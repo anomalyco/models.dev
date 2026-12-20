@@ -27,7 +27,7 @@ function aesotericModel(overrides: Partial<AesotericModel> = {}): AesotericModel
   return {
     id: "DeepSeek-V4.1-Flash-1214-aeso",
     object: "model",
-    description: "Abliterated reasoning model with tool calling and image input. Built on DeepSeek V4.1 Flash for coding agents and apps that need unrestricted answers.",
+    description: "Liberated reasoning model with tool calling and image input. Built on DeepSeek V4.1 Flash for coding agents and apps that need unrestricted answers.",
     pricing: {
       prompt: "0.00000032",
       input_cache_read: "0.000000008",

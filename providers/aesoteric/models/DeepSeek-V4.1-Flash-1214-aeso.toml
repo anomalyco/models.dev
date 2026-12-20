@@ -30,7 +30,7 @@
 # - family and knowledge cutoff from the base model models/deepseek/deepseek-v4.1-flash-1214.toml.
 schema = 2
 name = "DeepSeek V4.1 Flash 1214 Abliterated"
-description = "Abliterated reasoning model with tool calling and image input. Built on DeepSeek V4.1 Flash for coding agents and apps that need unrestricted answers."
+description = "Liberated reasoning model with tool calling and image input. Built on DeepSeek V4.1 Flash for coding agents and apps that need unrestricted answers."
 family = "deepseek-flash"
 open_weights = true
 knowledge = "2025-05"
