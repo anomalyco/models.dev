@@ -2,10 +2,10 @@
 # The alias resolves to deepseek/deepseek-v4.1-flash-1214. Output cap from top_provider.
 # supported_parameters includes response_format but not structured_outputs or top_k.
 # Prices use pricing.original in USD per million tokens.
-# Effort: reasoning.effort = none|low|high|max (default low).
-# Tokenlane publishes reasoning.supported_efforts and default_effort per model.
+# Effort: reasoning_effort = none|low|high|max (default low).
+# The 1214 catalog lists reasoning in supported_parameters. On Chat Completions,
+# reasoning_effort is shorthand for reasoning.effort (https://tokenlane.de/docs/guides/reasoning).
 # reasoning.mandatory is false. Use none to disable reasoning on eligible routes.
-# https://tokenlane.de/docs/guides/reasoning
 # Cached input is billed without cache_control. https://tokenlane.de/docs/guides/prompt-caching
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
