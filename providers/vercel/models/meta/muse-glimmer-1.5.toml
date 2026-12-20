@@ -7,7 +7,7 @@ input = ["text", "image", "application/pdf"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 cache = { implicit = true }
 structured_output = true
