@@ -16,6 +16,7 @@ import {
   FireworksResponse,
   fireworksAi,
   mergeFireworksModels,
+  withHandAddedKinds,
   type FireworksCatalogModel,
   type FireworksModel,
 } from "../src/sync/providers/fireworks-ai.js";
@@ -953,4 +954,86 @@ test("keeps a base_url on existing Responses and Messages tables", () => {
   });
   expect(apis.responses).toMatchObject({ base_url: us, sdk: { aisdk: "@ai-sdk/openai" } });
   expect(apis.messages).toMatchObject({ base_url: us, sdk: { aisdk: "@ai-sdk/anthropic" } });
+});
+
+test("preserves hand-added input modality kinds when Fireworks under-lists them", async () => {
+  expect(
+    withHandAddedKinds(["text"], {
+      modalities: { input: ["text", "image/jpeg", "image/png", "video/mp4"] },
+    }),
+  ).toEqual(["text", "image", "video"]);
+  expect(
+    withHandAddedKinds(["text", "image"], {
+      modalities: { input: ["text", "image/jpeg", "video/mp4"] },
+    }),
+  ).toEqual(["text", "image", "video"]);
+  expect(withHandAddedKinds(["text", "image"], undefined)).toEqual(["text", "image"]);
+
+  const dir = await mkdtemp(path.join(tmpdir(), "fireworks-modalities-"));
+  const modelsDir = path.join(dir, "providers/fireworks-ai/models");
+  const labPath = path.join(dir, "models/minimax/MiniMax-M3.toml");
+  const filePath = path.join(modelsDir, "accounts/fireworks/models/example.toml");
+  await mkdir(path.dirname(labPath), { recursive: true });
+  await mkdir(path.dirname(filePath), { recursive: true });
+  await Bun.write(labPath, Bun.file(path.join(import.meta.dir, "../../../models/minimax/MiniMax-M3.toml")));
+  await Bun.write(filePath, `schema = 2
+base_model = "minimax/MiniMax-M3"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "video/mp4"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 512_000
+output = 512_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1
+cache = { read = 0.1 }
+
+[cost.text.output]
+price = 2
+`);
+  const provider = {
+    ...fireworksAi,
+    modelsDir,
+    async fetchModels() {
+      return {
+        serverless: {
+          object: "list" as const,
+          data: [fireworksModel({ input_modalities: ["text"], context_length: 512_000 })],
+        },
+        inventory: [inventoryModel()],
+      };
+    },
+  };
+
+  try {
+    await syncProvider(provider);
+    const text = await Bun.file(filePath).text();
+    // Base price updated from API, while hand-added image + video MIME subset stays intact.
+    expect(text).toContain("price = 1.4");
+    expect(text).toContain('input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "video/mp4"]');
+
+    // Second run is a no-op.
+    const second = await syncProvider(provider);
+    expect(second.updated).toBe(0);
+    expect(await Bun.file(filePath).text()).toBe(text);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });

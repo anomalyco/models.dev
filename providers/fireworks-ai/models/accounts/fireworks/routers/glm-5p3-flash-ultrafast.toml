@@ -16,7 +16,7 @@
 #   Reasoning API: https://docs.fireworks.ai/api-reference/post-chatcompletions
 # Live 2026-12-20 on this ID: Chat Completions, Responses (POST /inference/v1/responses) and Anthropic Messages
 #   (POST /inference/v1/messages) all answered (HTTP 200) with reasoning output.
-# Image input types, structured output, cache and system_updates follow the Standard sibling
+# Image/video input types (https://docs.fireworks.ai/guides/video-audio-inputs), structured output, cache and system_updates follow the Standard sibling
 #   accounts/fireworks/models/glm-5p3-flash (same model, host and API; see that file for its sources and live tests,
 #   not re-run on this route).
 # Cache: prompt caching is on by default for every Serverless model, prefix-based, no request field
@@ -26,7 +26,7 @@ base_model = "zhipuai/glm-5.3-flash"
 name = "GLM 5.3 Flash Ultra-fast"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png"]
+input = ["text", "image/jpeg", "image/png", "video/mp4"]
 output = ["text"]
 
 [capabilities]

@@ -13,6 +13,9 @@
 # 2_000_000 accepted), and Baseten documents 131_072 for GLM-5.3-Flash.
 # Image types: the lab's image types that Fireworks accepts. Fireworks documents .png, .jpg/.jpeg, .gif, .bmp, .tiff and .ppm
 #   (https://docs.fireworks.ai/guides/querying-vision-language-models#known-limitations); webp and avif also decoded in live tests (2026-10-21), heic failed.
+# Video input: Fireworks documents Serverless video by URL for GLM 5.3 Flash (.mp4 example:
+#   https://docs.fireworks.ai/guides/video-audio-inputs, accessed 2026-12-20). Live 2026-12-20 (Chat Completions):
+#   video_url (MP4) answered HTTP 200 and described the clip (base64 video rejected).
 # Structured output: response_format json_schema is supported (https://docs.fireworks.ai/structured-responses/structured-response-formatting)
 #   and returned schema-shaped JSON without being asked for JSON in a live test (2026-10-21).
 # Cache: prompt caching is on by default for every Serverless model, prefix-based, no request field; route with `user` or
@@ -27,7 +30,7 @@ base_model = "zhipuai/glm-5.3-flash"
 name = "GLM 5.3 Flash"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png"]
+input = ["text", "image/jpeg", "image/png", "video/mp4"]
 output = ["text"]
 
 [capabilities]
