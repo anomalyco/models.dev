@@ -3,6 +3,7 @@
 #   a system message after turn 1 is moved to the front or rejected (cached prefix lost) [cached/prompt tokens, control -> test: 14720/14772 -> 0/14786; 14720/14772 -> 0/14786]
 #   adding a tool between turns drops the cached prefix [cached/prompt tokens, control -> test: 14656/14722 -> 64/14807; 14656/14722 -> 384/14807]
 # knowledge: the host's value, unsourced; the lab's model card and docs state no cutoff. Kept so v1 doesn't lose it.
+# Output limit: inherits lab 32,768, matching max_output_tokens = 32768 on https://api.deepinfra.com/models/deepseek-ai/DeepSeek-R1-0528 (checked 2026-12-20).
 schema = 2
 base_model = "deepseek/deepseek-r1-0528"
 name = "DeepSeek-R1-0528"
@@ -16,9 +17,6 @@ structured_output = true
 cache = { implicit = true }
 prompt_cache_key = true
 service_tier = ["flex"]
-
-[limit]
-output = 64_000
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
