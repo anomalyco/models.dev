@@ -2233,15 +2233,16 @@ export function factorBaseModel(
   values: BaseModelOverrides,
   limit?: Partial<SyncedFullModel["limit"]>,
   existingOmit?: string[],
+  modelsDir?: string,
 ): SyncedModel {
-  const fitted = fitInputToContext(modelID, limit);
-  const omit = existingOmit ?? baseModelOmit(modelID, fitted);
+  const fitted = fitInputToContext(modelID, limit, modelsDir);
+  const omit = existingOmit ?? baseModelOmit(modelID, fitted, modelsDir);
   return {
     base_model: modelID,
     base_model_omit: fitted !== limit && fitted?.input === undefined && !omit?.includes("limit.input")
       ? [...(omit ?? []), "limit.input"]
       : omit,
-    ...baseModelOverrides(modelID, values.limit === limit ? { ...values, limit: fitted } : values),
+    ...baseModelOverrides(modelID, values.limit === limit ? { ...values, limit: fitted } : values, modelsDir),
   };
 }
 
@@ -2251,9 +2252,10 @@ export function factorBaseModel(
 function fitInputToContext(
   modelID: string,
   limit: Partial<SyncedFullModel["limit"]> | undefined,
+  modelsDir?: string,
 ) {
   if (limit?.input === undefined || limit.context === undefined || limit.input <= limit.context) return limit;
-  const baseLimit = modelMetadata(modelID).limit;
+  const baseLimit = modelMetadata(modelID, modelsDir).limit;
   const inherited = isPlainObject(baseLimit) && baseLimit.input === limit.input;
   return { ...limit, input: inherited ? undefined : limit.context };
 }
@@ -2261,9 +2263,10 @@ function fitInputToContext(
 function baseModelOmit(
   modelID: string,
   limit: Partial<SyncedFullModel["limit"]> | undefined,
+  modelsDir?: string,
 ) {
   if (limit === undefined) return undefined;
-  const metadata = modelMetadata(modelID);
+  const metadata = modelMetadata(modelID, modelsDir);
   const omit: string[] = [];
   const baseLimit = metadata.limit;
   if (
@@ -2282,8 +2285,9 @@ function baseModelOmit(
 function baseModelOverrides(
   modelID: string,
   values: BaseModelOverrides,
+  modelsDir?: string,
 ) {
-  const metadata = modelMetadata(modelID);
+  const metadata = modelMetadata(modelID, modelsDir);
   const result: Record<string, unknown> = {};
 
   for (const [key, value] of Object.entries(values)) {
@@ -2346,12 +2350,13 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
-export function modelMetadata(modelID: string) {
-  let metadata = modelMetadataByID.get(modelID);
+export function modelMetadata(modelID: string, modelsDir = MODELS_DIR) {
+  const cacheKey = `${modelsDir}\u0000${modelID}`;
+  let metadata = modelMetadataByID.get(cacheKey);
   if (metadata === undefined) {
-    const filePath = path.join(MODELS_DIR, `${modelID}.toml`);
+    const filePath = path.join(modelsDir, `${modelID}.toml`);
     metadata = readLabModel(filePath, modelID);
-    modelMetadataByID.set(modelID, metadata);
+    modelMetadataByID.set(cacheKey, metadata);
   }
   return metadata;
 }
