@@ -1,0 +1,22 @@
+# https://useunbound.ai/opencode/models.json and https://useunbound.ai/openapi.json
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen3.7-max"
+name = "Qwen 3.7 Max"
+
+[capabilities]
+reasoning = { supported = true }
+top_k = false
+stream_usage = true
+
+[limit]
+output = 4_096
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 2.565
+
+[cost.text.output]
+price = 7.6475

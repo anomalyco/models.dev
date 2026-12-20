@@ -1,0 +1,23 @@
+# https://useunbound.ai/opencode/models.json and https://useunbound.ai/openapi.json
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen3-235b-a22b-thinking-2507"
+name = "Qwen 3 235B A22B Thinking 2507"
+
+[capabilities]
+reasoning = { supported = true }
+top_k = false
+stream_usage = true
+
+[limit]
+context = 131_072
+output = 4_096
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.49966689
+
+[cost.text.output]
+price = 3.325

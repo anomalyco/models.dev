@@ -1,0 +1,29 @@
+# https://useunbound.ai/opencode/models.json and https://useunbound.ai/openapi.json
+schema = 2
+v2_only = true
+base_model = "google/gemma-4-31b-it"
+name = "Google Gemma 4 31B Instruct"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+top_k = false
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+context = 114_688
+output = 4_096
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.114
+cache = { read = 0.0475 }
+
+[cost.text.output]
+price = 0.3515625
