@@ -1,0 +1,16 @@
+# Effort: low|medium|high|xhigh|max; thinking is always on and cannot be disabled
+# (https://platform.minimax.io/docs/guides/text-generation, and OrcaRouter's catalog description).
+# Prices: https://api.orcarouter.ai/api/pricing and https://api.orcarouter.ai/api/v1/models (accessed 2026-12-07):
+# input $0.80, output $3.10, cache read $0.05 per million tokens.
+schema = 2
+base_model = "minimax/MiniMax-M4"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+
+[cost.text.input]
+price = 0.8
+cache = { read = 0.05 }
+
+[cost.text.output]
+price = 3.1

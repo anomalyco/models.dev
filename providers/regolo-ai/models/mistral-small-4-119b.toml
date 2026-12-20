@@ -1,5 +1,5 @@
-# Price: https://regolo.ai/pricing lists EUR (accessed 2026-10-21); converted to USD at the ECB rate 1 EUR = 1.1215 USD (2026-10-20).
-# EUR 0.50 / 2.10 per 1M tokens.
+# Prices listed in EUR on Regolo; converted to USD at the ECB rate 1 EUR = 1.0820 USD (2026-12-11)
+# Data: https://api.regolo.ai/model_group/info (accessed 2026-12-14); EUR 0.20 / 0.70 per 1M tokens
 schema = 2
 base_model = "mistral/mistral-small-2603"
 name = "Mistral Small 4 119B"
@@ -12,7 +12,7 @@ reasoning = { supported = true }
 output = 16_384
 
 [cost.text.input]
-price = 0.56075
+price = 0.22
 
 [cost.text.output]
-price = 2.35515
+price = 0.76

@@ -106,7 +106,7 @@ describe("v2 catalog generation", () => {
       responses: {
         base_url: "https://api.openai.com/v1",
         sdk: { aisdk: "@ai-sdk/openai" },
-        capabilities: { tools: { updates: [] } },
+        capabilities: { tools: { updates: [], async: false } },
       },
     });
     expect(translated.recommended_api).toBe("responses");
@@ -139,6 +139,11 @@ describe("v2 catalog generation", () => {
     const providersV2 = await generateV2(providersDir);
 
     expect(Object.keys(providersV2).length).toBeGreaterThan(0);
+    expect(providersV2["snowflake-cortex"]?.models["claude-sonnet-5"]?.limit).toMatchObject({
+      output: 64_000,
+      request_bytes: 20_971_520,
+      image: { max_per_request: 20 },
+    });
     expect(providersV2["azure-cognitive-services"]).toBeUndefined();
     expect(providersV2["google-vertex-anthropic"]).toBeUndefined();
     expect(providersV2.opencode?.models["jev-1.13"]?.api).toEqual({
@@ -179,6 +184,15 @@ describe("v2 catalog generation", () => {
     ).toBe(
       "https://${GOOGLE_VERTEX_ENDPOINT}/v1/projects/${GOOGLE_VERTEX_PROJECT}/locations/${GOOGLE_VERTEX_LOCATION}/publishers/anthropic/models",
     );
+    // @aihubmix/ai-sdk-provider appends /v1 itself; the openai-compatible image tables need it in the base URL.
+    expect(providersV2.aihubmix?.models["gpt-5.5"]?.api["chat-completions"]?.base_url).toBe("https://aihubmix.com");
+    expect(providersV2.aihubmix?.models["gpt-image-2"]?.api.images).toEqual({
+      base_url: "https://aihubmix.com/v1",
+      sdk: {
+        aisdk: "@ai-sdk/openai-compatible",
+        opencodeai: "@opencode/ai/providers/openai-compatible/images",
+      },
+    });
   }, 15_000);
 
   test("validates cache capabilities and duration strings", () => {

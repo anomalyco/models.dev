@@ -1,5 +1,6 @@
 import Index from "../index.html";
 import { getRenderedPage, Models, Providers, SearchIndexJson, renderDocument } from "./render";
+import { buildRssFeed } from "./rss.js";
 import {
   buildCatalogIndexV2,
   buildProviderShardsV2,
@@ -19,6 +20,15 @@ const ProvidersV2 = await generateV2(
 );
 const ShardsV2 = buildProviderShardsV2(ProvidersV2);
 const ShardsV2Map = new Map(Object.entries(ShardsV2));
+
+const RssFeed = buildRssFeed(Models);
+const rssResponse = () =>
+  new Response(RssFeed, {
+    headers: {
+      "Content-Type": "application/rss+xml; charset=utf-8",
+      "Cache-Control": "public, max-age=3600",
+    },
+  });
 
 const assetPort = Number(Bun.env.ASSET_PORT ?? 16000);
 
@@ -147,6 +157,8 @@ Bun.serve({
           "Cache-Control": "public, max-age=3600",
         },
       }),
+    "/rss": rssResponse,
+    "/rss.xml": rssResponse,
     "/api.json": (req) => catalogResponse(req, "api"),
     "/models.json": (req) => catalogResponse(req, "models"),
     "/catalog.json": (req) => catalogResponse(req, "catalog"),

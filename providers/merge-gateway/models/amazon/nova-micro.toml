@@ -1,0 +1,13 @@
+schema = 2
+base_model = "amazon/nova-micro"
+name = "Amazon Nova Micro"
+
+[capabilities]
+structured_output = true
+
+[cost.text.input]
+price = 0.035
+cache = { read = 0.0035, write = 0.04375 }
+
+[cost.text.output]
+price = 0.14

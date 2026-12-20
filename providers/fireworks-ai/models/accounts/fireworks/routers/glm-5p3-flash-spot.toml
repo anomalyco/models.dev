@@ -1,0 +1,43 @@
+# Spot serving route for GLM 5.3 Flash: same model and API as accounts/fireworks/models/glm-5p3-flash, selected by model ID.
+#   Spot is best-effort with no availability guarantee and no automatic fallback to Standard; Tier 3+ and Enterprise accounts only
+#   (other accounts get HTTP 403). https://docs.fireworks.ai/guides/spot-serverless, https://docs.fireworks.ai/serverless/serverless-modes (accessed 2026-12-09)
+# Pricing: GET https://api.fireworks.ai/v1/serverless/models (serverless_mode "spot", usage_identifier = this ID, 2026-12-09):
+#   $0.075 / $0.015 / $0.25 per 1M (input / cached input / output), 50% of the Standard model accounts/fireworks/models/glm-5p3-flash ($0.15 / $0.03 / $0.5,
+#   https://docs.fireworks.ai/serverless/pricing), matching the documented "Spot is 50% of the Standard price".
+#   The pricing page doesn't list this Spot row yet.
+# Live 2026-12-09 on api.fireworks.ai: Chat Completions on this ID answered (HTTP 200, reasoning_content returned) and echoed accounts/fireworks/models/glm-5p3-flash.
+# Reasoning controls, modalities, limits, structured output, cache and mid-conversation flags follow accounts/fireworks/models/glm-5p3-flash
+#   (same model, host and API; see that file for its sources and live tests, not re-run on this route). No Priority mode on Spot.
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+name = "GLM 5.3 Flash Spot"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+system_updates = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_573
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.075
+cache = { read = 0.015 }
+
+[cost.text.output]
+price = 0.25

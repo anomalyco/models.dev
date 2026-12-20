@@ -1,0 +1,46 @@
+# DeepSeek V4.1 Flash 1214 on Fireworks Serverless: accounts/fireworks/models/deepseek-v4p1-flash-1214
+# Pricing (GET https://api.fireworks.ai/v1/serverless/models, accessed 2026-12-15): Standard $0.15 / $0.003 / $0.60 and Priority
+#   (service_tier "priority") $0.1875 / $0.00375 / $0.75 per 1M input / cached input / output; context_length 1,048,576; text + image input.
+# List Models (GET https://api.fireworks.ai/v1/accounts/fireworks/models/deepseek-v4p1-flash-1214): state READY, public, created 2026-12-14,
+#   supportsTools, supportsImageInput, no deprecation date.
+# Lab identity: https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214
+# Toggle: thinking.type = enabled|disabled (reasoning_effort = "none" or false also disables)
+# Effort: reasoning_effort = low|high|max (same surface as the same host's deepseek-v4p1-flash-1017; native DeepSeek Flash effort set
+#   low|high|max: https://api-docs.deepseek.com/guides/thinking_mode/). Reasoning API: https://docs.fireworks.ai/api-reference/post-chatcompletions
+# Structured output, cache and system_updates follow the same host's 1017 file (same host, same API), where they were live-tested.
+# Cache: prompt caching is on by default for every Serverless model, prefix-based, no request field (https://docs.fireworks.ai/guides/prompt-caching).
+# Live 2026-12-15 (Chat Completions): reasoning_effort max reasoned, thinking.type disabled returned 0 reasoning tokens.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+system_updates = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.6
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = 1.25
+
+[experimental.modes.priority]
+body = { service_tier = "priority" }

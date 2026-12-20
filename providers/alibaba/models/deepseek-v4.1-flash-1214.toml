@@ -1,0 +1,56 @@
+# Sources (accessed 2026-12-15):
+# - Price (Singapore, International scope): https://docs.qwencloud.com/developer-guides/getting-started/model-prices.md
+#   deepseek-v4.1-flash-1214: input peak $0.3 / off-peak $0.15, output peak $1.2 / off-peak $0.6 per 1M tokens.
+#   The Model Studio catalog API (GET https://dashscope-intl.aliyuncs.com/api/v1/models, published 2026-12-15) lists the
+#   same input_token/output_token prices, implicit cache hits (input_token_cache) at $0.006 peak / $0.003 off-peak (2% of
+#   input), features cache, function-calling, structured-outputs, web-search, request modalities Text + Image, and
+#   context_window 1000000 / max_output_tokens 393216.
+# - Implicit cache list: https://docs.qwencloud.com/developer-guides/run-and-scale/context-cache.md (DeepSeek row lists deepseek-v4.1-flash-1214).
+# - Answered live on dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions 2026-12-15 (reasoning_content returned).
+# Peak/off-peak pricing (updated 2026-12-18 00:00 UTC+8; https://docs.qwencloud.com/changelog/model-updates/118983, https://platform.qianwenai.com/docs/changelog/model-updates/118983): peak is Mon-Fri 09:00-12:00 and 14:00-18:00 UTC+8 (01:00-04:00 and 06:00-10:00 UTC), excluding Chinese statutory holidays; all other hours (including weekends and Chinese statutory holidays all day) are off-peak at 0.5x. Base = peak price, off-peak multiplier 0.5.
+# Reasoning controls, tools, API layout and system_updates follow this host's previous snapshot, deepseek-v4.1-flash-1017:
+# Toggle: enable_thinking true|false (default on); Effort: reasoning_effort = low|high|max (default high) per the Chat API reference
+# (https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions). top_k: the DeepSeek series does not support it.
+# Web search: $10 per 1,000 calls in Singapore (agent policy, also the Responses and Anthropic web_search tool rate): https://www.alibabacloud.com/help/en/model-studio/web-search.
+# Tools: tool_choice auto|none|required|named on every API except Responses (no required with more than one tool); no strict tool mode (sources in provider.toml).
+# Output limit: the catalog API lists max_output_tokens 393216, above the lab file's 384,000 (same as the 1017 snapshot on this host).
+# system_updates on every API, as on deepseek-v4.1-flash-1017. Live on dashscope-intl.aliyuncs.com 2026-12-17 (~9k-token first user message, thinking off, then an assistant turn, a role "system" message asking for the single word BANANA and a user question; Responses takes it as a system input item, Anthropic Messages as a role "system" entry in messages): input/cached tokens, control -> late: Chat Completions 9008/8960 -> 9025/8960, 9025/9024; Responses 9008/8960 -> 9024/8960, 9024/8960; Anthropic Messages 48+8960 cache read -> 65+8960, 65+8960; followed 2/2 on each API. effort_updates stays unset: no in-history effort message exists on any of these APIs.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+top_k = false
+stream_usage = true
+cache = { implicit = { min_tokens = 1_024 } }
+system_updates = true
+
+[limit]
+output = 393_216
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/alibaba/responses" }
+capabilities = { tools = { choice = ["auto", "none", "tool"] } }
+
+[api.messages]
+base_url = "https://dashscope-intl.aliyuncs.com/apps/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/alibaba/messages" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.006 }
+
+[cost.text.output]
+price = 1.2
+
+[cost.web_search]
+price = 10
+
+[[cost.multipliers]]
+when = { not = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, not = { holiday = { equals = "CN" } }, any = [{ all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }, { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }] } }
+factor = { text = 0.5 }

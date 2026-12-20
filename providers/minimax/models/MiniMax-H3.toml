@@ -3,6 +3,8 @@
 # - Pricing: https://platform.minimax.io/docs/pricing/overview#models/video (USD per second of output and of input video;
 #   input images are billed per image after the first 5 per task)
 #   USD per second: output 2K $0.13, 768P $0.08; input video 2K $0.13, 768P $0.08; input image $0.04 each after the first 5
+#   480P (served by RunningHub, listed as MiniMax-H3-RH; requested as model=MiniMax-H3, resolution=480P, checked 2026-12-07):
+#   output $0.038, input video $0.038, input image $0.04 each after the first 5
 # Not modeled: the free quota of 5 input images per task; audio input is free.
 schema = 2
 v2_only = true
@@ -21,6 +23,10 @@ price = 0.13
 when = { resolution = { equals = "768P" } }
 price = 0.08
 
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "480P" } }
+price = 0.038
+
 [cost.video.input]
 unit = "second"
 price = 0.13
@@ -28,6 +34,10 @@ price = 0.13
 [[cost.video.input.overrides]]
 when = { resolution = { equals = "768P" } }
 price = 0.08
+
+[[cost.video.input.overrides]]
+when = { resolution = { equals = "480P" } }
+price = 0.038
 
 [cost.image.input]
 unit = "image"

@@ -3,6 +3,7 @@
 # knowledge: kept from the earlier Hugging Face file; unsourced (no cutoff in the model card or lab docs, checked 2026-10-20).
 # max_tokens_field: the router's Chat Completion API documents max_tokens and not max_completion_tokens (https://huggingface.co/docs/inference-providers/tasks/chat-completion, accessed 2026-10-24)
 # Price and context: synced from https://router.huggingface.co/v1/models (cheapest live provider's price, largest live context).
+# Tools: no live provider supports tools (deepinfra, featherless-ai: supports_tools false, "tools" not in supported_parameters, https://router.huggingface.co/v1/models, accessed 2026-12-10).
 schema = 2
 base_model = "deepseek/deepseek-r1-0528"
 name = "DeepSeek-R1-0528"
@@ -10,7 +11,7 @@ description = "DeepSeek reasoning model for multi-step analysis, math, coding, a
 knowledge = "2025-05"
 
 [capabilities]
-tools = { supported = true }
+tools = { supported = false }
 reasoning = { supported = true }
 cache = { implicit = true }
 

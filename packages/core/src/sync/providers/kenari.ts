@@ -659,7 +659,14 @@ export const kenari = {
     return {
       id: model.id,
       model: built,
-      header: fileHeader(built, rate),
+      // Controls the feed doesn't settle are kept from the authored file by the runner, so the
+      // header documents those instead, and a hand-authored toggle keeps its wire path.
+      header: fileHeader(
+        reasoningOptions === undefined && authored?.reasoning_options !== undefined
+          ? ({ ...built, reasoning_options: authored.reasoning_options } as SyncedModel)
+          : built,
+        rate,
+      ),
       ...(Object.keys(v2Set).length === 0 ? {} : { v2Set }),
     };
   },

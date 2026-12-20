@@ -1,0 +1,24 @@
+# Public rates verified 2026-12-03: https://www.coralbricks.ai/api/public/models (slug
+# amazon-ergo-1.0-value: input $0.60, cache read $0.018, output $1.80 per 1M tokens, no
+# cache-write surcharge) and https://inference.coralbricks.ai/v1/models (context 1,048,576,
+# max_output_tokens 131,072, text input only). Cache write is the total written-token price
+# (input rate, no surcharge), as on the DeepSeek entries.
+# Effort: reasoning_effort = none|high; with no reasoning_effort the model reasons (high).
+# Live 2026-12-03 on POST /v1/chat/completions: reasoning_effort none returns 0 reasoning
+# tokens; no field returns reasoning_content; a function tool call and a strict json_schema
+# response_format both return 200; an image_url part is refused with 400 (text only).
+schema = 2
+base_model = "amazon/ergo-1.0"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "high"], default = { type = "effort", value = "high" } }
+structured_output = true
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.6
+cache = { read = 0.018, write = 0.6 }
+
+[cost.text.output]
+price = 1.8

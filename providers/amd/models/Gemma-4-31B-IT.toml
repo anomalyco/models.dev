@@ -4,10 +4,8 @@
 #   stream, response_format, tools, tool_choice (no top_k). Image formats are not documented: the lab's image types are used.
 # reasoning_effort values are unverified on this host (no key), so no effort list is published.
 # APIs on this host: OpenAI Chat Completions (/v1/chat/completions), /v1/models.
-# Deprecated: AMD Token Factory is being replaced by AMD Token Lab (providers/amd-tokenlab).
 schema = 2
 base_model = "google/gemma-4-31b-it"
-status = "deprecated"
 
 [capabilities]
 reasoning = { supported = true }

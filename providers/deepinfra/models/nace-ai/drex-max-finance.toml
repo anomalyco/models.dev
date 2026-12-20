@@ -7,9 +7,12 @@
 #   discount_ends_at null), so the discounted $0.06 is recorded. Output tokens are not billed.
 # Cache read: rate_per_input_token_cached = 1 (same as input); marked as implicit caching, as the Deep Infra sync does for a
 #   billed cache rate.
+# Deprecated: the catalog sets deprecated = 1797661637 (2026-12-19T06:27:17Z) and replaced_by = "nace-ai/drex-max-v2" for nace-ai/drex-max-finance
+#   (https://api.deepinfra.com/models/nace-ai/drex-max-finance, accessed 2026-12-12).
 schema = 2
 v2_only = true
 base_model = "nace-ai/drex-max-finance"
+status = "deprecated"
 
 [modalities]
 input = ["text"]

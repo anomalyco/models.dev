@@ -1,0 +1,54 @@
+# Source: https://ai.azure.com/catalog/models/DeepSeek-V4.1-Flash-1017 (Direct from Azure, version 2026-10-17, lifecycle
+#   Preview; input type text, output type text, context 1000k, 128k output; accessed 2026-12-15)
+# Pricing: https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/deepseek/ ("DeepSeek V4.1 Flash 1017 Global"
+#   row, USD per 1M tokens: input 0.30, cached input 0.006, output 1.20; accessed 2026-12-15).
+# Retail Prices API (Azure Deepseek Models product, effective 2026-11-01, accessed 2026-12-15): global meters
+#   "V4.1 Flash1017 In / cached / Opt Glbl" 0.30 / 0.006 / 1.20 per 1M; data-zone meters "V4.1Flash 1017 Inp / cached / Opt DZ"
+#   US 0.33 / 0.0066 / 1.32 (1.1x) in 9 US regions and EU 0.36 / 0.0072 / 1.44 (1.2x) in 15 EU regions.
+#   https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure Deepseek Models'
+# Status beta: Preview, retires 2027-03-06 (DeepSeek table of
+#   https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule#deepseek, accessed 2026-12-15).
+#   Deployed self-serve with pay-as-you-go like DeepSeek-V4.1-Flash.
+# API, effort and reasoning field are copied from DeepSeek-V4.1-Flash on Azure (providers/azure/models/deepseek-v4.1-flash.toml):
+# Direct endpoint: POST /models/chat/completions?api-version=2024-05-01-preview.
+# Effort: reasoning_effort = none|low|high|max; off is effort=none (thinking.type is ignored on Azure). Reasoning is
+# returned in `reasoning_content`
+# (https://learn.microsoft.com/en-us/azure/foundry/foundry-models/how-to/use-chat-reasoning).
+# Mid-conversation flags: left out. Azure's Chat Completions API documents no way to change tools or effort
+# mid-conversation and doesn't document mid-conversation system messages.
+# Not verified live (no Azure deployment).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+name = "DeepSeek-V4.1-Flash-1017"
+status = "beta"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+
+[limit]
+output = 128_000
+
+[api.chat-completions]
+base_url = "https://${AZURE_RESOURCE_NAME}.services.ai.azure.com/models"
+sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/providers/openai-compatible" }
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.006 }
+
+[cost.text.output]
+price = 1.2
+
+[[cost.multipliers]]
+when = { region = { equals = "us" } }
+factor = { text = 1.1 }
+
+[[cost.multipliers]]
+when = { region = { equals = "eu" } }
+factor = { text = 1.2 }

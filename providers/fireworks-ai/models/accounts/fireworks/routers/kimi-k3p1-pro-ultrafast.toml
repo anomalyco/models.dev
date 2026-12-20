@@ -18,9 +18,11 @@
 #   No tools.updates: Kimi's tool-carrying system message ({role: "system", tools: [...]}) is rejected without content
 #   (HTTP 400 "missing field `content`"), and with content "" the model said it had no get_weather tool.
 #   Responses and Messages weren't tested, so the flags sit on [api.chat-completions] only.
+# Status beta: https://docs.fireworks.ai/serverless/pricing labels this row "Kimi K3.1 Pro Ultra-fast (Preview)" (checked 2026-12-16).
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 name = "Kimi K3.1 Pro Ultra-fast"
+status = "beta"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp"]

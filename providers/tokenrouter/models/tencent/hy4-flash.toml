@@ -1,0 +1,17 @@
+# Pricing (USD/MTok): https://tokenrouter-backend-api.tokenrouter.com/backend-api/api/pricing, accessed 2026-12-01
+#   input = model_ratio x 2; output and cache scale off input
+# Effort: relay peers crossmodel and deepinfra
+schema = 2
+v2_only = true
+base_model = "tencent/hy4-flash"
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true, effort = ["none", "high"] }
+
+[cost.text.input]
+price = 0.07
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.281

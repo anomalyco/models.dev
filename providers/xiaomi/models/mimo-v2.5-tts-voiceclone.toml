@@ -1,6 +1,6 @@
-# Served on Chat Completions with an `audio` object (https://mimo.mi.com/static/docs/api/audio/tts.md); live 2026-10-21 returned
+# Served on Chat Completions with an `audio` object (https://mimo.mi.com/docs/en-US/api/audio/tts-post.md); live 2026-10-21 returned
 #   WAV and MP3 audio for mimo-v2.5-tts and WAV for mimo-v2.5-tts-voicedesign.
-# Price: "Free for a limited time" on pay-as-you-go (https://mimo.mi.com/static/docs/price/pay-as-you-go.md).
+# Price: "Free for a limited time" on pay-as-you-go (https://mimo.mi.com/docs/en-US/price/pay-as-you-go.md).
 schema = 2
 v2_only = true
 base_model = "xiaomi/mimo-v2.5-tts-voiceclone"

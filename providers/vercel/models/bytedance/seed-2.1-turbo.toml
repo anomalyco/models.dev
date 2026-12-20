@@ -17,9 +17,6 @@ reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
 structured_output = true
 cache = { implicit = true }
 
-[limit]
-context = 262_144
-
 [api.chat-completions]
 capabilities = { system_updates = true }
 

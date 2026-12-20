@@ -33,3 +33,10 @@ output = 0
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 62.12
+metric = "accuracy"
+variant = "text; reasoning"
+source = "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B"

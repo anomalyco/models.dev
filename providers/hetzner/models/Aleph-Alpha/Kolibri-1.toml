@@ -3,7 +3,9 @@
 #   max_model_len 262144. Hetzner serves the native 262,144-token context, not the 1M extrapolation.
 # Probed with an API key (2026-11-12): tool calling, json_object and strict json_schema response
 #   formats, reasoning output and reasoning_effort all accepted; image input is rejected (text only).
-# Pricing is not published yet and is left out on purpose; it will be added in a follow-up PR.
+# Pricing (2026-12-01): official Hetzner list prices per 1M tokens, excl. VAT, from
+#   https://www.hetzner.com/ai/inference-api/ (USD via the currency selector on that page)
+#   (EUR list prices input / output / cached input: 0.07 / 0.28 / 0.018).
 # limit.output = the deployment's shared prompt+output window (max_model_len 262144); no separate output cap is set.
 # Reasoning (2026-11-13): responses carry it in `reasoning`; prior turns' reasoning is not read back from the history
 #   (prompt_tokens unchanged with `reasoning_content` or `reasoning`), so no reasoning_field is declared.
@@ -13,9 +15,15 @@ base_model = "aleph-alpha/kolibri-1"
 [capabilities]
 structured_output = true
 reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+cache = { implicit = true }
 
 [limit]
 context = 262_144
 output = 262_144
 
+[cost.text.input]
+price = 0.08
+cache = { read = 0.021 }
 
+[cost.text.output]
+price = 0.33

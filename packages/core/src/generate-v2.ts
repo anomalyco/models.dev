@@ -26,6 +26,7 @@ import {
   type ExperimentalModeV2,
   type InputCostV2,
   type InputModalityV2,
+  type LimitV2,
   type ModelV2,
   type OutputCostV2,
   type OutputModalityV2,
@@ -167,8 +168,14 @@ function withV2Fields(
     mergeDeep(lab?.capabilities ?? {}, model.capabilities),
     authored.capabilities ?? {},
   ) as Omit<ModelV2["capabilities"], "tools"> & { tools: AuthoredToolsSupportV2 };
+  const v2Limits = {
+    limit: structuredClone(mergeDeep(v2OnlyLimits(lab?.limit), v2OnlyLimits(authored.limit))),
+  };
+  omitPaths(v2Limits, omit);
+
   const result: ModelV2 = {
     ...model,
+    limit: { ...model.limit, ...v2Limits.limit },
     modalities:
       authored.modalities ??
       (lab !== undefined && inheritsModalities ? lab.modalities : model.modalities),
@@ -183,6 +190,14 @@ function withV2Fields(
   if (authored.experimental !== undefined) result.experimental = authored.experimental;
   if (authored.metadata !== undefined) result.metadata = authored.metadata;
   return { model: result, tools: capabilities.tools, recommended: authored.recommended_api };
+}
+
+function v2OnlyLimits(limit?: LimitV2): Pick<LimitV2, "request_bytes" | "image" | "pdf"> {
+  return {
+    ...(limit?.request_bytes !== undefined ? { request_bytes: limit.request_bytes } : {}),
+    ...(limit?.image !== undefined ? { image: limit.image } : {}),
+    ...(limit?.pdf !== undefined ? { pdf: limit.pdf } : {}),
+  };
 }
 
 function withoutSchema(raw: Record<string, unknown>) {
@@ -407,7 +422,8 @@ const DEFAULT_NPM_BASE_URLS: Record<string, string> = {
   // passthroughs such as `/openai` are authored on their models.
   "ai-gateway-provider":
     "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/v1",
-  "@aihubmix/ai-sdk-provider": "https://aihubmix.com/v1",
+  // The SDK appends `/v1` (and `/gemini/v1beta` for Gemini) to its base URL itself.
+  "@aihubmix/ai-sdk-provider": "https://aihubmix.com",
   // The AI Gateway, not SaladCloud's management API. https://docs.salad.com/ai-gateway/tutorials/getting-started
   "@saladtechnologies-oss/ai-sdk-provider": "https://ai.salad.cloud/v1",
   "watsonx-ai-provider": "https://${WATSONX_REGION}.ml.cloud.ibm.com",
@@ -434,7 +450,7 @@ function toApiV2(model: Model, provider: Provider): ApiV2 {
     base_url,
     sdk: { aisdk: npm },
     ...(compatibility !== undefined ? { compatibility } : {}),
-    ...(model.tool_call ? { capabilities: { tools: { updates: [] } } } : {}),
+    ...(model.tool_call ? { capabilities: { tools: { updates: [], async: false } } } : {}),
   };
 
   return { [protocol]: entry } as ApiV2;
@@ -532,7 +548,13 @@ function withApiTools(
       );
       return [
         protocol,
-        { ...entry, capabilities: { ...entry.capabilities, tools: { ...details, updates: merged.updates ?? [] } } },
+        {
+          ...entry,
+          capabilities: {
+            ...entry.capabilities,
+            tools: { ...details, updates: merged.updates ?? [], async: merged.async ?? false },
+          },
+        },
       ];
     }),
   ) as ApiV2;

@@ -20,6 +20,7 @@ import { isSchemaV2, labModelV2ToV1, modelV2ToV1, withoutV1ReasoningCost } from 
 import { keepInheritedNote, withPredecessorCapabilities } from "./inherit.js";
 import { openMissingModelIssues } from "./missing-issues.js";
 import { MissingReasoningOptionsError } from "./missing-reasoning-options.js";
+import { abacus } from "./providers/abacus.js";
 import { aiand } from "./providers/aiand.js";
 import { alibaba } from "./providers/alibaba.js";
 import { aimlapi } from "./providers/aimlapi.js";
@@ -32,6 +33,7 @@ import { baseten } from "./providers/baseten.js";
 import { chutes } from "./providers/chutes.js";
 import { cloudflareAiGateway } from "./providers/cloudflare-ai-gateway.js";
 import { cloudflareWorkersAi } from "./providers/cloudflare-workers-ai.js";
+import { commandcode } from "./providers/commandcode.js";
 import { concentrate } from "./providers/concentrate.js";
 import { cortecs } from "./providers/cortecs.js";
 import { crossmodel } from "./providers/crossmodel.js";
@@ -41,6 +43,8 @@ import { digitalocean } from "./providers/digitalocean.js";
 import { edenai } from "./providers/edenai.js";
 import { empiriolabs } from "./providers/empiriolabs.js";
 import { engy } from "./providers/engy.js";
+import { entrim } from "./providers/entrim.js";
+import { saygm } from "./providers/saygm.js";
 import { fireworksAi } from "./providers/fireworks-ai.js";
 import { friendli } from "./providers/friendli.js";
 import { githubCopilot } from "./providers/github-copilot.js";
@@ -51,6 +55,7 @@ import { hostingerRouter } from "./providers/hostinger-router.js";
 import { huggingface } from "./providers/huggingface.js";
 import { inceptron } from "./providers/inceptron.js";
 import { hubris } from "./providers/hubris.js";
+import { infer } from "./providers/infer.js";
 import { keln } from "./providers/keln.js";
 import { kenari } from "./providers/kenari.js";
 import { kimchi } from "./providers/kimchi.js";
@@ -71,8 +76,10 @@ import { obscurify } from "./providers/obscurify.js";
 import { orcarouter } from "./providers/orcarouter.js";
 import { openrouter } from "./providers/openrouter.js";
 import { ovhcloud } from "./providers/ovhcloud.js";
+import { phala } from "./providers/phala.js";
 import { pioneer } from "./providers/pioneer.js";
 import { prime } from "./providers/prime.js";
+import { respan } from "./providers/respan.js";
 import { requesty } from "./providers/requesty.js";
 import { sambaNova } from "./providers/sambanova.js";
 import { morph } from "./providers/morph.js";
@@ -82,6 +89,7 @@ import { tinfoil } from "./providers/tinfoil.js";
 import { togetherai } from "./providers/togetherai.js";
 import { vercel } from "./providers/vercel.js";
 import { venice } from "./providers/venice.js";
+import { volcengine } from "./providers/volcengine.js";
 import { wandb } from "./providers/wandb.js";
 import { xai } from "./providers/xai.js";
 
@@ -135,7 +143,8 @@ export interface SyncProvider<SourceModel> {
   preserveDescriptions?: boolean;
   /** Replace existing leading comments with translateModel.header. */
   authoritativeHeaders?: boolean;
-  missingNotice?(paths: string[]): string[];
+  /** Notices about local files the source no longer returns (retained when deleteMissing is false). */
+  missingNotice?(paths: string[], models: SourceModel[]): string[];
   /**
    * Remote ID to report when translateModel skips a source model. Return
    * undefined to skip silently (no notice, no missing-model issue).
@@ -143,10 +152,11 @@ export interface SyncProvider<SourceModel> {
   sourceID?(model: SourceModel): string | undefined;
   /**
    * Return the ID when a source model skipped by translateModel needs a
-   * missing-model issue. Existing local metadata for that ID is preserved.
-   * Return undefined for intentional skips.
+   * missing-model issue. Existing local metadata for that ID is preserved,
+   * available through `context.existing`. Return undefined for intentional
+   * skips.
    */
-  missingModelID?(model: SourceModel): string | undefined;
+  missingModelID?(model: SourceModel, context?: { existing(id: string): ExistingModel | undefined }): string | undefined;
   skippedNotice?(ids: string[]): string[];
   /** Notices about the source list as a whole, such as a model the module expects but the source lacks. */
   sourceNotices?(models: SourceModel[]): string[];
@@ -205,6 +215,8 @@ export interface SyncedV2Model {
   header?: string;
   /** Capability paths the source states are unsupported, as on `SyncedModel`. A new file doesn't inherit them. */
   unsupported?: string[];
+  /** Source data the module skipped, listed with the sync's notices. */
+  notices?: string[];
 }
 
 export interface SyncResult {
@@ -220,6 +232,7 @@ export interface SyncResult {
 }
 
 export const providers: {
+  abacus: SyncProvider<any>;
   aiand: SyncProvider<any>;
   alibaba: SyncProvider<any>;
   aimlapi: SyncProvider<any>;
@@ -232,6 +245,7 @@ export const providers: {
   chutes: SyncProvider<any>;
   "cloudflare-ai-gateway": SyncProvider<any>;
   "cloudflare-workers-ai": SyncProvider<any>;
+  commandcode: SyncProvider<any>;
   concentrate: SyncProvider<any>;
   cortecs: SyncProvider<any>;
   crossmodel: SyncProvider<any>;
@@ -241,6 +255,7 @@ export const providers: {
   edenai: SyncProvider<any>;
   empiriolabs: SyncProvider<any>;
   engy: SyncProvider<any>;
+  entrim: SyncProvider<any>;
   "fireworks-ai": SyncProvider<any>;
   friendli: SyncProvider<any>;
   "github-copilot": SyncProvider<any>;
@@ -251,6 +266,7 @@ export const providers: {
   huggingface: SyncProvider<any>;
   hubris: SyncProvider<any>;
   inceptron: SyncProvider<any>;
+  infer: SyncProvider<any>;
   keln: SyncProvider<any>;
   kenari: SyncProvider<any>;
   kimchi: SyncProvider<any>;
@@ -272,10 +288,13 @@ export const providers: {
   orcarouter: SyncProvider<any>;
   openrouter: SyncProvider<any>;
   ovhcloud: SyncProvider<any>;
+  phala: SyncProvider<any>;
   pioneer: SyncProvider<any>;
   prime: SyncProvider<any>;
+  respan: SyncProvider<any>;
   requesty: SyncProvider<any>;
   sambanova: SyncProvider<any>;
+  saygm: SyncProvider<any>;
   morph: SyncProvider<any>;
   moonshotai: SyncProvider<any>;
   thinkingmachines: SyncProvider<any>;
@@ -283,9 +302,11 @@ export const providers: {
   togetherai: SyncProvider<any>;
   vercel: SyncProvider<any>;
   venice: SyncProvider<any>;
+  volcengine: SyncProvider<any>;
   wandb: SyncProvider<any>;
   xai: SyncProvider<any>;
 } = {
+  abacus,
   aiand,
   alibaba,
   aimlapi,
@@ -298,6 +319,7 @@ export const providers: {
   chutes,
   "cloudflare-ai-gateway": cloudflareAiGateway,
   "cloudflare-workers-ai": cloudflareWorkersAi,
+  commandcode,
   concentrate,
   cortecs,
   crossmodel,
@@ -307,6 +329,7 @@ export const providers: {
   edenai,
   empiriolabs,
   engy,
+  entrim,
   "fireworks-ai": fireworksAi,
   friendli,
   "github-copilot": githubCopilot,
@@ -317,6 +340,7 @@ export const providers: {
   huggingface,
   hubris,
   inceptron,
+  infer,
   keln,
   kenari,
   kimchi,
@@ -338,10 +362,13 @@ export const providers: {
   orcarouter,
   openrouter,
   ovhcloud,
+  phala,
   pioneer,
   prime,
+  respan,
   requesty,
   sambanova: sambaNova,
+  saygm,
   morph,
   moonshotai,
   thinkingmachines,
@@ -349,13 +376,16 @@ export const providers: {
   togetherai,
   vercel,
   venice,
+  volcengine,
   wandb,
   xai,
 };
 
 export const groups = {
   aggregators: [
+    "abacus",
     "aimlapi",
+    "commandcode",
     "concentrate",
     "crossmodel",
     "edenai",
@@ -364,6 +394,7 @@ export const groups = {
     "huggingface",
     "hubris",
     "inceptron",
+    "infer",
     "keln",
     "kenari",
     "kimchi",
@@ -378,10 +409,11 @@ export const groups = {
     "orcarouter",
     "openrouter",
     "prime",
+    "respan",
     "vercel",
   ],
   cloudflare: ["cloudflare-ai-gateway", "cloudflare-workers-ai"],
-  direct: ["aiand", "alibaba", "amazon-bedrock", "ambient", "anthropic", "azure", "baseten", "cerebras", "chutes", "cortecs", "deepinfra", "deepseek", "digitalocean", "engy", "fireworks-ai", "friendli", "github-copilot", "google", "groq", "hyper", "meta", "mistral", "moonshotai", "morph", "nearai", "nebius", "nvidia", "obscurify", "ollama-cloud", "openai", "ovhcloud", "pioneer", "sambanova", "thinkingmachines", "tinfoil", "togetherai", "venice", "wandb", "xai"],
+  direct: ["aiand", "alibaba", "amazon-bedrock", "ambient", "anthropic", "azure", "baseten", "cerebras", "chutes", "cortecs", "deepinfra", "deepseek", "digitalocean", "engy", "entrim", "fireworks-ai", "friendli", "github-copilot", "google", "groq", "hyper", "meta", "mistral", "moonshotai", "morph", "nearai", "nebius", "nvidia", "obscurify", "ollama-cloud", "openai", "ovhcloud", "phala", "pioneer", "sambanova", "saygm", "thinkingmachines", "tinfoil", "togetherai", "venice", "volcengine", "wandb", "xai"],
 } as const;
 
 type ProviderID = keyof typeof providers;
@@ -463,7 +495,11 @@ export async function syncProvider<SourceModel>(
     if (translated === undefined) {
       const skippedID = provider.sourceID?.(sourceModel);
       if (skippedID !== undefined) skippedRemote.push(skippedID);
-      const missingID = provider.missingModelID?.(sourceModel);
+      const missingID = provider.missingModelID?.(sourceModel, {
+        existing(id) {
+          return existing.get(`${id}.toml`)?.toml;
+        },
+      });
       if (missingID !== undefined) missingRemote.add(missingID);
       continue;
     }
@@ -722,13 +758,18 @@ export async function syncProvider<SourceModel>(
     }
   }
 
+  // Logged like translateNotices so they reach the sync log even when the provider changes no files.
+  const listNotices = [
+    ...provider.skippedNotice?.(skippedRemote) ?? [],
+    ...provider.missingNotice?.(missingLocal, sourceModels) ?? [],
+  ];
+  for (const notice of listNotices) console.warn(notice);
   const notices = [
     ...translateFailures,
     ...translateNotices,
     ...v2Notices,
     ...missingReasoning.values(),
-    ...provider.skippedNotice?.(skippedRemote) ?? [],
-    ...provider.missingNotice?.(missingLocal) ?? [],
+    ...listNotices,
   ];
 
   const issueModels = [...new Set([

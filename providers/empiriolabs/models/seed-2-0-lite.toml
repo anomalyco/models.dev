@@ -6,27 +6,29 @@
 # APIs: /v1/chat/completions, /v1/responses, /v1/messages, /v1beta/models/seed-2-0-lite:generateContent
 schema = 2
 base_model = "bytedance-seed/seed-2.0-lite"
+base_model_omit = ["limit.input"]
 
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high"] }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 context = 229_096
 output = 128_000
 
 [cost.text.input]
-price = 0.31
-cache = { read = 0.31 }
+price = 0.27
+cache = { read = 0.054 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 128_000 } }
-price = 0.62
-cache = { read = 0.62 }
+price = 0.54
+cache = { read = 0.108 }
 
 [cost.text.output]
-price = 2.5
+price = 2.15
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 128_000 } }
-price = 5
+price = 4.3

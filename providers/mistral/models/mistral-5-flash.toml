@@ -1,0 +1,55 @@
+# Model: https://docs.mistral.ai/models/mistral-5-flash ("Mistral 5 Flash", Public Preview, API IDs mistral-5-flash and mistral-5-0-flash;
+#   context 1M, max output 256K; Batching listed), accessed 2026-12-18. limit.output = 256,000 is that page's maxOutputTokens
+#   (the lab file's 262,144 is OpenRouter's endpoint figure). Lab card: https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview.
+# Pricing: https://docs.mistral.ai/inference/pricing and https://mistral.ai/news/mistral-5/ ("Starting today in Preview, ... Mistral 5 Flash
+#   ... $0.21 input / M, $0.025 cached input / M, and $0.60 output / M tokens"), accessed 2026-12-18.
+# Lifecycle: Public Preview, so status beta (https://docs.mistral.ai/inference/model-lifecycle allows changes before GA).
+# Controls and flags follow the providers/mistral predecessors (mistral-large-4, mistral-small-2603: same API) and were re-checked
+#   live on mistral-5-flash (api.mistral.ai, 2026-12-18):
+# - Effort: reasoning_effort = low|high|max; none, minimal, medium and xhigh return 400 ("supported values: low, high, max").
+#   Omitting reasoning_effort returned a thinking chunk and reasoning tokens; the lab card gives default high. No off switch.
+# - Tools: tool_choice auto|none|any|required and a named function all worked with a strict function.
+# - Structured output: a json_schema response_format with a one-value enum was enforced against an unrelated prompt.
+# - PDF: a base64 PDF sent as document_url was read (https://docs.mistral.ai/studio/document-processing/document_qna).
+# - Sampling: top_k returns 400 ("top_k sampling is not enabled for this model").
+# - Cache and mid-conversation: with prompt_cache_key, repeated requests reported the ~7k-token prefix as cached, and a system message
+#   added after the first assistant turn kept the cached prefix and was obeyed ("BANANA").
+#   Prompt caching: https://docs.mistral.ai/inference/conversations/advanced/prompt-caching (automatic, 64-token blocks).
+# Batch: the Batch API bills 50% of every token price, cached input included: https://docs.mistral.ai/inference/batch-processing (FAQ).
+# Regional inference: the EU endpoint (api.eu.mistral.ai) bills 1.1x list price (https://docs.mistral.ai/inference/regional-inference);
+#   live GET /v1/models on api.eu.mistral.ai lists mistral-5-flash and api.us.mistral.ai doesn't (2026-12-18).
+schema = 2
+base_model = "mistral/mistral-5-flash"
+status = "beta"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "high", "max"] }
+structured_output = true
+system_updates = true
+stream_usage = true
+prompt_cache_key = true
+cache = { implicit = { min_tokens = 64 } }
+batch = true
+
+[limit]
+output = 256_000
+
+[cost.text.input]
+price = 0.21
+cache = { read = 0.025 }
+
+[cost.text.output]
+price = 0.6
+
+[[cost.multipliers]]
+when = { region = { equals = "eu" } }
+factor = { text = 1.1 }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

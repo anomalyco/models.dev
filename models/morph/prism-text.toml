@@ -1,0 +1,31 @@
+# Sources (accessed 2026-12-08):
+# - https://docs.morphllm.com/models/prism and https://docs.morphllm.com/llms.txt: "AI text detection with a provider breakdown;
+#   POST /v1/systemone with model prism-text". One noul question (P(AI)) plus at most one choice question over 11 providers;
+#   texts of at least 25 words; usage.output_tokens is always 0. Prism is in beta ("Scores and the response shape may change"),
+#   open to any Morph API key (no approval gate in the docs).
+# - https://www.morphllm.com/api/models/json?prices=list (prism-text, "Morph: Prism"): text input only, 16,384-token context,
+#   output modality decisions; created 1796788964 = 2026-12-09T04:02Z (UTC date used, as for reflex).
+# Sampling: the System One body takes only model, state, images, questions and instructions (see models/morph/reflex.toml).
+schema = 2
+v2_only = true
+type = "decision"
+name = "Prism"
+description = "Morph's AI text detection model that scores the probability a text was written by AI and which provider's model wrote it"
+family = "morph-prism"
+open_weights = false
+release_date = "2026-12-09"
+
+[modalities]
+input = ["text"]
+output = ["decision"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 16_384
+output = 0
