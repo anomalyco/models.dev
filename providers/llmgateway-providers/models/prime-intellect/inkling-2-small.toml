@@ -1,0 +1,17 @@
+schema = 2
+base_model = "thinkingmachines/inkling-2-small"
+name = "Inkling 2 Small (Prime Intellect)"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "max"] }
+structured_output = true
+
+[limit]
+output = 1_048_576
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 0.5
