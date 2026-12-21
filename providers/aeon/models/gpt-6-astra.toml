@@ -1,0 +1,34 @@
+# https://ai-gateway.aeon.xyz/v1/pricing (2026-12-21), USD per million tokens.
+# https://aigateway.aeon.xyz/docs/limits caps gateway output at 16,384 tokens.
+# https://aigateway.aeon.xyz/docs/chat-completions documents parameter forwarding.
+# Chat controls follow providers/openai/models/gpt-6-astra.toml and AEON’s model table.
+# Cache durations follow OpenAI’s short and long write tiers (30m / 12h).
+schema = 2
+base_model = "openai/gpt-6-astra"
+
+[limit]
+context = 922_000
+output = 16_384
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+cache = { implicit = true, explicit = { ttl = ["30m", "12h"] } }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 8.069774
+cache = { read = 0.806977, write = { "30m" = 10.087218, "12h" = 20.174436 } }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 16.139549
+cache = { read = 1.613955, write = { "30m" = 20.174436, "12h" = 40.348872 } }
+
+[cost.text.output]
+price = 40.348872
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 60.523308

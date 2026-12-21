@@ -1,0 +1,24 @@
+# https://ai-gateway.aeon.xyz/v1/pricing (2026-12-21), USD per million tokens.
+# https://aigateway.aeon.xyz/docs/limits caps gateway output at 16,384 tokens.
+# https://aigateway.aeon.xyz/docs/chat-completions documents parameter forwarding.
+# AEON legacy model guide: 128K context, 8K Chat / 64K Reasoner before the gateway cap.
+# https://aigateway.aeon.xyz/docs/models flags neither alias for tools. The rates are for paid requests.
+schema = 2
+base_model = "deepseek/deepseek-chat"
+
+[limit]
+context = 128_000
+output = 8_192
+
+[capabilities]
+tools = { supported = false }
+cache = { implicit = true }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.336
+cache = { read = 0.0336, write = 0.336 }
+
+[cost.text.output]
+price = 0.504

@@ -1,0 +1,25 @@
+# https://ai-gateway.aeon.xyz/v1/pricing (2026-12-21), USD per million tokens.
+# https://aigateway.aeon.xyz/docs/limits caps gateway output at 16,384 tokens.
+# https://aigateway.aeon.xyz/docs/chat-completions documents parameter forwarding.
+# Chat controls follow providers/anthropic/models/claude-sonnet-5.toml and AEON’s model table.
+# Explicit cache_control: a 1h marker on AEON Chat Completions with claude-haiku-5-5
+# reported 1,940 ephemeral_1h_input_tokens on 2026-12-21. TTLs follow Anthropic.
+schema = 2
+base_model = "anthropic/claude-sonnet-5"
+
+[limit]
+output = 16_384
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+cache = { explicit = { ttl = ["5m", "1h"] } }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 1.999969
+cache = { read = 0.199932, write = { "5m" = 2.499962, "1h" = 3.999939 } }
+
+[cost.text.output]
+price = 9.999847

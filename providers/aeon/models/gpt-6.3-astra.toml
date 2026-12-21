@@ -1,0 +1,39 @@
+# Audio is Responses-only on the native host. This entry uses Chat Completions.
+# https://ai-gateway.aeon.xyz/v1/pricing (2026-12-21), USD per million tokens.
+# https://aigateway.aeon.xyz/docs/limits caps gateway output at 16,384 tokens.
+# https://aigateway.aeon.xyz/docs/chat-completions documents parameter forwarding.
+# Chat controls follow providers/openai/models/gpt-6.3-astra.toml and AEON’s model table.
+# Cache durations follow OpenAI’s short and long write tiers (30m / 12h).
+schema = 2
+base_model = "openai/gpt-6.3-astra"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]
+output = ["text"]
+
+[limit]
+context = 922_000
+output = 16_384
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+cache = { implicit = true, explicit = { ttl = ["30m", "12h"] } }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 3.6
+cache = { read = 0.18, write = { "30m" = 4.5, "12h" = 9 } }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 7.2
+cache = { read = 0.36, write = { "30m" = 9, "12h" = 18 } }
+
+[cost.text.output]
+price = 18
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 27

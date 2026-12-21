@@ -1,0 +1,24 @@
+# https://ai-gateway.aeon.xyz/v1/pricing (2026-12-21), USD per million tokens.
+# https://aigateway.aeon.xyz/docs/limits caps gateway output at 16,384 tokens.
+# https://aigateway.aeon.xyz/docs/chat-completions documents parameter forwarding.
+# Chat controls follow providers/zhipuai/models/glm-5.3-flashx.toml and AEON’s model table.
+# https://aigateway.aeon.xyz/docs/models does not list function calling for this ID.
+schema = 2
+base_model = "zhipuai/glm-5.3-flashx"
+
+[limit]
+output = 16_384
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+tools = { supported = false }
+cache = { implicit = true }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.288722
+cache = { read = 0.082286, write = 0.288722 }
+
+[cost.text.output]
+price = 1.010526

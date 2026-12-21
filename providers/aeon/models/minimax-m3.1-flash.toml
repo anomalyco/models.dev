@@ -1,0 +1,24 @@
+# https://ai-gateway.aeon.xyz/v1/pricing (2026-12-21), USD per million tokens.
+# https://aigateway.aeon.xyz/docs/limits caps gateway output at 16,384 tokens.
+# https://aigateway.aeon.xyz/docs/chat-completions documents parameter forwarding.
+# Chat controls follow providers/minimax/models/MiniMax-M3.1-Flash.toml and AEON’s model table.
+# https://aigateway.aeon.xyz/docs/models does not list function calling for this ID.
+schema = 2
+base_model = "minimax/MiniMax-M3.1-Flash"
+
+[limit]
+output = 16_384
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+tools = { supported = false }
+cache = { implicit = true }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.180451
+cache = { read = 0.018045, write = 0.180451 }
+
+[cost.text.output]
+price = 0.721805

@@ -1,0 +1,25 @@
+# https://ai-gateway.aeon.xyz/v1/pricing (2026-12-21), USD per million tokens.
+# https://aigateway.aeon.xyz/docs/limits caps gateway output at 16,384 tokens.
+# https://aigateway.aeon.xyz/docs/chat-completions documents parameter forwarding.
+# Chat controls follow providers/moonshotai/models/kimi-k3.toml and AEON’s model table.
+# https://aigateway.aeon.xyz/docs/models does not list function calling for this ID.
+schema = 2
+base_model = "moonshotai/kimi-k3"
+
+[limit]
+context = 1_024_000
+output = 16_384
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+tools = { supported = false }
+cache = { implicit = { ttl = ["5m", "1h"] } }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 3.24812
+cache = { read = 0.324812, write = { "5m" = 3.24812, "1h" = 6.496241 } }
+
+[cost.text.output]
+price = 16.240602
