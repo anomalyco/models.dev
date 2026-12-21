@@ -1,10 +1,10 @@
-# Sources (accessed 2026-12-19):
+# Sources (accessed 2026-12-21):
 # - Live catalog: https://api.paxiom.org/v1/models
 #   - id = "paxiom/monad-1", created = 1797379200 (2026-12-16T00:00:00Z -> release_date = "2026-12-16")
 #   - context_length = 32768, max_output_tokens = 16384
 #   - pricing: $0.28 / 1M input tokens, $0.85 / 1M output tokens
 #   - supported_parameters: ["max_tokens", "max_completion_tokens", "temperature", "top_p", "stream", "stream_options", "tools", "tool_choice", "response_format"]
-# - Host API reference: https://paxiom.org/cloud.html (POST /v1/chat/completions documents function calling via tools and tool_choice, response_format json_object and json_schema structured outputs, temperature / top_p, and SSE streaming)
+# - Host API reference: https://paxiom.org/cloud.html (POST /v1/chat/completions documents function calling via tools and tool_choice, response_format json_object and json_schema structured outputs, temperature / top_p, and SSE streaming with stream_options: {"include_usage": true} final usage chunks)
 # - Architecture, release date & benchmarks: https://paxiom.org/whitepaper.html ("Published December 16, 2026") and https://paxiom.org/benchmarks.html (standalone hardware-attested AMD SEV-SNP verified reasoning engine; always-on enclave reasoning with no caller effort or toggle parameter)
 schema = 2
 name = "Paxiom Monad-1"
@@ -24,6 +24,7 @@ structured_output = true
 temperature = true
 top_p = true
 top_k = false
+stream_usage = true
 cache = false
 
 [limit]
