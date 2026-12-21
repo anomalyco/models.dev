@@ -1,0 +1,21 @@
+# Prices: GET https://api.sidehop.com/v1/models (accessed 2026-12-21), USD per 1M tokens: input 0.75, output 1.5,
+# context_length 1,000,000; also listed on https://sidehop.com/models/.
+# Reasoning controls and reasoning field copy siliconflow's entry for the same model on the same
+# OpenAI-compatible chat completions surface (AGENTS.md relay rule); not yet re-probed on Sidehop.
+# Structured output: response_format json_schema is listed for this model in /v1/models and documented at
+# https://sidehop.com/docs/api/chat-completions/.
+schema = 2
+base_model = "deepseek/deepseek-v4-pro"
+
+[capabilities]
+reasoning = { supported = true, budget = { min = 128, max = 32768 } }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.75
+
+[cost.text.output]
+price = 1.5

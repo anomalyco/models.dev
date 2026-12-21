@@ -1,0 +1,20 @@
+# Prices: GET https://api.sidehop.com/v1/models (accessed 2026-12-21), USD per 1M tokens: input 0.07, output 0.35,
+# context_length 131,072; also listed on https://sidehop.com/models/.
+# Reasoning controls and reasoning field copy runcrate's entry for the same model on the same
+# OpenAI-compatible chat completions surface (AGENTS.md relay rule); not yet re-probed on Sidehop.
+# Structured output: response_format json_schema is listed for this model in /v1/models and documented at
+# https://sidehop.com/docs/api/chat-completions/.
+schema = 2
+base_model = "alibaba/qwen3-235b-a22b-instruct-2507"
+
+[capabilities]
+structured_output = true
+
+[limit]
+context = 131_072
+
+[cost.text.input]
+price = 0.07
+
+[cost.text.output]
+price = 0.35
