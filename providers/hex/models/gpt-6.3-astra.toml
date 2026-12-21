@@ -21,8 +21,8 @@ cache = { implicit = true }
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
-price = 2.181818204
+price = 0.915847931121
 cache = { read = 0.204545422, write = 2.181818204 }
 
 [cost.text.output]
-price = 5.23636363
+price = 3.358109080777
