@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
 
 import type { SyncProvider } from "../index.js";
@@ -41,7 +42,8 @@ export function parseTokenlane(raw: unknown) {
   if (rates.size !== 1) throw new Error("Missing or inconsistent Tokenlane exchange rate");
   const [rate] = rates.values();
   if (!rate || !(Number(rate.per_eur) > 0)) throw new Error("Invalid Tokenlane exchange rate");
-  return data.map((row) => ({ row, rate }));
+  const retrieved = new Date().toISOString().slice(0, 10);
+  return data.map((row) => ({ row, rate, retrieved }));
 }
 
 const authoredReasoning = z.object({
@@ -91,7 +93,7 @@ export const tokenlane = {
     return res.json();
   },
   parseModels: parseTokenlane,
-  translateModel({ row, rate }, context) {
+  translateModel({ row, rate, retrieved }, context) {
     const id = row.id;
     const file = context.v2?.(id);
     if (!file) return undefined;
@@ -119,12 +121,18 @@ export const tokenlane = {
     const limit = { ...(file.limit as Record<string, number>) };
     if (context.existing(id)?.limit?.context !== context_length || limit.context !== undefined) limit.context = context_length;
     if (top_provider.max_completion_tokens !== null) limit.output = top_provider.max_completion_tokens;
-    const header = (context.header?.(id) ?? "").replace(
+    const v2 = { ...file, limit, cost: { ...previous, text: { ...text, input, output } } };
+    const previousHeader = context.header?.(id) ?? "";
+    let header = previousHeader.replace(
       /^# (?:Prices use pricing.original|EUR prices ×).*$/m,
       pricing.original
         ? "# Prices use pricing.original in USD per million tokens."
         : `# EUR prices × ${rate.per_eur} USD/EUR (catalog ECB rate, ${rate.as_of.slice(0, 10)}), per million tokens.`,
     );
-    return { id, header, v2: { ...file, limit, cost: { ...previous, text: { ...text, input, output } } } };
+    // Keep the snapshot date stable when a scheduled sync finds no changes.
+    const changed = header !== previousHeader || !isDeepStrictEqual(v2, file);
+    if (changed && header.startsWith(`# ${endpoint} (`))
+      header = header.replace(/\(\d{4}-\d{2}-\d{2}(?: UTC)?\)/, `(${retrieved} UTC)`);
+    return { id, header, v2 };
   },
 } satisfies SyncProvider<ReturnType<typeof parseTokenlane>[number]>;

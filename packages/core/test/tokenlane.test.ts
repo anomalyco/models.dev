@@ -38,6 +38,20 @@ test("uses the shared quote for EUR rows without inventing a cache price", () =>
   expect(result?.header).toContain("# Keep this note.\n# EUR prices × 1.0754");
 });
 
+test("dates the catalog snapshot when a price changes, not on every sync", () => {
+  const [source] = parseTokenlane(catalog);
+  const header = "# https://api.tokenlane.de/v1/models (2026-12-15) — lab/model\n" + context.header();
+  const current = { ...source!, retrieved: "2026-12-21" };
+  const first = tokenlane.translateModel(current, { ...context, header: () => header })!;
+  expect(first.header).toBe(header.replace("2026-12-15", "2026-12-21 UTC"));
+  const saved = { ...context, header: () => first.header, v2: () => first.v2 };
+  const next = { ...current, retrieved: "2026-12-22" };
+  expect(tokenlane.translateModel(next, saved)?.header).toBe(first.header);
+  const pricing = { ...row.pricing, original: { ...usd, input_cache_read: "0.00000012" } };
+  const changed = tokenlane.translateModel({ ...next, row: { ...row, pricing } }, saved);
+  expect(changed?.header).toBe(first.header.replace("2026-12-21", "2026-12-22"));
+});
+
 test("refuses partial catalogs, duplicate IDs and alias drift", () => {
   expect(() => parseTokenlane({ ...catalog, links: { next: "page2" } })).toThrow();
   expect(() => parseTokenlane({ ...catalog, data: [row, row], total_count: 2 })).toThrow();
