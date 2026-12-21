@@ -25,6 +25,8 @@ service_tier = ["priority"]
 batch = true
 
 [api.responses]
+# Live 2026-12-20: Responses accepted disabled, tool result replay and effort changes on the OpenCode API.
+capabilities = { additional_reasoning_efforts = ["disabled"] }
 base_url = "https://opencode.ai/inference/openai/v1"
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai/responses" }
 
