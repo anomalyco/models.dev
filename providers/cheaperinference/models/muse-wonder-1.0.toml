@@ -1,0 +1,16 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/meta/models/muse-wonder-1.0.toml
+schema = 2
+base_model = "meta/muse-wonder-1.0"
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "max" } }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 2.872
+cache = { read = 0.1436 }
+
+[cost.text.output]
+price = 14.36

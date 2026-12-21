@@ -1,0 +1,28 @@
+# Metadata from providers/venice/models/olafangensan-glm-4.7-flash-heretic.toml
+# https://venice.ai/models/olafangensan-glm-4.7-flash-heretic
+# Weights and release history at https://huggingface.co/Olafangensan/GLM-4.7-Flash-heretic
+schema = 2
+name = "GLM 4.7 Flash Heretic"
+description = "GLM 4.7 Flash fine-tune for text reasoning and tool calls"
+family = "glm"
+open_weights = true
+release_date = "2026-01-21"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 200_000
+output = 24_000
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/Olafangensan/GLM-4.7-Flash-heretic"

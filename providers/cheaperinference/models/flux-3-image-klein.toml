@@ -1,0 +1,36 @@
+# Default USD rates: https://api.cheaperinference.com/public/models
+# API: https://www.cheaperinference.com/docs#api-reference
+schema = 2
+v2_only = true
+base_model = "black-forest-labs/flux-3-image-klein"
+
+[modalities]
+input = ["text"]
+output = ["image/jpeg", "image/png"]
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+
+[cost.image.output]
+unit = "image"
+price = 0.00677625003
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "1024x1024" } }
+price = 0.006776
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "1536x1536" } }
+price = 0.008282
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "2048x2048" } }
+price = 0.010541
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "4096x4096" } }
+price = 0.027105
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "768x768" } }
+price = 0.006023

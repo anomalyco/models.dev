@@ -1,0 +1,26 @@
+# https://ai-gateway.vercel.sh/v1/models (voyage/voyage-code-3)
+# https://docs.voyageai.com/docs/embeddings
+# https://blog.voyageai.com/2024/12/04/voyage-code-3/
+schema = 2
+v2_only = true
+type = "embedding"
+name = "Voyage Code 3"
+description = "Code retrieval model with variable output dimensions and quantization"
+family = "voyage-code"
+open_weights = false
+release_date = "2024-12-04"
+
+[modalities]
+input = ["text"]
+output = ["embedding"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 32_000
+output = 0

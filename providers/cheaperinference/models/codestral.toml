@@ -1,0 +1,16 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+schema = 2
+base_model = "mistral/codestral-latest"
+
+[capabilities]
+structured_output = true
+
+[limit]
+context = 128_000
+output = 4_000
+
+[cost.text.input]
+price = 0.195
+
+[cost.text.output]
+price = 0.585

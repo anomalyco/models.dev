@@ -1,0 +1,85 @@
+// Cheaper Inference uses flat request IDs. These entries keep model aliases
+// separate from their laboratory IDs, including the free and Venice routes.
+// Sources: https://api.cheaperinference.com/public/models, the vendor catalogs
+// below, and the matching provider files under providers/{vercel,openrouter}.
+export const audioBases: Record<string, string> = {
+  // DeepInfra exposes two input windows for the same BGE-M3 weights.
+  "bge-m3-multi": "baai/bge-m3",
+  "bge-m3-multi-8k": "baai/bge-m3",
+  "codestral-embed": "mistral/codestral-embed-2505",
+  "rerank-v4-fast": "cohere/rerank-v4.0-fast",
+  "rerank-v4-pro": "cohere/rerank-v4.0-pro",
+  "rerank-v5-fast": "cohere/rerank-v5.0-fast",
+  "rerank-v5-pro": "cohere/rerank-v5.0-pro",
+  "decision-1.1": "microsoft/microsoft-decision-1.1",
+  "jev": "typesafe/jev-latest",
+  "liquid-d1-ultra": "liquid/d1-ultra",
+
+  // https://elevenlabs.io/docs/overview/models
+  "eleven-flash-v2": "elevenlabs/eleven_flash_v2",
+  "eleven-flash-v2.5": "elevenlabs/eleven_flash_v2_5",
+  "eleven-multilingual-v2": "elevenlabs/eleven_multilingual_v2",
+  "eleven-v3": "elevenlabs/eleven_v3",
+  "eleven-v3-conversational": "elevenlabs/eleven_v3_conversational",
+  "eleven-v4": "elevenlabs/eleven_v4",
+  "eleven-v4-turbo": "elevenlabs/eleven_v4_turbo",
+  "scribe-v2": "elevenlabs/scribe_v2",
+  "scribe-v2-realtime": "elevenlabs/scribe_v2_realtime",
+  "music-v2": "elevenlabs/music-v2",
+  "music-v2.5": "elevenlabs/music-v2.5",
+  "sound-effects-v2": "elevenlabs/eleven_text_to_sound_v2",
+
+  // https://api.venice.ai/api/v1/models?type=all
+  "tts-chatterbox-hd": "resemble-ai/chatterbox-hd",
+  "tts-gemini-3-1-flash": "google/gemini-3.1-flash-tts-preview",
+  "tts-inworld-1-5-max": "inworld/inworld-tts-1.5-max",
+  "tts-minimax-speech-02-hd": "minimax/speech-02-hd",
+  "tts-orpheus": "canopylabs/orpheus-3b-0.1-ft",
+  "tts-qwen3-0-6b": "alibaba/qwen3-tts-0.6b",
+  "tts-qwen3-1-7b": "alibaba/qwen3-tts-1.7b",
+  "venice-elevenlabs-tts-turbo-v2-5": "elevenlabs/eleven_turbo_v2_5",
+  "venice-parakeet-asr": "nvidia/parakeet-tdt-0.6b-v3",
+  "venice-tts-1": "openai/tts-1",
+  "venice-whisper-1": "openai/whisper-1",
+  "venice-whisper-large-v3": "openai/whisper-large-v3",
+
+  // https://fal.ai/models/fal-ai/wizper (optimized Whisper large v3).
+  "fal-wizper": "openai/whisper-large-v3",
+  // https://ai-gateway.vercel.sh/v1/models and providers/cloudflare-ai-gateway/models/xai/grok-stt.toml
+  "grok-stt": "xai/grok-voice-transcribe-2.0",
+  "s3-pro-free": "fish-audio/s3-pro",
+  "tts-1.1": "assemblyai/assemblyai-tts-1.1",
+  "stt-3.7": "assemblyai/assemblyai-stt-3.7",
+  "voxtral-mini-transcribe-3": "mistral/voxtral-mini-transcribe-3-0",
+  "voxtral-small-transcribe-3": "mistral/voxtral-small-transcribe-3-0",
+  "voxtral-mini-tts-3": "mistral/voxtral-mini-tts-3-0",
+
+  // Lab records shared by the original hosts and this gateway.
+  "d1.2": "liquid/d1.2",
+  "d1.2-ultra": "liquid/d1.2-ultra",
+  "d1.3-ultra": "liquid/d1.3-ultra",
+  "eleven-realtime-v1-max": "elevenlabs/eleven-realtime-v1-max",
+  "eleven-realtime-v1-mini": "elevenlabs/eleven-realtime-v1-mini",
+  "gemini-live-duplex-1": "google/gemini-live-duplex-1",
+  "gpt-6-luna-decisions": "openai/gpt-6-luna-decisions",
+  "heygen-decision-1": "heygen/heygen-decision-1",
+  "heygen-decision-1-turbo": "heygen/heygen-decision-1-turbo",
+  "inworld-stt-1": "inworld/inworld-stt-1",
+  "inworld-tts-2-flash": "inworld/inworld-tts-2-flash",
+  "laya": "convai/laya",
+  "mai-transcribe-2-streaming": "microsoft/mai-transcribe-2-streaming",
+  "mo": "modaic/mo",
+  "muse-realtime-voice-1.0": "meta/muse-realtime-voice-1.0",
+  "nemotron-3-diarization": "nvidia/nemotron-3-diarization",
+  "parallel-decisions-fast": "parallel/parallel-decisions-fast",
+  "pplx-decider-flash-v1.3": "perplexity/pplx-decider-flash-v1.3",
+  "scaledown-classify-1": "scaledown/scaledown-classify-1",
+  "universal-2": "assemblyai/universal-2",
+  "voyage-3-large": "voyageai/voyage-3-large",
+  "voyage-3.5": "voyageai/voyage-3.5",
+  "voyage-3.5-lite": "voyageai/voyage-3.5-lite",
+  "voyage-code-2": "voyageai/voyage-code-2",
+  "voyage-code-3": "voyageai/voyage-code-3",
+  "voyage-finance-2": "voyageai/voyage-finance-2",
+  "voyage-law-2": "voyageai/voyage-law-2",
+};

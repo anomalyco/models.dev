@@ -1,0 +1,64 @@
+# Default USD rates: https://api.cheaperinference.com/public/models
+# API: https://www.cheaperinference.com/docs#api-reference
+schema = 2
+v2_only = true
+base_model = "black-forest-labs/flux-3.1-image"
+
+[modalities]
+input = ["text"]
+output = ["image/jpeg", "image/png"]
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+
+[cost.image.output]
+unit = "image"
+price = 0.01485
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "1024x1024" }, mode = { equals = "fast" } }
+price = 0.007425
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "1536x1536" }, mode = { equals = "fast" } }
+price = 0.01188
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "2048x2048" }, mode = { equals = "fast" } }
+price = 0.0198
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "2560x2560" }, mode = { equals = "fast" } }
+price = 0.03267
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "3584x3584" }, mode = { equals = "fast" } }
+price = 0.044055
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "4096x4096" }, mode = { equals = "fast" } }
+price = 0.05445
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "1024x1024" } }
+price = 0.01485
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "1536x1536" } }
+price = 0.02079
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "2048x2048" } }
+price = 0.0297
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "2560x2560" } }
+price = 0.06435
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "3584x3584" } }
+price = 0.100485
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "4096x4096" } }
+price = 0.1386

@@ -1,0 +1,16 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+schema = 2
+base_model = "morph/morph-v3-fast"
+
+[capabilities]
+structured_output = true
+
+[limit]
+context = 81_920
+output = 16_384
+
+[cost.text.input]
+price = 0.52
+
+[cost.text.output]
+price = 0.78

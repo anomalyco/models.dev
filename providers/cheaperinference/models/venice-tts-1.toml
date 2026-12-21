@@ -1,0 +1,13 @@
+# Default USD rates: https://api.cheaperinference.com/public/models
+# API: https://www.cheaperinference.com/docs#api-reference
+schema = 2
+v2_only = true
+base_model = "openai/tts-1"
+name = "TTS-1 (Venice)"
+
+[api.speech]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/speech" }
+
+[cost.text.input]
+unit = "character"
+price = 9.75

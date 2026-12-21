@@ -1,0 +1,17 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/poe/models/xai/grok-4.1-fast-reasoning.toml
+schema = 2
+base_model = "xai/grok-4.1-fast-reasoning"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+context = 1_000_000
+
+[cost.text.input]
+price = 0.198
+
+[cost.text.output]
+price = 0.495

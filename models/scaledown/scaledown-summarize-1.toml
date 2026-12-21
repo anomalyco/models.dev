@@ -1,0 +1,23 @@
+# Metadata from providers/vercel/models/scaledown/scaledown-summarize-1.toml
+# https://ai-gateway.vercel.sh/v1/models (scaledown/scaledown-summarize-1)
+# Temperature from providers/kilo/models/scaledown/scaledown-summarize-1.toml.
+schema = 2
+name = "Summarize-1"
+description = "Summarizes long documents into shorter passages"
+open_weights = false
+release_date = "2026-10-20"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = false
+top_k = false
+
+[limit]
+context = 1_000_000
+output = 1_000

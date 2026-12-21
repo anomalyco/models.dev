@@ -1,0 +1,20 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/google/models/gemini-4-neon.toml
+schema = 2
+base_model = "google/gemini-4-neon"
+name = "Gemini 4 Neon (Fast)"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_000_000
+
+[cost.text.input]
+price = 3.51
+cache = { read = 0.1755 }
+
+[cost.text.output]
+price = 17.55

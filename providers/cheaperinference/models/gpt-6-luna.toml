@@ -1,0 +1,44 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/openai/models/gpt-6-luna.toml
+schema = 2
+base_model = "openai/gpt-6-luna"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true, explicit = true }
+batch = true
+
+[cost.text.input]
+price = 0.066785
+cache = { read = 0.0066784892, write = 0.083481115 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 0.133569784
+cache = { read = 0.0133569784, write = 0.16696223 }
+
+[[cost.text.input.overrides]]
+when = { batch = { equals = true } }
+price = 0.0495
+cache = { read = 0.00495, write = 0.061875 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 }, batch = { equals = true } }
+price = 0.099
+cache = { read = 0.0099, write = 0.12375 }
+
+[cost.text.output]
+price = 0.333924
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 0.50088669
+
+[[cost.text.output.overrides]]
+when = { batch = { equals = true } }
+price = 0.2475
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 }, batch = { equals = true } }
+price = 0.37125

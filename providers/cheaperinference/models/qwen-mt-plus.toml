@@ -1,0 +1,9 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+schema = 2
+base_model = "alibaba/qwen-mt-plus"
+
+[cost.text.input]
+price = 1.599
+
+[cost.text.output]
+price = 4.7905

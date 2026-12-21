@@ -1,0 +1,13 @@
+# Default USD rates: https://api.cheaperinference.com/public/models
+# API: https://www.cheaperinference.com/docs#api-reference
+schema = 2
+v2_only = true
+base_model = "nvidia/cosmos-predict"
+name = "Cosmos Predict (Uncensored)"
+
+[api.videos]
+path = "/videos/generations"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[metadata]
+usd_per_request = 0.77792

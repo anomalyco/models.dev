@@ -1,0 +1,16 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/openrouter/models/amazon/ergo-1.0.toml
+schema = 2
+base_model = "amazon/ergo-1.0"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true, explicit = true }
+
+[cost.text.input]
+price = 0.7749
+cache = { read = 0.023247, write = 0.968625 }
+
+[cost.text.output]
+price = 2.3247

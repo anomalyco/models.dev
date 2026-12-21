@@ -1,0 +1,22 @@
+# Default USD rates: https://api.cheaperinference.com/public/models
+# API: https://www.cheaperinference.com/docs#api-reference
+schema = 2
+v2_only = true
+base_model = "kuaishou/kling-v2.6"
+name = "Kling VIDEO 2.6 (Motion control)"
+
+[api.videos]
+path = "/videos/generations"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.video.output]
+unit = "second"
+price = 0.11088
+
+[[cost.video.output.overrides]]
+when = { mode = { equals = "pro" } }
+price = 0.11088
+
+[[cost.video.output.overrides]]
+when = { mode = { equals = "std" } }
+price = 0.0693

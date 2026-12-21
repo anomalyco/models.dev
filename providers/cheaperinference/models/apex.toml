@@ -1,0 +1,15 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/vercel/models/callstack/apex.toml
+schema = 2
+base_model = "callstack/apex"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "xhigh"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.325
+cache = { read = 0.13 }
+
+[cost.text.output]
+price = 1.95

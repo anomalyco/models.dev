@@ -1,0 +1,25 @@
+# https://venice.ai/models/tts-chatterbox-hd (HD variant, version history and weights)
+# https://github.com/veniceai/skills/blob/main/skills/venice-audio-speech/SKILL.md
+schema = 2
+v2_only = true
+type = "speech"
+name = "Chatterbox HD"
+description = "High-definition text-to-speech model with expressive delivery and voice cloning"
+family = "chatterbox"
+open_weights = false
+release_date = "2026-04"
+
+[modalities]
+input = ["text"]
+output = ["audio/wav"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

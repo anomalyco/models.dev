@@ -1,0 +1,20 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/openrouter/models/nvidia/nemotron-3.5-super-vl.toml
+# Toggle: reasoning.enabled = true|false
+schema = 2
+base_model = "nvidia/nemotron-3.5-super-vl-120b-a12b"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 262_144
+
+[cost.text.input]
+price = 0.0612
+cache = { read = 0.01224 }
+
+[cost.text.output]
+price = 0.153

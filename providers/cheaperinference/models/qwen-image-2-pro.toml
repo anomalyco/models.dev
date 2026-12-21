@@ -1,0 +1,13 @@
+# Default USD rates: https://api.cheaperinference.com/public/models
+# API: https://www.cheaperinference.com/docs#api-reference
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen-image-2.0-pro"
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+path = "/images/edits"
+
+[cost.image.output]
+unit = "image"
+price = 0.07425

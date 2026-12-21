@@ -1,0 +1,16 @@
+# Default USD rates: https://api.cheaperinference.com/public/models
+# API: https://www.cheaperinference.com/docs#api-reference
+schema = 2
+v2_only = true
+base_model = "bytedance-seed/seedream-5.0-pro"
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+
+[cost.image.output]
+unit = "image"
+price = 0.022275
+
+[[cost.image.output.overrides]]
+when = { megapixels = { gt = 2.61 } }
+price = 0.04455

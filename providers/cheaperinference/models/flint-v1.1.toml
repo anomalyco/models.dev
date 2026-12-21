@@ -1,0 +1,14 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/opencode/models/flint-v1.1-free.toml
+schema = 2
+base_model = "recursive/flint-v1.1"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

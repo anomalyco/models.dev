@@ -1,0 +1,13 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/edenai/models/seed-2.0-code.toml
+schema = 2
+base_model = "bytedance-seed/seed-2.0-code"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+
+[cost.text.input]
+price = 0.495
+
+[cost.text.output]
+price = 2.97

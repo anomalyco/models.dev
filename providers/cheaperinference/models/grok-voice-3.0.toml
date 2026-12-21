@@ -1,0 +1,20 @@
+# Default USD rates: https://api.cheaperinference.com/public/models
+# API: https://www.cheaperinference.com/docs#api-reference
+# Reasoning controls: providers/xai/models/grok-voice-3.0.toml
+schema = 2
+v2_only = true
+base_model = "xai/grok-voice-3.0"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "high"] }
+
+[api.realtime]
+base_url = "wss://api.cheaperinference.com/v1"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.audio.input]
+unit = "second"
+price = 0.00132066
+
+[metadata]
+usd_per_client_message = 0.00396

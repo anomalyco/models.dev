@@ -1,0 +1,25 @@
+# Default USD rates: https://api.cheaperinference.com/public/models
+# API: https://www.cheaperinference.com/docs#api-reference
+schema = 2
+v2_only = true
+base_model = "lightricks/ltx-2.3"
+
+[api.videos]
+path = "/videos/generations"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.video.output]
+unit = "second"
+price = 0.057395
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "1080p" } }
+price = 0.057395
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "1440p" } }
+price = 0.114855
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "2160p" } }
+price = 0.228605

@@ -1,0 +1,28 @@
+# Default USD rates: https://api.cheaperinference.com/public/models
+# API: https://www.cheaperinference.com/docs#api-reference
+# Reasoning controls: providers/google/models/gemini-3.1-flash-lite-image.toml
+schema = 2
+v2_only = true
+base_model = "google/gemini-3.1-flash-lite-image"
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "high"] }
+cache = { implicit = true }
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+
+[cost.text.input]
+price = 0.19654726735598227
+cache = { read = 0.023585672082717873 }
+
+[cost.text.output]
+price = 1.1792836041358936
+
+[cost.image.output]
+unit = "image"
+price = 0.026415952732644018
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "1k" } }
+price = 0.026416

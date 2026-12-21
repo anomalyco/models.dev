@@ -1,0 +1,23 @@
+# Metadata from providers/llmgateway-providers/models/xai/grok-4.toml
+# https://x.ai/news/grok-4
+schema = 2
+name = "Grok 4"
+description = "Grok reasoning model for tool-assisted problem solving and image analysis"
+family = "grok"
+open_weights = false
+release_date = "2025-07-09"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = false
+top_k = false
+
+[limit]
+context = 256_000
+output = 256_000

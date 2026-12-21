@@ -1,0 +1,24 @@
+# Model specifications and release date from providers/alibaba/models/qwen-image-2.0-pro.toml
+schema = 2
+v2_only = true
+type = "image"
+name = "Qwen Image 2.0 Pro"
+description = "Qwen Image 2.0 Pro generates or edits images from prompts and reference images."
+family = "qwen-image-pro"
+open_weights = false
+release_date = "2026-03-03"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/bmp", "image/tiff", "image/webp", "image/gif"]
+output = ["image/png"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 8_192
+output = 0

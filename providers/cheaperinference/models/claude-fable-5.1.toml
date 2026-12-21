@@ -1,0 +1,26 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/anthropic/models/claude-fable-5-1.toml
+schema = 2
+base_model = "anthropic/claude-fable-5-1"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "high" } }
+structured_output = true
+cache = { explicit = true }
+batch = true
+
+[cost.text.input]
+price = 6.5
+cache = { read = 0.1625, write = { "5m" = 8.125, "1h" = 13 } }
+
+[[cost.text.input.overrides]]
+when = { batch = { equals = true } }
+price = 4.95
+cache = { read = 0.12375, write = { "5m" = 6.1875, "1h" = 9.9 } }
+
+[cost.text.output]
+price = 32.5
+
+[[cost.text.output.overrides]]
+when = { batch = { equals = true } }
+price = 24.75

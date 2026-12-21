@@ -1,0 +1,18 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/qiniu-ai/models/qwen3-vl-30b-a3b-thinking.toml
+schema = 2
+base_model = "alibaba/qwen3-vl-30b-a3b-thinking"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+context = 128_000
+output = 4_096
+
+[cost.text.input]
+price = 0.13
+
+[cost.text.output]
+price = 1.56

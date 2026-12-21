@@ -1,0 +1,14 @@
+# Default USD rates: https://api.cheaperinference.com/public/models
+# API: https://www.cheaperinference.com/docs#api-reference
+schema = 2
+v2_only = true
+base_model = "openai/gpt-live-1.1"
+
+[api.live]
+base_url = "wss://api.cheaperinference.com/v1"
+sdk = { aisdk = "none", opencodeai = "none" }
+path = "/live/sessions"
+
+[cost.audio.input]
+unit = "second"
+price = 0.0008249166666666666

@@ -1,0 +1,20 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/openrouter/models/thinkingmachines/inkling-small.toml
+schema = 2
+base_model = "thinkingmachines/inkling-small"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_000_000
+output = 1_000_000
+
+[cost.text.input]
+price = 0.195
+cache = { read = 0.039 }
+
+[cost.text.output]
+price = 0.78

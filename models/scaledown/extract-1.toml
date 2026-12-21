@@ -1,0 +1,23 @@
+# https://ai-gateway.vercel.sh/v1/models (scaledown/extract-1, released and context_window)
+schema = 2
+v2_only = true
+type = "extraction"
+name = "ScaleDown Extract-1"
+description = "Extracts typed fields from text, images and PDFs according to a supplied schema."
+open_weights = false
+release_date = "2026-10-20"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 1_000_000
+output = 0

@@ -1,0 +1,24 @@
+# https://api.venice.ai/api/v1/models?type=all (hunyuan-image-v3, date of availability from created)
+# https://huggingface.co/tencent/HunyuanImage-3.0-Instruct
+schema = 2
+v2_only = true
+type = "image"
+name = "Hunyuan Image 3.0 Instruct"
+description = "Tencent image model that follows natural-language instructions to generate images."
+open_weights = true
+release_date = "2026-03-01"
+
+[modalities]
+input = ["text"]
+output = ["image/png"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

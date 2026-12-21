@@ -1,0 +1,16 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/openrouter/models/openai/gpt-5.1-codex-max.toml
+schema = 2
+base_model = "openai/gpt-5.1-codex-max"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.8125
+cache = { read = 0.08125 }
+
+[cost.text.output]
+price = 6.5

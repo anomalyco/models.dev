@@ -1,0 +1,24 @@
+# Initial weights https://huggingface.co/chetwinlow1/Ovi/commits/main
+# Inference examples and output https://github.com/character-ai/Ovi
+schema = 2
+v2_only = true
+type = "video"
+name = "Ovi"
+description = "Joint audio and video generator that can animate a starting image with sound synchronized to the scene."
+open_weights = true
+release_date = "2025-09-30"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["video/mp4"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

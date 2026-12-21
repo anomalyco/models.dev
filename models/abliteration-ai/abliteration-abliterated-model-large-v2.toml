@@ -1,0 +1,23 @@
+# Metadata from providers/venice/models/abliteration-abliterated-model-large-v2.toml
+# https://venice.ai/models/abliteration-abliterated-model-large-v2
+# https://docs.abliteration.ai/models (sampling controls left off unless documented).
+schema = 2
+name = "Abliterated Large V2"
+description = "Long-context reasoning model for text and tool-assisted tasks"
+open_weights = false
+release_date = "2026-10-01"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 1_000_000
+output = 32_768

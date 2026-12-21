@@ -1,0 +1,23 @@
+# https://api.venice.ai/api/v1/models?type=all (ideogram-v4-5, date of availability from created)
+schema = 2
+v2_only = true
+type = "image"
+name = "Ideogram V4.5"
+description = "Ideogram V4.5 creates images from a text prompt or edits a supplied reference image."
+open_weights = false
+release_date = "2026-09-30"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["image/png"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

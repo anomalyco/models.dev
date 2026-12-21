@@ -1,0 +1,17 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/google/models/gemma-4-26b-a4b-it.toml
+# Toggle: reasoning.enabled = true|false
+schema = 2
+base_model = "google/gemma-4-26b-a4b-it"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.031635
+cache = { read = 0.0031635 }
+
+[cost.text.output]
+price = 0.12654

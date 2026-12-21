@@ -1,0 +1,18 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+schema = 2
+base_model = "deepseek/deepseek-v3.2"
+name = "DeepSeek V3.2 (Thinking)"
+
+[capabilities]
+reasoning = { supported = false }
+cache = { implicit = true }
+
+[limit]
+output = 8_000
+
+[cost.text.input]
+price = 0.182
+cache = { read = 0.0182 }
+
+[cost.text.output]
+price = 0.273

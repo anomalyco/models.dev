@@ -1,0 +1,24 @@
+# https://api.venice.ai/api/v1/models?type=all (chroma, date of availability from created)
+# https://huggingface.co/lodestones/Chroma1-HD
+schema = 2
+v2_only = true
+type = "image"
+name = "Chroma1-HD"
+description = "Text-to-image diffusion model from Lodestones based on the FLUX architecture."
+open_weights = true
+release_date = "2026-01-30"
+
+[modalities]
+input = ["text"]
+output = ["image/png"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

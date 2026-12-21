@@ -1,0 +1,21 @@
+# Default USD rates: https://api.cheaperinference.com/public/models
+# API: https://www.cheaperinference.com/docs#api-reference
+schema = 2
+v2_only = true
+base_model = "openai/gpt-realtime-1.5"
+
+[api.realtime]
+base_url = "wss://api.cheaperinference.com/v1"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.text.input]
+price = 3.96
+
+[cost.text.output]
+price = 15.84
+
+[cost.audio.input]
+price = 31.68
+
+[cost.audio.output]
+price = 63.36

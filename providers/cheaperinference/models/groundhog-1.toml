@@ -1,0 +1,14 @@
+# Default USD rates: https://api.cheaperinference.com/public/models
+# API: https://www.cheaperinference.com/docs#api-reference
+schema = 2
+v2_only = true
+base_model = "baseten/groundhog-1"
+
+[api.decisions]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "none" }
+
+[cost.text.input]
+price = 0.03465
+
+[cost.text.output]
+price = 0

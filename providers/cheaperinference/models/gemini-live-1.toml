@@ -1,0 +1,26 @@
+# Default USD rates: https://api.cheaperinference.com/public/models
+# API: https://www.cheaperinference.com/docs#api-reference
+schema = 2
+v2_only = true
+base_model = "google/gemini-live-1"
+
+[capabilities]
+reasoning = { supported = false }
+cache = { implicit = true }
+
+[api.realtime]
+base_url = "wss://api.cheaperinference.com/v1"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.text.input]
+price = 0.858
+cache = { read = 0.0429 }
+
+[cost.text.output]
+price = 5.148
+
+[cost.audio.input]
+price = 3.432
+
+[cost.audio.output]
+price = 13.728

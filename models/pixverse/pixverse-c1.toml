@@ -1,0 +1,24 @@
+# Release and modes https://docs.platform.pixverse.ai/changelog-2394996m0
+# https://pixverse.ai/en/blog/pixverse-introduces-c1-ai-video-model-for-film-production
+schema = 2
+v2_only = true
+type = "video"
+name = "PixVerse C1"
+description = "Video generator for cinematic shots with image references, storyboard sequences and transitions."
+open_weights = false
+release_date = "2026-04-07"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["video/mp4"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

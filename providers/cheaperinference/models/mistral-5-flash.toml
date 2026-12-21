@@ -1,0 +1,16 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+# Reasoning controls: providers/openrouter/models/mistralai/mistral-5-flash.toml
+schema = 2
+base_model = "mistral/mistral-5-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.08316
+cache = { read = 0.0099 }
+
+[cost.text.output]
+price = 0.2376

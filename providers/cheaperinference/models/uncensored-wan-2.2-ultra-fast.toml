@@ -1,0 +1,22 @@
+# Default USD rates: https://api.cheaperinference.com/public/models
+# API: https://www.cheaperinference.com/docs#api-reference
+schema = 2
+v2_only = true
+base_model = "alibaba/wan2.2"
+name = "Wan2.2 (Uncensored)"
+
+[api.videos]
+path = "/videos/generations"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.video.output]
+unit = "second"
+price = 0.076
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "480p" } }
+price = 0.076
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "720p" } }
+price = 0.114

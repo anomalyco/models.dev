@@ -1,0 +1,14 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+schema = 2
+base_model = "alibaba/qwen3-vl-235b-a22b-instruct"
+
+[capabilities]
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.21152
+cache = { read = 0.07050666666666666 }
+
+[cost.text.output]
+price = 0.84608

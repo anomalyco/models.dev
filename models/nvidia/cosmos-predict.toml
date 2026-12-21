@@ -1,0 +1,26 @@
+# Unversioned Cosmos Predict. The first public checkpoints at CES were named Predict by NVIDIA at GTC.
+# https://www.nvidia.com/en-us/on-demand/session/gtc25-S72431/
+# https://investor.nvidia.com/news/press-release-details/2025/NVIDIA-Launches-Cosmos-World-Foundation-Model-Platform-to-Accelerate-Physical-AI-Development/
+# Modalities and weights https://docs.nvidia.com/nim/cosmos/2.0.0/support-matrix.html
+schema = 2
+v2_only = true
+type = "video"
+name = "Cosmos Predict"
+description = "NVIDIA world model for generating video from prompts or predicting motion from an image or video."
+open_weights = true
+release_date = "2025-01-06"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "video/mp4"]
+output = ["video/mp4"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

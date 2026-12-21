@@ -1,0 +1,23 @@
+# https://ai-gateway.vercel.sh/v1/models (parallel/parallel-decisions-fast)
+schema = 2
+v2_only = true
+type = "decision"
+name = "Decisions Fast"
+description = "Web-grounded classification and scoring with supporting citations"
+open_weights = false
+release_date = "2026-11-13"
+
+[modalities]
+input = ["text"]
+output = ["decision"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 32_000
+output = 0

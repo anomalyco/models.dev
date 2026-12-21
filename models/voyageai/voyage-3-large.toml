@@ -1,0 +1,26 @@
+# https://ai-gateway.vercel.sh/v1/models (voyage/voyage-3-large)
+# https://docs.voyageai.com/docs/embeddings
+# https://blog.voyageai.com/2025/01/07/voyage-3-large/
+schema = 2
+v2_only = true
+type = "embedding"
+name = "voyage-3-large"
+description = "General-purpose multilingual text embeddings for retrieval"
+family = "voyage-large"
+open_weights = false
+release_date = "2025-01-07"
+
+[modalities]
+input = ["text"]
+output = ["embedding"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 32_000
+output = 0

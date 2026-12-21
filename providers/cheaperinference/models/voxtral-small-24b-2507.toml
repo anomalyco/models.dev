@@ -1,0 +1,13 @@
+# Prices and context: https://api.cheaperinference.com/public/models (default quote, USD per million tokens).
+schema = 2
+base_model = "mistral/voxtral-small-24b-2507"
+
+[limit]
+context = 32_000
+output = 26_214
+
+[cost.text.input]
+price = 0.065
+
+[cost.text.output]
+price = 0.195
