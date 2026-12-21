@@ -1,0 +1,21 @@
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|high|max
+# Sources: https://api.beatapi.io/v1/pricing and https://api.beatapi.io/v1/text/models (accessed 2026-12-21).
+# Reasoning: matches providers/deepseek/models/deepseek-flash.toml first-party and OrcaRouter baseline (toggle + low|high|max; no medium).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.075
+cache = { read = 0.0015 }
+
+[cost.text.output]
+price = 0.3

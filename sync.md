@@ -11,6 +11,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync aggregators` syncs every provider in the `aggregators` group.
 - `bun models:sync abacus` syncs only Abacus.
 - `bun models:sync aiand` syncs only ai&.
+- `bun models:sync beatapi` syncs BeatAPI text token prices for existing models.
 - `bun models:sync openrouter` syncs only OpenRouter.
 - `bun models:sync nodecode` syncs only Nodecode.
 - `bun models:sync orcarouter` syncs only OrcaRouter.
@@ -185,6 +186,16 @@ Actions are pinned by commit SHA. Keep new workflow actions pinned the same way.
 The [public catalog](https://platform.fortytwo.network/api/v1/public/catalog/models) requires no key. Use `standard_prices` in USD per million tokens because the top-level prices can include temporary promotions. Sync context and output limits, image formats, function calling, structured output and reasoning support. The catalog only indicates whether reasoning is supported. Keep the effort levels, default and alias mapping in the reviewed TOMLs, along with the lab references and family.
 
 New paid IDs go through the missing-model issue workflow so reviewers can verify the lab and reasoning controls. Skip free variants. Report unlisted IDs for review and keep their files because a retired ID can still route to a successor. Per the [model guide](https://docs.fortytwo.network/docs/models), the existing deprecated `qwen/qwen3.8-27b` entry follows `qwen/qwen4-35b-a3b` until 2027-01-23 12:00 UTC. After that, the sync reports the missing ID for review.
+
+## BeatAPI Notes
+
+BeatAPI is implemented in `packages/core/src/sync/providers/beatapi.ts`.
+
+- Source endpoint: the public `https://api.beatapi.io/v1/pricing` endpoint (`currency = "USD"`). No API key or workflow secret is required.
+- Update-only for text token prices (`skipCreates: true`, `trackMissingModels: false`, `deleteMissing: false`): input, output, cached input, cache write (including 5m and 1h TTLs via `v2Set`), and context-tier overrides (`200k-plus`, `272k-plus`, `512k-plus`, and `claude-haiku-5-5` `long-context` > 100k).
+- Hand-authored fields (`base_model`, `base_model_omit`, `capabilities.reasoning`, `capabilities.cache`, `[api.*]`, `[limit]`, and leading header comments) are preserved intact.
+- An existing reasoning model missing authored reasoning controls throws `MissingReasoningOptionsError` so the runner retains the file and reports it.
+- Malformed or incomplete pricing rows on cataloged models fail closed by throwing an error rather than returning `undefined`, preventing accidental deletion. Empty text inventories, non-USD currencies, and duplicate model IDs fail before any write.
 
 ## Volcengine Notes
 

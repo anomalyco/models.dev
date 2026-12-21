@@ -1,0 +1,20 @@
+# Sources: https://api.beatapi.io/v1/pricing and https://api.beatapi.io/v1/text/models (accessed 2026-12-21).
+# Reasoning: matches zhipuai/glm-5.4, OpenRouter, and OrcaRouter baseline (always-on thinking with effort low|high|max).
+# Output cap: BeatAPI /v1/text/models reports max_output_tokens = 128000 (below the lab's 131072).
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 128_000
+
+[cost.text.input]
+price = 0.56
+cache = { read = 0.104 }
+
+[cost.text.output]
+price = 1.76
