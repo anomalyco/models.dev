@@ -11,6 +11,8 @@
 #   rejects other values with HTTP 400; OpenRouter, Vercel and Kilo agree): none|low|high|xhigh, where
 #   none is off. chat_template_kwargs.enable_thinking = false also turns reasoning off (probed), but
 #   with none in the effort list there is no separate toggle.
+# Output cap: probed 2026-12-21, max_tokens = 5 and max_completion_tokens = 5 each returned 5
+#   completion tokens with finish_reason "length", so both fields are honoured (no max_tokens_field).
 # GET /v1/models (2026-12-21): context_length = max_model_len = 1,048,576, "reasoning": true.
 # Output limit: /v1/models also reports max_output_tokens = 1,048,576, which only echoes max_model_len
 #   (prompt + output share that window), so the lab's 262,144 output budget is inherited instead.
@@ -20,12 +22,16 @@
 # Sources:
 #   https://community.exoscale.com/product/concrete-ai/on-demand-inference/service-boundaries/limits-and-quotas/
 #   https://community.exoscale.com/product/concrete-ai/on-demand-inference/quick-start/
+# Structured output: probed 2026-12-21, response_format json_schema (strict) returned
+#   {"city": "Vienna", "population": 1973000}, valid JSON matching the schema. Also matches the
+#   other hosts of this model (OpenRouter, Vercel, Kilo, Hetzner) and Qwen3.8-27B on this endpoint.
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
 status = "beta"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+structured_output = true
 cache = { implicit = true }
 
 [cost.text.input]

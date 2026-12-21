@@ -3,8 +3,10 @@
 #   Served as NVFP4 (https://huggingface.co/nvidia/Qwen3.8-27B-NVFP4), Preview lifecycle status.
 # Capabilities: "text generation and reasoning, image and video understanding, coding, tool calling,
 #   structured output, and streaming"; context 262,144 tokens.
-# Request parameters (Quick Start, "Supported Chat Completions Parameters"): max_tokens (no
-#   max_completion_tokens), tools, tool_choice, parallel_tool_calls, response_format, stream_options.
+# Request parameters (Quick Start, "Supported Chat Completions Parameters"): max_tokens, tools,
+#   tool_choice, parallel_tool_calls, response_format, stream_options. max_completion_tokens is not
+#   in that list but is honoured: probed 2026-12-21, max_tokens = 5 and max_completion_tokens = 5 each
+#   returned 5 completion tokens with finish_reason "length", so no max_tokens_field is needed.
 # Toggle: chat_template_kwargs.enable_thinking = true|false
 # Effort: reasoning_effort = low|medium|xhigh
 # GET /v1/models (2026-12-21): context_length = max_model_len = 262,144, "reasoning": true.
@@ -24,9 +26,6 @@ status = "beta"
 reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"] }
 structured_output = true
 cache = { implicit = true }
-
-[api.chat-completions]
-compatibility = { max_tokens_field = "max_tokens" }
 
 [cost.text.input]
 price = 0.40
