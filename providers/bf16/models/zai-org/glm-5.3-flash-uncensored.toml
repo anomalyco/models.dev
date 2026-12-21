@@ -16,7 +16,6 @@ output = ["text"]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
-stream_usage = true
 
 [limit]
 context = 1_048_576
