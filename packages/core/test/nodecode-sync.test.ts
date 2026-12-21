@@ -149,7 +149,7 @@ async function cyberCatalog() {
   return { modelsDir, file, source };
 }
 
-const cyberFeed = (price: { input: number; cacheRead: number; output: number }) => ({
+const cyberFeed = (price: { input: number; cacheRead: number; output: number }, band = true) => ({
   models: {
     object: "list",
     data: [
@@ -160,7 +160,7 @@ const cyberFeed = (price: { input: number; cacheRead: number; output: number }) 
           cached_input_per_million: price.cacheRead,
           output_per_million: price.output,
           currency: "usd",
-          long_context: { over_tokens: 262_144, cached_input_times: 4 },
+          ...(band ? { long_context: { over_tokens: 262_144, cached_input_times: 4 } } : {}),
         },
       },
     ],
@@ -194,4 +194,30 @@ test("Nodecode moves the real Cyber v1 file's long-context cache band with a bas
     input: { price: 0.4, cache: { read: 0.01 }, overrides: [{ when: { context: { gt: 262_144 } }, cache: { read: 0.04 } }] },
     output: { price: 1.6 },
   });
+});
+
+test("Nodecode drops the real Cyber v1 file's long-context band when /v1/models stops listing one", async () => {
+  const { modelsDir, file } = await cyberCatalog();
+  const result = await syncProvider(
+    { ...nodecode, modelsDir, fetchModels: async () => cyberFeed({ input: 0.33, cacheRead: 0.009, output: 1.32 }, false) },
+    { openIssues: false },
+  );
+  expect(result.updated).toBe(1);
+  const written = await readFile(file, "utf8");
+  expect(written).not.toContain("overrides");
+  expect((Bun.TOML.parse(written) as { cost: { text: unknown } }).cost.text).toEqual({
+    input: { price: 0.33, cache: { read: 0.009 } },
+    output: { price: 1.32 },
+  });
+});
+
+test("Nodecode refuses live prices that are not in USD", () => {
+  const euro = sampleModels(1).map((model) =>
+    model.id === "nodecode-cyber-v1" ? { ...model, pricing: { ...model.pricing, currency: "eur" } } : model,
+  );
+  expect(() => nodecodeEntries(euro, pricingDoc)).toThrow(/eur, not USD/);
+  const upper = sampleModels(1).map((model) =>
+    model.id === "nodecode-cyber-v1" ? { ...model, pricing: { ...model.pricing, currency: "USD" } } : model,
+  );
+  expect(nodecodeEntries(upper, pricingDoc)).toHaveLength(1);
 });

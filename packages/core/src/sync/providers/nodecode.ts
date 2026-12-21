@@ -160,6 +160,9 @@ export function nodecodeEntries(models: NodecodeModel[], pricingMarkdown: string
     }
 
     const live = NodecodeChatPricing.parse(model.pricing);
+    if (live.currency !== undefined && live.currency.toLowerCase() !== "usd") {
+      throw new Error(`Nodecode pricing for ${model.id} is in ${live.currency}, not USD`);
+    }
     const liveCache = live.cached_input_per_million ?? listPrice.cacheRead;
     if (
       !matchesListPrice(live.input_per_million, listPrice.input) ||
