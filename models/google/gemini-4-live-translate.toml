@@ -1,0 +1,32 @@
+# Sources:
+# - https://ai.google.dev/gemini-api/docs/models/gemini-4-live-translate (input audio (speech); output audio (translated
+#   speech) and text (transcript); 16,384 input / 32,768 output tokens; function calling and thinking not supported)
+# - https://ai.google.dev/gemini-api/docs/changelog (December 2, 2026: released, stable)
+# - https://ai.google.dev/gemini-api/docs/live-api/live-translate
+# - https://generativelanguage.googleapis.com/v1beta/models (inputTokenLimit 16,384, outputTokenLimit 32,768)
+# Audio is raw PCM in and out, like every Live API model (https://ai.google.dev/gemini-api/docs/live-api/capabilities).
+# Output limit: capped at the 16,384 context, since the output includes text and a text output can't exceed the window;
+# the model page lists 32,768.
+schema = 2
+v2_only = true
+type = "realtime"
+name = "Gemini 4 Live Translate"
+description = "Real-time speech-to-speech translation model for more than 70 languages on the Live API"
+family = "gemini-live-translate"
+open_weights = false
+release_date = "2026-12-02"
+
+[modalities]
+input = ["audio/pcm"]
+output = ["audio/pcm", "text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 16_384
+output = 16_384

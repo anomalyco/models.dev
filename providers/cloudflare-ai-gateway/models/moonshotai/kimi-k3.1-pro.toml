@@ -2,11 +2,16 @@
 # Live 2026-10-19: a mid-conversation system message keeps the cached prefix, and a system message carrying `tools` (https://platform.kimi.ai/docs/guide/use-dynamic-tool-loading) is forwarded, keeps the cache, and the added tool is called.
 # Always reasons; effort: reasoning_effort = low|high|max (POST /ai/v1/chat/completions; default max; no off value).
 # Sources: https://developers.cloudflare.com/ai/models/moonshotai/kimi-k3.1-pro/ ; https://platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart
+# Flags follow Moonshot's own API for K3.1 Pro (providers/moonshotai/models/kimi-k3.1-pro.toml: structured_output, system_updates, tools.updates add on Chat Completions, implicit cache) and this host's kimi-k3 (live 2026-10-19, moonshotai/ notes above); not re-checked live on K3.1.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
 [capabilities]
+tools = { supported = true, updates = ["add"] }
 reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+structured_output = true
+system_updates = true
 
 [limit]
 context = 1_048_576

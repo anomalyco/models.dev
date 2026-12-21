@@ -17,8 +17,8 @@ cache = { implicit = true }
 prompt_cache_key = true
 
 [cost.text.input]
-price = 0.43
-cache = { read = 0.0036 }
+price = 0.387
+cache = { read = 0.00324 }
 
 [cost.text.output]
-price = 0.87
+price = 0.783

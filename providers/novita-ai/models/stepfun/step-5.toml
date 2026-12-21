@@ -1,0 +1,39 @@
+# https://novita.ai/models/model-detail/stepfun-step-5
+# GET https://api.novita.ai/openai/v1/models (2026-12-07): $1 input / $0.1 cache read / $2.7 output per MTok,
+#   context_size 1_000_000, max_output_tokens 64_000, input text + image + video, endpoints chat/completions, anthropic, responses.
+# Effort: reasoning_effort = none|low|medium|high|xhigh|max (live 2026-12-07, Chat Completions). none (also
+#   thinking.type = disabled) returned no reasoning, so there is no separate toggle; low..max are graded (on a harder
+#   prompt, low ~65 reasoning tokens, medium/high ~200-290, xhigh/max ~300-390). Native levels low|medium|high|xhigh|max
+#   (https://platform.stepfun.com/docs/zh/api-reference/chat/chat-completion-create). Unknown values are silently ignored, not rejected.
+# Cache: implicit prefix cache (11,776 of 11,860 prompt tokens cached on a follow-up, live 2026-12-07).
+# system_updates = true (Chat Completions only, the API tested): cache hit right after a mid-conversation system message,
+#   two trials (11,840 of 11,873 prompt tokens cached, live 2026-12-07).
+schema = 2
+base_model = "stepfun/step-5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+structured_output = true
+
+[limit]
+output = 64_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
+
+[api.messages]
+base_url = "https://api.novita.ai/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.responses]
+base_url = "https://api.novita.ai/openai/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 1
+cache = { read = 0.1 }
+
+[cost.text.output]
+price = 2.7

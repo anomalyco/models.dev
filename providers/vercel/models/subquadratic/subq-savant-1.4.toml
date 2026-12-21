@@ -1,0 +1,26 @@
+# Mid-conversation: system_updates left out. Vercel routes this model only to subquadratic (https://ai-gateway.vercel.sh/v1/models/subquadratic/subq-savant-1.4/endpoints, 2026-12-18); neither Vercel nor subquadratic documents mid-conversation system messages, there is no earlier model in the family on this host, and the Vercel account can't be probed (402, no credit, 2026-12-18).
+schema = 2
+base_model = "subquadratic/subq-savant-1.4"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+cache = { implicit = true }
+structured_output = true
+
+[api.chat-completions]
+
+[api.responses]
+base_url = "https://ai-gateway.vercel.sh/v1"
+sdk = { aisdk = "@ai-sdk/open-responses", opencodeai = "@opencode/ai/providers/vercel-ai-gateway/responses" }
+
+[api.messages]
+base_url = "https://ai-gateway.vercel.sh/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/vercel-ai-gateway/messages" }
+
+[cost.text.input]
+price = 0.05
+cache = { read = 0.005 }
+
+[cost.text.output]
+price = 0.25

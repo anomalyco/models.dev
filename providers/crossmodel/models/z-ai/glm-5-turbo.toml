@@ -15,6 +15,7 @@ structured_output = true
 cache = { implicit = true }
 
 [limit]
+context = 200_000
 output = 128_000
 
 [cost.text.input]

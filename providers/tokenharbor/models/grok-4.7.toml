@@ -1,0 +1,33 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/grok-4.7 (accessed 2026-11-28)
+# Effort: reasoning_effort = low|high, default high (authenticated Token Harbor
+# catalog, 2026-11-28).
+# Modalities: the lab entry (models/xai/grok-4.7.toml) lists text, image/jpeg and
+# image/png only, so application/pdf is added for this host, not kept from the lab.
+# It comes from the host page, whose model page enumerates text, image and file
+# input (https://tokenharbor.ai/models/grok-4.7, accessed 2026-11-30), and from the
+# first-party xAI entries (providers/xai/models/grok-4.5.toml and grok-4.6.toml),
+# which take application/pdf on the same API. The image types match the lab.
+# Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
+# price on the model page); no per-host minimum or TTL is published, so none is
+# claimed.
+schema = 2
+base_model = "xai/grok-4.7"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "high"] }
+cache = { implicit = true }
+
+[limit]
+output = 128_000
+
+[cost.text.input]
+price = 2
+cache = { read = 0.5 }
+
+[cost.text.output]
+price = 6

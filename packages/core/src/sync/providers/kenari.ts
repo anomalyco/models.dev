@@ -3,6 +3,9 @@ import path from "node:path";
 import { z } from "zod";
 
 import { ReasoningOption as CatalogReasoningOption } from "../../schema.js";
+
+type CatalogReasoningOption = z.infer<typeof CatalogReasoningOption>;
+type EffortLevel = NonNullable<Extract<CatalogReasoningOption, { type: "effort" }>["values"][number]>;
 import type { ExistingModel, SyncProvider, SyncedFullModel, SyncedModel } from "../index.js";
 import { MissingReasoningOptionsError } from "../missing-reasoning-options.js";
 import { factorBaseModel, freeFamily } from "./openrouter.js";
@@ -29,7 +32,7 @@ const PRICING_DOC = "https://kenari.id/api/public/pricing";
 const DOCS_URL = "https://kenari.id/docs/reasoning";
 
 // `owned_by` is kenari's own lab label and does not always equal the catalog's lab id.
-const LAB_ALIAS: Record<string, string> = { "x-ai": "xai", "z-ai": "zhipuai", qwen: "alibaba" };
+const LAB_ALIAS: Record<string, string> = { "x-ai": "xai", "z-ai": "zhipuai", qwen: "alibaba", mistralai: "mistral" };
 
 // kenari mixes decimal and binary token counts (128000 vs 131072); below this the two agree.
 const CONTEXT_TOLERANCE = 0.03;
@@ -56,7 +59,7 @@ const toModalities = (values: string[]): Modality[] =>
     (MODALITIES as readonly string[]).includes(value)))].sort();
 
 /** One unrecognised level fails `SyncedAuthoredModel` and aborts the whole run for every model. */
-function isReasoningEffort(value: string): boolean {
+function isReasoningEffort(value: string): value is EffortLevel {
   return CatalogReasoningOption.safeParse({ type: "effort", values: [value] }).success;
 }
 
@@ -332,6 +335,7 @@ export function resolveReasoningOptions(
   baseModel: string,
   levels: string[] | null | undefined,
   reasoning: boolean | null | undefined,
+  toggle?: boolean,
 ): CatalogReasoningOption[] | undefined {
   const source = REASONING_SOURCE[id] ?? baseModel;
   const base = controlFor(source);
@@ -344,21 +348,31 @@ export function resolveReasoningOptions(
   // kenari's own list, restricted to the vocabulary the schema knows.
   const hostLevels = (levels ?? []).filter(isReasoningEffort);
 
+  // kenari's `reasoning_toggle` is its registered off switch (`reasoning = { enabled = false }`). It joins effort
+  // levels as a toggle unless they already include `none`, which is how an effort set says "off".
+  const withToggle = (options: CatalogReasoningOption[]) =>
+    toggle === true && options.length > 0 && !options.some((option) => option.type === "toggle"
+      || (option.type === "effort" && option.values.includes("none")))
+      ? [{ type: "toggle" } as CatalogReasoningOption, ...options]
+      : options;
+
   if (base?.options != null) {
     if (base.options.length === 0) return [];
-    return sortControls(
+    return sortControls(withToggle(
       base.options.map((option) => {
         if (option.type !== "effort" || hostLevels.length === 0) return option;
-        const kept = option.values.filter((value) => hostLevels.includes(value));
+        const kept = option.values.filter((value) => value !== null && hostLevels.includes(value));
         // A disjoint list is not evidence that the model lost a level, so the lab's own set
         // stands rather than the entry claiming "no caller control".
         return kept.length === 0 ? option : { type: "effort", values: kept };
       }),
-    );
+    ));
   }
 
   // No lab entry to start from: kenari's list is then the only evidence there is.
-  if (hostLevels.length > 0) return sortControls([{ type: "effort", values: hostLevels }]);
+  if (hostLevels.length > 0) return sortControls(withToggle([{ type: "effort", values: hostLevels }]));
+  // No levels, but the feed says reasoning can be switched off (`reasoning = { enabled = false }`).
+  if (reasons === true && toggle === true) return [{ type: "toggle" }];
 
   if (reasons === true) {
     throw new MissingReasoningOptionsError(
@@ -404,7 +418,7 @@ export function unitCosts(
   }
   for (const [billable, group] of byBillable) {
     if (group.length !== 1) continue;
-    const line = group[0];
+    const line = group[0]!;
     const micro = line.micro_idr as number;
     if (billable === "input_audio" && line.unit === "second") {
       out["cost.audio.input"] = { unit: "second", price: toUnitUsd(micro, rate) };
@@ -567,6 +581,7 @@ export const kenari = {
       baseModel,
       model.reasoning_options,
       model.reasoning,
+      model.reasoning_toggle,
     );
 
     // A gateway cannot grant more context than the model itself has, so kenari's number is only
@@ -580,7 +595,7 @@ export const kenari = {
       advertised < labContext &&
       (labContext - advertised) / labContext > CONTEXT_TOLERANCE;
 
-    const host: Partial<SyncedFullModel> = {
+    const host: Parameters<typeof factorBaseModel>[1] = {
       ...(cost === undefined ? {} : { cost }),
       ...(reasoningOptions === undefined ? {} : { reasoning_options: reasoningOptions }),
       ...(narrows ? { limit: { context: advertised } } : {}),
@@ -623,7 +638,7 @@ export const kenari = {
         // table (v1 `provider`) and a limit it does not narrow stay.
         provider: deltas?.provider,
         ...(narrows || deltas?.limit === undefined ? {} : { limit: deltas.limit }),
-        ...(preservedTiers === undefined ? {} : { cost: { ...host.cost, tiers: preservedTiers } }),
+        ...(preservedTiers === undefined || cost === undefined ? {} : { cost: { ...cost, tiers: preservedTiers } }),
       },
       // The narrowed limit is what lets `factorBaseModel` record that `limit.input` must not be
       // inherited from the lab entry now that `limit.context` no longer matches it.
@@ -644,7 +659,14 @@ export const kenari = {
     return {
       id: model.id,
       model: built,
-      header: fileHeader(built, rate),
+      // Controls the feed doesn't settle are kept from the authored file by the runner, so the
+      // header documents those instead, and a hand-authored toggle keeps its wire path.
+      header: fileHeader(
+        reasoningOptions === undefined && authored?.reasoning_options !== undefined
+          ? ({ ...built, reasoning_options: authored.reasoning_options } as SyncedModel)
+          : built,
+        rate,
+      ),
       ...(Object.keys(v2Set).length === 0 ? {} : { v2Set }),
     };
   },

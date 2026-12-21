@@ -8,7 +8,7 @@ base_model = "openai/whisper-1"
 
 [api.transcriptions]
 base_url = "https://openrouter.ai/api/v1"
-sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/protocols/openai-transcription" }
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/transcriptions" }
 
 [cost.audio.input]
 unit = "second"

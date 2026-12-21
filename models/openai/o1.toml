@@ -1,9 +1,10 @@
+# Knowledge cutoff: Oct 01, 2023: https://developers.openai.com/api/docs/models/o1
 schema = 2
 name = "o1"
 description = "O-series reasoning model for hard analysis, math, coding, and planning"
 family = "o"
 open_weights = false
-knowledge = "2023-09"
+knowledge = "2023-10"
 release_date = "2024-12-05"
 
 [modalities]
@@ -27,3 +28,18 @@ score = 61.7
 metric = "percent correct"
 source = "https://aider.chat/docs/leaderboards/"
 date = "2024-12-21"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 76.77
+metric = "accuracy"
+variant = "Epoch AI; o1-2024-12-17_high"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2025-02-13"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 7.96
+metric = "accuracy"
+variant = "Scale SEAL; o1 (December 2024)"
+source = "https://labs.scale.com/leaderboard/humanitys_last_exam"

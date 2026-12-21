@@ -1,0 +1,29 @@
+# Sources:
+# - https://ai.google.dev/gemini-api/docs/changelog (released 2026-12-10 as a drop-in upgrade from gemini-3.5-transcribe-live)
+# - https://ai.google.dev/gemini-api/docs/models/gemini-transcribe-live-1
+# - https://ai.google.dev/gemini-api/docs/live-api/live-transcribe (input: raw 16-bit PCM at 8 kHz or 16 kHz, audio/pcm;rate=8000|16000)
+# - https://generativelanguage.googleapis.com/v1beta/models (limits, topP/topK)
+# v2_only like every transcription model (AGENTS.md); gemini-3.5-transcribe-live predates that rule.
+schema = 2
+v2_only = true
+type = "transcription"
+name = "Gemini Transcribe Live 1"
+description = "Low-latency streaming speech-to-text model for 8 kHz and 16 kHz PCM audio with custom vocabulary and Smart transcription"
+family = "gemini-transcribe"
+open_weights = false
+release_date = "2026-12-10"
+
+[modalities]
+input = ["audio/pcm"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 32_768
+output = 8_192

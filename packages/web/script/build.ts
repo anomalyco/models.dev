@@ -1,12 +1,19 @@
 #!/usr/bin/env bun
 
 import { RenderedPages, Providers, Models, SearchIndexJson, renderDocument } from "../src/render";
+import { buildRssFeed } from "../src/rss";
 import {
+  buildCatalogIndexV2,
+  buildProviderShardsV2,
   filterCatalogByModelType,
   filterProvidersByModelType,
   generateV2,
   MODEL_TYPES,
+  optInSets,
+  optInSuffix,
+  PREBUILT_TYPE_SETS,
   providerView,
+  typeSetSuffix,
   type ModelTypeFilter,
 } from "@models.dev/core";
 import fs from "fs/promises";
@@ -84,6 +91,8 @@ for (const [route, rendered] of RenderedPages) {
 
 await Bun.write("./dist/search-index.json", SearchIndexJson);
 
+await Bun.write("./dist/_rss.xml", buildRssFeed(Models));
+
 const catalog = { models: Models, providers: Providers };
 const variants: Array<[suffix: string, filter: ModelTypeFilter]> = [
   ["", "default"],
@@ -99,17 +108,41 @@ for (const [suffix, filter] of variants) {
   await Bun.write(`./dist/_models${suffix}.json`, JSON.stringify(filtered.models));
   await Bun.write(`./dist/_catalog${suffix}.json`, JSON.stringify(filtered));
   // v2 returns every model by default.
-  for (const expanded of [false, true]) {
+  for (const included of optInSets()) {
     await Bun.write(
-      `./dist/_experimental_v2.0_api${expanded ? "-optin" : ""}${suffix}.json`,
+      `./dist/_experimental_v2.0_api${optInSuffix(included)}${suffix}.json`,
       JSON.stringify(
         filterProvidersByModelType(
-          providerView(providersV2, expanded),
+          providerView(providersV2, included),
           filter === "default" ? "all" : filter,
         ),
       ),
     );
   }
+}
+
+// Stopgap prebuilt v2 files for the multi-type queries opencode clients send.
+for (const types of PREBUILT_TYPE_SETS) {
+  const filtered = filterProvidersByModelType(providersV2, [...types]);
+  for (const included of optInSets()) {
+    await Bun.write(
+      `./dist/_experimental_v2.0_api${optInSuffix(included)}${typeSetSuffix(types)}.json`,
+      JSON.stringify(providerView(filtered, included)),
+    );
+  }
+}
+
+// Per-provider static v2 shards and opt-in-aware manifest files.
+const shardsV2 = buildProviderShardsV2(providersV2);
+await fs.mkdir("./dist/experimental/v2.0/providers", { recursive: true });
+for (const shard of Object.values(shardsV2)) {
+  await Bun.write(`./dist/experimental/v2.0/providers/${shard.id}.json`, shard.json);
+}
+for (const included of optInSets()) {
+  await Bun.write(
+    `./dist/_experimental_v2.0_index${optInSuffix(included)}.json`,
+    JSON.stringify(buildCatalogIndexV2(providerView(shardsV2, included))),
+  );
 }
 
 await fs.rm("./dist/index.html", { force: true });

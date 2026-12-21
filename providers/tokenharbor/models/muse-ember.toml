@@ -1,0 +1,31 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/muse-ember (accessed 2026-11-28)
+# Effort: reasoning_effort = low|high (authenticated Token Harbor catalog, 2026-11-28).
+# Tools: tool_choice "auto" only; "none", "required" or a named tool return a 400
+# (model page blurb, 2026-11-28).
+# Token Harbor lists text, image and file input, so the lab's video and audio
+# modalities are dropped here.
+# Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
+# price on the model page); no per-host minimum or TTL is published, so none is
+# claimed.
+schema = 2
+base_model = "meta/muse-ember-1.0"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto"] }
+reasoning = { supported = true, effort = ["low", "high"] }
+cache = { implicit = true }
+
+[limit]
+output = 128_000
+
+[cost.text.input]
+price = 0.1
+cache = { read = 0.004 }
+
+[cost.text.output]
+price = 0.5

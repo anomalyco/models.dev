@@ -5,13 +5,23 @@
 # FX: USD 1 = CNY 6.660856, 2026-11-02, https://open.er-api.com/v6/latest/USD
 # Prepaid-credit equivalents, not extra pay-as-you-go fees; promotions excluded.
 # Availability: https://cloud.tencent.com/document/product/1823/130060
-# Specifications: https://cloud.tencent.com/document/product/1823/130051
+# Input: the TokenHub model list (https://cloud.tencent.com/document/product/1823/130051, updated 2026-12-04) lists
+#   GLM-5.3-Flash with multimodal (image and video) understanding; Tencent doesn't list PDF input, so input is the lab's
+#   image and video types without application/pdf.
 # Implicit cache: https://cloud.tencent.com/document/product/1823/131410
 # Cached-input deductions: pricing source above; no separate cache-write rate published.
 # API: https://cloud.tencent.com/document/product/1823/132061
 # Effort: reasoning_effort = low|high|max; thinking cannot be disabled.
+# Mid-conversation: system_updates left out. Tencent marks only some DeepSeek ids, not this one, as served by the lab
+#   (原厂直供: https://cloud.tencent.com/document/product/1823/130079), so it doesn't say whether this id relays the lab's API or runs Tencent's
+#   own deployment, and TokenHub's Chat Completions field reference gives the message order as system (optional) → user → assistant → user
+#   (https://cloud.tencent.com/document/product/1823/135872, Messages 参数). No TokenHub key to check it live.
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "video/mp4", "video/x-matroska", "video/quicktime"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }

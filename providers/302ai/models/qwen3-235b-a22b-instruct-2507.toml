@@ -1,7 +1,6 @@
 schema = 2
 base_model = "alibaba/qwen3-235b-a22b-instruct-2507"
 name = "qwen3-235b-a22b-instruct-2507"
-knowledge = "2025-04"
 
 [limit]
 context = 128_000

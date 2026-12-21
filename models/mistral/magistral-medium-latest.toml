@@ -1,15 +1,24 @@
+# magistral-medium-latest is now an alias of Mistral Medium 3.5: live GET https://api.mistral.ai/v1/models (2026-12-12) lists it
+#   among the aliases of mistral-medium-latest / mistral-medium-2604 (max_context_length 262,144), as
+#   providers/mistral/models/magistral-medium-latest.toml notes. Magistral Medium 1.2 was deprecated 2026-05-22 and retired
+#   2026-07-31 (https://docs.mistral.ai/models/magistral-medium-1-2-25-09). The old values (text-only, 128k/16k, closed weights,
+#   2025 dates) were Magistral Medium's.
+# Values copied from models/mistral/mistral-medium-latest.toml (the same alias target); name and family stay Magistral's.
+# Model: https://docs.mistral.ai/models/mistral-medium-3-5 (released 2026-04-28, Modified MIT weights, PDF via Document QnA:
+#   https://docs.mistral.ai/studio/document-processing/document_qna). Mistral lists Medium 3.5 as deprecated (2026-10-31),
+#   retiring 2027-04-30 (https://docs.mistral.ai/models/mistral-medium-3-5-26-04); hosts carry that status.
+# Image formats: https://docs.mistral.ai/studio/conversations/vision (PNG, JPEG, WEBP, non-animated GIF)
 # Sampling: temperature and top_p only; Mistral's chat API has no top_k (https://docs.mistral.ai/api/endpoint/chat; 400 "top_k sampling is not enabled for this model", 2026-10-19)
 schema = 2
 name = "Magistral Medium (latest)"
-description = "Mistral reasoning model for transparent analysis, math, and complex decisions"
+description = "Balanced Mistral model for enterprise assistants, multilingual work, and tools"
 family = "magistral-medium"
-open_weights = false
-knowledge = "2025-06"
-release_date = "2025-03-17"
-last_updated = "2025-03-20"
+open_weights = true
+release_date = "2026-04-28"
+license = "Modified MIT"
 
 [modalities]
-input = ["text"]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif", "application/pdf"]
 output = ["text"]
 
 [capabilities]
@@ -20,5 +29,15 @@ top_p = true
 top_k = false
 
 [limit]
-context = 128_000
-output = 16_384
+context = 262_144
+output = 262_144
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/mistralai/Mistral-Medium-3.5-128B"
+
+[[benchmarks]]
+name = "SWE-Bench Verified"
+score = 77.6
+metric = "resolved"
+source = "https://huggingface.co/mistralai/Mistral-Medium-3.5-128B"

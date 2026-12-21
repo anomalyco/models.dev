@@ -1,0 +1,45 @@
+# Sources:
+# - https://ai.google.dev/gemini-api/docs/models/gemini-nano-banana-3 ("Inputs: Text, Image, and Video", "Output: Image and Text",
+#   input token limit 131,072, output token limit 65,536, function calling and structured outputs not supported, thinking supported; accessed 2026-12-08)
+# - https://ai.google.dev/gemini-api/docs/changelog#12-08-2026 (generally available 2026-12-08)
+# - Image output formats: https://ai.google.dev/gemini-api/docs/image-generation (response_format.mime_type image/png or image/jpeg;
+#   layered SVG generation returns image/svg+xml with a flattened PNG preview, Nano Banana 3 only)
+schema = 2
+v2_only = true
+type = "image"
+name = "Nano Banana 3"
+description = "Image model for generation and editing with native transparency, layer decomposition, object segmentation, and up to 8K output"
+family = "nano-banana"
+open_weights = false
+release_date = "2026-12-08"
+
+[modalities]
+input = [
+  "text",
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/heic",
+  "image/heif",
+  "video/mp4",
+  "video/mpeg",
+  "video/mov",
+  "video/avi",
+  "video/x-flv",
+  "video/mpg",
+  "video/webm",
+  "video/wmv",
+  "video/3gpp",
+]
+output = ["text", "image/png", "image/jpeg", "image/svg+xml"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = true }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 131_072
+output = 65_536

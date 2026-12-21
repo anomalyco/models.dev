@@ -1,0 +1,26 @@
+# Mid-conversation: system_updates unset. Live 2026-12-18 with provider.only per upstream (prompt/cached tokens, control -> late): Alibaba 16118/15872 -> 16141/15872 and Chutes -> 16141/16064 kept the prefix and followed it (BANANA), but DeepInfra ignored it on 2 of 2 runs (answered "4"), and it routes to about 16 upstreams (https://openrouter.ai/api/v1/models/qwen/qwen4-35b-a3b/endpoints). qwen/qwen3.6-35b-a3b.toml has it from one CoreWeave run.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+description = "Qwen vision-language model for visual reasoning, documents, and agent tasks"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+structured_output = true
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+
+[limit]
+output = 65_536
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.02
+
+[cost.text.output]
+price = 0.15

@@ -1,3 +1,6 @@
+# Model card: https://github.com/meta-llama/llama-models/blob/main/models/llama3_3/MODEL_CARD.md (128k context; no output cap)
+# Output: Meta publishes no separate output cap, so output = context, as in models/meta/llama-3.2-3b-instruct.toml.
+#   Hosts with lower caps set their own (e.g. Bedrock 4K, Groq 32,768).
 schema = 2
 name = "Llama-3.3-70B-Instruct"
 description = "Popular open Llama workhorse for multilingual chat, coding, and self-hosting"
@@ -19,7 +22,7 @@ top_k = true
 
 [limit]
 context = 128_000
-output = 4_096
+output = 128_000
 
 [[weights]]
 label = "Hugging Face"
@@ -45,3 +48,11 @@ score = 3
 metric = "success rate"
 source = "https://openrouter.ai/meta-llama/llama-3.3-70b-instruct/benchmarks"
 date = "2026-03-11"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 47.44
+metric = "accuracy"
+variant = "Epoch AI; Llama-3.3-70B-Instruct"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2025-01-27"

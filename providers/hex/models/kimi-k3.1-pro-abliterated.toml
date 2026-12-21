@@ -1,0 +1,27 @@
+# HEX prices (USD per million tokens): https://hexapi.io/api/models
+# API: https://hexapi.io/docs | Client limits and attachments: https://api.hexapi.io/v1/setup/model-limits.json
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+name = "Kimi K3.1 Pro Abliterated"
+description = "Kimi K3.1 Pro Abliterated served by HEX."
+base_model_omit = ["weights","benchmarks"]
+open_weights = false
+
+[modalities]
+input = ["text","image/jpeg","image/png","image/webp"]
+output = ["text"]
+
+[limit]
+context = 1000000
+output = 8192
+
+[capabilities]
+reasoning = { supported = false }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 3.564931025
+cache = { read = 0.388929852, write = 3.564931025 }
+
+[cost.text.output]
+price = 7.002404182

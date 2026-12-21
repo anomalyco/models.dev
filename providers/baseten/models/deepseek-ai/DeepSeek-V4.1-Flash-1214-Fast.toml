@@ -1,0 +1,49 @@
+# Baseten's Fast variants use the same weights as their base models (catalog description: "Fast version - same precision
+# as normal endpoint"; hugging_face_id deepseek-ai/DeepSeek-V4.1-Flash-1214).
+# Effort: top-level reasoning_effort = none | low | high (default) | max; minimal runs at low, and medium and xhigh at
+# high, so the distinct levels are none | low | high | max (reasoning guide, accessed 2026-12-19). Live probes
+# (Chat Completions, 2026-12-16): reasoning_effort none, minimal, low, high and max all return 200; none returned 0
+# reasoning tokens, the others returned reasoning in reasoning_content.
+# Budget: reasoning.max_tokens caps reasoning tokens alone (default 75% of max output tokens; reasoning guide, accessed
+# 2026-12-19). Live 2026-12-16 (reasoning_effort high, same prompt): reasoning.max_tokens = 40 cut reasoning to 53, 54
+# and 53 tokens against 2519, 2672 and 1803 without it.
+# https://docs.baseten.co/inference/model-apis/reasoning
+# Mid-conversation (live probe, Chat Completions, 2026-12-16): a system message after turn 1 is kept in place (cached prefix
+#   survives, instruction followed) [cached/prompt tokens, control -> test: 17664/17882 -> 17664/17895; 19456/19682 -> 19456/19695].
+# Tool search: deferred tool loading is listed as supported on all three APIs for this model
+#   (https://docs.baseten.co/inference/model-apis/deferred-tool-loading, accessed 2026-12-19).
+# Limits: 1,048,576 context and 262,144 max output, matching GET https://inference.baseten.co/v1/models and the Model APIs
+#   overview table (1048k / 262k; https://docs.baseten.co/inference/model-apis/overview, accessed 2026-12-19).
+# Prices: $0.50 input, $0.01 cache read, $2.00 output per 1M (https://www.baseten.co/pricing/ and GET /v1/models,
+#   accessed 2026-12-17; lowered from $0.60 / $0.014 / $2.40 on 2026-12-17).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash 1214 Fast"
+description = "Fast DeepSeek model for efficient chat, coding help, and agent loops"
+
+[capabilities]
+tools = { supported = true, search = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"], budget = {} }
+structured_output = true
+cache = { implicit = true }
+system_updates = true
+
+[limit]
+context = 1_048_576
+output = 262_144
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.5
+cache = { read = 0.01 }
+
+[cost.text.output]
+price = 2

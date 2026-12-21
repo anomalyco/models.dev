@@ -1,0 +1,50 @@
+# Sources (accessed 2026-12-17):
+# - Model card: https://huggingface.co/qvac/VisionPsy2-850M (~850M parameters, fine-tuned from Qwen3.5-0.8B; "Context
+#   Length: 131,072 tokens"; image input; Apache 2.0)
+# - Reasoning: the chat template says "VisionPsy2 is a non-thinking model" and always pre-fills an empty think block,
+#   regardless of enable_thinking (https://huggingface.co/qvac/VisionPsy2-850M/blob/main/chat_template.jinja).
+# - Tools: the card and announcements document only visual question answering, not tool calling.
+# - Release: https://qvac.tether.io/blog/on-device-vision-ai-visionpsy2 and the Tether announcement (Dec 3, 2026).
+# Output: no separate cap is published, so output = context.
+# Input MIME types: not documented; the same image types as models/alibaba/qwen3.5-0.8b.toml (same vision tower). The card
+#   only documents images, so video is left out.
+schema = 2
+name = "VisionPsy2-850M"
+description = "Compact on-device vision-language model built from Qwen3.5 0.8B for phones and edge devices"
+family = "visionpsy"
+open_weights = true
+release_date = "2026-12-03"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 131_072
+output = 131_072
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/qvac/VisionPsy2-850M"
+format = "safetensors"
+
+[[weights]]
+label = "Hugging Face (GGUF)"
+url = "https://huggingface.co/qvac/VisionPsy2-850M-GGUF"
+format = "gguf"
+
+[[links]]
+url = "https://tether.io/news/tethers-850m-vision-ai-model-outscored-larger-google-and-liquid-ai-models-in-tests/"
+type = "announcement"
+
+[[links]]
+url = "https://qvac.tether.io/blog/on-device-vision-ai-visionpsy2"
+type = "blog"

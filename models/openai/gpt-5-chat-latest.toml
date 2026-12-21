@@ -1,3 +1,4 @@
+# Limits: 128,000 context window, 16,384 max output tokens: https://developers.openai.com/api/docs/models/gpt-5-chat-latest
 schema = 2
 name = "GPT-5 Chat (latest)"
 description = "Chat-tuned GPT model for conversational assistance, writing, and tool workflows"
@@ -18,6 +19,5 @@ top_p = false
 top_k = false
 
 [limit]
-context = 400_000
-input = 272_000
-output = 128_000
+context = 128_000
+output = 16_384

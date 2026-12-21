@@ -1,0 +1,27 @@
+# Pricing: https://tokenrouter-backend-api.tokenrouter.com/backend-api/api/pricing (accessed 2026-12-15)
+#   lists deepseek/deepseek-v4.1-flash-1214-free with model_ratio 0 and completion_ratio 0 (free).
+# Toggle: thinking.type = enabled|disabled. Probed 2026-12-15: disabled gave 0 reasoning tokens;
+#   reasoning.enabled = false was ignored (still reasoned).
+# Effort: reasoning_effort = low|high|max (low, high and max returned 200, probed 2026-12-15; the host's error for
+#   an invalid value lists low, high, xhigh, max or an integer 1-100). Reasoning returns in message.reasoning_content.
+# Controls match this host's deepseek/deepseek-v4.1-flash-1017.
+# Cache: implicit. Probed 2026-12-15: the same 6,406-token prompt sent three times returned
+#   usage.prompt_cache_hit_tokens 0, then 6,400 and 6,400. The pricing row has no cache_ratio (the model is free).
+schema = 2
+v2_only = true
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+family = "deepseek-flash-free"
+name = "DeepSeek V4.1 Flash 1214 (free)"
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, toggle = true, effort = ["low", "high", "max"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

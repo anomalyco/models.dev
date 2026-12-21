@@ -1,0 +1,26 @@
+# Hand-authored from https://api.trustedrouter.com/v1/models (2026-12-21).
+# Prices are USD per million tokens; lab facts are inherited via base_model.
+# Toggle: reasoning.enabled = true|false
+# Reasoning controls follow OpenRouter (providers/openrouter/models/qwen/qwen3.7-max.toml), Alibaba
+# (providers/alibaba/models/qwen3.7-max.toml), and TrustedRouter's Qwen3.7 sibling (qwen3.7-plus; https://trustedrouter.com/docs).
+# Cache: implicit; the selected provider caches prompt prefixes automatically (https://trustedrouter.com/docs/prompt-caching).
+# Mid-conversation: system_updates, effort_updates and tools.updates are unset; TrustedRouter documents none of them.
+schema = 2
+base_model = "alibaba/qwen3.7-max"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+cache = { implicit = true }
+structured_output = true
+temperature = false
+
+[limit]
+context = 256_000
+output = 67_072
+
+[cost.text.input]
+price = 2.6375
+cache = { read = 0.5275 }
+
+[cost.text.output]
+price = 7.9125

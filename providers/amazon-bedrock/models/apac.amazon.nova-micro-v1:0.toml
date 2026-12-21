@@ -7,6 +7,7 @@
 # Structured outputs: Converse rejects outputConfig ("This model doesn't support the outputConfig field", live 2026-10-19).
 # Mid-conversation (Converse): AWS documents system-role messages and tool changes for Claude only (https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-mid-conversation-system.html); live 2026-10-19 this model rejects them ("This model doesn't support system messages"). No per-turn effort on Converse.
 # tools.choice: Converse toolChoice auto/any/tool (no none on Converse): https://docs.aws.amazon.com/nova/latest/userguide/tool-choice.html
+# Batch: https://docs.aws.amazon.com/bedrock/latest/userguide/batch-inference-supported.html lists amazon.nova-micro-v1:0 for cross-Region inference profiles from ap-southeast-2 (the apac. profile's source Region); APS2-NovaMicro-input-tokens-batch and APS2-NovaMicro-output-tokens-batch = $0.0185/$0.074 per MTok, 50% of on-demand $0.037/$0.148 (https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/ap-southeast-2/index.json), accessed 2026-12-01. Prompt caching "is not supported with the batch inference API" (https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html), so the halved cache prices never bill.
 schema = 2
 base_model = "amazon/nova-micro"
 name = "Nova Micro (APAC)"
@@ -15,6 +16,7 @@ name = "Nova Micro (APAC)"
 tools = { supported = true, choice = ["auto", "required", "tool"] }
 structured_output = false
 cache = { implicit = true, explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["system", "messages"] } }
+batch = true
 
 [cost.text.input]
 price = 0.037
@@ -22,3 +24,7 @@ cache = { read = 0.00925, write = 0.037 }
 
 [cost.text.output]
 price = 0.148
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

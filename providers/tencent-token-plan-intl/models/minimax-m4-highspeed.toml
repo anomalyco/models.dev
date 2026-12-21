@@ -1,0 +1,29 @@
+# Pricing: Token Plan Personal Edition (international) list credit coefficients, checked 2026-12-17:
+#   Cache-missed input / output / cached input: 250 / 968.75 / 15.625 credits per million tokens; no cache-write rate published.
+#   https://intl.cloud.tencent.com/document/product/1300/81316 (updated 2026-12-16); no promotion listed for MiniMax-M4-Highspeed.
+# Cost omitted: a credit has no single USD value. Plans sell 1,000 / 2,600 / 7,900 / 15,900 credits for
+#   USD 7 / 17 / 51 / 103 a month (Lite / Standard / Pro / Max), i.e. USD 0.007 / 0.006538 / 0.006456 /
+#   0.006478 per credit (https://intl.cloud.tencent.com/document/product/1300/81315, updated 2026-12-16), and no per-credit price is published.
+#   Unknown does not mean free.
+# Availability: Token Plan Overview > Available models, https://intl.cloud.tencent.com/document/product/1300/81315 (updated 2026-12-16)
+# Specifications: https://intl.cloud.tencent.com/document/product/1300/78934 (updated 2026-12-16): 1M context, 1M input,
+#   256K output; deep reasoning, function calling, caching, multimodal understanding; no structured output listed. Limits
+#   match the lab file.
+# Implicit cache: https://cloud.tencent.com/document/product/1823/131410; no cache-write rate published.
+# API: https://cloud.tencent.com/document/product/1823/132246: thinking is always on for MiniMax-M4-Highspeed and cannot be
+#   turned off.
+# Effort: low|medium|high|xhigh|max (default max), following the tencent-token-plan entry for this model;
+#   Tencent's guides don't document an effort parameter.
+# Mid-conversation: system_updates left out (as on tencent-token-plan). Tencent marks only some DeepSeek ids, not this one, as served by the lab
+#   (原厂直供: https://cloud.tencent.com/document/product/1823/130079), so it doesn't say whether this id relays the lab's API or runs Tencent's
+#   own deployment, and TokenHub's Chat Completions field reference gives the message order as system (optional) → user → assistant → user
+#   (https://cloud.tencent.com/document/product/1823/135872, Messages 参数). No Token Plan key to check it live.
+schema = 2
+base_model = "minimax/MiniMax-M4-Highspeed"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

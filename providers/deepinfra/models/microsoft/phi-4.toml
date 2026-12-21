@@ -1,0 +1,21 @@
+# Deprecation: Deep Infra's catalog schedules deprecated = 1798754061 (2026-12-31T21:54:21Z), replaced_by = "google/gemma-4-26B-A4B-it" (https://api.deepinfra.com/models/list, read 2026-12-18).
+#   After that date Deep Infra forwards requests to a recommended replacement (https://docs.deepinfra.com/models.md#model-deprecation), so the file stays active
+#   until then and the sync marks it deprecated once the date passes.
+# Mid-conversation: system_updates left out, not probed: the DeepInfra key and the OpenRouter key (used for Deep Infra-pinned probes before) had no balance on 2026-12-18. Deep Infra's docs don't say where a later system message goes, and
+#   most models probed on this host lost the cached prefix to one (Qwen3.7-Max, Qwen3.8-Max, DeepSeek V3.1, Kimi K2.6, gpt-oss-120b), so nothing is inferred.
+schema = 2
+base_model = "microsoft/phi-4"
+
+[capabilities]
+structured_output = true
+service_tier = ["flex"]
+
+[cost.text.input]
+price = 0.07
+
+[cost.text.output]
+price = 0.14
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "flex" } }
+factor = 0.8

@@ -1,0 +1,32 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/gpt-6-astra (accessed 2026-11-28)
+# Freeform: checked the Token Harbor docs (https://tokenharbor.ai/docs, accessed
+# 2026-11-28); they give no evidence that custom (free-form text, lark or regex)
+# tools are accepted, so freeform is intentionally omitted.
+# Effort: reasoning_effort = low|medium|high|xhigh (authenticated Token Harbor catalog, 2026-11-28).
+# Cache: automatic prefix caching, 1,024-token minimum (catalog
+# supports_prompt_cache and a cache-read price; the minimum follows the
+# underlying model's OpenAI host entry, providers/openai/models).
+# Over 272K tokens (exclusive boundary, gt = 272_000): $20 in / $75 out; cache read/write scale with the input rate (2x).
+schema = 2
+base_model = "openai/gpt-6-astra"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+cache = { implicit = { min_tokens = 1_024 } }
+
+[cost.text.input]
+price = 10
+cache = { read = 1, write = 12.5 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 20
+cache = { read = 2, write = 25 }
+
+[cost.text.output]
+price = 50
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 75

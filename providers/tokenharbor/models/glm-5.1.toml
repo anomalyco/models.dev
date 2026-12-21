@@ -1,0 +1,33 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/glm-5.1 (accessed 2026-11-28)
+# Toggle: thinking.type = enabled|disabled
+# Follows the first-party Z.ai host entry (providers/zhipuai/models/glm-5.1.toml)
+# and its thinking guide; the public model page lists no levels.
+# Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
+# price on the model page); no per-host minimum or TTL is published, so none is
+# claimed.
+# Context: the host page prints 202,745, which no source supports. Z.ai's model
+# guide gives a 200K context window (https://docs.z.ai/guides/llm/glm-5.1) and the
+# lab entry records 200,000, so the host's number is left out and the lab window
+# resolves (recorded page/lab conflict, 2026-11-30).
+# top_k: false follows Z.ai's Chat API, which takes no top_k
+# (providers/zhipuai/models/glm-5.1.toml); Token Harbor's rate-limit docs are silent
+# on top_k, so this is a model-level choice.
+schema = 2
+base_model = "zhipuai/glm-5.1"
+name = "GLM 5.1"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+top_k = false
+cache = { implicit = true }
+
+[limit]
+output = 128_000
+
+[cost.text.input]
+price = 1.4
+cache = { read = 0.26, write = 1.031 }
+
+[cost.text.output]
+price = 4.4

@@ -1,0 +1,47 @@
+# Sources:
+# - https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/meta/muse-ember-1-1 (model ID
+#   meta/muse-ember-1.1, Preview, released 2026-12-08, global endpoint only; text and image input; 1,048,576 input and
+#   524,288 output tokens; Responses API, function calling, structured output and reasoning supported; accessed 2026-12-15)
+# - https://cloud.google.com/model-garden/partner-models/pricing (Meta's models, global: $0.07 input, $0.35 output,
+#   $0.002 cache hit per 1M tokens, flat at every context length). Introductory price of $0 ran from 2026-12-08 until
+#   11:59pm PT 2026-12-15; the standard price is recorded.
+# Muse models are served only through the stateless Responses API on the global endpoint:
+# POST https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/publishers/meta/v1/responses
+# with the bare model ID in `model` (https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/meta#use-meta-models).
+# store: true is not supported there, so store is left out.
+# Effort: reasoning.effort = minimal|low|medium|high|xhigh|max, default max; none isn't supported (Vertex model page).
+# Tools: tool_choice "auto" only (Vertex model page). Vertex does not document tool search, so it is left out.
+# Cache: Vertex bills a "Cache Hit" price and supports prompt caching on the global endpoint, with no cache API
+# (https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/use-partner-models#global-endpoint).
+# Mid-conversation updates: false, as on Muse Ember 1.0 here. Vertex documents no in-place system message, per-turn
+# effort or tool-change mechanism for Meta models.
+# Not verified live (no Vertex credentials).
+# v2_only: Vertex serves Muse only on the Responses API, so the v1 entry would be @ai-sdk/openai, which older clients
+# reading v1 call without a key (Vertex uses OAuth) and fail. v2 clients route it to google-vertex/responses.
+# Inputs: Text, Image (Vertex model page). Image MIME types are Meta's (https://dev.meta.ai/docs/media-understanding).
+# Status beta: Preview launch stage, standard pay-as-you-go through Model Garden like Muse Ember 1.0.
+schema = 2
+v2_only = true
+base_model = "meta/muse-ember-1.1"
+status = "beta"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto"] }
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "max" } }
+structured_output = true
+cache = { implicit = true }
+
+[api.responses]
+base_url = "https://aiplatform.googleapis.com/v1/projects/${GOOGLE_VERTEX_PROJECT}/locations/global/publishers/meta/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/google-vertex/responses" }
+
+[cost.text.input]
+price = 0.07
+cache = { read = 0.002 }
+
+[cost.text.output]
+price = 0.35

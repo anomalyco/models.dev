@@ -1,0 +1,10 @@
+# Price: model_price USD 0.09 per request on the image-generation endpoint (TokenRouter console
+# pricing API, accessed 2026-12-02), no resolution tiers listed; one request returns one image.
+# Same as the base per-image price in providers/vercel/models/bytedance/seedream-5.0-pro.toml.
+schema = 2
+v2_only = true
+base_model = "bytedance-seed/seedream-5.0-pro"
+
+[cost.image.output]
+unit = "image"
+price = 0.09

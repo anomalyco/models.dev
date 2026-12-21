@@ -5,6 +5,7 @@ import { z } from "zod";
 import { describeModel } from "../../describe.js";
 import { inferKimiFamily, ModelFamilyValues } from "../../family.js";
 import type { ExistingModel, SyncProvider, SyncedFullModel, SyncedModel } from "../index.js";
+import { exactInputTypes } from "../mime.js";
 import { factorBaseModel } from "./openrouter.js";
 
 const API_ENDPOINT = "https://api.friendli.ai/serverless/v1/models";
@@ -256,6 +257,10 @@ export const friendli = {
       id: model.id,
       model: built,
       header: reasoningHeader(built),
+      // Generic kinds become exact types: Friendli's documented image formats, the lab's for the rest.
+      ...(built.modalities?.input === undefined
+        ? {}
+        : { v2Set: { "modalities.input": exactInputTypes(factorBase, { image: FRIENDLI_IMAGE_TYPES }) } }),
     };
   },
   sourceID(model: FriendliModel) {
@@ -294,6 +299,7 @@ const BUDGET_DOC_URL =
 // authored in the files. They aren't in the catalog, so sync keeps them as is.
 const MID_CONVERSATION_LINE =
   "# Mid-conversation: Friendli serves this model on POST /serverless/v1/chat/completions; reasoning and tools are per-request fields with no per-turn effort or tool-change mechanism (effort_updates = false, tools.updates = false). https://friendli.ai/docs/openapi/model-apis/chat-completions";
+const FRIENDLI_IMAGE_TYPES = ["image/jpeg", "image/png", "image/avif"];
 const IMAGE_MIME_LINE =
   "# Input MIME types: images JPEG, PNG and AVIF (https://friendli.ai/docs/guides/multi-modality); video per the lab.";
 
@@ -416,6 +422,21 @@ function translateReasoningOptions(
   return options.length > 0 ? options : [];
 }
 
+// A control the catalog doesn't list for a model (GLM-5.4 lists only a budget, while Friendli's reasoning guide
+// sets reasoning_effort on it) is kept from the file, so a hand-authored control survives the next run. Controls
+// the catalog lists replace the file's of the same type.
+export function keepUnlistedReasoningOptions(
+  listed: SyncedFullModel["reasoning_options"],
+  existing: ExistingModel["reasoning_options"],
+): SyncedFullModel["reasoning_options"] {
+  if (listed === undefined || existing === undefined) return listed;
+  const types = new Set(listed.map((option) => option.type));
+  const kept = existing.filter((option) => !types.has(option.type));
+  if (kept.length === 0) return listed;
+  const order = ["toggle", "effort", "budget_tokens"];
+  return [...listed, ...kept].sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type));
+}
+
 const EFFORT_ORDER = ["none", "minimal", "low", "medium", "high", "xhigh", "max", "default"];
 
 function effortRank(value: string) {
@@ -500,7 +521,9 @@ function buildFriendliModel(
   // override on factored entries and strip their reasoning_options. Only
   // override when the API is authoritative; otherwise the lab wins.
   const reasoning = model.reasoning === true ? true : model.reasoning === false ? false : undefined;
-  const reasoningOptions = reasoning === false ? undefined : translateReasoningOptions(model.reasoning_options);
+  const reasoningOptions = reasoning === false
+    ? undefined
+    : keepUnlistedReasoningOptions(translateReasoningOptions(model.reasoning_options), existing?.reasoning_options);
   const interleaved = translateInterleaved(model.id, model.interleaved, existing?.interleaved);
   const structuredOutput = model.functionality.structured_output;
   const cost = buildCost(model, existing?.cost);

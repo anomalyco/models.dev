@@ -1,0 +1,43 @@
+# Prices: SayGM route_ceiling, the highest eligible offer and so the most a request can
+# settle at (https://api.saygm.com/v1/models, nano-dollars / 1e9, read 2026-12-13). For gpt-6.3-astra
+# the route ceiling equals the floor (cheapest_eligible_offer): $6.592 input, $32.96 output, $0.3296
+# cache read, $8.24 cache write; above 272K input $13.184, $49.44, $0.6592, $16.48.
+# Modalities: SayGM's catalog lists vision/image input only (no audio), so the lab's audio inputs are dropped.
+# Routed over the Responses API, cache, reasoning controls and tools.freeform as in SayGM's gpt-6.2-astra,
+# this host's previous model in the family (live probe 2026-11-17 on api.saygm.com for gpt-6-astra: regex,
+# lark and text custom tools worked on /v1/responses, /v1/chat/completions rejected custom tools with 400
+# "only function tools can be translated"); OpenAI documents the same custom tool formats for gpt-6.3-astra.
+schema = 2
+base_model = "openai/gpt-6.3-astra"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+structured_output = true
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["30m"], max_breakpoints = 4, min_tokens = 1_024 } }
+
+[api.responses]
+base_url = "https://api.saygm.com/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+capabilities = { tools = { freeform = ["text", "lark", "regex"] } }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 6.592
+cache = { read = 0.3296, write = 8.24 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 13.184
+cache = { read = 0.6592, write = 16.48 }
+
+[cost.text.output]
+price = 32.96
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 49.44

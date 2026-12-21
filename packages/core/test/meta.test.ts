@@ -303,6 +303,94 @@ test("syncs tiers from the docs and clears stale tiers on flat-priced families",
   expect(flat.model.cost?.tiers).toBeUndefined();
 });
 
+// Since Dec 2026 Muse Ember has two versions: the availability table lists `muse-ember-1.0` as a bare ID, and the
+// pricing section has one table per version, each labeled by the paragraph above it.
+const ember11Page = `# Muse Ember
+
+## At a glance
+
+| | |
+| :---- | :---- |
+| **Standard mode model IDs** | \`muse-ember-1.1\`, \`muse-ember-1.0\` |
+| **Context window** | 1,048,576 tokens |
+
+## Availability
+
+| Version | Model API (pay-as-you-go) | Muse Code |
+| :---- | :---- | :---- |
+| Muse Ember 1.1 (\`muse-ember-1.1\`) | Standard mode | Pay-as-you-go |
+| \`muse-ember-1.0\` | Standard mode | Pay-as-you-go |
+`;
+
+const ember11Pricing = `${pricing}
+### Muse Ember
+
+Models: \`muse-ember-1.1\` and \`muse-ember-1.0\`, in Standard mode only.
+
+> **NOTE: Muse Ember 1.1 is free through December 15**
+>
+> Muse Ember 1.1 (\`muse-ember-1.1\`) is free on Model API from December 8 until 11:59pm Pacific Time on December 15, 2026.
+
+Muse Ember 1.1 (\`muse-ember-1.1\`) rates:
+
+| Usage | Standard mode (per 1M tokens) |
+| :---- | :---- |
+| Cached input | $0.002 |
+| Input | $0.07 |
+| Output | $0.35 |
+
+Muse Ember 1.0 (\`muse-ember-1.0\`) has two price tiers. When a request continues a stored conversation with
+\`previous_response_id\`, its input includes that conversation.
+
+| Usage | Up to 200K input tokens (per 1M tokens) | Over 200K input tokens (per 1M tokens) |
+| :---- | :---- | :---- |
+| Cached input | $0.004 | $0.012 |
+| Input | $0.10 | $0.30 |
+| Output | $0.50 | $1.50 |
+`;
+
+test("prices each version from its own labeled table, including bare-ID rows and Standard-only columns", () => {
+  const versions = { ...source, pricing: ember11Pricing, families: [ember11Page] };
+  expect(parseMetaModels(versions).slice(-2)).toEqual([
+    { id: "muse-ember-1.1", context: 1_048_576, cost: { input: 0.07, output: 0.35, cache_read: 0.002 } },
+    {
+      id: "muse-ember-1.0",
+      context: 1_048_576,
+      cost: {
+        input: 0.1,
+        output: 0.5,
+        cache_read: 0.004,
+        tiers: [{ input: 0.3, output: 1.5, cache_read: 0.012, tier: { type: "context", size: 200_000 } }],
+      },
+    },
+  ]);
+  // Table order doesn't matter; the label does.
+  const tables = ember11Pricing.split("\nMuse Ember 1.1 (");
+  const [ember11, ember10] = tables[1]!.split("\nMuse Ember 1.0 (");
+  const reordered = `${tables[0]}\nMuse Ember 1.0 (${ember10}\nMuse Ember 1.1 (${ember11}`;
+  expect(parseMetaModels({ ...versions, pricing: reordered })).toEqual(parseMetaModels(versions));
+  // A single Standard-mode column still prices a one-table family.
+  const standardOnly = pricing.replace(
+    /### Muse Wonder\n\n[^#]+/,
+    "### Muse Wonder\n\n| Usage | Standard mode (per 1M tokens) |\n| :---- | :---- |\n| Cached input | $0.20 |\n| Input | $4.00 |\n| Output | $20.00 |\n\n",
+  );
+  expect(parseMetaModels({ ...source, pricing: standardOnly })[0]?.cost).toEqual({ input: 4, output: 20, cache_read: 0.2 });
+  for (const bad of [
+    // A price table whose label names no model, or both.
+    { ...versions, pricing: ember11Pricing.replace("Muse Ember 1.1 (`muse-ember-1.1`) rates:", "Rates:") },
+    { ...versions, pricing: ember11Pricing.replace("Muse Ember 1.1 (`muse-ember-1.1`) rates:", "`muse-ember-1.1` and `muse-ember-1.0` rates:") },
+    // Two tables for one model, none for the other.
+    { ...versions, pricing: ember11Pricing.replace("Muse Ember 1.1 (`muse-ember-1.1`) rates:", "Muse Ember 1.0 (`muse-ember-1.0`) rates:") },
+    // A Contributor-mode model priced from a Standard-only table.
+    { ...source, pricing: pricing.replace("| Usage | Standard mode (per 1M tokens) | Contributor mode (per 1M tokens) |\n| :---- | :---- | :---- |\n| Cached input | $0.15 | $0.002 |\n| Input | $1.25 | $0.10 |\n| Output | $4.25 | $0.20 |", "| Usage | Standard mode (per 1M tokens) |\n| :---- | :---- |\n| Cached input | $0.15 |\n| Input | $1.25 |\n| Output | $4.25 |") },
+    // A repeated column, and a bare cell that isn't a lone ID.
+    { ...source, pricing: pricing.replace("| Usage | Standard mode (per 1M tokens) | Contributor mode (per 1M tokens) |", "| Usage | Standard mode (per 1M tokens) | Standard mode (per 1M tokens) |") },
+    { ...versions, families: [ember11Page.replace("| `muse-ember-1.0` |", "| `muse-ember-1.0` beta |")] },
+  ]) {
+    expect(() => parseMetaModels(bad)).toThrow();
+  }
+});
+
 test("runner preserves inherited controls, retains absent models, and is idempotent", async () => {
   const root = await mkdtemp(path.join(tmpdir(), "models-dev-meta-"));
   const modelsDir = path.join(root, "providers", "meta", "models");

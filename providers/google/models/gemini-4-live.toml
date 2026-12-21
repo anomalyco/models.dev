@@ -1,0 +1,46 @@
+# Sources:
+# - https://ai.google.dev/gemini-api/docs/models/gemini-4-live
+# - https://ai.google.dev/gemini-api/docs/pricing#gemini-4-live (paid tier per 1M tokens: input $0.75 text, $3.00 audio,
+#   $1.00 image/video; output $4.50 text, $12.00 audio, thinking tokens included)
+# - https://ai.google.dev/gemini-api/docs/live-api/thinking (thinking_level MINIMAL|LOW|MEDIUM|HIGH; omitted = MINIMAL;
+#   thinking_budget and XHIGH are not supported)
+# Context caching, structured outputs, Batch, Flex and Priority are listed as not supported on the model page.
+# Mid-session updates: contextUpdate (send_context_update) overrides the session's system_instruction and replaces the
+# active tool list in the preamble (https://ai.google.dev/gemini-api/docs/live-api/session-management#context-updates);
+# it is not a message kept in place in the history and the Live API has no prompt cache, so no mid-conversation flags.
+# Grounding with Google Search: $14 per 1,000 search requests after 5,000 free per month (each query the model runs is
+# billed). Price: https://ai.google.dev/gemini-api/docs/pricing#gemini-4-live; support ("Grounding with Google Search:
+# Supported"): https://ai.google.dev/gemini-api/docs/models/gemini-4-live
+schema = 2
+v2_only = true
+base_model = "google/gemini-4-live"
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, default = { type = "effort", value = "minimal" }, effort = ["minimal", "low", "medium", "high"] }
+structured_output = false
+cache = false
+
+[api.bidi-generate-content]
+sdk = { opencodeai = "none" }
+
+[cost.text.input]
+price = 0.75
+
+[cost.text.output]
+price = 4.5
+
+[cost.audio.input]
+price = 3
+
+[cost.audio.output]
+price = 12
+
+[cost.image.input]
+price = 1
+
+[cost.video.input]
+price = 1
+
+[cost.web_search]
+price = 14
