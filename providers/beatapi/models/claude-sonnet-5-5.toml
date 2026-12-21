@@ -1,7 +1,7 @@
-# Sources: https://api.beatapi.io/v1/pricing and https://api.beatapi.io/v1/text/models (accessed 2026-12-21).
+# Sources: https://api.beatapi.io/v1/pricing and https://api.beatapi.io/v1/text/models (verified live 2026-12-22).
 # Reasoning: matches providers/anthropic/models/claude-sonnet-5-5.toml and OpenRouter baseline (adaptive effort low|medium|high|xhigh|max; no off toggle).
 # Endpoints: BeatAPI serves Chat Completions (/v1/chat/completions) and Anthropic Messages (/v1/messages) for Claude models.
-# Cache: cache.read and 5m/1h cache.write rates come from /v1/pricing; explicit 5m/1h cache_control applies on the [api.messages] surface.
+# Cache: live GET https://api.beatapi.io/v1/pricing explicitly publishes claude-sonnet-5-5-cached-input = 0.07 USD/1M tokens (10% of the 0.70 input rate, verified intentionally 0.07 rather than 0.035); 5m/1h cache.write rates (0.875 / 1.4) also come verbatim from /v1/pricing. Explicit 5m/1h cache_control applies on the [api.messages] surface.
 schema = 2
 base_model = "anthropic/claude-sonnet-5-5"
 
