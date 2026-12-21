@@ -10,7 +10,7 @@
 #   Chat Completions (2026-12-16): control -> late system message 17984/18003 -> 17984/18016, 18688/18703 -> 18688/18716,
 #   17984/18003 -> 17984/18016; obeyed 3/3.
 #   Anthropic Messages (2026-12-21): control 19,072/19,135 -> late role="system" 19,072/19,140 and 19,072/19,139 cached, obeyed 2/2.
-#   Responses (2026-12-21): control 19,072/19,135 -> late role="system" 19,136/19,140 and 19,136/19,139 cached, obeyed 2/2.
+#   Responses (2026-12-21, fresh conversation): warm 0/18,234 -> control 18,176/18,235 -> late role="system" 18,176/18,241 and 18,176/18,239 cached, obeyed 2/2.
 # max_completion_tokens caps output on this route (live 2026-12-16, 30 tokens, finish_reason length), so no max_tokens_field.
 schema = 2
 base_model = "zhipuai/glm-5.4"
