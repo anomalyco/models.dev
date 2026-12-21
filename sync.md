@@ -425,6 +425,13 @@ GitHub Copilot is implemented in `packages/core/src/sync/providers/github-copilo
 - Unmatched rows open missing-model issues, and local entries missing from the pricing table are kept.
 - Models in the retirement table are removed once their retirement date passes, even if a pricing row remains; before that date they keep their authored status (not marked `deprecated` early) and emit a sync notice. A model scheduled for retirement that GitHub still prices, with no local file, is still reported as missing. Models GitHub keeps for annual-plan subscribers (Sonnet 4.6, Opus 4.8, Haiku 4.5) are listed in `ANNUAL_PLAN_MODELS` and stay. `IGNORED_ROWS` is only for pricing rows that aren't models of their own, such as the Opus 4.8 fast-mode row.
 
+## Nebius Token Factory Notes
+
+- [Token Factory’s public catalog](https://tokenfactory.nebius.com/api/public/models_info) supplies input, cached input and output prices per flavor. New IDs are reported for review. Limits and capabilities stay hand-authored.
+- A missing model stays unless a [Serverless deprecation notice](https://docs.tokenfactory.nebius.com/llms-full.txt) names its exact ID in the retiring column, the full retirement day has passed in UTC and the ID is absent from every flavor. A listed ID blocks removal even if marked deprecated or external. The latest date wins for repeated IDs.
+- Missing or unrecognized notices, a custom `NEBIUS_MODELS_URL`, fewer than ten distinct IDs or an empty flavor list disable removals and emit a warning. An empty catalog or duplicate ID fails the sync.
+- Preview changes with `bun run models:sync nebius --dry-run --no-issues`.
+
 ## Novita AI Notes
 
 - Source: `https://api.novita.ai/openai/v1/models`.
