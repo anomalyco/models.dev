@@ -3,6 +3,7 @@
 # text input 386250000, audio output 6952500000. The model returns audio only, so
 # there is no text output price.
 schema = 2
+v2_only = true
 base_model = "google/gemini-3.8-flash-tts"
 
 [api.generate-content]
