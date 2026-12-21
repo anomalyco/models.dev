@@ -1,7 +1,0 @@
-name = "INSAIT (BgGPT)"
-env = ["BGGPT_API_KEY", "INSAIT_API_KEY"]
-npm = "@ai-sdk/openai-compatible"
-opencodeai = "@opencode/ai/providers/openai-compatible"
-# INSAIT (Institute for Computer Science, Artificial Intelligence and Technology) – Bulgarian national language models BgGPT, optimized for Bulgarian.
-doc = "https://models.bggpt.ai/docs"
-api = "https://api.bggpt.ai/v1"
