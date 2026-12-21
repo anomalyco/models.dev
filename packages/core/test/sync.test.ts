@@ -9752,7 +9752,7 @@ test("syncs EmpirioLabs pricing tiers and reasoning controls", () => {
     context_length: 1_000_000,
     max_output_tokens: null,
     capabilities: { reasoning: true },
-    features: ["reasoning", "function_calling"],
+    features: ["reasoning", "function_calling", "cache"],
     structured_output: "json_object",
     input_modalities: ["text", "image", "video"],
     output_modalities: ["text"],
@@ -9802,6 +9802,39 @@ test("syncs EmpirioLabs pricing tiers and reasoning controls", () => {
     supported_parameters: [{ name: "max_completion_tokens", max: 262_144 }],
   }, { base_model: "minimax/MiniMax-M3" });
   expect(capped?.limit).toEqual({ context: 1_000_000, output: 262_144 });
+});
+
+test("EmpirioLabs reports a switch to request-only billing and relists when token prices return", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "sync-empiriolabs-"));
+  const modelsDir = path.join(root, "providers", "empiriolabs", "models");
+  const token = { prompt: "0.000001", completion: "0.000002", request: "0" };
+  const request = { prompt: "0", completion: "0", request: "0.0019" };
+  const id = "mistral-small-4";
+  const run = (pricing: typeof token, dryRun = false) => syncProvider({
+    ...empiriolabs,
+    modelsDir,
+    fetchModels: async () => ({ data: [{ id, category: "text", context_length: 65_536, pricing }] }),
+  }, { dryRun, openIssues: dryRun });
+  try {
+    await mkdir(modelsDir, { recursive: true });
+    await mkdir(path.join(root, "models/mistral"), { recursive: true });
+    const lab = "models/mistral/mistral-small-2603.toml";
+    await copyFile(path.join(import.meta.dir, "../../..", lab), path.join(root, lab));
+    expect((await run(token)).created).toBe(1);
+    const preview = await run(request, true);
+    expect(preview.deleted).toBe(1);
+    const notices = preview.notices.join("\n");
+    expect(notices).toContain("per-request billing");
+    expect(notices).toContain(id);
+    expect(notices).not.toContain("Would open GitHub issue");
+    expect((await run(request)).deleted).toBe(1);
+    expect(await readdir(modelsDir)).toEqual([]);
+    expect((await run(request)).deleted).toBe(0);
+    expect((await run(token)).created).toBe(1);
+    expect((await run(token)).unchanged).toBe(1);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });
 
 test("maps EmpirioLabs aliases to canonical model metadata", () => {

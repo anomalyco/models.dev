@@ -111,6 +111,7 @@ export const ModelFamilyValues = [
 
   // Alibaba Qwen
   "qwen",
+  "qwen-audio",
   "qwq",
   "wan",
   "qwen-coder",
@@ -336,6 +337,8 @@ export const ModelFamilyValues = [
 
   // Baidu Ernie
   "ernie",
+  "ernie-light-dt",
+  "unlimited-svg",
   "cobuddy",
 
   // Hermes

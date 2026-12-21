@@ -265,9 +265,12 @@ Hugging Face is implemented in `packages/core/src/sync/providers/huggingface.ts`
 EmpirioLabs is implemented in `packages/core/src/sync/providers/empiriolabs.ts`.
 
 - Source endpoint: the public `https://api.empiriolabs.ai/v1/models`. Only `category = "text"` models without a `:` lane suffix are synced.
+- The sync keeps existing lab links and checks the lab weights index for a matching `hugging_face_id` before trying filename variants. Unresolved text IDs go to the shared missing-model issue workflow.
+- `document` and `file` inputs include PDF. A positive `pricing.request` with zero token rates means flat per-request billing. Skip those models without opening missing-model issues until CostV2 has a per-request unit. If a listed model switches to request-only billing, the sync intentionally removes its provider file even while the model is still served. Keeping the old token price would misquote it. The sync report names the excluded IDs. When token pricing returns, ordinary matching can recreate the listing.
+- Sampling controls follow the parameters supported by the provider. A batch flag with a positive discount supplies a text multiplier. Full-price batch support has no multiplier. Only publish cache read prices when the catalog lists a cache feature or a dedicated implicit cache read or cached input row.
 - Prices, limits, modalities, `supported_parameters` reasoning controls (`enable_thinking`, `reasoning_effort`, `thinking_budget`) and display names come from the catalog. Effort lists are sorted low to high.
 - `structured_output` is `"json_schema"`, `"json_object"` or `"none"` (https://docs.empiriolabs.ai/compatibility.md); `"none"` syncs as false.
-- `deprecated = true` sets `status = "deprecated"`; otherwise an existing status is kept.
+- `deprecated = true` sets `status = "deprecated"`; otherwise an existing status is kept. A new ID ending in `-preview` defaults to `beta`.
 - A `cache` or `prompt_cache` feature sets `capabilities.cache = { implicit = true }` in v2 files that have no cache kinds yet. Authored `implicit` / `explicit` details are kept.
 - `base_model` files never carry model facts (dates, `family`, `knowledge`, `open_weights`); they come from the lab. Only standalone files keep them.
 
