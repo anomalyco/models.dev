@@ -11,7 +11,7 @@ base_model = "google/gemini-3.6-flash"
 reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["minimal", "low", "medium", "high"] }
 
 [cost.text.input]
-price = 1.5
+price = 0.75
 
 [cost.text.output]
-price = 7.5
+price = 3.75
