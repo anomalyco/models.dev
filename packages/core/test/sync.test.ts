@@ -10125,6 +10125,55 @@ test("Kilo sync uses the lab's output limit instead of the 90%-of-context placeh
   expect(buildKiloModel(source(16_384), existing, undefined, existing)).toMatchObject({ limit: { output: 16_384 } });
 });
 
+test("Kilo sync creates priced parameterless models with a real upstream and never downgrades existing capabilities", () => {
+  const row = (overrides: Record<string, unknown> = {}) => kilo.parseModels({
+    data: [{
+      id: "juice/juice-1",
+      name: "MagicPath: Juice 1",
+      created: 1_797_368_414,
+      description: "Juice 1 is a design model from MagicPath.",
+      context_length: 32_000,
+      architecture: { input_modalities: ["text", "image"], output_modalities: ["text"] },
+      pricing: { prompt: "0.000004", completion: "0.000022" },
+      top_provider: { context_length: 32_000, max_completion_tokens: 28_800 },
+      supported_parameters: [],
+      inference_provider_ids: ["juice"],
+      ...overrides,
+    }],
+  })[0]!;
+  const noFiles = { existing: () => undefined, authored: () => undefined };
+
+  const created = kilo.translateModel(row(), noFiles);
+  expect(created).toBeDefined();
+  expect(created!.model).toMatchObject({
+    base_model: "magicpath/juice-1",
+    name: "MagicPath: Juice 1",
+    structured_output: false,
+    cost: { input: 4, output: 22 },
+  });
+
+  // Virtual routers, stubs without an upstream, $0 rows, and -1 rows stay unavailable.
+  expect(kilo.translateModel(row({ inference_provider_ids: ["virtual"] }), noFiles)).toBeUndefined();
+  expect(kilo.translateModel(row({ inference_provider_ids: [] }), noFiles)).toBeUndefined();
+  expect(kilo.translateModel(row({ inference_provider_ids: undefined }), noFiles)).toBeUndefined();
+  expect(kilo.translateModel(row({ pricing: { prompt: "0", completion: "0" } }), noFiles)).toBeUndefined();
+  expect(kilo.translateModel(row({ pricing: { prompt: "-1", completion: "-1" } }), noFiles)).toBeUndefined();
+
+  // Never downgrades an existing model that already has capabilities turned on.
+  for (const field of ["tool_call", "reasoning", "structured_output", "temperature"] as const) {
+    const authored = { name: "Juice 1", tool_call: false, reasoning: false, structured_output: false, temperature: false, [field]: true } as never;
+    expect(kilo.translateModel(row(), { existing: () => authored, authored: () => authored })).toEqual({
+      id: "juice/juice-1",
+      model: authored,
+    });
+  }
+  const off = { base_model: "magicpath/juice-1", name: "MagicPath: Juice 1", tool_call: false, reasoning: false, structured_output: false, temperature: false } as never;
+  expect(kilo.translateModel(row(), { existing: () => off, authored: () => off })).toMatchObject({
+    id: "juice/juice-1",
+    v2Set: expect.anything(),
+  });
+});
+
 test("Kilo sync keeps the catalog display name on linked files", () => {
   const [model] = kilo.parseModels({
     data: [{
