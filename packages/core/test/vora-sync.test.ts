@@ -10,7 +10,7 @@ const model = {
   context_window: 1_000_000,
   max_output_tokens: 32_768,
   modalities: ["text", "image"],
-  reasoning: { supported: true, control: "effort", supported_efforts: ["none", "low", "medium", "high"], default_effort: "medium" },
+  reasoning: { supported: true, control: "effort", supported_efforts: ["off", "low", "high", "xhigh"], default_effort: "high" },
   pricing: { type: "subscription", input_per_m_tokens: 0, output_per_m_tokens: 0 },
 };
 const catalog = { object: "list", data: [model] };
@@ -36,12 +36,12 @@ test("Vora refreshes live limits and effort settings while retaining MIME restri
     limit: { ...current.limit, context: 1_000_000, output: 32_768 },
     capabilities: {
       ...current.capabilities,
-      reasoning: { supported: true, default: { type: "effort", value: "medium" }, effort: model.reasoning.supported_efforts },
+      reasoning: { supported: true, default: { type: "effort", value: "high" }, effort: ["none", "low", "high", "xhigh"] },
     },
   });
   expect(current.limit.output).toBe(1);
   expect(translate(catalog, next)!.v2).toEqual(next);
-  const reordered = { ...model.reasoning, supported_efforts: ["high", "low", "none", "medium", "low"] };
+  const reordered = { ...model.reasoning, supported_efforts: ["xhigh", "low", "off", "high", "low"] };
   expect(translate({ ...catalog, data: [{ ...model, reasoning: reordered }] }, next)!.v2).toEqual(next);
   expect(translate(catalog, undefined)).toBeUndefined();
 });
@@ -68,7 +68,7 @@ test("Vora refuses empty, malformed and inconsistent public catalogs", () => {
   for (const data of [[], [model, model], [{ ...model, deployment: "staged" }], [{ ...model, context_window: 1 }],
     [{ ...model, pricing: { ...model.pricing, input_per_m_tokens: 1 } }],
     [{ ...model, reasoning: { ...model.reasoning, default_effort: "minimal" } }],
-    [{ ...model, reasoning: { ...model.reasoning, supported_efforts: ["medium", "unknown"] } }],
+    [{ ...model, reasoning: { ...model.reasoning, supported_efforts: ["high", "unknown"] } }],
     [{ ...model, reasoning: { ...model.reasoning, default_effort: "unknown" } }]]) {
     expect(() => parseVoraModels({ object: "list", data })).toThrow();
   }

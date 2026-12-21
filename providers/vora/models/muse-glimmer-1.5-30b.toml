@@ -1,0 +1,65 @@
+# Sources (accessed 2026-12-21):
+# https://api.voracompute.com/v1/models (public, no key): id muse-glimmer-1.5-30b,
+# deployment "live", type "chat", context_window 1048576, max_output_tokens 32768,
+# default_output_tokens 8192, modalities text + image, capabilities tools + json +
+# reasoning + vision, quantization NVFP4, region EU, license Apache-2.0.
+# https://inference.voracompute.com/docs/models (Models table, Limits, Supported,
+# Thinking modes, Image input, Compatible protocols).
+# Base model: meta/muse-glimmer-1.5 (name, description, family, open_weights,
+# release_date, tools.supported, temperature, top_p, top_k inherited).
+# Quantization NVFP4, hosted on GPUs in the EU with zero API data retention.
+# Limits: 32,768 max output tokens (reasoning plus answer; 8,192 default when omitted).
+# Up to 2 concurrent requests on this model, within the 4 that a Standard individual
+# account or Standard team seat shares across API keys, Chat and models. One of them
+# can be a long request, above 262,144 tokens of input and reserved output combined.
+# Fair use applies.
+# Input: text and base64 data URL images (JPEG, PNG or WebP; remote URLs are not
+# fetched), at most 8 images and 10 MiB of decoded image data per request, history
+# included, and 16,777,216 pixels per image. Video, audio, and other image formats are
+# not accepted (400). The whole JSON request must fit in 15 MiB (15,728,640 bytes).
+# Effort: reasoning_effort = low|medium|high|xhigh (default high). Reasoning is always
+# on, so no none and no toggle. Reasoning budgets and chat-template switches are not
+# passed through, so no budget.
+# Reasoning comes back in reasoning_content (delta.reasoning_content when streaming).
+# Structured output: response_format json_object or json_schema (docs, Supported).
+# stream_usage: stream_options.include_usage returns token counts in the last chunk.
+# Cache: conversation prefixes may be reused in volatile memory within the same
+# account (automatic, no cache_control markers, no separate price).
+# APIs: Chat Completions (POST /v1/chat/completions, default), stateless Responses
+# (POST /v1/responses; previous_response_id returns 400, store = false), and
+# Anthropic Messages (POST /v1/messages).
+# Price: included in the flat plan described in provider.toml; no per-token charge.
+schema = 2
+base_model = "meta/muse-glimmer-1.5"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+stream_usage = true
+cache = { implicit = true }
+store = false
+
+[limit]
+context = 1_048_576
+output = 32_768
+request_bytes = 15_728_640
+image = { max_per_request = 8 }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

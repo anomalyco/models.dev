@@ -8,13 +8,13 @@
 # All prices are per person, plus applicable tax. Models have no per-token
 # price. API keys require a paid plan or pilot grant. The 15-message free
 # trial covers only Chat.
-# Limits: up to 4 concurrent requests per individual account across keys and Chat.
-# Each paid Teams seat adds up to 4 concurrent requests to the shared limit.
+# Limits: up to 4 concurrent requests per Standard individual account or Standard
+# team seat, shared by API keys and Chat, with at most 2 of them on Muse Glimmer 1.5.
 # Fair use applies. See https://inference.voracompute.com/docs/teams
 # https://voracompute.com/inference (plan and price)
 # https://inference.voracompute.com/docs/models (models, limits, parameters)
 # https://inference.voracompute.com/docs/agents (OpenCode: provider ID vora,
-# VORA_API_KEY) (accessed 2026-12-06)
+# VORA_API_KEY) (accessed 2026-12-21)
 name = "Vora Compute"
 npm = "@ai-sdk/openai-compatible"
 opencodeai = "@opencode/ai/providers/openai-compatible"

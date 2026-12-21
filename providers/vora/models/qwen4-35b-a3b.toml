@@ -1,4 +1,4 @@
-# Sources (accessed 2026-12-06):
+# Sources (accessed 2026-12-21):
 # https://api.voracompute.com/v1/models (public, no key): id qwen4-35b-a3b,
 # default_model "qwen4-35b-a3b", deployment "live", type "chat", context_window
 # 1000000, max_output_tokens 32768, default_output_tokens 8192, modalities text +
@@ -13,22 +13,21 @@
 # Limits: Vora serves a 1,000,000-token context window (below the lab's 1,048,576)
 # and 32,768 max output tokens (reasoning plus answer; 8,192 default when omitted,
 # below the lab's 262,144). Both max_tokens and max_completion_tokens are accepted.
-# Up to 4 concurrent requests per individual account across API keys and Chat.
-# Each paid Teams seat adds up to 4 concurrent requests to the shared limit.
-# Fair use applies. Each account can run up to 2 concurrent long requests
-# above 262,144 tokens of input and reserved output combined.
+# Up to 4 concurrent requests per Standard individual account or Standard team seat,
+# shared by API keys and Chat. Up to 2 of them can be long requests, above 262,144
+# tokens of input and reserved output combined. Fair use applies.
 # Input: text and base64 data URL images (JPEG, PNG or WebP; remote URLs are not
 # fetched), at most 8 images and 10 MiB of decoded image data per request, history
-# included. Video, audio, and other image formats are not accepted (400). The
-# whole JSON request must fit in 15 MiB (15,728,640 bytes).
-# Effort: reasoning_effort = none|low|medium|high (default medium). none turns
-# reasoning off, so no toggle; minimal is accepted as low and xhigh or max as high
-# (aliases, not separate levels). Reasoning budgets and chat-template switches such
-# as enable_thinking are not passed through, so no budget.
+# included, and 16,777,216 pixels per image. Video, audio, and other image formats are
+# not accepted (400). The whole JSON request must fit in 15 MiB (15,728,640 bytes).
+# Effort: reasoning_effort = none|low|high|xhigh (default high). none turns reasoning
+# off (the models endpoint calls it "off" and the API accepts both names), so no
+# toggle; minimal is accepted as low, medium as high and max as xhigh (aliases, not
+# separate levels). Reasoning budgets and chat-template switches such as
+# enable_thinking are not passed through, so no budget.
 # Reasoning comes back in reasoning_content (delta.reasoning_content when
 # streaming); the docs ask clients to keep it in assistant history across turns.
-# JSON mode: response_format {"type": "json_object"} (docs, Supported). json_schema
-# is not documented, so structured_output is left unset.
+# Structured output: response_format json_object or json_schema (docs, Supported).
 # stream_usage: stream_options.include_usage returns token counts in the last chunk.
 # Cache: conversation prefixes may be reused in volatile memory within the same
 # account (automatic, no cache_control markers, no separate price).
@@ -44,7 +43,8 @@ input = ["text", "image/jpeg", "image/png", "image/webp"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["none", "low", "medium", "high"] }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "xhigh"] }
+structured_output = true
 stream_usage = true
 cache = { implicit = true }
 store = false

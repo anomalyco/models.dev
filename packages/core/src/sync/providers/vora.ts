@@ -6,6 +6,8 @@ import type { SyncProvider } from "../index.js";
 const endpoint = "https://api.voracompute.com/v1/models";
 const id = z.string().regex(/^[a-z0-9][a-z0-9._-]*$/i);
 const count = z.number().int().positive();
+// The catalog names the no-reasoning level "off". The API also accepts "none", the name used here.
+const effort = z.preprocess(value => value === "off" ? "none" : value, ReasoningEffortV2);
 const model = z.object({
   id,
   type: z.string(),
@@ -24,9 +26,9 @@ const live = model.extend({
   reasoning: z.object({
     supported: z.literal(true),
     control: z.literal("effort"),
-    supported_efforts: z.array(ReasoningEffortV2).nonempty()
+    supported_efforts: z.array(effort).nonempty()
       .transform(values => ReasoningEffortV2Values.filter(value => values.includes(value))),
-    default_effort: ReasoningEffortV2,
+    default_effort: effort,
   }),
   pricing: z.object({ type: z.literal("subscription"), input_per_m_tokens: z.literal(0), output_per_m_tokens: z.literal(0) }),
 }).refine(m => m.max_output_tokens <= m.context_window && m.modalities.includes("text") &&
