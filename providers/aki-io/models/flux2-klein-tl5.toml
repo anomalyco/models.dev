@@ -8,7 +8,6 @@ base_model = "black-forest-labs/flux-2-klein-4b"
 
 [modalities]
 input = ["text"]
-output = ["image"]
 
 [limit]
 context = 128_000

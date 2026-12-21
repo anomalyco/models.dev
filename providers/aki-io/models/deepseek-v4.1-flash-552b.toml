@@ -1,0 +1,22 @@
+# Source: https://aki.io/openai/v1/models (2026-12-20); EUR prices converted at 1.0704 USD/EUR (ECB, 2026-12-18).
+# Image input: https://aki.io/api/models lists image_input for this model.
+# Alias of DeepSeek V4.1 Flash 1017 (same created timestamp and metadata; 552B backbone).
+# Effort: reasoning_effort = none|low|high|max, as on the 1017 alias.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 81_920
+
+[cost.text.input]
+price = 0.2676
+cache = { read = 0.10704 }
+
+[cost.text.output]
+price = 1.0704

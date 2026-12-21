@@ -488,6 +488,7 @@ export type ModelFamily =
   | "qwen-flash-free"
   | "qwen-free"
   | "qwen-image"
+  | "qwen-image-edit"
   | "qwen-image-pro"
   | "qwen-image-turbo"
   | "qwen-livetranslate"

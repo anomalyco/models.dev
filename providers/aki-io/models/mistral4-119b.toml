@@ -1,0 +1,20 @@
+# Source: https://aki.io/openai/v1/models (2026-12-20); EUR prices converted at 1.0704 USD/EUR (ECB, 2026-12-18).
+# Image input: https://aki.io/api/models lists image_input for this model.
+# Tools: https://aki.io/api/models lists no tool_calls for this model.
+# Reasoning off: reasoning_effort = none.
+schema = 2
+base_model = "mistral/mistral-small-2603"
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = true, effort = ["none", "high"] }
+
+[limit]
+context = 262_144
+output = 81_920
+
+[cost.text.input]
+price = 0.21408
+
+[cost.text.output]
+price = 0.64224

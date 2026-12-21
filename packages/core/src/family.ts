@@ -111,6 +111,7 @@ export const ModelFamilyValues = [
   "qwen-flash",
   "qwen-vl",
   "qwen-image",
+  "qwen-image-edit",
   "qwen-max",
   "qwen-vl-plus",
   "qwen-vl-flash",
