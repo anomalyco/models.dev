@@ -1,6 +1,7 @@
 # Route: REST API POST /ai/v1/chat/completions (https://developers.cloudflare.com/ai-gateway/usage/rest-api/), served by Vertex AI.
-# Live 2026-10-20: response_format json_schema is enforced; reasoning_effort none and xhigh are rejected (code 7003). Effort tokens below: two trials, mean, on the same math prompt. Mid-conversation flags not checked.
+# Live 2026-10-20: response_format json_schema is enforced; reasoning_effort none and xhigh are rejected (code 7003). Effort tokens below: two trials, mean, on the same math prompt.
 # Vertex serves it as gemini-3-flash-preview (the response's model field). Effort: reasoning_effort = minimal|low|medium|high (0 / 1913 / 9571 / 12277 reasoning tokens).
+# system_updates left out: on this REST route (served by Vertex AI) a mid-conversation system message is hoisted into Gemini's system instruction and misses the warm cache (live 2026-10-19 on google/gemini-4-argon, same route; see google/gemini-4-neon.toml).
 schema = 2
 base_model = "google/gemini-3-flash-preview"
 
