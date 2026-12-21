@@ -2,14 +2,15 @@
 # context_length 1,000,000.
 # Identity: https://sidehop.com/models/qwen3.6-plus-uncensored/ says "Based on Qwen 3.6 Plus by Alibaba" and "refusal direction removed from the weights".
 # Tools: https://sidehop.com/models/ lists "Auto only" (no forced tool_choice).
-# Reasoning: toggle copies most other relays of Qwen 3.6 Plus (trustedrouter, zenmux, merge-gateway, orcarouter); not re-probed here.
+# Reasoning: GET https://api.sidehop.com/v1/models lists no reasoning request field for this model (supported_parameters is
+# max_tokens, temperature, top_p, stream, tools, tool_choice, response_format), so no caller control is published.
 schema = 2
 base_model = "alibaba/qwen3.6-plus"
 name = "Qwen 3.6 Plus Uncensored"
 description = "Qwen 3.6 Plus with the refusal direction removed from the weights"
 
 [capabilities]
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true }
 
 [cost.text.input]
 price = 0.39

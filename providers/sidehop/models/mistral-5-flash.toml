@@ -1,9 +1,9 @@
 # Prices: GET https://api.sidehop.com/v1/models (accessed 2026-12-21), USD per 1M tokens: input 0.05, output 0.14,
 # context_length 1,048,576; also listed on https://sidehop.com/models/.
-# Reasoning controls and reasoning field copy abacus's entry for the same model on the same
-# OpenAI-compatible chat completions surface (AGENTS.md relay rule); not yet re-probed on Sidehop.
 # Structured output: response_format json_schema is listed for this model in /v1/models and documented at
 # https://sidehop.com/docs/api/chat-completions/.
+# Reasoning: GET https://api.sidehop.com/v1/models lists no reasoning request field for this model (supported_parameters is
+# max_tokens, temperature, top_p, stream, tools, tool_choice, response_format), so no caller control is published.
 schema = 2
 base_model = "mistral/mistral-5-flash"
 
