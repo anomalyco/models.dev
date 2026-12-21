@@ -1,5 +1,5 @@
-# Sources: https://tokens.skypilot.ai/models (model list, context window, prices in USD per 1M tokens)
-# and https://tokens.skypilot.ai/opencode.md (limits and reasoning levels for OpenCode).
+# Source: https://tokens.skypilot.ai/opencode.md (model list, limits, reasoning levels, and prices
+# in USD per 1M tokens).
 # Effort: reasoning_effort = low|high|max. Thinking cannot be turned off on this model.
 # Input: text, image and video content parts. File (PDF) parts are not accepted.
 # Live on this host with OpenCode 2.6.3, 2026-12-17: tool calls, reasoning_content sent back on
@@ -20,7 +20,6 @@ structured_output = true
 
 [limit]
 context = 1_048_576
-output = 32_768
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

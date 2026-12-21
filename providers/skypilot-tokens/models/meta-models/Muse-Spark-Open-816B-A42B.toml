@@ -1,5 +1,5 @@
-# Sources: https://tokens.skypilot.ai/models (model list, context window, prices in USD per 1M tokens)
-# and https://tokens.skypilot.ai/opencode.md (limits and reasoning levels for OpenCode).
+# Source: https://tokens.skypilot.ai/opencode.md (model list, limits, reasoning levels, and prices
+# in USD per 1M tokens).
 # Effort: reasoning_effort = low|medium|high|xhigh. Thinking cannot be turned off on this model.
 # Live on this host with OpenCode 2.6.3, 2026-12-17: tool calls, reasoning_content sent back on
 # later turns, every effort level below, a prompt over 160k tokens, and cached_tokens reported on
@@ -12,9 +12,6 @@ base_model = "meta/muse-spark-open"
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 cache = { implicit = true }
 structured_output = true
-
-[limit]
-output = 32_768
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
