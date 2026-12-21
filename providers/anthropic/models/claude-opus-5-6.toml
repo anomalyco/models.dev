@@ -1,0 +1,47 @@
+# Prices: $4 input, $5 5m cache write, $8 1h cache write, $0.20 cache hit (0.05x), $20 output across full 1M context: https://platform.claude.com/docs/en/about-claude/pricing#model-pricing and https://platform.claude.com/docs/en/models/opus-5-6/overview
+# Effort and thinking: output_config.effort = low|medium|high|xhigh|max, default medium (https://platform.claude.com/docs/en/build-with-claude/effort). Adaptive thinking is always on; thinking.type disabled/enabled returns 400 (https://platform.claude.com/docs/en/models/opus-5-6/migration-guide#thinking-cant-be-disabled; GET /v1/models reports adaptive = true, disabled = false, enabled = false, 2026-12-21), so no toggle or budget.
+# structured_output: https://platform.claude.com/docs/en/build-with-claude/structured-outputs and GET /v1/models (capabilities.structured_outputs.supported = true, 2026-12-21).
+# Cache: 512-token minimum, up to 4 explicit breakpoints on tools/system/messages, 5m and 1h TTLs: https://platform.claude.com/docs/en/build-with-claude/prompt-caching
+# Fast mode: not available on Claude Opus 5.6 (https://platform.claude.com/docs/en/build-with-claude/fast-mode#feature-availability and https://platform.claude.com/docs/en/models/opus-5-6/migration-guide#fast-mode-requests-can-return-an-error; live 2026-12-21 speed = "fast" returned 400 "'claude-opus-5-6' does not support the `speed` parameter").
+# tools.choice: inherited from models/anthropic/claude-opus-5-6.toml (["auto", "none"]; forced tool use any/tool returns 400: https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use).
+# tools.strict/search/async: on [api.messages] only — strict tool use (https://platform.claude.com/docs/en/build-with-claude/structured-outputs, up to 256 strict tools per https://platform.claude.com/docs/en/models/opus-5-6/whats-new-opus-5-6#feature-support), tool search tool (https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool), async tools (https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools; GET /v1/models reports capabilities.async_tools.supported = true, 2026-12-21).
+# Mid-conversation flags on [api.messages] only: editing earlier turns returns 400 under preserved-thinking prefix checks, while append-only mid-conversation updates are explicitly supported for claude-opus-5-6 (https://platform.claude.com/docs/en/models/opus-5-6/migration-guide#editing-earlier-turns-returns-an-error-by-default):
+#   - system_updates: https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages (stable, lists claude-opus-5-6)
+#   - effort_updates: https://platform.claude.com/docs/en/build-with-claude/effort-per-message (beta mid-conversation-output-config-2026-07-01, lists claude-opus-5-6)
+#   - tools.updates: tool_addition (new definitions and schema redefinitions by value) and tool_removal blocks with inline-tools-2026-09-15 (https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages#mid-conversation-tool-changes, lists claude-opus-5-6)
+# APIs: Messages, and Chat Completions through the OpenAI SDK compatibility layer (https://platform.claude.com/docs/en/api/openai-sdk), which hoists system messages to the top, ignores strict, takes only function tools, and has no per-message effort/tool changes or async tools.
+# Web search: $10 per 1,000 searches (https://platform.claude.com/docs/en/about-claude/pricing#web-search-tool).
+# Token-only multipliers (object factor, so cost.web_search is unscaled): US data residency 1.1x (https://platform.claude.com/docs/en/manage-claude/data-residency and https://platform.claude.com/docs/en/about-claude/pricing#data-residency-pricing); Batch API 50% discount on input, output, and cache tokens (https://platform.claude.com/docs/en/about-claude/pricing#batch-processing; GET /v1/models reports capabilities.batch.supported = true, 2026-12-21).
+schema = 2
+base_model = "anthropic/claude-opus-5-6"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
+structured_output = true
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
+batch = true
+
+[api.messages]
+capabilities = { system_updates = true, effort_updates = true, tools = { updates = ["add", "remove", "replace"], strict = true, search = true, async = true } }
+
+[api.chat-completions]
+base_url = "https://api.anthropic.com/v1"
+sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/providers/openai-compatible" }
+
+[cost.text.input]
+price = 4
+cache = { read = 0.2, write = { "5m" = 5, "1h" = 8 } }
+
+[cost.text.output]
+price = 20
+
+[cost.web_search]
+price = 10
+
+[[cost.multipliers]]
+when = { region = { equals = "us" } }
+factor = { text = 1.1 }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

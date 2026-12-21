@@ -11,6 +11,7 @@ name = "MiMo V2.6 Pro UltraSpeed"
 reasoning = { supported = true, toggle = true }
 structured_output = true
 cache = { implicit = true }
+top_k = false
 
 [cost.text.input]
 price = 4.35

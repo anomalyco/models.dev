@@ -1,0 +1,23 @@
+schema = 2
+base_model = "amazon/nova-micro-v1"
+
+[capabilities]
+structured_output = false
+cache = { implicit = true }
+top_k = false
+batch = true
+
+[limit]
+context = 133_003
+output = 10_000
+
+[cost.text.input]
+price = 0.04
+cache = { read = 0.011 }
+
+[cost.text.output]
+price = 0.16
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.65 }

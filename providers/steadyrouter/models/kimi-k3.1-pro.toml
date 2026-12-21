@@ -1,0 +1,9 @@
+# Reasoning controls from the moonshotai host entry; reasoning field as on this host's kimi-k3. Not probed live.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

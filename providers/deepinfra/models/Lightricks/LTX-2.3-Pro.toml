@@ -1,0 +1,40 @@
+# Catalog (accessed 2026-12-21): https://api.deepinfra.com/models/list and https://api.deepinfra.com/models/Lightricks/LTX-2.3-Pro
+#   list Lightricks/LTX-2.3-Pro (type "text-to-video", active, not deprecated, tags no-free-anon, openai);
+#   model page https://deepinfra.com/Lightricks/LTX-2.3-Pro.
+# Pricing (pricing.table / pricing.full; schema/default resolution defaults to "1920x1080"):
+#   720p (1280x720, 720x1280) $0.04/s, 1080p (1920x1080, 1080x1920, default) $0.08/s,
+#   1440p (2560x1440, 1440x2560) $0.16/s, 4K (3840x2160, 2160x3840) $0.32/s.
+# Modalities (https://api.deepinfra.com/models/Lightricks/LTX-2.3-Pro/schema/default): prompt plus optional image_url and
+#   last_frame_url (PNG, JPEG or WebP); no video or audio input fields (narrower than models/lightricks/ltx-2.3-pro.toml).
+#   Outputs MP4 video (with optional synchronized audio track via generate_audio).
+# API: OpenAI-compatible POST https://api.deepinfra.com/v1/openai/videos (tagged openai; https://docs.deepinfra.com/api-reference/videos/create-video-generation-1.md)
+#   and native POST https://api.deepinfra.com/v1/inference/Lightricks/LTX-2.3-Pro (https://docs.deepinfra.com/apis/text-to-video.md).
+#   Neither @ai-sdk/deepinfra nor @opencode/ai has a DeepInfra video model entry point.
+# Not tested live: DeepInfra catalog/docs only (no live probes).
+schema = 2
+v2_only = true
+base_model = "lightricks/ltx-2.3-pro"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["video/mp4"]
+
+[api.videos]
+base_url = "https://api.deepinfra.com/v1/openai"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.video.output]
+unit = "second"
+price = 0.08
+
+[[cost.video.output.overrides]]
+when = { resolution = { in = ["1280x720", "720x1280"] } }
+price = 0.04
+
+[[cost.video.output.overrides]]
+when = { resolution = { in = ["2560x1440", "1440x2560"] } }
+price = 0.16
+
+[[cost.video.output.overrides]]
+when = { resolution = { in = ["3840x2160", "2160x3840"] } }
+price = 0.32

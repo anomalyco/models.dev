@@ -1,6 +1,6 @@
 # Sources (accessed 2026-12-02):
 # - Plan availability: https://platform.minimax.io/docs/m-plan/intro — H3 Image Highspeed is included on the
-#   Explore and Build tiers only; Go has H3 Image without the Highspeed variant.
+#   Explore, Build and Scale tiers (accessed 2026-12-18); Go has H3 Image without the Highspeed variant.
 # - API: POST https://api.minimax.io/v1/images/generations and POST https://api.minimax.io/v1/images/edits
 #   (https://platform.minimax.io/docs/guides/image-generation)
 # Cost: M Plan is subscription quota, not per-token or per-image billing; prices are zero like the plan's text models.

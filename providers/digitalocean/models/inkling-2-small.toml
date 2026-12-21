@@ -6,6 +6,11 @@
 # - Web search: $10 per 1,000 requests. https://docs.digitalocean.com/products/inference/details/pricing/#tools-usage
 # APIs: live 2026-12-10, POST https://inference.do-ai.run/v1/chat/completions, /v1/responses and /v1/messages all answered.
 # Effort: reasoning_effort (Chat Completions) / reasoning.effort (Responses); off is effort = none, so no toggle.
+# Mid-conversation (live 2026-12-18, POST /v1/chat/completions, ~6.7k-token prefix warmed twice, then the same prefix + assistant turn + a system message
+#   + a user turn; cached/prompt tokens): accepted and kept in place, the cached prefix survives every time (control 6656/6721 -> 6656/6742,
+#   6656/6744, 6656/6742) and prompt_tokens grow by the message, and Inkling's chat template renders each message in place with its role token
+#   (https://huggingface.co/thinkingmachines/Inkling-2-Small/blob/main/chat_template.jinja, lines 41-76), so system_updates = true on
+#   [api.chat-completions]. The model itself didn't follow the late instruction (0 of 6). Responses and Messages are untested.
 schema = 2
 base_model = "thinkingmachines/inkling-2-small"
 
@@ -16,6 +21,7 @@ reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "h
 output = 131_072
 
 [api.chat-completions]
+capabilities = { system_updates = true }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }

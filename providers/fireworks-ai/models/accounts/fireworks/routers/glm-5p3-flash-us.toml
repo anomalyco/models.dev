@@ -5,7 +5,7 @@
 #   Priority $0.28125 / $0.05625 / $0.9375 per 1M input / cached input / output. US-only routes are 1.5x the global price.
 # Live 2026-12-04 on us.api.fireworks.ai: Chat Completions (with service_tier = "priority"), Responses and Messages all answered on
 #   accounts/fireworks/routers/glm-5p3-flash-us. This route isn't in GET /v1/serverless/models.
-# Reasoning, limits, image types, structured output and system_updates follow the global sibling accounts/fireworks/models/glm-5p3-flash
+# Reasoning, limits, image/video inputs (https://docs.fireworks.ai/guides/video-audio-inputs), structured output and system_updates follow the global sibling accounts/fireworks/models/glm-5p3-flash
 #   (thinking-only, effort low|high|max, no toggle; not re-tested on this route, same host and API).
 # Cache: prompt caching is on by default for every Serverless model, prefix-based, no request field (https://docs.fireworks.ai/guides/prompt-caching).
 schema = 2
@@ -13,7 +13,7 @@ base_model = "zhipuai/glm-5.3-flash"
 name = "GLM 5.3 Flash (US)"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png"]
+input = ["text", "image/jpeg", "image/png", "video/mp4"]
 output = ["text"]
 
 [capabilities]

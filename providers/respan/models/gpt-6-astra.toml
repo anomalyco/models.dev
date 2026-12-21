@@ -19,7 +19,7 @@ cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["30m"], max_bre
 tools = { supported = true, freeform = ["text", "lark", "regex"] }
 
 [cost.text.input]
-price = 9
+price = 10
 
 [cost.text.output]
-price = 45
+price = 50

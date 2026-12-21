@@ -5,6 +5,10 @@
 # Pricing: Gemini 4 Carbon $4.00 input / $0.20 cached input / $20.00 output per 1M tokens (docs page above, accessed 2026-12-10). The launch promo ($2.00 / $0.10 / $10.00) ended 2026-12-01.
 # Reasoning: effort low|medium|high (matches lab providers/google/models/gemini-4-carbon.toml + github-copilot gemini-3.7-flash / gemini-3.8-flash peers)
 # Input MIME types and limits: copied from the gemini-4-argon Copilot entry (same Copilot vision list); not read for Carbon itself (no Copilot token). Limits inherit the lab.
+# Mid-conversation flags: left out. GitHub documents none, and Copilot serves Gemini on /chat/completions only (provider.toml).
+#   Google documents in-place mid-conversation instructions for its Interactions API only
+#   (https://docs.cloud.google.com/gemini/platform/models/capabilities/interactions/developer-guide#mid-conversation-instructions),
+#   so the google and google-vertex Gemini 4 entries set system_updates on [api.interactions] alone. Not probed here (no Copilot token).
 schema = 2
 base_model = "google/gemini-4-carbon"
 

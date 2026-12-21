@@ -27,9 +27,6 @@ structured_output = true
 cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 1_024 } }
 batch = true
 
-[limit]
-output = 128_000
-
 [cost.text.input]
 price = 3
 cache = { read = 0.3, write = { "5m" = 3.75, "1h" = 6 } }

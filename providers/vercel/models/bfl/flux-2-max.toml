@@ -1,5 +1,6 @@
 # Image input: POST https://ai-gateway.vercel.sh/v1/images/edits uses the input image (verified live 2026-10-28)
 # Modalities: BFL output_format jpeg | png | webp (OutputFormat in https://api.bfl.ai/openapi.json)
+# Price: $0.07 per megapixel (https://vercel.com/ai-gateway/models/bfl/flux-2-max, accessed 2026-12-21)
 schema = 2
 type = "image"
 name = "FLUX.2 [max]"
@@ -27,3 +28,7 @@ output = 67_300
 [api.images]
 base_url = "https://ai-gateway.vercel.sh/v1"
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/vercel-ai-gateway/images" }
+
+[cost.image.output]
+unit = "megapixel"
+price = 0.07

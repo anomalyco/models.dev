@@ -1,5 +1,7 @@
 # Status: deprecated, shutdown 2026-12-10 (requests route to gemini-omni-1.2-flash from then; moved from 2026-12-03):
-#   https://ai.google.dev/gemini-api/docs/deprecations (accessed 2026-12-10)
+#   https://ai.google.dev/gemini-api/docs/deprecations (accessed 2026-12-12). Kept as deprecated, not deleted: the ID still answers
+#   as an alias (GET https://generativelanguage.googleapis.com/v1beta/models/gemini-omni-1.1-flash, 2026-12-12) and is billed at
+#   Omni 1.2 rates; prices below match https://ai.google.dev/gemini-api/docs/pricing#gemini-omni-1.2-flash (accessed 2026-12-12).
 # Sources:
 # - https://ai.google.dev/gemini-api/docs/models/gemini-omni-flash
 # - https://ai.google.dev/gemini-api/docs/pricing
