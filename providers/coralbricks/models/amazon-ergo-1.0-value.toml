@@ -7,6 +7,10 @@
 # Live 2026-12-03 on POST /v1/chat/completions: reasoning_effort none returns 0 reasoning
 # tokens; no field returns reasoning_content; a function tool call and a strict json_schema
 # response_format both return 200; an image_url part is refused with 400 (text only).
+# Coral returns reasoning as reasoning_content and takes it back between turns (checked live
+# 2026-12-21: with no reasoning_effort and with high, the message carries reasoning_content;
+# none carries none; a follow-up turn sending reasoning_content back returned 200), hence
+# compatibility.reasoning_field on the chat-completions table, as on the DeepSeek and Qwen tiers.
 schema = 2
 base_model = "amazon/ergo-1.0"
 
@@ -16,6 +20,7 @@ structured_output = true
 cache = { implicit = true }
 
 [api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0.3
