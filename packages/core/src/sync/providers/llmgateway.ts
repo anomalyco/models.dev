@@ -65,6 +65,7 @@ export const LLMGatewayModel = z.object({
   name: z.string(),
   created: z.number(),
   family: z.string().optional(),
+  virtual_model_target: z.string().optional(),
   architecture: z.object({
     input_modalities: z.array(z.string()),
     output_modalities: z.array(z.string()),
@@ -72,6 +73,7 @@ export const LLMGatewayModel = z.object({
   providers: z.array(
     z.object({
       providerId: z.string().optional(),
+      externalId: z.string().optional(),
       vision: z.boolean().optional(),
       tools: z.boolean().optional(),
       reasoning: z.boolean().optional(),
@@ -360,19 +362,100 @@ function inheritedInput(baseModel: string, existing: ExistingModel, context: num
   return { input: undefined, omit: [...new Set([...(existing.base_model_omit ?? []), "limit.input"])] };
 }
 
-function resolveLLMGatewayBaseModel(model: LLMGatewayModel, modelID = model.id) {
-  const alias = BASE_MODEL_ALIASES[modelID];
+function resolveCanonicalFromID(family: string | undefined, candidateID: string) {
+  const alias = BASE_MODEL_ALIASES[candidateID];
   if (alias !== undefined) return alias;
-  if (model.family === undefined) return undefined;
-  const prefix = CANONICAL_FAMILY_ALIASES[model.family] ?? model.family;
-  return resolveModelMetadataBaseModel(`${prefix}/${modelID}`);
+  if (family === undefined) return undefined;
+  const prefix = CANONICAL_FAMILY_ALIASES[family] ?? family;
+  return resolveModelMetadataBaseModel(`${prefix}/${candidateID}`);
 }
 
-function inferFamily(model: LLMGatewayModel, name: string) {
-  const kimiFamily = inferKimiFamily(model.id, name);
+function stripProviderPrefix(id: string) {
+  const slash = id.indexOf("/");
+  return slash === -1 ? id : id.slice(slash + 1);
+}
+
+// Mapped display names end with the serving provider in parentheses, e.g.
+// "DeepSeek V4.1 Flash Latest (Prime Intellect)" or
+// "DeepSeek V4.1 Flash 1017 (Vertex AI (OpenAI-compatible))".
+// Strip that trailing group so the serving provider name cannot hijack family
+// inference (e.g. "Prime Intellect" matching "intellect" over "deepseek").
+function stripProviderDisplaySuffix(name: string) {
+  const trimmed = name.trimEnd();
+  if (!trimmed.endsWith(")")) return name;
+  let depth = 0;
+  for (let i = trimmed.length - 1; i >= 0; i--) {
+    if (trimmed[i] === ")") depth++;
+    else if (trimmed[i] === "(") {
+      depth--;
+      if (depth === 0) {
+        return i > 0 && /\s/.test(trimmed[i - 1] ?? "") ? trimmed.slice(0, i).trimEnd() : name;
+      }
+    }
+  }
+  return name;
+}
+
+// LLM Gateway sometimes reports a deployment's full context window (or 90% of
+// it, matching OpenRouter's synthetic default) as `max_output` when the
+// upstream publishes no output cap. For a factored model whose lab file
+// already defines a smaller output cap, ignore that synthetic value unless the
+// existing file already authored it (keeping existing v1 outputs stable while
+// preventing new files and clean resyncs from stamping context-sized caps).
+function isSyntheticMaxOutput(maxOutput: number | undefined, context: number | undefined) {
+  if (maxOutput === undefined || context === undefined || context <= 0) return false;
+  return maxOutput === context || maxOutput === Math.floor(context * 0.9);
+}
+
+function mappedMaxOutput(
+  model: LLMGatewayModel,
+  context: number | undefined,
+  baseModel: string | undefined,
+  existing: ExistingModel | undefined,
+) {
+  const reported = model.max_output || undefined;
+  if (reported === undefined) return undefined;
+  if (
+    baseModel !== undefined
+    && isSyntheticMaxOutput(reported, context)
+    && existing?.limit?.output !== reported
+  ) {
+    const labOutput = canonicalOutputLimit(baseModel);
+    if (labOutput !== undefined && labOutput < reported) {
+      return undefined;
+    }
+  }
+  return reported;
+}
+
+function resolveLLMGatewayBaseModel(model: LLMGatewayModel, modelID = model.id) {
+  const direct = resolveCanonicalFromID(model.family, modelID);
+  if (direct !== undefined) return direct;
+
+  if (model.virtual_model_target !== undefined) {
+    const targetID = modelID !== model.id
+      ? stripProviderPrefix(model.virtual_model_target)
+      : model.virtual_model_target;
+    const fromTarget = resolveCanonicalFromID(model.family, targetID);
+    if (fromTarget !== undefined) return fromTarget;
+  }
+
+  const singleProvider = model.providers?.length === 1 ? model.providers[0] : undefined;
+  if (singleProvider?.externalId !== undefined) {
+    const externalId = singleProvider.externalId;
+    const fromExternal = resolveModelMetadataBaseModel(externalId)
+      ?? (!externalId.includes("/") ? resolveCanonicalFromID(model.family, externalId) : undefined);
+    if (fromExternal !== undefined) return fromExternal;
+  }
+
+  return undefined;
+}
+
+function inferFamily(modelID: string, name: string) {
+  const kimiFamily = inferKimiFamily(modelID, name);
   if (kimiFamily !== undefined) return kimiFamily;
 
-  const target = `${model.id} ${name}`.toLowerCase();
+  const target = `${modelID} ${name}`.toLowerCase();
   return [...ModelFamilyValues]
     .sort((a, b) => b.length - a.length)
     .find((family) => {
@@ -544,12 +627,13 @@ export function buildLLMGatewayModel(
   }
   const createdLimit = limit ?? { context: servedContext, input: undefined, output: servedContext };
   const { input, output } = defaultModalities(model);
+  const inferredFamily = inferFamily(model.id, model.name);
   return {
     name: model.name,
     description: describeModel({
       id: model.id,
       name: model.name,
-      family: inferFamily(model, model.name),
+      family: inferredFamily,
       reasoning,
       tool_call: model.supported_parameters.includes("tools")
         || model.supported_parameters.includes("tool_choice"),
@@ -558,7 +642,7 @@ export function buildLLMGatewayModel(
       limit: createdLimit,
       modalities: { input, output },
     }),
-    family: inferFamily(model, model.name),
+    family: inferredFamily,
     release_date: dateFromTimestamp(model.created),
     last_updated: dateFromTimestamp(model.created),
     attachment: input.some((value) => value !== "text"),
@@ -667,10 +751,12 @@ export function buildLLMGatewayMappedModel(
     // Mirror the brand-new factored path: without a served or authored output,
     // keep inheriting the base's output rather than stamping context over it.
     const inherited = inheritedInput(existing.base_model, existing, context);
+    const effectiveOutput = mappedMaxOutput(model, context, existing.base_model, existing)
+      ?? (existing.limit?.output || undefined);
     const factoredLimit = {
       context,
       input: inherited.input,
-      output: servedOutput ?? (canonicalOutputLimit(existing.base_model) !== undefined ? undefined : context),
+      output: effectiveOutput ?? (canonicalOutputLimit(existing.base_model) !== undefined ? undefined : context),
     };
     // Deployment capability flags keep their create-path authority on
     // resyncs: a mapping that gains or loses reasoning/vision/tools/structured
@@ -770,12 +856,13 @@ export function buildLLMGatewayMappedModel(
   // go in as overrides (factorBaseModel drops the ones equal to the base).
   const canonical = resolveLLMGatewayBaseModel(model, rootID);
   if (canonical !== undefined) {
+    const effectiveOutput = mappedMaxOutput(model, context, canonical, undefined);
     const factoredLimit = {
       context,
       input: undefined,
       // Without a served limit, inherit the base's output; only fall back to
       // context when the base declares none (output is required downstream).
-      output: model.max_output ?? (canonicalOutputLimit(canonical) !== undefined ? undefined : context),
+      output: effectiveOutput ?? (canonicalOutputLimit(canonical) !== undefined ? undefined : context),
     };
     return factorBaseModel(canonical, {
       name: model.name,
@@ -801,12 +888,13 @@ export function buildLLMGatewayMappedModel(
   }
   const createdLimit = limit ?? { context: servedContext, input: undefined, output: servedOutput ?? servedContext };
   const { input, output } = deploymentModalities(model, mapping?.vision);
+  const inferredFamily = inferFamily(rootID, stripProviderDisplaySuffix(model.name));
   return {
     name: model.name,
     description: describeModel({
       id: model.id,
       name: model.name,
-      family: inferFamily(model, model.name),
+      family: inferredFamily,
       reasoning,
       tool_call: mapping?.tools ?? false,
       structured_output: model.structured_outputs ?? false,
@@ -814,7 +902,7 @@ export function buildLLMGatewayMappedModel(
       limit: createdLimit,
       modalities: { input, output },
     }),
-    family: inferFamily(model, model.name),
+    family: inferredFamily,
     release_date: dateFromTimestamp(model.created),
     last_updated: dateFromTimestamp(model.created),
     attachment: deploymentAttachment(model, mapping?.vision) ?? input.some((value) => value !== "text"),
