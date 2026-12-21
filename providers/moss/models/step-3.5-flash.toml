@@ -1,0 +1,9 @@
+schema = 2
+base_model = "stepfun/step-3.5-flash"
+
+[cost.text.input]
+price = 0.0522
+cache = { read = 0.0104 }
+
+[cost.text.output]
+price = 0.1565

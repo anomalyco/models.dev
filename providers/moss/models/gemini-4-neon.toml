@@ -1,0 +1,8 @@
+schema = 2
+base_model = "google/gemini-4-neon"
+
+[cost.text.input]
+price = 5.474
+
+[cost.text.output]
+price = 27.3699

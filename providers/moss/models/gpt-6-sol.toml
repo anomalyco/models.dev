@@ -1,0 +1,18 @@
+schema = 2
+base_model = "openai/gpt-6-sol"
+
+[cost.text.input]
+price = 5.1
+cache = { read = 0.51 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272000 } }
+price = 10.2
+cache = { read = 1.02 }
+
+[cost.text.output]
+price = 25.5
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272000 } }
+price = 38.25

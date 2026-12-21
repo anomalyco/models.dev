@@ -1,0 +1,8 @@
+schema = 2
+base_model = "tencent/hy4"
+
+[cost.text.input]
+price = 1.1628
+
+[cost.text.output]
+price = 3.4883

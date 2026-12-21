@@ -1,0 +1,18 @@
+schema = 2
+base_model = "xai/grok-4.5"
+
+[cost.text.input]
+price = 5.1
+cache = { read = 0.765 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 200000 } }
+price = 10.2
+cache = { read = 1.53 }
+
+[cost.text.output]
+price = 15.3
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 200000 } }
+price = 30.6

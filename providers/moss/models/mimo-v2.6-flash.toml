@@ -1,0 +1,9 @@
+schema = 2
+base_model = "xiaomi/mimo-v2.6-flash"
+
+[cost.text.input]
+price = 0.0969
+cache = { read = 0.0019 }
+
+[cost.text.output]
+price = 0.1938

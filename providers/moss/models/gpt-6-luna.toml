@@ -1,0 +1,18 @@
+schema = 2
+base_model = "openai/gpt-6-luna"
+
+[cost.text.input]
+price = 0.065
+cache = { read = 0.0065 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272000 } }
+price = 0.13
+cache = { read = 0.013 }
+
+[cost.text.output]
+price = 0.325
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272000 } }
+price = 0.4875

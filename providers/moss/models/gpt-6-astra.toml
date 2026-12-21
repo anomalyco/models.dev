@@ -1,0 +1,18 @@
+schema = 2
+base_model = "openai/gpt-6-astra"
+
+[cost.text.input]
+price = 27.5
+cache = { read = 2.75 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272000 } }
+price = 55.0
+cache = { read = 5.5 }
+
+[cost.text.output]
+price = 137.5
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272000 } }
+price = 206.25

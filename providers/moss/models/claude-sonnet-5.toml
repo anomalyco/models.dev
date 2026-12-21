@@ -1,0 +1,9 @@
+schema = 2
+base_model = "anthropic/claude-sonnet-5"
+
+[cost.text.input]
+price = 5.1
+cache = { read = 0.51 }
+
+[cost.text.output]
+price = 25.5

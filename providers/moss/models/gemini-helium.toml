@@ -1,0 +1,9 @@
+schema = 2
+base_model = "google/gemini-helium"
+
+[cost.text.input]
+price = 2.325
+cache = { read = 0.1162 }
+
+[cost.text.output]
+price = 11.625

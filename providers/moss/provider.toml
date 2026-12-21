@@ -1,0 +1,9 @@
+name = "MOSS"
+env = ["MOSS_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+# Multi-model unified API service (OpenAI Chat Completions & Anthropic Messages compatible).
+# OpenAI-compatible base URL: https://www.moss.online/v1 (GET /v1/models and GET /v1/pricing return live data).
+# Pricing below converted from live GET https://www.moss.online/v1/pricing (CNY per 1M tokens) using fx_usd_cny = 6.7081 (2026-12-21).
+doc = "https://www.moss.online/docs"
+api = "https://www.moss.online/v1"

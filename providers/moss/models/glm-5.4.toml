@@ -1,0 +1,8 @@
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[cost.text.input]
+price = 6.0226
+
+[cost.text.output]
+price = 21.079

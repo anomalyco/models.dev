@@ -1,0 +1,18 @@
+schema = 2
+base_model = "openai/gpt-6.1-terra"
+
+[cost.text.input]
+price = 2.52
+cache = { read = 0.126 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272000 } }
+price = 5.04
+cache = { read = 0.252 }
+
+[cost.text.output]
+price = 12.6
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272000 } }
+price = 18.9

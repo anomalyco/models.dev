@@ -1,0 +1,8 @@
+schema = 2
+base_model = "alibaba/qwen3.8-max"
+
+[cost.text.input]
+price = 9.0339
+
+[cost.text.output]
+price = 27.1016

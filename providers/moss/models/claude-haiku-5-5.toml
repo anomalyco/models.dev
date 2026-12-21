@@ -1,0 +1,18 @@
+schema = 2
+base_model = "anthropic/claude-haiku-5-5"
+
+[cost.text.input]
+price = 0.065
+cache = { read = 0.0065 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 100000 } }
+price = 0.325
+cache = { read = 0.0325 }
+
+[cost.text.output]
+price = 0.325
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 100000 } }
+price = 1.625
