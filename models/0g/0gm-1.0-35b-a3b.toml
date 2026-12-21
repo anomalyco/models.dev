@@ -8,6 +8,7 @@
 schema = 2
 name = "0GM-1.0-35B-A3B"
 description = "0G's open MoE fine-tune of Qwen3.6 35B-A3B, trained on 0G Compute's decentralized network, for agentic coding and tool use"
+family = "0gm"
 open_weights = true
 license = "Apache-2.0"
 release_date = "2026-04-27"
