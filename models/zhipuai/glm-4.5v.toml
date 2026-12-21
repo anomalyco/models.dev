@@ -3,6 +3,7 @@
 # - https://docs.z.ai/api-reference/llm/chat-completion
 # - https://docs.bigmodel.cn/api-reference/模型-api/对话补全 (names the GLM-5.3-Flash, GLM-5V-Turbo, GLM-4.6V and GLM-4.5V series)
 # License (MIT): https://huggingface.co/zai-org/GLM-4.5V
+# Context (65,536): max_position_embeddings = 65536 in https://huggingface.co/zai-org/GLM-4.5V/raw/main/config.json
 schema = 2
 name = "GLM-4.5V"
 description = "GLM vision model for visual reasoning, documents, and multimodal agents"
@@ -24,7 +25,7 @@ top_p = true
 top_k = true
 
 [limit]
-context = 64_000
+context = 65_536
 output = 16_384
 
 [[weights]]

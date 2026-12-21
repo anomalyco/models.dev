@@ -1,10 +1,12 @@
 # Lab metadata carried over from providers/openrouter/models/mistralai/mixtral-8x22b-instruct.toml (curated catalogue data already in this repo),
 # with provider-specific fields (cost, reasoning_options, status) stripped.
+# License: Apache-2.0 (https://huggingface.co/mistralai/Mixtral-8x22B-Instruct-v0.1, accessed 2026-12-21).
 schema = 2
 name = "Mixtral 8x22B Instruct"
 description = "Mistral model for multilingual chat, reasoning, and tool-assisted workflows"
 family = "mixtral"
 open_weights = true
+license = "Apache-2.0"
 knowledge = "2024-01-31"
 release_date = "2024-04-17"
 

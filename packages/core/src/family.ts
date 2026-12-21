@@ -257,6 +257,9 @@ export const ModelFamilyValues = [
   "minimax-asr",
   "hailuo",
 
+  // The Biological Computing Co. (TBC)
+  "mischief",
+
   // SenseTime SenseNova
   "sensenova-flash",
 
