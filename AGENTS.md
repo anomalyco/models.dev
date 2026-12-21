@@ -299,7 +299,7 @@ Any provider model whose resolved `capabilities.reasoning.supported` is `true` *
 | `default = { type = "effort", value = "high" }` | Optional default (`toggle` / `effort` / `budget`) |
 | none of the above | Always-on, no caller control |
 
-An API's `effort` list can also include `disabled` when the host accepts that wire value. On Astra Responses it removes the fixed effort for Persistent mode. Keep it out of model-wide lists and defaults. `none` means reasoning is off.
+An API's `effort` list can also include `disabled` when the host accepts that wire value. Keep it out of model-wide lists and defaults. `none` means reasoning is off.
 
 ### 1. Classify the host (not the npm package)
 
