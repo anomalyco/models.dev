@@ -402,6 +402,8 @@ export const AuthoredApiCapabilitiesV2 = z
   .object({
     system_updates: z.boolean().optional(),
     effort_updates: z.boolean().optional(),
+    // Extra wire values outside the graded effort list. On Astra, "disabled" removes the fixed effort.
+    additional_reasoning_efforts: z.array(z.literal("disabled")).optional(),
     tools: ToolDetailsV2.optional(),
   })
   .strict();
