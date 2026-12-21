@@ -28,11 +28,11 @@ base_url = "https://ai-gateway.vercel.sh/v1"
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/vercel-ai-gateway/messages" }
 
 [cost.text.input]
-price = 5.4
-cache = { read = 0.27 }
+price = 6
+cache = { read = 0.3 }
 
 [cost.text.output]
-price = 27
+price = 30
 
 [cost.web_search]
 price = 14
