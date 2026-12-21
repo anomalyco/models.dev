@@ -11,8 +11,6 @@ const pricingDoc = [
   "| Cyber v1 | 0.009 | 0.33 | 1.32 |",
   "| Decide v1 | 0.04 | 0.04 | Free |",
   "| Image v1 | 0.04 an image | | |",
-  "",
-  "Every weekend, from Saturday 00:00 to Monday 00:00 Amsterdam time, every token costs 50% less.",
 ].join("\n");
 
 const sampleModels = (mult = 1) => [
@@ -54,28 +52,28 @@ const sampleModels = (mult = 1) => [
   },
 ];
 
-test("Nodecode parses weekday prices from pricing.md and skips image rows", () => {
+test("Nodecode parses prices from pricing.md and skips image rows", () => {
   const prices = parseNodecodePricing(pricingDoc);
   expect(prices.get("cyber v1")).toEqual({ input: 0.33, output: 1.32, cacheRead: 0.009 });
   expect(prices.get("decide v1")).toEqual({ input: 0.04, output: 0, cacheRead: 0.04 });
   expect(prices.has("image v1")).toBe(false);
 });
 
-test("Nodecode accepts both weekday (1x) and weekend (0.5x) live API prices and filters non-chat/classifier models", () => {
-  for (const mult of [1, 0.5]) {
-    const entries = nodecodeEntries(sampleModels(mult), pricingDoc);
-    expect(entries).toEqual([
-      {
-        id: "nodecode-cyber-v1",
-        limit: { context: 1_048_576, output: 131_072 },
-        price: { input: 0.33, output: 1.32, cacheRead: 0.009 },
-      },
-    ]);
-  }
+test("Nodecode accepts live API prices equal to pricing.md and filters non-chat/classifier models", () => {
+  const entries = nodecodeEntries(sampleModels(1), pricingDoc);
+  expect(entries).toEqual([
+    {
+      id: "nodecode-cyber-v1",
+      limit: { context: 1_048_576, output: 131_072 },
+      price: { input: 0.33, output: 1.32, cacheRead: 0.009 },
+    },
+  ]);
 });
 
-test("Nodecode refuses live /v1/models prices that match neither weekday nor weekend rates", () => {
-  expect(() => nodecodeEntries(sampleModels(0.75), pricingDoc)).toThrow(/pricing mismatch/);
+test("Nodecode refuses live /v1/models prices that differ from pricing.md, a halved one included", () => {
+  for (const mult of [0.5, 0.75, 2]) {
+    expect(() => nodecodeEntries(sampleModels(mult), pricingDoc)).toThrow(/pricing mismatch/);
+  }
 });
 
 test("Nodecode build updates only limits and base prices, preserving authored fields", () => {

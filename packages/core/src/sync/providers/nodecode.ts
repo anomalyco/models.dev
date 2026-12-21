@@ -3,16 +3,15 @@ import { z } from "zod";
 import type { ExistingModel, SyncProvider, SyncedModel } from "../index.js";
 
 // Nodecode serves public metadata on both endpoints (no API key required):
-// - GET https://api.nodecode.ai/v1/models lists live served models, limits, and active prices
-//   (which drop 50% on weekends, Saturday 00:00 to Monday 00:00 Europe/Amsterdam).
-// - GET https://nodecode.ai/docs/pricing.md carries the canonical weekday base pricing table.
-// The sync reads weekday prices from pricing.md, verifies that /v1/models matches either 1x
-// (weekday) or 0.5x (weekend), and updates limits and base prices only, leaving effort levels,
-// API routes, long-context overrides, and the weekend multiplier hand-authored.
+// - GET https://api.nodecode.ai/v1/models lists live served models, limits, and active prices.
+// - GET https://nodecode.ai/docs/pricing.md carries the canonical pricing table.
+// Nodecode charges one price at all hours, with no weekend or time-of-day multiplier. The sync
+// reads prices from pricing.md, verifies that /v1/models charges the same (failing on any drift),
+// and updates limits and base prices only, leaving effort levels, API routes, and long-context
+// overrides hand-authored.
 const MODELS_ENDPOINT = "https://api.nodecode.ai/v1/models";
 const PRICING_ENDPOINT = "https://nodecode.ai/docs/pricing.md";
 
-const WEEKEND_FACTOR = 0.5;
 const PRICE_TOLERANCE = 1e-6;
 
 const NodecodeChatPricing = z
@@ -80,7 +79,7 @@ function parsePriceCell(cell: string): number | undefined {
 }
 
 /**
- * Parse canonical weekday USD/1M-token prices from https://nodecode.ai/docs/pricing.md.
+ * Parse canonical USD/1M-token prices from https://nodecode.ai/docs/pricing.md.
  * Rows with non-token pricing (e.g. image models billed "an image") are skipped.
  */
 export function parseNodecodePricing(markdown: string): Map<string, NodecodePrice> {
@@ -107,8 +106,8 @@ export function parseNodecodePricing(markdown: string): Map<string, NodecodePric
   return prices;
 }
 
-function isConsistentLiveRate(live: number, weekday: number): boolean {
-  return Math.abs(live - weekday) <= PRICE_TOLERANCE || Math.abs(live - weekday * WEEKEND_FACTOR) <= PRICE_TOLERANCE;
+function matchesListPrice(live: number, list: number): boolean {
+  return Math.abs(live - list) <= PRICE_TOLERANCE;
 }
 
 function normalizeDisplayName(name: string): string {
@@ -133,18 +132,18 @@ export function nodecodeEntries(models: NodecodeModel[], pricingMarkdown: string
     }
 
     const baseName = normalizeDisplayName(model.name);
-    const weekdayPrice = prices.get(baseName);
+    const listPrice = prices.get(baseName);
 
-    if (weekdayPrice !== undefined && model.pricing !== undefined) {
+    if (listPrice !== undefined && model.pricing !== undefined) {
       const live = NodecodeChatPricing.parse(model.pricing);
-      const liveCache = live.cached_input_per_million ?? weekdayPrice.cacheRead;
+      const liveCache = live.cached_input_per_million ?? listPrice.cacheRead;
       if (
-        !isConsistentLiveRate(live.input_per_million, weekdayPrice.input) ||
-        !isConsistentLiveRate(live.output_per_million, weekdayPrice.output) ||
-        !isConsistentLiveRate(liveCache, weekdayPrice.cacheRead)
+        !matchesListPrice(live.input_per_million, listPrice.input) ||
+        !matchesListPrice(live.output_per_million, listPrice.output) ||
+        !matchesListPrice(liveCache, listPrice.cacheRead)
       ) {
         throw new Error(
-          `Nodecode pricing mismatch for ${model.id}: /v1/models (${live.input_per_million}/${liveCache}/${live.output_per_million}) is neither 1x nor 0.5x of pricing.md (${weekdayPrice.input}/${weekdayPrice.cacheRead}/${weekdayPrice.output})`,
+          `Nodecode pricing mismatch for ${model.id}: /v1/models (${live.input_per_million}/${liveCache}/${live.output_per_million}) does not match pricing.md (${listPrice.input}/${listPrice.cacheRead}/${listPrice.output})`,
         );
       }
     }
@@ -152,7 +151,7 @@ export function nodecodeEntries(models: NodecodeModel[], pricingMarkdown: string
     entries.push({
       id: model.id,
       limit: { context: model.context_length, output: model.max_output_tokens },
-      ...(weekdayPrice === undefined ? {} : { price: weekdayPrice }),
+      ...(listPrice === undefined ? {} : { price: listPrice }),
     });
   }
 

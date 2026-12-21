@@ -753,6 +753,6 @@ Entrim is implemented in `packages/core/src/sync/providers/entrim.ts`.
 Nodecode is implemented in `packages/core/src/sync/providers/nodecode.ts`.
 
 - Run it with `bun models:sync nodecode`. Both sources are public; no API key or workflow secret is needed.
-- Sources: `https://api.nodecode.ai/v1/models` (live served models, limits, and active prices) and `https://nodecode.ai/docs/pricing.md` (canonical weekday USD/1M-token pricing table).
-- Because `/v1/models` halves live prices during the Saturday 00:00 to Monday 00:00 Europe/Amsterdam weekend window, the sync reads base weekday prices from `pricing.md` and verifies `/v1/models` matches either `1x` (weekday) or `0.5x` (weekend), failing loudly on unexpected drift.
+- Sources: `https://api.nodecode.ai/v1/models` (live served models, limits, and active prices) and `https://nodecode.ai/docs/pricing.md` (canonical USD/1M-token pricing table).
+- Nodecode charges one price at all hours, so the sync reads prices from `pricing.md` and verifies that `/v1/models` lists the same prices, failing loudly on any drift.
 - Non-chat models (`nodecode-image-v1`) and classifier models (`nodecode-decide-v1`) are skipped; new chat models are reported rather than auto-created (`skipCreates: true`, `deleteMissing: false`) so reasoning probes, APIs, and `base_model` links stay hand-authored.
