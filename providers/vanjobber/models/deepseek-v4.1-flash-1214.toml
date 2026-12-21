@@ -1,0 +1,33 @@
+# Served by Tencent Cloud TokenHub (International, Singapore) and resold at Tencent's list price by
+# 1489258 B.C. LTD. (price list 2026-12-15.1): https://vanjobber.com/model-access/prices/
+# Capabilities follow providers/tencent-tokenhub/models/deepseek-v4.1-flash-1214.toml, narrowed to what api.vanjobber.com accepts.
+# Input: text only (the API refuses any other content part with HTTP 400).
+# Reasoning: on by default; reasoning_effort "none" (or thinking {type: "disabled"}) turns it off. The API does
+# not forward any other effort level to TokenHub, so the model runs at its default effort: an on/off toggle only.
+# Source: the host's documentation, https://vanjobber.com/model-access/prices/#reasoning (2026-12-15).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+top_k = false
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.6
+
+[[cost.multipliers]]
+when = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, any = [{ all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }, { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }] }
+factor = 2
