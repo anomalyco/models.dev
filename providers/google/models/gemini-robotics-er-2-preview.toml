@@ -3,8 +3,8 @@
 # - https://ai.google.dev/gemini-api/docs/pricing
 # - https://ai.google.dev/gemini-api/docs/thinking (default high)
 # - https://ai.google.dev/gemini-api/docs/generate-content/caching
-# - Introductory rates through 2026-12-31 double from 2027-01-01 (cache storage too).
-# - Audio input: one rate for "text / image / video / audio" ($1.00, cache $0.10): https://ai.google.dev/gemini-api/docs/pricing#gemini-robotics-er-2
+# - Introductory pricing (promotion): base prices are the standard rates ($2.00 input, $0.20 cache read, $1.00 / 1M tokens per hour cache storage, $10.00 output starting 2027-01-01); the half-price promotional rate through 2026-12-31 ($1.00 / $0.10 / $0.50 / $5.00) is a dated 0.5x token-and-storage multiplier: https://ai.google.dev/gemini-api/docs/pricing#gemini-robotics-er-2 (accessed 2026-12-21).
+# - Audio input: one rate for "text / image / video / audio" ($2.00 standard, cache $0.20; halved through 2026-12-31): https://ai.google.dev/gemini-api/docs/pricing#gemini-robotics-er-2
 # Mid-conversation updates: https://ai.google.dev/api/caching#Content (role is "user" or "model");
 # systemInstruction, thinking config and tools are request-level in generateContent and Interactions.
 # Grounding with Google Search: $14 per 1,000 search queries (each query the model runs is billed). Price: https://ai.google.dev/gemini-api/docs/pricing#gemini-robotics-er-2; support ("Search grounding: Supported"): https://ai.google.dev/gemini-api/docs/models/gemini-robotics-er-2-preview
@@ -37,22 +37,22 @@ sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/provider
 sdk = { opencodeai = "@opencode/ai/providers/google/interactions" }
 
 [cost.text.input]
-price = 1
-cache = { read = 0.1, storage = 0.5 }
+price = 2
+cache = { read = 0.2, storage = 1 }
 
 [cost.text.output]
-price = 5
+price = 10
 
 [cost.audio.input]
-price = 1
-cache = { read = 0.1, storage = 0.5 }
+price = 2
+cache = { read = 0.2, storage = 1 }
 
 [cost.web_search]
 price = 14
 
 [[cost.multipliers]]
-when = { date = { gte = "2027-01-01" } }
-factor = { text = 2, audio = 2 }
+when = { date = { lt = "2027-01-01" } }
+factor = { text = 0.5, audio = 0.5 }
 
 [[cost.multipliers]]
 when = { batch = { equals = true } }

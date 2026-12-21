@@ -5,6 +5,7 @@
 # - https://ai.google.dev/gemini-api/docs/pricing
 # Mid-conversation updates: https://ai.google.dev/api/caching#Content (role is "user" or "model");
 # systemInstruction, thinking config and tools are request-level in generateContent and Interactions.
+# Grounding with Google Search: $35 per 1,000 grounded prompts after 1,500 RPD free (Gemini 2.5 rate). Price: https://ai.google.dev/gemini-api/docs/pricing#pricing-for-tools; support ("Grounding with Google Search: supported"): https://ai.google.dev/gemini-api/docs/models/gemini-2.5-flash-native-audio-preview-12-2025 and https://ai.google.dev/gemini-api/docs/live-api/tools (accessed 2026-12-21).
 schema = 2
 v2_only = true
 base_model = "google/gemini-2.5-flash-native-audio-preview-12-2025"
@@ -33,3 +34,6 @@ price = 12
 
 [cost.video.input]
 price = 3
+
+[cost.web_search]
+price = 35
