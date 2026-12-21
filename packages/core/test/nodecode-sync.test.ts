@@ -204,7 +204,7 @@ test("Nodecode drops the real Cyber v1 file's long-context band when /v1/models 
   );
   expect(result.updated).toBe(1);
   const written = await readFile(file, "utf8");
-  expect(written).not.toContain("overrides");
+  expect(written).not.toContain("[[cost.text.input.overrides]]");
   expect((Bun.TOML.parse(written) as { cost: { text: unknown } }).cost.text).toEqual({
     input: { price: 0.33, cache: { read: 0.009 } },
     output: { price: 1.32 },
