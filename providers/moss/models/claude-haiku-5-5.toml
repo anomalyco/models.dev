@@ -2,12 +2,12 @@
 # Prices converted CNY -> USD at fx_usd_cny = 6.7081 (2026-12-21).
 # Reasoning wire field: /v1/messages forwards caller-supplied thinking objects verbatim (so lab values such as adaptive|disabled pass through unchanged); when translating OpenAI reasoning_effort -> Anthropic /v1/messages, MOSS maps effort levels to thinking.type="enabled" (with budget_tokens) or "disabled".
 
-# Cache contract: /v1/messages forwards caller cache_control blocks; cached input tokens are billed at the cache-read price.
+# Cache contract: compatible upstreams report implicit prompt-cache reads; cached input tokens are billed at the cache-read price.
 schema = 2
 base_model = "anthropic/claude-haiku-5-5"
 
 [capabilities]
-cache = { explicit = true }
+cache = { implicit = true }
 reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 
 [cost.text.input]
