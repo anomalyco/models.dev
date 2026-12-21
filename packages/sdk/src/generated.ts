@@ -364,6 +364,7 @@ export type ModelFamily =
   | "minimax-m-free"
   | "minimax-speech"
   | "ministral"
+  | "mischief"
   | "mistral"
   | "mistral-embed"
   | "mistral-flash"
