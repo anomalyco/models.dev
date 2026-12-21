@@ -25,7 +25,6 @@ system_updates = true
 cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
 
 [api.converse]
-v1_only = true
 capabilities = { tools = { choice = ["auto", "required", "tool"] } }
 
 [api.messages]
