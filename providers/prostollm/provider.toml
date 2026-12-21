@@ -1,0 +1,18 @@
+# ProstoLLM is an OpenAI-compatible gateway in front of Claude, GPT, Gemini and
+# the open-weight models below: one base URL, one key, POST
+# https://api.prostollm.ru/v1/chat/completions.
+# Prices are the gateway's own per-1M-token prices in USD, from the public
+# catalogue at https://prostollm.ru/models (accessed 2026-12-21). The wallet can
+# also be topped up and charged in roubles, at the rate of the day; that is a
+# payment detail and does not change the per-token price listed here.
+# Reasoning: the gateway accepts the OpenAI top-level `reasoning_effort`
+# (`none`/`low`/`medium`/`high`/`xhigh`/`max`, verified live: a request with
+# reasoning_effort=high returns 200) and forwards it to the upstream as a hint.
+# It exposes no cache, batch or service-tier control yet, so no such field is
+# claimed: a request that asks for one is billed as a normal request.
+name = "ProstoLLM"
+env = ["PROSTOLLM_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.prostollm.ru/v1"
+doc = "https://prostollm.ru/models"

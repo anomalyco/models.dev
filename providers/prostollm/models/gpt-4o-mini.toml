@@ -1,0 +1,11 @@
+# Served by ProstoLLM, an OpenAI-compatible gateway.
+# Price from https://prostollm.ru/models (accessed 2026-12-21):
+# 0.15 USD per 1M input, 0.6 USD per 1M output.
+schema = 2
+base_model = "openai/gpt-4o-mini"
+
+[cost.text.input]
+price = 0.15
+
+[cost.text.output]
+price = 0.6
