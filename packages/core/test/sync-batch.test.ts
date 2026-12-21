@@ -249,7 +249,7 @@ test("a batch variant whose base model isn't in the catalog is reported and gets
   ]);
 });
 
-test("a batch price above the base price is skipped and reported, keeping the file's batch data", () => {
+test("a batch price above the base price is skipped and reported, dropping stale batch data", () => {
   const base = openRouterModel({ id: "moonshotai/kimi-k3" });
   const translated = translateOpenRouter([base, openRouterBatch(base, { prompt: "0.000003" })], CLAUDE_CACHE);
   expect(translated.v2Set).not.toHaveProperty(["capabilities.batch"]);
@@ -258,6 +258,51 @@ test("a batch price above the base price is skipped and reported, keeping the fi
   expect(translated.notices).toEqual([
     "moonshotai/kimi-k3:batch: batch price not synced: text.input.price costs more in batch (3 vs 2)",
   ]);
+
+  // When the file carries an old batch multiplier computed against an earlier base price, drop it instead of leaving
+  // wrong scaled prices behind (e.g. kimi-k3.1-pro / qwen3.8-27b after default-routing price drops).
+  const stale = translateOpenRouter([base, openRouterBatch(base, { prompt: "0.000003" })], {
+    ...CLAUDE_CACHE,
+    capabilities: { ...CLAUDE_CACHE.capabilities, batch: true },
+    cost: { multipliers: [flex, batchRule({ text: 0.5 })] },
+  });
+  expect(stale.v2Set["capabilities.batch"]).toBeUndefined();
+  expect("capabilities.batch" in stale.v2Set).toBe(true);
+  expect(multipliers(stale, [flex, batchRule({ text: 0.5 })])).toEqual([flex]);
+  expect(stale.notices).toEqual([
+    "moonshotai/kimi-k3:batch: batch price not synced: text.input.price costs more in batch (3 vs 2)",
+  ]);
+});
+
+test("an existing batch multiplier that still matches live :batch prices is preserved when :batch omits cache read", () => {
+  const base = openRouterModel({
+    id: "openai/gpt-4.1",
+    pricing: { prompt: "0.000002", completion: "0.000008", input_cache_read: "0.0000005" },
+  });
+  const batch = {
+    ...base,
+    id: "openai/gpt-4.1:batch",
+    pricing: { prompt: "0.000001", completion: "0.000004" },
+  };
+  const valid = translateOpenRouter([base, batch], {
+    capabilities: { batch: true },
+    cost: { multipliers: [batchRule({ text: 0.5 })] },
+  });
+  expect(valid.v2Set).not.toHaveProperty(["capabilities.batch"]);
+  expect(valid.v2Set).not.toHaveProperty(["cost.multipliers"]);
+  expect(valid.notices).toEqual([
+    "openai/gpt-4.1:batch: batch price not synced: only the base model prices text.input.cache.read",
+  ]);
+
+  // When base price later shifts so the stored multiplier no longer reproduces live :batch prices (e.g. gpt-oss-120b),
+  // the stale batch capability and multiplier are dropped.
+  const drifted = translateOpenRouter([base, batch], {
+    capabilities: { batch: true },
+    cost: { multipliers: [batchRule({ text: { input: 0.32889, output: 0.377778 } })] },
+  });
+  expect(drifted.v2Set["capabilities.batch"]).toBeUndefined();
+  expect("capabilities.batch" in drifted.v2Set).toBe(true);
+  expect(multipliers(drifted, [batchRule({ text: { input: 0.32889, output: 0.377778 } })])).toBeUndefined();
 });
 
 test("a context tier with another batch ratio than the base price is skipped, as one multiplier can't express it", () => {

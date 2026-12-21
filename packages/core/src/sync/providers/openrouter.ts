@@ -1778,21 +1778,27 @@ function catalogV2Set(model: OpenRouterModel, current: Record<string, unknown> |
 // as a multiplier.
 // https://openrouter.ai/docs/guides/features/batch-api
 //
-// The model's batch v2 values: its batch multiplier, removal when the catalog lists no batch variant, or nothing (the
-// file's are kept) with a notice when the variant's prices aren't one factor of the base's.
+// The model's batch v2 values: its batch multiplier, removal when the catalog lists no batch variant, or when the
+// variant's prices aren't one factor of the base's, keep existing batch data only if its stored multiplier still
+// reproduces live `:batch` prices on every priced field (e.g. OpenAI 0.5x routes where `:batch` omits cache read);
+// otherwise drop the stale batch capability and multiplier so shifting default-routing base prices don't leave wrong
+// batch multipliers behind.
 function openRouterBatch(model: OpenRouterModel, current?: Record<string, unknown>) {
   const variant = model.batch_variant;
-  if (variant === undefined) return { v2Set: batchV2Set(undefined), factor: undefined };
+  if (variant === undefined) return { v2Set: batchV2Set(undefined), factor: undefined, drop: true };
   const unavailable = [variant.pricing.prompt, variant.pricing.completion].some((value) => Number(value) < 0);
   const result = unavailable ? { reason: "the batch variant is unavailable" } : openRouterBatchFactor(model, variant, current);
   if ("reason" in result) {
-    return { v2Set: {}, factor: undefined, notices: [`${variant.id}: batch price not synced: ${result.reason}`] };
+    const notices = [`${variant.id}: batch price not synced: ${result.reason}`];
+    if (!unavailable && existingBatchMatches(current, model, variant) === false) {
+      return { v2Set: batchV2Set(undefined), factor: undefined, drop: true, notices };
+    }
+    return { v2Set: {}, factor: undefined, drop: false, notices };
   }
-  return { v2Set: batchV2Set(result.factor), factor: result.factor };
+  return { v2Set: batchV2Set(result.factor), factor: result.factor, drop: false };
 }
 
-/** The batch multiplier's factor from a model's prices and its `:batch` variant's, or why there is none. */
-export function openRouterBatchFactor(model: OpenRouterModel, variant: OpenRouterModel, current?: Record<string, unknown>) {
+function openRouterBatchPrices(model: OpenRouterModel, variant: OpenRouterModel, current?: Record<string, unknown>) {
   // Prices the factor can't scale (web search, per-request fees) must be the same in batch.
   const other = Object.keys({ ...model.pricing, ...variant.pricing }).find((key) => {
     const base = (model.pricing as Record<string, unknown>)[key];
@@ -1815,7 +1821,51 @@ export function openRouterBatchFactor(model: OpenRouterModel, variant: OpenRoute
       return path === undefined ? [] : [{ path, when, base: price(from[key]), batch: price(to[key]) }];
     });
   });
-  return batchFactor(prices);
+  return { prices };
+}
+
+/** The batch multiplier's factor from a model's prices and its `:batch` variant's, or why there is none. */
+export function openRouterBatchFactor(model: OpenRouterModel, variant: OpenRouterModel, current?: Record<string, unknown>) {
+  const collected = openRouterBatchPrices(model, variant, current);
+  return "reason" in collected ? collected : batchFactor(collected.prices);
+}
+
+// Whether an existing file's batch multiplier still reproduces live `:batch` prices on every field priced on both
+// sides (undefined when the file has no batch data to check).
+function existingBatchMatches(
+  current: Record<string, unknown> | undefined,
+  model: OpenRouterModel,
+  variant: OpenRouterModel,
+): boolean | undefined {
+  const hasBatchCap = isPlainObject(current?.capabilities) && current.capabilities.batch === true;
+  const rules = batchRules(current);
+  if (!hasBatchCap && rules.length === 0) return undefined;
+  if (rules.length !== 1) return false;
+  const factor = (rules[0] as { factor?: unknown }).factor;
+  if (factor === undefined) return false;
+  const collected = openRouterBatchPrices(model, variant, current);
+  if ("reason" in collected) return false;
+  const priced = collected.prices.filter(
+    (entry): entry is Required<BatchPrice> => entry.base !== undefined && entry.batch !== undefined,
+  );
+  if (priced.length === 0) return false;
+  return priced.every((entry) => {
+    const multiplier = factorAtPath(factor, entry.path);
+    if (multiplier === undefined) return false;
+    return Math.abs(entry.base * multiplier - entry.batch) <= Math.max(1e-6, entry.batch * 1e-4);
+  });
+}
+
+// Effective multiplier from a CostFactorV2 along a price path; omitted keys leave a price at 1x.
+function factorAtPath(factor: unknown, path: string[]): number | undefined {
+  let node = factor;
+  for (const key of path) {
+    if (typeof node === "number") return node;
+    if (!isPlainObject(node)) return undefined;
+    if (!(key in node)) return 1;
+    node = node[key];
+  }
+  return typeof node === "number" ? node : undefined;
 }
 
 // Token prices by condition: the top-level ones under "", and each override's (with the top-level prices it leaves
@@ -1849,12 +1899,12 @@ function batchPricePath(key: string, defaultTtl: string | undefined) {
 // rebuilt from the catalog without multipliers, so when the variant can't be folded the current batch rules carry over.
 function withMediaBatch(model: OpenRouterModel, type: MediaType, doc: Record<string, unknown>, current?: Record<string, unknown>) {
   if (type !== "embedding" || !isPlainObject(doc.cost)) return doc;
-  const batch = openRouterBatch(model);
+  const batch = openRouterBatch(model, current);
   const capabilities = { ...(isPlainObject(doc.capabilities) ? doc.capabilities : {}) };
   if (batch.factor !== undefined) capabilities.batch = true;
-  else if (batch.notices === undefined) delete capabilities.batch;
+  else if (batch.drop) delete capabilities.batch;
   const { multipliers: own, ...cost } = doc.cost;
-  const multipliers = batch.notices === undefined
+  const multipliers = batch.factor !== undefined || batch.drop
     ? withBatchMultiplier(own, batch.factor) ?? []
     : [...(Array.isArray(own) ? own : []), ...batchRules(current)];
   const { capabilities: _capabilities, cost: _cost, ...rest } = doc;
