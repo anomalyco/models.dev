@@ -749,3 +749,12 @@ Entrim is implemented in `packages/core/src/sync/providers/entrim.ts`.
 - Update-only for priced text models that already have a file: prices, the `input_cache_read` rate, `context_window` and `max_completion_tokens` come from the list. Reasoning efforts, service tiers, the Responses API and web search fees stay hand-authored, and new remote IDs open missing-model issues.
 - The list gives every model a cache rate at half its input price, even models Groq's [prompt caching page](https://console.groq.com/docs/prompt-caching) doesn't support, so the sync only updates a cache price the file already has.
 - Speech, transcription and unpriced models are left alone, and nothing is deleted when a model drops out of the list; mark it `status = "deprecated"` by hand.
+
+## SealedIn Notes
+
+- Run `bun models:sync sealedin`. The public `https://api.sealedin.ai/v1/catalog` needs no credentials.
+- The sync owns only the standard text input/output prices, already quoted in USD per million tokens (no unit conversion). It preserves all other authored fields and v2-only metadata.
+- Limits remain hand-authored: `max_input_tokens` is a gateway ceiling, and changing a route's membership can change its underlying model/capabilities as well as its limits. Review those changes together against the gateway source and upstream catalogs.
+- Empty catalogs, duplicate IDs, unsafe paths and invalid prices fail before writes. Missing local models are retained for manual lifecycle review.
+- `skipCreates` is set and `trackMissingModels` is false: the catalog does not establish exact modified-weight identities or capabilities. New IDs are reported as notices, not auto-created or turned into issues. This also keeps the four deliberately deferred uncensored/heretic routes out of the initial standard-model catalog.
+- Reasoning controls are hand-authored from the gateway's `gateway/config.yaml` and `gateway/request_guard.py`, not inherited from the upstream provider: the gateway drops `reasoning_effort` and does not forward `chat_template_kwargs`.
