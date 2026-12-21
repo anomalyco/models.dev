@@ -4,6 +4,8 @@
 # `reasoning` block, served on staging's /v1/models and not yet on mainnet's. Toggle, when listed: reasoning_effort = "none"
 # turns thinking off on every row; effort levels are the vendor's documented levels that every row accepts and that
 # measurably change how much the model thinks. No controls listed: reasoning_effort cannot turn thinking off.
+# Zhipu's own toggle does not work here either (mainnet, 2026-12-20): thinking.type = "disabled" still thought in 6 of 8 requests and
+# got a 400 in the other 2; chat_template_kwargs.enable_thinking = false turned thinking off in only 9 of 13. So no toggle is listed.
 # Reasoning block reviewed: 2026-11-24
 schema = 2
 base_model = "zhipuai/glm-5-turbo"

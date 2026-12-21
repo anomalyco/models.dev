@@ -5,13 +5,14 @@
 # turns thinking off on every row; effort levels are the vendor's documented levels that every row accepts and that
 # measurably change how much the model thinks. No controls listed: reasoning_effort cannot turn thinking off.
 # Budget: thinking_budget (reasoning tokens). Probed 2026-11-24 on @aliyun through 0G's staging router, one request each:
-# 64 gave 64 reasoning tokens, 1024 gave 1024. Bounds, if any, follow Alibaba's own entry.
+# 64 gave 64 reasoning tokens, 1024 gave 1024. Bounds measured on 0G's route
+# (mainnet, 2026-12-20): 1 is accepted, 0 is refused, and the 400 states the maximum, 131,072.
 # Reasoning block reviewed: 2026-11-24
 schema = 2
 base_model = "alibaba/qwen3.6-27b"
 
 [capabilities]
-reasoning = { supported = true, toggle = true, budget = {} }
+reasoning = { supported = true, toggle = true, budget = { min = 1, max = 131_072 } }
 
 [cost.text.input]
 price = 0.66

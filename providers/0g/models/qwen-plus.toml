@@ -5,12 +5,13 @@
 # Off by default on this row (0 reasoning tokens with no field and at reasoning_effort high); enable_thinking=true gave 909.
 # reasoning_effort has no effect.
 # Budget: thinking_budget (reasoning tokens). Probed 2026-11-24 on @aliyun through 0G's staging router, one request each:
-# 64 gave 64 reasoning tokens, 1024 gave 1024. Bounds, if any, follow Alibaba's own entry.
+# 64 gave 64 reasoning tokens, 1024 gave 1024. Bounds measured on 0G's route
+# (mainnet, 2026-12-20): 1 is accepted, 0 is refused, and the 400 states the maximum, 81,920.
 schema = 2
 base_model = "alibaba/qwen-plus"
 
 [capabilities]
-reasoning = { supported = true, default = { type = "toggle", value = false }, toggle = true, budget = {} }
+reasoning = { supported = true, default = { type = "toggle", value = false }, toggle = true, budget = { min = 1, max = 81_920 } }
 
 [cost.text.input]
 price = 0.116667

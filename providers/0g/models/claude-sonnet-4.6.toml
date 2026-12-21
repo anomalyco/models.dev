@@ -1,3 +1,4 @@
+# Toggle: reasoning_effort = "none" on Chat Completions, thinking.type = "disabled" on /v1/messages.
 # Price: GET https://router-api.0g.ai/v1/models pricing_usd (accessed 2026-11-24).
 # Reasoning controls: measured 2026-11-24 by 0g-router's param-probe --reasoning, through 0G's staging router, on every
 # row GET /v1/providers lists for the model on staging and on mainnet (mainnet serves the same rows). This is the router's
@@ -6,12 +7,19 @@
 # measurably change how much the model thinks. No controls listed: reasoning_effort cannot turn thinking off.
 # No budget: thinking.budget_tokens (1024 and 4096, with thinking.type enabled) had no visible effect on Chat Completions
 # on either row (anonymous1, anonymous2; probed 2026-11-24): no reasoning reported and similar output either way.
+# Probed 2026-12-20 on mainnet, three runs on each row (anonymous1 and anonymous2 pinned): off works on both APIs. No effort:
+# output_config.effort max thinks more than low on /v1/messages, but on Chat Completions @anonymous1 spends as much at low as at max.
 # Reasoning block reviewed: 2026-11-24
 schema = 2
 base_model = "anthropic/claude-sonnet-4-6"
 
 [capabilities]
 reasoning = { supported = true, toggle = true }
+
+[api.chat-completions]
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
 price = 3

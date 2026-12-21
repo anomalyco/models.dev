@@ -1,14 +1,22 @@
+# Effort: reasoning_effort on Chat Completions, output_config.effort (with thinking.type = "adaptive") on /v1/messages.
 # Price: GET https://router-api.0g.ai/v1/models pricing_usd (accessed 2026-11-24).
 # Reasoning probed 2026-11-24 through 0G's staging router (0g-router param-probe --reasoning, 3 runs per request)
 # on the rows mainnet serves the model from (anonymous2).
 # On Chat Completions reasoning_effort high is accepted on every row, but thinking is not returned there (reasoning_tokens 0).
 # On /v1/messages, adaptive thinking at output_config.effort max thinks more than at low on every row (one request each).
-# Levels follow Anthropic's own entry; no toggle is listed, as turning thinking off was not probed on these rows.
+# Probed again 2026-12-20 on mainnet, three runs each: Chat Completions bills thinking as completion tokens without reporting it,
+# and max spends more of them than low. No toggle: reasoning_effort "none" and thinking.type "disabled" are refused with 400.
+# Levels follow Anthropic's own entry. The catalog also lists /v1/responses, but it returned 503 on every try that day, so it is left out.
 schema = 2
 base_model = "anthropic/claude-fable-5-2"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+
+[api.chat-completions]
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
 price = 8
