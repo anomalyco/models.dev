@@ -513,9 +513,65 @@ test("a new v2-only file the catalog prices no batch for doesn't inherit its pre
   }
 });
 
+test("a non-token price divergence preserves a still-reproducing batch token multiplier and drops a drifted one", () => {
+  const base = openRouterModel({
+    id: "openai/gpt-4.1",
+    pricing: { prompt: "0.000002", completion: "0.000008", web_search: "0.01" },
+  });
+  const batch = {
+    ...base,
+    id: "openai/gpt-4.1:batch",
+    pricing: { prompt: "0.000001", completion: "0.000004", web_search: "0.02" },
+  };
+  const valid = translateOpenRouter([base, batch], {
+    capabilities: { batch: true },
+    cost: { multipliers: [batchRule({ text: 0.5 })] },
+  });
+  expect(valid.v2Set).not.toHaveProperty(["capabilities.batch"]);
+  expect(valid.v2Set).not.toHaveProperty(["cost.multipliers"]);
+  expect(valid.notices).toEqual(["openai/gpt-4.1:batch: batch price not synced: web_search differs in batch"]);
+
+  const drifted = translateOpenRouter([base, batch], {
+    capabilities: { batch: true },
+    cost: { multipliers: [batchRule({ text: 0.25 })] },
+  });
+  expect(drifted.v2Set["capabilities.batch"]).toBeUndefined();
+  expect("capabilities.batch" in drifted.v2Set).toBe(true);
+  expect(multipliers(drifted, [batchRule({ text: 0.25 })])).toBeUndefined();
+  expect(drifted.notices).toEqual(["openai/gpt-4.1:batch: batch price not synced: web_search differs in batch"]);
+});
+
 test("an OpenRouter embedding without a batch variant is marked so a new file doesn't inherit batch", () => {
   // A new media file needs a lab file to link to.
   const embedding = openRouterModel({ id: "openai/text-embedding-3-small", architecture: { ...openRouterModel().architecture, output_modalities: ["embeddings"] } });
   const translated = translateOpenRouter([embedding]);
   expect(translated).toMatchObject({ unsupported: ["capabilities.batch"] });
+});
+
+test("an OpenRouter embedding drops stale batch rules on unfoldable :batch variants and keeps matching ones", () => {
+  const base = openRouterModel({
+    id: "openai/text-embedding-3-small",
+    architecture: { input_modalities: ["text"], output_modalities: ["embeddings"] },
+    pricing: { prompt: "0.00000002", completion: "0", input_cache_read: "0.00000001" },
+  });
+  // :batch omits input_cache_read (unfoldable), but prompt is still 0.5x.
+  const batch = {
+    ...base,
+    id: "openai/text-embedding-3-small:batch",
+    pricing: { prompt: "0.00000001", completion: "0" },
+  };
+  const matching = translateOpenRouter([base, batch], {
+    capabilities: { batch: true },
+    cost: { multipliers: [batchRule({ text: 0.5 })] },
+  }) as unknown as { v2: Record<string, any> };
+  expect(matching.v2.capabilities?.batch).toBe(true);
+  expect(matching.v2.cost.multipliers).toEqual([batchRule({ text: 0.5 })]);
+
+  // Stored multiplier no longer reproduces live :batch prompt price -> dropped.
+  const stale = translateOpenRouter([base, batch], {
+    capabilities: { batch: true },
+    cost: { multipliers: [batchRule({ text: 0.25 })] },
+  }) as unknown as { v2: Record<string, any> };
+  expect(stale.v2.capabilities?.batch).toBeUndefined();
+  expect(stale.v2.cost.multipliers).toBeUndefined();
 });

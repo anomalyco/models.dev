@@ -1779,10 +1779,10 @@ function catalogV2Set(model: OpenRouterModel, current: Record<string, unknown> |
 // https://openrouter.ai/docs/guides/features/batch-api
 //
 // The model's batch v2 values: its batch multiplier, removal when the catalog lists no batch variant, or when the
-// variant's prices aren't one factor of the base's, keep existing batch data only if its stored multiplier still
-// reproduces live `:batch` prices on every priced field (e.g. OpenAI 0.5x routes where `:batch` omits cache read);
-// otherwise drop the stale batch capability and multiplier so shifting default-routing base prices don't leave wrong
-// batch multipliers behind.
+// variant's prices aren't one factor of the base's, keep existing batch data only if the variant is unavailable or
+// its stored multiplier still reproduces live `:batch` token prices on every field priced on both sides (e.g. OpenAI
+// 0.5x routes where `:batch` omits cache read); otherwise drop the stale batch capability and multiplier so shifting
+// default-routing base prices don't leave wrong batch multipliers behind.
 function openRouterBatch(model: OpenRouterModel, current?: Record<string, unknown>) {
   const variant = model.batch_variant;
   if (variant === undefined) return { v2Set: batchV2Set(undefined), factor: undefined, drop: true };
@@ -1798,7 +1798,25 @@ function openRouterBatch(model: OpenRouterModel, current?: Record<string, unknow
   return { v2Set: batchV2Set(result.factor), factor: result.factor, drop: false };
 }
 
-function openRouterBatchPrices(model: OpenRouterModel, variant: OpenRouterModel, current?: Record<string, unknown>) {
+function openRouterBatchPrices(model: OpenRouterModel, variant: OpenRouterModel, current?: Record<string, unknown>): BatchPrice[] {
+  const has1h = [model, variant].some((source) =>
+    [source.pricing, ...(source.pricing.overrides ?? [])].some((prices) => (prices as Record<string, unknown>).input_cache_write_1h !== undefined)
+  );
+  const defaultTtl = has1h ? writeTtls(current) : undefined;
+  const base = conditionPrices(model);
+  const batch = conditionPrices(variant);
+  return [...new Set([...base.keys(), ...batch.keys()])].flatMap((when) => {
+    const from = base.get(when) ?? {};
+    const to = batch.get(when) ?? {};
+    return [...new Set([...Object.keys(from), ...Object.keys(to)])].flatMap((key): BatchPrice[] => {
+      const path = batchPricePath(key, defaultTtl);
+      return path === undefined ? [] : [{ path, when, base: price(from[key]), batch: price(to[key]) }];
+    });
+  });
+}
+
+/** The batch multiplier's factor from a model's prices and its `:batch` variant's, or why there is none. */
+export function openRouterBatchFactor(model: OpenRouterModel, variant: OpenRouterModel, current?: Record<string, unknown>) {
   // Prices the factor can't scale (web search, per-request fees) must be the same in batch.
   const other = Object.keys({ ...model.pricing, ...variant.pricing }).find((key) => {
     const base = (model.pricing as Record<string, unknown>)[key];
@@ -1807,31 +1825,11 @@ function openRouterBatchPrices(model: OpenRouterModel, variant: OpenRouterModel,
       && typeof base === "string" && typeof batch === "string" && Number(base) !== Number(batch);
   });
   if (other !== undefined) return { reason: `${other} differs in batch` };
-  const has1h = [model, variant].some((source) =>
-    [source.pricing, ...(source.pricing.overrides ?? [])].some((prices) => (prices as Record<string, unknown>).input_cache_write_1h !== undefined)
-  );
-  const defaultTtl = has1h ? writeTtls(current) : undefined;
-  const base = conditionPrices(model);
-  const batch = conditionPrices(variant);
-  const prices = [...new Set([...base.keys(), ...batch.keys()])].flatMap((when) => {
-    const from = base.get(when) ?? {};
-    const to = batch.get(when) ?? {};
-    return [...new Set([...Object.keys(from), ...Object.keys(to)])].flatMap((key): BatchPrice[] => {
-      const path = batchPricePath(key, defaultTtl);
-      return path === undefined ? [] : [{ path, when, base: price(from[key]), batch: price(to[key]) }];
-    });
-  });
-  return { prices };
+  return batchFactor(openRouterBatchPrices(model, variant, current));
 }
 
-/** The batch multiplier's factor from a model's prices and its `:batch` variant's, or why there is none. */
-export function openRouterBatchFactor(model: OpenRouterModel, variant: OpenRouterModel, current?: Record<string, unknown>) {
-  const collected = openRouterBatchPrices(model, variant, current);
-  return "reason" in collected ? collected : batchFactor(collected.prices);
-}
-
-// Whether an existing file's batch multiplier still reproduces live `:batch` prices on every field priced on both
-// sides (undefined when the file has no batch data to check).
+// Whether an existing file's batch multiplier still reproduces live `:batch` token prices on every field priced on
+// both sides (undefined when the file has no batch data to check).
 function existingBatchMatches(
   current: Record<string, unknown> | undefined,
   model: OpenRouterModel,
@@ -1843,9 +1841,7 @@ function existingBatchMatches(
   if (rules.length !== 1) return false;
   const factor = (rules[0] as { factor?: unknown }).factor;
   if (factor === undefined) return false;
-  const collected = openRouterBatchPrices(model, variant, current);
-  if ("reason" in collected) return false;
-  const priced = collected.prices.filter(
+  const priced = openRouterBatchPrices(model, variant, current).filter(
     (entry): entry is Required<BatchPrice> => entry.base !== undefined && entry.batch !== undefined,
   );
   if (priced.length === 0) return false;
@@ -1896,7 +1892,9 @@ function batchPricePath(key: string, defaultTtl: string | undefined) {
 }
 
 // Embedding prices are the catalog's token prices, so their batch variants fold in as chat models' do. The file is
-// rebuilt from the catalog without multipliers, so when the variant can't be folded the current batch rules carry over.
+// rebuilt from the catalog without multipliers, so when the variant can't be folded, current batch rules carry over
+// only while the variant is unavailable or the stored multiplier still reproduces live `:batch` token prices;
+// otherwise stale batch data is dropped.
 function withMediaBatch(model: OpenRouterModel, type: MediaType, doc: Record<string, unknown>, current?: Record<string, unknown>) {
   if (type !== "embedding" || !isPlainObject(doc.cost)) return doc;
   const batch = openRouterBatch(model, current);
