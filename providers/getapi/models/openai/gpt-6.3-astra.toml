@@ -1,5 +1,6 @@
 # Source: https://getapi.pro/api/public/pricing.json (updated_at: 2026-12-20T14:36:19Z) and https://getapi.pro/models/openai/gpt-6.3-astra (accessed 2026-12-21)
 # Protocol pass-through: https://getapi.pro/docs/api/protocols (native OpenAI /v1/responses and /v1/chat/completions pass-through).
+# Reasoning effort overrides mirror OpenAI's lab entry (providers/openai/models/gpt-6.3-astra.toml) via unmodified gateway pass-through: /v1/responses also accepts "disabled", while /v1/chat/completions narrows effort to ["low", "medium", "high", "xhigh"] (upstream returns 400 for "max" and "disabled").
 # Custom tools (freeform = ["text", "lark", "regex"]) and system_updates (top-level), plus Responses-only effort_updates and tools.{strict,search,updates}, follow OpenAI first-party capabilities for gpt-6.3-astra via GetAPI's unmodified pass-through (tools.async is omitted pending dedicated gateway async-tool verification).
 # Cache: live pricing.json (updated_at: 2026-12-20T14:36:19Z) directly publishes Prompt Cache Read ($0.032/1M), 30m Cache Write ($0.8/1M, 1.25x input), and 12h Cache Write ($1.6/1M, 2.5x input), correcting an earlier stale $10 catalog entry fixed on 2026-12-20.
 # Audio input: omitted via [modalities] override because GetAPI's catalog/pricing publishes text, image, and PDF token rates only and does not expose or price audio input on this endpoint.
@@ -21,9 +22,10 @@ cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["30m", "12h"], 
 [api.responses]
 base_url = "https://api.getapi.pro/v1"
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
-capabilities = { effort_updates = true, tools = { strict = true, search = true, updates = ["add", "remove", "replace"] } }
+capabilities = { reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max", "disabled"] }, effort_updates = true, tools = { strict = true, search = true, updates = ["add", "remove", "replace"] } }
 
 [api.chat-completions]
+capabilities = { reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] } }
 
 [cost.text.input]
 price = 0.64

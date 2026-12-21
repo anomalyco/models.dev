@@ -1,4 +1,5 @@
 # Source: https://getapi.pro/api/public/pricing.json and https://getapi.pro/models/anthropic/claude-opus-5.5 (accessed 2026-12-21)
+# Wire ID note: https://getapi.pro/api/public/pricing.json explicitly publishes canonical_id "anthropic/claude-opus-5.5" (model_id "claude-opus-5.5") alongside "anthropic/claude-sonnet-4-6"; POST /v1/messages accepts the published canonical ID "anthropic/claude-opus-5.5" (as well as Anthropic's dash aliases "anthropic/claude-opus-5-5" and "claude-opus-5-5") and rewrites upstream to "claude-opus-5-5".
 # Protocol: native Anthropic Messages (/v1/messages) pass-through only (pricing.json lists protocols: ["anthropic"]); preserves 5m/1h explicit prompt caching and extended thinking.
 # Anthropic Messages mid-conversation and tool flags (system_updates, effort_updates, tools.updates, tools.strict, tools.search) follow Anthropic first-party /v1/messages capabilities via GetAPI's unmodified protocol pass-through (https://getapi.pro/docs/api/protocols); tools.async is omitted pending dedicated gateway async-tool verification.
 # Fixed standard full-quality (1x) tier only; service_tier overrides are stripped at the gateway.
