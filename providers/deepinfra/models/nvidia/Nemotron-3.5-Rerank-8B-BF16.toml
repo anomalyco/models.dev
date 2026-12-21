@@ -14,6 +14,7 @@ base_model = "nvidia/nemotron-3.5-rerank-8b"
 
 [api.rerank]
 base_url = "https://api.deepinfra.com/v1/inference"
+path = "/nvidia/Nemotron-3.5-Rerank-8B-BF16"
 sdk = { aisdk = "none", opencodeai = "none" }
 
 [cost.text.input]

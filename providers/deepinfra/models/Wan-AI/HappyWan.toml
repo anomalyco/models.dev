@@ -13,6 +13,7 @@ base_model = "alibaba/happywan"
 
 [api.videos]
 base_url = "https://api.deepinfra.com/v1/inference"
+path = "/Wan-AI/HappyWan"
 sdk = { aisdk = "none", opencodeai = "none" }
 
 [cost.video.input]
