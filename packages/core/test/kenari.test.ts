@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 
 import type { ExistingModel } from "../src/sync/index.js";
-import { isRetired, kenari, resolveReasoningOptions, unitCosts, type KenariCatalogModel, type KenariPricingLine } from "../src/sync/providers/kenari.js";
+import { isRetired, kenari, resolveBaseModel, resolveReasoningOptions, unitCosts, type KenariCatalogModel, type KenariPricingLine } from "../src/sync/providers/kenari.js";
 
 const RATE = 17_500;
 
@@ -117,4 +117,8 @@ test("reasoning_toggle joins effort levels unless they already include none", ()
   const levels = (values: string[]) => resolveReasoningOptions("example-model", "example/none", values, true, true);
   expect(levels(["low", "medium", "high"])).toEqual([{ type: "toggle" }, { type: "effort", values: ["low", "medium", "high"] }]);
   expect(levels(["none", "low", "high"])).toEqual([{ type: "effort", values: ["none", "low", "high"] }]);
+});
+
+test("maps mistralai owned_by to the mistral lab directory", () => {
+  expect(resolveBaseModel("mistral-5-nano", "mistralai")?.stem).toBe("mistral-5-nano");
 });
