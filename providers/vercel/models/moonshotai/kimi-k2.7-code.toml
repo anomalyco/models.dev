@@ -2,6 +2,7 @@
 # https://vercel.com/docs/ai-gateway/sdks-and-apis/openai-chat-completions/reasoning
 # Mid-conversation (@ai-sdk/gateway, live 2026-10-19, default route): a mid-conversation system message stays in place (cache prefix kept). No per-turn effort or tool-change mechanism reaches this model on this API.
 # Per API: system_updates on [api.chat-completions] (@ai-sdk/gateway) only, where it was tested. /v1/responses and /v1/messages are untested for this model or move the message (live 2026-10-23: /v1/responses lost the cache after a mid-conversation system message on Grok 4.3, GLM 5.1 and DeepSeek V4 Pro).
+# Fast mode: 2x text token prices via gateway.speed = "fast" (pricing.fast in https://ai-gateway.vercel.sh/v1/models; https://vercel.com/docs/ai-gateway/models-and-providers/fast-mode).
 schema = 2
 base_model = "moonshotai/kimi-k2.7-code"
 
@@ -15,6 +16,7 @@ reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
 structured_output = true
 temperature = true
 cache = { implicit = true }
+service_tier = ["fast"]
 
 [limit]
 context = 256_000
@@ -37,3 +39,7 @@ cache = { read = 0.19 }
 
 [cost.text.output]
 price = 4
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "fast" } }
+factor = { text = 2 }
