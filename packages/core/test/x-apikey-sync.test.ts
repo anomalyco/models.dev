@@ -72,6 +72,16 @@ test("an unparseable or empty feed fails before any file is touched", () => {
   expect(xapikey.translateModel(draft as never, { existing: () => undefined, authored: () => undefined } as never)).toBeUndefined();
 });
 
+test("a truncated feed fails before deleting curated files", () => {
+  expect(() => xapikey.parseModels({ data: [row()] }, 24)).toThrow("refusing to treat a truncated feed");
+  expect(() =>
+    xapikey.parseModels(
+      { data: Array.from({ length: 18 }, (_, index) => row({ model_name: `model-${index}` })) },
+      24,
+    ),
+  ).not.toThrow();
+});
+
 test("the feed decides price, routes and context; hand-authored data survives", () => {
   const previous = {
     schema: 2,

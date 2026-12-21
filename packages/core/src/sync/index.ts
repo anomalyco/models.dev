@@ -164,7 +164,7 @@ export interface SyncProvider<SourceModel> {
   /** Notices about the source list as a whole, such as a model the module expects but the source lacks. */
   sourceNotices?(models: SourceModel[]): string[];
   fetchModels(): Promise<unknown>;
-  parseModels(raw: unknown): SourceModel[];
+  parseModels(raw: unknown, existingCount?: number): SourceModel[];
   translateModel(
     model: SourceModel,
     context: {
@@ -457,7 +457,7 @@ export async function syncProvider<SourceModel>(
   const existingState = await readExisting(provider.modelsDir, npm);
   const { models: existing, brokenSymlinks } = existingState;
   let { modelMetadata } = existingState;
-  const sourceModels = provider.parseModels(await provider.fetchModels());
+  const sourceModels = provider.parseModels(await provider.fetchModels(), existing.size);
   const desired = new Map<string, {
     model: z.infer<typeof SyncedAuthoredModel>;
     header: string;

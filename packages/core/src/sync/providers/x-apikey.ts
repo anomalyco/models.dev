@@ -147,10 +147,16 @@ export const xapikey = {
     }
     return await response.json();
   },
-  parseModels(raw) {
+  parseModels(raw, existingCount) {
     const rows = XApiKeyPricing.parse(raw).data;
     // Under deleteMissing a row that never becomes a source model would look retired and lose its file,
-    // so an unparseable row fails the run instead. A truncated feed must never delete anything.
+    // so an unparseable row fails the run instead. A truncated feed must never delete anything: fail
+    // before any deletion when the feed shrinks sharply relative to the curated files on disk.
+    if (existingCount !== undefined && existingCount >= 2 && rows.length < Math.ceil(existingCount * 0.75)) {
+      throw new Error(
+        `X-APIKEY pricing feed returned ${rows.length} rows for ${existingCount} local models; refusing to treat a truncated feed as authoritative`,
+      );
+    }
     return rows.map((row, index) => {
       const parsed = XApiKeyModel.safeParse(row);
       if (!parsed.success) {
