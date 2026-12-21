@@ -7,6 +7,8 @@
 # Budget: top-level reasoning_budget, -1..32768, default 16384, -1 = no enforcement
 # (https://docs.api.nvidia.com/nim/reference/nvidia-nemotron-3-ultra-550b-a55b-infer). Live 2026-10-21: none and
 # enable_thinking = false gave 0 reasoning characters, medium 154 and high 191.
+# Reasoning field: responses return reasoning in `message.reasoning_content` / `delta.reasoning_content`
+# (https://docs.api.nvidia.com/nim/reference/nvidia-nemotron-3-ultra-550b-a55b-infer).
 schema = 2
 base_model = "nvidia/nemotron-3-ultra-550b-a55b"
 
@@ -18,6 +20,9 @@ tools = { supported = true }
 
 [limit]
 output = 65_536
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0
