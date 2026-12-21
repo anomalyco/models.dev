@@ -1,0 +1,24 @@
+# Lab entry for Venice's own model, taken from providers/venice/models/venice-uncensored-1-2.toml (Venice is the first-party host).
+# Sampling: temperature and top_p are in supported_parameters for this model at GET https://api.sidehop.com/v1/models; top_k is not.
+schema = 2
+name = "Venice Uncensored 1.2"
+description = "Multimodal model for analyzing text, images, documents, and rich media"
+family = "venice"
+open_weights = true
+release_date = "2026-04-01"
+last_updated = "2026-06-11"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 128_000
+output = 8_192

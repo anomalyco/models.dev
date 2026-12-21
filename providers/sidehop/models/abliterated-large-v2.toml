@@ -1,0 +1,21 @@
+# Prices: GET https://api.sidehop.com/v1/models (accessed 2026-12-21), USD per 1M tokens: input 1.85, output 3.1,
+# context_length 1,000,000.
+# Identity: https://sidehop.com/models/abliterated-large-v2/ says "GLM-5.3 with refusals abliterated and further fine-tuned, with a 1M-token context. It always reasons first".
+# Reasoning: always on with no caller control, per the same page.
+schema = 2
+base_model = "zhipuai/glm-5.3"
+name = "Abliterated Large V2"
+description = "GLM-5.3 with refusals abliterated and further fine-tuned by Abliteration AI; always reasons first"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.85
+
+[cost.text.output]
+price = 3.1
