@@ -3,6 +3,10 @@
 # disabled, non-zero when enabled. reasoning_effort is accepted by the
 # gateway for this model but produces no distinct effect, so no effort
 # levels are declared.
+# No budget is declared: every budget field is accepted but ignored (staging 2026-12-21, thinking on,
+# two arithmetic prompts, 2 runs each; reasoning tokens): unbudgeted 1676-3162 · reasoning_budget=128
+# 1353-2850 · chat_template_kwargs.reasoning_budget=128 1943-3925 · thinking_budget=128 1368-3681 ·
+# thinking.budget_tokens=128 1073-4194.
 # FlexAI serves the NVFP4 checkpoint (nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4),
 # whose config.json sets max_position_embeddings = 1048576
 # (https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4/blob/main/config.json),
