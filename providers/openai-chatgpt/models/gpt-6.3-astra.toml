@@ -46,7 +46,7 @@ service_tier = ["priority"]
 implicit = true
 
 [api.responses]
-capabilities = { additional_reasoning_efforts = ["disabled"], tools = { async = true } }
+capabilities = { reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max", "disabled"] }, tools = { async = true } }
 
 [cost.text.input]
 price = 0
