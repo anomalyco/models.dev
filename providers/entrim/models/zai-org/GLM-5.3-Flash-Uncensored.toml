@@ -3,7 +3,7 @@
 #   sync. Limits render as 1,048,576 input / 131,072 output (1M in binary, so the lab's decimal
 #   context is kept).
 # - Identity and input types: GLM 5.3 Flash with refusals removed, built from dealignai's
-#   uncensored GLM 5.3 Flash checkpoint, with text, image and video input:
+#   uncensored GLM 5.3 Flash checkpoint, with text, image and video input (PDF too, see below):
 #   https://entrim.ai/ai-models/glm/glm-5-3-flash-uncensored-api
 # - Controls, tools, structured output and cache copy this host's zai-org/GLM-5.3-Flash entry:
 #   same endpoint and family, so reasoning_effort = low|high|max (default max, no off switch),
@@ -16,18 +16,6 @@ schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 name = "GLM 5.3 Flash Uncensored"
 description = "GLM 5.3 Flash with its refusals removed, keeping native image and video input, for authorized security work"
-
-[modalities]
-input = [
-  "text",
-  "image/jpeg",
-  "image/png",
-  "video/mp4",
-  "video/x-matroska",
-  "video/quicktime",
-  "application/pdf",
-]
-output = ["text"]
 
 [capabilities]
 tools = { supported = true, strict = true, choice = ["auto", "required"] }

@@ -17,18 +17,6 @@
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 
-[modalities]
-input = [
-  "text",
-  "image/jpeg",
-  "image/png",
-  "video/mp4",
-  "video/x-matroska",
-  "video/quicktime",
-  "application/pdf",
-]
-output = ["text"]
-
 [capabilities]
 tools = { supported = true, strict = true, choice = ["auto", "required"] }
 reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = [
