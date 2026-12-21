@@ -1,21 +1,22 @@
-# Source: https://inworld.ai/models (accessed 2026-12-21): ID, context, input modalities,
-# and USD per 1M tokens (input / output / cache read).
-# Reasoning: reasoning_effort = none|low|high|max; off on Inworld-hosted models unless requested,
-# unsupported levels clamped to the nearest supported one:
+# Prices (USD per 1M tokens: input / output / cache read): https://inworld.ai/models (accessed 2026-12-21).
+# Context, max output and capability tags: https://inworld.ai/models/inworld-models-deepseek-v4-1-flash-1214 (accessed 2026-12-21).
+# Tools: https://docs.inworld.ai/router/capabilities/tool-calling lists tool_choice auto|none|required;
+# forced choices may be refused or downgraded to auto on hosted models, so only auto and none are listed.
+# Off is reasoning_effort=none, which is also what an omitted effort does on hosted models
+# ("reasoning is off unless you ask for it"); levels the model lacks map to the nearest one:
 # https://docs.inworld.ai/router/capabilities/reasoning
-# Tools: https://docs.inworld.ai/router/capabilities/tool-calling (forced tool_choice may be
-# downgraded to auto on hosted models, so only auto is listed).
-# Reasoning text comes back in message.reasoning, which v1 cannot express, so no reasoning_field.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 
 [capabilities]
-tools = { supported = true, choice = ["auto"] }
-reasoning = { supported = true, default = { type = "toggle", value = false }, toggle = true, effort = ["low", "high", "max"] }
+tools = { supported = true, choice = ["auto", "none"] }
+reasoning = { supported = true, default = { type = "effort", value = "none" }, effort = ["none", "low", "high", "max"] }
+structured_output = true
 cache = { implicit = true }
 
 [limit]
 context = 524_288
+output = 131_072
 
 [cost.text.input]
 price = 0.3
