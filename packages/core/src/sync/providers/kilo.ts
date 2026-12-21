@@ -2,7 +2,14 @@ import { z } from "zod";
 import { describeModel } from "../../describe.js";
 import { inferKimiFamily, ModelFamilyValues } from "../../family.js";
 import type { ExistingModel, SyncProvider, SyncedFullModel, SyncedModel } from "../index.js";
-import { factorBaseModel, resolveCanonicalBaseModel, webSearchPrice, freeFamily } from "./openrouter.js";
+import {
+  factorBaseModel,
+  freeFamily,
+  isPlaceholderOutputLimit,
+  labOutputLimit,
+  resolveCanonicalBaseModel,
+  webSearchPrice,
+} from "./openrouter.js";
 
 const API_ENDPOINT = "https://api.kilo.ai/api/gateway/models";
 
@@ -162,7 +169,8 @@ export function buildKiloModel(
 ): SyncedModel {
   const params = new Set(model.supported_parameters);
   const name = model.name;
-  const apiDescription = model.description?.replaceAll(/\s+/g, " ").trim();
+  // Kilo lists new rows with an empty description until the upstream copy arrives.
+  const apiDescription = model.description?.replaceAll(/\s+/g, " ").trim() || undefined;
   const input = modalities(model.architecture.input_modalities, ["text"]);
   const output = modalities(model.architecture.output_modalities, ["text"]);
   const prompt = price(model.pricing.prompt);
@@ -192,12 +200,18 @@ export function buildKiloModel(
         tiers: existing?.cost?.tiers,
       }
     : existing?.cost;
+  const canonical = existing?.base_model ?? baseModel ?? resolveCanonicalBaseModel(model.id);
+  // Like OpenRouter, Kilo lists 90% of the context when the host publishes no output cap; the lab's output is used instead.
+  const catalogOutput = isPlaceholderOutputLimit(model) ? undefined : model.top_provider.max_completion_tokens;
   const limit = {
     context,
     input: existing?.limit?.input,
-    output: model.top_provider.max_completion_tokens ?? existing?.limit?.output ?? context,
+    output: catalogOutput
+      ?? labOutputLimit(canonical, context)
+      ?? model.top_provider.max_completion_tokens
+      ?? existing?.limit?.output
+      ?? context,
   };
-  const canonical = existing?.base_model ?? baseModel ?? resolveCanonicalBaseModel(model.id);
 
   if (canonical !== undefined) {
     return factorBaseModel(

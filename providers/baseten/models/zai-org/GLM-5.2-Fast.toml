@@ -11,6 +11,10 @@
 #   changing reasoning_effort between turns drops the cached prefix [cached/prompt tokens, control -> test: 13184/13244 -> 0/13250 (reasoning tokens 0 -> 54); 12864/12924 -> 0/12930 (reasoning tokens 0 -> 54)]
 #   adding a tool between turns drops the cached prefix [cached/prompt tokens, control -> test: 13376/13395 -> 0/13445; 13056/13075 -> 64/13125]
 # Image input: listed in Baseten's vision guide (https://docs.baseten.co/inference/model-apis/vision) and the catalog's input_modalities, but every image request returned 403 "Media could not be processed ... Authentication failed" on 2026-10-21, so no formats could be confirmed.
+# Mid-conversation on Responses (live probe, POST /v1/responses, 2026-12-08; three fresh ~15.7K-token conversations, each 3 unchanged
+#   controls then 3 system and 2 developer inserts after turn 1): the inserted message stays in place and the French instruction
+#   was followed every time. Isolated 0-cached reads hit unchanged controls as often as inserts (cache routing), and every insert
+#   otherwise read the full 15680-token prefix [cached/input tokens, run 1: ctrl:0/15703 ctrl:15680/15703 ctrl:0/15703 system:15680/15713 system:15680/15713 system:15680/15713 developer:15680/15713 developer:15680/15713; run 2: ctrl:0/15705 ctrl:0/15705 ctrl:15680/15705 system:15680/15715 system:0/15715 system:15680/15715 developer:15680/15715 developer:15680/15715; run 3: ctrl:0/15704 ctrl:15680/15704 ctrl:0/15704 system:15680/15714 system:15680/15714 system:15680/15714 developer:15680/15714 developer:15680/15714]
 schema = 2
 base_model = "zhipuai/glm-5.2"
 name = "GLM 5.2 Fast"
@@ -36,6 +40,9 @@ compatibility = { reasoning_field = "reasoning_content" }
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
 price = 2.1

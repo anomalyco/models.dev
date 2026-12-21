@@ -5,8 +5,10 @@
 # - https://ai.google.dev/gemini-api/docs/live-api/live-translate
 # - https://deepmind.google/models/model-cards/gemini-3-5-audio/
 # - https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-3-5-translate/
+# Status: beta (preview; no retirement announced). https://ai.google.dev/gemini-api/docs/deprecations lists it with "No shutdown date announced" (accessed 2026-12-15); previews are listed as beta per the 2026-12-15 preview policy.
 schema = 2
 base_model = "google/gemini-3.5-live-translate-preview"
+status = "beta"
 
 [capabilities]
 temperature = true

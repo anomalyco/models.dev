@@ -1,0 +1,26 @@
+schema = 2
+name = "Qwen4 Abliterated (RouterHub)"
+description = "RouterHub's abliterated Qwen4 variant with a 1M-token context window, 128K output limit, default reasoning (can be disabled), tool calling, and structured output."
+open_weights = false
+release_date = "2026-12-07"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+context = 1_000_000
+input = 1_000_000
+output = 128_000
+
+[cost.text.input]
+price = 0.25
+cache = { read = 0.025 }
+
+[cost.text.output]
+price = 1.5

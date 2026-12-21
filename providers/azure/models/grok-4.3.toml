@@ -1,0 +1,53 @@
+# Source: https://ai.azure.com/catalog/models/grok-4.3 (Direct from Azure, version 1; accessed 2026-12-15).
+# Limits and modalities: Azure's SpaceXAI table lists grok-4.3 (Preview) as "Input: text (200,000 tokens)", "Output: text (8,192 tokens)",
+#   tool calling yes, response format text: https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure?pivots=azure-direct-others (accessed 2026-12-15)
+# Status beta: Preview, retires 2027-05-12 (xAI table of https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule, accessed 2026-12-15). No registration (only grok-4 and grok-code-fast-1 need it).
+# APIs: Chat Completions and Responses (POST https://<resource>.services.ai.azure.com/openai/v1/chat/completions and /openai/v1/responses), per the API Type
+#   column of "Grok models available in Foundry" in https://learn.microsoft.com/en-us/azure/foundry/foundry-models/how-to/use-foundry-models-grok
+#   (accessed 2026-12-15). Chat Completions stays first so v1 keeps its provider, as on this host's other Grok files.
+# Effort: reasoning_effort = low|medium|high|xhigh on Chat Completions (same Grok guide), copied from grok-4.6 on this host.
+# Mid-conversation flags: left out. Azure's Grok guide documents no way to change tools or effort mid-conversation and no mid-conversation system messages.
+# Pricing (Azure Retail Prices API, Azure Grok Models product, accessed 2026-12-15): global "4.3 Inp Glbl" 0.00125, "4.3 Cached Inp Glbl" 0.0002,
+#   "4.3 Outp Glbl" 0.0025 per 1K; long-context "Glbl L" meters 0.0025 / 0.0004 / 0.005. xAI documents the long-context rate from 200K prompt
+#   tokens (https://docs.x.ai/developers/pricing), as on grok-4.6 here. Data zone "4.3 Inp / Cached Inp / Outp DZ" 0.001375 / 0.00022 / 0.00275
+#   (and "DZ L" 0.00275 / 0.00044 / 0.0055), the same in eastus2 (US) and swedencentral (EU), so US and EU data-zone deployments cost 1.1x:
+#   https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure Grok Models'
+schema = 2
+base_model = "xai/grok-4.3"
+status = "beta"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+
+[limit]
+context = 200_000
+output = 8_192
+
+[api.chat-completions]
+sdk = { opencodeai = "@opencode/ai/providers/azure/chat" }
+
+[api.responses]
+
+[cost.text.input]
+price = 1.25
+cache = { read = 0.2 }
+
+[[cost.text.input.overrides]]
+when = { context = { gte = 200_000 } }
+price = 2.5
+cache = { read = 0.4 }
+
+[cost.text.output]
+price = 2.5
+
+[[cost.text.output.overrides]]
+when = { context = { gte = 200_000 } }
+price = 5
+
+[[cost.multipliers]]
+when = { region = { in = ["us", "eu"] } }
+factor = { text = 1.1 }

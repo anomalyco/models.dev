@@ -111,6 +111,12 @@ function textOnly(model: LLMGatewayModel) {
   return output.length === 1 && output[0] === "text";
 }
 
+// The syncs only build text models. A listed model of another kind keeps its
+// hand-authored file as written, and one without a file is skipped silently.
+function keepNonText(model: LLMGatewayModel, v2: Record<string, unknown> | undefined) {
+  return v2 === undefined ? undefined : { id: model.id, v2 };
+}
+
 // The DevPass (LLM Gateway) provider: the gateway's aggregated catalog of root
 // model IDs, auto-routed across upstream providers.
 export const llmgateway = {
@@ -121,7 +127,8 @@ export const llmgateway = {
     return fetchLLMGatewayModels(API_ENDPOINT);
   },
   parseModels(raw) {
-    const data = LLMGatewayResponse.parse(raw).data.filter(textOnly);
+    const all = LLMGatewayResponse.parse(raw).data;
+    const data = all.filter(textOnly);
     // An empty catalog is an upstream fault; syncing it would delete every
     // model file, so fail loudly instead.
     if (data.length === 0) {
@@ -129,9 +136,13 @@ export const llmgateway = {
     }
     // Case-insensitive ID conflicts use the last entry, including its original
     // casing and complete record; never mix metadata from different routes.
-    return [...new Map(data.map((model) => [model.id.toLowerCase(), model])).values()];
+    const text = [...new Map(data.map((model) => [model.id.toLowerCase(), model])).values()];
+    const ids = new Set(text.map((model) => model.id.toLowerCase()));
+    const other = all.filter((model) => !textOnly(model) && !ids.has(model.id.toLowerCase()));
+    return [...text, ...new Map(other.map((model) => [model.id.toLowerCase(), model])).values()];
   },
   translateModel(model, context) {
+    if (!textOnly(model)) return keepNonText(model, context.v2?.(model.id));
     const translated = buildLLMGatewayModel(model, context.existing(model.id));
     if (translated === undefined) {
       return undefined;
@@ -139,7 +150,7 @@ export const llmgateway = {
     return { id: model.id, model: translated, v2Set: reasoningPriceV2Set(model) };
   },
   sourceID(model) {
-    return model.id;
+    return textOnly(model) ? model.id : undefined;
   },
 } satisfies SyncProvider<LLMGatewayModel>;
 
@@ -181,15 +192,16 @@ export const llmgatewayProviders = {
     // llmgateway/custom is the BYO-model placeholder and llmgateway/auto the
     // auto-router; pinning either to a provider is meaningless in this catalog
     // (the aggregated llmgateway provider carries `auto`).
-    const mapped = data.filter((model) => !model.id.startsWith("llmgateway/") && textOnly(model));
-    if (mapped.length === 0) {
+    const mapped = data.filter((model) => !model.id.startsWith("llmgateway/"));
+    if (!mapped.some(textOnly)) {
       throw new Error("LLM Gateway mapped view returned no text models");
     }
-    // Every mapped entry is one specific provider deployment whose single
-    // providers[] mapping drives capabilities and reasoning controls. A kept
+    // Every mapped text entry is one specific provider deployment whose single
+    // providers[] mapping drives capabilities and reasoning controls. A text
     // entry with zero or several mappings would make the builder silently fall
     // back to noisy supported_parameters / sibling defaults, so fail loudly.
-    const malformed = mapped.filter((model) => model.providers?.length !== 1);
+    // Non-text entries never reach the builder, so they aren't checked.
+    const malformed = mapped.filter((model) => textOnly(model) && model.providers?.length !== 1);
     if (malformed.length > 0) {
       throw new Error(
         `LLM Gateway mapped view returned entries without exactly one provider mapping: ${
@@ -200,6 +212,7 @@ export const llmgatewayProviders = {
     return mapped;
   },
   translateModel(model, context) {
+    if (!textOnly(model)) return keepNonText(model, context.v2?.(model.id));
     const translated = buildLLMGatewayMappedModel(model, context.existing(model.id));
     if (translated === undefined) {
       return undefined;
@@ -207,7 +220,7 @@ export const llmgatewayProviders = {
     return { id: model.id, model: translated, header: toggleHeader(translated), v2Set: reasoningPriceV2Set(model) };
   },
   sourceID(model) {
-    return model.id;
+    return textOnly(model) ? model.id : undefined;
   },
 } satisfies SyncProvider<LLMGatewayModel>;
 

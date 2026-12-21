@@ -1,0 +1,17 @@
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+name = "Qwen4 35B A3B (Alibaba Cloud)"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[limit]
+context = 991_808
+output = 131_072
+
+[cost.text.input]
+price = 0.06
+
+[cost.text.output]
+price = 0.36

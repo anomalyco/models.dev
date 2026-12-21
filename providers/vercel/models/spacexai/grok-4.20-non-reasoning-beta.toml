@@ -34,7 +34,7 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/vercel
 
 [cost.text.input]
 price = 1.25
-cache = { read = 0.4 }
+cache = { read = 0.2 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 200_001 } }

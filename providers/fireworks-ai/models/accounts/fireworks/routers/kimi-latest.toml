@@ -9,8 +9,13 @@
 # Toggle: thinking.type = enabled|disabled
 # Effort: reasoning_effort = low|medium|high|max
 # https://docs.fireworks.ai/guides/reasoning
-# The mid-conversation tests recorded here before were run while this alias served Kimi K3, so system_updates is left out
-#   until it's re-tested on K3.1 Pro.
+# Mid-conversation, live Chat Completions probes on https://api.fireworks.ai/inference/v1 with model accounts/fireworks/routers/kimi-latest
+#   (2026-12-07; responses echoed accounts/fireworks/models/kimi-k3p1-pro): short system message, ~30.3k-token user turn, one
+#   x-session-affinity key, thinking disabled. A repeated request (control) was cached [30252/30253].
+#   system_updates = true: a system message after the last user turn was obeyed ("5 PINEAPPLE") and kept the cache [30276/30277];
+#   the same system message at the top of the conversation kept none [0/30277], so it isn't hoisted.
+#   Same result as the probes on models/kimi-k3p1-pro (2026-11-30). Responses and Messages weren't tested, so the flag sits on
+#   [api.chat-completions] only.
 # No budget: Fireworks accepts thinking.budget_tokens >= 1024 but doesn't cap reasoning with it (kimi-k3p1-pro probes, 2026-11-05).
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
@@ -27,6 +32,7 @@ cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }

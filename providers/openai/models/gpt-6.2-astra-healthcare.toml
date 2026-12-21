@@ -18,11 +18,12 @@
 # - Caching: prompt_cache_key with prompt_cache_options.ttl "12h" wrote 4,806 tokens (ttl_12h_tokens), then read them back.
 #   Explicit breakpoints are not re-tested here; the cache shape follows gpt-6.2-astra. https://developers.openai.com/api/docs/guides/prompt-caching
 # Pro mode (reasoning.mode "pro") is left out: the request is accepted, but it isn't documented for these configurations.
+# tools.async: async tool calls on the Responses API, this configuration's only API ("GPT-6 Astra and later": https://developers.openai.com/api/docs/guides/async-tool-calling). Live 2026-12-10: the call comes back with async: true and a later request may leave it unanswered; Chat Completions ignores the flag; GPT-5.6 and chat-latest reject it.
 schema = 2
 base_model = "openai/gpt-6.2-astra-healthcare"
 
 [capabilities]
-tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"], search = true, freeform = ["text", "lark", "regex"], updates = ["add", "remove", "replace"] }
+tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"], search = true, freeform = ["text", "lark", "regex"], updates = ["add", "remove", "replace"], async = true }
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 system_updates = true

@@ -78,3 +78,11 @@ score = 26.5
 metric = "success rate"
 source = "https://openrouter.ai/google/gemini-2.5-pro/benchmarks"
 date = "2026-06-02"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 85.29
+metric = "accuracy"
+variant = "Epoch AI; gemini-2.5-pro"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2025-11-16"

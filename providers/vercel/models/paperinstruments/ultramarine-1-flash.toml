@@ -1,3 +1,4 @@
+# Mid-conversation: system_updates left out. Vercel routes this model only to fireworks (https://ai-gateway.vercel.sh/v1/models/paperinstruments/ultramarine-1-flash/endpoints, 2026-12-18); neither Vercel nor fireworks documents mid-conversation system messages (Fireworks' own entry doesn't set it: providers/fireworks-ai/models/accounts/fireworks/models/ultramarine-1-flash-us.toml), there is no earlier model in the family on this host, and the Vercel account can't be probed (402, no credit, 2026-12-18).
 schema = 2
 base_model = "paperinstruments/ultramarine-1-flash"
 
