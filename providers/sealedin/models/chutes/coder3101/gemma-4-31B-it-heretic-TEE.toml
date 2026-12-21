@@ -1,0 +1,33 @@
+# SealedIn public ID, prices and ceilings: https://api.sealedin.ai/v1/catalog (2026-12-22).
+# API/auth/beta: https://sealedin.ai/agents.md and https://sealedin.ai/docs.md.
+# Request surface: https://github.com/sealedin/gateway/blob/80ef441a417d7c9c6bdb967ae3cdb5a5e9532421/gateway/request_guard.py
+# Routing and configured drops: https://github.com/sealedin/gateway/blob/80ef441a417d7c9c6bdb967ae3cdb5a5e9532421/gateway/config.yaml
+# The guard strips chat_template_kwargs/enable_thinking/thinking_budget.
+# Pinned adapter: https://github.com/BerriAI/litellm/blob/49943cd52ea46aacf8db2e5cb2b890d580fe9bb4/litellm/llms/hosted_vllm/chat/transformation.py
+# thinking.type=disabled is consumed without forwarding any toggle. enabled converts budget_tokens to
+# a raw reasoning_effort, never to chat_template_kwargs. Chutes rejects that raw key (config comment).
+# No caller control works across this route; no cache discount or strict-tool support is asserted.
+# max_input_tokens is the context ceiling, not context plus output. No live inference probe.
+# Exact route/weights: https://llm.chutes.ai/v1/models,
+# coder3101/gemma-4-31B-it-heretic-TEE -> cxmplex/gemma-4-31B-it-heretic-NVFP4.
+# https://huggingface.co/cxmplex/gemma-4-31B-it-heretic-NVFP4
+# Its chat_template.jinja sets enable_thinking = enable_thinking | default(false),
+# so reasoning is not advertised through this gateway, which cannot set that toggle.
+schema = 2
+base_model = "coder3101/gemma-4-31b-it-heretic"
+status = "beta"
+
+[capabilities]
+reasoning = { supported = false }
+structured_output = true
+
+[limit]
+context = 131_072
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.4
+
+[cost.text.output]
+price = 1.2

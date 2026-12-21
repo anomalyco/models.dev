@@ -2,11 +2,13 @@
 # API/auth: https://sealedin.ai/docs.md; beta: https://sealedin.ai/agents.md.
 # Upstream capabilities/modalities: https://llm.chutes.ai/v1/models.
 # Routes: chutes/Amazon-FMR/Ergo-TEE.
-# Reasoning has no advertised caller control on this gateway: config drops reasoning_effort on every route,
-# and request_guard removes chat_template_kwargs/enable_thinking/thinking_budget. Do not copy upstream switches.
+# Direct reasoning_effort is dropped before adapter mapping; request_guard strips
+# chat_template_kwargs/enable_thinking/thinking_budget. Do not copy upstream template switches.
 # https://github.com/sealedin/gateway/blob/80ef441a417d7c9c6bdb967ae3cdb5a5e9532421/gateway/config.yaml
 # https://github.com/sealedin/gateway/blob/80ef441a417d7c9c6bdb967ae3cdb5a5e9532421/gateway/request_guard.py
-# The hosted_vllm adapter consumes thinking instead of forwarding the upstream template toggle.
+# Pinned hosted_vllm: thinking.type=disabled emits no control; enabled maps budget_tokens
+# to raw reasoning_effort AFTER the configured drop, never to a template toggle.
+# Chutes rejects that raw key (config comment); fallback classes cannot offer it on every member.
 # https://github.com/BerriAI/litellm/blob/49943cd52ea46aacf8db2e5cb2b890d580fe9bb4/litellm/llms/hosted_vllm/chat/transformation.py
 # Input MIME types follow the lab/NEAR peer within the upstream catalog's supported kinds.
 # max_input_tokens is the catalog context ceiling, not a promise of context + max_output_tokens.

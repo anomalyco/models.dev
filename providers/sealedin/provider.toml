@@ -1,7 +1,7 @@
 # Public catalog and authentication: https://sealedin.ai/docs.md and https://api.sealedin.ai/v1/catalog
 # SealedIn is a prepaid beta gateway; keys work as Bearer tokens after purchase (https://sealedin.ai/agents.md).
 # The sync refreshes prices only; capabilities and route identities require manual review.
-# Four modified-weight routes are intentionally not included in this initial catalog.
+# Covers all 14 public routes, including two distinct derivatives and two host-specific fallback aliases.
 name = "SealedIn"
 env = ["SEALEDIN_API_KEY"]
 npm = "@ai-sdk/openai-compatible"

@@ -44,6 +44,8 @@ compatibility = { reasoning_field = "reasoning_content" }
 price = 1
 [cost.text.output]
 price = 2
+[experimental.modes.low]
+body = { thinking = { type = "enabled", budget_tokens = 1024 } }
 `;
 
 async function fixture(run: (modelsDir: string, modelPath: string) => Promise<void>) {
@@ -113,5 +115,35 @@ test("unseen routes are not invented and missing local models are not deleted", 
     expect(result).toMatchObject({ created: 0, updated: 0, deleted: 0 });
     expect(result.notices.join("\n")).toContain("manual");
     expect(await readFile(modelPath, "utf8")).toBe(file);
+  });
+});
+
+
+test("price refresh keeps a host-specific composite alias standalone", async () => {
+  await fixture(async (dir, modelPath) => {
+    const standalone = lab
+      .replace('open_weights = true', 'open_weights = false')
+      .replace('release_date = "2026-11-20"', 'release_date = "2026-12-14"');
+    // Use a full host-specific entry: it must not acquire a canonical checkpoint,
+    // foundation-model weights or benchmark scores while refreshing prices.
+    const source = standalone + `
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+[cost.text.input]
+price = 1
+[cost.text.output]
+price = 2
+`;
+    await writeFile(modelPath, source);
+    expect(await syncProvider(provider(dir, [row()]))).toMatchObject({ updated: 1, created: 0, deleted: 0 });
+    const expected = Bun.TOML.parse(source) as any;
+    expected.cost.text.input.price = 0.0241;
+    expected.cost.text.output.price = 0.0965;
+    const actual = Bun.TOML.parse(await readFile(modelPath, "utf8")) as any;
+    expect(actual).toEqual(expected);
+    expect(actual.base_model).toBeUndefined();
+    expect(actual.weights).toBeUndefined();
+    expect(actual.benchmarks).toBeUndefined();
+    expect(actual.open_weights).toBe(false);
   });
 });
