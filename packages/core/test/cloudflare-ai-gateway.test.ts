@@ -437,6 +437,16 @@ test("uses curated cache_read only when flat catalog pricing omits input_cached_
   }, undefined, curated)).toThrow("remove the curated cache_read");
   expect(() => buildCloudflareAiGatewayModel({
     ...catalog,
+    provider_details: providerDetails({
+      long_context_threshold_tokens: 272_000,
+      short_context_input_tokens: 5,
+      short_context_output_tokens: 30,
+      long_context_input_tokens: 10,
+      long_context_output_tokens: 45,
+    }),
+  }, undefined, curated)).toThrow("only supported for flat catalog pricing");
+  expect(() => buildCloudflareAiGatewayModel({
+    ...catalog,
     provider_details: null,
   }, undefined, { ...curated, cost: { input: 5, output: 30 } })).toThrow("cannot be combined with curated cost");
 });
