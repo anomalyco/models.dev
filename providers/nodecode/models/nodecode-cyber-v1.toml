@@ -13,8 +13,7 @@
 #     `message.reasoning` on chat completions; tool calls)
 #   https://nodecode.ai/docs/pricing#what-a-call-costs  (USD per 1M tokens: 0.33 input,
 #     0.009 cached input, 1.32 output; cached input of a request over 262,144 input tokens
-#     pays 4x the cached price; every token 50% off from Friday 00:00 to Monday 00:00
-#     Amsterdam time)
+#     pays 4x the cached price; no weekend or time-of-day price; accessed 2026-12-21)
 #   GET https://api.nodecode.ai/v1/models  (context_length 1048576, max_output_tokens 131072;
 #     re-read 2026-12-21)
 # Probes, live against https://api.nodecode.ai/v1, model nodecode-cyber-v1, temperature 0, same short
@@ -53,8 +52,8 @@
 # Reasoning arrives in message.reasoning on Chat Completions; reasoning_field = "reasoning" is
 #   valid in v2, but v1's interleaved.field only allows reasoning_content|reasoning_details,
 #   so it is left unset.
-# Weekend multiplier: Amsterdam midnight written as 23:00 UTC (CET, UTC+1); during
-# Dutch summer time the window starts and ends an hour earlier in UTC.
+# No [[cost.multipliers]]: Nodecode ended its 50% weekend price on 2026-12-16, so every hour of
+#   the week bills the prices below; docs/pricing (accessed 2026-12-21) names no weekend price.
 # Structured output, live probe 2026-11-12 on Chat Completions: response_format json_schema with
 #   strict = true (object of string, number and an array capped at 2 items, additionalProperties
 #   false) and a prompt asking for a chatty paragraph -> HTTP 200 with schema-valid JSON in 4 of 4
@@ -101,7 +100,3 @@ cache = { read = 0.036 }
 
 [cost.text.output]
 price = 1.32
-
-[[cost.multipliers]]
-when = { any = [{ utc_days = { in = ["fri", "sat"] } }, { all = [{ utc_days = { in = ["thu"] } }, { utc_hours = { gte = "23:00" } }] }, { all = [{ utc_days = { in = ["sun"] } }, { utc_hours = { lt = "23:00" } }] }] }
-factor = 0.5
