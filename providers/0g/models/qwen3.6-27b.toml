@@ -14,7 +14,7 @@ base_model = "alibaba/qwen3.6-27b"
 reasoning = { supported = true, toggle = true, budget = {} }
 
 [cost.text.input]
-price = 0.9
+price = 0.66
 
 [cost.text.output]
-price = 5.4
+price = 3.96

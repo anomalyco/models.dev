@@ -12,7 +12,7 @@ base_model = "moonshotai/kimi-k2.5"
 reasoning = { supported = true, toggle = true }
 
 [cost.text.input]
-price = 0.64575
+price = 0.574
 
 [cost.text.output]
-price = 3.38737
+price = 3.011

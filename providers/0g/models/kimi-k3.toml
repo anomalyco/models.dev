@@ -11,7 +11,7 @@ base_model = "moonshotai/kimi-k3"
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 
 [cost.text.input]
-price = 3.375
+price = 3
 
 [cost.text.output]
-price = 16.875
+price = 15

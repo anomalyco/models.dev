@@ -12,7 +12,7 @@ base_model = "zhipuai/glm-5.1"
 reasoning = { supported = true, toggle = true }
 
 [cost.text.input]
-price = 2.1
+price = 1.3999
 
 [cost.text.output]
-price = 6.6
+price = 4.399686

@@ -10,7 +10,7 @@ base_model = "moonshotai/kimi-k3.1-pro"
 reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["none", "low", "high", "max"] }
 
 [cost.text.input]
-price = 3
+price = 1.9999
 
 [cost.text.output]
-price = 15
+price = 9.9995

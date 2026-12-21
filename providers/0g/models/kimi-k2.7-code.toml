@@ -12,7 +12,7 @@ base_model = "moonshotai/kimi-k2.7-code"
 reasoning = { supported = true }
 
 [cost.text.input]
-price = 1.14
+price = 0.95
 
 [cost.text.output]
-price = 4.8
+price = 4

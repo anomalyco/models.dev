@@ -14,7 +14,7 @@ base_model = "alibaba/qwen3.7-flash"
 reasoning = { supported = true, toggle = true, budget = { max = 262_144 } }
 
 [cost.text.input]
-price = 0.029167
+price = 0.03
 
 [cost.text.output]
-price = 0.116667
+price = 0.13

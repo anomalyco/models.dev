@@ -12,7 +12,7 @@ base_model = "tencent/hy3"
 reasoning = { supported = true, toggle = true }
 
 [cost.text.input]
-price = 0.198
+price = 0.1452
 
 [cost.text.output]
-price = 0.792
+price = 0.5808

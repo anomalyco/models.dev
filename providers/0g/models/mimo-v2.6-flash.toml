@@ -12,7 +12,7 @@ base_model = "xiaomi/mimo-v2.6-flash"
 reasoning = { supported = true, toggle = true }
 
 [cost.text.input]
-price = 0.2085
+price = 0.1529
 
 [cost.text.output]
-price = 0.417
+price = 0.3058

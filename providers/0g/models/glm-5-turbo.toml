@@ -12,7 +12,7 @@ base_model = "zhipuai/glm-5-turbo"
 reasoning = { supported = true }
 
 [cost.text.input]
-price = 1.17
+price = 1.2
 
 [cost.text.output]
-price = 3.9
+price = 4
