@@ -1,5 +1,6 @@
 # Streaming-only route (websocket-transcription): raw PCM chunks, inputAudioFormat { type: "audio/pcm" },
 #   https://vercel.com/docs/ai-gateway/modalities/speech-to-text#streaming-transcription
+# Price: $0.54/hr ($0.009/min) of streamed audio (https://vercel.com/ai-gateway/models/microsoft/mai-transcribe-2-streaming, accessed 2026-12-21)
 schema = 2
 type = "transcription"
 name = "MAI-Transcribe-2-Streaming"
@@ -26,3 +27,7 @@ output = 0
 [api.transcriptions]
 base_url = "https://ai-gateway.vercel.sh/v4/ai"
 sdk = { opencodeai = "none" }
+
+[cost.audio.input]
+unit = "minute"
+price = 0.009
