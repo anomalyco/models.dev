@@ -2,10 +2,12 @@
 # Prices converted CNY -> USD at fx_usd_cny = 6.7081 (2026-12-21).
 # Custom tools note: MOSS does not document or guarantee grammar-enforced freeform tools (text/lark/regex) on /v1/chat/completions; only standard function tools are guaranteed across compatible backends, so freeform is intentionally omitted.
 
+# Cache contract: compatible upstreams report implicit prompt-cache reads; cached input tokens are billed at the cache-read price.
 schema = 2
 base_model = "openai/gpt-6.1-terra"
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
 
 [cost.text.input]

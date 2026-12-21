@@ -3,10 +3,12 @@
 # Reasoning wire field: OpenAI /v1/chat/completions passes through reasoning_effort, thinking, or reasoning objects verbatim; Anthropic /v1/messages maps thinking.type/budget_tokens <-> reasoning_effort.
 # Budget note: MOSS /v1/chat/completions does not expose a dedicated top-level thinking_budget field (no guaranteed budget bounds on Chat Completions); /v1/messages thinking.budget_tokens is mapped to reasoning_effort.
 
+# Cache contract: compatible upstreams report implicit prompt-cache reads; cached input tokens are billed at the cache-read price.
 schema = 2
 base_model = "alibaba/qwen3.8-flash"
 
 [capabilities]
+cache = { implicit = true }
 reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"] }
 
 [cost.text.input]

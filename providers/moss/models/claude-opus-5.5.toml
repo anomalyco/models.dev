@@ -1,10 +1,12 @@
 # Source: https://www.moss.online/v1/models and https://www.moss.online/v1/pricing
 # Prices converted CNY -> USD at fx_usd_cny = 6.7081 (2026-12-21).
 
+# Cache contract: /v1/messages forwards caller cache_control blocks; cached input tokens are billed at the cache-read price.
 schema = 2
 base_model = "anthropic/claude-opus-5-5"
 
 [capabilities]
+cache = { explicit = true }
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 
 [cost.text.input]
