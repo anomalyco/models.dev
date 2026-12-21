@@ -1,0 +1,8 @@
+schema = 2
+base_model = "mistral/mistral-small-3.1-24b-instruct"
+
+[cost.text.input]
+price = 0.702
+
+[cost.text.output]
+price = 1.11

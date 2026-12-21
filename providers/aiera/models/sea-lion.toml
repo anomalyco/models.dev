@@ -1,0 +1,8 @@
+schema = 2
+base_model = "aisingapore/gemma-sea-lion-v4-27b-it"
+
+[cost.text.input]
+price = 0.702
+
+[cost.text.output]
+price = 1.11
