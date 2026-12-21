@@ -13,9 +13,6 @@ tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, toggle = true }
 structured_output = true
 
-[limit]
-output = 65_536
-
 [api.chat-completions]
 capabilities = { system_updates = true }
 
@@ -26,8 +23,8 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.02
-cache = { read = 0.01 }
+price = 0.025
+cache = { read = 0.005 }
 
 [cost.text.output]
-price = 0.096
+price = 0.1
