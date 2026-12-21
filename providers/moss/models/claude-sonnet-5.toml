@@ -1,6 +1,6 @@
 # Source: https://www.moss.online/v1/models and https://www.moss.online/v1/pricing
 # Prices converted CNY -> USD at fx_usd_cny = 6.7081 (2026-12-21).
-# Reasoning wire field: Anthropic /v1/messages accepts thinking.type ("enabled"|"disabled") and thinking.budget_tokens; OpenAI /v1/chat/completions accepts reasoning_effort, thinking, or reasoning objects.
+# Reasoning wire field: /v1/messages forwards caller-supplied thinking objects verbatim (so lab values such as adaptive|disabled pass through unchanged); when translating OpenAI reasoning_effort -> Anthropic /v1/messages, MOSS maps effort levels to thinking.type="enabled" (with budget_tokens) or "disabled".
 
 schema = 2
 base_model = "anthropic/claude-sonnet-5"

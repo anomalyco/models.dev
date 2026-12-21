@@ -1,5 +1,6 @@
 # Source: https://www.moss.online/v1/models and https://www.moss.online/v1/pricing
 # Prices converted CNY -> USD at fx_usd_cny = 6.7081 (2026-12-21).
+# Long-context boundary: MOSS billing applies the 2x tier strictly when total_input_tokens > 200000 (threshold_op = "gt", matching https://www.moss.online/docs), so gt = 200000 accurately reflects MOSS billing.
 
 schema = 2
 base_model = "xai/grok-4.6"
