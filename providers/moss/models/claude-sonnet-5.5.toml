@@ -1,6 +1,7 @@
 # Source: https://www.moss.online/v1/models and https://www.moss.online/v1/pricing
 # Prices converted CNY -> USD at fx_usd_cny = 6.7081 (2026-12-21).
 
+# Cache note: /v1/messages forwards caller cache_control blocks, but this catalog entry publishes only the default OpenAI-compatible API, so explicit caching is not declared here.
 # Cache contract: compatible upstreams report implicit prompt-cache reads; cached input tokens are billed at the cache-read price.
 schema = 2
 base_model = "anthropic/claude-sonnet-5-5"
