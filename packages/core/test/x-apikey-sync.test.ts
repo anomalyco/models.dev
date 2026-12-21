@@ -120,6 +120,46 @@ test("the feed decides price, routes and context; hand-authored data survives", 
   expect(translated.header).toContain("https://x-apikey.com/api/pricing");
 });
 
+test("a context override the feed stops stating is removed, keeping authored limit keys", () => {
+  const previous = {
+    base_model: "openai/gpt-6.3-astra",
+    limit: { context: 1_048_576, output: 384_000 },
+  };
+  // Feed states the lab's own 1_050_000 window: the host override is dropped.
+  const same = xapikey.translateModel(
+    {
+      id: "gpt-6.3-astra",
+      ...xapikey.parseModels({
+        data: [row({ model_name: "gpt-6.3-astra", context_length: 1_050_000 })],
+      })[0],
+    } as never,
+    {
+      existing: () => previous as never,
+      authored: () => undefined,
+      v2: () => previous as never,
+      catalogRoot: path.join(import.meta.dirname, "../../.."),
+    } as never,
+  )!;
+  expect((same.v2 as Record<string, any>).limit).toEqual({ output: 384_000 });
+
+  // Feed omits context_length: the host override is dropped too.
+  const absent = xapikey.translateModel(
+    {
+      id: "gpt-6.3-astra",
+      ...xapikey.parseModels({
+        data: [row({ model_name: "gpt-6.3-astra", context_length: null })],
+      })[0],
+    } as never,
+    {
+      existing: () => previous as never,
+      authored: () => undefined,
+      v2: () => previous as never,
+      catalogRoot: path.join(import.meta.dirname, "../../.."),
+    } as never,
+  )!;
+  expect((absent.v2 as Record<string, any>).limit).toEqual({ output: 384_000 });
+});
+
 test("a price the feed stops stating is removed instead of left behind", () => {
   const previous = {
     base_model: "openai/gpt-6.3-astra",

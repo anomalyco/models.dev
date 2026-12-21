@@ -1,6 +1,6 @@
 # Pricing: https://x-apikey.com/api/pricing (USD, quoted natively by the gateway)
 # Prices are quoted in USD by the gateway (https://x-apikey.com/api/status: display_currency = USD, usd_exchange_rate = 1), so the published numbers are used verbatim with no conversion.
-# Effort: reasoning_effort = none|high
+# Effort: reasoning_effort = no_think|high (native Tencent values; `no_think` maps to catalog `none`, default high)
 schema = 2
 base_model = "tencent/hy4-flash"
 

@@ -188,11 +188,16 @@ export const xapikey = {
     const prices = mergeCost(model, previous.cost as Record<string, unknown> | undefined);
     if (prices !== undefined) v2.cost = prices;
     // This host advertises a context window that differs from the lab's (1_048_576 vs GPT-6's
-    // 1_050_000 and DeepSeek's 1_000_000), so the feed value is published. It is only written when it
-    // differs, and any authored output cap or other limit key is kept.
+    // 1_050_000 and DeepSeek's 1_000_000), so the feed value is published. It is written when it
+    // differs and removed when the feed stops stating a different value, while any authored output
+    // cap or other limit key is kept.
     const lab = labContext(baseModel, context.catalogRoot);
     if (model.context_length != null && model.context_length !== lab) {
       v2.limit = { ...((previous.limit as Record<string, unknown>) ?? {}), context: model.context_length };
+    } else if (previous.limit !== undefined) {
+      const { context: _context, ...rest } = previous.limit as Record<string, unknown>;
+      if (Object.keys(rest).length > 0) v2.limit = rest;
+      else delete v2.limit;
     }
     const tables = apiTables(model);
     if (Object.keys(tables).length > 0) {
