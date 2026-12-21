@@ -1,3 +1,5 @@
+# Cache: implicit on Gemini 2.5+; cache_control uses only the last breakpoint, 5m TTL (https://openrouter.ai/docs/guides/best-practices/prompt-caching#google-gemini). Backfilled from google/gemini-helium (this alias's current alias_target in https://openrouter.ai/api/v1/models) and ~google/gemini-carbon-latest / ~google/gemini-neon-latest on this host.
+# Mid-conversation: system_updates unset. Gemini has one systemInstruction, so a later system message is hoisted into it (https://openrouter.ai/docs/guides/best-practices/prompt-caching#google-gemini), as on google/gemini-4-argon.toml on this host (live 2026-10-19: cache prefix lost).
 schema = 2
 name = "Gemini Helium Latest"
 description = "Gemini multimodal model for text, image, audio, video, and document tasks"
@@ -14,6 +16,7 @@ tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh"] }
 structured_output = true
 temperature = true
+cache = { implicit = true, explicit = { ttl = ["5m"], max_breakpoints = 1 } }
 
 [limit]
 context = 1_048_576
