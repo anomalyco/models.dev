@@ -5,7 +5,7 @@
 #   per 1M input / cached input / output, no Priority. GET https://api.fireworks.ai/v1/serverless/models lists the same rates
 #   (serverless_mode "flex", usage_identifier = this ID, input_modalities text + image, 2026-11-25).
 # Live 2026-11-25: Chat Completions, Responses and Messages all answered on this ID with reasoning output.
-# Reasoning, limits, image types, structured output and system_updates follow the Standard sibling accounts/fireworks/models/glm-5p3-flash
+# Reasoning, limits, image/video inputs (https://docs.fireworks.ai/guides/video-audio-inputs), structured output and system_updates follow the Standard sibling accounts/fireworks/models/glm-5p3-flash
 #   (thinking-only, effort low|high|max, no toggle; not re-tested on this route, same host and API).
 # Reasoning API: https://docs.fireworks.ai/api-reference/post-chatcompletions
 # Structured output: response_format json_schema (https://docs.fireworks.ai/structured-responses/structured-response-formatting)
@@ -15,7 +15,7 @@ base_model = "zhipuai/glm-5.3-flash"
 name = "GLM 5.3 Flash Flex"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png"]
+input = ["text", "image/jpeg", "image/png", "video/mp4"]
 output = ["text"]
 
 [capabilities]

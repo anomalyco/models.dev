@@ -19,6 +19,10 @@ sdk = { aisdk = "@openrouter/ai-sdk-provider", opencodeai = "@opencode/ai/provid
 
 [cost.video.input]
 unit = "second"
+price = 0.31
+
+[[cost.video.input.overrides]]
+when = { resolution = { equals = "480p" } }
 price = 0.0408
 
 [[cost.video.input.overrides]]
@@ -31,6 +35,10 @@ price = 0.168
 
 [cost.video.output]
 unit = "second"
+price = 0.51
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "480p" } }
 price = 0.068
 
 [[cost.video.output.overrides]]

@@ -1,3 +1,9 @@
+# Mid-conversation (live 2026-12-18, ~9.6k-token prefix marked with cache_control, warmed, then a system message "reply only with the single word X"):
+#   Chat Completions, system message after the assistant turn: cache read 9633 kept (control 9633), obeyed 2 of 2. Messages, system message after
+#   the last user turn: cache read 9633 kept, obeyed 1 of 2 (the other reply was empty); one right after the assistant turn returns 400
+#   "role 'system' must follow a 'user' message ...", as on Anthropic's API. Responses (same date): a system item after the assistant turn is
+#   accepted (input_tokens 9663 -> 9688) and obeyed 2 of 2; it reports no cached tokens without cache_control, so placement there follows
+#   anthropic-claude-fable-5.1, this host's previous model in the family, whose flag covers all three APIs. So system_updates is top-level.
 schema = 2
 base_model = "anthropic/claude-fable-5-2"
 name = "Anthropic Claude Fable 5.2"
@@ -9,6 +15,7 @@ output = ["text"]
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 service_tier = ["fast"]
+system_updates = true
 
 [api.chat-completions]
 

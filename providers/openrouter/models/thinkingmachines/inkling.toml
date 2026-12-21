@@ -12,7 +12,7 @@ reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "h
 structured_output = false
 
 [limit]
-output = 524_288
+output = 262_144
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
@@ -24,8 +24,8 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 1.25
-cache = { read = 0.2125 }
+price = 1.2
+cache = { read = 0.27 }
 
 [cost.text.output]
-price = 5.0625
+price = 5

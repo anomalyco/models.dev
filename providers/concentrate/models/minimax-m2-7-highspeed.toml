@@ -8,7 +8,7 @@ output = ["text"]
 
 [capabilities]
 reasoning = { supported = true }
-cache = { implicit = { min_tokens = 512 } }
+cache = { implicit = true }
 
 [limit]
 context = 196_608

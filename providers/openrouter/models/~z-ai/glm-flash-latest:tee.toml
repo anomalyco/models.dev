@@ -1,3 +1,4 @@
+# Mid-conversation: system_updates unset. This alias redirects to z-ai/glm-5.3-flash:tee on Near AI (live 2026-12-18), where a late system message missed the cache on 2 of 2 runs (z-ai/glm-5.3-flash:tee.toml, live 2026-12-16).
 schema = 2
 name = "GLM Flash Latest (TEE)"
 description = "GLM vision model for visual reasoning, documents, and multimodal agents"

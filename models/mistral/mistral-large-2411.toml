@@ -45,3 +45,11 @@ score = 6.1
 metric = "success rate"
 source = "https://openrouter.ai/mistralai/mistral-large-2407/benchmarks"
 date = "2026-03-11"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 51.33
+metric = "accuracy"
+variant = "Epoch AI; mistral-large-2411"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2025-02-25"

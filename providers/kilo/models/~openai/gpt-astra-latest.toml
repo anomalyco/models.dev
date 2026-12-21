@@ -10,7 +10,7 @@ open_weights = false
 release_date = "2026-09-11"
 
 [modalities]
-input = ["application/pdf", "image/jpeg", "image/png", "image/gif", "image/webp", "text"]
+input = ["application/pdf", "image/jpeg", "image/png", "image/gif", "image/webp", "text", "audio"]
 output = ["text"]
 
 [capabilities]

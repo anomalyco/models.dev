@@ -12,6 +12,9 @@
 #   is kept in place (cached prefix survives, French instruction followed) [cached/input tokens, control 0/15709 -> system 15680/15719, developer 15680/15719]
 # Tool search: deferred tool loading is tested on Chat Completions only for this model (defer_loading + tool_reference);
 #   the other APIs are "Not supported" (https://docs.baseten.co/inference/model-apis/deferred-tool-loading, accessed 2026-12-10).
+# Max output: 131,072, from the Model APIs supported-models table ("131k"; "Use the limits in this table when configuring
+#   requests"): https://docs.baseten.co/inference/model-apis/overview (accessed 2026-12-12). GET https://inference.baseten.co/v1/models
+#   reports a higher max_completion_tokens (262,144); the documented limit is kept as a hand-set output.
 schema = 2
 base_model = "zhipuai/glm-5.3"
 name = "GLM 5.3 Fast"
@@ -30,7 +33,7 @@ system_updates = true
 
 [limit]
 context = 1_048_576
-output = 262_144
+output = 131_072
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

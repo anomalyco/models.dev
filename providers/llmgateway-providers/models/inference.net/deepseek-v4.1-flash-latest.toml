@@ -16,12 +16,12 @@ structured_output = true
 temperature = true
 
 [limit]
-context = 262_144
-output = 131_072
+context = 1_040_000
+output = 943_718
 
 [cost.text.input]
-price = 0.3
+price = 0.088
 cache = { read = 0.007 }
 
 [cost.text.output]
-price = 1
+price = 0.698

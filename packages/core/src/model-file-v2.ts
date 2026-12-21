@@ -150,8 +150,11 @@ export function patchModelV2(
   ];
   for (const [key, fields] of owned) {
     if (same(...fields) && !(linked && (key === "tools" || key === "reasoning"))) continue;
-    if (next.capabilities?.[key] === undefined) delete capabilities[key];
-    else capabilities[key] = next.capabilities[key];
+    const value = key === "tools"
+      ? withToolDetails(doc.capabilities?.tools, next.capabilities?.tools, resolved?.after.tool_call ?? after.tool_call)
+      : next.capabilities?.[key];
+    if (value === undefined) delete capabilities[key];
+    else capabilities[key] = value;
   }
   if (Object.keys(capabilities).length > 0) next.capabilities = capabilities;
   else delete next.capabilities;
@@ -181,6 +184,18 @@ export function patchModelV2(
   if (doc.v2_only !== undefined) next.v2_only = doc.v2_only;
   if (doc.recommended_api !== undefined) next.recommended_api = doc.recommended_api;
   return next;
+}
+
+// Tool details no v1 field carries (in-history tool changes, async calls) outlive a rewrite of the tools table while
+// the model still takes tools. A provider file's tools table needs `supported`, so one left to the lab gets it back.
+function withToolDetails(current: unknown, next: Doc | undefined, toolCall: boolean | undefined): Doc | undefined {
+  const kept = Object.fromEntries(
+    ["updates", "async"].flatMap((key) => current !== null && typeof current === "object" && (current as Doc)[key] !== undefined ? [[key, (current as Doc)[key]]] : []),
+  );
+  if (Object.keys(kept).length === 0) return next;
+  if (next === undefined) return toolCall === true ? { supported: true, ...kept } : undefined;
+  if (next.supported === false) return next;
+  return { ...next, ...Object.fromEntries(Object.entries(kept).filter(([key]) => next[key] === undefined)) };
 }
 
 // A synced modality list in the synced kinds and order, keeping the file's

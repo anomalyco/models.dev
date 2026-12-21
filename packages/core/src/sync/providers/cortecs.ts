@@ -13,8 +13,9 @@ const CANONICAL_BASE_MODEL_EXCEPTIONS = {
   "claude-sonnet-4": "anthropic/claude-sonnet-4-0",
 } as const;
 // Cortecs publishes its default catalog prices in EUR per million tokens.
-// Exchange rate used by the existing Cortecs entries, as of 2026-07-30.
-const EUR_TO_USD = 1.114;
+// ECB euro reference rate for 2026-12-18 (USD per EUR):
+// https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml
+export const EUR_TO_USD = 1.0704;
 
 const CortecsModality = z.enum(["text", "audio", "image", "video", "pdf"]);
 type CortecsModality = z.infer<typeof CortecsModality>;

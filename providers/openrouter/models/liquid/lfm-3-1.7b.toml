@@ -1,3 +1,6 @@
+# Mid-conversation (Chat Completions): system_updates = true, as on liquid/lfm-2.5-24b-a2b.toml (this host's previous LFM, same Liquid upstream). Live 2026-12-15 on liquid/lfm-3-1.7b (Liquid): after two warm-up calls (10,240 of 10,434 prompt tokens cached), prefix + assistant turn + late system message ("reply only with BANANA") + user turn read 10,240 of 10,476 cached and answered BANANA, twice.
+# effort_updates and tools.updates left out: no per-turn effort control, and Chat Completions rejects tool_addition/tool_removal for non-Claude-4.8+ models.
+# Per API: system_updates on [api.chat-completions] only, where it was tested. Responses and Messages are untested for this model.
 schema = 2
 base_model = "liquid/lfm3-1.7b"
 description = "Reasoning model for deliberate analysis, multi-step problem solving, and tool use"
@@ -11,6 +14,7 @@ tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 output = 8_192
 
 [api.chat-completions]
+capabilities = { system_updates = true }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }

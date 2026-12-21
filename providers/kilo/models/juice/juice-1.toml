@@ -1,0 +1,14 @@
+# Catalog: https://api.kilo.ai/api/gateway/models row id "juice/juice-1" (checked 2026-12-21; $4 input / $22 output per 1M tokens, 32,000 context, upstream inference_provider_ids: ["juice"], supported_parameters: []).
+# Output limit: Kilo lists 28,800 (90% placeholder of 32,000 context), so output inherits the lab's 32,000.
+schema = 2
+base_model = "magicpath/juice-1"
+name = "MagicPath: Juice 1"
+
+[capabilities]
+structured_output = false
+
+[cost.text.input]
+price = 4
+
+[cost.text.output]
+price = 22

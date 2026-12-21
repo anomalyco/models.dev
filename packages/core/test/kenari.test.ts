@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 
 import type { ExistingModel } from "../src/sync/index.js";
-import { isRetired, kenari, resolveReasoningOptions, unitCosts, type KenariCatalogModel, type KenariPricingLine } from "../src/sync/providers/kenari.js";
+import { isRetired, kenari, resolveBaseModel, resolveReasoningOptions, unitCosts, type KenariCatalogModel, type KenariPricingLine } from "../src/sync/providers/kenari.js";
 
 const RATE = 17_500;
 
@@ -78,6 +78,28 @@ test("still writes token prices for chat models as before", () => {
   expect(chat?.model).toMatchObject({ cost: { input: 1, output: 5 } });
 });
 
+test("the header documents authored controls the feed leaves to the runner", () => {
+  // Kimi K3.1 Pro Abliterated: the feed row has no reasoning or levels, only reasoning_toggle, so the
+  // runner keeps the authored controls and the header must carry their wire paths.
+  const authored = {
+    base_model: "moonshotai/kimi-k3.1-pro",
+    reasoning_options: [{ type: "toggle" }, { type: "effort", values: ["low", "high", "max"] }],
+  } as ExistingModel;
+  const result = translate(
+    catalog({ id: "kimi-k3-1-pro-abliterated", owned_by: "moonshotai", endpoints: ["chat"], reasoning_toggle: true, pricing: { currency: "IDR", unit: "micro_idr_per_1m_tokens", free: false, input: 30_000_000_000, output: 100_000_000_000 } }),
+    undefined,
+    authored,
+  );
+  expect(result?.header).toContain("# Toggle: reasoning.enabled = true|false");
+  expect(result?.header).toContain("# Effort: reasoning_effort = low|high|max");
+  const bare = translate(
+    catalog({ id: "kimi-k3-1-pro-abliterated", owned_by: "moonshotai", endpoints: ["chat"] }),
+    undefined,
+    { base_model: "moonshotai/kimi-k3.1-pro" } as ExistingModel,
+  );
+  expect(bare?.header).not.toContain("# Docs:");
+});
+
 test("reads sunset_at as an ISO date or Unix seconds", () => {
   expect(isRetired(null)).toBe(false);
   expect(isRetired("2020-01-01T00:00:00Z")).toBe(true);
@@ -95,4 +117,8 @@ test("reasoning_toggle joins effort levels unless they already include none", ()
   const levels = (values: string[]) => resolveReasoningOptions("example-model", "example/none", values, true, true);
   expect(levels(["low", "medium", "high"])).toEqual([{ type: "toggle" }, { type: "effort", values: ["low", "medium", "high"] }]);
   expect(levels(["none", "low", "high"])).toEqual([{ type: "effort", values: ["none", "low", "high"] }]);
+});
+
+test("maps mistralai owned_by to the mistral lab directory", () => {
+  expect(resolveBaseModel("mistral-5-nano", "mistralai")?.stem).toBe("mistral-5-nano");
 });

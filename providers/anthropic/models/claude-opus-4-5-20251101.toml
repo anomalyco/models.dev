@@ -1,3 +1,4 @@
+# Retirement: Anthropic deprecated Claude Opus 4.5 on 2026-11-23 and retires it on the Claude API on 2027-01-22 (claude-opus-4-5-20251101, including the dateless claude-opus-4-5): https://platform.claude.com/docs/en/about-claude/model-deprecations
 # Toggle: thinking.type = enabled|disabled. Models API (GET https://api.anthropic.com/v1/models/claude-opus-4-5-20251101, 2026-11-23): capabilities.thinking.types.disabled.supported = true, enabled.supported = true
 # tools.strict/search: strict tool use (models: https://platform.claude.com/docs/en/build-with-claude/structured-outputs) and the tool search tool on the Messages API: https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool#model-compatibility
 # tools.choice: auto/any/tool/none; Opus 5.5, Sonnet 5.5 and Fable 5.1 reject forced tool use (any/tool): https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use

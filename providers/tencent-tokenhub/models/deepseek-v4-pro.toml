@@ -5,7 +5,7 @@
 # Tencent id deepseek-v4-pro; documented upstream version: DeepSeek-V4-Pro.
 # Implicit cache: https://cloud.tencent.com/document/product/1823/131410; no cache-write price is published.
 # This id is Tencent's own DeepSeek-V4-Pro deployment, listed and priced separately from
-#   "DeepSeek-V4-Pro 0813 正式版" (deepseek-v4-pro-0813, deepseek/deepseek-v4-pro): CNY 12 / 24 / 1 vs 4.5 / 13.5 / 0.15,
+#   the "DeepSeek-V4-Pro 0813 正式版" rows (deepseek-v4-pro-0813, and the vendor-direct deepseek/deepseek-v4-pro): CNY 12 / 24 / 1 vs 4.5 / 13.5 / 0.15,
 #   no peak pricing (https://cloud.tencent.com/document/product/1823/130055). The model list
 #   (https://cloud.tencent.com/document/product/1823/130051, checked 2026-11-24) gives it its own "DeepSeek-V4-Pro"
 #   row with no 0813 mapping, so it maps to the undated lab model.
@@ -14,6 +14,12 @@
 # Effort: reasoning_effort = low|high|max|none (default high). none turns thinking off, so there is
 #   no separate toggle (thinking.type also exists, default enabled).
 # Reasoning guide: https://cloud.tencent.com/document/product/1823/131208 (updated 2026-11-16)
+# Mid-conversation: system_updates left out. Tencent lists this id in its own row with no 原厂直供 (vendor-direct) mark, separate
+#   from the DeepSeek-served deepseek/* rows (model list https://cloud.tencent.com/document/product/1823/130051, price list 130055 and
+#   protocol overview 130079, checked 2026-12-17), so DeepSeek's API behavior can't be assumed to carry over. Tencent doesn't document
+#   where this deployment puts a late system message, and its Chat Completions field reference gives the order as system (optional) →
+#   user → assistant → user (https://cloud.tencent.com/document/product/1823/135872, Messages 参数). No TokenHub key to check it live.
+#   Either way the flag stays out: DeepSeek itself moves a late system message to the top on V4-Pro (providers/deepseek/models/deepseek-v4-pro.toml).
 schema = 2
 base_model = "deepseek/deepseek-v4-pro"
 

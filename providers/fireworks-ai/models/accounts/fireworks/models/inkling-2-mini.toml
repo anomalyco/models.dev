@@ -21,6 +21,10 @@
 #   (https://docs.fireworks.ai/guides/prompt-caching).
 # - APIs: Chat Completions, Responses (POST /inference/v1/responses) and Anthropic Messages (POST /inference/v1/messages) all answered on
 #   this ID live (2026-11-26). https://docs.fireworks.ai/guides/response-api, https://docs.fireworks.ai/api-reference/anthropic-messages
+# Mid-conversation (live 2026-12-18, Chat Completions, ~6.7k-token prefix warmed twice, then the same prefix + assistant turn + a system message
+#   "reply only with the single word X" + a user turn; cached/prompt tokens): accepted, kept in place and obeyed 5 of 5 (control 6720/6721 ->
+#   6144/6742, 6720/6742, 6656/6742, 6656/6742, 6656/6743), so system_updates = true on [api.chat-completions]; Responses and Messages are untested.
+#   Inkling's chat template renders each message in place with its role token (https://huggingface.co/thinkingmachines/Inkling-2-Mini/blob/main/chat_template.jinja, lines 41-76).
 schema = 2
 base_model = "thinkingmachines/inkling-2-mini"
 
@@ -31,6 +35,7 @@ cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }

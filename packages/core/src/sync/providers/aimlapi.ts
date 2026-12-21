@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 
-import { HolidayV2, UtcDayV2 } from "../../schema-v2.js";
+import { type CostFactorV2, HolidayV2, UtcDayV2 } from "../../schema-v2.js";
 import { readProviderModel } from "../../translate.js";
 import type { SyncProvider } from "../index.js";
 import {
@@ -210,8 +210,8 @@ const EFFORT_NOT_HONOURED: ReadonlySet<string> = new Set([
  * The review read the coincidence as a unit-mapping bug and asked for a
  * re-check. It is not one: DeepSeek retired `deepseek-chat` as a model and
  * routes the id to its current Flash build, so the host bills it on the Flash
- * grid — 0.3 in / 1.2 out / 0.006 cached, times the host margin, which is
- * exactly the 0.39 / 1.56 / 0.0078 both rows carry.
+ * grid: 0.15 in / 0.6 out / 0.003 cached with a 2x weekday peak on both rows
+ * (checked 2026-12-18; both carried 0.39 / 1.56 / 0.0078 before).
  *
  * The check was worth running anyway. It turned up the real defect beside the
  * prices: the row still carried V3's name and a 128K context for a model with
@@ -510,9 +510,11 @@ const PricingUnit = z
   })
   .passthrough();
 
-// Time-of-day pricing. `units` beside it are the prices in force when the
+// Scheduled pricing. `units` beside it are the prices in force when the
 // catalog was fetched; `defaultUnits` are the regular prices, and each rule
-// replaces them while its `when` holds (highest priority first).
+// replaces them while its `when` holds (highest priority first): a weekday time
+// window, a holiday calendar, a promotion that ends at `effectiveUntil`, or a
+// price change from `effectiveFrom`.
 const PricingSchedule = z
   .object({
     timezone: z.string(),
@@ -524,6 +526,8 @@ const PricingSchedule = z
         calendar: z.object({ id: z.string() }).passthrough().nullish(),
         weekdays: z.array(z.string()).nullish(),
         windows: z.array(z.object({ start: z.string(), end: z.string() })).nullish(),
+        effectiveUntil: z.string().nullish(),
+        effectiveFrom: z.string().nullish(),
       }).passthrough(),
       units: z.array(PricingUnit),
     }).passthrough()),
@@ -692,6 +696,18 @@ function isChatTextModel(model: AimlapiModel): boolean {
  * model with 1M, and `reasoning = false` for one that reasons. The host itself
  * bills the id on the Flash grid and has since corrected its own row's name
  * and limits; this is the same correction on the catalogue side.
+ *
+ * Its Flash build is V4.1 Flash 1214 now. The host's row reads "DeepSeek Chat
+ * (V4.1 Flash)" and says the id follows DeepSeek's current Flash build, and
+ * DeepSeek serves its legacy `deepseek-v4-flash` name, which this id answers
+ * as, with DeepSeek-V4.1-Flash-1214 (https://api-docs.deepseek.com/, checked
+ * 2026-12-18; providers/deepseek/models/deepseek-v4-flash.toml records the
+ * same). The row's 2026-09-10 release date is when the id moved to V4.1, not
+ * which checkpoint serves it today.
+ *
+ * `deepseek-v4-flash` is that same route under its own name (it answers
+ * `"model": "deepseek-flash"` too), so it is based on 1214 as well, as
+ * DeepSeek's own card for the name is.
  */
 /**
  * Ids whose host ROW must not override the lab entry it factors onto.
@@ -709,6 +725,24 @@ const STALE_HOST_ROW: ReadonlySet<string> = new Set([
 ]);
 
 /**
+ * Ids whose host row's input modalities are published even where they differ
+ * from the lab entry.
+ *
+ * Every other row inherits the lab's modalities: the host's lists are coarser
+ * than the labs' (they leave out pdf, audio and video the lab entries carry),
+ * so taking them everywhere would narrow most cards for no reason. An id
+ * factored onto a different model is the exception, because the lab entry
+ * describes a model and not this route. `deepseek-chat` and
+ * `deepseek-v4-flash` are text-only here (`modalities.input` ["text"]), while
+ * `deepseek/deepseek-v4.1-flash` on the same host takes images. Checked
+ * against API_ENDPOINT on 2026-12-18.
+ */
+const HOST_INPUT_MODALITIES: ReadonlySet<string> = new Set([
+  "deepseek/deepseek-chat",
+  "deepseek/deepseek-v4-flash",
+]);
+
+/**
  * Ids whose host display NAME is stale while the rest of the row is fine.
  *
  * `google/gemini-2.5-flash-lite` still reads "Gemini 2.5 Flash Lite Preview"
@@ -717,13 +751,18 @@ const STALE_HOST_ROW: ReadonlySet<string> = new Set([
  * same mistake corrected for `openai/o1`. The host-side fix is open
  * (aimlapi/aimlapi#6178); until it ships the override is dropped so the lab's
  * name inherits. Limits and everything else still come from the host row.
+ *
+ * `deepseek/deepseek-v4-flash` still reads "DeepSeek V4 Flash" although
+ * DeepSeek serves that name with V4.1 Flash 1214 (see BASE_MODEL_OVERRIDES).
  */
 const STALE_HOST_NAME: ReadonlySet<string> = new Set([
   "google/gemini-2.5-flash-lite",
+  "deepseek/deepseek-v4-flash",
 ]);
 
 const BASE_MODEL_OVERRIDES: Readonly<Record<string, string>> = {
-  "deepseek/deepseek-chat": "deepseek/deepseek-v4-flash",
+  "deepseek/deepseek-chat": "deepseek/deepseek-v4.1-flash-1214",
+  "deepseek/deepseek-v4-flash": "deepseek/deepseek-v4.1-flash-1214",
   // Upstream spellings (dashed versions, vendor-org aliases) of models whose
   // lab entry lives under the canonical spelling. The host serves only the
   // spelling on the left, so the card is published under it and factored onto
@@ -1020,20 +1059,33 @@ function cacheWritePrices(
 }
 
 /**
- * The catalog's pricing schedule as a time-of-day multiplier, or undefined when
- * the model has none. Only the shape DeepSeek's peak pricing uses is accepted:
- * one weekday rule over UTC windows that scales every price by the same factor,
- * and calendar rules at a higher priority that keep the regular prices (public
- * holidays). Anything else throws, and parseModels fails the sync run on it.
+ * The catalog's pricing schedule as a multiplier, or undefined when the model
+ * has none. Two shapes are accepted. DeepSeek's peak pricing: one weekday rule
+ * over UTC windows that scales every price by the same factor, and calendar
+ * rules at a higher priority that keep the regular prices (public holidays).
+ * A promotion: a single rule that scales every price by the same factor (0 when
+ * free) until its `effectiveUntil` time, written as a date window; once that
+ * time has passed the regular prices apply and there is no multiplier.
+ * A price change: a single rule that replaces the prices from its
+ * `effectiveFrom` time, each by its own factor (Gemini 4's 1.25x input from
+ * 2027-01-12), written as a date window with a factor per price; once that time
+ * has passed the rule's prices are the regular ones (see regularUnits).
+ * Anything else throws, and parseModels fails the sync run on it.
  */
 export function peakMultiplier(
   schedule: z.infer<typeof PricingSchedule> | null | undefined,
-): { when: Record<string, unknown>; factor: number } | undefined {
+  now: Date = new Date(),
+): { when: Record<string, unknown>; factor: CostFactorV2 } | undefined {
   if (schedule == null || schedule.rules.length === 0) return undefined;
   if (schedule.timezone !== "UTC") throw new Error(`pricing schedule in ${schedule.timezone}, not UTC`);
+  const change = schedule.rules.find((rule) => rule.when.effectiveFrom != null);
+  if (change !== undefined) {
+    return priceChangeStart(schedule, change) > now.getTime() ? priceChangeMultiplier(schedule, change) : undefined;
+  }
   const priced = schedule.rules.filter((rule) => scheduleFactor(schedule.defaultUnits, rule.units) !== 1);
   const peak = priced[0];
   if (priced.length !== 1 || peak === undefined) throw new Error(`expected one priced schedule rule, found ${priced.length}`);
+  if (peak.when.effectiveUntil != null) return promoMultiplier(schedule, peak, now);
   const { weekdays, windows, calendar } = peak.when;
   if (calendar != null || !weekdays?.length || !windows?.length) throw new Error(`schedule rule ${peak.id} is not a weekday time window`);
   const days = weekdays.map((day) => UtcDayV2.parse(day.toLowerCase()));
@@ -1061,6 +1113,105 @@ export function peakMultiplier(
   };
 }
 
+function promoMultiplier(
+  schedule: z.infer<typeof PricingSchedule>,
+  rule: z.infer<typeof PricingSchedule>["rules"][number],
+  now: Date,
+): { when: Record<string, unknown>; factor: number } | undefined {
+  const { effectiveUntil, ...conditions } = rule.when;
+  if (schedule.rules.length !== 1 || Object.values(conditions).some((value) => value != null)) {
+    throw new Error(`schedule rule ${rule.id} combines effectiveUntil with other rules or conditions`);
+  }
+  // `date` compares YYYY-MM-DD and `utc_hours` HH:MM, so the end must fall on a whole UTC minute.
+  const end = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})(?::00(?:\.0+)?)?Z$/.exec(effectiveUntil ?? "");
+  if (end === null || Number.isNaN(Date.parse(effectiveUntil!))) {
+    throw new Error(`schedule rule ${rule.id} ends at ${effectiveUntil}, not a whole UTC minute`);
+  }
+  if (Date.parse(effectiveUntil!) <= now.getTime()) return undefined;
+  const [, date, time] = end;
+  return {
+    when: time === "00:00"
+      ? { date: { lt: date } }
+      : { any: [{ date: { lt: date } }, { date: { equals: date }, utc_hours: { lt: time } }] },
+    factor: scheduleFactor(schedule.defaultUnits, rule.units),
+  };
+}
+
+/**
+ * The prices a scheduled row charges outside its multiplier: the schedule's
+ * defaults, or the rule's prices once a price change has taken effect.
+ */
+export function regularUnits(schedule: z.infer<typeof PricingSchedule>, now: Date = new Date()) {
+  const change = schedule.rules.find((rule) => rule.when.effectiveFrom != null);
+  if (change !== undefined && priceChangeStart(schedule, change) <= now.getTime()) return change.units;
+  return schedule.defaultUnits;
+}
+
+function priceChangeStart(schedule: z.infer<typeof PricingSchedule>, rule: z.infer<typeof PricingSchedule>["rules"][number]) {
+  const { effectiveFrom, ...conditions } = rule.when;
+  if (schedule.rules.length !== 1 || Object.values(conditions).some((value) => value != null)) {
+    throw new Error(`schedule rule ${rule.id} combines effectiveFrom with other rules or conditions`);
+  }
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::00(?:\.0+)?)?Z$/.test(effectiveFrom ?? "") || Number.isNaN(Date.parse(effectiveFrom!))) {
+    throw new Error(`schedule rule ${rule.id} starts at ${effectiveFrom}, not a whole UTC minute`);
+  }
+  return Date.parse(effectiveFrom!);
+}
+
+function priceChangeMultiplier(
+  schedule: z.infer<typeof PricingSchedule>,
+  rule: z.infer<typeof PricingSchedule>["rules"][number],
+): { when: Record<string, unknown>; factor: CostFactorV2 } | undefined {
+  // `date` compares YYYY-MM-DD and `utc_hours` HH:MM; priceChangeStart checked the format.
+  const [, date, time] = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/.exec(rule.when.effectiveFrom!)!;
+  const factor = priceFactors(rule.id, schedule.defaultUnits, rule.units);
+  if (factor === undefined) return undefined;
+  return {
+    when: time === "00:00"
+      ? { date: { gte: date } }
+      : { any: [{ date: { gt: date } }, { date: { equals: date }, utc_hours: { gte: time } }] },
+    factor,
+  };
+}
+
+/**
+ * Each changed price's factor in the object form of a cost multiplier
+ * (`{ text = { input = { price = 1.25 } } }`), or undefined when the rule
+ * changes nothing. Reasoning tokens are billed at the output price, so their
+ * factor must match it.
+ */
+function priceFactors(
+  id: string,
+  base: readonly z.infer<typeof PricingUnit>[],
+  units: readonly z.infer<typeof PricingUnit>[],
+): CostFactorV2 | undefined {
+  const key = (unit: z.infer<typeof PricingUnit>) => [unit.name, unit.content, unit.origin, unit["phase"]].join("/");
+  const regular = new Map(base.map((unit) => [key(unit), (unit.price ?? 0) / (unit.per ?? 1)]));
+  if (units.length !== regular.size) throw new Error(`schedule rule ${id} does not price every regular unit`);
+  const byPath = new Map<string, number>();
+  for (const unit of units) {
+    const price = regular.get(key(unit));
+    if (!price) throw new Error(`schedule unit ${key(unit)} has no regular price`);
+    const field = { provided: "input.price", cached: "input.cache.read", generated: "output.price" }[unit.origin ?? ""];
+    if (unit.name !== "token" || !["text", "image", "audio", "video"].includes(unit.content ?? "") || field === undefined) {
+      throw new Error(`schedule unit ${key(unit)} has no cost field`);
+    }
+    const path = `${unit.content}.${field}`;
+    const factor = Math.round(((unit.price ?? 0) / (unit.per ?? 1) / price) * 1e6) / 1e6;
+    if (byPath.has(path) && byPath.get(path) !== factor) throw new Error(`schedule rule ${id} scales ${path} by more than one factor`);
+    byPath.set(path, factor);
+  }
+  const factor: Record<string, any> = {};
+  for (const [path, value] of byPath) {
+    if (value === 1) continue;
+    const parts = path.split(".");
+    let node = factor;
+    for (const part of parts.slice(0, -1)) node = node[part] ??= {};
+    node[parts.at(-1)!] = value;
+  }
+  return Object.keys(factor).length === 0 ? undefined : factor;
+}
+
 function scheduleFactor(base: readonly z.infer<typeof PricingUnit>[], units: readonly z.infer<typeof PricingUnit>[]) {
   const key = (unit: z.infer<typeof PricingUnit>) => [unit.name, unit.content, unit.origin, unit["phase"]].join("/");
   const regular = new Map(base.map((unit) => [key(unit), (unit.price ?? 0) / (unit.per ?? 1)]));
@@ -1086,13 +1237,30 @@ function assertSchedules(models: readonly AimlapiModel[]) {
   }
 }
 
-function isTimeOfDay(multiplier: unknown) {
-  return /"utc_(?:days|hours)"/.test(JSON.stringify((multiplier as { when?: unknown } | null)?.when ?? {}));
+function isScheduled(multiplier: unknown) {
+  return /"(?:utc_days|utc_hours|date)"/.test(JSON.stringify((multiplier as { when?: unknown } | null)?.when ?? {}));
 }
 
 const HOLIDAY_NAMES: Record<string, string> = { CN: "Chinese" };
 
-function peakLine(multiplier: { when: Record<string, unknown>; factor: number }) {
+function peakLine(multiplier: { when: Record<string, unknown>; factor: CostFactorV2 }) {
+  if (typeof multiplier.factor === "object") {
+    const date = multiplier.when["date"] as { gte: string } | undefined;
+    const sameDay = (multiplier.when["any"] as Array<{ date: { equals?: string }; utc_hours?: { gte: string } }> | undefined)?.[1];
+    const from = date === undefined ? `${sameDay!.date.equals} ${sameDay!.utc_hours!.gte}` : `${date.gte} 00:00`;
+    const flatten = (factor: CostFactorV2, path: string[]): string[] =>
+      typeof factor === "number"
+        ? [`${path.filter((part) => part !== "price").join(" ")} ${factor}x`]
+        : Object.entries(factor).flatMap(([part, value]) => flatten(value, [...path, part]));
+    return `# Prices: the catalog's regular rate. From ${from} UTC its pricing schedule charges ${flatten(multiplier.factor, []).join(", ")} (the multiplier). ${API_ENDPOINT}\n`;
+  }
+  if (multiplier.when["utc_days"] === undefined) {
+    const date = multiplier.when["date"] as { lt: string } | undefined;
+    const sameDay = (multiplier.when["any"] as Array<{ date: { equals?: string }; utc_hours?: { lt: string } }> | undefined)?.[1];
+    const until = date === undefined ? `${sameDay!.date.equals} ${sameDay!.utc_hours!.lt}` : `${date.lt} 00:00`;
+    const rate = multiplier.factor === 0 ? "makes the model free" : `charges ${multiplier.factor}x`;
+    return `# Prices: the catalog's regular rate. Its pricing schedule ${rate} until ${until} UTC (the multiplier). ${API_ENDPOINT}\n`;
+  }
   const windows = (multiplier.when["any"] as Array<{ all: Array<{ utc_hours: { gte?: string; lt?: string } }> }>)
     .map((window) => `${window.all[0]!.utc_hours.gte}-${window.all[1]!.utc_hours.lt}`);
   const holiday = (multiplier.when["not"] as { holiday?: { equals: string } } | undefined)?.holiday?.equals;
@@ -1429,7 +1597,7 @@ export const aimlapi = {
     // A scheduled row's live units are whatever applied at fetch time; the
     // regular prices are the schedule's defaults, and the peak is a multiplier.
     const schedule = model.pricing?.schedule;
-    const units = schedule?.defaultUnits ?? model.pricing?.units ?? [];
+    const units = (schedule && regularUnits(schedule)) ?? model.pricing?.units ?? [];
     const peak = peakMultiplier(schedule);
     const info = model.info ?? {};
     const contextLimit = positive(info.contextLength);
@@ -1466,7 +1634,7 @@ export const aimlapi = {
       v2Set: {
         ...(cacheWrite === undefined ? {} : { "cost.text.input.cache.write": cacheWrite.v2 }),
         "cost.multipliers": (current: unknown) => {
-          const kept = (Array.isArray(current) ? current : []).filter((multiplier) => !isTimeOfDay(multiplier));
+          const kept = (Array.isArray(current) ? current : []).filter((multiplier) => !isScheduled(multiplier));
           const next = peak === undefined ? kept : [...kept, peak];
           return next.length > 0 ? next : undefined;
         },
@@ -1487,6 +1655,9 @@ export const aimlapi = {
           name:
             STALE_HOST_ROW.has(model.id) || STALE_HOST_NAME.has(model.id) ? undefined : (info.name ?? undefined),
           reasoning_options: reasoningOptions,
+          modalities: HOST_INPUT_MODALITIES.has(model.id)
+            ? { input: normalizeModalities(model.modalities?.input) }
+            : undefined,
           status: model.deprecated ? "deprecated" : undefined,
           interleaved: INTERLEAVED_FIELD[measuredAs(model.id)]
             ? { field: INTERLEAVED_FIELD[measuredAs(model.id)]! }

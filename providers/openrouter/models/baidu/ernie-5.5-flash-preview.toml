@@ -1,3 +1,5 @@
+# Mid-conversation (Chat Completions, live 2026-12-16, pinned with provider.only = ["Baidu"], its only endpoint): system_updates on [api.chat-completions]: a role "system" message after the assistant turn keeps the cached prefix and is followed (prompt/cached tokens, control -> late: 9559/9472 -> 9590/9472 (followed on 1 of 2 runs); the model replied BANANA as told).
+# Per API: system_updates on [api.chat-completions] only, where it was tested. Responses and Messages are untested for this model.
 schema = 2
 name = "ERNIE-5.5-Flash-Preview"
 description = "Flagship model for demanding analysis, coding, and production agent workflows"
@@ -20,6 +22,7 @@ context = 1_024_000
 output = 921_600
 
 [api.chat-completions]
+capabilities = { system_updates = true }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }

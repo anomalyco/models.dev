@@ -1,4 +1,4 @@
-# Status: deprecated, shutdown 2027-03-15: https://ai.google.dev/gemini-api/docs/deprecations
+# Status: deprecated, shutdown 2027-03-15 (replacement gemini-3.1-flash-lite-image): https://ai.google.dev/gemini-api/docs/pricing#gemini-2.5-flash-image ("is deprecated and will be shut down on March 15, 2027") and https://ai.google.dev/gemini-api/docs/deprecations#nano-banana-models (accessed 2026-12-19).
 # v2 capabilities and prices:
 # - https://ai.google.dev/gemini-api/docs/pricing (no context caching price; text priced as Gemini 2.5 Flash, image output $30 / 1M tokens)
 # - https://ai.google.dev/gemini-api/docs/models/gemini-2.5-flash-image (Context caching: Not supported, checked 2026-11-25)

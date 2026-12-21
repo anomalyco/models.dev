@@ -1,0 +1,22 @@
+# Hand-authored from https://api.trustedrouter.com/v1/models (2026-12-21).
+# Prices are USD per million tokens; lab facts are inherited via base_model.
+# Toggle: reasoning.enabled = true|false
+# Reasoning controls follow TrustedRouter's Ling siblings (providers/trustedrouter/models/inclusionai/ling-3.0-flash.toml)
+# and upstream Novita (providers/novita-ai/models/inclusionai/ling-3.0-flash-fin.toml; https://trustedrouter.com/docs).
+# Cache: implicit; the selected provider caches prompt prefixes automatically (https://trustedrouter.com/docs/prompt-caching).
+# Mid-conversation: system_updates, effort_updates and tools.updates are unset; TrustedRouter documents none of them.
+schema = 2
+base_model = "inclusionai/ling-3.0-flash-fin"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+cache = { implicit = true }
+structured_output = false
+temperature = false
+
+[cost.text.input]
+price = 0.079125
+cache = { read = 0.015825 }
+
+[cost.text.output]
+price = 0.2321
