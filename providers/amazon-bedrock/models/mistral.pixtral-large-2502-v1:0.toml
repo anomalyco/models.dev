@@ -5,6 +5,7 @@
 # Service tiers: the model card lists priority/flex, but Converse rejects both live ("The provided service tier is not supported for this model", 2026-10-19), so none are set.
 # Modalities: Converse image blocks are png|jpeg|gif|webp (https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_ImageBlock.html); the model card lists image input.
 schema = 2
+v1_only = true
 base_model = "mistral/pixtral-large-2502"
 
 [modalities]
