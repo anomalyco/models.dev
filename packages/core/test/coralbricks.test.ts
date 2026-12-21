@@ -110,9 +110,11 @@ test("fails on a non-OK response", async () => {
   await expect(fetchCoralBricksModels(fetcher)).rejects.toThrow("503");
 });
 
+const chat = (slug: string) => ({ slug, type: "chat" });
+
 test("syncs only when the website catalog names the same models", () => {
   const list = { data: [source(), source({ id: "coralbricks/amazon-ergo-1.0" })] };
-  const catalog = { models: [{ slug: "amazon-ergo-1.0-value" }, { slug: "amazon-ergo-1.0" }] };
+  const catalog = { models: [chat("amazon-ergo-1.0-value"), chat("amazon-ergo-1.0")] };
   expect(crossChecked({ list, catalog }).map((model) => model.id)).toEqual([
     "coralbricks/amazon-ergo-1.0-value",
     "coralbricks/amazon-ergo-1.0",
@@ -120,12 +122,37 @@ test("syncs only when the website catalog names the same models", () => {
 });
 
 test("a truncated list cannot delete files: disagreement fails before any write", () => {
-  const catalog = { models: [{ slug: "amazon-ergo-1.0-value" }, { slug: "amazon-ergo-1.0" }] };
+  const catalog = { models: [chat("amazon-ergo-1.0-value"), chat("amazon-ergo-1.0")] };
   expect(() => crossChecked({ list: { data: [source()] }, catalog })).toThrow(
     "only in the website catalog: amazon-ergo-1.0",
   );
   const list = { data: [source(), source({ id: "coralbricks/amazon-ergo-1.0" })] };
-  expect(() => crossChecked({ list, catalog: { models: [{ slug: "amazon-ergo-1.0-value" }] } })).toThrow(
+  expect(() => crossChecked({ list, catalog: { models: [chat("amazon-ergo-1.0-value")] } })).toThrow(
     "only in /v1/models: amazon-ergo-1.0",
   );
+});
+
+test("a website row that is not a chat model does not block the sync", () => {
+  const list = { data: [source(), source({ id: "coralbricks/amazon-ergo-1.0" })] };
+  const catalog = {
+    models: [chat("amazon-ergo-1.0-value"), chat("amazon-ergo-1.0"), { slug: "qwen3-tts", type: "speech" }],
+  };
+  expect(crossChecked({ list, catalog }).map((model) => model.id)).toEqual([
+    "coralbricks/amazon-ergo-1.0-value",
+    "coralbricks/amazon-ergo-1.0",
+  ]);
+});
+
+test("a chat model missing from /v1/models still blocks writes when the website has other kinds", () => {
+  const catalog = {
+    models: [chat("amazon-ergo-1.0-value"), chat("amazon-ergo-1.0"), { slug: "qwen3-tts", type: "speech" }],
+  };
+  expect(() => crossChecked({ list: { data: [source()] }, catalog })).toThrow(
+    "only in the website catalog: amazon-ergo-1.0",
+  );
+});
+
+test("a website row without a type fails before any write instead of being guessed", () => {
+  const list = { data: [source()] };
+  expect(() => crossChecked({ list, catalog: { models: [{ slug: "amazon-ergo-1.0-value" }] } })).toThrow();
 });

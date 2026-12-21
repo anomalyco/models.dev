@@ -45,16 +45,21 @@ export const CoralBricksResponse = z.object({
 
 export type CoralBricksModel = z.infer<typeof CoralBricksModel>;
 
+// The website catalog also lists models that are not chat models (text-to-speech,
+// for example), which /v1/models leaves out. Every row names its kind, so only the
+// chat rows are compared; a row without one fails here rather than being guessed.
 export const CoralBricksCatalog = z.object({
-  models: z.array(z.object({ slug: z.string().min(1) }).passthrough()).min(1),
+  models: z.array(z.object({ slug: z.string().min(1), type: z.string().min(1) }).passthrough()).min(1),
 }).passthrough();
 
-/** The list's models, after checking the website catalog names exactly the same ones. */
+/** The list's models, after checking the website catalog names exactly the same chat models. */
 export function crossChecked(raw: unknown) {
   const { list, catalog } = z.object({ list: z.unknown(), catalog: z.unknown() }).parse(raw);
   const models = CoralBricksResponse.parse(list).data;
   const listed = new Set(models.filter((model) => model.type === "chat").map(localID));
-  const published = new Set(CoralBricksCatalog.parse(catalog).models.map((model) => model.slug));
+  const published = new Set(
+    CoralBricksCatalog.parse(catalog).models.filter((model) => model.type === "chat").map((model) => model.slug),
+  );
   const onlyListed = [...listed].filter((id) => !published.has(id));
   const onlyPublished = [...published].filter((id) => !listed.has(id));
   if (onlyListed.length > 0 || onlyPublished.length > 0) {
