@@ -18,7 +18,7 @@ structured_output = true
 temperature = false
 
 [cost.text.input]
-price = 0.24
+price = 0.23
 
 [cost.text.output]
-price = 0.707
+price = 0.68

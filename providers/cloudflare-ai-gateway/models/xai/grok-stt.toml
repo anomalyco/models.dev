@@ -7,7 +7,7 @@ base_model = "xai/grok-voice-transcribe-2.0"
 name = "Grok STT"
 
 [modalities]
-input = ["audio/flac", "audio/mpeg", "audio/mp4", "audio/x-matroska", "audio/ogg", "audio/wav", "audio/aac", "audio/pcm", "audio/basic", "audio/alaw"]
+input = ["audio/flac", "audio/mpeg", "audio/mp4", "audio/x-matroska", "audio/ogg", "audio/opus", "audio/wav", "audio/aac", "audio/pcm", "audio/basic", "audio/alaw"]
 output = ["text"]
 
 [api.workers-ai-run]

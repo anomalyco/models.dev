@@ -24,7 +24,7 @@
 #   in-history effort message, so it doesn't count.
 # Web search plugin: $5 per 1,000 calls (Overseas Internet Connectivity Service; the domestic service, CNY 16 per 1,000,
 #   is not modeled): https://mimo.mi.com/docs/en-US/price/pay-as-you-go.md (accessed 2026-10-23)
-# Per-API flags: system_updates sits on [api.chat-completions] only. The late system message was checked in place on Chat Completions (live 2026-10-23); the Responses and Anthropic-compatible Messages endpoints have no documented or tested in-place system message.
+# system_updates on every API. Live on api.xiaomimimo.com 2026-12-15 (~5.9k-token first user message, then an assistant turn, a role "system" message asking for the single word BANANA and a user question; Responses takes it as a system input item, Anthropic Messages as a role "system" entry in messages): input/cached tokens, control -> late: Responses 5947/5888 (one control miss) -> 5974/5888 (x2), followed 2/2 (developer role 5948/5888 -> 5975/5888, 2/2); Anthropic Messages 5947/5888 -> 5974/5888 (x2), followed 2/2. Chat Completions as above (2026-10-21/23). tools.updates stays unset: the MiMo-V2.6 open-weights chat template renders a "tools" list carried on any message in place (https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/main/chat_template.jinja lines 80-85), but on api.xiaomimimo.com Chat Completions a role "system" message with a tools field added 4 prompt tokens and the model said it had no tool (mimo-v2.6-pro, live 2026-12-15), so the API drops it. effort_updates stays unset: thinking is a top-level switch.
 schema = 2
 base_model = "xiaomi/mimo-v2.6-pro"
 description = "MiMo Pro model for multimodal coding agents and long-context automation"
@@ -37,10 +37,10 @@ top_k = false
 stream_usage = true
 cache = { implicit = true }
 batch = true
+system_updates = true
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
-capabilities = { system_updates = true }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }

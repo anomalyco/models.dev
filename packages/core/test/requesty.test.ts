@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { mkdir, mkdtemp, readFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -337,4 +337,34 @@ test.each([
   expect(await systemUpdates()).toBe(before ? true : undefined);
   await sync(catalog);
   expect(await systemUpdates()).toBe(after ? true : undefined);
+});
+
+test("skips the requesty-free router alias", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "models-dev-requesty-"));
+  const modelsDir = path.join(root, "providers", "requesty", "models");
+  await mkdir(modelsDir, { recursive: true });
+  const row = (id: string, price: number) => ({
+    id,
+    created: Date.parse("2026-08-11") / 1_000,
+    description: "Requesty description",
+    context_window: 1_048_576,
+    max_output_tokens: 65_536,
+    supports_reasoning: true,
+    supports_tool_calling: true,
+    input_price: price,
+    output_price: price,
+  });
+  await syncProvider(
+    {
+      ...requesty,
+      modelsDir,
+      fetchModels: async () => ({
+        object: "list",
+        data: [row("requesty-free", 0), row("example-standalone-route", 0.000001)],
+      }),
+    },
+    { openIssues: false },
+  );
+
+  expect((await readdir(modelsDir)).sort()).toEqual(["example-standalone-route.toml"]);
 });

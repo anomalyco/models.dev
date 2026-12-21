@@ -1,0 +1,48 @@
+# Source: https://ai.azure.com/catalog/models/mistral-medium-3-5 (Direct from Azure, version 1, lifecycle Preview; context window 128k; token limits
+#   4096 output; accessed 2026-12-15).
+# Status beta: Preview, retires 2027-10-01 (Mistral AI table of https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule, accessed 2026-12-15).
+# Azure's Mistral table lists mistral-medium-3-5 as "Input: text (128,000 tokens), image", "Output: text (128,000 tokens)", "Tool calling: No",
+#   response formats text and JSON: https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure?pivots=azure-direct-others (accessed 2026-12-15).
+#   Modalities: text and images (the lab's image formats; Azure lists no PDF input in that table). Tools: off, per that table (the catalog text mentions
+#   native function calling, but the capability table says No). Limits: 128k context; output uses the catalog's 4,096 as the lower documented cap.
+# Effort: reasoning_effort = none|high, copied from Mistral's own API for the same model (providers/mistral/models/mistral-medium-latest.toml: other values
+#   return 400 "supported values: high, none"; OpenRouter lists the same). The catalog card says users "can switch between a fast instant-reply mode and a
+#   reasoning mode with configurable reasoning effort"; Azure documents no field name, and this host passes the lab's reasoning_effort through on its other
+#   lab models (deepseek-v4-flash.toml, live 2026-10-24). Not tested on Azure.
+# Structured output: Azure's Mistral table lists JSON response format; Mistral's API returns schema-valid json_schema output (same file).
+# API: Chat Completions only, as on this host's other Mistral files (mistral-small-2503, codestral-2501). Azure's Responses API lists OpenAI models
+#   only (https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/responses, Supported models).
+# Mid-conversation flags: left out. Azure's Chat Completions API documents no way to change tools or effort mid-conversation and doesn't document
+#   mid-conversation system messages.
+# Pricing (Azure Retail Prices API, Azure Mistral Models product, accessed 2026-12-15): global "MM3.5 Inp glbl" 0.0015, "MM3.5 Outp glbl" 0.0075 per 1K
+#   (no cached meter). Data zone "MM3.5 Inp / Outp DZ" 0.00165 / 0.00825, the same in eastus2 (US) and swedencentral (EU), so US and EU data-zone
+#   deployments cost 1.1x: https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure Mistral Models'
+schema = 2
+base_model = "mistral/mistral-medium-3-5"
+status = "beta"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = true, effort = ["none", "high"] }
+structured_output = true
+
+[limit]
+context = 128_000
+output = 4_096
+
+[api.chat-completions]
+sdk = { opencodeai = "@opencode/ai/providers/azure/chat" }
+
+[cost.text.input]
+price = 1.5
+
+[cost.text.output]
+price = 7.5
+
+[[cost.multipliers]]
+when = { region = { in = ["us", "eu"] } }
+factor = { text = 1.1 }

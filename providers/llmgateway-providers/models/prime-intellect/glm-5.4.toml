@@ -1,0 +1,17 @@
+schema = 2
+base_model = "zhipuai/glm-5.4"
+name = "GLM-5.4 (Prime Intellect)"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 1.2
+cache = { read = 0.22 }
+
+[cost.text.output]
+price = 4

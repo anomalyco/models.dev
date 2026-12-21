@@ -7,8 +7,12 @@ description = "Efficient GLM model for fast reasoning, coding, and agent workflo
 
 [capabilities]
 tools = { supported = true }
-reasoning = { supported = true, effort = ["none", "high"] }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
 structured_output = false
+
+[limit]
+context = 202_800
+output = 131_100
 
 [cost.text.input]
 price = 1.2

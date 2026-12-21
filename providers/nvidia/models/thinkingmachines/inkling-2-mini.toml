@@ -12,7 +12,10 @@
 #   conforming JSON; a named tool_choice returned a call to that function (live 2026-12-09).
 # Input: the card lists text and image input, but every image request on this ID failed live (2026-12-09): base64 PNG and JPEG data URLs
 #   returned 400 "Invalid request" while the same PNG request on thinkingmachines/inkling-2-small answered. Text only until images work.
-# Mid-conversation flags unset: not probed on this host.
+# Mid-conversation (live Chat Completions probe 2026-12-18, ~6.7k-token prefix warmed twice, then the same prefix + assistant turn + a system message ("reply only with the single word X") + a user turn; cached/prompt tokens): a system message after
+#   the assistant turn is accepted, kept in place and obeyed 5 of 5 (control 6656/6721 -> 6656/6742, 6656/6742, 6656/6743), so
+#   system_updates = true. Inkling's chat template renders each message in place with its role token
+#   (https://huggingface.co/thinkingmachines/Inkling-2-Mini/blob/main/chat_template.jinja, lines 41-76). effort_updates and tools.updates stay unset.
 # Pricing: NVIDIA API Trial Terms of Service, every model is a free trial, so no per-token rate is published and prices are 0.
 schema = 2
 base_model = "thinkingmachines/inkling-2-mini"
@@ -25,6 +28,7 @@ output = ["text"]
 reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+system_updates = true
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

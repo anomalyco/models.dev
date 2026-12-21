@@ -10,6 +10,7 @@ name = "Gemini 3.1 Pro Preview (Official API)"
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "medium", "high"] }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 context = 199_999

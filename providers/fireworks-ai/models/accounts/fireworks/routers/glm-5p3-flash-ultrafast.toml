@@ -1,0 +1,55 @@
+# Ultra-fast serving path for GLM 5.3 Flash: same model, 3-6x generation speed, selected by model ID (no service_tier):
+#   https://docs.fireworks.ai/serverless/serverless-modes. Chat Completions echoes the underlying
+#   accounts/fireworks/models/glm-5p3-flash (live 2026-12-20).
+# Pricing: GET https://api.fireworks.ai/v1/serverless/models (serverless_mode "ultrafast", usage_identifier = this ID,
+#   accessed 2026-12-20): $0.15 / $0.03 / $0.50 per 1M input / cached input / output, no Priority row.
+#   The public pricing page (https://docs.fireworks.ai/serverless/pricing) does not list this Ultra-fast row yet.
+# Status: intentionally unset (not beta). Ultra-fast mode itself is GA (only individual Preview routes are labeled
+#   "(Preview)" on https://docs.fireworks.ai/serverless/pricing, serverless-modes and rate-limits), and neither
+#   Fireworks's APIs (GET /v1/serverless/models, GET /inference/v1/models) nor docs label this route Preview (checked 2026-12-20).
+# Limits verified live 2026-12-20 on this route: GET /v1/serverless/models and GET /inference/v1/models report
+#   context_length 1_048_576, and an over-limit Chat Completions probe (1_150_013 prompt tokens) was rejected with
+#   "This model's maximum context length is 1048576 tokens". Output stays at the inherited 131_072.
+# Thinking-only model: disabling thinking via thinking.type = "disabled" or reasoning_effort = "none" returns HTTP 400
+#   (live 2026-12-20). Effort levels follow the Standard sibling accounts/fireworks/models/glm-5p3-flash: low|high|max
+#   (live 2026-12-20: same prompt yielded 2 / 7 / 37 reasoning tokens in message.reasoning_content for low / high / max).
+#   Reasoning API: https://docs.fireworks.ai/api-reference/post-chatcompletions
+# Live 2026-12-20 on this ID: Chat Completions, Responses (POST /inference/v1/responses) and Anthropic Messages
+#   (POST /inference/v1/messages) all answered (HTTP 200) with reasoning output.
+# Image/video input types (https://docs.fireworks.ai/guides/video-audio-inputs), structured output, cache and system_updates follow the Standard sibling
+#   accounts/fireworks/models/glm-5p3-flash (same model, host and API; see that file for its sources and live tests,
+#   not re-run on this route).
+# Cache: prompt caching is on by default for every Serverless model, prefix-based, no request field
+#   (https://docs.fireworks.ai/guides/prompt-caching).
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+name = "GLM 5.3 Flash Ultra-fast"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "video/mp4"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+system_updates = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 0.5

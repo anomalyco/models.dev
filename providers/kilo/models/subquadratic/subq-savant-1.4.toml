@@ -9,9 +9,8 @@ structured_output = true
 temperature = true
 
 [cost.text.input]
-price = 0
-cache = { read = 0 }
+price = 0.05
+cache = { read = 0.005 }
 
 [cost.text.output]
-price = 0
-reasoning = 0
+price = 0.25
