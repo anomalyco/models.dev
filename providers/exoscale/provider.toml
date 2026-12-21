@@ -1,0 +1,14 @@
+# Exoscale On-Demand Inference (public preview), accessed 2026-12-21.
+# OpenAI-compatible, zone-scoped endpoint https://inference.<zone>.exoscale-cloud.com/v1;
+# during the preview it is served only in at-vie-2 (Vienna), so the base URL is fixed here.
+# Auth: Authorization: Bearer <ai-api-key>. The env name matches Exoscale's own OpenCode
+# plugin (https://github.com/exoscale/opencode-exoscale).
+# Sources:
+#   https://community.exoscale.com/product/concrete-ai/on-demand-inference/overview/
+#   https://community.exoscale.com/product/concrete-ai/on-demand-inference/service-boundaries/limits-and-quotas/
+name = "Exoscale"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://inference.at-vie-2.exoscale-cloud.com/v1"
+env = ["EXOSCALE_AI_API_KEY"]
+doc = "https://community.exoscale.com/product/concrete-ai/on-demand-inference/overview/"

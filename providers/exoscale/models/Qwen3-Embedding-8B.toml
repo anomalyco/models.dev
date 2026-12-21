@@ -1,0 +1,24 @@
+# Exoscale On-Demand Inference (public preview, at-vie-2), accessed 2026-12-21.
+# Model id "Qwen3-Embedding-8B", served in BF16 on POST /v1/embeddings (Preview lifecycle status).
+# GET /v1/models (2026-12-21) reports context_length = max_model_len = 32,768.
+# Accepts up to 32,768 tokens (same as the lab, so inherited) and output dimensions from 32 to 4096.
+#   The embeddings endpoint accepts model, input, dimensions, encoding_format and user.
+# Pricing (tentative, "EUR/CHF/USD per one million tokens", same figure in each currency, so no
+#   conversion): input 0.09; output and cache read "Not applicable".
+# v2_only, like the other hosts of this embedding model (providers/opencode-go, providers/openrouter).
+# Sources:
+#   https://community.exoscale.com/product/concrete-ai/on-demand-inference/quick-start/
+#   https://community.exoscale.com/product/concrete-ai/on-demand-inference/service-boundaries/limits-and-quotas/
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen3-embedding-8b"
+status = "beta"
+
+[api.embeddings]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/embeddings" }
+
+[cost.text.input]
+price = 0.09
+
+[cost.text.output]
+price = 0

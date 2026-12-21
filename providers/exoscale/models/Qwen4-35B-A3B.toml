@@ -1,0 +1,36 @@
+# Exoscale On-Demand Inference (public preview, at-vie-2), accessed 2026-12-21.
+# Model id "Qwen4-35B-A3B" from the Limits and Quotas model table. Served as NVFP4
+#   (https://huggingface.co/nvidia/Qwen4-35B-A3B-NVFP4), Preview lifecycle status.
+# Capabilities: "Text generation; text, image, and video input; reasoning; coding; agentic
+#   workloads"; context 1,048,576 tokens (same as the lab, so inherited).
+# Reasoning: Exoscale documents no per-parameter list for this model. Probed live on 2026-12-21:
+#   reasoning_effort none returns no reasoning, low|medium|high|xhigh return reasoning, and an unknown
+#   value fails with "Input should be 'none', 'minimal', 'low', 'medium', 'high', 'xhigh' or 'max'".
+#   That is OpenAI's generic enum checked at the request schema, not this model's own levels, so the
+#   effort list follows the hosts that check per model (providers/hetzner/models/Qwen/Qwen4-35B-A3B.toml
+#   rejects other values with HTTP 400; OpenRouter, Vercel and Kilo agree): none|low|high|xhigh, where
+#   none is off. chat_template_kwargs.enable_thinking = false also turns reasoning off (probed), but
+#   with none in the effort list there is no separate toggle.
+# GET /v1/models (2026-12-21): context_length = max_model_len = 1,048,576, "reasoning": true.
+# Output limit: /v1/models also reports max_output_tokens = 1,048,576, which only echoes max_model_len
+#   (prompt + output share that window), so the lab's 262,144 output budget is inherited instead.
+# Pricing (tentative, "EUR/CHF/USD per one million tokens", same figure in each currency, so no
+#   conversion): input 0.09, output 0.40, cache read 0.003. Cache reads are applied automatically,
+#   with no request parameter and no configurable TTL.
+# Sources:
+#   https://community.exoscale.com/product/concrete-ai/on-demand-inference/service-boundaries/limits-and-quotas/
+#   https://community.exoscale.com/product/concrete-ai/on-demand-inference/quick-start/
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+status = "beta"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.09
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.40

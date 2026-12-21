@@ -1,0 +1,36 @@
+# Exoscale On-Demand Inference (public preview, at-vie-2), accessed 2026-12-21.
+# Model id "Qwen3.8-27B" as used in the Quick Start request and the AI API key --model scope.
+#   Served as NVFP4 (https://huggingface.co/nvidia/Qwen3.8-27B-NVFP4), Preview lifecycle status.
+# Capabilities: "text generation and reasoning, image and video understanding, coding, tool calling,
+#   structured output, and streaming"; context 262,144 tokens.
+# Request parameters (Quick Start, "Supported Chat Completions Parameters"): max_tokens (no
+#   max_completion_tokens), tools, tool_choice, parallel_tool_calls, response_format, stream_options.
+# Toggle: chat_template_kwargs.enable_thinking = true|false
+# Effort: reasoning_effort = low|medium|xhigh
+# GET /v1/models (2026-12-21): context_length = max_model_len = 262,144, "reasoning": true.
+# Output limit: /v1/models also reports max_output_tokens = 262,144, which only echoes max_model_len
+#   (prompt + output share that window), so the lab's recommended 131,072 is inherited instead.
+# Pricing (tentative, "EUR/CHF/USD per one million tokens", same figure in each currency, so no
+#   conversion): input 0.40, output 2.40, cache read 0.09. Cache reads are applied automatically,
+#   with no request parameter and no configurable TTL.
+# Sources:
+#   https://community.exoscale.com/product/concrete-ai/on-demand-inference/quick-start/
+#   https://community.exoscale.com/product/concrete-ai/on-demand-inference/service-boundaries/limits-and-quotas/
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+status = "beta"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 0.40
+cache = { read = 0.09 }
+
+[cost.text.output]
+price = 2.40
