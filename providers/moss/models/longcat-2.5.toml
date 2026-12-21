@@ -1,6 +1,9 @@
 schema = 2
 base_model = "meituan/longcat-2.5"
 
+[capabilities]
+reasoning = { supported = true, effort = ["none", "high"] }
+
 [cost.text.input]
 price = 0.1938
 

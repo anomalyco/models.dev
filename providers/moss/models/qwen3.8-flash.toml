@@ -1,6 +1,9 @@
 schema = 2
 base_model = "alibaba/qwen3.8-flash"
 
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"] }
+
 [cost.text.input]
 price = 0.6023
 cache = { read = 0.0753 }

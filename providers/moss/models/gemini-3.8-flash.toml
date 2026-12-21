@@ -1,6 +1,9 @@
 schema = 2
 base_model = "google/gemini-3.8-flash"
 
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+
 [cost.text.input]
 price = 1.1625
 cache = { read = 0.1162 }

@@ -1,6 +1,9 @@
 schema = 2
 base_model = "tencent/hy4-flash"
 
+[capabilities]
+reasoning = { supported = true, toggle = true }
+
 [cost.text.input]
 price = 0.1878
 

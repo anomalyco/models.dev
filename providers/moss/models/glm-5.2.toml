@@ -1,6 +1,9 @@
 schema = 2
 base_model = "zhipuai/glm-5.2"
 
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["high", "max"] }
+
 [cost.text.input]
 price = 3.0053
 cache = { read = 0.7513 }

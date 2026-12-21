@@ -1,6 +1,9 @@
 schema = 2
 base_model = "alibaba/qwen4-max"
 
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+
 [cost.text.input]
 price = 3.8759
 

@@ -1,6 +1,9 @@
 schema = 2
 base_model = "anthropic/claude-haiku-5-5"
 
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+
 [cost.text.input]
 price = 0.065
 cache = { read = 0.0065 }

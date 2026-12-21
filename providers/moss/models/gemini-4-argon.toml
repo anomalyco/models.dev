@@ -1,6 +1,9 @@
 schema = 2
 base_model = "google/gemini-4-argon"
 
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+
 [cost.text.input]
 price = 7.9426
 cache = { read = 0.3971 }

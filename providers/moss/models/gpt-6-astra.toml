@@ -1,6 +1,9 @@
 schema = 2
 base_model = "openai/gpt-6-astra"
 
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+
 [cost.text.input]
 price = 27.5
 cache = { read = 2.75 }

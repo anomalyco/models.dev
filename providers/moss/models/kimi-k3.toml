@@ -1,6 +1,9 @@
 schema = 2
 base_model = "moonshotai/kimi-k3"
 
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+
 [cost.text.input]
 price = 7.7518
 cache = { read = 0.7752 }
