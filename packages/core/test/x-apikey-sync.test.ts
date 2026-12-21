@@ -176,7 +176,7 @@ test("a host context below the lab output cap authors a clamped output limit", (
     } as never,
     context,
   )!;
-  expect((inherited.v2 as Record<string, any>).limit).toEqual({ context: 64_000, output: 64_000 });
+  expect((inherited.v2 as Record<string, any>).limit).toEqual({ context: 64_000, input: 64_000, output: 64_000 });
 
   const previous = {
     base_model: "openai/gpt-6.3-astra",
@@ -189,9 +189,29 @@ test("a host context below the lab output cap authors a clamped output limit", (
         data: [row({ model_name: "gpt-6.3-astra", context_length: 64_000 })],
       })[0],
     } as never,
+    { ...(existingFile(previous) as Record<string, unknown>), catalogRoot: path.join(import.meta.dirname, "../../..") } as never,
+  )!;
+  expect((authored.v2 as Record<string, any>).limit).toEqual({ context: 64_000, input: 64_000, output: 64_000 });
+});
+
+test("an input price the feed stops stating drops the input section instead of leaving it price-less", () => {
+  const previous = {
+    base_model: "openai/gpt-6.3-astra",
+    cost: { text: { input: { price: 0.8, cache: { read: 0.04 } }, output: { price: 4 } } },
+  };
+  const translated = xapikey.translateModel(
+    {
+      id: "gpt-6.3-astra",
+      ...xapikey.parseModels({
+        data: [row({ model_name: "gpt-6.3-astra", input_usd_per_million: null })],
+      })[0],
+    } as never,
     existingFile(previous) as never,
   )!;
-  expect((authored.v2 as Record<string, any>).limit).toEqual({ context: 64_000, output: 64_000 });
+  const cost = (translated.v2 as Record<string, any>).cost;
+  // InputCostV2 requires `price`, so a price-less input section would abort the run; it is dropped.
+  expect(cost.text.input).toBeUndefined();
+  expect(cost.text.output).toEqual({ price: 0.12 });
 });
 
 test("a stated zero cache read is published instead of dropped", () => {

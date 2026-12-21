@@ -98,7 +98,10 @@ function mergeCost(model: XApiKeyEntry, previous: Record<string, unknown> | unde
     if (Object.keys(kept).length === 0) delete input.cache;
     else input.cache = kept;
   }
-  text.input = input;
+  // `InputCostV2` requires `price`, so an input the feed stops stating drops the whole section
+  // (a price-less cache read/write would fail schema validation and abort the run).
+  if (input.price !== undefined) text.input = input;
+  else delete text.input;
 
   if (model.output_usd_per_million != null) {
     // A stated 0 is published: peers for the same lab model do the same and v1 needs both prices.
@@ -114,11 +117,16 @@ function mergeCost(model: XApiKeyEntry, previous: Record<string, unknown> | unde
 }
 
 /** The lab entry's limits, to tell an inherited value from a host delta. */
-function labLimits(baseModel: string, root: string | undefined): { context?: number; output?: number } {
+function labLimits(
+  baseModel: string,
+  root: string | undefined,
+): { context?: number; input?: number; output?: number } {
   if (root === undefined) return {};
   const path = `${root}/models/${baseModel}.toml`;
   if (!existsSync(path)) return {};
-  const lab = Bun.TOML.parse(readFileSync(path, "utf8")) as { limit?: { context?: number; output?: number } };
+  const lab = Bun.TOML.parse(readFileSync(path, "utf8")) as {
+    limit?: { context?: number; input?: number; output?: number };
+  };
   return lab.limit ?? {};
 }
 
@@ -196,11 +204,14 @@ export const xapikey = {
     const previousLimit = previous.limit as Record<string, unknown> | undefined;
     if (model.context_length != null && model.context_length !== lab.context) {
       const limit = { ...(previousLimit ?? {}), context: model.context_length };
-      // Never let the resolved output cap exceed the host context: an authored output wins,
-      // otherwise the inherited lab output is clamped when the host window is smaller.
-      const output = typeof limit.output === "number" ? limit.output : lab.output;
-      if (output !== undefined && output > model.context_length) {
-        limit.output = model.context_length;
+      // Never let a resolved input or output cap exceed the host context: an authored value wins,
+      // otherwise the inherited lab cap is clamped when the host window is smaller. `bun validate`
+      // rejects any `limit.output`/`limit.input` larger than `limit.context`.
+      for (const field of ["input", "output"] as const) {
+        const value = typeof limit[field] === "number" ? (limit[field] as number) : lab[field];
+        if (value !== undefined && value > model.context_length) {
+          limit[field] = model.context_length;
+        }
       }
       v2.limit = limit;
     } else if (previousLimit !== undefined) {
