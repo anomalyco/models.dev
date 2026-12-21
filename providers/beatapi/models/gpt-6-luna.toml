@@ -1,13 +1,13 @@
 # Off is effort = none; graded levels, no separate toggle.
 # Sources: https://api.beatapi.io/v1/pricing and https://api.beatapi.io/v1/text/models (accessed 2026-12-21).
-# Reasoning: matches providers/openai/models/gpt-6-luna.toml, OpenRouter, and OrcaRouter baseline (effort none|low|medium|high|xhigh|max).
+# Reasoning: matches providers/openai/models/gpt-6-luna.toml Chat Completions surface (effort none|low|medium|high|xhigh; Chat Completions rejects max).
 # Cache: cache.read and cache.write billing rates come from /v1/pricing; capabilities.cache stays { implicit = true } because BeatAPI does not document explicit cache_control parameters on Chat Completions.
 # freeform: left out (custom tool grammar enforcement is unverified on BeatAPI).
 schema = 2
 base_model = "openai/gpt-6-luna"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
 structured_output = true
 cache = { implicit = true }
 
