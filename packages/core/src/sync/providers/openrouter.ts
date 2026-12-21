@@ -311,8 +311,16 @@ export async function fetchOpenRouterModels(modelsDir = OPENROUTER_MODELS_DIR) {
     // endpoints of their own.
     const checkable = (model: OpenRouterModel) =>
       !model.id.startsWith("~") && !model.id.startsWith("openrouter/") && !model.id.endsWith(":batch") && !isUnavailable(model);
-    const endpointCount = async (id: string) =>
-      OpenRouterModelEndpoints.parse(await get(MODEL_ENDPOINTS_URL(id), false)).data.endpoints.length;
+    const endpointCount = async (id: string) => {
+      const response = await fetch(MODEL_ENDPOINTS_URL(id));
+      // Restricted or unserved models can answer 404 instead of an empty endpoints list
+      // (e.g. openai/gpt-5.6-cyber on 2026-12-21); controls below still fail if every route 404s.
+      if (response.status === 404) return 0;
+      if (!response.ok) {
+        throw new Error(`OpenRouter request failed: ${response.status} ${response.statusText}`);
+      }
+      return OpenRouterModelEndpoints.parse(await response.json()).data.endpoints.length;
+    };
     // With a key, only public-only rows can be unserved (keyed rows are served). Without a key,
     // check any candidate that has no local file yet so an unkeyed run never creates restricted
     // or BYOK-only models that list zero shared endpoints.
