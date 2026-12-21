@@ -1,9 +1,11 @@
+# License (MIT): https://huggingface.co/deepseek-ai/DeepSeek-V3-0324
 schema = 2
 name = "DeepSeek V3 0324"
 description = "March 2025 checkpoint of DeepSeek-V3 with improved reasoning and coding"
 family = "deepseek"
 open_weights = true
 release_date = "2025-03-24"
+license = "MIT"
 
 [modalities]
 input = ["text"]
