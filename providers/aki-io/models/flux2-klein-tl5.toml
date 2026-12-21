@@ -1,5 +1,6 @@
 # Sources: https://aki.io/openai/v1/models and https://aki.io/models/flux-2-klein/ (2026-12-20).
 # EUR prices converted at 1.0704 USD/EUR (ECB, 2026-12-18).
+# Input: https://aki.io/api/models lists text-only input for this model.
 # AKI.IO links this to FLUX.2 klein 4B and reports a 128K context.
 schema = 2
 v2_only = true

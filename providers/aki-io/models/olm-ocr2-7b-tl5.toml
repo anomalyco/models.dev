@@ -1,13 +1,12 @@
 # Sources: https://aki.io/openai/v1/models and https://aki.io/models/olmocr2-7b/ (2026-12-20).
 # EUR prices converted at 1.0704 USD/EUR (ECB, 2026-12-18).
-# Reasoning is always on (no effort, toggle or budget advertised).
+# Tools and reasoning are left unset: the underlying allenai/olmOCR-2-7B-1025
+# checkpoint is non-reasoning and does not support tool calling.
 schema = 2
 v2_only = true
 base_model = "allenai/olmocr-2-7b"
 
 [capabilities]
-tools = { supported = true }
-reasoning = { supported = true }
 structured_output = true
 
 [limit]

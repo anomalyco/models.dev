@@ -1,4 +1,5 @@
 # Source: https://aki.io/openai/v1/models (2026-12-20); EUR prices converted at 1.0704 USD/EUR (ECB, 2026-12-18).
+# Image input: https://aki.io/api/models lists image_input for this model.
 # Image input only (no video); reasoning off: reasoning_effort = none.
 schema = 2
 v2_only = true
@@ -11,6 +12,7 @@ output = ["text"]
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "medium", "xhigh"] }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 output = 65_536

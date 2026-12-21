@@ -1,6 +1,8 @@
 # Sources: https://aki.io/openai/v1/models and https://aki.io/models/qwen-3-vl-ocr-8b/ (2026-12-20).
 # EUR prices converted at 1.0704 USD/EUR (ECB, 2026-12-18).
-# OCR alias of Qwen3-VL-8B-Instruct; host accepts image (not video) input and has no effort control.
+# OCR alias of Qwen3-VL-8B-Instruct; host accepts image (not video) input.
+# Reasoning is left unset: the underlying Qwen/Qwen3-VL-8B-Instruct checkpoint
+# is non-reasoning (thinking is a separate checkpoint).
 schema = 2
 v2_only = true
 base_model = "alibaba/qwen3-vl-8b-instruct"
@@ -11,7 +13,6 @@ input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/we
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true }
 structured_output = true
 
 [limit]
