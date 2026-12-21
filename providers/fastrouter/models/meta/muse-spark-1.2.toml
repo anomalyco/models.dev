@@ -1,0 +1,26 @@
+# Source: GET https://go.fastrouter.ai/api/v1/models (public catalog, 2026-12-21); prices are USD per token there, per MTok here. Checked over 12 requests to go.fastrouter.ai and api.fastrouter.ai.
+# Web search: catalog web_search_per_1000_requests = 2.50, so [cost.web_search] price = 2.5.
+# Effort: reasoning.effort = minimal|low|medium|high|xhigh
+#   Live GET https://api.fastrouter.ai/api/v1/models (2026-12-21): supported_params_details.reasoning.properties.effort enum is exactly minimal|low|medium|high|xhigh (no default listed).
+#   Default high: the lab default when effort is omitted (https://dev.meta.ai/docs/reasoning); FastRouter passes requests through and its catalog does not contradict it.
+#   Baseline: lab providers/meta muse-spark-1.2 = effort minimal|low|medium|high|xhigh.
+#   https://docs.fastrouter.ai/explore-features/reasoning-tokens (accessed 2026-10-25)
+# Structured output: not authored. The catalog's supported_parameters list no response_format or response_schema for this route, although the lab supports it.
+# Cache: implicit, as for the lab (providers/meta muse-spark-1.2). The catalog lists only cache reads; no cache write price, so none is authored.
+# Limit: not overridden. The catalog reports context_length 1048576 and max_completion_tokens 131072, the same as the lab.
+schema = 2
+base_model = "meta/muse-spark-1.2"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["minimal", "low", "medium", "high", "xhigh"] }
+cache = { implicit = true }
+
+[cost.text.input]
+price = 1.25
+cache = { read = 0.15 }
+
+[cost.text.output]
+price = 4.25
+
+[cost.web_search]
+price = 2.5
