@@ -1,0 +1,30 @@
+# Capabilities the catalog doesn't state (capabilities.system_updates, capabilities.effort_updates, capabilities.cache, api.messages.capabilities.tools.updates) come from anthropic/claude-opus-5.5, this host's previous model in the family.
+schema = 2
+base_model = "anthropic/claude-opus-5-6"
+description = "Flagship Claude model for deep reasoning, coding, and long-horizon agents"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+system_updates = true
+effort_updates = true
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, min_tokens = 512 } }
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { tools = { updates = ["remove"] } }
+
+[cost.text.input]
+price = 4
+cache = { read = 0.2, write = 5 }
+
+[cost.text.output]
+price = 20
+
+[cost.web_search]
+price = 10
