@@ -5,11 +5,13 @@
 # - Identity and input types: GLM 5.3 Flash with refusals removed, built from dealignai's
 #   uncensored GLM 5.3 Flash checkpoint, with text, image and video input:
 #   https://entrim.ai/ai-models/glm/glm-5-3-flash-uncensored-api
-# - No PDF input on Entrim: their spec lists Text, Image and Video only (the lab file's PDF path
-#   is Z.AI-specific), so application/pdf is dropped from the inherited input list.
 # - Controls, tools, structured output and cache copy this host's zai-org/GLM-5.3-Flash entry:
 #   same endpoint and family, so reasoning_effort = low|high|max (default max, no off switch),
 #   reasoning_content wire format and implicit KV-cache carry over. Not re-probed on this variant.
+# - PDF input: /v1/models lists "pdf" in input_modalities and capabilities.pdf_input = true (accessed
+#   2026-12-21). The gateway replaces each PDF file part (base64 file_data) with its text layer before the
+#   model sees it (pages without text add nothing). Live 2026-12-21: a one-page PDF sent as a file part
+#   on GLM-5.3 and DeepSeek-V4.1-Flash-1214 was read correctly.
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 name = "GLM 5.3 Flash Uncensored"
@@ -23,6 +25,7 @@ input = [
   "video/mp4",
   "video/x-matroska",
   "video/quicktime",
+  "application/pdf",
 ]
 output = ["text"]
 
