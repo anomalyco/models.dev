@@ -68,11 +68,15 @@ const Pricing = z.object({
   output_tiers: z.array(PricingTier).optional(),
   input_cache_read_tiers: z.array(PricingTier).optional(),
   input_cache_write_tiers: z.array(PricingTier).optional(),
+  // Per-token audio input price on multimodal language models.
+  audio_input_token_cost: z.string().optional(),
   // USD per 1,000 searches (or grounded prompts), not per token.
   web_search: z.string().optional(),
   // Per-tier token prices, e.g. { flex: { input, output, input_cache_read } }.
   // Read with safeParse in serviceTierCost so a new shape can't fail the sync.
   service_tiers: z.unknown().optional(),
+  // Fast-mode token prices for models served via gateway.speed = "fast".
+  fast: z.unknown().optional(),
 }).passthrough();
 
 const VercelModelFields = z.object({
@@ -105,6 +109,8 @@ export const VercelModel = VercelModelFields.extend({
   batch_variant: VercelModelFields.optional(),
   // Set by parseModels on a `-batch` variant whose base model the catalog doesn't list.
   batch_without_base: z.boolean().optional(),
+  // Set by parseModels when the catalog also lists a separate `<id>-fast` entry.
+  has_fast_variant: z.boolean().optional(),
 });
 
 const VercelResponse = z.object({
@@ -128,7 +134,12 @@ export const vercel = {
     return withVideoInputVariants(await response.json());
   },
   parseModels(raw) {
-    return withBatchVariants(VercelResponse.parse(raw).data.filter((model) => !RETIRED_MODELS.has(model.id)), "-batch");
+    const models = VercelResponse.parse(raw).data.filter((model) => !RETIRED_MODELS.has(model.id));
+    const ids = new Set(models.map((model) => model.id));
+    return withBatchVariants(
+      models.map((model) => (ids.has(`${model.id}-fast`) ? { ...model, has_fast_variant: true } : model)),
+      "-batch",
+    );
   },
   sourceNotices(models) {
     return [
@@ -190,6 +201,7 @@ export const vercel = {
       ...(baseModel === undefined ? {} : { "modalities.input": exactInputTypes(baseModel) }),
       ...(cache === undefined ? {} : { "capabilities.cache": cache }),
       ...languageImageCost(model, type),
+      ...languageAudioCost(model),
       ...webSearchSet(model),
       ...(translated.cost === undefined ? tierMultipliers(model) : withPeakMultipliers(tierMultipliers(model), peak.set)),
     }, batch?.v2Set ?? {});
@@ -264,7 +276,12 @@ export function vercelBatchFactor(
       batch: size === 0 ? to.base : to.at(size),
     }));
   });
-  if (languageImagePrices(model, type) === undefined) return batchFactor(tokens);
+  const audioBase = price(base.audio_input_token_cost);
+  const audioBatch = price(batch.audio_input_token_cost);
+  const audio = audioBase !== undefined || audioBatch !== undefined
+    ? [{ path: ["audio", "input", "price"], when: "", base: audioBase, batch: audioBatch }]
+    : [];
+  if (languageImagePrices(model, type) === undefined) return batchFactor([...tokens, ...audio]);
   const from = imagePricesByCondition(base);
   const to = imagePricesByCondition(batch);
   // The factor's `image.output` scales the per-image price and its size or quality overrides alike.
@@ -274,7 +291,7 @@ export function vercelBatchFactor(
     base: from.get(when),
     batch: to.get(when),
   }));
-  return batchFactor([...tokens, ...images]);
+  return batchFactor([...tokens, ...audio, ...images]);
 }
 
 // Per-image prices by condition ("" for the price without one), as conditionalPrice reads them: an entry without
@@ -293,6 +310,20 @@ function languageImageCost(model: VercelModel, type: string | undefined) {
   const images = languageImagePrices(model, type);
   if (images === undefined) return {};
   return { "cost.image": { output: { unit: "image", ...conditionalPrice(images.entries, images.base) } } };
+}
+
+// Multimodal language models (e.g. Gemini Flash) list an audio input token price
+// alongside text token prices.
+function languageAudioCost(model: Pick<VercelModel, "pricing">) {
+  const audioInput = price(model.pricing?.audio_input_token_cost);
+  if (audioInput === undefined) return {};
+  return {
+    "cost.audio": (current: unknown) => {
+      const doc = current !== null && typeof current === "object" ? current as Doc : {};
+      const input = doc.input !== null && typeof doc.input === "object" ? doc.input as Doc : {};
+      return { ...doc, input: { ...input, price: audioInput } };
+    },
+  };
 }
 
 function languageImagePrices(model: Pick<VercelModel, "type" | "pricing">, type: string | undefined) {
@@ -321,7 +352,7 @@ export function webSearchCost(model: Pick<VercelModel, "pricing">) {
 // The catalog prices web search the same on every service tier, so once a file
 // has a web search price, a plain-number tier factor (which would scale it too)
 // becomes a text-only one.
-export function tierMultipliers(model: Pick<VercelModel, "pricing">) {
+export function tierMultipliers(model: Pick<VercelModel, "pricing" | "has_fast_variant">) {
   const tiers = serviceTierCost(model) as Record<string, (current: unknown) => unknown>;
   if (webSearchCost(model) === undefined) return tiers;
   const synced = tiers["cost.multipliers"];
@@ -483,43 +514,57 @@ function webSearchSet(model: VercelModel) {
   return { "cost.web_search": cost };
 }
 
-const TierPrices = z.record(z.object({
+const TierPrice = z.object({
   input: z.string().optional(),
   output: z.string().optional(),
   input_cache_read: z.string().optional(),
   input_cache_write: z.string().optional(),
-}).passthrough());
+}).passthrough();
+const TierPrices = z.record(TierPrice);
 
 const TIER_PRICE_KEYS = ["input", "output", "input_cache_read", "input_cache_write"] as const;
 // Existing Vercel files list priority before flex.
 const MULTIPLIER_ORDER = ["priority", "flex", "ultrafast", "fast", "standby"];
 
-function serviceTierFactors(pricing: VercelModel["pricing"]) {
+function serviceTierFactors(pricing: VercelModel["pricing"], hasFastVariant = false) {
   if (pricing === undefined) return undefined;
   const raw = pricing as Record<string, unknown>;
-  if (raw.service_tiers === undefined) return new Map<string, unknown>();
-  const parsed = TierPrices.safeParse(raw.service_tiers);
-  if (!parsed.success) return undefined;
   const factors = new Map<string, unknown>();
-  for (const [tier, prices] of Object.entries(parsed.data)) {
-    if (!(ServiceTierV2Values as readonly string[]).includes(tier)) continue;
-    const factor = tierFactor(raw, prices);
-    if (factor !== undefined) factors.set(tier, factor);
+  let unknownServiceTiers = false;
+  if (raw.service_tiers !== undefined) {
+    const parsed = TierPrices.safeParse(raw.service_tiers);
+    if (!parsed.success) return undefined;
+    for (const [tier, prices] of Object.entries(parsed.data)) {
+      if (!(ServiceTierV2Values as readonly string[]).includes(tier)) continue;
+      const factor = tierFactor(raw, prices);
+      if (factor !== undefined) factors.set(tier, factor);
+    }
+    unknownServiceTiers = Object.keys(parsed.data).length > 0 && factors.size === 0;
+  }
+  // Models without a separate `<id>-fast` catalog entry expose fast mode via `pricing.fast`
+  // (https://vercel.com/docs/ai-gateway/models-and-providers/fast-mode).
+  if (!hasFastVariant && raw.fast !== undefined && !factors.has("fast")) {
+    const parsedFast = TierPrice.safeParse(raw.fast);
+    if (parsedFast.success) {
+      const factor = tierFactor(raw, parsedFast.data);
+      if (factor !== undefined) factors.set("fast", factor);
+    }
   }
   // If the catalog listed tiers we couldn't recognize or compute, keep the file's tiers as they are.
-  if (Object.keys(parsed.data).length > 0 && factors.size === 0) return undefined;
+  if (unknownServiceTiers && factors.size === 0) return undefined;
   return factors;
 }
 
-// `pricing.service_tiers` lists each tier's token prices. Each tier becomes a
-// `service_tier` value and a multiplier on text prices only (object factor, so
-// web_search is unscaled): `{ text = 2 }` when every listed price scales the
-// same, else per price. A price the tier doesn't list (Gemini flex cache reads)
-// keeps the standard rate. Tiers the catalog drops are cleared along with their
-// multipliers; non-text factor parts (audio) on remaining tiers and other
-// multipliers (region, batch, peak) stay as the file has them.
-export function serviceTierCost(model: Pick<VercelModel, "pricing">) {
-  const factors = serviceTierFactors(model.pricing);
+// `pricing.service_tiers` lists each tier's token prices (and `pricing.fast` does
+// the same for fast-mode models that have no separate `<id>-fast` entry). Each
+// tier becomes a `service_tier` value and a multiplier on text prices only (object
+// factor, so web_search is unscaled): `{ text = 2 }` when every listed price
+// scales the same, else per price. A price the tier doesn't list (Gemini flex
+// cache reads) keeps the standard rate. Tiers the catalog drops are cleared along
+// with their multipliers; non-text factor parts (audio) on remaining tiers and
+// other multipliers (region, batch, peak) stay as the file has them.
+export function serviceTierCost(model: Pick<VercelModel, "pricing" | "has_fast_variant">) {
+  const factors = serviceTierFactors(model.pricing, model.has_fast_variant);
   if (factors === undefined) return {};
   const tierOrder = (tier: string) => (ServiceTierV2Values as readonly string[]).indexOf(tier);
   const multiplierOrder = (tier: string) => MULTIPLIER_ORDER.indexOf(tier);
@@ -746,7 +791,7 @@ export function buildVercelModel(
     open_weights: existing?.open_weights ?? false,
     status: model.deprecated_at !== undefined ? "deprecated" : existing?.status,
     interleaved: existing?.interleaved,
-    experimental: pruneExperimentalModes(existing?.experimental, serviceTierFactors(model.pricing)),
+    experimental: pruneExperimentalModes(existing?.experimental, serviceTierFactors(model.pricing, model.has_fast_variant)),
     provider: model.type === "evaluation" ? DECISION_V1_PROVIDER : existing?.provider,
     cost,
     limit: { context, input, output },
@@ -814,9 +859,28 @@ function vercelReasoningOptions(
 }
 
 // The catalog's reasoning controls, when it lists some and every one fits the schema.
+// Unrecognized effort tokens (e.g. Mercury 3's "instant") are filtered out so the
+// remaining documented levels still sync; an effort menu with no recognized levels
+// left fails so authored controls are kept.
 function catalogReasoningOptions(model: VercelModel) {
-  const parsed = (model.reasoning_options ?? []).map((option) => ReasoningOption.safeParse(option));
-  if (parsed.length === 0 || parsed.some((result) => !result.success)) return undefined;
+  const raw = model.reasoning_options ?? [];
+  if (raw.length === 0) return undefined;
+  const parsed = raw.map((option) => {
+    if (
+      option !== null
+      && typeof option === "object"
+      && (option as Doc).type === "effort"
+      && Array.isArray((option as Doc).values)
+    ) {
+      const values = ((option as Doc).values as unknown[]).filter(
+        (value) => ReasoningOption.safeParse({ type: "effort", values: [value] }).success,
+      );
+      if (values.length === 0) return { success: false as const };
+      return ReasoningOption.safeParse({ ...(option as Doc), values });
+    }
+    return ReasoningOption.safeParse(option);
+  });
+  if (parsed.some((result) => !result.success)) return undefined;
   return parsed.flatMap((result) => result.success ? [result.data] : []);
 }
 
@@ -904,6 +968,7 @@ function buildCost(pricing: VercelModel["pricing"], existing?: ExistingModel["co
     reasoning: existing?.reasoning,
     cache_read: cacheReadPrice.base,
     cache_write: cacheWritePrice.base,
+    input_audio: price(pricing?.audio_input_token_cost) ?? existing?.input_audio,
     tiers: tiers.length > 0 ? tiers : undefined,
   };
 }

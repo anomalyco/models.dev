@@ -7821,8 +7821,11 @@ test("Vercel catalog tags turn a file's stale tools and reasoning false into tru
   expect(buildVercelModel(untagged, stale)).toMatchObject({ tool_call: false, reasoning: false });
   // Tagged reasoning without catalog controls (as on Gemma 4 31B IT) keeps a stored false.
   expect(buildVercelModel({ ...model!, reasoning_options: undefined }, stale)).toMatchObject({ reasoning: false });
-  // So do controls the schema can't take (Mercury 3's "instant" effort).
-  expect(buildVercelModel({ ...model!, reasoning_options: [{ type: "effort", values: ["instant", "low"] }] }, stale)).toMatchObject({ reasoning: false });
+  // So do controls with no schema-recognized effort levels left after filtering.
+  expect(buildVercelModel({ ...model!, reasoning_options: [{ type: "effort", values: ["instant"] }] }, stale)).toMatchObject({ reasoning: false });
+  // Recognized effort levels still sync when mixed with unrecognized ones (Mercury 3's "instant").
+  expect(buildVercelModel({ ...model!, reasoning_options: [{ type: "effort", values: ["instant", "low", "medium", "high"] }] }, stale).reasoning_options)
+    .toEqual([{ type: "effort", values: ["low", "medium", "high"] }]);
 
   const kept = buildVercelModel(untagged, { ...stale, tool_call: true, reasoning: true });
   expect(kept.tool_call).toBeUndefined();
@@ -7915,6 +7918,120 @@ test("Vercel missing, empty, and unknown catalog controls have distinct meanings
   expect(buildVercelModel(missing!, authored).reasoning_options).toEqual(authored.reasoning_options);
   expect(buildVercelModel(empty!, authored).reasoning_options).toEqual([]);
   expect(buildVercelModel(unknown!, authored).reasoning_options).toEqual(authored.reasoning_options);
+});
+
+test("Vercel filters unrecognized effort tokens while keeping recognized levels", () => {
+  const [mercury] = vercel.parseModels({
+    data: [{
+      id: "inception/mercury-3",
+      name: "Mercury 3",
+      created: 1_780_963_200,
+      type: "language",
+      tags: ["reasoning"],
+      reasoning_options: [{ type: "effort", values: ["instant", "low", "medium", "high"] }],
+    }],
+  });
+  expect(buildVercelModel(mercury!, { reasoning: true, reasoning_options: [] }).reasoning_options)
+    .toEqual([{ type: "effort", values: ["low", "medium", "high"] }]);
+});
+
+test("Vercel syncs audio_input_token_cost on language models and their batch variants", () => {
+  const [base] = vercel.parseModels({
+    data: [
+      {
+        id: "google/gemini-3-flash",
+        name: "Gemini 3 Flash",
+        created: 1_765_929_600,
+        context_window: 1_000_000,
+        max_tokens: 65_000,
+        type: "language",
+        tags: ["reasoning", "tool-use", "implicit-caching"],
+        pricing: {
+          input: "0.0000005",
+          output: "0.000003",
+          input_cache_read: "0.00000005",
+          audio_input_token_cost: "0.000001",
+        },
+      },
+      {
+        id: "google/gemini-3-flash-batch",
+        name: "Gemini 3 Flash (Batch)",
+        created: 1_765_929_600,
+        context_window: 1_000_000,
+        max_tokens: 65_000,
+        type: "language",
+        tags: ["reasoning", "tool-use", "implicit-caching"],
+        pricing: {
+          input: "0.00000025",
+          output: "0.0000015",
+          input_cache_read: "0.00000005",
+          audio_input_token_cost: "0.0000005",
+        },
+      },
+    ],
+  });
+  const translated = vercel.translateModel(base!, {
+    existing: () => undefined,
+    authored: () => undefined,
+  }) as { model: { cost?: Record<string, unknown> }; v2Set: Record<string, (current: unknown) => unknown> };
+
+  expect(translated.model.cost?.input_audio).toBe(1);
+  expect(translated.v2Set["cost.audio"]!(undefined)).toEqual({ input: { price: 1 } });
+  expect(translated.v2Set["cost.audio"]!({ input: { price: 2, cache: { read: 0.1 } } }))
+    .toEqual({ input: { price: 1, cache: { read: 0.1 } } });
+  expect(translated.v2Set["cost.multipliers"]!(undefined)).toEqual([{
+    when: { batch: { equals: true } },
+    factor: { text: { input: { price: 0.5, cache: { read: 1 } }, output: 0.5 }, audio: 0.5 },
+  }]);
+});
+
+test("Vercel syncs pricing.fast as a fast service tier only when no -fast model entry exists", () => {
+  const models = vercel.parseModels({
+    data: [
+      {
+        id: "moonshotai/kimi-k2.7-code",
+        name: "Kimi K2.7 Code",
+        created: 1_781_222_400,
+        type: "language",
+        pricing: {
+          input: "0.00000095",
+          output: "0.000004",
+          input_cache_read: "0.00000019",
+          fast: { input: "0.0000019", output: "0.000008", input_cache_read: "0.00000038" },
+        },
+      },
+      {
+        id: "anthropic/claude-opus-5",
+        name: "Claude Opus 5",
+        created: 1_784_851_200,
+        type: "language",
+        pricing: {
+          input: "0.000005",
+          output: "0.000025",
+          fast: { input: "0.00001", output: "0.00005" },
+        },
+      },
+      {
+        id: "anthropic/claude-opus-5-fast",
+        name: "Claude Opus 5 (Fast)",
+        created: 1_784_851_200,
+        type: "language",
+        pricing: { input: "0.00001", output: "0.00005" },
+      },
+    ],
+  });
+  const kimi = models.find((model) => model.id === "moonshotai/kimi-k2.7-code")!;
+  const opus = models.find((model) => model.id === "anthropic/claude-opus-5")!;
+
+  const kimiSet = serviceTierCost(kimi) as Record<string, (current: unknown) => unknown>;
+  expect(kimiSet["capabilities.service_tier"]!(undefined)).toEqual(["fast"]);
+  expect(kimiSet["cost.multipliers"]!(undefined)).toEqual([
+    { when: { service_tier: { equals: "fast" } }, factor: { text: 2 } },
+  ]);
+
+  const opusSet = serviceTierCost(opus) as Record<string, (current: unknown) => unknown>;
+  expect(opusSet["capabilities.service_tier"]!(undefined)).toBeUndefined();
+  expect(opusSet["cost.multipliers"]!(undefined)).toBeUndefined();
 });
 
 test("Vercel ignores catalog controls when the resolved model cannot reason", () => {
