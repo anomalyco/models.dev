@@ -10,7 +10,7 @@ name = "Claude Sonnet Latest"
 description = "Balanced Claude model for coding, analysis, agent workflows, and cost control"
 family = "claude-sonnet"
 open_weights = false
-knowledge = "2026-01-31"
+knowledge = "2026-06"
 release_date = "2026-04-27"
 
 [modalities]

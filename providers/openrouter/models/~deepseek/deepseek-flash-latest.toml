@@ -2,6 +2,7 @@
 # Mid-conversation: system_updates unset. This alias's current alias_target is deepseek/deepseek-v4.1-flash-1214 (https://openrouter.ai/api/v1/models, checked 2026-12-21), which routes across ~60 upstreams with mixed hoisting (see deepseek/deepseek-v4.1-flash-1214.toml on this host).
 # effort_updates = false: configuration_update is rejected with a 400 for this model (https://openrouter.ai/docs/guides/best-practices/reasoning-tokens#mid-conversation-effort)
 # tools.updates = false: Chat Completions rejects tool_addition/tool_removal for non-Claude-4.8+ models (live 400)
+# Output limit: 943,718 is OpenRouter's 90%-of-context placeholder from top_provider.max_completion_tokens; kept because this rolling alias has no base_model yet (#14055 / #14326) and the OpenRouter sync rewrites limit.output from top_provider.max_completion_tokens on unlinked aliases.
 schema = 2
 name = "DeepSeek Flash Latest"
 description = "Fast DeepSeek model for efficient chat, coding help, and agent loops"
