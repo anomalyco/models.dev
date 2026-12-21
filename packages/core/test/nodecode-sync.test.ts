@@ -3,8 +3,14 @@ import { copyFile, mkdir, mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { syncProvider, type ExistingModel } from "../src/sync/index.js";
+import { groups, providers, syncProvider, syncProviderMatrix, type ExistingModel } from "../src/sync/index.js";
 import { buildNodecodeModel, nodecode, nodecodeEntries, parseNodecodePricing } from "../src/sync/providers/nodecode.js";
+
+test("Nodecode is registered for scheduled sync and in the direct group", () => {
+  expect(syncProviderMatrix().include.some((entry) => entry.provider === nodecode.id)).toBe(true);
+  expect(providers.nodecode).toBe(nodecode);
+  expect(groups.direct).toContain("nodecode");
+});
 
 const pricingDoc = [
   "## What a call costs",
