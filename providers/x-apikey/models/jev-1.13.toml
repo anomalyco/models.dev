@@ -11,6 +11,7 @@ sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/type
 
 [cost.text.input]
 price = 0.042
+cache = { read = 0 }
 
 [cost.text.output]
 price = 0

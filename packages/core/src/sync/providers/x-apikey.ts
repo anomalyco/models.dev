@@ -89,7 +89,8 @@ function mergeCost(model: XApiKeyEntry, previous: Record<string, unknown> | unde
   if (model.input_usd_per_million != null) input.price = model.input_usd_per_million;
   else delete input.price;
 
-  if (model.cache_read_usd_per_million != null && model.cache_read_usd_per_million > 0) {
+  if (model.cache_read_usd_per_million != null) {
+    // A stated 0 is published like output 0; only an unstated (null/undefined) read is dropped.
     input.cache = { ...((input.cache as Record<string, unknown>) ?? {}), read: model.cache_read_usd_per_million };
   } else if (input.cache !== undefined) {
     // Keep a hand-authored cache write price; drop only the read the feed no longer states.
@@ -112,13 +113,13 @@ function mergeCost(model: XApiKeyEntry, previous: Record<string, unknown> | unde
   return Object.keys(next).length === 0 ? undefined : next;
 }
 
-/** The lab entry's context window, to tell an inherited value from a host delta. */
-function labContext(baseModel: string, root: string | undefined): number | undefined {
-  if (root === undefined) return undefined;
+/** The lab entry's limits, to tell an inherited value from a host delta. */
+function labLimits(baseModel: string, root: string | undefined): { context?: number; output?: number } {
+  if (root === undefined) return {};
   const path = `${root}/models/${baseModel}.toml`;
-  if (!existsSync(path)) return undefined;
-  const lab = Bun.TOML.parse(readFileSync(path, "utf8")) as { limit?: { context?: number } };
-  return lab.limit?.context;
+  if (!existsSync(path)) return {};
+  const lab = Bun.TOML.parse(readFileSync(path, "utf8")) as { limit?: { context?: number; output?: number } };
+  return lab.limit ?? {};
 }
 
 export const xapikey = {
@@ -191,11 +192,19 @@ export const xapikey = {
     // 1_050_000 and DeepSeek's 1_000_000), so the feed value is published. It is written when it
     // differs and removed when the feed stops stating a different value, while any authored output
     // cap or other limit key is kept.
-    const lab = labContext(baseModel, context.catalogRoot);
-    if (model.context_length != null && model.context_length !== lab) {
-      v2.limit = { ...((previous.limit as Record<string, unknown>) ?? {}), context: model.context_length };
-    } else if (previous.limit !== undefined) {
-      const { context: _context, ...rest } = previous.limit as Record<string, unknown>;
+    const lab = labLimits(baseModel, context.catalogRoot);
+    const previousLimit = previous.limit as Record<string, unknown> | undefined;
+    if (model.context_length != null && model.context_length !== lab.context) {
+      const limit = { ...(previousLimit ?? {}), context: model.context_length };
+      // Never let the resolved output cap exceed the host context: an authored output wins,
+      // otherwise the inherited lab output is clamped when the host window is smaller.
+      const output = typeof limit.output === "number" ? limit.output : lab.output;
+      if (output !== undefined && output > model.context_length) {
+        limit.output = model.context_length;
+      }
+      v2.limit = limit;
+    } else if (previousLimit !== undefined) {
+      const { context: _context, ...rest } = previousLimit;
       if (Object.keys(rest).length > 0) v2.limit = rest;
       else delete v2.limit;
     }

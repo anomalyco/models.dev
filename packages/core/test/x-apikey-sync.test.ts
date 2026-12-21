@@ -160,6 +160,57 @@ test("a context override the feed stops stating is removed, keeping authored lim
   expect((absent.v2 as Record<string, any>).limit).toEqual({ output: 384_000 });
 });
 
+test("a host context below the lab output cap authors a clamped output limit", () => {
+  const context = {
+    existing: () => ({ base_model: "openai/gpt-6.3-astra" }) as never,
+    authored: () => undefined,
+    v2: () => ({ base_model: "openai/gpt-6.3-astra" }) as never,
+    catalogRoot: path.join(import.meta.dirname, "../../.."),
+  } as never;
+  const inherited = xapikey.translateModel(
+    {
+      id: "gpt-6.3-astra",
+      ...xapikey.parseModels({
+        data: [row({ model_name: "gpt-6.3-astra", context_length: 64_000 })],
+      })[0],
+    } as never,
+    context,
+  )!;
+  expect((inherited.v2 as Record<string, any>).limit).toEqual({ context: 64_000, output: 64_000 });
+
+  const previous = {
+    base_model: "openai/gpt-6.3-astra",
+    limit: { output: 384_000 },
+  };
+  const authored = xapikey.translateModel(
+    {
+      id: "gpt-6.3-astra",
+      ...xapikey.parseModels({
+        data: [row({ model_name: "gpt-6.3-astra", context_length: 64_000 })],
+      })[0],
+    } as never,
+    existingFile(previous) as never,
+  )!;
+  expect((authored.v2 as Record<string, any>).limit).toEqual({ context: 64_000, output: 64_000 });
+});
+
+test("a stated zero cache read is published instead of dropped", () => {
+  const previous = {
+    base_model: "openai/gpt-6.3-astra",
+    cost: { text: { input: { price: 0.8, cache: { read: 0.04 } }, output: { price: 4 } } },
+  };
+  const translated = xapikey.translateModel(
+    {
+      id: "gpt-6.3-astra",
+      ...xapikey.parseModels({
+        data: [row({ model_name: "gpt-6.3-astra", cache_read_usd_per_million: 0 })],
+      })[0],
+    } as never,
+    existingFile(previous) as never,
+  )!;
+  expect((translated.v2 as Record<string, any>).cost.text.input.cache).toEqual({ read: 0 });
+});
+
 test("a price the feed stops stating is removed instead of left behind", () => {
   const previous = {
     base_model: "openai/gpt-6.3-astra",

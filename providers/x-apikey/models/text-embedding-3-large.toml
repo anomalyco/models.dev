@@ -9,6 +9,7 @@ sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/embeddings" }
 
 [cost.text.input]
 price = 0.1
+cache = { read = 0 }
 
 [cost.text.output]
 price = 0
