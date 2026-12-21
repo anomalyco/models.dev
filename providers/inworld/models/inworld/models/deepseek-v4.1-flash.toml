@@ -1,0 +1,25 @@
+# Source: https://inworld.ai/models (accessed 2026-12-21): ID, context, input modalities,
+# and USD per 1M tokens (input / output / cache read).
+# Reasoning: reasoning_effort = none|low|high|max; off on Inworld-hosted models unless requested,
+# unsupported levels clamped to the nearest supported one:
+# https://docs.inworld.ai/router/capabilities/reasoning
+# Tools: https://docs.inworld.ai/router/capabilities/tool-calling (forced tool_choice may be
+# downgraded to auto on hosted models, so only auto is listed).
+# Reasoning text comes back in message.reasoning, which v1 cannot express, so no reasoning_field.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[capabilities]
+tools = { supported = true, choice = ["auto"] }
+reasoning = { supported = true, default = { type = "toggle", value = false }, toggle = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[limit]
+context = 524_288
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.006 }
+
+[cost.text.output]
+price = 1.2
