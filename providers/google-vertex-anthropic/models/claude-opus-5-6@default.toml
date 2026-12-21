@@ -1,0 +1,44 @@
+# Availability & model ID (claude-opus-5-6, GA, released 2026-12-21, global/us/eu endpoints, 1M context, 128K output, text/image/PDF input, adaptive thinking only): https://docs.cloud.google.com/gemini/platform/models/partner-models/claude/opus-5-6
+# Pricing: Google's partner-model price list (https://cloud.google.com/model-garden/partner-models/pricing, checked 2026-12-21) does not yet list Opus 5.6 rows; pricing follows Anthropic's published list prices ($4 input, $20 output, $5 5m cache write, $8 1h cache write, $0.20 cache hit across full 1M context: https://platform.claude.com/docs/en/models/opus-5-6/overview and https://platform.claude.com/docs/en/about-claude/pricing#model-pricing) plus Vertex's standard 1.1x non-global regional premium (us, eu), matching every prior Claude 5.x model on Vertex (claude-opus-5-5@default, claude-fable-5-2@default).
+# Fast mode: supported on Vertex for claude-opus-5-6 ("speed": "fast" on global, us, eu) at 2x standard-speed token rates across all token types (input, output, 5m/1h cache write, cache hit), with web search billed at the standard rate: https://docs.cloud.google.com/gemini/platform/models/partner-models/claude/opus-5-6 and https://docs.cloud.google.com/gemini/platform/models/partner-models/claude/fast-mode
+# Batch predictions: not supported on Vertex for claude-opus-5-6 (absent from Capabilities Supported on the model page and absent from https://docs.cloud.google.com/gemini/platform/models/partner-models/claude/batch).
+# Reasoning: adaptive thinking is always on (thinking.type: "enabled" with a budget returns 400 per the Vertex model page; "disabled" also returns 400 per https://platform.claude.com/docs/en/models/opus-5-6/migration-guide#thinking-cant-be-disabled); output_config.effort = low|medium|high|xhigh|max, default medium (https://platform.claude.com/docs/en/build-with-claude/effort#default-effort-level).
+# Cache: explicit 5m and 1h TTLs, up to 4 breakpoints on tools/system/messages, 512-token minimum: https://docs.cloud.google.com/gemini/platform/models/partner-models/claude/prompt-caching and https://platform.claude.com/docs/en/build-with-claude/prompt-caching#cache-limitations
+# Structured outputs & tools.strict: supported on all Claude 4.5 and later models on Google Cloud: https://docs.cloud.google.com/gemini/platform/models/partner-models/claude/structured-outputs
+# tools.choice: inherited from models/anthropic/claude-opus-5-6.toml (["auto", "none"]; forced tool use returns 400).
+# tools.search: left out (Claude on Google Cloud does not document Anthropic's tool search server tool).
+# Mid-conversation updates (system_updates, effort_updates, tools.updates) & tools.async: follow Vertex's prior Opus model on the same Messages API (claude-opus-5-5@default, where tools.updates add/redefine/remove passed live 2026-11-17 on Vertex rawPredict) and Anthropic's Messages API docs for Opus 5.6 (https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages, https://platform.claude.com/docs/en/build-with-claude/effort-per-message, https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools).
+# Web search: supported on claude-opus-5-6 (https://docs.cloud.google.com/gemini/platform/models/partner-models/claude/web-search) at $10 per 1,000 searches across all endpoints and speeds (https://cloud.google.com/model-garden/partner-models/pricing), so token multipliers use the object form and leave cost.web_search unscaled.
+# Matches providers/google-vertex/models/claude-opus-5-6@default.toml (same host and model).
+schema = 2
+base_model = "anthropic/claude-opus-5-6"
+
+[capabilities]
+tools = { supported = true, strict = true, updates = ["add", "remove", "replace"], async = true }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
+structured_output = true
+system_updates = true
+effort_updates = true
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
+service_tier = ["fast"]
+
+[cost.text.input]
+price = 4
+cache = { read = 0.2, write = { "5m" = 5, "1h" = 8 } }
+
+[cost.text.output]
+price = 20
+
+[cost.web_search]
+price = 10
+
+[[cost.multipliers]]
+when = { not = { region = { equals = "global" } } }
+factor = { text = 1.1 }
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "fast" } }
+factor = { text = 2 }
+
+[experimental.modes.fast]
+body = { speed = "fast" }
