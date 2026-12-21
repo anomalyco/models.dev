@@ -19,6 +19,7 @@
 # recommended_api: Google recommends Interactions for all new projects (https://ai.google.dev/gemini-api/docs/interactions-overview); Interactions answered this model live 2026-11-18.
 # Batch: https://ai.google.dev/gemini-api/docs/pricing#gemini-3.1-pro-preview covers gemini-3.1-pro-preview and this ID, and its Batch tab halves input and output in both context tiers; cache reads ("Same as Standard"), cache storage and Grounding with Google Search keep their price (accessed 2026-12-02). The shared model page (https://ai.google.dev/gemini-api/docs/models/gemini-3.1-pro-preview) lists Batch API: Supported. models/gemini-3.1-pro-preview-customtools:batchGenerateContent accepted a one-request batch live 2026-12-02.
 # Status: beta (preview; no retirement announced). https://ai.google.dev/gemini-api/docs/deprecations lists it with "No shutdown date announced" (accessed 2026-12-15); previews are listed as beta per the 2026-12-15 preview policy.
+# Thinking default: high (same as gemini-3.1-pro-preview) per https://ai.google.dev/gemini-api/docs/thinking#thinking-levels (accessed 2026-12-19).
 schema = 2
 recommended_api = "interactions"
 name = "Gemini 3.1 Pro Preview Custom Tools"
@@ -35,7 +36,7 @@ output = ["text"]
 
 [capabilities]
 tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"] }
-reasoning = { supported = true, effort = ["low", "medium", "high"] }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "medium", "high"] }
 structured_output = true
 temperature = true
 top_p = true

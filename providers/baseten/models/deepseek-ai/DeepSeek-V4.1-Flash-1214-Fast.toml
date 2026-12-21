@@ -1,20 +1,19 @@
 # Baseten's Fast variants use the same weights as their base models (catalog description: "Fast version - same precision
 # as normal endpoint"; hugging_face_id deepseek-ai/DeepSeek-V4.1-Flash-1214).
-# Effort: top-level reasoning_effort = none | low | high (default) | max, the same controls as this host's DeepSeek V4.1 Flash
-# 1017 Fast and 1214. The reasoning guide (accessed 2026-12-17) lists 1017 Fast and 1214 but not this id yet; live probes
+# Effort: top-level reasoning_effort = none | low | high (default) | max; minimal runs at low, and medium and xhigh at
+# high, so the distinct levels are none | low | high | max (reasoning guide, accessed 2026-12-19). Live probes
 # (Chat Completions, 2026-12-16): reasoning_effort none, minimal, low, high and max all return 200; none returned 0
 # reasoning tokens, the others returned reasoning in reasoning_content.
-# Budget: reasoning.max_tokens caps reasoning tokens alone. Live 2026-12-16 (reasoning_effort high, same prompt):
-# reasoning.max_tokens = 40 cut reasoning to 53, 54 and 53 tokens against 2519, 2672 and 1803 without it.
+# Budget: reasoning.max_tokens caps reasoning tokens alone (default 75% of max output tokens; reasoning guide, accessed
+# 2026-12-19). Live 2026-12-16 (reasoning_effort high, same prompt): reasoning.max_tokens = 40 cut reasoning to 53, 54
+# and 53 tokens against 2519, 2672 and 1803 without it.
 # https://docs.baseten.co/inference/model-apis/reasoning
 # Mid-conversation (live probe, Chat Completions, 2026-12-16): a system message after turn 1 is kept in place (cached prefix
 #   survives, instruction followed) [cached/prompt tokens, control -> test: 17664/17882 -> 17664/17895; 19456/19682 -> 19456/19695].
-# Tool search and the other APIs follow the same host's DeepSeek V4.1 Flash 1017 Fast (same family, same APIs); the
-#   deferred-tool-loading table lists the 1214 base model as supported on all three APIs
-#   (https://docs.baseten.co/inference/model-apis/deferred-tool-loading, accessed 2026-12-16).
-# Limits: GET https://inference.baseten.co/v1/models lists context_length 1,048,576 and max_completion_tokens 262,144.
-#   The Model APIs overview table (https://docs.baseten.co/inference/model-apis/overview, accessed 2026-12-17) lists
-#   1048k / 262k for 1017 Fast and 1214 and doesn't list this id yet.
+# Tool search: deferred tool loading is listed as supported on all three APIs for this model
+#   (https://docs.baseten.co/inference/model-apis/deferred-tool-loading, accessed 2026-12-19).
+# Limits: 1,048,576 context and 262,144 max output, matching GET https://inference.baseten.co/v1/models and the Model APIs
+#   overview table (1048k / 262k; https://docs.baseten.co/inference/model-apis/overview, accessed 2026-12-19).
 # Prices: $0.50 input, $0.01 cache read, $2.00 output per 1M (https://www.baseten.co/pricing/ and GET /v1/models,
 #   accessed 2026-12-17; lowered from $0.60 / $0.014 / $2.40 on 2026-12-17).
 schema = 2

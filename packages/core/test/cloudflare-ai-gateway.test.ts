@@ -8,6 +8,7 @@ import * as missingIssues from "../src/sync/missing-issues.js";
 import { MissingReasoningOptionsError } from "../src/sync/missing-reasoning-options.js";
 import {
   buildCloudflareAiGatewayMediaModel,
+  billedPricing,
   buildCloudflareAiGatewayModel,
   cloudflareAiGateway,
   deriveReasoningOptions,
@@ -410,6 +411,61 @@ test("uses curated cost only when provider_details is null", () => {
     ...catalog,
     provider_details: providerDetails({ input_tokens: 1, output_tokens: 2 }),
   }, undefined, curated)).toThrow("remove the curated cost");
+});
+
+test("prices a model at its first priced upstream that unified billing can reach", () => {
+  const workersAi = { input_tokens: 0.3, output_tokens: 1.2, input_cached_tokens: 0.006 };
+  const subconscious = { input_tokens: 0.21, output_tokens: 0.9, input_cached_tokens: 0.0045 };
+  // deepseek/deepseek-v4.1-flash-1214 on 2026-12-18: workers-ai leads model_providers but is missing from provider_details.
+  const deepseek = {
+    model_id: "deepseek/deepseek-v4.1-flash-1214",
+    task: "Text Generation" as const,
+    provider_details: [{ id: "subconscious", pricing: subconscious }],
+    model_providers: [
+      { provider: "workers-ai", pricing: workersAi, byok_only: false },
+      { provider: "subconscious", pricing: subconscious, byok_only: false },
+    ],
+  };
+  expect(billedPricing(deepseek)).toEqual(workersAi);
+  expect(buildCloudflareAiGatewayModel(deepseek, undefined, {
+    reasoning_options: [{ type: "effort", values: ["none", "low", "high", "max"] }],
+  }).cost).toEqual({ input: 0.3, output: 1.2, cache_read: 0.006 });
+
+  // z-ai/glm-5.3: provider_details leads with a BYOK-only upstream; the reachable one is read from provider_details.
+  const blackbox = { input_tokens: 1.4, output_tokens: 4.4, input_cached_tokens: 0.26 };
+  expect(billedPricing({
+    model_id: "z-ai/glm-5.3",
+    task: "Text Generation",
+    provider_details: [
+      { id: "aws-bedrock", pricing: { input_tokens: 1.68, output_tokens: 5.28 } },
+      { id: "blackbox", pricing: blackbox },
+    ],
+    model_providers: [
+      { provider: "workers-ai", pricing: null, byok_only: false },
+      { provider: "aws-bedrock", pricing: { input_tokens: 1.68, output_tokens: 5.28 }, byok_only: true },
+      { provider: "blackbox", pricing: blackbox, byok_only: false },
+    ],
+  })).toEqual(blackbox);
+
+  // minimax/m3: model_providers nests context bands; the same upstream's flat provider_details entry is read.
+  const flat = { under_512k_per_1m_input_tokens: 0.3, over_512k_per_1m_input_tokens: 0.6 };
+  expect(billedPricing({
+    model_id: "minimax/m3",
+    task: "Text Generation",
+    provider_details: [{ id: "minimax", pricing: flat }],
+    model_providers: [{ provider: "minimax", pricing: { under_512k: { input_tokens: 0.3 } }, byok_only: false }],
+  })).toEqual(flat);
+
+  // Without upstream prices, provider_details[0] is read as before.
+  expect(billedPricing({ model_id: "openai/gpt-4.1", task: "Text Generation", provider_details: providerDetails({ input_tokens: 2, output_tokens: 8 }) }))
+    .toEqual({ input_tokens: 2, output_tokens: 8 });
+
+  expect(() => billedPricing({
+    model_id: "minimax/m3",
+    task: "Text Generation",
+    provider_details: [],
+    model_providers: [{ provider: "minimax", pricing: { under_512k: { input_tokens: 0.3 } }, byok_only: false }],
+  })).toThrow("minimax/m3: unsupported model_providers pricing for minimax");
 });
 
 test("names the catalog model when an entry fails validation", async () => {
@@ -1158,13 +1214,22 @@ test("writes media models as v2-only files and a second sync is a no-op", async 
 });
 
 test("turns off tools and reasoning controls the /ai/run image route doesn't take", () => {
+  // Lab already has tools = { supported = false }, so no redundant tools override is emitted.
   const { doc } = buildCloudflareAiGatewayMediaModel(
     { model_id: "google/nano-banana-2-lite", task: "Text-to-Image", provider_details: providerDetails({ input_tokens: 0.25, output_tokens: 30 }) },
     { properties: { prompt: {}, image_input: {}, output_format: { enum: ["jpg", "png"] } } },
     { base_model: "google/gemini-3.1-flash-lite-image", output_tokens: "image" },
   );
-  expect(doc.capabilities).toEqual({ tools: { supported: false }, reasoning: { supported: true } });
+  expect(doc.capabilities).toEqual({ reasoning: { supported: true } });
   expect(doc.cost).toEqual({ text: { input: { price: 0.25 } }, image: { output: { price: 30 } } });
+
+  // A lab with tools = { supported = true } gets tools turned off when served over /ai/run.
+  const { doc: withTools } = buildCloudflareAiGatewayMediaModel(
+    { model_id: "quiverai/arrow-2", task: "Text-to-Image", provider_details: providerDetails({ input_tokens: 4, output_tokens: 20 }) },
+    { properties: { prompt: {} } },
+    { output_tokens: "text" },
+  );
+  expect(withTools.capabilities).toEqual({ tools: { supported: false }, reasoning: { supported: true } });
 });
 
 test("serves a chat lab that outputs SVG as an image model, with the route's reasoning_effort levels", () => {

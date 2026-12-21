@@ -1,8 +1,20 @@
 import { z } from "zod";
 
 export const ModelFamilyValues = [
+  // Affine (Bittensor Subnet 120)
+  "affine",
+
   // Arcee
   "trinity-mini",
+
+  // Ai2
+  "molmo",
+
+  // XiaofengAlg
+  "mechvl",
+
+  // Munito OCR routes
+  "munito-ocr",
 
   // OpenAI/GPT style
   "gpt",
@@ -154,6 +166,9 @@ export const ModelFamilyValues = [
 
   // Microsoft Phi
   "phi",
+
+  // Microsoft Harrier
+  "harrier-oss",
 
   // Moonshot Kimi
   "kimi",
@@ -360,6 +375,7 @@ export const ModelFamilyValues = [
 
   // Longcat
   "longcat",
+  "longcat-flash",
 
   // Magistral
   "magistral-small",
@@ -440,6 +456,7 @@ export const ModelFamilyValues = [
   "seed-pro",
   "seed-translation",
   "seed-embedding",
+  "coze-turbo",
   "tongyi-embedding-vision",
   "tongyi-embedding-vision-flash",
 
@@ -793,6 +810,7 @@ export const ModelFamilyValues = [
   "muse-ember",
   "muse-glimmer",
   "muse-image",
+  "muse-realtime",
   "muse-spark",
   "muse-transcribe",
   "muse-video",
@@ -824,6 +842,7 @@ export const ModelFamilyValues = [
   "orion-plus",
   "orion-pro",
   "orpheus",
+  "ovis-ocr",
   "p-image-edit",
   "paddleocr",
   "pangu-flash",
@@ -860,6 +879,7 @@ export const ModelFamilyValues = [
   "scribe",
   "sea-lion",
   "skyfall",
+  "smaug-flash",
   "sonar-reasoning-pro",
   "sonic",
   "span",
@@ -891,6 +911,7 @@ export const ModelFamilyValues = [
   "weaver",
   "whittle",
   "wizardlm",
+  "xiaomi-ocr",
 ] as const;
 
 export const ModelFamily = z.enum(ModelFamilyValues);

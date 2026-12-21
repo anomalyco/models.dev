@@ -1,0 +1,37 @@
+# GET https://cheapllm.shop/v1/models (accessed 2026-12-17): context_length 1,048,576,
+# text + image input, $0.14 input / $0.00298 cached input / $0.55 output per MTok.
+# Docs (https://cheapllm.shop/docs#models, accessed 2026-12-17): credit only, and served on
+# /v1/chat/completions and Anthropic Messages at /v1/messages.
+# Reasoning (https://cheapllm.shop/docs#reasoning): "The model answers without reasoning unless the
+# request asks for it: send reasoning_effort (low, medium, high or max). [...] the Anthropic API
+# thinking: {"type": "enabled", "budget_tokens": ...}." and "To set that limit yourself, send
+# reasoning_budget_tokens." none turns reasoning off, as on this host's 1017 entry.
+# medium is accepted but not published: DeepSeek V4 has no distinct medium level (the lab maps it
+# to high), matching this host's 1017 entry (none|low|high|max).
+# Structured output (https://cheapllm.shop/docs#chat-completions): "tools, tool_choice,
+# response_format: Passed to the model as is."
+# The docs table says "text only", but /v1/models advertises image input for this ID and the
+# model card lists images, so the inherited modalities are kept.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"], budget = {} }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.14
+cache = { read = 0.00298 }
+
+[cost.text.output]
+price = 0.55

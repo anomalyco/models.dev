@@ -11,6 +11,7 @@ tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 temperature = true
+batch = true
 
 [limit]
 output = 770_000
@@ -30,3 +31,7 @@ cache = { read = 0.155 }
 
 [cost.text.output]
 price = 8.1
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = { price = 0.2755556, cache = { read = 0.74074 } }, output = 0.8271111 } }

@@ -720,7 +720,10 @@ base_model = "google/veo-3.1-fast-generate-preview"
 [models."google/gemini-omni-flash"]
 base_model = "google/gemini-omni-flash-preview"
 modalities = { input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "video/mp4", "video/mpeg", "video/mov", "video/avi", "video/x-flv", "video/mpg", "video/webm", "video/wmv", "video/3gpp"], output = ["video/mp4"] }
-note = ["Input: the schema also has an `audio` reference field, which Google's Omni docs don't list as an input, so it's left out."]
+note = [
+  "Input: the schema also has an `audio` reference field, which Google's Omni docs don't list as an input, so it's left out.",
+  "Status: beta. Cloudflare's catalog tags it Preview and its page describes it as a preview video generation model (https://developers.cloudflare.com/ai/models/google/gemini-omni-flash/), so the file sets status by hand.",
+]
 
 [models."google/gemini-omni-1.2-flash"]
 modalities = { input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "video/mp4", "video/mpeg", "video/mov", "video/avi", "video/x-flv", "video/mpg", "video/webm", "video/wmv", "video/3gpp"], output = ["video/mp4"] }
@@ -938,6 +941,19 @@ note = [
 ]
 reasoning_options = [{ type = "effort", values = ["none", "low", "high", "max"] }]
 
+# DeepSeek V4.1 Flash 1214 (catalog id deepseek/deepseek-v4.1-flash-1214). The catalog lists Chat Completions and Responses,
+# metadata "Reasoning effort": "none, low, high, max", and upstreams workers-ai ($0.30 / $0.006 cached / $1.20 per 1M) then
+# subconscious ($0.21 / $0.0045 / $0.90); the model-level price is workers-ai's (see billedPricing). Effort matches Workers AI's
+# page for the same model (https://developers.cloudflare.com/workers-ai/models/deepseek-v4.1-flash-1214/: none, low, high
+# (default), max) and this host's 1017 entry. Not checked live; structured_output is left out.
+[models."deepseek/deepseek-v4.1-flash-1214"]
+note = [
+  "Off: reasoning_effort = none; effort: low|high|max (default high; catalog metadata \"Reasoning effort\": none, low, high, max; not checked live).",
+  "Price: catalog model_providers workers-ai, the first upstream and the catalog's model-level price ($0.30 / $0.006 / $1.20); subconscious is listed second at $0.21 / $0.0045 / $0.90.",
+  "Sources: https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/catalog/models ; https://developers.cloudflare.com/workers-ai/models/deepseek-v4.1-flash-1214/ ; providers/cloudflare-ai-gateway/models/deepseek-ai/deepseek-v4.1-flash-1017.toml",
+]
+reasoning_options = [{ type = "effort", values = ["none", "low", "high", "max"] }]
+
 # GLM-5.3 (catalog id z-ai/glm-5.3; the lab dir is zhipuai). Cloudflare's page lists Chat Completions and Responses,
 # $1.40 input / $0.26 cached / $4.40 output per 1M, served by Workers AI and Subconscious
 # (https://developers.cloudflare.com/ai/models/z-ai/glm-5.3/); prices come from the catalog's provider_details (subconscious).
@@ -1070,6 +1086,22 @@ base_model = "alibaba/wan3.0-video"
 
 [models."alibaba/wan-3.0-prime"]
 base_model = "alibaba/wan3.0-video-prime"
+
+# Gemini Helium (issue https://github.com/anomalyco/models.dev/issues/17202) succeeds Gemini 4 Hydrogen and is in the
+# gateway catalog with request_formats chat-completions, served by Vertex AI and AI Studio, and no effort enum in its
+# schema. Effort values are the catalog's own metadata ("Thinking levels: minimal, low, medium, high (default), xhigh"),
+# which match Google's list (providers/google/models/gemini-helium.toml). Not live-probed on the gateway (no unified
+# billing balance, 2026-12-19). structured_output follows Hydrogen and the other same-route predecessors.
+# https://ai.google.dev/gemini-api/docs/models/gemini-helium
+# https://ai.google.dev/gemini-api/docs/thinking
+[models."google/gemini-helium"]
+structured_output = true
+note = [
+  "Route: REST API POST /ai/v1/chat/completions (https://developers.cloudflare.com/ai-gateway/usage/rest-api/), served by Vertex AI and AI Studio: no per-turn effort or tool-change mechanism.",
+  "Effort: reasoning_effort = minimal|low|medium|high|xhigh (catalog metadata thinking levels; maps to Gemini's thinking level; default high; not probed on the gateway).",
+  "Sources: https://ai.google.dev/gemini-api/docs/thinking ; https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+]
+reasoning_options = [{ type = "effort", values = ["minimal", "low", "medium", "high", "xhigh"] }]
 
 [models."alibaba/wan-2.7-i2v"]
 base_model = "alibaba/wan2.7"

@@ -1,6 +1,7 @@
-# Catalog: https://api.cortecs.ai/v1/models (deepseek-v4.1-flash-1214, accessed 2026-12-15): EUR 0.302 in, 1.21 out, 0.06 cache read per 1M;
+# Catalog: https://api.cortecs.ai/v1/models (deepseek-v4.1-flash-1214, accessed 2026-12-15): EUR 0.302 in, 1.21 out, 0.06 cache read per 1M (2026-12-19: EUR 0.143 in, 0.572 out, 0.003 cache read);
 #   context 1,048,576, max_output_tokens 64,000; text + image input; features reasoning, tools (no json_mode); routed to tensorix.
-# USD at the Cortecs sync's EUR_TO_USD = 1.114 (packages/core/src/sync/providers/cortecs.ts), rounded to 3 decimals like the sync.
+# USD at the Cortecs sync's EUR_TO_USD = 1.0704, the ECB reference rate for 2026-12-18 (https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml)
+#   (packages/core/src/sync/providers/cortecs.ts), rounded to 3 decimals like the sync.
 # Effort: reasoning_effort = low|medium|high, the same list as the same host's deepseek-v4.1-flash-1017 (also routed to tensorix). Cortecs
 #   maps reasoning_effort to each model's available levels (https://docs.cortecs.ai/routing/reasoning, "How Cortecs maps effort").
 # Structured output: false. The catalog lists supported_features ["reasoning", "tools"] for this ID, without the "json_mode" it lists for
@@ -22,8 +23,8 @@ context = 1_048_576
 output = 64_000
 
 [cost.text.input]
-price = 0.213
-cache = { read = 0.006 }
+price = 0.153
+cache = { read = 0.003 }
 
 [cost.text.output]
-price = 0.637
+price = 0.51

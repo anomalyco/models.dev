@@ -15,10 +15,6 @@ reasoning = { supported = true, toggle = true }
 structured_output = true
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 
-[limit]
-context = 131_072
-output = 65_536
-
 [api.chat-completions]
 
 [api.responses]

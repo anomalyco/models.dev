@@ -6,6 +6,7 @@
 # system_updates on every API: follows qwen-plus-character on Alibaba Cloud Model Studio international (providers/alibaba), the same model on the same Model Studio API. Recorded there for a late role "system" message: Chat Completions: accepted, followed and kept the implicit cache (2026-11-30). Probe numbers are in that file's header. Not probed on this endpoint (our key is international pay-as-you-go only). effort_updates stays unset: no in-history effort message on these APIs.
 # Description: Qwen's role-playing model for persona-driven chat (https://help.aliyun.com/zh/model-studio/role-play, accessed 2026-12-17), as on providers/alibaba.
 # knowledge and release_date are unsourced: no Model Studio page states them for this model in China (Beijing).
+# Structured output, cache and web search (China (Beijing), accessed 2026-12-20): https://platform.qianwenai.com/docs/models/qwen-plus-character.md lists structured output supported, implicit cache hit ¥0.16/1M (20% of ¥0.8 input), explicit cache creation ¥1/1M (125%) and hit ¥0.08/1M (10%) (converted at the file's ¥0.8 = $0.115 rate, matching qwen-plus.toml), and web search supported (https://platform.qianwenai.com/docs/developer-guides/tool-calling/web-search.md, $0.573411 per 1,000 calls in Beijing).
 schema = 2
 name = "Qwen Plus Character"
 description = "Qwen role-playing model for character chat with consistent personas and empathetic dialogue"
@@ -24,8 +25,9 @@ reasoning = { supported = false }
 temperature = true
 top_p = true
 top_k = true
+structured_output = true
 stream_usage = true
-cache = { implicit = { min_tokens = 1_024 } }
+cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["system", "messages"], min_tokens = 1_024 } }
 system_updates = true
 
 [limit]
@@ -37,6 +39,10 @@ compatibility = { max_tokens_field = "max_tokens" }
 
 [cost.text.input]
 price = 0.115
+cache = { read = 0.023, explicit = { read = 0.0115, write = 0.144 } }
 
 [cost.text.output]
 price = 0.287
+
+[cost.web_search]
+price = 0.573411

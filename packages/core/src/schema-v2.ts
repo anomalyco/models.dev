@@ -395,6 +395,14 @@ export type CompatibilityV2 = z.infer<typeof CompatibilityV2>;
 export const CapabilitiesOverrideV2 = AuthoredCapabilitiesV2.partial();
 export type CapabilitiesOverrideV2 = z.infer<typeof CapabilitiesOverrideV2>;
 
+// API-only efforts never reach the model-wide v1 list or become a default.
+const ApiReasoningV2 = z.discriminatedUnion("supported", [
+  ReasoningSupportV2.options[0],
+  ReasoningSupportV2.options[1].extend({
+    effort: z.array(z.enum([...ReasoningEffortV2Values, "disabled"])).optional(),
+  }),
+]);
+
 // Capabilities that hold on one API but not on others the model lists. The
 // model's top-level capabilities apply to every API; a value here replaces the
 // top-level one for that field on this API.
@@ -402,6 +410,7 @@ export const AuthoredApiCapabilitiesV2 = z
   .object({
     system_updates: z.boolean().optional(),
     effort_updates: z.boolean().optional(),
+    reasoning: ApiReasoningV2.optional(),
     tools: ToolDetailsV2.optional(),
   })
   .strict();

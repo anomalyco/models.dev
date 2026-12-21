@@ -15,6 +15,9 @@
 #   effort_updates = false: changing reasoning_effort low → high on the last turn left 0/0 cached tokens in 2 trials.
 #   tools.updates = false: adding a second tool on the last turn left 0/0 cached tokens in 2 trials (tools render before the messages).
 #   Fireworks also serves Anthropic Messages (POST /inference/v1/messages) and Responses (POST /inference/v1/responses); only Chat Completions was tested.
+# Priority: https://docs.fireworks.ai/serverless/pricing (the source of truth for Priority availability, per the page) lists $3.75 / $0.375 / $18.75,
+#   1.25x Standard (accessed 2026-12-18). The serverless feed has no Priority row for this model, so the sync keeps this authored multiplier until one
+#   appears. Live 2026-12-18: Chat Completions with service_tier = "priority" came back with service_tier "priority".
 # No budget: thinking.budget_tokens = 1024 still produced 19,782 reasoning tokens (finish stop) in a live Chat Completions test (2026-11-07);
 #   Fireworks rejects values under 1024 but doesn't cap reasoning, so no budget control is recorded.
 schema = 2
@@ -42,3 +45,10 @@ cache = { read = 0.3 }
 
 [cost.text.output]
 price = 15
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = 1.25
+
+[experimental.modes.priority]
+body = { service_tier = "priority" }

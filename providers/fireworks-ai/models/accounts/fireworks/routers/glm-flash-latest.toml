@@ -12,7 +12,7 @@
 #   https://fireworks.ai/models/fireworks/glm-5p3-flash
 # Limits, reasoning controls, and modalities match the sibling pinned
 # accounts/fireworks/models/glm-5p3-flash entry (thinking-only effort low/high/max;
-# Fireworks text+image serverless surface).
+# Fireworks text+image+video serverless surface, https://docs.fireworks.ai/guides/video-audio-inputs).
 # Image types: the lab's image types that Fireworks accepts. Fireworks documents .png, .jpg/.jpeg, .gif, .bmp, .tiff and .ppm
 #   (https://docs.fireworks.ai/guides/querying-vision-language-models#known-limitations); webp and avif also decoded in live tests (2026-10-21), heic failed.
 # Structured output: response_format json_schema is supported (https://docs.fireworks.ai/structured-responses/structured-response-formatting)
@@ -29,7 +29,7 @@ base_model = "zhipuai/glm-5.3-flash"
 name = "GLM Flash Latest (GLM 5.3 Flash)"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png"]
+input = ["text", "image/jpeg", "image/png", "video/mp4"]
 output = ["text"]
 
 [capabilities]

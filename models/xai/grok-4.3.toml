@@ -1,7 +1,7 @@
 # Image input types: JPEG, PNG and WebP ("Supported image file types: JPEG, PNG, WebP, and ICO", https://docs.x.ai/developers/models and https://docs.x.ai/developers/model-capabilities/images/understanding, accessed 2026-12-05). ICO is left out: it has no registered MIME type.
 schema = 2
 name = "Grok 4.3"
-description = "xAI's default Grok for chat, coding, agentic tools, and lower hallucination risk"
+description = "xAI's Grok for chat, coding, agentic tools, and lower hallucination risk"
 family = "grok"
 open_weights = false
 release_date = "2026-04-17"

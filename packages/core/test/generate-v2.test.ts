@@ -139,6 +139,11 @@ describe("v2 catalog generation", () => {
     const providersV2 = await generateV2(providersDir);
 
     expect(Object.keys(providersV2).length).toBeGreaterThan(0);
+    expect(providersV2["snowflake-cortex"]?.models["claude-sonnet-5"]?.limit).toMatchObject({
+      output: 64_000,
+      request_bytes: 20_971_520,
+      image: { max_per_request: 20 },
+    });
     expect(providersV2["azure-cognitive-services"]).toBeUndefined();
     expect(providersV2["google-vertex-anthropic"]).toBeUndefined();
     expect(providersV2.opencode?.models["jev-1.13"]?.api).toEqual({
@@ -160,6 +165,14 @@ describe("v2 catalog generation", () => {
       },
     });
     expect(providersV2["cloudflare-workers-ai"]?.models["@cf/cloudflare/clairic"]?.type).toBe("extraction");
+    const graded = ["low", "medium", "high", "xhigh", "max"];
+    for (const provider of ["openai", "azure"]) {
+      const astra = providersV2[provider]?.models["gpt-6.3-astra"];
+      expect(astra?.capabilities.reasoning).toMatchObject({ effort: graded });
+      expect(astra?.api.responses?.capabilities?.reasoning).toMatchObject({ effort: [...graded, "disabled"] });
+      expect(astra?.api["chat-completions"]?.capabilities?.reasoning).toMatchObject({ effort: graded.slice(0, -1) });
+    }
+
     // Without its own recommended_api, a model recommends its first API.
     expect(providersV2.openai?.models["gpt-5.5"]?.recommended_api).toBe("responses");
     // An explicit one wins, and the table order (the default) is unchanged.

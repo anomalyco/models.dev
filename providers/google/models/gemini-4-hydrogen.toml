@@ -26,6 +26,7 @@
 #   with no cache-write charge), so the overrides skip batch requests, which keep the base prices without a write price.
 #   Sources: https://ai.google.dev/gemini-api/docs/changelog (December 11, 2026),
 #   https://ai.google.dev/gemini-api/docs/caching#gemini-4-caching-pricing-changes (accessed 2026-12-11)
+# Tool retrieval (tools.search): supported on the Interactions API (v1beta, not generateContent) per https://ai.google.dev/gemini-api/docs/tool-retrieval#supported-models (accessed 2026-12-20).
 schema = 2
 base_model = "google/gemini-4-hydrogen"
 recommended_api = "interactions"
@@ -47,7 +48,7 @@ sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/provider
 
 [api.interactions]
 sdk = { opencodeai = "@opencode/ai/providers/google/interactions" }
-capabilities = { system_updates = true, tools = { updates = ["add", "remove", "replace"] } }
+capabilities = { system_updates = true, tools = { updates = ["add", "remove", "replace"], search = true } }
 
 [cost.text.input]
 price = 1.5
