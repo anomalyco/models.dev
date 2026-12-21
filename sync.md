@@ -755,4 +755,6 @@ Nodecode is implemented in `packages/core/src/sync/providers/nodecode.ts`.
 - Run it with `bun models:sync nodecode`. Both sources are public; no API key or workflow secret is needed.
 - Sources: `https://api.nodecode.ai/v1/models` (live served models, limits, and active prices) and `https://nodecode.ai/docs/pricing.md` (canonical USD/1M-token pricing table).
 - Nodecode charges one price at all hours, so the sync reads prices from `pricing.md` and verifies that `/v1/models` lists the same prices, failing loudly on any drift.
+- The long-context band comes from `/v1/models` `pricing.long_context`: cached input over `over_tokens` costs `cached_input_times` the cached price, while input and output keep the base price, so the file's context override stays cache-only. A `long_context` field the sync can't price fails the sync.
+- A chat model with no `pricing.md` row, or no pricing on `/v1/models`, keeps its file's prices and is named in the sync's notices.
 - Non-chat models (`nodecode-image-v1`) and classifier models (`nodecode-decide-v1`) are skipped; new chat models are reported rather than auto-created (`skipCreates: true`, `deleteMissing: false`) so reasoning probes, APIs, and `base_model` links stay hand-authored.
