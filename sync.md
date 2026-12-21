@@ -11,6 +11,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync aggregators` syncs every provider in the `aggregators` group.
 - `bun models:sync abacus` syncs only Abacus.
 - `bun models:sync aiand` syncs only ai&.
+- `bun models:sync beatapi` syncs BeatAPI text token prices for existing models.
 - `bun models:sync openrouter` syncs only OpenRouter.
 - `bun models:sync orcarouter` syncs only OrcaRouter.
 - `bun models:sync cloudflare-workers-ai` syncs only Cloudflare Workers AI.
@@ -174,6 +175,16 @@ Each provider writes to a fixed provider branch like `automation/sync-models-ope
 CI automatically picks up providers registered in `providers` in `packages/core/src/sync/index.ts`. Adding a new sync provider there is enough to get a provider-specific sync branch, labels, title, and PR naming convention. The workflow only needs manual updates when a new provider requires new secrets or other environment variables.
 
 Actions are pinned by commit SHA. Keep new workflow actions pinned the same way.
+
+## BeatAPI Notes
+
+BeatAPI is implemented in `packages/core/src/sync/providers/beatapi.ts`.
+
+- Source endpoint: the public `https://api.beatapi.io/v1/pricing` endpoint (`currency = "USD"`). No API key or workflow secret is required.
+- Update-only for text token prices (`skipCreates: true`, `trackMissingModels: false`, `deleteMissing: false`): input, output, cached input, cache write (including 5m and 1h TTLs via `v2Set`), and context-tier overrides (`200k-plus`, `272k-plus`, `512k-plus`, and `claude-haiku-5-5` `long-context` > 100k).
+- Hand-authored fields (`base_model`, `base_model_omit`, `capabilities.reasoning`, `capabilities.cache`, `[api.*]`, `[limit]`, and leading header comments) are preserved intact.
+- An existing reasoning model missing authored reasoning controls throws `MissingReasoningOptionsError` so the runner retains the file and reports it.
+- Malformed or incomplete pricing rows on cataloged models fail closed by throwing an error rather than returning `undefined`, preventing accidental deletion. Empty text inventories, non-USD currencies, and duplicate model IDs fail before any write.
 
 ## Volcengine Notes
 

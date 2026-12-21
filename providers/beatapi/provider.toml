@@ -1,0 +1,10 @@
+# OpenAI-compatible multi-model gateway.
+# Pricing catalog (public, no auth): https://api.beatapi.io/v1/pricing
+# Text model metadata (public, no auth): https://api.beatapi.io/v1/text/models
+# Docs: https://docs.beatapi.io/quick-guide
+name = "BeatAPI"
+env = ["BEATAPI_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.beatapi.io/v1"
+doc = "https://docs.beatapi.io/quick-guide"

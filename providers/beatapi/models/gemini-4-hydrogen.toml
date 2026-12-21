@@ -1,0 +1,16 @@
+# Sources: https://api.beatapi.io/v1/pricing and https://api.beatapi.io/v1/text/models (accessed 2026-12-21).
+# Reasoning: matches google/gemini-4-hydrogen, OpenRouter, and OrcaRouter baseline (always-on thinking with effort low|medium|high|xhigh).
+schema = 2
+base_model = "google/gemini-4-hydrogen"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.45
+cache = { read = 0.0225 }
+
+[cost.text.output]
+price = 2.25
