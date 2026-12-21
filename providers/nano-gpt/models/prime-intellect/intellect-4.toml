@@ -1,23 +1,13 @@
 schema = 2
+base_model = "prime-intellect/intellect-4"
 name = "Prime Intellect: INTELLECT-4"
-description = "Prime Intellect post-trained INTELLECT-4 from DeepSeek-V4-Flash-Base as a recursive language model for long-running agentic work. This MIT-licensed mixture of experts activates 13B of 284B parameters. It accepts text, calls tools in parallel and produces structured output. Reasoning is always on, with low, high and max effort."
-family = "intellect"
-open_weights = true
-release_date = "2026-12-18"
-
-[modalities]
-input = ["text"]
-output = ["text"]
 
 [capabilities]
-tools = { supported = true }
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
 
 [limit]
-context = 1_048_576
 input = 1_048_576
-output = 131_072
 
 [cost.text.input]
 price = 0.1
