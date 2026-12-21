@@ -3,6 +3,7 @@
 # image/x-icon (mime_type enum in its OpenAPI spec, https://storage.googleapis.com/stainless-sdk-openapi-specs/meta%2Fllama-api-edf0a308dd29bea2feb29f2e7f04eec4dbfb130ffe52511641783958168f60a4.yml,
 # referenced by https://github.com/meta-llama/llama-api-python/blob/main/.stats.yml). Meta Model API lists the same set
 # (https://dev.meta.ai/docs/image-understanding); this keeps the four types the Muse lab files use for it.
+# License (Llama 4 Community License): https://huggingface.co/meta-llama/Llama-4-Scout-17B-16E-Instruct
 schema = 2
 name = "Llama 4 Scout 17B Instruct"
 description = "Open Llama with long-context vision for efficient multimodal agents"
@@ -10,6 +11,7 @@ family = "llama"
 open_weights = true
 knowledge = "2024-08"
 release_date = "2025-04-05"
+license = "Llama 4 Community License"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
