@@ -1,9 +1,0 @@
-id = "insait"
-name = "INSAIT (BgGPT)"
-website = "https://bggpt.ai"
-doc = "https://models.bggpt.ai/docs"
-api = "https://api.bggpt.ai/v1"
-npm = "@ai-sdk/openai-compatible"
-env = ["BGGPT_API_KEY", "INSAIT_API_KEY"]
-key_request_url = "https://bggpt.ai/api-access"
-description = "INSAIT (Institute for Computer Science, Artificial Intelligence and Technology) – Bulgarian national language models BgGPT, optimized for Bulgarian."
