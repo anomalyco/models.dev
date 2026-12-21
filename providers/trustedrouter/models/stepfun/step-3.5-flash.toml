@@ -7,6 +7,7 @@
 # Mid-conversation: system_updates, effort_updates and tools.updates are unset; TrustedRouter documents none of them.
 schema = 2
 base_model = "stepfun/step-3.5-flash"
+base_model_omit = ["limit.input"]
 
 [capabilities]
 reasoning = { supported = true }
