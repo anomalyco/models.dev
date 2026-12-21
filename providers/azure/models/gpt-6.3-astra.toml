@@ -33,7 +33,8 @@ cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["30m", "12h"], 
 prompt_cache_key = true
 
 [api.responses]
-capabilities = { tools = { strict = true, search = true, updates = ["add", "remove"], async = true }, effort_updates = true }
+# 2026-12-20: OpenRouter pinned to Azure returned 200 and echoed reasoning.effort = "disabled".
+capabilities = { reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max", "disabled"] }, tools = { strict = true, search = true, updates = ["add", "remove"], async = true }, effort_updates = true }
 
 [api.chat-completions]
 sdk = { opencodeai = "@opencode/ai/providers/azure/chat" }

@@ -6,7 +6,7 @@
 #   `input_image` parts, including timestamped JPEG frames in `function_call_output`).
 # Copied from gpt-6.2-astra on this provider, changing only what the docs say (no Ultrafast or Pro mode:
 #   https://developers.openai.com/api/docs/guides/latest-model; neither was set on gpt-6.2-astra here).
-# Reasoning: same Responses API as `openai`, so the same effort values.
+# Reasoning: Responses accepted reasoning.effort = "disabled" with token sharing (2026-12-20).
 # Tools and other capabilities: the same Responses API at the same base URL as `openai`, so they follow its files,
 #   minus what this route documents as unsupported: hosted tools (tool_search, image generation, file search,
 #   Code Interpreter, computer use, MCP), prompt_cache_retention, and `temperature` / `top_p`
@@ -48,7 +48,7 @@ service_tier = ["priority"]
 implicit = true
 
 [api.responses]
-capabilities = { tools = { async = true } }
+capabilities = { reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max", "disabled"] }, tools = { async = true } }
 
 [cost.text.input]
 price = 0
