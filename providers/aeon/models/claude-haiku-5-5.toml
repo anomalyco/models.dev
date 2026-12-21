@@ -1,0 +1,37 @@
+# https://ai-gateway.aeon.xyz/v1/pricing (2026-12-21), USD per million tokens.
+# The provider's 128k model limit is capped by https://aigateway.aeon.xyz/docs/limits.
+# https://aigateway.aeon.xyz/docs/chat-completions documents pass-through parameters.
+# Effort levels follow the Anthropic model and Chat Completions peers (Kenari, SteadyRouter).
+# The two cache write rates follow the model's standard 5m and 1h tiers.
+schema = 2
+base_model = "anthropic/claude-haiku-5-5"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[limit]
+output = 16_384
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+cache = { implicit = true }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.100002
+cache = { read = 0.01, write = { "5m" = 0.124841, "1h" = 0.199681 } }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 100_000 } }
+price = 0.499364
+cache = { read = 0.050001, write = { "5m" = 0.624205, "1h" = 0.998728 } }
+
+[cost.text.output]
+price = 0.499364
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 100_000 } }
+price = 2.496819
