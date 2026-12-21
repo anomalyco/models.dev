@@ -8,9 +8,6 @@ name = "GLM 4.5V"
 reasoning = { supported = true }
 tools = { supported = true }
 
-[limit]
-context = 65_536
-
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_details" }
 
