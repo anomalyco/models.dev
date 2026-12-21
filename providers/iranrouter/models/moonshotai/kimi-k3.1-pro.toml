@@ -9,7 +9,7 @@ reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 
 [limit]
-output = 693_000
+output = 943_718
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_details" }

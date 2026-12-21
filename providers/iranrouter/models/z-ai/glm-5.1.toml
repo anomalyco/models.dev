@@ -8,6 +8,9 @@ base_model = "zhipuai/glm-5.1"
 reasoning = { supported = true, toggle = true }
 structured_output = true
 
+[limit]
+output = 128_000
+
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_details" }
 
