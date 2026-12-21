@@ -1,5 +1,4 @@
-# Toggle: reasoning.enabled = true|false
-# https://openrouter.ai/docs/guides/best-practices/reasoning-tokens
+# Reasoning: always on per https://openrouter.ai/api/v1/models (reasoning.mandatory = true, no supported_efforts; checked 2026-12-19).
 # Mid-conversation (Chat Completions, probed 2026-10-19): system_updates unset: live probes showed no cache signal, so placement is unknown
 # effort_updates = false: no per-turn effort control
 schema = 2
@@ -15,7 +14,7 @@ output = ["text"]
 
 [capabilities]
 tools = { supported = false }
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true }
 structured_output = false
 temperature = true
 

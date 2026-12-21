@@ -10,8 +10,8 @@
 #   accepted, obeyed and kept the implicit cache (6,912 of 7,024 prompt tokens cached).
 # Capabilities otherwise as providers/alibaba/models/glm-5.3.toml: Chat API https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions;
 #   context cache https://www.alibabacloud.com/help/en/model-studio/context-cache.
-# Per-API flags: system_updates sits on [api.chat-completions] only (only checked there).
 # Tools: tool_choice auto|none on every API; no strict tool mode (sources in provider.toml).
+# system_updates on every API. Live on dashscope-intl.aliyuncs.com 2026-12-15 (~6k-token first user message, then an assistant turn, a role "system" message asking for the single word BANANA and a user question; Responses takes it as a system input item, Anthropic Messages as a role "system" entry in messages): input/cached tokens, control -> late: Responses 5282/5120 -> 5304/5120, 5304/5120, followed 2/2; Anthropic Messages 5256/5120 -> 5280/5120, 5280/5120, followed 2/2. Chat Completions (same run) 5256/5120 -> 5280/5120, 5280/5120, followed 2/2. effort_updates stays unset: no in-history effort message exists on any of these APIs.
 schema = 2
 base_model = "zhipuai/glm-5.4"
 
@@ -25,13 +25,13 @@ reasoning = { supported = true, default = { type = "effort", value = "max" }, ef
 structured_output = true
 stream_usage = true
 cache = { implicit = { min_tokens = 1_024 } }
+system_updates = true
 
 [limit]
 context = 1_048_576
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
-capabilities = { system_updates = true }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/alibaba/responses" }

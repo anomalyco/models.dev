@@ -1,0 +1,39 @@
+# Spot serving route for Ember-1: same model and API as accounts/fireworks/models/ember-1, selected by model ID.
+#   Spot is best-effort with no availability guarantee and no automatic fallback to Standard; Tier 3+ and Enterprise accounts only
+#   (other accounts get HTTP 403). https://docs.fireworks.ai/guides/spot-serverless, https://docs.fireworks.ai/serverless/serverless-modes (accessed 2026-12-09)
+# Pricing: GET https://api.fireworks.ai/v1/serverless/models (serverless_mode "spot", usage_identifier = this ID, 2026-12-09):
+#   $1.5 / $0.15 / $7.5 per 1M (input / cached input / output), 50% of the Standard model accounts/fireworks/models/ember-1 ($3 / $0.3 / $15,
+#   https://docs.fireworks.ai/serverless/pricing), matching the documented "Spot is 50% of the Standard price".
+#   The pricing page doesn't list this Spot row yet.
+#   The row also reports service_tier "spot"; this ID selects Spot on its own, so no service_tier is sent.
+# Live 2026-12-09 on api.fireworks.ai: Chat Completions on this ID answered (HTTP 200, reasoning_content returned) and echoed accounts/fireworks/models/ember-1.
+# Reasoning controls, modalities, limits, structured output, cache and mid-conversation flags follow accounts/fireworks/models/ember-1
+#   (same model, host and API; see that file for its sources and live tests, not re-run on this route). No Priority mode on Spot.
+# Toggle: thinking.type = enabled|disabled (reasoning_effort = none|false also disables)
+# Effort: reasoning_effort = low|medium|high|max; medium promotes to high, xhigh promotes to max
+schema = 2
+base_model = "fireworks/ember-1"
+name = "Ember-1 Spot"
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "max"] }
+structured_output = true
+system_updates = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1.5
+cache = { read = 0.15 }
+
+[cost.text.output]
+price = 7.5

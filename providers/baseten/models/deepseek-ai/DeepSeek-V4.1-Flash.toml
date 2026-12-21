@@ -15,12 +15,14 @@
 #   adding a tool between turns drops the cached prefix [cached/prompt tokens, control -> test: 14848/15050 -> 0/15101; 14848/15050 -> 0/15101]
 # Mid-conversation on Responses (live probe, POST /v1/responses, 2026-12-08): a system or developer input message after turn 1
 #   is kept in place (cached prefix survives, French instruction followed) [cached/input tokens, control 14336/14464 -> system 14336/14474, developer 14336/14474]
+# Tool search: deferred tool loading (defer_loading + tool_reference on Chat Completions and Messages, client-side
+#   tool_search on Responses) is tested on all three APIs for this model (https://docs.baseten.co/inference/model-apis/deferred-tool-loading, accessed 2026-12-10).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 status = "deprecated"
 
 [capabilities]
-tools = { supported = true }
+tools = { supported = true, search = true }
 reasoning = { supported = true, effort = ["none", "high", "max"] }
 structured_output = true
 cache = { implicit = true }

@@ -1,0 +1,17 @@
+# Endpoint (OpenAI Speech): POST https://opencode.ai/inference/openai/v1/audio/speech, OpenAI's JSON body, served through
+#   DeepInfra's OpenAI-compatible speech endpoint (POST https://api.deepinfra.com/v1/openai/audio/speech). voice is a
+#   Kokoro voice name such as af_bella. The audio streams back as bytes or, with stream_format sse, OpenAI's
+#   speech.audio.* events.
+# Pricing: DeepInfra's price, $0.99 per 1M characters, billed by the characters of input, without a markup
+#   (https://deepinfra.com/hexgrad/Kokoro-82M, accessed 2026-12-13).
+schema = 2
+v2_only = true
+base_model = "hexgrad/kokoro-82m"
+
+[api.speech]
+base_url = "https://opencode.ai/inference/openai/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/opencode/speech" }
+
+[cost.text.input]
+unit = "character"
+price = 0.99

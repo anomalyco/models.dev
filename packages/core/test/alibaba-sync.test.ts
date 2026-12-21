@@ -87,7 +87,21 @@ test("Alibaba prices peak/off-peak models only when the file has the off-peak mu
   expect(readPrice(model, 0.4)).toMatchObject({ skip: expect.stringContaining("off-peak input_token 0.15") });
   expect(offPeakFactor({ cost: { multipliers: [{ when: { utc_hours: { gte: "14:00" } }, factor: { text: 0.5 } }] } })).toBe(0.5);
   expect(offPeakFactor({ cost: { multipliers: [{ when: { utc_hours: { gte: "14:00" } }, factor: 0.5 }] } })).toBe(0.5);
+  const compositeSchedule = {
+    not: {
+      utc_days: { in: ["mon", "tue", "wed", "thu", "fri"] },
+      not: { holiday: { equals: "CN" } },
+      any: [
+        { all: [{ utc_hours: { gte: "01:00" } }, { utc_hours: { lt: "04:00" } }] },
+        { all: [{ utc_hours: { gte: "06:00" } }, { utc_hours: { lt: "10:00" } }] },
+      ],
+    },
+  };
+  expect(offPeakFactor({ cost: { multipliers: [{ when: compositeSchedule, factor: { text: 0.5 } }] } })).toBe(0.5);
+  expect(offPeakFactor({ cost: { multipliers: [{ when: compositeSchedule, factor: 0.5 }] } })).toBe(0.5);
+  expect(offPeakFactor({ cost: { multipliers: [{ when: { utc_hours: { gte: "14:00" }, date: { lt: "2027-01-01" } }, factor: 0.5 }] } })).toBeUndefined();
   expect(offPeakFactor({ cost: { multipliers: [{ when: { service_tier: { equals: "fast" } }, factor: 2 }] } })).toBeUndefined();
+  expect(offPeakFactor({ cost: { multipliers: [{ when: {}, factor: 0.5 }] } })).toBeUndefined();
 });
 
 test("Alibaba marks a model with an offline date deprecated", () => {

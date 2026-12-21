@@ -27,3 +27,21 @@ top_k = true
 [limit]
 context = 1_000_000
 output = 131_072
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 44.24
+metric = "resolution rate"
+harness = "Claude Code"
+variant = "max effort"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-12-02"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 90.53
+metric = "accuracy"
+variant = "Epoch AI; glm-5.4_max"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-12-03"

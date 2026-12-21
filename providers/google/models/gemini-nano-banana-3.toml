@@ -7,7 +7,8 @@
 #   then $14 per 1,000 requests". Batch tab: "$0.75 (text/image/video)"; "$3.75 (text and thinking), $15.00 (images)".
 #   Layered SVG output is billed at the same text and image output rates.
 # - https://ai.google.dev/gemini-api/docs/image-generation (thinking minimal|medium|high, default medium)
-# - https://ai.google.dev/gemini-api/docs/changelog#12-08-2026 (Interactions API and generateContent). OpenCode's google/interactions reads text output only.
+# - https://ai.google.dev/gemini-api/docs/changelog#12-08-2026 (Interactions API and generateContent).
+# Live background Interactions create, poll, image output and cancel verified 2026-12-11.
 schema = 2
 v2_only = true
 base_model = "google/gemini-nano-banana-3"
@@ -27,7 +28,7 @@ sdk = { opencodeai = "@opencode/ai/providers/google/images" }
 [api.generate-content]
 
 [api.interactions]
-sdk = { opencodeai = "none" }
+sdk = { opencodeai = "@opencode/ai/providers/google/interactions-images" }
 
 [cost.text.input]
 price = 1.5

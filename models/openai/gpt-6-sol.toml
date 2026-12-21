@@ -60,3 +60,47 @@ dataset = "offline v2026.08.08"
 variant = "xhigh effort"
 source = "https://openai.com/index/introducing-gpt-6-sol-and-luna/"
 date = "2026-09-22"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 47.9
+metric = "accuracy"
+variant = "max effort"
+dataset = "text only (2,158 questions)"
+source = "https://artificialanalysis.ai/evaluations/humanitys-last-exam"
+
+[[benchmarks]]
+name = "BrowseComp"
+score = 89.4
+metric = "pass@1"
+harness = "Mercor APEX"
+variant = "max effort"
+dataset = "original public subset (130 tasks)"
+source = "https://www.mercor.com/apex/mercor-extended/ots-held-out-browsecomp-leaderboard/"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 94.3
+metric = "accuracy"
+variant = "max effort"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 49.39
+metric = "resolution rate"
+harness = "Codex"
+variant = "max effort"
+version = "4.0"
+source = "https://www.tbench.ai/?efforts=all&version=4.0"
+date = "2026-09-22"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 50.3
+metric = "resolution rate"
+harness = "Codex"
+variant = "max effort"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-09-22"

@@ -48,3 +48,11 @@ score = 3
 metric = "success rate"
 source = "https://openrouter.ai/meta-llama/llama-3.3-70b-instruct/benchmarks"
 date = "2026-03-11"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 47.44
+metric = "accuracy"
+variant = "Epoch AI; Llama-3.3-70B-Instruct"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2025-01-27"

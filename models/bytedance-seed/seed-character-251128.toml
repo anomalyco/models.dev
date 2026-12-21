@@ -1,0 +1,33 @@
+# Sources (accessed 2026-12-18):
+# - Release note (202604, 新发布, 角色模型): https://ark.volcengine.com/region:cn-beijing/docs/model-release-announcement.md
+#   ("面向角色扮演与故事叙事场景定向优化，新增长旁白故事能力，优化多人剧情互动，加强安全尺度，提升虚拟陪伴对话体验与输出可控性").
+# - Model list: https://www.volcengine.com/docs/82379/1330310 (Markdown copy:
+#   https://ark.volcengine.com/region:cn-beijing/docs/model-list.md). doubao-seed-character-251128 is listed under 文本生成
+#   and 工具调用 only (no 深度思考, no 视觉理解); 上下文窗口 128K, 最大输入 96K, 最大输出 32K (K = 1,024 tokens, as for
+#   Ark's other entries). The list's note says models without the 深度思考 tag, "如 doubao-seed-character-251128", don't
+#   support deep thinking.
+# release_date: month only. Ark's release note lists it as 新发布 in 202604 and gives no day; the 251128 stamp in the ID
+#   predates the public release, so it isn't used (like this lab's other entries, which use the announcement date).
+# Sampling: the Ark Chat API takes temperature and top_p and has no top_k: https://www.volcengine.com/docs/82379/1494384
+schema = 2
+name = "Seed Character 251128"
+description = "ByteDance Seed character model for role-play and story narration, with long narrated stories and multi-character plot interaction"
+family = "seed"
+open_weights = false
+release_date = "2026-04"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 131_072
+input = 98_304
+output = 32_768

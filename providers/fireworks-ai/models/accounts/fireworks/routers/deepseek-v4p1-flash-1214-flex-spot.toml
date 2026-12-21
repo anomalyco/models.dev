@@ -1,0 +1,43 @@
+# Flex Spot serving route for DeepSeek V4.1 Flash 1214: same model and API as accounts/fireworks/routers/deepseek-v4p1-flash-1214-flex,
+#   selected by model ID (Chat Completions echo accounts/fireworks/models/deepseek-v4p1-flash-1214). Spot is best-effort with no
+#   availability guarantee and no automatic fallback; Tier 3+ and Enterprise accounts only.
+#   https://docs.fireworks.ai/guides/spot-serverless, https://docs.fireworks.ai/serverless/serverless-modes#flex
+# Pricing: GET https://api.fireworks.ai/v1/serverless/models (accessed 2026-12-18; serverless_mode "flex-spot", inference_geo "global",
+#   usage_identifier = this ID): $0.0375 / $0 / $0.30 per 1M input / cached input / output, 50% of the Flex route's $0.075 / $0 / $0.60
+#   in the same feed. context_length 1,048,576; text + image input. The pricing page doesn't list this Spot row yet.
+# Lab identity: https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214
+# Reasoning controls, structured output, cache, system_updates and API layout follow the same host's
+#   routers/deepseek-v4p1-flash-1214-flex and routers/deepseek-v4p1-flash-1017-flex-spot (same model, host and API). No Priority mode on Spot.
+# Live 2026-12-18 on api.fireworks.ai Chat Completions: reasoning_effort low on this ID reasoned (99 reasoning tokens, reasoning_content)
+#   and returned model accounts/fireworks/models/deepseek-v4p1-flash-1214.
+# Toggle: thinking.type = enabled|disabled (reasoning_effort = "none" or false also disables)
+# Effort: reasoning_effort = low|high|max
+# Cache: prompt caching is on by default for every Serverless model, prefix-based, no request field (https://docs.fireworks.ai/guides/prompt-caching).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash 1214 Flex Spot"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+system_updates = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.0375
+cache = { read = 0 }
+
+[cost.text.output]
+price = 0.3
