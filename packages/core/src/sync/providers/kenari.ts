@@ -32,7 +32,7 @@ const PRICING_DOC = "https://kenari.id/api/public/pricing";
 const DOCS_URL = "https://kenari.id/docs/reasoning";
 
 // `owned_by` is kenari's own lab label and does not always equal the catalog's lab id.
-const LAB_ALIAS: Record<string, string> = { "x-ai": "xai", "z-ai": "zhipuai", qwen: "alibaba" };
+const LAB_ALIAS: Record<string, string> = { "x-ai": "xai", "z-ai": "zhipuai", qwen: "alibaba", mistralai: "mistral" };
 
 // kenari mixes decimal and binary token counts (128000 vs 131072); below this the two agree.
 const CONTEXT_TOLERANCE = 0.03;
