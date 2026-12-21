@@ -1,10 +1,16 @@
-# https://www.freeai.com/ and https://www.freeai.com/api/v1/models (Bearer token required)
-# The Auto route selects a model per request. Use the default output budget
-# as the client limit because the serving model's maximum varies.
+# Auto aliases, context, $0 prices, tools and sampling: https://www.freeai.com/docs#auto-route-capabilities
+# https://github.com/cheaper-inference/freeai-docs/blob/main/docs/api.md#discover-models
+# Use FreeAI's 16,000-token default as the client budget. Actual backend limits vary.
+# Forced and named tool choices require a compatible backend. See https://www.freeai.com/openapi.json
+# Toggle: reasoning.enabled = true|false
+# Effort: reasoning_effort = low|medium|high (or reasoning.effort on direct routes)
+# Budget: reasoning.max_tokens (positive integer within the output budget)
+# These request controls are forwarded. Support depends on the model serving each request.
 schema = 2
 v2_only = true
 name = "Auto Reasoning"
 description = "Routes complex questions to a free model suited to reasoning."
+family = "auto"
 open_weights = false
 release_date = "2026-12"
 
@@ -13,8 +19,8 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
-tools = { supported = true, choice = ["auto", "none"] }
-reasoning = { supported = true }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high"], budget = { min = 1 } }
 temperature = true
 top_p = true
 top_k = false
