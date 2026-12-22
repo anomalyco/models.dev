@@ -102,10 +102,29 @@ test("updates limits, modalities, and reasoning efforts while preserving pricing
   });
 });
 
+test("keeps an always-on reasoning model reasoning when it exposes no effort levels", () => {
+  const existing = {
+    name: "Always On",
+    attachment: false,
+    reasoning: true,
+    reasoning_options: [],
+    modalities: { input: ["text" as const], output: ["text" as const] },
+    limit: { context: 1_048_576, output: 64_000 },
+    cost: { input: 1, output: 3 },
+  };
+
+  for (const reasoning of [undefined, { defaultLevel: "high", levels: [] }]) {
+    expect(buildZroModel(zroModel({ id: "always-on", reasoning }), existing)).toMatchObject({
+      reasoning: true,
+      reasoning_options: [],
+    });
+  }
+});
+
 test("keeps shipped Zro v2 files byte-identical when catalog matches and deletes retired models", async () => {
   const dir = await mkdtemp(path.join(tmpdir(), "zro-sync-"));
   const modelsDir = path.join(dir, "providers/zro/models");
-  const kept = ["deepseek-v4.1-flash", "glm-5.3", "ergo", "dolly2-security", "abyss1"];
+  const kept = ["deepseek-v4.1-flash", "glm-5.3", "ergo", "ergo-cyber", "dolly2-security", "abyss1"];
   await mkdir(modelsDir, { recursive: true });
   for (const id of kept) {
     await Bun.write(path.join(modelsDir, `${id}.toml`), Bun.file(path.join(REPO, "providers/zro/models", `${id}.toml`)));
@@ -137,6 +156,13 @@ test("keeps shipped Zro v2 files byte-identical when catalog matches and deletes
               zroModel({
                 id: "ergo",
                 displayName: "Ergo",
+                maxOutputTokens: 128_000,
+                modalities: { input: ["text"], output: ["text"] },
+                reasoning: { defaultLevel: "high", levels: [{ id: "none" }, { id: "high" }] },
+              }),
+              zroModel({
+                id: "ergo-cyber",
+                displayName: "Ergo Cyber",
                 maxOutputTokens: 128_000,
                 modalities: { input: ["text"], output: ["text"] },
                 reasoning: { defaultLevel: "high", levels: [{ id: "none" }, { id: "high" }] },

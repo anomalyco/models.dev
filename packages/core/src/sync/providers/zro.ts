@@ -119,7 +119,8 @@ export function buildZroModel(model: ZroModel, existing: ExistingModel): SyncedM
   const attachment = input.some((modality) => modality !== "text");
 
   const reasoningOptions = zroReasoningOptions(model, existing);
-  const reasoning = reasoningOptions !== undefined && reasoningOptions.length > 0;
+  // A model can reason with no caller controls (always-on): that is reasoning with no options.
+  const reasoning = model.reasoning !== undefined || existing.reasoning === true || (reasoningOptions?.length ?? 0) > 0;
 
   const limit = {
     ...existing.limit,
@@ -131,7 +132,7 @@ export function buildZroModel(model: ZroModel, existing: ExistingModel): SyncedM
     ...current,
     attachment,
     reasoning,
-    reasoning_options: reasoning ? reasoningOptions : undefined,
+    reasoning_options: reasoning ? reasoningOptions ?? [] : undefined,
     modalities: { input, output },
     limit,
   } as SyncedFullModel;
