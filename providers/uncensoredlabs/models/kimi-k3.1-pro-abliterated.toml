@@ -3,8 +3,11 @@
 #   max_output_tokens 131072, pricing $1.50/1M input, $0.15/1M cached input, $3.00/1M output,
 #   capabilities ["text", "streaming", "tools", "images"], reasoning_efforts ["low", "high", "max"].
 # - https://uncensoredlabs.dev/openapi.json and https://uncensoredlabs.dev/llms.txt:
-#   Text and image input supported (no video); Chat Completions, Responses, and Anthropic Messages share
-#   https://uncensoredlabs.dev/v1; response_format supported; prompt caching is automatic.
+#   ChatRequest.messages[].content accepts only text, image_url, and refusal parts (no video/PDF),
+#   and image_url.url documents "HTTPS image URL or base64 PNG/JPEG/WebP/GIF data URL; never fetched
+#   by this gateway.", narrowing out the lab's image/bmp, image/heic, image/heif, and video/* inputs.
+#   Chat Completions, Responses, and Anthropic Messages share https://uncensoredlabs.dev/v1;
+#   response_format supported; prompt caching is automatic.
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 name = "Kimi K3.1 Pro Abliterated"

@@ -3,15 +3,19 @@
 #   max_output_tokens 131072, pricing $0.12/1M input, $0.025/1M cached input, $0.50/1M output,
 #   capabilities ["text", "streaming", "tools", "images"], reasoning_efforts ["low", "high", "max"].
 # - https://uncensoredlabs.dev/openapi.json and https://uncensoredlabs.dev/llms.txt:
-#   Text and image input supported (no video or PDF); Chat Completions, Responses, and Anthropic Messages share
-#   https://uncensoredlabs.dev/v1; response_format supported; top_k is not in ChatRequest; prompt caching is automatic.
+#   ChatRequest.messages[].content accepts only text, image_url, and refusal parts (no video or PDF),
+#   and image_url.url documents "HTTPS image URL or base64 PNG/JPEG/WebP/GIF data URL; never fetched
+#   by this gateway.", narrowing out the lab's video/* and application/pdf inputs while keeping only
+#   the lab's documented JPEG/PNG formats (models/zhipuai/glm-5.3-flash.toml).
+#   Chat Completions, Responses, and Anthropic Messages share https://uncensoredlabs.dev/v1;
+#   response_format supported; top_k is not in ChatRequest; prompt caching is automatic.
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 name = "GLM-5.3 Flash Abliterated"
 description = "Abliterated GLM-5.3 Flash multimodal reasoning and coding model with 1M context, vision input, and tool calling, served by UncensoredLabs"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+input = ["text", "image/jpeg", "image/png"]
 output = ["text"]
 
 [capabilities]

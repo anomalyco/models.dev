@@ -4,8 +4,12 @@
 #   capabilities ["text", "streaming", "tools", "images"], reasoning_efforts ["none", "low", "high", "max"],
 #   limited-time free tier available (256K context / 32K max output / 10 RPM / 2 concurrent).
 # - https://uncensoredlabs.dev/openapi.json and https://uncensoredlabs.dev/llms.txt:
-#   Text and image input supported (no video); Chat Completions, Responses, and Anthropic Messages share
-#   https://uncensoredlabs.dev/v1; response_format supported; top_k is not in ChatRequest; prompt caching is automatic.
+#   ChatRequest.messages[].content accepts only text, image_url, and refusal parts (no video/PDF),
+#   and image_url.url documents "HTTPS image URL or base64 PNG/JPEG/WebP/GIF data URL; never fetched
+#   by this gateway.", narrowing out the lab's image/bmp, image/tiff, image/heic, and video/* inputs;
+#   image/gif is omitted since models/alibaba/qwen4-35b-a3b.toml does not document GIF input.
+#   Chat Completions, Responses, and Anthropic Messages share https://uncensoredlabs.dev/v1;
+#   response_format supported; top_k is not in ChatRequest; prompt caching is automatic.
 # Off is reasoning_effort = "none"; graded levels, no separate toggle.
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
@@ -13,7 +17,7 @@ name = "Qwen4 35B A3B Abliterated"
 description = "Abliterated Qwen4 35B A3B MoE model with 1M context, vision input, reasoning, and tool calling, served by UncensoredLabs"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
 output = ["text"]
 
 [capabilities]
