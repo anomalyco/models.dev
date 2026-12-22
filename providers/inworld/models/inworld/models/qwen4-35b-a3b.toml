@@ -5,7 +5,7 @@
 # Off is reasoning_effort=none, which is also what an omitted effort does on hosted models
 # ("reasoning is off unless you ask for it"); levels the model lacks map to the nearest one:
 # https://docs.inworld.ai/router/capabilities/reasoning
-# Input: the page lists text and file; the lab's video input is dropped. modalities.output is restated
+# Input: the page lists text and file, with no Vision tag; the lab's image and video input are dropped. modalities.output is restated
 # because bun validate requires it once modalities is overridden.
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"

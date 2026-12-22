@@ -1,7 +1,9 @@
 # Prices (USD per 1M tokens: input / output / cache read): https://inworld.ai/models (accessed 2026-12-21).
 # Capability tags: https://inworld.ai/models/openai-gpt-6-luna (accessed 2026-12-21).
-# Inworld relays OpenAI on Chat Completions; reasoning_effort is passed through
-# (https://docs.inworld.ai/router/capabilities/reasoning), so effort levels follow OpenAI's own entry.
+# Inworld serves these on Chat Completions but sends a request upstream on OpenAI's Responses API when
+# it asks for reasoning_effort "max" or carries function tools, so max and tools with reasoning work
+# here although OpenAI's own Chat Completions rejects them; a level a model lacks is mapped, not
+# rejected (https://docs.inworld.ai/router/capabilities/reasoning). Effort levels follow OpenAI's entry.
 # Tools: https://docs.inworld.ai/router/capabilities/tool-calling. Custom tools are forwarded with
 # their name and description only, without a grammar format, so freeform is text only.
 # function.strict reaches only models whose Inworld catalog entry enables strict tools ("enforced on
