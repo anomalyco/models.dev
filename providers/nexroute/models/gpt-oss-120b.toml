@@ -1,0 +1,18 @@
+# Prices: GET https://nexroute.run/v1/models (USD), as read for the last change to this file.
+# The host keeps its prices below the cheapest public offer of the same model and moves them by
+# itself; its export script rewrites this file from that endpoint, and a pull request brings the
+# change here.
+# Reasoning is always on: the gateway removes `reasoning_effort` from a chat request
+# (https://nexroute.run/docs#docs-3), so the caller has no control over it.
+
+schema = 2
+base_model = "openai/gpt-oss-120b"
+
+[capabilities]
+reasoning = { supported = true }
+
+[cost.text.input]
+price = 0.015
+
+[cost.text.output]
+price = 0.075

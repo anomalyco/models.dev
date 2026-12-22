@@ -1,0 +1,13 @@
+# Prices: GET https://nexroute.run/v1/models (USD), as read for the last change to this file.
+# The host keeps its prices below the cheapest public offer of the same model and moves them by
+# itself; its export script rewrites this file from that endpoint, and a pull request brings the
+# change here.
+
+schema = 2
+base_model = "meta/llama-4-scout-17b-instruct"
+
+[cost.text.input]
+price = 0.04
+
+[cost.text.output]
+price = 0.12

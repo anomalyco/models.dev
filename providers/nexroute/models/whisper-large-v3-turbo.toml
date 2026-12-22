@@ -1,0 +1,16 @@
+# Prices: GET https://nexroute.run/v1/models (USD), as read for the last change to this file.
+# The host keeps its prices below the cheapest public offer of the same model and moves them by
+# itself; its export script rewrites this file from that endpoint, and a pull request brings the
+# change here.
+# Billed per request, with a minimum of 6 seconds that models.dev cannot express.
+
+schema = 2
+v2_only = true
+base_model = "openai/whisper-large-v3-turbo"
+
+[api.transcriptions]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/transcriptions" }
+
+[cost.audio.input]
+unit = "minute"
+price = 0.000099
