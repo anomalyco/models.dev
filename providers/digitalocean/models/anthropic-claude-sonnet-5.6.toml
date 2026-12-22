@@ -1,0 +1,19 @@
+# Capabilities the catalog doesn't state (capabilities.system_updates) come from anthropic-claude-sonnet-5.5, this host's previous model in the family.
+schema = 2
+base_model = "anthropic/claude-sonnet-5-6"
+name = "Anthropic Claude Sonnet 5.6"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+system_updates = true
+
+[cost.text.input]
+price = 2
+cache = { read = 0.2, write = { "5m" = 2.5, "1h" = 4 } }
+
+[cost.text.output]
+price = 10
