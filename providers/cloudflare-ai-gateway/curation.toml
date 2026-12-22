@@ -810,6 +810,9 @@ base_model = "bytedance-seed/seedance-2.0-fast"
 [models."bytedance/seedance-2.5"]
 base_model = "bytedance-seed/seedance-2.5"
 
+[models."bytedance/seedance-2.6"]
+base_model = "bytedance-seed/seedance-2.6"
+
 [models."bytedance/seedream-4.5"]
 base_model = "bytedance-seed/seedream-4.5"
 
