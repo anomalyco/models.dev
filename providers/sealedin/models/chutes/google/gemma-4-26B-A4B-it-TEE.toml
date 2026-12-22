@@ -1,0 +1,37 @@
+# Sources checked 2026-12-21: https://api.sealedin.ai/v1/catalog (exact public ID, USD/MTok, limits).
+# API/auth: https://sealedin.ai/docs.md; beta: https://sealedin.ai/agents.md.
+# Upstream capabilities/modalities: https://llm.chutes.ai/v1/models.
+# Routes: chutes/google/gemma-4-26B-A4B-it-TEE.
+# Direct reasoning_effort is dropped before adapter mapping; request_guard strips
+# chat_template_kwargs/enable_thinking/thinking_budget. Do not copy upstream template switches.
+# https://github.com/sealedin/gateway/blob/80ef441a417d7c9c6bdb967ae3cdb5a5e9532421/gateway/config.yaml
+# https://github.com/sealedin/gateway/blob/80ef441a417d7c9c6bdb967ae3cdb5a5e9532421/gateway/request_guard.py
+# Pinned hosted_vllm: thinking.type=disabled emits no control; enabled maps budget_tokens
+# to raw reasoning_effort AFTER the configured drop, never to a template toggle.
+# Chutes rejects that raw key (config comment); fallback classes cannot offer it on every member.
+# https://github.com/BerriAI/litellm/blob/49943cd52ea46aacf8db2e5cb2b890d580fe9bb4/litellm/llms/hosted_vllm/chat/transformation.py
+# Input MIME types follow the lab/NEAR peer within the upstream catalog's supported kinds.
+# max_input_tokens is the catalog context ceiling, not a promise of context + max_output_tokens.
+# Cache discounts and strict tools are not asserted: SealedIn quotes only input/output rates,
+# and hosted_vllm removes tool-schema strict/additionalProperties flags. No live inference probe.
+# The served Gemma template defaults enable_thinking to false; this gateway blocks that switch.
+# Reasoning is therefore not advertised for this route (unlike the direct Chutes entry).
+# https://huggingface.co/nvidia/Gemma-4-26B-A4B-NVFP4/blob/main/chat_template.jinja
+schema = 2
+base_model = "google/gemma-4-26b-a4b-it"
+status = "beta"
+
+[capabilities]
+reasoning = { supported = false }
+structured_output = true
+
+[limit]
+output = 65_536
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.032
+
+[cost.text.output]
+price = 0.117

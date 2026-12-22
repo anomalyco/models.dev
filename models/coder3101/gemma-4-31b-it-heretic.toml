@@ -1,0 +1,34 @@
+# Modified weights have their own identity; no foundation-model benchmarks are inherited.
+# Release date: the Hugging Face model API's createdAt for this exact repository.
+# Sampling and tool support: the corresponding Chutes /v1/models row and the published model/template.
+# https://huggingface.co/coder3101/gemma-4-31B-it-heretic
+# https://huggingface.co/api/models/coder3101/gemma-4-31B-it-heretic
+# https://llm.chutes.ai/v1/models
+# Context: config.json text_config.max_position_embeddings = 262144.
+# Output: no intrinsic generation cap is published; 65536 is the Chutes serving cap.
+# Image MIME types follow the unchanged Gemma image processor and models/google/gemma-4-31b-it.toml.
+schema = 2
+name = "Gemma 4 31B IT Heretic"
+description = "Heretic ARA-modified Gemma 4 31B instruction model with text and image input"
+open_weights = true
+release_date = "2026-04-02"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 262_144
+output = 65_536
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/coder3101/gemma-4-31B-it-heretic"

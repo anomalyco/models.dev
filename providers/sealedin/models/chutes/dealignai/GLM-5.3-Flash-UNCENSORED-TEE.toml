@@ -1,0 +1,34 @@
+# SealedIn public ID, prices and ceilings: https://api.sealedin.ai/v1/catalog (2026-12-22).
+# API/auth/beta: https://sealedin.ai/agents.md and https://sealedin.ai/docs.md.
+# Request surface: https://github.com/sealedin/gateway/blob/80ef441a417d7c9c6bdb967ae3cdb5a5e9532421/gateway/request_guard.py
+# Routing and configured drops: https://github.com/sealedin/gateway/blob/80ef441a417d7c9c6bdb967ae3cdb5a5e9532421/gateway/config.yaml
+# The guard strips chat_template_kwargs/enable_thinking/thinking_budget.
+# Pinned adapter: https://github.com/BerriAI/litellm/blob/49943cd52ea46aacf8db2e5cb2b890d580fe9bb4/litellm/llms/hosted_vllm/chat/transformation.py
+# thinking.type=disabled is consumed without forwarding any toggle. enabled converts budget_tokens to
+# a raw reasoning_effort, never to chat_template_kwargs. Chutes rejects that raw key (config comment).
+# No caller control works across this route; no cache discount or strict-tool support is asserted.
+# max_input_tokens is the context ceiling, not context plus output. No live inference probe.
+# Exact route/weights: https://llm.chutes.ai/v1/models,
+# dealignai/GLM-5.3-Flash-UNCENSORED-TEE -> dealignai/GLM-5.3-Flash-UNCENSORED-FP8.
+# This Chutes deployment advertises text-only input even though the derivative supports vision.
+# https://huggingface.co/dealignai/GLM-5.3-Flash-UNCENSORED-FP8
+schema = 2
+base_model = "dealignai/glm-5.3-flash-uncensored-fp8"
+status = "beta"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.165
+
+[cost.text.output]
+price = 0.55

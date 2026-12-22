@@ -1,0 +1,35 @@
+# Modified weights have their own identity; no foundation-model benchmarks are inherited.
+# Release date: the Hugging Face model API's createdAt for this exact repository.
+# Sampling and tool support: the corresponding Chutes /v1/models row and the published model/template.
+# https://huggingface.co/dealignai/GLM-5.3-Flash-UNCENSORED-FP8
+# https://huggingface.co/api/models/dealignai/GLM-5.3-Flash-UNCENSORED-FP8
+# https://llm.chutes.ai/v1/models
+# Context: config.json text_config.max_position_embeddings = 1048576.
+# Output: no intrinsic generation cap is published; 131072 is the Chutes serving cap.
+# Vision/video are documented by the derivative card; formats follow the unchanged GLM processor
+# and models/zhipuai/glm-5.3-flash.toml. PDF serving is not established for this derivative.
+schema = 2
+name = "GLM 5.3 Flash Uncensored FP8"
+description = "CRACK-modified FP8 GLM 5.3 Flash model with reasoning, tool use and vision"
+open_weights = true
+release_date = "2026-08-26"
+license = "MIT"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "video/mp4", "video/x-matroska", "video/quicktime"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 1_048_576
+output = 131_072
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/dealignai/GLM-5.3-Flash-UNCENSORED-FP8"

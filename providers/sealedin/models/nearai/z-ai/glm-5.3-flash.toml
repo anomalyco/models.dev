@@ -1,0 +1,53 @@
+# Sources checked 2026-12-21: https://api.sealedin.ai/v1/catalog (exact public ID, USD/MTok, limits).
+# API/auth: https://sealedin.ai/docs.md; beta: https://sealedin.ai/agents.md.
+# Upstream capabilities/modalities: https://cloud-api.near.ai/v1/models.
+# Routes: nearai/z-ai/glm-5.3-flash.
+# Direct reasoning_effort is dropped before adapter mapping; request_guard strips
+# chat_template_kwargs/enable_thinking/thinking_budget. Do not copy upstream template switches.
+# https://github.com/sealedin/gateway/blob/80ef441a417d7c9c6bdb967ae3cdb5a5e9532421/gateway/config.yaml
+# https://github.com/sealedin/gateway/blob/80ef441a417d7c9c6bdb967ae3cdb5a5e9532421/gateway/request_guard.py
+# Pinned hosted_vllm: thinking.type=disabled emits no control; enabled maps budget_tokens
+# to raw reasoning_effort AFTER the configured drop, never to a template toggle.
+# This is a direct NEAR route: its documented low/high effort levels CAN use that mapping.
+# Effort wire path: thinking = {type: "enabled", budget_tokens: 1024} -> low; 4096 -> high.
+# The thresholds are pinned LiteLLM constants, not a real reasoning-token budget.
+# There is no on/off toggle and no controllable max level through this mapping.
+# experimental.modes below supply the actual request bodies; direct reasoning_effort is still dropped.
+# https://github.com/BerriAI/litellm/blob/49943cd52ea46aacf8db2e5cb2b890d580fe9bb4/litellm/utils.py
+# https://github.com/BerriAI/litellm/blob/49943cd52ea46aacf8db2e5cb2b890d580fe9bb4/litellm/constants.py
+# https://github.com/BerriAI/litellm/blob/49943cd52ea46aacf8db2e5cb2b890d580fe9bb4/litellm/litellm_core_utils/reasoning_effort_utils.py
+# NEAR low/high baseline: the exact providers/nearai/models route and https://docs.near.ai/cloud/reasoning-models.
+# https://github.com/BerriAI/litellm/blob/49943cd52ea46aacf8db2e5cb2b890d580fe9bb4/litellm/llms/hosted_vllm/chat/transformation.py
+# Input MIME types follow the lab/NEAR peer within the upstream catalog's supported kinds.
+# max_input_tokens is the catalog context ceiling, not a promise of context + max_output_tokens.
+# Cache discounts and strict tools are not asserted: SealedIn quotes only input/output rates,
+# and hosted_vllm removes tool-schema strict/additionalProperties flags. No live inference probe.
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+status = "beta"
+
+[modalities]
+input = ["text","image/jpeg","image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.08
+
+[cost.text.output]
+price = 0.5
+
+[experimental.modes.low]
+body = { thinking = { type = "enabled", budget_tokens = 1_024 } }
+
+[experimental.modes.high]
+body = { thinking = { type = "enabled", budget_tokens = 4_096 } }

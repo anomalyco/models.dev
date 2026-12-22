@@ -1,0 +1,36 @@
+# Sources checked 2026-12-21: https://api.sealedin.ai/v1/catalog (exact public ID, USD/MTok, limits).
+# API/auth: https://sealedin.ai/docs.md; beta: https://sealedin.ai/agents.md.
+# Upstream capabilities/modalities: https://llm.chutes.ai/v1/models.
+# Routes: chutes/zai-org/GLM-5.2-TEE.
+# Direct reasoning_effort is dropped before adapter mapping; request_guard strips
+# chat_template_kwargs/enable_thinking/thinking_budget. Do not copy upstream template switches.
+# https://github.com/sealedin/gateway/blob/80ef441a417d7c9c6bdb967ae3cdb5a5e9532421/gateway/config.yaml
+# https://github.com/sealedin/gateway/blob/80ef441a417d7c9c6bdb967ae3cdb5a5e9532421/gateway/request_guard.py
+# Pinned hosted_vllm: thinking.type=disabled emits no control; enabled maps budget_tokens
+# to raw reasoning_effort AFTER the configured drop, never to a template toggle.
+# Chutes rejects that raw key (config comment); fallback classes cannot offer it on every member.
+# https://github.com/BerriAI/litellm/blob/49943cd52ea46aacf8db2e5cb2b890d580fe9bb4/litellm/llms/hosted_vllm/chat/transformation.py
+# Input MIME types follow the lab/NEAR peer within the upstream catalog's supported kinds.
+# max_input_tokens is the catalog context ceiling, not a promise of context + max_output_tokens.
+# Cache discounts and strict tools are not asserted: SealedIn quotes only input/output rates,
+# and hosted_vllm removes tool-schema strict/additionalProperties flags. No live inference probe.
+schema = 2
+base_model = "zhipuai/glm-5.2"
+status = "beta"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+context = 1_048_576
+output = 65_535
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.25
+
+[cost.text.output]
+price = 3.95
