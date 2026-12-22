@@ -1,0 +1,36 @@
+# Sources (accessed 2026-12-22):
+# - https://uncensoredlabs.dev/v1/models: classification "abliterated", context_length 1048576,
+#   max_output_tokens 131072, pricing $0.06/1M input, $0.006/1M cached input, $0.24/1M output,
+#   capabilities ["text", "streaming", "tools", "images"], reasoning_efforts ["low", "high", "max"],
+#   limited-time free tier available (256K context / 32K max output / 10 RPM / 2 concurrent).
+# - https://uncensoredlabs.dev/openapi.json and https://uncensoredlabs.dev/llms.txt:
+#   Chat Completions, Responses, and Anthropic Messages share https://uncensoredlabs.dev/v1;
+#   response_format supported; prompt caching is automatic.
+schema = 2
+base_model = "mistral/mistral-5-nano"
+name = "Mistral 5 Nano Abliterated"
+description = "Abliterated Mistral 5 Nano multimodal MoE reasoning model with 1M context and tool calling, served by UncensoredLabs"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.06
+cache = { read = 0.006 }
+
+[cost.text.output]
+price = 0.24

@@ -1,0 +1,42 @@
+# Sources (accessed 2026-12-22):
+# - https://uncensoredlabs.dev/v1/models: classification "abliterated", context_length 1048576,
+#   max_output_tokens 131072, pricing $0.03/1M input, $0.003/1M cached input, $0.12/1M output,
+#   capabilities ["text", "streaming", "tools", "images"], reasoning_efforts ["none", "low", "high", "max"],
+#   limited-time free tier available (256K context / 32K max output / 10 RPM / 2 concurrent).
+# - https://uncensoredlabs.dev/openapi.json and https://uncensoredlabs.dev/llms.txt:
+#   Text and image input supported (no video); Chat Completions, Responses, and Anthropic Messages share
+#   https://uncensoredlabs.dev/v1; response_format supported; top_k is not in ChatRequest; prompt caching is automatic.
+# Off is reasoning_effort = "none"; graded levels, no separate toggle.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+name = "Qwen4 35B A3B Abliterated"
+description = "Abliterated Qwen4 35B A3B MoE model with 1M context, vision input, reasoning, and tool calling, served by UncensoredLabs"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+top_k = false
+cache = { implicit = true }
+
+[limit]
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.03
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.12
