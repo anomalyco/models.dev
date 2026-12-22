@@ -1,0 +1,20 @@
+# Capabilities the catalog doesn't state (capabilities.cache) come from anthropic/claude-opus-5.5, this host's previous model in the family.
+schema = 2
+base_model = "anthropic/claude-opus-5-6"
+name = "Anthropic: Claude Opus 5.6 (new)"
+description = "Claude Opus 5.6 is Anthropic's flagship model for demanding reasoning, coding, and long-horizon agentic work, succeeding Claude Opus 5.5 at the same price. Anthropic reports a large jump in coding,..."
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 4
+cache = { read = 0.2, write = 5 }
+
+[cost.text.output]
+price = 20
+
+[cost.web_search]
+price = 10

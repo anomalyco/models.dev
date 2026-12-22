@@ -19,6 +19,12 @@
 #   ending with user (https://cloud.tencent.com/document/product/1823/132252, 多轮对话), and TokenHub's Chat Completions field reference gives
 #   the same order (https://cloud.tencent.com/document/product/1823/135872, Messages 参数).
 #   Tencent documents no in-history effort or tool change.
+# Web search: TokenHub Web Search (Guangzhou region; requires plugin activation) supports this model
+#   (https://intl.cloud.tencent.com/document/product/1300/87229, published 2026-12-18; CN matrix:
+#   https://cloud.tencent.com/document/product/1823/132358). Priced per 1,000 searches on the intl pricing page
+#   (https://intl.cloud.tencent.com/document/product/1300/78937, updated 2026-12-21): Standard Edition (default when
+#   search_source is omitted) USD 1.68 / 1,000 requests (CNY 12); Lite (search_source = "lite") USD 0.98 / 1,000
+#   requests (CNY 7).
 schema = 2
 base_model = "tencent/hy3"
 
@@ -36,3 +42,6 @@ cache = { read = 0.033 }
 
 [cost.text.output]
 price = 0.528
+
+[cost.web_search]
+price = 1.68

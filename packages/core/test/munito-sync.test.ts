@@ -326,6 +326,20 @@ test("Munito re-emits documented APIs, page notes and host descriptions", () => 
     "api.messages.sdk.opencodeai": "@opencode/ai/providers/anthropic-compatible",
   });
   expect(deepseekTranslated.model.description).toBeUndefined();
+  const abliterated = munito.parseModels({ data: [effortRow("munito/deepseek-v4.1-flash-1017-abliterated", ["none", "low", "high", "max"])] })[0]!;
+  const abliteratedTranslated = munito.translateModel(abliterated, { existing: () => undefined, authored: () => undefined })!;
+  if ("v2" in abliteratedTranslated) throw new Error("expected a v1-shaped model");
+  expect(abliteratedTranslated.model).toMatchObject({
+    base_model: "deepseek/deepseek-v4.1-flash-1017",
+    name: "DeepSeek V4.1 Flash 1017 Abliterated",
+    description: expect.stringContaining("Abliterated variant"),
+    reasoning_options: [{ type: "effort", values: ["none", "low", "high", "max"] }],
+  });
+  expect(abliteratedTranslated.v2Set).toMatchObject({
+    modalities: { input: expect.arrayContaining(["image/bmp", "image/tiff", "image/avif"]) },
+    "api.responses.sdk.opencodeai": "@opencode/ai/providers/openai-compatible/responses",
+    "api.messages.sdk.opencodeai": "@opencode/ai/providers/anthropic-compatible",
+  });
 });
 
 test("Munito does not restate modalities that only differ in order from the lab", () => {

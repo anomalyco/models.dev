@@ -11,6 +11,8 @@ base_model = "bytedance-seed/seed-2.1-turbo"
 reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high"] }
 structured_output = true
 cache = { implicit = true }
+temperature = false
+top_p = false
 
 [limit]
 context = 229_093

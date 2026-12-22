@@ -121,6 +121,7 @@ capabilities = { tools = { choice = ["auto"], search = true } }
 - Web search fees go in `[cost.web_search]`: `price` is USD per 1,000 searches (or search requests, as the host bills them). Prices by search depth are `[[cost.web_search.overrides]]` with `when = { search_context_size = { equals = "high" } }`. v1 has no web search price.
 - A plain-number multiplier `factor` (`factor = 1.1`) multiplies every price, `web_search` included; the object form (`factor = { text = 1.1, audio = 1.1 }`) multiplies only the prices it names, so use it when the host's multiplier covers token prices only.
 - Models v1 shouldn't publish (e.g. realtime, audio, transcription and speech models) set `v2_only = true` in their lab and provider files. v1 output leaves them out; v2-only labs still work as `base_model`.
+- Legacy entries kept solely for v1 compatibility (no usable on-demand route for that ID or API, while working alternatives such as inference profiles or Mantle entries are already published) may set `v1_only = true` in a provider model file (omitting the whole model from v2) or inside a single `[api.<protocol>]` table (omitting only that API from v2). Cannot be combined with `v2_only = true`, and `recommended_api` cannot target a `v1_only` API table. Always cite the dated probe or official doc link in the file's header comments.
 
 ### APIs (`[api.<protocol>]`)
 

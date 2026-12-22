@@ -1,3 +1,7 @@
+# Offline: DeepSeek-V4.1-Flash-1017 (deepseek-v4.1-flash-1017) goes offline on 2027-01-22 00:00 Beijing time;
+#   from then Token Plan requests are auto-switched to the latest DeepSeek model on TokenHub (deepseek-v4.1-flash-1214
+#   when announced) (notice dated 2026-12-21): https://cloud.tencent.com/announce/detail/2632
+# Status: left active. Tencent announces a future offline date, not a current deprecation; the status changes on that date.
 # Pricing: personal Token Plan non-promotional list rates, checked 2026-11-24.
 # https://cloud.tencent.com/document/product/1823/133811
 # Input/output/cache-read: 20/80/0.4 points per million tokens.

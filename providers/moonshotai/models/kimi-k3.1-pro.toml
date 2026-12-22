@@ -20,6 +20,7 @@
 #   Messages has no strict field but needs MFJS input schemas and is served by the Chat Completions backend
 #   (https://platform.kimi.ai/docs/api/chat, https://platform.kimi.ai/docs/api/messages).
 # Batch: the Batch API (/v1/batches, Chat Completions only) bills kimi-k3.1-pro at 60% of standard input, output, cached input and 5m/1h cache writes: https://platform.kimi.ai/docs/pricing/batch (accessed 2026-11-30). Cache hits in batch are best-effort, but a hit is billed at the published 60% price.
+# Web search: Responses API server-side web_search tool bills $0.005/call ($5 per 1,000 searches): https://platform.kimi.ai/docs/pricing/websearch and https://platform.kimi.ai/docs/api/responses (accessed 2026-12-21).
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
@@ -51,6 +52,9 @@ cache = { read = 0.2, write = { "5m" = 2, "1h" = 4 } }
 
 [cost.text.output]
 price = 10
+
+[cost.web_search]
+price = 5
 
 [[cost.multipliers]]
 when = { batch = { equals = true } }
