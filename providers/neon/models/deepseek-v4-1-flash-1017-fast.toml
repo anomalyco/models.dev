@@ -1,0 +1,27 @@
+# Toggle: {"thinking": {"type": "enabled"|"disabled"}}
+# Effort: {"reasoning_effort": <v>}; low|high|xhigh|max.
+# Serves the same model as DeepSeek V4.1 Flash (1017) on a separate endpoint, like the lab's 1017 Fast.
+# Free right now: Neon's catalog lists input/output/cache_read as 0 (accessed 2026-12-22).
+# Cache: implicit. neon.com/models.json publishes a cache_read price for this model (accessed 2026-12-22), and none of
+# Neon's routes for it take a cache-control field (Neon documents cache_control only for Claude on /anthropic/v1/messages),
+# so cached reads can only come from automatic prefix caching.
+# Catalog: https://neon.com/models.json and https://neon.com/docs/ai-gateway/overview (accessed 2026-12-22).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+name = "DeepSeek V4.1 Flash 1017 Fast"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 384_000
+
+[cost.text.input]
+price = 0
+cache = { read = 0 }
+
+[cost.text.output]
+price = 0

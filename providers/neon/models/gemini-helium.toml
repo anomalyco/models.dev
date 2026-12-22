@@ -1,0 +1,29 @@
+# Chat completions only: Neon rejects temperature and reasoning_effort for this model and it is not on the Gemini endpoint
+# (https://neon.com/docs/ai-gateway/chat-completions), so reasoning has no caller control.
+# Modalities: text, image and PDF inputs (Neon's overview table and models.json); video and audio are dropped from the lab.
+# Cache: implicit. neon.com/models.json publishes a cache_read price of 0 for this free model (accessed 2026-12-22),
+# and none of Neon's routes for it take a cache-control field (Neon documents cache_control only for Claude on
+# /anthropic/v1/messages), so cached reads can only come from automatic prefix caching.
+# Catalog: https://neon.com/models.json and https://neon.com/docs/ai-gateway/overview (accessed 2026-12-22).
+schema = 2
+base_model = "google/gemini-helium"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_000_000
+output = 8_192
+
+[cost.text.input]
+price = 0
+cache = { read = 0 }
+
+[cost.text.output]
+price = 0

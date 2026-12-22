@@ -1,0 +1,27 @@
+# Sources:
+# - https://neon.com/docs/ai-gateway/decisions (OpenJev is Qwen 3.5 4B, 131,072 context, accepts text, JSON or PNG/JPEG images)
+# - https://neon.com/docs/ai-gateway/overview#decision-models (released Oct 2026, open weights, billed on input tokens only)
+# - https://neon.com/models.json openjev-qwen35-4b (family openjev, context 131072, input $0.042 / 1M tokens)
+# Decision model: System One questions return typed probabilities, choices or scores, not generated text.
+schema = 2
+type = "decision"
+name = "OpenJev (Qwen 3.5 4B)"
+description = "Open-weight System One decision model for typed probabilistic choices, scores and yes/no questions over text or images"
+family = "openjev"
+open_weights = true
+release_date = "2026-10-01"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg"]
+output = ["decision"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 131_072
+output = 0

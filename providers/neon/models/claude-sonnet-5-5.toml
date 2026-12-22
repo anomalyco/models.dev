@@ -2,9 +2,9 @@
 # json_schema on /v1/chat/completions is translated via forced tool use; this
 # model rejects that ("Structured output is not supported for this model because
 # its translation requires forced tool use"). Measured 2026-10-13.
-# No toggle: thinking.type.disabled is rejected ("send thinking.type between_tools
-# instead"), same as claude-opus-5-5.
-# Catalog: https://neon.com/models.json and https://neon.com/docs/ai-gateway/overview (accessed 2026-10-21).
+# Toggle: {"thinking": {"type": "adaptive"|"disabled"}} on POST /anthropic/v1/messages.
+# Effort: {"thinking": {"type": "adaptive"}, "output_config": {"effort": <v>}}
+# Catalog: https://neon.com/models.json and https://neon.com/docs/ai-gateway/overview (accessed 2026-12-22).
 # Cache: explicit. POST /anthropic/v1/messages forwards `cache_control` unchanged and caching "works exactly as described"
 # in Anthropic's docs (https://neon.com/docs/ai-gateway/anthropic-messages#prompt-caching); breakpoints, targets and
 # min_tokens follow providers/anthropic. Only 5m is listed because Neon publishes a single cache_write price.
@@ -13,7 +13,7 @@ schema = 2
 base_model = "anthropic/claude-sonnet-5-5"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = false
 cache = { explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
 
@@ -25,7 +25,7 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthro
 
 [cost.text.input]
 price = 2
-cache = { read = 0.2, write = 2.5 }
+cache = { read = 0.1, write = 2.5 }
 
 [cost.text.output]
 price = 10

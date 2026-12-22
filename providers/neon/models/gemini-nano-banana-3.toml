@@ -1,0 +1,34 @@
+# Effort: generationConfig.thinkingConfig.thinkingLevel on the Gemini endpoint accepts minimal, medium and high
+# (https://neon.com/docs/ai-gateway/gemini). Chat completions rejects temperature and reasoning_effort.
+# Image output: free (models.json cost.output_image = 0). Generates images as JPEG; function calling and JSON mode are not
+# supported (https://neon.com/docs/ai-gateway/gemini).
+# Modalities: Neon lists text and image inputs only, so video is dropped from the lab; output is text and JPEG.
+# Catalog: https://neon.com/models.json and https://neon.com/docs/ai-gateway/overview (accessed 2026-12-22).
+schema = 2
+v2_only = true
+base_model = "google/gemini-nano-banana-3"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif"]
+output = ["text", "image/jpeg"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "medium", "high"] }
+structured_output = false
+cache = { implicit = true }
+
+[api.chat-completions]
+
+[api.generate-content]
+base_url = "${NEON_AI_GATEWAY_BASE_URL}/gemini/v1beta"
+sdk = { aisdk = "@ai-sdk/google", opencodeai = "@opencode/ai/providers/google" }
+
+[cost.text.input]
+price = 0
+cache = { read = 0 }
+
+[cost.text.output]
+price = 0
+
+[cost.image.output]
+price = 0

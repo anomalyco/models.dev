@@ -1,0 +1,30 @@
+# Effort: {"reasoning_effort": <v>}; none|minimal|low|medium|high|max (models.json lists toggle too, but effort includes
+# none, which already turns reasoning off).
+# Modalities: Neon lists text and image inputs only, so video is dropped from the lab.
+# Temperature: the Neon gateway accepts temperature on this model; the lab fixes sampling.
+# Cache: implicit. neon.com/models.json publishes a cache_read price for this model (accessed 2026-12-22), and none of
+# Neon's routes for it take a cache-control field (Neon documents cache_control only for Claude on /anthropic/v1/messages),
+# so cached reads can only come from automatic prefix caching.
+# Catalog: https://neon.com/models.json and https://neon.com/docs/ai-gateway/overview (accessed 2026-12-22).
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "max"] }
+structured_output = true
+temperature = true
+cache = { implicit = true }
+
+[limit]
+output = 65_536
+
+[cost.text.input]
+price = 2
+cache = { read = 0.2 }
+
+[cost.text.output]
+price = 10

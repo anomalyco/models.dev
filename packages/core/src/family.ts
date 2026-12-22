@@ -151,6 +151,7 @@ export const ModelFamilyValues = [
   "qwen-livetranslate",
   "qwen-tts",
   "qwen-decision",
+  "openjev",
 
   // DeepReinforce
   "ornith",

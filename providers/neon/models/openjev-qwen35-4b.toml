@@ -1,0 +1,20 @@
+# New in v2 only: a System One decision model on POST /typesafe/v1/systemone
+# (https://neon.com/docs/ai-gateway/decisions). Images go in the top-level `assets` map; OpenJev doesn't need the
+# TypeSafe-Danger-Zone-Images header.
+# Billed on input tokens only: $0.042 / 1M (https://neon.com/models.json openjev-qwen35-4b, accessed 2026-12-22).
+schema = 2
+v2_only = true
+base_model = "alibaba/openjev-qwen35-4b"
+
+[capabilities]
+structured_output = true
+
+[api.systemone]
+base_url = "${NEON_AI_GATEWAY_BASE_URL}/typesafe/v1"
+sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/typesafe-ai/decisions" }
+
+[cost.text.input]
+price = 0.042
+
+[cost.text.output]
+price = 0

@@ -1,0 +1,29 @@
+# Effort: {"reasoning_effort": <v>}; low|high|max, reasoning can't be disabled (same as the lab).
+# Modalities: Neon lists text and image inputs only, so video and PDF are dropped from the lab.
+# Free right now: Neon's catalog lists input/output/cache_read as 0 (accessed 2026-12-22).
+# Cache: implicit. neon.com/models.json publishes a cache_read price for this model (accessed 2026-12-22), and none of
+# Neon's routes for it take a cache-control field (Neon documents cache_control only for Claude on /anthropic/v1/messages),
+# so cached reads can only come from automatic prefix caching.
+# Catalog: https://neon.com/models.json and https://neon.com/docs/ai-gateway/overview (accessed 2026-12-22).
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 262_144
+
+[cost.text.input]
+price = 0
+cache = { read = 0 }
+
+[cost.text.output]
+price = 0
