@@ -1,0 +1,38 @@
+# Catalog: https://bt-api.arcium.com/v1/models (public, accessed 2026-12-22), id deepseek-ai/DeepSeek-V4.1-Flash-1214:
+#   USD per 1M tokens input 0.3 / cached input 0.03 / output 1.2, context_length 1048576, max_completion_tokens 65536,
+#   vision, tools, structured_outputs. top_k isn't in supported_parameters.
+# `deepseek-v4.1-flash` is an alias of this ID (https://docs.arcium.com/blackthorn/models#cvm-mode).
+# Effort: reasoning_effort = none|low|high|max. Reasoning is off unless reasoning_effort is sent
+#   (https://docs.arcium.com/blackthorn/models#what-the-api-supports). Arcium's docs don't list the levels: they are the model's own, from
+#   https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/chat_template.jinja and providers/deepseek. Not live-probed.
+# Reasoning comes back in the message's `reasoning` on Chat Completions (same page). "reasoning" is valid in v2, but v1's interleaved.field
+#   only allows reasoning_content|reasoning_details, so no reasoning_field is set rather than a wrong one.
+# APIs: Chat Completions and a stateless Responses API; function and custom tools work on Responses
+#   (https://docs.arcium.com/blackthorn/cvm-usage#use-the-openai-api). Custom tool grammars aren't documented, so freeform is only "text".
+#   Image input is documented for Chat Completions; Arcium lists no image formats, so they are the lab file's.
+# Cache: cached input is priced in the catalog; how it caches isn't documented.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+top_k = false
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 65_536
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+capabilities = { tools = { freeform = ["text"] } }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 1.2

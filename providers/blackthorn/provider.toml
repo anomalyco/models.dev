@@ -1,0 +1,6 @@
+name = "Arcium Blackthorn"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://bt-api.arcium.com/v1"
+env = ["BLACKTHORN_API_KEY"]
+doc = "https://docs.arcium.com/blackthorn/cvm-usage"
