@@ -29,11 +29,11 @@ base_url = "https://api.venice.ai/api/v1"
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
-price = 0.165
-cache = { read = 0.033 }
+price = 0.0825
+cache = { read = 0.0165 }
 
 [cost.text.output]
-price = 0.55
+price = 0.275
 
 [cost.web_search]
 price = 10
