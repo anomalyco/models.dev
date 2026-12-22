@@ -13,6 +13,9 @@ reasoning = { supported = true, toggle = true, budget = { min = 1_024, max = 63_
 structured_output = true
 cache = { explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 1_024 } }
 
+[limit]
+output = 64_000
+
 [api.chat-completions]
 
 [api.messages]
