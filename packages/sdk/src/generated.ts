@@ -79,6 +79,7 @@ export type ModelFamily =
   | "dall-e"
   | "decider"
   | "deepgram-flux"
+  | "deepgram-flux-transcribe"
   | "deepgram-nova"
   | "deepseek"
   | "deepseek-flash"

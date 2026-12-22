@@ -7,7 +7,7 @@ v2_only = true
 type = "transcription"
 name = "Flux General (Multilingual)"
 description = "Multilingual conversational streaming speech-to-text model for voice agents with integrated turn detection and code-switching"
-family = "deepgram-flux"
+family = "deepgram-flux-transcribe"
 open_weights = false
 release_date = "2026-04-15"
 

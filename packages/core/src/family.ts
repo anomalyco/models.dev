@@ -721,6 +721,7 @@ export const ModelFamilyValues = [
   "d3-mini",
   "decider",
   "deepgram-flux",
+  "deepgram-flux-transcribe",
   "deepgram-nova",
   "devstral-medium",
   "devstral-small",
