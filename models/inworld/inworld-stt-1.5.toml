@@ -2,7 +2,9 @@
 #   https://inworld.ai/blog/introducing-realtime-stt-1-5
 #   https://docs.inworld.ai/release-notes/stt
 # Input formats (LINEAR16/WAV/PCM, MP3, OGG_OPUS, FLAC, M4A via AUTO_DETECT, MP4/M4V/MOV, WEBM/MKV;
-#   MXF container is also accepted by the API) and request parameters (no temperature, top_p or top_k):
+#   MXF is also accepted by Inworld's API but omitted from modalities.input because its IANA MIME type
+#   application/mxf is rejected by packages/core/src/translate.ts toV1Modality, which only maps
+#   application/pdf and text/image/audio/video/*) and request parameters (no temperature, top_p or top_k):
 #   https://docs.inworld.ai/stt/audio-formats
 #   https://docs.inworld.ai/api-reference/sttAPI/speechtotext/transcribe
 schema = 2
