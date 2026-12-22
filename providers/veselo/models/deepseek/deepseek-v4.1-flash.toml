@@ -1,18 +1,27 @@
 # Sources (accessed 2026-12-22):
 # - Live catalog & pricing (RUB per 1M tokens): https://veselo.ai/v1/models and https://veselo.ai/models/deepseek/deepseek-v4.1-flash
-# - API docs (OpenAI /v1 & Anthropic /v1/messages, reasoning_effort, prompt caching): https://veselo.ai/docs/llms.txt
+# - API docs & OpenAPI (OpenAI /v1/chat/completions & Anthropic /v1/messages, prompt caching): https://veselo.ai/docs/llms.txt, https://veselo.ai/v1/openapi.json
+# - Reasoning: Chat Completions forwards reasoning_effort to the model (native DeepSeek V4.1 levels low|high|max; non-OpenAI fields like thinking.type are dropped per openapi.json, so no toggle). ChatResponse returns reasoning in message.reasoning (not reasoning_content/reasoning_details, so compatibility.reasoning_field is omitted for v1 compatibility). Anthropic /v1/messages accepts thinking=enabled|adaptive to surface thinking blocks without controlling depth and drops output_config.
 # - Prices converted RUB->USD at 83.054605 (2026-12-22, https://open.er-api.com/v6/latest/USD), rounded to 6 decimals.
 # - RUB per 1M tokens: input 1.61, output 10.3, cached_input 0.23
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high"] }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
 
 [limit]
+context = 1_048_576
 output = 262_144
+
+[api.chat-completions]
+
+[api.messages]
+base_url = "https://veselo.ai/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { reasoning = { supported = true } }
 
 [cost.text.input]
 price = 0.019385
