@@ -3,8 +3,9 @@
 #   vision, tools, structured_outputs. top_k isn't in supported_parameters.
 # `deepseek-v4.1-flash` is an alias of this ID (https://docs.arcium.com/blackthorn/models#cvm-mode).
 # Effort: reasoning_effort = none|low|high|max. Reasoning is off unless reasoning_effort is sent
-#   (https://docs.arcium.com/blackthorn/models#what-the-api-supports). Arcium's docs don't list the levels: they are the model's own, from
-#   https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/chat_template.jinja and providers/deepseek. Not live-probed.
+#   (https://docs.arcium.com/blackthorn/models#what-the-api-supports). Live-probed 2026-12-22 on Chat Completions: all four return 200, none and an
+#   omitted field give 0 reasoning tokens, and an unknown level is a 400. minimal, medium and xhigh are accepted too, but the model's template maps
+#   them to low and high (https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/chat_template.jinja), so they aren't listed.
 # Reasoning comes back in the message's `reasoning` on Chat Completions (same page). "reasoning" is valid in v2, but v1's interleaved.field
 #   only allows reasoning_content|reasoning_details, so no reasoning_field is set rather than a wrong one.
 # APIs: Chat Completions and a stateless Responses API; function and custom tools work on Responses
