@@ -1,0 +1,19 @@
+# Price and limits: https://gutsverse.com/models/glm-5.3-flash (accessed 2026-12-22)
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.06
+cache = { read = 0.015 }
+
+[cost.text.output]
+price = 0.179

@@ -1,0 +1,10 @@
+# Guts Verse is an OpenAI-compatible gateway: one key, one prepaid balance in USD.
+# Docs: https://gutsverse.com/docs
+# Prices, limits and reasoning levels: https://gutsverse.com/models and
+# GET https://api.gutsverse.com/v1/models (no key needed). Accessed 2026-12-22.
+name = "Guts Verse"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["GUTS_API_KEY"]
+api = "https://api.gutsverse.com/v1"
+doc = "https://gutsverse.com/docs"

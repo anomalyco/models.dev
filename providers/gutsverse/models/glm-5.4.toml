@@ -1,0 +1,19 @@
+# Price and limits: https://gutsverse.com/models/glm-5.4 (accessed 2026-12-22)
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.34
+cache = { read = 0.034 }
+
+[cost.text.output]
+price = 1.05

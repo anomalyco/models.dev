@@ -1,0 +1,16 @@
+# Price and limits: https://gutsverse.com/models/deepseek-v4-flash (accessed 2026-12-22)
+# reasoning_effort = "none" is accepted but still reasons (live 2026-12-23), so it is left out.
+schema = 2
+base_model = "deepseek/deepseek-v4-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.06
+cache = { read = 0.015 }
+
+[cost.text.output]
+price = 0.179
