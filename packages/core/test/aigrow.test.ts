@@ -135,19 +135,20 @@ test("a shipped file describes its cache only on the line a sync replaces, with 
 });
 
 test("cache kinds follow whether the list prices cache reads", async () => {
-  await inRoot(["kimi-k3.1-pro", "gpt-6.1-sol"], [], async (sync, read) => {
-    const kimi = row("kimi-k3.1-pro");
-    kimi.pricing = { ...kimi.pricing, input_cache_read: "0.000000111", input_cache_write: "0.00000111" };
-    const sol = row("gpt-6.1-sol");
-    sol.pricing = { prompt: sol.pricing.prompt, completion: sol.pricing.completion };
-    expect(await sync([kimi, sol])).toMatchObject({ updated: 2 });
-    const cached = Bun.TOML.parse(await read("kimi-k3.1-pro")) as Table;
-    expect(cached.capabilities.cache).toEqual({ implicit: true });
-    expect(cached.cost.text.input.cache).toEqual({ read: 0.111, write: 1.11 });
-    expect(await read("kimi-k3.1-pro")).not.toContain("# Cache: none");
-    const uncached = Bun.TOML.parse(await read("gpt-6.1-sol")) as Table;
+  await inRoot(["gpt-6.1-sol"], [], async (sync, read) => {
+    const priced = row("gpt-6.1-sol");
+    const unpriced = { ...priced, pricing: { prompt: priced.pricing.prompt, completion: priced.pricing.completion } };
+    expect(await sync([unpriced])).toMatchObject({ updated: 1 });
+    const text = await read("gpt-6.1-sol");
+    const uncached = Bun.TOML.parse(text) as Table;
     expect(uncached.capabilities.cache).toBe(false);
     expect(uncached.cost.text.input).toEqual({ price: SHIPPED["gpt-6.1-sol"]!.toml.cost.text.input.price });
+    expect(text).not.toContain("# Cache: automatic prefix caching");
+
+    expect(await sync([priced])).toMatchObject({ updated: 1 });
+    const cached = Bun.TOML.parse(await read("gpt-6.1-sol")) as Table;
+    expect(cached.capabilities.cache).toEqual({ implicit: true });
+    expect(cached.cost.text.input).toEqual(SHIPPED["gpt-6.1-sol"]!.toml.cost.text.input);
   });
 });
 
