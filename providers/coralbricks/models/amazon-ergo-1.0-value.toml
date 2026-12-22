@@ -1,5 +1,5 @@
-# Public rates verified 2026-12-03: https://www.coralbricks.ai/api/public/models (slug
-# amazon-ergo-1.0-value: input $0.60, cache read $0.018, output $1.80 per 1M tokens, no
+# Public rates verified 2026-12-12: https://www.coralbricks.ai/api/public/models (slug
+# amazon-ergo-1.0-value: input $0.30, cache read $0.009, output $0.90 per 1M tokens, no
 # cache-write surcharge) and https://inference.coralbricks.ai/v1/models (context 1,048,576,
 # max_output_tokens 131,072, text input only). Cache write is the total written-token price
 # (input rate, no surcharge), as on the DeepSeek entries.
@@ -7,18 +7,24 @@
 # Live 2026-12-03 on POST /v1/chat/completions: reasoning_effort none returns 0 reasoning
 # tokens; no field returns reasoning_content; a function tool call and a strict json_schema
 # response_format both return 200; an image_url part is refused with 400 (text only).
+# Coral returns reasoning as reasoning_content and takes it back between turns (checked live
+# 2026-12-21: with no reasoning_effort and with high, the message carries reasoning_content;
+# none carries none; a follow-up turn sending reasoning_content back returned 200), hence
+# compatibility.reasoning_field on the chat-completions table, as on the DeepSeek and Qwen tiers.
 schema = 2
 base_model = "amazon/ergo-1.0"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "high"], default = { type = "effort", value = "high" } }
 structured_output = true
+cache = { implicit = true }
 
 [api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 0.6
-cache = { read = 0.018, write = 0.6 }
+price = 0.3
+cache = { read = 0.009, write = 0.3 }
 
 [cost.text.output]
-price = 1.8
+price = 0.9
