@@ -46,6 +46,7 @@ const BASE_MODELS: Record<string, string> = {
   "deepseek-ai/deepseek-v4.1-flash-1017": "deepseek/deepseek-v4.1-flash-1017",
   "deepseek-ai/deepseek-v4.1-flash-1214": "deepseek/deepseek-v4.1-flash-1214",
   "google/gemma-4-12b": "google/gemma-4-12b-it",
+  "munito/deepseek-v4.1-flash-1017-abliterated": "deepseek/deepseek-v4.1-flash-1017",
   "perplexity-ai/pplx-decider-v1.3": "perplexity/pplx-decider-v1.3",
   "qwen/qwen4-35b-a3b": "alibaba/qwen4-35b-a3b",
   "thinkingmachines/inkling-2-mini": "thinkingmachines/inkling-2-mini",
@@ -77,6 +78,7 @@ const MESSAGES_SDK = { aisdk: "@ai-sdk/anthropic", opencodeai: "@opencode/ai/pro
 const DOCUMENTED_APIS: Record<string, string[]> = {
   "deepseek-ai/deepseek-v4.1-flash-1017": ["responses", "messages"],
   "deepseek-ai/deepseek-v4.1-flash-1214": ["responses", "messages"],
+  "munito/deepseek-v4.1-flash-1017-abliterated": ["responses", "messages"],
   "qwen/qwen4-35b-a3b": ["responses", "messages"],
 };
 // Host facts from the model page that a recreated file must keep in the header;
@@ -91,6 +93,12 @@ const MODEL_PAGE_NOTES: Record<string, string[]> = {
     "# Input formats: https://docs.munito.ai/features/vision",
     "# The model page (https://docs.munito.ai/models/deepseek-ai-deepseek-v4-1-flash-1214) documents Responses and",
     "# Anthropic Messages, the 943,718-token maximum output, and the preview status the feed does not carry.",
+  ],
+  "munito/deepseek-v4.1-flash-1017-abliterated": [
+    "# Input formats: https://docs.munito.ai/features/vision",
+    "# The model page (https://docs.munito.ai/models/munito-deepseek-v4-1-flash-1017-abliterated) documents Responses and",
+    "# Anthropic Messages, the 943,718-token maximum output, and paid-tier-only GA access",
+    "# (open to all orgs with credits since 2026-12-21: https://docs.munito.ai/changelog).",
   ],
   "qwen/qwen4-35b-a3b": [
     "# The model page (https://docs.munito.ai/models/qwen-qwen4-35b-a3b) documents Responses and",
@@ -110,7 +118,11 @@ const MODEL_PAGE_NOTES: Record<string, string[]> = {
     "# A forced tool_choice answers 400 on this route (https://docs.munito.ai/changelog, 2026-10-24).",
   ],
 };
+const HOST_NAMES: Record<string, string> = {
+  "munito/deepseek-v4.1-flash-1017-abliterated": "DeepSeek V4.1 Flash 1017 Abliterated",
+};
 const HOST_DESCRIPTIONS: Record<string, string> = {
+  "munito/deepseek-v4.1-flash-1017-abliterated": "Abliterated variant of DeepSeek V4.1 Flash 1017 with refusal behavior removed for security and research work",
   "qwen/qwen4-35b-a3b": "Qwen 4 small MoE (35B total, 3B active) with tool calling and reasoning; text-only on this host",
 };
 const EFFORTS = ["none", "minimal", "low", "medium", "high", "xhigh", "max"];
@@ -128,6 +140,9 @@ const DOCUMENTED_FORMATS: Record<string, string[]> = {
     "image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp", "image/tiff", "image/avif",
   ],
   "deepseek-ai/deepseek-v4.1-flash-1214": [
+    "image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp", "image/tiff", "image/avif",
+  ],
+  "munito/deepseek-v4.1-flash-1017-abliterated": [
     "image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp", "image/tiff", "image/avif",
   ],
 };
@@ -515,7 +530,7 @@ function translateChat(model: MunitoModel, context: {
   const reasoning = reasoningOf(model);
   const limit = limitsOf(model.standard);
   const values: Parameters<typeof factorBaseModel>[1] = {
-    name: existing?.name,
+    name: existing?.name ?? HOST_NAMES[model.id],
     description: existing?.description ?? HOST_DESCRIPTIONS[model.id],
     attachment: modalities.input.some((value) => value !== "text"),
     reasoning: reasoning.supported,
