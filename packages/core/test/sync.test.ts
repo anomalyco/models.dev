@@ -8230,6 +8230,64 @@ test("Vercel media models keep a hand-authored cost when the catalog lists no pr
     current,
   );
   expect(priced.cost).not.toEqual(current.cost);
+
+  // Streaming transcription routes listing only transcription_option_pricing keep hand-authored costs too.
+  const streaming = {
+    schema: 2,
+    v2_only: true,
+    base_model: "deepgram/flux-general-en",
+    cost: { audio: { input: { unit: "minute", price: 0.0065 } } },
+  };
+  const optionOnly = buildVercelMediaModel(
+    vercelMedia({
+      id: "deepgram/flux-general-en",
+      type: "transcription",
+      pricing: { transcription_option_pricing: [{ cost_per_second: "0.00002167", option: "keyterm", rate_kind: "add_on", streaming: true }] },
+    }),
+    "transcription",
+    streaming,
+  );
+  expect(optionOnly.cost).toEqual(streaming.cost);
+});
+
+test("New Vercel media models fall back to resolveMediaBaseModel without churning existing standalone files", () => {
+  // New files whose prefix isn't in CANONICAL_PROVIDER_PREFIXES (or whose version uses dots vs hyphens)
+  // still resolve against models/<lab>/ via resolveMediaBaseModel.
+  const voxtral = buildVercelMediaModel(
+    vercelMedia({ id: "mistral/voxtral-mini-transcribe-3.1", name: "Voxtral Mini Transcribe 3.1", type: "transcription" }),
+    "transcription",
+  );
+  expect(voxtral.base_model).toBe("mistral/voxtral-mini-transcribe-3-1");
+  expect(voxtral).not.toHaveProperty("modalities");
+
+  const nova = buildVercelMediaModel(
+    vercelMedia({ id: "deepgram/nova-3", name: "Nova-3", type: "transcription" }),
+    "transcription",
+  );
+  expect(nova.base_model).toBe("deepgram/nova-3");
+  expect(nova).not.toHaveProperty("family");
+
+  // Pre-existing standalone files without base_model stay standalone on resync.
+  const standaloneCurrent = {
+    schema: 2,
+    v2_only: true,
+    type: "transcription",
+    name: "Nova-3",
+    description: "Custom standalone description",
+    family: "deepgram-nova",
+    open_weights: false,
+    release_date: "2025-02-12",
+    modalities: { input: ["audio/wav"], output: ["text"] },
+    capabilities: { tools: { supported: false }, reasoning: { supported: false }, temperature: false, top_p: false, top_k: false },
+    limit: { context: 0, output: 0 },
+  };
+  const keptStandalone = buildVercelMediaModel(
+    vercelMedia({ id: "deepgram/nova-3", name: "Nova-3", type: "transcription" }),
+    "transcription",
+    standaloneCurrent,
+  );
+  expect(keptStandalone).not.toHaveProperty("base_model");
+  expect(keptStandalone.description).toBe("Custom standalone description");
 });
 
 test("Vercel media base_model files inherit lab descriptions and limits, keeping only Vercel deltas", () => {
@@ -8333,6 +8391,16 @@ test("Vercel media prices map to CostV2 units with conditional overrides", () =>
   // Transcription: per second; `input` next to it is a nominal placeholder.
   expect(cost("transcription", { input: "0.0000000002", transcription_duration_cost_per_second: "0.000284" }))
     .toEqual({ cost: { audio: { input: { unit: "second", price: 0.000284 } } } });
+  // Per-option transcription add-on/variant pricing is skipped so base duration pricing still syncs,
+  // and streaming-only routes with only option pricing return empty (keeping hand-authored costs).
+  expect(cost("transcription", {
+    input: "0",
+    transcription_duration_cost_per_second: "0.0000716666",
+    transcription_option_pricing: [{ cost_per_second: "0.00002167", option: "keyterm", rate_kind: "add_on", streaming: false }],
+  })).toEqual({ cost: { audio: { input: { unit: "second", price: 0.0000716666 } } } });
+  expect(cost("transcription", {
+    transcription_option_pricing: [{ cost_per_second: "0.00002167", option: "keyterm", rate_kind: "add_on", streaming: true }],
+  })).toEqual({});
   // Music and sound-effect speech models bill per second of output.
   expect(cost("speech", { speech_output_cost_per_second: "0.0025" }))
     .toEqual({ cost: { audio: { output: { unit: "second", price: 0.0025 } } } });
