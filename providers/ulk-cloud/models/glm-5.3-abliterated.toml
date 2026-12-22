@@ -1,5 +1,5 @@
 # Sources (accessed 2026-12-22):
-# - https://ulkcloud.com/models and https://api.ulkcloud.com/console/models for this ID: max output (max_tokens) 131072;
+# - https://ulkcloud.com/models and https://api.ulkcloud.com/console/models for this ID: max output 131072 (same as the lab file);
 #   USD per 1M tokens input 3 / cached input 0.946 / output 6.
 # - A system prompt of about 5,300 tokens is added to every request and billed as input (https://ulkcloud.com/pricing).
 # - top_k and repetition_penalty are passed to the model (https://ulkcloud.com/guides/sillytavern).
@@ -8,6 +8,7 @@
 #   response_format is not taken. tools and tool_choice are accepted (https://ulkcloud.com/guides/opencode).
 #   reasoning_effort is accepted and ignored: the effort is fixed per model, so there is no caller control.
 #   Reasoning text, when the model returns it, arrives in reasoning_content.
+#   The output cap is taken as max_tokens or max_completion_tokens.
 #   stream_options.include_usage returns usage on the final SSE chunk.
 # - Prompt caching is automatic; cached input is billed at the cached input price (https://ulkcloud.com/pricing).
 schema = 2
@@ -20,8 +21,8 @@ reasoning = { supported = true }
 stream_usage = true
 cache = { implicit = true }
 
-[limit]
-output = 131_072
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 3

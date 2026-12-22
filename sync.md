@@ -38,6 +38,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync nearai` syncs only NEAR AI Cloud.
 - `bun models:sync infer` syncs only Infer by Flow7.
 - `bun models:sync obscurify` syncs only Obscurify.ai.
+- `bun models:sync ulk-cloud` syncs only ULK Cloud prices.
 - `bun models:sync unrestricted` syncs only Unrestricted prices.
 - `bun models:sync phala` syncs only Phala.
 - `bun models:sync volcengine` syncs Volcengine Ark's public text model data.
@@ -550,6 +551,14 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 
 - `bun models:sync phala` updates token prices and context windows for existing models from [Phala's public catalog](https://inference.phala.com/v1/models). Some transcription and image models omit `context_length`. When the field is absent, the local context is preserved.
 - New text models go through the missing-model issue flow. A partial response can omit active models, so the sync retains unlisted files and reports them for manual review.
+
+## ULK Cloud Notes
+
+- ULK Cloud is implemented in `packages/core/src/sync/providers/ulk-cloud.ts`.
+- Source endpoint: the public `https://api.ulkcloud.com/console/models` (no API key), the same data as https://ulkcloud.com/models.
+- Existing models are repriced from `inputPriceUsd`, `outputPriceUsd` and `cachedInputPriceUsd`, decimal strings in USD per 1M tokens. ULK Cloud re-prices models when its own costs change, so the files would drift without the sync.
+- Limits, names, base models and capabilities stay hand-authored from each file's header.
+- New models are not created automatically (`skipCreates`) and open no missing-model issues (`trackMissingModels: false`). Local files missing from a response are kept (`deleteMissing: false`) and reported.
 
 ## Unrestricted Notes
 

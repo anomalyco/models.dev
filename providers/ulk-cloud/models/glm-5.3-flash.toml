@@ -7,6 +7,7 @@
 #   response_format is not taken. tools and tool_choice are accepted (https://ulkcloud.com/guides/opencode).
 #   reasoning_effort is accepted and ignored: the effort is fixed per model, so there is no caller control.
 #   Reasoning text, when the model returns it, arrives in reasoning_content.
+#   The output cap is taken as max_tokens or max_completion_tokens.
 #   stream_options.include_usage returns usage on the final SSE chunk.
 # - Prompt caching is automatic; cached input is billed at the cached input price (https://ulkcloud.com/pricing).
 schema = 2
@@ -21,6 +22,9 @@ reasoning = { supported = true }
 top_k = false
 stream_usage = true
 cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0.12
