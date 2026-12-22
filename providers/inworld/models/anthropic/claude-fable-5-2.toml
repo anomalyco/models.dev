@@ -3,7 +3,8 @@
 # (https://docs.inworld.ai/router/capabilities/reasoning), so effort levels, the default and tool
 # choice follow Anthropic's own entry. Inworld's /v1/messages takes only Authorization Bearer or Basic,
 # not x-api-key (https://docs.inworld.ai/router/guides/claude-code), so only Chat Completions is listed.
-# Cache: cache_control is forwarded on messages and tools; Inworld publishes no cache-write price.
+# Cache: explicit cache_control markers on tools, system and messages
+# (https://docs.inworld.ai/router/capabilities/caching); Inworld publishes no cache-write price.
 schema = 2
 base_model = "anthropic/claude-fable-5-2"
 
