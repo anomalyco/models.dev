@@ -1,14 +1,14 @@
 # Sources: https://api.beatapi.io/v1/pricing, https://api.beatapi.io/v1/text/models, and https://docs.beatapi.io/text-api/claude/chat-completions (verified live 2026-12-22).
 # Reasoning: matches providers/anthropic/models/claude-sonnet-5-5.toml and OpenRouter baseline (adaptive effort low|medium|high|xhigh|max; no off toggle).
 # Endpoints: BeatAPI serves Chat Completions (/v1/chat/completions) and Anthropic Messages (/v1/messages) for Claude models.
-# Structured output: schema v2 only supports structured_output at top level, and BeatAPI's Chat Completions docs do not document json_schema translation for Claude; conservatively set structured_output = false (matching providers/neon/models/claude-haiku-5-5.toml).
+# Structured output (live 2026-12-22): POST /v1/messages with output_config.format json_schema enforced {"answer":42} even when prompted for plain English (200); POST /v1/chat/completions accepted response_format json_schema (200) but ignored schema enforcement, mirroring Anthropic's own OpenAI compat layer. Kept top-level structured_output = true per providers/anthropic/models/claude-sonnet-5-5.toml (schema v2 has no per-API structured_output field).
 # Cache: live GET https://api.beatapi.io/v1/pricing explicitly publishes claude-sonnet-5-5-cached-input = 0.07 USD/1M tokens (10% of the 0.70 input rate, verified intentionally 0.07 rather than 0.035); 5m/1h cache.write rates (0.875 / 1.4) also come verbatim from /v1/pricing. Explicit 5m/1h cache_control applies on the [api.messages] surface.
 schema = 2
 base_model = "anthropic/claude-sonnet-5-5"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
-structured_output = false
+structured_output = true
 cache = { explicit = { ttl = ["5m", "1h"] } }
 
 [api.chat-completions]

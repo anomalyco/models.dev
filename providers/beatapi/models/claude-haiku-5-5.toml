@@ -2,7 +2,7 @@
 # Effort: reasoning_effort (Chat Completions) / output_config.effort (Messages) = low|medium|high|xhigh|max
 # Sources: https://api.beatapi.io/v1/pricing, https://api.beatapi.io/v1/text/models, and https://docs.beatapi.io/text-api/claude/chat-completions (verified 2026-12-22).
 # Reasoning: matches providers/anthropic/models/claude-haiku-5-5.toml and CommandCode baseline.
-# Structured output: schema v2 only supports structured_output at top level, and BeatAPI's Chat Completions docs do not document json_schema translation for Claude; conservatively set structured_output = false (matching providers/neon/models/claude-haiku-5-5.toml).
+# Structured output (live 2026-12-22): POST /v1/messages with output_config.format json_schema enforced {"answer":42} even when prompted for plain English (200); POST /v1/chat/completions accepted response_format json_schema (200) but ignored schema enforcement, mirroring Anthropic's own OpenAI compat layer. Kept top-level structured_output = true per providers/anthropic/models/claude-haiku-5-5.toml (schema v2 has no per-API structured_output field).
 # Cache: cache.read and 5m/1h cache.write rates come from /v1/pricing; explicit 5m/1h cache_control applies on the [api.messages] surface.
 # Long-context tier (`long_context` in /v1/pricing) starts above 100k tokens, matching Anthropic's 5x tier.
 schema = 2
@@ -10,7 +10,7 @@ base_model = "anthropic/claude-haiku-5-5"
 
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }
-structured_output = false
+structured_output = true
 cache = { explicit = { ttl = ["5m", "1h"] } }
 
 [api.chat-completions]
