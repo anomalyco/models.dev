@@ -1,5 +1,5 @@
 # https://muken.ai/docs/getting-started/models: -base selects the original model without fallback.
-# https://muken.ai/pricing.md: launch prices through 2027-01-31, then $0.10/$0.02/$0.90 per million.
+# https://muken.ai/pricing.md: prices in USD per million tokens.
 # https://muken.ai/docs/api/reasoning: Muken defines none, low, medium, high, max (xhigh aliases max).
 # Chat Completions probe (2026-12-22 UTC): this ID accepted low, medium, high and max for
 # reasoning_effort. Omit none because it returned HTTP 400.

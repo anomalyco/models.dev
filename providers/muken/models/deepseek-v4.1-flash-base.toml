@@ -1,5 +1,5 @@
 # https://muken.ai/docs/getting-started/models: December 1214 checkpoint, -base disables fallback.
-# https://muken.ai/pricing.md: launch prices through 2027-01-31, then $0.20/$0.04/$1.20 per million.
+# https://muken.ai/pricing.md: prices in USD per million tokens.
 # https://muken.ai/docs/api/reasoning: Muken accepts reasoning_effort = none (off), low, medium, high, max.
 # max_reasoning_tokens caps reasoning on all API formats. Minimum 1 (positive integer).
 # Chat Completions probes for this ID (2026-12-22 UTC): all five levels returned 200.
