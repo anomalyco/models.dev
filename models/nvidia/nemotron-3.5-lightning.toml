@@ -4,6 +4,7 @@
 #   https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16
 # Sampling: open weights, so temperature/top_p/top_k are runtime features of the host;
 #   the model card recommends temperature 1.0 and top_p 0.95.
+# License (OpenMDW-1.1): https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16
 schema = 2
 name = "Nemotron 3.5 Lightning 30B A3B"
 description = "Fast NVIDIA Nemotron MoE for reliable agentic tasks across enterprise workloads"
@@ -11,6 +12,7 @@ family = "nemotron-lightning"
 open_weights = true
 knowledge = "2025-09"
 release_date = "2026-08-11"
+license = "OpenMDW-1.1"
 
 [modalities]
 input = ["text"]
