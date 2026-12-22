@@ -20,8 +20,17 @@
 #   ending with user (https://cloud.tencent.com/document/product/1823/132252, 多轮对话), and TokenHub's Chat Completions field reference gives
 #   the same order (https://cloud.tencent.com/document/product/1823/135872, Messages 参数).
 #   Tencent documents no in-history effort or tool change.
+# Video input: TokenHub documents video_url / input_video support (MP4, AVI, MKV, MOV) on Hy4 and Hy4 flash
+#   in the Hy calling guide (https://cloud.tencent.com/document/product/1823/132252, 视频理解, updated 2026-12-18)
+#   and Video Understanding guide (https://cloud.tencent.com/document/product/1823/136957, updated 2026-12-17).
+#   Mirrors tencent-tokenhub for the General Token Plan (the Hy Token Plan overview section still carries a legacy
+#   "no image/video" note: https://cloud.tencent.com/document/product/1823/130060).
 schema = 2
 base_model = "tencent/hy4-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4", "video/x-msvideo", "video/x-matroska", "video/quicktime"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "high"] }
