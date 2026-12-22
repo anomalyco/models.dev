@@ -2,10 +2,10 @@
 #   USD per 1M tokens input 0.3 / cached input 0.03 / output 1.2, context_length 1048576, max_completion_tokens 65536,
 #   vision, tools, structured_outputs. top_k isn't in supported_parameters.
 # `deepseek-v4.1-flash` is an alias of this ID (https://docs.arcium.com/blackthorn/models#cvm-mode).
-# Effort: reasoning_effort = none|low|high. Reasoning is off unless reasoning_effort is sent
+# Effort: reasoning_effort = none|low|high|max. Reasoning is off unless reasoning_effort is sent
 #   (https://docs.arcium.com/blackthorn/models#what-the-api-supports). Live-probed 2026-12-22 on Chat Completions: none and an omitted field give
-#   0 reasoning tokens, low and high reason, and an unknown level is a 400. minimal, medium, xhigh and max are accepted too, but Arcium's gateway
-#   maps minimal to low and the other three to high, so they aren't listed.
+#   0 reasoning tokens, low, high and max reason, and an unknown level is a 400. minimal is accepted as low, and medium and xhigh as high, so they
+#   aren't listed. max became a level of its own on 2026-12-22; before that the gateway sent high for it.
 # Reasoning comes back in the message's `reasoning` on Chat Completions (same page). "reasoning" is valid in v2, but v1's interleaved.field
 #   only allows reasoning_content|reasoning_details, so no reasoning_field is set rather than a wrong one.
 # APIs: Chat Completions and a stateless Responses API; function and custom tools work on Responses
@@ -16,7 +16,7 @@ schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "high"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 top_k = false
 cache = { implicit = true }
