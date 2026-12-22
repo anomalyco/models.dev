@@ -1,4 +1,4 @@
-# https://muken.ai/docs/getting-started/models: on-demand, text-only derivative of Meta's
+# https://muken.ai/docs/getting-started/models: text-only derivative of Meta's
 # Muse Glimmer 1.5 30B. No base route. Context 1,048,576; output 32,768 tokens.
 # reasoning_effort = low | medium | high | xhigh. Reasoning cannot be disabled.
 # https://api.muken.ai/v1/models: this ID supports tools, not native images.
@@ -8,7 +8,7 @@
 schema = 2
 base_model = "meta/muse-glimmer-1.5"
 name = "Muse Glimmer 1.5 30B Abliterated"
-description = "On-demand, text-only variant of Muse Glimmer 1.5 with always-on reasoning. After idle time, the first request can return 503 model_warming for 3–4 minutes."
+description = "Text-only variant of Muse Glimmer 1.5 with always-on reasoning."
 
 [modalities]
 input = ["text", "application/pdf"]
