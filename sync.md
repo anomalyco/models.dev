@@ -37,6 +37,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync morph` syncs only Morph.
 - `bun models:sync nearai` syncs only NEAR AI Cloud.
 - `bun models:sync infer` syncs only Infer by Flow7.
+- `bun models:sync iranrouter` syncs IranRouter limits for existing chat models and removes retired ones.
 - `bun models:sync obscurify` syncs only Obscurify.ai.
 - `bun models:sync unrestricted` syncs only Unrestricted prices.
 - `bun models:sync phala` syncs only Phala.
@@ -325,6 +326,15 @@ OrcaRouter is implemented in `packages/core/src/sync/providers/orcarouter.ts`.
 - An existing Low cost file keeps its prices synced when the catalog stops showing it below list, and the report names it.
 - Nothing is removed (`deleteMissing: false`). The catalog lists only routes passing Infer's health checks at that moment, so a route or model missing from it is kept and named in the report. A person removes it once Infer has stopped serving it.
 - The sync rejects empty or non-live catalogs, unexpected currency or units, duplicate slugs and selectors that do not match their tier. It expects USD per million tokens.
+
+## IranRouter Notes
+
+- Run with `bun models:sync iranrouter`. No API key or workflow secret: the source is the public `https://iranrouter.com/v1/models`.
+- Only ids whose `endpoints` include `/v1/chat/completions` count; image, audio, transcription and moderation ids are served on other endpoints and are not in the catalog.
+- Existing files only (`skipCreates`, no missing-model issues): a new id needs a hand-authored `base_model` and reasoning controls, so it is listed in the notices.
+- The list owns limits: `context_length` and `max_output_tokens` (the output capped at that context) go in a file only where they are below the lab's; at or above, the lab's are inherited. Base model, reasoning controls, `structured_output` and API tables stay hand-authored.
+- A file whose id the list no longer serves on chat completions is removed. A list with fewer than 100 chat models is treated as partial and fails the sync, so nothing is removed.
+- No cost: IranRouter bills in Iranian rial.
 
 ## OpenRouter Notes
 
