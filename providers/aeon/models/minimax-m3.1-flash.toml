@@ -1,8 +1,8 @@
-# https://ai-gateway.aeon.xyz/v1/pricing (2026-12-21), USD per million tokens.
+# https://ai-gateway.aeon.xyz/v1/pricing (2026-12-22), USD per million tokens.
 # https://aigateway.aeon.xyz/docs/limits caps gateway output at 16,384 tokens.
 # https://aigateway.aeon.xyz/docs/chat-completions documents parameter forwarding.
 # Chat controls follow providers/minimax/models/MiniMax-M3.1-Flash.toml and AEON’s model table.
-# https://aigateway.aeon.xyz/docs/models does not list function calling for this ID.
+# https://aigateway.aeon.xyz/docs/models explicitly marks Function Calling as No for minimax-m3.1-flash.
 schema = 2
 base_model = "minimax/MiniMax-M3.1-Flash"
 

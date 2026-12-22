@@ -1,10 +1,10 @@
-# https://ai-gateway.aeon.xyz/v1/pricing (2026-12-21), USD per million tokens.
+# https://ai-gateway.aeon.xyz/v1/pricing (2026-12-22), USD per million tokens.
 # https://aigateway.aeon.xyz/docs/limits caps gateway output at 16,384 tokens.
 # https://aigateway.aeon.xyz/docs/chat-completions documents parameter forwarding.
 # Chat controls follow providers/alibaba/models/qwen3.8-flash.toml and AEON’s model table.
 # Toggle: enable_thinking = true|false
 # Budget: thinking_budget, as on Alibaba Chat Completions.
-# https://aigateway.aeon.xyz/docs/models does not list function calling for this ID.
+# https://aigateway.aeon.xyz/docs/models explicitly marks Function Calling as No for qwen3.8-flash.
 schema = 2
 base_model = "alibaba/qwen3.8-flash"
 
