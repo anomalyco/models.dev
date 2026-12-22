@@ -33,43 +33,36 @@ context = 4_194_304
 output = 4_194_304
 
 [[benchmarks]]
-name = "AA Coding Agent Index"
+name = "Artificial Analysis Coding Agent Index"
 score = 51.3
 source = "https://subq.ai/subq-savant-1-5"
-date = "2026-12-21"
 
 [[benchmarks]]
-name = "SWE Atlas QnA"
+name = "SWE-Atlas Codebase QnA"
 score = 73.7
 source = "https://subq.ai/subq-savant-1-5"
-date = "2026-12-21"
 
 [[benchmarks]]
 name = "Terminal-Bench 4.1"
 score = 49.0
 source = "https://subq.ai/subq-savant-1-5"
-date = "2026-12-21"
 
 [[benchmarks]]
-name = "Frontier Code"
+name = "FrontierCode"
 score = 31.1
 source = "https://subq.ai/subq-savant-1-5"
-date = "2026-12-21"
 
 [[benchmarks]]
-name = "Automation Bench-AA"
+name = "AutomationBench-AA"
 score = 76.1
 source = "https://subq.ai/subq-savant-1-5"
-date = "2026-12-21"
 
 [[benchmarks]]
-name = "Terminal-Bench Science"
+name = "Terminal-Bench-Science"
 score = 32.9
 source = "https://subq.ai/subq-savant-1-5"
-date = "2026-12-21"
 
 [[benchmarks]]
-name = "AA Intelligence Index"
+name = "Artificial Analysis Intelligence Index"
 score = 37
 source = "https://subq.ai/subq-savant-1-5"
-date = "2026-12-21"
