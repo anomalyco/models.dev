@@ -6,6 +6,9 @@
 # Live 2026-12-18 (Chat Completions on api.fireworks.ai): answered (HTTP 200, reasoning_content returned) and echoed this ID.
 # Reasoning controls, cache, APIs and mid-conversation flags follow accounts/fireworks/models/ultramarine-1-flash-us (same model, host and
 #   API; see that file for its live tests, not re-run on this ID).
+# Tool search: Fireworks supports client-side deferred tool loading (defer_loading + tool_reference expansion) on
+#   POST /inference/v1/messages (https://docs.fireworks.ai/tools-sdks/anthropic-compatibility#tool-search-and-deferred-tool-loading);
+#   defer_loading has no effect on Responses (https://docs.fireworks.ai/guides/response-api).
 schema = 2
 base_model = "paperinstruments/ultramarine-1-flash"
 
@@ -22,6 +25,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { tools = { search = true } }
 
 [cost.text.input]
 price = 0.15

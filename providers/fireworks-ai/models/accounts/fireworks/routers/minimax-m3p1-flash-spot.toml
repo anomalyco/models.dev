@@ -7,6 +7,9 @@
 # Live 2026-12-18 on api.fireworks.ai: Chat Completions on this ID answered (HTTP 200) and echoed accounts/fireworks/models/minimax-m3p1-flash.
 # Reasoning controls, modalities, limits, structured output, cache and mid-conversation flags follow accounts/fireworks/models/minimax-m3p1-flash
 #   (same model, host and API; see that file for its sources and live tests, not re-run on this route). No Priority mode on Spot.
+# Tool search: Fireworks supports client-side deferred tool loading (defer_loading + tool_reference expansion) on
+#   POST /inference/v1/messages (https://docs.fireworks.ai/tools-sdks/anthropic-compatibility#tool-search-and-deferred-tool-loading);
+#   defer_loading has no effect on Responses (https://docs.fireworks.ai/guides/response-api).
 schema = 2
 base_model = "minimax/MiniMax-M3.1-Flash"
 name = "MiniMax-M3.1-Flash Spot"
@@ -32,6 +35,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { tools = { search = true } }
 
 [cost.text.input]
 price = 0.075
