@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { cpSync, readFileSync, symlinkSync } from "node:fs";
-import { mkdir, mkdtemp, rm } from "node:fs/promises";
+import { readFileSync, symlinkSync } from "node:fs";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -331,14 +331,185 @@ test("TrustedTokens inherits exact MIME modalities when kinds match and writes e
 });
 
 const REPO = path.join(import.meta.dirname, "..", "..", "..");
-const SHIPPED_MODELS = path.join(REPO, "providers", "trustedtokens", "models");
 
-async function tempTrustedCatalog() {
+const FIXTURE_PROVIDER_TOML = `name = "TrustedTokens"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["TRUSTEDTOKENS_API_KEY"]
+api = "https://api.trustedtokens.eu/v1"
+`;
+
+const FIXTURE_FILES: Record<string, string> = {
+  "zai-org/GLM-5.3.toml": `# Fixture header: preserves authored context and controls.
+schema = 2
+base_model = "zhipuai/glm-5.3"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+structured_output = true
+
+[limit]
+context = 230_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+`,
+  "zai-org/GLM-5.3-Flash.toml": `# Fixture header: authored exact MIME modalities survive sync.
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+`,
+  "google/gemma-4-26B-A4B-it.toml": `# Fixture header: inherited lab MIME modalities survive sync.
+schema = 2
+base_model = "google/gemma-4-26b-a4b-it"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "medium"] }
+cache = { implicit = true }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+`,
+  "deepseek-ai/DeepSeek-V4.1-Flash-1017.toml": `# Fixture header: inherited lab MIME modalities and deprecated status survive sync.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+status = "deprecated"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+cache = { implicit = true }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+`,
+  "Qwen/Qwen3.8-27B.toml": `# Fixture header: authored exact MIME modalities survive sync.
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "xhigh"] }
+cache = { implicit = true }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+`,
+  "Qwen/Qwen4-35B-A3B-FP8.toml": `# Fixture header: curated beta status and authored exact MIME modalities survive sync.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+status = "beta"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+cache = { implicit = true }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+`,
+  "thinkingmachines/Inkling-2-Mini.toml": `# Fixture header: curated beta status and hand-probed reasoning controls survive sync.
+schema = 2
+base_model = "thinkingmachines/inkling-2-mini"
+status = "beta"
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+`,
+  "tencent/Hy4-flash-FP8.toml": `# Fixture header: curated beta status and always-on reasoning survive sync.
+schema = 2
+base_model = "tencent/hy4-flash"
+status = "beta"
+
+[capabilities]
+reasoning = { supported = true }
+cache = { implicit = true }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+`,
+  "tngtech/DeepSeek-TNG-R1T2-Chimera.toml": `# Fixture header: served context/output limits survive sync.
+schema = 2
+base_model = "tngtech/deepseek-tng-r1t2-chimera"
+
+[capabilities]
+reasoning = { supported = true }
+cache = { implicit = true }
+structured_output = true
+
+[limit]
+context = 65_536
+output = 65_536
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+`,
+  "auto.toml": `# Fixture header: standalone beta router model survives sync.
+schema = 2
+name = "auto"
+description = "auto is not a single model but a router."
+family = "auto"
+open_weights = false
+release_date = "2026-12-17"
+status = "beta"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = false }
+tools = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+cache = { implicit = true }
+structured_output = true
+
+[limit]
+context = 1_000_000
+output = 1_000_000
+`,
+};
+
+async function writeFixtureCatalog(extra: Record<string, string> = {}) {
   const root = await mkdtemp(path.join(tmpdir(), "trustedtokens-sync-"));
-  const modelsDir = path.join(root, "providers", "trustedtokens", "models");
-  await mkdir(path.dirname(modelsDir), { recursive: true });
-  cpSync(SHIPPED_MODELS, modelsDir, { recursive: true });
-  cpSync(path.join(REPO, "providers", "trustedtokens", "provider.toml"), path.join(root, "providers", "trustedtokens", "provider.toml"));
+  const providerDir = path.join(root, "providers", "trustedtokens");
+  const modelsDir = path.join(providerDir, "models");
+  await mkdir(modelsDir, { recursive: true });
+  await writeFile(path.join(providerDir, "provider.toml"), FIXTURE_PROVIDER_TOML);
+  for (const [relative, content] of Object.entries({ ...FIXTURE_FILES, ...extra })) {
+    const file = path.join(modelsDir, relative);
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(file, content);
+  }
   symlinkSync(path.join(REPO, "models"), path.join(root, "models"), "dir");
   return { root, modelsDir };
 }
@@ -415,53 +586,59 @@ function liveChatRows(): TrustedTokensModel[] {
   ];
 }
 
-test("TrustedTokens runner preserves the current catalog shape and is idempotent", async () => {
-  const { root, modelsDir } = await tempTrustedCatalog();
+const FIXTURE_IDS = new Set(Object.keys(FIXTURE_FILES).map((file) => file.slice(0, -".toml".length)));
+
+function fixtureRows(extra: TrustedTokensModel[] = []): TrustedTokensModel[] {
+  return [...liveChatRows().filter((row) => FIXTURE_IDS.has(catalogID(row.id))), ...extra];
+}
+
+test("TrustedTokens runner preserves self-contained fixture files and is idempotent", async () => {
+  const { root, modelsDir } = await writeFixtureCatalog();
   try {
-    const watched = [
-      "google/gemma-4-26B-A4B-it.toml",
-      "deepseek-ai/DeepSeek-V4.1-Flash-1017.toml",
-      "Qwen/Qwen4-35B-A3B-FP8.toml",
-      "zai-org/GLM-5.3-Flash.toml",
-      "thinkingmachines/Inkling-2-Mini.toml",
-      "tencent/Hy4-flash-FP8.toml",
-      "auto.toml",
-    ];
-    const before = Object.fromEntries(watched.map((file) => [file, readFileSync(path.join(modelsDir, file), "utf8")]));
+    const rows = fixtureRows();
+    expect(rows).toHaveLength(Object.keys(FIXTURE_FILES).length);
+    const before = Object.fromEntries(
+      Object.keys(FIXTURE_FILES).map((file) => [file, readFileSync(path.join(modelsDir, file), "utf8")]),
+    );
     const provider = {
       ...trustedtokens,
       modelsDir,
-      fetchModels: async () => ({ data: liveChatRows() }),
+      fetchModels: async () => ({ data: rows }),
     } satisfies SyncProvider<TrustedTokensModel>;
-    const first = await syncProvider(provider, { openIssues: false });
-    expect(first.created).toBe(0);
-    expect(first.updated).toBe(0);
-    expect(first.deleted).toBe(1);
-    expect(first.files.map((file) => file.path)).toEqual([path.join(modelsDir, "Qwen", "Qwen3.6-35B-A3B-FP8.toml")]);
-    for (const file of watched) {
+    for (const result of [
+      await syncProvider(provider, { openIssues: false }),
+      await syncProvider(provider, { openIssues: false, dryRun: true }),
+    ]) {
+      expect(result).toMatchObject({
+        created: 0,
+        updated: 0,
+        deleted: 0,
+        unchanged: Object.keys(FIXTURE_FILES).length,
+        files: [],
+      });
+    }
+    for (const file of Object.keys(FIXTURE_FILES)) {
       expect(readFileSync(path.join(modelsDir, file), "utf8")).toBe(before[file]!);
     }
-    const second = await syncProvider(provider, { openIssues: false, dryRun: true });
-    expect(second).toMatchObject({ created: 0, updated: 0, deleted: 0 });
   } finally {
     await rm(root, { recursive: true, force: true });
   }
 });
 
 test("TrustedTokens deletes existing non-chat files intentionally and creates none for other skipped rows", async () => {
-  const { root, modelsDir } = await tempTrustedCatalog();
+  const decisionID = "perplexity-ai/pplx-decider-flash-v1.2";
+  const { root, modelsDir } = await writeFixtureCatalog({
+    [`${decisionID}.toml`]: FIXTURE_FILES["auto.toml"]!,
+  });
   try {
-    const decisionPath = path.join(modelsDir, "perplexity-ai", "pplx-decider-flash-v1.2.toml");
-    await mkdir(path.dirname(decisionPath), { recursive: true });
-    await Bun.write(decisionPath, readFileSync(path.join(SHIPPED_MODELS, "auto.toml"), "utf8"));
+    const decisionPath = path.join(modelsDir, `${decisionID}.toml`);
     const provider = {
       ...trustedtokens,
       modelsDir,
       fetchModels: async () => ({
-        data: [
-          ...liveChatRows(),
+        data: fixtureRows([
           ttModel({
-            id: "perplexity-ai/pplx-decider-flash-v1.2",
+            id: decisionID,
             model_type: "decision",
             output_modalities: ["decision"],
           }),
@@ -470,11 +647,12 @@ test("TrustedTokens deletes existing non-chat files intentionally and creates no
             model_type: "embedding",
             output_modalities: ["embedding"],
           }),
-        ],
+        ]),
       }),
     } satisfies SyncProvider<TrustedTokensModel>;
     const result = await syncProvider(provider, { openIssues: false });
-    expect(result.files.map((file) => [file.status, file.path])).toContainEqual(["deleted", decisionPath]);
+    expect(result).toMatchObject({ created: 0, updated: 0, deleted: 1 });
+    expect(result.files.map((file) => [file.status, file.path])).toEqual([["deleted", decisionPath]]);
     expect(await Bun.file(decisionPath).exists()).toBe(false);
     expect(await Bun.file(path.join(modelsDir, "embed-1.toml")).exists()).toBe(false);
   } finally {
@@ -483,15 +661,18 @@ test("TrustedTokens deletes existing non-chat files intentionally and creates no
 });
 
 test("sync runner aborts before writes when deletions exceed maxDeletionRatio", async () => {
-  const { root, modelsDir } = await tempTrustedCatalog();
+  const { root, modelsDir } = await writeFixtureCatalog();
   try {
+    const fixtureCount = Object.keys(FIXTURE_FILES).length;
+    const ratio = 1 / 3;
+    const limit = Math.max(2, Math.floor(fixtureCount * ratio));
     const before = readFileSync(path.join(modelsDir, "auto.toml"), "utf8");
     const provider = {
       id: "guard-test",
       name: "Guard Test",
       modelsDir,
       deleteMissing: true,
-      maxDeletionRatio: 1 / 3,
+      maxDeletionRatio: ratio,
       async fetchModels() {
         return { data: [{}, {}, {}] };
       },
@@ -502,7 +683,9 @@ test("sync runner aborts before writes when deletions exceed maxDeletionRatio", 
         return undefined;
       },
     } satisfies SyncProvider<unknown>;
-    await expect(syncProvider(provider, { openIssues: false })).rejects.toThrow(/refusing to delete 14 of 14 models \(limit 4\)/);
+    await expect(syncProvider(provider, { openIssues: false })).rejects.toThrow(
+      new RegExp(`refusing to delete ${fixtureCount} of ${fixtureCount} models \\(limit ${limit}\\)`),
+    );
     expect(readFileSync(path.join(modelsDir, "auto.toml"), "utf8")).toBe(before);
     expect(trustedtokens.maxDeletionRatio).toBe(1 / 3);
   } finally {
