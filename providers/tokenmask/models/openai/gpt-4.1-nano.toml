@@ -1,6 +1,8 @@
-# Verified ZDR Azure route on https://tokenmask.ai/models (accessed 2026-12-22).
-# Pricing includes TokenMask's 25% markup ($0.125/M input, $0.50/M output).
-# Supports up to 4 inline base64 PNG/JPEG images (max 2 MiB each, 4096px/edge).
+# Live pricing on https://tokenmask.ai/models (accessed 2026-12-22): $0.125/M input, $0.50/M output
+# (OpenRouter Azure ZDR route at $0.10/$0.40 x 1.25 markup).
+# Limits: raw HTTP body capped at 12 MiB for up to 4 inline base64 PNG/JPEG images (max 2 MiB,
+# 4096px/edge); serialized text/tool JSON capped at 64 KiB (~16,384 input tokens) and 16,384 max
+# output tokens (32,768 combined context).
 schema = 2
 base_model = "openai/gpt-4.1-nano"
 
@@ -13,7 +15,11 @@ tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 structured_output = true
 
 [limit]
+context = 32_768
+input = 16_384
 output = 16_384
+request_bytes = 12_582_912
+image = { max_per_request = 4, max_bytes = 2_097_152, max_width = 4_096, max_height = 4_096 }
 
 [api.chat-completions]
 
