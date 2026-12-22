@@ -174,6 +174,7 @@ export const ModelFamilyValues = [
   // Moonshot Kimi
   "kimi",
   "kimi-code",
+  "kimi-flash",
   "kimi-pro",
 
   // Motif Technologies
@@ -927,6 +928,7 @@ export function inferKimiFamily(...values: string[]): ModelFamily | undefined {
   const target = values.join(" ").toLowerCase();
   if (!/kimi[\s_-]*k\d/.test(target)) return undefined;
   if (/code/.test(target)) return "kimi-code";
+  if (/[^a-z0-9]flash(?:$|[^a-z0-9])/.test(target)) return "kimi-flash";
   if (/[^a-z0-9]pro(?:$|[^a-z0-9])/.test(target)) return "kimi-pro";
   return "kimi";
 }
