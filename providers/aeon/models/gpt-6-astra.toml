@@ -10,7 +10,8 @@
 # AEON forwards tools unchanged. OpenAI ChatCompletionCustomTool supports text and Lark/regex grammars:
 # https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
 # Chat Completions effort stops at xhigh on the native API.
-# Paired cache-write prices follow the native short and long rate bands (30m / 12h).
+# Chat Completions exposes the default 30m cache write. The longer rate is Responses-only:
+# https://developers.openai.com/api/docs/guides/prompt-caching
 schema = 2
 base_model = "openai/gpt-6-astra"
 base_model_omit = ["limit.input"]
@@ -22,18 +23,18 @@ output = 16_384
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 tools = { supported = true, freeform = ["text", "lark", "regex"] }
-cache = { implicit = true, explicit = { ttl = ["30m", "12h"] } }
+cache = { implicit = true, explicit = { ttl = ["30m"] } }
 
 [api.chat-completions]
 
 [cost.text.input]
 price = 8.069774
-cache = { read = 0.806977, write = { "30m" = 10.087218, "12h" = 20.174436 } }
+cache = { read = 0.806977, write = 10.087218 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 272_000 } }
 price = 16.139549
-cache = { read = 1.613955, write = { "30m" = 20.174436, "12h" = 40.348872 } }
+cache = { read = 1.613955, write = 20.174436 }
 
 [cost.text.output]
 price = 40.348872

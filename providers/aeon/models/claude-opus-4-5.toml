@@ -1,3 +1,4 @@
+# Status follows Anthropic, API retirement 2027-01-22: https://platform.claude.com/docs/en/about-claude/model-deprecations
 # https://ai-gateway.aeon.xyz/v1/pricing (2026-12-22), USD per million tokens.
 # https://aigateway.aeon.xyz/docs/limits caps gateway output at 16,384 tokens.
 # https://aigateway.aeon.xyz/docs/chat-completions documents parameter forwarding.
@@ -8,6 +9,7 @@
 # reported 1,940 ephemeral_1h_input_tokens on 2026-12-21. TTLs follow Anthropic.
 schema = 2
 base_model = "anthropic/claude-opus-4-5"
+status = "deprecated"
 
 [limit]
 output = 16_384

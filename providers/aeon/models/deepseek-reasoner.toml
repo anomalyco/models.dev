@@ -3,6 +3,9 @@
 # https://aigateway.aeon.xyz/docs/chat-completions documents parameter forwarding.
 # AEON legacy model guide: 128K context, 8K Chat / 64K Reasoner before the gateway cap.
 # The rates are for paid requests.
+# Use the exact AEON ID and matching lab alias models/deepseek/deepseek-reasoner.toml.
+# Its weights link to DeepSeek-V3.2. Context and output here are AEON guide limits,
+# not a claim about the backend generation. AEON does not publish a version for this ID.
 # https://aigateway.aeon.xyz/docs/models explicitly marks Function Calling as No for deepseek-reasoner.
 # AEON returns the upstream response unchanged: https://aigateway.aeon.xyz/docs/chat-completions#response
 # DeepSeek uses max_tokens and returns reasoning_content on deepseek-reasoner.

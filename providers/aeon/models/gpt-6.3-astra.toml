@@ -1,4 +1,5 @@
 # Audio is Responses-only on the native host. This entry uses Chat Completions.
+# ModalitiesV2 requires both input and output when changing input (schema-v2.ts:80-85).
 # https://ai-gateway.aeon.xyz/v1/pricing (2026-12-22), USD per million tokens.
 # https://aigateway.aeon.xyz/docs/limits caps gateway output at 16,384 tokens.
 # https://aigateway.aeon.xyz/docs/chat-completions documents parameter forwarding.
@@ -11,7 +12,8 @@
 # AEON forwards tools unchanged. OpenAI ChatCompletionCustomTool supports text and Lark/regex grammars:
 # https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
 # Chat Completions effort stops at xhigh on the native API.
-# Paired cache-write prices follow the native short and long rate bands (30m / 12h).
+# Chat Completions exposes the default 30m cache write. The longer rate is Responses-only:
+# https://developers.openai.com/api/docs/guides/prompt-caching
 schema = 2
 base_model = "openai/gpt-6.3-astra"
 base_model_omit = ["limit.input"]
@@ -27,18 +29,18 @@ output = 16_384
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 tools = { supported = true, freeform = ["text", "lark", "regex"] }
-cache = { implicit = true, explicit = { ttl = ["30m", "12h"] } }
+cache = { implicit = true, explicit = { ttl = ["30m"] } }
 
 [api.chat-completions]
 
 [cost.text.input]
 price = 3.6
-cache = { read = 0.18, write = { "30m" = 4.5, "12h" = 9 } }
+cache = { read = 0.18, write = 4.5 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 272_000 } }
 price = 7.2
-cache = { read = 0.36, write = { "30m" = 9, "12h" = 18 } }
+cache = { read = 0.36, write = 9 }
 
 [cost.text.output]
 price = 18
