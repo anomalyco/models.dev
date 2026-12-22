@@ -1,17 +1,25 @@
-import { expect, test } from "bun:test";
+import { expect, spyOn, test } from "bun:test";
+import { mkdir, mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
 
-import type { ExistingModel } from "../src/sync/index.js";
+import { syncProvider, type ExistingModel } from "../src/sync/index.js";
+import * as missingIssues from "../src/sync/missing-issues.js";
 import {
+  IGNORED_OFFER_MODELS,
   MEDIA_FILES,
+  amazonBedrock,
   buildBedrockModel,
   buildMediaModel,
   matchModels,
   matchWithFallback,
+  mediaCoveredOfferModels,
   mediaModels,
   normalize,
   offerPrices,
   offerRows,
   parseUsageType,
+  unmatchedOfferModels,
   type BedrockModel,
   type MediaFile,
 } from "../src/sync/providers/amazon-bedrock.js";
@@ -257,4 +265,294 @@ test("Bedrock prices files the us-east-1 offers leave unmatched from the us-west
   ]);
   const authored = { base_model: "alibaba/qwen3-coder-480b-a35b-instruct", cost: { input: 1, output: 1 } } as unknown as ExistingModel;
   expect((buildBedrockModel(models[1]!, authored) as unknown as ExistingModel).cost).toEqual({ input: 0.45, output: 1.8 });
+});
+
+function makeOffer(rows: [string, string, string, string, string][]) {
+  return {
+    products: Object.fromEntries(rows.map(([sku, model, usagetype]) => [sku, { sku, attributes: { model, usagetype } }])),
+    terms: {
+      OnDemand: Object.fromEntries(rows.map(([sku, , , unit, usd]) => [
+        sku,
+        { t: { priceDimensions: { d: { unit, pricePerUnit: { USD: usd } } } } },
+      ])),
+    },
+  };
+}
+
+test("Bedrock detects genuinely new priced us-east-1 models and ignores matched, ignored, media, free and incomplete rows", () => {
+  const fm = makeOffer([
+    // New Marketplace model (regional + global standard prices).
+    ["A1", "Claude Opus 5.7", "USE1-MP:USE1_input_tokens_standard-Units", "1M tokens", "5.5"],
+    ["A2", "Claude Opus 5.7", "USE1-MP:USE1_input_tokens_global_standard-Units", "1M tokens", "5"],
+    ["A3", "Claude Opus 5.7", "USE1-MP:USE1_output_tokens_standard-Units", "1M tokens", "27.5"],
+    ["A4", "Claude Opus 5.7", "USE1-MP:USE1_output_tokens_global_standard-Units", "1M tokens", "25"],
+    // Global-only new Marketplace model.
+    ["G1", "OpenAI GPT-6.4 Luna", "USE1-MP:USE1_input_tokens_global_standard-Units", "1M tokens", "0.2"],
+    ["G2", "OpenAI GPT-6.4 Luna", "USE1-MP:USE1_output_tokens_global_standard-Units", "1M tokens", "1"],
+    // Existing local model matched by normalized name.
+    ["E1", "OpenAI GPT-6.1 Sol", "USE1-MP:USE1_input_tokens_standard-Units", "1M tokens", "2.2"],
+    ["E2", "OpenAI GPT-6.1 Sol", "USE1-MP:USE1_output_tokens_standard-Units", "1M tokens", "11"],
+    // Ignored restricted / retired models.
+    ["I1", "Claude Mythos 5.2", "USE1-MP:USE1_input_tokens_standard-Units", "1M tokens", "8.8"],
+    ["I2", "Claude Mythos 5.2", "USE1-MP:USE1_output_tokens_standard-Units", "1M tokens", "44"],
+    ["I3", "OpenAI Daybreak Red: GPT-6 Cyber", "USE1-MP:USE1_input_tokens_standard-Units", "1M tokens", "22"],
+    ["I4", "OpenAI Daybreak Red: GPT-6 Cyber", "USE1-MP:USE1_output_tokens_standard-Units", "1M tokens", "110"],
+    ["I5", "Command R", "USE1-MP:USE1_InputTokenCount-Units", "1M tokens", "0.5"],
+    ["I6", "Command R", "USE1-MP:USE1_OutputTokenCount-Units", "1M tokens", "1.5"],
+    // $0 placeholder, input-only, batch-only, long-context-only and provisioned-only models must be ignored.
+    ["Z1", "Zero Placeholder", "USE1-MP:USE1_input_tokens_standard-Units", "1M tokens", "0"],
+    ["Z2", "Zero Placeholder", "USE1-MP:USE1_output_tokens_standard-Units", "1M tokens", "0"],
+    ["O1", "Input Only Model", "USE1-MP:USE1_input_tokens_standard-Units", "1M tokens", "1"],
+    ["B1", "Batch Only Model", "USE1-MP:USE1_input_tokens_batch-Units", "1M tokens", "1"],
+    ["B2", "Batch Only Model", "USE1-MP:USE1_output_tokens_batch-Units", "1M tokens", "5"],
+    ["L1", "Long Context Only", "USE1-MP:USE1_input_tokens_long_ctx_standard-Units", "1M tokens", "4"],
+    ["L2", "Long Context Only", "USE1-MP:USE1_output_tokens_long_ctx_standard-Units", "1M tokens", "20"],
+    ["P1", "Provisioned Only", "USE1-ProvisionedThroughput", "hour", "20"],
+  ]);
+
+  const br = makeOffer([
+    // New first-party display-slug model (CamelCase version slug must NOT be treated as a Bedrock model ID).
+    ["N1", "Nova 3.0 Pro", "USE1-Nova3.0Pro-text-input-tokens", "1K tokens", "0.001"],
+    ["N2", "Nova 3.0 Pro", "USE1-Nova3.0Pro-text-output-tokens", "1K tokens", "0.005"],
+    // New first-party / Mantle model with a real Bedrock model ID in the usage type.
+    ["K1", "Kimi K4", "USE1-moonshotai.kimi-k4-mantle-input-tokens-standard", "1K tokens", "0.002"],
+    ["K2", "Kimi K4", "USE1-moonshotai.kimi-k4-mantle-output-tokens-standard", "1K tokens", "0.01"],
+    // Existing local model matched by usageID stem on a global. route.
+    ["R1", "Amazon Ergo 1.0", "USE1-amazon.ergo-1.0-mantle-input-tokens-global-standard", "1K tokens", "0.0005"],
+    ["R2", "Amazon Ergo 1.0", "USE1-amazon.ergo-1.0-mantle-output-tokens-global-standard", "1K tokens", "0.0025"],
+    // Existing media model handled by MEDIA_FILES (no `model` field on its MEDIA_FILES entry).
+    ["S1", "Nova Sonic 2.0", "USE1-NovaSonic2.0-text-input-tokens", "1K tokens", "0.00033"],
+    ["S2", "Nova Sonic 2.0", "USE1-NovaSonic2.0-text-output-tokens", "1K tokens", "0.00275"],
+    // Ignored restricted preview and retired Nova model.
+    ["V1", "Nova 2.0 Pro", "USE1-Nova2.0Pro-text-input-tokens", "1K tokens", "0.00125"],
+    ["V2", "Nova 2.0 Pro", "USE1-Nova2.0Pro-text-output-tokens", "1K tokens", "0.01"],
+    ["V3", "Nova Premier", "USE1-NovaPremier-input-tokens", "1K tokens", "0.0025"],
+    ["V4", "Nova Premier", "USE1-NovaPremier-output-tokens", "1K tokens", "0.0125"],
+  ]);
+
+  const files = [
+    { id: "openai.gpt-6.1-sol", name: normalize("GPT-6.1 Sol") },
+    { id: "global.amazon.ergo-1.0", name: normalize("Ergo 1.0") },
+    { id: "amazon.nova-2-sonic-v1:0", name: normalize("Nova 2 Sonic") },
+  ];
+  const rows = new Map([
+    ["AmazonBedrockFoundationModels/us-east-1", offerRows(fm)],
+    ["AmazonBedrock/us-east-1", offerRows(br)],
+  ]);
+  const mediaCovered = mediaCoveredOfferModels(rows, files);
+  expect(mediaCovered.has("Nova Sonic 2.0")).toBe(true);
+
+  const offersByName = new Map([
+    ["AmazonBedrockFoundationModels", offerPrices(fm)],
+    ["AmazonBedrock", offerPrices(br)],
+  ]);
+  const detected = unmatchedOfferModels(offersByName, files, mediaCovered);
+  expect(detected).toEqual([
+    {
+      id: "Claude Opus 5.7",
+      unmatched: {
+        model: "Claude Opus 5.7",
+        offers: ["AmazonBedrockFoundationModels"],
+        usageIDs: [],
+        input: [5, 5.5],
+        output: [25, 27.5],
+      },
+    },
+    {
+      id: "moonshotai.kimi-k4",
+      unmatched: {
+        model: "Kimi K4",
+        offers: ["AmazonBedrock"],
+        usageIDs: ["moonshotai.kimi-k4"],
+        input: [2],
+        output: [10],
+      },
+    },
+    {
+      id: "Nova 3.0 Pro",
+      unmatched: {
+        model: "Nova 3.0 Pro",
+        offers: ["AmazonBedrock"],
+        usageIDs: [],
+        input: [1],
+        output: [5],
+      },
+    },
+    {
+      id: "OpenAI GPT-6.4 Luna",
+      unmatched: {
+        model: "OpenAI GPT-6.4 Luna",
+        offers: ["AmazonBedrockFoundationModels"],
+        usageIDs: [],
+        input: [0.2],
+        output: [1],
+      },
+    },
+  ]);
+
+  // Removing the local Nova Sonic 2.0 file stops mediaCoveredOfferModels from suppressing it.
+  const withoutSonic = files.filter((file) => file.id !== "amazon.nova-2-sonic-v1:0");
+  expect(mediaCoveredOfferModels(rows, withoutSonic).has("Nova Sonic 2.0")).toBe(false);
+  expect(unmatchedOfferModels(offersByName, withoutSonic, mediaCoveredOfferModels(rows, withoutSonic)).map((m) => m.id))
+    .toContain("Nova Sonic 2.0");
+
+  // Every ignored entry has a non-empty reason string.
+  for (const [model, reason] of Object.entries(IGNORED_OFFER_MODELS)) {
+    expect(model.length).toBeGreaterThan(0);
+    expect(reason.trim().length).toBeGreaterThan(0);
+  }
+});
+
+test("Bedrock sync reports new priced offer models through missingModelID and openMissingModelIssues without false positives", async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), "bedrock-missing-detect-"));
+  const modelsDir = path.join(dir, "providers", "amazon-bedrock", "models");
+  await mkdir(modelsDir, { recursive: true });
+  await Bun.write(
+    path.join(dir, "providers", "amazon-bedrock", "provider.toml"),
+    'name = "Amazon Bedrock"\nnpm = "@ai-sdk/amazon-bedrock"\nenv = ["AWS_REGION"]\ndoc = "https://aws.amazon.com/bedrock/"\n',
+  );
+  // Existing complete local model (matched and updated by sync).
+  const existingSol = path.join(modelsDir, "openai.gpt-6.1-sol.toml");
+  await Bun.write(
+    existingSol,
+    [
+      "schema = 2",
+      'name = "GPT-6.1 Sol"',
+      'description = "Test model"',
+      "open_weights = false",
+      'release_date = "2026-01-01"',
+      "",
+      "[modalities]",
+      'input = ["text"]',
+      'output = ["text"]',
+      "",
+      "[capabilities]",
+      "tools = { supported = true }",
+      "reasoning = { supported = false }",
+      "temperature = true",
+      "top_p = true",
+      "top_k = false",
+      "",
+      "[limit]",
+      "context = 128000",
+      "output = 16384",
+      "",
+      "[cost.text.input]",
+      "price = 2.2",
+      "",
+      "[cost.text.output]",
+      "price = 11",
+      "",
+    ].join("\n"),
+  );
+  // Existing local model whose offer rows lack an output price, so buildBedrockModel returns undefined.
+  // Must NOT be reported as a missing model!
+  const incompleteLocal = path.join(modelsDir, "qwen.qwen3-next-80b-a3b.toml");
+  await Bun.write(
+    incompleteLocal,
+    [
+      "schema = 2",
+      'name = "Qwen3 Next 80B A3B"',
+      'description = "Test model"',
+      "open_weights = true",
+      'release_date = "2026-01-01"',
+      "",
+      "[modalities]",
+      'input = ["text"]',
+      'output = ["text"]',
+      "",
+      "[capabilities]",
+      "tools = { supported = true }",
+      "reasoning = { supported = false }",
+      "temperature = true",
+      "top_p = true",
+      "top_k = false",
+      "",
+      "[limit]",
+      "context = 128000",
+      "output = 16384",
+      "",
+      "[cost.text.input]",
+      "price = 0.14",
+      "",
+      "[cost.text.output]",
+      "price = 1.2",
+      "",
+    ].join("\n"),
+  );
+
+  const emptyOffer = { products: {}, terms: { OnDemand: {} } };
+  const fmEast = makeOffer([
+    ["S1", "OpenAI GPT-6.1 Sol", "USE1-MP:USE1_input_tokens_standard-Units", "1M tokens", "2.2"],
+    ["S2", "OpenAI GPT-6.1 Sol", "USE1-MP:USE1_output_tokens_standard-Units", "1M tokens", "11"],
+    // Genuinely new priced Marketplace model.
+    ["N1", "Claude Opus 5.7", "USE1-MP:USE1_input_tokens_standard-Units", "1M tokens", "5.5"],
+    ["N2", "Claude Opus 5.7", "USE1-MP:USE1_output_tokens_standard-Units", "1M tokens", "27.5"],
+    // Restricted model in IGNORED_OFFER_MODELS.
+    ["M1", "Claude Mythos 5.2", "USE1-MP:USE1_input_tokens_standard-Units", "1M tokens", "8.8"],
+    ["M2", "Claude Mythos 5.2", "USE1-MP:USE1_output_tokens_standard-Units", "1M tokens", "44"],
+  ]);
+  const brEast = makeOffer([
+    // Incomplete rows for existing local model (input only -> buildBedrockModel returns undefined).
+    ["Q1", "Qwen3 Next 80B A3B", "USE1-Qwen3Next-80B-A3B-input-tokens", "1K tokens", "0.00014"],
+    // Genuinely new priced Amazon model + Mantle model.
+    ["B1", "Nova 3", "USE1-Nova3-input-tokens", "1K tokens", "0.0005"],
+    ["B2", "Nova 3", "USE1-Nova3-output-tokens", "1K tokens", "0.0025"],
+    ["K1", "Kimi K4", "USE1-moonshotai.kimi-k4-mantle-input-tokens-standard", "1K tokens", "0.002"],
+    ["K2", "Kimi K4", "USE1-moonshotai.kimi-k4-mantle-output-tokens-standard", "1K tokens", "0.01"],
+  ]);
+
+  const raw = {
+    offers: {
+      "AmazonBedrockFoundationModels/us-east-1": fmEast,
+      "AmazonBedrockFoundationModels/us-west-2": emptyOffer,
+      "AmazonBedrock/us-east-1": brEast,
+      "AmazonBedrock/us-west-2": emptyOffer,
+    },
+    files: [
+      { id: "openai.gpt-6.1-sol", name: normalize("GPT-6.1 Sol") },
+      { id: "qwen.qwen3-next-80b-a3b", name: normalize("Qwen3 Next 80B A3B") },
+    ],
+  };
+
+  // Direct hook checks.
+  const parsed = amazonBedrock.parseModels(raw);
+  const unmatched = parsed.filter((model) => "unmatched" in model);
+  expect(unmatched.map((model) => amazonBedrock.missingModelID(model))).toEqual([
+    "Claude Opus 5.7",
+    "moonshotai.kimi-k4",
+    "Nova 3",
+  ]);
+  expect(parsed.map((model) => amazonBedrock.sourceID(model)).every((id) => id === undefined)).toBe(true);
+  expect(parsed.filter((model) => !("unmatched" in model)).every((model) => amazonBedrock.missingModelID(model) === undefined)).toBe(true);
+  const notices = amazonBedrock.sourceNotices(unmatched);
+  expect(notices).toEqual([
+    'Bedrock price list (AmazonBedrockFoundationModels) has priced token rows no local file uses ("Claude Opus 5.7"; in=$5.5/1M, out=$27.5/1M); add model files or list "Claude Opus 5.7" in IGNORED_OFFER_MODELS.',
+    'Bedrock price list (AmazonBedrock) has priced token rows no local file uses ("Kimi K4" (IDs: moonshotai.kimi-k4); in=$2/1M, out=$10/1M); add model files or list "Kimi K4" in IGNORED_OFFER_MODELS.',
+    'Bedrock price list (AmazonBedrock) has priced token rows no local file uses ("Nova 3"; in=$0.5/1M, out=$2.5/1M); add model files or list "Nova 3" in IGNORED_OFFER_MODELS.',
+  ]);
+
+  // End-to-end syncProvider check: opens missing-model issues ONLY for the 3 new models, never for incomplete local files.
+  const issues = spyOn(missingIssues, "openMissingModelIssues").mockResolvedValue([
+    "Would open GitHub issue for missing model `Claude Opus 5.7` (`[missing-model] amazon-bedrock: Claude Opus 5.7`)",
+  ]);
+  const provider = {
+    ...amazonBedrock,
+    modelsDir,
+    async fetchModels() {
+      return raw;
+    },
+  };
+
+  try {
+    const result = await syncProvider(provider, { dryRun: true, openIssues: true });
+    expect(result).toMatchObject({ created: 0, updated: 0, deleted: 0, unchanged: 2 });
+    expect(issues).toHaveBeenCalledTimes(1);
+    expect(issues.mock.calls[0]?.[0]).toEqual({ id: "amazon-bedrock", name: "Amazon Bedrock", modelsDir });
+    expect(issues.mock.calls[0]?.[1]).toEqual(["Claude Opus 5.7", "moonshotai.kimi-k4", "Nova 3"]);
+    expect(issues.mock.calls[0]?.[2]).toEqual({ dryRun: true, reasons: {} });
+  } finally {
+    issues.mockRestore();
+    await rm(dir, { recursive: true, force: true });
+  }
 });
