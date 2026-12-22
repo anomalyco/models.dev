@@ -9,6 +9,8 @@
 #   Reasoning text, when the model returns it, arrives in reasoning_content.
 #   The output cap is taken as max_tokens or max_completion_tokens.
 #   stream_options.include_usage returns usage on the final SSE chunk.
+# - /v1/responses serves every model on the same base and key; requests are run as Chat Completions, and
+#   reasoning comes back as a reasoning item (https://ulkcloud.com/models).
 # - Prompt caching is automatic; cached input is billed at the cached input price (https://ulkcloud.com/pricing).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
@@ -29,6 +31,9 @@ output = 393_216
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
 price = 0.07
