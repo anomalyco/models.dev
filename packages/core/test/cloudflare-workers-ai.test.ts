@@ -269,7 +269,7 @@ test("skips legacy unpriced LoRA-only models returned by search with placeholder
   const [lora] = cloudflareWorkersAi.parseModels({
     result: { data: [{ ...row, pricing: { prompt: "0.0000000000", completion: "0.0000000001" } }] },
   });
-  expect(cloudflareWorkersAi.translateModel(lora!, { existing: () => undefined })).toBeUndefined();
+  expect(cloudflareWorkersAi.translateModel(lora!, { authored: () => undefined, existing: () => undefined })).toBeUndefined();
 });
 
 test("detects Workers AI request schemas that take a Responses body", () => {

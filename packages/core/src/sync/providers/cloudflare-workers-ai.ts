@@ -163,7 +163,7 @@ export const cloudflareWorkersAi = {
       await Promise.all(rows.slice(index, index + 6).map(async (row) => {
         if (!isRecord(row)) return;
         const { id, deprecation_date } = row;
-        if (typeof id !== "string" || SKIP_MODELS.has(id) || deprecationState(deprecation_date) === "deprecated") return;
+        if (typeof id !== "string" || SKIP_MODELS.has(id.replace(/^workers-ai\//, "")) || deprecationState(deprecation_date) === "deprecated") return;
         const input = await fetchSchemaInput(accountID, token, id);
         if (input === undefined) return;
         row.responses_api = takesResponsesBody(input);
