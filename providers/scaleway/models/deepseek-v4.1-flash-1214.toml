@@ -6,7 +6,10 @@
 # Billed in EUR: €0.60 input / €0.12 cached input / €1.80 output per 1M tokens.
 # Converted at ECB rate 1 EUR = 1.0707 USD (2026-12-21); models.dev publishes USD.
 # Reasoning tokens bill as output: same Scaleway API behavior as the previous DeepSeek V4.1 Flash entry —
-# the API returns chain-of-thought in `reasoning` and counts it inside completion_tokens.
+# the API returns chain-of-thought in `message.reasoning` and counts it inside completion_tokens.
+# reasoning_field = "reasoning" is valid in v2, but v1's interleaved.field only allows
+# reasoning_content|reasoning_details, so no reasoning_field is set and legacy_interleaved is not hand-authored.
+# Prompt caching is implicit: the pricing page lists cached input at €0.12 per 1M tokens.
 # Batch: Scaleway's Batches API (chat, responses, embeddings and transcriptions: https://www.scaleway.com/en/developers/api/generative-apis/batch) bills -50%; https://www.scaleway.com/en/pricing/model-as-a-service/ (accessed 2026-12-22) lists this model's batch price as €0.30 input / €0.06 cached input / €0.90 output per 1M tokens.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
@@ -15,14 +18,12 @@ status = "beta"
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
+cache = { implicit = true }
 batch = true
 
 [limit]
 context = 256_000
 output = 32_768
-
-[api.chat-completions]
-legacy_interleaved = true
 
 [cost.text.input]
 price = 0.64242
