@@ -7,7 +7,6 @@
 # The feed's supported_parameters: include_reasoning, max_tokens, reasoning, reasoning_effort, response_format, structured_outputs, temperature, tool_choice, tools, top_p.
 # Effort: reasoning_effort levels as authored for the same upstream in providers/openrouter/models/minimax/minimax-m3.1-flash.toml.
 # max_tokens is the only output-cap field the feed lists.
-# The feed does not list top_k, so it is not inherited.
 schema = 2
 base_model = "minimax/MiniMax-M3.1-Flash"
 
@@ -18,7 +17,6 @@ output = ["text"]
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = true
-top_k = false
 
 [api.chat-completions]
 compatibility = { max_tokens_field = "max_tokens" }
