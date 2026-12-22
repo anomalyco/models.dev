@@ -7,6 +7,10 @@
 # - Documentation: https://uncensoredlabs.dev/docs
 # OpenAI Chat Completions (/v1/chat/completions), stateless Responses (/v1/responses),
 # and Anthropic Messages (/v1/messages) share https://uncensoredlabs.dev/v1.
+# Hand-authored for initial provider onboarding: /v1/models returns flat unprefixed IDs
+# (mixing standard and -abliterated weights without canonical base_model lab paths,
+# abliterated descriptions, or per-model image MIME lists); a dedicated sync module
+# (packages/core/src/sync/providers/uncensoredlabs.ts) is planned as a focused follow-up PR.
 # Logo: the UncensoredLabs U mark from https://uncensoredlabs.dev/favicon.svg using currentColor.
 name = "UncensoredLabs"
 npm = "@ai-sdk/openai-compatible"
