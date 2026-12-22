@@ -7,8 +7,9 @@
 # Not accepted (HTTP 400): response_format and top_k, so structured_output and top_k are false.
 # An uncensored build of DeepSeek V4.1 Flash. The dated release behind it is not confirmed, so base_model is
 # the undated lab model and the name follows the host.
-# Effort: reasoning_effort is passed to the model. low|high|max are DeepSeek V4.1's native levels
-# (https://api-docs.deepseek.com/guides/thinking_mode). There is no thinking field, so no toggle.
+# Effort: reasoning_effort = none|low|high|max is accepted and passed to the model unchanged. low|high|max are
+# DeepSeek V4.1's native levels, and the lab documents none as turning thinking off
+# (https://api-docs.deepseek.com/guides/thinking_mode). The API has no thinking field, so there is no toggle.
 # Reasoning text is left out of replies unless the client sends the header X-OakLM-Reasoning: text.
 # It then arrives in reasoning_content, in JSON replies and in stream deltas.
 # Cache: implicit. Hits are reported in usage.prompt_tokens_details.cached_tokens and billed at the cached rate.
@@ -22,7 +23,7 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = false
 top_k = false
 stream_usage = true
