@@ -3,6 +3,8 @@
 # Identity: Kimi K3.1 Pro with refusals removed from the weights (abliterated), per https://sidehop.com/uncensored-llm-api/.
 # Reasoning: GET https://api.sidehop.com/v1/models lists no reasoning request field for this model (supported_parameters is
 # max_tokens, temperature, top_p, stream, tools, tool_choice, response_format), so no caller control is published.
+# Reasoning output: Sidehop returns reasoning text in message.reasoning_content (live probe of POST /v1/chat/completions
+# on 2026-12-22 with glm-5.3 and deepseek-v4.1-flash), so reasoning_field = "reasoning_content".
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 name = "Kimi K3.1 Pro Abliterated"
@@ -11,6 +13,9 @@ description = "Kimi K3.1 Pro with refusals removed from the weights, for authori
 [capabilities]
 reasoning = { supported = true }
 structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 1.1

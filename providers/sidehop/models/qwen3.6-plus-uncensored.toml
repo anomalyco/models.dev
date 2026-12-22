@@ -3,7 +3,10 @@
 # Identity: https://sidehop.com/models/qwen3.6-plus-uncensored/ says "Based on Qwen 3.6 Plus by Alibaba" and "refusal direction removed from the weights".
 # Tools: https://sidehop.com/models/ lists "Auto only" (no forced tool_choice).
 # Reasoning: GET https://api.sidehop.com/v1/models lists no reasoning request field for this model (supported_parameters is
-# max_tokens, temperature, top_p, stream, tools, tool_choice, response_format), so no caller control is published.
+# max_tokens, temperature, top_p, stream, tools, tool_choice), so no caller control is published. No response_format, so
+# structured_output is not set.
+# Reasoning output: Sidehop returns reasoning text in message.reasoning_content (live probe of POST /v1/chat/completions
+# on 2026-12-22 with glm-5.3 and deepseek-v4.1-flash), so reasoning_field = "reasoning_content".
 schema = 2
 base_model = "alibaba/qwen3.6-plus"
 name = "Qwen 3.6 Plus Uncensored"
@@ -11,6 +14,9 @@ description = "Qwen 3.6 Plus with the refusal direction removed from the weights
 
 [capabilities]
 reasoning = { supported = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0.39

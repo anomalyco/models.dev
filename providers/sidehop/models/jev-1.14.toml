@@ -9,6 +9,9 @@ base_model = "typesafe/jev-1.14.0"
 [capabilities]
 structured_output = true
 
+[limit]
+context = 65_536
+
 [api.systemone]
 base_url = "https://api.sidehop.com/v1"
 path = "/decisions"
