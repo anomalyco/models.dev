@@ -1,9 +1,12 @@
 import { z } from "zod";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 
 import { ReasoningEffortV2, ReasoningEffortV2Values } from "../../schema-v2.js";
 import type { SyncProvider } from "../index.js";
 
 const endpoint = "https://api.voracompute.com/v1/models";
+const catalogRoot = path.join(import.meta.dirname, "../../../../..");
 const id = z.string().regex(/^[a-z0-9][a-z0-9._-]*$/i);
 const count = z.number().int().positive();
 // The catalog names the no-reasoning level "off". The API also accepts "none", the name used here.
@@ -50,10 +53,16 @@ export function parseVoraModels(raw: unknown): Source[] {
 }
 
 const authored = z.object({
+  base_model: z.string(),
   limit: z.object({}).passthrough(),
   modalities: z.object({ input: z.array(z.string()) }).passthrough(),
   capabilities: z.object({ reasoning: z.object({}).passthrough() }).passthrough(),
 }).passthrough();
+
+function labContext(baseModel: string, root: string) {
+  const lab = Bun.TOML.parse(readFileSync(path.join(root, "models", `${baseModel}.toml`), "utf8")) as { limit?: { context?: number } };
+  return lab.limit?.context;
+}
 
 export const vora = {
   id: "vora",
@@ -78,7 +87,9 @@ export const vora = {
     const images = v2.modalities.input.filter(t => t.startsWith("image/"));
     if (m.modalities.includes("image") && !images.length) throw new Error("Verify Vora image MIME types before enabling image input");
     v2.modalities.input = m.modalities.includes("image") ? ["text", ...images] : ["text"];
-    v2.limit.context = m.context_window;
+    // Files are override-only: a context equal to the lab's stays inherited.
+    if (m.context_window === labContext(v2.base_model, context.catalogRoot ?? catalogRoot)) delete v2.limit.context;
+    else v2.limit.context = m.context_window;
     v2.limit.output = m.max_output_tokens;
     v2.capabilities.reasoning.effort = m.reasoning.supported_efforts;
     v2.capabilities.reasoning.default = { type: "effort", value: m.reasoning.default_effort };

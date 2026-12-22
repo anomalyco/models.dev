@@ -46,6 +46,16 @@ test("Vora refreshes live limits and effort settings while retaining MIME restri
   expect(translate(catalog, undefined)).toBeUndefined();
 });
 
+test("Vora inherits a context equal to the lab's and overrides any other", () => {
+  const glimmer = { ...current, base_model: "meta/muse-glimmer-1.5" };
+  const { context: _, ...inherited } = { ...current.limit, output: 32_768 };
+  const same = { ...catalog, data: [{ ...model, context_window: 1_048_576 }] };
+  const next = translate(same, glimmer)!.v2;
+  expect(next.limit).toEqual(inherited);
+  expect(translate(same, next)!.v2).toEqual(next);
+  expect(translate(catalog, next)!.v2.limit).toEqual({ ...inherited, context: 1_000_000 });
+});
+
 test("Vora never broadens image input to unverified types", () => {
   const text = translate({ ...catalog, data: [{ ...model, modalities: ["text"] }] }, current)!.v2;
   expect(text.modalities.input).toEqual(["text"]);

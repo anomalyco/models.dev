@@ -6,7 +6,7 @@
 # https://inference.voracompute.com/docs/models (Models table, Limits, Supported,
 # Thinking modes, Image input, Compatible protocols).
 # Base model: meta/muse-glimmer-1.5 (name, description, family, open_weights,
-# release_date, tools.supported, temperature, top_p, top_k inherited).
+# release_date, tools.supported, temperature, top_p, top_k and context inherited).
 # Quantization NVFP4, hosted on GPUs in the EU with zero API data retention.
 # Limits: 32,768 max output tokens (reasoning plus answer; 8,192 default when omitted).
 # Up to 2 concurrent requests on this model, within the 4 that a Standard individual
@@ -44,7 +44,6 @@ cache = { implicit = true }
 store = false
 
 [limit]
-context = 1_048_576
 output = 32_768
 request_bytes = 15_728_640
 image = { max_per_request = 8 }
