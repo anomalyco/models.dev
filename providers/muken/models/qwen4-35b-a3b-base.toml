@@ -1,0 +1,35 @@
+# https://muken.ai/docs/getting-started/models: -base selects the original model without fallback.
+# https://muken.ai/pricing.md: launch prices through 2027-01-31, then $0.10/$0.02/$0.90 per million.
+# https://muken.ai/docs/api/reasoning: reasoning_effort (none turns it off), max_reasoning_tokens.
+# https://muken.ai/docs/api/images and /docs/api/file-input: video requires project opt-in and streaming.
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen4-35b-a3b"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"], budget = { min = 1 } }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 32_768
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.05
+cache = { read = 0.01 }
+
+[cost.text.output]
+price = 0.45

@@ -1,0 +1,7 @@
+# https://muken.ai/docs/reference/inference and https://muken.ai/agents/vercel-ai-sdk
+name = "Muken"
+env = ["MUKEN_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.muken.ai/v1"
+doc = "https://muken.ai/docs/getting-started/models"

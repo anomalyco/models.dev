@@ -1,0 +1,36 @@
+# https://muken.ai/docs/getting-started/models: December 1214 checkpoint, -base disables fallback.
+# https://muken.ai/pricing.md: launch prices through 2027-01-31, then $0.20/$0.04/$1.20 per million.
+# https://muken.ai/docs/api/reasoning: reasoning_effort (none turns it off), max_reasoning_tokens.
+# https://muken.ai/docs/api/images and /docs/api/file-input: Qwen4 describes images; the gateway extracts PDF text.
+schema = 2
+v2_only = true
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"], budget = { min = 1 } }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 65_536
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.10
+cache = { read = 0.02 }
+
+[cost.text.output]
+price = 0.60
