@@ -1,0 +1,29 @@
+# First-party self-hosted bare-metal AMD Radeon AI PRO R9700 GPU deployment (North America / Canada).
+# Fine-tuned cybersecurity / uncensored variant of Qwen/Qwen3.8-27B with strict Zero Data Retention (ZDR).
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+name = "Qwen3.8 27B Abliterated Cyber GLP-49"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+structured_output = true
+reasoning = { supported = true }
+cache = { implicit = true }
+
+[limit]
+context = 262_144
+output = 65_536
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.12
+cache = { read = 0.06 }
+
+[cost.text.output]
+price = 0.45
