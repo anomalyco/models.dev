@@ -1,21 +1,23 @@
-# Exoscale On-Demand Inference (public preview, at-vie-2), accessed 2026-12-21.
-# Model id "Qwen3.8-27B" as used in the Quick Start request and the AI API key --model scope.
-#   Served as NVFP4 (https://huggingface.co/nvidia/Qwen3.8-27B-NVFP4), Preview lifecycle status.
-# Capabilities: "text generation and reasoning, image and video understanding, coding, tool calling,
-#   structured output, and streaming"; context 262,144 tokens.
-# Request parameters (Quick Start, "Supported Chat Completions Parameters"): max_tokens, tools,
-#   tool_choice, parallel_tool_calls, response_format, stream_options. max_completion_tokens is not
-#   in that list but is honoured: probed 2026-12-21, max_tokens = 5 and max_completion_tokens = 5 each
-#   returned 5 completion tokens with finish_reason "length", so no max_tokens_field is needed.
-# Toggle: chat_template_kwargs.enable_thinking = true|false
-# Effort: reasoning_effort = low|medium|xhigh
-# GET /v1/models (2026-12-21): context_length = max_model_len = 262,144, "reasoning": true.
-# Output limit: /v1/models also reports max_output_tokens = 262,144, which only echoes max_model_len
-#   (prompt + output share that window), so the lab's recommended 131,072 is inherited instead.
-# Pricing (tentative, "EUR/CHF/USD per one million tokens", same figure in each currency, so no
-#   conversion): input 0.40, output 2.40, cache read 0.09. Cache reads are applied automatically,
-#   with no request parameter and no configurable TTL.
-# Sources:
+# Exoscale On-Demand Inference (public preview, at-vie-2). Served as NVFP4:
+#   https://huggingface.co/nvidia/Qwen3.8-27B-NVFP4
+# Quick Start, "Supported Chat Completions Parameters": temperature, top_p, top_k, tools, tool_choice, response_format,
+#   stream_options and more.
+# Effort: reasoning_effort = none|low|medium|xhigh. The Quick Start documents low, medium and xhigh.
+#   Probed 2026-12-22: none returns no reasoning, as in providers/tenstorrent/models/Qwen/Qwen3.8-27B.toml.
+#   The Quick Start also documents chat_template_kwargs.enable_thinking. This file omits toggle because effort
+#   includes none.
+# Reasoning field (probed 2026-12-22): the API returns reasoning in message.reasoning and delta.reasoning.
+#   In earlier assistant turns, the API reads reasoning_content and reasoning (prompt_tokens 325 without, 426 with
+#   each). The v1 field interleaved.field does not allow "reasoning". Thus reasoning_field is "reasoning_content",
+#   as in providers/hetzner/models/Qwen/Qwen4-35B-A3B.toml.
+# Streaming (probed 2026-12-22): stream_options.include_usage returns a final usage block.
+# Output cap (probed 2026-12-21): max_tokens = 5 and max_completion_tokens = 5 each returned 5 completion tokens
+#   with finish_reason "length". Thus max_tokens_field is not necessary.
+# Output limit: GET /v1/models reports max_output_tokens equal to the context window. Input and output share that
+#   window. Thus this file inherits the lab limit (131,072).
+# Pricing (tentative): the docs give the same figure in EUR, CHF and USD. Thus there is no conversion.
+#   Cache reads are automatic.
+# Sources (accessed 2026-12-21):
 #   https://community.exoscale.com/product/concrete-ai/on-demand-inference/quick-start/
 #   https://community.exoscale.com/product/concrete-ai/on-demand-inference/service-boundaries/limits-and-quotas/
 schema = 2
@@ -23,9 +25,13 @@ base_model = "alibaba/qwen3.8-27b"
 status = "beta"
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"] }
+reasoning = { supported = true, effort = ["none", "low", "medium", "xhigh"] }
 structured_output = true
+stream_usage = true
 cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0.40

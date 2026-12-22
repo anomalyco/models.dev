@@ -1,30 +1,26 @@
-# Exoscale On-Demand Inference (public preview, at-vie-2), accessed 2026-12-21.
-# Model id "Qwen4-35B-A3B" from the Limits and Quotas model table. Served as NVFP4
-#   (https://huggingface.co/nvidia/Qwen4-35B-A3B-NVFP4), Preview lifecycle status.
-# Capabilities: "Text generation; text, image, and video input; reasoning; coding; agentic
-#   workloads"; context 1,048,576 tokens (same as the lab, so inherited).
-# Reasoning: Exoscale documents no per-parameter list for this model. Probed live on 2026-12-21:
-#   reasoning_effort none returns no reasoning, low|medium|high|xhigh return reasoning, and an unknown
-#   value fails with "Input should be 'none', 'minimal', 'low', 'medium', 'high', 'xhigh' or 'max'".
-#   That is OpenAI's generic enum checked at the request schema, not this model's own levels, so the
-#   effort list follows the hosts that check per model (providers/hetzner/models/Qwen/Qwen4-35B-A3B.toml
-#   rejects other values with HTTP 400; OpenRouter, Vercel and Kilo agree): none|low|high|xhigh, where
-#   none is off. chat_template_kwargs.enable_thinking = false also turns reasoning off (probed), but
-#   with none in the effort list there is no separate toggle.
-# Output cap: probed 2026-12-21, max_tokens = 5 and max_completion_tokens = 5 each returned 5
-#   completion tokens with finish_reason "length", so both fields are honoured (no max_tokens_field).
-# GET /v1/models (2026-12-21): context_length = max_model_len = 1,048,576, "reasoning": true.
-# Output limit: /v1/models also reports max_output_tokens = 1,048,576, which only echoes max_model_len
-#   (prompt + output share that window), so the lab's 262,144 output budget is inherited instead.
-# Pricing (tentative, "EUR/CHF/USD per one million tokens", same figure in each currency, so no
-#   conversion): input 0.09, output 0.40, cache read 0.003. Cache reads are applied automatically,
-#   with no request parameter and no configurable TTL.
-# Sources:
-#   https://community.exoscale.com/product/concrete-ai/on-demand-inference/service-boundaries/limits-and-quotas/
+# Exoscale On-Demand Inference (public preview, at-vie-2). Served as NVFP4:
+#   https://huggingface.co/nvidia/Qwen4-35B-A3B-NVFP4
+# Effort: reasoning_effort = none|low|high|xhigh. Probed 2026-12-21: none returns no reasoning. The API accepts the
+#   full OpenAI list of values for each model. Thus this file uses the values from hosts that check them for this model,
+#   such as providers/hetzner/models/Qwen/Qwen4-35B-A3B.toml.
+#   chat_template_kwargs.enable_thinking = false also stops reasoning (probed). This file omits toggle because effort
+#   includes none.
+# Structured output (probed 2026-12-21): a strict json_schema response_format returned valid JSON.
+# Reasoning field (probed 2026-12-22): the API returns reasoning in message.reasoning and delta.reasoning.
+#   In earlier assistant turns, the API reads reasoning_content and reasoning (prompt_tokens 180 without, 280 with
+#   each). The v1 field interleaved.field does not allow "reasoning". Thus reasoning_field is "reasoning_content",
+#   as in providers/hetzner/models/Qwen/Qwen4-35B-A3B.toml.
+# Streaming (probed 2026-12-22): stream_options.include_usage returns a final usage block.
+# Sampling: the Quick Start documents temperature, top_p and top_k for Qwen3.8-27B on the same endpoint.
+# Output cap (probed 2026-12-21): max_tokens = 5 and max_completion_tokens = 5 each returned 5 completion tokens
+#   with finish_reason "length". Thus max_tokens_field is not necessary.
+# Output limit: GET /v1/models reports max_output_tokens equal to the context window. Input and output share that
+#   window. Thus this file inherits the lab limit (262,144).
+# Pricing (tentative): the docs give the same figure in EUR, CHF and USD. Thus there is no conversion.
+#   Cache reads are automatic.
+# Sources (accessed 2026-12-21):
 #   https://community.exoscale.com/product/concrete-ai/on-demand-inference/quick-start/
-# Structured output: probed 2026-12-21, response_format json_schema (strict) returned
-#   {"city": "Vienna", "population": 1973000}, valid JSON matching the schema. Also matches the
-#   other hosts of this model (OpenRouter, Vercel, Kilo, Hetzner) and Qwen3.8-27B on this endpoint.
+#   https://community.exoscale.com/product/concrete-ai/on-demand-inference/service-boundaries/limits-and-quotas/
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
 status = "beta"
@@ -32,7 +28,11 @@ status = "beta"
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
 structured_output = true
+stream_usage = true
 cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0.09
