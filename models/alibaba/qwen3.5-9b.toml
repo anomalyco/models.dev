@@ -1,10 +1,12 @@
 # Input MIME types: images and video per https://www.alibabacloud.com/help/en/model-studio/vision (Image limits, Video limits; video lists extensions, registered MIME types used)
 # Sampling: temperature, top_p and top_k are request parameters on Model Studio: https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions
+# License: Apache-2.0 (https://huggingface.co/Qwen/Qwen3.5-9B, accessed 2026-12-20).
 schema = 2
 name = "Qwen3.5 9B"
 description = "Qwen instruction model for multilingual chat, reasoning, and tool use"
 family = "qwen"
 open_weights = true
+license = "Apache-2.0"
 release_date = "2026-02-23"
 
 [modalities]

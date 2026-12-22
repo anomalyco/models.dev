@@ -1,0 +1,43 @@
+# Model: https://platform.minimax.io/docs/guides/video-generation (MiniMax-H3-Lite)
+# API: POST https://api.minimax.io/v2/video_generation (https://platform.minimax.io/docs/api-reference/video-generation-v2-create)
+# Pricing: https://platform.minimax.io/docs/pricing/overview#models/video (USD per second of output and of input
+#   video; input images are billed per image after the first 5 per task), verified 2026-12-21:
+#   USD per second: output 768P $0.04, 480P $0.025; input video 768P $0.04, 480P $0.025; input image $0.02 each after
+#   the first 5. Supported resolutions 480P and 768P; duration 4-15s. The create request requires an explicit
+#   resolution, and this model does not support adaptive ratio.
+# Release: platform docs do not date this variant separately; it follows the H3 launch (2026-07-31):
+#   https://platform.minimax.io/docs/release-notes/models
+# Hosting: MiniMax says this model is US-hosted (pure US nodes); platform docs do not document a US region or
+#   separate US base URL for it.
+# OpenCode exposes MiniMax's native v2 task API: create, query, and DELETE (cancel a queued task, delete an ended one).
+# The gateway bills input images past the free five; audio input is free. List, callback_url and mm_file references
+# are not available through OpenCode.
+schema = 2
+v2_only = true
+base_model = "minimax/MiniMax-H3-Lite"
+release_date = "2026-07-31"
+
+[api.videos]
+base_url = "https://opencode.ai/inference/minimax"
+path = "/v2/video_generation"
+sdk = { aisdk = "none", opencodeai = "@opencode/ai/providers/minimax/videos" }
+
+[cost.video.output]
+unit = "second"
+price = 0.04
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "480P" } }
+price = 0.025
+
+[cost.video.input]
+unit = "second"
+price = 0.04
+
+[[cost.video.input.overrides]]
+when = { resolution = { equals = "480P" } }
+price = 0.025
+
+[cost.image.input]
+unit = "image"
+price = 0.02

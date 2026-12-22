@@ -4,7 +4,7 @@
 # Auth: that route takes Authorization: Bearer <DATABRICKS_TOKEN> (the page's google-genai example sets that header); @ai-sdk/google sends its apiKey as x-goog-api-key, so the header has to be set.
 # Model ID: the endpoint name, as in the other Databricks files; the query-gemini-api page says to use the endpoint name in place of the model service name (system.ai.databricks-gemini-3-1-flash-image) when querying endpoints.
 # v2_only: the only documented API is native generateContent, which v1's provider-level openai-compatible setup can't call.
-# Inputs: supported-models lists text and image; image formats JPEG, PNG and WebP (https://docs.databricks.com/aws/en/machine-learning/model-serving/query-vision-models).
+# Inputs: supported-models lists text and image; image formats JPEG, PNG and WebP, up to 50 per API request, 7 MB each (https://docs.databricks.com/aws/en/machine-learning/model-serving/query-vision-models).
 # Limits: supported-models says context and output for Google Gemini models match Google's published values, so the lab's limits apply.
 # Reasoning: Databricks doesn't list controls for this model; generationConfig.thinkingConfig.thinkingLevel passes through as on Google's API (minimal|high), matching providers/google and providers/google-vertex.
 # Pricing (accessed 2026-12-04): DBU rates from https://www.databricks.com/product/pricing/proprietary-foundation-model-serving x USD 0.070/DBU (prop_model_serving).
@@ -23,6 +23,9 @@ output = ["text", "image/png", "image/jpeg"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["minimal", "high"] }
+
+[limit]
+image = { max_per_request = 50 }
 
 [api.images]
 base_url = "https://${DATABRICKS_HOST}/ai-gateway/gemini/v1beta"

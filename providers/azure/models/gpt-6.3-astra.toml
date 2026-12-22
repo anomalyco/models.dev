@@ -4,6 +4,8 @@
 # on 2026-12-16, so omit audio from both the base model's inputs and its description.
 # APIs and limits: https://ai.azure.com/catalog/models/gpt-6.3-astra
 # Efforts and the 272K cutoff for Microsoft's short/long rates: https://developers.openai.com/api/docs/models/gpt-6.3-astra
+# 2026-12-20: OpenRouter pinned to Azure returned 200 and echoed reasoning.effort = "disabled".
+# Microsoft limits max effort to Responses: https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/reasoning
 # Live on Azure (2026-12-16): both APIs took raw text custom tools and enforced Lark and regex grammars.
 # Chat Completions rejected function tools with reasoning_effort. Responses called a strict function added via
 # additional_tools with tool_search enabled, returned async: true on a custom call and accepted the next turn
@@ -33,9 +35,10 @@ cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["30m", "12h"], 
 prompt_cache_key = true
 
 [api.responses]
-capabilities = { tools = { strict = true, search = true, updates = ["add", "remove"], async = true }, effort_updates = true }
+capabilities = { reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max", "disabled"] }, tools = { strict = true, search = true, updates = ["add", "remove"], async = true }, effort_updates = true }
 
 [api.chat-completions]
+capabilities = { reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] } }
 sdk = { opencodeai = "@opencode/ai/providers/azure/chat" }
 
 [cost.text.input]

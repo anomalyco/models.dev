@@ -1,0 +1,15 @@
+# Catalog: https://api.trustedtokens.eu/v1/models.
+# Pricing: the host publishes EUR per token; omitted here rather than converted to USD.
+# Effort: reasoning_effort = none|low|high|max, default high. /v1/models lists low|high|max;
+# `none` is the off state, as on 1017 (live 2026-12-14 on 1214: none 0, low 38, high 53,
+# control 40 reasoning_content chars; usage.reasoning_tokens present only for low/high/control).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+cache = { implicit = true }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

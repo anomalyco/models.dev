@@ -74,6 +74,7 @@ const MODELS_DIR = path.resolve(import.meta.dir, "../../../../../providers/azure
 const PriceItem = z.object({
   productName: z.string(),
   skuName: z.string(),
+  meterName: z.string().optional(),
   unitPrice: z.number(),
   unitOfMeasure: z.string(),
   type: z.string(),
@@ -105,14 +106,15 @@ export interface AzureModel {
 // `6.1-sol LongCo Cd Inp Std Gl`, `61 terra ShortCo Opt std Gl`, `5.6 luna ShortCo Cd Wr PP DZ`; GPT-6.2 shortens the band to
 // ShCo/LoCo (`6.2-sol LoCo Cd Inp Std Gl`).
 const METER = /^(.+?) (ShortCo|LongCo|ShCo|LoCo) (Cd Inp|Cd Wr|Inp|Opt) (Std|Flex|PP) (Gl|DZ)$/i;
+const TOKEN_UNIT = /\s+(?:1M|1K)\s+Tokens$/i;
 const KINDS: Record<string, AzurePrice["kind"]> = { "cd inp": "cache_read", "cd wr": "cache_write", inp: "input", opt: "output" };
 const TIERS: Record<string, AzurePrice["tier"]> = { std: "standard", flex: "flex", pp: "priority" };
 
 /** The model key both meters and files reduce to: `6.1-sol`, `61 terra` and `gpt-6.1-sol` become `61sol`, `61terra`, `61sol`. */
 export const modelKey = (value: string) => value.toLowerCase().replace(/^gpt-/, "").replace(/[^a-z0-9]/g, "");
 
-export function parseMeter(skuName: string): ({ key: string } & Omit<AzurePrice, "usd">) | undefined {
-  const match = METER.exec(skuName.trim());
+export function parseMeter(name: string): ({ key: string } & Omit<AzurePrice, "usd">) | undefined {
+  const match = METER.exec(name.trim().replace(TOKEN_UNIT, ""));
   if (match === null) return undefined;
   return {
     key: modelKey(match[1]!),
@@ -176,7 +178,11 @@ export function priceRows(items: z.infer<typeof PriceItem>[]) {
   for (const item of items) {
     const usd = item.type === "Consumption" ? perMillion(item) : undefined;
     if (usd === undefined) continue;
-    const meter = parseMeter(item.skuName);
+    // Microsoft sometimes reuses an old skuName as a placeholder while putting the real model and tier in meterName
+    // (e.g. GPT-6.3 Astra uses `61 terra ... Flex` / `6-astraMI ... Flex` skuNames with `6.3 astra ... Std` meterNames).
+    // Prefer a real meterName when present, and fall back to skuName only when meterName is absent or blank.
+    const rawMeter = item.meterName?.trim().replace(TOKEN_UNIT, "").trim();
+    const meter = parseMeter(rawMeter && rawMeter !== "-" ? rawMeter : item.skuName);
     if (meter === undefined) continue;
     const { key, ...row } = meter;
     byKey.set(key, [...(byKey.get(key) ?? []), { ...row, usd }]);

@@ -1,0 +1,27 @@
+schema = 2
+name = "Subquadratic: SubQ Savant 1.5"
+description = "SubQ Savant 1.5 is Subquadratic's long-context reasoning model. It reads up to 4,194,304 tokens in one request, always reasons before it answers, and supports tool calling, JSON schema structured outputs, and image input."
+family = "subq-savant"
+open_weights = false
+release_date = "2026-12-21"
+
+[modalities]
+input = ["text", "image", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+temperature = false
+
+[limit]
+context = 4_194_304
+output = 32_768
+
+[cost.text.input]
+price = 0.05
+cache = { read = 0.005 }
+
+[cost.text.output]
+price = 0.25

@@ -216,6 +216,8 @@ const CuratedModel = z.object({
   structured_output: z.boolean().optional(),
   // Only for rows without structured provider_details; see catalogCost.
   cost: AuthoredModelShape.shape.cost,
+  // Only when structured provider_details omits input_cached_tokens; see catalogCost.
+  cache_read: Price.optional(),
   reasoning_options: z.array(ReasoningOption).optional(),
   limit: z.object({
     context: z.number().optional(),
@@ -1295,10 +1297,23 @@ function catalogCost(catalog: CatalogModel, curated: CuratedModel): NonNullable<
     if (curated.cost !== undefined) {
       throw new Error(`${id}: catalog now has provider_details pricing; remove the curated cost`);
     }
-    return proxiedCost(pricing, id);
+    const cost = proxiedCost(pricing, id);
+    if (curated.cache_read !== undefined) {
+      if (cost.cache_read !== undefined) {
+        throw new Error(`${id}: catalog now has input_cached_tokens pricing; remove the curated cache_read`);
+      }
+      if (cost.tiers !== undefined) {
+        throw new Error(`${id}: curated cache_read is only supported for flat catalog pricing`);
+      }
+      return { ...cost, cache_read: curated.cache_read };
+    }
+    return cost;
   }
   if (curated.cost === undefined) {
     throw new Error(`${id}: catalog has no provider_details pricing; add a curated cost`);
+  }
+  if (curated.cache_read !== undefined) {
+    throw new Error(`${id}: curated cache_read cannot be combined with curated cost`);
   }
   return curated.cost;
 }

@@ -1,0 +1,14 @@
+# Source: https://api.llmgateway.io/v1/models (intellect-4, accessed 2026-12-21)
+schema = 2
+base_model = "prime-intellect/intellect-4"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+
+[cost.text.input]
+price = 0.1
+cache = { read = 0.01 }
+
+[cost.text.output]
+price = 0.4

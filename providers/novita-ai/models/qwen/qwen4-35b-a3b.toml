@@ -10,8 +10,10 @@
 # Budget: thinking_budget caps reasoning tokens (64 -> 64 and 200 -> 200 reasoning tokens, live 2026-12-07); combining it
 #   with reasoning_effort is rejected with a 400.
 # Cache: implicit prefix cache (15,872 of 15,927 prompt tokens cached on a follow-up, live 2026-12-07).
-# system_updates = true (Chat Completions only, the API tested): cache hit right after a mid-conversation system message,
-#   two trials (15,872 of 15,940 prompt tokens cached, live 2026-12-07).
+# system_updates = true across all listed APIs (live probes):
+#   Chat Completions (2026-12-07): cache hit right after a mid-conversation system message, 2/2 trials (15,872/15,940 cached).
+#   Anthropic Messages (2026-12-21): control 22,016/22,211 -> late role="system" 22,016/22,219 cached, obeyed 2/2.
+#   Responses (2026-12-21): control 22,016/22,211 -> late role="system" 22,016/22,219 cached, obeyed 2/2.
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
 
@@ -19,6 +21,7 @@ base_model = "alibaba/qwen4-35b-a3b"
 reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"], budget = {} }
 cache = { implicit = true }
 structured_output = true
+system_updates = true
 
 [limit]
 context = 1_000_000
@@ -26,7 +29,6 @@ output = 128_000
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
-capabilities = { system_updates = true }
 
 [api.messages]
 base_url = "https://api.novita.ai/anthropic/v1"

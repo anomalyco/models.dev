@@ -7,7 +7,6 @@
 # - https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/thinking
 # v2 capabilities and prices:
 # - https://ai.google.dev/gemini-api/docs/models/gemini-3.7-flash
-# Introductory pricing through 2026-12-31, the same promotion as Gemini 3.6 and 3.8 Flash; rates double from 2027-01-01.
 # Billing: 3.7 Flash reroutes to gemini-3.8-flash (live generateContent on gemini-3.7-flash returned modelVersion
 #   "gemini-3.8-flash" on 2026-12-05) and is billed at its rates, so prices, Priority (1.8x), Flex (0.5x) and Batch (0.5x)
 #   multipliers are copied from gemini-3.8-flash (https://ai.google.dev/gemini-api/docs/pricing#gemini-3.8-flash, accessed
@@ -20,6 +19,13 @@
 # APIs: generateContent, the OpenAI-compatible Chat Completions endpoint (https://ai.google.dev/gemini-api/docs/openai) and Interactions (https://ai.google.dev/gemini-api/docs/interactions-overview); Chat Completions and Interactions confirmed live 2026-10-22.
 # tools.strict/choice: functionCallingConfig modes AUTO, ANY, NONE and VALIDATED (constrained decoding of function calls, which strict tools map to); ANY with one allowedFunctionNames entry forces that tool: https://ai.google.dev/api/caching#FunctionCallingConfig, https://ai.google.dev/gemini-api/docs/function-calling#function_calling_modes (Interactions tool_choice has the same modes). Chat Completions accepted tool_choice required/named and strict tools live on Gemini 3.8 Flash 2026-10-24.
 # recommended_api: Google recommends Interactions for all new projects (https://ai.google.dev/gemini-api/docs/interactions-overview). This model isn't in that page's supported-models table yet, but Interactions answered it live 2026-11-18, and Vertex lists it: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions#supported-models
+# Introductory pricing (promotion): Google prices Gemini 3.6, 3.7 and 3.8 Flash at half the standard rate through 2026-12-31; standard
+#   rates ($1.50 input, $0.15 cache read, $1.00 / 1M tokens per hour cache storage, $7.50 output) apply from 2027-01-01. Base prices are
+#   the standard rates and the promotion is a dated 0.5x multiplier on every token and storage price. Sources:
+#   https://ai.google.dev/gemini-api/docs/pricing#gemini-3.8-flash and #gemini-3.6-flash ("through December 31, 2026" / "starting January 1, 2027"),
+#   https://ai.google.dev/gemini-api/docs/whats-new-gemini-3.8#pricing ("introductory pricing through December 31, 2026, with standard pricing taking effect January 1, 2027"),
+#   https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-3-7-flash/ ("introductory price of half the original 3.6 Flash cost"; "Introductory pricing expires on December 31, 2026"),
+#   accessed 2026-12-19.
 schema = 2
 base_model = "google/gemini-3.7-flash"
 status = "deprecated"
@@ -43,14 +49,14 @@ sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/provider
 sdk = { opencodeai = "@opencode/ai/providers/google/interactions" }
 
 [cost.text.input]
-price = 0.75
-cache = { read = 0.075 }
+price = 1.5
+cache = { read = 0.15 }
 
 [cost.text.output]
-price = 3.75
+price = 7.5
 
 [cost.audio.input]
-price = 0.75
+price = 1.5
 
 [cost.web_search]
 price = 14
@@ -64,8 +70,8 @@ when = { service_tier = { equals = "flex" } }
 factor = { text = { input = { price = 0.5, cache = { read = 0.5 } }, output = 0.5 }, audio = { input = { price = 0.5, cache = { read = 0.5 } } } }
 
 [[cost.multipliers]]
-when = { date = { gte = "2027-01-01" } }
-factor = { text = 2, audio = 2 }
+when = { date = { lt = "2027-01-01" } }
+factor = { text = 0.5, audio = 0.5 }
 
 [[cost.multipliers]]
 when = { batch = { equals = true } }

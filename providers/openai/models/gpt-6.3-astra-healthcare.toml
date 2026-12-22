@@ -22,6 +22,7 @@
 #   Explicit breakpoints are not re-tested here; the cache shape follows gpt-6.2-astra-healthcare. https://developers.openai.com/api/docs/guides/prompt-caching
 # - tools.async: a function tool with async: true comes back with async: true, and a later request leaving it unanswered completes
 #   ("GPT-6 Astra and later": https://developers.openai.com/api/docs/guides/async-tool-calling).
+# - reasoning.effort "disabled": live 2026-12-21 on /v1/responses returned 200 completed echoing reasoning.effort = "disabled".
 schema = 2
 base_model = "openai/gpt-6.3-astra-healthcare"
 
@@ -35,6 +36,9 @@ store = true
 cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["30m", "12h"], max_breakpoints = 4, min_tokens = 1_024 } }
 prompt_cache_key = true
 service_tier = ["priority"]
+
+[api.responses]
+capabilities = { reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max", "disabled"] } }
 
 [cost.text.input]
 price = 8

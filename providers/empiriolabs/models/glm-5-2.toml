@@ -10,13 +10,13 @@ name = "GLM 5.2"
 [capabilities]
 reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
 structured_output = true
+top_k = false
 
 [limit]
 context = 1_048_576
 
 [cost.text.input]
 price = 1.4
-cache = { read = 1.4 }
 
 [cost.text.output]
 price = 4.4

@@ -1,5 +1,6 @@
 # Lab metadata carried over from providers/openrouter/models/deepseek/deepseek-chat-v3-0324.toml (curated catalogue data already in this repo),
 # with provider-specific fields (cost, reasoning_options, status) stripped.
+# License (MIT): https://huggingface.co/deepseek-ai/DeepSeek-V3-0324
 schema = 2
 name = "DeepSeek V3 0324"
 description = "DeepSeek chat model for instruction following, coding, and analysis"
@@ -7,6 +8,7 @@ family = "deepseek"
 open_weights = true
 knowledge = "2024-07-31"
 release_date = "2025-03-24"
+license = "MIT"
 
 [modalities]
 input = ["text"]

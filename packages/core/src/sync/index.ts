@@ -33,6 +33,7 @@ import { baseten } from "./providers/baseten.js";
 import { chutes } from "./providers/chutes.js";
 import { cloudflareAiGateway } from "./providers/cloudflare-ai-gateway.js";
 import { cloudflareWorkersAi } from "./providers/cloudflare-workers-ai.js";
+import { commandcode } from "./providers/commandcode.js";
 import { concentrate } from "./providers/concentrate.js";
 import { cortecs } from "./providers/cortecs.js";
 import { crossmodel } from "./providers/crossmodel.js";
@@ -42,6 +43,7 @@ import { digitalocean } from "./providers/digitalocean.js";
 import { edenai } from "./providers/edenai.js";
 import { empiriolabs } from "./providers/empiriolabs.js";
 import { engy } from "./providers/engy.js";
+import { entrim } from "./providers/entrim.js";
 import { saygm } from "./providers/saygm.js";
 import { fireworksAi } from "./providers/fireworks-ai.js";
 import { friendli } from "./providers/friendli.js";
@@ -52,6 +54,7 @@ import { hyper } from "./providers/hyper.js";
 import { hostingerRouter } from "./providers/hostinger-router.js";
 import { huggingface } from "./providers/huggingface.js";
 import { inceptron } from "./providers/inceptron.js";
+import { infer } from "./providers/infer.js";
 import { keln } from "./providers/keln.js";
 import { kenari } from "./providers/kenari.js";
 import { kimchi } from "./providers/kimchi.js";
@@ -80,9 +83,12 @@ import { requesty } from "./providers/requesty.js";
 import { sambaNova } from "./providers/sambanova.js";
 import { morph } from "./providers/morph.js";
 import { moonshotai } from "./providers/moonshotai.js";
+import { munito, munitoEu } from "./providers/munito.js";
 import { thinkingmachines } from "./providers/thinkingmachines.js";
 import { tinfoil } from "./providers/tinfoil.js";
 import { togetherai } from "./providers/togetherai.js";
+import { trustedrouter } from "./providers/trustedrouter.js";
+import { unrestricted } from "./providers/unrestricted.js";
 import { vercel } from "./providers/vercel.js";
 import { venice } from "./providers/venice.js";
 import { volcengine } from "./providers/volcengine.js";
@@ -180,6 +186,11 @@ export interface SyncProvider<SourceModel> {
      */
     header?: string;
     /**
+     * Keep the existing file's leading comments even when authoritativeHeaders
+     * is enabled, for files the module keeps as written (hand-authored aliases).
+     */
+    keepHeader?: boolean;
+    /**
      * v2 values the source states that v1 fields can't carry (e.g. a price per
      * cache TTL), keyed by dotted path as in `base_model_omit`. Each replaces
      * the value at its path in a v2 file after the v1 patch, and a v2 file is
@@ -211,6 +222,8 @@ export interface SyncedV2Model {
   header?: string;
   /** Capability paths the source states are unsupported, as on `SyncedModel`. A new file doesn't inherit them. */
   unsupported?: string[];
+  /** Source data the module skipped, listed with the sync's notices. */
+  notices?: string[];
 }
 
 export interface SyncResult {
@@ -239,6 +252,7 @@ export const providers: {
   chutes: SyncProvider<any>;
   "cloudflare-ai-gateway": SyncProvider<any>;
   "cloudflare-workers-ai": SyncProvider<any>;
+  commandcode: SyncProvider<any>;
   concentrate: SyncProvider<any>;
   cortecs: SyncProvider<any>;
   crossmodel: SyncProvider<any>;
@@ -248,6 +262,7 @@ export const providers: {
   edenai: SyncProvider<any>;
   empiriolabs: SyncProvider<any>;
   engy: SyncProvider<any>;
+  entrim: SyncProvider<any>;
   "fireworks-ai": SyncProvider<any>;
   friendli: SyncProvider<any>;
   "github-copilot": SyncProvider<any>;
@@ -257,6 +272,7 @@ export const providers: {
   "hostinger-router": SyncProvider<any>;
   huggingface: SyncProvider<any>;
   inceptron: SyncProvider<any>;
+  infer: SyncProvider<any>;
   keln: SyncProvider<any>;
   kenari: SyncProvider<any>;
   kimchi: SyncProvider<any>;
@@ -287,9 +303,13 @@ export const providers: {
   saygm: SyncProvider<any>;
   morph: SyncProvider<any>;
   moonshotai: SyncProvider<any>;
+  munito: SyncProvider<any>;
+  "munito-eu": SyncProvider<any>;
   thinkingmachines: SyncProvider<any>;
   tinfoil: SyncProvider<any>;
   togetherai: SyncProvider<any>;
+  trustedrouter: SyncProvider<any>;
+  unrestricted: SyncProvider<any>;
   vercel: SyncProvider<any>;
   venice: SyncProvider<any>;
   volcengine: SyncProvider<any>;
@@ -309,6 +329,7 @@ export const providers: {
   chutes,
   "cloudflare-ai-gateway": cloudflareAiGateway,
   "cloudflare-workers-ai": cloudflareWorkersAi,
+  commandcode,
   concentrate,
   cortecs,
   crossmodel,
@@ -318,6 +339,7 @@ export const providers: {
   edenai,
   empiriolabs,
   engy,
+  entrim,
   "fireworks-ai": fireworksAi,
   friendli,
   "github-copilot": githubCopilot,
@@ -327,6 +349,7 @@ export const providers: {
   "hostinger-router": hostingerRouter,
   huggingface,
   inceptron,
+  infer,
   keln,
   kenari,
   kimchi,
@@ -357,9 +380,13 @@ export const providers: {
   saygm,
   morph,
   moonshotai,
+  munito,
+  "munito-eu": munitoEu,
   thinkingmachines,
   tinfoil,
   togetherai,
+  trustedrouter,
+  unrestricted,
   vercel,
   venice,
   volcengine,
@@ -371,6 +398,7 @@ export const groups = {
   aggregators: [
     "abacus",
     "aimlapi",
+    "commandcode",
     "concentrate",
     "crossmodel",
     "edenai",
@@ -378,6 +406,7 @@ export const groups = {
     "hostinger-router",
     "huggingface",
     "inceptron",
+    "infer",
     "keln",
     "kenari",
     "kimchi",
@@ -393,10 +422,11 @@ export const groups = {
     "openrouter",
     "prime",
     "respan",
+    "trustedrouter",
     "vercel",
   ],
   cloudflare: ["cloudflare-ai-gateway", "cloudflare-workers-ai"],
-  direct: ["aiand", "alibaba", "amazon-bedrock", "ambient", "anthropic", "azure", "baseten", "cerebras", "chutes", "cortecs", "deepinfra", "deepseek", "digitalocean", "engy", "fireworks-ai", "friendli", "github-copilot", "google", "groq", "hyper", "meta", "mistral", "moonshotai", "morph", "nearai", "nebius", "nvidia", "obscurify", "ollama-cloud", "openai", "ovhcloud", "phala", "pioneer", "sambanova", "saygm", "thinkingmachines", "tinfoil", "togetherai", "venice", "volcengine", "wandb", "xai"],
+  direct: ["aiand", "alibaba", "amazon-bedrock", "ambient", "anthropic", "azure", "baseten", "cerebras", "chutes", "cortecs", "deepinfra", "deepseek", "digitalocean", "engy", "entrim", "fireworks-ai", "friendli", "github-copilot", "google", "groq", "hyper", "meta", "mistral", "moonshotai", "morph", "munito", "munito-eu", "nearai", "nebius", "nvidia", "obscurify", "ollama-cloud", "openai", "ovhcloud", "phala", "pioneer", "sambanova", "saygm", "thinkingmachines", "tinfoil", "togetherai", "unrestricted", "venice", "volcengine", "wandb", "xai"],
 } as const;
 
 type ProviderID = keyof typeof providers;
@@ -564,7 +594,7 @@ export async function syncProvider<SourceModel>(
     const translatedHeader = translated.header === undefined
       ? undefined
       : leadingComments(translated.header);
-    const header = provider.authoritativeHeaders
+    const header = provider.authoritativeHeaders && translated.keepHeader !== true
       ? keepInheritedNote(existing.get(relativePath)?.header, translatedHeader ?? "")
       : (existing.get(relativePath)?.header || translatedHeader) ?? "";
     desired.set(relativePath, {

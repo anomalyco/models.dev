@@ -8,8 +8,13 @@
 # - Levels copied from the lab baseline; low/high are behaviorally indistinguishable in short probes.
 # - Probes live 2026-11-08: json_schema structured output works; tool calling works with auto and
 #   required, strict accepted; vision works (64x64 red square answered "Red"); implicit KV-cache hits.
+# - Deprecated: /v1/models returns "status":"deprecated","retires_at":"2026-12-28" and the model
+#   page says it stays available until then (accessed 2026-12-18).
+# - Limits: /v1/models renders the window as 1,048,576 input / 393,216 output (1M / 384K in binary),
+#   so the lab's decimal limits are kept as on the 2026-11-08 entry.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
+status = "deprecated"
 
 [capabilities]
 tools = { supported = true, strict = true, choice = ["auto", "required"] }

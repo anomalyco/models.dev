@@ -1,0 +1,32 @@
+# Sources (accessed 2026-12-21):
+# - https://www.prnewswire.com/news-releases/the-biological-computing-co-launches-mischief-2-delivering-14x-faster-ai-video-generation-through-discoveries-from-living-neurons-302972502.html (launched 2026-12-21, built on MiniMax H3 with the TBC oscillatory adapter; 768p video with synchronized audio, 5/10/15s, text-to-video and image-to-video)
+# - https://openrouter.ai/api/v1/videos/models (text and first/last-frame image input, 768p 16:9/9:16 video output with optional audio, 5/10/15s)
+# - https://fal.ai/models/tbc/mischief/mischief-2/image-to-video/api (MP4 output at 768p 24 fps with optional audio track; optional first and last frame images)
+# Output: MP4 with synchronized audio inside the container, so no separate audio output is listed.
+schema = 2
+v2_only = true
+type = "video"
+name = "mischief 2"
+description = "Video generation model built on MiniMax H3 with TBC's oscillatory adapter for fast 768p text-to-video and image-to-video with synchronized audio"
+family = "mischief"
+open_weights = false
+release_date = "2026-12-21"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
+output = ["video/mp4"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0
+
+[[links]]
+url = "https://www.prnewswire.com/news-releases/the-biological-computing-co-launches-mischief-2-delivering-14x-faster-ai-video-generation-through-discoveries-from-living-neurons-302972502.html"
+type = "announcement"
