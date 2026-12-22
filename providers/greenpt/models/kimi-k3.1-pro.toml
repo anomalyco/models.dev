@@ -9,7 +9,8 @@
 # Input: JPEG, PNG, GIF, WebP, BMP and TIFF images are read; HEIC and HEIF are refused with a 400 (the image cannot be decoded), and video
 # and PDF file parts are refused with a 400.
 # Tool calls and response_format json_schema work; max_completion_tokens 1045000 is accepted.
-# Checked on api.greenpt.ai 2026-11-19; xhigh and max are from the docs (2026-12-21).
+# Checked on api.greenpt.ai 2026-11-19, when xhigh and max were still refused with a 400. Checked again 2026-12-22:
+# xhigh and max return 200, and an unknown level is refused with a 400 that lists the seven values above.
 # Cache writes are not charged: https://docs.greenpt.ai/prompt-caching
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"

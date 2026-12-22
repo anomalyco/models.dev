@@ -4,7 +4,8 @@
 # FX: https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/eurofxref-graph-usd.en.html
 # Variant: kimi-k3.1-pro with GreenPT's built-in Honey system prompt. It keeps the base model's capabilities,
 # context window and price per token: https://docs.greenpt.ai/compression-models
-# Effort: https://docs.greenpt.ai/reasoning lists this id with these seven values.
+# Effort: https://docs.greenpt.ai/reasoning lists this id with these seven values. Checked on api.greenpt.ai 2026-12-22:
+# xhigh and max return 200, and an unknown level is refused with a 400 that lists the same seven values.
 # structured_output, image formats: as this host's kimi-k3.1-pro, not probed separately on this id.
 # Cache writes are not charged: https://docs.greenpt.ai/prompt-caching
 schema = 2
