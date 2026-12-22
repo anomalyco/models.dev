@@ -1,0 +1,38 @@
+# Full definition (no base_model): a community merge of Gemma 4 31B by sophosympatheia, with no lab file of its own.
+#   Weights and release date: https://huggingface.co/sophosympatheia/Glistening-Gem-31B-v2.2
+# Name, limits, input modalities and prices: https://nokeep.ai/v1/models (public, accessed 2026-12-22)
+#   and https://nokeep.ai/docs/models, https://nokeep.ai/docs/pricing
+# No reasoning: reasoning_effort takes "none" only: https://nokeep.ai/docs/thinking
+# Images: image_url parts (links or data URLs), up to 4 per request: https://nokeep.ai/docs/models
+#   The docs list no accepted image formats, so input stays generic "image".
+# Tool choice: auto|none|required, no named function: https://nokeep.ai/docs/tool-calls
+# Cache: automatic, by prefix: https://nokeep.ai/docs/pricing
+schema = 2
+name = "Glistening Gem 31B v2.2"
+description = "Gemma 4 31B merge for roleplay and creative writing with image input and tool calling, and no reasoning"
+family = "gemma"
+open_weights = true
+release_date = "2026-11-08"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required"] }
+reasoning = { supported = false }
+cache = { implicit = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 65_536
+output = 16_384
+
+[cost.text.input]
+price = 0.2
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 0.6
