@@ -622,6 +622,11 @@ export const ModelFamilyValues = [
   "bison",
   "groundhog",
 
+  // Sqwish decision models
+  "kettei-fat",
+  "kettei-chub",
+  "kettei-core",
+
   // OVH
   "olala-mini",
 

@@ -1,0 +1,16 @@
+# Pricing: https://docs.sqwish.ai/guides/pricing.md (accessed 2026-12-22): USD 0.04 per 1M input tokens; output is not billed.
+# Images: TypeSafe's top-level "assets" map, referenced from state (docs, "An assets map"), so media_input keeps its default.
+#   Images are billed as input tokens at the text price.
+schema = 2
+v2_only = true
+base_model = "sqwish/kettei-chub"
+
+[api.systemone]
+base_url = "https://api.sqwish.ai/v1"
+sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/typesafe-ai/decisions" }
+
+[cost.text.input]
+price = 0.04
+
+[cost.text.output]
+price = 0
