@@ -1,5 +1,7 @@
 # Modalities: the lab's. Image generation through the Responses `image_generation` tool doesn't make the model an
 # image-output model, so output is the lab's text.
+# Effort: neon.com/models.json reasoning_options (accessed 2026-12-22) lists none|low|medium|high|xhigh and omits max;
+# OpenAI's Responses set has max, but Neon's catalog omits it for this ID.
 # Cache: implicit. neon.com/models.json publishes cache_read and cache_write prices for this model (accessed 2026-12-22),
 # and none of Neon's routes for it take a cache-control field (Neon documents cache_control only for Claude on
 # /anthropic/v1/messages), so cached reads can only come from automatic prefix caching.

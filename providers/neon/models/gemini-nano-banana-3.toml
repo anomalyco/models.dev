@@ -18,6 +18,7 @@ structured_output = false
 cache = { implicit = true }
 
 [api.chat-completions]
+capabilities = { reasoning = { supported = true } }
 
 [api.generate-content]
 base_url = "${NEON_AI_GATEWAY_BASE_URL}/gemini/v1beta"

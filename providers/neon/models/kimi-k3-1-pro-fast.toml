@@ -1,7 +1,7 @@
 # Toggle: {"thinking": {"type": "enabled"|"disabled"}}
 # Effort: {"reasoning_effort": <v>}; low|high|max.
 # Modalities: Neon lists text and image inputs only, so video is dropped from the lab.
-# Temperature: the Neon gateway accepts temperature on this model; the lab fixes sampling.
+# Temperature: neon.com/models.json temperature is true (accessed 2026-12-22); the lab fixes sampling.
 # Free right now: Neon's catalog lists input/output/cache_read as 0 (accessed 2026-12-22).
 # Cache: implicit. neon.com/models.json publishes a cache_read price for this model (accessed 2026-12-22), and none of
 # Neon's routes for it take a cache-control field (Neon documents cache_control only for Claude on /anthropic/v1/messages),

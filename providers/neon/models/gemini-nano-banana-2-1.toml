@@ -3,6 +3,7 @@
 # Image output: Neon bills generated images as image output tokens at $30 / 1M (models.json cost.output_image;
 # https://neon.com/docs/ai-gateway/models#image-output-pricing). Chat completions returns an image_url content block.
 # Modalities: Neon lists text and image inputs only, so video and PDF are dropped from the lab.
+# structured_output: neon.com/models.json structured_output is true (accessed 2026-12-22).
 # Cache: implicit. neon.com/models.json publishes a cache_read price for this model (accessed 2026-12-22), and none of
 # Neon's routes for it take a cache-control field (Neon documents cache_control only for Claude on /anthropic/v1/messages),
 # so cached reads can only come from automatic prefix caching.
@@ -20,6 +21,7 @@ structured_output = true
 cache = { implicit = true }
 
 [api.chat-completions]
+capabilities = { reasoning = { supported = true } }
 
 [api.generate-content]
 base_url = "${NEON_AI_GATEWAY_BASE_URL}/gemini/v1beta"
