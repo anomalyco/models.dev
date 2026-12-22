@@ -8,9 +8,9 @@
 #   0.084 / 0.00168 / 0.336. Base prices below are PEAK so the single v1 price never under-quotes; the
 #   multiplier halves them off-peak. A request is priced by the time it starts.
 # Reasoning: the model returns reasoning_content, billed at the output rate. The gateway relays a fixed list of
-#   Chat Completions fields (see provider.toml) and drops reasoning_effort and thinking, so no caller control
-#   is declared.
-# Output: max_tokens defaults to 1024 and is capped at 32768 per request.
+#   Chat Completions fields (see provider.toml) including reasoning_effort and thinking. No caller control is
+#   declared yet: the accepted values per model are not published.
+# Output: max_tokens defaults to 4096 and is capped at 32768 per request.
 # Cache: implicit prefix cache, read price below, no write price.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
