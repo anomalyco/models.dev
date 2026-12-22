@@ -3,6 +3,7 @@ import { z } from "zod";
 import { describeModel } from "../../describe.js";
 import { inferKimiFamily, ModelFamilyValues } from "../../family.js";
 import type { ExistingModel, SyncProvider, SyncedFullModel, SyncedModel } from "../index.js";
+import { exactInputTypes } from "../mime.js";
 import { factorBaseModel, resolveCanonicalBaseModel } from "./openrouter.js";
 
 const MODELS_API = "https://api.digitalocean.com/v2/gen-ai/models?per_page=200";
@@ -194,7 +195,7 @@ export const digitalocean = {
     return {
       id: model.id,
       model: buildDigitalOceanModel(model, existing, baseModel),
-      v2Set: digitalOceanV2Set(model),
+      v2Set: digitalOceanV2Set(model, baseModel),
     };
   },
 } satisfies SyncProvider<DigitalOceanSourceModel>;
@@ -221,6 +222,10 @@ const MESSAGES_API = {
 // https://docs.digitalocean.com/products/inference/details/pricing/#tools-usage
 const WEB_SEARCH_PRICE = 10;
 
+// Text-serving model types returned by DigitalOcean's models endpoint (some
+// chat-capable models report `reasoning` or `coding` instead of `chat`).
+const CHAT_TYPES = new Set(["chat", "reasoning", "coding"]);
+
 // The request's service tier for each catalog price mode. OpenAI models take
 // OpenAI's `service_tier` (fast mode is `priority`); Anthropic fast mode is
 // DigitalOcean's `speed = "fast"`, Anthropic's `fast` tier (live 2026-10-22).
@@ -230,16 +235,27 @@ const SERVICE_TIERS: Record<string, Partial<Record<"fast" | "flex" | "ultrafast"
 };
 const SERVICE_TIER_ORDER = ["flex", "priority", "fast", "ultrafast"];
 
+// The catalog advertises these service-tier variants, but the serverless endpoint
+// ignores the tier and serves standard speed. Remove an entry once DigitalOcean serves it.
+const UNSUPPORTED_SERVICE_TIERS: Record<string, Set<string>> = {
+  // Anthropic does not support fast mode on Claude Opus 5.6, DigitalOcean's Models table
+  // omits fast mode for it, and POST /v1/chat/completions with `speed: "fast"` returns
+  // `usage.speed = "standard"` (vs `"fast"` on `anthropic-claude-opus-5.5`, live 2026-12-22).
+  "anthropic-claude-opus-5.6": new Set(["fast"]),
+};
+
 type Override = { when: Record<string, unknown>; [key: string]: unknown };
 
-// v2 data v1 fields can't carry: the model's APIs, web search price, cache-write
-// prices per TTL, image token prices and service-tier prices.
-export function digitalOceanV2Set(model: DigitalOceanSourceModel): Record<string, unknown> {
+// v2 data v1 fields can't carry: exact input MIME types, explicit cache TTLs,
+// the model's APIs, web search price, cache-write prices per TTL, image token
+// prices and service-tier prices.
+export function digitalOceanV2Set(model: DigitalOceanSourceModel, baseModel?: string): Record<string, unknown> {
   const pricing = model.pricing;
   const output = normalizeModalities(model.modalities?.output ?? [], []);
-  const chat = model.type === "chat" && output.every((value) => value === "text");
+  const chat = CHAT_TYPES.has(model.type ?? "") && output.every((value) => value === "text");
   const tiers = serviceTierOverrides(model);
   const set: Record<string, unknown> = {
+    ...(baseModel === undefined ? {} : { "modalities.input": exactInputTypes(baseModel) }),
     "cost.text.input.overrides": (current: unknown) => {
       const extended = pricing?.extended;
       const context = contextOverrides(current).map((override) => {
@@ -261,6 +277,11 @@ export function digitalOceanV2Set(model: DigitalOceanSourceModel): Record<string
   };
   const write = cacheWrite(pricing?.cacheWrite, pricing?.cacheWrite1h);
   if (typeof write === "object") set["cost.text.input.cache.write"] = write;
+  if (pricing?.cacheWrite !== undefined) {
+    const ttl = pricing.cacheWrite1h !== undefined ? ["5m", "1h"] : ["5m"];
+    set["capabilities.cache"] = (current: unknown) =>
+      current !== undefined ? current : { explicit: { ttl } };
+  }
   if (pricing?.image !== undefined) {
     set["cost.image"] = withoutUndefined({
       input: pricing.image.input === undefined
@@ -300,10 +321,11 @@ function serviceTierOverrides(model: DigitalOceanSourceModel) {
   const input: Override[] = [];
   const output: Override[] = [];
   const names = new Set<string>();
+  const unsupported = UNSUPPORTED_SERVICE_TIERS[model.id];
   for (const { label, prices } of model.pricing?.serviceTiers ?? []) {
     const parsed = serviceTierLabel(label);
     const tier = parsed === undefined ? undefined : SERVICE_TIERS[model.creator ?? ""]?.[parsed.mode];
-    if (parsed === undefined || tier === undefined) continue;
+    if (parsed === undefined || tier === undefined || unsupported?.has(tier)) continue;
     names.add(tier);
     const when = {
       service_tier: { equals: tier },
