@@ -1,6 +1,6 @@
 # Off is effort = none; graded levels, no separate toggle.
-# Sources: https://api.beatapi.io/v1/pricing and https://api.beatapi.io/v1/text/models (accessed 2026-12-21).
-# Reasoning: matches providers/alibaba/models/qwen4-max.toml and OpenRouter baseline (effort none|low|high|xhigh; thinking_budget omitted as unverified on BeatAPI).
+# Sources: https://api.beatapi.io/v1/pricing, https://api.beatapi.io/v1/text/models, and https://docs.beatapi.io/text-api/qwen/chat-completions (verified 2026-12-22).
+# Reasoning: matches providers/alibaba/models/qwen4-max.toml and OpenRouter baseline (effort none|low|high|xhigh; thinking_budget omitted as unverified on BeatAPI; BeatAPI Qwen docs publish reasoning in choices[].message.reasoning_content / delta.reasoning_content).
 # Cache: cache.read and cache.write billing rates come from /v1/pricing; capabilities.cache stays { implicit = true } because BeatAPI does not document explicit cache_control parameters on Chat Completions.
 schema = 2
 base_model = "alibaba/qwen4-max"
@@ -9,6 +9,9 @@ base_model = "alibaba/qwen4-max"
 reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
 structured_output = true
 cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 1.2
