@@ -239,6 +239,16 @@ reasoning_options = [{ type = "effort", values = ["minimal", "low", "medium", "h
 [models."anthropic/claude-opus-5.5"]
 structured_output = true
 
+# Claude Opus 5.6: adaptive thinking always on; disabled/enabled return 400, so no toggle or budget.
+# Effort only; no fast mode (speed = "fast" returns 400).
+[models."anthropic/claude-opus-5.6"]
+structured_output = true
+note = [
+  "Effort: output_config.effort = low|medium|high|xhigh|max (Anthropic Messages API; adaptive thinking always on, disabled rejected).",
+  "Sources: https://platform.claude.com/docs/en/build-with-claude/effort ; https://platform.claude.com/docs/en/models/opus-5-6/overview ; https://platform.claude.com/docs/en/models/opus-5-6/migration-guide ; providers/anthropic/models/claude-opus-5-6.toml",
+]
+reasoning_options = [{ type = "effort", values = ["low", "medium", "high", "xhigh", "max"] }]
+
 [models."anthropic/claude-fable-5"]
 structured_output = true
 reasoning_options = [{ type = "effort", values = ["low", "medium", "high", "xhigh", "max"] }]
@@ -341,6 +351,16 @@ structured_output = true
 note = [
   "Effort: output_config.effort = low|medium|high|xhigh|max (Anthropic Messages API; adaptive thinking on by default, disabled rejected).",
   "Sources: https://platform.claude.com/docs/en/build-with-claude/effort ; https://platform.claude.com/docs/en/models/sonnet-5-5/overview ; https://platform.claude.com/docs/en/models/sonnet-5-5/migration-guide",
+]
+reasoning_options = [{ type = "effort", values = ["low", "medium", "high", "xhigh", "max"] }]
+
+# Claude Sonnet 5.6: adaptive thinking always on; disabled and between_tools return 400, so no toggle or budget.
+# Effort only; no fast mode (speed = "fast" returns 400).
+[models."anthropic/claude-sonnet-5.6"]
+structured_output = true
+note = [
+  "Effort: output_config.effort = low|medium|high|xhigh|max (Anthropic Messages API; adaptive thinking always on, disabled rejected).",
+  "Sources: https://platform.claude.com/docs/en/build-with-claude/effort ; https://platform.claude.com/docs/en/models/sonnet-5-6/overview ; https://platform.claude.com/docs/en/models/sonnet-5-6/whats-new-sonnet-5-6#thinking-cant-be-disabled ; providers/anthropic/models/claude-sonnet-5-6.toml",
 ]
 reasoning_options = [{ type = "effort", values = ["low", "medium", "high", "xhigh", "max"] }]
 
@@ -790,6 +810,9 @@ base_model = "bytedance-seed/seedance-2.0-fast"
 [models."bytedance/seedance-2.5"]
 base_model = "bytedance-seed/seedance-2.5"
 
+[models."bytedance/seedance-2.6"]
+base_model = "bytedance-seed/seedance-2.6"
+
 [models."bytedance/seedream-4.5"]
 base_model = "bytedance-seed/seedream-4.5"
 
@@ -1133,3 +1156,10 @@ base_model = "alibaba/wan2.7"
 
 [models."krea/krea-3"]
 note = ["Status: beta. Cloudflare's catalog lists Krea 3 with \"Status: Beta\" (https://developers.cloudflare.com/ai/models/krea/krea-3/)."]
+
+# Gemini Decision 2: decision model served on REST POST /ai/run (same route and pricing as google/gemini-decision-1).
+[models."google/gemini-decision-2"]
+note = [
+  "Route: REST POST /ai/run with { model, input }; decision model backed by Google AI Studio (https://developers.cloudflare.com/ai-gateway/usage/rest-api/).",
+  "Sources: https://aistudio.google.com/docs/models/gemini-decision-2 ; https://aistudio.google.com/docs/pricing#gemini-decision-2 ; https://developers.cloudflare.com/ai-gateway/features/unified-billing/",
+]

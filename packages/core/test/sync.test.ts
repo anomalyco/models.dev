@@ -612,7 +612,84 @@ test("syncs CrossModel's prompt caching flag into v2 files only", () => {
   );
 
   expect(caching).toMatchObject({ v2Set: { "capabilities.cache": expect.any(Function) } });
-  expect(unknown && "v2Set" in unknown ? unknown.v2Set : undefined).toBeUndefined();
+  expect(unknown && "v2Set" in unknown ? unknown.v2Set?.["capabilities.cache"] : undefined).toBeUndefined();
+});
+
+test("resolves CrossModel generic input modalities to the lab's exact MIME types without churning existing files", () => {
+  const model = crossModelModel({
+    id: "anthropic/claude-opus-5-6",
+    vendor_code: "anthropic",
+    display_name: "Claude Opus 5.6",
+    modalities: { input: ["text", "image"], output: ["text"] },
+    capabilities: {
+      structured_output: { json_schema: true },
+      reasoning: {
+        supported: true,
+        toggle: false,
+        effort: ["low", "medium", "high", "xhigh", "max"],
+        default_effort: "medium",
+      },
+      context: { caching: true },
+    },
+  });
+
+  const created = crossmodel.translateModel(model, { existing: () => undefined, authored: () => undefined });
+  const createdV2Set = created && "v2Set" in created ? created.v2Set : undefined;
+  const resolveInput = createdV2Set?.["modalities.input"] as (
+    values: string[] | undefined,
+  ) => string[] | undefined;
+  expect(typeof resolveInput).toBe("function");
+  expect(resolveInput(["text", "image"])).toEqual([
+    "text",
+    "image/jpeg",
+    "image/png",
+    "image/gif",
+    "image/webp",
+  ]);
+  expect(createdV2Set?.["capabilities.reasoning.default"]).toEqual({ type: "effort", value: "medium" });
+  expect(typeof createdV2Set?.["capabilities.cache"]).toBe("function");
+
+  // Existing files with unchanged modality kinds and no authored reasoning default are not rewritten.
+  const unchangedExisting = crossmodel.translateModel(model, {
+    existing: () => ({
+      base_model: "anthropic/claude-opus-5-6",
+      modalities: { input: ["text", "image"], output: ["text"] },
+    }),
+    authored: () => ({ base_model: "anthropic/claude-opus-5-6" }),
+    v2: () => ({
+      schema: 2,
+      base_model: "anthropic/claude-opus-5-6",
+      modalities: { input: ["text", "image"], output: ["text"] },
+      capabilities: { reasoning: { supported: true, effort: ["low", "medium", "high", "xhigh", "max"] } },
+    }),
+  });
+  const existingV2Set = unchangedExisting && "v2Set" in unchangedExisting ? unchangedExisting.v2Set : undefined;
+  expect(existingV2Set?.["modalities.input"]).toBeUndefined();
+  expect(existingV2Set?.["capabilities.reasoning.default"]).toBeUndefined();
+
+  // Existing files that already track a reasoning default keep syncing default_effort.
+  const trackedDefault = crossmodel.translateModel(model, {
+    existing: () => ({
+      base_model: "anthropic/claude-opus-5-6",
+      modalities: { input: ["text", "image"], output: ["text"] },
+    }),
+    authored: () => ({ base_model: "anthropic/claude-opus-5-6" }),
+    v2: () => ({
+      schema: 2,
+      base_model: "anthropic/claude-opus-5-6",
+      capabilities: {
+        reasoning: {
+          supported: true,
+          effort: ["low", "medium", "high", "xhigh", "max"],
+          default: { type: "effort", value: "high" },
+        },
+      },
+    }),
+  });
+  expect(trackedDefault && "v2Set" in trackedDefault ? trackedDefault.v2Set?.["capabilities.reasoning.default"] : undefined).toEqual({
+    type: "effort",
+    value: "medium",
+  });
 });
 
 test("rejects unknown CrossModel reasoning efforts", () => {
@@ -2171,6 +2248,38 @@ test("lists DigitalOcean Responses and Messages APIs from catalog capabilities",
   }).api).toEqual({ "chat-completions": {}, responses: { ...responses, capabilities: freeform }, messages });
   // Neither flagged nor hosted: Chat Completions only, so no table is written.
   expect(applyV2Set(digitalOceanV2Set(digitalOceanModel())).api).toBeUndefined();
+  // Reasoning and coding text models also get chat APIs and web search pricing.
+  const reasoning = applyV2Set(digitalOceanV2Set(digitalOceanModel({
+    id: "anthropic-claude-opus-5.6",
+    creator: "Anthropic",
+    type: "reasoning",
+    capabilities: ["reasoning", "responses", "vision"],
+  }), "anthropic/claude-opus-5-6"), {
+    modalities: { input: ["text", "image"], output: ["text"] },
+  });
+  expect(reasoning.api).toEqual({ "chat-completions": {}, responses, messages });
+  expect((reasoning.cost as any).web_search).toEqual({ price: 0 });
+  expect((reasoning.modalities as any).input).toEqual([
+    "text",
+    "image/jpeg",
+    "image/png",
+    "image/gif",
+    "image/webp",
+  ]);
+  const coding = applyV2Set(digitalOceanV2Set(digitalOceanModel({
+    id: "kimi-k3.1-pro",
+    creator: "Moonshot AI",
+    type: "coding",
+    capabilities: ["coding", "reasoning", "responses"],
+  })));
+  expect(coding.api).toEqual({ "chat-completions": {}, responses, messages });
+  expect((coding.cost as any).web_search).toEqual({ price: 10 });
+  // Audio models with text output (transcription/diarization) get no chat APIs.
+  expect(applyV2Set(digitalOceanV2Set(digitalOceanModel({
+    type: "audio",
+    capabilities: ["transcription"],
+    modalities: { input: ["audio"], output: ["text"] },
+  }))).api).toBeUndefined();
   // Image models get no chat APIs.
   expect(applyV2Set(digitalOceanV2Set(digitalOceanModel({
     type: "image",
@@ -2238,12 +2347,48 @@ test("prices DigitalOcean web search, cache TTLs and service tiers from the cata
     }],
   });
   const claude = applyV2Set(digitalOceanV2Set(anthropic!), { cost: { text: { input: { price: 5, cache: { write: 6.25 } }, output: { price: 25 } } } });
-  expect(claude.capabilities).toEqual({ service_tier: ["fast"] });
+  expect(claude.capabilities).toEqual({
+    service_tier: ["fast"],
+    cache: { explicit: { ttl: ["5m", "1h"] } },
+  });
   expect((claude.cost as any).web_search).toEqual({ price: 0 });
   expect((claude.cost as any).text.input.cache.write).toEqual({ "5m": 6.25, "1h": 10 });
   expect((claude.cost as any).text.input.overrides).toEqual([
     { when: { service_tier: { equals: "fast" } }, price: 10, cache: { write: { "5m": 12.5, "1h": 20 } } },
   ]);
+  // Hand-authored cache details survive sync without being overwritten.
+  const customCache = { explicit: { ttl: ["5m", "1h"], max_breakpoints: 4 } };
+  const preserved = applyV2Set(digitalOceanV2Set(anthropic!), {
+    capabilities: { cache: customCache },
+    cost: { text: { input: { price: 5, cache: { write: 6.25 } }, output: { price: 25 } } },
+  });
+  expect((preserved.capabilities as any).cache).toEqual(customCache);
+
+  // Opus 5.6's catalog Fast Mode variant is ignored because the serverless endpoint serves standard speed.
+  const [opus56] = parseDigitalOceanModels({
+    models: [digitalOceanModel({ id: "anthropic-claude-opus-5.6", name: "Anthropic Claude Opus 5.6", type: "reasoning", pricing: undefined })],
+    catalog: [{
+      model_id: "anthropic-claude-opus-5.6",
+      name: "Anthropic Claude Opus 5.6",
+      creator: "Anthropic",
+      availability: ["serverless"],
+      modalities: { input: ["text", "image"], output: ["text"] },
+      pricing: { input_price_per_million: 0.000004, output_price_per_million: 0.00002, cache_read_input_price_per_million: 4e-7 },
+      pricing_detail: {
+        variants: [
+          { tier: "MODEL_PRICING_TIER_STANDARD", label: "Standard", mode: "MODEL_BILLING_MODE_INTERACTIVE", prices: { input_price_per_million: 0.000004, output_price_per_million: 0.00002, cache_read_input_price_per_million: 4e-7, cache_write_5m_input_price_per_million: 0.000005, cache_write_1h_input_price_per_million: 0.000008 } },
+          { tier: "MODEL_PRICING_TIER_FAST_MODE", label: "Fast Mode", mode: "MODEL_BILLING_MODE_INTERACTIVE", prices: { input_price_per_million: 0.000008, output_price_per_million: 0.00004, cache_read_input_price_per_million: 8e-7, cache_write_5m_input_price_per_million: 0.00001, cache_write_1h_input_price_per_million: 0.000016 } },
+        ],
+      },
+    }],
+  });
+  const opus56Doc = applyV2Set(digitalOceanV2Set(opus56!, "anthropic/claude-opus-5-6"), {
+    modalities: { input: ["text", "image"], output: ["text"] },
+    cost: { text: { input: { price: 4, cache: { read: 0.4, write: 5 } }, output: { price: 20 } } },
+  });
+  expect(opus56Doc.capabilities).toEqual({ cache: { explicit: { ttl: ["5m", "1h"] } } });
+  expect((opus56Doc.cost as any).text.input.overrides).toBeUndefined();
+  expect((opus56Doc.cost as any).text.output.overrides).toBeUndefined();
 });
 
 test("replaces an existing DigitalOcean long-context band below 200K instead of adding a second one", () => {
@@ -8230,6 +8375,64 @@ test("Vercel media models keep a hand-authored cost when the catalog lists no pr
     current,
   );
   expect(priced.cost).not.toEqual(current.cost);
+
+  // Streaming transcription routes listing only transcription_option_pricing keep hand-authored costs too.
+  const streaming = {
+    schema: 2,
+    v2_only: true,
+    base_model: "deepgram/flux-general-en",
+    cost: { audio: { input: { unit: "minute", price: 0.0065 } } },
+  };
+  const optionOnly = buildVercelMediaModel(
+    vercelMedia({
+      id: "deepgram/flux-general-en",
+      type: "transcription",
+      pricing: { transcription_option_pricing: [{ cost_per_second: "0.00002167", option: "keyterm", rate_kind: "add_on", streaming: true }] },
+    }),
+    "transcription",
+    streaming,
+  );
+  expect(optionOnly.cost).toEqual(streaming.cost);
+});
+
+test("New Vercel media models fall back to resolveMediaBaseModel without churning existing standalone files", () => {
+  // New files whose prefix isn't in CANONICAL_PROVIDER_PREFIXES (or whose version uses dots vs hyphens)
+  // still resolve against models/<lab>/ via resolveMediaBaseModel.
+  const voxtral = buildVercelMediaModel(
+    vercelMedia({ id: "mistral/voxtral-mini-transcribe-3.1", name: "Voxtral Mini Transcribe 3.1", type: "transcription" }),
+    "transcription",
+  );
+  expect(voxtral.base_model).toBe("mistral/voxtral-mini-transcribe-3-1");
+  expect(voxtral).not.toHaveProperty("modalities");
+
+  const nova = buildVercelMediaModel(
+    vercelMedia({ id: "deepgram/nova-3", name: "Nova-3", type: "transcription" }),
+    "transcription",
+  );
+  expect(nova.base_model).toBe("deepgram/nova-3");
+  expect(nova).not.toHaveProperty("family");
+
+  // Pre-existing standalone files without base_model stay standalone on resync.
+  const standaloneCurrent = {
+    schema: 2,
+    v2_only: true,
+    type: "transcription",
+    name: "Nova-3",
+    description: "Custom standalone description",
+    family: "deepgram-nova",
+    open_weights: false,
+    release_date: "2025-02-12",
+    modalities: { input: ["audio/wav"], output: ["text"] },
+    capabilities: { tools: { supported: false }, reasoning: { supported: false }, temperature: false, top_p: false, top_k: false },
+    limit: { context: 0, output: 0 },
+  };
+  const keptStandalone = buildVercelMediaModel(
+    vercelMedia({ id: "deepgram/nova-3", name: "Nova-3", type: "transcription" }),
+    "transcription",
+    standaloneCurrent,
+  );
+  expect(keptStandalone).not.toHaveProperty("base_model");
+  expect(keptStandalone.description).toBe("Custom standalone description");
 });
 
 test("Vercel media base_model files inherit lab descriptions and limits, keeping only Vercel deltas", () => {
@@ -8333,6 +8536,16 @@ test("Vercel media prices map to CostV2 units with conditional overrides", () =>
   // Transcription: per second; `input` next to it is a nominal placeholder.
   expect(cost("transcription", { input: "0.0000000002", transcription_duration_cost_per_second: "0.000284" }))
     .toEqual({ cost: { audio: { input: { unit: "second", price: 0.000284 } } } });
+  // Per-option transcription add-on/variant pricing is skipped so base duration pricing still syncs,
+  // and streaming-only routes with only option pricing return empty (keeping hand-authored costs).
+  expect(cost("transcription", {
+    input: "0",
+    transcription_duration_cost_per_second: "0.0000716666",
+    transcription_option_pricing: [{ cost_per_second: "0.00002167", option: "keyterm", rate_kind: "add_on", streaming: false }],
+  })).toEqual({ cost: { audio: { input: { unit: "second", price: 0.0000716666 } } } });
+  expect(cost("transcription", {
+    transcription_option_pricing: [{ cost_per_second: "0.00002167", option: "keyterm", rate_kind: "add_on", streaming: true }],
+  })).toEqual({});
   // Music and sound-effect speech models bill per second of output.
   expect(cost("speech", { speech_output_cost_per_second: "0.0025" }))
     .toEqual({ cost: { audio: { output: { unit: "second", price: 0.0025 } } } });
@@ -11298,10 +11511,12 @@ test("Phala price updates keep v2 controls, output arrays and the Kev System One
     return AuthoredModelV2.parse({ ...model, id });
   }
   const entries = [
-    { id: "qwen/qwen3.8-27b", base: "alibaba/qwen3.8-27b", context: 1_000_000 },
-    { id: "moonshotai/kimi-k2.6", base: "moonshotai/kimi-k2.6", context: 262_144 },
-    { id: "jaredpalmer/kev-4b", base: "jaredpalmer/kev-4b", context: 8_192 },
+    { id: "qwen/qwen3.8-27b", base: "alibaba/qwen3.8-27b" },
+    { id: "moonshotai/kimi-k2.6", base: "moonshotai/kimi-k2.6" },
+    { id: "jaredpalmer/kev-4b", base: "jaredpalmer/kev-4b" },
   ];
+  // Read each shipped context from disk so later catalog context syncs don't make this test stale.
+  const contexts = new Map<string, number>();
   try {
     await mkdir(modelsDir, { recursive: true });
     await copyFile(path.join(repo, "providers/phala/provider.toml"), path.join(modelsDir, "../provider.toml"));
@@ -11312,15 +11527,20 @@ test("Phala price updates keep v2 controls, output arrays and the Kev System One
       await mkdir(path.dirname(model), { recursive: true });
       await copyFile(path.join(repo, "models", `${base}.toml`), metadata);
       await copyFile(path.join(repo, "providers/phala/models", `${id}.toml`), model);
+      const context =
+        (Bun.TOML.parse(await Bun.file(model).text()) as { limit?: { context?: number } }).limit?.context ??
+        (Bun.TOML.parse(await Bun.file(metadata).text()) as { limit?: { context?: number } }).limit?.context;
+      if (context === undefined) throw new Error(`Missing context for ${id}`);
+      contexts.set(id, context);
     }
     const provider = {
       ...phala,
       modelsDir,
       async fetchModels() {
         return { data: [
-          ...entries.map(({ id, context }) => phalaModel({
+          ...entries.map(({ id }) => phalaModel({
             id,
-            context_length: context,
+            context_length: contexts.get(id)!,
             output_modalities: id === "jaredpalmer/kev-4b" ? ["decisions"] : ["text"],
             pricing: { prompt: "0.00001", completion: "0" },
           })),

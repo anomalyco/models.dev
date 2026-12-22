@@ -1,15 +1,17 @@
 # https://developers.cloudflare.com/workers-ai/models/phonellm-mini-alpha-2/ (task "Text Generation"; Context Window
 #   262,140 tokens; function calling; $0.06 per M input tokens, $0.24 per M output tokens)
-# Price: https://developers.cloudflare.com/workers-ai/platform/pricing/ (accessed 2026-11-25).
+# Price: https://developers.cloudflare.com/workers-ai/platform/pricing/ (accessed 2026-12-22; Search API still reports
+#   a $0.0011/$0.0011 placeholder, overridden in packages/core/src/sync/providers/cloudflare-workers-ai.ts).
 # Tools: the request schema's tool_choice takes none|auto|required or a named function
 #   (https://developers.cloudflare.com/workers-ai/models/phonellm-mini-alpha-2/sync-input.json).
-# Not set (not checked live): structured_output (the schema advertises response_format for most models), cache
-#   (the page lists no cached-input price) and mid-conversation flags.
+# structured_output: advertised in Workers AI Search supported_features ("structured_outputs", "json_mode").
+# Not set (not checked live): cache (the page lists no cached-input price) and mid-conversation flags.
 schema = 2
 base_model = "pipecat-ai/phonellm-mini-alpha-2"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+structured_output = true
 
 [limit]
 context = 262_140

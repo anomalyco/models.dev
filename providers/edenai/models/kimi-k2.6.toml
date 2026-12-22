@@ -5,6 +5,9 @@ base_model = "moonshotai/kimi-k2.6"
 reasoning = { supported = true }
 structured_output = true
 
+[limit]
+context = 1_000_000
+
 [cost.text.input]
 price = 0.64242
 

@@ -68,6 +68,7 @@ describe("Concentrate sync", () => {
     expect(resolve("gemma-3-12b", "google")).toBe("google/gemma-3-12b-it");
     expect(resolve("deepseek-v4-1-flash-fast", "deepseek")).toBe("deepseek/deepseek-v4.1-flash");
     expect(resolve("kimi-k3-1-pro-highspeed", "moonshot")).toBe("moonshotai/kimi-k3.1-pro-highspeed");
+    expect(resolve("mistral-small-4", "mistral")).toBe("mistral/mistral-small-2603");
     expect(resolve("not-a-real-model", "nobody")).toBeUndefined();
   });
 

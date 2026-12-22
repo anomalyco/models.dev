@@ -5,6 +5,7 @@ v2_only = true
 type = "transcription"
 name = "STT-1"
 description = "Speech transcription model for accurate audio-to-text and captioning workflows"
+family = "inworld-stt"
 open_weights = false
 release_date = "2026-12-12"
 
@@ -29,4 +30,4 @@ sdk = { opencodeai = "none" }
 
 [cost.audio.input]
 unit = "second"
-price = 0.0000416666
+price = 0.0000277777
