@@ -50,13 +50,14 @@ sdk = { opencodeai = "@opencode/ai/providers/google/interactions" }
 
 [cost.text.input]
 price = 1.5
-cache = { read = 0.15 }
+cache = { read = 0.15, storage = 1 }
 
 [cost.text.output]
 price = 7.5
 
 [cost.audio.input]
 price = 1.5
+cache = { read = 0.15, storage = 1 }
 
 [cost.web_search]
 price = 14

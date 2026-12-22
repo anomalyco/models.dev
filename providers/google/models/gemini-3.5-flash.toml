@@ -1,8 +1,15 @@
 # Status: deprecated. Off https://ai.google.dev/gemini-api/docs/pricing since 2026-10-08; the endpoint is not shutting down and routes
-#   API requests to gemini-3.6-flash (https://ai.google.dev/gemini-api/docs/changelog, 2026-10-08; live generateContent returned
-#   modelVersion "gemini-3.6-flash" on 2026-11-23).
+#   API requests to gemini-3.6-flash (https://ai.google.dev/gemini-api/docs/changelog, 2026-10-08;
+#   https://aistudio.google.com/docs/deprecations#gemini-3-models; live generateContent returned modelVersion "gemini-3.6-flash" on
+#   2026-11-23 and 2026-12-22).
+# Billing: 3.5 Flash routes to gemini-3.6-flash and is billed at its rates, so standard prices ($1.50 input, $0.15 cache read,
+#   $1.00 / 1M tokens per hour cache storage, $7.50 output), Priority (1.8x), Flex (0.5x), Batch (0.5x), and the introductory 0.5x
+#   multiplier through 2026-12-31 are aligned with gemini-3.6-flash (https://aistudio.google.com/docs/pricing#gemini-3.6-flash,
+#   accessed 2026-12-22). Batch API is supported per https://aistudio.google.com/docs/models/gemini-3.5-flash and
+#   batchGenerateContent in https://generativelanguage.googleapis.com/v1beta/models. Priority, Flex, and Batch do not scale cache
+#   storage; token-only multipliers (object factor) leave cost.web_search unscaled.
 # v2 capabilities and prices:
-# - https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash
+# - https://aistudio.google.com/docs/models/gemini-3.5-flash
 # - https://ai.google.dev/gemini-api/docs/image-understanding (and /audio, /video-understanding)
 # - https://generativelanguage.googleapis.com/v1beta/models (topP/topK per model)
 # Mid-conversation updates: https://ai.google.dev/api/caching#Content (role is "user" or "model");
@@ -34,6 +41,7 @@ top_p = true
 top_k = true
 cache = { implicit = true, explicit = true }
 service_tier = ["flex", "priority"]
+batch = true
 
 [limit]
 context = 1_048_576
@@ -50,13 +58,30 @@ sdk = { opencodeai = "@opencode/ai/providers/google/interactions" }
 
 [cost.text.input]
 price = 1.5
-cache = { read = 0.15 }
+cache = { read = 0.15, storage = 1 }
 
 [cost.text.output]
-price = 9
+price = 7.5
 
 [cost.audio.input]
 price = 1.5
+cache = { read = 0.15, storage = 1 }
 
 [cost.web_search]
 price = 14
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = { text = { input = { price = 1.8, cache = { read = 1.8 } }, output = 1.8 }, audio = { input = { price = 1.8, cache = { read = 1.8 } } } }
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "flex" } }
+factor = { text = { input = { price = 0.5, cache = { read = 0.5 } }, output = 0.5 }, audio = { input = { price = 0.5, cache = { read = 0.5 } } } }
+
+[[cost.multipliers]]
+when = { date = { lt = "2027-01-01" } }
+factor = { text = 0.5, audio = 0.5 }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = { price = 0.5, cache = { read = 0.5 } }, output = 0.5 }, audio = { input = { price = 0.5, cache = { read = 0.5 } } } }
