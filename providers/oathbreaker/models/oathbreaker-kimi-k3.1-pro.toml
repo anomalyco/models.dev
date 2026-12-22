@@ -35,7 +35,11 @@
 # 98-message request at low effort, with tool_choice naming one function,
 # returned exactly one call to that function. The gateway rejects a named choice that is
 # not in the request's tools, and for "none" it drops the tool fields for that turn.
-# No image or video input and no strict tool schemas.
+# Image input (enabled 2026-12-20; documented at https://oathbreaker.ai/docs#images,
+# https://oathbreaker.ai/llms.txt, and architecture.input_modalities at
+# GET https://oathbreaker.ai/v1/models): inline base64 data URLs in PNG, JPEG, WebP, or GIF
+# (up to 64 images and 4,194,304 bytes of base64 data per request; remote image URLs are
+# refused). No audio, video, or strict tool schemas.
 # Only Chat Completions is listed. The gateway's /v1/responses and /v1/messages routes are
 # compatibility shims over the same Chat Completions pipeline, not native APIs: Responses is
 # stateless (previous_response_id and stored items are rejected, so clients send store: false
@@ -44,12 +48,12 @@
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 name = "Oathbreaker Kimi K3.1 Pro Abliterated"
-description = "Kimi K3.1 Pro Abliterated served through Oathbreaker's text-only OpenAI-compatible Chat Completions API"
+description = "Kimi K3.1 Pro Abliterated served through Oathbreaker's OpenAI-compatible Chat Completions API"
 open_weights = false
 release_date = "2026-11-17"
 
 [modalities]
-input = ["text"]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
 output = ["text"]
 
 [capabilities]
