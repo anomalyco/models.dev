@@ -127,9 +127,10 @@ test("a new price rewrites the prices and the header line that quoted them", asy
   });
 });
 
-test("no shipped cache line quotes a price a sync would leave behind", () => {
+test("a shipped file describes its cache only on the line a sync replaces, with no price", () => {
   for (const { text } of Object.values(SHIPPED)) {
     expect(text.match(/^# Cache:.*$/m)?.[0] ?? "").not.toMatch(/USD per|\/v1\/pricing/);
+    expect(text).not.toMatch(/^# (Cache(?!:)|\w+, cache)/m);
   }
 });
 

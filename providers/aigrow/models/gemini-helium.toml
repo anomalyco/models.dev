@@ -1,6 +1,7 @@
 # Created by bun models:sync aigrow from https://aigrow.gg/v1/models.
 # Prices: USD a buyer pays per 1M tokens, synced from https://aigrow.gg/v1/models.
 # Effort: reasoning_effort = minimal|low|medium|high|xhigh.
+# Cache: implicit; minimum copied from providers/google.
 # Capabilities the catalog doesn't state (capabilities.stream_usage, capabilities.tools.strict, api.chat-completions.compatibility.reasoning_field) come from gemini-4-neon, this host's previous model in the family.
 # Probed 2026-12-22 on Chat Completions: every effort level returned 200, a function tool returned a tool call, with and without strict, a JSON schema response_format returned bare JSON on a prompt that did not ask for it, and a PNG and a PDF were read. tools.choice is left unset.
 schema = 2
@@ -13,7 +14,7 @@ output = ["text"]
 [capabilities]
 reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh"] }
 structured_output = true
-cache = { implicit = true }
+cache = { implicit = { min_tokens = 4_096 } }
 stream_usage = true
 tools = { strict = true, supported = true }
 
