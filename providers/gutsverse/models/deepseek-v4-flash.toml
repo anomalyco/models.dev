@@ -1,7 +1,10 @@
 # Price and limits: https://gutsverse.com/models/deepseek-v4-flash (accessed 2026-12-22)
-# reasoning_effort = "none" is accepted but still reasons (live 2026-12-23), so it is left out.
+# Serves DeepSeek V4 Flash weights, currently the 0731 release (model id in live upstream responses).
+# It is not an alias of DeepSeek-V4.1-Flash-1214, so its reasoning controls differ from that file.
+# No toggle: thinking.type = "disabled" and reasoning_effort = "none" are accepted, but the
+# upstream still returned reasoning for both (live 2026-12-23).
 schema = 2
-base_model = "deepseek/deepseek-v4-flash"
+base_model = "deepseek/deepseek-v4-flash-0731"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
