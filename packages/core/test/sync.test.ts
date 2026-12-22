@@ -11366,10 +11366,12 @@ test("Phala price updates keep v2 controls, output arrays and the Kev System One
     return AuthoredModelV2.parse({ ...model, id });
   }
   const entries = [
-    { id: "qwen/qwen3.8-27b", base: "alibaba/qwen3.8-27b", context: 1_000_000 },
-    { id: "moonshotai/kimi-k2.6", base: "moonshotai/kimi-k2.6", context: 262_144 },
-    { id: "jaredpalmer/kev-4b", base: "jaredpalmer/kev-4b", context: 8_192 },
+    { id: "qwen/qwen3.8-27b", base: "alibaba/qwen3.8-27b" },
+    { id: "moonshotai/kimi-k2.6", base: "moonshotai/kimi-k2.6" },
+    { id: "jaredpalmer/kev-4b", base: "jaredpalmer/kev-4b" },
   ];
+  // Read each shipped context from disk so later catalog context syncs don't make this test stale.
+  const contexts = new Map<string, number>();
   try {
     await mkdir(modelsDir, { recursive: true });
     await copyFile(path.join(repo, "providers/phala/provider.toml"), path.join(modelsDir, "../provider.toml"));
@@ -11380,15 +11382,20 @@ test("Phala price updates keep v2 controls, output arrays and the Kev System One
       await mkdir(path.dirname(model), { recursive: true });
       await copyFile(path.join(repo, "models", `${base}.toml`), metadata);
       await copyFile(path.join(repo, "providers/phala/models", `${id}.toml`), model);
+      const context =
+        (Bun.TOML.parse(await Bun.file(model).text()) as { limit?: { context?: number } }).limit?.context ??
+        (Bun.TOML.parse(await Bun.file(metadata).text()) as { limit?: { context?: number } }).limit?.context;
+      if (context === undefined) throw new Error(`Missing context for ${id}`);
+      contexts.set(id, context);
     }
     const provider = {
       ...phala,
       modelsDir,
       async fetchModels() {
         return { data: [
-          ...entries.map(({ id, context }) => phalaModel({
+          ...entries.map(({ id }) => phalaModel({
             id,
-            context_length: context,
+            context_length: contexts.get(id)!,
             output_modalities: id === "jaredpalmer/kev-4b" ? ["decisions"] : ["text"],
             pricing: { prompt: "0.00001", completion: "0" },
           })),
