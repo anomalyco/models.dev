@@ -1,4 +1,4 @@
-# Prices: GET https://api.sidehop.com/v1/models (accessed 2026-12-21), USD per 1M tokens: input 0.07, output 0.35,
+# Prices: GET https://api.sidehop.com/v1/models (accessed 2026-12-22), USD per 1M tokens: input 0.08, output 0.48,
 # context_length 131,072; also listed on https://sidehop.com/models/.
 # Structured output: response_format json_schema is listed for this model in /v1/models and documented at
 # https://sidehop.com/docs/api/chat-completions/.
@@ -12,7 +12,7 @@ structured_output = true
 context = 131_072
 
 [cost.text.input]
-price = 0.07
+price = 0.08
 
 [cost.text.output]
-price = 0.35
+price = 0.48

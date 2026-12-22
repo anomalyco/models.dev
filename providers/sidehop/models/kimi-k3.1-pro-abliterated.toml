@@ -1,4 +1,4 @@
-# Prices: GET https://api.sidehop.com/v1/models (accessed 2026-12-21), USD per 1M tokens: input 1.1, output 5.5,
+# Prices: GET https://api.sidehop.com/v1/models (accessed 2026-12-22), USD per 1M tokens: input 1.49, output 7.44,
 # context_length 1,048,576.
 # Identity: Kimi K3.1 Pro with refusals removed from the weights (abliterated), per https://sidehop.com/uncensored-llm-api/.
 # Reasoning: GET https://api.sidehop.com/v1/models lists no reasoning request field for this model (supported_parameters is
@@ -18,7 +18,7 @@ structured_output = true
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 1.1
+price = 1.49
 
 [cost.text.output]
-price = 5.5
+price = 7.44
