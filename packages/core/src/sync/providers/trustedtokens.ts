@@ -1,0 +1,463 @@
+import { z } from "zod";
+
+import type { ExistingModel, SyncedFullModel, SyncedModel, SyncProvider } from "../index.js";
+import { inheritedOutput } from "./cortecs.js";
+import { factorBaseModel, modelMetadata, rawLabModel, resolveModelMetadataBaseModel } from "./openrouter.js";
+
+const API_ENDPOINT = "https://api.trustedtokens.eu/integrations/models?format=default";
+const MIN_REMOTE_MODELS = 10;
+const AUTO_ID = "auto";
+
+const GROUP_PREFIX = /^(?:tng|tng-internal|tng-embedding|tng-decision)\//i;
+const QUANT_SUFFIX = /-(?:fp8|fp4|fp6|int4|int8|awq|gptq|gguf|bf16|fp16|fp32|nf4)$/i;
+const DATE_SUFFIX = /-\d{4}$/;
+const LONG_CONTEXT_SUFFIX = /-long-context$/i;
+const EFFORT_ORDER = ["none", "minimal", "low", "medium", "high", "xhigh", "max", "default"] as const;
+type Effort = (typeof EFFORT_ORDER)[number];
+
+// Lab ids differ from the host's ids in a few predictable places.
+const PREFIX_ALIASES: Record<string, string> = {
+  qwen: "alibaba",
+  "zai-org": "zhipuai",
+  "z-ai": "zhipuai",
+  "deepseek-ai": "deepseek",
+  mistralai: "mistral",
+  "meta-llama": "meta",
+  "amazon-fmr": "amazon",
+  "alibaba-nlp": "alibaba",
+  "perplexity-ai": "perplexity",
+};
+
+// Host ids with no lab file of the same name.
+const BASE_MODEL_ALIASES: Record<string, string> = {
+  "amazon/ergo": "amazon/ergo-1.0",
+  "zhipuai/glm-5.3-long-context": "zhipuai/glm-5.3",
+};
+
+const TrustedTokensPricing = z
+  .object({
+    currency: z.string().optional(),
+    unit: z.string().optional(),
+    input: z.union([z.string(), z.number()]).nullable().optional(),
+    output: z.union([z.string(), z.number()]).nullable().optional(),
+    cache_read: z.union([z.string(), z.number()]).nullable().optional(),
+  })
+  .passthrough();
+
+export const TrustedTokensModel = z
+  .object({
+    id: z.string().trim().min(1),
+    name: z.string().trim().min(1),
+    model_type: z.string().min(1),
+    description: z.string().nullable().optional(),
+    hugging_face_id: z.string().nullable().optional(),
+    aliases: z.array(z.string()).default([]),
+    is_free: z.boolean().optional(),
+    quantization: z.string().nullable().optional(),
+    status: z.string().min(1).optional(),
+    context_length: z.number().int().positive(),
+    max_input_tokens: z.number().int().nonnegative().nullable().optional(),
+    max_output_tokens: z.number().int().nonnegative().nullable().optional(),
+    max_completion_tokens: z.number().int().nonnegative().nullable().optional(),
+    input_modalities: z.array(z.string().min(1)).default(["text"]),
+    output_modalities: z.array(z.string().min(1)).default(["text"]),
+    pricing: TrustedTokensPricing.nullable().optional(),
+    capabilities: z
+      .object({
+        tools: z.boolean().nullable().optional(),
+        json_mode: z.boolean().nullable().optional(),
+        json_schema: z.boolean().nullable().optional(),
+        vision: z.boolean().nullable().optional(),
+        pdf_input: z.boolean().nullable().optional(),
+        streaming: z.boolean().nullable().optional(),
+      })
+      .passthrough()
+      .nullable()
+      .optional(),
+    supported_sampling_parameters: z.array(z.string()).default([]),
+    reasoning: z
+      .object({
+        supported: z.boolean(),
+        supported_efforts: z.array(z.string()).nullable().optional(),
+        default_effort: z.string().nullable().optional(),
+        can_disable: z.boolean().nullable().optional(),
+      })
+      .passthrough()
+      .nullable()
+      .optional(),
+    creator: z.object({ name: z.string().optional(), url: z.string().optional() }).passthrough().nullable().optional(),
+  })
+  .passthrough();
+
+export const TrustedTokensResponse = z
+  .object({
+    data: z.array(TrustedTokensModel),
+  })
+  .passthrough();
+
+export type TrustedTokensModel = z.infer<typeof TrustedTokensModel>;
+
+export const trustedtokens = {
+  id: "trustedtokens",
+  name: "TrustedTokens",
+  modelsDir: "providers/trustedtokens/models",
+  deleteMissing: true,
+  sourceID(model) {
+    return isChatModel(model) ? catalogID(model.id) : undefined;
+  },
+  missingModelID(model) {
+    if (!isChatModel(model)) return undefined;
+    const id = catalogID(model.id);
+    if (id === AUTO_ID) return undefined;
+    return resolveTrustedTokensBaseModel(model) === undefined ? id : undefined;
+  },
+  skippedNotice(ids) {
+    if (ids.length === 0) return [];
+    return [
+      `${ids.length} TrustedTokens chat models have no matching lab model under models/ and were not created.`,
+      `Skipped remote IDs: ${ids.map((id) => `\`${id}\``).join(", ")}`,
+    ];
+  },
+  async fetchModels() {
+    return fetchTrustedTokensModels();
+  },
+  parseModels(raw) {
+    return parseTrustedTokensModels(raw);
+  },
+  translateModel(model, context) {
+    if (!isChatModel(model)) return undefined;
+    const id = catalogID(model.id);
+    const existing = context.existing(id);
+    const authored = context.authored(id);
+    const canonical = existing?.base_model ?? (id === AUTO_ID ? undefined : resolveTrustedTokensBaseModel(model));
+    if (existing === undefined && canonical === undefined && id !== AUTO_ID) return undefined;
+
+    const built = buildTrustedTokensModel(model, canonical, existing, authored);
+    const notice = contextNotice(model, id, canonical, existing);
+    const v2Set = canonical !== undefined
+      ? (existing === undefined ? exactModalitiesFor(canonical, model) : undefined)
+      : (id === AUTO_ID ? standaloneV2Set(model) : undefined);
+    return {
+      id,
+      model: built,
+      header: defaultHeader(),
+      ...(v2Set === undefined ? {} : { v2Set }),
+      ...(notice === undefined ? {} : { notices: [notice] }),
+    };
+  },
+} satisfies SyncProvider<TrustedTokensModel>;
+
+export async function fetchTrustedTokensModels(fetcher: typeof fetch = fetch) {
+  const response = await fetcher(API_ENDPOINT, { headers: { Accept: "application/json" } });
+  if (!response.ok) {
+    throw new Error(`TrustedTokens integrations models request failed: ${response.status} ${response.statusText}`);
+  }
+  return response.json();
+}
+
+export function parseTrustedTokensModels(raw: unknown): TrustedTokensModel[] {
+  const models = TrustedTokensResponse.parse(raw).data;
+  if (models.length < MIN_REMOTE_MODELS) {
+    throw new Error(
+      `TrustedTokens integrations endpoint returned only ${models.length} models; refusing to sync (a partial response would delete the catalog)`,
+    );
+  }
+  const seen = new Set<string>();
+  const paths = new Set<string>();
+  for (const model of models) {
+    assertSafeRelativeId(model.id);
+    const id = catalogID(model.id);
+    assertSafeRelativeId(id);
+    if (seen.has(model.id)) throw new Error(`TrustedTokens lists ${model.id} twice`);
+    seen.add(model.id);
+    const pathKey = id.toLowerCase();
+    if (paths.has(pathKey)) throw new Error(`TrustedTokens lists two models mapped to the same catalog path: ${id}`);
+    paths.add(pathKey);
+  }
+  return models;
+}
+
+function assertSafeRelativeId(id: string) {
+  if (
+    id.startsWith("/") ||
+    id.includes("\\") ||
+    id.split("/").some((part) => part === "" || part === "." || part === "..")
+  ) {
+    throw new Error(`Unsafe model id in TrustedTokens response: ${JSON.stringify(id)}`);
+  }
+}
+
+/**
+ * The host groups internal, embedding and decision models behind a routing
+ * prefix that is not part of the model's catalog slug. `tngtech/` is a lab
+ * name, not a group, and is kept.
+ */
+export function catalogID(remoteID: string) {
+  return remoteID.replace(GROUP_PREFIX, "");
+}
+
+function isChatModel(model: TrustedTokensModel) {
+  return model.model_type === "chat" && outputModalities(model).includes("text");
+}
+
+function defaultHeader() {
+  const accessed = new Date().toISOString().slice(0, 10);
+  return [
+    `# Catalog: ${API_ENDPOINT} (accessed ${accessed}).`,
+    "# Pricing: the host publishes EUR per 1M tokens; omitted here rather than converted to USD.",
+  ].join("\n") + "\n";
+}
+
+function today() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+export function resolveTrustedTokensBaseModel(
+  model: Pick<TrustedTokensModel, "id" | "hugging_face_id">,
+): string | undefined {
+  const sources = [model.hugging_face_id, model.id].filter(
+    (value): value is string => typeof value === "string" && value.length > 0,
+  );
+  for (const source of sources) {
+    const resolved = resolveCandidate(source);
+    if (resolved !== undefined) return resolved;
+  }
+  return undefined;
+}
+
+function resolveCandidate(raw: string) {
+  const stripped = raw.replace(GROUP_PREFIX, "");
+  const [rawPrefix, ...restParts] = stripped.split("/");
+  if (rawPrefix === undefined || restParts.length === 0) {
+    return resolveModelMetadataBaseModel(stripped);
+  }
+  const rest = restParts.join("/");
+  const prefix = PREFIX_ALIASES[rawPrefix.toLowerCase()] ?? rawPrefix;
+  const base = `${prefix}/${rest}`;
+  const vendor = new RegExp(`^${escapeRegExp(rawPrefix)}-`, "i");
+  const vendorless = `${prefix}/${rest.replace(vendor, "")}`;
+  for (const value of [base, vendorless]) {
+    const alias = BASE_MODEL_ALIASES[value.toLowerCase()];
+    if (alias !== undefined) {
+      const match = resolveModelMetadataBaseModel(alias);
+      if (match !== undefined) return match;
+    }
+    for (const candidate of variants(value)) {
+      const match = resolveModelMetadataBaseModel(candidate);
+      if (match !== undefined) return match;
+    }
+  }
+  return resolveModelMetadataBaseModel(stripped);
+}
+
+function variants(value: string) {
+  const result = new Set<string>([value]);
+  let stripped = value;
+  for (const suffix of [QUANT_SUFFIX, DATE_SUFFIX, LONG_CONTEXT_SUFFIX]) {
+    stripped = stripped.replace(suffix, "");
+    result.add(stripped);
+  }
+  result.add(value.replace(QUANT_SUFFIX, "").replace(DATE_SUFFIX, "").replace(LONG_CONTEXT_SUFFIX, ""));
+  return result;
+}
+
+function escapeRegExp(value: string) {
+  return value.replaceAll(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+type Modality = "text" | "audio" | "image" | "video" | "pdf";
+
+function modalityKind(value: string): Modality | undefined {
+  const lower = value.toLowerCase();
+  if (lower === "text") return "text";
+  if (lower === "image" || lower.startsWith("image/")) return "image";
+  if (lower === "audio" || lower.startsWith("audio/")) return "audio";
+  if (lower === "video" || lower.startsWith("video/")) return "video";
+  if (lower === "file" || lower === "pdf" || lower === "application/pdf") return "pdf";
+  return undefined;
+}
+
+function modalities(values: string[] | undefined, fallback: Modality[]): Modality[] {
+  const result = (values ?? [])
+    .map(modalityKind)
+    .filter((value): value is Modality => value !== undefined);
+  return [...new Set(result.length > 0 ? result : fallback)];
+}
+
+function inputModalities(model: TrustedTokensModel) {
+  const input = modalities(model.input_modalities, ["text"]);
+  if (model.capabilities?.pdf_input === true && !input.includes("pdf")) input.push("pdf");
+  return input;
+}
+
+function outputModalities(model: TrustedTokensModel) {
+  return modalities(model.output_modalities, ["text"]);
+}
+
+function exactKinds(kinds: Modality[], lab: string[]) {
+  return kinds.flatMap((kind) => {
+    const mime = kind === "pdf" ? "application/pdf" : kind;
+    const exact = lab.filter((item) => item === mime || item.startsWith(`${mime}/`));
+    return exact.length > 0 ? exact : [mime];
+  });
+}
+
+// The integrations endpoint lists modality kinds only (image, text). A new
+// base_model file takes the lab's exact MIME types of each listed kind, so it
+// doesn't write the generic kind where the lab names formats.
+export function exactModalitiesFor(canonical: string, model: TrustedTokensModel) {
+  const raw = rawLabModel(canonical);
+  const labModalities = raw?.modalities as { input?: unknown; output?: unknown } | undefined;
+  const labInput = Array.isArray(labModalities?.input)
+    ? labModalities.input.filter((value): value is string => typeof value === "string")
+    : undefined;
+  const labOutput = Array.isArray(labModalities?.output)
+    ? labModalities.output.filter((value): value is string => typeof value === "string")
+    : undefined;
+  if (labInput === undefined || labOutput === undefined) return undefined;
+  const input = exactKinds(inputModalities(model), labInput);
+  const output = exactKinds(outputModalities(model), labOutput);
+  const same = (a: string[], b: string[]) => a.length === b.length && a.every((value) => b.includes(value));
+  if (same(input, labInput) && same(output, labOutput)) return undefined;
+  return { modalities: { input, output } };
+}
+
+function effortOptions(values: string[] | null | undefined) {
+  const efforts = EFFORT_ORDER.filter((effort) => (values ?? []).includes(effort));
+  return efforts.length > 1 ? [{ type: "effort" as const, values: [...efforts] as Effort[] }] : undefined;
+}
+
+function statusFor(model: TrustedTokensModel, existing: ExistingModel | undefined) {
+  if (model.status === "deprecated") return "deprecated" as const;
+  if (model.status === "active") return undefined;
+  return existing?.status;
+}
+
+function effectiveContext(
+  model: TrustedTokensModel,
+  canonical: string | undefined,
+  existing: ExistingModel | undefined,
+) {
+  const reported = model.context_length;
+  const labContext = canonical === undefined
+    ? undefined
+    : modelMetadata(canonical).limit as { context?: number } | undefined;
+  if (
+    canonical !== undefined &&
+    typeof labContext?.context === "number" &&
+    reported > labContext.context
+  ) {
+    return {
+      context: existing?.limit?.context ?? labContext.context,
+      notice: `${model.id}: integrations endpoint reports context ${reported}, above the lab's ${labContext.context}; keeping the lab window`,
+    };
+  }
+  return { context: reported, notice: undefined };
+}
+
+function contextNotice(
+  model: TrustedTokensModel,
+  id: string,
+  canonical: string | undefined,
+  existing: ExistingModel | undefined,
+) {
+  const { notice } = effectiveContext(model, canonical, existing);
+  return notice?.replace(model.id, id);
+}
+
+function reportedOutput(model: TrustedTokensModel, context: number) {
+  const value = model.max_output_tokens ?? model.max_completion_tokens;
+  return typeof value === "number" && value > 0 && value < context ? value : undefined;
+}
+
+function standaloneV2Set(model: TrustedTokensModel) {
+  const sampling = new Set(model.supported_sampling_parameters ?? []);
+  return {
+    "capabilities.top_p": sampling.has("top_p"),
+    "capabilities.top_k": sampling.has("top_k"),
+  };
+}
+
+export function buildTrustedTokensModel(
+  model: TrustedTokensModel,
+  canonical: string | undefined,
+  existing: ExistingModel | undefined,
+  authored: ExistingModel | undefined = existing,
+): SyncedModel {
+  const capabilities = model.capabilities ?? {};
+  const input = inputModalities(model);
+  const output = outputModalities(model);
+  const sampling = new Set(model.supported_sampling_parameters ?? []);
+  const labReasons = canonical === undefined ? undefined : modelMetadata(canonical).reasoning === true;
+  const reasoning = model.reasoning?.supported ?? existing?.reasoning ?? labReasons ?? false;
+  const reasoningOptions = reasoning
+    ? existing?.reasoning_options ?? effortOptions(model.reasoning?.supported_efforts)
+    : undefined;
+  const toolCall = capabilities.tools === true;
+  const structuredOutput = capabilities.json_schema === true || capabilities.json_mode === true;
+  const temperature = sampling.has("temperature");
+  const attachment = input.some((value) => value !== "text");
+  const status = statusFor(model, existing);
+  const { context } = effectiveContext(model, canonical, existing);
+
+  if (canonical !== undefined) {
+    const outputLimit = reportedOutput(model, context)
+      ?? authored?.limit?.output
+      ?? inheritedOutput(canonical, context);
+    const limit = {
+      context,
+      input: existing?.limit?.input,
+      output: outputLimit,
+    };
+    const { base_model: _baseModel, base_model_omit: _baseModelOmit, ...current } = existing ?? {};
+    const values = {
+      ...current,
+      attachment,
+      reasoning,
+      reasoning_options: reasoning ? reasoningOptions : undefined,
+      temperature,
+      tool_call: toolCall,
+      structured_output: structuredOutput,
+      status,
+      interleaved: reasoning ? existing?.interleaved ?? { field: "reasoning_content" } : existing?.interleaved,
+      limit,
+      modalities: { input, output },
+    } as SyncedFullModel;
+    return factorBaseModel(
+      canonical,
+      values,
+      limit,
+      existing?.base_model === canonical ? existing.base_model_omit : undefined,
+    );
+  }
+
+  const { base_model: _baseModel, base_model_omit: _baseModelOmit, ...current } = existing ?? {};
+  const releaseDate = current.release_date ?? today();
+  const lastUpdated = current.last_updated ?? releaseDate;
+  const limit = {
+    ...current.limit,
+    context,
+    output: reportedOutput(model, context) ?? current.limit?.output ?? context,
+  };
+  return {
+    ...current,
+    type: current.type ?? "chat",
+    name: current.name ?? model.name,
+    description: current.description ?? (model.description?.trim() || `${model.name} served by TrustedTokens.`),
+    family: current.family,
+    release_date: releaseDate,
+    last_updated: lastUpdated,
+    attachment,
+    reasoning,
+    reasoning_options: reasoning ? reasoningOptions : undefined,
+    temperature,
+    tool_call: toolCall,
+    structured_output: structuredOutput,
+    knowledge: current.knowledge,
+    open_weights: current.open_weights ?? Boolean(model.hugging_face_id),
+    status,
+    interleaved: reasoning ? current.interleaved ?? { field: "reasoning_content" } : current.interleaved,
+    limit,
+    modalities: { input, output },
+  } satisfies SyncedFullModel;
+}
