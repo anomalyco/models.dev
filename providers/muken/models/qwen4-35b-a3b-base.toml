@@ -1,7 +1,13 @@
 # https://muken.ai/docs/getting-started/models: -base selects the original model without fallback.
 # https://muken.ai/pricing.md: launch prices through 2027-01-31, then $0.10/$0.02/$0.90 per million.
-# https://muken.ai/docs/api/reasoning: reasoning_effort (none turns it off), max_reasoning_tokens.
-# https://muken.ai/docs/api/images and /docs/api/file-input: video requires project opt-in and streaming.
+# https://muken.ai/docs/api/reasoning: Muken defines none, low, medium, high, max (xhigh aliases max).
+# Chat Completions probe (2026-12-22 UTC): this ID accepted low, medium, high and max for
+# reasoning_effort. Omit none because it returned HTTP 400.
+# max_reasoning_tokens caps reasoning on all API formats. Minimum 1 (positive integer);
+# the probe with a cap of 1 reported reasoning_truncated=true and one reasoning token.
+# https://muken.ai/docs/api/images: Qwen4 reads JPEG, PNG, GIF and WebP on Muken.
+# Other image formats are rejected. Video requires project opt-in and streaming.
+# https://muken.ai/docs/api/file-input: Muken extracts PDF text for all models.
 schema = 2
 v2_only = true
 base_model = "alibaba/qwen4-35b-a3b"
@@ -11,7 +17,7 @@ input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "applicat
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"], budget = { min = 1 } }
+reasoning = { supported = true, effort = ["low", "medium", "high", "max"], budget = { min = 1 } }
 structured_output = true
 cache = { implicit = true }
 

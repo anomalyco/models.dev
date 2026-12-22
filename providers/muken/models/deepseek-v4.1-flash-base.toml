@@ -1,13 +1,18 @@
 # https://muken.ai/docs/getting-started/models: December 1214 checkpoint, -base disables fallback.
 # https://muken.ai/pricing.md: launch prices through 2027-01-31, then $0.20/$0.04/$1.20 per million.
-# https://muken.ai/docs/api/reasoning: reasoning_effort (none turns it off), max_reasoning_tokens.
-# https://muken.ai/docs/api/images and /docs/api/file-input: Qwen4 describes images; the gateway extracts PDF text.
+# https://muken.ai/docs/api/reasoning: Muken accepts reasoning_effort = none (off), low, medium, high, max.
+# max_reasoning_tokens caps reasoning on all API formats. Minimum 1 (positive integer).
+# Chat Completions probes for this ID (2026-12-22 UTC): all five levels returned 200.
+# With max effort and a cap of 1, Muken reported reasoning_truncated=true and one reasoning token.
+# https://muken.ai/docs/api/images: this model receives text descriptions from Qwen4, not images.
+# Omit image inputs: the PNG probe returned a missing description instead of image content.
+# https://muken.ai/docs/api/file-input: Muken extracts PDF text for all models.
 schema = 2
 v2_only = true
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]
+input = ["text", "application/pdf"]
 output = ["text"]
 
 [capabilities]
