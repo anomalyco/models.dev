@@ -1,0 +1,13 @@
+# OpenAI-compatible Chat Completions gateway funded with Bitcoin Lightning (no email signup).
+# Every request enforces OpenRouter-designated Zero Data Retention (ZDR) routing (zdr = true,
+# allow_fallbacks = false). Prices below include TokenMask's 25% markup on the selected ZDR route.
+# Live catalog & pricing: https://tokenmask.ai/models (accessed 2026-12-22)
+# Privacy & data flow: https://tokenmask.ai/privacy
+# Limits: POST /openai/v1/chat/completions only (streaming and non-streaming); 16,384 max output
+# tokens; 64 KiB text/tool input cap; inline PNG/JPEG input supported on openai/gpt-4.1-nano only.
+name = "TokenMask"
+env = ["TOKENMASK_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://tokenmask.ai/openai/v1"
+doc = "https://tokenmask.ai/models"

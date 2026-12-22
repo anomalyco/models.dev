@@ -1,0 +1,23 @@
+# Verified ZDR route on https://tokenmask.ai/models (accessed 2026-12-22).
+# Pricing includes TokenMask's 25% markup ($0.46875/M input, $2.8125/M output).
+schema = 2
+base_model = "openai/gpt-5.4-mini"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+structured_output = true
+
+[limit]
+output = 16_384
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.46875
+
+[cost.text.output]
+price = 2.8125

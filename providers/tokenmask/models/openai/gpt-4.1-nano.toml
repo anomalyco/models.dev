@@ -1,0 +1,24 @@
+# Verified ZDR Azure route on https://tokenmask.ai/models (accessed 2026-12-22).
+# Pricing includes TokenMask's 25% markup ($0.125/M input, $0.50/M output).
+# Supports up to 4 inline base64 PNG/JPEG images (max 2 MiB each, 4096px/edge).
+schema = 2
+base_model = "openai/gpt-4.1-nano"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+structured_output = true
+
+[limit]
+output = 16_384
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.125
+
+[cost.text.output]
+price = 0.5

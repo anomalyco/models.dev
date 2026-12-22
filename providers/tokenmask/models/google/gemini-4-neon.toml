@@ -1,0 +1,23 @@
+# Verified ZDR route on https://tokenmask.ai/models (accessed 2026-12-22).
+# Pricing includes TokenMask's 25% markup ($3.75/M input, $18.75/M output).
+schema = 2
+base_model = "google/gemini-4-neon"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+structured_output = true
+
+[limit]
+output = 16_384
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 3.75
+
+[cost.text.output]
+price = 18.75
