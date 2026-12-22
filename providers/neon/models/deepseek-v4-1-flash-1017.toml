@@ -1,5 +1,7 @@
 # Toggle: {"thinking": {"type": "enabled"|"disabled"}}
 # Effort: {"reasoning_effort": <v>}; low|high|xhigh|max.
+# Reasoning: neon.com/models.json reasoning_options (accessed 2026-12-22) lists toggle + effort low|high|xhigh|max.
+# Limits: neon.com/models.json limit.context is 1_048_576 (lab 1_000_000); output 384_000 is inherited.
 # Free right now: Neon's catalog lists input/output/cache_read as 0 (accessed 2026-12-22).
 # Cache: implicit. neon.com/models.json publishes a cache_read price for this model (accessed 2026-12-22), and none of
 # Neon's routes for it take a cache-control field (Neon documents cache_control only for Claude on /anthropic/v1/messages),
@@ -16,7 +18,6 @@ cache = { implicit = true }
 
 [limit]
 context = 1_048_576
-output = 384_000
 
 [cost.text.input]
 price = 0

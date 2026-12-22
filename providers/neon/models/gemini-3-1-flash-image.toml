@@ -1,4 +1,5 @@
-# Effort: generationConfig.thinkingConfig.thinkingLevel on the Gemini endpoint.
+# Effort: generationConfig.thinkingConfig.thinkingLevel on the Gemini endpoint; neon.com/models.json reasoning_options
+# (accessed 2026-12-22) lists low|medium|high|max.
 # Image output: Neon bills generated images as image output tokens at $60 / 1M (models.json cost.output_image;
 # https://neon.com/docs/ai-gateway/models#image-output-pricing). Chat completions returns an image_url content block.
 # Modalities: Neon lists text, image and PDF inputs; video is dropped from the lab.

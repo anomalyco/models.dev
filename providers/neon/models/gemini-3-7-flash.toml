@@ -1,7 +1,9 @@
 # Cost: https://neon.com/models.json gemini-3-7-flash (USD / 1M tokens).
 # Google's own API takes temperature; the Neon gateway answers
 # "Model gemini-3.7-flash does not support the temperature parameter".
-# Measured 2026-10-13.
+# Effort: neon.com/models.json reasoning_options (accessed 2026-12-22) lists minimal|low|medium|high; supersedes the
+# 2026-10-13 probe that rejected minimal.
+# Measured 2026-10-13 (temperature).
 # Cache: implicit. neon.com/models.json publishes a cache_read price for this model (accessed 2026-12-22), and none of
 # Neon's routes for it take a cache-control field (Neon documents cache_control only for Claude on /anthropic/v1/messages),
 # so cached reads can only come from automatic prefix caching.

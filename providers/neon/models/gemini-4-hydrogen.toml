@@ -1,6 +1,7 @@
 # Chat completions only: Neon rejects temperature and reasoning_effort for this model and it is not on the Gemini endpoint
 # (https://neon.com/docs/ai-gateway/chat-completions), so reasoning has no caller control.
 # Modalities: text only (Neon's overview table and models.json list "text").
+# Limits: neon.com/models.json limit.input is 983_040 (context and output are inherited from the lab).
 # Cache: implicit. neon.com/models.json publishes a cache_read price for this model (accessed 2026-12-22), and none of
 # Neon's routes for it take a cache-control field (Neon documents cache_control only for Claude on /anthropic/v1/messages),
 # so cached reads can only come from automatic prefix caching.
@@ -18,9 +19,7 @@ structured_output = true
 cache = { implicit = true }
 
 [limit]
-context = 1_048_576
 input = 983_040
-output = 65_536
 
 [cost.text.input]
 price = 1.5

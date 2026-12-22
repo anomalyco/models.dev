@@ -1,4 +1,6 @@
 # Cost: https://neon.com/models.json gpt-6-1-sol (USD / 1M tokens).
+# Effort: neon.com/models.json reasoning_options (accessed 2026-12-22) lists low|medium|high|xhigh|max; supersedes the
+# 2026-10-13 probe that rejected max.
 # Cache: implicit. neon.com/models.json publishes a cache_read price for this model (accessed 2026-12-22), and none of
 # Neon's routes for it take a cache-control field (Neon documents cache_control only for Claude on /anthropic/v1/messages),
 # so cached reads can only come from automatic prefix caching.

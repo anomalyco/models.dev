@@ -1,5 +1,6 @@
-# Toggle: generationConfig.thinkingConfig.thinkingBudget = 0 disables thinking on the Gemini endpoint.
-# Effort: generationConfig.thinkingConfig.thinkingLevel on the Gemini endpoint.
+# Effort: generationConfig.thinkingConfig.thinkingLevel on the Gemini endpoint; neon.com/models.json reasoning_options
+# (accessed 2026-12-22) lists toggle + effort low|medium|high|xhigh|max. Neon's docs don't document a toggle wire field,
+# so only effort is published.
 # Image output: Neon bills generated images as image output tokens at $120 / 1M (models.json cost.output_image;
 # https://neon.com/docs/ai-gateway/models#image-output-pricing). Chat completions returns an image_url content block.
 # Modalities: Neon lists text, image and PDF inputs; the lab image formats are kept and PDF is added.
@@ -12,7 +13,7 @@ input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/h
 output = ["text", "image/png", "image/jpeg"]
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 
 [api.chat-completions]

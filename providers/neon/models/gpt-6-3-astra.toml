@@ -19,7 +19,6 @@ cache = { implicit = true }
 [api.responses]
 base_url = "${NEON_AI_GATEWAY_BASE_URL}/openai/v1"
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai/responses" }
-legacy_shape = "responses"
 
 [api.chat-completions]
 
