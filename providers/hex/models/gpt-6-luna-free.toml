@@ -1,0 +1,29 @@
+# HEX prices (USD per million tokens): https://hexapi.io/api/models
+# API: https://hexapi.io/docs | Client limits and attachments: https://api.hexapi.io/v1/setup/model-limits.json
+# HEX documents local function calling. Custom tool grammar formats are not advertised.
+schema = 2
+base_model = "openai/gpt-6-luna"
+name = "GPT 6 Luna Free (PAYG)"
+base_model_omit = ["limit.input"]
+
+[modalities]
+input = ["text","image/jpeg","image/png","image/webp"]
+output = ["text"]
+
+[limit]
+context = 1000000
+output = 8192
+
+[capabilities]
+reasoning = { supported = false }
+cache = { implicit = true }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.06112053808
+cache = { read = 0, write = 0.06112053808 }
+
+[cost.text.output]
+price = 0.183361614241

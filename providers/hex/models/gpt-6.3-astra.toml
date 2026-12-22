@@ -3,6 +3,7 @@
 # HEX documents local function calling. Custom tool grammar formats are not advertised.
 schema = 2
 base_model = "openai/gpt-6.3-astra"
+name = "GPT 6.3 Astra"
 base_model_omit = ["limit.input"]
 
 [modalities]
@@ -21,8 +22,8 @@ cache = { implicit = true }
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
-price = 0.915847931121
+price = 0.916808071205
 cache = { read = 0.204545422, write = 2.181818204 }
 
 [cost.text.output]
-price = 3.358109080777
+price = 3.361629594417

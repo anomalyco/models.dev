@@ -16,8 +16,8 @@ cache = { explicit = true }
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 1.342313470016
+price = 1.343720700325
 cache = { read = 0.518292924, write = 2.999767713 }
 
 [cost.text.output]
-price = 4.355974450478
+price = 4.36054108816

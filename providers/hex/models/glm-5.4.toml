@@ -16,8 +16,8 @@ reasoning = { supported = false }
 cache = { implicit = true }
 
 [cost.text.input]
-price = 0.201581385988
+price = 0.201792716234
 cache = { read = 0.073862316219, write = 0.402885583065 }
 
 [cost.text.output]
-price = 0.739131748622
+price = 0.739906626192

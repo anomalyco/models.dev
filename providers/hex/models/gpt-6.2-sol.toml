@@ -4,6 +4,7 @@
 # Effort: reasoning.effort = low|medium|high|xhigh|max
 schema = 2
 base_model = "openai/gpt-6.2-sol"
+name = "GPT 6.2 SOL"
 
 [modalities]
 input = ["text","image/jpeg","image/png","image/webp"]
@@ -20,8 +21,8 @@ cache = { implicit = true }
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
-price = 0.28086003221
+price = 0.281154475169
 cache = { read = 0.074800007, write = 0.997333979 }
 
 [cost.text.output]
-price = 1.037960988604
+price = 1.039049147365

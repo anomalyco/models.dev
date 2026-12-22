@@ -3,18 +3,18 @@
 # HEX documents local function calling. Custom tool grammar formats are not advertised.
 schema = 2
 base_model = "openai/gpt-6.1-terra"
+name = "GPT 6.1 Terra"
 base_model_omit = ["limit.input"]
 
 [modalities]
-input = ["text"]
+input = ["text","image/jpeg","image/png","image/webp"]
 output = ["text"]
 
 [limit]
-context = 65536
+context = 1000000
 output = 8192
 
 [capabilities]
-tools = { supported = false }
 reasoning = { supported = false }
 cache = { implicit = true }
 
@@ -22,8 +22,8 @@ cache = { implicit = true }
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
-price = 0.140430016105
+price = 0.140577237585
 cache = { read = 0.091724417, write = 0.495272038 }
 
 [cost.text.output]
-price = 0.518980494302
+price = 0.519524573683
