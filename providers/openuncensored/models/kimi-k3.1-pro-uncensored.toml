@@ -9,6 +9,7 @@
 # turns reasoning off, so no toggle.
 # Sampling: the router forwards temperature, top_p and top_k unchanged (supported_parameters in
 # https://api.openuncensored.com/v1/openrouter/models).
+# Cache: automatic prefix caching. The cached input price is on the model's page, not in the list (2026-12-21).
 schema = 2
 name = "Kimi K3.1 Pro Uncensored"
 description = "Abliterated build of Moonshot AI's Kimi K3.1 Pro, a reasoning model with a 1M-token context for coding and agentic work, with fewer refusals"
@@ -26,13 +27,15 @@ reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 temperature = true
 top_p = true
 top_k = true
+cache = { implicit = true }
 
 [limit]
-context = 1_048_576
-output = 1_048_576
+context = 1_000_000
+output = 1_000_000
 
 [cost.text.input]
-price = 1.5
+price = 2.25
+cache = { read = 0.225 }
 
 [cost.text.output]
-price = 3
+price = 4.5

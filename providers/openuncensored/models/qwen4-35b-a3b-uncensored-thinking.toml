@@ -1,0 +1,30 @@
+# Served by OpenUncensored. Price as listed on https://openuncensored.com/models/qwen4-35b-a3b-uncensored-thinking
+# and in https://api.openuncensored.com/v1/models (USD per token there, per million here; 2026-12-21).
+# OpenUncensored made these weights and hosts them itself with vLLM.
+# Accepts image input: the router passes images through for this model.
+# Effort: reasoning_effort = none|low|high|xhigh, the levels vLLM takes for Qwen4.
+# This id has thinking on by default. none turns it off, so no toggle.
+# Limits: 1,000,000-token context (context_length in the list).
+# Cache: automatic prefix caching (vLLM). The cached input price is on the model's page, not in the list.
+schema = 2
+base_model = "openuncensored/qwen4-35b-a3b-uncensored"
+name = "Qwen4 35B-A3B Uncensored Thinking"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+cache = { implicit = true }
+
+[limit]
+context = 1_000_000
+output = 131_072
+
+[cost.text.input]
+price = 0.12
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 0.6

@@ -29,12 +29,12 @@ top_p = true
 top_k = true
 
 [limit]
-context = 1_048_576
-input = 1_048_576
+context = 1_000_000
+input = 1_000_000
 output = 65_536
 
 [cost.text.input]
-price = 0.4887
+price = 0.12
 
 [cost.text.output]
-price = 2.17
+price = 0.6

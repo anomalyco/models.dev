@@ -18,6 +18,10 @@ base_model = "abliteration-ai/abliterated-model-large-flash"
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 
+[limit]
+context = 1_000_000
+input = 1_000_000
+
 [cost.text.input]
 price = 1
 

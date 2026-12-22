@@ -8,6 +8,7 @@
 # Sampling: the router forwards temperature, top_p and top_k unchanged (supported_parameters in
 # https://api.openuncensored.com/v1/openrouter/models), and the upstream APIs take all three
 # (https://docs.nano-gpt.com/api-reference/endpoint/chat-completion).
+# Cache: automatic prefix caching. The cached input price is on the model's page, not in the list (2026-12-21).
 schema = 2
 name = "DeepSeek V4.1 Flash Uncensored Thinking"
 description = "A lower-refusal finetune of DeepSeek V4.1 Flash with text input, optional reasoning, and tool calling. Supports a context window of up to 1M tokens."
@@ -26,14 +27,16 @@ structured_output = false
 temperature = true
 top_p = true
 top_k = true
+cache = { implicit = true }
 
 [limit]
-context = 1_048_576
-input = 1_048_576
+context = 1_000_000
+input = 1_000_000
 output = 65_536
 
 [cost.text.input]
 price = 0.33
+cache = { read = 0.015 }
 
 [cost.text.output]
 price = 1.32

@@ -9,6 +9,9 @@ base_model = "thedrummer/unslopnemo-12b"
 [capabilities]
 structured_output = true
 
+[limit]
+context = 1_000_000
+
 [cost.text.input]
 price = 0.4
 

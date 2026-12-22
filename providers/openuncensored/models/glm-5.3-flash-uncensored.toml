@@ -8,6 +8,7 @@
 # Sampling: the router forwards temperature, top_p and top_k unchanged (supported_parameters in
 # https://api.openuncensored.com/v1/openrouter/models), and the upstream APIs take all three
 # (https://docs.nano-gpt.com/api-reference/endpoint/chat-completion).
+# Cache: automatic prefix caching. The cached input price is on the model's page, not in the list (2026-12-21).
 schema = 2
 name = "GLM 5.3 Flash Uncensored"
 description = "GLM 5.3 Flash Uncensored is an uncensored fine-tune of the efficient 320B mixture-of-experts reasoning model, built for unrestricted chat, creative writing, coding, agentic work, tool use, and long-context tasks."
@@ -27,14 +28,16 @@ structured_output = true
 temperature = true
 top_p = true
 top_k = true
+cache = { implicit = true }
 
 [limit]
-context = 1_048_576
-input = 1_048_576
+context = 1_000_000
+input = 1_000_000
 output = 32_768
 
 [cost.text.input]
-price = 0.12
+price = 0.11
+cache = { read = 0.045 }
 
 [cost.text.output]
-price = 0.5
+price = 0.45

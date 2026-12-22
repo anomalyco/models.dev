@@ -1,0 +1,32 @@
+# Lab metadata for OpenUncensored's own uncensored build of Muse Glimmer 1.5 (OpenUncensored made these weights).
+# Source: https://huggingface.co/OpenUncensored/Muse-Glimmer-1.5-30B-Uncensored (accessed 2026-12-21): Apache 2.0, published
+#   2026-12-18, base model meta-models/Muse-Glimmer-1.5-30B, refusals removed by directional ablation.
+# Architecture, modalities, capabilities and limits are unchanged from the base model's lab,
+#   models/meta/muse-glimmer-1.5.toml.
+# Sampling: open weights, so temperature, top_p and top_k are runtime sampler settings on any host.
+schema = 2
+name = "Muse Glimmer 1.5 30B Uncensored"
+description = "OpenUncensored's uncensored build of Muse Glimmer 1.5, Meta's 30B dense multimodal reasoning model for agentic and coding workflows"
+family = "muse-glimmer"
+open_weights = true
+release_date = "2026-12-18"
+license = "Apache 2.0"
+
+[modalities]
+input = ["text", "image", "video"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 1_048_576
+output = 1_048_576
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/OpenUncensored/Muse-Glimmer-1.5-30B-Uncensored"
