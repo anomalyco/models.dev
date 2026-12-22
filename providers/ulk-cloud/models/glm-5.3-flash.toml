@@ -1,0 +1,30 @@
+# Sources (accessed 2026-12-22):
+# - https://ulkcloud.com/models and https://api.ulkcloud.com/console/models for this ID: context 1000000, max output 131072 (same as the lab file);
+#   USD per 1M tokens input 0.12 / cached input 0.015 / output 0.2.
+# - Z.ai original weights. Input is text only on ULK Cloud.
+# - Request parameters: ULK Cloud rejects parameters it does not take with 400 unsupported_parameter
+#   (https://ulkcloud.com/blog/sillytavern-bad-request). Message content is text only, so image parts fail;
+#   response_format is not taken. tools and tool_choice are accepted (https://ulkcloud.com/guides/opencode).
+#   reasoning_effort is accepted and ignored: the effort is fixed per model, so there is no caller control.
+#   Reasoning text, when the model returns it, arrives in reasoning_content.
+#   stream_options.include_usage returns usage on the final SSE chunk.
+# - Prompt caching is automatic; cached input is billed at the cached input price (https://ulkcloud.com/pricing).
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+top_k = false
+stream_usage = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.12
+cache = { read = 0.015 }
+
+[cost.text.output]
+price = 0.2

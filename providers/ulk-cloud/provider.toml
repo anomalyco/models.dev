@@ -1,0 +1,12 @@
+# API base and authentication (Authorization: Bearer sk-ulk-...): https://ulkcloud.com/quickstart (accessed 2026-12-22)
+# OpenAI-compatible Chat Completions at https://api.ulkcloud.com/v1/chat/completions; the same base also serves /v1/responses.
+# Model IDs, prices, context lengths and output limits: https://ulkcloud.com/models and https://ulkcloud.com/pricing,
+#   machine-readable at https://api.ulkcloud.com/console/models (no key needed).
+# Env name follows the ULK Cloud OpenCode guide: https://ulkcloud.com/guides/opencode
+# Logo: the ULK Cloud mark, same path data as https://ulkcloud.com/icon.svg, filled with currentColor.
+name = "ULK Cloud"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["ULK_CLOUD_API_KEY"]
+api = "https://api.ulkcloud.com/v1"
+doc = "https://ulkcloud.com/models"
