@@ -1,0 +1,30 @@
+# Pricing: https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing
+# Availability: generally available since 2026-12-15 on Copilot Pro, Pro+, Max, Business and Enterprise (off by default for
+#   Business and Enterprise until enabled in policy), hosted on Fireworks AI, billed at Moonshot AI's per-token list rates; annual
+#   plans that still use premium requests don't include it:
+#   https://github.blog/changelog/2026-12-15-kimi-k3-1-pro-is-now-available-in-github-copilot/
+#   GitHub docs tables (data/tables/copilot in github/docs, accessed 2026-12-16): models-and-pricing.yml ($2 input, $0.20 cached
+#   input, $10 output), model-release-status.yml (GA), model-supported-plans.yml, model-supported-clients.yml.
+# Input MIME types, reasoning effort and structured output follow this host's kimi-k3 file (from authenticated GET
+#   https://api.githubcopilot.com/models, 2026-10-21); K3.1 Pro has the same low/high/max effort as K3 on Moonshot's API.
+# Mid-conversation flags: left out. GitHub documents none, and this model wasn't probed (no Copilot token).
+#   Copilot hosts it on Fireworks AI, whose Chat Completions keeps a late system message in place
+#   (providers/fireworks-ai/models/accounts/fireworks/models/kimi-k3p1-pro.toml), but Copilot's own proxy sits in between:
+#   its Grok relay ignored a late developer message that xAI's API accepts (live 2026-11-26, https://github.com/anomalyco/models.dev/pull/14800).
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+
+[cost.text.input]
+price = 2
+cache = { read = 0.2 }
+
+[cost.text.output]
+price = 10

@@ -13,8 +13,9 @@ const CANONICAL_BASE_MODEL_EXCEPTIONS = {
   "claude-sonnet-4": "anthropic/claude-sonnet-4-0",
 } as const;
 // Cortecs publishes its default catalog prices in EUR per million tokens.
-// Exchange rate used by the existing Cortecs entries, as of 2026-07-30.
-const EUR_TO_USD = 1.114;
+// ECB euro reference rate for 2026-12-18 (USD per EUR):
+// https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml
+export const EUR_TO_USD = 1.0704;
 
 const CortecsModality = z.enum(["text", "audio", "image", "video", "pdf"]);
 type CortecsModality = z.infer<typeof CortecsModality>;
@@ -44,6 +45,7 @@ export const CortecsModel = z.object({
   input_modalities: z.array(z.string()).transform(modalities).default(["text"]),
   output_modalities: z.array(z.string()).transform(modalities).default(["text"]),
   supported_features: z.array(z.string()).default([]),
+  resolved_model: z.string().min(1).optional(),
 }).passthrough();
 
 export const CortecsResponse = z.object({
@@ -66,7 +68,14 @@ export const cortecs = {
     return response.json();
   },
   parseModels(raw) {
-    return CortecsResponse.parse(raw).data;
+    const models = CortecsResponse.parse(raw).data;
+    const ids = new Set(models.map((model) => model.id));
+    // Auto-Update IDs (`<series>:latest`) route to the newest model in their
+    // series, named by resolved_model, and repeat that row; the target is synced
+    // under its own ID. https://docs.cortecs.ai/routing/auto-update
+    return models.filter((model) =>
+      model.resolved_model === undefined || model.resolved_model === model.id || !ids.has(model.resolved_model)
+    );
   },
   translateModel(model, context) {
     const existing = context.existing(model.id);

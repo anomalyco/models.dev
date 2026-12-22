@@ -1,0 +1,42 @@
+# Source: https://api.powerspring.eu/v1/models (accessed 2026-12-14): context_length 1048576,
+# max_output_tokens 65536; images, tools, json_schema, reasoning, reasoning_off.
+# Effort: reasoning_effort = none|low|high|xhigh on Chat Completions. "none" turns thinking off.
+# low|high|xhigh follow the lab (providers/alibaba/models/qwen4-35b-a3b.toml) and relay peers
+# (providers/deepinfra/models/Qwen/Qwen4-35B-A3B.toml, providers/kilo/models/qwen/qwen4-35b-a3b.toml).
+# Live check 2026-12-14 (Chat Completions, one short prompt, on every server that runs the
+# model): every listed level answered; "none" answered in 2 output tokens with no reasoning;
+# reasoning text per level: none 0, low 52 to 61 chars, high 63 to 72 chars, xhigh 67 to 137 chars.
+# Reasoning text: Chat Completions returns it in message.reasoning_content.
+# Input: text and images only (no video); image types are the lab's.
+# Cache: automatic, billed at the cached input price (https://powerspring.eu/docs/billing).
+# Prices: USD per million tokens, converted from Powerspring's EUR prices at the ECB reference
+# rate of 2026-11-13 (1 EUR = 1.1052 USD).
+# Lowest price shown; a request goes to the cheapest available server and can cost up to
+# USD 0.0638253 input / USD 0.3829518 output per million tokens.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+cache = { implicit = true }
+structured_output = true
+
+[limit]
+output = 65_536
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.05686254
+cache = { read = 0.00348138 }
+
+[cost.text.output]
+price = 0.34697754

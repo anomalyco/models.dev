@@ -1,0 +1,48 @@
+# Toggle: thinking.type = enabled|disabled (default enabled)
+# Token Plan: flat subscription (individual Lite/Standard/Pro/Max $6/$16/$50/$100 per month, ¥39/¥99/¥329/¥659;
+#   team $16/$50/$100 per seat per month) with a monthly Credits quota (https://mimo.mi.com/docs/en-US/price/token-plan.md). Not expressible
+#   as a per-token USD price, so cost is zeroed per this provider's subscription convention.
+# - mimo-v2.6-pro-ultraspeed is served by the Pro and Max tiers only (Lite and Standard do not include it)
+#   (https://mimo.mi.com/docs/en-US/price/token-plan.md), for a limited time (platform changelog V2.2.3,
+#   https://mimo.mi.com/docs/en-US/updates/feature/platform.md). It consumes 25 / 3000 / 6000 Credits per cache-hit /
+#   cache-miss input / output token; off-peak (UTC 16:00-24:00) the consumption coefficient is 0.8x (same page).
+#   Neither has a v2 field.
+# - The plan serves the platform API on its own hosts (https://mimo.mi.com/docs/en-US/tokenplan/Token%20Plan/quick-access.md):
+# - Chat Completions (https://mimo.mi.com/docs/en-US/api/chat/openai-api-post.md): thinking.type = enabled|disabled, default enabled;
+#   max_completion_tokens <= 131072; tool_choice only "auto" (other values are dropped); function `strict` is a
+#   documented field; no top_k parameter; response_format json_object
+#   (https://mimo.mi.com/docs/en-US/quick-start/usage-guide/text-generation/structured-output.md); stream chunks carry `usage`.
+# - Prompt cache: automatic prefix cache billed at the cache-hit price; no cache_control field on any protocol.
+# Listed for the Pro and Max tiers on every Token Plan cluster (China, Singapore, Europe):
+#   https://mimo.mi.com/docs/en-US/price/token-plan.md, https://mimo.mi.com/docs/en-US/tokenplan/Token%20Plan/team.md,
+#   https://mimo.mi.com/docs/en-US/quick-start/faq/token-plan/Plans%26Pricing.md (accessed 2026-12-08).
+# Not checked live on the plan hosts (the available key is pay-as-you-go; plan hosts return 401).
+# system_updates on every API: the plan serves the platform API on its own hosts (quick-access doc above), and on api.xiaomimimo.com mimo-v2.6-pro-ultraspeed keeps a late role "system" message in place on Chat Completions (live 2026-10-21) and on Responses and Anthropic Messages (live 2026-12-15: Responses 5950/5888 -> 5977/5888, 5977/5952, followed 2/2 (developer role 2/2); Anthropic Messages 5950/5888 -> 5977/5888, 5977/5952, followed 2/2). tools.updates stays unset: the MiMo-V2.6 open-weights chat template renders a "tools" list carried on any message in place (https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/main/chat_template.jinja lines 80-85), but on api.xiaomimimo.com Chat Completions a role "system" message with a tools field added 4 prompt tokens and the model said it had no tool (mimo-v2.6-pro, live 2026-12-15), so the API drops it. effort_updates stays unset: thinking is a top-level switch.
+schema = 2
+base_model = "xiaomi/mimo-v2.6-pro-ultraspeed"
+
+[capabilities]
+tools = { supported = true, strict = true, choice = ["auto"] }
+reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true }
+structured_output = true
+top_k = false
+stream_usage = true
+cache = { implicit = true }
+system_updates = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+base_url = "https://token-plan-ams.xiaomimimo.com/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0
+cache = { read = 0 }
+
+[cost.text.output]
+price = 0

@@ -1,0 +1,19 @@
+# https://developers.cloudflare.com/workers-ai/models/aura-2-en/ (accessed 2026-12-05)
+# API: POST /accounts/{ACCOUNT_ID}/ai/run/<model> (https://developers.cloudflare.com/workers-ai/get-started/rest-api/). No OpenAI-compatible
+#   audio route: /ai/v1 serves only chat completions, embeddings and GPT-OSS responses
+#   (https://developers.cloudflare.com/workers-ai/configuration/open-ai-compatibility/), and @opencode/ai has no Workers AI audio entry.
+# Request: { text, speaker, encoding, container, sample_rate, bit_rate } (schema-input.json); response is binary
+#   audio, MP3 by default. The encoding enum (linear16, flac, mulaw, alaw, mp3, opus, aac) and wav container match the lab's outputs.
+# Price: $0.030 per 1k input characters = $30 per 1M characters (https://developers.cloudflare.com/workers-ai/platform/pricing/, accessed 2026-12-05).
+schema = 2
+v2_only = true
+base_model = "deepgram/aura-2"
+name = "Aura-2 English"
+
+[api.workers-ai-run]
+base_url = "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/run"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.text.input]
+unit = "character"
+price = 30

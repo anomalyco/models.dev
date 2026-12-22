@@ -1,10 +1,11 @@
+# Knowledge cutoff: Jun 01, 2024: https://developers.openai.com/api/docs/models/o4-mini-deep-research
 # release_date: the Deep Research models shipped in the OpenAI API on 2025-06-26 (https://platform.openai.com/docs/changelog); 2024-06-26 was a year typo.
 schema = 2
 name = "o4-mini-deep-research"
 description = "Research model for long-horizon investigation, synthesis, and analytical reports"
 family = "o-deep-research-mini"
 open_weights = false
-knowledge = "2024-05"
+knowledge = "2024-06"
 release_date = "2025-06-26"
 
 [modalities]

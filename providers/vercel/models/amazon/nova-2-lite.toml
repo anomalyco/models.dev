@@ -8,9 +8,9 @@ input = ["text", "image/png", "image/jpeg", "image/gif", "image/webp", "applicat
 output = ["text"]
 
 [capabilities]
-tools = { supported = false }
 reasoning = { supported = true, effort = ["low", "medium"] }
 cache = { implicit = true }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 
 [limit]
 output = 65_535

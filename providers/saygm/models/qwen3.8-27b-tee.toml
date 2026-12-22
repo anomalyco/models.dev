@@ -1,0 +1,33 @@
+# Prices: SayGM route_ceiling, the highest eligible offer and so the most a request can
+# settle at (https://api.saygm.com/v1/models, nano-dollars / 1e9, read 2026-12-09).
+# Confidential (TEE) id; follows the Qwen/Qwen3.8-27B-TEE enclave deployment at
+# https://llm.chutes.ai/v1/models (max_output_length 65,536, input_modalities text and image), like
+# SayGM's other TEE entries.
+# Toggle: chat_template_kwargs.enable_thinking = true|false (https://huggingface.co/Qwen/Qwen3.8-27B chat template)
+# Input MIME types: the lab's image list; video is not served.
+# Reasoning output: reasoning_content
+schema = 2
+base_model = "alibaba/qwen3.8-27b"
+name = "Qwen3.8 27B TEE"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+structured_output = true
+reasoning = { supported = true, toggle = true }
+cache = { implicit = true }
+
+[limit]
+output = 65_536
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.19469472
+cache = { read = 0.019469472 }
+
+[cost.text.output]
+price = 1.4602104

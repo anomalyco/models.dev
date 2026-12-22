@@ -1,0 +1,26 @@
+schema = 2
+name = "Qwen4 Uncensored Roleplay (RouterHub)"
+description = "RouterHub's uncensored Qwen4 35B A3B roleplay variant for character dialogue, creative writing, and long-context text workflows with optional reasoning, tool calling, and structured output."
+open_weights = false
+release_date = "2026-12-07"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+context = 1_000_000
+input = 1_000_000
+output = 128_000
+
+[cost.text.input]
+price = 0.25
+cache = { read = 0.025 }
+
+[cost.text.output]
+price = 1.5

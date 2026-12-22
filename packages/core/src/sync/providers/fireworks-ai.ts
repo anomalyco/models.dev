@@ -1,15 +1,26 @@
 import { z } from "zod";
 
 import type { ExistingModel, SyncProvider, SyncedFullModel, SyncedModel } from "../index.js";
+import { mimeKind } from "../mime.js";
 import { factorBaseModel } from "./openrouter.js";
 
 const API_ENDPOINT = "https://api.fireworks.ai/v1/serverless/models";
 const INVENTORY_ENDPOINT = "https://api.fireworks.ai/v1/accounts/fireworks/models";
 // Fireworks announced GLM 5.2 serverless retirement for 2026-09-25, but on
-// 2026-09-28 List Models still returns supportsServerless=true and no date.
+// 2026-09-28 List Models still returns supportsServerless=true and no date, so
+// this date marks it deprecated while it stays listed.
 // https://docs.fireworks.ai/updates/changelog (2026-09-12)
 const DEPRECATION_DATE_FALLBACK: Record<string, string> = {
   "accounts/fireworks/models/glm-5p2": "2026-09-25",
+};
+// Fireworks withdrew these deprecations on 2026-12-07 ("no longer being
+// deprecated and remain available on serverless"), but on 2026-12-14 List
+// Models still returns deprecationDate 2026-11-07 for both, so only that date
+// is ignored; any other date still marks them deprecated.
+// https://docs.fireworks.ai/updates/changelog (2026-11-25, updated 2026-12-07)
+const DEPRECATION_WITHDRAWN: Record<string, string> = {
+  "accounts/fireworks/models/nemotron-3-ultra-nvfp4": "2026-11-07",
+  "accounts/fireworks/models/nemotron-lightning-3p5-30b-a3b": "2026-11-07",
 };
 
 const FireworksPrice = z.object({
@@ -92,7 +103,16 @@ export type FireworksLegacyEmbeddingModel = {
   legacyEmbedding: true;
 };
 
-type FireworksSourceModel = FireworksCatalogModel | FireworksInventoryCatalogModel | FireworksLegacyEmbeddingModel;
+export type FireworksDocumentedModel = {
+  catalogId: string;
+  documented: true;
+};
+
+type FireworksSourceModel =
+  | FireworksCatalogModel
+  | FireworksInventoryCatalogModel
+  | FireworksLegacyEmbeddingModel
+  | FireworksDocumentedModel;
 
 // Legacy BERT embedding models still serve on serverless under their Hugging
 // Face IDs but are in neither source, so they're listed here to keep their files.
@@ -108,6 +128,28 @@ const LEGACY_EMBEDDING_MODELS = [
   "mixedbread-ai/mxbai-embed-large-v1",
 ];
 
+// Routes and variants Fireworks documents and serves that neither source lists:
+// GET /v1/serverless/models leaves them out, and List Models either leaves them
+// out or doesn't flag them as serverless. Their files are kept as authored and
+// never deleted; if a source starts listing one, the normal sync takes over.
+const DOCUMENTED_MODELS = [
+  // Flex mode: https://docs.fireworks.ai/serverless/serverless-modes#flex
+  "accounts/fireworks/routers/deepseek-v4p1-flash-1017-flex",
+  // US-only Serverless: https://docs.fireworks.ai/serverless/us-only-serverless
+  "accounts/fireworks/routers/kimi-k3p1-pro-us",
+  "accounts/fireworks/routers/kimi-k3-us",
+  "accounts/fireworks/routers/deepseek-v4p1-flash-us",
+  "accounts/fireworks/routers/deepseek-v4p1-flash-1017-us",
+  "accounts/fireworks/routers/glm-5p3-us",
+  "accounts/fireworks/routers/glm-5p3-flash-us",
+  // Spot: https://docs.fireworks.ai/guides/spot-serverless, https://docs.fireworks.ai/serverless/pricing
+  "accounts/fireworks/routers/minimax-m3p1-flash-spot",
+  // Ultramarine 1 Flash, a fine-tune List Models flags supportsServerless=false, under
+  // its global ID and the older -us ID: https://docs.fireworks.ai/serverless/pricing
+  "accounts/fireworks/models/ultramarine-1-flash",
+  "accounts/fireworks/models/ultramarine-1-flash-us",
+];
+
 export const fireworksAi = {
   id: "fireworks-ai",
   name: "Fireworks AI",
@@ -118,6 +160,11 @@ export const fireworksAi = {
   deleteMissing: true,
   sourceID(model) {
     return supportsCatalogModel(model) ? model.catalogId : undefined;
+  },
+  // Embedding and reranker rows are hand-authored, so one without a file is
+  // reported as missing instead of silently skipped.
+  missingModelID(model) {
+    return isEmbeddingModel(model) && !("legacyEmbedding" in model) ? model.catalogId : undefined;
   },
   skippedNotice(ids) {
     if (ids.length === 0) return [];
@@ -137,9 +184,14 @@ export const fireworksAi = {
   },
   parseModels(raw) {
     const parsed = FireworksSyncResponse.parse(raw);
+    const merged = mergeFireworksModels(parsed.serverless.data, parsed.inventory);
+    const listed = new Set(merged.map((model) => model.catalogId));
     return [
-      ...mergeFireworksModels(parsed.serverless.data, parsed.inventory),
+      ...merged,
       ...LEGACY_EMBEDDING_MODELS.map((catalogId): FireworksLegacyEmbeddingModel => ({ catalogId, legacyEmbedding: true })),
+      ...DOCUMENTED_MODELS
+        .filter((catalogId) => !listed.has(catalogId))
+        .map((catalogId): FireworksDocumentedModel => ({ catalogId, documented: true })),
     ];
   },
   translateModel(model, context) {
@@ -152,6 +204,11 @@ export const fireworksAi = {
     const existing = context.existing(model.catalogId);
     if (existing === undefined) return undefined;
     const authored = context.authored(model.catalogId);
+    if ("documented" in model) {
+      // No source has data for it, so the file stays as written, API tables
+      // included (the US routes point every table at us.api.fireworks.ai).
+      return { id: model.catalogId, model: authored as SyncedModel };
+    }
     if ("inventoryOnly" in model && authored === undefined) {
       throw new Error(`Fireworks AI model ${model.catalogId} has no local TOML to preserve`);
     }
@@ -163,13 +220,52 @@ export const fireworksAi = {
         v2Set: { api: chatApis },
       };
     }
+    const retarget = aliasRetarget(model, existing, context);
+    const sourceId = retarget === undefined ? model.catalogId : model.id;
     return {
       id: model.catalogId,
-      model: buildFireworksModel(model, existing),
+      model: buildFireworksModel(
+        { ...model, input_modalities: withHandAddedKinds(model.input_modalities, context.v2?.(sourceId)) },
+        retarget?.existing ?? existing,
+        retarget === undefined ? authored : context.authored(model.id),
+      ),
       v2Set: { api: chatApis },
+      notices: retarget === undefined ? undefined : [retarget.notice],
     };
   },
 } satisfies SyncProvider<FireworksSourceModel>;
+
+function isEmbeddingModel(model: FireworksSourceModel) {
+  return "legacyEmbedding" in model || ("output_modalities" in model && model.output_modalities.includes("embeddings"));
+}
+
+interface TranslateContext {
+  existing(id: string): ExistingModel | undefined;
+  authored(id: string): ExistingModel | undefined;
+}
+
+// An alias or router follows its catalog row's model. When the row now names a
+// model whose file has another base_model, the alias takes that file's facts
+// (keeping its own display name) so it doesn't keep the old lab's.
+function aliasRetarget(
+  model: FireworksCatalogModel,
+  existing: ExistingModel,
+  context: TranslateContext,
+): { existing: ExistingModel; notice: string } | undefined {
+  if (model.catalogId === model.id || existing.base_model === undefined) return undefined;
+  const target = context.existing(model.id);
+  if (target?.base_model === undefined || target.base_model === existing.base_model) return undefined;
+  const name = context.authored(model.catalogId)?.name;
+  return {
+    existing: {
+      ...target,
+      ...(name === undefined ? {} : { name }),
+      provider: existing.provider,
+      experimental: existing.experimental,
+    } satisfies ExistingModel,
+    notice: `Fireworks AI \`${model.catalogId}\` now serves \`${model.id}\`, so its base_model moved from \`${existing.base_model}\` to \`${target.base_model}\`. Check its header comments and v2-only flags (system_updates, tools.updates), which the sync keeps.`,
+  };
+}
 
 // Serverless text models are also served on the Responses API (POST /inference/v1/responses)
 // and the Anthropic Messages API (POST /inference/v1/messages), under the same model IDs:
@@ -181,16 +277,25 @@ const EXTRA_APIS = {
 };
 
 // A model's APIs: its own first table (what v1 reads; an empty table takes the
-// provider's Chat Completions API), then Responses and Messages.
+// provider's Chat Completions API), then Responses and Messages. Decision
+// models such as Rune only serve System One; Responses and Messages return
+// 400 "This model only serves /v1/systemone" for them.
 export function chatApis(current: unknown): Record<string, unknown> {
-  const { responses: _responses, messages: _messages, ...own } =
+  const { responses, messages, ...own } =
     current !== null && typeof current === "object" && !Array.isArray(current)
       ? current as Record<string, unknown>
       : {};
+  if ("systemone" in own) return own;
+  // Other fields on an existing table, such as the US routes' base_url, stay.
   return {
     ...(Object.keys(own).length > 0 ? own : { "chat-completions": {} }),
-    ...structuredClone(EXTRA_APIS),
+    responses: { ...asTable(responses), ...structuredClone(EXTRA_APIS.responses) },
+    messages: { ...asTable(messages), ...structuredClone(EXTRA_APIS.messages) },
   };
+}
+
+function asTable(value: unknown): Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
 }
 
 export async function fetchFireworksModels(
@@ -229,24 +334,22 @@ export async function fetchFireworksInventory(
 export function mergeFireworksModels(
   serverless: FireworksModel[],
   inventory: FireworksInventoryModel[],
-  now = new Date(),
 ): Array<FireworksCatalogModel | FireworksInventoryCatalogModel> {
   if (serverless.length === 0 || inventory.length === 0) {
     throw new Error("Fireworks AI returned an empty serverless source; refusing destructive sync");
   }
-  const today = now.toISOString().slice(0, 10);
-  const deprecated = new Set<string>();
-  const available = inventory.filter((model) => {
-    if (!model.supportsServerless) return false;
-    const date = model.deprecationDate;
-    // A date has no time zone. Keep the model through that UTC day rather than
-    // removing it prematurely on the announced deprecation day.
-    const lastDay = date == null
-      ? DEPRECATION_DATE_FALLBACK[model.name]
-      : `${date.year}-${String(date.month).padStart(2, "0")}-${String(date.day).padStart(2, "0")}`;
-    if (lastDay !== undefined) deprecated.add(model.name);
-    return lastDay === undefined || lastDay >= today;
-  });
+  // A model with a deprecation date stays deprecated, even past that date, for
+  // as long as List Models still flags it as serverless; it is removed only
+  // once Fireworks stops listing it.
+  const available = inventory.filter((model) => model.supportsServerless);
+  const deprecated = new Set(
+    available
+      .filter((model) =>
+        (model.deprecationDate != null && DEPRECATION_WITHDRAWN[model.name] !== isoDate(model.deprecationDate)) ||
+        DEPRECATION_DATE_FALLBACK[model.name] !== undefined
+      )
+      .map((model) => model.name),
+  );
   // Pricing rows can outlive serverless deployments. Only expand modes and
   // aliases for models that the availability inventory still lists.
   const availableIds = new Set(available.map((model) => model.name));
@@ -275,7 +378,11 @@ export function expandFireworksModels(models: FireworksModel[]): FireworksCatalo
     const defaultRow = rows.find((model) =>
       model.usage_identifier === undefined && model.service_tier === undefined
     );
-    const flagModes = rows.filter((model) => model.service_tier !== undefined);
+    // A row with its own usage identifier is selected by that ID, even when
+    // Fireworks also reports a service tier for it (Spot on some models).
+    const flagModes = rows.filter((model) =>
+      model.service_tier !== undefined && model.usage_identifier === undefined
+    );
 
     // A default row owns the base model ID and exposes flag-based paths such as
     // Priority as experimental modes. A priority-only model still needs to be
@@ -283,8 +390,19 @@ export function expandFireworksModels(models: FireworksModel[]): FireworksCatalo
     const baseRow = defaultRow ?? flagModes[0];
     if (baseRow !== undefined) add(baseRow.id, baseRow, defaultRow === undefined ? [] : flagModes);
 
+    // A routed ID (US-only) can list a standard row and a Priority row under
+    // the same usage identifier: the standard row owns the ID and Priority
+    // becomes its flag mode, as on the base model.
     for (const model of rows) {
-      if (model.usage_identifier !== undefined) add(model.usage_identifier, model, []);
+      if (model.usage_identifier !== undefined) {
+        const routed = rows.filter((row) => row.usage_identifier === model.usage_identifier);
+        const routeDefault = routed.find((row) => row.service_tier === undefined);
+        add(
+          model.usage_identifier,
+          routeDefault ?? model,
+          routeDefault === undefined ? [] : routed.filter((row) => row.service_tier !== undefined),
+        );
+      }
       for (const alias of model.aliases ?? []) {
         add(alias, model, model === defaultRow ? flagModes : []);
       }
@@ -297,6 +415,10 @@ export function expandFireworksModels(models: FireworksModel[]): FireworksCatalo
   }
 }
 
+function isoDate(date: { year: number; month: number; day: number }) {
+  return [date.year, date.month, date.day].map((part, index) => String(part).padStart(index === 0 ? 4 : 2, "0")).join("-");
+}
+
 // A deprecation date in List Models marks the model deprecated until it is
 // removed; a model whose date was withdrawn is no longer deprecated.
 function lifecycleStatus(model: FireworksCatalogModel | FireworksInventoryCatalogModel, status: ExistingModel["status"]): ExistingModel["status"] {
@@ -306,6 +428,7 @@ function lifecycleStatus(model: FireworksCatalogModel | FireworksInventoryCatalo
 
 function supportsCatalogModel(model: FireworksSourceModel) {
   if ("legacyEmbedding" in model) return false;
+  if ("documented" in model) return true;
   return "inventoryOnly" in model || model.output_modalities.includes("text");
 }
 
@@ -316,6 +439,22 @@ const MODALITIES = new Set<Modality>(["text", "audio", "image", "video", "pdf"])
 function catalogModalities(values: string[], fallback: Modality[]): Modality[] {
   const modalities = values.filter((value): value is Modality => MODALITIES.has(value as Modality));
   return modalities.length === 0 ? fallback : modalities;
+}
+
+// GET /v1/serverless/models under-lists some inputs (GLM 5.3 Flash and MiniMax
+// M3.1 Flash list text and image while Fireworks docs and live MP4 probes show
+// video works; MiniMax M3 lists text only while docs and live probes show image
+// and video work), so a kind a file adds by hand is kept. The catalog's kinds
+// are always written.
+export function withHandAddedKinds(listed: string[], current: Record<string, unknown> | undefined) {
+  const input = (current?.modalities as { input?: unknown } | undefined)?.input;
+  if (!Array.isArray(input)) return listed;
+  const kinds = new Set(listed.map((value) => value.toLowerCase()));
+  const added = input
+    .filter((value): value is string => typeof value === "string")
+    .map(mimeKind)
+    .filter((kind) => !kinds.has(kind));
+  return [...listed, ...new Set(added)];
 }
 
 function pricing(
@@ -342,7 +481,7 @@ function provider(
   model: FireworksCatalogModel,
   existing: ExistingModel["provider"],
 ): ExistingModel["provider"] {
-  if (model.service_tier !== undefined) {
+  if (model.service_tier !== undefined && model.catalogId !== model.usage_identifier) {
     return {
       ...existing,
       body: {
@@ -367,9 +506,11 @@ function experimental(
   existing: ExistingModel["experimental"],
 ): ExistingModel["experimental"] {
   const modes = { ...existing?.modes };
-  // Priority is currently the only Fireworks flag-based serverless mode. The
-  // endpoint is authoritative for its availability as well as its pricing.
-  delete modes.priority;
+  // Priority is currently the only Fireworks flag-based serverless mode. A
+  // Priority row in the endpoint sets the mode and its price. Without one, an
+  // authored mode is kept: the pricing page is the source of truth for Priority
+  // availability, and it lists Priority for some models the endpoint doesn't.
+  // https://docs.fireworks.ai/serverless/pricing
   for (const mode of model.flagModes) {
     modes[mode.serverless_mode] = {
       cost: pricing(mode, cost),
@@ -386,6 +527,7 @@ function experimental(
 export function buildFireworksModel(
   model: FireworksCatalogModel,
   existing: ExistingModel,
+  authored?: ExistingModel,
 ): SyncedModel {
   const name = existing.name;
   const description = existing.description;
@@ -457,5 +599,12 @@ export function buildFireworksModel(
   if (existing.base_model === undefined) return values;
   // Model facts belong to the lab file; a base_model file only carries host fields.
   const { family: _family, release_date: _release, last_updated: _updated, knowledge: _knowledge, open_weights: _open, ...host } = values;
-  return factorBaseModel(existing.base_model, host, values.limit, existing.base_model_omit);
+  const factored = factorBaseModel(existing.base_model, host, values.limit, existing.base_model_omit);
+  // A file that lists its own inputs keeps them even when its kinds match the lab's:
+  // the lab's exact list can name formats Fireworks rejects or hasn't documented,
+  // so dropping the table would widen the inputs.
+  if (authored?.modalities !== undefined && factored.modalities === undefined) {
+    return { ...factored, modalities: { input, output: outputModalities } };
+  }
+  return factored;
 }

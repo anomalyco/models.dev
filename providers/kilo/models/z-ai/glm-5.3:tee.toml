@@ -1,0 +1,19 @@
+schema = 2
+base_model = "zhipuai/glm-5.3"
+name = "Z.ai: GLM 5.3 (TEE)"
+description = "GLM-5.3 is a large-scale reasoning model from Z.ai, built for complex software engineering and long-horizon agent tasks. It supports text input and output with a 1M-token context window, and improves..."
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+temperature = false
+
+[limit]
+context = 1_048_576
+
+[cost.text.input]
+price = 1.8
+cache = { read = 0.45 }
+
+[cost.text.output]
+price = 5.75

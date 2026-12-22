@@ -1,0 +1,34 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/deepseek-r1-0528 (accessed 2026-11-28)
+# Family page: https://tokenharbor.ai/providers/deepseek (accessed 2026-11-28)
+# R1 always reasons; there is no caller-side toggle or effort control.
+# `reasoning` is restated in [capabilities] because the v1 converter omits
+# reasoning_options for a base lab model whose reasoning has no controls; without
+# it the merged v1 model fails validation ("Must set reasoning_options when
+# reasoning is true").
+# Output: no override is set, so the output cap resolves from the lab entry
+# (models/deepseek/deepseek-r1-0528.toml). The host page prints 128,000 for every
+# id, the same number on all 91 pages and equal to this id's whole context window,
+# so it is a host-wide request cap rather than per-model data.
+# top_k: false follows the first-party DeepSeek Chat Completions provider baseline,
+# which documents no top_k and sets top_k = false
+# (providers/deepseek/models/deepseek-v4-flash.toml:16,52); the lab model keeps
+# top_k = true and this host overrides it. Token Harbor's rate-limit docs are silent
+# on top_k, so this is a model-level choice, not a host-wide restriction.
+schema = 2
+base_model = "deepseek/deepseek-r1-0528"
+
+[capabilities]
+reasoning = { supported = true }
+top_k = false
+cache = { implicit = true }
+
+[limit]
+context = 128_000
+
+[cost.text.input]
+price = 1.35
+cache = { read = 0.405 }
+
+[cost.text.output]
+price = 5.4

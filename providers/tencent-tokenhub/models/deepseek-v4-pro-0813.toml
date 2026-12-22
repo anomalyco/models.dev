@@ -1,0 +1,48 @@
+# Pricing (USD per million tokens, intl list price, accessed 2026-11-24):
+#   https://intl.cloud.tencent.com/document/product/1300/78937 (input 0.66, output 1.98, cache hit 0.022; doubled at peak).
+#   China list: https://cloud.tencent.com/document/product/1823/130055
+# Peak: Mon-Fri 09:00-12:00 and 14:00-18:00 Beijing time (UTC 01:00-04:00, 06:00-10:00), by request receipt time.
+# Availability and limits: https://cloud.tencent.com/document/product/1823/130051 (updated 2026-11-17)
+# Tencent id deepseek-v4-pro-0813; documented upstream version: DeepSeek-V4-Pro-0813.
+# Implicit cache: https://cloud.tencent.com/document/product/1823/131410; no cache-write price is published.
+# Controls (same as the Tencent Token Plan and DeepSeek entries for this model):
+#   Toggle: thinking.type = enabled|disabled (default enabled)
+#   Effort: reasoning_effort = low|high|max
+# Reasoning guide: https://cloud.tencent.com/document/product/1823/131208 (updated 2026-11-16)
+# Mid-conversation: system_updates left out. Tencent lists this id in its own row with no 原厂直供 (vendor-direct) mark, separate
+#   from the DeepSeek-served deepseek/* rows (model list https://cloud.tencent.com/document/product/1823/130051, price list 130055 and
+#   protocol overview 130079, checked 2026-12-17), so DeepSeek's API behavior can't be assumed to carry over. Tencent doesn't document
+#   where this deployment puts a late system message, and its Chat Completions field reference gives the order as system (optional) →
+#   user → assistant → user (https://cloud.tencent.com/document/product/1823/135872, Messages 参数). No TokenHub key to check it live.
+#   Either way the flag stays out: DeepSeek itself moves a late system message to the top on V4-Pro (providers/deepseek/models/deepseek-v4-pro.toml).
+# Web search: TokenHub Web Search (Guangzhou region; requires plugin activation) supports this model
+#   (https://intl.cloud.tencent.com/document/product/1300/87229, published 2026-12-18; CN matrix:
+#   https://cloud.tencent.com/document/product/1823/132358). Priced per 1,000 searches on the intl pricing page
+#   (https://intl.cloud.tencent.com/document/product/1300/78937, updated 2026-12-21): Standard Edition (default when
+#   search_source is omitted) USD 1.68 / 1,000 requests (CNY 12); Lite (search_source = "lite") USD 0.98 / 1,000
+#   requests (CNY 7).
+schema = 2
+base_model = "deepseek/deepseek-v4-pro-0813"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+top_k = false
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.66
+cache = { read = 0.022 }
+
+[cost.text.output]
+price = 1.98
+
+[cost.web_search]
+price = 1.68
+
+[[cost.multipliers]]
+when = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, any = [{ all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }, { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }] }
+factor = { text = 2 }

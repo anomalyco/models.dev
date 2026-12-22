@@ -1,0 +1,33 @@
+# Sources (accessed 2026-12-18):
+# - GET https://api.entrim.ai/v1/models: prices, status and limits, kept current by the Entrim
+#   sync. Limits render as 1,048,576 input / 131,072 output (1M in binary, so the lab's decimal
+#   context is kept).
+# - Identity and text-only input: GLM 5.3 with refusals removed, built from dealignai's uncensored
+#   GLM 5.3 checkpoint: https://entrim.ai/ai-models/glm/glm-5-3-uncensored-api
+# - Controls, tools, structured output and cache copy this host's zai-org/GLM-5.3 entry: same
+#   endpoint and family, so reasoning_effort = low|high|max (default max, no off switch),
+#   reasoning_content wire format and implicit KV-cache carry over. Not re-probed on this variant.
+schema = 2
+base_model = "zhipuai/glm-5.3"
+name = "GLM 5.3 Uncensored"
+description = "GLM 5.3 with its refusals removed, built from dealignai's uncensored checkpoint, for authorized security work"
+
+[capabilities]
+tools = { supported = true, strict = true, choice = ["auto", "required"] }
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = [
+  "low",
+  "high",
+  "max",
+] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1
+cache = { read = 0.25 }
+
+[cost.text.output]
+price = 2

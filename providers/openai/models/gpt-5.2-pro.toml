@@ -1,6 +1,7 @@
 # tools: function calling (strict mode, tool_choice auto/none/required/named) and custom tools (free-form text, or lark/regex grammars; GPT-5 and later): https://developers.openai.com/api/docs/guides/function-calling
 # Web search: $10 per 1,000 web_search tool calls (all models): https://developers.openai.com/api/docs/pricing#built-in-tools
 # tools.updates: left out. This model has no prompt caching (no cached-input price), so there is no cache for a tool change to keep.
+# Batch: none. The Batch table on https://developers.openai.com/api/docs/pricing lists a price, but https://developers.openai.com/api/docs/models/gpt-5.2-pro says Batch (v1/batch) is Not supported (accessed 2026-11-30).
 schema = 2
 name = "GPT-5.2 Pro"
 description = "Higher-accuracy GPT-5.2 variant for tougher reasoning and review workflows"

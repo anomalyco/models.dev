@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import type { ExistingModel, SyncedFullModel, SyncedModel, SyncProvider } from "../index.js";
+import { CostV2, namesBatch, type InputCostV2 } from "../../schema-v2.js";
 import { factorBaseModel } from "./openrouter.js";
 
 const API_ENDPOINT = "https://api.groq.com/openai/v1/models";
@@ -66,14 +67,31 @@ export const groq = {
     if (existing === undefined || !isTextModel(model)) return undefined;
     // The v1 view reduces MIME types to generic kinds, which can factor a
     // hand-authored format list away against the lab file; keep it verbatim.
-    const modalities = context.v2?.(model.id)?.modalities;
+    const v2 = context.v2?.(model.id);
+    const modalities = v2?.modalities;
+    const cost = CostV2.safeParse(v2?.cost);
+    const batchCache = batchCacheOverrides(model, cost.success ? cost.data.text?.input?.overrides : undefined);
+    const v2Set = {
+      ...(modalities === undefined ? {} : { modalities }),
+      ...(batchCache === undefined ? {} : { "cost.text.input.overrides": batchCache }),
+    };
     return {
       id: model.id,
       model: buildGroqModel(model, existing),
-      v2Set: modalities === undefined ? undefined : { modalities },
+      v2Set: Object.keys(v2Set).length === 0 ? undefined : v2Set,
     };
   },
 } satisfies SyncProvider<GroqModel>;
+
+// Groq bills batch tokens at the batch rate whether or not they hit the cache (https://console.groq.com/docs/batch), so a
+// batch override's cache price is the input price, kept in step with it here; the batch multiplier then halves both.
+export function batchCacheOverrides(model: GroqModel, overrides: InputCostV2["overrides"]) {
+  const input = perMillion(model.pricing?.prompt);
+  if (input === undefined || !(overrides ?? []).some((override) => namesBatch(override.when) && override.cache?.read !== undefined)) return undefined;
+  return (overrides ?? []).map((override) =>
+    namesBatch(override.when) && override.cache?.read !== undefined ? { ...override, cache: { ...override.cache, read: input } } : override
+  );
+}
 
 export async function fetchGroqModels(fetcher: typeof fetch = fetch) {
   const key = process.env.GROQ_API_KEY;

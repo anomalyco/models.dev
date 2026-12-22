@@ -2,6 +2,8 @@
 # Effort: reasoning_effort = none|high, Tencent's own set (providers/tencent-tokenhub/models/hy4.toml); none turns reasoning off.
 #   Together takes reasoning_effort on chat completions (https://docs.together.ai/docs/inference/chat/reasoning). No previous Hy
 #   model on this host, so the flags follow this host's other serverless reasoners (structured output, implicit cache, prompt_cache_key).
+# system_updates = true (live 2026-12-07, cache probe per provider.toml): after a warmed ~9k-token prefix, a late system message
+#   ("answer only in French") was followed and kept the cache like the control turn (8960 of 9487 prompt tokens cached).
 schema = 2
 base_model = "tencent/hy4"
 
@@ -9,6 +11,7 @@ base_model = "tencent/hy4"
 reasoning = { supported = true, effort = ["none", "high"] }
 cache = { implicit = true }
 structured_output = true
+system_updates = true
 prompt_cache_key = true
 
 [api.chat-completions]

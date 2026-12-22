@@ -1,0 +1,31 @@
+# Models, inputs and lifecycle (accessed 2026-12-16): https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/supported-models
+#   (endpoint databricks-qwen3-next-80b-a3b-instruct, model service name system.ai.qwen3-next-80b-a3b-instruct, supported inputs: text).
+# Status beta: supported-models labels the model Public Preview (the limits page says Beta), and it is priced for pay-per-token on the pricing page.
+# Limits: https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/limits lists 10,000 maximum output tokens. No context length is
+#   published for this endpoint, so the lab's is kept.
+# Pricing (accessed 2026-12-16): DBU rates from https://www.databricks.com/product/pricing/foundation-model-serving x USD 0.070/DBU (the page's base-region SKU price, AWS US East (N. Virginia); other regions are not modeled).
+# Standard DBU per 1M input/output tokens: 2.143/17.143 (USD 0.15/1.20). No cache-read rate is listed, so caching is not recorded.
+# Priority: the pricing page lists priority rates, but https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/priority-mode doesn't list this endpoint, so service_tier is not recorded.
+# Provisioned throughput and batch inference (per DBU-hour) are not modeled.
+# structured_output: response_format json_schema on pay-per-token chat models (https://docs.databricks.com/aws/en/machine-learning/model-serving/structured-outputs).
+# Tools: function calling is supported on pay-per-token endpoints (https://docs.databricks.com/aws/en/machine-learning/model-serving/function-calling).
+# system_updates = false: Chat Completions takes the system role "only once, as the first message in a conversation" and Responses input roles are user|assistant (https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/api-reference). effort_updates and tools.updates are undocumented and untested (no Databricks key).
+# max_tokens_field: the Foundation Model API chat request documents max_tokens and not max_completion_tokens (https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/api-reference, accessed 2026-10-28)
+schema = 2
+base_model = "alibaba/qwen3-next-80b-a3b-instruct"
+status = "beta"
+
+[capabilities]
+structured_output = true
+
+[limit]
+output = 10_000
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 0.15
+
+[cost.text.output]
+price = 1.2

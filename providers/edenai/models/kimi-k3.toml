@@ -1,0 +1,13 @@
+schema = 2
+base_model = "moonshotai/kimi-k3"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+
+[cost.text.input]
+price = 2.312713
+cache = { read = 0.256968 }
+
+[cost.text.output]
+price = 11.563565

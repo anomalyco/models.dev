@@ -1,0 +1,26 @@
+schema = 2
+name = "Meta: Llama 4 Scout 17B Instruct"
+description = "Llama 4 Scout is the best multimodal model in the world in its class and is more powerful than our Llama 3 models, while fitting in a single H100 GPU. Additionally, Llama 4 Scout supports an industry-leading context window of up to 10M tokens."
+family = "llama"
+open_weights = false
+release_date = "2025-04-05"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = false }
+structured_output = true
+temperature = true
+
+[limit]
+context = 128_000
+output = 8_192
+
+[cost.text.input]
+price = 0.17
+
+[cost.text.output]
+price = 0.66

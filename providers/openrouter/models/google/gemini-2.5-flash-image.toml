@@ -2,11 +2,13 @@
 # effort_updates = false: no per-turn effort control
 schema = 2
 base_model = "google/gemini-2.5-flash-image"
+status = "deprecated"
 
 [capabilities]
 structured_output = true
 
 [limit]
+context = 32_768
 output = 8_192
 
 [api.chat-completions]

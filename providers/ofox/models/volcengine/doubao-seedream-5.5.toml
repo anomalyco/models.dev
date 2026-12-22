@@ -1,0 +1,16 @@
+# Sources (accessed 2026-12-07):
+# - Ofox model page: https://ofox.ai/models/volcengine/doubao-seedream-5.5
+# - Ofox catalog API: https://api.ofox.ai/v2/models/catalog?include=provider_price&limit=500 (id volcengine/doubao-seedream-5.5, canonical_slug doubao-seedream-5-5-261028,
+#   mode image_generation; output_image_per_num 0.05 USD per image in both pricing and provider_price; token prices 0;
+#   endpoint /v1/images/generations; sizes 1K, 1.5K, 2K; output formats png, jpeg; reference images via the image param).
+# - Ofox Images API: https://ofox.ai/docs/api/openai/images
+schema = 2
+v2_only = true
+base_model = "bytedance-seed/seedream-5.5"
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+
+[cost.image.output]
+unit = "image"
+price = 0.05

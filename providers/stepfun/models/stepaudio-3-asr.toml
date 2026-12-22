@@ -1,0 +1,39 @@
+# Sources (accessed 2026-12-21):
+# - Model page: https://platform.stepfun.com/docs/zh/guides/models/stepaudio-3-asr.md
+# - Speech recognition API (POST /v1/audio/asr/sse; format ogg, mp3, wav, pcm, m4a; also supported on async file API POST /v1/audio/asr/file/submit):
+#   https://platform.stepfun.com/docs/zh/api-reference/audio/asr-sse.md, https://platform.stepfun.com/docs/zh/api-reference/audio/asr.md
+#   It isn't the OpenAI transcriptions format, so no SDK is named.
+# - Pricing: CNY 0.35 per hour of audio. Per minute: 0.35 / 60 = CNY 0.005833..., at the rate below = USD 0.00086956 (rounded to 5 significant digits):
+#   https://platform.stepfun.com/docs/zh/guides/pricing/details.md, https://platform.stepfun.com/docs/zh/announcements/stepaudio-3-release.md
+# CNY→USD rate: 6.708389, 2026-12-21, source: https://open.er-api.com/v6/latest/USD
+# - CN only: not listed or priced on the global site (https://platform.stepfun.ai/docs/en/guides/pricing/details.md).
+# - release_date: StepAudio 3 GA and pricing announcement on 2026-12-18 (UTC+8): https://platform.stepfun.com/docs/zh/announcements/stepaudio-3-release.md.
+schema = 2
+v2_only = true
+type = "transcription"
+name = "StepAudio 3 ASR"
+description = "High-accuracy, low-latency speech recognition model for incremental streaming and offline audio transcription"
+family = "step-asr"
+open_weights = false
+release_date = "2026-12-18"
+
+[modalities]
+input = ["audio/ogg", "audio/mpeg", "audio/wav", "audio/pcm", "audio/mp4"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+
+[limit]
+context = 0
+output = 0
+
+[api.transcriptions]
+path = "/audio/asr/sse"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.audio.input]
+unit = "minute"
+price = 0.00086956

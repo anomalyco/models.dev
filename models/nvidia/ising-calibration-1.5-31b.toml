@@ -1,0 +1,34 @@
+# Card: https://build.nvidia.com/nvidia/ising-calibration-1.5-31b and
+#   https://huggingface.co/nvidia/NVIDIA-Ising-Calibration-1.5-31B-BF16 (accessed 2026-12-01).
+#   Dense vision-language model built on Gemma 4 31B for quantum-calibration plot analysis. License: OpenMDW-1.1.
+#   Release: Preview API and NGC 07/20/2026 on the build.nvidia.com card (the Hugging Face card says NGC 07/23/2026).
+#   Input: text and images, "RGB (.png, .jpeg, .jpg)"; output text. Context Length 262,144 (card; max_position_embeddings
+#   262,144 in config.json). Function Calling, Structured Output and Reasoning: Not supported.
+#   Output: the card suggests max_tokens up to 32,767 and NVIDIA's API caps max_tokens at 32,768
+#   (https://build.nvidia.com/nvidia/ising-calibration-1.5-31b/apireference).
+# Sampling: open weights; the card suggests temperature 0.2.
+schema = 2
+name = "Ising Calibration 1.5 31B"
+description = "Vision-language model built on Gemma 4 31B that analyzes quantum computing calibration plots"
+open_weights = true
+release_date = "2026-07-20"
+license = "OpenMDW-1.1"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 262_144
+output = 32_768
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/nvidia/NVIDIA-Ising-Calibration-1.5-31B-BF16"

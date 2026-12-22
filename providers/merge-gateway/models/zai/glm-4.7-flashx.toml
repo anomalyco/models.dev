@@ -12,6 +12,9 @@ structured_output = false
 tools = { supported = true }
 cache = { implicit = true, explicit = true }
 
+[limit]
+context = 200_000
+
 [cost.text.input]
 price = 0.07
 cache = { read = 0.01, write = 0 }

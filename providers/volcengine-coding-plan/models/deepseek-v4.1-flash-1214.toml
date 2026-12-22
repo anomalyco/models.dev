@@ -1,0 +1,69 @@
+# Coding Plan model name deepseek-v4.1-flash-1214 from the overview's 支持模型 table
+# (https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-plan-overview, accessed 2026-12-15:
+# 上下文窗口 1024K, 最大输出 384K, 文本、图片、视频) and the plan's OpenCode guide
+# (https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-ai-opencode). Subscription tier: no per-token price.
+# Controls, input types and limits copy this plan's deepseek-v4.1-flash file (same model family on the same
+# endpoint); Ark's 兼容映射 table lists deepseek-v4-1-flash-261214 with the other V4.1 Flash versions
+# (https://ark.volcengine.com/region:cn-beijing/docs/deep-thinking.md, accessed 2026-12-16).
+# Toggle: thinking.type = enabled|disabled, POST /api/coding/v3/chat/completions.
+# Effort: reasoning_effort = low|high|max.
+# Baseline per relay convention: the first-party DeepSeek V4 lab entries
+# (providers/deepseek/models/deepseek-v4-flash.toml / -pro.toml: toggle +
+# low|high|max) agree with same-model V4.1 plan-relay peers
+# (alibaba-token-plan toggle + low|high|max, scnet-token-plan toggle +
+# high|max, openrouter effort none|low|high|max). Not re-measured on this
+# endpoint: the graded-effort collapse measured here was on the older V4
+# generation (deepseek-v4-flash / -pro, see provider.toml) and has never been
+# shown for V4.1.
+# Input: the Coding Plan overview's 支持模型 table lists this model with 文本、图片、视频 (text, images, video)
+# (https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-plan-overview.md, accessed 2026-12-05),
+# and Ark serves V4.1 Flash with video understanding, unlike DeepSeek's own API
+# (https://ark.volcengine.com/region:cn-beijing/docs/deepseek-v4-1-flash.md). Image types are the lab's;
+# video types match providers/volcengine's V4.1 Flash files. No PDF: the plan overview doesn't list it.
+# Exact limits: public Ark Docs MCP ark_get_model("deepseek-v4-1-flash-260910") (https://ark.volcengine.com/region:cn-beijing/docs/tutorials-mcp.md, server https://mcp.ark-doc-resources.cn/mcp/), accessed 2026-12-09:
+# specifications.token_limits = context_window 1048576, max_input_token_length 1048576, max_output_token_length 393216.
+# The Coding Plan overview's 支持模型 table lists deepseek-v4.1-flash with 上下文窗口 1024K / 最大输出 384K
+# (https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-plan-overview.md, accessed 2026-12-09).
+# Mid-conversation flags: left out, see provider.toml (Ark documents no in-place late system message and no
+#   in-history effort or tool message, and says changing the System Prompt mid-session resets the cache).
+#   DeepSeek's own API is no guide here: it hoists a late system message on deepseek-v4-pro (GET /models
+#   system_prompt_update = "leading-only", providers/deepseek/models/deepseek-v4-pro.toml) even though the V4 encoder
+#   renders one in place, so neither the lab's API nor the template settles what Ark does.
+# Sampling: Ark Chat API (https://ark.volcengine.com/region:cn-beijing/docs/chat-api.md) and Responses API
+#   (https://ark.volcengine.com/region:cn-beijing/docs/create-model-responses-api.md, accessed 2026-12-21) do not
+#   expose top_k, so top_k is overridden to false here.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[modalities]
+input = [
+  "text",
+  "image/jpeg",
+  "image/png",
+  "image/gif",
+  "image/webp",
+  "video/mp4",
+  "video/x-msvideo",
+  "video/quicktime",
+]
+output = ["text"]
+
+[capabilities]
+top_k = false
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+output = 393_216
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0
+cache = { read = 0 }
+
+[cost.text.output]
+price = 0

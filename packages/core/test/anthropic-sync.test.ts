@@ -175,3 +175,16 @@ test("a toggle file the sync creates starts with the toggle's wire path", async 
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test("a model the Models API says can't be batched is marked so a new file doesn't inherit batch", () => {
+  const existing = { base_model: "anthropic/claude-opus-5", reasoning: true, reasoning_options: [] };
+  const known = { existing: () => existing, authored: () => existing };
+  const created = { existing: () => undefined, authored: () => undefined };
+  const unbatched = anthropicModel({ capabilities: { ...anthropicModel().capabilities, batch: { supported: false } } });
+  const batched = anthropicModel({ capabilities: { ...anthropicModel().capabilities, batch: { supported: true } } });
+  expect(anthropic.translateModel(unbatched, known)).toMatchObject({ unsupported: ["capabilities.batch"] });
+  expect(anthropic.translateModel(unbatched, created)).toMatchObject({ unsupported: ["capabilities.batch"] });
+  expect(anthropic.translateModel(unbatched, created)?.model).not.toHaveProperty("unsupported");
+  expect(anthropic.translateModel(batched, known)).not.toHaveProperty("unsupported");
+  expect(anthropic.translateModel(batched, created)).not.toHaveProperty("unsupported");
+});

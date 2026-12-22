@@ -7,6 +7,8 @@
 # - Prompt caching https://inference-docs.cerebras.ai/capabilities/prompt-caching: automatic prefix caching in 128-token
 #   blocks, guaranteed TTL 5 minutes (up to 1 hour), "No manual cache management is required or available", optional
 #   prompt_cache_key routing hint; cached input tokens are billed at the standard input rate.
+# - Tool calling https://inference-docs.cerebras.ai/capabilities/tool-use.md (accessed 2026-12-19): supports strict tool
+#   schemas and all tool_choice modes (none, auto, required, named function).
 # - Sampling: top_k returns 400 "property 'top_k' is unsupported" (live).
 # - Streaming with stream_options.include_usage returns a usage chunk (live).
 # - Mid-conversation, live 2026-10-21 (a ~2.1K-token conversation with the long text in
@@ -18,7 +20,7 @@ schema = 2
 base_model = "openai/gpt-oss-120b"
 
 [capabilities]
-tools = { supported = true }
+tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["low", "medium", "high"] }
 structured_output = true
 top_k = false

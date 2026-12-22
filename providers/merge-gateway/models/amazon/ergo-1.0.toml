@@ -1,0 +1,17 @@
+schema = 2
+base_model = "amazon/ergo-1.0"
+name = "Amazon Ergo-1.0"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+context = 1_000_000
+
+[cost.text.input]
+price = 1.1
+cache = { read = 0.033, write = 1.375 }
+
+[cost.text.output]
+price = 3.3

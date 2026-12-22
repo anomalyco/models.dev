@@ -1,0 +1,24 @@
+# Mid-conversation (Chat Completions, live 2026-12-16, pinned with provider.only): system_updates unset: hoisted on Upstage, its only endpoint (11703/11520 control -> 11733/0).
+schema = 2
+base_model = "upstage/solar-mini-4-5"
+description = "Efficient model for low-latency assistance, extraction, and routine automation"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.03
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.12

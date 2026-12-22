@@ -4,7 +4,11 @@ import {
   filterCatalogByModelType,
   generateCatalog,
   InvalidModelTypeError,
+  MODEL_TYPES,
   parseModelTypes,
+  PREBUILT_TYPE_SETS,
+  prebuiltTypeSetSuffix,
+  typeSetSuffix,
 } from "../src/index.js";
 import type { ModelMetadata, Provider } from "../src/index.js";
 import path from "node:path";
@@ -15,6 +19,23 @@ describe("model type filtering", () => {
     expect(parseModelTypes("")).toBe("default");
     expect(parseModelTypes("decision")).toEqual(["decision"]);
     expect(parseModelTypes("all")).toBe("all");
+  });
+
+  test("names a prebuilt file for the combinations clients request, in any order", () => {
+    expect(prebuiltTypeSetSuffix(["image", "chat", "decision"])).toBe("-chat-decision-image");
+    expect(prebuiltTypeSetSuffix(["image", "chat", "decision", "chat"])).toBe(
+      "-chat-decision-image",
+    );
+    expect(prebuiltTypeSetSuffix([])).toBeUndefined();
+    expect(prebuiltTypeSetSuffix(["chat"])).toBeUndefined();
+    expect(prebuiltTypeSetSuffix(["chat", "decision"])).toBeUndefined();
+    expect(new Set(PREBUILT_TYPE_SETS.map(typeSetSuffix)).size).toBe(PREBUILT_TYPE_SETS.length);
+    for (const set of PREBUILT_TYPE_SETS) {
+      expect(set.length).toBeGreaterThan(1);
+      expect(new Set(set).size).toBe(set.length);
+      expect(set.every((type) => MODEL_TYPES.includes(type))).toBe(true);
+      expect(prebuiltTypeSetSuffix([...set].reverse())).toBe(typeSetSuffix(set));
+    }
   });
 
   test("rejects unknown types and combining all with a type", () => {

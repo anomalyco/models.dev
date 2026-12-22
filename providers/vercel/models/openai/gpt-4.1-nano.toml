@@ -5,7 +5,7 @@ base_model = "openai/gpt-4.1-nano"
 status = "deprecated"
 
 [modalities]
-input = ["text", "image", "application/pdf"]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]
 output = ["text"]
 
 [capabilities]
@@ -15,7 +15,6 @@ system_updates = true
 store = true
 cache = { implicit = { min_tokens = 1_024 } }
 prompt_cache_key = true
-service_tier = ["priority"]
 
 [limit]
 input = 1_014_808
@@ -37,10 +36,5 @@ cache = { read = 0.03 }
 [cost.text.output]
 price = 0.4
 
-[[cost.multipliers]]
-when = { service_tier = { equals = "priority" } }
-factor = 2
-
-[experimental.modes.fast]
-service_tier = "priority"
-body = { service_tier = "priority" }
+[cost.web_search]
+price = 14

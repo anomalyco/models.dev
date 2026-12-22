@@ -4,6 +4,7 @@
 #   and $30.00 per 1M image output tokens.
 # Effort: generationConfig.thinkingConfig.thinkingLevel = minimal|medium|high, default medium.
 # APIs: Google generateContent and streamGenerateContent through OpenCode's public inference endpoint.
+# Batch: OpenCode's batch API (POST /inference/v1/batches, /v1/images/generations) runs it on the Gemini Batch API and bills it at 50% of every price, as Google does (https://ai.google.dev/gemini-api/docs/pricing#gemini-nano-banana-2.1, Batch tab).
 schema = 2
 v2_only = true
 base_model = "google/gemini-nano-banana-2.1"
@@ -15,6 +16,7 @@ temperature = true
 top_p = true
 top_k = true
 cache = false
+batch = true
 
 [api.images]
 base_url = "https://opencode.ai/inference/google/v1beta"
@@ -32,3 +34,7 @@ price = 7.5
 
 [cost.image.output]
 price = 30
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5, image = 0.5 }

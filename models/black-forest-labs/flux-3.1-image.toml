@@ -1,0 +1,28 @@
+# Released 2026-12-03: https://docs.bfl.ml/release-notes ("FLUX 3.1 Image POST /v1/flux-3.1-image is now generally available")
+#   Overview: https://docs.bfl.ml/flux_3_1/flux31_image_overview (fast and quality modes, up to 10 references, bounding boxes, up to 4K)
+#   Output: output_format jpeg (default) or png (Flux31ImageInputs in https://api.bfl.ai/openapi.json).
+#   Inputs: BFL documents no input formats for this model; PNG, JPEG and WebP references were each accepted
+#   through OpenRouter's Images API on 2026-12-04 (same list as FLUX 3 Image).
+schema = 2
+v2_only = true
+type = "image"
+name = "FLUX 3.1 Image"
+description = "Image generation and editing model up to 4K with fast and quality modes, masks, bounding boxes and up to ten references"
+family = "flux"
+open_weights = false
+release_date = "2026-12-03"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["image/jpeg", "image/png"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

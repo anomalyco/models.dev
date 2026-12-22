@@ -32,7 +32,7 @@ const PRICING_DOC = "https://kenari.id/api/public/pricing";
 const DOCS_URL = "https://kenari.id/docs/reasoning";
 
 // `owned_by` is kenari's own lab label and does not always equal the catalog's lab id.
-const LAB_ALIAS: Record<string, string> = { "x-ai": "xai", "z-ai": "zhipuai", qwen: "alibaba" };
+const LAB_ALIAS: Record<string, string> = { "x-ai": "xai", "z-ai": "zhipuai", qwen: "alibaba", mistralai: "mistral" };
 
 // kenari mixes decimal and binary token counts (128000 vs 131072); below this the two agree.
 const CONTEXT_TOLERANCE = 0.03;
@@ -659,7 +659,14 @@ export const kenari = {
     return {
       id: model.id,
       model: built,
-      header: fileHeader(built, rate),
+      // Controls the feed doesn't settle are kept from the authored file by the runner, so the
+      // header documents those instead, and a hand-authored toggle keeps its wire path.
+      header: fileHeader(
+        reasoningOptions === undefined && authored?.reasoning_options !== undefined
+          ? ({ ...built, reasoning_options: authored.reasoning_options } as SyncedModel)
+          : built,
+        rate,
+      ),
       ...(Object.keys(v2Set).length === 0 ? {} : { v2Set }),
     };
   },

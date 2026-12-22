@@ -13,10 +13,7 @@ structured_output = true
 context = 128_000
 
 [cost.text.input]
-price = 0.1
+price = 0.075
 
 [cost.text.output]
-price = 0.3
-
-[cost.web_search]
-price = 30
+price = 0.2
