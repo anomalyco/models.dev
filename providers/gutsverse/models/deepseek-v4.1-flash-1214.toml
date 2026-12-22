@@ -4,6 +4,8 @@
 #   Effort: reasoning_effort = low|high|max
 # The gateway turns thinking.type = "disabled" into reasoning_effort = "none" for the upstream,
 # which then returns no reasoning (upstream checked live 2026-12-23).
+# Reasoning comes back in `reasoning` here, not `reasoning_content` (live 2026-12-23, plain and streaming).
+# v1 has no value for that field (same case as alibaba/mindlab/macaron-v1-tall), so reasoning_field is left unset.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 

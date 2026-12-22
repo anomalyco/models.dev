@@ -13,3 +13,6 @@ cache = { read = 0.038 }
 
 [cost.text.output]
 price = 0.75
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
