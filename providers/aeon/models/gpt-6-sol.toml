@@ -4,12 +4,15 @@
 # Chat controls follow providers/openai/models/gpt-6-sol.toml and AEON’s model table.
 # https://aigateway.aeon.xyz/docs/models lists 922K under Context Window for gpt-6-sol.
 # The gateway window uses the exact /v1/pricing maxInputTokens value (922,000).
+# Treat 922K as the total host window. Omit lab limit.input so output shares the window.
 # AEON forwards tools unchanged. OpenAI ChatCompletionCustomTool supports text and Lark/regex grammars:
 # https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
 # Chat Completions effort stops at xhigh on the native API.
-# Cache durations follow OpenAI’s short and long write tiers (30m / 12h).
+# Only the default 30m write is listed. Both feed fields agree in both context bands.
+# The native 12h option is Responses-only: https://developers.openai.com/api/docs/guides/prompt-caching
 schema = 2
 base_model = "openai/gpt-6-sol"
+base_model_omit = ["limit.input"]
 
 [limit]
 context = 922_000
@@ -18,7 +21,7 @@ output = 16_384
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
 tools = { supported = true, choice = ["auto", "none", "required", "tool"], freeform = ["text", "lark", "regex"] }
-cache = { implicit = true, explicit = { ttl = ["30m", "12h"] } }
+cache = { implicit = true, explicit = { ttl = ["30m"] } }
 
 [api.chat-completions]
 
