@@ -1,0 +1,22 @@
+# Sources (accessed 2026-12-22):
+# - Live catalog & pricing (RUB per 1M tokens): https://veselo.ai/v1/models and https://veselo.ai/models/minimax/minimax-m3.1-flash
+# - API docs (OpenAI /v1 & Anthropic /v1/messages, reasoning_effort, prompt caching): https://veselo.ai/docs/llms.txt
+# - Prices converted RUB->USD at 83.054605 (2026-12-22, https://open.er-api.com/v6/latest/USD), rounded to 6 decimals.
+# - RUB per 1M tokens: input 2.29, output 9.15, cached_input 0.23
+schema = 2
+base_model = "minimax/MiniMax-M3.1-Flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 512_000
+
+[cost.text.input]
+price = 0.027572
+cache = { read = 0.002769 }
+
+[cost.text.output]
+price = 0.110168

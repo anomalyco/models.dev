@@ -1,0 +1,22 @@
+# Sources (accessed 2026-12-22):
+# - Live catalog & pricing (RUB per 1M tokens): https://veselo.ai/v1/models and https://veselo.ai/models/qwen/qwen4-35b-a3b
+# - API docs (OpenAI /v1 & Anthropic /v1/messages, reasoning_effort, prompt caching): https://veselo.ai/docs/llms.txt
+# - Prices converted RUB->USD at 83.054605 (2026-12-22, https://open.er-api.com/v6/latest/USD), rounded to 6 decimals.
+# - RUB per 1M tokens: input 4.58, output 16.02, cached_input 0.81
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 66_560
+
+[cost.text.input]
+price = 0.055144
+cache = { read = 0.009753 }
+
+[cost.text.output]
+price = 0.192885

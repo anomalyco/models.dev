@@ -1,0 +1,22 @@
+# Sources (accessed 2026-12-22):
+# - Live catalog & pricing (RUB per 1M tokens): https://veselo.ai/v1/models and https://veselo.ai/models/z-ai/glm-5.4
+# - API docs (OpenAI /v1 & Anthropic /v1/messages, reasoning_effort, prompt caching): https://veselo.ai/docs/llms.txt
+# - Prices converted RUB->USD at 83.054605 (2026-12-22, https://open.er-api.com/v6/latest/USD), rounded to 6 decimals.
+# - RUB per 1M tokens: input 160.13, output 503.25, cached_input 29.74
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 128_000
+
+[cost.text.input]
+price = 1.928009
+cache = { read = 0.358078 }
+
+[cost.text.output]
+price = 6.059267
