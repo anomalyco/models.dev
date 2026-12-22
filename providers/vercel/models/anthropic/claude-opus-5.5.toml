@@ -9,6 +9,7 @@ base_model = "anthropic/claude-opus-5-5"
 tools = { supported = true }
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 cache = { explicit = true }
+batch = true
 
 [api.chat-completions]
 capabilities = { system_updates = true, effort_updates = true }
@@ -31,3 +32,7 @@ price = 20
 
 [cost.web_search]
 price = 10
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

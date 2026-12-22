@@ -1,6 +1,9 @@
 # Source: https://www.ibm.com/products/watsonx-ai/pricing (accessed 2026-08-08)
 # Reasoning: https://github.com/IBM/watsonx-ai-provider/blob/main/package/README.md (accessed 2026-08-08)
 # Effort: providerOptions.watsonx.reasoningEffort
+# Mid-conversation flags: left out. IBM's watsonx.ai chat API takes system messages in its message list but documents
+#   nothing about one sent after the conversation starts, per-turn effort or tool changes
+#   (https://www.ibm.com/docs/en/watsonx/saas?topic=code-chat), and it wasn't probed (no watsonx key).
 schema = 2
 base_model = "openai/gpt-oss-120b"
 

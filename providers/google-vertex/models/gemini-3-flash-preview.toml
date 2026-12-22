@@ -12,6 +12,7 @@
 # The documented text/plain document type is covered by `text`.
 # Grounding with Google Search: $14 per 1,000 grounding queries (each query the model runs is billed). Price: https://cloud.google.com/vertex-ai/generative-ai/pricing; support (supported models list): https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-google-search
 # tools.strict/choice: function_calling_config modes AUTO, ANY, NONE and VALIDATED ("ensures function schema adherence", which strict tools map to); ANY with allowed_function_names forces a tool: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tools/function-calling#function-calling-modes
+# Batch: Vertex batch inference serves this model (https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/batch-inference) and the Flex/Batch table bills text and audio input and output at 50%: https://cloud.google.com/model-garden/pricing (accessed 2026-12-01). It lists no cached batch price (N/A), so cache reads keep their price, as with Flex. Token-only factor, so cost.web_search is unscaled.
 schema = 2
 base_model = "google/gemini-3-flash-preview"
 status = "beta"
@@ -26,6 +27,7 @@ reasoning = { supported = true, default = { type = "effort", value = "high" }, e
 structured_output = true
 cache = { implicit = { min_tokens = 6_144 }, explicit = { min_tokens = 4_096 } }
 service_tier = ["flex", "priority"]
+batch = true
 
 [cost.text.input]
 price = 0.5
@@ -47,4 +49,8 @@ factor = { text = { input = { price = 1.8, cache = { read = 1.8 } }, output = 1.
 
 [[cost.multipliers]]
 when = { service_tier = { equals = "flex" } }
+factor = { text = { input = { price = 0.5 }, output = 0.5 }, audio = { input = { price = 0.5 } } }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
 factor = { text = { input = { price = 0.5 }, output = 0.5 }, audio = { input = { price = 0.5 } } }

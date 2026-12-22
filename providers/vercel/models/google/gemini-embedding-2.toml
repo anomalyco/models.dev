@@ -14,5 +14,13 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/vercel-ai
 [cost.text.input]
 price = 0.2
 
+[[cost.text.input.overrides]]
+when = { region = { equals = "eu" } }
+price = 0.22
+
+[[cost.text.input.overrides]]
+when = { region = { equals = "us" } }
+price = 0.22
+
 [cost.audio.input]
 price = 6.5

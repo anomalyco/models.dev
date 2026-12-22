@@ -1,0 +1,40 @@
+# Sources (accessed 2026-12-03):
+# - https://docs.z.ai/guides/vlm/glm-ocr and https://docs.bigmodel.cn/cn/guide/models/vlm/glm-ocr (0.9B OCR model; input PDF,
+#   JPG, PNG; single image ≤ 10 MB, PDF ≤ 50 MB; output text, image links and Markdown)
+# - https://docs.bigmodel.cn/cn/update/new-releases (GLM-OCR launched 2026-02-03)
+# - https://huggingface.co/zai-org/GLM-OCR (open weights, MIT)
+# - https://docs.z.ai/api-reference/tools/layout-parsing (POST /paas/v4/layout_parsing takes model, file and page options:
+#   no prompt text, sampling parameters or tools)
+# Context 32,768: the CN pricing table lists GLM-OCR at "32K" (https://docs.bigmodel.cn/cn/guide/start/pricing); the weights'
+# config.json has max_position_embeddings 131,072. No output token limit is published, so output is 0 (as on Mistral OCR).
+# The page limit is left out: the model page says 100 pages, the API reference 30.
+# MB read as MiB for image.max_bytes / pdf.max_bytes.
+schema = 2
+v2_only = true
+name = "GLM-OCR"
+description = "Lightweight OCR model for parsing document and image layouts into text and Markdown"
+family = "glm-ocr"
+open_weights = true
+release_date = "2026-02-03"
+license = "MIT"
+
+[modalities]
+input = ["application/pdf", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 32_768
+output = 0
+image = { max_bytes = 10_485_760 }
+pdf = { max_bytes = 52_428_800 }
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/zai-org/GLM-OCR"

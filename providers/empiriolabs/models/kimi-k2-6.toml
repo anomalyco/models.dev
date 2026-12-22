@@ -13,13 +13,14 @@ base_model = "moonshotai/kimi-k2.6"
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"], budget = { min = 1, max = 81_920 } }
 structured_output = true
 cache = { implicit = true }
+top_k = false
 
 [limit]
 output = 16_000
 
 [cost.text.input]
-price = 0.8939
-cache = { read = 0.1788 }
+price = 0.95
+cache = { read = 0.19 }
 
 [cost.text.output]
-price = 3.7131
+price = 4

@@ -1,0 +1,39 @@
+# Sources (accessed 2026-12-04):
+# - https://docs.morphllm.com/llms.txt (Fast Models: "Qwen4 35B A3B | morph-qwen4-35b-a3b | 1M | $0.06 / $0.36", no approval gate;
+#   all models support tools, response_format, structured outputs and reasoning; every Fast Model also serves /v1/messages)
+# - https://www.morphllm.com/api/models/json?prices=list (hugging_face_id Qwen/Qwen4-35B-A3B-FP8; text and image input, no video;
+#   1,048,576 context; 131,072 max output; $0.00000006 prompt, $0.000000003 cached prompt (implicit), $0.00000036 completion per token)
+# - https://huggingface.co/Qwen/Qwen4-35B-A3B (reasoning_effort levels off|low|high|xhigh, default high)
+# Effort: reasoning_effort = none|low|high|xhigh. Morph's docs don't list Qwen4's values; the levels are the model card's, with off as
+#   none, Morph's off value on every other Fast Model. Probed 2026-12-04 through OpenRouter pinned to Morph (provider.only = morph):
+#   none returned 0 reasoning tokens, other levels reasoned; PNG image input, tool_choice required and json_schema returned 200.
+# No service_tier: llms.txt (2026-12-04) scopes standby to "GLM-5.3, GLM-5.2, GLM-5.3-Flash, DeepSeek V4 Flash (`morph-dsv4flash`) and
+#   Kimi K3.1 (`morph-kimik31`)"; Qwen4 isn't listed.
+# API layout and reasoning_content field follow morph-glm53flash, Morph's previous small multimodal model.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.06
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.36

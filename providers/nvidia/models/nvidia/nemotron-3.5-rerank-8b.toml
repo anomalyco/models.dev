@@ -1,0 +1,23 @@
+# Catalog: https://build.nvidia.com/nvidia/nemotron-3_5-rerank-8b (in https://build.nvidia.com/models.md, accessed 2026-12-01).
+# API: POST https://ai.api.nvidia.com/v1/retrieval/nvidia/nemotron-3.5-rerank-8b/reranking
+#   (https://build.nvidia.com/nvidia/nemotron-3_5-rerank-8b/apireference). Live 2026-12-01: returned rankings.
+# Context 10,240: "Each query + passage pair, including image tokens, must fit within the model's context window of
+#   10240 tokens" on this endpoint (the lab's checkpoint takes 32,768).
+# API layout follows NVIDIA's earlier llama-nemotron-rerank-vl-1b-v2 entry.
+# Price: 0, NVIDIA's hosted API is a free trial with no per-token rate (see provider.toml).
+schema = 2
+v2_only = true
+base_model = "nvidia/nemotron-3.5-rerank-8b"
+
+[limit]
+context = 10_240
+
+[api.rerank]
+base_url = "https://ai.api.nvidia.com/v1/retrieval/nvidia/nemotron-3.5-rerank-8b/reranking"
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

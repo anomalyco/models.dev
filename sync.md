@@ -9,28 +9,39 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 ## Commands
 
 - `bun models:sync aggregators` syncs every provider in the `aggregators` group.
+- `bun models:sync abacus` syncs only Abacus.
 - `bun models:sync aiand` syncs only ai&.
 - `bun models:sync openrouter` syncs only OpenRouter.
+- `bun models:sync orcarouter` syncs only OrcaRouter.
 - `bun models:sync cloudflare-workers-ai` syncs only Cloudflare Workers AI.
 - `bun models:sync cloudflare-ai-gateway` syncs only Cloudflare AI Gateway's proxied catalog.
 - `bun models:sync cloudflare` syncs the Cloudflare sync group.
+- `bun models:sync commandcode` syncs Command Code prices for existing models.
 - `bun models:sync direct` syncs every provider in the `direct` group.
 - `bun models:sync google` syncs only Google.
 - `bun models:sync digitalocean` syncs only DigitalOcean.
 - `bun models:sync xai` syncs only xAI.
+- `bun models:sync respan` syncs Respan's input and output prices for existing models.
 - `bun models:sync kilo` syncs only Kilo.
 - `bun models:sync merge-gateway` syncs only Merge Gateway.
 - `bun models:sync mistral` syncs only Mistral.
 - `bun models:sync openai` syncs only OpenAI catalog availability.
 - `bun models:sync ollama-cloud` syncs Ollama Cloud catalog availability.
+- `bun models:sync nvidia` reports NVIDIA models missing from the local catalog.
+- `bun models:sync entrim` syncs Entrim prices, lifecycle status and limits, and removes retired models.
 - `bun models:sync groq` syncs Groq prices and limits for existing text models.
 - `bun models:sync github-copilot` syncs GitHub Copilot pricing and removes models GitHub has retired.
 - `bun models:sync tinfoil` syncs only Tinfoil.
 - `bun models:sync togetherai` syncs only Together AI.
+- `bun models:sync trustedrouter` syncs only TrustedRouter.
 - `bun models:sync morph` syncs only Morph.
 - `bun models:sync nearai` syncs only NEAR AI Cloud.
+- `bun models:sync infer` syncs only Infer by Flow7.
 - `bun models:sync obscurify` syncs only Obscurify.ai.
 - `bun models:sync openuncensored` syncs only OpenUncensored.
+- `bun models:sync unrestricted` syncs only Unrestricted prices.
+- `bun models:sync phala` syncs only Phala.
+- `bun models:sync volcengine` syncs Volcengine Ark's public text model data.
 - `bun models:sync aggregators --dry-run` prints changes without writing model files.
 - `bun models:sync aggregators --new-only` creates new model files but skips updates and removals.
 - `bun models:sync <provider> --open-issues` opens GitHub issues for missing models (on by default only when `GITHUB_ACTIONS=true`).
@@ -50,6 +61,8 @@ Sync runs also write `.sync/model-sync-report.md` for the automation workflow PR
 - Calls the provider module to fetch, parse, and translate source models.
 - Validates translated models with `AuthoredModel` before writing.
 - Patches the result into the existing v2 file (new files are written in v2). Provider modules return the v1-shaped `AuthoredModel` (`reasoning_options`, `cost.input`, `tool_call`, `attachment`, `interleaved`, …), so the per-provider notes below use those names; the runner maps them to v2 fields (`capabilities.reasoning`, `cost.text.input.price`, `capabilities.tools`, modalities, `[api.*] compatibility`) and keeps v2 data it doesn't own (cache, overrides, multipliers). Hand-authored files always use v2 fields (see `AGENTS.md`).
+- Gives a new file (unless `inheritPredecessorCapabilities` is false) the hand-set capabilities its catalog doesn't state from the same host's previous model in the family (`packages/core/src/sync/inherit.ts`): the latest earlier release of the same family and type, from a `base_model` file or a full file named after a lab model (a host's own alias or fine-tune doesn't count). From a predecessor with the same API tables it copies mid-conversation flags, tool details, cache, `structured_output`, batch and API-table capabilities; when no predecessor has the same tables, it copies only `system_updates`, `effort_updates` and `tools.updates` for the APIs both files list. A header line names the predecessor.
+- Keeps a file's `tools.updates` and `tools.async` when a synced `tool_call` change rewrites its tools table and the model still takes tools.
 - Formats TOML consistently for all synced providers.
 - Compares authored TOML shapes before writing so existing factored TOMLs stay factored instead of being expanded.
 - Replaces symlinked files safely by removing the symlink before writing.
@@ -81,6 +94,8 @@ The first Actions run may open a batch of issues per provider, including remote 
 Pioneer and Ofox track remote-only chat models as missing-model issues. Their APIs are not authoritative enough to create complete TOMLs directly, so the issue-fixer agent researches the missing canonical and provider-specific metadata before opening a PR.
 
 Ollama Cloud tracks every remote-only ID from its public `/v1/models` endpoint as a missing-model issue. Existing provider TOMLs and entries absent from the endpoint are preserved because the inventory does not provide enough metadata to author complete entries or determine removals safely.
+
+NVIDIA tracks remote-only IDs from its public `/v1/models` endpoint as missing-model issues, but only those the public catalog page (`https://build.nvidia.com/models.md`) also lists: the endpoint alone keeps retired IDs and omits live ones (see `providers/nvidia/provider.toml`). Existing provider TOMLs and entries absent from the endpoint are preserved.
 
 OpenAI also sets `trackMissingModels: false`: `/v1/models` is scoped to the automation account and mixes public models with legacy, internal experiment, dated snapshot, and non-catalog IDs without lifecycle metadata. Existing OpenAI TOMLs are still preserved by the availability sync.
 
@@ -161,6 +176,16 @@ CI automatically picks up providers registered in `providers` in `packages/core/
 
 Actions are pinned by commit SHA. Keep new workflow actions pinned the same way.
 
+## Volcengine Notes
+
+- Source: only the public `https://ark.volcengine.com/region:cn-beijing/docs/model-list.md`. No API key or additional workflow secret is required.
+- The model list has no prices, so the sync never creates files (`skipCreates`). A new public text model is reported as a missing-model issue; allowlist and invite-only rows and models on their way out are skipped.
+- Existing files keep everything hand-authored: prices, price bands, cache, batch, multipliers, service tiers, reasoning controls and defaults, API tables and headers. The sync only updates limits, turns on documented tool calling and structured output (a missing label never turns them off), and sets `status = "deprecated"`.
+- Only a tag saying the model is stopped now (`已停止新购` "new purchases stopped", `停止售卖`, `已停售`, `已下线`) sets `deprecated`. `即将下线` ("going offline soon") is an announced future retirement: the status is left alone and the model is reported with its date when the tag has one (Ark's stop-sale dates are on https://ark.volcengine.com/region:cn-beijing/docs/model-deprecation-notice.md). A status already in the file is never cleared.
+- Reasoning labels that disagree with the file's controls are reported as notices; controls are never changed.
+- Exact integer token limits update directly. A `k` value is used only when its decimal or binary reading matches the file's precise value; other values keep the existing limit and add a notice.
+- Models absent from the list are kept (`deleteMissing: false`). Malformed tables, duplicate IDs and an empty inventory fail before any write.
+
 ## Eden AI Notes
 
 - Source endpoint: `https://api.edenai.run/v3/models?view=models`; no authentication required. It lists one entry per routable model name (`claude-sonnet-5.5`), which Eden AI routes to one of the providers nested under `endpoints` (https://www.edenai.co/docs/v3/llms/provider-routing).
@@ -173,6 +198,13 @@ Actions are pinned by commit SHA. Keep new workflow actions pinned the same way.
 - New reasoning models with neither a resolved mapping nor authored controls remain skipped for manual authoring. No empty placeholder is generated, so the normal auto-merge policy remains unchanged; legitimate always-on `[]` entries are not blanket-blocked.
 - IDs absent from the upstream catalog are removed. A response that is not the routable-name listing fails the sync before any file is touched.
 
+## Command Code Notes
+
+- Source endpoints: `https://commandcode.ai/models.data` for prices (the React Router data payload behind https://commandcode.ai/models, decoded from turbo-stream) and `GET https://api.commandcode.ai/provider/v1/models` for the served IDs; no authentication required. The payload has no stability promise, so a failed request, an unknown turbo-stream entry, a missing `routes/models/index` route or fewer than 80 models on either side fails the sync before any file is touched.
+- Update-only for text token prices: input, output, cache read and cache write, plus context tiers. Prices are the billed `rates`, so open-ended deals (no `expires`, such as MiniMax-M3's 50% off) stay in the price. A deal with an `expires` date is a temporary promo: on IDs that don't end in `:free` the sync writes the standard `listRates` and reports the deal and its expiry so a human can add the dated `cost.multipliers` entry (a dated deal without `listRates` fails the sync); `:free` IDs keep their billed $0. Tier labels (`≤ 256K`, `> 256K`) are decimal (256K is `gt = 256_000`, as in the lab files); a tier with the same rates as the band below it, or one starting at or past the model's context window, is left out. Limits, capabilities and reasoning controls stay hand-authored.
+- Time-of-day models list off-peak rates; the peak factor stays in the file's `cost.multipliers`. The report flags a model whose peak/off-peak ratio no longer matches its multiplier, or that has time-of-day prices but no multiplier. Future `scheduledChange` prices are reported, never applied early.
+- Only IDs the API serves are synced: priced IDs the API doesn't list are ignored, and served IDs without a price are named in the report. New remote IDs are listed in the report instead of opening missing-model issues, since their reasoning controls need research. Nothing is deleted when a model drops out of the API; the report names it for review.
+
 ## Concentrate Notes
 
 Concentrate is implemented in `packages/core/src/sync/providers/concentrate.ts`.
@@ -181,8 +213,9 @@ Concentrate is implemented in `packages/core/src/sync/providers/concentrate.ts`.
 - Every model maps to a `base_model`; IDs that need more than dots-for-dashes or an `-it` / `-instruct` suffix are listed in `BASE_MODEL_ALIASES`. Models without a lab entry are reported as missing models.
 - Concentrate routes each request to a route that serves the features it uses, so tools, attachments and effort levels count when any route serves them. PDF input follows each route's `supports.input.file.pdf`; Concentrate accepts PDFs for models without native document input too. Limits are capped at the lab's, and a file that lowers them names the source values in its header.
 - Concentrate picks a route per request, so each price is the most expensive route's at that prompt size (an upper bound for requests at the default service tier): the standard price, `input_gte` tiers from any route as context overrides, cache reads/writes and web search. Prices a caller opts into with `service_tier` (such as `priority`) are not published. A model whose route bills cache reads is marked as caching, `{ implicit = true }` unless the reference entry details it.
-- Reasoning copies the lab's first-party controls (else OpenRouter's, else another peer's) on the levels Concentrate accepts, with `none` as the off switch. An off switch with no graded levels (a lab toggle) is published as `toggle`, with `reasoning.effort = none` as its wire path; the full list the routes accept is never published. A reasoning model left with no controls where the reference has them is skipped unless a live probe showed it always on (`ALWAYS_ON`). Claude keeps Anthropic's toggle and budget and is served over Messages; other models use the provider's Responses default, which carries reasoning natively (no `interleaved` field). Where a route accepts custom tools (`supports.tools.custom_tools`) and a live probe showed a regex grammar enforced (`GRAMMAR_ENFORCED`), the lab's `freeform` formats are published. Decision models set `structured_output` and turn off sampling flags System One does not take.
+- Reasoning copies the lab's first-party controls (else OpenRouter's, else another peer's) on the levels Concentrate accepts, with `none` as the off switch. An off switch with no graded levels (a lab toggle) is published as `toggle`, with `reasoning.effort = none` as its wire path; the full list the routes accept is never published. A reasoning model left with no controls where the reference has them is skipped unless a live probe showed it always on (`ALWAYS_ON`). Claude keeps Anthropic's toggle, budget and cache and is served over Messages; when Anthropic's file is gone (a retired model a cloud still serves), they come from the file of a cloud Concentrate routes it to (Bedrock, Vertex, Azure), matched by lab ID or one of the catalog's `aliases`; other models use the provider's Responses default, which carries reasoning natively (no `interleaved` field). Where a route accepts custom tools (`supports.tools.custom_tools`) and a live probe showed a regex grammar enforced (`GRAMMAR_ENFORCED`), the lab's `freeform` formats are published. Decision models set `structured_output` and turn off sampling flags System One does not take.
 - Decision models are served over System One at `/v1/systemone`. `redact-v1` (PII redaction) is skipped.
+- The module rebuilds each file from the catalog, so an existing file's `system_updates`, `effort_updates`, `tools.updates` and API-table capabilities, and the header lines that source them, are carried into the rebuilt file where it doesn't state them.
 - A chat model Concentrate lists again on decision routes only (`gpt-6-luna-decisions`, GPT-6 Luna on OpenAI's Decisions API) keeps the chat model as `base_model` and is published as a v2-only `type = "decision"` model under the catalog's name: decision output, no tools or reasoning, output limit 0, implicit caching when a route bills cache reads, and `limit.input` omitted when it exceeds the context.
 - `NOT_MODELS` also skips models whose Concentrate entry is being corrected, models that didn't complete a tool call end to end in OpenCode, Claude Opus 4.1, which Anthropic has retired, and models whose reasoning showed up inconsistently live, and older models with edge-case data. Removing an ID from the list brings the model back on the next sync.
 
@@ -204,10 +237,20 @@ Hugging Face is implemented in `packages/core/src/sync/providers/huggingface.ts`
 
 - Source endpoint: `https://router.huggingface.co/v1/models` (`HF_TOKEN` optional). The router lists one entry per inference provider and no model-level price or context.
 - Price and context follow what the OpenRouter sync publishes, OpenRouter's model-level values: the context is the largest any live provider serves (OpenRouter's `context_length`), and the price is the cheapest live provider's (lowest input + output, then highest throughput, then provider id), the provider default routing favors. Hugging Face routes language models through OpenRouter's default routing.
-- Existing files are refreshed: price and context, and an output cap that follows the context (an output equal to the old context is worked out again from the lab's; a hand-set cap stays, at most the context). Reasoning controls, modalities, API tables and other comments are kept. The router lists no cache prices, so a cache price is hand-authored, and its header names the router provider it comes from on a `# Cache read: <provider>` line. It is kept only when that provider is the one the price now comes from and the read price isn't above the new input price. Otherwise the cache read and write prices and that line are dropped, with a notice, so one file never mixes two providers' prices. A file's own `limit.input` is kept (capped at the context). The lab's inherited `limit.input` is dropped with `base_model_omit = ["limit.input"]` while the context differs from the lab's, so it can't exceed a smaller context. The sync owns that omit entry and works it out again on every run, so it goes once the context matches the lab's; other omit entries are kept. Each file's header carries one synced `# Price and context:` line, which replaces earlier router price lines.
+- Existing files are refreshed: price and context, and an output cap that follows the context (an output equal to the old context is worked out again from the lab's; a hand-set cap stays, at most the context). Reasoning controls, modalities, API tables and other comments are kept. The cache read price comes from the same cheapest live provider as the price (`pricing.input_cache_read`), unless it's above that provider's input price. It replaces the file's cache prices (the cache write is dropped) and its `# Cache read:` header line, with no notice, and a file with no cache kinds gets `capabilities.cache = { implicit = true }` (authored cache details are kept). When that provider lists no cache read, a file's cache price is hand-authored, and its header names the router provider it comes from on a `# Cache read: <provider>` line. It is kept only when that provider is the one the price now comes from and the read price isn't above the new input price. Otherwise the cache read and write prices and that line are dropped, with a notice, so one file never mixes two providers' prices. A file's own `limit.input` is kept (capped at the context). The lab's inherited `limit.input` is dropped with `base_model_omit = ["limit.input"]` while the context differs from the lab's, so it can't exceed a smaller context. The sync owns that omit entry and works it out again on every run, so it goes once the context matches the lab's; other omit entries are kept. Each file's header carries one synced `# Price and context:` line, which replaces earlier router price lines.
 - New files are created only for models that map to a lab file and have a priced live provider. New reasoning models wait for hand-authored controls.
 - Router IDs map to lab files by name first (the OpenRouter table, then the org's `models/` directory with precision and MoE suffixes stripped). An ID no name matches maps to the lab file whose `[[weights]]` url is exactly that Hugging Face repo (case-insensitive), for checkpoints named apart from the lab model (`MiMo-V2.6-Flash-RL`, `reka-edge-2603`). When several lab files list the repo, the one every other ID extends wins (`mimo-v2.6-pro` over `mimo-v2.6-pro-ultraspeed`); otherwise nothing matches.
 - Models missing from the router are kept for manual review (`deleteMissing: false`).
+
+## Kimchi Notes
+
+- Public source: `GET https://api.cast.ai/ai-optimizer/v1beta/model-prices`; no credential. This is the published Kimchi model billing/catalog endpoint, not the authenticated gateway routing table. The host is `api.cast.ai` because Kimchi uses CAST AI's inference catalog; prices converted per-token to per-million.
+- Lifecycle, prices, limits (capped at lab maxima), tool/reasoning support and image input kinds come from the feed. Output limits are not expanded above a lab maximum. A billed cached-input price denotes implicit caching; no cache-kind evidence beyond that is claimed.
+- Every served model resolves through an explicit `base_model` map. Unknown rows are surfaced for manual metadata. Feed absence and new IDs never delete or automatically create a catalog entry.
+- Chat Completions checks on 2026-11-25 covered `reasoning_effort` (Gemma toggle `reasoning_effort = "none"`) plus MiniMax's `thinking.type = "disabled"`. Side channels (`reasoning_content`/`reasoning_tokens`) distinguish enabled from disabled. Retired aliases retain inherited controls without invented off defaults; three now serve replacement aliases.
+- DeepSeek and GLM rows set `top_k = false` because the labs' own Chat Completions APIs take no top_k (https://api-docs.deepseek.com/api/create-chat-completion, https://docs.z.ai/api-reference/llm/chat-completion), matching the first-party entries; every other row inherits `top_k` from its lab file. Tools/update semantics and cache TTL remain unasserted. Billed cache reads use `implicit = true`.
+- Deprecated rows get the feed's deprecation time, shutdown time and replacement in their header.
+- The checked-in fixture proves clean generation, idempotence, malformed/truncated-feed rejection and preservation of authored status/protocol/cost details. Unexpected reasoner mappings fail closed rather than publishing no-control.
 
 ## Prime Inference Notes
 
@@ -223,9 +266,12 @@ Hugging Face is implemented in `packages/core/src/sync/providers/huggingface.ts`
 EmpirioLabs is implemented in `packages/core/src/sync/providers/empiriolabs.ts`.
 
 - Source endpoint: the public `https://api.empiriolabs.ai/v1/models`. Only `category = "text"` models without a `:` lane suffix are synced.
+- The sync keeps existing lab links and checks the lab weights index for a matching `hugging_face_id` before trying filename variants. Unresolved text IDs go to the shared missing-model issue workflow.
+- `document` and `file` inputs include PDF. A positive `pricing.request` with zero token rates means flat per-request billing. Skip those models without opening missing-model issues until CostV2 has a per-request unit. If a listed model switches to request-only billing, the sync intentionally removes its provider file even while the model is still served. Keeping the old token price would misquote it. The sync report names the excluded IDs. When token pricing returns, ordinary matching can recreate the listing.
+- Sampling controls follow the parameters supported by the provider. A batch flag with a positive discount supplies a text multiplier. Full-price batch support has no multiplier. Only publish cache read prices when the catalog lists a cache feature or a dedicated implicit cache read or cached input row.
 - Prices, limits, modalities, `supported_parameters` reasoning controls (`enable_thinking`, `reasoning_effort`, `thinking_budget`) and display names come from the catalog. Effort lists are sorted low to high.
 - `structured_output` is `"json_schema"`, `"json_object"` or `"none"` (https://docs.empiriolabs.ai/compatibility.md); `"none"` syncs as false.
-- `deprecated = true` sets `status = "deprecated"`; otherwise an existing status is kept.
+- `deprecated = true` sets `status = "deprecated"`; otherwise an existing status is kept. A new ID ending in `-preview` defaults to `beta`.
 - A `cache` or `prompt_cache` feature sets `capabilities.cache = { implicit = true }` in v2 files that have no cache kinds yet. Authored `implicit` / `explicit` details are kept.
 - `base_model` files never carry model facts (dates, `family`, `knowledge`, `open_weights`); they come from the lab. Only standalone files keep them.
 
@@ -238,18 +284,77 @@ EmpirioLabs is implemented in `packages/core/src/sync/providers/empiriolabs.ts`.
 - Only rows whose `output_modalities` include `text` sync. Keln also lists decision-output models (e.g. `cloudflare/clef`); they cannot serve chat, so they are filtered out at parse time and their files are removed like retired models.
 - Rows without a lab base or published controls are reported and keep their files; models absent from the API are removed. Empty, malformed and duplicate-ID inventories fail before writes.
 
+## OrcaRouter Notes
+
+OrcaRouter is implemented in `packages/core/src/sync/providers/orcarouter.ts`.
+
+- Run it with `bun models:sync orcarouter`. Both sources are public; no API key or workflow secret is needed.
+- Sources: `https://api.orcarouter.ai/api/v1/models` (the served catalog in OpenRouter's shape: USD per token, context tiers as `pricing.overrides`) and `https://api.orcarouter.ai/api/pricing` (`create_cache_ratio`, the cache write price as a ratio of input, and `timed_pricing` peak windows in UTC).
+- Only priced rows with text output sync. OrcaRouter's own routers (`orcarouter/*`) list a price of `-1` and image or video generators are skipped; their files stay hand-authored.
+- Host namespaces map to labs (`grok/` to `xai`, `kimi/` to `moonshotai`, the rest as published) and resolve through the metadata resolver; rows without a lab file are listed in the notices.
+- The sync owns every token price the host lists, exactly as listed: input, output and cache read prices, the cache write price from `/api/pricing`'s ratio, and context tiers (`min_prompt_tokens` is "strictly greater than", written as `gt`). A price or tier the host no longer lists is removed, since the host may change any model's pricing. It also owns time-of-day multipliers and the context when it is more than 5% below the lab's (so 1,000,000 against 1,048,576 stays inherited) and not below the model's own price tiers (a listed 32,768 with a band above 128,000 is reported and the lab's context kept). Per-token prices are rounded to 6 decimals, as the host's strings carry float noise.
+- Kept from the file: reasoning controls, `structured_output`, API tables, name, family, `status`, `experimental` modes, service-tier multipliers, audio prices, and output caps (the host's `max_completion_tokens` is often a rounded share of the context).
+- A new non-reasoning model is created as a `base_model` overlay (with `v2_only` when its lab file has it).
+- New OrcaRouter IDs ending in `-preview` are not created (a scoped decision from the #15001 review, not a catalog-wide rule); they are listed in the notices. Preview files already authored for OrcaRouter keep syncing.
+- A new reasoning model is created from the catalog's per-model `reasoning` object, OrcaRouter's statement of what its Chat Completions endpoint does: `mandatory` (nothing turns thinking off), `supported_efforts` (`reasoning_effort` values that change something; `none` turns thinking off), `toggle_field` (the request field that turns thinking on and off when `none` doesn't; written to the header as the toggle's wire path) and `reasoning_field` (`reasoning_content` or `reasoning_details`). A switchable model with neither `none` nor a `toggle_field`, or a model without the object, is not created and opens a missing-model issue for researched controls: `supported_parameters` lists `reasoning_effort` on every reasoner, and the host's earlier model in a family often takes other levels. Existing files keep their authored controls.
+- The object is checked per model: a missing, partial or differently shaped object (an unknown effort value, no `mandatory`) leaves that model to the missing-model path and never fails the run. `orcarouter` is not in the reasoning auto-merge allowlist, so a sync PR that creates reasoning models waits for review.
+- Models absent from the public list are kept (`deleteMissing: false`): it omits some served models, including the routers. Truncated (fewer than 20 rows), duplicate and malformed lists fail before writing.
+
+## Infer Notes
+
+- Run with `bun models:sync infer` or `bun infer:sync`. Registration enables the scheduled provider-specific workflow; no API key or new workflow secret is required.
+- Source: the public `https://infer.flow7.org/api/public/catalog`. Each model lists its routes as tiers (`low-cost`, `balanced`, `stable`, `official`), and a tier's `selector` (`infer/gpt-6-astra:low-cost`) is the file id under `providers/infer/models`. Prices are already USD per 1M tokens. A cache price of `0` means none is quoted, so it is left out rather than written as free.
+- A text model gets a `:low-cost` file when its Low cost tier:
+  - is operational and supports Responses, tools and streaming
+  - has positive input and output token rates without an additional per-request charge
+  - is priced below the lab's own list price on both input and output (`market.discounts.input_percent` and `output_percent` above 0);
+  - has a lab model to base the file on. The lab comes from the id's prefix (`claude-`, `gpt-`, `grok-` and `gemini-` for `anthropic`, `openai`, `xai` and `google`), and both `models/<lab>/<model>.toml` and the lab's own `providers/<lab>/models/<model>.toml` must exist.
+- The new file overrides the lab model:
+  - a "(Low cost)" name suffix;
+  - text-only input and output, since these routes take no image or file input;
+  - `structured_output` as the route reports it;
+  - the lab entry's reasoning controls, default effort included.
+- Effort levels go on the Responses `reasoning.effort` and a token budget on `reasoning.max_tokens`, as Infer documents (https://infer.flow7.org/docs); a budget file's header names the field. A lab entry with a thinking toggle isn't copied, since Infer documents no field that switches thinking on or off. Those routes, and routes without a lab file, are reported for hand authoring.
+- `:official` files are added by hand, and the sync only prices them.
+- A file whose route quotes a cache-read price gets `capabilities.cache = { implicit = true }` through `v2Set`, as in the CrossModel sync. Infer meters cache reads without any cache control from the client ("Prompt cache reads and writes are first-class metered usage", https://infer.flow7.org/docs). A file's own cache kinds are kept, and the sync's own value goes once the route quotes no cache-read price.
+- Generated headers for OpenAI GPT-5 and later say why `freeform` is left out, as AGENTS.md asks: Infer's docs say custom tools the client runs pass through, but no paid probe has checked that a grammar is enforced.
+- The catalog owns prices and limits:
+  - A published limit below the lab's goes in the file: the route's own, else the model's (the lowest across its routes).
+  - One at or above the lab's leaves the lab's, and a file keeps its own limit while the catalog publishes none.
+  - Output is capped at the context, and the lab's `limit.input` is omitted (`base_model_omit`) when it would exceed the context.
+  - Names, modalities, reasoning controls, APIs and header comments stay as each file has them.
+- An existing Low cost file keeps its prices synced when the catalog stops showing it below list, and the report names it.
+- Nothing is removed (`deleteMissing: false`). The catalog lists only routes passing Infer's health checks at that moment, so a route or model missing from it is kept and named in the report. A person removes it once Infer has stopped serving it.
+- The sync rejects empty or non-live catalogs, unexpected currency or units, duplicate slugs and selectors that do not match their tier. It expects USD per million tokens.
+
 ## OpenRouter Notes
 
 OpenRouter is implemented in `packages/core/src/sync/providers/openrouter.ts`.
 
 - Source endpoint: `https://openrouter.ai/api/v1/models`.
-- Optional auth: `OPENROUTER_API_KEY`.
+- Optional auth: `OPENROUTER_API_KEY`. A keyed model list leaves out models the account's provider and data-policy settings hide, so with a key both model lists are also fetched without it. Rows the keyed list has are used as they are; rows only the unkeyed list has are added, each reported as found only without the key.
+- A chat model only the unkeyed list has — or, when running without `OPENROUTER_API_KEY`, any checkable chat candidate without a local catalog file yet — whose endpoints page (`/api/v1/models/<id>/endpoints`) lists none is skipped and reported: the unkeyed list also shows BYOK-only and restricted routes. When every checked candidate has zero endpoints, up to three served models outside the checked set (keyed rows, or existing local files when unkeyed) are verified as controls. Rolling aliases (`~`), `openrouter/*` routers and routes priced -1 are not checked.
 - Model IDs map directly to TOML paths under `providers/openrouter/models`.
 - API prices are per-token strings and are converted to per-1M-token numbers.
 - `structured_output` comes from `supported_parameters.includes("structured_outputs")` only.
 - Existing `status`, `interleaved`, `knowledge`, `limit.input`, and `cost.tiers` may be preserved when OpenRouter is not authoritative enough for those fields.
+- A catalog `expiration_date` sets `status = "deprecated"` (new files also get the date in their header, and existing expiration-date header lines update in place); an explicit `expiration_date: null` clears `status = "deprecated"` and strips the sync-generated `# Deprecated: GET /api/v1/models lists expiration_date ...` header line while preserving other hand-set statuses (such as `beta`) and leaving omitted dates (`undefined`) untouched. When a model's reasoning metadata no longer exposes a toggle, the sync-generated `# Toggle:` header block is stripped as well.
 - Chat models that also output video (Gemini Omni) get `cost.video.output` per second from the video catalog (`/api/v1/videos/models`), like video-only models.
-- Canonical OpenRouter model IDs should emit `base_model` references to model metadata when a matching `models/` entry exists.
+- Canonical OpenRouter model IDs should emit `base_model` references to model metadata when a matching `models/` entry exists. `:free` and `:tee` routes link to their lab model (`z-ai/glm-5.3-flash:tee` → `zhipuai/glm-5.3-flash`) and keep their own name and price.
+- A file that gains a `base_model` drops its own `type`, `[modalities]`, `tools` and `reasoning` where the synced values match the lab's (they're copies from the standalone file).
+- `~` routers' free routes (`~recursive/flint-latest:free`) get no new file, with a notice; existing files still update. Other free routes are synced as usual.
+- A new media model with no lab file gets a missing-model issue instead of a standalone file; an existing file keeps updating.
+- Batch API prices: the catalog lists each model the Batch API serves again as `<id>:batch` (https://openrouter.ai/docs/guides/features/batch-api). The variant gets no file of its own; its prices become the base model's `capabilities.batch = true` and one `[[cost.multipliers]]` with `when = { batch = { equals = true } }`, whose factor is each batch price over the base price (`{ text = 0.5 }`, nested where ratios differ, e.g. Gemini cache writes at 1). Text and embedding models are folded in; other media models' variants are reported. See the batch notes below.
+
+## Batch Variant Notes
+
+OpenRouter (`<id>:batch`) and Vercel AI Gateway (`<id>-batch`) list batch prices as separate model variants. Both syncs fold them in with `packages/core/src/sync/batch.ts`:
+
+- A variant is paired with the base model of the same ID in the same response. One without a base model is skipped with a notice.
+- Every token price the sync writes (input, output, cache read and write per TTL, reasoning, and on OpenRouter image and audio), and on Vercel an image model's per-image price (`image.output`, with its size and quality prices), gets ratio = batch price / base price, at the fewest decimals from 4 that reproduce the batch price at the 6 decimals prices are rounded to. Prices sharing one ratio collapse into it (`{ text = 0.5 }`); the factor names sections, never a plain number, so web search keeps its price.
+- A multiplier applies after context tiers and time windows, so every tier must give the same ratio as the base price.
+- The variant's data is skipped, with a notice, when a price is listed on one side only, a free base price is priced in batch, a batch price is above the base price, a tier's ratio differs, or a non-token price (web search, per-request fee) listed on both sides differs. A new file doesn't inherit batch data from its predecessor. On Vercel an existing file keeps its batch data when skipped; on OpenRouter an existing file keeps its batch data only when the variant is unavailable or its stored multiplier still reproduces live `:batch` token prices on every field priced on both sides — otherwise `capabilities.batch` and the stale batch multiplier are dropped.
+- The syncs own `capabilities.batch` and the `when = { batch = { equals = true } }` multiplier on these providers: a model whose variant disappears (or, on OpenRouter, whose stored multiplier drifts from live `:batch` token prices) loses both, and other multipliers are kept. Batch data is v2-only; v1 output doesn't change.
 
 ## Kilo Gateway Notes
 
@@ -283,12 +388,13 @@ Merge Gateway is implemented in `packages/core/src/sync/providers/merge-gateway.
 
 Cloudflare Workers AI is implemented in `packages/core/src/sync/providers/cloudflare-workers-ai.ts`.
 
-- Source endpoint: `https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_WORKERS_AI_SYNC_ACCOUNT_ID/ai/models/search?format=openrouter`.
+- First page: `https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_WORKERS_AI_SYNC_ACCOUNT_ID/ai/models/search?format=openrouter&include_deprecated=true&per_page=1000&page=1`.
 - Required auth: `CLOUDFLARE_WORKERS_AI_SYNC_ACCOUNT_ID` and `CLOUDFLARE_WORKERS_AI_SYNC_API_TOKEN`.
 - Use a dedicated token scoped to Workers AI read access so sync automation does not share deploy credentials.
 - The endpoint is parsed as Cloudflare's OpenRouter-like Workers AI metadata.
 - Model IDs map directly to TOML paths under `providers/cloudflare-workers-ai/models`.
-- A `deprecation_date` (set once Cloudflare schedules a retirement) sets `status = "deprecated"`; otherwise an existing status is kept.
+- Search exposes Cloudflare's planned deprecation date as `deprecation_date` (`YYYY-MM-DD`). Sync sets `status = "deprecated"` on or after that UTC date. A future date clears an early deprecation and preserves alpha or beta status. An absent or invalid date leaves the file's status alone.
+- [Workers AI Model Search](https://developers.cloudflare.com/api/ai/models/methods/list/) includes models for up to three months after deprecation with `include_deprecated=true`. This lets sync catch up on missed dates without recreating removed models.
 - This target only manages Workers AI; the separate Cloudflare AI Gateway target handles proxied third-party models.
 
 ## Cloudflare AI Gateway Notes
@@ -299,6 +405,7 @@ Cloudflare Workers AI is implemented in `packages/core/src/sync/providers/cloudf
 - The sync manages proxied third-party models. Text-generation rows become normal model files. `Text-to-Speech`, `Automatic Speech Recognition`, image (`Text-to-Image`, `Image-to-Image`) and video (`Text-to-Video`, `Image-to-Video`, `video-to-video`) rows become v2-only files (`v2_only = true`) on the REST API's `POST /ai/run` route, with per-character, per-minute, per-image, per-megapixel, per-second or per-token costs. Music generation, image-to-document and `websocket` rows are left out on purpose, and image/video ids without a lab file stay in `skip`. Workers AI `@cf/...` models remain under `providers/cloudflare-workers-ai`.
 - `providers/cloudflare-ai-gateway/curation.toml` supplies base-model mappings, live-tested reasoning controls, structured-output support, limit overrides, and intentional skips that the catalog cannot express authoritatively.
 - New catalog entries without canonical lab metadata or required reasoning controls fail closed instead of generating incomplete TOMLs.
+- New catalog entries with no lab file and no curated `base_model` are not created and open missing-model issues. IDs in curation's `skip` list are deliberate and never open issues.
 
 ## Google Notes
 
@@ -320,7 +427,7 @@ GitHub Copilot is implemented in `packages/core/src/sync/providers/github-copilo
 - The YML contains only token rates, so the sync only updates `[cost]`: `input`, `cached_input` (as `cache_read`), `cache_write`, `output`, and long-context rows as `cost.tiers`.
 - Display names are converted to file IDs, with minimal special case logic to match existing model entries.
 - Unmatched rows open missing-model issues, and local entries missing from the pricing table are kept.
-- Models in the retirement table are removed once their retirement date passes, even if a pricing row remains, and are marked `deprecated` before that. A model scheduled for retirement that GitHub still prices, with no local file, is still reported as missing. Models GitHub keeps for annual-plan subscribers (Sonnet 4.6, Opus 4.8) are listed in `ANNUAL_PLAN_MODELS` and stay. `IGNORED_ROWS` is only for pricing rows that aren't models of their own, such as the Opus 4.8 fast-mode row.
+- Models in the retirement table are removed once their retirement date passes, even if a pricing row remains; before that date they keep their authored status (not marked `deprecated` early) and emit a sync notice. A model scheduled for retirement that GitHub still prices, with no local file, is still reported as missing. Models GitHub keeps for annual-plan subscribers (Sonnet 4.6, Opus 4.8, Haiku 4.5) are listed in `ANNUAL_PLAN_MODELS` and stay. `IGNORED_ROWS` is only for pricing rows that aren't models of their own, such as the Opus 4.8 fast-mode row.
 
 ## Novita AI Notes
 
@@ -377,6 +484,7 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 - Sources: `https://tinker-docs.thinkingmachines.ai/tinker/models.json` (base and PEFT models) and `https://tinker-docs.thinkingmachines.ai/tinker/serverless.json` (serverless `:sampling-nvfp4` deployments), the data behind the tables on https://tinker-docs.thinkingmachines.ai/tinker/models/. No authentication is required. The Tinker API's `/v1/models` needs a key and has no prices or limits.
 - Existing models are updated from `prefill`, `cached_prefill` and `sample` (or `input`, `cached_input` and `output`), already USD per 1M tokens, and from `context` (`64K` = 65,536). Training prices are ignored. Listed prices are the current ones, including limited-time discounts (`note`); the `original_*` prices are not published.
 - `context` is the training context. Rows that sample past it name the sampling window, e.g. "Inkling 2 Mini (64K train / 1M sample)", and the sync uses that.
+- A `retirement_date` (`YYYY-MM-DD`) on a row of either table sets `status = "deprecated"` on or after that UTC date. A future date is an announced retirement: the status is left alone (including alpha or beta) and the model is reported with its date as a notice. Without a date, an existing status is kept, including a hand-set `deprecated`. The sync doesn't rewrite headers, so the retirement date goes in the file header by hand.
 - Output limits, reasoning controls, input formats and the base model stay hand-authored. The tables' `type` (e.g. "Vision") is not used: only Inkling models accept images through the inference APIs.
 - New IDs are not created (`skipCreates`) and open deduped missing-model issues. Files missing from both tables are reported, not deleted (`deleteMissing: false`), since the tables are docs pages rather than a lifecycle API. Malformed prices, an empty models table and duplicate IDs fail the run before writing.
 
@@ -390,6 +498,20 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 - New models are created as `base_model` overlays carrying the price, context, `structured_output` from the docs' "Structured outputs" column, and `tools = false` when "Function calling" says no. Hugging Face organisations map to lab directories in `LAB_PREFIXES`. A model without a lab file opens a missing-model issue. A reasoning model is never created: neither source states how a route turns reasoning on, off or up, so it opens an issue for its controls to be probed and authored.
 - Reasoning controls, modalities (exact MIME types), tools, `structured_output`, mid-conversation flags, limits other than context, display names and header comments are hand-authored and kept.
 - Image, video, audio, transcription, embedding, rerank and base (`language`, `code`) rows are ignored. `/v1/models` labels their types clearly, but their prices are estimates or free text (`example_price`, "0.006 - 0.165 per image"), and the catalog has no Together media models.
+
+## TrustedRouter Notes
+
+- TrustedRouter is implemented in `packages/core/src/sync/providers/trustedrouter.ts`.
+- Source endpoint: the public `https://api.trustedrouter.com/v1/models`; no authentication. It uses OpenRouter's model IDs and list shape plus a `trustedrouter` object, so entries are built with the OpenRouter builder and resolve the same lab bases (falling back to the `base_model` of OpenRouter's file for the same ID).
+- Only public, priced, tool-capable text chat rows are synced. Rows marked `internal_only`, `configuration_hidden` or `synthetic_monitor` are ignored. Fine-tunes follow the same rules as other models and require their own matching lab metadata. A public, tool-capable text row that is listed without a context length or token prices is missing metadata, not retired: an existing file is kept as written and no file is created from it. Every such row is listed in the notices, with or without a file. An empty or duplicate-ID catalog, or one under 300 rows (the live catalog lists about 1,000), fails the run before writing, so a truncated response cannot stage a mass deletion.
+- New models are created as `base_model` overlays carrying TrustedRouter's prices (including cache read/write), context, and reasoning controls. A model with no lab file to inherit from is skipped and listed in the notices. If a file already exists for such a row (a standalone file for a host-only model), the skip is not a retirement: `missingModelID` returns the ID, so the file is kept as written and one deduped missing-model issue asks for the lab metadata. A lab-less row with no file opens no issue (the catalog lists several hundred). Every other skip is intentional and deletes an existing file: a row the catalog stops listing, or one that is no longer a public, tool-capable text chat row. They are chat models, so like other relays' chat models they publish to the v1 API (`api.json`), with `v2_only` when the lab file has it (the flag is carried into the provider file). The flag is only added: if the lab file later drops it, the provider file stays `v2_only` until a maintainer removes it, since adding a model to v1 needs approval.
+- A chat row that also carries a `trustedrouter.media` block naming the `/v1/images` endpoint (today only `google/gemini-nano-banana-3`) gets `[api.chat-completions]` plus `[api.images]` (`path = "/images"`: TrustedRouter posts image requests to `{api}/images`) and a per-image `[cost.image.output]` (`unit = "image"`) from the block's `pricing.routes`. The route is the row's own `trustedrouter.provider` when listed, else the only route listed; with several routes and none named by the row, no image price is written. The base price is the `output_image` entry without a variant, else the one for the `resolution` parameter's default, else a lone entry when the block states no default (a lone price for another resolution than the default is not a base price). Each other variant is an override keyed on `resolution`, spelled as the parameter's enum spells it (`"2K"`) and written in the enum's order. `cost.text` stays the row's `pricing.prompt` and `pricing.completion`: the block restates the input token price and states no text output price. Another endpoint, a non-USD price, an image price that is not per image, a variant that is not a resolution value or that repeats another or the base (in any letter case), or a block in another shape is left out and listed in the notices; the chat file is still written. A JSON `null` in an optional field reads as absent. When the row drops the block, `[api.images]` and `[cost.image]` are removed, along with the empty `[api.chat-completions]` table written beside it; other API tables are kept. Rows that are not public tool-capable text chat rows (image-only, video, embeddings) stay out of scope, with or without a media block.
+- Display names: where the catalog's `name` is an upstream route ID (`@cf/...`, `Qwen/...`) or the bare model ID, the file inherits the lab's name. A trailing serving host ("... on Fireworks") and surrounding spaces are dropped.
+- Input and output modalities use the lab file's exact MIME entries for each kind the row lists (`file` is PDF input, as in OpenRouter's shape); a kind the lab does not document is dropped. A row that prices cache reads gets `cache = { implicit = true }`, or `{ explicit = true }` for Anthropic models, in files with no cache kinds yet; authored cache details are kept. When a row stops pricing cache reads, an update in place removes the cache read price, the header's `# Cache:` line and a bare `{ implicit = true }` or `{ explicit = true }` (what the sync writes); a cache table with anything more in it is hand-authored and stays.
+- Reasoning controls come from the row's `reasoning` object. When the catalog omits or contradicts the controls and no probe applies, the sync uses controls authored in the provider file (including explicit always-on) and retains its evidence header while refreshing prices, limits and cache. Without those controls it raises a missing-reasoning error. `PROBED_REASONING` holds controls established by live probes of `/v1/chat/completions` where the catalog states nothing or contradicts itself. A probe applies only while the row is unstated or contradictory; once the row states controls, the catalog's values are used. The date and result are written in each file's header. The catalog's `reasoning` object states no budget, so `PROBED_BUDGET` records live probes of `reasoning.max_tokens`: an honored budget publishes `budget = {}` and a refused one gets a header line saying so. A catalog `supports_max_tokens` flag, if one appears, is used instead.
+- For an unprobed OpenAI GPT-5+ model, manually author its reasoning controls, verify custom tool formats and cite the evidence in the header. Sync preserves those controls and evidence. Other GPT-5+ entries require a probe in `FREEFORM_REJECTED`, whose custom-tool probes were rejected on Chat Completions; those files leave `freeform` out and cite the probe. The set holds the 21 models probed, `openai/gpt-5-pro` among them; the pro models priced above $20 per million input tokens (`gpt-5.2-pro`, `gpt-5.4-pro`, `gpt-5.5-pro`) were not probed and are not in it.
+- `trustedrouter/*` routing aliases are hand-authored. While listed they are kept as written, header included (`keepHeader`); new routes are not created.
+- Headers are authoritative (`authoritativeHeaders`) and state each file's reasoning wire fields.
 
 ## Morph Notes
 
@@ -432,6 +554,19 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 - Existing models are updated from per-token `pricing.prompt` and `pricing.completion` (decimal strings), scaled to per-1M prices. Cache prices are not listed, so any a file declares stay as authored.
 - `context_length` only ever lowers the inherited context limit, since it can be the lab's window rounded up (1048576 for 1M); `input` and `output` come down with it when they would exceed the new context. Names, output limits, modalities, reasoning controls and `base_model` pointers stay hand-authored.
 - New models are not created automatically (`skipCreates`): the endpoint has no modalities, output limits or reasoning controls, so each remote-only ID opens a missing-model issue.
+## Phala Notes
+
+- `bun models:sync phala` updates token prices and context windows for existing models from [Phala's public catalog](https://inference.phala.com/v1/models). Some transcription and image models omit `context_length`. When the field is absent, the local context is preserved.
+- New text models go through the missing-model issue flow. A partial response can omit active models, so the sync retains unlisted files and reports them for manual review.
+
+## Unrestricted Notes
+
+- Unrestricted is implemented in `packages/core/src/sync/providers/unrestricted.ts`.
+- Source endpoint: the public `https://api.unrestricted.sh/v1/models` (no API key).
+- Existing models are repriced from `pricing.input` and `pricing.output`, which the endpoint states in USD per 1M tokens. `pricing.cached_input` is synced only into files that already declare a cache price.
+- Limits, names, reasoning controls and other capabilities stay hand-authored from the live probes in each file's header.
+- New models are not created automatically (`skipCreates`) and open no missing-model issues (`trackMissingModels: false`). The endpoint lists only models serving at that moment, so local files missing from a response are kept (`deleteMissing: false`) and reported.
+- Retired ids that the API still accepts and serves as their successor are listed in `RETIRED_ALIASES` in `unrestricted.ts`. The endpoint no longer lists them, so their files (hand-marked `status = "deprecated"`) are repriced from the successor's row. Remove an id from the map together with its file once the API stops accepting it.
 
 ## OpenAI Notes
 
@@ -440,6 +575,15 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 - Required auth: `OPENAI_API_KEY` from an automation account with access to the full first-party catalog.
 - The endpoint is used only to monitor catalog availability. Existing TOMLs are preserved byte-for-byte, including models absent from the response, because model access can be scoped to the API project.
 - Fine-tuned and customer-owned models are excluded. Unknown first-party models are ignored because the endpoint does not provide enough lifecycle or visibility metadata to distinguish public catalog additions.
+
+## Respan Notes
+
+Respan is implemented in `packages/core/src/sync/providers/respan.ts`.
+
+- Run it with `bun models:sync respan`. The source is public; no API key or workflow secret is needed.
+- Source: `https://api.respan.ai/api/v1/models`, which lists each model's billed input and output price (USD per million units of `*_price_unit`) and nothing else that is reliable per route. Only rows priced per token sync.
+- The sync owns the input and output price of files already in `providers/respan/models`. Everything else stays hand-authored: `base_model`, reasoning controls and cache kinds. Cache prices, context tiers, a reasoning price, audio prices and multipliers come from the lab's list, so when the billed price changes the sync drops them rather than publish lab values next to Respan's price.
+- New models are not created (`skipCreates`); chat models whose lab file exists are listed in the notices. Files the list no longer prices are kept and reported.
 
 ## Meta Notes
 
@@ -491,6 +635,8 @@ Vercel is intentionally not wired into `bun models:sync` right now. Keep using t
 
 Do not add Vercel model changes to OpenRouter sync PRs.
 
+Batch variants (`<id>-batch`, https://vercel.com/docs/ai-gateway/models-and-providers/batch-processing) are folded into their base model's file as a batch multiplier, as on OpenRouter (see the batch notes above). Only language models are folded in; a media model's variant is reported.
+
 ## Chutes Notes
 
 Chutes is implemented in `packages/core/src/sync/providers/chutes.ts`.
@@ -500,7 +646,7 @@ Chutes is implemented in `packages/core/src/sync/providers/chutes.ts`.
 - Model IDs map directly to TOML paths under `providers/chutes/models`.
 - `reasoning`, `tool_call`, and `structured_output` come from `supported_features`; `temperature` comes from `supported_sampling_parameters`.
 - Reasoning controls (`capabilities.reasoning`) are hand-authored, not derived: the API advertises a `reasoning` capability but no toggle or effort parameter, while the models accept a `chat_template_kwargs` thinking switch (`enable_thinking` for Qwen/Gemma, `thinking` for Kimi/GLM/DeepSeek). The sync leaves the field unset so authored options survive; new reasoners without an entry still default to an empty array.
-- TEE model IDs emit `base_model` references to matching `models/` metadata; checkpoints without a canonical entry (e.g. `Qwen3-235B-A22B-Thinking-2507`, `DeepSeek-V3.2`) are written inline.
+- TEE model IDs emit `base_model` references to matching `models/` metadata; checkpoints without a canonical entry (e.g. `Qwen3-235B-A22B-Thinking-2507`, `DeepSeek-V3.2`) are written inline, unless the existing file hand-authors a `base_model`: then that `base_model` is kept and the file stays factored (host fields only). ID-based resolution still wins when it matches, so this only covers fine-tunes served under their own org, such as `dealignai/...`.
 - `attachment` is derived from non-text `input_modalities`, and all models are `open_weights`.
 - `release_date`/`last_updated` default to the API `created` timestamp but preserve existing hand-authored dates; `knowledge`, `family`, `status`, `interleaved`, and `limit.input` are preserved when present.
 
@@ -518,6 +664,7 @@ Requesty is implemented in `packages/core/src/sync/providers/requesty.ts`.
 - Anthropic files `.0` releases with an explicit `-0` (`claude-sonnet-4-0.toml`) while later point releases drop it, so bare `claude-<tier>-<major>` IDs retry against the `-0` filename.
 - Region variants are written as separate models: `gpt-5.4` and `gpt-5.4@eu` are distinct files that share a `base_model` and differ only in served pricing and limits.
 - Prices are per-token USD and are converted to per-1M-token numbers. `pricing[]` bands become `cost.tiers`, with the first band as the flat `cost`. Price fields are nullable upstream, so a route quoting no prices gets no `[cost]` section rather than a fabricated zero.
+- `supports_system_mid_conversation` owns `capabilities.system_updates`: `true` writes it, `false` removes it (and a new file doesn't inherit it from its predecessor), and a row without the field leaves the file's value.
 
 ## Venice Notes
 
@@ -549,6 +696,19 @@ engy is implemented in `packages/core/src/sync/providers/engy.ts`.
 - Per-token USD string prices become per-1M, rounded to six decimals; two would carry float error otherwise.
 - Modalities are sorted into catalogue order; wire order is arbitrary.
 
+## SayGM Notes
+
+SayGM is implemented in `packages/core/src/sync/providers/saygm.ts`.
+
+- Run it with `bun models:sync saygm`.
+- Source endpoint: `https://api.saygm.com/v1/models`; no auth required.
+- SayGM routes each request to one of several operators, so a call settles anywhere between `price_range.floor` and `price_range.route_ceiling`. The sync publishes `route_ceiling` (`basis: "highest_eligible_offer"`), the most a request can cost; the headline `pricing` is the cheapest offer and is not read. Nano-dollars per MTok are divided by 1e9.
+- The endpoint owns only the prices the file already authors: text input and output, cache read and write (one write price is the 5-minute rate; `"5m"`/`"1h"` when the file has both), the context override at SayGM's `long_context_threshold_tokens`, and audio and image prices. A dimension the list omits keeps its authored value, and a price the file does not author is never added. A context override at another threshold is left as authored and reported.
+- Everything else is hand-authored from the lab entry and live probes: reasoning controls, cache kinds, limits, modalities, API tables and header comments.
+- `skipCreates` and `trackMissingModels` are set: a created file would guess the reasoning controls. Unseen available ids open deduped `[missing-model]` issues; rows with `available: false` are ignored.
+- `deleteMissing` is `false`: the list is unauthenticated and `{"data":[]}` passes the schema. A model that leaves the list or is listed as unavailable is retained and reported.
+- A `price_range` in another currency fails the run.
+
 ## Standalone Generators
 
 Some provider scripts in `packages/core/script/generate-*.ts` are not wired into `bun models:sync`. When updating those scripts, preserve existing `base_model` and `base_model_omit` fields for generated TOMLs that already use model metadata inheritance. New inheritance-aware output should use `base_model`; do not reintroduce legacy `[extends]` syntax.
@@ -564,6 +724,32 @@ Some provider scripts in `packages/core/script/generate-*.ts` are not wired into
 - `preserveDescriptions` is off: the runner must not re-inject a pre-factor authored description when the translator leaves it unset, or a full-inline → factored transition would recreate a lab-identical override. Created files get a leading header from `translateModel` naming the single reasoning wire path (`reasoning_effort`, "none" = off). `toggle` and `budget_tokens` controls are parsed (so a feed that publishes one never aborts the run) but never written, from feed or authored file: ai& has no separate on/off or token-budget field, so they cannot be true of this host.
 - `interleaved` comes from the feed when published, else the authored value, else `{ field = "reasoning_content" }` for reasoners — every ai& reasoner streams thinking in `message.reasoning_content`, so a new reasoner is never created without its side channel.
 - A reasoner never gets an invented `[]`: an omitted feed list keeps the authored controls, and a non-empty list whose effort values the schema doesn't know yet does too; when neither yields a schema-valid set the model fails with `MissingReasoningOptionsError` — the runner preserves the local file and routes the id to the missing-model issue flow. Only an explicit `[]` published by the feed is written as "no caller control".
+
+## Abacus Notes
+
+- Endpoint: `GET https://routellm.abacus.ai/v1/models` (public, no auth). `ABACUS_MODELS_URL` overrides it for staging dry runs.
+- Only `model_type = "text_generation"` rows are synced; rows with other model types are outside the synced source set. Within text rows, those whose resolved lab model is non-chat (image, transcription, audio, video, …) are skipped; the sync does not carry per-model skip lists. `sourceID` names every skipped text row in the sync report, and an existing hand-authored file for a skipped row is kept.
+- `base_model` comes from the authored TOML when present, else from the lab metadata tree. The module tries the feed id, its id without the vendor prefix, and the feed's `provider`-qualified forms (including the id after a `<provider>.` prefix for region-prefixed serving ids). Serving-tier ids that resolve to an earlier lab id are handled by the shared resolver and get a generic variant name (`<lab name> <suffix>`), using the feed's display name or description when they add detail; an authored display name or description is kept.
+- Lab-owned fields are never asserted from the feed; only host deltas and the authored file's own values are written, so new files factor against the lab model instead of copying the feed's display copy.
+- Headers are authoritative (`authoritativeHeaders: true`): every sync writes a uniform header from the current feed response. It mirrors the feed fields and records only generic host evidence: the reasoning audit, the Chat Completions freeform note for GPT-5+ ids, the structured-output citation when an authored capability enables it, and computed limit-cap notes. It never carries model-id-specific note maps.
+- RouteLLM is authoritative for rates (per-token strings), context/output limits, input/output modality kinds, and the `thinking` and `tools` flags. Rates convert by x1e6 to USD per million tokens. A silent feed field preserves the authored host value, an explicit `false` clears the corresponding support, and authored cache-write prices, TTLs, cost tiers and other cost fields the feed does not state survive a price rewrite.
+- A feed limit below the lab cap overrides the lab limit. A feed value above the lab cap inherits the lab limit and clears a stale authored override, unless the feed still states the exact authored extension, which is kept. A silent feed field preserves the authored limit. Non-empty feed modality arrays are required; an absent or empty one fails the parse rather than writing empty modalities.
+- Reasoning follows the feed's `thinking` flag: an explicit `false` clears reasoning support, and a silent value keeps the authored value. A reasoner on this host is always-on with no caller control; an authored `[]` is kept and a new reasoner gets `reasoning_options = []`.
+- Input modalities are the lab's MIME list filtered to the kinds RouteLLM accepts, so a narrower RouteLLM surface does not widen the model or fall back to generic `image`. An authored MIME list (its order, variants and any narrower MIME set) survives when it covers the same accepted kinds; otherwise the lab's accepted MIME list replaces it.
+- Local models absent from the feed are retained and reported for manual lifecycle review (`deleteMissing: false`): the feed is public and unauthenticated, so one response that drops a served model must not delete its file. A feed row with no lab metadata and no local file is returned from `missingModelID` so the issue flow can author its lab definition instead of the sync inventing dates or weights. An empty feed fails the run.
+
+## Entrim Notes
+
+Entrim is implemented in `packages/core/src/sync/providers/entrim.ts`.
+
+- Run it with `bun models:sync entrim` or `bun entrim:sync`.
+- Source endpoint: `https://api.entrim.ai/v1/models`; no auth required.
+- Every model ID maps directly to its TOML path under `providers/entrim/models`. Per-token USD string prices become per-1M prices rounded to six decimals.
+- The list owns `cost` (input, output and cache read), lifecycle `status` and limits. `status: "stable"` clears `status`; `"beta"` and `"alpha"` map to the schema values; `"deprecated"` sets `status = "deprecated"`. A future `retires_at` date does not change the status.
+- Limits are normally taken from `max_input_tokens` and `max_output_tokens`. When the API renders a lab-decimal window in binary (1,048,576 for 1M, 393,216 for 384K), the authored decimal value is kept, as on the existing DeepSeek and GLM entries. A zero or negative limit counts as missing and keeps the current limit.
+- Everything else is hand-authored and preserved: capabilities, reasoning controls, cache kinds, API tables and headers.
+- A listed model is removed once its `retires_at` date arrives (UTC). Models missing from the list are retained and reported for manual review (`deleteMissing: false`): the list is about ten rows, so a response cut short must not delete files. An empty or duplicate list fails before any writes.
+- `skipCreates` and `trackMissingModels` are set: new remote IDs open deduped `[missing-model]` issues for a human to author their controls.
 
 ## Groq Notes
 

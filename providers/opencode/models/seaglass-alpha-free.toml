@@ -1,6 +1,8 @@
+# status: Zen answers seaglass-alpha-free with 410 ModelDeprecated ("Model seaglass-alpha-free has been deprecated.") on Chat Completions, checked 2026-12-12. Stealth free period ended; deprecated at registry rev 2928.
 # Pricing and endpoint (Chat Completions): https://opencode.ai/v2/docs/console/models/.
 # Modalities, capabilities, effort levels and limits supplied by the operator on 2026-11-25.
 schema = 2
+status = "deprecated"
 name = "Seaglass Alpha Free"
 description = "Stealth reasoning model, free for a limited time"
 open_weights = false

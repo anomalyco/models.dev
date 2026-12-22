@@ -11,7 +11,7 @@ base_model = "google/gemini-3.5-transcribe"
 cache = false
 
 [api.transcriptions]
-sdk = { opencodeai = "@opencode/ai/protocols/google-transcription" }
+sdk = { opencodeai = "@opencode/ai/providers/google/transcriptions" }
 
 [cost.text.input]
 price = 2

@@ -12,6 +12,9 @@ export const SERVERLESS_ENDPOINT = "https://tinker-docs.thinkingmachines.ai/tink
 
 const Price = z.string().regex(/^\$\d+(\.\d+)?$/);
 const Context = z.string().regex(/^\d+[KM]$/);
+// The day Tinker retires the model. A model is deprecated from that day (UTC) until it leaves the
+// table; a future date only raises a notice.
+const RetirementDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional();
 
 const TrainingRow = z.object({
   name: z.string().min(1),
@@ -20,6 +23,7 @@ const TrainingRow = z.object({
   prefill: Price,
   cached_prefill: Price,
   sample: Price,
+  retirement_date: RetirementDate,
 }).passthrough();
 
 const ServerlessRow = z.object({
@@ -29,6 +33,7 @@ const ServerlessRow = z.object({
   input: Price,
   cached_input: Price,
   output: Price,
+  retirement_date: RetirementDate,
 }).passthrough();
 
 export interface TinkerModel {
@@ -38,6 +43,7 @@ export interface TinkerModel {
   input: number;
   cacheRead: number;
   output: number;
+  retirementDate?: string;
 }
 
 export const thinkingmachines = {
@@ -65,6 +71,9 @@ export const thinkingmachines = {
       `${paths.length} Thinking Machines models are no longer in Tinker's models.json or serverless.json; check whether they were retired.`,
       ...paths.map((path) => `- \`${path}\``),
     ];
+  },
+  sourceNotices(models) {
+    return retirementNotices(models);
   },
   async fetchModels() {
     return fetchTinkerModels();
@@ -109,6 +118,7 @@ export function parseTinkerModels(raw: unknown): TinkerModel[] {
       input: dollars(row.prefill),
       cacheRead: dollars(row.cached_prefill),
       output: dollars(row.sample),
+      retirementDate: row.retirement_date,
     })),
     ...source.serverless.map((row) => ({
       id: row.tinker_id,
@@ -116,6 +126,7 @@ export function parseTinkerModels(raw: unknown): TinkerModel[] {
       input: dollars(row.input),
       cacheRead: dollars(row.cached_input),
       output: dollars(row.output),
+      retirementDate: row.retirement_date,
     })),
   ];
   const seen = new Set<string>();
@@ -143,13 +154,30 @@ function dollars(value: string) {
   return Number(value.slice(1));
 }
 
-// The tables state list prices and the sampling context; everything else in
-// the file is hand-authored and kept. An authored output limit above the new
-// context is capped by the sync runner.
-export function buildTinkerModel(model: TinkerModel, existing: ExistingModel): SyncedModel {
+function utcToday() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+// ISO dates compare as strings.
+function retired(model: TinkerModel, today: string) {
+  return model.retirementDate !== undefined && model.retirementDate <= today;
+}
+
+export function retirementNotices(models: TinkerModel[], today = utcToday()) {
+  return models
+    .filter((model) => model.retirementDate !== undefined && !retired(model, today))
+    .map((model) => `Tinker retires \`${model.id}\` on ${model.retirementDate}; it stays active until then.`);
+}
+
+// The tables state list prices, the sampling context and retirement dates; everything else in
+// the file is hand-authored and kept. A retirement date on or before today (UTC) sets `deprecated`;
+// a later one leaves the status alone. A status set by hand stays when the date goes away. An
+// authored output limit above the new context is capped by the sync runner.
+export function buildTinkerModel(model: TinkerModel, existing: ExistingModel, today = utcToday()): SyncedModel {
   const { base_model: baseModel, base_model_omit: baseModelOmit, ...current } = existing;
   const cost = { ...existing.cost, input: model.input, output: model.output, cache_read: model.cacheRead };
   const limit = { ...existing.limit, context: model.context };
-  const values = { ...current, cost, limit } as SyncedFullModel;
+  const status = retired(model, today) ? { status: "deprecated" } : {};
+  const values = { ...current, cost, limit, ...status } as SyncedFullModel;
   return baseModel === undefined ? values : factorBaseModel(baseModel, values, limit, baseModelOmit);
 }

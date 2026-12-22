@@ -1,0 +1,32 @@
+# Price: https://cloudcode.one/models.json (accessed 2026-12-04).
+# Checked live through the Chat Completions endpoint on 2026-12-03:
+# - Input: PNG, JPEG, WebP, GIF and BMP images and MP4 and WebM video were read (the single colour of each
+#   named correctly, a different one per file).
+# - Reasoning is always on, and reasoning_effort has no effect here, so no effort levels. It is accepted with any
+#   value: an invalid one ("bogus-level") returned 200 like the rest, and none did not turn reasoning off.
+#   Rechecked 2026-12-08 on three prompts, three runs per level: mean reasoning tokens for low / high / max were
+#   125 / 138 / 131, 1,046 / 1,010 / 862 and 102 / 108 / 104. On 2026-12-03 low reasoned more than max on a
+#   fourth prompt (1,445 and 1,627 against 953 and 1,075).
+# - Caching is automatic: a repeated 6.7k-token prompt came back with 6,656 cached tokens.
+# - A strict json_schema response_format returned schema-valid JSON, twice of two.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif", "image/bmp", "video/mp4", "video/webm"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 2.4
+cache = { read = 0.25 }
+
+[cost.text.output]
+price = 9.9

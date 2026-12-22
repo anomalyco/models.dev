@@ -5,8 +5,8 @@ base_model = "alibaba/qwen3-coder-flash"
 structured_output = false
 
 [cost.text.input]
-price = 0.195
-cache = { read = 0.039, write = 0.24375 }
+price = 0.3
+cache = { read = 0.06, write = 0.375 }
 
 [cost.text.output]
-price = 0.975
+price = 1.5

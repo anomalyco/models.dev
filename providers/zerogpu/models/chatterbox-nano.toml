@@ -11,7 +11,7 @@ input = ["text"]
 output = ["audio/mpeg", "audio/wav", "audio/opus"]
 
 [api.speech]
-sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/protocols/openai-speech" }
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/speech" }
 
 [cost.audio.output]
 unit = "minute"

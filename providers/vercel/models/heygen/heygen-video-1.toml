@@ -30,35 +30,35 @@ sdk = { opencodeai = "none" }
 
 [cost.video.output]
 unit = "second"
-price = 0.01
+price = 0.02
 
 [[cost.video.output.overrides]]
 when = { resolution = { equals = "768p" }, mode = { equals = "text_to_video" } }
-price = 0.018
+price = 0.035
 
 [[cost.video.output.overrides]]
 when = { resolution = { equals = "1080p" }, mode = { equals = "text_to_video" } }
-price = 0.05
+price = 0.075
 
 [[cost.video.output.overrides]]
 when = { resolution = { equals = "2k" }, mode = { equals = "text_to_video" } }
-price = 0.05
+price = 0.075
 
 [[cost.video.output.overrides]]
 when = { resolution = { equals = "768p" }, mode = { equals = "image_to_video" } }
-price = 0.018
+price = 0.035
 
 [[cost.video.output.overrides]]
 when = { resolution = { equals = "1080p" }, mode = { equals = "image_to_video" } }
-price = 0.05
+price = 0.075
 
 [[cost.video.output.overrides]]
 when = { resolution = { equals = "2k" }, mode = { equals = "image_to_video" } }
-price = 0.05
+price = 0.075
 
 [[cost.video.output.overrides]]
 when = { resolution = { equals = "480p" }, mode = { equals = "reference_to_video" } }
-price = 0.035
+price = 0.025
 
 [[cost.video.output.overrides]]
 when = { resolution = { equals = "768p" }, mode = { equals = "reference_to_video" } }
@@ -66,40 +66,8 @@ price = 0.05
 
 [[cost.video.output.overrides]]
 when = { resolution = { equals = "1080p" }, mode = { equals = "reference_to_video" } }
-price = 0.09
+price = 0.08
 
 [[cost.video.output.overrides]]
 when = { resolution = { equals = "2k" }, mode = { equals = "reference_to_video" } }
-price = 0.09
-
-[[cost.video.output.overrides]]
-when = { resolution = { equals = "480p" }, mode = { equals = "text_to_video" }, duration = { gt = 15 } }
-price = 0.045
-
-[[cost.video.output.overrides]]
-when = { resolution = { equals = "768p" }, mode = { equals = "text_to_video" }, duration = { gt = 15 } }
-price = 0.075
-
-[[cost.video.output.overrides]]
-when = { resolution = { equals = "1080p" }, mode = { equals = "text_to_video" }, duration = { gt = 15 } }
-price = 0.105
-
-[[cost.video.output.overrides]]
-when = { resolution = { equals = "2k" }, mode = { equals = "text_to_video" }, duration = { gt = 15 } }
-price = 0.105
-
-[[cost.video.output.overrides]]
-when = { resolution = { equals = "480p" }, mode = { equals = "image_to_video" }, duration = { gt = 15 } }
-price = 0.045
-
-[[cost.video.output.overrides]]
-when = { resolution = { equals = "768p" }, mode = { equals = "image_to_video" }, duration = { gt = 15 } }
-price = 0.075
-
-[[cost.video.output.overrides]]
-when = { resolution = { equals = "1080p" }, mode = { equals = "image_to_video" }, duration = { gt = 15 } }
-price = 0.105
-
-[[cost.video.output.overrides]]
-when = { resolution = { equals = "2k" }, mode = { equals = "image_to_video" }, duration = { gt = 15 } }
-price = 0.105
+price = 0.095

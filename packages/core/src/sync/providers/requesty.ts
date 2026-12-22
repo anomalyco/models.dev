@@ -32,6 +32,11 @@ const REASONING_EFFORTS = ["none", "low", "medium", "high", "max"] as const;
 const REGION_SUFFIX = /@[a-z0-9-]+$/i;
 const ANTHROPIC_DOT_ZERO = /^claude-(?:opus|sonnet|haiku)-\d+$/;
 const canonicalNameByID = new Map<string, string>();
+// Catalog rows that aren't models, skipped without a notice or issue.
+// requesty-free is a $0 router alias: its catalog row
+// (https://router.requesty.ai/v1/models/managed) has no prices and currently
+// routes to NVIDIA Nemotron 3.5 Lightning 30B-A3B under NVIDIA's API trial terms.
+const IGNORED_MODELS = new Set(["requesty-free"]);
 
 // ========================================
 // Schemas
@@ -63,6 +68,7 @@ export const RequestyModel = z
         supports_reasoning: z.boolean().default(false),
         supports_tool_calling: z.boolean().default(false),
         supports_output_json_schema: z.boolean().default(false),
+        supports_system_mid_conversation: z.boolean().nullish(),
     })
     .passthrough();
 
@@ -291,9 +297,21 @@ export const requesty = {
         return RequestyResponse.parse(raw).data;
     },
     translateModel(model, context) {
+        if (IGNORED_MODELS.has(model.id)) return undefined;
+        const systemUpdates = model.supports_system_mid_conversation;
         return {
             id: model.id,
             model: buildRequestyModel(model, context.existing(model.id)),
+            // The catalog owns system_updates: true is written, false removes
+            // it, and a row without the field leaves the file's value.
+            v2Set: systemUpdates == null
+                ? undefined
+                : { "capabilities.system_updates": systemUpdates ? true : undefined },
+            // A route can sit on another backend than its predecessor (Qwen4
+            // Max is served via Fireworks), so a stated false isn't inherited.
+            unsupported: systemUpdates === false
+                ? ["capabilities.system_updates"]
+                : undefined,
         };
     },
 } satisfies SyncProvider<RequestyModel>;

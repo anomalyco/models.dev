@@ -1,0 +1,26 @@
+schema = 2
+name = "Qwen4 35B A3B Abliterated (DealignAI)"
+description = "DealignAI's abliterated (refusal-removed) edit of Qwen's open-weight Qwen4 35B A3B mixture-of-experts model (35B total, 3B active parameters), listed as FP8 (vendor-stated, unverified; public checkpoint reference is mixed-precision NVFP4). A separate checkpoint from other Qwen4 35B A3B abliterated models. Supports text chat, coding, tool calling, parallel tools, structured JSON output and optional reasoning (on by default; set reasoning effort to none to turn it off, or low, medium, high or max). Zero data retention applies."
+open_weights = true
+release_date = "2026-12-10"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"] }
+structured_output = true
+
+[limit]
+context = 262_144
+input = 262_144
+output = 128_000
+
+[cost.text.input]
+price = 0.05
+cache = { read = 0.0075 }
+
+[cost.text.output]
+price = 0.16

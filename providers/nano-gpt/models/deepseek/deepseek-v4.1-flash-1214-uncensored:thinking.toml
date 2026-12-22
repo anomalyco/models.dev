@@ -1,0 +1,27 @@
+schema = 2
+name = "DeepSeek V4.1 Flash 1214 Uncensored Thinking"
+description = "Sable's native mixed-precision (FP8 dense and Engram layers, MXFP4 experts) uncensored build of DeepSeek V4.1 Flash 1214 with a 1,048,576-token context window, 256K max output, text and image input, tool calling, parallel tool calls, structured output, prompt caching, and optional reasoning (enabled by default; can be disabled). Separate from DeepSeek V4.1 Flash 1214 and DeepSeek V4.1 Flash 1214 Abliterated."
+family = "deepseek"
+open_weights = false
+release_date = "2026-12-15"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+output = 256_000
+
+[cost.text.input]
+price = 0.165
+cache = { read = 0.011, write = 0.165 }
+
+[cost.text.output]
+price = 0.66

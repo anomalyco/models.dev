@@ -2,7 +2,8 @@ import { z } from "zod";
 
 import { AuthoredModelShape, ReasoningOption } from "../../schema.js";
 import type { SyncProvider } from "../index.js";
-import { factorBaseModel, modelMetadata, rawLabModel, resolveModelMetadataBaseModel } from "./openrouter.js";
+import { exactInputTypes } from "../mime.js";
+import { factorBaseModel, labOutputLimit, modelMetadata, resolveModelMetadataBaseModel } from "./openrouter.js";
 
 const API_ENDPOINT = "https://api.pinference.ai/api/v1/models";
 // Prime reports 0 for routes without a token limit, such as audio
@@ -110,7 +111,7 @@ export const prime = {
     const baseModel = context.authored(model.id)?.base_model ?? resolveModelMetadataBaseModel(model.id);
     if (baseModel === undefined) return undefined;
     const baseLimit = modelMetadata(baseModel).limit as { input?: number } | undefined;
-    const limit = { context: contextLimit, output: outputLimit };
+    const limit = { context: contextLimit, output: primeOutputLimit(contextLimit, outputLimit, baseModel, context.existing(model.id)?.limit?.output) };
     const schema = AuthoredModelShape.shape.modalities;
     const input = modalities.input.flatMap((value) => {
       const parsed = schema.shape.input.element.safeParse(value);
@@ -140,14 +141,7 @@ export const prime = {
 
     // Kinds the file lists generically take the lab's exact entries for that kind; exact
     // entries already in the file are kept as is. The MIME line cites the result.
-    const labInput = (rawLabModel(baseModel)?.modalities as { input?: string[] } | undefined)?.input;
-    const exactInput = (values: string[] | undefined) => values === undefined || labInput === undefined
-      ? values
-      : values.flatMap((value) => {
-        if (value === "text" || value.includes("/")) return [value];
-        const exact = labInput.filter((item) => item.includes("/") && kindOf(item) === value);
-        return exact.length > 0 ? exact : [value];
-      });
+    const exactInput = exactInputTypes(baseModel);
     const v2 = context.v2?.(model.id) as { modalities?: { input?: string[] } } | undefined;
     const mime = [v2?.modalities?.input, exactInput(translated.modalities?.input)]
       .some((values) => values?.some((value) => value.includes("/")));
@@ -171,8 +165,20 @@ const MID_CONVERSATION_LINES = [
 ].join("\n");
 const MIME_LINE = "# Input MIME types: the lab's entries for each kind Prime lists (Prime documents no formats).";
 
-function kindOf(item: string) {
-  return item === "application/pdf" ? "pdf" : item.split("/")[0]!;
+// Prime fills max_output_tokens with 90% of the context when a route publishes no output
+// cap (943,718 of GLM-5.3's 1,048,576, where Z.ai caps output at 131,072), or with the
+// context itself (Inkling 2 Small: 1,048,576, where the lab caps output at 131,072), and some
+// routes alternate between a placeholder and a real cap (Gemma 3 27B: 117,964 and 16,384).
+// A placeholder keeps the file's last real output, else takes the lab's. Real caps are kept
+// as Prime reports them, even above the lab's.
+export function primeOutputLimit(context: number, output: number, baseModel: string, previous: number | undefined) {
+  const lab = labOutputLimit(baseModel, context);
+  const placeholder = (value: number) =>
+    value === Math.floor((context * 9) / 10) || (value === context && lab !== undefined && lab < context);
+  if (!placeholder(output)) return output;
+  return previous !== undefined && previous > 0 && !placeholder(previous) && previous <= context
+    ? previous
+    : lab ?? output;
 }
 
 const EFFORT_ORDER = ["none", "minimal", "low", "medium", "high", "xhigh", "max", "default"];

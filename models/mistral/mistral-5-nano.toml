@@ -1,0 +1,39 @@
+# Model card: https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview (public, not gated; accessed 2026-12-17):
+#   "Mistral 5 Nano Preview", 95.2B total / 6.7B active parameters, 1M-token context, text and image input,
+#   text output, reasoning effort low/high/max (default high), recommended sampling temperature=1.0, top_p=1.0,
+#   Mistral 5 Ecosystem Open-Weight License (modified MIT).
+# API: GET https://api.mistral.ai/v1/models lists mistral-5-nano (alias mistral-5-0-nano) with
+#   max_context_length 1048576, vision and function_calling (2026-12-17); OpenRouter lists it as released 2026-12-17.
+# Output: Mistral documents a 256,000-token max output (https://docs.mistral.ai/models/mistral-5-nano, maxOutputTokens 256000,
+#   accessed 2026-12-18; providers/mistral sets it as an override). 262,144 is the max_completion_tokens of OpenRouter's
+#   Mistral-served endpoint (https://openrouter.ai/api/v1/models/mistralai/mistral-5-nano/endpoints, accessed 2026-12-17),
+#   kept here so relays that inherit this file stay unchanged.
+# Image formats: https://docs.mistral.ai/studio/conversations/vision (PNG, JPEG, WEBP, non-animated GIF)
+# Sampling: Mistral's chat API has no top_k (https://docs.mistral.ai/api/endpoint/chat).
+# Knowledge cutoff not published.
+schema = 2
+name = "Mistral 5 Nano"
+description = "Mistral's compact 95B-parameter (7B active) multimodal MoE reasoning model that runs on a single GPU"
+family = "mistral-nano"
+open_weights = true
+release_date = "2026-12-17"
+license = "Mistral 5 Ecosystem Open-Weight License"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 1_048_576
+output = 262_144
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview"

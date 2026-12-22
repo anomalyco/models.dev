@@ -9,9 +9,6 @@ description = "Flagship GLM model for hybrid reasoning, coding, and agentic engi
 tools = { supported = true }
 reasoning = { supported = true }
 
-[limit]
-context = 202_752
-
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
 

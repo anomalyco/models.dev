@@ -1,20 +1,14 @@
 # Output limit: capped at the 130,000 context; no host cap is documented and the 163,840 from the base model or host listing is larger.
+# knowledge: kept from v1, where the generator copied the Helicone registry trainingDate; unsourced (lab: none).
+# Reasoning: the model always reasons in a <think> block (lab file); Helicone's registry
+#   (https://api.helicone.ai/v1/public/model-registry/models, accessed 2026-12-01) lists no reasoning parameter for it, so no caller control.
 schema = 2
+base_model = "tngtech/deepseek-tng-r1t2-chimera"
 name = "DeepSeek TNG R1T2 Chimera"
-description = "DeepSeek chat model for instruction following, coding, and analysis"
-family = "deepseek-r"
-open_weights = false
 knowledge = "2025-07"
-release_date = "2025-07-02"
-
-[modalities]
-input = ["text"]
-output = ["text"]
 
 [capabilities]
-tools = { supported = true }
-reasoning = { supported = false }
-temperature = true
+reasoning = { supported = true }
 
 [limit]
 context = 130_000

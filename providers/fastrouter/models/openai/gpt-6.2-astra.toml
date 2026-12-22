@@ -1,0 +1,51 @@
+# Source: GET https://go.fastrouter.ai/api/v1/models (public catalog, 2026-12-21); prices are USD per token there, per MTok here. Checked over 12 requests to go.fastrouter.ai and api.fastrouter.ai.
+# Service tiers: catalog <tier>_service_tier_pricing as multipliers of the default prices (fast x2, ultrafast x3 then x6).
+# Web search: catalog web_search = $0.01 per request, so [cost.web_search] price = 10 per 1,000; tier multipliers use the text-only object form so the search fee stays unscaled, as in the lab entries.
+# Ultrafast: the catalog lists ultrafast as x3 of the default prices today (input, output, cache read and cache write); OpenAI raises it to x6 from 2027-03-01 (providers/openai gpt-6.2-astra), and FastRouter relays OpenAI's tiers, so the lab's date-gated multipliers are carried over.
+# Effort: reasoning.effort = low|medium|high|xhigh|max
+#   Live GET https://api.fastrouter.ai/api/v1/models (2026-12-21): supported_params_details.reasoning enum is exactly low|medium|high|xhigh|max (default medium).
+#   Baseline: lab providers/openai gpt-6.2-astra = effort low|medium|high|xhigh|max.
+#   https://docs.fastrouter.ai/explore-features/reasoning-tokens (accessed 2026-10-25)
+# Cache write: the catalog lists input_cache_write = the 30m rate ($10 per MTok, $20 above 272k) and an input_cache_write_12h rate; only the 30m rate is authored because FastRouter's prompt-caching doc says OpenAI accepts only a 30m TTL on this surface.
+# Limit: not overridden. The catalog reports context_length 1050000 and max_completion_tokens 128000, the same as the lab (context 1_050_000, input 922_000, output 128_000).
+# Cache: automatic (min 1,024 tokens) plus explicit prompt_cache_breakpoint with ttl 30m on GPT-5.6 and newer, per https://docs.fastrouter.ai/explore-features/prompt-caching (accessed 2026-12-21).
+# Custom tools: no tools.freeform is authored, as for the other GPT files in this directory. FastRouter's docs describe function tools only (https://docs.fastrouter.ai/explore-features/function-calling and the chat-completions and responses references mention no custom tools or grammars), and no API key was available for a live regex-grammar probe.
+schema = 2
+base_model = "openai/gpt-6.2-astra"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["30m"] } }
+service_tier = ["fast", "ultrafast"]
+
+[cost.text.input]
+price = 8
+cache = { read = 0.4, write = 10 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 16
+cache = { read = 0.8, write = 20 }
+
+[cost.text.output]
+price = 40
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 60
+
+[cost.web_search]
+price = 10
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "fast" } }
+factor = { text = 2 }
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "ultrafast" }, date = { lt = "2027-03-01" } }
+factor = { text = 3 }
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "ultrafast" }, date = { gte = "2027-03-01" } }
+factor = { text = 6 }

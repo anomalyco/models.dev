@@ -1,0 +1,27 @@
+schema = 2
+name = "Qwen4 35B A3B Abliterated"
+description = "An abliterated (refusal-removed) edit of Qwen's open-weight Qwen4 35B A3B mixture-of-experts model (35B total, 3B active parameters) by slugger2333, served in FP8. It handles chat, coding and tool calling on text input. Reasoning is off by default; set a reasoning effort to turn it on. It has a 524,288-token context window shared by input and output. Zero data retention is available when your request requires it."
+family = "qwen"
+open_weights = true
+release_date = "2026-12-05"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+structured_output = false
+
+[limit]
+context = 524_288
+input = 524_288
+output = 32_768
+
+[cost.text.input]
+price = 0.2
+cache = { read = 0.02 }
+
+[cost.text.output]
+price = 1.2

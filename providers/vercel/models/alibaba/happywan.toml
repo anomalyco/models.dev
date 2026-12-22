@@ -1,0 +1,21 @@
+# Synced from https://ai-gateway.vercel.sh/v1/models (type video)
+# https://vercel.com/docs/ai-gateway/modalities/video-generation
+schema = 2
+v2_only = true
+base_model = "alibaba/happywan"
+
+[api.videos]
+base_url = "https://ai-gateway.vercel.sh/v4/ai"
+sdk = { opencodeai = "none" }
+
+[cost.video.output]
+unit = "second"
+price = 0.2
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "480p" } }
+price = 0.05
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "720p" } }
+price = 0.1

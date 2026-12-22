@@ -1,0 +1,41 @@
+# Flex Spot serving route for DeepSeek V4.1 Flash 1017: same model and API as accounts/fireworks/routers/deepseek-v4p1-flash-1017-flex, selected by model ID.
+#   Spot is best-effort with no availability guarantee and no automatic fallback to Standard; Tier 3+ and Enterprise accounts only
+#   (other accounts get HTTP 403). https://docs.fireworks.ai/guides/spot-serverless, https://docs.fireworks.ai/serverless/serverless-modes#flex (accessed 2026-12-09)
+# Pricing: GET https://api.fireworks.ai/v1/serverless/models (serverless_mode "flex-spot", usage_identifier = this ID, 2026-12-09):
+#   $0.075 / $0.0015 / $0.3 per 1M (input / cached input / output), 50% of the Flex route accounts/fireworks/routers/deepseek-v4p1-flash-1017-flex ($0.15 / $0.003 / $0.6,
+#   https://docs.fireworks.ai/serverless/pricing); Spot is documented as 50% of the price it discounts.
+#   The pricing page doesn't list this Spot row yet.
+# Live 2026-12-09 on api.fireworks.ai: Chat Completions on this ID returned 503 "service_tier spot is temporarily unavailable" in 4 tries
+#   (an unknown ID returns 404 "Model not found"), so the route exists; Spot capacity is best-effort and was empty at the time.
+# Reasoning controls, modalities, limits, structured output, cache and mid-conversation flags follow accounts/fireworks/routers/deepseek-v4p1-flash-1017-flex
+#   (same model, host and API; see that file for its sources and live tests, not re-run on this route). No Priority mode on Spot.
+# Toggle: thinking.type = enabled|disabled (reasoning_effort = "none" or false also disables)
+# Effort: reasoning_effort = low|high|max
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+name = "DeepSeek V4.1 Flash 1017 Flex Spot"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+system_updates = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.075
+cache = { read = 0.0015 }
+
+[cost.text.output]
+price = 0.3

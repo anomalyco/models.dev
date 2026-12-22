@@ -20,3 +20,18 @@ top_k = true
 [limit]
 context = 200_000
 output = 32_000
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 76.77
+metric = "accuracy"
+variant = "Epoch AI; claude-opus-4-1-20250805_27K"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2025-08-05"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 11.52
+metric = "accuracy"
+variant = "Scale SEAL; claude-opus-4-1-20250805-thinking"
+source = "https://labs.scale.com/leaderboard/humanitys_last_exam"

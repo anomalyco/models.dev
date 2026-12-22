@@ -1,0 +1,20 @@
+# Token Plan supports happywan (video generation from text, images, video and audio) on Individual and Team Edition
+#   since 2026-12-08: https://docs.qwencloud.com/token-plan/token-plan-product-updates.md
+#   Model lists: https://docs.qwencloud.com/token-plan/personal/token-plan-personal-overview.md, https://docs.qwencloud.com/token-plan/team/token-plan-team-overview.md
+# API on Token Plan: async POST https://token-plan.maas.qwencloudapi.com/api/v1/services/aigc/video-generation/video-synthesis
+#   with header `X-DashScope-Async: enable`, then poll GET https://token-plan.maas.qwencloudapi.com/api/v1/tasks/{task_id}
+#   (https://docs.qwencloud.com/token-plan/best-practices/video-generation.md, accessed 2026-12-08); base_url is @ai-sdk/alibaba's videoBaseURL,
+#   as on the plan's wan3.0-video and HappyHorse files. happywan-prime is not on the plan.
+# Cost is prepaid Credits subscription, so the applicable media-unit cost is 0, as on the plan's wan3.0-video file;
+# pay-as-you-go per-second prices are separate from credit debit. Lab metadata is inherited via base_model.
+schema = 2
+v2_only = true
+base_model = "alibaba/happywan"
+
+[api.videos]
+base_url = "https://token-plan.maas.qwencloudapi.com"
+sdk = { aisdk = "@ai-sdk/alibaba", opencodeai = "none" }
+
+[cost.video.output]
+price = 0
+unit = "second"

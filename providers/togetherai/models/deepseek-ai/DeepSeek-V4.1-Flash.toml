@@ -8,6 +8,7 @@
 # ("DeepSeek V4.1 supports text and image content only").
 # Mid-conversation (live 2026-10-21): a late system message was followed and kept the cache;
 # adding a tool dropped the cache (7,936 → 256).
+# US-only inference: https://us-api.together.ai/v1 at 1.25x standard token rates ($0.375/$0.0075/$1.50 per 1M; https://docs.together.ai/docs/serverless/geo-specific-inference.md, https://docs.together.ai/docs/serverless-models.md#us-only-inference, accessed 2026-12-20).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 
@@ -31,3 +32,7 @@ cache = { read = 0.006 }
 
 [cost.text.output]
 price = 1.2
+
+[[cost.multipliers]]
+when = { region = { equals = "us" } }
+factor = { text = 1.25 }

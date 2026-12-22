@@ -1,0 +1,21 @@
+# Pricing (USD/MTok): https://tokenrouter-backend-api.tokenrouter.com/backend-api/api/pricing, accessed 2026-12-01
+#   input = model_ratio x 2; output and cache scale off input
+# Toggle: thinking.type = enabled|disabled
+# Controls: providers/zhipuai/models/glm-4.6.toml
+schema = 2
+v2_only = true
+base_model = "zhipuai/glm-4.6"
+
+[capabilities]
+cache = { implicit = true }
+reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.6
+cache = { read = 0.11 }
+
+[cost.text.output]
+price = 2.2

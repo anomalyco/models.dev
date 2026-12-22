@@ -1,0 +1,42 @@
+# Kimi K3.1 Pro Highspeed served by Moonshot AI (月之暗面直供) on Model Studio, China (Beijing) only. Sources (accessed 2026-11-29):
+# - Model page: https://help.aliyun.com/zh/model-studio/kimi-k3-1-pro-highspeed-by-moonshot (text and image in, text out;
+#   function calling, structured output, context cache; 1,048,576 context, input and output, matching the lab file;
+#   ¥26 input, ¥136 output, ¥1.3 cache hit per 1M; parallel_tool_calls and n unsupported).
+# - API guide: https://help.aliyun.com/zh/model-studio/kimi-api-by-moonshot-ai (OpenAI Chat Completions; thinking-only model;
+#   "kimi/kimi-k3、kimi/kimi-k3.1-pro、kimi/kimi-k3.1-pro-highspeed 支持 reasoning_effort 参数，唯一支持值 max" (the only supported value
+#   is max), so there is no caller control; tool_choice auto|none|required; implicit cache, hits
+#   billed at 5% of input; images PNG, JPEG, WEBP, GIF by URL; stream_options only true; temperature/top_p fixed).
+# - Price list: https://help.aliyun.com/zh/model-studio/model-pricing (list prices, accessed 2026-11-29).
+# - Chat API: https://help.aliyun.com/zh/model-studio/qwen-api-via-openai-chat-completions (reasoning_effort:
+#   "kimi/kimi-k3、kimi/kimi-k3.1-pro、kimi/kimi-k3.1-pro-highspeed（月之暗面直供） （默认值为 max ，仅支持 max ）", default max, max only).
+# - Release: https://help.aliyun.com/zh/model-studio/newly-released-models (2026-10-24).
+# Input: the model page lists text and image only, so video from the lab file is left out.
+# CNY→USD rate: 6.674992, 2026-11-29, source: https://open.er-api.com/v6/latest/USD
+# Base URL: the docs show the workspace domain https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com; the existing
+#   https://dashscope.aliyuncs.com domain still works (https://help.aliyun.com/zh/model-studio/glm-zhipu), so the provider default is kept.
+# max_tokens_field: the Chat API reference lists max_completion_tokens support for Alibaba-hosted models and Zhipu-direct GLM
+#   only, "not other third-party-direct models" (https://help.aliyun.com/zh/model-studio/qwen-api-via-openai-chat-completions).
+# Not probed live (the available key is international-only), so system_updates and effort_updates are left unset.
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro-highspeed"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required"] }
+reasoning = { supported = true }
+structured_output = true
+stream_usage = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 3.895136
+cache = { read = 0.194757 }
+
+[cost.text.output]
+price = 20.374556

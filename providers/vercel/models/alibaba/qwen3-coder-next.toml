@@ -5,7 +5,6 @@ description = "Qwen coding model for software agents, repository edits, and code
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
-reasoning = { supported = true }
 structured_output = true
 
 [limit]

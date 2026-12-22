@@ -1,0 +1,20 @@
+# Toggle: enable_thinking = true|false
+# Effort: reasoning_effort = low|medium|high
+schema = 2
+base_model = "baidu/ernie-5.5-flash-preview"
+status = "beta"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high"] }
+structured_output = true
+temperature = false
+cache = { implicit = true }
+top_p = false
+top_k = false
+
+[cost.text.input]
+price = 0.21
+cache = { read = 0.021 }
+
+[cost.text.output]
+price = 0.8475

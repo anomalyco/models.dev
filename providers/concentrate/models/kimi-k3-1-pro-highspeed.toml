@@ -1,5 +1,5 @@
 schema = 2
-base_model = "moonshotai/kimi-k3.1-pro"
+base_model = "moonshotai/kimi-k3.1-pro-highspeed"
 
 [modalities]
 input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]

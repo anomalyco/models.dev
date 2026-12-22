@@ -1,0 +1,47 @@
+# Spot serverless for Kimi K3: same model and API as accounts/fireworks/models/kimi-k3, best-effort with no availability guarantee
+#   (no automatic fallback to Standard). Available to Tier 3+ and Enterprise accounts only; other accounts get HTTP 403.
+#   https://docs.fireworks.ai/guides/spot-serverless (accessed 2026-12-02)
+# Released 2026-12-01: https://docs.fireworks.ai/updates/changelog ("Spot now available on Kimi K3 ... at 50% of the Standard price").
+# Pricing: GET https://api.fireworks.ai/v1/serverless/models (serverless_mode "spot", usage_identifier = this ID, 2026-12-02):
+#   $2.10 / $0.21 / $10.50 per 1M (input / cached input / output), 70% of Standard $3.00 / $0.30 / $15.00. The API price is
+#   recorded because the Fireworks sync takes every model's price from it.
+#   https://docs.fireworks.ai/serverless/pricing, the spot-serverless page and the 2026-12-01 changelog say 50% of Standard
+#   instead ($1.50 / $0.15 / $7.50, accessed 2026-12-02); which one Fireworks bills is unconfirmed.
+# Live check (2026-12-02): a Chat Completions call to this ID returned RATE_LIMIT_EXCEEDED (it returned 404 in October), so the route
+#   exists but billing wasn't observed on our account.
+# Capabilities, modalities and system_updates follow accounts/fireworks/models/kimi-k3 (same model; see that file for the live tests,
+#   which ran on the Standard route only).
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|medium|high|max (https://docs.fireworks.ai/api-reference/post-chatcompletions)
+# Structured output: response_format json_schema is supported (https://docs.fireworks.ai/structured-responses/structured-response-formatting)
+# Cache: prompt caching is on by default for every Serverless model, prefix-based, no request field; route with `user` or
+#   `x-session-affinity` (https://docs.fireworks.ai/guides/prompt-caching).
+schema = 2
+base_model = "moonshotai/kimi-k3"
+name = "Kimi K3 Spot"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1.5
+cache = { read = 0.15 }
+
+[cost.text.output]
+price = 7.5

@@ -7,12 +7,12 @@ reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "h
 structured_output = false
 
 [limit]
-context = 512_000
+context = 1_000_000
 output = 131_072
 
 [cost.text.input]
-price = 0.6
-cache = { read = 0.12 }
+price = 0.3
+cache = { read = 0.06 }
 
 [cost.text.output]
-price = 2.4
+price = 1.2
