@@ -10,7 +10,7 @@ name = "OpenJev (Qwen 3.5 4B)"
 description = "Open-weight System One decision model for typed probabilistic choices, scores and yes/no questions over text or images"
 family = "openjev"
 open_weights = true
-release_date = "2026-10-01"
+release_date = "2026-10"
 
 [modalities]
 input = ["text", "image/png", "image/jpeg"]

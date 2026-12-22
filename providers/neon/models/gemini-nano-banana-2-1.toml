@@ -8,7 +8,6 @@
 # so cached reads can only come from automatic prefix caching.
 # Catalog: https://neon.com/models.json and https://neon.com/docs/ai-gateway/overview (accessed 2026-12-22).
 schema = 2
-v2_only = true
 base_model = "google/gemini-nano-banana-2.1"
 
 [modalities]
