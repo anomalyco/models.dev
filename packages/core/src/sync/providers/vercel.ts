@@ -12,7 +12,7 @@ import { batchFactor, batchV2Set, withBatchV2Set, withBatchVariants } from "../b
 import type { ExistingModel, SyncProvider, SyncedFullModel, SyncedModel } from "../index.js";
 import { exactInputTypes } from "../mime.js";
 import { fetchJsonWithRetry } from "./cloudflare-ai-gateway.js";
-import { factorBaseModel, freeFamily, resolveCanonicalBaseModel } from "./openrouter.js";
+import { factorBaseModel, freeFamily, resolveCanonicalBaseModel, resolveMediaBaseModel } from "./openrouter.js";
 
 const API_ENDPOINT = "https://ai-gateway.vercel.sh/v1/models";
 
@@ -1155,9 +1155,12 @@ export function buildVercelMediaModel(
   current?: Doc,
   authored?: ExistingModel,
 ): Doc {
+  const isNew = current === undefined && authored === undefined;
   const base = typeof current?.base_model === "string"
     ? current.base_model
-    : authored?.base_model ?? resolveVercelBaseModel(model.id);
+    : authored?.base_model
+      ?? resolveVercelBaseModel(model.id)
+      ?? (isNew ? resolveMediaBaseModel(model.id) : undefined);
   const lab = base === undefined ? undefined : labDoc(base);
   const existing = current ?? (authored === undefined ? undefined : v1ToDoc(authored, lab));
   // New media files are v2-only; files already published in v1 stay there.
@@ -1477,9 +1480,10 @@ function stableValue(value: unknown): string {
 // Per-call tool fees (USD per 1,000 calls). Chat routes list them too and no
 // model price carries them; they aren't a price of the model's input or output.
 const TOOL_FEES = new Set(["web_search", "maps_search"]);
-// A flat fee per client message on realtime sessions; CostV2 has no per-message
-// unit, so it is left out and the file's leading comment says so.
-const UNPRICED_FIELDS = new Set(["realtime_client_message_cost"]);
+// Fields CostV2 cannot represent (per-message realtime fees, per-option
+// transcription add-on/variant rates), skipped so base prices (or hand-authored
+// streaming prices) still sync cleanly.
+const UNPRICED_FIELDS = new Set(["realtime_client_message_cost", "transcription_option_pricing"]);
 // Not a price: peakPricing reads it, and sourceNotices reports it on media models, whose base prices still sync.
 const PRICE_METADATA = new Set(["peak_pricing"]);
 const PRICE_FIELDS = new Set([
