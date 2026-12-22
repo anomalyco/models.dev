@@ -1,0 +1,31 @@
+# Prices (USD per 1M tokens: input / output / cache read): https://inworld.ai/models (accessed 2026-12-21).
+# Context, max output and capability tags: https://inworld.ai/models/inworld-models-qwen4-35b-a3b (accessed 2026-12-21).
+# Tools: https://docs.inworld.ai/router/capabilities/tool-calling lists tool_choice auto|none|required;
+# forced choices may be refused or downgraded to auto on hosted models, so only auto and none are listed.
+# Off is reasoning_effort=none, which is also what an omitted effort does on hosted models
+# ("reasoning is off unless you ask for it"); levels the model lacks map to the nearest one:
+# https://docs.inworld.ai/router/capabilities/reasoning
+# Input: the page lists text and file; the lab's video input is dropped. modalities.output is restated
+# because bun validate requires it once modalities is overridden.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none"] }
+reasoning = { supported = true, default = { type = "effort", value = "none" }, effort = ["none", "low", "high", "xhigh"] }
+cache = { implicit = true }
+
+[limit]
+context = 983_040
+output = 131_072
+
+[cost.text.input]
+price = 0.06
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.36
