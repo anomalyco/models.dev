@@ -1,0 +1,39 @@
+# Prices: https://zro.moonmath.ai/pricing (API tab, USD per 1M tokens, list price).
+# Limits and modalities: https://zro.moonmath.ai/models (context 1,048,576 tokens on every Zro model).
+# Cache: repeated prompt prefixes are cached automatically, no cache_control markers.
+# Effort: reasoning_effort = none|low|high|max on /v1/chat/completions; none turns thinking off, so no toggle. Default high (defaultLevel in https://zro.moonmath.ai/api/cli/models/public).
+# Structured output: response_format json_schema is enforced (live check 2026-12-22).
+# Zro's own uncensored fine-tune of DeepSeek V4.1 Flash, served only on Zro, so it is defined inline (no lab entry).
+# Weights: https://huggingface.co/MoonMath-ai/DeepSeek-V4.1-Flash-1017-uncensored (public). Text input only.
+schema = 2
+name = "Abyss 1"
+description = "Uncensored DeepSeek V4.1 Flash for defensive and red-team workflows"
+open_weights = true
+release_date = "2026-11-04"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "max"] }
+cache = { implicit = true }
+structured_output = true
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 1_048_576
+output = 64_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.30
+cache = { read = 0.01 }
+
+[cost.text.output]
+price = 1.10
