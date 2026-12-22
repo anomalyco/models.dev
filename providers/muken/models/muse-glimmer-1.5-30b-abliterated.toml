@@ -1,0 +1,39 @@
+# https://muken.ai/docs/getting-started/models: on-demand, text-only derivative of Meta's
+# Muse Glimmer 1.5 30B. No base route. Context 1,048,576; output 32,768 tokens.
+# reasoning_effort = low | medium | high | xhigh. Reasoning cannot be disabled.
+# https://api.muken.ai/v1/models: this ID supports tools, not native images.
+# https://muken.ai/docs/api/file-input: the gateway extracts PDF text for all models.
+# https://muken.ai/docs/api/reasoning: max_reasoning_tokens is a positive integer cap.
+# https://muken.ai/pricing.md: prices in USD per million tokens.
+schema = 2
+base_model = "meta/muse-glimmer-1.5"
+name = "Muse Glimmer 1.5 30B Abliterated"
+description = "On-demand, text-only variant of Muse Glimmer 1.5 with always-on reasoning. After idle time, the first request can return 503 model_warming for 3–4 minutes."
+
+[modalities]
+input = ["text", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"], budget = { min = 1 } }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 32_768
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.125
+cache = { read = 0.025 }
+
+[cost.text.output]
+price = 1.00
