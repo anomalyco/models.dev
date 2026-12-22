@@ -1,13 +1,16 @@
 # Prices: https://aigrow.gg/ai-api, price table "US dollars per million input / output tokens", row "Gemini 4 Carbon", column "With AIGROW credit" (read 2026-12-22): input $2.00, output $10.00, cache read $0.10, cache write $2.50. These are the USD a buyer pays per 1M tokens, copied with no conversion; GET https://aigrow.gg/v1/pricing gives the same figures. One flat rate at every context length; cache writes bill at 1.25x the input rate.
 # API: OpenAI Chat Completions only (POST /v1/chat/completions); the guide lists this model as "OpenAI wire only" (https://aigrow.gg/ai-api/guide), so the Messages endpoint does not serve it.
 # Effort, cache minimum, input modalities and the 32,768-token output limit per request: as on this host's Gemini 4 Argon entry, the same family on the same API; the effort levels, cache minimum and output limit are also those of providers/google/models/gemini-4-carbon.toml. No default effort is stated: this host's default was not confirmed.
-# Streaming usage and reasoning_content: as on this host's Gemini 4 Hydrogen and Neon entries, both probed on the same Chat Completions endpoint; not probed separately for this model.
-# Structured output is left out: this host's Gemini 4 entries differ on it (Argon false, Neon true).
+# Structured output: a JSON schema response_format returned bare JSON that fits the schema (probed 2026-12-22).
+# Tools: a function tool returned a tool call with the right arguments on Chat Completions with tool_choice "auto" (probed 2026-12-22).
+# Streaming: with stream_options.include_usage the usage arrived on the finishing chunk, before [DONE] (probed 2026-12-22).
+# Reasoning text: with reasoning_effort "high" the reasoning came back in reasoning_content beside the answer (probed 2026-12-22); short answers at the default effort can carry none.
 schema = 2
 base_model = "google/gemini-4-carbon"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
 stream_usage = true
 cache = { implicit = { min_tokens = 4_096 } }
 
