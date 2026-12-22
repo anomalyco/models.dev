@@ -1,5 +1,6 @@
 # Effort: {"reasoning_effort": <v>}; low|high|max, reasoning can't be disabled (same as the lab).
 # Modalities: Neon lists text and image inputs only, so video and PDF are dropped from the lab.
+# Limits: neon.com/models.json limit.context 1_048_576 and limit.output 262_144 (lab 1_000_000 / 131_072).
 # Free right now: Neon's catalog lists input/output/cache_read as 0 (accessed 2026-12-22).
 # Cache: implicit. neon.com/models.json publishes a cache_read price for this model (accessed 2026-12-22), and none of
 # Neon's routes for it take a cache-control field (Neon documents cache_control only for Claude on /anthropic/v1/messages),

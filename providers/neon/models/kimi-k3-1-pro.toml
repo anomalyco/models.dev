@@ -1,5 +1,6 @@
 # Effort: {"reasoning_effort": <v>}; none|minimal|low|medium|high|max (models.json lists toggle too, but effort includes
 # none, which already turns reasoning off).
+# Limits: neon.com/models.json limit.output is 65_536 (lab 1_048_576); context 1_048_576 is inherited.
 # Modalities: Neon lists text and image inputs only, so video is dropped from the lab.
 # Temperature: neon.com/models.json temperature is true (accessed 2026-12-22); the lab fixes sampling.
 # Cache: implicit. neon.com/models.json publishes a cache_read price for this model (accessed 2026-12-22), and none of
