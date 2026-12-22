@@ -140,6 +140,12 @@ export interface SyncProvider<SourceModel> {
   /** Report remote-only models skipped by skipCreates as GitHub issues. */
   trackMissingModels?: boolean;
   deleteMissing?: boolean;
+  /**
+   * Maximum fraction of local models a single sync may remove. Deletions above
+   * max(2, floor(local models * ratio)) abort the run before any files are written,
+   * so a truncated source response cannot wipe the provider catalog.
+   */
+  maxDeletionRatio?: number;
   /** Local model IDs the source lists as retired. Their files are removed even when deleteMissing is false. */
   retiredIDs?(models: SourceModel[]): string[];
   preserveSymlinks?: boolean;
@@ -611,6 +617,25 @@ export async function syncProvider<SourceModel>(
     });
   }
 
+  if (translateFailures.length > Math.max(3, Math.floor(sourceModels.length / 5))) {
+    throw new Error(`${provider.name}: ${translateFailures.length} of ${sourceModels.length} models failed to translate\n${translateFailures.join("\n")}`);
+  }
+
+  if (provider.maxDeletionRatio !== undefined && !options.newOnly && translateFailures.length === 0) {
+    const deletionCandidates = [...new Set([...existing.keys(), ...brokenSymlinks])].filter((relativePath) => {
+      if (desired.has(relativePath) || desiredV2.has(relativePath)) return false;
+      if (missingRemote.has(relativePath.slice(0, -5))) return false;
+      if (missingReasoning.has(relativePath.slice(0, -5))) return false;
+      return provider.deleteMissing !== false || retiredIDs.has(relativePath.slice(0, -5));
+    });
+    const limit = Math.max(2, Math.floor(existing.size * provider.maxDeletionRatio));
+    if (deletionCandidates.length > limit) {
+      throw new Error(
+        `${provider.name}: refusing to delete ${deletionCandidates.length} of ${existing.size} models (limit ${limit}); the source response may be truncated`,
+      );
+    }
+  }
+
   const files: SyncResult["files"] = [];
   const v2Notices: string[] = [];
   let unchanged = 0;
@@ -730,10 +755,6 @@ export async function syncProvider<SourceModel>(
       if (await isSymlink(filePath)) await rm(filePath, { force: true });
       await Bun.write(filePath, content);
     }
-  }
-
-  if (translateFailures.length > Math.max(3, Math.floor(sourceModels.length / 5))) {
-    throw new Error(`${provider.name}: ${translateFailures.length} of ${sourceModels.length} models failed to translate\n${translateFailures.join("\n")}`);
   }
 
   const missingLocal: string[] = [];

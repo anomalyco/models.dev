@@ -102,19 +102,28 @@ export const trustedtokens = {
   name: "TrustedTokens",
   modelsDir: "providers/trustedtokens/models",
   deleteMissing: true,
+  maxDeletionRatio: 1 / 3,
   sourceID(model) {
     return isChatModel(model) ? catalogID(model.id) : undefined;
   },
   missingModelID(model) {
     if (!isChatModel(model)) return undefined;
     const id = catalogID(model.id);
+    if (hasUnknownEfforts(model)) return id;
     if (id === AUTO_ID) return undefined;
     return resolveTrustedTokensBaseModel(model) === undefined ? id : undefined;
+  },
+  sourceNotices(models) {
+    const unsupported = models.filter(hasUnknownEfforts).map((model) => catalogID(model.id));
+    if (unsupported.length === 0) return [];
+    return [
+      `${unsupported.length} TrustedTokens models were skipped because supported_efforts contains values outside the catalog schema: ${unsupported.map((id) => `\`${id}\``).join(", ")}`,
+    ];
   },
   skippedNotice(ids) {
     if (ids.length === 0) return [];
     return [
-      `${ids.length} TrustedTokens chat models have no matching lab model under models/ and were not created.`,
+      `${ids.length} TrustedTokens chat models need manual review (no matching lab model under models/, or supported_efforts contains unsupported values) and were not synced.`,
       `Skipped remote IDs: ${ids.map((id) => `\`${id}\``).join(", ")}`,
     ];
   },
@@ -126,16 +135,20 @@ export const trustedtokens = {
   },
   translateModel(model, context) {
     if (!isChatModel(model)) return undefined;
+    if (hasUnknownEfforts(model)) return undefined;
     const id = catalogID(model.id);
     const existing = context.existing(id);
     const authored = context.authored(id);
     const canonical = existing?.base_model ?? (id === AUTO_ID ? undefined : resolveTrustedTokensBaseModel(model));
     if (existing === undefined && canonical === undefined && id !== AUTO_ID) return undefined;
 
-    const built = buildTrustedTokensModel(model, canonical, existing, authored);
+    const linkedModalities = canonical === undefined
+      ? undefined
+      : linkedModalitiesFor(canonical, model, context.v2?.(id)?.modalities);
+    const built = buildTrustedTokensModel(model, canonical, existing, authored, linkedModalities);
     const notice = contextNotice(model, id, canonical, existing);
     const v2Set = canonical !== undefined
-      ? (existing === undefined ? exactModalitiesFor(canonical, model) : undefined)
+      ? linkedModalities?.v2Set
       : (id === AUTO_ID ? standaloneV2Set(model) : undefined);
     return {
       id,
@@ -305,21 +318,117 @@ function exactKinds(kinds: Modality[], lab: string[]) {
 // The integrations endpoint lists modality kinds only (image, text). A new
 // base_model file takes the lab's exact MIME types of each listed kind, so it
 // doesn't write the generic kind where the lab names formats.
-export function exactModalitiesFor(canonical: string, model: TrustedTokensModel) {
+type Modalities = { input: Modality[]; output: Modality[] };
+type ExistingV2Modalities = { input?: unknown; output?: unknown };
+
+function stringList(value: unknown): string[] | undefined {
+  return Array.isArray(value) && value.every((item): item is string => typeof item === "string") ? value : undefined;
+}
+
+function sameKinds(a: Modality[], b: Modality[]) {
+  const left = new Set(a);
+  const right = new Set(b);
+  return left.size === right.size && [...left].every((kind) => right.has(kind));
+}
+
+function labModalities(canonical: string) {
   const raw = rawLabModel(canonical);
-  const labModalities = raw?.modalities as { input?: unknown; output?: unknown } | undefined;
-  const labInput = Array.isArray(labModalities?.input)
-    ? labModalities.input.filter((value): value is string => typeof value === "string")
+  const rawModalities = raw?.modalities as { input?: unknown; output?: unknown } | undefined;
+  const rawInput = stringList(rawModalities?.input);
+  const rawOutput = stringList(rawModalities?.output);
+  if (rawInput !== undefined && rawOutput !== undefined) {
+    return {
+      inputExact: rawInput,
+      outputExact: rawOutput,
+      inputKinds: modalities(rawInput, ["text"]),
+      outputKinds: modalities(rawOutput, ["text"]),
+    };
+  }
+  const metadata = modelMetadata(canonical).modalities as { input?: unknown; output?: unknown } | undefined;
+  const metaInput = stringList(metadata?.input);
+  const metaOutput = stringList(metadata?.output);
+  if (metaInput === undefined || metaOutput === undefined) return undefined;
+  return {
+    inputExact: metaInput,
+    outputExact: metaOutput,
+    inputKinds: modalities(metaInput, ["text"]),
+    outputKinds: modalities(metaOutput, ["text"]),
+  };
+}
+
+export interface LinkedModalitiesPlan {
+  v1?: Modalities;
+  v2Set?: Record<string, unknown>;
+  preserveExisting?: boolean;
+}
+
+// A linked provider file takes only real modality deltas. When the served kinds
+// match the lab's, nothing is written and the lab's exact MIME list is inherited.
+// When a side differs, both sides in the resulting table are written with exact
+// MIME entries (the served kinds only), preserving any authored MIME list for
+// kinds it still serves.
+export function linkedModalitiesFor(
+  canonical: string,
+  model: TrustedTokensModel,
+  existingModalities?: unknown,
+): LinkedModalitiesPlan {
+  const lab = labModalities(canonical);
+  if (lab === undefined) return {};
+  const servedInput = inputModalities(model);
+  const servedOutput = outputModalities(model);
+  const inputDiffers = !sameKinds(servedInput, lab.inputKinds);
+  const outputDiffers = !sameKinds(servedOutput, lab.outputKinds);
+
+  const existingRaw = existingModalities !== null && typeof existingModalities === "object"
+    ? existingModalities as ExistingV2Modalities
     : undefined;
-  const labOutput = Array.isArray(labModalities?.output)
-    ? labModalities.output.filter((value): value is string => typeof value === "string")
-    : undefined;
-  if (labInput === undefined || labOutput === undefined) return undefined;
-  const input = exactKinds(inputModalities(model), labInput);
-  const output = exactKinds(outputModalities(model), labOutput);
-  const same = (a: string[], b: string[]) => a.length === b.length && a.every((value) => b.includes(value));
-  if (same(input, labInput) && same(output, labOutput)) return undefined;
-  return { modalities: { input, output } };
+  const existingInput = stringList(existingRaw?.input);
+  const existingOutput = stringList(existingRaw?.output);
+  const existingInputKinds = existingInput === undefined ? undefined : modalities(existingInput, []);
+  const existingOutputKinds = existingOutput === undefined ? undefined : modalities(existingOutput, []);
+  const keepInput = existingInput !== undefined && existingInputKinds !== undefined
+    && existingInputKinds.length > 0 && sameKinds(existingInputKinds, servedInput);
+  const keepOutput = existingOutput !== undefined && existingOutputKinds !== undefined
+    && existingOutputKinds.length > 0 && sameKinds(existingOutputKinds, servedOutput);
+
+  if (!inputDiffers && !outputDiffers) {
+    if (keepInput && keepOutput) {
+      return {
+        v1: { input: servedInput, output: servedOutput },
+        preserveExisting: true,
+        v2Set: { "modalities.input": existingInput, "modalities.output": existingOutput },
+      };
+    }
+    return {};
+  }
+
+  const inputExact = keepInput ? existingInput : exactKinds(servedInput, lab.inputExact);
+  const outputExact = keepOutput ? existingOutput : exactKinds(servedOutput, lab.outputExact);
+  return {
+    v1: { input: servedInput, output: servedOutput },
+    v2Set: { "modalities.input": inputExact, "modalities.output": outputExact },
+  };
+}
+
+export function exactModalitiesFor(canonical: string, model: TrustedTokensModel) {
+  const plan = linkedModalitiesFor(canonical, model);
+  if (plan.v1 === undefined || plan.v2Set === undefined) return undefined;
+  return {
+    modalities: {
+      input: plan.v2Set["modalities.input"],
+      output: plan.v2Set["modalities.output"],
+    },
+  };
+}
+
+function unknownEfforts(model: TrustedTokensModel) {
+  if (model.reasoning?.supported !== true) return [];
+  const known = new Set<string>(EFFORT_ORDER);
+  return (model.reasoning.supported_efforts ?? []).filter((value) => !known.has(value));
+}
+
+function hasUnknownEfforts(model: TrustedTokensModel) {
+  return unknownEfforts(model).length > 0;
 }
 
 function effortOptions(values: string[] | null | undefined) {
@@ -329,7 +438,7 @@ function effortOptions(values: string[] | null | undefined) {
 
 function statusFor(model: TrustedTokensModel, existing: ExistingModel | undefined) {
   if (model.status === "deprecated") return "deprecated" as const;
-  if (model.status === "active") return undefined;
+  if (model.status === "active" && existing?.status === "deprecated") return undefined;
   return existing?.status;
 }
 
@@ -383,6 +492,7 @@ export function buildTrustedTokensModel(
   canonical: string | undefined,
   existing: ExistingModel | undefined,
   authored: ExistingModel | undefined = existing,
+  linkedModalities?: LinkedModalitiesPlan,
 ): SyncedModel {
   const capabilities = model.capabilities ?? {};
   const input = inputModalities(model);
@@ -390,6 +500,9 @@ export function buildTrustedTokensModel(
   const sampling = new Set(model.supported_sampling_parameters ?? []);
   const labReasons = canonical === undefined ? undefined : modelMetadata(canonical).reasoning === true;
   const reasoning = model.reasoning?.supported ?? existing?.reasoning ?? labReasons ?? false;
+  if (reasoning && hasUnknownEfforts(model)) {
+    throw new Error(`${model.id}: unsupported reasoning effort value(s): ${unknownEfforts(model).join(", ")}`);
+  }
   const reasoningOptions = reasoning
     ? existing?.reasoning_options ?? effortOptions(model.reasoning?.supported_efforts)
     : undefined;
@@ -409,7 +522,13 @@ export function buildTrustedTokensModel(
       input: existing?.limit?.input,
       output: outputLimit,
     };
-    const { base_model: _baseModel, base_model_omit: _baseModelOmit, ...current } = existing ?? {};
+    const modalitiesPlan = linkedModalities ?? linkedModalitiesFor(canonical, model);
+    const {
+      base_model: _baseModel,
+      base_model_omit: _baseModelOmit,
+      modalities: _existingModalities,
+      ...current
+    } = existing ?? {};
     const values = {
       ...current,
       attachment,
@@ -421,14 +540,17 @@ export function buildTrustedTokensModel(
       status,
       interleaved: reasoning ? existing?.interleaved ?? { field: "reasoning_content" } : existing?.interleaved,
       limit,
-      modalities: { input, output },
+      ...(modalitiesPlan.v1 === undefined ? {} : { modalities: modalitiesPlan.v1 }),
     } as SyncedFullModel;
-    return factorBaseModel(
+    const factored = factorBaseModel(
       canonical,
       values,
       limit,
       existing?.base_model === canonical ? existing.base_model_omit : undefined,
     );
+    return modalitiesPlan.preserveExisting && modalitiesPlan.v1 !== undefined
+      ? { ...factored, modalities: modalitiesPlan.v1 } as SyncedModel
+      : factored;
   }
 
   const { base_model: _baseModel, base_model_omit: _baseModelOmit, ...current } = existing ?? {};
@@ -441,7 +563,7 @@ export function buildTrustedTokensModel(
   };
   return {
     ...current,
-    type: current.type ?? "chat",
+    type: current.type ?? (existing === undefined ? "chat" : undefined),
     name: current.name ?? model.name,
     description: current.description ?? (model.description?.trim() || `${model.name} served by TrustedTokens.`),
     family: current.family,

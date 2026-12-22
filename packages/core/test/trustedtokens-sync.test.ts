@@ -1,6 +1,10 @@
 import { expect, test } from "bun:test";
+import { cpSync, readFileSync, symlinkSync } from "node:fs";
+import { mkdir, mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
 
-import type { ExistingModel } from "../src/sync/index.js";
+import { syncProvider, type ExistingModel, type SyncProvider } from "../src/sync/index.js";
 import {
   buildTrustedTokensModel,
   catalogID,
@@ -197,12 +201,16 @@ test("TrustedTokens uses served output and input limits and ignores context abov
   expect(tooLarge).toMatchObject({ limit: { context: 230_000 } });
 });
 
-test("TrustedTokens maps endpoint status, including clearing an old deprecation", () => {
+test("TrustedTokens maps endpoint status while preserving curated beta statuses", () => {
   const existing: ExistingModel = { base_model: "zhipuai/glm-5.3", status: "deprecated" };
   const active = buildTrustedTokensModel(ttModel({ status: "active" }), existing.base_model, existing, existing);
   expect(active).not.toHaveProperty("status");
   const deprecated = buildTrustedTokensModel(ttModel({ status: "deprecated" }), existing.base_model, existing, existing);
   expect(deprecated).toMatchObject({ status: "deprecated" });
+
+  const beta: ExistingModel = { base_model: "zhipuai/glm-5.3", status: "beta" };
+  expect(buildTrustedTokensModel(ttModel({ status: "active" }), beta.base_model, beta, beta)).toMatchObject({ status: "beta" });
+  expect(buildTrustedTokensModel(ttModel({ status: "deprecated" }), beta.base_model, beta, beta)).toMatchObject({ status: "deprecated" });
 });
 
 test("TrustedTokens keeps existing authored pricing/capabilities data it does not own", () => {
@@ -266,4 +274,195 @@ test("TrustedTokens skips decision models silently and reports unlinked new chat
   expect(trustedtokens.translateModel(unknown, emptyContext)).toBeUndefined();
   expect(trustedtokens.missingModelID(unknown)).toBe("unknown-labs/new-model");
   expect(trustedtokens.sourceID(unknown)).toBe("unknown-labs/new-model");
+});
+
+test("TrustedTokens fails closed when supported_efforts contains an unknown value", () => {
+  const mixed = ttModel({
+    reasoning: { supported: true, supported_efforts: ["low", "high", "turbo"], can_disable: true },
+  });
+  expect(trustedtokens.translateModel(mixed, emptyContext)).toBeUndefined();
+  expect(trustedtokens.missingModelID(mixed)).toBe("zai-org/GLM-5.3");
+  expect(trustedtokens.sourceID(mixed)).toBe("zai-org/GLM-5.3");
+  expect(trustedtokens.sourceNotices?.([mixed])?.[0]).toContain("zai-org/GLM-5.3");
+
+  const oneKnown = ttModel({
+    reasoning: { supported: true, supported_efforts: ["low", "turbo"], can_disable: true },
+  });
+  expect(trustedtokens.translateModel(oneKnown, emptyContext)).toBeUndefined();
+  expect(trustedtokens.missingModelID(oneKnown)).toBe("zai-org/GLM-5.3");
+
+  expect(() => buildTrustedTokensModel(mixed, "zhipuai/glm-5.3", undefined, undefined))
+    .toThrow(/unsupported reasoning effort/);
+});
+
+test("TrustedTokens inherits exact MIME modalities when kinds match and writes exact delta sides", () => {
+  const gemma = ttModel({
+    id: "google/gemma-4-26B-A4B-it",
+    hugging_face_id: "google/gemma-4-26B-A4B-it",
+    context_length: 262_144,
+    input_modalities: ["text", "image"],
+    reasoning: { supported: true, supported_efforts: ["medium", "none"], can_disable: true },
+  });
+  const gemmaResult = trustedtokens.translateModel(gemma, emptyContext);
+  expect(gemmaResult?.model).not.toHaveProperty("modalities");
+  expect(gemmaResult?.v2Set).toBeUndefined();
+
+  const glmFlash = ttModel({
+    id: "zai-org/GLM-5.3-Flash",
+    hugging_face_id: "zai-org/GLM-5.3-Flash",
+    context_length: 1_048_576,
+    input_modalities: ["text", "image"],
+  });
+  const flashResult = trustedtokens.translateModel(glmFlash, emptyContext);
+  expect(flashResult?.v2Set).toEqual({
+    "modalities.input": ["text", "image/jpeg", "image/png"],
+    "modalities.output": ["text"],
+  });
+  expect(flashResult?.model).toMatchObject({ modalities: { input: ["text", "image"] } });
+});
+
+const REPO = path.join(import.meta.dirname, "..", "..", "..");
+const SHIPPED_MODELS = path.join(REPO, "providers", "trustedtokens", "models");
+
+async function tempTrustedCatalog() {
+  const root = await mkdtemp(path.join(tmpdir(), "trustedtokens-sync-"));
+  const modelsDir = path.join(root, "providers", "trustedtokens", "models");
+  await mkdir(path.dirname(modelsDir), { recursive: true });
+  cpSync(SHIPPED_MODELS, modelsDir, { recursive: true });
+  cpSync(path.join(REPO, "providers", "trustedtokens", "provider.toml"), path.join(root, "providers", "trustedtokens", "provider.toml"));
+  symlinkSync(path.join(REPO, "models"), path.join(root, "models"), "dir");
+  return { root, modelsDir };
+}
+
+function integrationRow(id: string, overrides: Partial<TrustedTokensModel> = {}): TrustedTokensModel {
+  return ttModel({ id, name: id, hugging_face_id: id, ...overrides });
+}
+
+function liveChatRows(): TrustedTokensModel[] {
+  return [
+    integrationRow("zai-org/GLM-5.3", { context_length: 230_000, input_modalities: ["text"] }),
+    integrationRow("zai-org/GLM-5.3-Flash", { context_length: 1_048_576, input_modalities: ["text", "image"] }),
+    integrationRow("tngtech/DeepSeek-TNG-R1T2-Chimera", {
+      context_length: 65_536,
+      input_modalities: ["text"],
+      reasoning: { supported: true, can_disable: false },
+    }),
+    integrationRow("google/gemma-4-26B-A4B-it", {
+      context_length: 262_144,
+      input_modalities: ["text", "image"],
+      reasoning: { supported: true, supported_efforts: ["medium", "none"], can_disable: true },
+    }),
+    integrationRow("nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B", {
+      context_length: 262_144,
+      input_modalities: ["text", "image"],
+      reasoning: { supported: true, supported_efforts: ["medium", "none"], can_disable: true },
+    }),
+    integrationRow("openai/gpt-oss-120b", {
+      context_length: 131_072,
+      input_modalities: ["text"],
+      reasoning: { supported: true, supported_efforts: ["high", "medium", "low"], can_disable: true },
+    }),
+    integrationRow("deepseek-ai/DeepSeek-V4.1-Flash-1017", {
+      status: "deprecated",
+      context_length: 1_048_576,
+      input_modalities: ["text", "image"],
+    }),
+    integrationRow("deepseek-ai/DeepSeek-V4.1-Flash-1214", {
+      context_length: 1_048_576,
+      input_modalities: ["text", "image"],
+    }),
+    integrationRow("Qwen/Qwen3.8-27B", {
+      context_length: 1_000_000,
+      input_modalities: ["text", "image"],
+      reasoning: { supported: true, supported_efforts: ["xhigh", "medium", "low", "none"], can_disable: true },
+    }),
+    integrationRow("Qwen/Qwen4-35B-A3B-FP8", {
+      context_length: 1_048_576,
+      input_modalities: ["text", "image"],
+      reasoning: { supported: true, supported_efforts: ["xhigh", "high", "low", "none"], can_disable: true },
+    }),
+    integrationRow("thinkingmachines/Inkling-2-Mini", {
+      context_length: 1_048_576,
+      input_modalities: ["text", "image"],
+      reasoning: {
+        supported: true,
+        supported_efforts: ["max", "xhigh", "high", "medium", "low", "minimal", "none"],
+        can_disable: true,
+      },
+    }),
+    integrationRow("tencent/Hy4-flash-FP8", {
+      context_length: 1_048_576,
+      input_modalities: ["text", "image"],
+      reasoning: { supported: true, supported_efforts: ["high"], can_disable: true },
+    }),
+    integrationRow("auto", {
+      name: "auto",
+      hugging_face_id: undefined,
+      context_length: 1_000_000,
+      input_modalities: ["text", "image"],
+      reasoning: { supported: false },
+      capabilities: { tools: true, json_mode: true, json_schema: true, vision: true, pdf_input: false, streaming: true },
+    }),
+  ];
+}
+
+test("TrustedTokens runner preserves the current catalog shape and is idempotent", async () => {
+  const { root, modelsDir } = await tempTrustedCatalog();
+  try {
+    const watched = [
+      "google/gemma-4-26B-A4B-it.toml",
+      "deepseek-ai/DeepSeek-V4.1-Flash-1017.toml",
+      "Qwen/Qwen4-35B-A3B-FP8.toml",
+      "zai-org/GLM-5.3-Flash.toml",
+      "thinkingmachines/Inkling-2-Mini.toml",
+      "tencent/Hy4-flash-FP8.toml",
+      "auto.toml",
+    ];
+    const before = Object.fromEntries(watched.map((file) => [file, readFileSync(path.join(modelsDir, file), "utf8")]));
+    const provider = {
+      ...trustedtokens,
+      modelsDir,
+      fetchModels: async () => ({ data: liveChatRows() }),
+    } satisfies SyncProvider<TrustedTokensModel>;
+    const first = await syncProvider(provider, { openIssues: false });
+    expect(first.created).toBe(0);
+    expect(first.updated).toBe(0);
+    expect(first.deleted).toBe(1);
+    expect(first.files.map((file) => file.path)).toEqual([path.join(modelsDir, "Qwen", "Qwen3.6-35B-A3B-FP8.toml")]);
+    for (const file of watched) {
+      expect(readFileSync(path.join(modelsDir, file), "utf8")).toBe(before[file]!);
+    }
+    const second = await syncProvider(provider, { openIssues: false, dryRun: true });
+    expect(second).toMatchObject({ created: 0, updated: 0, deleted: 0 });
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("sync runner aborts before writes when deletions exceed maxDeletionRatio", async () => {
+  const { root, modelsDir } = await tempTrustedCatalog();
+  try {
+    const before = readFileSync(path.join(modelsDir, "auto.toml"), "utf8");
+    const provider = {
+      id: "guard-test",
+      name: "Guard Test",
+      modelsDir,
+      deleteMissing: true,
+      maxDeletionRatio: 1 / 3,
+      async fetchModels() {
+        return { data: [{}, {}, {}] };
+      },
+      parseModels(raw) {
+        return (raw as { data: unknown[] }).data;
+      },
+      translateModel() {
+        return undefined;
+      },
+    } satisfies SyncProvider<unknown>;
+    await expect(syncProvider(provider, { openIssues: false })).rejects.toThrow(/refusing to delete 14 of 14 models \(limit 4\)/);
+    expect(readFileSync(path.join(modelsDir, "auto.toml"), "utf8")).toBe(before);
+    expect(trustedtokens.maxDeletionRatio).toBe(1 / 3);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });
