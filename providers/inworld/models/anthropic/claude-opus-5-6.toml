@@ -9,7 +9,6 @@ schema = 2
 base_model = "anthropic/claude-opus-5-6"
 
 [capabilities]
-tools = { supported = true, choice = ["auto", "none"] }
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
 structured_output = true
 cache = { explicit = true }
