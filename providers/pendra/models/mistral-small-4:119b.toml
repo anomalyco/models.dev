@@ -1,0 +1,32 @@
+# Input: text and PNG, JPEG, GIF, BMP or WebP images. Pendra's workers decode the image for every vision model, so other formats (TIFF, animated WebP) fail, and take no audio or video.
+# Tool choice: auto, none, required or a named tool. Pendra forces required and named calls with a grammar.
+# Effort: reasoning_effort = none|high (none turns thinking off, as does enable_thinking = false). In the prompt Pendra maps the other words: minimal → none, low → high, medium → high, xhigh → high, max → high.
+# Default: thinking off (reasoning_effort = none) when a request sends no level (catalogue reasoning_controls).
+# Budget: none listed, as on the lab's own listing (effort levels, no budget field). So a reply can't think forever, current workers stop thinking at a default length set by the reasoning_effort sent (8,192 tokens when the request leaves it out): https://pendra.ai/docs/capabilities/chat/#thinking-budget
+# Reasoning field: reasoning_content in replies; send it back on assistant turns in that field.
+# Cache: implicit. Workers reuse a repeated prompt prefix with no markers (cached_tokens in usage).
+# Context: the lab's window; a worker may run a smaller one sized to its memory.
+# Generated from Pendra's model catalogue (served at https://api.pendra.ai/api/v1/catalogue)
+# Thinking controls: https://pendra.ai/docs/capabilities/chat/#thinking
+# Self-hosted on your own workers: no per-token or per-request charge at the API.
+schema = 2
+base_model = "mistral/mistral-small-2603"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/gif", "image/bmp", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["none", "high"], default = { type = "effort", value = "none" } }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
