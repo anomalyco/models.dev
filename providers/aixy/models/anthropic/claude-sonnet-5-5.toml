@@ -7,14 +7,18 @@
 # Effort: output_config.effort; https://platform.claude.com/docs/en/build-with-claude/effort
 # US-only inference (inference_geo = "us") adds 1.1x to every token price:
 # https://platform.claude.com/docs/en/about-claude/pricing#data-residency-pricing
-# Left out on purpose: Message Batches (Aixy has no batch route), the web search fee, and the Messages-only
-# mid-conversation, strict, tool search and async flags, which have not been verified through the gateway.
+# Aixy forwards native Messages requests unchanged (https://docs.aixy-gateway.com/gateway/protocols), so tool flags,
+# mid-conversation updates and the web search fee follow providers/anthropic/models/claude-sonnet-5-5.toml.
+# Left out: batch (Aixy has no batch route) and tools.async (not confirmed on this host).
 schema = 2
 base_model = "anthropic/claude-sonnet-5-5"
 
 [capabilities]
+tools = { supported = true, strict = true, search = true, updates = ["add", "remove", "replace"] }
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "high" } }
 structured_output = true
+system_updates = true
+effort_updates = true
 cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
 
 [api.messages]
@@ -26,6 +30,9 @@ price = 2
 cache = { read = 0.1, write = { "5m" = 2.5, "1h" = 4 } }
 
 [cost.text.output]
+price = 10
+
+[cost.web_search]
 price = 10
 
 [[cost.multipliers]]
