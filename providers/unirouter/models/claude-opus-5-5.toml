@@ -1,5 +1,5 @@
-# Pricing & catalog: https://unirouter.xyz/models and https://unirouter.xyz/api/pricing (checked 2026-12-21, public 0.30x tier).
-# Prompt caching: 5m and 1h TTL; 1h cache write is billed at 1.6x of 5m write ($1.50 * 1.6 = $2.40/MTok).
+# Pricing & catalog: https://unirouter.xyz/models and https://unirouter.xyz/api/pricing (checked 2026-12-22, public 0.50x tier).
+# Prompt caching: 5m and 1h TTL; 1h cache write is billed at 1.6x of 5m write ($2.50 * 1.6 = $4.00/MTok).
 schema = 2
 base_model = "anthropic/claude-opus-5-5"
 
@@ -9,8 +9,8 @@ cache = { explicit = { ttl = ["5m", "1h"] } }
 structured_output = true
 
 [cost.text.input]
-price = 1.2
-cache = { read = 0.06, write = { "5m" = 1.5, "1h" = 2.4 } }
+price = 2
+cache = { read = 0.1, write = { "5m" = 2.5, "1h" = 4 } }
 
 [cost.text.output]
-price = 6
+price = 10
