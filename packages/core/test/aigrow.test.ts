@@ -127,11 +127,14 @@ test("a new price rewrites the prices and the header line that quoted them", asy
   });
 });
 
-test("a shipped file describes its cache only on the line a sync replaces, with no price", () => {
-  for (const { text } of Object.values(SHIPPED)) {
-    expect(text.match(/^# Cache:.*$/m)?.[0] ?? "").not.toMatch(/USD per|\/v1\/pricing/);
-    expect(text).not.toMatch(/^# (Cache(?!:)|\w+, cache)/m);
-  }
+// The line a sync replaces is the only one that describes the cache, and it quotes no price.
+function expectSyncableCacheNote(text: string) {
+  expect(text.match(/^# Cache:.*$/m)?.[0] ?? "").not.toMatch(/USD per|\/v1\/pricing/);
+  expect(text).not.toMatch(/^# (Cache(?!:)|\w+, cache)/m);
+}
+
+test("a sync can replace every cache note in the shipped files", () => {
+  for (const { text } of Object.values(SHIPPED)) expectSyncableCacheNote(text);
 });
 
 test("cache kinds follow whether the list prices cache reads", async () => {
@@ -198,6 +201,8 @@ test("a new Claude lists only the cache TTL its writes go to", async () => {
       explicit: { ...SHIPPED["claude-fable-5.1"]!.toml.capabilities.cache.explicit, ttl: ["5m"] },
     });
     expect(Object.keys(claude.cost.text.input.cache.write)).toEqual(["5m"]);
+    expect(await read("claude-fable-5.2")).toContain("# Cache: every write goes to the 5m cache");
+    expectSyncableCacheNote(await read("claude-fable-5.2"));
   });
 });
 

@@ -188,7 +188,7 @@ function createModel(model: AigrowModel) {
     header: [
       `# Created by bun models:sync aigrow from ${API_ENDPOINT}.`,
       PRICE_NOTE,
-      ...(claude && cache !== false ? [`# Cache: every write goes to the ${ttl.at(-1)} cache, from cache_write_ttl in ${PRICING_ENDPOINT}; breakpoints, targets and minimum as on this host's other Claude files.`] : []),
+      ...(claude && cache !== false ? [`# Cache: every write goes to the ${ttl.at(-1)} cache, from the price list's cache_write_ttl; breakpoints, targets and minimum as on this host's other Claude files.`] : []),
       ...(reasons ? [`# Effort: ${claude ? "output_config.effort (Messages) and " : ""}reasoning_effort = ${efforts.join("|")}.`] : []),
     ].join("\n") + "\n",
   };
