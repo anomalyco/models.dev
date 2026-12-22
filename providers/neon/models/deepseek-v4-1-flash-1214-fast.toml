@@ -1,7 +1,7 @@
-# Effort: {"reasoning_effort": <v>}; low|high|xhigh|max.
+# Effort: {"reasoning_effort": <v>}; none|low|high|xhigh|max.
 # Reasoning: neon.com/models.json reasoning_options (accessed 2026-12-22) lists toggle + effort low|high|xhigh|max;
-# the deleted predecessor deepseek-v4-1-flash recorded 2026-10-13 that thinking.type=disabled returns 200 and still
-# emits reasoning_content, so the off control is not advertised.
+# the deleted predecessor deepseek-v4-1-flash recorded 2026-10-13 that thinking.type=disabled is ignored, so off is
+# effort none per the Databricks upstream (providers/databricks/models/databricks-deepseek-v4-1-flash-1214-fast.toml).
 # Serves the same model as DeepSeek V4.1 Flash 1214 on a separate endpoint, like the lab's 1214 Fast.
 # Limits: neon.com/models.json limit.context 1_048_576 and limit.output 393_216 (lab 1_000_000 / 384_000).
 # Free right now: Neon's catalog lists input/output/cache_read as 0 (accessed 2026-12-22).
@@ -14,7 +14,7 @@ base_model = "deepseek/deepseek-v4.1-flash-1214"
 name = "DeepSeek V4.1 Flash 1214 Fast"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "high", "xhigh", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh", "max"] }
 structured_output = true
 cache = { implicit = true }
 

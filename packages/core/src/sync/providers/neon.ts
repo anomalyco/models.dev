@@ -3,6 +3,8 @@ import { z } from "zod";
 import type { ExistingModel, SyncProvider, SyncedModel } from "../index.js";
 
 const CATALOG_ENDPOINT = "https://neon.com/models.json";
+// A truncated static catalog must not stage deletions; the live catalog has ~77 rows.
+const MIN_MODELS = 20;
 
 const NeonTier = z
   .object({
@@ -43,6 +45,13 @@ export const NeonModel = z
     type: z.string().optional(),
     cost: NeonCost.optional(),
     limit: NeonLimit.optional(),
+    modalities: z
+      .object({
+        input: z.array(z.string()).optional(),
+        output: z.array(z.string()).optional(),
+      })
+      .passthrough()
+      .optional(),
   })
   .passthrough();
 
@@ -85,28 +94,40 @@ export const neon = {
   },
   parseModels(raw) {
     const models = Object.values(NeonResponse.parse(raw).neon.models);
-    if (models.length === 0) throw new Error("Neon model catalog is empty");
+    if (models.length < MIN_MODELS) {
+      throw new Error(`Neon model catalog has ${models.length} rows, expected at least ${MIN_MODELS}`);
+    }
     return models;
   },
   translateModel(model, context) {
     const authored = context.authored(model.id);
     if (authored === undefined) return undefined;
     // Media and decision models carry v2-only costs/limits; keep them hand-authored.
-    if (model.type !== undefined || context.v2?.(model.id)?.type !== undefined) {
+    if (
+      model.type !== undefined
+      || context.v2?.(model.id)?.type !== undefined
+      || model.modalities?.output?.some((modality) => modality !== "text") === true
+    ) {
       return { id: model.id, model: authored as SyncedModel };
     }
 
     const existing = context.existing(model.id);
-    const cost = buildCost(model.cost);
+    const cost = model.cost?.output === undefined ? undefined : buildCost(model.cost);
     const limit = buildLimit(model.limit, authored, existing);
-    const { cost: _cost, limit: _limit, ...rest } = authored;
+    const { cost: authoredCost, limit: _limit, ...rest } = authored;
+    const notices = model.cost !== undefined && model.cost.output === undefined
+      ? [`Neon ${model.id} catalog row omits cost.output; kept the authored prices`]
+      : undefined;
     return {
       id: model.id,
       model: {
         ...rest,
-        ...(cost === undefined ? {} : { cost }),
+        ...(cost === undefined
+          ? (authoredCost === undefined ? {} : { cost: authoredCost })
+          : { cost }),
         ...(limit === undefined ? {} : { limit }),
       } as SyncedModel,
+      ...(notices === undefined ? {} : { notices }),
     };
   },
 } satisfies SyncProvider<NeonModel>;
