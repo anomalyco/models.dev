@@ -612,7 +612,84 @@ test("syncs CrossModel's prompt caching flag into v2 files only", () => {
   );
 
   expect(caching).toMatchObject({ v2Set: { "capabilities.cache": expect.any(Function) } });
-  expect(unknown && "v2Set" in unknown ? unknown.v2Set : undefined).toBeUndefined();
+  expect(unknown && "v2Set" in unknown ? unknown.v2Set?.["capabilities.cache"] : undefined).toBeUndefined();
+});
+
+test("resolves CrossModel generic input modalities to the lab's exact MIME types without churning existing files", () => {
+  const model = crossModelModel({
+    id: "anthropic/claude-opus-5-6",
+    vendor_code: "anthropic",
+    display_name: "Claude Opus 5.6",
+    modalities: { input: ["text", "image"], output: ["text"] },
+    capabilities: {
+      structured_output: { json_schema: true },
+      reasoning: {
+        supported: true,
+        toggle: false,
+        effort: ["low", "medium", "high", "xhigh", "max"],
+        default_effort: "medium",
+      },
+      context: { caching: true },
+    },
+  });
+
+  const created = crossmodel.translateModel(model, { existing: () => undefined, authored: () => undefined });
+  const createdV2Set = created && "v2Set" in created ? created.v2Set : undefined;
+  const resolveInput = createdV2Set?.["modalities.input"] as (
+    values: string[] | undefined,
+  ) => string[] | undefined;
+  expect(typeof resolveInput).toBe("function");
+  expect(resolveInput(["text", "image"])).toEqual([
+    "text",
+    "image/jpeg",
+    "image/png",
+    "image/gif",
+    "image/webp",
+  ]);
+  expect(createdV2Set?.["capabilities.reasoning.default"]).toEqual({ type: "effort", value: "medium" });
+  expect(typeof createdV2Set?.["capabilities.cache"]).toBe("function");
+
+  // Existing files with unchanged modality kinds and no authored reasoning default are not rewritten.
+  const unchangedExisting = crossmodel.translateModel(model, {
+    existing: () => ({
+      base_model: "anthropic/claude-opus-5-6",
+      modalities: { input: ["text", "image"], output: ["text"] },
+    }),
+    authored: () => ({ base_model: "anthropic/claude-opus-5-6" }),
+    v2: () => ({
+      schema: 2,
+      base_model: "anthropic/claude-opus-5-6",
+      modalities: { input: ["text", "image"], output: ["text"] },
+      capabilities: { reasoning: { supported: true, effort: ["low", "medium", "high", "xhigh", "max"] } },
+    }),
+  });
+  const existingV2Set = unchangedExisting && "v2Set" in unchangedExisting ? unchangedExisting.v2Set : undefined;
+  expect(existingV2Set?.["modalities.input"]).toBeUndefined();
+  expect(existingV2Set?.["capabilities.reasoning.default"]).toBeUndefined();
+
+  // Existing files that already track a reasoning default keep syncing default_effort.
+  const trackedDefault = crossmodel.translateModel(model, {
+    existing: () => ({
+      base_model: "anthropic/claude-opus-5-6",
+      modalities: { input: ["text", "image"], output: ["text"] },
+    }),
+    authored: () => ({ base_model: "anthropic/claude-opus-5-6" }),
+    v2: () => ({
+      schema: 2,
+      base_model: "anthropic/claude-opus-5-6",
+      capabilities: {
+        reasoning: {
+          supported: true,
+          effort: ["low", "medium", "high", "xhigh", "max"],
+          default: { type: "effort", value: "high" },
+        },
+      },
+    }),
+  });
+  expect(trackedDefault && "v2Set" in trackedDefault ? trackedDefault.v2Set?.["capabilities.reasoning.default"] : undefined).toEqual({
+    type: "effort",
+    value: "medium",
+  });
 });
 
 test("rejects unknown CrossModel reasoning efforts", () => {
