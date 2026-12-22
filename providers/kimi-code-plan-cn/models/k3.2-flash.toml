@@ -1,0 +1,36 @@
+# Kimi Code models (accessed 2026-12-22): https://www.kimi.com/code/docs/en/kimi-code/models.html and https://www.kimi.com/code/docs/kimi-code/models.html
+# Announcement (2026-12-22): https://www.kimi.com/blog/kimi-k3-2-flash
+# k3.2-flash is the Kimi Code Plan model ID (available on Plus / legacy Andante plans and above, up to 1M context).
+# Always thinks: reasoning_effort = "low" | "high" | "max" (default "high"); off/none/disabled returns HTTP 400.
+# Switching reasoning effort invalidates the context cache. Cost is zeroed per this provider's subscription convention.
+# prompt_cache_key is required for good cache hit rates on Kimi Code Plan (https://platform.kimi.ai/docs/api/chat).
+# Mid-conversation (CN host api.kimi.com): same [api.chat-completions] flags as k3.1-pro on this host
+#   (providers/kimi-code-plan-cn/models/k3.1-pro.toml), whose late system message and tool-carrying system message
+#   (dynamic tool loading, add only) were probed live on https://api.kimi.com/coding/v1/chat/completions (2026-10-27) and
+#   documented for Chat Completions at https://platform.kimi.ai/docs/guide/use-dynamic-tool-loading; Responses and
+#   Messages endpoints document neither.
+schema = 2
+base_model = "moonshotai/kimi-k3.2-flash"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "high", "max"] }
+structured_output = true
+prompt_cache_key = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true, tools = { updates = ["add"] } }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/moonshot/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/moonshot/messages" }
+
+[cost.text.input]
+price = 0
+cache = { read = 0, write = 0 }
+
+[cost.text.output]
+price = 0

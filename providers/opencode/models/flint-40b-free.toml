@@ -1,8 +1,10 @@
+# status: replaced by flint-v1.1-free (Recursive, 2026-12-08). Zen will answer flint-40b-free with 410 ModelDeprecated naming flint-v1.1-free once the registry deprecation publishes; quote added then.
 # Endpoint (Chat Completions) and free pricing match the former LL Alpha Free listing.
 # Effort: reasoning_effort = low|medium|high|xhigh|max (not re-verified on Zen: the free tier only serves OpenCode clients)
 # Mid-conversation flags left out: recursive has no provider file for recursive/flint to follow (Zen passes requests through).
 schema = 2
 base_model = "recursive/flint"
+status = "deprecated"
 family = "flint-free"
 name = "Flint 40B Free"
 

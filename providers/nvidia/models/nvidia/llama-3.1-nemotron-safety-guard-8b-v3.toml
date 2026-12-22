@@ -1,3 +1,9 @@
+# Catalog: still listed on 2026-12-18 in https://build.nvidia.com/models.md (https://build.nvidia.com/nvidia/llama-3_1-nemotron-safety-guard-8b-v3)
+#   and in GET https://integrate.api.nvidia.com/v1/models, with POST https://integrate.api.nvidia.com/v1/chat/completions as its route
+#   (https://build.nvidia.com/nvidia/llama-3_1-nemotron-safety-guard-8b-v3/apireference.md). Because the catalog still lists it, the
+#   provider.toml lifecycle rule (gone from the catalog and 404) doesn't apply, so no status change.
+# Mid-conversation: system_updates left out, not probed: on 2026-12-18 that route returned 404 "Specified function ... is not found"
+#   for this ID on our account (twice); recorded as transient or account-specific while the catalog still lists it.
 schema = 2
 base_model = "nvidia/llama-3.1-nemotron-safety-guard-8b-v3"
 name = "llama-3.1-nemotron-safety-guard-8b-v3"

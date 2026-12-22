@@ -1,6 +1,6 @@
-# Price-only refresh: https://synap402.com/v1/models read 2026-12-10; no fresh inference test.
-# Source: https://synap402.com/v1/models (read 2026-12-09): available=true, route upstream (brokered),
-# USD 0.04389 input / 0.08624 output per 1M tokens, top_provider context 1048576 / max_completion_tokens 131072.
+# Price-only refresh: https://synap402.com/v1/models read 2026-12-22; no fresh inference test.
+# Source: https://synap402.com/v1/models (read 2026-12-22): available=true, route upstream (brokered),
+# USD 0.077 input / 0.275 output per 1M tokens; other capability evidence below remains dated.
 # No cached-input or batch price is published, so neither is asserted.
 # Served: confirmed by the operator (Synap402) on 2026-12-09.
 # Feed metadata provenance: https://openrouter.ai/api/v1/models/z-ai/glm-5.3-flash/endpoints
@@ -11,9 +11,6 @@
 # max_tokens is the only output-cap field the feed lists.
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
-
-[api.chat-completions]
-compatibility = { max_tokens_field = "max_tokens" }
 
 [modalities]
 input = ["text", "image/jpeg", "image/png"]
@@ -26,8 +23,11 @@ structured_output = true
 [limit]
 context = 1_048_576
 
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
 [cost.text.input]
-price = 0.04389
+price = 0.077
 
 [cost.text.output]
-price = 0.08624
+price = 0.275

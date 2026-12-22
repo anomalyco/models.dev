@@ -30,3 +30,11 @@ output = 16_384
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/microsoft/phi-4"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 56.06
+metric = "accuracy"
+variant = "Epoch AI; phi-4"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2025-01-31"

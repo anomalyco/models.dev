@@ -1,0 +1,49 @@
+# Sources (accessed 2026-12-19):
+# - Model card: https://huggingface.co/ATH-MaaS/OvisOCR3 (unified 0.8B OCR and document-understanding model built on
+#   Qwen/Qwen3.5-0.8B, Apache-2.0)
+# - Technical report: https://arxiv.org/abs/2610.33066 (submitted 2026-10-20); Hugging Face repo created 2026-10-21
+#   (https://huggingface.co/api/models/ATH-MaaS/OvisOCR3), used as the release date.
+# - Context: config.json max_position_embeddings 262144. No separate output cap is published, so output is bounded
+#   by the context.
+# - Reasoning off: the card's inference example sets enable_thinking=False; no tool calling is documented.
+# - Image formats aren't listed on the card, so the input stays generic `image`. Sampling: open weights, so
+#   temperature, top_p and top_k are runtime sampler settings on any host.
+# - Benchmarks: the card's Document Parsing and General OCR tables.
+schema = 2
+name = "OvisOCR3"
+description = "Compact 0.8B multimodal model for document parsing, general OCR, key information extraction and figure captioning"
+family = "ovis-ocr"
+open_weights = true
+release_date = "2026-10-21"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 262_144
+output = 262_144
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/ATH-MaaS/OvisOCR3"
+
+[[benchmarks]]
+name = "OmniDocBench"
+score = 96.74
+metric = "overall"
+version = "1.6"
+source = "https://huggingface.co/ATH-MaaS/OvisOCR3"
+
+[[benchmarks]]
+name = "OCRBench"
+score = 88.8
+source = "https://huggingface.co/ATH-MaaS/OvisOCR3"

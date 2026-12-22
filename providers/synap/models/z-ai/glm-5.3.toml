@@ -1,6 +1,6 @@
-# Source: https://synap402.com/v1/models (verified 2026-12-09): available=true, route upstream (brokered),
-# USD 0.07678 input / 1.452 output per 1M tokens, top_provider context
-# 1048576 / max_completion_tokens 943718. No cached-input price is published, so no cache is asserted.
+# Catalog refresh: https://synap402.com/v1/models (read 2026-12-22): available=true, route upstream (brokered),
+# USD 0.07667 input / 1.54 output per 1M tokens. Limits inherit the current lab definition
+# where equal to the live feed. No cached-input price is published, so no cache is asserted.
 # Live: a 1-token POST /v1/chat/completions with this exact id returned HTTP 200 on 2026-12-09.
 # Feed metadata provenance: https://openrouter.ai/api/v1/models/z-ai/glm-5.3/endpoints
 # Input: the feed lists text input only, so image/video input is not inherited.
@@ -10,19 +10,18 @@
 schema = 2
 base_model = "zhipuai/glm-5.3"
 
-[api.chat-completions]
-compatibility = { max_tokens_field = "max_tokens" }
-
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
 
 [limit]
 context = 1_048_576
-output = 943_718
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
 
 [cost.text.input]
-price = 0.07678
+price = 0.07667
 
 [cost.text.output]
-price = 1.452
+price = 1.54

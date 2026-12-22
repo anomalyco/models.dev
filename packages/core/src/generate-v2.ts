@@ -26,6 +26,7 @@ import {
   type ExperimentalModeV2,
   type InputCostV2,
   type InputModalityV2,
+  type LimitV2,
   type ModelV2,
   type OutputCostV2,
   type OutputModalityV2,
@@ -106,6 +107,7 @@ async function loadProviderV2(
       .slice(0, -5);
     const rawModel = { ...(await readToml(modelPath)), id: modelID };
     const v1Model = modelV2ToV1(rawModel, { modelPath }, v1Provider.npm);
+    if ((rawModel as Record<string, unknown>).v1_only === true) continue;
     const resolved = resolveV1Model(v1Model, baseModels, modelPath);
     const tables = (rawModel as Record<string, unknown>).api as Record<string, AuthoredApiEntryV2> | undefined;
     const { model, tools, recommended } = withV2Fields(toModelV2(resolved, v1Provider), rawModel, labsV2, modelPath);
@@ -167,8 +169,14 @@ function withV2Fields(
     mergeDeep(lab?.capabilities ?? {}, model.capabilities),
     authored.capabilities ?? {},
   ) as Omit<ModelV2["capabilities"], "tools"> & { tools: AuthoredToolsSupportV2 };
+  const v2Limits = {
+    limit: structuredClone(mergeDeep(v2OnlyLimits(lab?.limit), v2OnlyLimits(authored.limit))),
+  };
+  omitPaths(v2Limits, omit);
+
   const result: ModelV2 = {
     ...model,
+    limit: { ...model.limit, ...v2Limits.limit },
     modalities:
       authored.modalities ??
       (lab !== undefined && inheritsModalities ? lab.modalities : model.modalities),
@@ -183,6 +191,14 @@ function withV2Fields(
   if (authored.experimental !== undefined) result.experimental = authored.experimental;
   if (authored.metadata !== undefined) result.metadata = authored.metadata;
   return { model: result, tools: capabilities.tools, recommended: authored.recommended_api };
+}
+
+function v2OnlyLimits(limit?: LimitV2): Pick<LimitV2, "request_bytes" | "image" | "pdf"> {
+  return {
+    ...(limit?.request_bytes !== undefined ? { request_bytes: limit.request_bytes } : {}),
+    ...(limit?.image !== undefined ? { image: limit.image } : {}),
+    ...(limit?.pdf !== undefined ? { pdf: limit.pdf } : {}),
+  };
 }
 
 function withoutSchema(raw: Record<string, unknown>) {
@@ -435,7 +451,7 @@ function toApiV2(model: Model, provider: Provider): ApiV2 {
     base_url,
     sdk: { aisdk: npm },
     ...(compatibility !== undefined ? { compatibility } : {}),
-    ...(model.tool_call ? { capabilities: { tools: { updates: [] } } } : {}),
+    ...(model.tool_call ? { capabilities: { tools: { updates: [], async: false } } } : {}),
   };
 
   return { [protocol]: entry } as ApiV2;
@@ -487,7 +503,9 @@ function toModelApis(
   opencodeai: string | undefined,
 ): ApiV2 {
   return Object.fromEntries(
-    Object.entries(tables).map(([protocol, table]) => {
+    Object.entries(tables)
+      .filter(([, table]) => table.v1_only !== true)
+      .map(([protocol, table]) => {
       const aisdk = table.sdk?.aisdk ?? provider.npm;
       const npm = aisdk === "none" ? provider.npm : aisdk;
       const base_url = (table.base_url ?? provider.api ?? DEFAULT_NPM_BASE_URLS[npm] ?? "").replace(/\/+$/, "");
@@ -533,7 +551,13 @@ function withApiTools(
       );
       return [
         protocol,
-        { ...entry, capabilities: { ...entry.capabilities, tools: { ...details, updates: merged.updates ?? [] } } },
+        {
+          ...entry,
+          capabilities: {
+            ...entry.capabilities,
+            tools: { ...details, updates: merged.updates ?? [], async: merged.async ?? false },
+          },
+        },
       ];
     }),
   ) as ApiV2;

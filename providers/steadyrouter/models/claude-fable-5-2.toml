@@ -1,0 +1,6 @@
+# Reasoning controls as on this host's claude-fable-5-1 (probed 2026-11-05) and the anthropic host entry for claude-fable-5-2; not probed live.
+schema = 2
+base_model = "anthropic/claude-fable-5-2"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }

@@ -1,0 +1,48 @@
+# Google Standard API prices in USD per million tokens; checked 2026-12-12.
+# https://ai.google.dev/gemini-api/docs/pricing#gemini-4-hydrogen
+# https://ai.google.dev/gemini-api/docs/models/gemini-4-hydrogen
+# https://ai.google.dev/gemini-api/docs/openai
+# Flat $1.50/$7.50/$0.075 across the whole context window, no introductory
+# discount. Cache reads are implicit only; explicit caching is not supported.
+# From 2027-01-12 cache writes cost 1.25x the input rate (Gemini 4 caching change):
+# https://ai.google.dev/gemini-api/docs/caching#gemini-4-caching-pricing-changes
+# Aixy's gemini route uses OpenAI Chat Completions; effort: reasoning_effort
+# (low|medium|high|xhigh; xhigh is Neon and Hydrogen only, high is the default;
+# minimal maps to low). Mid-conversation system and tool updates exist only on
+# Google's Interactions API, so system_updates is not set here.
+# Strict tools and tool_choice required/named are accepted on Chat Completions.
+# Input modalities are limited to the documented OpenAI-compatible surface.
+# MIME: the lab's image types (image_url) and OpenAI input_audio formats wav|mp3.
+schema = 2
+base_model = "google/gemini-4-hydrogen"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "audio/wav", "audio/mp3"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = { min_tokens = 4_096 } }
+
+[cost.text.input]
+price = 1.5
+cache = { read = 0.075 }
+
+[[cost.text.input.overrides]]
+when = { date = { gte = "2027-01-12" } }
+price = 1.5
+cache = { read = 0.075, write = 1.875 }
+
+[cost.text.output]
+price = 7.5
+
+[cost.audio.input]
+price = 1.5
+cache = { read = 0.075 }
+
+[[cost.audio.input.overrides]]
+when = { date = { gte = "2027-01-12" } }
+price = 1.5
+cache = { read = 0.075, write = 1.875 }

@@ -1,10 +1,12 @@
+# Release date 2026-03-15 (accessed 2026-12-10): Zhipu release log (https://docs.bigmodel.cn/cn/update/new-releases);
+# api.z.ai /models created 2026-03-14 16:00 UTC (2026-03-15 Beijing time).
 # Context 202,752: Z.AI documents "200K" (https://docs.z.ai/guides/llm/glm-5-turbo); Z.AI's own endpoint reports context_length 202,752 (https://openrouter.ai/api/v1/models/z-ai/glm-5-turbo/endpoints) (accessed 2026-12-01).
 schema = 2
 name = "GLM-5-Turbo"
 description = "Faster GLM-5 lane for coding agents that need lower latency"
 family = "glm-turbo"
 open_weights = false
-release_date = "2026-03-16"
+release_date = "2026-03-15"
 
 [modalities]
 input = ["text"]

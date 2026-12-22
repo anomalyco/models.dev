@@ -11,12 +11,11 @@ base_model = "alibaba/qwen3-embedding-0.6b"
 [capabilities]
 batch = true
 
-[api.embeddings]
-sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/embeddings" }
-
 [limit]
 context = 16_384
-output = 0
+
+[api.embeddings]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/embeddings" }
 
 [cost.text.input]
 price = 0.009
@@ -26,4 +25,4 @@ price = 0
 
 [[cost.multipliers]]
 when = { batch = { equals = true } }
-factor = { text = { input = { price = 0.5 }, output = 0.5 } }
+factor = { text = { input = { price = 0.5 } } }

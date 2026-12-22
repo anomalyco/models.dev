@@ -1,0 +1,31 @@
+# https://platform.stepfun.com/docs/zh/guides/models/stepaudio-3-realtime.md, https://platform.stepfun.ai/docs/en/guides/models/stepaudio-3-realtime.md
+#   (accessed 2026-12-18): speech-understanding and dialogue model for the Chat Completions API; speech input, text
+#   dialogue, context understanding, tool calling. Speech or text in, text out.
+# Input formats: Chat Completions input_audio takes mp3 and wav only; stepaudio-3-chat returns text only
+#   (https://platform.stepfun.com/docs/zh/api-reference/chat/chat-completion-create.md).
+# release_date: general availability on 2026-12-18 (UTC+8), replacing stepaudio-3-chat-preview
+#   (https://platform.stepfun.com/docs/zh/announcements/stepaudio-3-release.md).
+# Reasoning: no reasoning control or reasoning output is documented for this model, so left off.
+# Context and output limits: StepFun documents none, so they use the unknown-limit encoding (0), as stepaudio-2.5-chat does.
+# Sampling: Chat Completions documents temperature and top_p, not top_k.
+schema = 2
+name = "StepAudio 3 Chat"
+family = "step-audio"
+description = "Speech-understanding chat model that takes spoken or written turns, reads tone and context, calls tools and replies in text"
+open_weights = false
+release_date = "2026-12-18"
+
+[modalities]
+input = ["text", "audio/mpeg", "audio/wav"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = false
+
+[limit]
+context = 0
+output = 0

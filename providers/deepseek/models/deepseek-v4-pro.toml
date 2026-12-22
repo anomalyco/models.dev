@@ -36,6 +36,10 @@
 #   (https://api-docs.deepseek.com/guides/thinking_mode, and the reasoning.effort = "none" example in the Responses guide);
 #   Chat Completions and Messages use thinking.type for the toggle.
 # freeform left out: Responses accepts only a custom tool named apply_patch; other custom tool names return 400.
+# No tools.updates or tools.search: GET /models reports anthropic_messages.tool_update = "leading-only", and the tool-calls
+#   guide says deepseek-v4-pro ignores defer_loading, tool_addition and tool_reference on Messages and tool_search on
+#   Responses (https://api-docs.deepseek.com/guides/tool_calls, Deferred Tool Loading); live 2026-12-15 a deferred tool was
+#   callable from the first turn.
 schema = 2
 base_model = "deepseek/deepseek-v4-pro-0813"
 name = "DeepSeek V4 Pro"

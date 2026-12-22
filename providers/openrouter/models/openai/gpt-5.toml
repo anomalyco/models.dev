@@ -18,7 +18,6 @@ reasoning = { supported = true, effort = ["minimal", "low", "medium", "high"] }
 structured_output = true
 system_updates = true
 cache = { implicit = { min_tokens = 1_024 } }
-batch = true
 
 [api.chat-completions]
 
@@ -35,10 +34,3 @@ cache = { read = 0.125 }
 
 [cost.text.output]
 price = 10
-
-[cost.web_search]
-price = 10
-
-[[cost.multipliers]]
-when = { batch = { equals = true } }
-factor = { text = 0.5 }
