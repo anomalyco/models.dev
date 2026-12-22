@@ -1,0 +1,19 @@
+# Pricing and endpoint (Chat Completions): https://opencode.ai/v2/docs/console/go/ (Go list price at launch, official Kimi list price without discount).
+# Reasoning: always-on thinking, reasoning_effort = low|high|max (default high), cannot be disabled; reasoning field reasoning_content
+#   per Kimi docs: https://www.kimi.com/code/docs/en/kimi-code/models.html and https://platform.kimi.ai/docs/api/chat.
+schema = 2
+base_model = "moonshotai/kimi-k3.2-flash"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "high", "max"] }
+
+[api.chat-completions]
+base_url = "https://opencode.ai/inference/go/openai/v1"
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.006, write = 0.3 }
+
+[cost.text.output]
+price = 1.2
