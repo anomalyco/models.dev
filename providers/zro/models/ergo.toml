@@ -1,13 +1,15 @@
 # Prices: https://zro.moonmath.ai/pricing (API tab, USD per 1M tokens, list price).
 # Limits and modalities: https://zro.moonmath.ai/models and https://zro.moonmath.ai/api/cli/models/public (context 1,048,576 inherited from lab; host output cap is 128,000 tokens vs lab 131,072).
 # Cache: repeated prompt prefixes are cached automatically, no cache_control markers.
-# Effort: reasoning_effort = none|high on /v1/chat/completions; none turns thinking off, high (and other non-none efforts) runs Ergo's fixed reasoning effort, so no toggle.
+# Effort: reasoning_effort = none|high on /v1/chat/completions; none turns thinking off, high (and other non-none efforts) runs Ergo's fixed reasoning effort, so no toggle. Default high (defaultLevel in the public catalog above).
+# Structured output: response_format json_schema is enforced (live check 2026-12-22).
 schema = 2
 base_model = "amazon/ergo-1.0"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "high"] }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "high"] }
 cache = { implicit = true }
+structured_output = true
 
 [limit]
 output = 128_000

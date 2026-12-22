@@ -1,0 +1,38 @@
+# Prices: https://zro.moonmath.ai/pricing (API tab, USD per 1M tokens, list price; same as Ergo).
+# Limits and modalities: https://zro.moonmath.ai/models and https://zro.moonmath.ai/api/cli/models/public.
+# Cache: repeated prompt prefixes are cached automatically, no cache_control markers.
+# Effort: reasoning_effort = none|high on /v1/chat/completions; none turns thinking off, high (and other non-none efforts) runs Ergo's fixed reasoning effort, so no toggle. Default high (defaultLevel in the public catalog above).
+# Structured output: not set. response_format json_schema is enforced, but at effort high 2 of 4 runs ran away inside a number until max_tokens (live check 2026-12-22).
+# Zro's own cybersecurity LoRA on Amazon Ergo 1.0, served only on Zro, so it is defined inline (no lab entry). LoRA weights are not public.
+# Sampling: as Ergo 1.0 (models/amazon/ergo-1.0.toml), temperature/top_p/top_k are not adjustable.
+schema = 2
+name = "Ergo Cyber"
+description = "Cybersecurity variant of Amazon Ergo for defensive security work"
+open_weights = false
+release_date = "2026-12-18"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "high"] }
+cache = { implicit = true }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 1_048_576
+output = 128_000
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.00
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 3.00
