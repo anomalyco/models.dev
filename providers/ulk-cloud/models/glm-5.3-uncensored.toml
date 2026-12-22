@@ -16,7 +16,7 @@
 schema = 2
 base_model = "zhipuai/glm-5.3"
 name = "GLM-5.3 Uncensored"
-description = "GLM-5.3 that answers most requests standard models refuse, at a lower price"
+description = "GLM-5.3 that answers most requests standard models refuse"
 
 [capabilities]
 reasoning = { supported = true }
