@@ -41,11 +41,19 @@ const EXTRA_INPUTS = new Map([
   ["@cf/cloudflare/clairic", ["file"]],
   ["@cf/cloudflare/clairic-flash", ["file"]],
 ]);
-// Search still reports Clairic at $0.10 per M input tokens, but Cloudflare has billed $0.24 since 2026-12-01 per its
-// model page (https://developers.cloudflare.com/workers-ai/models/clairic/) and the pricing page
-// (https://developers.cloudflare.com/workers-ai/platform/pricing/). Search prices are per token.
-const PRICE_OVERRIDES = new Map([
+// Search still reports Clairic at $0.10 per M input tokens (Cloudflare has billed $0.24 since 2026-12-01 per
+// https://developers.cloudflare.com/workers-ai/models/clairic/ and https://developers.cloudflare.com/workers-ai/platform/pricing/),
+// and reports PhoneLLM Mini Alpha 2 at $0.0011/$0.0011 per M tokens while both its model page
+// (https://developers.cloudflare.com/workers-ai/models/phonellm-mini-alpha-2/) and the pricing page publish
+// $0.06 input / $0.24 output per M tokens. Search prices are per token.
+const PRICE_OVERRIDES = new Map<string, { prompt?: string; completion?: string }>([
   ["@cf/cloudflare/clairic", { prompt: "0.00000024" }],
+  ["@cf/daily-co/phonellm-mini-alpha-2", { prompt: "0.00000006", completion: "0.00000024" }],
+]);
+// Models returned by Workers AI Search with placeholder prices that have no published pricing on
+// https://developers.cloudflare.com/workers-ai/platform/pricing/ or their model pages (legacy LoRA-only IDs).
+const SKIP_MODELS = new Set([
+  "@cf/mistral/mistral-7b-instruct-v0.2-lora",
 ]);
 const ROOT_DIR = path.join(import.meta.dirname, "..", "..", "..", "..", "..");
 const MODELS_DIR = path.join(ROOT_DIR, "models");
@@ -155,7 +163,7 @@ export const cloudflareWorkersAi = {
       await Promise.all(rows.slice(index, index + 6).map(async (row) => {
         if (!isRecord(row)) return;
         const { id, deprecation_date } = row;
-        if (typeof id !== "string" || deprecationState(deprecation_date) === "deprecated") return;
+        if (typeof id !== "string" || SKIP_MODELS.has(id.replace(/^workers-ai\//, "")) || deprecationState(deprecation_date) === "deprecated") return;
         const input = await fetchSchemaInput(accountID, token, id);
         if (input === undefined) return;
         row.responses_api = takesResponsesBody(input);
@@ -172,6 +180,7 @@ export const cloudflareWorkersAi = {
   },
   translateModel(model, context) {
     const id = model.id;
+    if (SKIP_MODELS.has(id)) return;
     const existing = context.existing(id);
     // include_deprecated also returns retired IDs already removed from the catalog.
     if (!existing && deprecationState(model.deprecation_date) === "deprecated") return;
