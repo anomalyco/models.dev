@@ -5,6 +5,7 @@
 # Toggle: enable_thinking = true|false
 # Budget: thinking_budget, as on Alibaba Chat Completions.
 # https://aigateway.aeon.xyz/docs/models explicitly marks Function Calling as No for qwen3.8-flash.
+# AEON returns the upstream response unchanged: https://aigateway.aeon.xyz/docs/chat-completions#response
 schema = 2
 base_model = "alibaba/qwen3.8-flash"
 
@@ -17,6 +18,7 @@ tools = { supported = false }
 cache = { implicit = true, explicit = { ttl = ["5m"] } }
 
 [api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0.093835

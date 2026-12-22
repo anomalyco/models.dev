@@ -3,6 +3,8 @@
 # https://aigateway.aeon.xyz/docs/chat-completions documents parameter forwarding.
 # Chat controls follow providers/zhipuai/models/glm-5.3-flashx.toml and AEON’s model table.
 # https://aigateway.aeon.xyz/docs/models explicitly marks Function Calling as No for glm-5.3-flashx.
+# AEON returns the upstream response unchanged: https://aigateway.aeon.xyz/docs/chat-completions#response
+# Use the native max_tokens field. AEON also defaults to it when no output limit is supplied.
 schema = 2
 base_model = "zhipuai/glm-5.3-flashx"
 
@@ -15,6 +17,7 @@ tools = { supported = false }
 cache = { implicit = true }
 
 [api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
 
 [cost.text.input]
 price = 0.288722

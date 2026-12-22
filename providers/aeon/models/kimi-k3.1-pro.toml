@@ -5,6 +5,7 @@
 # https://aigateway.aeon.xyz/docs/models lists 1.02M under Context Window for kimi-k3.1-pro.
 # The gateway window uses the exact /v1/pricing maxInputTokens value (1,024,000).
 # https://aigateway.aeon.xyz/docs/models explicitly marks Function Calling as No for kimi-k3.1-pro.
+# AEON returns the upstream response unchanged: https://aigateway.aeon.xyz/docs/chat-completions#response
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
@@ -18,6 +19,7 @@ tools = { supported = false }
 cache = { implicit = { ttl = ["5m", "1h"] } }
 
 [api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 2.228571

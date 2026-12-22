@@ -4,6 +4,9 @@
 # AEON legacy model guide: 128K context, 8K Chat / 64K Reasoner before the gateway cap.
 # The rates are for paid requests.
 # https://aigateway.aeon.xyz/docs/models explicitly marks Function Calling as No for deepseek-reasoner.
+# AEON returns the upstream response unchanged: https://aigateway.aeon.xyz/docs/chat-completions#response
+# DeepSeek uses max_tokens and returns reasoning_content on deepseek-reasoner.
+# https://api-docs.deepseek.com/guides/reasoning_model
 schema = 2
 base_model = "deepseek/deepseek-reasoner"
 
@@ -17,6 +20,7 @@ tools = { supported = false }
 cache = { implicit = true }
 
 [api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
 
 [cost.text.input]
 price = 0.336
