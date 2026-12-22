@@ -20,7 +20,7 @@ cache = { implicit = true }
 compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
 
 [cost.text.input]
-price = 0.69296
+price = 0.888188
 
 [cost.text.output]
-price = 1.5522
+price = 1.5082
