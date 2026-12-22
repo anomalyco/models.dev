@@ -1,14 +1,15 @@
-# https://muken.ai/docs/getting-started/models: text-only derivative of Meta's
-# Muse Glimmer 1.5 30B. No base route. Context 1,048,576; output 32,768 tokens.
+# https://muken.ai/docs/getting-started/models: Muse Glimmer 1.5 30B.
+# Text only. No smart route and no base model. Context 1,048,576; output 32,768 tokens.
 # reasoning_effort = low | medium | high | xhigh. Reasoning cannot be disabled.
 # https://api.muken.ai/v1/models/muse-glimmer-1.5-30b: this ID supports tools, not native images.
 # https://muken.ai/docs/api/file-input: the gateway extracts PDF text for all models.
 # https://muken.ai/docs/api/reasoning: max_reasoning_tokens is a positive integer cap.
-# https://muken.ai/pricing.md: prices in USD per million tokens.
+# https://muken.ai/pricing.md: launch prices $0.125 / $0.025 / $1.00 through 2027-01-31,
+# then $0.25 / $0.05 / $2.00 per million tokens.
 schema = 2
 base_model = "meta/muse-glimmer-1.5"
 name = "Muse Glimmer 1.5 30B"
-description = "Text-only variant of Muse Glimmer 1.5 with always-on reasoning."
+description = "Text-only Muse Glimmer 1.5 30B with always-on reasoning."
 
 [modalities]
 input = ["text", "application/pdf"]
