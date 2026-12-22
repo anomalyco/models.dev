@@ -4,10 +4,11 @@
 # Always thinks: reasoning_effort = "low" | "high" | "max" (default "high"); off/none/disabled returns HTTP 400.
 # Switching reasoning effort invalidates the context cache. Cost is zeroed per this provider's subscription convention.
 # prompt_cache_key is required for good cache hit rates on Kimi Code Plan (https://platform.kimi.ai/docs/api/chat).
-# Mid-conversation: same [api.chat-completions] flags as k3.1-pro on this host (same K3 series on Kimi Code Plan),
-#   whose late system message and tool-carrying system message (dynamic tool loading, add only) were probed live on
-#   https://api.kimi.ai/coding/v1/chat/completions (2026-10-27) and documented for Chat Completions at
-#   https://platform.kimi.ai/docs/guide/use-dynamic-tool-loading; Responses and Messages endpoints document neither.
+# Mid-conversation (global host api.kimi.ai): same [api.chat-completions] flags as k3.1-pro on this host
+#   (providers/kimi-code-plan-global/models/k3.1-pro.toml), whose late system message and tool-carrying system message
+#   (dynamic tool loading, add only) were probed live on https://api.kimi.ai/coding/v1/chat/completions (2026-10-27) and
+#   documented for Chat Completions at https://platform.kimi.ai/docs/guide/use-dynamic-tool-loading; Responses and
+#   Messages endpoints document neither.
 schema = 2
 base_model = "moonshotai/kimi-k3.2-flash"
 
