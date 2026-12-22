@@ -257,7 +257,7 @@ test("TrustedTokens builds auto as a complete standalone host router model", () 
   });
 });
 
-test("TrustedTokens skips decision models silently and reports unlinked new chat models", () => {
+test("TrustedTokens skips non-chat models silently and reports unlinked new chat models", () => {
   const decision = ttModel({
     id: "perplexity-ai/pplx-decider-flash-v1.2",
     model_type: "decision",
@@ -266,6 +266,15 @@ test("TrustedTokens skips decision models silently and reports unlinked new chat
   expect(trustedtokens.translateModel(decision, emptyContext)).toBeUndefined();
   expect(trustedtokens.missingModelID(decision)).toBeUndefined();
   expect(trustedtokens.sourceID(decision)).toBeUndefined();
+
+  const embedding = ttModel({
+    id: "tng-embedding/embed-1",
+    model_type: "embedding",
+    output_modalities: ["embedding"],
+  });
+  expect(trustedtokens.translateModel(embedding, emptyContext)).toBeUndefined();
+  expect(trustedtokens.missingModelID(embedding)).toBeUndefined();
+  expect(trustedtokens.sourceID(embedding)).toBeUndefined();
 
   const unknown = ttModel({
     id: "unknown-labs/new-model",
@@ -434,6 +443,40 @@ test("TrustedTokens runner preserves the current catalog shape and is idempotent
     }
     const second = await syncProvider(provider, { openIssues: false, dryRun: true });
     expect(second).toMatchObject({ created: 0, updated: 0, deleted: 0 });
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("TrustedTokens deletes existing non-chat files intentionally and creates none for other skipped rows", async () => {
+  const { root, modelsDir } = await tempTrustedCatalog();
+  try {
+    const decisionPath = path.join(modelsDir, "perplexity-ai", "pplx-decider-flash-v1.2.toml");
+    await mkdir(path.dirname(decisionPath), { recursive: true });
+    await Bun.write(decisionPath, readFileSync(path.join(SHIPPED_MODELS, "auto.toml"), "utf8"));
+    const provider = {
+      ...trustedtokens,
+      modelsDir,
+      fetchModels: async () => ({
+        data: [
+          ...liveChatRows(),
+          ttModel({
+            id: "perplexity-ai/pplx-decider-flash-v1.2",
+            model_type: "decision",
+            output_modalities: ["decision"],
+          }),
+          ttModel({
+            id: "tng-embedding/embed-1",
+            model_type: "embedding",
+            output_modalities: ["embedding"],
+          }),
+        ],
+      }),
+    } satisfies SyncProvider<TrustedTokensModel>;
+    const result = await syncProvider(provider, { openIssues: false });
+    expect(result.files.map((file) => [file.status, file.path])).toContainEqual(["deleted", decisionPath]);
+    expect(await Bun.file(decisionPath).exists()).toBe(false);
+    expect(await Bun.file(path.join(modelsDir, "embed-1.toml")).exists()).toBe(false);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
