@@ -20,8 +20,15 @@
 #   (https://intl.cloud.tencent.com/document/product/1300/78937, updated 2026-12-21): Standard Edition (default when
 #   search_source is omitted) USD 1.68 / 1,000 requests (CNY 12); Lite (search_source = "lite") USD 0.98 / 1,000
 #   requests (CNY 7).
+# Video input: TokenHub documents video_url / input_video support (MP4, AVI, MKV, MOV) on Hy4 and Hy4 flash
+#   in the Hy calling guide (https://cloud.tencent.com/document/product/1823/132252, 视频理解, updated 2026-12-18)
+#   and Video Understanding guide (https://cloud.tencent.com/document/product/1823/136957, updated 2026-12-17).
 schema = 2
 base_model = "tencent/hy4-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4", "video/x-msvideo", "video/x-matroska", "video/quicktime"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "high"] }
