@@ -267,6 +267,7 @@ export type ModelFamily =
   | "kev"
   | "kimi"
   | "kimi-code"
+  | "kimi-flash"
   | "kimi-free"
   | "kimi-pro"
   | "kinfra-embedding"
