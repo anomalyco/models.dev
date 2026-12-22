@@ -2,7 +2,7 @@
 # - Live catalog & pricing (RUB per 1M tokens): https://veselo.ai/v1/models and https://veselo.ai/models/qwen/qwen4-35b-a3b
 # - API docs & OpenAPI (OpenAI /v1/chat/completions & Anthropic /v1/messages, prompt caching): https://veselo.ai/docs/llms.txt, https://veselo.ai/v1/openapi.json
 # - Reasoning: Chat Completions forwards reasoning_effort to the model (native Qwen4-35B-A3B levels none|low|high|xhigh, where none disables thinking; no thinking_budget and reasoning.max_tokens returns 400 per 2026-12-12 changelog). ChatResponse returns reasoning in message.reasoning (not reasoning_content/reasoning_details, so compatibility.reasoning_field is omitted for v1 compatibility). Anthropic /v1/messages accepts thinking=enabled|adaptive to surface thinking blocks without controlling depth and drops output_config.
-# - Modalities: /v1/models lists text + image (no video); image MIME types intersect lab support with Veselo's documented JPEG/PNG/WebP support.
+# - Modalities: /v1/models lists text + image (no video); image MIME types intersect lab support with Veselo's documented JPEG/PNG/WebP support (output = ["text"] is required by ModalitiesV2 in packages/core/src/schema-v2.ts:80-85,980 whenever [modalities] is overridden).
 # - Prices converted RUB->USD at 83.054605 (2026-12-22, https://open.er-api.com/v6/latest/USD), rounded to 6 decimals.
 # - RUB per 1M tokens: input 4.58, output 16.02, cached_input 0.81
 schema = 2
