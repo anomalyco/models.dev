@@ -5,16 +5,18 @@
 #   exception. Peak 0.21 / 0.0042 cached / 0.84. Off-peak (all other hours, all weekend) is exactly half:
 #   0.105 / 0.0021 / 0.42. Base prices below are PEAK so the single v1 price never under-quotes; the
 #   multiplier halves them off-peak. A request is priced by the time it starts.
-# Reasoning: the model returns reasoning_content, billed at the output rate. The gateway relays a fixed list of
-#   Chat Completions fields (see provider.toml) including reasoning_effort and thinking. No caller control is
-#   declared yet: the accepted values per model are not published.
-# Output: max_tokens defaults to 4096 and is capped at 32768 per request.
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|high|max
+#   Both fields are relayed unchanged on Chat Completions; the values are DeepSeek's own
+#   (https://api-docs.deepseek.com/guides/thinking_mode). No default is set here because it was not measured on this host.
+#   The model returns reasoning_content, billed at the output rate.
+# Output: max_tokens or max_completion_tokens, defaults to 4096 and is capped at 32768 per request.
 # Cache: implicit prefix cache, read price below, no write price.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 structured_output = true
 top_k = false
 cache = { implicit = true }
@@ -24,7 +26,7 @@ context = 1_024_000
 output = 32_768
 
 [api.chat-completions]
-compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0.21
