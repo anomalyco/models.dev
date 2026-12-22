@@ -1,0 +1,28 @@
+# Native Chat Completions, inputs and limits: https://api.hostlinku.com/api/public/models/glm-5-3-flash-hyper
+# USD per 1M tokens: https://api.hostlinku.com/api/public/models/glm-5-3-flash-hyper/pricing (cache read only).
+# Reasoning controls and response field follow providers/zhipuai/models/glm-5.3-flash.toml.
+# Host reports 1_048_576 context tokens. Keep the lab cap of 1_000_000.
+# Effort: reasoning_effort = low|high|max
+# Hostlinku catalog: GLM-5.3 Flash Hyper, released 2026-08-25 (Dedicated).
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+name = "GLM-5.3 Flash Hyper"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.36
+cache = { read = 0.072 }
+
+[cost.text.output]
+price = 1.2
