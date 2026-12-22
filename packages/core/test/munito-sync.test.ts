@@ -318,14 +318,26 @@ test("Munito re-emits documented APIs, page notes and host descriptions", () => 
     "# Sources: https://docs.munito.ai/models, https://docs.munito.ai/service-tiers, https://docs.munito.ai/features/reasoning",
     "# Input formats: https://docs.munito.ai/features/vision",
     "# The model page (https://docs.munito.ai/models/deepseek-ai-deepseek-v4-1-flash-1214) documents Responses and",
-    "# Anthropic Messages, the 943,718-token maximum output, and the preview status the feed does not carry.",
+    "# Anthropic Messages and the 943,718-token maximum output, which the feed does not carry.",
     "",
   ].join("\n"));
+  expect(deepseekTranslated.model.status).toBeUndefined();
   expect(deepseekTranslated.v2Set).toMatchObject({
     "api.responses.sdk.opencodeai": "@opencode/ai/providers/openai-compatible/responses",
     "api.messages.sdk.opencodeai": "@opencode/ai/providers/anthropic-compatible",
   });
   expect(deepseekTranslated.model.description).toBeUndefined();
+  for (const deprecatedId of [
+    "deepseek-ai/deepseek-v4.1-flash-1017",
+    "thinkingmachines/inkling-2-mini",
+    "google/gemma-4-12b",
+  ]) {
+    const dep = munito.parseModels({ data: [effortRow(deprecatedId, ["low", "high", "max"])] })[0]!;
+    const depTranslated = munito.translateModel(dep, { existing: () => undefined, authored: () => undefined })!;
+    if ("v2" in depTranslated) throw new Error("expected a v1-shaped model");
+    expect(depTranslated.model.status).toBe("deprecated");
+    expect(depTranslated.header).toContain("Deprecated 2026-12-22");
+  }
   const abliterated = munito.parseModels({ data: [effortRow("munito/deepseek-v4.1-flash-1017-abliterated", ["none", "low", "high", "max"])] })[0]!;
   const abliteratedTranslated = munito.translateModel(abliterated, { existing: () => undefined, authored: () => undefined })!;
   if ("v2" in abliteratedTranslated) throw new Error("expected a v1-shaped model");
