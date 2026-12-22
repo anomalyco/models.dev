@@ -1,0 +1,33 @@
+# Sources (accessed 2026-12-22): https://docs.subq.ai/using-the-api/models/#subq-savant-15
+# https://docs.subq.ai/endpoints/chat-completions-api/
+# https://docs.subq.ai/endpoints/responses-api/
+# https://docs.subq.ai/using-the-api/function-calling/#tool-choice
+# OpenCode uses stateless Responses by default, including for inline attachments.
+# Include this chat model in v1 for OpenCode clients that consume api.json.
+# Tool choice is `auto` or `none` only, as for 1.4.
+# Pricing: $0.05 per 1M text input, $0.10 per 1M image input, $0.005 per 1M cached input, $0.25 per 1M output.
+schema = 2
+base_model = "subquadratic/subq-savant-1.5"
+status = "beta"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none"] }
+reasoning = { supported = true, effort = ["low", "high", "max"], default = { type = "effort", value = "high" } }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.05
+cache = { read = 0.005 }
+
+[cost.text.output]
+price = 0.25
+
+[cost.image.input]
+price = 0.10
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
