@@ -8,7 +8,6 @@
 # Omit image inputs: the PNG probe returned a missing description instead of image content.
 # https://muken.ai/docs/api/file-input: Muken extracts PDF text for all models.
 schema = 2
-v2_only = true
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 
 [modalities]
