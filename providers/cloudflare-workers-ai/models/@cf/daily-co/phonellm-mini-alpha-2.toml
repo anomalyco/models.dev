@@ -10,13 +10,14 @@ base_model = "pipecat-ai/phonellm-mini-alpha-2"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+structured_output = true
 
 [limit]
 context = 262_140
 output = 262_140
 
 [cost.text.input]
-price = 0.06
+price = 0.0011
 
 [cost.text.output]
-price = 0.24
+price = 0.0011
