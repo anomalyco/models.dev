@@ -2,7 +2,7 @@
 # - Model, limits, request fields and published tool configs: https://lebrel.ai/docs
 # - List prices and limits: https://lebrel.ai/api/models and https://lebrel.ai/pricing
 # - Served catalog: https://attested.lebrel.ai/v1/models
-# - Weights and signed file records: https://models.lebrel.ai
+# - Files of the earlier 1017 build and signed file records: https://models.lebrel.ai
 # Lebrel's own edition of DeepSeek V4.1 Flash. It is built on the 1214 snapshot (baseModel in
 # https://lebrel.ai/api/models read 1214 on 2026-12-17 and 1017 on 2026-11-17), so it builds on that lab file
 # and keeps its input types. Every check below dated November was made on the 1017 build, on this same API,
