@@ -3,7 +3,7 @@
 # model rejects that ("Structured output is not supported for this model because
 # its translation requires forced tool use"). Measured 2026-10-13.
 # No toggle: the 2026-10-13 probe on this route rejected thinking.type "disabled" ("send thinking.type between_tools
-# instead"), matching Anthropic's sonnet-5-5 migration guide in providers/anthropic/models/claude-sonnet-5.5.toml.
+# instead"), matching Anthropic's sonnet-5-5 migration guide in providers/anthropic/models/claude-sonnet-5-5.toml.
 # Effort: {"thinking": {"type": "adaptive"}, "output_config": {"effort": <v>}}
 # Catalog: https://neon.com/models.json and https://neon.com/docs/ai-gateway/overview (accessed 2026-12-22).
 # Cache: explicit. POST /anthropic/v1/messages forwards `cache_control` unchanged and caching "works exactly as described"

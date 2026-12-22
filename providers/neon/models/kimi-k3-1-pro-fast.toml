@@ -1,6 +1,7 @@
+# Toggle: {"thinking": {"type": "enabled"|"disabled"}}
 # Effort: {"reasoning_effort": <v>}; low|high|max.
-# Reasoning: neon.com/models.json reasoning_options (accessed 2026-12-22) lists toggle + effort low|high|max;
-# Neon documents no thinking.type wire field, so the off control is not advertised.
+# Reasoning: neon.com/models.json reasoning_options (accessed 2026-12-22) lists toggle + effort low|high|max, matching
+# the same-host kimi-k3 wire path on the chat route.
 # Limits: neon.com/models.json limit.output is 65_536 (lab 1_048_576); context 1_048_576 is inherited.
 # Modalities: Neon lists text and image inputs only, so video is dropped from the lab.
 # Temperature: neon.com/models.json temperature is true (accessed 2026-12-22); the lab fixes sampling.
@@ -18,7 +19,7 @@ input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bm
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "high", "max"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 structured_output = true
 temperature = true
 cache = { implicit = true }

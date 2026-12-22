@@ -1,5 +1,7 @@
 # Effort: {"thinking": {"type": "adaptive"}, "output_config": {"effort": <v>}} on POST /anthropic/v1/messages.
 # No toggle: thinking.type.disabled is rejected; the model always thinks adaptively, same as claude-fable-5-1.
+# structured_output = false: fable-5-1's json_schema rejection via forced tool use (INVALID_PARAMETER_VALUE,
+# measured 2026-09-04) plus the lab's forced-tool-use rejection (models/anthropic/claude-fable-5-2.toml).
 # Catalog: https://neon.com/models.json and https://neon.com/docs/ai-gateway/overview (accessed 2026-12-22).
 # Cache: explicit. POST /anthropic/v1/messages forwards `cache_control` unchanged and caching "works exactly as described"
 # in Anthropic's docs (https://neon.com/docs/ai-gateway/anthropic-messages#prompt-caching); breakpoints, targets and
