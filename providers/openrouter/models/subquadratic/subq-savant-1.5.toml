@@ -1,22 +1,21 @@
+# Sources (accessed 2026-12-22):
+# - https://openrouter.ai/api/v1/models/subquadratic/subq-savant-1.5: context 4,194,304, max completion tokens 32,768,
+#   input text/image/file, output text, pricing $0.05 input / $0.005 cached / $0.25 output per 1M tokens, and
+#   reasoning efforts minimal|low|medium|high|xhigh|max (SubQ maps minimal->low, medium->high, xhigh->max).
+# - https://openrouter.ai/api/v1/models/subquadratic/subq-savant-1.5/endpoints: tool_choice none|auto|required|function,
+#   implicit caching.
+# - OpenRouter's catalog description is kept below.
 schema = 2
-name = "SubQ Savant 1.5"
+base_model = "subquadratic/subq-savant-1.5"
 description = "Multimodal reasoning model for visual analysis, planning, and tool use"
-family = "subq-savant"
-open_weights = false
-release_date = "2026-12-21"
-
-[modalities]
-input = ["text", "image", "application/pdf"]
-output = ["text"]
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
 structured_output = true
-temperature = false
 
 [limit]
-context = 4_194_304
 output = 32_768
 
 [api.chat-completions]
