@@ -106,12 +106,16 @@ export const trustedtokens = {
   sourceID(model) {
     return isChatModel(model) ? catalogID(model.id) : undefined;
   },
-  missingModelID(model) {
+  missingModelID(model, context?: { existing(id: string): ExistingModel | undefined }) {
     if (!isChatModel(model)) return undefined;
     const id = catalogID(model.id);
     if (hasUnknownEfforts(model)) return id;
+    const existing = context?.existing(id);
+    const canonical = existing?.base_model ?? (id === AUTO_ID ? undefined : resolveTrustedTokensBaseModel(model));
+    const labReasons = canonical === undefined ? false : modelMetadata(canonical).reasoning === true;
+    if (reasoningNeedsManualReview(model, existing, labReasons)) return id;
     if (id === AUTO_ID) return undefined;
-    return resolveTrustedTokensBaseModel(model) === undefined ? id : undefined;
+    return canonical === undefined ? id : undefined;
   },
   sourceNotices(models) {
     const unsupported = models.filter(hasUnknownEfforts).map((model) => catalogID(model.id));
@@ -123,7 +127,7 @@ export const trustedtokens = {
   skippedNotice(ids) {
     if (ids.length === 0) return [];
     return [
-      `${ids.length} TrustedTokens chat models need manual review (no matching lab model under models/, or supported_efforts contains unsupported values) and were not synced.`,
+      `${ids.length} TrustedTokens chat models need manual review (no matching lab model under models/, unknown reasoning effort values, or missing reasoning controls) and were not synced.`,
       `Skipped remote IDs: ${ids.map((id) => `\`${id}\``).join(", ")}`,
     ];
   },
@@ -141,15 +145,18 @@ export const trustedtokens = {
     const authored = context.authored(id);
     const canonical = existing?.base_model ?? (id === AUTO_ID ? undefined : resolveTrustedTokensBaseModel(model));
     if (existing === undefined && canonical === undefined && id !== AUTO_ID) return undefined;
+    const labReasons = canonical === undefined ? false : modelMetadata(canonical).reasoning === true;
+    if (reasoningNeedsManualReview(model, existing, labReasons)) return undefined;
 
     const linkedModalities = canonical === undefined
       ? undefined
       : linkedModalitiesFor(canonical, model, context.v2?.(id)?.modalities);
     const built = buildTrustedTokensModel(model, canonical, existing, authored, linkedModalities);
     const notice = contextNotice(model, id, canonical, existing);
-    const v2Set = canonical !== undefined
+    const baseV2Set = canonical !== undefined
       ? linkedModalities?.v2Set
       : (id === AUTO_ID ? standaloneV2Set(model) : undefined);
+    const v2Set = withCacheCapability(model, baseV2Set);
     return {
       id,
       model: built,
@@ -436,6 +443,44 @@ function effortOptions(values: string[] | null | undefined) {
   return efforts.length > 1 ? [{ type: "effort" as const, values: [...efforts] as Effort[] }] : undefined;
 }
 
+// Existing authored controls (including an explicit [] always-on claim) are
+// authoritative. Without them, a reasoning model needs the endpoint to advertise
+// at least one supported effort; endpoint silence or a missing reasoning object
+// must not become an always-on claim.
+function reasoningNeedsManualReview(
+  model: TrustedTokensModel,
+  existing: ExistingModel | undefined,
+  labReasons: boolean,
+) {
+  if (existing?.reasoning_options !== undefined) return false;
+  const endpoint = model.reasoning;
+  if (endpoint?.supported === true) return (endpoint.supported_efforts ?? []).length === 0;
+  if (endpoint?.supported === false) return false;
+  return (existing?.reasoning ?? labReasons) === true;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function hasPositiveCacheRead(model: TrustedTokensModel) {
+  const value = model.pricing?.cache_read;
+  if (value === null || value === undefined) return false;
+  const number = Number(value);
+  return Number.isFinite(number) && number > 0;
+}
+
+function withCacheCapability(
+  model: TrustedTokensModel,
+  v2Set: Record<string, unknown> | undefined,
+) {
+  if (!hasPositiveCacheRead(model)) return v2Set;
+  return {
+    ...v2Set,
+    "capabilities.cache": (current: unknown) => (isRecord(current) ? current : { implicit: true }),
+  };
+}
+
 function statusFor(model: TrustedTokensModel, existing: ExistingModel | undefined) {
   if (model.status === "deprecated") return "deprecated" as const;
   if (model.status === "active" && existing?.status === "deprecated") return undefined;
@@ -502,6 +547,9 @@ export function buildTrustedTokensModel(
   const reasoning = model.reasoning?.supported ?? existing?.reasoning ?? labReasons ?? false;
   if (reasoning && hasUnknownEfforts(model)) {
     throw new Error(`${model.id}: unsupported reasoning effort value(s): ${unknownEfforts(model).join(", ")}`);
+  }
+  if (reasoning && reasoningNeedsManualReview(model, existing, labReasons ?? false)) {
+    throw new Error(`${model.id}: reasoning controls missing; supported_efforts is absent or empty`);
   }
   const reasoningOptions = reasoning
     ? existing?.reasoning_options ?? effortOptions(model.reasoning?.supported_efforts)

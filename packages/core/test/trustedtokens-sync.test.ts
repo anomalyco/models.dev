@@ -304,6 +304,61 @@ test("TrustedTokens fails closed when supported_efforts contains an unknown valu
     .toThrow(/unsupported reasoning effort/);
 });
 
+test("TrustedTokens fails closed when reasoning controls are missing", () => {
+  const noEfforts = ttModel({ reasoning: { supported: true, can_disable: false } });
+  expect(trustedtokens.translateModel(noEfforts, emptyContext)).toBeUndefined();
+  expect(trustedtokens.missingModelID(noEfforts)).toBe("zai-org/GLM-5.3");
+  expect(trustedtokens.sourceID(noEfforts)).toBe("zai-org/GLM-5.3");
+
+  const emptyEfforts = ttModel({ reasoning: { supported: true, supported_efforts: [], can_disable: false } });
+  expect(trustedtokens.translateModel(emptyEfforts, emptyContext)).toBeUndefined();
+  expect(trustedtokens.missingModelID(emptyEfforts)).toBe("zai-org/GLM-5.3");
+
+  const missingObject = ttModel({ reasoning: undefined });
+  expect(trustedtokens.translateModel(missingObject, emptyContext)).toBeUndefined();
+  expect(trustedtokens.missingModelID(missingObject)).toBe("zai-org/GLM-5.3");
+
+  expect(trustedtokens.skippedNotice(["zai-org/GLM-5.3"])?.[0]).toContain("missing reasoning controls");
+  expect(() => buildTrustedTokensModel(noEfforts, "zhipuai/glm-5.3", undefined, undefined))
+    .toThrow(/reasoning controls missing/);
+
+  const authored: ExistingModel = {
+    base_model: "tngtech/deepseek-tng-r1t2-chimera",
+    reasoning: true,
+    reasoning_options: [],
+  };
+  const chimera = ttModel({
+    id: "tngtech/DeepSeek-TNG-R1T2-Chimera",
+    hugging_face_id: "tngtech/DeepSeek-TNG-R1T2-Chimera",
+    context_length: 65_536,
+    input_modalities: ["text"],
+    reasoning: { supported: true, can_disable: false },
+  });
+  const existingContext = { existing: () => authored, authored: () => authored, v2: () => ({}) };
+  expect(trustedtokens.translateModel(chimera, existingContext)).toMatchObject({
+    model: { reasoning_options: [] },
+  });
+  expect(trustedtokens.missingModelID(chimera, { existing: () => authored })).toBeUndefined();
+});
+
+test("TrustedTokens maps positive cache_read to implicit cache without overwriting authored cache", () => {
+  const positive = trustedtokens.translateModel(ttModel(), emptyContext);
+  const setCache = positive?.v2Set?.["capabilities.cache"];
+  expect(typeof setCache).toBe("function");
+  const apply = setCache as (current: unknown) => unknown;
+  expect(apply(undefined)).toEqual({ implicit: true });
+  expect(apply({ explicit: { ttl: ["5m"] } })).toEqual({ explicit: { ttl: ["5m"] } });
+
+  const zero = trustedtokens.translateModel(
+    ttModel({ pricing: { currency: "EUR", unit: "per_million_tokens", input: "1", output: "2", cache_read: "0" } }),
+    emptyContext,
+  );
+  expect(zero?.v2Set?.["capabilities.cache"]).toBeUndefined();
+
+  const missing = trustedtokens.translateModel(ttModel({ pricing: undefined }), emptyContext);
+  expect(missing?.v2Set?.["capabilities.cache"]).toBeUndefined();
+});
+
 test("TrustedTokens inherits exact MIME modalities when kinds match and writes exact delta sides", () => {
   const gemma = ttModel({
     id: "google/gemma-4-26B-A4B-it",
@@ -314,7 +369,8 @@ test("TrustedTokens inherits exact MIME modalities when kinds match and writes e
   });
   const gemmaResult = trustedtokens.translateModel(gemma, emptyContext);
   expect(gemmaResult?.model).not.toHaveProperty("modalities");
-  expect(gemmaResult?.v2Set).toBeUndefined();
+  expect(gemmaResult?.v2Set?.["modalities.input"]).toBeUndefined();
+  expect(gemmaResult?.v2Set?.["modalities.output"]).toBeUndefined();
 
   const glmFlash = ttModel({
     id: "zai-org/GLM-5.3-Flash",
@@ -323,7 +379,7 @@ test("TrustedTokens inherits exact MIME modalities when kinds match and writes e
     input_modalities: ["text", "image"],
   });
   const flashResult = trustedtokens.translateModel(glmFlash, emptyContext);
-  expect(flashResult?.v2Set).toEqual({
+  expect(flashResult?.v2Set).toMatchObject({
     "modalities.input": ["text", "image/jpeg", "image/png"],
     "modalities.output": ["text"],
   });
@@ -346,7 +402,7 @@ base_model = "zhipuai/glm-5.3"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
-cache = { implicit = true }
+cache = { explicit = { ttl = ["5m"] } }
 structured_output = true
 
 [limit]
