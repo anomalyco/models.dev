@@ -3,6 +3,9 @@
 # Image output: free (models.json cost.output_image = 0). Generates images as JPEG; function calling and JSON mode are not
 # supported (https://neon.com/docs/ai-gateway/gemini).
 # Modalities: Neon lists text and image inputs only, so video is dropped from the lab; output is text and JPEG.
+# Cache: implicit. neon.com/models.json publishes a cache_read price of 0 for this free model (accessed 2026-12-22),
+# and none of Neon's routes for it take a cache-control field (Neon documents cache_control only for Claude on
+# /anthropic/v1/messages), so cached reads can only come from automatic prefix caching.
 # Catalog: https://neon.com/models.json and https://neon.com/docs/ai-gateway/overview (accessed 2026-12-22).
 schema = 2
 v2_only = true

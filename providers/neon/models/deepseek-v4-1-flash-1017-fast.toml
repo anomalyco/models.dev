@@ -1,7 +1,6 @@
-# Effort: {"reasoning_effort": <v>}; none|low|high|xhigh|max.
+# Effort: {"reasoning_effort": <v>}; low|high|xhigh|max.
 # Reasoning: neon.com/models.json reasoning_options (accessed 2026-12-22) lists toggle + effort low|high|xhigh|max;
-# Neon documents no thinking.type field and the predecessor probe showed thinking.type ignored, so off is effort none
-# (Databricks upstream).
+# Neon documents no thinking.type wire field, so the off control is not advertised.
 # Serves the same model as DeepSeek V4.1 Flash (1017) on a separate endpoint, like the lab's 1017 Fast.
 # Limits: neon.com/models.json limit.context is 1_048_576 (lab 1_000_000); output 384_000 is inherited.
 # Free right now: Neon's catalog lists input/output/cache_read as 0 (accessed 2026-12-22).
@@ -14,7 +13,7 @@ base_model = "deepseek/deepseek-v4.1-flash-1017"
 name = "DeepSeek V4.1 Flash 1017 Fast"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "high", "xhigh", "max"] }
+reasoning = { supported = true, effort = ["low", "high", "xhigh", "max"] }
 structured_output = true
 cache = { implicit = true }
 
