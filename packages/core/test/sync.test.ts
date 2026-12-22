@@ -2248,6 +2248,38 @@ test("lists DigitalOcean Responses and Messages APIs from catalog capabilities",
   }).api).toEqual({ "chat-completions": {}, responses: { ...responses, capabilities: freeform }, messages });
   // Neither flagged nor hosted: Chat Completions only, so no table is written.
   expect(applyV2Set(digitalOceanV2Set(digitalOceanModel())).api).toBeUndefined();
+  // Reasoning and coding text models also get chat APIs and web search pricing.
+  const reasoning = applyV2Set(digitalOceanV2Set(digitalOceanModel({
+    id: "anthropic-claude-opus-5.6",
+    creator: "Anthropic",
+    type: "reasoning",
+    capabilities: ["reasoning", "responses", "vision"],
+  }), "anthropic/claude-opus-5-6"), {
+    modalities: { input: ["text", "image"], output: ["text"] },
+  });
+  expect(reasoning.api).toEqual({ "chat-completions": {}, responses, messages });
+  expect((reasoning.cost as any).web_search).toEqual({ price: 0 });
+  expect((reasoning.modalities as any).input).toEqual([
+    "text",
+    "image/jpeg",
+    "image/png",
+    "image/gif",
+    "image/webp",
+  ]);
+  const coding = applyV2Set(digitalOceanV2Set(digitalOceanModel({
+    id: "kimi-k3.1-pro",
+    creator: "Moonshot AI",
+    type: "coding",
+    capabilities: ["coding", "reasoning", "responses"],
+  })));
+  expect(coding.api).toEqual({ "chat-completions": {}, responses, messages });
+  expect((coding.cost as any).web_search).toEqual({ price: 10 });
+  // Audio models with text output (transcription/diarization) get no chat APIs.
+  expect(applyV2Set(digitalOceanV2Set(digitalOceanModel({
+    type: "audio",
+    capabilities: ["transcription"],
+    modalities: { input: ["audio"], output: ["text"] },
+  }))).api).toBeUndefined();
   // Image models get no chat APIs.
   expect(applyV2Set(digitalOceanV2Set(digitalOceanModel({
     type: "image",
@@ -2315,12 +2347,48 @@ test("prices DigitalOcean web search, cache TTLs and service tiers from the cata
     }],
   });
   const claude = applyV2Set(digitalOceanV2Set(anthropic!), { cost: { text: { input: { price: 5, cache: { write: 6.25 } }, output: { price: 25 } } } });
-  expect(claude.capabilities).toEqual({ service_tier: ["fast"] });
+  expect(claude.capabilities).toEqual({
+    service_tier: ["fast"],
+    cache: { explicit: { ttl: ["5m", "1h"] } },
+  });
   expect((claude.cost as any).web_search).toEqual({ price: 0 });
   expect((claude.cost as any).text.input.cache.write).toEqual({ "5m": 6.25, "1h": 10 });
   expect((claude.cost as any).text.input.overrides).toEqual([
     { when: { service_tier: { equals: "fast" } }, price: 10, cache: { write: { "5m": 12.5, "1h": 20 } } },
   ]);
+  // Hand-authored cache details survive sync without being overwritten.
+  const customCache = { explicit: { ttl: ["5m", "1h"], max_breakpoints: 4 } };
+  const preserved = applyV2Set(digitalOceanV2Set(anthropic!), {
+    capabilities: { cache: customCache },
+    cost: { text: { input: { price: 5, cache: { write: 6.25 } }, output: { price: 25 } } },
+  });
+  expect((preserved.capabilities as any).cache).toEqual(customCache);
+
+  // Opus 5.6's catalog Fast Mode variant is ignored because the serverless endpoint serves standard speed.
+  const [opus56] = parseDigitalOceanModels({
+    models: [digitalOceanModel({ id: "anthropic-claude-opus-5.6", name: "Anthropic Claude Opus 5.6", type: "reasoning", pricing: undefined })],
+    catalog: [{
+      model_id: "anthropic-claude-opus-5.6",
+      name: "Anthropic Claude Opus 5.6",
+      creator: "Anthropic",
+      availability: ["serverless"],
+      modalities: { input: ["text", "image"], output: ["text"] },
+      pricing: { input_price_per_million: 0.000004, output_price_per_million: 0.00002, cache_read_input_price_per_million: 4e-7 },
+      pricing_detail: {
+        variants: [
+          { tier: "MODEL_PRICING_TIER_STANDARD", label: "Standard", mode: "MODEL_BILLING_MODE_INTERACTIVE", prices: { input_price_per_million: 0.000004, output_price_per_million: 0.00002, cache_read_input_price_per_million: 4e-7, cache_write_5m_input_price_per_million: 0.000005, cache_write_1h_input_price_per_million: 0.000008 } },
+          { tier: "MODEL_PRICING_TIER_FAST_MODE", label: "Fast Mode", mode: "MODEL_BILLING_MODE_INTERACTIVE", prices: { input_price_per_million: 0.000008, output_price_per_million: 0.00004, cache_read_input_price_per_million: 8e-7, cache_write_5m_input_price_per_million: 0.00001, cache_write_1h_input_price_per_million: 0.000016 } },
+        ],
+      },
+    }],
+  });
+  const opus56Doc = applyV2Set(digitalOceanV2Set(opus56!, "anthropic/claude-opus-5-6"), {
+    modalities: { input: ["text", "image"], output: ["text"] },
+    cost: { text: { input: { price: 4, cache: { read: 0.4, write: 5 } }, output: { price: 20 } } },
+  });
+  expect(opus56Doc.capabilities).toEqual({ cache: { explicit: { ttl: ["5m", "1h"] } } });
+  expect((opus56Doc.cost as any).text.input.overrides).toBeUndefined();
+  expect((opus56Doc.cost as any).text.output.overrides).toBeUndefined();
 });
 
 test("replaces an existing DigitalOcean long-context band below 200K instead of adding a second one", () => {
