@@ -45,4 +45,4 @@ factor = 1.5
 
 [[cost.multipliers]]
 when = { service_tier = { equals = "flex" } }
-factor = 0.8
+factor = 1
