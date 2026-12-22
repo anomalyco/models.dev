@@ -1,0 +1,42 @@
+# Sources (accessed 2026-12-22):
+# - Model ID, USD prices per 1M tokens and 1M context: https://oaklm.com/models
+# - Endpoint and authentication: https://oaklm.com/docs
+# - Request and response behavior below: the request validator of the OakLM API (from the provider).
+# Text only: an image in a user message returns HTTP 400.
+# Output: max_tokens and max_completion_tokens are both accepted, up to 8192. A higher value returns HTTP 400.
+# Not accepted (HTTP 400): response_format and top_k, so structured_output and top_k are false.
+# An uncensored build of DeepSeek V4.1 Flash. The dated release behind it is not confirmed, so base_model is
+# the undated lab model and the name follows the host.
+# Effort: reasoning_effort is passed to the model. low|high|max are DeepSeek V4.1's native levels
+# (https://api-docs.deepseek.com/guides/thinking_mode). There is no thinking field, so no toggle.
+# Reasoning text is left out of replies unless the client sends the header X-OakLM-Reasoning: text.
+# It then arrives in reasoning_content, in JSON replies and in stream deltas.
+# Cache: implicit. Hits are reported in usage.prompt_tokens_details.cached_tokens and billed at the cached rate.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+name = "DeepSeek Flash 4.1 Uncensored"
+description = "Uncensored DeepSeek V4.1 Flash for coding and security work"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = false
+top_k = false
+stream_usage = true
+cache = { implicit = true }
+
+[limit]
+output = 8_192
+
+[cost.text.input]
+price = 0.10
+cache = { read = 0.0025 }
+
+[cost.text.output]
+price = 0.30
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
