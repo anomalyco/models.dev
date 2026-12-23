@@ -1,9 +1,11 @@
 # Sources (accessed 2026-12-23):
-# - Model id arlen-1, Kimi K3.1 Pro base, text and image input, 1,048,576-token
-#   context, 16,384 max output (reasoning and the visible answer share that cap;
-#   a larger request returns HTTP 400). Context matches the lab file, so only
-#   output is overridden:
+# - Model id arlen-1, Kimi K3.1 Pro base, text and image input. Context and max
+#   output are both 1,048,576 and match the lab file, so [limit] is inherited.
+#   Input and output share that window. When a request omits an output budget,
+#   Chat Completions and Responses default to 131,072; Messages requires
+#   max_tokens:
 #   https://docs.abliteration.ai/models
+#   https://docs.abliteration.ai/api/openai-compatibility
 #   https://docs.abliteration.ai/faq
 # - Reasoning modes and per-endpoint request fields (default high). Four distinct
 #   depths: none, low, high, max. Off is effort=none, so there is no separate
@@ -55,9 +57,6 @@ top_p = true
 cache = { implicit = true }
 prompt_cache_key = true
 stream_usage = true
-
-[limit]
-output = 16_384
 
 [cost.text.input]
 price = 3
