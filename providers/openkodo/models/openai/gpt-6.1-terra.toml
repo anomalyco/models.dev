@@ -1,15 +1,16 @@
 # Sources (accessed 2026-12-22): https://api.openkodo.dev/api/public/models
 # (limits, prices, catalog capabilities) and https://openkodo.dev/docs/api.
-# Reasoning: the catalog lists reasoning_effort low|medium|high|xhigh|max for this model; the API
-# reference's prose says low|medium|high only. Responses requests are forwarded to OpenAI unchanged,
-# so the five catalog levels are published.
+# Reasoning: the catalog lists reasoning_effort low|medium|high|xhigh|max for this model and the
+# API reference's prose says low|medium|high only. The first-party entry for this ID accepts none
+# too (live-checked 2026-11-13 on 6.1 Terra), and Responses requests are forwarded to OpenAI
+# unchanged, so none is published as well.
 # Custom tools: OpenKodo forwards Responses requests to the upstream Responses API, whose first-party provider file (providers/openai) accepts text/lark/regex freeform tools. Chat Completions custom tools are not documented, so freeform is set on Responses only.
 # Limits match the lab file (1,050,000 / 128,000), so no [limit] table is written.
 schema = 2
 base_model = "openai/gpt-6.1-terra"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 cache = { implicit = true }
 

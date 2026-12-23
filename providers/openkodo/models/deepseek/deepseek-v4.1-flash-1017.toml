@@ -1,6 +1,10 @@
 # Sources (accessed 2026-12-04): https://api.openkodo.dev/api/public/models
 # (limits, standard prices, capabilities) and https://openkodo.dev/docs/api
-# (reasoning_effort = none|low|high|max; thinking mode on by default).
+# (reasoning_effort = none|low|high|max; thinking mode on by default; response_format is
+# forwarded where the upstream model supports it).
+# Structured output: the catalog lists `json` and OpenKodo forwards `response_format` where the
+# upstream supports it; the first-party DeepSeek entry and both same-model relays set
+# structured_output = true, so it is published here.
 # Peak: OpenKodo bills the published peak rate at the DeepSeek peak windows,
 # 01:00-04:00 and 06:00-10:00 UTC Mon-Fri excluding CN holidays; base prices here are off-peak,
 # and the multiplier doubles them at peak.
@@ -12,6 +16,7 @@ base_model = "deepseek/deepseek-v4.1-flash-1017"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
 top_k = false
 cache = { implicit = true }
 
