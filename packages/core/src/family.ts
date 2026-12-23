@@ -924,6 +924,9 @@ export const ModelFamilyValues = [
   "whittle",
   "wizardlm",
   "xiaomi-ocr",
+
+  // NeuroForge
+  "erais",
 ] as const;
 
 export const ModelFamily = z.enum(ModelFamilyValues);

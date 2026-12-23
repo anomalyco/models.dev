@@ -1,0 +1,23 @@
+# Catalog: GET https://neuroforge.io/v1/models (accessed 2026-12-24).
+# ERAIS Free tier: keyless $0 access, smooth 150-200 tok/s pacing, 5M context/output, up to 3 shared subagents.
+# Reasoning is always-on neuro-symbolic verification with no separate caller effort toggle.
+schema = 2
+base_model = "neuroforge/erais"
+name = "ERAIS Free"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 5_000_000
+output = 5_000_000
+
+[cost.text.input]
+price = 0
+cache = { read = 0 }
+
+[cost.text.output]
+price = 0
