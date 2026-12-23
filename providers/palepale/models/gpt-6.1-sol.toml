@@ -7,6 +7,7 @@
 # Reasoning field: the API returns this ID's reasoning as reasoning_content and accepts it back in assistant messages
 #   (capabilities.reasoning_content is true in /v1/models). It is false for Palepale's other GPT and Claude IDs, which refuse
 #   reasoning_content in assistant messages with a 400, so only this one sets reasoning_field.
+# tools.freeform left out: Chat Completions, the only API listed, takes function tools only. A custom tool gets a 400 ("Unsupported field: tools[].custom").
 schema = 2
 base_model = "openai/gpt-6.1-sol"
 

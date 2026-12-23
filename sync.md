@@ -40,6 +40,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync infer` syncs only Infer by Flow7.
 - `bun models:sync obscurify` syncs only Obscurify.ai.
 - `bun models:sync unrestricted` syncs only Unrestricted prices.
+- `bun models:sync palepale` syncs Palepale prices and limits for existing models.
 - `bun models:sync phala` syncs only Phala.
 - `bun models:sync volcengine` syncs Volcengine Ark's public text model data.
 - `bun models:sync wafer.ai` syncs Wafer list prices and limits for existing models.
@@ -547,6 +548,16 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 - `context_length` only ever lowers the inherited context limit; it can report the lab's window rounded up (1048576 for 1M). Output limits, reasoning controls and other capabilities stay hand-authored.
 - `tools = false` overrides the lab's tool calling. Display names are not synced: the endpoint prefixes the lab name (`Z.ai: GLM 5.3`). Decision models (`decisions = true`) are skipped.
 - New models are not created automatically (`skipCreates`) and open no missing-model issues (`trackMissingModels: false`): the endpoint lists hundreds of models the catalog does not carry. It lists only models serving at that moment, so local files missing from a response are kept (`deleteMissing: false`) and reported.
+
+## Palepale Notes
+
+- Palepale is implemented in `packages/core/src/sync/providers/palepale.ts`.
+- Source endpoint: the public `https://api.palepale.tech/v1/models` (no API key).
+- Prices come from `pricing.*_per_1m_usd`, decimal strings in USD per 1M tokens, and are written unchanged. `cache_write_per_1m_usd` is listed only for models with a separate cache write price.
+- Limits come from `context_window` and `max_output_tokens`; one that equals the lab's stays inherited. A closed model never goes past its lab's cap, because the list can round up (`gpt-6.1-sol`: 131,072 listed, 128,000 allowed). Open weights can be served with more. The lab's `limit.input` is omitted while it doesn't fit the window.
+- Reasoning levels stay hand-authored, since the list doesn't always use the lab's levels: it names `medium` and `xhigh` for DeepSeek V4.1 Flash 1214, which has no distinct level for them, and calls Qwen4's `xhigh` `max`. Names, tools and other capabilities are hand-authored too.
+- New models are not created automatically (`skipCreates`) and open no missing-model issues (`trackMissingModels: false`); they are reported in the sync log. `LEFT_OUT` holds the listed IDs the catalog leaves out on purpose: Palepale's own model and its VIP member models.
+- The endpoint lists only models on sale at that moment, so local files missing from a response are kept (`deleteMissing: false`) and reported.
 
 ## Phala Notes
 
