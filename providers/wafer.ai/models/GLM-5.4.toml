@@ -1,0 +1,33 @@
+# Sources (accessed 2026-12-23):
+# - Model list, limits, list prices and reasoning efforts: GET https://pass.wafer.ai/v1/models
+#   (public, no key; the docs name it the source of truth: https://docs.wafer.ai/serverless/models)
+# - Reasoning fields: https://docs.wafer.ai/serverless/chat-completions#reasoning
+# - Prompt caching (automatic, cache_control not needed, no cache-write charge): https://docs.wafer.ai/serverless/usage#prompt-caching
+# Effort: reasoning_effort = low|high|max (default low); also reasoning.effort. Same settings as GLM-5.3 on Wafer.
+#   Wafer also accepts none; left out as for GLM-5.3 because the model's chat template keeps thinking on.
+# Images: Wafer serves GLM-5.4 text only at launch, so input is text only.
+# Reasoning text is returned in reasoning_content.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "low" }, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.2
+cache = { read = 0.22 }
+
+[cost.text.output]
+price = 4
