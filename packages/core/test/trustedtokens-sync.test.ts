@@ -348,6 +348,7 @@ test("TrustedTokens maps positive cache_read to implicit cache without overwriti
   const apply = setCache as (current: unknown) => unknown;
   expect(apply(undefined)).toEqual({ implicit: true });
   expect(apply({ explicit: { ttl: ["5m"] } })).toEqual({ explicit: { ttl: ["5m"] } });
+  expect(apply(false)).toBe(false);
 
   const zero = trustedtokens.translateModel(
     ttModel({ pricing: { currency: "EUR", unit: "per_million_tokens", input: "1", output: "2", cache_read: "0" } }),

@@ -477,7 +477,7 @@ function withCacheCapability(
   if (!hasPositiveCacheRead(model)) return v2Set;
   return {
     ...v2Set,
-    "capabilities.cache": (current: unknown) => (isRecord(current) ? current : { implicit: true }),
+    "capabilities.cache": (current: unknown) => (current === false || isRecord(current) ? current : { implicit: true }),
   };
 }
 
