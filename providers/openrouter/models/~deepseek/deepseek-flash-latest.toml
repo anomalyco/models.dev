@@ -22,7 +22,7 @@ temperature = true
 
 [limit]
 context = 1_048_576
-output = 4_096
+output = 943_718
 
 [api.chat-completions]
 
@@ -33,8 +33,8 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.019
-cache = { read = 0.0006 }
+price = 0.02
+cache = { read = 0.018 }
 
 [cost.text.output]
-price = 0.13
+price = 0.1

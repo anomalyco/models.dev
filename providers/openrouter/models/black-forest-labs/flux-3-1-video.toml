@@ -15,64 +15,64 @@ sdk = { aisdk = "@openrouter/ai-sdk-provider", opencodeai = "@opencode/ai/provid
 
 [cost.video.output]
 unit = "second"
-price = 0.26
+price = 0.195
 
 [[cost.video.output.overrides]]
 when = { quality = { equals = "low" }, resolution = { equals = "4K" } }
-price = 0.39
+price = 0.2925
 
 [[cost.video.output.overrides]]
 when = { quality = { equals = "high" }, resolution = { equals = "2K" } }
-price = 0.28
-
-[[cost.video.output.overrides]]
-when = { quality = { equals = "high" }, resolution = { equals = "4K" } }
-price = 0.41
-
-[[cost.video.output.overrides]]
-when = { quality = { equals = "low" }, resolution = { equals = "720p" } }
-price = 0.1
-
-[[cost.video.output.overrides]]
-when = { quality = { equals = "high" }, resolution = { equals = "720p" } }
-price = 0.12
-
-[[cost.video.output.overrides]]
-when = { quality = { equals = "low" }, resolution = { equals = "1080p" } }
-price = 0.2
-
-[[cost.video.output.overrides]]
-when = { quality = { equals = "high" }, resolution = { equals = "1080p" } }
-price = 0.22
-
-[[cost.video.output.overrides]]
-when = { quality = { equals = "low" }, resolution = { equals = "2K" }, mode = { equals = "reference-to-video" } }
-price = 0.28
-
-[[cost.video.output.overrides]]
-when = { quality = { equals = "low" }, resolution = { equals = "4K" }, mode = { equals = "reference-to-video" } }
-price = 0.42
-
-[[cost.video.output.overrides]]
-when = { quality = { equals = "high" }, resolution = { equals = "2K" }, mode = { equals = "reference-to-video" } }
-price = 0.3
-
-[[cost.video.output.overrides]]
-when = { quality = { equals = "high" }, resolution = { equals = "4K" }, mode = { equals = "reference-to-video" } }
-price = 0.44
-
-[[cost.video.output.overrides]]
-when = { quality = { equals = "low" }, resolution = { equals = "720p" }, mode = { equals = "reference-to-video" } }
-price = 0.11
-
-[[cost.video.output.overrides]]
-when = { quality = { equals = "high" }, resolution = { equals = "720p" }, mode = { equals = "reference-to-video" } }
-price = 0.13
-
-[[cost.video.output.overrides]]
-when = { quality = { equals = "low" }, resolution = { equals = "1080p" }, mode = { equals = "reference-to-video" } }
 price = 0.21
 
 [[cost.video.output.overrides]]
+when = { quality = { equals = "high" }, resolution = { equals = "4K" } }
+price = 0.3075
+
+[[cost.video.output.overrides]]
+when = { quality = { equals = "low" }, resolution = { equals = "720p" } }
+price = 0.075
+
+[[cost.video.output.overrides]]
+when = { quality = { equals = "high" }, resolution = { equals = "720p" } }
+price = 0.09
+
+[[cost.video.output.overrides]]
+when = { quality = { equals = "low" }, resolution = { equals = "1080p" } }
+price = 0.15
+
+[[cost.video.output.overrides]]
+when = { quality = { equals = "high" }, resolution = { equals = "1080p" } }
+price = 0.165
+
+[[cost.video.output.overrides]]
+when = { quality = { equals = "low" }, resolution = { equals = "2K" }, mode = { equals = "reference-to-video" } }
+price = 0.21
+
+[[cost.video.output.overrides]]
+when = { quality = { equals = "low" }, resolution = { equals = "4K" }, mode = { equals = "reference-to-video" } }
+price = 0.315
+
+[[cost.video.output.overrides]]
+when = { quality = { equals = "high" }, resolution = { equals = "2K" }, mode = { equals = "reference-to-video" } }
+price = 0.225
+
+[[cost.video.output.overrides]]
+when = { quality = { equals = "high" }, resolution = { equals = "4K" }, mode = { equals = "reference-to-video" } }
+price = 0.33
+
+[[cost.video.output.overrides]]
+when = { quality = { equals = "low" }, resolution = { equals = "720p" }, mode = { equals = "reference-to-video" } }
+price = 0.0825
+
+[[cost.video.output.overrides]]
+when = { quality = { equals = "high" }, resolution = { equals = "720p" }, mode = { equals = "reference-to-video" } }
+price = 0.0975
+
+[[cost.video.output.overrides]]
+when = { quality = { equals = "low" }, resolution = { equals = "1080p" }, mode = { equals = "reference-to-video" } }
+price = 0.1575
+
+[[cost.video.output.overrides]]
 when = { quality = { equals = "high" }, resolution = { equals = "1080p" }, mode = { equals = "reference-to-video" } }
-price = 0.23
+price = 0.1725
