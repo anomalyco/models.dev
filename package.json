@@ -19,6 +19,7 @@
     "validate": "bun ./packages/core/script/validate.ts",
     "v1:check": "bun ./packages/core/script/v1-check.ts",
     "abacus:sync": "bun ./packages/core/script/sync-models.ts abacus",
+    "aesoteric:sync": "bun ./packages/core/script/sync-models.ts aesoteric",
     "aimlapi:sync": "bun ./packages/core/script/sync-models.ts aimlapi",
     "anthropic:sync": "bun ./packages/core/script/sync-models.ts anthropic",
     "baseten:sync": "bun ./packages/core/script/sync-models.ts baseten",
