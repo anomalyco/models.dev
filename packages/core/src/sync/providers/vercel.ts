@@ -92,6 +92,8 @@ const VercelModelFields = z.object({
   // schema forward-compatible so future types fall through to the default
   // text/text handling in buildVercelModel instead of failing the whole sync.
   type: KnownModelType.or(z.string()),
+  // Routing aliases such as `vercel/auto` carry `kind: "router"` (and custom team routers `type: "router"`).
+  kind: z.string().optional(),
   tags: z.array(z.string()).optional().default([]),
   supported_parameters: z.array(z.string()).optional().default([]),
   // Keep the catalog parse forward-compatible with new control shapes or
@@ -156,6 +158,15 @@ export const vercel = {
   },
   translateModel(model, context) {
     if (model.batch_without_base) return undefined;
+    // Routing aliases (e.g. `vercel/auto` with `kind: "router"`, or team custom routers with `type: "router"`)
+    // carry no pricing and have no lab identity: do not auto-create files for them, while preserving any
+    // hand-authored local file as written (matching TrustedRouter/OpenRouter).
+    if (model.kind === "router" || model.type === "router") {
+      const current = context.v2?.(model.id);
+      if (current !== undefined) return { id: model.id, v2: current };
+      const authored = context.authored(model.id);
+      return authored === undefined ? undefined : { id: model.id, model: authored as SyncedModel, keepHeader: true };
+    }
     const mediaType = MEDIA_TYPES[model.type];
     if (mediaType !== undefined) {
       const current = context.v2?.(model.id);
