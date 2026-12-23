@@ -1,6 +1,7 @@
 # The server names the model it has loaded "qwen4".
-# Effort levels and image input: live requests to a Sarissio server running
-# Qwen4-35B-A3B, 2026-12-23. "low", "high" and "xhigh" were accepted, "medium" was refused.
+# Effort levels (the reasoning_effort field) and image input: live requests to a Sarissio
+# server running Qwen4-35B-A3B, 2026-12-23. "none", "low", "high" and "xhigh" were accepted,
+# "medium" was refused. "none" turns thinking off.
 # Context 262144 is the installer's default, and output is what the project's opencode
 # setup asks for: https://github.com/fr3on/sarissio
 schema = 2
@@ -11,7 +12,7 @@ input = ["text", "image/png", "image/jpeg"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "high", "xhigh"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
 
 [limit]
 context = 262_144
