@@ -25,7 +25,6 @@ sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/provider
 
 [cost.text.input]
 price = 0.075
-cache = { read = 0.0375 }
 
 [cost.text.output]
 price = 0.3
