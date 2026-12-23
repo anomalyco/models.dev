@@ -7395,6 +7395,37 @@ test("skips Vercel models that are listed but retired upstream", () => {
     .toEqual(["bfl/flux-2-pro"]);
 });
 
+test("skips Vercel router entries (vercel/auto and custom routers)", () => {
+  const parsed = vercel.parseModels({
+    data: [
+      {
+        id: "vercel/auto",
+        name: "Auto",
+        created: 1_795_564_800,
+        context_window: 872_000,
+        max_tokens: 128_000,
+        type: "language",
+        kind: "router",
+      },
+      {
+        id: "router/production-chat",
+        name: "Production Chat",
+        created: 1_795_564_800,
+        type: "router",
+      },
+      {
+        id: "openai/gpt-5.4",
+        name: "GPT-5.4",
+        created: 1_772_668_800,
+        context_window: 1_050_000,
+        max_tokens: 128_000,
+        type: "language",
+      },
+    ],
+  });
+  expect(parsed.map((model) => model.id)).toEqual(["openai/gpt-5.4"]);
+});
+
 test("maps Vercel language models tagged video-generation to video output", () => {
   const [model] = vercel.parseModels({
     data: [{
