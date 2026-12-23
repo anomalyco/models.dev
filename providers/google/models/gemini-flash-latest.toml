@@ -2,7 +2,7 @@
 # modelVersion "gemini-3.8-flash" on 2026-11-23.
 # Keep reasoning_options and cost in sync with gemini-3.8-flash (https://ai.google.dev/gemini-api/docs/pricing#gemini-3.8-flash).
 # Flex and Priority do not scale cache storage.
-# description and knowledge (none stated) follow models/google/gemini-3.8-flash.toml.
+# description and knowledge (March 2026 per https://deepmind.google/models/model-cards/gemini-3-8-flash/, accessed 2026-12-23) follow models/google/gemini-3.8-flash.toml.
 # Grounding with Google Search: $14 per 1,000 search queries, as for gemini-3.8-flash. Token-only multipliers (object factor), so cost.web_search is unscaled.
 # v2 capabilities and prices:
 # - https://ai.google.dev/gemini-api/docs/image-understanding (and /audio, /video-understanding)
@@ -27,6 +27,7 @@ name = "Gemini Flash Latest"
 description = "Google's most intelligent Flash model, engineered for long-horizon software engineering, autonomous agents, and complex enterprise workflows"
 family = "gemini-flash"
 open_weights = false
+knowledge = "2026-03"
 release_date = "2026-09-02"
 
 [modalities]
