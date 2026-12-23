@@ -2,10 +2,6 @@
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
 
-[modalities]
-input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
-output = ["text"]
-
 [capabilities]
 tools = { supported = true, choice = ["auto", "required"] }
 reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
