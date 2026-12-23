@@ -5,6 +5,7 @@
 # - https://ai.google.dev/gemini-api/docs/changelog (December 16, 2026: released)
 # - https://generativelanguage.googleapis.com/v1beta/models (1,048,576 input / 65,536 output tokens; no temperature,
 #   topP or topK listed)
+# - https://deepmind.google/models/model-cards/gemini-live-duplex-1/ (knowledge cutoff January 2025; accessed 2026-12-23)
 # `video` is the 1 FPS stream of image/jpeg frames sent with input.video.append
 # (https://ai.google.dev/gemini-api/docs/live-api/duplex). Static images and files are not supported, so there is no
 # separate image input.
@@ -15,6 +16,7 @@ name = "Gemini Live Duplex 1"
 description = "Full-duplex audio-visual model that listens, sees, thinks and speaks on one continuous timeline"
 family = "gemini-live-duplex"
 open_weights = false
+knowledge = "2025-01"
 release_date = "2026-12-16"
 
 [modalities]
