@@ -2,7 +2,8 @@
 # json_schema on /v1/chat/completions is translated via forced tool use; this
 # model rejects that ("Structured output is not supported for this model because
 # its translation requires forced tool use"). Measured 2026-10-13.
-# Catalog: https://neon.com/models.json and https://neon.com/docs/ai-gateway/overview (accessed 2026-10-21).
+# Limits: neon.com/models.json limit.context 200_000 and limit.output 64_000 (lab 1_000_000 / 128_000; accessed 2026-12-24).
+# Catalog: https://neon.com/models.json and https://neon.com/docs/ai-gateway/overview (accessed 2026-12-24).
 # Cache: explicit. POST /anthropic/v1/messages forwards `cache_control` unchanged and caching "works exactly as described"
 # in Anthropic's docs (https://neon.com/docs/ai-gateway/anthropic-messages#prompt-caching); breakpoints, targets and
 # min_tokens follow providers/anthropic. Only 5m is listed because Neon publishes a single cache_write price.
