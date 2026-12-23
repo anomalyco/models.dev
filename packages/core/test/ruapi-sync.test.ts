@@ -237,12 +237,15 @@ test("cost: standard prices, context overrides above min_prompt_tokens, cache wr
 test("reasoning objects become v2 controls; unclear ones are refused", () => {
   expect(ruapiReasoning({ mandatory: false, supported_efforts: ["high", "none", "low"] }))
     .toMatchObject({ controls: { supported: true, effort: ["none", "low", "high"] } });
-  const always = ruapiReasoning({ mandatory: true, reasoning_field: "reasoning_content" });
-  expect(always).toMatchObject({ controls: { supported: true }, field: "reasoning_content" });
+  const always = ruapiReasoning({ mandatory: true, supported_efforts: ["high", "low"], reasoning_field: "reasoning_content" });
+  expect(always).toMatchObject({ controls: { supported: true, effort: ["low", "high"] }, field: "reasoning_content" });
   expect(always?.header).toContain("Always on");
   const toggle = ruapiReasoning({ mandatory: false, toggle_field: "thinking.type", supported_efforts: ["low", "high", "max"] });
   expect(toggle?.controls as unknown).toEqual({ supported: true, toggle: true, effort: ["low", "high", "max"] });
   expect(toggle?.header).toContain("# Toggle: thinking.type");
+  // Always on without its levels: whether a caller can pick one isn't stated, so it isn't published as "no control".
+  expect(ruapiReasoning({ mandatory: true, reasoning_field: "reasoning_content" })).toBeUndefined();
+  expect(ruapiReasoning({ mandatory: true, supported_efforts: [], note: "No effort levels are published." })).toBeUndefined();
   // Switchable without saying how, mandatory with an off switch, unknown levels, wrong shapes.
   expect(ruapiReasoning({ mandatory: false, supported_efforts: ["low", "high"] })).toBeUndefined();
   expect(ruapiReasoning({ mandatory: true, supported_efforts: ["none", "low"] })).toBeUndefined();
@@ -294,7 +297,7 @@ test("headers say what the catalog states: notes, caching, tools", () => {
   expect(gemini.header).toContain("prompt caching is automatic");
   expect(gemini.header).not.toContain("freeform");
   // glm-5.4: no cache read, so no caching claim; Zhipu's own max_tokens_field is copied.
-  const glm = ruapi.translateModel(model({ id: "glm-5.4", pricing: { prompt: "0.0000014", completion: "0.0000051" }, reasoning: { mandatory: true, reasoning_field: "reasoning_content" } }), none as never);
+  const glm = ruapi.translateModel(model({ id: "glm-5.4", pricing: { prompt: "0.0000014", completion: "0.0000051" }, reasoning: { mandatory: true, supported_efforts: ["low", "high", "max"], reasoning_field: "reasoning_content" } }), none as never);
   if (glm === undefined || !("v2" in glm)) throw new Error("expected a v2 model");
   expect(glm.header).not.toContain("prompt caching");
   expect(glm.v2).toMatchObject({ api: { "chat-completions": { compatibility: { reasoning_field: "reasoning_content", max_tokens_field: "max_tokens" } } } });

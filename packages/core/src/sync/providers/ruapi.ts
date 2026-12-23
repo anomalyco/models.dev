@@ -182,8 +182,9 @@ export function ruapiCost(model: CatalogModel, keep?: Doc, messagesFile = false)
 }
 
 /**
- * RuAPI's `reasoning` object as v2 controls and header lines, or undefined when it doesn't say how to turn thinking
- * off on a model that can be turned off.
+ * RuAPI's `reasoning` object as v2 controls and header lines, or undefined when it leaves the controls open: a model
+ * that can be turned off without saying how, or an always-on one without its effort levels (no levels in the catalog
+ * means "not confirmed on every route", not "no caller control").
  */
 export function ruapiReasoning(raw: unknown) {
   const parsed = HostReasoning.safeParse(raw);
@@ -195,9 +196,9 @@ export function ruapiReasoning(raw: unknown) {
     + (reasoning.note == null ? "" : comment(reasoning.note));
   const field = reasoning.reasoning_field ?? undefined;
   if (reasoning.mandatory) {
-    if (efforts.includes("none") || reasoning.toggle_field != null) return undefined;
+    if (efforts.length === 0 || efforts.includes("none") || reasoning.toggle_field != null) return undefined;
     return {
-      controls: clean({ supported: true, effort: efforts.length > 0 ? efforts : undefined }),
+      controls: { supported: true, effort: efforts },
       header: `${source}${levels}# Always on: no request field turns thinking off.\n`,
       field,
     };
