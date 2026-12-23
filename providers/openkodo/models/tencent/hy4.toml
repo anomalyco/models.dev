@@ -1,13 +1,17 @@
-# Sources (accessed 2026-12-02): https://api.openkodo.dev/api/public/models
+# Sources (accessed 2026-12-04): https://api.openkodo.dev/api/public/models
 # (limits, prices, capabilities) and https://openkodo.dev/docs/api.
 # Prices: OpenKodo's USD catalog values (upstream_currency CNY; the gateway converts).
 # Effort: reasoning_effort = high|no_think (default high); no_think turns thinking off.
 # OpenKodo serves text input only, so the lab model's image input is overridden off.
-# OpenKodo's 262,144-token context is smaller than the lab's 983,040-token input cap,
-# so the inherited limit.input is dropped.
+# OpenKodo serves a 1,000,000-token context, smaller than the lab's 1,048,576-token window,
+# so the lab's 983,040-token input cap is dropped rather than published under a smaller window.
 schema = 2
 base_model = "tencent/hy4"
 base_model_omit = ["limit.input"]
+
+[modalities]
+input = ["text"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "high"] }
@@ -15,12 +19,8 @@ structured_output = true
 top_k = false
 cache = { implicit = true }
 
-[modalities]
-input = ["text"]
-output = ["text"]
-
 [limit]
-context = 262_144
+context = 1_000_000
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
