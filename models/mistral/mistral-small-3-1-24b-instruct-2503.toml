@@ -1,9 +1,11 @@
 # Image formats: https://docs.mistral.ai/studio/conversations/vision (PNG, JPEG, WEBP, non-animated GIF)
+# License: Apache-2.0 (https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503, accessed 2026-12-21).
 schema = 2
 name = "Mistral Small 3.1 24B"
 description = "Efficient multimodal model for instruction following, coding, reasoning, and function calling"
 family = "mistral-small"
 open_weights = true
+license = "Apache-2.0"
 knowledge = "2024-06"
 release_date = "2025-03-17"
 

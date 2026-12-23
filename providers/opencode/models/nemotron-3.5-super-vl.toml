@@ -1,0 +1,30 @@
+# Pricing and endpoint (Chat Completions): https://opencode.ai/v2/docs/console/models/ (Zen list price from 2026-12-20).
+# Capabilities, image types and limits follow providers/togetherai/models/nvidia/NVIDIA-Nemotron-3.5-Super-VL.toml (same upstream);
+#   video input is left out on Zen.
+# Live 2026-12-20: streaming, a tool call and reasoning pass on Zen.
+schema = 2
+base_model = "nvidia/nemotron-3.5-super-vl-120b-a12b"
+name = "Nemotron 3.5 Super VL"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, toggle = true }
+
+[limit]
+context = 262_144
+output = 262_144
+
+[api.chat-completions]
+base_url = "https://opencode.ai/inference/openai/v1"
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.02 }
+
+[cost.text.output]
+price = 0.5

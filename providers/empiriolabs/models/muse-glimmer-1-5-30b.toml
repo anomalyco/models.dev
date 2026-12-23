@@ -1,0 +1,19 @@
+# Effort: reasoning_effort = low|medium|high|xhigh
+schema = 2
+base_model = "meta/muse-glimmer-1.5"
+name = "Muse Glimmer 1.5 30B"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 32_768
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.012 }
+
+[cost.text.output]
+price = 0.6

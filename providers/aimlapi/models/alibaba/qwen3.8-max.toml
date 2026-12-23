@@ -9,8 +9,8 @@ tools = { supported = true }
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 2
-cache = { read = 0.25 }
+price = 1.7
+cache = { read = 0.2125 }
 
 [cost.text.output]
-price = 6
+price = 5.1

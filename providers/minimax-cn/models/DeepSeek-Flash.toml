@@ -25,7 +25,13 @@
 #   (MiniMax-M4) uses; older minimax-cn files use other dated rates.
 #   The CN page gives peak as 09:00-12:00 and 14:00-18:00 Beijing time on workdays, the same hours as the UTC multiplier.
 #   Base prices are off-peak; the multiplier (copied from providers/deepseek/models/deepseek-flash.toml) doubles them at peak.
-# Web search: no price published for third-party models, so none is set.
+# Structured output: not documented; response_format is absent from the OpenAI-compatible schema
+#   (https://platform.minimax.io/docs/api-reference/text/api/openapi-chat-openai.json); a live json_schema request on
+#   api.minimax.io (2026-12-19) was accepted but ignored (returned markdown-fenced JSON outside the schema enum).
+# Web search: server tool web_search (Beta, Messages and Responses APIs), ¥0.03 per request = ¥30 per 1,000
+#   (https://platform.minimaxi.com/docs/guides/server-tools, https://platform.minimaxi.com/docs/pricing/overview#tools/tools),
+#   same 6.674984 CNY→USD rate as above ($4.4944). Live verified on api.minimax.io/anthropic/v1/messages (2026-12-19).
+#   The peak multiplier names text only so it does not double web_search.
 # system_updates on every API: follows DeepSeek-Flash on api.minimax.io (providers/minimax), the same model behind the same three APIs. There, live 2026-12-15, a late role "system" message was accepted, followed and kept the cached prefix on Anthropic Messages, Chat Completions and Responses (Anthropic Messages 4890/4864 -> 4925/4864 (x2), followed 2/2; Chat Completions 4890/4864 -> 4925/4864 (x2), followed 2/2; Responses 4891/4864 -> 4926/4864 (x2), followed 1/2). Not probed on api.minimax.cn (our key is international only). The mid_conv_system block is accepted but dropped there. effort_updates and tools.updates stay unset: no in-history effort or tool message is documented, and the tool list sits in the cached prefix.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
@@ -33,6 +39,7 @@ base_model = "deepseek/deepseek-v4.1-flash-1214"
 [capabilities]
 tools = { supported = true, choice = ["auto"] }
 reasoning = { supported = true, default = { type = "effort", value = "high" }, toggle = true, effort = ["low", "high", "max"] }
+structured_output = false
 top_k = false
 cache = { implicit = true }
 system_updates = true
@@ -58,6 +65,9 @@ cache = { read = 0.003 }
 [cost.text.output]
 price = 0.5993
 
+[cost.web_search]
+price = 4.4944
+
 [[cost.multipliers]]
 when = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, not = { holiday = { equals = "CN" } }, any = [{ all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }, { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }] }
-factor = 2
+factor = { text = 2 }

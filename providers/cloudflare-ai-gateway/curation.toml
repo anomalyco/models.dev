@@ -12,6 +12,8 @@
 #   - cost: only for proxied rows whose catalog entry has provider_details = null (no
 #     structured pricing). Sync fails if such a row has no curated cost, and fails if a
 #     curated cost remains after Cloudflare adds provider_details.
+#   - cache_read: only for flat-priced rows whose provider_details omits input_cached_tokens.
+#     Sync fails once Cloudflare adds input_cached_tokens so the override can't go stale.
 #   - limit.output: the catalog's max_output_tokens is not a reliable ceiling (verified wrong
 #     against lab/first-party for several models), so output is hand-curated; only
 #     limit.context is auto-derived.
@@ -237,6 +239,16 @@ reasoning_options = [{ type = "effort", values = ["minimal", "low", "medium", "h
 [models."anthropic/claude-opus-5.5"]
 structured_output = true
 
+# Claude Opus 5.6: adaptive thinking always on; disabled/enabled return 400, so no toggle or budget.
+# Effort only; no fast mode (speed = "fast" returns 400).
+[models."anthropic/claude-opus-5.6"]
+structured_output = true
+note = [
+  "Effort: output_config.effort = low|medium|high|xhigh|max (Anthropic Messages API; adaptive thinking always on, disabled rejected).",
+  "Sources: https://platform.claude.com/docs/en/build-with-claude/effort ; https://platform.claude.com/docs/en/models/opus-5-6/overview ; https://platform.claude.com/docs/en/models/opus-5-6/migration-guide ; providers/anthropic/models/claude-opus-5-6.toml",
+]
+reasoning_options = [{ type = "effort", values = ["low", "medium", "high", "xhigh", "max"] }]
+
 [models."anthropic/claude-fable-5"]
 structured_output = true
 reasoning_options = [{ type = "effort", values = ["low", "medium", "high", "xhigh", "max"] }]
@@ -263,7 +275,10 @@ reasoning_options = [{ type = "effort", values = ["low", "medium", "high", "xhig
 
 [models."anthropic/claude-haiku-4.5"]
 structured_output = true
-reasoning_options = [{ type = "budget_tokens", min = 1024 }]
+note = [
+  "Toggle: thinking.type = enabled|disabled (Anthropic Messages passthrough; https://platform.claude.com/docs/en/build-with-claude/extended-thinking ; providers/anthropic/models/claude-haiku-4-5.toml).",
+]
+reasoning_options = [{ type = "toggle" }, { type = "budget_tokens", min = 1024 }]
 
 # Claude Haiku 5.5: adaptive thinking on by default; disabled accepted at high
 # effort or below, rejected at xhigh/max, so toggle + effort (no none in effort).
@@ -283,28 +298,46 @@ reasoning_options = [{ type = "toggle" }, { type = "effort", values = ["low", "m
 
 [models."anthropic/claude-opus-4.5"]
 structured_output = true
-reasoning_options = [{ type = "effort", values = ["low", "medium", "high"] }, { type = "budget_tokens", min = 1024 }]
+note = [
+  "Toggle: thinking.type = enabled|disabled (Anthropic Messages passthrough; https://platform.claude.com/docs/en/build-with-claude/extended-thinking ; providers/anthropic/models/claude-opus-4-5.toml).",
+]
+reasoning_options = [{ type = "toggle" }, { type = "effort", values = ["low", "medium", "high"] }, { type = "budget_tokens", min = 1024 }]
 
 [models."anthropic/claude-opus-4.6"]
 structured_output = true
-reasoning_options = [{ type = "effort", values = ["low", "medium", "high", "max"] }, { type = "budget_tokens", min = 1024 }]
+note = [
+  "Toggle: thinking.type = enabled|disabled (also adaptive; Anthropic Messages passthrough; https://platform.claude.com/docs/en/build-with-claude/extended-thinking ; providers/anthropic/models/claude-opus-4-6.toml).",
+]
+reasoning_options = [{ type = "toggle" }, { type = "effort", values = ["low", "medium", "high", "max"] }, { type = "budget_tokens", min = 1024 }]
 
 [models."anthropic/claude-opus-4.7"]
 structured_output = true
-reasoning_options = [{ type = "effort", values = ["low", "medium", "high", "xhigh", "max"] }]
+note = [
+  "Toggle: thinking.type = adaptive|disabled (Anthropic Messages passthrough; https://platform.claude.com/docs/en/models/opus-4-7/overview ; providers/anthropic/models/claude-opus-4-7.toml).",
+]
+reasoning_options = [{ type = "toggle" }, { type = "effort", values = ["low", "medium", "high", "xhigh", "max"] }]
 
 [models."anthropic/claude-opus-4.8"]
 structured_output = true
-reasoning_options = [{ type = "effort", values = ["low", "medium", "high", "xhigh", "max"] }]
+note = [
+  "Toggle: thinking.type = adaptive|disabled (Anthropic Messages passthrough; https://platform.claude.com/docs/en/models/opus-4-8/overview ; providers/anthropic/models/claude-opus-4-8.toml).",
+]
+reasoning_options = [{ type = "toggle" }, { type = "effort", values = ["low", "medium", "high", "xhigh", "max"] }]
 
 [models."anthropic/claude-opus-5"]
 structured_output = true
-reasoning_options = [{ type = "effort", values = ["low", "medium", "high", "xhigh", "max"] }]
+note = [
+  "Toggle: thinking.type = adaptive|disabled (Anthropic Messages passthrough; https://platform.claude.com/docs/en/models/opus-5/overview ; providers/anthropic/models/claude-opus-5.toml).",
+]
+reasoning_options = [{ type = "toggle" }, { type = "effort", values = ["low", "medium", "high", "xhigh", "max"] }]
 
 [models."anthropic/claude-sonnet-4.6"]
 structured_output = true
 limit = { context = 1000000, output = 128000 }
-reasoning_options = [{ type = "effort", values = ["low", "medium", "high", "max"] }, { type = "budget_tokens", min = 1024 }]
+note = [
+  "Toggle: thinking.type = enabled|disabled (also adaptive; Anthropic Messages passthrough; https://platform.claude.com/docs/en/build-with-claude/extended-thinking ; providers/anthropic/models/claude-sonnet-4-6.toml).",
+]
+reasoning_options = [{ type = "toggle" }, { type = "effort", values = ["low", "medium", "high", "max"] }, { type = "budget_tokens", min = 1024 }]
 
 [models."anthropic/claude-sonnet-5"]
 structured_output = true
@@ -318,6 +351,16 @@ structured_output = true
 note = [
   "Effort: output_config.effort = low|medium|high|xhigh|max (Anthropic Messages API; adaptive thinking on by default, disabled rejected).",
   "Sources: https://platform.claude.com/docs/en/build-with-claude/effort ; https://platform.claude.com/docs/en/models/sonnet-5-5/overview ; https://platform.claude.com/docs/en/models/sonnet-5-5/migration-guide",
+]
+reasoning_options = [{ type = "effort", values = ["low", "medium", "high", "xhigh", "max"] }]
+
+# Claude Sonnet 5.6: adaptive thinking always on; disabled and between_tools return 400, so no toggle or budget.
+# Effort only; no fast mode (speed = "fast" returns 400).
+[models."anthropic/claude-sonnet-5.6"]
+structured_output = true
+note = [
+  "Effort: output_config.effort = low|medium|high|xhigh|max (Anthropic Messages API; adaptive thinking always on, disabled rejected).",
+  "Sources: https://platform.claude.com/docs/en/build-with-claude/effort ; https://platform.claude.com/docs/en/models/sonnet-5-6/overview ; https://platform.claude.com/docs/en/models/sonnet-5-6/whats-new-sonnet-5-6#thinking-cant-be-disabled ; providers/anthropic/models/claude-sonnet-5-6.toml",
 ]
 reasoning_options = [{ type = "effort", values = ["low", "medium", "high", "xhigh", "max"] }]
 
@@ -379,6 +422,8 @@ reasoning_options = [{ type = "effort", values = ["medium", "high", "xhigh"] }]
 
 [models."openai/gpt-5.5"]
 structured_output = true
+cache_read = 0.5
+note = ["Cache read ($0.50/1M): Cloudflare's catalog omits input_cached_tokens for openai/gpt-5.5 (checked 2026-12-21); unified billing passes OpenAI's list rates through with no markup (https://developers.cloudflare.com/ai-gateway/features/unified-billing/ ; https://developers.openai.com/api/docs/models/gpt-5.5)."]
 reasoning_options = [{ type = "effort", values = ["none", "low", "medium", "high", "xhigh"] }]
 
 [models."openai/gpt-5.5-pro"]
@@ -720,7 +765,10 @@ base_model = "google/veo-3.1-fast-generate-preview"
 [models."google/gemini-omni-flash"]
 base_model = "google/gemini-omni-flash-preview"
 modalities = { input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "video/mp4", "video/mpeg", "video/mov", "video/avi", "video/x-flv", "video/mpg", "video/webm", "video/wmv", "video/3gpp"], output = ["video/mp4"] }
-note = ["Input: the schema also has an `audio` reference field, which Google's Omni docs don't list as an input, so it's left out."]
+note = [
+  "Input: the schema also has an `audio` reference field, which Google's Omni docs don't list as an input, so it's left out.",
+  "Status: beta. Cloudflare's catalog tags it Preview and its page describes it as a preview video generation model (https://developers.cloudflare.com/ai/models/google/gemini-omni-flash/), so the file sets status by hand.",
+]
 
 [models."google/gemini-omni-1.2-flash"]
 modalities = { input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "video/mp4", "video/mpeg", "video/mov", "video/avi", "video/x-flv", "video/mpg", "video/webm", "video/wmv", "video/3gpp"], output = ["video/mp4"] }
@@ -761,6 +809,9 @@ base_model = "bytedance-seed/seedance-2.0-fast"
 
 [models."bytedance/seedance-2.5"]
 base_model = "bytedance-seed/seedance-2.5"
+
+[models."bytedance/seedance-2.6"]
+base_model = "bytedance-seed/seedance-2.6"
 
 [models."bytedance/seedream-4.5"]
 base_model = "bytedance-seed/seedream-4.5"
@@ -1084,8 +1135,31 @@ base_model = "alibaba/wan3.0-video"
 [models."alibaba/wan-3.0-prime"]
 base_model = "alibaba/wan3.0-video-prime"
 
+# Gemini Helium (issue https://github.com/anomalyco/models.dev/issues/17202) succeeds Gemini 4 Hydrogen and is in the
+# gateway catalog with request_formats chat-completions, served by Vertex AI and AI Studio, and no effort enum in its
+# schema. Effort values are the catalog's own metadata ("Thinking levels: minimal, low, medium, high (default), xhigh"),
+# which match Google's list (providers/google/models/gemini-helium.toml). Not live-probed on the gateway (no unified
+# billing balance, 2026-12-19). structured_output follows Hydrogen and the other same-route predecessors.
+# https://ai.google.dev/gemini-api/docs/models/gemini-helium
+# https://ai.google.dev/gemini-api/docs/thinking
+[models."google/gemini-helium"]
+structured_output = true
+note = [
+  "Route: REST API POST /ai/v1/chat/completions (https://developers.cloudflare.com/ai-gateway/usage/rest-api/), served by Vertex AI and AI Studio: no per-turn effort or tool-change mechanism.",
+  "Effort: reasoning_effort = minimal|low|medium|high|xhigh (catalog metadata thinking levels; maps to Gemini's thinking level; default high; not probed on the gateway).",
+  "Sources: https://ai.google.dev/gemini-api/docs/thinking ; https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+]
+reasoning_options = [{ type = "effort", values = ["minimal", "low", "medium", "high", "xhigh"] }]
+
 [models."alibaba/wan-2.7-i2v"]
 base_model = "alibaba/wan2.7"
 
 [models."krea/krea-3"]
 note = ["Status: beta. Cloudflare's catalog lists Krea 3 with \"Status: Beta\" (https://developers.cloudflare.com/ai/models/krea/krea-3/)."]
+
+# Gemini Decision 2: decision model served on REST POST /ai/run (same route and pricing as google/gemini-decision-1).
+[models."google/gemini-decision-2"]
+note = [
+  "Route: REST POST /ai/run with { model, input }; decision model backed by Google AI Studio (https://developers.cloudflare.com/ai-gateway/usage/rest-api/).",
+  "Sources: https://aistudio.google.com/docs/models/gemini-decision-2 ; https://aistudio.google.com/docs/pricing#gemini-decision-2 ; https://developers.cloudflare.com/ai-gateway/features/unified-billing/",
+]

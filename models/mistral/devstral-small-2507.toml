@@ -1,8 +1,10 @@
+# License: Apache-2.0 (https://huggingface.co/mistralai/Devstral-Small-2507, accessed 2026-12-21).
 schema = 2
 name = "Devstral Small"
 description = "Mistral coding agent model for repository tasks and software engineering workflows"
 family = "devstral-small"
 open_weights = true
+license = "Apache-2.0"
 knowledge = "2025-05"
 release_date = "2025-07-10"
 

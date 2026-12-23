@@ -4,6 +4,7 @@ base_model = "stepfun/stepaudio-3-chat"
 [capabilities]
 reasoning = { supported = true }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 context = 262_144

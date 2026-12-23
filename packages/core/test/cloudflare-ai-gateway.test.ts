@@ -413,6 +413,44 @@ test("uses curated cost only when provider_details is null", () => {
   }, undefined, curated)).toThrow("remove the curated cost");
 });
 
+test("uses curated cache_read only when flat catalog pricing omits input_cached_tokens", () => {
+  const curated = {
+    structured_output: true,
+    cache_read: 0.5,
+    reasoning_options: [{ type: "effort" as const, values: ["none" as const, "low" as const, "medium" as const, "high" as const, "xhigh" as const] }],
+  };
+  const catalog = {
+    model_id: "openai/gpt-5.5",
+    task: "Text Generation" as const,
+    context_length: 1_000_000,
+    provider_details: providerDetails({ input_tokens: 5, output_tokens: 30 }),
+  };
+
+  expect(buildCloudflareAiGatewayModel(catalog, undefined, curated).cost).toEqual({
+    input: 5,
+    output: 30,
+    cache_read: 0.5,
+  });
+  expect(() => buildCloudflareAiGatewayModel({
+    ...catalog,
+    provider_details: providerDetails({ input_tokens: 5, output_tokens: 30, input_cached_tokens: 0.5 }),
+  }, undefined, curated)).toThrow("remove the curated cache_read");
+  expect(() => buildCloudflareAiGatewayModel({
+    ...catalog,
+    provider_details: providerDetails({
+      long_context_threshold_tokens: 272_000,
+      short_context_input_tokens: 5,
+      short_context_output_tokens: 30,
+      long_context_input_tokens: 10,
+      long_context_output_tokens: 45,
+    }),
+  }, undefined, curated)).toThrow("only supported for flat catalog pricing");
+  expect(() => buildCloudflareAiGatewayModel({
+    ...catalog,
+    provider_details: null,
+  }, undefined, { ...curated, cost: { input: 5, output: 30 } })).toThrow("cannot be combined with curated cost");
+});
+
 test("prices a model at its first priced upstream that unified billing can reach", () => {
   const workersAi = { input_tokens: 0.3, output_tokens: 1.2, input_cached_tokens: 0.006 };
   const subconscious = { input_tokens: 0.21, output_tokens: 0.9, input_cached_tokens: 0.0045 };
@@ -1214,13 +1252,22 @@ test("writes media models as v2-only files and a second sync is a no-op", async 
 });
 
 test("turns off tools and reasoning controls the /ai/run image route doesn't take", () => {
+  // Lab already has tools = { supported = false }, so no redundant tools override is emitted.
   const { doc } = buildCloudflareAiGatewayMediaModel(
     { model_id: "google/nano-banana-2-lite", task: "Text-to-Image", provider_details: providerDetails({ input_tokens: 0.25, output_tokens: 30 }) },
     { properties: { prompt: {}, image_input: {}, output_format: { enum: ["jpg", "png"] } } },
     { base_model: "google/gemini-3.1-flash-lite-image", output_tokens: "image" },
   );
-  expect(doc.capabilities).toEqual({ tools: { supported: false }, reasoning: { supported: true } });
+  expect(doc.capabilities).toEqual({ reasoning: { supported: true } });
   expect(doc.cost).toEqual({ text: { input: { price: 0.25 } }, image: { output: { price: 30 } } });
+
+  // A lab with tools = { supported = true } gets tools turned off when served over /ai/run.
+  const { doc: withTools } = buildCloudflareAiGatewayMediaModel(
+    { model_id: "quiverai/arrow-2", task: "Text-to-Image", provider_details: providerDetails({ input_tokens: 4, output_tokens: 20 }) },
+    { properties: { prompt: {} } },
+    { output_tokens: "text" },
+  );
+  expect(withTools.capabilities).toEqual({ tools: { supported: false }, reasoning: { supported: true } });
 });
 
 test("serves a chat lab that outputs SVG as an image model, with the route's reasoning_effort levels", () => {

@@ -2,6 +2,7 @@
 #   https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16
 # Sampling: open weights, so temperature/top_p/top_k are runtime features of the host;
 #   the model card recommends temperature 1.0 and top_p 0.95.
+# License (OpenMDW-1.1): https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16
 schema = 2
 name = "Nemotron 3 Ultra 550B A55B"
 description = "Largest Nemotron 3 model for maximum open-weight reasoning and agent accuracy"
@@ -9,6 +10,7 @@ family = "nemotron-ultra"
 open_weights = true
 knowledge = "2025-09"
 release_date = "2026-06-04"
+license = "OpenMDW-1.1"
 
 [modalities]
 input = ["text"]

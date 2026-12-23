@@ -1,6 +1,7 @@
 # Native model details: 16,000-token context, 2,000 max output tokens and a Sep 30, 2024 knowledge cutoff.
 # https://developers.openai.com/api/docs/models/gpt-realtime-whisper
 # Realtime audio MIME types: https://developers.openai.com/api/reference/resources/realtime (audio/pcm, audio/pcmu, audio/pcma)
+# Input modalities: audio, text per https://developers.openai.com/api/docs/models/gpt-realtime-whisper
 schema = 2
 type = "transcription"
 name = "GPT Realtime Whisper"
@@ -11,7 +12,7 @@ knowledge = "2024-09-30"
 release_date = "2026-05-07"
 
 [modalities]
-input = ["audio/pcm", "audio/pcmu", "audio/pcma"]
+input = ["text", "audio/pcm", "audio/pcmu", "audio/pcma"]
 output = ["text"]
 
 [capabilities]

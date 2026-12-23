@@ -1,17 +1,28 @@
 # Mid-conversation: system_updates left out. Live 2026-12-18 on POST /v1/chat/completions (~5.5k-token prefix warmed twice, then the same prefix +
 #   assistant turn + a system message "reply only with the single word X" + a user turn; cached/prompt tokens): the message is accepted and
 #   obeyed, but the cached prefix is lost every time (control 5516/5519 -> 0/5542, 0/5541 on two new texts) while repeat controls keep hitting (5516/5519), so it isn't kept in place.
+# tools.freeform on [api.responses] only: live 2026-12-22 POST /v1/responses accepted custom tool with regex grammar ZZ[0-9]{3} and returned "ZZ123"; text and lark follow DigitalOcean's earlier GPT-6 models on the same Responses relay (/v1/chat/completions has no custom grammar tools and /v1/messages has no custom tools).
+# tools.async on [api.responses] only: live 2026-12-22 POST /v1/responses returned a function_call with async: true and a follow-up request leaving that call unanswered returned 200, matching DigitalOcean's earlier GPT-6 models and https://developers.openai.com/api/docs/guides/async-tool-calling.
 schema = 2
 base_model = "openai/gpt-6.2-astra"
 name = "OpenAI GPT-6.2 Astra"
 
 [modalities]
-input = ["text", "image"]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
 output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 service_tier = ["priority"]
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+capabilities = { tools = { freeform = ["text", "lark", "regex"], async = true } }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
 price = 8
@@ -46,3 +57,6 @@ price = 80
 [[cost.text.output.overrides]]
 when = { service_tier = { equals = "priority" }, context = { gt = 272_000 } }
 price = 120
+
+[cost.web_search]
+price = 10

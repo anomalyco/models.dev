@@ -1,0 +1,33 @@
+# Sources (accessed 2026-12-20):
+# - GPT-Live overview (lists gpt-live-1.1; audio/text full-duplex voice, no video input; WebSocket 16/24 kHz PCM and 8 kHz G.711 PCMU/PCMA; WebRTC media tracks):
+#   https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/gpt-live
+# - Region availability (version 2026-11-19, Global Standard and Data Zone Standard):
+#   https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure-region-availability
+# - WebSocket and WebRTC endpoints (wss/https://<resource>.openai.azure.com/openai/v1/live/sessions):
+#   https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/gpt-live
+#   https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/gpt-live-webrtc
+# - Retirement schedule (not listed as deprecated or retiring on Foundry as of 2026-12-20):
+#   https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule
+# Pricing: Azure Retail Prices API, Azure OpenAI Media product (effective 2026-12-01, accessed 2026-12-20):
+#   "gpt-live-1.1 Gl" = $3 / 1 Hour ($0.05 / minute); "gpt-live-1.1 Dz" = $3.3 / 1 Hour (1.1x) in 9 US regions and $3.6 / 1 Hour (1.2x) in EU and APAC regions:
+#   https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure OpenAI Media'
+# Limits stay inherited (0 / 0) from base_model, matching providers/azure/models/gpt-live-1.2.toml and providers/openai/models/gpt-live-1.1.toml.
+# v2_only: realtime models stay out of v1 (AGENTS.md).
+schema = 2
+v2_only = true
+base_model = "openai/gpt-live-1.1"
+
+[api.live]
+sdk = { opencodeai = "none" }
+
+[cost.audio.input]
+unit = "minute"
+price = 0.05
+
+[[cost.multipliers]]
+when = { region = { equals = "us" } }
+factor = 1.1
+
+[[cost.multipliers]]
+when = { region = { in = ["eu", "apac"] } }
+factor = 1.2

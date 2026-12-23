@@ -15,6 +15,7 @@
 # Mid-conversation updates: false. Vertex takes system instructions, thinking config and tools only as request-level
 # fields (systemInstruction, generationConfig.thinkingConfig, tools; Content.role is user or model): https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/prompts/system-instruction-introduction
 # Token-only multipliers (object factor, so cost.web_search is unscaled): Priority PayGo (https://cloud.google.com/vertex-ai/generative-ai/docs/priority-paygo) and Batch.
+# Interactions API: supported on the global endpoint per https://docs.cloud.google.com/gemini/platform/models/gemini/nano-banana-3.md.txt and https://docs.cloud.google.com/gemini/platform/models/capabilities/interactions.md.txt (accessed 2026-12-20); opencodeai = "none" because no @opencode/ai/providers/google-vertex/interactions-images entry point exists yet.
 schema = 2
 v2_only = true
 base_model = "google/gemini-nano-banana-3"
@@ -34,6 +35,10 @@ batch = true
 sdk = { opencodeai = "@opencode/ai/providers/google-vertex/images" }
 
 [api.generate-content]
+
+[api.interactions]
+base_url = "https://aiplatform.googleapis.com/v1beta1/projects/${GOOGLE_VERTEX_PROJECT}/locations/global"
+sdk = { opencodeai = "none" }
 
 [cost.text.input]
 price = 1.5

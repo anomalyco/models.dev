@@ -1,6 +1,6 @@
 # Sources (accessed 2026-12-04):
-# https://platform.qianwenai.com/docs/models/qwen4-35b-a3b.md (China (Beijing): ¥0.4 input, ¥2.4 output, ¥0.02 cache hit, explicit cache creation ¥0.5 (5m) / ¥0.8 (1h), explicit cache hit ¥0.02 per 1M; batch half price)
-# https://help.aliyun.com/zh/model-studio/model-pricing (¥0.4 / ¥2.4, 0<Token≤1M, batch half price)
+# https://platform.qianwenai.com/docs/models/qwen4-35b-a3b.md (China (Beijing): ¥0.4 input, ¥2.4 output, ¥0.02 cache hit, explicit cache creation ¥0.5 (5m) / ¥0.8 (1h), explicit cache hit ¥0.02 per 1M)
+# https://help.aliyun.com/zh/model-studio/model-pricing (¥0.4 / ¥2.4, 0<Token≤1M)
 # CNY→USD rate: 6.673478, 2026-12-04, source: https://open.er-api.com/v6/latest/USD
 # Effort: reasoning_effort = none|low|high|xhigh (default high), from Qwen's model card https://huggingface.co/Qwen/Qwen4-35B-A3B
 #   (levels off|low|high|xhigh, default high; enable_thinking=false equals off). Model Studio takes none for off, as on qwen4-max;
@@ -11,7 +11,7 @@
 # Cache: implicit and explicit (https://help.aliyun.com/zh/model-studio/explicit-cache-qwen4): TTL 5m or 1h, up to 4 breakpoints, 1,024-token minimum, as on qwen4-max.
 # Tools: tool_choice auto|none|named on every API, plus required (`any`) on Anthropic Messages; no strict tool mode (sources in provider.toml).
 # Web search: $0.573411 per 1,000 calls in China (Beijing) (agent policy, also the Responses and Anthropic web_search tool rate): https://www.alibabacloud.com/help/en/model-studio/web-search (accessed 2026-10-23).
-# Batch: Bailian batch inference (Beijing) bills input and output at 50% (model page). Batch doesn't use the context cache, so the halved cache prices never apply. Token-only factor, so cost.web_search is unscaled.
+# Batch: left out (re-checked 2026-12-21): https://help.aliyun.com/zh/model-studio/qwen4-35b-a3b, https://platform.qianwenai.com/docs/models/qwen4-35b-a3b.md, https://platform.qianwenai.com/docs/developer-guides/getting-started/model-prices.md, and https://platform.qianwenai.com/docs/developer-guides/model-production/batch.md (plus batch-chat.md) no longer list Batch support or batch pricing for qwen4-35b-a3b in China (Beijing).
 # system_updates on every API: follows qwen4-35b-a3b on Alibaba Cloud Model Studio international (providers/alibaba), the same model on the same Model Studio APIs. Recorded there for a late role "system" message: Chat Completions: kept the cached prefix and was followed (2026-12-15); Responses: kept the cached prefix and was followed (2026-12-15); Anthropic Messages: kept the cached prefix and was followed (2026-12-15). Probe numbers are in that file's header. Not probed on this endpoint (our key is international pay-as-you-go only). effort_updates stays unset: no in-history effort message on these APIs.
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
@@ -22,7 +22,6 @@ reasoning = { supported = true, default = { type = "effort", value = "high" }, e
 structured_output = true
 stream_usage = true
 cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["system", "messages"], min_tokens = 1_024 } }
-batch = true
 system_updates = true
 
 [limit]
@@ -49,7 +48,3 @@ price = 0.359633
 
 [cost.web_search]
 price = 0.573411
-
-[[cost.multipliers]]
-when = { batch = { equals = true } }
-factor = { text = 0.5 }
