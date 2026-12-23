@@ -77,6 +77,7 @@ export const IGNORED_OFFER_MODELS: Record<string, string> = {
   "OpenAI Daybreak Blue: GPT-6 Luna": "restricted (OpenAI Daybreak)",
   "OpenAI Daybreak Blue: GPT-6 Sol": "restricted (OpenAI Daybreak)",
   "OpenAI Daybreak Red: GPT-6 Cyber": "restricted (OpenAI Daybreak)",
+  "OpenAI Daybreak Red: GPT-6.2 Cyber": "restricted (OpenAI Daybreak)",
   "OpenAI GPT-Daybreak-5.6-Sol": "restricted (OpenAI Daybreak)",
   "OpenAI GPT-Daybreak-Red-5.6-Sol": "restricted (OpenAI Daybreak)",
   // Restricted / unshipped previews (absent from Bedrock's public Amazon model cards)
