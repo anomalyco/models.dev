@@ -1,0 +1,23 @@
+# Sources (accessed 2026-12-01): https://api.openkodo.dev/api/public/models
+# (limits, prices, capabilities) and https://openkodo.dev/docs/api (reasoning_effort = low|medium|high).
+# Limits match the lab file (1,050,000 / 128,000), so no [limit] table is written.
+schema = 2
+base_model = "openai/gpt-6.1-terra"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 1
+cache = { read = 0.05 }
+
+[cost.text.output]
+price = 5

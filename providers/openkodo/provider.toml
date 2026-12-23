@@ -1,0 +1,11 @@
+# Sources (accessed 2026-12-01):
+# - APIs, reasoning controls, env var alias: https://openkodo.dev/docs/api
+#   (GET /v1/models needs a key; the public catalog is https://api.openkodo.dev/api/public/models)
+# - Docs also show OPENKODO_KEY; OPENKODO_API_KEY is the documented API-key env name.
+# - Base URL serves OpenAI Chat Completions and Responses at /v1; Anthropic Messages at /v1/messages.
+name = "OpenKodo"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["OPENKODO_API_KEY"]
+api = "https://api.openkodo.dev/v1"
+doc = "https://openkodo.dev/docs/api"
