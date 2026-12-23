@@ -700,6 +700,8 @@ export const ModelFamilyValues = [
   "bge-small",
   "blink",
   "chatterbox",
+  "chatterbox-multilingual",
+  "chatterbox-turbo",
   "cicero",
   "clef",
   "clef-flash",
