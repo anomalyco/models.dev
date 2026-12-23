@@ -1,0 +1,27 @@
+# Sources (accessed 2026-12-23):
+# - Model ID, USD prices per 1M tokens and 262,144-token context: https://oaklm.com/models
+# - Endpoint and authentication: https://oaklm.com/docs
+# - Request and response behavior below: the request validator of the OakLM API (from the provider).
+# Text only: a new image in a plain request returns HTTP 400. One already in a tool conversation is replaced by a notice.
+# Output: max_tokens and max_completion_tokens are both accepted, up to 8192. A higher value returns HTTP 400.
+# Not accepted (HTTP 400): response_format and top_k, so structured_output and top_k are false.
+# Reasoning: direct tests on 2026-12-23 returned no reasoning text and no reasoning token count, also with
+#   reasoning_effort = high, so reasoning is listed as not supported here.
+# Cache: no hits are reported for this model and cached input costs the same, so no cache price is listed.
+schema = 2
+base_model = "nvidia/nemotron-3-super-120b-a12b"
+
+[capabilities]
+reasoning = { supported = false }
+structured_output = false
+top_k = false
+stream_usage = true
+
+[limit]
+output = 8_192
+
+[cost.text.input]
+price = 0.0375
+
+[cost.text.output]
+price = 0.20
