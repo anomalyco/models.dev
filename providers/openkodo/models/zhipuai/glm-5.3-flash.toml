@@ -1,13 +1,13 @@
 # Sources (accessed 2026-12-01): https://api.openkodo.dev/api/public/models
 # (limits, prices, capabilities) and https://openkodo.dev/docs/api
-# (thinking.type toggle; reasoning_effort = low|medium|high).
-# Toggle: thinking.type = enabled|disabled
+# (reasoning_effort = low|high|max).
+# No toggle: OpenKodo passes thinking through to the upstream API, which only accepts enabled (providers/zhipuai).
 # OpenKodo lists text input only, so the lab model's image/video/PDF input is overridden off.
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high"] }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
 top_k = false
 cache = { implicit = true }

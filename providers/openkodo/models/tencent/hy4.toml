@@ -1,5 +1,6 @@
 # Sources (accessed 2026-12-01): https://api.openkodo.dev/api/public/models
-# (limits, prices, capabilities) and https://openkodo.dev/docs/api (reasoning_effort = low|medium|high).
+# (limits, prices, capabilities) and https://openkodo.dev/docs/api.
+# Effort: reasoning_effort = high|no_think (default high); no_think turns thinking off.
 # OpenKodo serves text input only, so the lab model's image input is overridden off.
 # OpenKodo's 262,144-token context is smaller than the lab's 983,040-token input cap,
 # so the inherited limit.input is dropped.
@@ -8,7 +9,7 @@ base_model = "tencent/hy4"
 base_model_omit = ["limit.input"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high"] }
+reasoning = { supported = true, effort = ["none", "high"] }
 structured_output = true
 top_k = false
 cache = { implicit = true }
@@ -21,7 +22,7 @@ output = ["text"]
 context = 262_144
 
 [api.chat-completions]
-compatibility = { max_tokens_field = "max_tokens" }
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
 
 [cost.text.input]
 price = 6

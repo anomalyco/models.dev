@@ -1,11 +1,11 @@
 # Sources (accessed 2026-12-01): https://api.openkodo.dev/api/public/models
-# OpenKodo lists no reasoning controls for this ID; the lab's reasoning support is inherited with no caller control.
+# Toggle: thinking.type = adaptive|disabled (default adaptive), matching providers/minimax/models/MiniMax-M3.toml and the Tencent relays.
 # OpenKodo serves text input only, so the lab model's image/video input is overridden off.
 schema = 2
 base_model = "minimax/MiniMax-M3"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, toggle = true }
 cache = { implicit = true }
 
 [modalities]
@@ -17,7 +17,7 @@ context = 1_000_000
 output = 131_072
 
 [api.chat-completions]
-compatibility = { max_tokens_field = "max_tokens" }
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
 
 [cost.text.input]
 price = 0.6

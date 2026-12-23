@@ -1,5 +1,6 @@
 # Sources (accessed 2026-12-01): https://api.openkodo.dev/api/public/models
-# OpenKodo lists no reasoning controls for this ID; the lab's reasoning support is inherited with no caller control.
+# Thinking is always on; the upstream accepts thinking.type = disabled and ignores it.
+# OpenKodo's catalog lists a 1M context for this ID, but MiniMax documents 204,800, so the lab limit is inherited.
 schema = 2
 base_model = "minimax/MiniMax-M2.7-highspeed"
 
@@ -7,11 +8,8 @@ base_model = "minimax/MiniMax-M2.7-highspeed"
 reasoning = { supported = true }
 cache = { implicit = true }
 
-[limit]
-context = 1_000_000
-
 [api.chat-completions]
-compatibility = { max_tokens_field = "max_tokens" }
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
 
 [cost.text.input]
 price = 0.6
