@@ -19,7 +19,16 @@ capabilities = { tools = { freeform = ["text", "lark", "regex"] } }
 
 [cost.text.input]
 price = 0.138889
-cache = { read = 0.006944 }
+cache = { read = 0.006944, write = 0.043403 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 0.277778
+cache = { read = 0.013889, write = 0.086806 }
 
 [cost.text.output]
 price = 0.694444
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 1.041667
