@@ -1,0 +1,27 @@
+# Sources (read 2026-12-23, no key needed):
+# - https://api.palepale.tech/v1/models: limits, input types, reasoning efforts, tool choice and USD prices per 1M tokens for this ID
+# - https://palepale.tech/docs/api: Chat Completions fields, reasoning, caching and usage
+# Effort: reasoning_effort = minimal|low|medium|high|xhigh (always on, no toggle)
+schema = 2
+base_model = "google/gemini-helium"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required"] }
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh"] }
+structured_output = false
+stream_usage = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.074041121
+cache = { read = 0.003702057 }
+
+[cost.text.output]
+price = 0.370205606

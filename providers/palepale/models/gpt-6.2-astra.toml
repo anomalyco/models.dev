@@ -1,0 +1,24 @@
+# Sources (read 2026-12-23, no key needed):
+# - https://api.palepale.tech/v1/models: limits, input types, reasoning efforts, tool choice and USD prices per 1M tokens for this ID
+# - https://palepale.tech/docs/api: Chat Completions fields, reasoning, caching and usage
+# Effort: reasoning_effort = low|medium|high|xhigh|max (always on, no toggle)
+schema = 2
+base_model = "openai/gpt-6.2-astra"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = false
+stream_usage = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.543874678
+cache = { read = 0.027193734 }
+
+[cost.text.output]
+price = 2.719373394

@@ -1,0 +1,30 @@
+# Sources (read 2026-12-23, no key needed):
+# - https://api.palepale.tech/v1/models: limits, input types, reasoning efforts, tool choice and USD prices per 1M tokens for this ID
+# - https://palepale.tech/docs/api: Chat Completions fields, reasoning, caching and usage
+# Effort: reasoning_effort = low|high|max (always on, no toggle)
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required"] }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = false
+stream_usage = true
+cache = { implicit = true }
+temperature = false
+top_p = false
+top_k = false
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.086525517
+cache = { read = 0.016069025 }
+
+[cost.text.output]
+price = 0.271937339
