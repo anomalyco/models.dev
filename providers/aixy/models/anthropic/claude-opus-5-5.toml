@@ -45,3 +45,6 @@ factor = { text = 2 }
 [[cost.multipliers]]
 when = { region = { equals = "us" } }
 factor = { text = 1.1 }
+
+[experimental.modes.fast]
+body = { speed = "fast" }
