@@ -1,15 +1,26 @@
-# Anthropic standard API prices in USD per million tokens; checked 2026-10-13.
-# https://platform.claude.com/docs/en/about-claude/pricing
+# Anthropic standard API prices in USD per million tokens; checked 2026-12-20.
+# https://platform.claude.com/docs/en/about-claude/pricing#model-pricing
 # https://platform.claude.com/docs/en/models/haiku-5-5/overview
-# Cache writes use the 5-minute rate; higher rates apply above 100K input tokens, including cached tokens.
-# Toggle: thinking.type = adaptive|disabled; disabled requires low, medium, or high effort.
+# Higher rates apply above 100K input tokens, cached tokens included; the region multiplier also scales them.
+# Toggle: thinking.type = adaptive|disabled; disabled requires low, medium, or high effort. Default effort is medium.
+# Cache: 512-token minimum, up to 4 breakpoints; writes list the 5-minute and 1-hour rates, and the gateway meters that split from usage.
+# https://platform.claude.com/docs/en/build-with-claude/prompt-caching
 # Effort: output_config.effort; https://platform.claude.com/docs/en/build-with-claude/effort
+# US-only inference (inference_geo = "us") adds 1.1x to every token price:
+# https://platform.claude.com/docs/en/about-claude/pricing#data-residency-pricing
+# Aixy forwards native Messages requests unchanged (https://docs.aixy-gateway.com/gateway/protocols), so tool flags,
+# mid-conversation updates and the web search fee follow providers/anthropic/models/claude-haiku-5-5.toml.
+# Left out: batch (Aixy has no batch route) and tools.async (not confirmed on this host).
 schema = 2
 base_model = "anthropic/claude-haiku-5-5"
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"], strict = true, search = true, updates = ["add", "remove", "replace"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
 structured_output = true
+system_updates = true
+effort_updates = true
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
 
 [api.messages]
 base_url = "https://api.aixy-gateway.com/v1"
@@ -17,12 +28,12 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthro
 
 [cost.text.input]
 price = 0.1
-cache = { read = 0.01, write = 0.125 }
+cache = { read = 0.01, write = { "5m" = 0.125, "1h" = 0.2 } }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 100_000 } }
 price = 0.5
-cache = { read = 0.05, write = 0.625 }
+cache = { read = 0.05, write = { "5m" = 0.625, "1h" = 1 } }
 
 [cost.text.output]
 price = 0.5
@@ -30,3 +41,10 @@ price = 0.5
 [[cost.text.output.overrides]]
 when = { context = { gt = 100_000 } }
 price = 2.5
+
+[cost.web_search]
+price = 10
+
+[[cost.multipliers]]
+when = { region = { equals = "us" } }
+factor = { text = 1.1 }
