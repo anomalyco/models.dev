@@ -32,3 +32,6 @@ cache = { read = 0.005 }
 
 [cost.text.output]
 price = 0.25
+
+[cost.image.input]
+price = 0.1
