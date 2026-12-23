@@ -1,0 +1,22 @@
+# Free up to 200,000 tokens a day and 30 requests a minute per account: https://vaaya.ai/free-llm-api (accessed 2026-12-23)
+# Limits: request bodies are capped at 512 KB, so 100,000 tokens of context, and a free call returns at most 8,192 tokens:
+#   https://vaaya.ai/blog/opencode-free-models
+# Effort: reasoning_effort = low|medium|high, the model's own levels.
+schema = 2
+base_model = "openai/gpt-oss-120b"
+name = "GPT-OSS 120B (free)"
+family = "gpt-free"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+structured_output = true
+
+[limit]
+context = 100_000
+output = 8_192
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
