@@ -1,6 +1,6 @@
 # Pricing: https://platform.claude.com/docs/en/about-claude/pricing#model-pricing and https://platform.claude.com/docs/en/models/sonnet-5-6/overview
 # Endpoint (Anthropic Messages): https://opencode.ai/v2/docs/console/models/
-# Effort: output_config.effort = low|medium|high|xhigh|max. Adaptive thinking is always on (no toggle); thinking text needs thinking.display = "summarized" (live through Zen 2026-12-21: thinking_delta returned with it).
+# Effort: output_config.effort = low|medium|high|xhigh|max; default medium follows providers/anthropic/models/claude-sonnet-5-6.toml (Zen passes requests through; https://platform.claude.com/docs/en/build-with-claude/effort). Adaptive thinking is always on (no toggle); thinking text needs thinking.display = "summarized" (live through Zen 2026-12-21: thinking_delta returned with it).
 # Cache: explicit cache_control only, as on Anthropic (https://platform.claude.com/docs/en/build-with-claude/prompt-caching). Zen forwards it. Zen lists only the 5m write price.
 # Mid-conversation flags (system_updates, effort_updates, tools.updates) and tools.strict/search/async follow providers/anthropic/models/claude-sonnet-5-6.toml (Zen passes requests through).
 # Fast mode: not available on this model (providers/anthropic/models/claude-sonnet-5-6.toml).
@@ -10,7 +10,7 @@ base_model = "anthropic/claude-sonnet-5-6"
 
 [capabilities]
 tools = { supported = true, strict = true, choice = ["auto", "none"], search = true, updates = ["add", "remove", "replace"], async = true }
-reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
 cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
 system_updates = true
 effort_updates = true
