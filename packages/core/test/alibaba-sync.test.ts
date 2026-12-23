@@ -340,7 +340,7 @@ test("Alibaba reports explicit cache 1h TTL and read gaps on matching context ba
   };
   expect(explicitCacheNotices("qwen-banded", price, bandGaps)).toEqual([
     "Alibaba qwen-banded: catalog lists a 1h explicit cache write price but the file doesn't cover 1h explicit caching; left unchanged",
-    "Alibaba qwen-banded: catalog lists an explicit cache read price but the file has no cache read price; left unchanged",
+    "Alibaba qwen-banded: catalog lists an explicit cache read price but the file has no explicit cache read price; left unchanged",
   ]);
 
   // Same band with 1h write + shared read covered: no notices.
@@ -359,4 +359,26 @@ test("Alibaba reports explicit cache 1h TTL and read gaps on matching context ba
     },
   };
   expect(explicitCacheNotices("qwen-banded", price, bandCovered)).toEqual([]);
+
+  // Both implicit and explicit declared: top-level cache.read doesn't cover a differing explicitRead.
+  const splitReadModel = {
+    model: "qwen-split-read",
+    prices: [{
+      range_name: "Default",
+      prices: [
+        row("input_token", "0.4"),
+        row("output_token", "1.2"),
+        row("input_token_cache", "0.08"),
+        row("input_token_cache_read", "0.04"),
+        row("input_token_cache_creation_5m", "0.5"),
+      ],
+    }],
+  } as AlibabaModel;
+  const bothDeclaredNoExplicitRead = {
+    capabilities: { cache: { implicit: { min_tokens: 1_024 }, explicit: { ttl: ["5m"] } } },
+    cost: { text: { input: { price: 0.4, cache: { read: 0.08, explicit: { write: 0.5 } } } } },
+  };
+  expect(explicitCacheNotices("qwen-split-read", flatPrice(splitReadModel)!, bothDeclaredNoExplicitRead)).toEqual([
+    "Alibaba qwen-split-read: catalog lists an explicit cache read price but the file has no explicit cache read price; left unchanged",
+  ]);
 });

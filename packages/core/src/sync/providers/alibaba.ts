@@ -329,16 +329,20 @@ export function explicitCacheNotices(model: string, price: AlibabaPrice, v2: Doc
   if (bands.some((band) => band.explicitWrite?.["5m"] !== undefined) && (!capHasTtl("5m") || !checkBandTtl("5m"))) {
     notices.push(`Alibaba ${model}: catalog lists a 5m explicit cache write price but the file doesn't cover 5m explicit caching; left unchanged`);
   }
-  const hasReadPrice = (cache: Doc | undefined) =>
-    typeof cache?.explicit?.read === "number" || typeof cache?.read === "number";
-  const missingRead = (price.explicitRead !== undefined && !hasReadPrice(input?.cache))
+  const implicit = declaresImplicitCache(v2);
+  const hasReadPrice = (cache: Doc | undefined, band: AlibabaBandPrice) => {
+    if (typeof cache?.explicit?.read === "number") return true;
+    const sharedTopLevelOk = !implicit || band.cacheRead === undefined || band.explicitRead === undefined || Math.abs(band.cacheRead - band.explicitRead) <= 1e-12;
+    return sharedTopLevelOk && typeof cache?.read === "number";
+  };
+  const missingRead = (price.explicitRead !== undefined && !hasReadPrice(input?.cache, price))
     || price.bands.some((band) => {
       if (band.explicitRead === undefined) return false;
       const override = overrides.find((item) => contextSize(item.when) === band.above);
-      return override !== undefined && !hasReadPrice(override.cache);
+      return override !== undefined && !hasReadPrice(override.cache, band);
     });
   if (missingRead) {
-    notices.push(`Alibaba ${model}: catalog lists an explicit cache read price but the file has no cache read price; left unchanged`);
+    notices.push(`Alibaba ${model}: catalog lists an explicit cache read price but the file has no explicit cache read price; left unchanged`);
   }
   return notices;
 }
