@@ -1,0 +1,25 @@
+# Sources (accessed 2026-12-23): https://api.decisionmodels.io/v1/models , https://decisionmodels.io/pricing , https://decisionmodels.io/tee
+# TEE variant of s1-fast: the same model, answered only by attested trusted execution environments in the EU.
+# EU tier only (S1-Region: eu), no fallback to other hardware. Prices in USD per 1M input tokens; output is free.
+#   Today it answers with s1-fast-2 = Blink v0.3 26B-A4B (NVFP4), text only, one question per request, 16,192 input tokens.
+schema = 2
+base_model = "pixilabai/blink-v0.3-26b-a4b"
+name = "s1-fast-tee"
+description = "TEE variant of s1-fast for short text decisions: one typed noul, choice or score question per request, answered with probabilities from attested hardware in the EU"
+
+[modalities]
+input = ["text"]
+output = ["decision"]
+
+[limit]
+context = 16_192
+
+[api.systemone]
+base_url = "https://api.decisionmodels.io/v1"
+sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/typesafe-ai/decisions" }
+
+[cost.text.input]
+price = 0.051
+
+[cost.text.output]
+price = 0
