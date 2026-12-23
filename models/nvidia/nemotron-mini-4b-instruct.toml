@@ -1,5 +1,7 @@
 # Sampling: open weights, so temperature/top_p/top_k are runtime features of the host.
 # License (nvidia-open-model-license): https://huggingface.co/nvidia/Nemotron-Mini-4B-Instruct
+# Context: "It supports a context length of 4,096 tokens." (model card, https://huggingface.co/nvidia/Nemotron-Mini-4B-Instruct);
+#   config.json max_position_embeddings is 4,096. No separate output cap is published, so output = context.
 schema = 2
 name = "Nemotron Mini 4B Instruct"
 description = "Compact Nemotron model for efficient reasoning and deployable AI agents"
@@ -21,8 +23,8 @@ top_p = true
 top_k = true
 
 [limit]
-context = 128_000
-output = 8_192
+context = 4_096
+output = 4_096
 
 [[weights]]
 label = "Hugging Face"

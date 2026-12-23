@@ -2,6 +2,8 @@
 #   already in this repo),
 # with provider-specific fields (cost, reasoning_options, status) stripped.
 # Sampling: open weights, so temperature, top_p and top_k are runtime sampler settings on any host.
+# Context: config.json max_position_embeddings is 4,096 (https://huggingface.co/Undi95/ReMM-SLERP-L2-13B/blob/main/config.json);
+#   no separate output cap is published, so output = context.
 schema = 2
 name = "ReMM SLERP 13B"
 family = "remm"
@@ -22,8 +24,8 @@ top_p = true
 top_k = true
 
 [limit]
-context = 6_144
-output = 5_529
+context = 4_096
+output = 4_096
 
 [[weights]]
 label = "Hugging Face"

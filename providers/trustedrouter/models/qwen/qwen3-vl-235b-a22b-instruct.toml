@@ -10,9 +10,6 @@ description = "Qwen vision-language model for visual reasoning, documents, and a
 structured_output = true
 cache = { implicit = true }
 
-[limit]
-context = 262_144
-
 [cost.text.input]
 price = 0.211
 cache = { read = 0.11605 }
