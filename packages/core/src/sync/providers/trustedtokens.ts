@@ -59,22 +59,20 @@ export const TrustedTokensModel = z
     max_input_tokens: z.number().int().nonnegative().nullable().optional(),
     max_output_tokens: z.number().int().nonnegative().nullable().optional(),
     max_completion_tokens: z.number().int().nonnegative().nullable().optional(),
-    input_modalities: z.array(z.string().min(1)).default(["text"]),
-    output_modalities: z.array(z.string().min(1)).default(["text"]),
+    input_modalities: z.array(z.string().min(1)).min(1),
+    output_modalities: z.array(z.string().min(1)).min(1),
     pricing: TrustedTokensPricing.nullable().optional(),
     capabilities: z
       .object({
-        tools: z.boolean().nullable().optional(),
-        json_mode: z.boolean().nullable().optional(),
-        json_schema: z.boolean().nullable().optional(),
+        tools: z.boolean(),
+        json_mode: z.boolean(),
+        json_schema: z.boolean(),
         vision: z.boolean().nullable().optional(),
         pdf_input: z.boolean().nullable().optional(),
         streaming: z.boolean().nullable().optional(),
       })
-      .passthrough()
-      .nullable()
-      .optional(),
-    supported_sampling_parameters: z.array(z.string()).default([]),
+      .passthrough(),
+    supported_sampling_parameters: z.array(z.string()),
     reasoning: z
       .object({
         supported: z.boolean(),
@@ -87,7 +85,16 @@ export const TrustedTokensModel = z
       .optional(),
     creator: z.object({ name: z.string().optional(), url: z.string().optional() }).passthrough().nullable().optional(),
   })
-  .passthrough();
+  .passthrough()
+  .superRefine((model, ctx) => {
+    if (model.model_type === "chat" && model.supported_sampling_parameters.length === 0) {
+      ctx.addIssue({
+        code: "custom",
+        message: "chat rows must state at least one supported sampling parameter",
+        path: ["supported_sampling_parameters"],
+      });
+    }
+  });
 
 export const TrustedTokensResponse = z
   .object({

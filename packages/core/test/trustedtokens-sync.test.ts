@@ -55,6 +55,30 @@ test("TrustedTokens parses the public response and guards against truncated or u
   expect(() => parseTrustedTokensModels({ data: [...models.slice(0, 9), ttModel({ id: "../escape" })] })).toThrow(/Unsafe model id/);
 });
 
+test("TrustedTokens rejects rows that omit or null capability fields instead of writing negative claims", () => {
+  const rows = (mutate: (row: Record<string, unknown>) => void) =>
+    Array.from({ length: 10 }, (_, index) => {
+      const row = ttModel({ id: `org/model-${index}`, hugging_face_id: undefined }) as unknown as Record<string, unknown>;
+      mutate(row);
+      return row;
+    });
+  expect(() => parseTrustedTokensModels({ data: rows((row) => delete row.input_modalities) })).toThrow();
+  expect(() => parseTrustedTokensModels({ data: rows((row) => { row.output_modalities = null; }) })).toThrow();
+  expect(() => parseTrustedTokensModels({ data: rows((row) => { row.capabilities = null; }) })).toThrow();
+  expect(() => parseTrustedTokensModels({
+    data: rows((row) => { (row.capabilities as Record<string, unknown>).tools = null; }),
+  })).toThrow();
+  expect(() => parseTrustedTokensModels({ data: rows((row) => { row.supported_sampling_parameters = []; }) })).toThrow();
+
+  const decision = Array.from({ length: 10 }, (_, index) => ttModel({
+    id: `org/decision-${index}`,
+    model_type: "decision",
+    output_modalities: ["decision"],
+    supported_sampling_parameters: [],
+  }));
+  expect(parseTrustedTokensModels({ data: decision })).toHaveLength(10);
+});
+
 test("TrustedTokens keeps tngtech but drops host-only group prefixes and keeps row ids stable", () => {
   expect(catalogID("tng/private-model")).toBe("private-model");
   expect(catalogID("tng-internal/private-model")).toBe("private-model");
