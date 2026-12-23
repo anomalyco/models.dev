@@ -848,6 +848,7 @@ const MEDIA_LAB_PREFIXES: Record<string, string> = {
   kwaivgi: "kuaishou",
   // OpenRouter lists Voyage AI models under MongoDB ("VoyageAI by MongoDB: voyage-4").
   mongodb: "voyageai",
+  resembleai: "resemble-ai",
 };
 
 // Transcription models whose pricing.prompt is per audio hour, not per second.

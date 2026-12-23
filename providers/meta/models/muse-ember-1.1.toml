@@ -17,6 +17,7 @@
 #   (2026-12-08): tool_choice "required" returns 400 ("only \"auto\" is supported"); a mid-conversation developer
 #   message on Responses is obeyed in place; tool_search + defer_loading on Responses loads and calls the deferred
 #   function; Messages answers. Tool search on Messages follows 1.0 (not re-tested).
+# Messages tool_choice: https://dev.meta.ai/docs/protocols/messages#tools lists auto, any and none; live 2026-12-22 on muse-ember-1.1 and muse-spark-1.3, {"type": "none"} returns 200 (drops tools for the turn), while {"type": "any"} and {"type": "tool"} return 400 (Responses "none" still returns 400). So [api.messages] sets choice = ["auto", "none"].
 # Freeform: left out on every API. Responses and Chat Completions reject `type: "custom"` tools with 400
 #   "`custom` tools are not supported on this endpoint" (live 2026-12-15, with and without a text, lark or regex
 #   `format`), although https://dev.meta.ai/docs/tool-calling#custom-tools says Responses takes them. Messages
@@ -43,7 +44,7 @@ capabilities = { system_updates = true }
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/meta/messages" }
-capabilities = { tools = { search = true } }
+capabilities = { tools = { choice = ["auto", "none"], search = true } }
 
 [cost.text.input]
 price = 0.07

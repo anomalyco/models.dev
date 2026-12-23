@@ -8,6 +8,10 @@ description = "Tencent Hy4 Flash is a lower-cost model in the Hy4 family for cod
 reasoning = { supported = true, effort = ["none", "high"] }
 structured_output = true
 
+[limit]
+context = 1_024_000
+output = 64_000
+
 [cost.text.input]
 price = 0.07
 cache = { read = 0.003 }

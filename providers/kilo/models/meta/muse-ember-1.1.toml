@@ -7,6 +7,9 @@ description = "Muse Ember 1.1 is Meta's multimodal language model for conversati
 reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 
+[limit]
+output = 1_048_576
+
 [cost.text.input]
 price = 0.07
 cache = { read = 0.002 }

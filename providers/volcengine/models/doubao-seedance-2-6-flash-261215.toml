@@ -1,0 +1,77 @@
+# Sources (accessed 2026-12-22):
+# - Model ID and output specs: https://ark.volcengine.com/region:cn-beijing/docs/model-list.md#video-generation
+#   and https://ark.volcengine.com/region:cn-beijing/docs/seedance-2-5-and-2-6.md (480p 8-bit, 720p 8-bit, 1080p 10-bit;
+#   4-30 s; 24 fps; mp4 and mov output; no 4K, no draft mode).
+# - Release announcement (202612, 新发布): https://ark.volcengine.com/region:cn-beijing/docs/model-release-announcement.md
+# - CNY list prices and launch promotion (元/M token, online inference; offline inference not offered for this model):
+#   https://ark.volcengine.com/region:cn-beijing/docs/model-pricing.md#2864f00a
+# - API: async POST https://ark.cn-beijing.volces.com/api/v3/contents/generations/tasks, then poll
+#   GET .../tasks/{id}: https://ark.volcengine.com/region:cn-beijing/docs/create-video-generation-task-api.md
+#   @ai-sdk/bytedance (https://www.npmjs.com/package/@ai-sdk/bytedance) posts to contents/generations/tasks
+#   and reads ARK_API_KEY; its default base URL is BytePlus (https://ark.ap-southeast.bytepluses.com/api/v3),
+#   so base_url points at Ark Beijing.
+# - Opening Seedance 2.6 or 2.5 series models needs an account balance over 200 CNY, a savings plan or a resource pack:
+#   https://ark.volcengine.com/region:cn-beijing/docs/seedance-2-5-and-2-6.md
+# CNY->USD rate: 6.71205, 2026-12-22, source: https://open.er-api.com/v6/latest/USD
+# Billed per million tokens; tokens ~= (input video seconds + output seconds) x width x height x fps / 1024,
+# exact count in usage.completion_tokens. With video input there is a minimum token charge, not modelled here.
+# Standard list prices (原价): 480p 31 CNY (19 with input video), 720p 28 CNY (17 with input video),
+# 1080p 25 CNY (15 with input video). Base price is 480p without input video.
+# Launch promotion (限时8折, 0.8x across all resolutions): active from 2026-12-22 21:00 UTC+8 through
+# 2027-01-14 24:00 UTC+8 (2027-01-14T16:00Z) for personal accounts (represented below as date < 2027-01-15);
+# enterprise accounts receive the same 0.8x discount through 2027-01-31 24:00 UTC+8 (2027-01-31T16:00Z).
+# Output formats mp4 (default) and mov via output_format, as on Seedance 2.6 and 2.5 series. Keeps the lab's
+# generic audio entry for the synchronized sound track. input repeats the lab list only because the schema
+# requires input whenever [modalities] is overridden.
+schema = 2
+v2_only = true
+base_model = "bytedance-seed/seedance-2.6-flash"
+
+[modalities]
+input = [
+  "text",
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/bmp",
+  "image/tiff",
+  "image/gif",
+  "image/heic",
+  "image/heif",
+  "video/mp4",
+  "video/quicktime",
+  "audio/wav",
+  "audio/mpeg",
+]
+output = ["video/mp4", "video/quicktime", "audio"]
+
+[api.videos]
+base_url = "https://ark.cn-beijing.volces.com/api/v3"
+sdk = { aisdk = "@ai-sdk/bytedance", opencodeai = "@opencode/ai/providers/volcengine/videos" }
+
+[cost.video.output]
+price = 4.61856
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "720p" } }
+price = 4.1716
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "1080p" } }
+price = 3.72464
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "480p" }, input_video = { equals = true } }
+price = 2.83073
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "720p" }, input_video = { equals = true } }
+price = 2.53276
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "1080p" }, input_video = { equals = true } }
+price = 2.23479
+
+[[cost.multipliers]]
+when = { date = { lt = "2027-01-15" } }
+factor = 0.8

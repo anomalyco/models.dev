@@ -11,6 +11,10 @@ reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 temperature = true
 
+[limit]
+context = 1_000_000
+output = 131_072
+
 [cost.text.input]
 price = 3
 cache = { read = 0.3, write = 3.75 }

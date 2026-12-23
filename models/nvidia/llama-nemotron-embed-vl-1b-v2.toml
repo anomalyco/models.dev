@@ -3,6 +3,7 @@
 #   https://docs.nvidia.com/nim/nemo-retriever/text-embedding/latest/use-the-api-openai.html
 # Context: "The model's maximum context length we evaluated is 10240 tokens" (image tiles and text together):
 #   https://huggingface.co/nvidia/llama-nemotron-embed-vl-1b-v2
+# License (nvidia-open-model-license): https://huggingface.co/nvidia/llama-nemotron-embed-vl-1b-v2
 schema = 2
 type = "embedding"
 name = "Llama Nemotron Embed VL 1B v2"
@@ -10,6 +11,7 @@ description = "Embedding model for semantic search, retrieval, clustering, and r
 family = "nemotron-embed"
 open_weights = true
 release_date = "2025-12-18"
+license = "nvidia-open-model-license"
 
 [modalities]
 input = ["text", "image/png", "image/jpeg"]
