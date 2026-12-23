@@ -768,8 +768,6 @@ export const ModelFamilyValues = [
   "inworld-tts-mini",
   "jamba-large",
   "jamba-mini",
-  // OpenJev
-  "openjev",
   "jev",
   "juice",
   "kev",
@@ -851,6 +849,7 @@ export const ModelFamilyValues = [
   "nova-premier",
   "olmocr",
   "omnivoice",
+  "openjev",
   "orion-plus",
   "orion-pro",
   "orpheus",

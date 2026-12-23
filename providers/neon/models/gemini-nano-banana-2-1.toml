@@ -1,5 +1,7 @@
 # Effort: generationConfig.thinkingConfig.thinkingLevel on the Gemini endpoint; chat completions rejects temperature and
-# reasoning_effort (https://neon.com/docs/ai-gateway/chat-completions). Levels follow the lab.
+# reasoning_effort (https://neon.com/docs/ai-gateway/chat-completions). Neon's gemini docs say thinkingLevel works on
+# the Gemini endpoint; levels minimal|medium|high follow providers/google/models/gemini-nano-banana-2.1.toml
+# (neon.com/models.json lists no reasoning_options for this ID; accessed 2026-12-24).
 # Image output: Neon bills generated images as image output tokens at $30 / 1M (models.json cost.output_image;
 # https://neon.com/docs/ai-gateway/models#image-output-pricing). Chat completions returns an image_url content block.
 # Modalities: Neon lists text and image inputs only, so video and PDF are dropped from the lab.

@@ -1,5 +1,6 @@
-# Effort: {"reasoning_effort": <v>}; none|minimal|low|medium|high|max (models.json lists toggle too, but effort includes
-# none, which already turns reasoning off).
+# Effort: {"reasoning_effort": <v>}; none|minimal|low|medium|high|max. neon.com/models.json reasoning_options for
+# kimi-k3-1-pro lists toggle + effort none|minimal|low|medium|high|max (accessed 2026-12-24); effort already includes
+# none, so only effort is published.
 # Limits: neon.com/models.json limit.output is 65_536 (lab 1_048_576); context 1_048_576 is inherited.
 # Modalities: Neon lists text and image inputs only, so video is dropped from the lab.
 # Temperature: neon.com/models.json temperature is true (accessed 2026-12-22); the lab fixes sampling.
