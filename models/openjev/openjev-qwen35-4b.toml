@@ -1,12 +1,14 @@
 # Sources:
-# - https://neon.com/docs/ai-gateway/models/openjev-qwen35-4b ("OpenJev (Qwen 3.5 4B) by Alibaba")
+# - https://neon.com/docs/ai-gateway/models/openjev-qwen35-4b (Neon host page lists "by Alibaba")
 # - https://neon.com/docs/ai-gateway/decisions (OpenJev is Qwen 3.5 4B, 131,072 context, accepts text, JSON or PNG/JPEG images)
 # - https://neon.com/docs/ai-gateway/overview#decision-models (released Oct 2026, open weights, billed on input tokens only)
-# - https://neon.com/models.json openjev-qwen35-4b (lab "alibaba", provider "databricks", family openjev, context 131072,
+# - https://neon.com/models.json openjev-qwen35-4b (provider "databricks", family openjev, context 131072,
 #   input $0.042 / 1M tokens; accessed 2026-12-22)
-# - https://huggingface.co/openjev/openjev (standalone open weights, CC-BY-NC-4.0)
-# Attribution: Neon names Alibaba as the maker and Databricks as the host; OpenJev is the open-weight Qwen 3.5 4B decision
-# model, distinct from TypeSafe's proprietary Jev line even though both use the System One endpoint and $0.042/1M rate.
+# - https://huggingface.co/openjev/openjev (standalone open weights, CC-BY-NC-4.0; README: "OpenJev is an independent
+#   project, not affiliated with TypeSafe; Jev is their product", built on an Apache-2.0 Qwen 3.5 4B base)
+# Attribution: filed under the openjev lab (Hugging Face org/release), not the Qwen base-model vendor; Neon's catalog
+# lists lab "alibaba" for the base model. Distinct from TypeSafe's proprietary Jev line despite the shared System One
+# endpoint and $0.042/1M rate.
 # Decision model: System One questions return typed probabilities, choices or scores, not generated text.
 schema = 2
 type = "decision"

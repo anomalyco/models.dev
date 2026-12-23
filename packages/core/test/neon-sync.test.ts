@@ -60,7 +60,7 @@ top_k = true
 context = 65_536
 output = 32_768
 `,
-  "alibaba/openjev-qwen35-4b": `schema = 2
+  "openjev/openjev-qwen35-4b": `schema = 2
 type = "decision"
 name = "OpenJev (Qwen 3.5 4B)"
 description = "Fixture decision model"
@@ -171,7 +171,7 @@ price = 120
   "openjev-qwen35-4b.toml": `# Keep this decision header.
 schema = 2
 v2_only = true
-base_model = "alibaba/openjev-qwen35-4b"
+base_model = "openjev/openjev-qwen35-4b"
 
 [capabilities]
 structured_output = true
@@ -294,7 +294,7 @@ test("neon sync updates prices/limits, preserves hand-authored fields, and is id
       modelsDir,
       fetchModels: async () => fixture(),
     };
-    const first = await syncProvider(provider);
+    const first = await syncProvider(provider, { dir: root });
     expect(first.updated).toBe(3);
 
     const terra = await readFile(path.join(modelsDir, "gpt-6-1-terra.toml"), "utf8");
@@ -322,7 +322,7 @@ test("neon sync updates prices/limits, preserves hand-authored fields, and is id
     expect(helium).toContain("context = 1_000_000");
     expect(helium).toContain("output = 8_192");
 
-    const second = await syncProvider(provider);
+    const second = await syncProvider(provider, { dir: root });
     expect(second.created).toBe(0);
     expect(second.updated).toBe(0);
     expect(second.deleted).toBe(0);

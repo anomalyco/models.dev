@@ -1,6 +1,8 @@
 # Modalities: Neon lists text and image inputs only (models.json and the overview table), so audio and PDF from the lab
 # are dropped.
 # Effort: Chat Completions stays low..xhigh (OpenAI's first-party chat set); max is on Responses per models.json.
+# tools.freeform: left out; Neon's docs don't document custom-tool grammar formats and no same-host GPT model lists
+# freeform (checked 2026-12-24).
 # Cache: implicit. neon.com/models.json publishes cache_read and cache_write prices for this model (accessed 2026-12-22),
 # and none of Neon's routes for it take a cache-control field (Neon documents cache_control only for Claude on
 # /anthropic/v1/messages), so cached reads can only come from automatic prefix caching.

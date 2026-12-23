@@ -1,4 +1,6 @@
 # Cost: https://neon.com/models.json gpt-6-1-sol (USD / 1M tokens).
+# tools.freeform: left out; Neon's docs don't document custom-tool grammar formats and no same-host GPT model lists
+# freeform (checked 2026-12-24).
 # Effort: neon.com/models.json reasoning_options (accessed 2026-12-22) lists low|medium|high|xhigh|max; Chat Completions
 # keeps low..xhigh (the 2026-10-13 probe and OpenAI's first-party chat set), with max only on Responses.
 # Cache: implicit. neon.com/models.json publishes a cache_read price for this model (accessed 2026-12-22), and none of

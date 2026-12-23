@@ -151,7 +151,6 @@ export const ModelFamilyValues = [
   "qwen-livetranslate",
   "qwen-tts",
   "qwen-decision",
-  "openjev",
 
   // DeepReinforce
   "ornith",
@@ -769,6 +768,8 @@ export const ModelFamilyValues = [
   "inworld-tts-mini",
   "jamba-large",
   "jamba-mini",
+  // OpenJev
+  "openjev",
   "jev",
   "juice",
   "kev",
