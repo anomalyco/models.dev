@@ -1,4 +1,4 @@
-# Sources (accessed 2026-12-01): https://api.openkodo.dev/api/public/models
+# Sources (accessed 2026-12-02): https://api.openkodo.dev/api/public/models
 # (limits, prices, capabilities) and https://openkodo.dev/docs/api (reasoning_effort = low|medium|high).
 # Custom tools: OpenKodo forwards Responses requests to the upstream Responses API, whose first-party provider file (providers/openai) accepts text/lark/regex freeform tools. Chat Completions custom tools are not documented, so freeform is set on Responses only.
 # Limits match the lab file (1,050,000 / 128,000), so no [limit] table is written.
@@ -18,8 +18,8 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 capabilities = { tools = { freeform = ["text", "lark", "regex"] } }
 
 [cost.text.input]
-price = 1
-cache = { read = 0.05 }
+price = 0.138889
+cache = { read = 0.006944 }
 
 [cost.text.output]
-price = 5
+price = 0.694444

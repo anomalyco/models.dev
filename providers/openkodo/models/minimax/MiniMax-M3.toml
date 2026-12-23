@@ -1,4 +1,4 @@
-# Sources (accessed 2026-12-01): https://api.openkodo.dev/api/public/models
+# Sources (accessed 2026-12-02): https://api.openkodo.dev/api/public/models
 # Toggle: thinking.type = adaptive|disabled (Tencent relays default adaptive; the first-party MiniMax provider defaults off on its Anthropic API).
 # OpenKodo serves text input only, so the lab model's image/video input is overridden off.
 schema = 2

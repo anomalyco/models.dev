@@ -1,6 +1,6 @@
 # GLM-5.3-FlashX is GLM-5.3-Flash served faster (Z.ai documents 200 tok/s), so it links to the Flash lab file:
 # https://docs.z.ai/guides/llm/glm-5.3-flash
-# Sources (accessed 2026-12-01): https://api.openkodo.dev/api/public/models
+# Sources (accessed 2026-12-02): https://api.openkodo.dev/api/public/models
 # (limits, prices, capabilities) and https://openkodo.dev/docs/api
 # Effort: reasoning_effort = low|high|max, matching providers/zhipuai (the gateway passes it through).
 # No toggle: OpenKodo passes thinking through to the upstream API, which only accepts enabled (providers/zhipuai).
