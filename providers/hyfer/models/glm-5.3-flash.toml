@@ -8,11 +8,10 @@ output = ["text"]
 
 [limit]
 context = 1_048_576
-output = 384_000
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "required"] }
-reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
 

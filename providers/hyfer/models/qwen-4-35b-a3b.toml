@@ -6,13 +6,9 @@ base_model = "alibaba/qwen4-35b-a3b"
 input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
 output = ["text"]
 
-[limit]
-context = 1_048_576
-output = 384_000
-
 [capabilities]
 tools = { supported = true, choice = ["auto", "required"] }
-reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
 structured_output = true
 cache = { implicit = true }
 
