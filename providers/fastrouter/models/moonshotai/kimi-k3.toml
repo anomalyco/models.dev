@@ -1,0 +1,23 @@
+# Source: GET https://go.fastrouter.ai/api/v1/models (public catalog, 2026-12-21); prices are USD per token there, per MTok here. Checked over 12 requests to go.fastrouter.ai and api.fastrouter.ai.
+# Effort: reasoning_effort = low|high|max (always thinks; no off toggle)
+#   Live GET https://api.fastrouter.ai/api/v1/models (2026-12-21): supported_parameters lists reasoning_effort (schema empty, no enum).
+#   Baseline: lab providers/moonshotai kimi-k3 = effort low|high|max (default max).
+#   https://docs.fastrouter.ai/explore-features/reasoning-tokens (accessed 2026-10-25)
+# Price: the catalog lists $2.7 input, $13.5 output and $0.27 cache read per MTok on every request, 10% below Moonshot's own $3, $15 and $0.3 (providers/moonshotai kimi-k3); the FastRouter list price is published as served.
+# Cache write: the catalog lists no cache-write price for this route (only input_cache_read), so none is authored; the lab's $3/$6 write prices are not carried over.
+# Cache: automatic, no request changes (Moonshot AI, https://docs.fastrouter.ai/explore-features/prompt-caching, accessed 2026-12-21).
+# Limit: not overridden. The catalog reports context_length 1048576 and max_completion_tokens 1048576, the same as the lab.
+schema = 2
+base_model = "moonshotai/kimi-k3"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 2.7
+cache = { read = 0.27 }
+
+[cost.text.output]
+price = 13.5

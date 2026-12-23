@@ -46,6 +46,7 @@ const BASE_MODELS: Record<string, string> = {
   "deepseek-ai/deepseek-v4.1-flash-1017": "deepseek/deepseek-v4.1-flash-1017",
   "deepseek-ai/deepseek-v4.1-flash-1214": "deepseek/deepseek-v4.1-flash-1214",
   "google/gemma-4-12b": "google/gemma-4-12b-it",
+  "munito/deepseek-v4.1-flash-1017-abliterated": "deepseek/deepseek-v4.1-flash-1017",
   "perplexity-ai/pplx-decider-v1.3": "perplexity/pplx-decider-v1.3",
   "qwen/qwen4-35b-a3b": "alibaba/qwen4-35b-a3b",
   "thinkingmachines/inkling-2-mini": "thinkingmachines/inkling-2-mini",
@@ -53,15 +54,26 @@ const BASE_MODELS: Record<string, string> = {
 };
 
 const DECISION_MODELS = new Set(["perplexity-ai/pplx-decider-v1.3"]);
-// Beta status: the DeepSeek-V4.1-Flash-1214 and Qwen4 previews come from their
-// model pages and the changelog; the feed has no lifecycle field. Applies to both
-// hosts. (1017 left preview on 2026-11-10.)
-const BETA_MODELS = new Set(["deepseek-ai/deepseek-v4.1-flash-1214", "qwen/qwen4-35b-a3b"]);
-// Deprecated status the feed does not carry (https://docs.munito.ai/changelog):
-// DeepSeek-V4-Flash deprecated 2026-12-12, its ID aliasing V4.1-Flash-1017 from
-// 2026-12-26 and billing at the old prices until 2027-01-08; GLM-5.3-Flash
-// deprecated 2026-12-15, aliasing V4.1-Flash-1214 from 2026-12-29 until 2027-01-11.
-const DEPRECATED_MODELS = new Set(["deepseek-ai/deepseek-v4-flash", "zai-org/glm-5.3-flash"]);
+// Beta status: the Qwen4 preview comes from its model page and the changelog; the
+// feed has no lifecycle field. Applies to both hosts. (1017 left preview on
+// 2026-11-10; 1214 left preview on 2026-12-22.)
+const BETA_MODELS = new Set(["qwen/qwen4-35b-a3b"]);
+// Deprecated status the feed does not carry (https://docs.munito.ai/changelog,
+// https://docs.munito.ai/deprecations):
+// - DeepSeek-V4-Flash deprecated 2026-12-12, aliasing V4.1-Flash-1214 from
+//   2026-12-26 and billing at the old prices until 2027-01-08;
+// - GLM-5.3-Flash deprecated 2026-12-15, aliasing V4.1-Flash-1214 from
+//   2026-12-29 and billing at the old prices until 2027-01-11;
+// - DeepSeek-V4.1-Flash-1017, Inkling 2 Mini and Gemma 4 12B deprecated
+//   2026-12-22, aliasing V4.1-Flash-1214 from 2027-01-05 and billing at their
+//   old prices until 2027-01-18.
+const DEPRECATED_MODELS = new Set([
+  "deepseek-ai/deepseek-v4-flash",
+  "zai-org/glm-5.3-flash",
+  "deepseek-ai/deepseek-v4.1-flash-1017",
+  "thinkingmachines/inkling-2-mini",
+  "google/gemma-4-12b",
+]);
 // A forced tool_choice answers 400 on Gemma 4 12B (https://docs.munito.ai/changelog,
 // 2026-10-24); every other choice form works.
 const TOOL_CHOICE: Record<string, string[]> = {
@@ -77,6 +89,7 @@ const MESSAGES_SDK = { aisdk: "@ai-sdk/anthropic", opencodeai: "@opencode/ai/pro
 const DOCUMENTED_APIS: Record<string, string[]> = {
   "deepseek-ai/deepseek-v4.1-flash-1017": ["responses", "messages"],
   "deepseek-ai/deepseek-v4.1-flash-1214": ["responses", "messages"],
+  "munito/deepseek-v4.1-flash-1017-abliterated": ["responses", "messages"],
   "qwen/qwen4-35b-a3b": ["responses", "messages"],
 };
 // Host facts from the model page that a recreated file must keep in the header;
@@ -86,11 +99,19 @@ const MODEL_PAGE_NOTES: Record<string, string[]> = {
     "# Input formats: https://docs.munito.ai/features/vision",
     "# The model page (https://docs.munito.ai/models/deepseek-ai-deepseek-v4-1-flash-1017) documents Responses and",
     "# Anthropic Messages, which the feed does not carry.",
+    "# Deprecated 2026-12-22 (https://docs.munito.ai/changelog); from 2027-01-05 the ID aliases",
+    "# DeepSeek-V4.1-Flash-1214 and bills at these prices until 2027-01-18.",
   ],
   "deepseek-ai/deepseek-v4.1-flash-1214": [
     "# Input formats: https://docs.munito.ai/features/vision",
     "# The model page (https://docs.munito.ai/models/deepseek-ai-deepseek-v4-1-flash-1214) documents Responses and",
-    "# Anthropic Messages, the 943,718-token maximum output, and the preview status the feed does not carry.",
+    "# Anthropic Messages and the 943,718-token maximum output, which the feed does not carry.",
+  ],
+  "munito/deepseek-v4.1-flash-1017-abliterated": [
+    "# Input formats: https://docs.munito.ai/features/vision",
+    "# The model page (https://docs.munito.ai/models/munito-deepseek-v4-1-flash-1017-abliterated) documents Responses and",
+    "# Anthropic Messages, the 943,718-token maximum output, and paid-tier-only GA access",
+    "# (open to all orgs with credits since 2026-12-21: https://docs.munito.ai/changelog).",
   ],
   "qwen/qwen4-35b-a3b": [
     "# The model page (https://docs.munito.ai/models/qwen-qwen4-35b-a3b) documents Responses and",
@@ -99,18 +120,28 @@ const MODEL_PAGE_NOTES: Record<string, string[]> = {
   ],
   "deepseek-ai/deepseek-v4-flash": [
     "# Deprecated 2026-12-12 (https://docs.munito.ai/changelog); from 2026-12-26 the ID aliases",
-    "# DeepSeek-V4.1-Flash-1017 and bills at these prices until 2027-01-08.",
+    "# DeepSeek-V4.1-Flash-1214 and bills at these prices until 2027-01-08.",
   ],
   "zai-org/glm-5.3-flash": [
     "# Deprecated 2026-12-15 (https://docs.munito.ai/changelog); from 2026-12-29 the ID aliases",
     "# DeepSeek-V4.1-Flash-1214 and bills at these prices until 2027-01-11; video and clear_thinking then fail.",
   ],
+  "thinkingmachines/inkling-2-mini": [
+    "# Deprecated 2026-12-22 (https://docs.munito.ai/changelog); from 2027-01-05 the ID aliases",
+    "# DeepSeek-V4.1-Flash-1214 and bills at these prices until 2027-01-18.",
+  ],
   "google/gemma-4-12b": [
     "# Images are not accepted on this route; audio-only input (https://docs.munito.ai/features/vision).",
     "# A forced tool_choice answers 400 on this route (https://docs.munito.ai/changelog, 2026-10-24).",
+    "# Deprecated 2026-12-22 (https://docs.munito.ai/changelog); from 2027-01-05 the ID aliases",
+    "# DeepSeek-V4.1-Flash-1214 and bills at these prices until 2027-01-18.",
   ],
 };
+const HOST_NAMES: Record<string, string> = {
+  "munito/deepseek-v4.1-flash-1017-abliterated": "DeepSeek V4.1 Flash 1017 Abliterated",
+};
 const HOST_DESCRIPTIONS: Record<string, string> = {
+  "munito/deepseek-v4.1-flash-1017-abliterated": "Abliterated variant of DeepSeek V4.1 Flash 1017 with refusal behavior removed for security and research work",
   "qwen/qwen4-35b-a3b": "Qwen 4 small MoE (35B total, 3B active) with tool calling and reasoning; text-only on this host",
 };
 const EFFORTS = ["none", "minimal", "low", "medium", "high", "xhigh", "max"];
@@ -128,6 +159,9 @@ const DOCUMENTED_FORMATS: Record<string, string[]> = {
     "image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp", "image/tiff", "image/avif",
   ],
   "deepseek-ai/deepseek-v4.1-flash-1214": [
+    "image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp", "image/tiff", "image/avif",
+  ],
+  "munito/deepseek-v4.1-flash-1017-abliterated": [
     "image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp", "image/tiff", "image/avif",
   ],
 };
@@ -515,7 +549,7 @@ function translateChat(model: MunitoModel, context: {
   const reasoning = reasoningOf(model);
   const limit = limitsOf(model.standard);
   const values: Parameters<typeof factorBaseModel>[1] = {
-    name: existing?.name,
+    name: existing?.name ?? HOST_NAMES[model.id],
     description: existing?.description ?? HOST_DESCRIPTIONS[model.id],
     attachment: modalities.input.some((value) => value !== "text"),
     reasoning: reasoning.supported,

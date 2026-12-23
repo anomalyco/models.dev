@@ -22,8 +22,8 @@ context = 1_048_576
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 0.24
-cache = { read = 0.06 }
+price = 0.255
+cache = { read = 0.064 }
 
 [cost.text.output]
-price = 0.288
+price = 0.306

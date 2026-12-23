@@ -1,0 +1,15 @@
+# Synced from https://ai-gateway.vercel.sh/v1/models (type transcription)
+# https://vercel.com/docs/ai-gateway/modalities/speech-to-text
+# Price: $0.47/hr ($0.0078/min; $0.468/hr rounded to $0.47/hr on Vercel's model page) of streamed audio
+#   (https://vercel.com/ai-gateway/models/deepgram/flux-general-multi and https://deepgram.com/pricing, accessed 2026-12-22)
+schema = 2
+v2_only = true
+base_model = "deepgram/flux-general-multi"
+
+[api.transcriptions]
+base_url = "https://ai-gateway.vercel.sh/v4/ai"
+sdk = { opencodeai = "none" }
+
+[cost.audio.input]
+unit = "minute"
+price = 0.0078

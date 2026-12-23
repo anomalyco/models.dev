@@ -51,6 +51,10 @@ url = "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF"
 label = "Hugging Face (INT4)"
 url = "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-INT4"
 
+[[weights]]
+label = "Hugging Face (ExecuTorch)"
+url = "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-ExecuTorch"
+
 [[links]]
 label = "Announcement"
 url = "https://research.meta.ai/blog/muse-glimmer-1-5"

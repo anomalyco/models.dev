@@ -1,3 +1,4 @@
+# License (Llama 3.1 Community License): https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct
 schema = 2
 name = "Llama-3.1-8B-Instruct"
 description = "Compact open Llama model for lightweight chat, drafting, and self-hosting"
@@ -5,6 +6,7 @@ family = "llama"
 open_weights = true
 knowledge = "2023-12"
 release_date = "2024-07-23"
+license = "Llama 3.1 Community License"
 
 [modalities]
 input = ["text"]

@@ -18,8 +18,8 @@ temperature = true
 cache = { implicit = true }
 
 [cost.text.input]
-price = 0.66465
-cache = { read = 0.15825 }
+price = 0.633
+cache = { read = 0.1266 }
 
 [cost.text.output]
-price = 3.587
+price = 3.165

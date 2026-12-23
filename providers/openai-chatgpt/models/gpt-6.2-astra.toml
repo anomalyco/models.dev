@@ -17,6 +17,9 @@
 # Cache: no lifetime is documented for this route and prompt_cache_retention is rejected, so only `implicit = true` is
 #   set.
 # tools.async: the same Responses API at the same base URL as `openai`, which takes async tool calls ("GPT-6 Astra and later": https://developers.openai.com/api/docs/guides/async-tool-calling), and the route's preview limitations don't list async tools. Not probed with a Sign in with ChatGPT token.
+# Live 2026-12-20 with token sharing: configuration_update (low to medium) returned 400
+#   subscription_sharing_unsupported_capability. Mid-conversation developer messages and additional_tools
+#   kept the cached prefix. Added and redefined functions used the new schema. Removal is a developer notice.
 schema = 2
 v2_only = true
 base_model = "openai/gpt-6.2-astra"
@@ -26,7 +29,6 @@ tools = { supported = true, strict = true, choice = ["auto", "none", "required",
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 system_updates = true
-effort_updates = true
 prompt_cache_key = true
 service_tier = ["priority"]
 
