@@ -20,26 +20,11 @@ v2_only = true
 base_model = "bytedance-seed/seedance-2.5-flash"
 
 [modalities]
-input = [
-  "text",
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "video/mp4",
-  "video/quicktime",
-  "audio/mpeg",
-  "audio/wav",
-  "audio/mp4",
-]
+input = ["text", "image/jpeg", "image/png", "image/webp", "video/mp4", "video/quicktime", "audio/mpeg", "audio/wav", "audio/mp4"]
 output = ["video/mp4", "audio"]
 
-[limit.image]
-max_per_request = 30
-max_bytes = 10_485_760
-min_width = 300
-min_height = 300
-max_width = 6_000
-max_height = 6_000
+[limit]
+image = { max_per_request = 30, max_bytes = 10_485_760, min_width = 300, min_height = 300, max_width = 6_000, max_height = 6_000 }
 
 [api.videos]
 path = "/videos/generations"

@@ -23,6 +23,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync respan` syncs Respan's input and output prices for existing models.
 - `bun models:sync kilo` syncs only Kilo.
 - `bun models:sync merge-gateway` syncs only Merge Gateway.
+- `bun models:sync modelhub` syncs ModelHub video pricing and availability for existing models.
 - `bun models:sync mistral` syncs only Mistral.
 - `bun models:sync openai` syncs only OpenAI catalog availability.
 - `bun models:sync ollama-cloud` syncs Ollama Cloud catalog availability.
@@ -665,3 +666,13 @@ Some provider scripts in `packages/core/script/generate-*.ts` are not wired into
 - Update-only for priced text models that already have a file: prices, the `input_cache_read` rate, `context_window` and `max_completion_tokens` come from the list. Reasoning efforts, service tiers, the Responses API and web search fees stay hand-authored, and new remote IDs open missing-model issues.
 - The list gives every model a cache rate at half its input price, even models Groq's [prompt caching page](https://console.groq.com/docs/prompt-caching) doesn't support, so the sync only updates a cache price the file already has.
 - Speech, transcription and unpriced models are left alone, and nothing is deleted when a model drops out of the list; mark it `status = "deprecated"` by hand.
+
+## ModelHub Notes
+
+ModelHub is implemented in `packages/core/src/sync/providers/modelhub.ts`.
+
+- Run it with `bun models:sync modelhub`. No API key or workflow secret is required.
+- Source endpoint: `https://modelhub.cc/api/pricing` (public unauthenticated JSON, `schema_version: "1.0"`). International prepaid USD packages convert at `1 USD = 600` platform credits (`currency.international.credits_per_unit`), and each video tier publishes its per-second USD rate (`usd_min`).
+- Existing video model files update `[cost.video.output]` (defaulting to `720p` as base price, omitting resolutions at the base price, and grouping identical-price overrides) while preserving hand-authored `base_model`, `[modalities]`, `[limit.image]`, `[api.videos]`, `status`, other cost sections, and leading comments.
+- New models are not auto-created (`skipCreates: true`, `trackMissingModels: false`): `/api/pricing` does not carry `base_model`, MIME lists, image limits, or `[api.videos]` tables, and some live models have no lab entry under `models/` yet. Uncataloged video slugs are listed in the sync report notices.
+- Models absent from `/api/pricing` are removed (`deleteMissing: true`). Non-video rows already hand-authored are preserved while listed; malformed responses, duplicate slugs, count mismatches, or truncated video inventories fail before any write.
