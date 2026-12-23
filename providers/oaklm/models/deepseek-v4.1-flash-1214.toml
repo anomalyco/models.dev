@@ -2,7 +2,7 @@
 # - Model ID, USD prices per 1M tokens and 1M context: https://oaklm.com/models
 # - Endpoint and authentication: https://oaklm.com/docs
 # - Request and response behavior below: the request validator of the OakLM API (from the provider).
-# Text only: an image in a user message returns HTTP 400.
+# Text only: a new image in a plain request returns HTTP 400. One already in a tool conversation is replaced by a notice.
 # Output: max_tokens and max_completion_tokens are both accepted, up to 8192. A higher value returns HTTP 400.
 # Not accepted (HTTP 400): response_format and top_k, so structured_output and top_k are false.
 # Effort: reasoning_effort = none|low|high|max is accepted and passed to the model unchanged. low|high|max are
