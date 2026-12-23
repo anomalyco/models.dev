@@ -2,7 +2,7 @@
 # https://docs.z.ai/guides/llm/glm-5.3-flash
 # Sources (accessed 2026-12-01): https://api.openkodo.dev/api/public/models
 # (limits, prices, capabilities) and https://openkodo.dev/docs/api
-# (reasoning_effort = low|high|max).
+# Effort: reasoning_effort = low|high|max, matching providers/zhipuai (the gateway passes it through).
 # No toggle: OpenKodo passes thinking through to the upstream API, which only accepts enabled (providers/zhipuai).
 # Prices are the USD values OpenKodo's catalog publishes (upstream_currency is CNY; no conversion applied here).
 # OpenKodo serves this ID with text input only, so the Flash lab file's multimodal input is overridden off.
