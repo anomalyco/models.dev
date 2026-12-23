@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import type { ExistingModel, SyncedModel, SyncProvider } from "../index.js";
+import { rawLabModel } from "./openrouter.js";
 
 const API_ENDPOINT = "https://pass.wafer.ai/v1/models";
 
@@ -70,8 +71,7 @@ export const waferAi = {
   translateModel(model, context) {
     const authored = context.authored(model.id);
     if (authored === undefined) return undefined;
-    const existing = context.existing(model.id);
-    return { id: model.id, model: buildWaferModel(model, authored, existing) };
+    return { id: model.id, model: buildWaferModel(model, authored) };
   },
 } satisfies SyncProvider<WaferModel>;
 
@@ -91,29 +91,31 @@ export function parseWaferModels(raw: unknown): WaferModel[] {
   for (const model of rows) {
     if (seen.has(model.id)) throw new Error(`Duplicate Wafer model ID: ${model.id}`);
     seen.add(model.id);
+    // No listed model is free. $0 for both input and output is a promotion or a bad row, and writing it would replace
+    // a paid price, so the sync stops before any writes.
+    const { input, output } = listPrice(model.wafer.pricing);
+    if (input === 0 && output === 0) throw new Error(`Wafer model ${model.id} is listed at $0 for input and output`);
   }
   return rows;
 }
 
-// `authored` is the file's own fields, which the result keeps. `existing` is the file resolved with its lab model, used
-// to tell which limits the file already inherits.
-export function buildWaferModel(
-  model: WaferModel,
-  authored: ExistingModel,
-  existing: ExistingModel | undefined = authored,
-): SyncedModel {
+// `authored` is the file's own fields, which the result keeps.
+export function buildWaferModel(model: WaferModel, authored: ExistingModel): SyncedModel {
   const cost = buildCost(model.wafer.pricing, authored.cost);
-  const limit = buildLimit(model, authored, existing);
+  const limit = buildLimit(model, authored);
   const { cost: _cost, limit: _limit, ...rest } = authored;
   return { ...rest, cost, ...(limit === undefined ? {} : { limit }) } as SyncedModel;
 }
 
-function buildCost(pricing: WaferModel["wafer"]["pricing"], authored: ExistingModel["cost"]) {
-  const cost = {
-    ...(authored ?? {}),
+function listPrice(pricing: WaferModel["wafer"]["pricing"]) {
+  return {
     input: dollars(pricing.input_cents_per_million, pricing.input_microcents_per_million),
     output: dollars(pricing.output_cents_per_million, pricing.output_microcents_per_million),
   };
+}
+
+function buildCost(pricing: WaferModel["wafer"]["pricing"], authored: ExistingModel["cost"]) {
+  const cost = { ...(authored ?? {}), ...listPrice(pricing) };
   const cacheRead = dollars(pricing.cache_read_cents_per_million ?? 0, pricing.cache_read_microcents_per_million);
   if (cacheRead > 0) cost.cache_read = cacheRead;
   else delete cost.cache_read;
@@ -127,8 +129,9 @@ function dollars(cents: number, microcents: number | undefined) {
 
 type Limit = Partial<NonNullable<ExistingModel["limit"]>>;
 
-function buildLimit(model: WaferModel, authored: ExistingModel, existing: ExistingModel | undefined): Limit | undefined {
+function buildLimit(model: WaferModel, authored: ExistingModel): Limit | undefined {
   const limit: Limit = { ...(authored.limit ?? {}) };
+  const lab = authored.base_model === undefined ? undefined : (rawLabModel(authored.base_model)?.limit as Limit | undefined);
   const context = model.wafer.context_length;
   const cap = model.wafer.max_output_tokens;
   updateBound("context", context);
@@ -144,11 +147,9 @@ function buildLimit(model: WaferModel, authored: ExistingModel, existing: Existi
   function updateBound(key: "context" | "output", api: number | undefined) {
     // A zero or negative limit is a bad row, not a limit: treat it as missing.
     if (api === undefined || api <= 0) return;
-    const current = limit[key];
-    if (current === api) return;
-    // A limit the file inherits from the lab model stays inherited.
-    const resolved = existing?.limit?.[key];
-    if (current === undefined && resolved === api) return;
-    limit[key] = api;
+    // The file holds only what differs from its lab model: a limit equal to the lab's is inherited, and an override
+    // the lab has caught up with leaves the file.
+    if (api === lab?.[key]) delete limit[key];
+    else limit[key] = api;
   }
 }

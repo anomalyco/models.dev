@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { groups, providers, syncProvider, syncProviderMatrix, type SyncProvider } from "../src/sync/index.js";
+import { rawLabModel } from "../src/sync/providers/openrouter.js";
 import {
   buildWaferModel,
   fetchWaferModels,
@@ -403,6 +404,11 @@ test("parses the public list and rejects empty, duplicate or malformed rows", ()
   ]) {
     expect(() => parseWaferModels({ object: "list", data: [row({ pricing: pricing(bad as any) })] })).toThrow();
   }
+  // $0 for both input and output is not a list price. One of the two at $0 still parses.
+  const zero = { input_cents_per_million: 0, input_microcents_per_million: 0, output_cents_per_million: 0 };
+  expect(() => parseWaferModels({ object: "list", data: [row({ pricing: pricing(zero) })] })).toThrow("listed at $0");
+  const paidOutput = pricing({ ...zero, output_cents_per_million: 50 });
+  expect(parseWaferModels({ object: "list", data: [row({ pricing: paidOutput })] })).toHaveLength(1);
 });
 
 test("fetches the public list without a key and fails on an error status", async () => {
@@ -439,35 +445,40 @@ test("drops a cache price the list no longer quotes and keeps the other authored
 test("writes a context and an output cap that differ from the lab's and keeps matching ones inherited", () => {
   const listed = (id: string) => parseWaferModels(API_LIST).find((model) => model.id === id)!;
 
-  const kimi = buildWaferModel(
-    listed("Kimi-K3.1-Pro"),
-    { base_model: "moonshotai/kimi-k3.1-pro" },
-    { base_model: "moonshotai/kimi-k3.1-pro", limit: { context: 1_048_576, output: 1_048_576 } },
-  );
+  const kimi = buildWaferModel(listed("Kimi-K3.1-Pro"), { base_model: "moonshotai/kimi-k3.1-pro" });
   expect(kimi.limit).toEqual({ context: 770_000, output: 131_072 });
 
   // A window that matches the lab's stays inherited; only the cap is written.
   const capped = row({ context_length: 262_144, max_output_tokens: 120_000 }, "Qwen3.8-27B");
-  const qwen = buildWaferModel(
-    capped,
-    { base_model: "alibaba/qwen3.8-27b" },
-    { base_model: "alibaba/qwen3.8-27b", limit: { context: 262_144, output: 131_072 } },
-  );
+  const qwen = buildWaferModel(capped, { base_model: "alibaba/qwen3.8-27b" });
   expect(qwen.limit).toEqual({ output: 120_000 });
 
-  const unchanged = buildWaferModel(
-    capped,
-    { base_model: "alibaba/qwen3.8-27b", limit: { output: 120_000 } } as any,
-    { base_model: "alibaba/qwen3.8-27b", limit: { context: 262_144, output: 120_000 } },
-  );
+  const unchanged = buildWaferModel(capped, { base_model: "alibaba/qwen3.8-27b", limit: { output: 120_000 } } as any);
   expect(unchanged.limit).toEqual({ output: 120_000 });
 });
 
+test("removes a limit the file overrides once the list states the lab model's own limit", () => {
+  const limitOf = (lab: string) => rawLabModel(lab)!.limit as { context: number; output: number };
+
+  // The list raised Kimi-K3.1-Pro from 770,000 to the lab's window: the override is redundant, so it leaves the file.
+  const kimi = limitOf("moonshotai/kimi-k3.1-pro");
+  const raised = row({ context_length: kimi.context, max_output_tokens: null }, "Kimi-K3.1-Pro");
+  const overrides = { base_model: "moonshotai/kimi-k3.1-pro", limit: { context: 770_000, output: 131_072 } } as any;
+  expect(buildWaferModel(raised, overrides).limit).toBeUndefined();
+
+  // The same for an output cap, and a limit that still differs stays.
+  const qwen = limitOf("alibaba/qwen3.8-27b");
+  const atLab = row({ context_length: qwen.context, max_output_tokens: qwen.output }, "Qwen3.8-27B");
+  const lower = { base_model: "alibaba/qwen3.8-27b", limit: { context: qwen.context - 1, output: qwen.output - 1 } } as any;
+  expect(buildWaferModel(atLab, lower).limit).toBeUndefined();
+  const below = row({ context_length: qwen.context - 2, max_output_tokens: qwen.output }, "Qwen3.8-27B");
+  expect(buildWaferModel(below, lower).limit).toEqual({ context: qwen.context - 2 });
+});
+
 test("null or a cap at the context window is no separate output cap, so the lab's output limit applies", () => {
-  const resolved = { base_model: "zhipuai/glm-5.3", limit: { context: 1_048_576, output: 131_072 } };
   const inherits = { base_model: "zhipuai/glm-5.3", limit: { context: 1_048_576 } } as any;
   for (const cap of [null, undefined, 1_048_576, 2_000_000]) {
-    expect(buildWaferModel(row({ max_output_tokens: cap }), inherits, resolved).limit).toEqual({ context: 1_048_576 });
+    expect(buildWaferModel(row({ max_output_tokens: cap }), inherits).limit).toEqual({ context: 1_048_576 });
   }
 
   // A cap the list used to state is dropped from the file once the list states none.
@@ -477,7 +488,7 @@ test("null or a cap at the context window is no separate output cap, so the lab'
   }
   const onlyCap = { base_model: "alibaba/qwen3.8-27b", limit: { output: 120_000 } } as any;
   const qwen = row({ context_length: 262_144, max_output_tokens: null }, "Qwen3.8-27B");
-  expect(buildWaferModel(qwen, onlyCap, { ...onlyCap, limit: { context: 262_144, output: 120_000 } }).limit).toBeUndefined();
+  expect(buildWaferModel(qwen, onlyCap).limit).toBeUndefined();
 
   // A row without the field says nothing about the cap, and a file with no lab model has no limit to fall back on.
   expect(buildWaferModel(row({ max_output_tokens: undefined }), capped).limit).toEqual(capped.limit);
@@ -585,10 +596,12 @@ test("a list cut short keeps the files it leaves out and reports them", async ()
   });
 });
 
-test("an empty or duplicate list fails before changing anything", async () => {
+test("an empty list, a duplicate or a $0 price fails before changing anything", async () => {
   await inRoot(["GLM-5.3"], async (modelsDir) => {
     await expect(syncProvider(waferAt(modelsDir, () => ({ object: "list", data: [] })))).rejects.toThrow("empty");
     await expect(syncProvider(waferAt(modelsDir, () => ({ object: "list", data: [row(), row()] })))).rejects.toThrow("Duplicate");
+    const free = row({ pricing: pricing({ input_cents_per_million: 0, input_microcents_per_million: 0, output_cents_per_million: 0 }) });
+    await expect(syncProvider(waferAt(modelsDir, () => ({ object: "list", data: [free] })))).rejects.toThrow("listed at $0");
     expect(await read(modelsDir, "GLM-5.3")).toBe(FILES["GLM-5.3"]!.text);
   });
 });
