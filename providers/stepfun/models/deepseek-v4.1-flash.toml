@@ -1,0 +1,69 @@
+# Sources (accessed 2026-12-23):
+# - Model page (1M context, 384K max output, text/image/video input, JSON Mode and JSON Schema, effort, prompt cache,
+#   Chat Completions / Messages / Responses APIs): https://platform.stepfun.com/docs/zh/guides/models/deepseek-v4-1-flash.md
+# - Model list: https://platform.stepfun.com/docs/zh/guides/models/list.md
+# - Pricing (CNY per 1M tokens): off-peak 1.00 input, 0.02 cache hit, 4.00 output; peak 2.00 input, 0.04 cache hit,
+#   8.00 output (https://platform.stepfun.com/docs/zh/guides/pricing/details.md).
+#   Peak hours: Mon-Fri 09:00-12:00 and 14:00-18:00 UTC+8 (01:00-04:00 and 06:00-10:00 UTC), excluding Chinese statutory
+#   holidays; all other times are off-peak. Base prices below are off-peak; the multiplier doubles text token prices at peak.
+# CNY→USD rate: 6.712404, 2026-12-23, source: https://open.er-api.com/v6/latest/USD
+# - Web search: Responses API lists built-in `web_search` for deepseek-v4.1-flash (without find_in_page/url_citation),
+#   but pricing/details.md only prices the standalone `/v1/search` capability (CNY 0.04/call) without stating whether
+#   Responses `web_search` bills separately at that rate, so `[cost.web_search]` is left unset.
+# - Video input: deepseek-v4-1-flash.md documents video via Responses API `input_video` (public video URL); StepFun's
+#   Responses API examples and URL video docs specify MP4 (`video/mp4`):
+#   https://platform.stepfun.com/docs/zh/api-reference/responses/responses-create.md,
+#   https://platform.stepfun.com/docs/zh/guides/developer/video-chat.md
+# - Caching: automatic prefix cache from 256 tokens (https://platform.stepfun.com/docs/zh/guides/developer/prompt-cache.md).
+# - Effort: reasoning_effort (Chat), output_config.effort (Messages), reasoning.effort (Responses) = none|low|high|max
+#   (default high; `none` disables thinking; minimal->low, medium/xhigh->high, ultra->max). Messages also accepts
+#   thinking.type = disabled|enabled|adaptive. No separate toggle field because `none` is in effort.
+#   https://platform.stepfun.com/docs/zh/guides/developer/reasoning.md,
+#   https://platform.stepfun.com/docs/zh/api-reference/chat/chat-completion-create.md,
+#   https://platform.stepfun.com/docs/zh/api-reference/chat/messages-create.md,
+#   https://platform.stepfun.com/docs/zh/api-reference/responses/responses-create.md
+# - Tools: Messages (`messages-create.md`, `tool_choice`) documents `auto`|`none`|`any`|`tool` specifically for
+#   DeepSeek V4.1 Flash (`any`/`tool` return 400 when `thinking.type` is `enabled` or `adaptive`).
+#   Responses (`responses-create.md`) scopes `tool_choice: "auto"`-only and function-only tools to the default Step
+#   models (`step-5`, `step-5-preview`, `step-3.7-flash`), while explicitly adding per-model support for DeepSeek V4.1
+#   Flash: `tools` says "DeepSeek V4.1 Flash 额外支持任意名称的 custom 自由格式工具、namespace、web_search（不含 find_in_page 与 url_citation）及 tool_search（仅 execution: \"client\"）" (`search = true`, `freeform = ["text"]`), `strict` on function parameters, and `tool_choice` says "默认仅支持字符串 \"auto\"；DeepSeek V4.1 Flash 支持 none、auto、required，以及指定函数或 custom 工具".
+# - max_tokens_field: StepFun's Chat Completions API documents max_tokens and not max_completion_tokens.
+# - Mid-conversation flags (system_updates, effort_updates, tools.updates) left unset: unlike StepFun's own first-party
+#   `step-*` models, StepFun serves DeepSeek V4.1 Flash as a third-party model through a separate DeepSeek-specific
+#   gateway/translation layer (distinct request/moderation/tool handling across Chat, Messages and Responses). Although
+#   the open-weights template (`deepseek-ai/DeepSeek-V4.1-Flash/chat_template.jinja`) renders non-first system messages in
+#   place, StepFun's docs do not state whether its third-party gateway preserves late system messages in place rather than
+#   hoisting or rejecting them, there is no same-family predecessor on StepFun, and no live StepFun key is available to probe.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "video/mp4"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"], default = { type = "effort", value = "high" } }
+structured_output = true
+cache = { implicit = { min_tokens = 256 } }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { tools = { choice = ["auto", "none", "required", "tool"] } }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+capabilities = { tools = { strict = true, choice = ["auto", "none", "required", "tool"], search = true, freeform = ["text"] } }
+
+[cost.text.input]
+price = 0.14898
+cache = { read = 0.0029796 }
+
+[cost.text.output]
+price = 0.59591
+
+[[cost.multipliers]]
+when = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, not = { holiday = { equals = "CN" } }, any = [{ all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }, { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }] }
+factor = { text = 2 }
