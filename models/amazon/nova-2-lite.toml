@@ -1,6 +1,7 @@
 # Sources: https://docs.aws.amazon.com/nova/latest/nova2-userguide/what-is-nova-2.html
-# https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-2-lite.html
-# Launch: https://aws.amazon.com/about-aws/whats-new/2025/12/nova-2-foundation-models-amazon-bedrock/
+# Launch date (2025-12-02; no separate update date):
+#   https://aws.amazon.com/about-aws/whats-new/2025/12/nova-2-foundation-models-amazon-bedrock/
+#   https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-2-lite.html
 # Formats: https://docs.aws.amazon.com/nova/latest/nova2-userguide/using-multimodal-models.html (images PNG, JPEG,
 #   GIF, WebP; video MP4, MOV, MKV, WebM, FLV, MPEG, MPG, WMV, 3GP; documents include PDF), as MIME types
 # Sampling: temperature, topP and topK are accepted (not together with maxReasoningEffort):
@@ -12,7 +13,6 @@ family = "nova-lite"
 open_weights = false
 knowledge = "2025-10"
 release_date = "2025-12-02"
-last_updated = "2025-12-01"
 
 [modalities]
 input = [

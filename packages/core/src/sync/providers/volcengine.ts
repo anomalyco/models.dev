@@ -123,7 +123,7 @@ export function parseVolcengineModels(raw: unknown): VolcengineModel[] {
         limits: {
           context: limit("上下文窗口", limits),
           input: limit("最大输入", limits),
-          output: limit("最大回答", limits),
+          output: limit("最大(?:输出|回答)", limits),
         },
       });
     }

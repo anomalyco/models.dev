@@ -8,12 +8,15 @@
 # Web search: $10 per 1,000 searches; Foundry bills Claude in CCUs at Anthropic's standard per-feature rates: https://platform.claude.com/docs/en/about-claude/pricing#claude-in-microsoft-foundry-pricing
 # tools.updates follows OpenAI's own Responses API (live 2026-11-17 there: add, redefine and removal 3/3 on gpt-6-astra and gpt-5.6-sol); Azure wasn't re-tested (no key here).
 # tools.async: Anthropic lists async tools on Microsoft Foundry for this model (hosted on Anthropic: every async model; hosted on Azure: Opus 5.5, Opus 5, Sonnet 5.5, Sonnet 5, Haiku 5.5, Opus 4.8): https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools#api-support. Not tested on Foundry.
+# Toggle: thinking.type = adaptive|disabled (Foundry Thinking table lists disabled = Yes at effort high or below; matches providers/anthropic): https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/claude-models#thinking-and-effort
+# Cache writes: 1h TTL is 2x base input on Foundry (Anthropic standard CCU rates): https://platform.claude.com/docs/en/about-claude/pricing#prompt-caching
+# Data residency: Azure-hosted US Data Zone Standard deployments incur a 1.1x token-only multiplier (web_search unscaled): https://platform.claude.com/docs/en/about-claude/pricing#claude-in-microsoft-foundry-pricing
 schema = 2
 base_model = "anthropic/claude-opus-5"
 
 [capabilities]
 tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"], search = true, updates = ["add", "remove", "replace"] }
-reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
 system_updates = true
@@ -26,10 +29,14 @@ capabilities = { tools = { async = true } }
 
 [cost.text.input]
 price = 5
-cache = { read = 0.5, write = 6.25 }
+cache = { read = 0.5, write = { "5m" = 6.25, "1h" = 10 } }
 
 [cost.text.output]
 price = 25
 
 [cost.web_search]
 price = 10
+
+[[cost.multipliers]]
+when = { region = { equals = "us" } }
+factor = { text = 1.1 }

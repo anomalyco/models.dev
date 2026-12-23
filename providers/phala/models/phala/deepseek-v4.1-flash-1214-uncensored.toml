@@ -1,0 +1,30 @@
+# Source (accessed 2026-12-19): https://inference.phala.com/v1/models and https://phala.com/models/phala/deepseek-v4.1-flash-1214-uncensored
+# Phala's uncensored LoRA for DeepSeek V4.1 Flash 1017: https://huggingface.co/PhalaCloud/DeepSeek-V4.1-Flash-1017-Uncensored-LoRA
+# The catalog and model page say the 1017 Uncensored LoRA is served unmerged on the 1214 base, so the base model is 1214.
+# Toggle: reasoning.enabled = true|false (catalog reasoning.mandatory false, default_enabled true; same gateway control as
+#   providers/phala/models/deepseek/deepseek-v4.1-flash-1017.toml)
+# Effort: reasoning_effort = low|high|max (catalog supported_parameters lists reasoning_effort; levels as on 1017)
+# Limits: catalog context_length 1048576, max_output_length 262144
+# Cache: catalog pricing.input_cache_read
+# structured_output left out, as on deepseek-v4.1-flash-1017 here.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash 1214 Uncensored"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 262_144
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.01 }
+
+[cost.text.output]
+price = 1.2

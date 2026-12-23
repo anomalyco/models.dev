@@ -8,6 +8,7 @@ import * as missingIssues from "../src/sync/missing-issues.js";
 import { MissingReasoningOptionsError } from "../src/sync/missing-reasoning-options.js";
 import {
   buildCloudflareAiGatewayMediaModel,
+  billedPricing,
   buildCloudflareAiGatewayModel,
   cloudflareAiGateway,
   deriveReasoningOptions,
@@ -298,7 +299,7 @@ test("requires curation rather than inferring a toggle from a thinking field", (
   }).reasoning_options).toEqual([{ type: "toggle" }]);
 });
 
-test("uses Cloudflare's curated route controls for Kimi K3 and Fireworks DeepSeek V4 Pro", () => {
+test("uses Cloudflare's curated route controls for Kimi K3 and Fireworks Muse Spark Open", () => {
   const translate = (model_id: string) => cloudflareAiGateway.translateModel({
     catalog: {
       model_id,
@@ -322,8 +323,8 @@ test("uses Cloudflare's curated route controls for Kimi K3 and Fireworks DeepSee
   }, { authored: () => undefined, existing: () => undefined }).model.reasoning_options).toEqual([
     { type: "effort", values: ["minimal", "low", "medium", "high", "xhigh"] },
   ]);
-  expect(translate("deepseek/deepseek-v4-pro")).toEqual([
-    { type: "effort", values: ["none", "low", "high", "max"] },
+  expect(translate("meta/muse-spark-open")).toEqual([
+    { type: "effort", values: ["low", "medium", "high", "xhigh"] },
   ]);
   expect(translate("anthropic/claude-sonnet-5")).toContainEqual({ type: "toggle" });
   expect(translate("alibaba/qwen3.8-max")).toContainEqual({ type: "toggle" });
@@ -410,6 +411,99 @@ test("uses curated cost only when provider_details is null", () => {
     ...catalog,
     provider_details: providerDetails({ input_tokens: 1, output_tokens: 2 }),
   }, undefined, curated)).toThrow("remove the curated cost");
+});
+
+test("uses curated cache_read only when flat catalog pricing omits input_cached_tokens", () => {
+  const curated = {
+    structured_output: true,
+    cache_read: 0.5,
+    reasoning_options: [{ type: "effort" as const, values: ["none" as const, "low" as const, "medium" as const, "high" as const, "xhigh" as const] }],
+  };
+  const catalog = {
+    model_id: "openai/gpt-5.5",
+    task: "Text Generation" as const,
+    context_length: 1_000_000,
+    provider_details: providerDetails({ input_tokens: 5, output_tokens: 30 }),
+  };
+
+  expect(buildCloudflareAiGatewayModel(catalog, undefined, curated).cost).toEqual({
+    input: 5,
+    output: 30,
+    cache_read: 0.5,
+  });
+  expect(() => buildCloudflareAiGatewayModel({
+    ...catalog,
+    provider_details: providerDetails({ input_tokens: 5, output_tokens: 30, input_cached_tokens: 0.5 }),
+  }, undefined, curated)).toThrow("remove the curated cache_read");
+  expect(() => buildCloudflareAiGatewayModel({
+    ...catalog,
+    provider_details: providerDetails({
+      long_context_threshold_tokens: 272_000,
+      short_context_input_tokens: 5,
+      short_context_output_tokens: 30,
+      long_context_input_tokens: 10,
+      long_context_output_tokens: 45,
+    }),
+  }, undefined, curated)).toThrow("only supported for flat catalog pricing");
+  expect(() => buildCloudflareAiGatewayModel({
+    ...catalog,
+    provider_details: null,
+  }, undefined, { ...curated, cost: { input: 5, output: 30 } })).toThrow("cannot be combined with curated cost");
+});
+
+test("prices a model at its first priced upstream that unified billing can reach", () => {
+  const workersAi = { input_tokens: 0.3, output_tokens: 1.2, input_cached_tokens: 0.006 };
+  const subconscious = { input_tokens: 0.21, output_tokens: 0.9, input_cached_tokens: 0.0045 };
+  // deepseek/deepseek-v4.1-flash-1214 on 2026-12-18: workers-ai leads model_providers but is missing from provider_details.
+  const deepseek = {
+    model_id: "deepseek/deepseek-v4.1-flash-1214",
+    task: "Text Generation" as const,
+    provider_details: [{ id: "subconscious", pricing: subconscious }],
+    model_providers: [
+      { provider: "workers-ai", pricing: workersAi, byok_only: false },
+      { provider: "subconscious", pricing: subconscious, byok_only: false },
+    ],
+  };
+  expect(billedPricing(deepseek)).toEqual(workersAi);
+  expect(buildCloudflareAiGatewayModel(deepseek, undefined, {
+    reasoning_options: [{ type: "effort", values: ["none", "low", "high", "max"] }],
+  }).cost).toEqual({ input: 0.3, output: 1.2, cache_read: 0.006 });
+
+  // z-ai/glm-5.3: provider_details leads with a BYOK-only upstream; the reachable one is read from provider_details.
+  const blackbox = { input_tokens: 1.4, output_tokens: 4.4, input_cached_tokens: 0.26 };
+  expect(billedPricing({
+    model_id: "z-ai/glm-5.3",
+    task: "Text Generation",
+    provider_details: [
+      { id: "aws-bedrock", pricing: { input_tokens: 1.68, output_tokens: 5.28 } },
+      { id: "blackbox", pricing: blackbox },
+    ],
+    model_providers: [
+      { provider: "workers-ai", pricing: null, byok_only: false },
+      { provider: "aws-bedrock", pricing: { input_tokens: 1.68, output_tokens: 5.28 }, byok_only: true },
+      { provider: "blackbox", pricing: blackbox, byok_only: false },
+    ],
+  })).toEqual(blackbox);
+
+  // minimax/m3: model_providers nests context bands; the same upstream's flat provider_details entry is read.
+  const flat = { under_512k_per_1m_input_tokens: 0.3, over_512k_per_1m_input_tokens: 0.6 };
+  expect(billedPricing({
+    model_id: "minimax/m3",
+    task: "Text Generation",
+    provider_details: [{ id: "minimax", pricing: flat }],
+    model_providers: [{ provider: "minimax", pricing: { under_512k: { input_tokens: 0.3 } }, byok_only: false }],
+  })).toEqual(flat);
+
+  // Without upstream prices, provider_details[0] is read as before.
+  expect(billedPricing({ model_id: "openai/gpt-4.1", task: "Text Generation", provider_details: providerDetails({ input_tokens: 2, output_tokens: 8 }) }))
+    .toEqual({ input_tokens: 2, output_tokens: 8 });
+
+  expect(() => billedPricing({
+    model_id: "minimax/m3",
+    task: "Text Generation",
+    provider_details: [],
+    model_providers: [{ provider: "minimax", pricing: { under_512k: { input_tokens: 0.3 } }, byok_only: false }],
+  })).toThrow("minimax/m3: unsupported model_providers pricing for minimax");
 });
 
 test("names the catalog model when an entry fails validation", async () => {
@@ -1158,13 +1252,22 @@ test("writes media models as v2-only files and a second sync is a no-op", async 
 });
 
 test("turns off tools and reasoning controls the /ai/run image route doesn't take", () => {
+  // Lab already has tools = { supported = false }, so no redundant tools override is emitted.
   const { doc } = buildCloudflareAiGatewayMediaModel(
     { model_id: "google/nano-banana-2-lite", task: "Text-to-Image", provider_details: providerDetails({ input_tokens: 0.25, output_tokens: 30 }) },
     { properties: { prompt: {}, image_input: {}, output_format: { enum: ["jpg", "png"] } } },
     { base_model: "google/gemini-3.1-flash-lite-image", output_tokens: "image" },
   );
-  expect(doc.capabilities).toEqual({ tools: { supported: false }, reasoning: { supported: true } });
+  expect(doc.capabilities).toEqual({ reasoning: { supported: true } });
   expect(doc.cost).toEqual({ text: { input: { price: 0.25 } }, image: { output: { price: 30 } } });
+
+  // A lab with tools = { supported = true } gets tools turned off when served over /ai/run.
+  const { doc: withTools } = buildCloudflareAiGatewayMediaModel(
+    { model_id: "quiverai/arrow-2", task: "Text-to-Image", provider_details: providerDetails({ input_tokens: 4, output_tokens: 20 }) },
+    { properties: { prompt: {} } },
+    { output_tokens: "text" },
+  );
+  expect(withTools.capabilities).toEqual({ tools: { supported: false }, reasoning: { supported: true } });
 });
 
 test("serves a chat lab that outputs SVG as an image model, with the route's reasoning_effort levels", () => {

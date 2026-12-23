@@ -7,7 +7,9 @@
 #   list (https://cloud.tencent.com/document/product/1823/130051, updated 2026-12-14) and the China price list
 #   (https://cloud.tencent.com/document/product/1823/130055, updated 2026-12-14) label this id "DeepSeek-V4.1-Flash-1214
 #   原厂直供"; DeepSeek moved deepseek-flash to V4.1 Flash 1214 on 2026-12-14 (https://api-docs.deepseek.com/updates/).
-#   Prices are unchanged (CNY 1 / 4 / 0.02 off-peak); the intl USD page still names 1017 with the same USD row.
+#   Prices are unchanged (CNY 1 / 4 / 0.02 off-peak). The intl Model Pricing table (Singapore, updated 2026-12-16)
+#   labels this id "DeepSeek-V4.1-Flash-1214 (Vendor Direct)" at the same USD row
+#   (https://staticintl.cloudcachetci.com/doc/pdf/product/pdf/1300_78935_en.pdf).
 # Implicit cache: https://cloud.tencent.com/document/product/1823/131410; no cache-write price is published.
 # Controls (same as the Tencent Token Plan and DeepSeek entries for this model):
 #   Toggle: thinking.type = enabled|disabled (default enabled)

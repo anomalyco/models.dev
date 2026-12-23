@@ -1,4 +1,14 @@
-# Toggle: chat_template_kwargs.enable_thinking = true|false
+# Sources:
+# - Model card: https://build.nvidia.com/qc69jvmznzxy/nemotron-3.5-super-vl-120b-a12b.md (Structured Output: Supported)
+# - API reference: https://build.nvidia.com/qc69jvmznzxy/nemotron-3.5-super-vl-120b-a12b/apireference.md
+#   (`reasoning_effort` enum `none` | `low` | `high`, default `high`, "Prefer reasoning_effort for the none, low, and
+#   high reasoning modes"; `response_format`; `max_tokens` maximum 131,072: "The hosted function caps completion
+#   budgets at 131072 tokens")
+# Reasoning & structured output (live 2026-12-19 against https://integrate.api.nvidia.com/v1/chat/completions):
+#   `reasoning_effort = "none"` suppresses `reasoning_content` while `"low"` and `"high"` return `reasoning_content`
+#   (off is effort=none, so no toggle); strict `json_schema` `response_format` returned 200 with conforming JSON.
+# Output limit: set to the documented 131,072 cap from `apireference.md` (live 2026-12-19 accepted max_tokens 300,000
+#   and rejected 1,048,577 at the 1,048,576 context ceiling).
 # Mid-conversation (live 2026-10-21, ~8k-token prefix, control turn then changed turn): a late system message was
 # followed and kept the cache in 2 of 2 trials; adding a tool dropped the cache to 0.
 # Status beta: the catalog describes it as "Nemotron 3.5 Super early-access reasoning model"
@@ -9,9 +19,13 @@ base_model = "nvidia/nemotron-3.5-super-vl-120b-a12b"
 status = "beta"
 
 [capabilities]
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true, effort = ["none", "low", "high"], default = { type = "effort", value = "high" } }
+structured_output = true
 system_updates = true
 tools = { supported = true }
+
+[limit]
+output = 131_072
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

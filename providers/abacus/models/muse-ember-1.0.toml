@@ -1,6 +1,8 @@
 # Source: https://routellm.abacus.ai/v1/models
 # RouteLLM reasoning: /v1/models exposes only `thinking`; the provider API has no
 # toggle, effort or budget request field (provider.toml audit, 2026-06-25).
+# Structured output: RouteLLM Chat Completions documents response_format json_object/json_schema
+# (https://abacus.ai/help/route-llm/chat-completions, accessed 2026-12-16).
 # RouteLLM input_modalities: ["text","image"]
 # RouteLLM output_modalities: ["text"]
 # RouteLLM context_length: 1048576
@@ -9,11 +11,7 @@
 # RouteLLM output_token_rate: 0.0000005
 # RouteLLM cached_input_token_rate: 0.000000004
 # RouteLLM thinking: None
-# Input modalities: RouteLLM lists only ["text","image"] for this id (feed checked 2026-12-15), so the
-# host serves the lab's text and image MIME types and excludes video, audio and PDF. Sibling Muse
-# entries list audio/video because their RouteLLM rows advertise those kinds.
-# Structured output: RouteLLM Chat Completions documents response_format json_object/json_schema
-# (https://abacus.ai/help/route-llm/chat-completions, accessed 2026-12-16).
+# RouteLLM tools: True
 schema = 2
 base_model = "meta/muse-ember-1.0"
 

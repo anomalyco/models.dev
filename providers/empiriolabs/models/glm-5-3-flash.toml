@@ -10,13 +10,13 @@ name = "GLM 5.3 Flash"
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
+top_k = false
 
 [limit]
 context = 1_048_576
 
 [cost.text.input]
 price = 0.075
-cache = { read = 0.075 }
 
 [cost.text.output]
 price = 0.25

@@ -1,0 +1,20 @@
+# Live 2026-12-22: generateContent with thinkingLevel=low and Chat Completions both returned 200.
+# Cost: 302.AI price list https://dash-api.302.ai/products/price?page_size=2000 (2026-12-22): input $3, output $15 per MTok; no cache price is listed.
+schema = 2
+base_model = "google/gemini-4-neon"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+cache = { implicit = true }
+
+[api.generate-content]
+base_url = "https://api.302.ai/v1beta"
+sdk = { aisdk = "@ai-sdk/google", opencodeai = "@opencode/ai/providers/google" }
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 3
+
+[cost.text.output]
+price = 15

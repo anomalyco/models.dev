@@ -13,6 +13,7 @@ batch = true
 
 [limit]
 context = 1_048_576
+output = 393_216
 
 [api.chat-completions]
 
@@ -23,12 +24,12 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.1
-cache = { read = 0.002 }
+price = 0.098
+cache = { read = 0.00294 }
 
 [cost.text.output]
-price = 0.4
+price = 0.294
 
 [[cost.multipliers]]
 when = { batch = { equals = true } }
-factor = { text = { input = { price = 0.97222, cache = { read = 0.29 } }, output = 0.298 } }
+factor = { text = { input = { price = 0.35714, cache = { read = 0.9864 } }, output = 0.506803 } }

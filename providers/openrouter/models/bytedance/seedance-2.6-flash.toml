@@ -1,0 +1,31 @@
+# Synced from https://openrouter.ai/api/v1/models?output_modalities=video. Prices are the pricing_skus of
+# https://openrouter.ai/api/v1/videos/models: per second of output (cents_per_* / 100, duration_seconds_* and
+# video_output_seconds_* in USD) or per video token (video_tokens_*). SKU qualifiers are overrides on the plain or
+# first SKU: resolution, quality, generate_audio (true by default for models with audio), mode (text-to-video,
+# image-to-video, reference-to-video) and input_video. Seconds of input video (input_video_seconds_* and
+# video_input_seconds, USD) are [cost.video.input], tiered by output resolution. SKUs with no CostV2 form
+# (an HDR tier) are left out. No [cost] when a minimum charge per generation or a long-video rate applies,
+# or no SKU can be read (per megapixel-second).
+# https://openrouter.ai/docs/guides/overview/multimodal/video-generation
+schema = 2
+v2_only = true
+base_model = "bytedance-seed/seedance-2.6-flash"
+
+[api.videos]
+base_url = "https://openrouter.ai/api/v1"
+sdk = { aisdk = "@openrouter/ai-sdk-provider", opencodeai = "@opencode/ai/providers/openrouter/videos" }
+
+[cost.video.output]
+price = 4.7
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "1080p" } }
+price = 4.2
+
+[[cost.video.output.overrides]]
+when = { input_video = { equals = true } }
+price = 2.8
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "1080p" }, input_video = { equals = true } }
+price = 2.5

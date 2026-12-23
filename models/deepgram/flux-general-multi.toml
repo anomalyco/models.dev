@@ -1,0 +1,27 @@
+# Released 2026-04-15 (developer changelog): https://developers.deepgram.com/changelog/2026/4/15
+# Announcement (2026-04-29): https://deepgram.com/blog/introducing-flux-multilingual
+# Audio formats (raw linear16/linear32, mulaw, alaw, opus, ogg-opus; containerized WAV, Ogg, WebM):
+#   https://developers.deepgram.com/docs/flux/quickstart
+schema = 2
+v2_only = true
+type = "transcription"
+name = "Flux General (Multilingual)"
+description = "Multilingual conversational streaming speech-to-text model for voice agents with integrated turn detection and code-switching"
+family = "deepgram-flux-transcribe"
+open_weights = false
+release_date = "2026-04-15"
+
+[modalities]
+input = ["audio/pcm", "audio/pcmu", "audio/pcma", "audio/opus", "audio/ogg", "audio/wav", "audio/webm"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

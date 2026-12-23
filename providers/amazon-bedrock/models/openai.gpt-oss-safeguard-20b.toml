@@ -13,6 +13,7 @@
 # Mantle Chat Completions (live 2026-12-16, us-east-1): a ~5.5K-token prefix [system, user, assistant] warmed 3x, then a late role "system" message ("reply only with <fruit>", a different fruit each call) plus a user turn.
 #   system_updates on [api.chat-completions] only (Converse rejects role "system" messages for this model: "This model doesn't support system messages", re-checked 2026-12-16).
 #   gpt-oss-safeguard-20b: obeyed 6/6 and the system tokens are counted (5,302 vs 5,282); the same harmony models on Mantle keep the prefix (gpt-oss-20b read 5,248 and gpt-oss-safeguard-120b 5,264 cached tokens after the late message).
+# Batch: https://docs.aws.amazon.com/bedrock/latest/userguide/batch-inference-supported.html lists openai.gpt-oss-safeguard-20b for single-Region batch in us-east-1; USE1-GPT-OSS-Safeguard-20B-{input,output}-tokens-batch = $0.03/$0.10 per MTok (AWS rounds input from $0.035) vs on-demand $0.07/$0.20 (https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json, accessed 2026-12-19).
 schema = 2
 base_model = "openai/gpt-oss-safeguard-20b"
 
@@ -21,6 +22,7 @@ tools = { supported = true }
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
 structured_output = true
 service_tier = ["flex", "priority"]
+batch = true
 
 [limit]
 context = 128_000
@@ -45,6 +47,10 @@ price = 0.12
 when = { service_tier = { equals = "flex" } }
 price = 0.03
 
+[[cost.text.input.overrides]]
+when = { batch = { equals = true } }
+price = 0.03
+
 [cost.text.output]
 price = 0.2
 
@@ -54,4 +60,8 @@ price = 0.35
 
 [[cost.text.output.overrides]]
 when = { service_tier = { equals = "flex" } }
+price = 0.1
+
+[[cost.text.output.overrides]]
+when = { batch = { equals = true } }
 price = 0.1
