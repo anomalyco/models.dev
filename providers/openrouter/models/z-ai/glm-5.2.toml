@@ -12,7 +12,6 @@ structured_output = true
 
 [limit]
 context = 1_048_576
-output = 128_000
 
 [api.chat-completions]
 capabilities = { system_updates = true }
@@ -25,8 +24,8 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.61306
-cache = { read = 0.113854 }
+price = 0.62
+cache = { read = 0.14 }
 
 [cost.text.output]
-price = 1.92676
+price = 2.42
