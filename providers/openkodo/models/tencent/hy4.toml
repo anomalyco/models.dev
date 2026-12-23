@@ -1,13 +1,12 @@
-# Sources (accessed 2026-12-04): https://api.openkodo.dev/api/public/models
+# Sources (accessed 2026-12-22): https://api.openkodo.dev/api/public/models
 # (limits, prices, capabilities) and https://openkodo.dev/docs/api.
 # Prices: OpenKodo's USD catalog values (upstream_currency CNY; the gateway converts).
 # Effort: reasoning_effort = high|no_think (default high); no_think turns thinking off.
 # OpenKodo serves text input only, so the lab model's image input is overridden off.
-# OpenKodo serves a 1,000,000-token context, smaller than the lab's 1,048,576-token window,
-# so the lab's 983,040-token input cap is dropped rather than published under a smaller window.
+# OpenKodo serves a 1,000,000-token context, smaller than the lab's 1,048,576-token window, so the
+# limit states the host's context and the lab's 983,040-token input cap is kept.
 schema = 2
 base_model = "tencent/hy4"
-base_model_omit = ["limit.input"]
 
 [modalities]
 input = ["text"]
@@ -26,8 +25,8 @@ context = 1_000_000
 compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
 
 [cost.text.input]
-price = 0.833333
-cache = { read = 0.041667 }
+price = 0.834
+cache = { read = 0.042 }
 
 [cost.text.output]
-price = 2.5
+price = 2.501

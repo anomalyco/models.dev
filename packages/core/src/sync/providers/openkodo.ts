@@ -1,4 +1,3 @@
-import path from "node:path";
 import { z } from "zod";
 
 import { roundPrice } from "../../translate.js";
@@ -20,9 +19,9 @@ const MIN_CATALOG_ROWS = 10;
 // source was truncated or filtered: the run fails instead of mass-deleting.
 const MIN_LOCAL_FILES = 5;
 
-// `modelsDir` is repo-relative (the runner resolves it from the working directory); this
-// absolute copy lets `retiredIDs` list the files it must compare against the catalog.
-const MODELS_DIR = path.join(import.meta.dirname, "..", "..", "..", "..", "..", "providers", "openkodo", "models");
+// The runner resolves `modelsDir` from the working directory (the repo root); the glob needs the
+// same base, so the two stay in step without depending on where this file lives.
+const MODELS_DIR = "providers/openkodo/models";
 
 // The catalog's `provider` slug is not always the metadata lab directory: GLM is `glm` upstream
 // and `zhipuai` in models/. A slug with no lab (an unlabelled `other` row) addresses no file.
@@ -76,7 +75,7 @@ export type OpenKodoModel = z.infer<typeof OpenKodoModel>;
 export const openkodo = {
   id: "openkodo",
   name: "OpenKodo",
-  modelsDir: "providers/openkodo/models",
+  modelsDir: MODELS_DIR,
   // A new ID needs a lab mapping, reasoning controls and API tables the catalog doesn't state,
   // so it opens a deduped missing-model issue instead of an incomplete file.
   skipCreates: true,
@@ -97,12 +96,12 @@ export const openkodo = {
     if (ids.length === 0) return [];
     return [
       `${ids.length} OpenKodo models have no local file; new models are not created automatically because their lab mapping, reasoning controls and API tables are hand-authored.`,
-      `Skipped remote IDs: ${ids.map((id) => `\`${id}\``).join(", ")}`,
+      `Skipped remote IDs: ${ids.map((id) => `\`${catalogID(id)}\``).join(", ")}`,
     ];
   },
   missingNotice(paths) {
     if (paths.length === 0) return [];
-    const ids = paths.map((file) => file.split(path.sep).join("/").replace(/\.toml$/u, ""));
+    const ids = paths.map(catalogID);
     return [
       `${ids.length} OpenKodo model files were retained (skipped row, translate failure or unlisted).`,
       `Retained IDs: ${ids.map((id) => `\`${id}\``).join(", ")}`,
@@ -141,10 +140,17 @@ export async function fetchOpenKodoModels(fetcher: typeof fetch = fetch) {
   return OpenKodoResponse.parse(await response.json());
 }
 
-// Local model files as catalog IDs (`openai/gpt-6.2-sol`).
+// A `Bun.Glob` result, or any relative path, as a catalog ID: forward slashes, no extension.
+// The glob keeps the host separator (backslashes on Windows), while catalog and local IDs use `/`.
+export function catalogID(file: string) {
+  return file.replaceAll("\\", "/").replace(/\.toml$/u, "");
+}
+
+// Local model files as catalog IDs (`openai/gpt-6.2-sol`). `modelsDir` is repo-relative, so the
+// scan resolves from the working directory (the repo root), like the runner does.
 export function localModelIDs() {
   return [...new Bun.Glob("**/*.toml").scanSync({ cwd: MODELS_DIR, dot: true })]
-    .map((file) => file.split(path.sep).join("/").slice(0, -".toml".length))
+    .map(catalogID)
     .sort();
 }
 
@@ -163,12 +169,19 @@ function addressedModelIDs(models: OpenKodoModel[]) {
 }
 
 // Files whose row is absent from the catalog entirely. The run fails instead of mass-deleting
-// when the catalog lists fewer rows than the provider has files, would retire more than a third
-// of them, or would leave fewer than MIN_LOCAL_FILES.
-export function retiredModelIDs(models: OpenKodoModel[]) {
-  const local = localModelIDs();
+// when the local scan is below the file floor, the catalog lists fewer rows than the provider has
+// files, would retire more than a third of them, or would leave fewer than MIN_LOCAL_FILES.
+// `local` is injectable so tests do not depend on the checked-in files.
+export function retiredModelIDs(models: OpenKodoModel[], local = localModelIDs()) {
   const addressed = addressedModelIDs(models);
   const retired = local.filter((id) => !addressed.has(id.toLowerCase()));
+  // A scan below the floor means the run happened outside the repo root and compared a catalog
+  // against an empty or partial tree: fail instead of silently protecting nothing.
+  if (local.length < MIN_LOCAL_FILES) {
+    throw new Error(
+      `OpenKodo local scan found ${local.length} model files; expected at least ${MIN_LOCAL_FILES} (run from the repo root)`,
+    );
+  }
   if (retired.length === 0) return [];
   const usable = models.filter((model) => catalogCode(model) !== undefined).length;
   if (usable < local.length) {
@@ -223,16 +236,27 @@ export function buildOpenKodoModel(
   const labContext = typeof labLimit?.context === "number" && labLimit.context > 0 ? labLimit.context : undefined;
   const labOutput = typeof labLimit?.output === "number" && labLimit.output > 0 ? labLimit.output : undefined;
   const context = Math.min(model.context_window, labContext ?? Number.POSITIVE_INFINITY);
-  if (context < model.context_window) {
+  // A clamp that lands on the limit the file already publishes changes nothing, so it is not
+  // reported as a change. `existing` is the resolved model, so a stated limit (its own, or one
+  // inherited from `base_model`) is what gets compared; only a missing one falls back to the lab.
+  const contextUnchanged = existing.limit?.context === undefined
+    ? context === labContext
+    : existing.limit.context === context;
+  if (context < model.context_window && !contextUnchanged) {
     notices.push(`OpenKodo ${id}: context capped at ${context} (catalog lists ${model.context_window}).`);
   }
-  let output = Math.min(model.max_output, labOutput ?? Number.POSITIVE_INFINITY);
-  if (output < model.max_output) {
-    notices.push(`OpenKodo ${id}: output capped at ${output} (catalog lists ${model.max_output}).`);
-  }
-  if (output > context) {
-    notices.push(`OpenKodo ${id}: output capped at ${context} by the context (catalog lists ${model.max_output}).`);
-    output = context;
+  // The output cap the lab enforces, before the context can bind below it.
+  const labBoundedOutput = Math.min(model.max_output, labOutput ?? Number.POSITIVE_INFINITY);
+  let output = Math.min(labBoundedOutput, context);
+  const outputUnchanged = existing.limit?.output === undefined
+    ? output === labOutput
+    : existing.limit.output === output;
+  // One notice covers both clamps: the lab's own output cap and the context that can bind below
+  // it. The final value is what gets published, so a notice never quotes a number the file
+  // doesn't carry.
+  if (output < model.max_output && !outputUnchanged) {
+    const why = output < labBoundedOutput ? " by the context" : "";
+    notices.push(`OpenKodo ${id}: output capped at ${output}${why} (catalog lists ${model.max_output}).`);
   }
   const limit = { ...existing.limit, context, output };
 
