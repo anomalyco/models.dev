@@ -294,3 +294,69 @@ test("Alibaba reports explicit cache prices or 1h TTL missing from the file", ()
   expect(explicitCacheNotices("kimi-k3", flatPrice(model)!, covered)).toEqual([]);
   expect(translateAlibabaModel(model, { authored: () => authored, existing: () => authored, v2: () => covered })?.notices).toBeUndefined();
 });
+
+test("Alibaba reports explicit cache 1h TTL and read gaps on matching context bands", () => {
+  const bandedModel = {
+    model: "qwen-banded",
+    prices: [
+      {
+        range_name: "Input<=256k",
+        prices: [
+          row("input_token", "1"),
+          row("output_token", "4"),
+          row("input_token_cache_read", "0.1"),
+          row("input_token_cache_creation_5m", "1.25"),
+          row("input_token_cache_creation_1h", "2"),
+        ],
+      },
+      {
+        range_name: "256k<Input<=1m",
+        prices: [
+          row("input_token", "2"),
+          row("output_token", "8"),
+          row("input_token_cache_read", "0.2"),
+          row("input_token_cache_creation_5m", "2.5"),
+          row("input_token_cache_creation_1h", "4"),
+        ],
+      },
+    ],
+  } as AlibabaModel;
+  const price = flatPrice(bandedModel)!;
+
+  // Base covers 5m + 1h + read, but the >256k override only prices 5m write and has no read price.
+  const bandGaps = {
+    capabilities: { cache: { explicit: { ttl: ["5m", "1h"] } } },
+    cost: {
+      text: {
+        input: {
+          price: 1,
+          cache: { explicit: { read: 0.1, write: { "5m": 1.25, "1h": 2 } } },
+          overrides: [
+            { when: { context: { gt: 256_000 } }, price: 2, cache: { explicit: { write: 2.5 } } },
+          ],
+        },
+      },
+    },
+  };
+  expect(explicitCacheNotices("qwen-banded", price, bandGaps)).toEqual([
+    "Alibaba qwen-banded: catalog lists a 1h explicit cache write price but the file doesn't cover 1h explicit caching; left unchanged",
+    "Alibaba qwen-banded: catalog lists an explicit cache read price but the file has no cache read price; left unchanged",
+  ]);
+
+  // Same band with 1h write + shared read covered: no notices.
+  const bandCovered = {
+    capabilities: { cache: { explicit: { ttl: ["5m", "1h"] } } },
+    cost: {
+      text: {
+        input: {
+          price: 1,
+          cache: { explicit: { read: 0.1, write: { "5m": 1.25, "1h": 2 } } },
+          overrides: [
+            { when: { context: { gte: 256_000 } }, price: 2, cache: { read: 0.2, explicit: { write: { "5m": 2.5, "1h": 4 } } } },
+          ],
+        },
+      },
+    },
+  };
+  expect(explicitCacheNotices("qwen-banded", price, bandCovered)).toEqual([]);
+});
