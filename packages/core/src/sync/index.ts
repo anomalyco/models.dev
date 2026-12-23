@@ -73,6 +73,7 @@ import { ollamaCloud } from "./providers/ollama-cloud.js";
 import { openai } from "./providers/openai.js";
 import { ofox } from "./providers/ofox.js";
 import { obscurify } from "./providers/obscurify.js";
+import { notholy } from "./providers/notholy.js";
 import { orcarouter } from "./providers/orcarouter.js";
 import { openrouter } from "./providers/openrouter.js";
 import { ovhcloud } from "./providers/ovhcloud.js";
@@ -290,6 +291,7 @@ export const providers: {
   "novita-ai": SyncProvider<any>;
   nvidia: SyncProvider<any>;
   obscurify: SyncProvider<any>;
+  notholy: SyncProvider<any>;
   ofox: SyncProvider<any>;
   "ollama-cloud": SyncProvider<any>;
   openai: SyncProvider<any>;
@@ -368,6 +370,7 @@ export const providers: {
   "novita-ai": novitaAi,
   nvidia,
   obscurify,
+  notholy,
   ofox,
   "ollama-cloud": ollamaCloud,
   openai,
@@ -429,7 +432,7 @@ export const groups = {
     "vercel",
   ],
   cloudflare: ["cloudflare-ai-gateway", "cloudflare-workers-ai"],
-  direct: ["aiand", "alibaba", "amazon-bedrock", "ambient", "anthropic", "azure", "baseten", "cerebras", "chutes", "cortecs", "deepinfra", "deepseek", "digitalocean", "engy", "entrim", "fireworks-ai", "friendli", "github-copilot", "google", "groq", "hyper", "meta", "mistral", "moonshotai", "morph", "munito", "munito-eu", "nearai", "nebius", "nodecode", "nvidia", "obscurify", "ollama-cloud", "openai", "ovhcloud", "phala", "pioneer", "sambanova", "saygm", "thinkingmachines", "tinfoil", "togetherai", "unrestricted", "venice", "volcengine", "wandb", "xai"],
+  direct: ["aiand", "alibaba", "amazon-bedrock", "ambient", "anthropic", "azure", "baseten", "cerebras", "chutes", "cortecs", "deepinfra", "deepseek", "digitalocean", "engy", "entrim", "fireworks-ai", "friendli", "github-copilot", "google", "groq", "hyper", "meta", "mistral", "moonshotai", "morph", "munito", "munito-eu", "nearai", "nebius", "nodecode", "notholy", "nvidia", "obscurify", "ollama-cloud", "openai", "ovhcloud", "phala", "pioneer", "sambanova", "saygm", "thinkingmachines", "tinfoil", "togetherai", "unrestricted", "venice", "volcengine", "wandb", "xai"],
 } as const;
 
 type ProviderID = keyof typeof providers;

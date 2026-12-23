@@ -1,0 +1,11 @@
+# API base and model ids: https://api.notholy.com/v1/models, fields at https://docs.notholy.com/en/api/models (accessed 2026-12-12)
+# OpenAI-compatible Chat Completions (default), Responses and Anthropic Messages share https://api.notholy.com/v1:
+# https://docs.notholy.com/en/api/chat-completions, https://docs.notholy.com/en/api/responses, https://docs.notholy.com/en/api/messages
+# Authentication: Authorization: Bearer <key> or x-api-key: https://docs.notholy.com/en/getting-started/authentication
+# Logo: the NotHoly star mark, same path data as the site favicon, filled with currentColor.
+name = "NotHoly"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["NOTHOLY_API_KEY"]
+api = "https://api.notholy.com/v1"
+doc = "https://docs.notholy.com/en/getting-started/models"
