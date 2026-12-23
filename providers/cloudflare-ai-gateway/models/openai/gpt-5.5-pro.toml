@@ -22,6 +22,16 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/cloudflar
 
 [cost.text.input]
 price = 30
+cache = { read = 30, write = 30 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 60
+cache = { read = 60, write = 60 }
 
 [cost.text.output]
 price = 180
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 270
