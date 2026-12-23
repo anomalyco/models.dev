@@ -1,9 +1,9 @@
 # Plan requests for M2.5/M2.7 are routed to MiniMax-M3.1-Flash from 2026-10-19
-#   (https://platform.minimaxi.com/docs/faq/models, https://platform.minimaxi.com/docs/m-plan/intro).
+#   (https://platform.minimax.cn/docs/faq/models, https://platform.minimax.cn/docs/m-plan/intro).
 # Caching: requests are served by MiniMax-M3.1-Flash, so they get its automatic prefix cache
-#   (no cache_control; https://platform.minimaxi.com/docs/api-reference/text-prompt-caching states no minimum prompt length, accessed 2026-12-15).
+#   (no cache_control; https://platform.minimax.cn/docs/api-reference/text-prompt-caching states no minimum prompt length, accessed 2026-12-15).
 # Tools: tool_choice supports only auto (ToolChoice schema); no strict tool mode documented
-#   (https://platform.minimaxi.com/docs/api-reference/text-chat-anthropic).
+#   (https://platform.minimax.cn/docs/api-reference/text-chat-anthropic).
 schema = 2
 name = "MiniMax-M2.5-highspeed"
 description = "High-speed MiniMax model for low-latency coding and agent workflows"

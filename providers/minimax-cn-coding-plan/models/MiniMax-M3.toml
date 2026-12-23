@@ -1,11 +1,11 @@
-# Deprecated (checked 2026-11-25): the M Plan includes only MiniMax-M3.1-Flash as its text model on
-#   every tier (https://platform.minimaxi.com/docs/m-plan/intro, https://platform.minimaxi.com/docs/token-plan/faq). MiniMax-M3 may still
-#   answer on a plan key, billed from Credits at its API price; no plan key to confirm live.
+# Deprecated (checked 2026-12-23): M Plan includes MiniMax-M4, MiniMax-M3.1-Flash and DeepSeek-Flash as
+#   its text models (https://platform.minimax.cn/docs/m-plan/intro, https://platform.minimax.cn/docs/m-plan/faq), not MiniMax-M3.
+#   MiniMax-M3 may still answer on a plan key, billed from Credits at its API price; no plan key to confirm live.
 # Sources (accessed 2026-10-19):
-# - API: https://platform.minimaxi.com/docs/api-reference/text-anthropic-api, https://platform.minimaxi.com/docs/api-reference/text-chat-anthropic
-# - Caching: https://platform.minimaxi.com/docs/api-reference/text-prompt-caching
-# - Plan: https://platform.minimaxi.com/docs/m-plan/intro (subscription quota, no per-token price)
-# - Context: https://platform.minimaxi.com/docs/guides/text-generation lists 1,000,000 tokens; max_tokens up to 524,288.
+# - API: https://platform.minimax.cn/docs/api-reference/text-anthropic-api, https://platform.minimax.cn/docs/api-reference/text-chat-anthropic
+# - Caching: https://platform.minimax.cn/docs/api-reference/text-prompt-caching
+# - Plan: https://platform.minimax.cn/docs/m-plan/intro (subscription quota, no per-token price)
+# - Context: https://platform.minimax.cn/docs/guides/text-generation lists 1,000,000 tokens; max_tokens up to 524,288.
 # Toggle: thinking.type = adaptive|disabled. On the Anthropic-compatible API thinking is off when
 #   `thinking` is omitted; output_config.effort is ignored.
 # Caching: automatic prefix cache; cache_control is not supported. The caching doc (https://platform.minimax.io/docs/api-reference/text-prompt-caching, accessed 2026-12-15) states no minimum prompt length, and ~330-token prompts read 320-332 cached tokens on their second call (Chat Completions on MiniMax-M3, MiniMax-M3.1-Flash and MiniMax-M4, live 2026-12-15), so min_tokens isn't set.
@@ -16,8 +16,8 @@
 # system_updates on every API: follows MiniMax-M3 on api.minimax.io (providers/minimax-coding-plan), the same model behind the same three APIs. There, live 2026-12-15, a late role "system" message was accepted, followed and kept the cached prefix on Anthropic Messages, Chat Completions and Responses (Anthropic Messages 4749/4672 -> 4785/4608, 4785/4736, followed 2/2; Chat Completions (thinking disabled) 4747/4672 -> 4783/4608, 4783/4736, followed 2/2; Responses 4749/4608 -> 4785/4608, 4785/4736, followed 2/2). Not probed on api.minimax.cn (our key is international only). The mid_conv_system block is accepted but dropped there. effort_updates and tools.updates stay unset: no in-history effort or tool message is documented, and the tool list sits in the cached prefix.
 # Sampling (accessed 2026-12-18): MiniMax's API fixes temperature at 1 and top_p at 0.95 on MiniMax models, so
 #   neither can be set ("Not supported (fixed `1`)" / "(fixed `0.95`)" in https://platform.minimax.io/docs/guides/text-models-matrix
-#   and https://platform.minimaxi.com/docs/guides/text-models-matrix; "Fixed at `1` on MiniMax models" in
-#   https://platform.minimax.io/docs/api-reference/text-anthropic-api and https://platform.minimaxi.com/docs/api-reference/text-anthropic-api).
+#   and https://platform.minimax.cn/docs/guides/text-models-matrix; "Fixed at `1` on MiniMax models" in
+#   https://platform.minimax.io/docs/api-reference/text-anthropic-api and https://platform.minimax.cn/docs/api-reference/text-anthropic-api).
 schema = 2
 name = "MiniMax-M3"
 description = "MiniMax multimodal coding model for long-context reasoning and agent tasks"
