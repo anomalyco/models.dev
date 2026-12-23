@@ -28,8 +28,9 @@ import {
 // code from its live price list of that day.
 const fixture = JSON.parse(readFileSync(path.join(import.meta.dir, "fixtures", "ruapi-catalog.json"), "utf8"));
 
-// The repository files the module reads (lab files, RuAPI's own files), kept here as they stood on 2026-12-04 and
-// trimmed to what the module uses, so these tests don't change when those files are synced.
+// The provider files the module reads (providers/<lab>, RuAPI's own files), kept here as they stood on 2026-12-04 and
+// trimmed to what the module uses, so these tests don't change when those files are synced. The lab metadata under
+// models/ isn't mocked: base-model lookups go through openrouter.ts's shared helpers and read the live tree.
 const LAB_FILES: Record<string, string> = {
   "providers/anthropic/models/claude-opus-4-6.toml": `# Toggle: thinking.type = adaptive|enabled|disabled. Models API (GET https://api.anthropic.com/v1/models/claude-opus-4-6, 2026-11-23): …
 schema = 2
