@@ -38,6 +38,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync morph` syncs only Morph.
 - `bun models:sync nearai` syncs only NEAR AI Cloud.
 - `bun models:sync infer` syncs only Infer by Flow7.
+- `bun models:sync inference` syncs only Inference.
 - `bun models:sync obscurify` syncs only Obscurify.ai.
 - `bun models:sync unrestricted` syncs only Unrestricted prices.
 - `bun models:sync phala` syncs only Phala.
@@ -546,6 +547,11 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 - `context_length` only ever lowers the inherited context limit; it can report the lab's window rounded up (1048576 for 1M). Output limits, reasoning controls and other capabilities stay hand-authored.
 - `tools = false` overrides the lab's tool calling. Display names are not synced: the endpoint prefixes the lab name (`Z.ai: GLM 5.3`). Decision models (`decisions = true`) are skipped.
 - New models are not created automatically (`skipCreates`) and open no missing-model issues (`trackMissingModels: false`): the endpoint lists hundreds of models the catalog does not carry. It lists only models serving at that moment, so local files missing from a response are kept (`deleteMissing: false`) and reported.
+
+## Inference Notes
+
+- `bun models:sync inference` updates per-1M token prices (input, output, and cache read) and context/output limits for existing models from [Inference's public catalog](https://api.inference.net/v1/models) without requiring an API key.
+- New remote IDs are skipped (`skipCreates: true`) and do not open missing-model issues (`trackMissingModels: false`) because the endpoint also lists proxied and variant routes while `base_model`, reasoning controls, and protocol compatibility are authored per model. Legacy or unlisted files are retained (`deleteMissing: false`) and reported for manual review.
 
 ## Phala Notes
 

@@ -2,9 +2,9 @@ name = "Inference"
 env = ["INFERENCE_API_KEY"]
 npm = "@ai-sdk/openai-compatible"
 opencodeai = "@opencode/ai/providers/openai-compatible"
-# Reasoning HTTP format (accessed 2026-06-25): POST /v1/chat/completions. The
-# provider's supported-parameter table documents no toggle, effort, or numeric
-# reasoning-token budget field; it directs users to request unlisted fields.
-# https://docs.inference.net/api/api-quickstart
+# Reasoning HTTP format (accessed 2026-12-22): POST /v1/chat/completions supports
+# reasoning_effort (model-specific tiers published in GET https://api.inference.net/v1/models),
+# reasoning.enabled / chat_template_kwargs.enable_thinking on toggle models, and reasoning_content output.
+# https://docs.inference.net/inference/reasoning
 api = "https://api.inference.net/v1"
 doc = "https://inference.net/models/"
