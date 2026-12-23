@@ -1,6 +1,6 @@
 # Cost: https://neon.com/models.json gpt-6-luna (USD / 1M tokens).
-# Effort: neon.com/models.json reasoning_options (accessed 2026-12-22) lists low|medium|high|xhigh|max; Chat Completions
-# keeps none..xhigh (the 2026-10-13 probe and OpenAI's first-party chat set), with max only on Responses.
+# Effort: neon.com/models.json reasoning_options (accessed 2026-12-22) lists low|medium|high|xhigh|max; OpenAI's
+# Responses API also supports none, so model-wide keeps none..max while Chat Completions keeps none..xhigh.
 # Cache: implicit. neon.com/models.json publishes a cache_read price for this model (accessed 2026-12-22), and none of
 # Neon's routes for it take a cache-control field (Neon documents cache_control only for Claude on /anthropic/v1/messages),
 # so cached reads can only come from automatic prefix caching.
@@ -9,7 +9,7 @@ schema = 2
 base_model = "openai/gpt-6-luna"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
 structured_output = true
 cache = { implicit = true }
 

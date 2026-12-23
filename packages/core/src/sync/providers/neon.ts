@@ -77,7 +77,7 @@ export const neon = {
   // models.json is the authoritative catalog; absent IDs are retired.
   deleteMissing: true,
   sourceID(model) {
-    return model.id;
+    return isZeroPlaceholder(model) ? undefined : model.id;
   },
   skippedNotice(ids) {
     if (ids.length === 0) return [];
@@ -112,12 +112,15 @@ export const neon = {
     }
 
     const existing = context.existing(model.id);
-    const cost = model.cost?.output === undefined ? undefined : buildCost(model.cost);
+    const placeholder = isZeroPlaceholder(model);
+    const cost = model.cost?.output === undefined || placeholder ? undefined : buildCost(model.cost);
     const limit = buildLimit(model.limit, authored, existing);
     const { cost: authoredCost, limit: _limit, ...rest } = authored;
-    const notices = model.cost !== undefined && model.cost.output === undefined
-      ? [`Neon ${model.id} catalog row omits cost.output; kept the authored prices`]
-      : undefined;
+    const notices = placeholder
+      ? [`Neon ${model.id} catalog row has a $0 placeholder price; kept the authored prices`]
+      : model.cost !== undefined && model.cost.output === undefined
+        ? [`Neon ${model.id} catalog row omits cost.output; kept the authored prices`]
+        : undefined;
     return {
       id: model.id,
       model: {
@@ -131,6 +134,10 @@ export const neon = {
     };
   },
 } satisfies SyncProvider<NeonModel>;
+
+function isZeroPlaceholder(model: NeonModel) {
+  return model.cost !== undefined && model.cost.input === 0 && (model.cost.output ?? 0) === 0;
+}
 
 function buildCost(cost: NeonModel["cost"]): ExistingModel["cost"] {
   if (cost === undefined) return undefined;

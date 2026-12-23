@@ -1,9 +1,10 @@
 # Effort: generationConfig.thinkingConfig.thinkingLevel on the Gemini endpoint accepts minimal, medium and high
 # (https://neon.com/docs/ai-gateway/gemini). Chat completions rejects temperature and reasoning_effort.
-# Image output: free (models.json cost.output_image = 0). Generates images as JPEG; function calling and JSON mode are not
-# supported (https://neon.com/docs/ai-gateway/gemini).
+# Cost: neon.com/models.json (accessed 2026-12-24) lists input $1.50, output $7.50, cache_read $0.15 and image output $30
+# per 1M tokens. Generates images as JPEG; function calling and JSON mode are not supported
+# (https://neon.com/docs/ai-gateway/gemini).
 # Modalities: Neon lists text and image inputs only, so video is dropped from the lab; output is text and JPEG.
-# Cache: implicit. neon.com/models.json publishes a cache_read price of 0 for this free model (accessed 2026-12-22),
+# Cache: implicit. neon.com/models.json publishes a cache_read price for this model (accessed 2026-12-24),
 # and none of Neon's routes for it take a cache-control field (Neon documents cache_control only for Claude on
 # /anthropic/v1/messages), so cached reads can only come from automatic prefix caching.
 # Catalog: https://neon.com/models.json and https://neon.com/docs/ai-gateway/overview (accessed 2026-12-22).
@@ -28,11 +29,11 @@ base_url = "${NEON_AI_GATEWAY_BASE_URL}/gemini/v1beta"
 sdk = { aisdk = "@ai-sdk/google", opencodeai = "@opencode/ai/providers/google" }
 
 [cost.text.input]
-price = 0
-cache = { read = 0 }
+price = 1.5
+cache = { read = 0.15 }
 
 [cost.text.output]
-price = 0
+price = 7.5
 
 [cost.image.output]
-price = 0
+price = 30

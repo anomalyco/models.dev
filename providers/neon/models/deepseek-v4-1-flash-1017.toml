@@ -3,7 +3,7 @@
 # the deleted predecessor deepseek-v4-1-flash recorded 2026-10-13 that thinking.type=disabled is ignored, so off is
 # effort none per the Databricks upstream (providers/databricks/models/databricks-deepseek-v4-1-flash-1017.toml).
 # Limits: neon.com/models.json limit.context is 1_048_576 (lab 1_000_000); output 384_000 is inherited.
-# Free right now: Neon's catalog lists input/output/cache_read as 0 (accessed 2026-12-22).
+# Cost: neon.com/models.json (accessed 2026-12-24) lists input $0.30, output $1.20 and cache_read $0.01 / 1M tokens.
 # Cache: implicit. neon.com/models.json publishes a cache_read price for this model (accessed 2026-12-22), and none of
 # Neon's routes for it take a cache-control field (Neon documents cache_control only for Claude on /anthropic/v1/messages),
 # so cached reads can only come from automatic prefix caching.
@@ -21,8 +21,8 @@ cache = { implicit = true }
 context = 1_048_576
 
 [cost.text.input]
-price = 0
-cache = { read = 0 }
+price = 0.3
+cache = { read = 0.01 }
 
 [cost.text.output]
-price = 0
+price = 1.2

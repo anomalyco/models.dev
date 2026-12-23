@@ -2,7 +2,8 @@
 # (https://neon.com/docs/ai-gateway/chat-completions), so reasoning has no caller control.
 # Modalities: text, image and PDF inputs (Neon's overview table and models.json); video and audio are dropped from the lab.
 # Limits: neon.com/models.json limit.context 1_000_000 and limit.output 8_192 (lab 1_048_576 / 65_536).
-# Cache: implicit. neon.com/models.json publishes a cache_read price of 0 for this free model (accessed 2026-12-22),
+# Cost: neon.com/models.json (accessed 2026-12-24) lists input $1.50, output $7.50 and cache_read $0.075 / 1M tokens.
+# Cache: implicit. neon.com/models.json publishes a cache_read price for this model (accessed 2026-12-24),
 # and none of Neon's routes for it take a cache-control field (Neon documents cache_control only for Claude on
 # /anthropic/v1/messages), so cached reads can only come from automatic prefix caching.
 # Catalog: https://neon.com/models.json and https://neon.com/docs/ai-gateway/overview (accessed 2026-12-22).
@@ -23,8 +24,8 @@ context = 1_000_000
 output = 8_192
 
 [cost.text.input]
-price = 0
-cache = { read = 0 }
+price = 1.5
+cache = { read = 0.075 }
 
 [cost.text.output]
-price = 0
+price = 7.5

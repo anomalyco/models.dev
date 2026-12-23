@@ -212,7 +212,7 @@ function fixture(rows = 20) {
     "glm-5-4": {
       id: "glm-5-4",
       lab: "zhipuai",
-      cost: { input: 0 },
+      cost: { input: 0, output: 0 },
       limit: { context: 1_048_576, output: 262_144 },
       modalities: { input: ["text"], output: ["text"] },
     },
@@ -269,7 +269,7 @@ test("neon sync updates prices/limits, preserves hand-authored fields, and is id
     expect(glm).toContain("price = 9");
     expect(glm).toContain("context = 1_048_576");
     expect(glm).toContain("output = 262_144");
-    expect(first.notices.some((notice) => notice.includes("glm-5-4") && notice.includes("cost.output"))).toBe(true);
+    expect(first.notices.some((notice) => notice.includes("glm-5-4") && notice.includes("placeholder"))).toBe(true);
 
     const second = await syncProvider(provider);
     expect(second.created).toBe(0);

@@ -648,7 +648,7 @@ Chutes is implemented in `packages/core/src/sync/providers/chutes.ts`.
 - Neon is implemented in `packages/core/src/sync/providers/neon.ts`.
 - `https://neon.com/models.json` owns catalog membership, prices, limits and context tiers; IDs absent from the catalog are removed (`deleteMissing: true`). The sync fails closed when the static catalog returns fewer than 20 rows, so a truncated response cannot stage deletions.
 - Reasoning controls, cache details, API tables, modalities and leading headers stay hand-authored from dated probes; new remote IDs are skipped and tracked through the missing-model issue flow because they need a `base_model` and capability tables authored by hand.
-- A catalog row that omits `cost.output` keeps the file's authored prices and reports a notice instead of writing a fabricated zero.
+- A catalog row that omits `cost.output` or carries a `{ input: 0, output: 0 }` placeholder keeps the file's authored prices and reports a notice instead of writing a fabricated zero; zero-placeholder rows with no local file are skipped rather than created.
 
 ## Requesty Notes
 
