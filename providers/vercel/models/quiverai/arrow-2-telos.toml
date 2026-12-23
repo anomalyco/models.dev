@@ -1,7 +1,9 @@
 # https://docs.quiver.ai/api-reference/openresponses/createopenresponse
 # Mid-conversation (@ai-sdk/gateway): no per-turn effort or tool-change mechanism reaches this model on this API. system_updates left unset: live cache results on the default route were inconclusive.
+# Deprecated: Vercel catalog lists status 1 and deprecated_at 2027-01-07T07:00:00Z (https://ai-gateway.vercel.sh/v1/models/quiverai/arrow-2-telos/endpoints, accessed 2026-12-23); QuiverAI retires Arrow 2 Telos on 2027-01-07 (https://docs.quiver.ai/developers/guides/arrow-2-5-migration).
 schema = 2
 base_model = "quiverai/arrow-2-telos"
+status = "deprecated"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
