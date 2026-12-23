@@ -94,6 +94,7 @@ import { vercel } from "./providers/vercel.js";
 import { venice } from "./providers/venice.js";
 import { volcengine } from "./providers/volcengine.js";
 import { wandb } from "./providers/wandb.js";
+import { wiro } from "./providers/wiro.js";
 import { xai } from "./providers/xai.js";
 
 const ExistingModelType = AuthoredModelShape.partial()
@@ -316,6 +317,7 @@ export const providers: {
   venice: SyncProvider<any>;
   volcengine: SyncProvider<any>;
   wandb: SyncProvider<any>;
+  wiro: SyncProvider<any>;
   xai: SyncProvider<any>;
 } = {
   abacus,
@@ -394,6 +396,7 @@ export const providers: {
   venice,
   volcengine,
   wandb,
+  wiro,
   xai,
 };
 
@@ -427,6 +430,7 @@ export const groups = {
     "respan",
     "trustedrouter",
     "vercel",
+    "wiro",
   ],
   cloudflare: ["cloudflare-ai-gateway", "cloudflare-workers-ai"],
   direct: ["aiand", "alibaba", "amazon-bedrock", "ambient", "anthropic", "azure", "baseten", "cerebras", "chutes", "cortecs", "deepinfra", "deepseek", "digitalocean", "engy", "entrim", "fireworks-ai", "friendli", "github-copilot", "google", "groq", "hyper", "meta", "mistral", "moonshotai", "morph", "munito", "munito-eu", "nearai", "nebius", "nodecode", "nvidia", "obscurify", "ollama-cloud", "openai", "ovhcloud", "phala", "pioneer", "sambanova", "saygm", "thinkingmachines", "tinfoil", "togetherai", "unrestricted", "venice", "volcengine", "wandb", "xai"],
