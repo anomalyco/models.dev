@@ -1,6 +1,6 @@
 # Docs: https://docs.fastrun.si/models (limits; every model supports streaming, tool calling, structured outputs, reasoning and automatic prompt caching, with text input and output)
 # Reasoning: reasoning_effort, https://docs.fastrun.si/guides/reasoning. Reasoning text comes in message.reasoning (delta.reasoning when streaming); v1's interleaved.field only allows reasoning_content|reasoning_details, so no reasoning_field is set.
-# Pricing: https://docs.fastrun.si/pricing (USD per million tokens)
+# Pricing: https://fastrun.si/#pricing, as JSON at https://fastrun.si/api/models (USD per million tokens)
 # Cache: repeated prompt prefixes are cached automatically, no cache_control markers (https://docs.fastrun.si/guides/prompt-caching)
 # Reasoning can't be turned off; reasoning_effort = low|high|max, none is refused.
 schema = 2
@@ -15,8 +15,8 @@ structured_output = true
 context = 1_048_576
 
 [cost.text.input]
-price = 1.4
-cache = { read = 0.26 }
+price = 1.5
+cache = { read = 0.28 }
 
 [cost.text.output]
-price = 4.4
+price = 5

@@ -1,6 +1,6 @@
 # Docs: https://docs.fastrun.si/models (limits; every model supports streaming, tool calling, structured outputs, reasoning and automatic prompt caching, with text input and output)
 # Reasoning: reasoning_effort, https://docs.fastrun.si/guides/reasoning. Reasoning text comes in message.reasoning (delta.reasoning when streaming); v1's interleaved.field only allows reasoning_content|reasoning_details, so no reasoning_field is set.
-# Pricing: https://docs.fastrun.si/pricing (USD per million tokens)
+# Pricing: https://fastrun.si/#pricing, as JSON at https://fastrun.si/api/models (USD per million tokens)
 # Cache: repeated prompt prefixes are cached automatically, no cache_control markers (https://docs.fastrun.si/guides/prompt-caching)
 # Reasons by default; reasoning_effort = none|low|high (https://docs.fastrun.si/guides/reasoning). none turns reasoning off:
 # live-checked 2026-12-18 on a multi-step arithmetic prompt, none answered with no reasoning text, high with 947 characters.
