@@ -1,0 +1,37 @@
+# Sources (accessed 2026-12-22):
+# - Live catalog & pricing: https://api.inference.net/v1/models and https://inference.net/models.json
+# - Reasoning controls: https://docs.inference.net/inference/reasoning
+# - Structured outputs: https://docs.inference.net/inference/structured-outputs
+# - Supported endpoints (/v1/chat/completions, /v1/responses, /v1/messages): https://docs.inference.net/llms.txt
+# Toggle: reasoning.enabled = true|false (or chat_template_kwargs.enable_thinking)
+# Modalities: GET https://api.inference.net/v1/models lists ["text"] only.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 65_536
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.035
+cache = { read = 0.002 }
+
+[cost.text.output]
+price = 0.24

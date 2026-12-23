@@ -1,0 +1,33 @@
+# Sources (accessed 2026-12-22):
+# - Live catalog & pricing: https://api.inference.net/v1/models and https://inference.net/models.json
+# - Reasoning controls: https://docs.inference.net/inference/reasoning
+# - Structured outputs: https://docs.inference.net/inference/structured-outputs
+# - Supported endpoints (/v1/chat/completions, /v1/responses, /v1/messages): https://docs.inference.net/llms.txt
+# Off is reasoning_effort = "none"; no separate toggle.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_040_000
+output = 943_718
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.07
+cache = { read = 0.007 }
+
+[cost.text.output]
+price = 0.491
