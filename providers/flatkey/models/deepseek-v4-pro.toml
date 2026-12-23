@@ -4,8 +4,11 @@
 # Controls follow the lab's entry (providers/deepseek/models/deepseek-v4-pro.toml).
 # Toggle: thinking.type = enabled|disabled
 # Effort: reasoning_effort = low|high|max
+# This ID serves DeepSeek-V4-Pro-0813. Checked live on this endpoint 2026-12-23: max_completion_tokens
+# caps the output; top_k has no effect.
 schema = 2
-base_model = "deepseek/deepseek-v4-pro"
+base_model = "deepseek/deepseek-v4-pro-0813"
+name = "DeepSeek V4 Pro"
 
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
@@ -14,7 +17,7 @@ top_k = false
 cache = { implicit = true }
 
 [api.chat-completions]
-compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0.528

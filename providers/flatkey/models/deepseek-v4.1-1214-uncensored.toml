@@ -3,12 +3,15 @@
 # Controls follow the lab's entry (providers/deepseek/models/deepseek-v4-flash.toml).
 # Toggle: thinking.type = enabled|disabled
 # Effort: reasoning_effort = low|high|max
+# Checked live on this endpoint 2026-12-23: max_completion_tokens caps the output, a json_schema
+# response_format is followed, and top_k takes effect, as on deepseek-v4-1-flash-1214.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 name = "DeepSeek V4.1 1214 Uncensored"
 
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
 cache = { implicit = true }
 
 [api.chat-completions]

@@ -4,17 +4,18 @@
 # Controls follow the lab's entry (providers/deepseek/models/deepseek-v4-flash.toml).
 # Toggle: thinking.type = enabled|disabled
 # Effort: reasoning_effort = low|high|max
+# Checked live on this endpoint 2026-12-23: max_completion_tokens caps the output, a json_schema
+# response_format is followed, and top_k = 1 makes repeated answers at temperature 1.6 identical.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 structured_output = true
-top_k = false
 cache = { implicit = true }
 
 [api.chat-completions]
-compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0.12
