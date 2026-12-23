@@ -1,11 +1,14 @@
 # Sources (read 2026-12-23, no key needed):
-# - https://api.palepale.tech/v1/models: limits, input types, reasoning efforts, tool choice and USD prices per 1M tokens for this ID
+# - https://api.palepale.tech/v1/models: limits, input types, reasoning efforts, tool choice and prices for this ID
 # - https://palepale.tech/docs/api: Chat Completions fields, reasoning, caching and usage
+# Prices: USD per 1M tokens, exactly as published in pricing.*_per_1m_usd. Palepale sets and charges them in USD; nothing was converted.
 # Effort: reasoning_effort = low|medium|high|xhigh|max (always on, no toggle)
-# Output keeps the lab's 128,000 cap.
+# Limits: output keeps the lab's 128,000 cap, and the lab's 922,000 input cap is inherited.
+# Reasoning field: the API returns this ID's reasoning as reasoning_content and accepts it back in assistant messages
+#   (capabilities.reasoning_content is true in /v1/models). It is false for Palepale's other GPT and Claude IDs, which refuse
+#   reasoning_content in assistant messages with a 400, so only this one sets reasoning_field.
 schema = 2
 base_model = "openai/gpt-6.1-sol"
-base_model_omit = ["limit.input"]
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
