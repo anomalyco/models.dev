@@ -5,7 +5,7 @@
 schema = 2
 base_model = "openai/gpt-oss-120b"
 name = "GPT-OSS 120B (free)"
-family = "gpt-free"
+family = "gpt-oss-free"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
