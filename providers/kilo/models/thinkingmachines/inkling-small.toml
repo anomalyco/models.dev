@@ -12,8 +12,8 @@ reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "h
 structured_output = false
 
 [limit]
-context = 524_288
-output = 262_144
+context = 1_000_000
+output = 1_000_000
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

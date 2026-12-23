@@ -7,10 +7,6 @@ description = "Qwen 4 35B A3B is the first open-weight model in the Qwen 4 famil
 reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
 structured_output = true
 
-[limit]
-context = 500_000
-output = 65_536
-
 [cost.text.input]
 price = 0.06
 cache = { read = 0.003 }
