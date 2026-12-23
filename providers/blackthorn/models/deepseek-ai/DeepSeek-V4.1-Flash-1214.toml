@@ -8,8 +8,8 @@
 #   aren't listed. max became a level of its own on 2026-12-22; before that the gateway sent high for it.
 # Reasoning comes back in the message's `reasoning` on Chat Completions (same page). "reasoning" is valid in v2, but v1's interleaved.field
 #   only allows reasoning_content|reasoning_details, so no reasoning_field is set rather than a wrong one.
-# APIs: Chat Completions and a stateless Responses API; function and custom tools work on Responses
-#   (https://docs.arcium.com/blackthorn/cvm-usage#use-the-openai-api). Custom tool grammars aren't documented, so freeform is only "text".
+# APIs: Chat Completions and a stateless Responses API (https://docs.arcium.com/blackthorn/api#use-the-hosted-api). Function and custom
+#   tools work on Responses (documented 2026-12-22 on the page this one replaced, /blackthorn/cvm-usage). Custom tool grammars aren't documented, so freeform is only "text".
 #   Image input is documented for Chat Completions; Arcium lists no image formats, so they are the lab file's.
 # Cache: cached input is priced in the catalog; how it caches isn't documented.
 schema = 2
