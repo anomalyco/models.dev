@@ -21,8 +21,12 @@
 # - Tools: Messages documents tool_choice auto|none|any|tool for deepseek-v4.1-flash (any/tool return 400 when thinking
 #   is enabled or adaptive).
 # - max_tokens_field: StepFun's Chat Completions API documents max_tokens and not max_completion_tokens.
-# - Mid-conversation flags (system_updates, effort_updates, tools.updates) left unset: undocumented on StepFun for this
-#   model, no same-family predecessor on StepFun, and no live StepFun key to probe.
+# - Mid-conversation flags (system_updates, effort_updates, tools.updates) left unset: unlike StepFun's own first-party
+#   `step-*` models, StepFun serves DeepSeek V4.1 Flash as a third-party model through a separate DeepSeek-specific
+#   gateway/translation layer. Although the open-weights template (`deepseek-ai/DeepSeek-V4.1-Flash/chat_template.jinja`)
+#   renders non-first system messages in place, StepFun's docs do not state whether its third-party gateway preserves late
+#   system messages in place rather than hoisting or rejecting them, there is no same-family predecessor on StepFun, and
+#   no live StepFun key is available to probe.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 
