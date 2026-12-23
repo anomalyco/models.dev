@@ -1,6 +1,7 @@
 # Price: https://flatkey.ai/models/glm-5.4 (accessed 2026-12-23), USD per million tokens.
 # Controls follow the lab's entry (providers/zai/models/glm-5.4.toml).
 # Always thinks. Effort: reasoning_effort = low|high|max
+# Checked live on this endpoint 2026-12-23: max_completion_tokens caps the output; a json_schema response_format is followed.
 schema = 2
 base_model = "zhipuai/glm-5.4"
 
@@ -12,7 +13,7 @@ top_k = false
 cache = { implicit = true }
 
 [api.chat-completions]
-compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 1.12
