@@ -3,8 +3,8 @@
 # Per-API flags: additional_tools and configuration_update exist only on the Responses API (the /openai passthrough), so tools.updates and effort_updates sit on [api.responses] for models that also list the REST chat-completions route. Developer messages are documented on both OpenAI APIs, so system_updates stays top-level.
 # Tools: each API takes providers/openai's tool fields for the same protocol, so tools.search sits on [api.responses]. The REST chat-completions route forwards custom tools (text, lark and regex) and strict function tools and rejects tool_search, like OpenAI's own Chat Completions (openai/gpt-5.4-nano, live 2026-10-26).
 # 12h cache writes (GPT-5.6 and GPT-6): unified billing passes provider prices through with no markup (https://developers.cloudflare.com/ai-gateway/features/unified-billing/), i.e. OpenAI's 2.5x input rate (https://developers.openai.com/api/docs/guides/prompt-caching).
-# Capabilities the catalog doesn't state (capabilities.system_updates, capabilities.structured_output, capabilities.cache, api.responses.capabilities.effort_updates, api.responses.capabilities.tools.updates) come from openai/gpt-6.2-astra, this host's previous model in the family.
 # Live 2026-12-23: POST /openai/responses and POST /compat/responses returned 200 and echoed reasoning.effort = "disabled".
+# Capabilities the catalog doesn't state (capabilities.system_updates, capabilities.structured_output, capabilities.cache, api.responses.capabilities.effort_updates, api.responses.capabilities.tools.updates) come from openai/gpt-6.2-astra, this host's previous model in the family.
 schema = 2
 base_model = "openai/gpt-6.3-astra"
 
@@ -21,7 +21,7 @@ context = 1_050_000
 [api.responses]
 base_url = "https://gateway.ai.cloudflare.com/v1/${CLOUDFLARE_ACCOUNT_ID}/${CLOUDFLARE_GATEWAY_ID}/openai"
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/cloudflare-ai-gateway" }
-capabilities = { reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max", "disabled"] }, tools = { strict = true, search = true, updates = ["add", "remove", "replace"] }, effort_updates = true }
+capabilities = { reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max", "disabled"] }, effort_updates = true, tools = { strict = true, search = true, updates = ["add", "remove", "replace"] } }
 
 [api.chat-completions]
 base_url = "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/v1"

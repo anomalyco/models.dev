@@ -401,6 +401,9 @@ reasoning_options = [{ type = "effort", values = ["low", "medium", "high", "xhig
 note = ["Effort: reasoning.effort = low|medium|high|xhigh|max, OpenAI's own list for gpt-6.2-astra (providers/openai/models/gpt-6.2-astra.toml; https://developers.openai.com/api/docs/guides/latest-model). Cloudflare's schema enum (none..max) is a generic list marked model-dependent; not checked live on the gateway."]
 reasoning_options = [{ type = "effort", values = ["low", "medium", "high", "xhigh", "max"] }]
 
+[models."openai/gpt-6.3-astra"]
+note = ["Live 2026-12-23: POST /openai/responses and POST /compat/responses returned 200 and echoed reasoning.effort = \"disabled\"."]
+
 [models."openai/gpt-5.1"]
 structured_output = true
 reasoning_options = [{ type = "effort", values = ["none", "low", "medium", "high"] }]
@@ -423,8 +426,6 @@ reasoning_options = [{ type = "effort", values = ["medium", "high", "xhigh"] }]
 
 [models."openai/gpt-5.5"]
 structured_output = true
-cache_read = 0.5
-note = ["Cache read ($0.50/1M): Cloudflare's catalog omits input_cached_tokens for openai/gpt-5.5 (checked 2026-12-21); unified billing passes OpenAI's list rates through with no markup (https://developers.cloudflare.com/ai-gateway/features/unified-billing/ ; https://developers.openai.com/api/docs/models/gpt-5.5)."]
 reasoning_options = [{ type = "effort", values = ["none", "low", "medium", "high", "xhigh"] }]
 
 [models."openai/gpt-5.5-pro"]
