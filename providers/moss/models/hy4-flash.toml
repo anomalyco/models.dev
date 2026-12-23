@@ -1,12 +1,12 @@
 # Source: https://www.moss.online/v1/models and https://www.moss.online/v1/pricing
 # Prices converted CNY -> USD at fx_usd_cny = 6.7081 (2026-12-21).
-# Toggle: thinking.type = enabled|disabled.
+# Effort: reasoning_effort = high|no_think on /v1/chat/completions; no_think is published as "none", with no separate toggle.
 
 schema = 2
 base_model = "tencent/hy4-flash"
 
 [capabilities]
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true, effort = ["none", "high"] }
 
 [cost.text.input]
 price = 0.1878
