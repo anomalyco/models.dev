@@ -106,6 +106,7 @@ skip = [
   "v2 capabilities and cache follow OpenAI's own API (providers/openai). Live via the gateway 2026-10-19: mid-conversation developer messages and additional_tools keep the cached prefix (gpt-4.1-nano, gpt-5-nano, gpt-5.4-nano), configuration_update is accepted on gpt-6-luna and gpt-5.6-luna, json_schema output is enforced.",
   "Per-API flags: additional_tools and configuration_update exist only on the Responses API (the /openai passthrough), so tools.updates and effort_updates sit on [api.responses] for models that also list the REST chat-completions route. Developer messages are documented on both OpenAI APIs, so system_updates stays top-level.",
   "Tools: each API takes providers/openai's tool fields for the same protocol, so tools.search sits on [api.responses]. The REST chat-completions route forwards custom tools (text, lark and regex) and strict function tools and rejects tool_search, like OpenAI's own Chat Completions (openai/gpt-5.4-nano, live 2026-10-26).",
+  "12h cache writes (GPT-5.6 and GPT-6): unified billing passes provider prices through with no markup (https://developers.cloudflare.com/ai-gateway/features/unified-billing/), i.e. OpenAI's 2.5x input rate (https://developers.openai.com/api/docs/guides/prompt-caching).",
 ]
 "anthropic/" = [
   "Route: provider-native passthrough /anthropic (Messages body and anthropic-beta headers forwarded): https://developers.cloudflare.com/ai-gateway/usage/providers/anthropic/",
@@ -458,17 +459,6 @@ reasoning_options = [{ type = "effort", values = ["low", "medium", "high"] }]
 # expose (native-format providers). Values mirror models.dev's merge-gateway provider, which
 # proxies the same upstreams. Google uses thinkingConfig.thinkingBudget / thinking_level.
 #
-# Cloudflare serves this DeepSeek V4 Pro route via Fireworks. Fireworks' V4 renderer
-# accepts reasoning_effort=none to disable thinking and low|high|max for graded effort;
-# off is an effort value, not a separate thinking.type toggle.
-# https://docs.fireworks.ai/api-reference/post-chatcompletions
-[models."deepseek/deepseek-v4-pro"]
-note = [
-  "Off: reasoning_effort = none; effort: low|high|max (POST /ai/v1/chat/completions, Fireworks route; not verified live: every request returned 500, code 2002, on 2026-10-19).",
-  "Source: https://docs.fireworks.ai/api-reference/post-chatcompletions",
-]
-reasoning_options = [{ type = "effort", values = ["none", "low", "high", "max"] }]
-
 # Muse Spark Open always reasons; native ladder is low|medium|high|xhigh (default xhigh).
 # Reasoning cannot be disabled: none is rejected. Cloudflare serves this route via
 # Fireworks and preserves reasoning_effort on POST /ai/v1/chat/completions. Live 2026-10-19:
@@ -568,7 +558,7 @@ reasoning_options = [{ type = "effort", values = ["low", "medium", "high", "xhig
 # Ember-1 is Fireworks' Kimi K3 derivative, served on the Fireworks route. The catalog
 # schema advertises a generic none|low|medium|high|xhigh|max enum, but Fireworks' K3 tiers
 # promote medium -> high and xhigh -> max, so the distinct levels are none|low|high|max
-# (same as providers/kilo/models/fireworks/ember-1.toml and the deepseek-v4-pro route above).
+# (same as providers/kilo/models/fireworks/ember-1.toml).
 # Live CF chat-completions accepts all six and returns reasoning_content (2026-10-16).
 # Live 2026-10-19: none -> 0 reasoning tokens; low 50 / high 103 / max 151.
 [models."fireworks/ember-1"]
