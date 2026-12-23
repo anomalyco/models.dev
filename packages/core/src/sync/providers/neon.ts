@@ -167,8 +167,8 @@ function buildLimit(
   authored: ExistingModel,
   existing: ExistingModel | undefined,
 ): ExistingModel["limit"] {
-  if (limit === undefined) return undefined;
-  const result: Partial<NonNullable<ExistingModel["limit"]>> = {};
+  if (limit === undefined) return authored.limit;
+  const result: Partial<NonNullable<ExistingModel["limit"]>> = { ...authored.limit };
   for (const key of ["context", "input", "output"] as const) {
     const value = limit[key];
     if (value === undefined) continue;

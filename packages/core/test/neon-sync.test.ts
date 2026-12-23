@@ -105,6 +105,28 @@ top_k = true
 context = 1_000_000
 output = 131_072
 `,
+  "google/gemini-helium": `schema = 2
+name = "Gemini Helium"
+description = "Fixture lab model"
+family = "gemini"
+open_weights = false
+release_date = "2026-12-18"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 1_048_576
+output = 65_536
+`,
 };
 
 const FILES: Record<string, string> = {
@@ -178,6 +200,23 @@ price = 7
 [cost.text.output]
 price = 9
 `,
+  "gemini-helium.toml": `# Keep this header.
+schema = 2
+base_model = "google/gemini-helium"
+
+[limit]
+output = 8_192
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[cost.text.input]
+price = 1.5
+
+[cost.text.output]
+price = 7.5
+`,
 };
 
 function fixture(rows = 20) {
@@ -216,6 +255,13 @@ function fixture(rows = 20) {
       limit: { context: 1_048_576, output: 262_144 },
       modalities: { input: ["text"], output: ["text"] },
     },
+    "gemini-helium": {
+      id: "gemini-helium",
+      lab: "google",
+      cost: { input: 1.5, output: 7.5, cache_read: 0.075 },
+      limit: { context: 1_000_000 },
+      modalities: { input: ["text"], output: ["text"] },
+    },
   };
   for (let i = Object.keys(models).length; i < rows; i++) {
     models[`dummy-${i}`] = { id: `dummy-${i}`, lab: "openai" };
@@ -249,7 +295,7 @@ test("neon sync updates prices/limits, preserves hand-authored fields, and is id
       fetchModels: async () => fixture(),
     };
     const first = await syncProvider(provider);
-    expect(first.updated).toBe(2);
+    expect(first.updated).toBe(3);
 
     const terra = await readFile(path.join(modelsDir, "gpt-6-1-terra.toml"), "utf8");
     expect(terra).toContain("# Keep this header.");
@@ -271,11 +317,15 @@ test("neon sync updates prices/limits, preserves hand-authored fields, and is id
     expect(glm).toContain("output = 262_144");
     expect(first.notices.some((notice) => notice.includes("glm-5-4") && notice.includes("placeholder"))).toBe(true);
 
+    const helium = await readFile(path.join(modelsDir, "gemini-helium.toml"), "utf8");
+    expect(helium).toContain("context = 1_000_000");
+    expect(helium).toContain("output = 8_192");
+
     const second = await syncProvider(provider);
     expect(second.created).toBe(0);
     expect(second.updated).toBe(0);
     expect(second.deleted).toBe(0);
-    expect(second.unchanged).toBe(4);
+    expect(second.unchanged).toBe(5);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
