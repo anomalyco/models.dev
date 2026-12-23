@@ -1,0 +1,10 @@
+# Docs: https://infer.industrialdata.ca/docs
+# Public catalog (no key needed): https://infer.industrialdata.ca/v1/models lists each model's limits, modalities,
+# request parameters and per-token USD prices. Keys: https://infer.industrialdata.ca/account
+# OpenAI-compatible Chat Completions on POST /v1/chat/completions (streaming, tools, image_url data URLs).
+name = "Industrial Data Inference"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["IDE_API_KEY"]
+api = "https://infer.industrialdata.ca/v1"
+doc = "https://infer.industrialdata.ca/docs"

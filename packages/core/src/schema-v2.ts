@@ -977,7 +977,8 @@ export const AuthoredModelV2 = z
     release_date: DateString.optional(),
     last_updated: DateString.optional(),
     status: z.enum(["alpha", "beta", "deprecated"]).optional(),
-    modalities: ModalitiesV2.optional(),
+    // With `base_model`, a file lists only the side that differs; the other side is the lab's.
+    modalities: ModalitiesV2.partial().optional(),
     capabilities: CapabilitiesOverrideV2.optional(),
     limit: LimitV2.optional(),
     cost: CostV2.optional(),
@@ -991,6 +992,14 @@ export const AuthoredModelV2 = z
   })
   .strict()
   .superRefine((model, ctx) => {
+    for (const side of ["input", "output"] as const) {
+      if (model.modalities !== undefined && model.modalities[side] === undefined && model.base_model === undefined)
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["modalities", side],
+          message: "Required: only a base_model file may leave a modality side to the lab",
+        });
+    }
     if (model.v1_only === true && model.v2_only === true)
       ctx.addIssue({
         code: z.ZodIssueCode.custom,

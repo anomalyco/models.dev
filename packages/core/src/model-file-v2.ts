@@ -38,10 +38,9 @@ export function providerModelToV2(model: Record<string, any>, protocol?: string,
   }
   if (model.modalities !== undefined) {
     const mime = (value: string) => (value === "pdf" ? "application/pdf" : value);
-    doc.modalities = {
-      input: model.modalities.input.map(mime),
-      output: model.modalities.output.map(mime),
-    };
+    // A base_model file may leave a side to the lab.
+    const { input, output } = model.modalities;
+    doc.modalities = { ...(input && { input: input.map(mime) }), ...(output && { output: output.map(mime) }) };
   }
 
   const capabilities: Doc = {};
@@ -134,10 +133,9 @@ export function patchModelV2(
   if (doc.modalities !== undefined) {
     if (same("modalities") && !linked) next.modalities = doc.modalities;
     else if (next.modalities !== undefined) {
-      next.modalities = {
-        input: mergeModalities(doc.modalities.input, next.modalities.input),
-        output: mergeModalities(doc.modalities.output, next.modalities.output),
-      };
+      const input = next.modalities.input && mergeModalities(doc.modalities.input, next.modalities.input);
+      const output = next.modalities.output && mergeModalities(doc.modalities.output, next.modalities.output);
+      next.modalities = { ...(input && { input }), ...(output && { output }) };
     }
   }
 
