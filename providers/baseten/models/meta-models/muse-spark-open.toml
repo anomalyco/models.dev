@@ -1,5 +1,9 @@
 # Reasoning is always on. Baseten documents top-level reasoning_effort = low | medium | high | xhigh (default);
 # none and minimal run at low. Reasoning is returned in reasoning_content (live, 2026-11-24).
+# Budget: reasoning.max_tokens caps reasoning tokens alone; with no budget Baseten applies 75% of the request's
+# max output tokens (no minimum is documented; https://docs.baseten.co/inference/model-apis/reasoning#reasoning-token-budget,
+# accessed 2026-12-19). Live 2026-12-19 (Chat Completions, max_tokens 1500): reasoning.max_tokens = 40 cut reasoning
+# to 37 tokens (2/2 runs) against 184 without it.
 # https://docs.baseten.co/inference/model-apis/reasoning
 # No structured outputs or JSON mode on this model; sampling temperature, top_p, top_k, stop, presence_penalty,
 # frequency_penalty (https://docs.baseten.co/inference/model-apis/overview).
@@ -13,6 +17,9 @@
 # Max output: 131,072, from the Model APIs supported-models table ("131k"; "Use the limits in this table when configuring
 #   requests"): https://docs.baseten.co/inference/model-apis/overview (accessed 2026-12-12). GET https://inference.baseten.co/v1/models
 #   reports a higher max_completion_tokens (1,048,576); the documented limit is kept as a hand-set output.
+# Mid-conversation (live 2026-12-18, Chat Completions, ~5.6k-token prefix warmed twice, then the same prefix + assistant turn + a system message
+#   "reply only with the single word X" + a user turn; cached/prompt tokens): accepted, kept in place (control 5632/5655 -> 5632/5677,
+#   5632/5677, 5632/5679, 5632/5677, 5632/5677) and obeyed 3 of 5, so system_updates = true on [api.chat-completions]; Messages and Responses are untested.
 schema = 2
 base_model = "meta/muse-spark-open"
 
@@ -21,7 +28,7 @@ input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif", "image/bm
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"], budget = {} }
 cache = { implicit = true }
 
 [limit]
@@ -29,6 +36,7 @@ output = 131_072
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }

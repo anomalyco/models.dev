@@ -1,0 +1,44 @@
+# Sources:
+# - https://ai.google.dev/gemini-api/docs/models/gemini-live-duplex-1 ("released on v1beta", not Stable; self-serve on
+#   the Free and Paid tiers with concurrent-session caps, so beta)
+# - https://ai.google.dev/gemini-api/docs/pricing#gemini-live-duplex-1 (paid tier: session time $0.09 per minute audio,
+#   $0.105 per minute audio + 1 FPS video ($0.09 audio + $0.015 video), billed per second; thinking tokens $1.50 per 1M
+#   text input, $0.075 cached input (implicit only), $7.50 per 1M output including thoughts and function calls)
+# Session time covers everything the model hears, sees and says, so it is recorded as per-minute audio and video input;
+# the standby rate ($0.02 per minute) is listed as coming soon and is not recorded.
+# - https://ai.google.dev/gemini-api/docs/live-api/duplex (thinking_level "low", "medium" (default when omitted),
+#   "high"; "minimal" returns INVALID_ARGUMENT)
+# - https://ai.google.dev/gemini-api/docs/live-api#choose-a-model (Live Interactions API only)
+# Structured outputs, Batch, Flex and Priority are listed as not supported on the model page.
+# Grounding with Google Search: $14 per 1,000 search requests after 5,000 free per month
+# (https://ai.google.dev/gemini-api/docs/pricing#gemini-live-duplex-1).
+schema = 2
+v2_only = true
+base_model = "google/gemini-live-duplex-1"
+status = "beta"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["low", "medium", "high"] }
+structured_output = false
+cache = { implicit = true }
+
+[api.live-interactions]
+sdk = { opencodeai = "none" }
+
+[cost.text.input]
+price = 1.5
+cache = { read = 0.075 }
+
+[cost.text.output]
+price = 7.5
+
+[cost.audio.input]
+unit = "minute"
+price = 0.09
+
+[cost.video.input]
+unit = "minute"
+price = 0.015
+
+[cost.web_search]
+price = 14

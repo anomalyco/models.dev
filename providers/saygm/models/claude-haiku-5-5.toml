@@ -17,17 +17,17 @@ base_url = "https://api.saygm.com/v1"
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.08755
-cache = { read = 0.008755, write = { "5m" = 0.1094375, "1h" = 0.1751 } }
+price = 0.0515
+cache = { read = 0.00515, write = { "5m" = 0.064375, "1h" = 0.103 } }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 100_000 } }
-price = 0.43775
-cache = { read = 0.043775, write = { "5m" = 0.5471875, "1h" = 0.8755 } }
+price = 0.2575
+cache = { read = 0.02575, write = { "5m" = 0.321875, "1h" = 0.515 } }
 
 [cost.text.output]
-price = 0.43775
+price = 0.2575
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 100_000 } }
-price = 2.18875
+price = 1.2875

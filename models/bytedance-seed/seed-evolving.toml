@@ -1,9 +1,12 @@
 # Exact token limits: public Ark Docs MCP ark_get_model("doubao-seed-evolving"), accessed 2026-12-05.
 # specifications.token_limits: context_window=1048576, max_output_token_length=262144.
 # https://ark.volcengine.com/region:cn-beijing/docs/tutorials-mcp.md
-# last_updated: latest rolling update 2026/11/05 in the model card's 版本动态 (version history)
-#   https://ark.volcengine.com/models/doubao-seed-evolving.md (accessed 2026-12-12), also listed under 202611 in
-#   https://ark.volcengine.com/region:cn-beijing/docs/model-release-announcement.md
+# last_updated: latest rolling update 2026/12/16 (新增音频输入, audio input added) in the 版本动态 (version history)
+#   table of https://ark.volcengine.com/region:cn-beijing/docs/latest-model.md (accessed 2026-12-15), also listed under
+#   202612 in https://ark.volcengine.com/region:cn-beijing/docs/model-release-announcement.md
+# Audio formats: Volcengine Ark audio understanding, 音频格式说明, 纯音频格式
+#   (mp3 audio/mpeg, wav audio/wav, aac audio/aac, m4a audio/x-m4a): https://www.volcengine.com/docs/82379/1362907;
+#   the Seed-Evolving page above lists 音频理解 Supported.
 # Sources (accessed 2026-08-14):
 # - https://seed.bytedance.com/en/seed2
 # - https://www.volcengine.com/docs/82379/1330310
@@ -22,7 +25,7 @@ description = "Rolling ByteDance Seed model for rapidly updated reasoning, codin
 family = "seed"
 open_weights = false
 release_date = "2026-06-23"
-last_updated = "2026-11-05"
+last_updated = "2026-12-16"
 
 [modalities]
 input = [
@@ -38,6 +41,10 @@ input = [
   "image/sgi",
   "image/jp2",
   "image/heic",
+  "audio/mpeg",
+  "audio/wav",
+  "audio/aac",
+  "audio/x-m4a",
   "video/mp4",
   "video/x-msvideo",
   "video/quicktime",

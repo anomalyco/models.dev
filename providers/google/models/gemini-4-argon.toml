@@ -30,6 +30,7 @@
 #   Argon routes to Carbon at Carbon rates from 2026-12-15, so it takes Carbon's write price ($5).
 #   Sources: https://ai.google.dev/gemini-api/docs/changelog (December 11, 2026),
 #   https://ai.google.dev/gemini-api/docs/caching#gemini-4-caching-pricing-changes (accessed 2026-12-11)
+# Tool retrieval (tools.search): supported on the Interactions API (v1beta, not generateContent) per https://ai.google.dev/gemini-api/docs/models/gemini-4-argon ("Tool retrieval: Supported (Preview)") and routing to gemini-4-carbon (accessed 2026-12-23).
 schema = 2
 base_model = "google/gemini-4-argon"
 status = "deprecated"
@@ -55,7 +56,7 @@ sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/provider
 
 [api.interactions]
 sdk = { opencodeai = "@opencode/ai/providers/google/interactions" }
-capabilities = { system_updates = true, tools = { updates = ["add", "remove", "replace"] } }
+capabilities = { system_updates = true, tools = { updates = ["add", "remove", "replace"], search = true } }
 
 [cost.text.input]
 price = 4

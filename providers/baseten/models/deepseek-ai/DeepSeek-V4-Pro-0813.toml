@@ -12,6 +12,10 @@
 # Output: the supported-models table lists "DeepSeek V4 Pro 0813 | deepseek-ai/DeepSeek-V4-Pro-0813 | 1048k | 384k"
 #   (https://docs.baseten.co/inference/model-apis/overview, accessed 2026-12-14); GET /v1/models reports
 #   max_completion_tokens 262,144. The docs table sets the max output, as for this host's other models.
+# DeepSeek V4's encoder renders a later system message in place, as bare text with no role token
+#   (https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro/blob/main/encoding/encoding_dsv4.py, system_msg_template = "{content}" and the role == "system"
+#   branch); that is why the prefix cache before it survives. system_updates follows this host's own probe (the message is accepted, kept in place
+#   and followed), not DeepSeek's own API, which reports system messages as leading-only for V4 Pro.
 schema = 2
 base_model = "deepseek/deepseek-v4-pro-0813"
 description = "Flagship DeepSeek model for coding, reasoning, and agentic work"

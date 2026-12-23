@@ -10,6 +10,7 @@ base_model = "stepfun/step-3.5-flash"
 reasoning = { supported = true }
 structured_output = false
 cache = { implicit = true }
+top_k = false
 
 [limit]
 context = 262_144

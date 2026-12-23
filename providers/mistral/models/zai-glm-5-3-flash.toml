@@ -4,7 +4,7 @@
 # Effort: reasoning_effort = low|high|max (https://docs.mistral.ai/studio/conversations/reasoning lists
 # low, high, max for zai-glm-5-3; GLM-5.3-Flash native levels per lab entries providers/zai/models/glm-5.3-flash.toml).
 # Mistral API (api.mistral.ai), same surface as providers/mistral/models/zai-glm-5-3.toml:
-# - Prompt caching: https://docs.mistral.ai/studio/conversations/advanced/prompt-caching (automatic prefix
+# - Prompt caching: https://docs.mistral.ai/inference/conversations/advanced/prompt-caching (automatic prefix
 #   cache in 64-token blocks, no write price, optional prompt_cache_key).
 # - Tools: https://docs.mistral.ai/api/endpoint/chat (tool_choice auto|none|any|required or a named
 #   function; function.strict).

@@ -5,6 +5,7 @@
 # structured_output and reasoning_field as on this host's reflection/beam (providers/vercel/models/reflection/beam.toml):
 #   the catalog tags both structured-output, and Chat Completions needs reasoning_content on every prior assistant message
 #   (live probe through the gateway, 2026-11-02).
+# Mid-conversation: system_updates left out. Vercel routes this model only to reflection (https://ai-gateway.vercel.sh/v1/models/reflection/beam-contributor/endpoints, 2026-12-18); neither Vercel nor reflection documents mid-conversation system messages, this host's reflection/beam (same base model) was inconclusive live, and OpenRouter's probe of Beam 1.0 showed no cache signal (providers/openrouter/models/reflection/beam-1.0-501b-a23b.toml), and the Vercel account can't be probed (402, no credit, 2026-12-18).
 schema = 2
 base_model = "reflection/beam-1.0-501b-a23b"
 name = "Beam 1.0 Contributor"

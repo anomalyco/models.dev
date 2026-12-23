@@ -1,0 +1,30 @@
+# Sources (accessed 2026-12-23):
+# - Foundry models sold by Azure (Cohere-rerank-v5-pro, text classification / rerank):
+#   https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure#cohere-models-sold-by-azure
+# - Lifecycle: GA (Version 1, retires 2027-08-10), Cohere table in:
+#   https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule
+# - Cohere on Azure AI Foundry (pay-as-you-go token-based billing for Cohere Rerank V5.0 Pro):
+#   https://docs.cohere.com/docs/cohere-on-microsoft-azure
+# - API: Cohere v2 Rerank at POST https://<resource>.services.ai.azure.com/providers/cohere/v2/rerank
+#   (base_url https://<resource>.services.ai.azure.com/providers/cohere/v2 with @ai-sdk/cohere).
+# - Pricing: Azure Retail Prices API, Cohere Models product (effective 2026-11-01):
+#   "Rerank V5 Pro Glbl 1M Tokens" = $0.05 / 1M; "Rerank V5 Pro DZ 1M Tokens" = $0.055 (1.1x) in US (eastus2) and $0.06 (1.2x) in EU (swedencentral); no APAC DZ meter:
+#   https://prices.azure.com/api/retail/prices?$filter=serviceName%20eq%20%27Foundry%20Models%27%20and%20productName%20eq%20%27Cohere%20Models%27
+schema = 2
+v2_only = true
+base_model = "cohere/rerank-v5.0-pro"
+
+[api.rerank]
+base_url = "https://${AZURE_RESOURCE_NAME}.services.ai.azure.com/providers/cohere/v2"
+sdk = { aisdk = "@ai-sdk/cohere", opencodeai = "none" }
+
+[cost.text.input]
+price = 0.05
+
+[[cost.multipliers]]
+when = { region = { equals = "us" } }
+factor = 1.1
+
+[[cost.multipliers]]
+when = { region = { equals = "eu" } }
+factor = 1.2

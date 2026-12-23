@@ -26,7 +26,10 @@ const perMillion = (value: string) => Number((Number(value) * 1_000_000).toFixed
 // Only token prices are synced. The public catalog reports free-tier limits (Qwen 3.8 27B: 65,536 context where paid
 // tiers get 131,072), so limits, controls and capabilities stay hand-written. Cached input is billed at the input
 // rate (https://inference-docs.cerebras.ai/capabilities/prompt-caching), so a listed cache read follows the input price.
+// Preview rows can list "0" before the catalog carries a price (Inkling 2 Small, documented at $0.19 / $1.50), so a row with
+// both prices at 0 keeps the authored cost.
 export function buildCerebrasModel(model: CerebrasModel, authored: ExistingModel): SyncedModel {
+  if (Number(model.pricing.prompt) === 0 && Number(model.pricing.completion) === 0) return authored as SyncedModel;
   const input = perMillion(model.pricing.prompt);
   const output = perMillion(model.pricing.completion);
   const cost = {
