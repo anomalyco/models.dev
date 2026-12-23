@@ -15,8 +15,9 @@ cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["30m"], min_tok
 [api.chat-completions]
 
 [api.responses]
+# Live 2026-12-23: /api/v1/responses returned 200 and echoed reasoning.effort = "disabled" (default, require_parameters = true, OpenAI and Azure routes); /api/v1/chat/completions returned 400.
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
-capabilities = { tools = { freeform = ["text", "lark", "regex"], updates = ["add", "remove"], async = true } }
+capabilities = { reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max", "disabled"] }, tools = { freeform = ["text", "lark", "regex"], updates = ["add", "remove"], async = true } }
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }

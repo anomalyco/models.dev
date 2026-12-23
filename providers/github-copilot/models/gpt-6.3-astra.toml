@@ -24,8 +24,9 @@ structured_output = true
 system_updates = true
 
 [api.responses]
+# Live 2026-12-23: /responses returned 200 and echoed reasoning.effort = "disabled" (GET /models lists low..max).
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai/responses" }
-capabilities = { effort_updates = true, tools = { updates = ["add", "remove", "replace"], async = true } }
+capabilities = { reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max", "disabled"] }, effort_updates = true, tools = { updates = ["add", "remove", "replace"], async = true } }
 
 [cost.text.input]
 price = 8

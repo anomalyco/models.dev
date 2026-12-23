@@ -18,9 +18,10 @@ cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["30m", "12h"], 
 context = 1_050_000
 
 [api.responses]
+# Live 2026-12-23: /openai/responses and /compat/responses returned 200 and echoed reasoning.effort = "disabled".
 base_url = "https://gateway.ai.cloudflare.com/v1/${CLOUDFLARE_ACCOUNT_ID}/${CLOUDFLARE_GATEWAY_ID}/openai"
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/cloudflare-ai-gateway" }
-capabilities = { tools = { strict = true, search = true, updates = ["add", "remove", "replace"] }, effort_updates = true }
+capabilities = { reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max", "disabled"] }, tools = { strict = true, search = true, updates = ["add", "remove", "replace"] }, effort_updates = true }
 
 [api.chat-completions]
 base_url = "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/v1"
