@@ -9,13 +9,20 @@
 # Effort: reasoning_effort = none|high; native TokenHub calls the off value no_think.
 # Controls/cache baseline: providers/tencent-tokenhub/models/hy4-flash.toml and providers/novita-ai/models/tencent/hy4-flash.toml.
 # TokenValley lists only channel 26 (Tencent/Hy4-Flash, group tencent/tokenhub/Hy4-Flash).
-# The Hy guide says hy4 and hy4-flash use the common Chat Completions rules.
+# The Hy guide applies the common Chat Completions rules to both HY4 models and
+# lists MP4, AVI, MKV and MOV under 视频理解.
 # https://cloud.tencent.com/document/product/1823/132252
+# TokenHub accepts video_url content parts (https://cloud.tencent.com/document/product/1823/136957).
+# Video input follows the listed Tencent route. Forwarding through TokenValley has not been tested.
 # Under 生成控制参数, TokenHub ignores client top_k. Only platform configuration can set it.
 # https://cloud.tencent.com/document/product/1823/135872
 # Live 2026-11-30: reasoning_effort=none returned a text answer with zero reasoning tokens.
 schema = 2
 base_model = "tencent/hy4-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4", "video/x-msvideo", "video/x-matroska", "video/quicktime"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "high"] }

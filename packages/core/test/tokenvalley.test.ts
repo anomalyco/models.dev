@@ -104,7 +104,7 @@ test("the current public snapshot matches the shipped catalog and sync is idempo
   expect(await local.snapshot()).toEqual(after);
 });
 
-test("a price refresh preserves GLM inputs and HY4 sampling controls in the published catalog", async () => {
+test("a price refresh preserves GLM and HY4 inputs and HY4 sampling controls in the published catalog", async () => {
   const local = await setup();
   const glm = ["glm-5.3-flash", "glm-5.3-flashx"];
   const hy = ["hy4", "hy4-flash"];
@@ -120,7 +120,17 @@ test("a price refresh preserves GLM inputs and HY4 sampling controls in the publ
     expect(v1[id]!.modalities.input).toEqual(["text", "image", "video"]);
     expect(v2[id]!.modalities.input).toEqual(["text", "image/jpeg", "image/png", "video/mp4", "video/x-matroska", "video/quicktime"]);
   }
-  for (const id of hy) expect(v2[id]!.capabilities.top_k).toBe(false);
+  for (const id of hy) {
+    expect(v1[id]!.modalities).toEqual({ input: ["text", "image", "video"], output: ["text"] });
+    expect(v2[id]!.modalities).toEqual({
+      input: [
+        "text", "image/jpeg", "image/png", "image/webp", "image/gif",
+        "video/mp4", "video/x-msvideo", "video/x-matroska", "video/quicktime",
+      ],
+      output: ["text"],
+    });
+    expect(v2[id]!.capabilities.top_k).toBe(false);
+  }
 });
 
 test("refreshes selected-group provenance while preserving hand-authored header notes", async () => {
