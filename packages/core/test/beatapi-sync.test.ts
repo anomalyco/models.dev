@@ -306,3 +306,272 @@ test("tier cache-write downgrades 5m/1h map to scalar when 1h is removed and cle
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test("buildBeatApiModel and end-to-end sync preserve hand-authored cost subfields while clearing removed synced cost fields", async () => {
+  const opusParsed = parseBeatApiGroupCost(groupById("claude-opus-5-5"));
+  const withoutCacheFields = { ...opusParsed, cacheRead: undefined, cacheWrite: undefined, cacheWrite1h: undefined };
+
+  // Unit check: hand-authored cost subfields (reasoning, input_audio, output_audio) survive while removed synced fields (cache_read, cache_write, tiers) are cleared.
+  const built = buildBeatApiModel(
+    withoutCacheFields,
+    authored({
+      cost: {
+        input: 99,
+        output: 99,
+        reasoning: 0.99,
+        input_audio: 3.5,
+        output_audio: 6.25,
+        cache_read: 0.5,
+        cache_write: 2.5,
+        tiers: [{ tier: { type: "context", size: 200_000 }, input: 10, output: 20 }],
+      },
+    }),
+  );
+
+  expect(built.cost).toEqual({
+    input: 1.4,
+    output: 7,
+    reasoning: 0.99,
+    input_audio: 3.5,
+    output_audio: 6.25,
+  });
+  expect(built.cost).not.toHaveProperty("cache_read");
+  expect(built.cost).not.toHaveProperty("cache_write");
+  expect(built.cost).not.toHaveProperty("tiers");
+
+  // Multi-tier reordering + tier-level hand-authored subfields & cache_read removal.
+  const reorderedBuilt = buildBeatApiModel(
+    {
+      input: 1,
+      output: 5,
+      tiers: [
+        { size: 100_000, input: 2, output: 8 },
+        { size: 272_000, input: 4, output: 12, cacheRead: 0.2 },
+      ],
+    },
+    authored({
+      cost: {
+        input: 99,
+        output: 99,
+        reasoning: 0.5,
+        output_audio: 7.5,
+        tiers: [
+          {
+            tier: { type: "context", size: 272_000 },
+            input: 40,
+            output: 120,
+            reasoning: 2.2,
+            output_audio: 8.8,
+            cache_read: 9.9,
+            cache_write: 19.9,
+          },
+          {
+            tier: { type: "context", size: 100_000 },
+            input: 20,
+            output: 80,
+            reasoning: 1.1,
+            input_audio: 4.4,
+            cache_read: 0.5,
+            cache_write: 1.5,
+          },
+        ],
+      },
+    }),
+  );
+  expect(reorderedBuilt.cost).toEqual({
+    input: 1,
+    output: 5,
+    reasoning: 0.5,
+    output_audio: 7.5,
+    tiers: [
+      {
+        tier: { type: "context", size: 100_000 },
+        input: 2,
+        output: 8,
+        reasoning: 1.1,
+        input_audio: 4.4,
+      },
+      {
+        tier: { type: "context", size: 272_000 },
+        input: 4,
+        output: 12,
+        reasoning: 2.2,
+        output_audio: 8.8,
+        cache_read: 0.2,
+      },
+    ],
+  });
+  expect(reorderedBuilt.cost?.tiers?.[0]).not.toHaveProperty("cache_read");
+  expect(reorderedBuilt.cost?.tiers?.[0]).not.toHaveProperty("cache_write");
+  expect(reorderedBuilt.cost?.tiers?.[1]).not.toHaveProperty("cache_write");
+
+  // Unit check: buildBeatApiV2Set only mutates plain context-only overrides, leaving compound/bounded overrides untouched.
+  const haikuNoTierWrite = {
+    ...parseBeatApiGroupCost(groupById("claude-haiku-5-5")),
+    tiers: [
+      {
+        size: 100_000,
+        input: 0.175,
+        output: 0.875,
+        cacheRead: 0.0175,
+      },
+    ],
+  };
+  const v2Set = buildBeatApiV2Set(haikuNoTierWrite);
+  const patchOverrides = v2Set?.["cost.text.input.overrides"] as (current: unknown) => unknown[];
+  expect(typeof patchOverrides).toBe("function");
+
+  const compoundRegionOverride = {
+    when: { context: { gt: 100_000 }, region: { equals: "eu" } },
+    price: 0.9,
+    cache: { read: 0.05, write: 0.99 },
+  };
+  const boundedContextOverride = {
+    when: { context: { gt: 100_000, lte: 200_000 } },
+    price: 0.8,
+    cache: { write: 0.88 },
+  };
+  const plainContextOverride = {
+    when: { context: { gt: 100_000 } },
+    price: 0.175,
+    cache: { read: 0.0175, write: { "5m": 0.21875, "1h": 0.35 } },
+  };
+  const patchedOverrides = patchOverrides([
+    plainContextOverride,
+    compoundRegionOverride,
+    boundedContextOverride,
+  ]);
+  expect(patchedOverrides).toEqual([
+    { when: { context: { gt: 100_000 } }, price: 0.175, cache: { read: 0.0175 } },
+    compoundRegionOverride,
+    boundedContextOverride,
+  ]);
+
+  // End-to-end sync check: hand-authored reasoning & audio prices survive, removed cache_read/cache_write are cleared,
+  // and compound context+region overrides are preserved untouched.
+  const dir = await mkdtemp(path.join(tmpdir(), "beatapi-sync-cost-preserve-"));
+  try {
+    await cp(path.join(REPO_ROOT, "models"), path.join(dir, "models"), { recursive: true });
+    await cp(path.join(REPO_ROOT, "providers", "beatapi"), path.join(dir, "providers", "beatapi"), { recursive: true });
+
+    const modelsDir = path.join(dir, "providers", "beatapi", "models");
+    const opusPath = path.join(modelsDir, "claude-opus-5-5.toml");
+    const originalOpus = await readFile(opusPath, "utf8");
+
+    // Add hand-authored reasoning output cost, audio output cost, and stale price so sync rewrites cost.
+    const withAuthoredCosts =
+      originalOpus.replace(
+        "[cost.text.output]\nprice = 7",
+        "[cost.text.output]\nprice = 9.5\nreasoning = 0.99",
+      ) + "\n[cost.audio.output]\nprice = 6.25\n";
+    expect(withAuthoredCosts).not.toBe(originalOpus);
+    await writeFile(opusPath, withAuthoredCosts);
+
+    // Add a compound context+region override to claude-haiku-5-5.toml.
+    const haikuPath = path.join(modelsDir, "claude-haiku-5-5.toml");
+    const originalHaiku = await readFile(haikuPath, "utf8");
+    const withCompoundOverride = originalHaiku.replace(
+      "[cost.text.output]",
+      '[[cost.text.input.overrides]]\nwhen = { context = { gt = 100_000 }, region = { equals = "eu" } }\nprice = 0.9\ncache = { read = 0.05, write = 0.99 }\n\n[cost.text.output]',
+    );
+    expect(withCompoundOverride).not.toBe(originalHaiku);
+    await writeFile(haikuPath, withCompoundOverride);
+
+    const mutatedFixture = structuredClone(fixture);
+    const opusGroup = mutatedFixture.data.groups.find((g) => g.model === "claude-opus-5-5")!;
+    opusGroup.specs = opusGroup.specs.filter(
+      (s) =>
+        s.id !== "claude-opus-5-5-cached-input" &&
+        s.id !== "claude-opus-5-5-cache-write" &&
+        s.id !== "claude-opus-5-5-cache-write-1h",
+    );
+    const haikuGroup = mutatedFixture.data.groups.find((g) => g.model === "claude-haiku-5-5")!;
+    haikuGroup.specs = haikuGroup.specs.filter(
+      (s) =>
+        s.id !== "claude-haiku-5-5-long-context-cached-input" &&
+        s.id !== "claude-haiku-5-5-long-context-cache-write" &&
+        s.id !== "claude-haiku-5-5-long-context-cache-write-1h",
+    );
+
+    const synced = await syncProvider(
+      { ...beatapi, modelsDir, async fetchModels() { return mutatedFixture; } },
+      { dir },
+    );
+    expect(synced.updated).toBe(2);
+    expect(synced.deleted).toBe(0);
+
+    const updatedOpus = await readFile(opusPath, "utf8");
+    expect(updatedOpus).toContain("[cost.text.input]\nprice = 1.4\n\n[cost.text.output]");
+    expect(updatedOpus).toContain("price = 7");
+    expect(updatedOpus).toContain("reasoning = 0.99");
+    expect(updatedOpus).toContain("[cost.audio.output]\nprice = 6.25");
+    expect(updatedOpus).not.toContain("0.07");
+    expect(updatedOpus).not.toContain("1.75");
+    expect(updatedOpus).not.toContain("2.8");
+
+    const updatedHaiku = await readFile(haikuPath, "utf8");
+    expect(updatedHaiku).toContain('when = { context = { gt = 100_000 }, region = { equals = "eu" } }');
+    expect(updatedHaiku).toContain("price = 0.9");
+    expect(updatedHaiku).toContain("cache = { read = 0.05, write = 0.99 }");
+    expect(updatedHaiku).not.toContain("0.0175");
+    expect(updatedHaiku).not.toContain("0.21875");
+    expect(updatedHaiku).not.toContain("0.35");
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("end-to-end sync preserves V2 non-text cost sections including audio unit and tier overrides", async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), "beatapi-sync-v2-audio-preserve-"));
+  try {
+    await cp(path.join(REPO_ROOT, "models"), path.join(dir, "models"), { recursive: true });
+    await cp(path.join(REPO_ROOT, "providers", "beatapi"), path.join(dir, "providers", "beatapi"), { recursive: true });
+
+    const modelsDir = path.join(dir, "providers", "beatapi", "models");
+    const opusPath = path.join(modelsDir, "claude-opus-5-5.toml");
+    const originalOpus = await readFile(opusPath, "utf8");
+
+    // Mutate text input price so sync rewrites the file, and add V2 audio pricing with non-token unit and overrides.
+    const withV2Audio =
+      originalOpus.replace("[cost.text.input]\nprice = 1.4", "[cost.text.input]\nprice = 2.9") +
+      "\n[cost.audio.input]\n" +
+      'unit = "minute"\n' +
+      "price = 0.06\n\n" +
+      "[[cost.audio.input.overrides]]\n" +
+      "when = { context = { gt = 100_000 } }\n" +
+      "price = 4.4\n\n" +
+      "[cost.audio.output]\n" +
+      'unit = "minute"\n' +
+      "price = 0.12\n\n" +
+      "[[cost.audio.output.overrides]]\n" +
+      "when = { context = { gt = 100_000 } }\n" +
+      "price = 8.8\n";
+    await writeFile(opusPath, withV2Audio);
+
+    const provider = {
+      ...beatapi,
+      modelsDir,
+      async fetchModels() {
+        return fixture;
+      },
+    };
+
+    const first = await syncProvider(provider, { dir });
+    expect(first.updated).toBe(1);
+    expect(first.deleted).toBe(0);
+
+    const updatedOpus = await readFile(opusPath, "utf8");
+    expect(updatedOpus).toContain("[cost.text.input]\nprice = 1.4");
+    expect(updatedOpus).toContain('[cost.audio.input]\nunit = "minute"\nprice = 0.06');
+    expect(updatedOpus).toContain("[[cost.audio.input.overrides]]\nwhen = { context = { gt = 100_000 } }\nprice = 4.4");
+    expect(updatedOpus).toContain('[cost.audio.output]\nunit = "minute"\nprice = 0.12');
+    expect(updatedOpus).toContain("[[cost.audio.output.overrides]]\nwhen = { context = { gt = 100_000 } }\nprice = 8.8");
+
+    // Second run must remain completely idempotent (zero diff).
+    const second = await syncProvider(provider, { dir });
+    expect(second.status).toBe("unchanged");
+    expect(second.updated).toBe(0);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
