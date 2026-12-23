@@ -9,7 +9,8 @@
 #   maps to the model's own (off, low, high, xhigh), from Arcium's server code, not live-probed. medium is accepted as high and max
 #   as xhigh, so they aren't listed.
 # Reasoning comes back in the message's `reasoning_content` on Chat Completions (same page).
-# Structured output: response_format takes json_schema, but the model is asked for the format, not forced into it (same page).
+# Structured output: response_format takes json_schema, but the model is asked for the format, not forced into it (same page),
+#   so structured_output is false, whatever the catalog's supported_parameters says.
 # Tools: tool_choice, and function and custom tools on both APIs (https://docs.arcium.com/blackthorn/coding-agents#other-agents). A custom
 #   tool's grammar is shown to the model, not enforced, so freeform is only "text". strict isn't enforced either, so it is left out.
 # top_k works on Chat Completions (same page as Effort), though the catalog's supported_parameters leaves it out.
@@ -27,7 +28,7 @@ output = ["text"]
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"], freeform = ["text"] }
 reasoning = { supported = true, default = { type = "effort", value = "none" }, effort = ["none", "low", "high", "xhigh"] }
-structured_output = true
+structured_output = false
 cache = { implicit = true }
 
 [limit]
