@@ -93,6 +93,8 @@ const VercelModelFields = z.object({
   // text/text handling in buildVercelModel instead of failing the whole sync.
   type: KnownModelType.or(z.string()),
   // Routing aliases such as `vercel/auto` carry `kind: "router"` (and custom team routers `type: "router"`).
+  // Intentionally excluded from the catalog in parseModels (unpriced routing aliases are not catalogued,
+  // and removing any stale/accidental local file for a router ID on sync is intentional per sync.md).
   kind: z.string().optional(),
   tags: z.array(z.string()).optional().default([]),
   supported_parameters: z.array(z.string()).optional().default([]),
