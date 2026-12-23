@@ -12,6 +12,9 @@ reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 cache = { implicit = true }
 
+[limit]
+context = 1_048_576
+
 [api.chat-completions]
 capabilities = { system_updates = true }
 
