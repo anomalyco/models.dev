@@ -173,6 +173,15 @@ describe("v2 API tables", () => {
     expect(recommended({ responses: {} }, "not-a-protocol")).not.toEqual([]);
   });
 
+  test("transport is only allowed on responses tables", () => {
+    expect(issues({ responses: { transport: "http" } })).toEqual([]);
+    expect(issues({ responses: { transport: "websocket" } })).toEqual([]);
+    expect(issues({ "chat-completions": { transport: "websocket" } })).toEqual([
+      "api.chat-completions.transport: transport is only allowed on [api.responses], not [api.chat-completions]",
+    ]);
+    expect(issues({ responses: { transport: "sse" } })).not.toEqual([]);
+  });
+
   test("reasoning_field is only allowed on chat-completions tables", () => {
     expect(issues({ "chat-completions": { compatibility: { reasoning_field: "reasoning_content" } } })).toEqual([]);
     expect(issues({ responses: { compatibility: { reasoning_field: "reasoning_content" } } })).toEqual([
