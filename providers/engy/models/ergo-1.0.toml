@@ -1,0 +1,28 @@
+# Toggle: chat_template_kwargs.enable_thinking = true|false
+# Prices and context: https://api.engy.ai/v1/models and https://engy.ai/pricing?model=ergo-1.0 (2026-12-02): $0.65 in,
+# $1.95 out, $0.02 cached input per 1M. The "35% off" on the pricing page compares against the Bedrock
+# list price ($1 / $3 / $0.03), not a temporary engy discount.
+# Limits: engy's context is max_input + max_output. The public list gave 1,178,624 on 2026-12-02 and 1,048,576 on
+# 2026-12-03, the lab's window, so both are inherited. The authed https://engy.ai/api/v1/models could not be read
+# (no key), so limit.input is left out and output is the lab's 131,072.
+# Reasoning: Ergo's chat template (https://huggingface.co/Amazon-FMR/Ergo/blob/main/chat_template.jinja) opens a reasoning
+# block by default and closes it immediately when enable_thinking is false; it has no effort levels. engy forwards
+# chat_template_kwargs to the template (provider.toml), so enable_thinking is the toggle and reasoning_effort is not listed.
+# Not probed live (no engy key).
+# Mid-conversation: engy serves this model on POST /v1/chat/completions; reasoning and tools are per-request fields with no per-turn effort or tool-change mechanism (effort_updates = false, tools.updates = false). https://engy.ai/pricing
+schema = 2
+base_model = "amazon/ergo-1.0"
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.65
+cache = { read = 0.02 }
+
+[cost.text.output]
+price = 1.95

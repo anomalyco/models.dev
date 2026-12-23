@@ -1,0 +1,34 @@
+# Source: GET https://go.fastrouter.ai/api/v1/models and GET https://api.fastrouter.ai/api/v1/models (public catalog, 2026-12-22); prices are USD per token there, per MTok here.
+# Pricing: $4 input, $20 output, $0.20 cache read, $5 5m cache write, $8 1h cache write per MTok (flat across full 1M context).
+# Web search: catalog web_search = $0.01 per request (Anthropic native search passed through with no markup, https://docs.fastrouter.ai/explore-features/web-search, accessed 2026-12-22), so [cost.web_search] price = 10 per 1,000.
+# Batch: catalog batchPrice is 0.5x on all token prices ($2 input, $10 output, $0.10 cache read, $2.50 5m cache write, $4 1h cache write); FastRouter Batch API supports Anthropic on /v1/chat/completions with 50% off token pricing (https://docs.fastrouter.ai/explore-features/batch-processing and https://docs.fastrouter.ai/api-reference/batch-processing, accessed 2026-12-22). Text-only object factor keeps [cost.web_search] unscaled.
+# Service tiers: catalog flex/fast/ultrafast/priority_service_tier_pricing are all empty; no service tiers or fast mode exposed.
+# Effort: reasoning.effort = low|medium|high|xhigh|max (default medium); adaptive thinking is always on (no toggle, no budget).
+#   Live GET https://api.fastrouter.ai/api/v1/models (2026-12-22): supported_params_details.reasoning enum is low|medium|high|xhigh|max (default medium); include_reasoning only controls whether reasoning text is returned (exclude), not disabling thinking.
+#   Baseline: lab providers/anthropic/models/claude-opus-5-6.toml and peer providers/openrouter/models/anthropic/claude-opus-5.6.toml = effort low|medium|high|xhigh|max, no toggle, no budget.
+#   https://docs.fastrouter.ai/explore-features/reasoning-tokens (accessed 2026-12-22)
+# Structured outputs: supported_params_details.response_format lists text|json_object|json_schema.
+# Cache: explicit (cache_control, up to 4 breakpoints, 5m or 1h TTL) per https://docs.fastrouter.ai/explore-features/prompt-caching (accessed 2026-12-22).
+# Limit & modalities: not overridden; catalog reports context_length 1,000,000, max_completion_tokens 128,000, input modalities text/image/file, tool_choice auto/none, matching base_model.
+schema = 2
+base_model = "anthropic/claude-opus-5-6"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
+structured_output = true
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4 } }
+batch = true
+
+[cost.text.input]
+price = 4
+cache = { read = 0.2, write = { "5m" = 5, "1h" = 8 } }
+
+[cost.text.output]
+price = 20
+
+[cost.web_search]
+price = 10
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

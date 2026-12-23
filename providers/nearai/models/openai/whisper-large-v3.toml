@@ -9,7 +9,7 @@ name = "Whisper Large v3"
 description = "Speech transcription model for accurate audio-to-text and captioning workflows"
 
 [api.transcriptions]
-sdk = { aisdk = "none", opencodeai = "@opencode/ai/protocols/openai-transcription" }
+sdk = { aisdk = "none", opencodeai = "@opencode/ai/providers/openai-compatible/transcriptions" }
 
 [cost.text.input]
 price = 0.01

@@ -9,10 +9,12 @@
 #   then poll GET /api/v1/tasks/{task_id} (https://www.alibabacloud.com/help/en/model-studio/legacy-wan-reference-to-video-api-reference)
 # - Inputs: reference images JPEG, JPG, PNG, BMP or WEBP; reference videos MP4 or MOV; output MP4 (H.264)
 # base_url is passed as @ai-sdk/alibaba's videoBaseURL. No @opencode/ai package covers this API.
+# Deprecated: Model Studio retires this model on 2027-03-01 (UTC+8) and new purchases close 2026-12-30 (notice https://www.alibabacloud.com/notice/detail?id=2345, listed on https://www.alibabacloud.com/help/en/model-studio/model-depreciation; accessed 2026-12-03).
 schema = 2
 v2_only = true
 base_model = "alibaba/wan2.6"
 name = "Wan2.6 Reference-to-Video Flash"
+status = "deprecated"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/bmp", "image/webp", "video/mp4", "video/quicktime"]

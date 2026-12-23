@@ -8,6 +8,7 @@
 # Output format: the page doesn't name one; PNG follows the Wan2.6 Image reference (https://www.alibabacloud.com/help/en/model-studio/wan-image-generation-api-reference).
 # Inline like providers/alibaba/models/wan2.7-image.toml: the wan2.6 lab file is the Wan2.6 video model, so there is no lab image model to point at.
 # family: left out, as on wan2.7-image (the "wan" family is the video line).
+# Deprecated: Model Studio retires this model on 2027-03-01 (UTC+8) and new purchases close 2026-12-30 (notice https://www.alibabacloud.com/notice/detail?id=2345, listed on https://www.alibabacloud.com/help/en/model-studio/model-depreciation; accessed 2026-12-03).
 schema = 2
 v2_only = true
 type = "image"
@@ -15,6 +16,7 @@ name = "Wan2.6 Text-to-Image"
 description = "Wan text-to-image model with style control, realistic portraits and long-prompt understanding"
 open_weights = false
 release_date = "2025-12-15"
+status = "deprecated"
 
 [modalities]
 input = ["text"]

@@ -1,0 +1,30 @@
+# Sources (accessed 2026-12-03): https://docs.subq.ai/using-the-api/models/#subq-savant-14
+# https://docs.subq.ai/endpoints/chat-completions-api/
+# https://docs.subq.ai/endpoints/responses-api/
+# https://docs.subq.ai/using-the-api/function-calling/#tool-choice
+# OpenCode uses stateless Responses by default, including for inline attachments.
+# Include this chat model in v1 for OpenCode clients that consume api.json.
+# Tool choice is `auto` or `none` only: a live check on 2026-12-03 found `required` ignored on both APIs.
+# SubQ lists Savant 1.4 as Preview.
+schema = 2
+base_model = "subquadratic/subq-savant-1.4"
+status = "beta"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none"] }
+reasoning = { supported = true, effort = ["low", "high", "max"], default = { type = "effort", value = "high" } }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 0.10
+cache = { read = 0.01 }
+
+[cost.text.output]
+price = 0.50
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }

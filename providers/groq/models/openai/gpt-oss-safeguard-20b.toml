@@ -1,8 +1,9 @@
 # Reasoning: Groq lists this model on https://console.groq.com/docs/reasoning; the model page says Harmony takes
 # low | medium | high effort (https://console.groq.com/docs/model/openai/gpt-oss-safeguard-20b). reasoning_effort "low" and
 # "high" both return 200 on Chat Completions (2026-10-21).
-# Price: $0.075 input, $0.0375 cached input, $0.30 output per 1M tokens (model page; GET /openai/v1/models
-# pricing.input_cache_read = "0.0000000375"). Limits: 131,072 context, 65,536 max output (model page).
+# Price: $0.17 input, $0.09 cached input, $0.36 output per 1M tokens (model page and https://console.groq.com/docs/models,
+# accessed 2026-12-02). Batch: not in the Batch API's model list (https://console.groq.com/docs/batch.md, accessed
+# 2026-12-02), so no batch prices. Limits: 131,072 context, 65,536 max output (model page).
 # Cache: implicit prefix caching, listed under supported models, 50% off cached input, expires after 2 hours without use
 # (https://console.groq.com/docs/prompt-caching).
 # Mid-conversation flags, live probes on Chat Completions (2026-10-21, ~1,050-token prefix in the first user message,

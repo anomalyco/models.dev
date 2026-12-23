@@ -1,4 +1,4 @@
-name = "Privatemode AI"
+name = "Privatemode"
 env = ["PRIVATEMODE_API_KEY"]
 npm = "@ai-sdk/openai-compatible"
 opencodeai = "@opencode/ai/providers/openai-compatible"

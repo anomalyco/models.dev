@@ -17,8 +17,8 @@ export function isSchemaV2(toml: Record<string, unknown>) {
   return toml.schema === 2;
 }
 
-// Mid-conversation flags default to false and `tools.updates` to none, so files
-// leave them out instead of writing `= false` or `= []`. Returns the dotted path
+// Mid-conversation flags and `tools.async` default to false and `tools.updates` to
+// none, so files leave them out instead of writing `= false` or `= []`. Returns the dotted path
 // of every explicit default.
 export function explicitFalseFlags(toml: Record<string, unknown>): string[] {
   const record = (value: unknown) =>
@@ -28,11 +28,12 @@ export function explicitFalseFlags(toml: Record<string, unknown>): string[] {
   const check = (capabilities: unknown, at: string) => {
     const caps = record(capabilities);
     if (caps === undefined) return [];
-    const updates = record(caps.tools)?.updates;
+    const tools = record(caps.tools);
     return [
       caps.system_updates === false ? `${at}.system_updates` : undefined,
       caps.effort_updates === false ? `${at}.effort_updates` : undefined,
-      Array.isArray(updates) && updates.length === 0 ? `${at}.tools.updates` : undefined,
+      Array.isArray(tools?.updates) && tools.updates.length === 0 ? `${at}.tools.updates` : undefined,
+      tools?.async === false ? `${at}.tools.async` : undefined,
     ].filter((flag) => flag !== undefined);
   };
   return [

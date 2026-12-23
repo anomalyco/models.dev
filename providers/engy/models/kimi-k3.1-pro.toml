@@ -1,7 +1,9 @@
 # Toggle: chat_template_kwargs.thinking = true|false
-# Prices and context: https://api.engy.ai/v1/models and https://engy.ai/pricing?model=kimi-k3.1-pro (2026-11-07; launch
-# price, shown as "30% off" on the pricing page). Context 1,113,088 is max_input + max_output, the same window as
-# engy's kimi-k3; the split is kimi-k3's measured 1,047,552 + 65,536 (the authed https://engy.ai/api/v1/models was not re-read).
+# Prices: https://api.engy.ai/v1/models and https://engy.ai/pricing?model=kimi-k3.1-pro (2026-11-07; launch
+# price, shown as "30% off" on the pricing page; unchanged 2026-12-03).
+# Limits: engy's context is max_input + max_output. The public list now gives context_length 1,048,576 (2026-12-03),
+# down from 1,113,088, the lab's window. The authed https://engy.ai/api/v1/models could not be read (no key), so
+# limit.input is left out and output keeps kimi-k3's last authed max_output, 65,536.
 # Reasoning: Kimi K3.1 Pro ships the same encoding_k3.py chat template as Kimi K3, with the `thinking` switch
 # (https://huggingface.co/moonshotai/Kimi-K3.1-Pro/blob/main/encoding_k3.py), so it takes engy's kimi-k3 controls:
 # chat_template_kwargs.thinking toggles reasoning, and reasoning_effort was inert on kimi-k3 (live 2026-08-30).
@@ -15,8 +17,6 @@ reasoning = { supported = true, toggle = true }
 structured_output = true
 
 [limit]
-context = 1_113_088
-input = 1_047_552
 output = 65_536
 
 [api.chat-completions]

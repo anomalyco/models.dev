@@ -123,3 +123,25 @@ name = "HLE-Diamond"
 score = 58.8
 metric = "%"
 source = "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-hydrogen/"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 52.32
+metric = "accuracy"
+variant = "high effort"
+source = "https://lastexam.ai/"
+
+[[benchmarks]]
+name = "BrowseComp"
+score = 83.6
+metric = "accuracy"
+variant = "Kaggle leaderboard"
+source = "https://www.benchleader.com/benchmarks/kaggle_browsecomp"
+date = "2026-11-25"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 96.8
+metric = "accuracy"
+variant = "xhigh effort"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"

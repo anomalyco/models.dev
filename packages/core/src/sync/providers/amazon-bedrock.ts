@@ -9,6 +9,10 @@ import { modelMetadata } from "./openrouter.js";
 // https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/using-ppslong.html
 const OFFERS = ["AmazonBedrockFoundationModels", "AmazonBedrock"];
 const REGION = "us-east-1";
+// Some open-weight models run in-Region only in us-west-2 (Qwen3 235B A22B 2507, Qwen3 Coder 480B, DeepSeek V3.1), so their
+// runtime rows are only in that Region's AmazonBedrock offer. It prices files the us-east-1 offers leave unmatched.
+const FALLBACK_OFFER = "AmazonBedrock";
+const FALLBACK_REGION = "us-west-2";
 const offerURL = (offer: string, region = REGION) =>
   `https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/${offer}/current/${region}/index.json`;
 const MODELS_DIR = path.resolve(import.meta.dir, "../../../../../providers/amazon-bedrock/models");
@@ -49,8 +53,66 @@ export interface BedrockModel {
   prices: BedrockPrice[];
 }
 
-// Marketplace models: `USE1-MP:USE1_cache_write_tokens_1h_long_ctx_global_standard-Units`.
-const MARKETPLACE = /_(input|output|cache_read|cache_write)_tokens(?:_(\d+[mh]))?(_long_ctx)?(_global)?_([a-z]+)-Units$/;
+export interface BedrockUnmatchedModel {
+  // Missing-model issue identifier: the Bedrock usage ID when unique, else the AWS offer model name.
+  id: string;
+  unmatched: {
+    model: string;
+    offers: string[];
+    usageIDs: string[];
+    input: number[];
+    output: number[];
+  };
+}
+
+// Priced us-east-1 offer models that no local file is expected to use, so they aren't reported as missing models.
+// Keys are exact `product.attributes.model` values from AmazonBedrockFoundationModels / AmazonBedrock.
+// Sources: https://docs.aws.amazon.com/bedrock/latest/userguide/model-cards.md
+//          https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle-legacy.md
+export const IGNORED_OFFER_MODELS: Record<string, string> = {
+  // Restricted / allowlist-only models (Anthropic Verification Programs & OpenAI Daybreak)
+  "Claude Mythos 5": "restricted (Anthropic verification program)",
+  "Claude Mythos 5.1": "restricted (Anthropic verification program)",
+  "Claude Mythos 5.2": "restricted (Anthropic verification program)",
+  "OpenAI Daybreak Blue: GPT-6 Luna": "restricted (OpenAI Daybreak)",
+  "OpenAI Daybreak Blue: GPT-6 Sol": "restricted (OpenAI Daybreak)",
+  "OpenAI Daybreak Red: GPT-6 Cyber": "restricted (OpenAI Daybreak)",
+  "OpenAI Daybreak Red: GPT-6.2 Cyber": "restricted (OpenAI Daybreak)",
+  "OpenAI GPT-Daybreak-5.6-Sol": "restricted (OpenAI Daybreak)",
+  "OpenAI GPT-Daybreak-Red-5.6-Sol": "restricted (OpenAI Daybreak)",
+  // Restricted / unshipped previews (absent from Bedrock's public Amazon model cards)
+  "Nova 2.0 Omni": "restricted preview (not in Bedrock public model cards)",
+  "Nova 2.0 Pro": "restricted preview (not in Bedrock public model cards)",
+  // Retired / EOL models still present in AWS's public price list
+  "Command": "retired/EOL (removed from Bedrock model cards)",
+  "Command-Light": "retired/EOL (removed from Bedrock model cards)",
+  "Command R": "retired/EOL (EOL 2026-08-19)",
+  "Command R+": "retired/EOL (EOL 2026-08-19)",
+  "Jamba-Instruct": "retired/EOL (removed from Bedrock model cards)",
+  "Jamba 1.5 Large": "retired/EOL (EOL 2026-11-26)",
+  "Jamba 1.5 Mini": "retired/EOL (EOL 2026-11-26)",
+  "Jurassic Mid": "retired/EOL (removed from Bedrock model cards)",
+  "Jurassic Ultra": "retired/EOL (removed from Bedrock model cards)",
+  "Llama2-13B": "retired/EOL (removed from Bedrock model cards)",
+  "Llama2-70B": "retired/EOL (removed from Bedrock model cards)",
+  "Llama 3.2 1B": "retired/EOL (EOL 2026-07-07)",
+  "Llama 3.2 3B": "retired/EOL (EOL 2026-07-07)",
+  "Llama 3.2 11B": "retired/EOL (EOL 2026-07-07)",
+  "Llama 3.2 90B": "retired/EOL (EOL 2026-07-07)",
+  "Nova Premier": "retired/EOL (EOL 2026-09-14)",
+  "Nova Sonic": "retired/EOL (EOL 2026-09-14)",
+  // Legacy 2024 models intentionally excluded from the catalog
+  "Llama 3 8B": "legacy (Legacy 2026-09-30, EOL 2027-03-30; excluded)",
+  "Llama 3 70B": "legacy (Legacy 2026-09-30, EOL 2027-03-30; excluded)",
+  "Mistral 7B": "legacy (Legacy 2026-09-30, EOL 2027-03-30; excluded)",
+  "Mixtral 8x7B": "legacy (Legacy 2026-09-30, EOL 2027-03-30; excluded)",
+  "Mistral Large": "legacy 2024 model (mistral.mistral-large-2402-v1:0; excluded)",
+  "Mistral Small": "legacy 2024 model (mistral.mistral-small-2402-v1:0; excluded)",
+};
+
+// Marketplace models: `USE1-MP:USE1_cache_write_tokens_1h_long_ctx_global_standard-Units`. Some (GPT-5.5) name cache
+// reads `cached_input_tokens`, which would otherwise read as `input` and make the input price ambiguous.
+const MARKETPLACE = /_(input|output|cache_read|cache_write|cached_input)_tokens(?:_(\d+[mh]))?(_long_ctx)?(_global)?_([a-z]+)-Units$/;
 // Amazon-sold models: `USE1-<name>[-mantle]-<kind>-tokens[-<modifier>...]`, where name is a display slug
 // (`Llama3-3-70B`) or a model ID (`deepseek.v3.2`), and modifiers come in any order.
 const FIRST_PARTY = /^[A-Z0-9]+-(.+?)-(mantle-)?(input|output|cache-read|cache-write)(?:-input)?-tokens?(?:-count)?((?:-[a-z0-9]+)*)$/;
@@ -77,7 +139,7 @@ export function parseUsageType(usageType: string): Omit<BedrockPrice, "usd"> | u
   const marketplace = MARKETPLACE.exec(usageType);
   if (marketplace !== null) {
     return {
-      kind: marketplace[1] as BedrockPrice["kind"],
+      kind: marketplace[1] === "cached_input" ? "cache_read" : marketplace[1] as BedrockPrice["kind"],
       ...(marketplace[2] === undefined ? {} : { ttl: marketplace[2] }),
       longContext: marketplace[3] !== undefined,
       global: marketplace[4] !== undefined,
@@ -182,6 +244,13 @@ export async function localFiles(dir = MODELS_DIR): Promise<LocalFile[]> {
 
 const stem = (id: string) => id.replace(/^(global|us)\./, "");
 
+/** Matches files against the primary price rows, then the files left unmatched against the fallback rows. */
+export function matchWithFallback(primary: Map<string, BedrockPrice[]>, fallback: Map<string, BedrockPrice[]>, files: LocalFile[]): BedrockModel[] {
+  const matched = matchModels(primary, files);
+  const ids = new Set(matched.map((model) => model.id));
+  return [...matched, ...matchModels(fallback, files.filter((file) => !ids.has(file.id)))];
+}
+
 /**
  * Price rows per local file: rows whose usage type names the file's model ID, otherwise rows of the AWS model whose
  * name matches the file's lab name (leaving out Mantle rows, which carry their own IDs).
@@ -277,6 +346,40 @@ const sonic = (name: string): MediaFile["prices"] => ({
 });
 const embedV4: MediaFile = { offer: "AmazonBedrockFoundationModels", region: "us-east-1", model: "Embed v4", prices: { "cost.text.input.price": perM("MP:InputTokenCount-Units") } };
 const marengoImage = { "cost.image.input.price": each("MP:InputImageCount-Units", "Input Images") };
+// Global CRIS rows carry a `_Global` suffix; the US profile uses the plain rows.
+const pegasus15 = (suffix: "" | "_Global"): MediaFile => ({
+  offer: "AmazonBedrockFoundationModels",
+  region: "us-east-1",
+  model: "TwelveLabs Pegasus 1.5",
+  prices: {
+    "cost.video.input.price": each(`MP:inputVideoSecond${suffix}-Units`, "seconds"),
+    "cost.text.output.price": perM(`MP:outputTokenCount${suffix}-Units`),
+  },
+});
+
+// Stability AI's image models are marketplace rows priced per image. Each Image Services model has its own usage type
+// under one shared AWS model name; SD3.5 Large only has the generic `created_image` row.
+const stabilityImage = (region: MediaFile["region"], model: string, usage: string): MediaFile => ({
+  offer: "AmazonBedrockFoundationModels",
+  region,
+  model,
+  prices: { "cost.image.output.price": each(`MP:${usage}-Units`, "image") },
+});
+const STABILITY_IMAGE_SERVICES: Record<string, string> = {
+  "stable-conservative-upscale": "upscale_conservative",
+  "stable-creative-upscale": "upscale_creative",
+  "stable-fast-upscale": "upscale_fast",
+  "stable-image-inpaint": "inpaint",
+  "stable-outpaint": "outpaint",
+  "stable-image-erase-object": "erase_object",
+  "stable-image-remove-background": "remove_bg",
+  "stable-image-search-recolor": "recolor",
+  "stable-image-search-replace": "search_replace",
+  "stable-image-control-sketch": "control_sketch",
+  "stable-image-control-structure": "control_structure",
+  "stable-image-style-guide": "style_guide",
+  "stable-style-transfer": "style_transfer",
+};
 
 export const MEDIA_FILES: Record<string, MediaFile> = {
   "amazon.titan-embed-text-v1": { offer: "AmazonBedrock", region: "us-east-1", prices: { "cost.text.input.price": perK("TitanEmbeddingsG1-Text-input-tokens") } },
@@ -312,6 +415,7 @@ export const MEDIA_FILES: Record<string, MediaFile> = {
   ])),
   "cohere.embed-v4:0": embedV4,
   "us.cohere.embed-v4:0": embedV4,
+  "global.cohere.embed-v4:0": embedV4,
   "twelvelabs.marengo-embed-3-0-v1:0": {
     offer: "AmazonBedrockFoundationModels",
     region: "us-east-1",
@@ -323,6 +427,8 @@ export const MEDIA_FILES: Record<string, MediaFile> = {
     },
   },
   "us.twelvelabs.marengo-embed-3-0-v1:0": { offer: "AmazonBedrockFoundationModels", region: "us-east-1", model: "Marengo Embed 3.0", prices: marengoImage },
+  "us.twelvelabs.pegasus-1-5-v1:0": pegasus15(""),
+  "global.twelvelabs.pegasus-1-5-v1:0": pegasus15("_Global"),
   "luma.ray-v2:0": {
     offer: "AmazonBedrockFoundationModels",
     region: "us-west-2",
@@ -333,6 +439,14 @@ export const MEDIA_FILES: Record<string, MediaFile> = {
       "cost.video.output.overrides.0.price": each("MP:videoMediumFpsStandardRes-Units", "seconds"),
     },
   },
+  // Ultra, Core and SD3.5 Large are in-Region in us-west-2 only; Image Services run only through the US profile.
+  "stability.stable-image-ultra-v1:1": stabilityImage("us-west-2", "SI-Ultra-V1", "created_image_stable_image_ultra"),
+  "stability.stable-image-core-v1:1": stabilityImage("us-west-2", "SI-Core-V1", "created_image_stable_image_core"),
+  "stability.sd3-5-large-v1:0": stabilityImage("us-west-2", "SD3.5LargeV1", "created_image"),
+  ...Object.fromEntries(Object.entries(STABILITY_IMAGE_SERVICES).map(([id, usage]) => [
+    `us.stability.${id}-v1:0`,
+    stabilityImage("us-east-1", "Stability AI Image Services", `created_image_${usage}`),
+  ])),
 };
 
 const MEDIA_OFFERS = [...new Set(Object.values(MEDIA_FILES).map((file) => `${file.offer}/${file.region}`))];
@@ -407,21 +521,121 @@ export function buildMediaModel(model: BedrockMediaModel, file: Record<string, u
   return { id: model.id, v2 };
 }
 
+// Lowercase Bedrock model ID carried in first-party usage types (e.g. `moonshotai.kimi-k3`), as opposed to a
+// display slug with a version decimal (e.g. `Nova2.0Pro-text`, `Claude2.0`).
+const BEDROCK_MODEL_ID = /^[a-z][a-z0-9-]*\.[a-z0-9][a-z0-9._:-]*$/;
+
+/** AWS offer model names already covered by an existing local MEDIA_FILES entry. */
+export function mediaCoveredOfferModels(
+  rows: Map<string, OfferRow[]>,
+  files: LocalFile[],
+  mediaFiles: Record<string, MediaFile> = MEDIA_FILES,
+): Set<string> {
+  const existing = new Set(files.map((file) => file.id));
+  const covered = new Set<string>();
+  for (const [id, file] of Object.entries(mediaFiles)) {
+    if (!existing.has(id)) continue;
+    if (file.model !== undefined) covered.add(file.model);
+    const offerList = rows.get(`${file.offer}/${file.region}`) ?? [];
+    for (const price of Object.values(file.prices)) {
+      for (const row of offerList) {
+        if (
+          row.model !== undefined
+          && row.usage === price.usage
+          && (file.model === undefined || row.model === file.model)
+          && row.unit.toLowerCase() === price.unit.toLowerCase()
+        ) {
+          covered.add(row.model);
+        }
+      }
+    }
+  }
+  return covered;
+}
+
+/**
+ * Priced us-east-1 token models (standard-tier non-long-context input and output > $0) that match no local file,
+ * no existing MEDIA_FILES entry, and no IGNORED_OFFER_MODELS entry, sorted deterministically by issue ID.
+ */
+export function unmatchedOfferModels(
+  offersByName: Map<string, Map<string, BedrockPrice[]>>,
+  files: LocalFile[],
+  mediaCovered: Set<string> = new Set(),
+  ignored: Record<string, string> = IGNORED_OFFER_MODELS,
+): BedrockUnmatchedModel[] {
+  const fileStems = new Set(files.map((file) => stem(file.id)));
+  const fileNames = new Set(files.flatMap((file) => file.name === undefined ? [] : [file.name]));
+  const combined = new Map<string, { offers: Set<string>; rows: BedrockPrice[] }>();
+  for (const [offer, byModel] of offersByName) {
+    for (const [model, rows] of byModel) {
+      const entry = combined.get(model) ?? { offers: new Set<string>(), rows: [] };
+      entry.offers.add(offer);
+      entry.rows.push(...rows);
+      combined.set(model, entry);
+    }
+  }
+  const unmatched: BedrockUnmatchedModel[] = [];
+  for (const [model, { offers, rows }] of combined) {
+    if (ignored[model] !== undefined || mediaCovered.has(model)) continue;
+    const input = [...new Set(
+      rows.filter((row) => row.tier === "standard" && !row.longContext && row.kind === "input" && row.usd > 0).map((row) => row.usd),
+    )].sort((a, b) => a - b);
+    const output = [...new Set(
+      rows.filter((row) => row.tier === "standard" && !row.longContext && row.kind === "output" && row.usd > 0).map((row) => row.usd),
+    )].sort((a, b) => a - b);
+    if (input.length === 0 || output.length === 0) continue;
+
+    const allUsageIDs = [...new Set(rows.flatMap((row) => row.usageID === undefined ? [] : [row.usageID]))];
+    const matchedByID = allUsageIDs.some((id) => fileStems.has(id));
+    const matchedByName = fileNames.has(normalize(model));
+    if (matchedByID || matchedByName) continue;
+
+    const usageIDs = allUsageIDs.filter((id) => BEDROCK_MODEL_ID.test(id)).sort();
+    const id = usageIDs.length === 1 ? usageIDs[0]! : model;
+    unmatched.push({
+      id,
+      unmatched: {
+        model,
+        offers: [...offers].sort(),
+        usageIDs,
+        input,
+        output,
+      },
+    });
+  }
+  return unmatched.sort((a, b) => a.id.localeCompare(b.id) || a.unmatched.model.localeCompare(b.unmatched.model));
+}
+
 export const amazonBedrock = {
   id: "amazon-bedrock",
   name: "Amazon Bedrock",
   modelsDir: "providers/amazon-bedrock/models",
-  // Prices only, for files that exist. New models and removals stay manual: the price list has no model IDs.
+  // Prices only, for files that exist. New priced offer models are tracked via missing-model issues; removals stay
+  // manual because retired models remain in AWS's public price list.
   skipCreates: true,
-  trackMissingModels: false,
+  trackMissingModels: true,
   deleteMissing: false,
-  sourceID(model) {
-    return model.id;
+  // Return undefined so existing matched files whose prices are incomplete/ambiguous aren't pushed into skippedRemote
+  // (which skipCreates feeds into missing-model issues). Unmatched offer models report exclusively via missingModelID.
+  sourceID(_model) {
+    return undefined;
+  },
+  missingModelID(model) {
+    return "unmatched" in model ? model.id : undefined;
   },
   sourceNotices(models) {
-    return models.flatMap((model) => "media" in model && model.missing.length > 0
-      ? [`Bedrock price list is missing prices for ${model.id}, so its file is unchanged: ${model.missing.join("; ")}`]
-      : []);
+    return models.flatMap((model) => {
+      if ("media" in model && model.missing.length > 0) {
+        return [`Bedrock price list is missing prices for ${model.id}, so its file is unchanged: ${model.missing.join("; ")}`];
+      }
+      if ("unmatched" in model) {
+        const { model: name, offers, usageIDs, input, output } = model.unmatched;
+        const ids = usageIDs.length > 0 ? ` (IDs: ${usageIDs.join(", ")})` : "";
+        const rates = `in=$${input.join("/")}/1M, out=$${output.join("/")}/1M`;
+        return [`Bedrock price list (${offers.join(", ")}) has priced token rows no local file uses ("${name}"${ids}; ${rates}); add model files or list "${name}" in IGNORED_OFFER_MODELS.`];
+      }
+      return [];
+    });
   },
   skippedNotice() {
     return [];
@@ -430,7 +644,7 @@ export const amazonBedrock = {
     return [];
   },
   async fetchModels() {
-    const keys = [...new Set([...OFFERS.map((offer) => `${offer}/${REGION}`), ...MEDIA_OFFERS])];
+    const keys = [...new Set([...OFFERS.map((offer) => `${offer}/${REGION}`), `${FALLBACK_OFFER}/${FALLBACK_REGION}`, ...MEDIA_OFFERS])];
     const offers = Object.fromEntries(await Promise.all(keys.map(async (key) => {
       const [offer, region] = key.split("/") as [string, string];
       const response = await fetch(offerURL(offer, region));
@@ -441,19 +655,29 @@ export const amazonBedrock = {
   },
   parseModels(raw) {
     const { offers, files } = raw as { offers: Record<string, unknown>; files: LocalFile[] };
+    const offersByName = new Map<string, Map<string, BedrockPrice[]>>();
     const prices = new Map<string, BedrockPrice[]>();
     for (const offer of OFFERS) {
-      for (const [name, rows] of offerPrices(offers[`${offer}/${REGION}`])) prices.set(name, [...(prices.get(name) ?? []), ...rows]);
+      const parsed = offerPrices(offers[`${offer}/${REGION}`]);
+      offersByName.set(offer, parsed);
+      for (const [name, rows] of parsed) prices.set(name, [...(prices.get(name) ?? []), ...rows]);
     }
     if (prices.size === 0) throw new Error("Bedrock price list had no token prices; refusing to sync");
+    const fallback = offerPrices(offers[`${FALLBACK_OFFER}/${FALLBACK_REGION}`]);
     const rows = new Map(Object.entries(offers).map(([key, offer]) => [key, offerRows(offer)]));
-    return [...matchModels(prices, files.filter((file) => MEDIA_FILES[file.id] === undefined)), ...mediaModels(rows)];
+    const mediaCovered = mediaCoveredOfferModels(rows, files);
+    return [
+      ...matchWithFallback(prices, fallback, files.filter((file) => MEDIA_FILES[file.id] === undefined)),
+      ...mediaModels(rows),
+      ...unmatchedOfferModels(offersByName, files, mediaCovered),
+    ];
   },
   translateModel(model, context) {
+    if ("unmatched" in model) return undefined;
     if ("media" in model) return buildMediaModel(model, context.v2?.(model.id));
     const authored = context.authored(model.id);
     if (authored === undefined) return undefined;
     const built = buildBedrockModel(model, authored);
     return built === undefined ? undefined : { id: model.id, model: built };
   },
-} satisfies SyncProvider<BedrockModel | BedrockMediaModel>;
+} satisfies SyncProvider<BedrockModel | BedrockMediaModel | BedrockUnmatchedModel>;

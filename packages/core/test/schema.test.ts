@@ -207,3 +207,40 @@ function baseModel(overrides: Partial<AuthoredModelData>) {
     ...overrides,
   };
 }
+
+describe("v2 batch pricing", () => {
+  const issues = (model: Record<string, unknown>) => {
+    const result = AuthoredModelV2.safeParse({ id: "m", base_model: "lab/m", ...model });
+    return result.success ? [] : result.error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`);
+  };
+  const batchPrice = { multipliers: [{ when: { batch: { equals: true } }, factor: { text: 0.5 } }] };
+
+  test("a batch price is accepted on a model whose host batches it", () => {
+    expect(issues({ capabilities: { batch: true }, cost: batchPrice })).toEqual([]);
+  });
+
+  test("a batch price needs capabilities.batch, at any depth of the condition", () => {
+    expect(issues({ cost: batchPrice })).toEqual([
+      "capabilities.batch: A batch price (a multiplier or override on `batch`) needs capabilities.batch = true",
+    ]);
+    expect(
+      issues({
+        cost: {
+          multipliers: [{ when: { all: [{ region: { equals: "us" } }, { batch: { equals: true } }] }, factor: 0.5 }],
+        },
+      }),
+    ).toEqual(["capabilities.batch: A batch price (a multiplier or override on `batch`) needs capabilities.batch = true"]);
+  });
+
+  test("a batch price override needs capabilities.batch too", () => {
+    const override = { text: { input: { price: 1, cache: { read: 0.1 }, overrides: [{ when: { batch: { equals: true } }, cache: { read: 1 } }] } } };
+    expect(issues({ cost: override })).toEqual([
+      "capabilities.batch: A batch price (a multiplier or override on `batch`) needs capabilities.batch = true",
+    ]);
+    expect(issues({ capabilities: { batch: true }, cost: override })).toEqual([]);
+  });
+
+  test("the batch condition only takes a boolean", () => {
+    expect(issues({ capabilities: { batch: true }, cost: { multipliers: [{ when: { batch: { equals: "yes" } }, factor: 0.5 }] } })).not.toEqual([]);
+  });
+});

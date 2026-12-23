@@ -15,13 +15,13 @@ reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
 
 [limit]
-context = 980_000
-input = 980_000
+context = 1_048_576
+input = 1_048_576
 output = 262_144
 
 [cost.text.input]
-price = 1.54
-cache = { read = 0.15 }
+price = 1.4
+cache = { read = 0.14 }
 
 [cost.text.output]
-price = 3.08
+price = 2.8

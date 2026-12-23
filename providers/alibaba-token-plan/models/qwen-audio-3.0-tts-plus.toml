@@ -1,7 +1,7 @@
 # Token Plan lists qwen-audio-3.0-tts-plus as speech synthesis (accessed 2026-11-30):
 # https://www.alibabacloud.com/help/en/model-studio/token-plan-personal-overview
 # https://www.alibabacloud.com/help/en/model-studio/token-plan-team-overview
-# API on Token Plan: POST https://token-plan.ap-southeast-1.maas.aliyuncs.com/api/v1/services/audio/tts/SpeechSynthesizer (https://www.alibabacloud.com/help/en/model-studio/token-plan-multimodal-gen); request body as in
+# API on Token Plan: POST https://token-plan.maas.qwencloudapi.com/api/v1/services/audio/tts/SpeechSynthesizer (https://docs.qwencloud.com/token-plan/best-practices/integration-overview, accessed 2026-12-01); request body as in
 #   https://www.alibabacloud.com/help/en/model-studio/qwen-audio-tts-http-api (format mp3, pcm, wav or opus).
 # Cost is prepaid Credits subscription, so the applicable media-unit cost is 0, as on the plan's other media files. Lab metadata via base_model.
 schema = 2
@@ -13,7 +13,7 @@ input = ["text"]
 output = ["audio/mpeg", "audio/pcm", "audio/wav", "audio/opus"]
 
 [api.speech]
-base_url = "https://token-plan.ap-southeast-1.maas.aliyuncs.com/api/v1"
+base_url = "https://token-plan.maas.qwencloudapi.com/api/v1"
 path = "/services/audio/tts/SpeechSynthesizer"
 sdk = { aisdk = "none", opencodeai = "none" }
 

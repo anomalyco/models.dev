@@ -12,6 +12,7 @@
 #     `openai`. Grok rejects `additional_tools` ("upstream_request_rejected"); gpt-5.3-codex and gpt-5.4-nano return
 #     namespaced calls whose replay fails.
 #   system_updates: a developer message after the first turn ("reply with exactly BANANA") was followed.
+# tools.async: on [api.responses] only. Live 2026-12-11 on api.individual.githubcopilot.com/responses (gpt-6-luna, gpt-6.1-terra, gpt-6.2-sol): a tool with async: true gets a call back with async: true, and a replay that leaves the call unanswered returns 200 (400 without the marker). Mechanism: https://developers.openai.com/api/docs/guides/async-tool-calling
 schema = 2
 base_model = "openai/gpt-6-sol"
 
@@ -23,7 +24,7 @@ system_updates = true
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai/responses" }
-capabilities = { effort_updates = true, tools = { updates = ["add", "remove", "replace"] } }
+capabilities = { effort_updates = true, tools = { updates = ["add", "remove", "replace"], async = true } }
 
 [cost.text.input]
 price = 2

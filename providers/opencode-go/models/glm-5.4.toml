@@ -1,0 +1,33 @@
+# Pricing and endpoint (Chat Completions): https://opencode.ai/v2/docs/console/go/ (accessed 2026-12-03).
+# Effort: reasoning_effort = low|high|max, checked live on Go 2026-12-03.
+# Cache: implicit, cached tokens reported without cache markers (checked live on Go 2026-12-03); Z.ai caches
+#   automatically with no write price (https://docs.z.ai/guides/capabilities/cache).
+# Mid-conversation flags (system_updates, effort_updates, tools.updates) follow providers/zhipuai/models/glm-5.4.toml (Go is a passthrough: opencode.ai/inference/go/... proxies the same upstreams, https://opencode.ai/v2/docs/console/go/).
+# Tools follow Z.ai's API: https://docs.z.ai/api-reference/llm/chat-completion (tool_choice: only auto); Go passes requests through.
+# Modalities: PNG and PDF input checked live on Go 2026-12-03; JPEG follows Z.ai's documented image_url formats
+#   (https://docs.z.ai/api-reference/llm/chat-completion). Video is untested on Go, so it is not listed here.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+release_date = "2026-12-03"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto"] }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+system_updates = true
+cache = { implicit = true }
+
+[api.chat-completions]
+base_url = "https://opencode.ai/inference/go/openai/v1"
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.4
+cache = { read = 0.26 }
+
+[cost.text.output]
+price = 4.4

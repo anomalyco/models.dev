@@ -1,0 +1,26 @@
+schema = 2
+name = "Qwen4 35B A3B Uncensored TEE"
+description = "Qwen4 35B A3B Uncensored TEE is Phala's uncensored LoRA for Qwen4 35B A3B (PhalaCloud/Qwen4-35B-A3B-Uncensored-LoRA), running inside a TEE (Trusted Execution Environment) with provider attestation and signed completion receipts. It is a separate model from Qwen4 35B A3B Uncensored and Qwen4 35B A3B Uncensored Fast by Heabsy, with different weights. Supports text, image, and video input, tool calling, structured output, toggleable reasoning (on by default), and a 1M-token context window with up to 131,072 output tokens."
+open_weights = true
+release_date = "2026-12-07"
+
+[modalities]
+input = ["text", "image", "video"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+output = 131_072
+
+[cost.text.input]
+price = 0.06
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.36

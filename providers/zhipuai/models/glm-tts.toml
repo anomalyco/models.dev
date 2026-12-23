@@ -1,0 +1,21 @@
+# Sources (accessed 2026-12-05):
+# - Pricing (CNY): https://docs.bigmodel.cn/cn/guide/start/pricing (GLM-TTS CNY 2 per 10,000 characters = CNY 200 per 1M)
+# - Model: https://docs.bigmodel.cn/cn/guide/models/sound-and-video/glm-tts
+# CNY→USD rate: 6.68063, 2026-12-05, source: https://open.er-api.com/v6/latest/USD
+# API: POST /api/paas/v4/audio/speech (https://docs.bigmodel.cn/api-reference/模型-api/文本转语音). The body follows
+# OpenAI's speech fields (model, input, voice, response_format, speed) but only takes Zhipu voices (tongtong, ...),
+# response_format wav | pcm (default pcm) and its own `stream` flag. OpenAI speech clients default to mp3, which the API
+# rejects (error 1214 on response_format, checked 2026-12-05), and assume mp3 when the format is unset, so no SDK entry is set.
+# Not offered on Z.AI: absent from its price list (https://docs.z.ai/guides/overview/pricing) and docs index
+# (https://docs.z.ai/llms.txt lists GLM-ASR-2512 but no TTS model or speech endpoint), and
+# POST https://api.z.ai/api/paas/v4/audio/speech with model glm-tts returns 1211 "Unknown Model" (2026-12-05).
+schema = 2
+v2_only = true
+base_model = "zhipuai/glm-tts"
+
+[api.speech]
+sdk = { aisdk = "none", opencodeai = "none" }
+
+[cost.text.input]
+unit = "character"
+price = 29.94

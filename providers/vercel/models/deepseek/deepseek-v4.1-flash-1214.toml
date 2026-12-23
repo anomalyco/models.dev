@@ -1,0 +1,35 @@
+# Capabilities the catalog doesn't state (capabilities.structured_output) come from deepseek/deepseek-v4.1-flash-1017, this host's previous model in the family.
+# Mid-conversation: system_updates left out, as on this host's deepseek-v4.1-flash-1017 (its previous model in the family): Vercel routes it to many third-party hosts (baseten, boundless, deepinfra, deepseek, fireworks, inference-net, modal, parasail, pareto, particle, relace, wafer: https://ai-gateway.vercel.sh/v1/models/deepseek/deepseek-v4.1-flash-1214/endpoints, 2026-12-18) that don't document mid-conversation system messages, and Vercel doesn't either.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+cache = { implicit = true }
+structured_output = true
+
+[limit]
+context = 1_048_576
+output = 262_144
+
+[api.chat-completions]
+
+[api.responses]
+base_url = "https://ai-gateway.vercel.sh/v1"
+sdk = { aisdk = "@ai-sdk/open-responses", opencodeai = "@opencode/ai/providers/vercel-ai-gateway/responses" }
+
+[api.messages]
+base_url = "https://ai-gateway.vercel.sh/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/vercel-ai-gateway/messages" }
+
+[cost.text.input]
+price = 0.25
+cache = { read = 0.005 }
+
+[cost.text.output]
+price = 1

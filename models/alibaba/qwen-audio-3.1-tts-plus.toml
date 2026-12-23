@@ -1,0 +1,27 @@
+# Sources (accessed 2026-12-02):
+# - Model page: https://docs.qwencloud.com/models/qwen-audio-3-1-tts-plus (text in, audio out; no documented input or output length limit)
+# - Release: 2026-10-21 per https://docs.qwencloud.com/changelog/models
+# - Output formats: input.format mp3 (default), pcm, wav or opus per https://docs.qwencloud.com/api-reference/speech-synthesis/qwen-audio-tts/http-api
+schema = 2
+v2_only = true
+type = "speech"
+name = "Qwen-Audio-3.1-TTS Plus"
+description = "Quality-first hosted text-to-speech model for content creation and dubbing"
+family = "qwen-tts-plus"
+open_weights = false
+release_date = "2026-10-21"
+
+[modalities]
+input = ["text"]
+output = ["audio/mpeg", "audio/pcm", "audio/wav", "audio/opus"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

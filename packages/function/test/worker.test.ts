@@ -24,10 +24,12 @@ const v2Providers = {
   "github-copilot": { id: "github-copilot", models: { text: textModel } },
 };
 const optInProviders = {
+  "google-ai-plan": { id: "google-ai-plan", models: { text: textModel } },
   "openai-chatgpt": { id: "openai-chatgpt", models: { text: textModel } },
   "openai-codex": { id: "openai-codex", models: { text: textModel } },
 };
 const expandedProviders = { ...v2Providers, ...optInProviders };
+const rssFeed = '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"></rss>\n';
 function withOptIn(ids: readonly string[]) {
   return {
     ...v2Providers,
@@ -199,6 +201,8 @@ describe("experimental provider opt-in", () => {
       ["include=openai-chatgpt&include=unknown", ["openai-chatgpt"]],
       ["include=openai-codex,openai-chatgpt", ["openai-chatgpt", "openai-codex"]],
       ["include= openai-chatgpt, openai-codex,openai-codex &include=unknown", ["openai-chatgpt", "openai-codex"]],
+      ["include=google-ai-plan", ["google-ai-plan"]],
+      ["include=openai-codex,google-ai-plan", ["google-ai-plan", "openai-codex"]],
     ] as const) {
       const response = await request(endpoint + "?" + query);
       expect(await response.json()).toEqual(withOptIn(ids));
@@ -223,6 +227,8 @@ describe("experimental provider opt-in", () => {
       "?include=openai-codex",
       "?include=openai-chatgpt",
       "?include=openai-chatgpt,openai-codex",
+      "?include=google-ai-plan",
+      "?include=google-ai-plan,openai-chatgpt,openai-codex",
       "?type=chat,decision",
       "?include=openai-codex&type=chat,decision",
     ];
@@ -241,11 +247,12 @@ describe("experimental provider opt-in", () => {
   test("include cannot add the provider to any v1 view, even with type=all", async () => {
     for (const path of ["/api.json", "/models.json", "/catalog.json", "/model-schema.json"]) {
       for (const query of ["", "type=all&"]) {
-        const response = await request(path + "?" + query + "include=openai-codex,openai-chatgpt");
+        const response = await request(path + "?" + query + "include=openai-codex,openai-chatgpt,google-ai-plan");
         const body = await response.text();
         expect(body).toBe(await (await request(path + "?" + query)).text());
         expect(body).not.toContain("openai-codex");
         expect(body).not.toContain("openai-chatgpt");
+        expect(body).not.toContain("google-ai-plan");
       }
     }
   });
@@ -253,7 +260,7 @@ describe("experimental provider opt-in", () => {
   test("prebuilt v2 files retain direct static access", async () => {
     const defaults = await request("/_experimental_v2.0_api.json");
     expect(await defaults.json()).toEqual(v2Providers);
-    const included = await request("/_experimental_v2.0_api-include-openai-chatgpt-openai-codex-all.json");
+    const included = await request("/_experimental_v2.0_api-include-google-ai-plan-openai-chatgpt-openai-codex-all.json");
     expect(await included.json()).toEqual(expandedProviders);
   });
 });
@@ -271,6 +278,11 @@ describe("experimental v2.0 provider shards and index", () => {
     const both = await request("/experimental/v2.0/index.json?include=openai-codex,openai-chatgpt");
     expect(both.status).toBe(200);
     expect(await both.json()).toEqual(indexFor(["openai-chatgpt", "openai-codex"]));
+
+    const google = await request("/experimental/v2.0/index.json?include=google-ai-plan");
+    expect(google.status).toBe(200);
+    expect(await google.json()).toEqual(indexFor(["google-ai-plan"]));
+    expect(google.headers.get("etag")).not.toBe(codex.headers.get("etag"));
 
     const etag = defaults.headers.get("etag")!;
     const notModified = await request("/experimental/v2.0/index.json", { "if-none-match": etag });
@@ -295,6 +307,7 @@ describe("experimental v2.0 provider shards and index", () => {
       ["example", v2Providers.example],
       ["wafer.ai", { id: "wafer.ai", models: { text: textModel } }],
       ["openai-codex", optInProviders["openai-codex"]],
+      ["google-ai-plan", optInProviders["google-ai-plan"]],
     ] as const) {
       const response = await request(`/experimental/v2.0/providers/${id}.json`);
       expect(response.status).toBe(200);
@@ -349,6 +362,28 @@ describe("experimental v2.0 provider shards and index", () => {
       expect(response.headers.get("retry-after")).toBe("60");
       expect(response.headers.get("cache-control")).toBe("no-store");
     }
+  });
+});
+
+describe("rss feed", () => {
+  test("serves /rss and /rss.xml from the static feed asset with feed headers", async () => {
+    for (const path of ["/rss", "/rss.xml"]) {
+      const response = await request(path);
+
+      expect(response.status).toBe(200);
+      expect(response.headers.get("content-type")).toBe("application/rss+xml; charset=utf-8");
+      expect(response.headers.get("cache-control")).toBe("public, max-age=3600");
+      expect(await response.text()).toBe(rssFeed);
+    }
+  });
+
+  test("answers HEAD with the feed headers and no body", async () => {
+    const head = await request("/rss", undefined, undefined, { method: "HEAD" });
+
+    expect(head.status).toBe(200);
+    expect(head.headers.get("content-type")).toBe("application/rss+xml; charset=utf-8");
+    expect(head.headers.get("cache-control")).toBe("public, max-age=3600");
+    expect(await head.text()).toBe("");
   });
 });
 
@@ -635,7 +670,7 @@ function asset(input: Request) {
     const view = Object.keys(optInProviders).filter((id) => pathname.includes(id));
     const type = pathname
       .replace("/_experimental_v2.0_api", "")
-      .replace(/-include(-openai-(chatgpt|codex))+/, "")
+      .replace(/-include(-google-ai-plan|-openai-(chatgpt|codex))+/, "")
       .replace(".json", "");
     if (type.lastIndexOf("-") > 0 && !prebuiltSuffixes.has(type)) {
       return new Response(null, { status: 404 });
@@ -703,6 +738,9 @@ function asset(input: Request) {
       },
       models: { decision: decisionModel },
     });
+  }
+  if (pathname === "/_rss.xml") {
+    return new Response(rssFeed, { headers: { etag: '"rss"' } });
   }
   if (pathname === "/logos/default.svg") {
     return new Response("<svg>default</svg>", {

@@ -20,7 +20,7 @@
 #   starting October 31, 2026, K2 series models will no longer be available to newly registered users; existing users are
 #   not affected. We plan to retire all K2 series models by the end of December 2026, please prepare your migration in advance."
 schema = 2
-base_model = "moonshotai/kimi-k2.7-code"
+base_model = "moonshotai/kimi-k2.7-code-highspeed"
 status = "deprecated"
 name = "Kimi K2.7 Code HighSpeed"
 

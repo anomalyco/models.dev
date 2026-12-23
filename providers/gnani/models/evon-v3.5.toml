@@ -1,0 +1,32 @@
+# Pricing (2026-12-03): INR 14 input, 4 cached input and 55 output per million tokens.
+# https://app.gnani.ai/voice/pricing
+# ECB 2026-12-02: 1 EUR = 100.9490 INR = 1.0856 USD. USD prices rounded to 8 decimals.
+# https://data-api.ecb.europa.eu/service/data/EXR/D.INR+USD.EUR.SP00.A?startPeriod=2026-12-02&endPeriod=2026-12-02
+# Toggle: enable_thinking = true (default) or false. The non-none reasoning_effort values all enable the same mode.
+# Budget: reasoning_budget = 1..65536 tokens; 0 removes the cap. https://docs.gnani.ai/api/LLM/thinking
+# Evon returns message.reasoning and ignores it on replay. v1 cannot represent that field.
+# Free and pay-as-you-go limits: https://docs.gnani.ai/api/LLM/limits
+# Tool choice "required" only works with a single tool: https://docs.gnani.ai/api/LLM/tool-calling
+# JSON Schema output: https://docs.gnani.ai/api/LLM/structured-outputs
+schema = 2
+base_model = "gnani/evon-v3.5"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, default = { type = "toggle", value = true }, budget = { min = 1, max = 65_536 } }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 65_536
+input = 63_488
+output = 16_384
+
+[api.chat-completions]
+capabilities = { tools = { choice = ["auto", "none", "tool"] } }
+
+[cost.text.input]
+price = 0.15055523
+cache = { read = 0.04301578 }
+
+[cost.text.output]
+price = 0.59146698

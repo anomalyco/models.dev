@@ -12,6 +12,7 @@ reasoning = { supported = true, toggle = true, effort = ["minimal", "low", "medi
 structured_output = true
 cache = { implicit = true }
 service_tier = ["flex", "priority"]
+batch = true
 
 [limit]
 context = 1_000_000
@@ -34,6 +35,9 @@ cache = { read = 0.03 }
 [cost.text.output]
 price = 1.5
 
+[cost.audio.input]
+price = 0.5
+
 [cost.web_search]
 price = 14
 
@@ -44,3 +48,7 @@ factor = { text = { input = { price = 1.8, cache = { read = 1.5 } }, output = { 
 [[cost.multipliers]]
 when = { service_tier = { equals = "flex" } }
 factor = { text = { input = { price = 0.5, cache = { read = 0.4166666667 } }, output = { price = 0.5 } } }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5, audio = 0.5 }

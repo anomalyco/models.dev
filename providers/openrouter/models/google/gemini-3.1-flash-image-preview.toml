@@ -3,6 +3,7 @@
 # effort_updates = false: configuration_update is rejected with a 400 for this model (https://openrouter.ai/docs/guides/best-practices/reasoning-tokens#mid-conversation-effort)
 schema = 2
 base_model = "google/gemini-3.1-flash-image-preview"
+status = "deprecated"
 
 [modalities]
 input = ["image/png", "image/jpeg", "image/webp", "text"]

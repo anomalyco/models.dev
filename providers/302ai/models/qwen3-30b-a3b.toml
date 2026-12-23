@@ -1,7 +1,6 @@
 schema = 2
 base_model = "alibaba/qwen3-30b-a3b"
 name = "Qwen3-30B-A3B"
-knowledge = "2025-04"
 
 [capabilities]
 reasoning = { supported = false }

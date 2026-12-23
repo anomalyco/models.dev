@@ -6,8 +6,9 @@
 #   0.006478 per credit (https://intl.cloud.tencent.com/document/product/1300/81315, updated 2026-11-26), and no per-credit price is published.
 #   Unknown does not mean free.
 # Availability: Token Plan Overview > Available models, https://intl.cloud.tencent.com/document/product/1300/81315
-# Specifications: glm-5.4 isn't in the international model list (https://intl.cloud.tencent.com/document/product/1300/78934); controls and capabilities follow the
-#   tencent-token-plan entry for this model.
+# Specifications: https://intl.cloud.tencent.com/document/product/1300/78934 (updated 2026-12-02): 1M context, 1M input,
+#   128K output; deep reasoning, structured output, function calling, caching, image and video understanding.
+#   Tencent doesn't list PDF input, so input is the lab's image and video types without application/pdf.
 # Implicit cache: https://cloud.tencent.com/document/product/1823/131410; no cache-write rate published.
 # API: https://cloud.tencent.com/document/product/1823/132061
 # Effort: reasoning_effort = low|high|max (default max); thinking cannot be disabled.
@@ -15,7 +16,7 @@ schema = 2
 base_model = "zhipuai/glm-5.4"
 
 [modalities]
-input = ["text"]
+input = ["text", "image/jpeg", "image/png", "video/mp4", "video/x-matroska", "video/quicktime"]
 output = ["text"]
 
 [capabilities]

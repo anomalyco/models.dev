@@ -11,6 +11,7 @@ tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 temperature = true
+batch = true
 
 [api.chat-completions]
 capabilities = { system_updates = true }
@@ -22,8 +23,12 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.253
-cache = { read = 0.18 }
+price = 1.41
+cache = { read = 0.141 }
 
 [cost.text.output]
-price = 8.8
+price = 7.087
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = { price = 0.26383, cache = { read = 0.70922 } }, output = 0.7877804 } }

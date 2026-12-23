@@ -2,6 +2,7 @@
 # https://developers.openai.com/api/docs/models/gpt-image-2.6-flare
 # https://developers.openai.com/api/docs/pricing (text input $5 / cached $1.25; image input $8 / cached $2; image output $30 per 1M tokens)
 # Listed by GET https://api.openai.com/v1/models. Image API only (v1/images/generations and v1/images/edits).
+# Batch: none. The Images Batch table on https://developers.openai.com/api/docs/pricing lists a price, but https://developers.openai.com/api/docs/models/gpt-image-2.6-flare says Batch (v1/batch) is Not supported (accessed 2026-11-30).
 schema = 2
 v2_only = true
 base_model = "openai/gpt-image-2.6-flare"

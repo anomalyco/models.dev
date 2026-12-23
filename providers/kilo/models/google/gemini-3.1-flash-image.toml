@@ -10,6 +10,9 @@ output = ["text", "image/png", "image/jpeg"]
 reasoning = { supported = true, effort = ["none", "minimal", "high"] }
 structured_output = true
 
+[limit]
+context = 65_536
+
 [cost.text.input]
 price = 0.5
 cache = { read = 0.05 }

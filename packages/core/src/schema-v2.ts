@@ -121,6 +121,10 @@ export const ToolDetailsV2 = z
     search: z.boolean().optional(),
     freeform: z.array(ToolFreeformV2).optional(),
     updates: z.array(ToolUpdateV2).optional(),
+    // The API lets the model keep working past a client tool call and takes the
+    // call's result in a later request: OpenAI Responses `async: true` tools,
+    // Anthropic Messages `tool_result.status: "running"` plus the wait tool.
+    async: z.boolean().optional(),
   })
   .strict();
 
@@ -129,7 +133,7 @@ export type ToolDetailsV2 = z.infer<typeof ToolDetailsV2>;
 // A file's top-level tool details hold on every API the model lists; an
 // `[api.<protocol>]` table can replace any of them for that API. Files may leave
 // `updates` out, which means none (callers fold every change into the leading
-// tool list).
+// tool list), and `async`, which means false.
 export const AuthoredToolsSupportV2 = z.discriminatedUnion("supported", [
   z.object({ supported: z.literal(false) }).strict(),
   z.object({ supported: z.literal(true), ...ToolDetailsV2.shape }).strict(),
@@ -291,6 +295,10 @@ export const AuthoredCapabilitiesV2 = z
     stream_usage: z.boolean().optional(),
     prompt_cache_key: z.boolean().optional(),
     service_tier: z.array(ServiceTierV2).optional(),
+    // The host's batch API (asynchronous requests, results later) serves the model. Its
+    // price is `[[cost.multipliers]]` under `when = { batch = { equals = true } }`; the batch
+    // API to call follows from the provider. Left out means it doesn't.
+    batch: z.boolean().optional(),
   })
   .strict();
 
@@ -387,6 +395,14 @@ export type CompatibilityV2 = z.infer<typeof CompatibilityV2>;
 export const CapabilitiesOverrideV2 = AuthoredCapabilitiesV2.partial();
 export type CapabilitiesOverrideV2 = z.infer<typeof CapabilitiesOverrideV2>;
 
+// API-only efforts never reach the model-wide v1 list or become a default.
+const ApiReasoningV2 = z.discriminatedUnion("supported", [
+  ReasoningSupportV2.options[0],
+  ReasoningSupportV2.options[1].extend({
+    effort: z.array(z.enum([...ReasoningEffortV2Values, "disabled"])).optional(),
+  }),
+]);
+
 // Capabilities that hold on one API but not on others the model lists. The
 // model's top-level capabilities apply to every API; a value here replaces the
 // top-level one for that field on this API.
@@ -394,6 +410,7 @@ export const AuthoredApiCapabilitiesV2 = z
   .object({
     system_updates: z.boolean().optional(),
     effort_updates: z.boolean().optional(),
+    reasoning: ApiReasoningV2.optional(),
     tools: ToolDetailsV2.optional(),
   })
   .strict();
@@ -401,10 +418,11 @@ export const AuthoredApiCapabilitiesV2 = z
 export type AuthoredApiCapabilitiesV2 = z.infer<typeof AuthoredApiCapabilitiesV2>;
 
 // `tools` is set on every API of a model that supports tools: the model's
-// top-level tool details merged with the API table's, with `updates` always stated
-// (`[]` when the API accepts no tool changes).
+// top-level tool details merged with the API table's, with `updates` and `async`
+// always stated (`[]` when the API accepts no tool changes, `false` when it has no
+// async tool calls).
 export const ApiCapabilitiesV2 = AuthoredApiCapabilitiesV2.extend({
-  tools: ToolDetailsV2.extend({ updates: z.array(ToolUpdateV2) }).strict().optional(),
+  tools: ToolDetailsV2.extend({ updates: z.array(ToolUpdateV2), async: z.boolean() }).strict().optional(),
 }).strict();
 
 export type ApiCapabilitiesV2 = z.infer<typeof ApiCapabilitiesV2>;
@@ -451,6 +469,8 @@ export const ApiProtocolV2Values = [
   "live",
   // Google Live API: the `BidiGenerateContent` WebSocket.
   "bidi-generate-content",
+  // Google Live Interactions API: `/v1beta/interactions/{id}:webrtc` (WebRTC) and `/v1beta/interactions/live` (WebSocket).
+  "live-interactions",
   // Google Lyria RealTime: the `BidiGenerateMusic` WebSocket.
   "bidi-generate-music",
   "rerank",
@@ -568,6 +588,7 @@ export const CostConditionKeyV2Values = [
   "websocket",
   "style",
   "voice_control",
+  "batch",
 ] as const;
 
 export const CostConditionKeyV2 = z.enum(CostConditionKeyV2Values);
@@ -601,6 +622,8 @@ const CostConditionsV2 = z
     websocket: CostConditionV2,
     style: CostConditionV2,
     voice_control: CostConditionV2,
+    // The request ran in the host's batch API (`capabilities.batch`).
+    batch: z.object({ equals: z.boolean() }).strict(),
   } satisfies Record<(typeof CostConditionKeyV2Values)[number], z.ZodTypeAny>)
   .partial();
 
@@ -855,12 +878,14 @@ export type LabMetadataV2 = z.infer<typeof LabMetadataV2>;
 
 // `sdk.opencodeai` (and provider.toml's `opencodeai`) is an `@opencode/ai` entry
 // point: `@opencode/ai/providers/<path>` for a provider's chat, responses,
-// messages, images, videos or decisions model (`@opencode/ai/providers/openai/chat`,
-// `@opencode/ai/providers/openrouter/images`; System One decision hosts
-// without their own package use `@opencode/ai/providers/typesafe-ai/decisions`), or
-// `@opencode/ai/protocols/<name>` for an API with no provider entry point, such
-// as speech and transcription (`@opencode/ai/protocols/openai-speech`,
-// `openai-transcription`). `"none"` (here or in `sdk.aisdk`) says no package
+// messages, images, videos, decisions, transcriptions or speech model
+// (`@opencode/ai/providers/openai/chat`, `@opencode/ai/providers/openrouter/images`;
+// System One decision hosts without their own package use
+// `@opencode/ai/providers/typesafe-ai/decisions`, and hosts of OpenAI's
+// transcription or speech API without their own use
+// `@opencode/ai/providers/openai-compatible/transcriptions` or `/speech`).
+// `@opencode/ai/protocols/<name>` is still accepted, though no entry uses one.
+// `"none"` (here or in `sdk.aisdk`) says no package
 // supports the API: nothing is filled in and the v2 output has no such key.
 export const OpencodePackageV2 = z.union([
   z.literal("none"),
@@ -880,6 +905,8 @@ export const OpencodePackageV2 = z.union([
 // and never its `path`.
 export const AuthoredApiEntryV2 = z
   .object({
+    // Kept for v1 compatibility only; v2 omits this API entry.
+    v1_only: z.boolean().optional(),
     base_url: ApiBaseUrlV2.optional(),
     path: ApiPathV2.optional(),
     sdk: z
@@ -936,6 +963,8 @@ export const AuthoredModelV2 = z
   .object({
     // Published in the v2 API only; v1 output leaves the model out.
     v2_only: z.boolean().optional(),
+    // Published in the v1 API only; v2 output leaves the model out (e.g. legacy un-invokable IDs kept for v1 compatibility).
+    v1_only: z.boolean().optional(),
     id: z.string(),
     base_model: z.string().min(1, "Base model cannot be empty").optional(),
     base_model_omit: z.array(z.string()).optional(),
@@ -962,6 +991,30 @@ export const AuthoredModelV2 = z
   })
   .strict()
   .superRefine((model, ctx) => {
+    if (model.v1_only === true && model.v2_only === true)
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["v1_only"],
+        message: "A model cannot set both v1_only and v2_only",
+      });
+    if (model.capabilities?.batch !== true && costConditions(model.cost).some(namesBatch))
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["capabilities", "batch"],
+        message: "A batch price (a multiplier or override on `batch`) needs capabilities.batch = true",
+      });
+    if (
+      model.recommended_api !== undefined &&
+      model.api?.[model.recommended_api]?.v1_only === true &&
+      model.v1_only !== true
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["recommended_api"],
+        message: `recommended_api = "${model.recommended_api}" cannot reference a v1_only [api.${model.recommended_api}] table`,
+      });
+      return;
+    }
     if (model.recommended_api === undefined || model.api?.[model.recommended_api] !== undefined) return;
     const tables = Object.keys(model.api ?? {});
     ctx.addIssue({
@@ -975,6 +1028,26 @@ export const AuthoredModelV2 = z
   });
 
 export type AuthoredModelV2 = z.infer<typeof AuthoredModelV2>;
+
+/** Every condition in a cost: its multipliers' and every price override's. */
+export function costConditions(cost: CostV2 | undefined): CostWhenV2[] {
+  if (cost === undefined) return [];
+  const sides = [cost.text, cost.image, cost.audio, cost.video].flatMap((modality) => [modality?.input, modality?.output]);
+  return [
+    ...(cost.multipliers ?? []).map((rule) => rule.when),
+    ...[...sides, cost.web_search].flatMap((prices) => (prices?.overrides ?? []).map((override) => override.when)),
+  ];
+}
+
+/** Whether a price condition names `batch`, at any depth of `all`, `any` and `not`. */
+export function namesBatch(when: CostWhenV2): boolean {
+  return (
+    when.batch !== undefined ||
+    (when.all ?? []).some(namesBatch) ||
+    (when.any ?? []).some(namesBatch) ||
+    (when.not !== undefined && namesBatch(when.not))
+  );
+}
 
 export const ProviderV2 = z
   .object({

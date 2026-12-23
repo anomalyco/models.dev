@@ -5,6 +5,9 @@
 # - https://docs.x.ai/developers/models/grok-4.7
 # - https://docs.x.ai/developers/pricing
 # Input MIME types: capabilities.limits.vision.supported_media_types from authenticated GET https://api.githubcopilot.com/models (2026-10-21).
+# Mid-conversation flags: left out. Live 2026-11-26 on api.individual.githubcopilot.com/responses
+#   (https://github.com/anomalyco/models.dev/pull/14800): a late developer message was ignored, and additional_tools and configuration_update
+#   returned 400 "upstream_request_rejected".
 schema = 2
 base_model = "xai/grok-4.7"
 
