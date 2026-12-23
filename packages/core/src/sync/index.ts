@@ -55,6 +55,7 @@ import { hostingerRouter } from "./providers/hostinger-router.js";
 import { huggingface } from "./providers/huggingface.js";
 import { inceptron } from "./providers/inceptron.js";
 import { infer } from "./providers/infer.js";
+import { inference } from "./providers/inference.js";
 import { keln } from "./providers/keln.js";
 import { kenari } from "./providers/kenari.js";
 import { kimchi } from "./providers/kimchi.js";
@@ -274,6 +275,7 @@ export const providers: {
   huggingface: SyncProvider<any>;
   inceptron: SyncProvider<any>;
   infer: SyncProvider<any>;
+  inference: SyncProvider<any>;
   keln: SyncProvider<any>;
   kenari: SyncProvider<any>;
   kimchi: SyncProvider<any>;
@@ -352,6 +354,7 @@ export const providers: {
   huggingface,
   inceptron,
   infer,
+  inference,
   keln,
   kenari,
   kimchi,
@@ -429,7 +432,7 @@ export const groups = {
     "vercel",
   ],
   cloudflare: ["cloudflare-ai-gateway", "cloudflare-workers-ai"],
-  direct: ["aiand", "alibaba", "amazon-bedrock", "ambient", "anthropic", "azure", "baseten", "cerebras", "chutes", "cortecs", "deepinfra", "deepseek", "digitalocean", "engy", "entrim", "fireworks-ai", "friendli", "github-copilot", "google", "groq", "hyper", "meta", "mistral", "moonshotai", "morph", "munito", "munito-eu", "nearai", "nebius", "nodecode", "nvidia", "obscurify", "ollama-cloud", "openai", "ovhcloud", "phala", "pioneer", "sambanova", "saygm", "thinkingmachines", "tinfoil", "togetherai", "unrestricted", "venice", "volcengine", "wandb", "xai"],
+  direct: ["aiand", "alibaba", "amazon-bedrock", "ambient", "anthropic", "azure", "baseten", "cerebras", "chutes", "cortecs", "deepinfra", "deepseek", "digitalocean", "engy", "entrim", "fireworks-ai", "friendli", "github-copilot", "google", "groq", "hyper", "inference", "meta", "mistral", "moonshotai", "morph", "munito", "munito-eu", "nearai", "nebius", "nodecode", "nvidia", "obscurify", "ollama-cloud", "openai", "ovhcloud", "phala", "pioneer", "sambanova", "saygm", "thinkingmachines", "tinfoil", "togetherai", "unrestricted", "venice", "volcengine", "wandb", "xai"],
 } as const;
 
 type ProviderID = keyof typeof providers;
