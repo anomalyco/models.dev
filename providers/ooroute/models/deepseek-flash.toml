@@ -1,0 +1,29 @@
+# Live-verified 2026-12-23: https://ooroute.com/models/deepseek-flash and https://ooroute.com/docs/creation-platforms
+# Endpoints: OpenAI Chat Completions (https://api.ooroute.com/v1) and Anthropic Messages (https://api.ooroute.com/api).
+# Pricing (USD per 1M tokens): Off-peak $0.06006006 in / $0.0012012 cache read / $0.06006006 cache write / $0.24024024 out.
+# Peak hours (2x): Mon-Fri 09:00-12:00 and 14:00-18:00 Beijing time (01:00-04:00 and 06:00-10:00 UTC), excluding CN statutory holidays.
+# Minimum charge $0.01 per completed request.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+
+[api.messages]
+base_url = "https://api.ooroute.com/api"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.06006006
+cache = { read = 0.0012012, write = 0.06006006 }
+
+[cost.text.output]
+price = 0.24024024
+
+[[cost.multipliers]]
+when = { all = [{ utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] } }, { not = { holiday = { equals = "CN" } } }, { any = [{ all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }, { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }] }] }
+factor = 2

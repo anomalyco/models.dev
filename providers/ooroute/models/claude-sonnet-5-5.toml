@@ -1,0 +1,23 @@
+# Live-verified 2026-12-23: https://ooroute.com/models/claude-sonnet-5-5 and https://ooroute.com/docs/creation-platforms
+# Served over OpenAI Chat Completions (https://api.ooroute.com/v1) and Anthropic Messages (https://api.ooroute.com/api).
+# Ephemeral cache_control (5m TTL) supported on Anthropic Messages. Minimum charge $0.01 per completed request.
+schema = 2
+base_model = "anthropic/claude-sonnet-5-5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { explicit = { ttl = ["5m"], targets = ["system", "messages"] } }
+
+[api.chat-completions]
+
+[api.messages]
+base_url = "https://api.ooroute.com/api"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.48048048
+cache = { read = 0.04804805, write = { "5m" = 0.6006006 } }
+
+[cost.text.output]
+price = 2.4024024

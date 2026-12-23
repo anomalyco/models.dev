@@ -1,0 +1,22 @@
+# Live-verified 2026-12-23: https://ooroute.com/models/claude-opus-5 and https://ooroute.com/docs/creation-platforms
+# Minimum charge $0.01 per completed request.
+schema = 2
+base_model = "anthropic/claude-opus-5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "max"] }
+structured_output = true
+cache = { explicit = { ttl = ["5m"], targets = ["system", "messages"] } }
+
+[api.chat-completions]
+
+[api.messages]
+base_url = "https://api.ooroute.com/api"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1.2012012
+cache = { read = 0.12012012, write = { "5m" = 1.5015015 } }
+
+[cost.text.output]
+price = 6.00600601
