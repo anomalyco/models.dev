@@ -1,5 +1,6 @@
 # Price: https://flatkey.ai/models/deepseek-v4.1-1214-uncensored (accessed 2026-12-23), USD per million tokens.
-# DeepSeek V4.1 Flash 1214 tuned to refuse fewer requests, at one price around the clock.
+# DeepSeek V4.1 Flash 1214 tuned to refuse fewer requests, at one price around the clock. The cache price is
+# $0.075015 on that page too: a sixth of the input price, with the ratio kept to four digits.
 # Controls follow the lab's entry (providers/deepseek/models/deepseek-v4-flash.toml).
 # Toggle: thinking.type = enabled|disabled
 # Effort: reasoning_effort = low|high|max

@@ -1,4 +1,5 @@
-# Flatkey is an OpenAI- and Anthropic-compatible gateway for models of several labs, with one API key.
+# Flatkey is a gateway for models of several labs, with one API key. This entry lists its OpenAI-compatible
+# Chat Completions API. Its Anthropic Messages endpoint is left out: these models were not checked on it.
 # Docs: https://docs.flatkey.ai (accessed 2026-12-23)
 # Models and prices: https://flatkey.ai/models (accessed 2026-12-23)
 # Chat Completions takes thinking, enable_thinking and reasoning_effort at the top level of the request and
