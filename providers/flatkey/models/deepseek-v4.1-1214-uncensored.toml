@@ -1,0 +1,22 @@
+# Price: https://flatkey.ai/models/deepseek-v4.1-1214-uncensored (accessed 2026-12-23), USD per million tokens.
+# DeepSeek V4.1 Flash 1214 tuned to refuse fewer requests, at one price around the clock.
+# Controls follow the lab's entry (providers/deepseek/models/deepseek-v4-flash.toml).
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|high|max
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 1214 Uncensored"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.45
+cache = { read = 0.075015 }
+
+[cost.text.output]
+price = 1.8

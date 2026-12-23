@@ -1,0 +1,28 @@
+# Price: https://flatkey.ai/models/deepseek-v4-1-flash (accessed 2026-12-23), USD per million tokens.
+# Prices below are off-peak; they double from 01:00 to 04:00 and from 06:00 to 10:00 UTC, Monday to
+# Friday (https://docs.flatkey.ai/guides/janitor-ai-sillytavern), except Chinese public holidays, as in the lab's list.
+# Controls follow the lab's entry (providers/deepseek/models/deepseek-v4-flash.toml).
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = low|high|max
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+top_k = false
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[cost.text.input]
+price = 0.12
+cache = { read = 0.0024 }
+
+[cost.text.output]
+price = 0.48
+
+[[cost.multipliers]]
+when = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, not = { holiday = { equals = "CN" } }, any = [{ all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }, { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }] }
+factor = 2
