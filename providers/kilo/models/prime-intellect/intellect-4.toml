@@ -1,5 +1,5 @@
 schema = 2
-name = "Prime Intellect: INTELLECT-4"
+name = "Prime Intellect: INTELLECT-4 (new)"
 description = "INTELLECT-4 is a 284B-parameter Mixture-of-Experts model (13B active) from Prime Intellect, post-trained from DeepSeek-V4-Flash-Base for long-running agentic work. It is trained as a recursive language model: it acts by writing..."
 family = "intellect"
 open_weights = false

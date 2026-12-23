@@ -1,6 +1,6 @@
 schema = 2
 base_model = "mistral/mistral-5-flash"
-name = "Mistral: Mistral 5 Flash"
+name = "Mistral: Mistral 5 Flash (new)"
 description = "Mistral 5 Flash aka NemoChonk is a frontier multimodal (text and image input) model from Mistral AI built for reasoning, coding, and agentic workloads. It offers a 1M-token context window..."
 
 [capabilities]

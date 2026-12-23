@@ -1,12 +1,15 @@
 schema = 2
 base_model = "google/gemini-helium"
-name = "Google: Gemini Helium"
+name = "Google: Gemini Helium (new)"
 description = "Gemini Helium is Google’s successor to Gemini Hydrogen. It accepts text, images, audio, PDFs and video and generates text. It supports reasoning, function calling, JSON Schema outputs and Google Search."
 
 [capabilities]
 reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh"] }
 structured_output = true
 temperature = true
+
+[limit]
+output = 1_048_576
 
 [cost.text.input]
 price = 1.5
