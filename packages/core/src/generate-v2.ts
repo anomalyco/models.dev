@@ -107,6 +107,7 @@ async function loadProviderV2(
       .slice(0, -5);
     const rawModel = { ...(await readToml(modelPath)), id: modelID };
     const v1Model = modelV2ToV1(rawModel, { modelPath }, v1Provider.npm);
+    if ((rawModel as Record<string, unknown>).v1_only === true) continue;
     const resolved = resolveV1Model(v1Model, baseModels, modelPath);
     const tables = (rawModel as Record<string, unknown>).api as Record<string, AuthoredApiEntryV2> | undefined;
     const { model, tools, recommended } = withV2Fields(toModelV2(resolved, v1Provider), rawModel, labsV2, modelPath);
@@ -502,7 +503,9 @@ function toModelApis(
   opencodeai: string | undefined,
 ): ApiV2 {
   return Object.fromEntries(
-    Object.entries(tables).map(([protocol, table]) => {
+    Object.entries(tables)
+      .filter(([, table]) => table.v1_only !== true)
+      .map(([protocol, table]) => {
       const aisdk = table.sdk?.aisdk ?? provider.npm;
       const npm = aisdk === "none" ? provider.npm : aisdk;
       const base_url = (table.base_url ?? provider.api ?? DEFAULT_NPM_BASE_URLS[npm] ?? "").replace(/\/+$/, "");

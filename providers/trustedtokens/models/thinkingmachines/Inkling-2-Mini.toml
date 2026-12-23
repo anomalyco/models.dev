@@ -1,0 +1,19 @@
+# Catalog: https://api.trustedtokens.eu/v1/models.
+# Lifecycle: lifecycle.state = "experimental" in https://trustedtokens.eu/api/public/models (accessed 2026-12-20); hence status = "beta".
+# Pricing: the host publishes EUR per token; omitted here rather than converted to USD.
+# Reasoning: reasoning_effort = minimal|low|medium|high|xhigh|max, default low (from GET /v1/models).
+# Live probe 2026-12-18 on this host: none -> 91 reasoning_tokens / 223 reasoning_content chars,
+# control -> 101 / 262 (minimal 111 / 290, low 76 / 208, medium 99 / 274, high 100 / 250,
+# xhigh 135 / 336, max 82 / 229). `none` is accepted by the gateway but does not disable reasoning,
+# so it is not published (Fireworks/Chutes report the same for these weights).
+schema = 2
+base_model = "thinkingmachines/inkling-2-mini"
+status = "beta"
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

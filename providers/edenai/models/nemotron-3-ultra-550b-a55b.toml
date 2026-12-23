@@ -10,7 +10,7 @@ reasoning = { supported = true, effort = ["none", "medium", "high"] }
 structured_output = true
 
 [limit]
-context = 1_048_576
+context = 262_144
 
 [cost.text.input]
 price = 0.5

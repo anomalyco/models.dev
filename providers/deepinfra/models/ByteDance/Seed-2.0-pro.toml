@@ -1,3 +1,6 @@
+# Effort: reasoning_effort = none|low|medium|high; "none" disables reasoning (https://docs.deepinfra.com/chat/reasoning,
+#   https://api.deepinfra.com/models/ByteDance/Seed-2.0-pro/schema/openai-chat-completions, checked 2026-12-20).
+#   Same ByteDance partner passthrough and levels as this host's ByteDance/Seed-2.0-code.toml and first-party Volcengine.
 # Image formats: jpg, png, webp (https://docs.deepinfra.com/chat/vision, Limitations).
 # Mid-conversation (live probe, Chat Completions, 2026-10-21; notes/deepinfra-baseten-v2-2026-10-21/probe.ts):
 #   a system message after turn 1 is moved to the front or rejected (cached prefix lost) [cached/prompt tokens, control -> test: 14904/14940 -> 0/14958; 14904/14940 -> 0/14958]
@@ -11,7 +14,7 @@ output = ["text"]
 
 [capabilities]
 tools = { supported = true }
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
 structured_output = true
 cache = { implicit = true }
 prompt_cache_key = true

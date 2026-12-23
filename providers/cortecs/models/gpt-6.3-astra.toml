@@ -3,7 +3,8 @@
 # Mid-conversation: Cortecs serves this model on POST https://api.cortecs.ai/v1/chat/completions; reasoning_effort and tools are per-request fields with no per-turn effort or tool-change mechanism (effort_updates = false, tools.updates = false). https://docs.cortecs.ai/api/chat-completions
 # Cache: automatic prefix caching on every routed provider (azure_sc). https://docs.cortecs.ai/routing/prompt-caching
 # Prices: https://api.cortecs.ai/v1/models (2026-12-16) lists EUR 8.348 input, 0.417 cache read, 10.435 cache write,
-#   41.738 output per 1M, converted at the Cortecs sync's EUR_TO_USD = 1.114 (rate as of 2026-07-30).
+#   41.738 output per 1M, converted at the Cortecs sync's
+#   EUR_TO_USD = 1.0704, the ECB reference rate for 2026-12-18 (https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml).
 # Custom tools (freeform): not set. Cortecs' Chat Completions reference (https://docs.cortecs.ai/api/chat-completions) documents
 #   only function tool calls, and this host's gpt-6-astra and gpt-6.2-astra entries list no freeform formats; no live probe (no Cortecs key).
 # Modalities: the catalog lists input ["text","image","file"] (no audio); exact types are the lab's image types plus PDF.
@@ -20,8 +21,8 @@ cache = { implicit = true }
 structured_output = true
 
 [cost.text.input]
-price = 9.3
-cache = { read = 0.465, write = 11.625 }
+price = 8.936
+cache = { read = 0.446, write = 11.17 }
 
 [cost.text.output]
-price = 46.496
+price = 44.676

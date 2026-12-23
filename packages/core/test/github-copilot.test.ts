@@ -215,7 +215,7 @@ test("a retired model is neither translated nor reported as missing, even when s
   expect(githubCopilot.retiredIDs([model!])).toEqual(["claude-sonnet-4", "claude-sonnet-4-preview"]);
 });
 
-test("a model with a future retirement date is deprecated and keeps syncing prices", () => {
+test("a model with a future retirement date keeps its status, keeps syncing prices and emits a notice", () => {
   const [priced, unpriced] = parseGitHubCopilotSource({
     pricing: [row({})],
     page: "",
@@ -224,11 +224,21 @@ test("a model with a future retirement date is deprecated and keeps syncing pric
   expect(githubCopilot.sourceID(priced!)).toBe("gpt-5.6-terra");
   expect(githubCopilot.sourceID(unpriced!)).toBeUndefined();
   expect(githubCopilot.retiredIDs([priced!, unpriced!])).toEqual([]);
-  expect(githubCopilot.translateModel(priced!, translationContext({ "gpt-5.6-terra": authoredTerra }))?.model)
-    .toMatchObject({ status: "deprecated", cost: { input: 2, output: 12, cache_read: 0.2 } });
-  // No longer in the pricing table: the authored prices stay.
-  expect(githubCopilot.translateModel(unpriced!, translationContext({ "gpt-5.4": authoredTerra }))?.model)
-    .toMatchObject({ status: "deprecated", cost: authoredTerra.cost });
+  const translatedPriced = githubCopilot.translateModel(priced!, translationContext({ "gpt-5.6-terra": authoredTerra }));
+  expect(translatedPriced?.model).toMatchObject({ cost: { input: 2, output: 12, cache_read: 0.2 } });
+  expect(translatedPriced?.model.status).toBeUndefined();
+  expect(translatedPriced?.notices).toEqual([
+    "GitHub Copilot schedules `gpt-5.6-terra` for retirement on 2026-12-15; it is removed once that date passes.",
+  ]);
+  // Preserves an authored status and keeps last prices when no longer in the pricing table.
+  const translatedUnpriced = githubCopilot.translateModel(
+    unpriced!,
+    translationContext({ "gpt-5.4": { ...authoredTerra, status: "beta" } }),
+  );
+  expect(translatedUnpriced?.model).toMatchObject({ status: "beta", cost: authoredTerra.cost });
+  expect(translatedUnpriced?.notices).toEqual([
+    "GitHub Copilot schedules `gpt-5.4` for retirement on 2026-12-15; it is removed once that date passes.",
+  ]);
   expect(githubCopilot.translateModel(unpriced!, translationContext({}))).toBeUndefined();
 });
 
@@ -350,7 +360,7 @@ test("a price update keeps the mid-conversation flags copied from Anthropic", as
   expect(synced).toBe(opus);
 });
 
-test("runner removes retired files, deprecates scheduled ones and keeps other unpriced files", async () => {
+test("runner removes retired files, keeps scheduled ones active with a notice and keeps other unpriced files", async () => {
   const grok = 'schema = 2\nbase_model = "xai/grok-4.6"\n\n[capabilities]\nreasoning = { supported = true, effort = ["low", "medium", "high"] }\n\n[cost.text.input]\nprice = 2\ncache = { read = 0.5 }\n\n[cost.text.output]\nprice = 6\n';
   const sol = await Bun.file("providers/github-copilot/models/gpt-5.6-sol.toml").text();
   const kept = 'schema = 2\nbase_model = "openai/gpt-5.5"\n\n[capabilities]\nreasoning = { supported = true, effort = ["low", "medium", "high"] }\n\n[cost.text.input]\nprice = 5\n\n[cost.text.output]\nprice = 30\n';
@@ -368,13 +378,17 @@ test("runner removes retired files, deprecates scheduled ones and keeps other un
   const retirements = [retirement("Kimi K2.7 Code", "2026-10-02"), retirement("Grok 4.6", "2999-01-01")];
   const provider = { ...githubCopilot, modelsDir, fetchModels: async () => ({ pricing: rows, page: "", retirements }) };
 
-  expect(await syncProvider(provider, { dryRun: true })).toMatchObject({ created: 0, updated: 1, deleted: 1, unchanged: 2 });
+  expect(await syncProvider(provider, { dryRun: true })).toMatchObject({ created: 0, updated: 0, deleted: 1, unchanged: 3 });
   expect(await Bun.file(path.join(modelsDir, "kimi-k2.7-code.toml")).exists()).toBe(true);
 
-  expect(await syncProvider(provider)).toMatchObject({ created: 0, updated: 1, deleted: 1, unchanged: 2 });
+  const synced = await syncProvider(provider);
+  expect(synced).toMatchObject({ created: 0, updated: 0, deleted: 1, unchanged: 3 });
+  expect(synced.notices).toContain(
+    "GitHub Copilot schedules `grok-4.6` for retirement on 2999-01-01; it is removed once that date passes.",
+  );
   expect(await Bun.file(path.join(modelsDir, "kimi-k2.7-code.toml")).exists()).toBe(false);
   expect(await Bun.file(path.join(modelsDir, "gpt-5.5.toml")).text()).toBe(kept);
-  expect(Bun.TOML.parse(await Bun.file(path.join(modelsDir, "grok-4.6.toml")).text())).toMatchObject({ status: "deprecated" });
+  expect(await Bun.file(path.join(modelsDir, "grok-4.6.toml")).text()).toBe(grok);
   expect(await Bun.file(path.join(modelsDir, "gpt-5.6-sol.toml")).text()).toBe(sol);
   expect(await syncProvider(provider)).toMatchObject({ created: 0, updated: 0, deleted: 0, unchanged: 3 });
 });

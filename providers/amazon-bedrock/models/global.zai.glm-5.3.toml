@@ -14,9 +14,11 @@
 # Mid-conversation (Converse): AWS documents system-role messages and tool changes for Claude only (https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-mid-conversation-system.html); live 2026-10-19 this model rejects them ("This model doesn't support system messages"). No per-turn effort on Converse.
 # Cache: the model card lists implicit caching for Responses/Chat Completions only; kept implicit because Converse returned cache reads live (2026-10-19).
 # tools.strict: Converse toolSpec.strict (structured outputs: https://docs.aws.amazon.com/bedrock/latest/userguide/structured-output.html); the model card lists Structured outputs on bedrock-runtime: https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-zai-glm-5-3.html
+# Status: Legacy 2026-12-16, EOL 2027-01-30 per https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-zai-glm-5-3.html and https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle.html (accessed 2026-12-22).
 schema = 2
 base_model = "zhipuai/glm-5.3"
 name = "GLM-5.3 (Global)"
+status = "deprecated"
 
 [capabilities]
 tools = { supported = true, strict = true }

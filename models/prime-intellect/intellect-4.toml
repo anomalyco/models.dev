@@ -1,0 +1,188 @@
+# Model card: https://huggingface.co/PrimeIntellect/INTELLECT-4 (284B total / 13B active MoE post-trained from
+#   deepseek-ai/DeepSeek-V4-Flash-Base as a recursive language model, MIT license, text-only, 1M context, tools and
+#   reasoning supported; BF16 weights at https://huggingface.co/PrimeIntellect/INTELLECT-4-BF16).
+# Announcement & paper: https://www.primeintellect.ai/blog/intellect-4, https://www.primeintellect.ai/papers/intellect-4.pdf
+# Context: 1,048,576 tokens (max_position_embeddings in https://huggingface.co/PrimeIntellect/INTELLECT-4/raw/main/config.json).
+# Output: 131,072 tokens per Prime Intellect's first-party serving on https://router.huggingface.co/v1/models
+#   (provider primeintellect, is_model_author true, max_completion_tokens 131072).
+# Sampling: open weights served via vLLM; model card recommends temperature 1.0 and top_p 0.95 (generation_config.json).
+# Release date: 2026-12-18 (Hugging Face model repository createdAt 2026-12-18T04:49:23Z). No knowledge cutoff published.
+schema = 2
+name = "INTELLECT-4"
+description = "Open-weight 284B-A13B MoE recursive language model from Prime Intellect for long-horizon agentic work, coding, and tool use"
+family = "intellect"
+open_weights = true
+release_date = "2026-12-18"
+license = "MIT"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 1_048_576
+output = 131_072
+
+[[links]]
+label = "Blog"
+url = "https://www.primeintellect.ai/blog/intellect-4"
+type = "blog"
+
+[[links]]
+label = "Technical Report"
+url = "https://www.primeintellect.ai/papers/intellect-4.pdf"
+type = "paper"
+
+[[links]]
+label = "Model Card"
+url = "https://huggingface.co/PrimeIntellect/INTELLECT-4"
+type = "model_card"
+
+[[weights]]
+label = "Hugging Face (MXFP8)"
+url = "https://huggingface.co/PrimeIntellect/INTELLECT-4"
+quantization = "mxfp8"
+
+[[weights]]
+label = "Hugging Face (BF16)"
+url = "https://huggingface.co/PrimeIntellect/INTELLECT-4-BF16"
+quantization = "bf16"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 58.0
+metric = "%"
+harness = "Prime Agent"
+variant = "max effort"
+version = "1.1"
+source = "https://huggingface.co/PrimeIntellect/INTELLECT-4"
+date = "2026-12-18"
+
+[[benchmarks]]
+name = "SWE-sweep"
+score = 2.35
+metric = "%"
+harness = "Prime Agent"
+variant = "max effort"
+source = "https://huggingface.co/PrimeIntellect/INTELLECT-4"
+date = "2026-12-18"
+
+[[benchmarks]]
+name = "ProgramBench"
+score = 16.5
+metric = "%"
+harness = "Prime Agent"
+variant = "almost resolved; max effort"
+source = "https://huggingface.co/PrimeIntellect/INTELLECT-4"
+date = "2026-12-18"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 81.0
+metric = "%"
+harness = "Prime Agent"
+variant = "max effort"
+version = "2.1"
+source = "https://huggingface.co/PrimeIntellect/INTELLECT-4"
+date = "2026-12-18"
+
+[[benchmarks]]
+name = "AutomationBench"
+score = 74.5
+metric = "%"
+harness = "Prime Agent"
+variant = "max effort"
+version = "1.0.6"
+source = "https://huggingface.co/PrimeIntellect/INTELLECT-4"
+date = "2026-12-18"
+
+[[benchmarks]]
+name = "PI-AutomationBench"
+score = 89.5
+metric = "%"
+harness = "Prime Agent"
+variant = "max effort"
+source = "https://huggingface.co/PrimeIntellect/INTELLECT-4"
+date = "2026-12-18"
+
+[[benchmarks]]
+name = "EnterpriseOps-Gym"
+score = 45.0
+metric = "%"
+harness = "Prime Agent"
+variant = "max effort"
+source = "https://huggingface.co/PrimeIntellect/INTELLECT-4"
+date = "2026-12-18"
+
+[[benchmarks]]
+name = "APEX-Agents"
+score = 64.3
+metric = "pass@1"
+harness = "Prime Agent"
+variant = "max effort"
+version = "1.1"
+source = "https://huggingface.co/PrimeIntellect/INTELLECT-4"
+date = "2026-12-18"
+
+[[benchmarks]]
+name = "GDP.pdf"
+score = 16.3
+metric = "%"
+harness = "Prime Agent"
+variant = "text via LiteParse; max effort"
+version = "1.0"
+source = "https://huggingface.co/PrimeIntellect/INTELLECT-4"
+date = "2026-12-18"
+
+[[benchmarks]]
+name = "PI-OfficeQA"
+score = 76.3
+metric = "%"
+harness = "Prime Agent"
+variant = "max effort"
+version = "v2"
+source = "https://huggingface.co/PrimeIntellect/INTELLECT-4"
+date = "2026-12-18"
+
+[[benchmarks]]
+name = "HLE-Diamond"
+score = 68.3
+metric = "%"
+harness = "Prime Agent"
+variant = "text only; max effort"
+source = "https://huggingface.co/PrimeIntellect/INTELLECT-4"
+date = "2026-12-18"
+
+[[benchmarks]]
+name = "RuneScapeBench"
+score = 5.19
+metric = "30m log-skill"
+harness = "Prime Agent"
+variant = "max effort"
+source = "https://huggingface.co/PrimeIntellect/INTELLECT-4"
+date = "2026-12-18"
+
+[[benchmarks]]
+name = "FutureSim"
+score = 0.117
+metric = "Brier Skill"
+harness = "Prime Agent"
+variant = "max effort"
+source = "https://huggingface.co/PrimeIntellect/INTELLECT-4"
+date = "2026-12-18"
+
+[[benchmarks]]
+name = "GameDevBench"
+score = 58.1
+metric = "%"
+harness = "Prime Agent"
+variant = "max effort"
+source = "https://huggingface.co/PrimeIntellect/INTELLECT-4"
+date = "2026-12-18"

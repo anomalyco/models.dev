@@ -73,6 +73,7 @@ const BASE_MODEL_ALIASES: Record<string, string> = {
   "mistral-large-3": "mistral/mistral-large-2512",
   "mistral-small-3.1": "mistral/mistral-small-3.1-24b-instruct",
   "mistral-small-3.2": "mistral/mistral-small-3.2-24b-instruct",
+  "mistral-small-4": "mistral/mistral-small-2603",
   "muse-ember": "meta/muse-ember-1.0",
   "muse-spark-1.2-contributor": "meta/muse-spark-1.2",
   "muse-spark-1.3-contributor": "meta/muse-spark-1.3",

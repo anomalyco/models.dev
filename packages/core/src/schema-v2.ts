@@ -395,6 +395,14 @@ export type CompatibilityV2 = z.infer<typeof CompatibilityV2>;
 export const CapabilitiesOverrideV2 = AuthoredCapabilitiesV2.partial();
 export type CapabilitiesOverrideV2 = z.infer<typeof CapabilitiesOverrideV2>;
 
+// API-only efforts never reach the model-wide v1 list or become a default.
+const ApiReasoningV2 = z.discriminatedUnion("supported", [
+  ReasoningSupportV2.options[0],
+  ReasoningSupportV2.options[1].extend({
+    effort: z.array(z.enum([...ReasoningEffortV2Values, "disabled"])).optional(),
+  }),
+]);
+
 // Capabilities that hold on one API but not on others the model lists. The
 // model's top-level capabilities apply to every API; a value here replaces the
 // top-level one for that field on this API.
@@ -402,6 +410,7 @@ export const AuthoredApiCapabilitiesV2 = z
   .object({
     system_updates: z.boolean().optional(),
     effort_updates: z.boolean().optional(),
+    reasoning: ApiReasoningV2.optional(),
     tools: ToolDetailsV2.optional(),
   })
   .strict();
@@ -896,6 +905,8 @@ export const OpencodePackageV2 = z.union([
 // and never its `path`.
 export const AuthoredApiEntryV2 = z
   .object({
+    // Kept for v1 compatibility only; v2 omits this API entry.
+    v1_only: z.boolean().optional(),
     base_url: ApiBaseUrlV2.optional(),
     path: ApiPathV2.optional(),
     sdk: z
@@ -952,6 +963,8 @@ export const AuthoredModelV2 = z
   .object({
     // Published in the v2 API only; v1 output leaves the model out.
     v2_only: z.boolean().optional(),
+    // Published in the v1 API only; v2 output leaves the model out (e.g. legacy un-invokable IDs kept for v1 compatibility).
+    v1_only: z.boolean().optional(),
     id: z.string(),
     base_model: z.string().min(1, "Base model cannot be empty").optional(),
     base_model_omit: z.array(z.string()).optional(),
@@ -978,12 +991,30 @@ export const AuthoredModelV2 = z
   })
   .strict()
   .superRefine((model, ctx) => {
+    if (model.v1_only === true && model.v2_only === true)
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["v1_only"],
+        message: "A model cannot set both v1_only and v2_only",
+      });
     if (model.capabilities?.batch !== true && costConditions(model.cost).some(namesBatch))
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["capabilities", "batch"],
         message: "A batch price (a multiplier or override on `batch`) needs capabilities.batch = true",
       });
+    if (
+      model.recommended_api !== undefined &&
+      model.api?.[model.recommended_api]?.v1_only === true &&
+      model.v1_only !== true
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["recommended_api"],
+        message: `recommended_api = "${model.recommended_api}" cannot reference a v1_only [api.${model.recommended_api}] table`,
+      });
+      return;
+    }
     if (model.recommended_api === undefined || model.api?.[model.recommended_api] !== undefined) return;
     const tables = Object.keys(model.api ?? {});
     ctx.addIssue({

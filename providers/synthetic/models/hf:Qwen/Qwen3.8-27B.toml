@@ -1,3 +1,10 @@
+# Sources (accessed 2026-12-22):
+# - Live model catalog: GET https://api.synthetic.new/openai/v1/models (hf:Qwen/Qwen3.8-27B)
+#   lists context_length 262,144, max_output_length 65,536, text and image input (no video), text output,
+#   tools, structured_outputs, and reasoning_parameters.efforts low|medium|xhigh.
+# - Pricing: https://synthetic.new/pricing/models — $0.45 input / $0.09 cached input / $2.20 output per MTok
+#   (matches per-token prompt $0.00000045, input_cache_reads $0.00000009, completion $0.0000022).
+# - Docs: https://dev.synthetic.new/docs/api/models (Always-On).
 schema = 2
 base_model = "alibaba/qwen3.8-27b"
 
@@ -6,12 +13,16 @@ input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/we
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
+reasoning = { supported = true, effort = ["low", "medium", "xhigh"] }
 structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 65_536
 
 [cost.text.input]
 price = 0.45
-cache = { read = 0.45 }
+cache = { read = 0.09 }
 
 [cost.text.output]
-price = 3.6
+price = 2.2

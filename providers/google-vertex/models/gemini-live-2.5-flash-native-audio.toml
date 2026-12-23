@@ -1,0 +1,54 @@
+# Sources (accessed 2026-12-23):
+# - https://docs.cloud.google.com/gemini/platform/models/gemini/2-5-flash-live-api (model ID gemini-live-2.5-flash-native-audio,
+#   Launch stage: GA, released 2025-12-12, retirement date 2027-03-31; Gemini Live API only; 128K context, 64K output;
+#   text/image/audio/video input, text/audio output; Thinking not supported; function calling and Google Search grounding supported;
+#   Standard PayGo in us-* and europe-* regional endpoints, no global endpoint)
+# - https://docs.cloud.google.com/gemini/platform/models/model-versions (GA, retirement 2027-03-31, replacement gemini-3.8-live)
+# - https://cloud.google.com/model-garden/pricing (Gemini 2.5 section, Gemini 2.5 Flash Live API: $0.50 text input,
+#   $3.00 image/video input, $3.00 audio input, $2.00 text output, $12.00 audio output per 1M tokens; Grounding with Google Search
+#   $35 per 1,000 grounded prompts after 1,500/day free)
+# - https://docs.cloud.google.com/gemini/platform/models/live-api/start-manage-session (regional WebSocket host
+#   wss://{location}-aiplatform.googleapis.com/ws/google.cloud.aiplatform.v1.LlmBidiService/BidiGenerateContent)
+# Modalities, 131,072 context, tools = { supported = true }, and release_date inherit from the base model.
+# Thinking is listed as Not supported on Vertex's model page, so reasoning is off here even though the base model has it on.
+# Mid-conversation updates: false. System instructions are accepted only in the initial setup message, not mid-session.
+# No @opencode/ai entry point speaks the Live API, so opencodeai = "none".
+# v2_only: realtime models stay out of v1 (AGENTS.md).
+schema = 2
+v2_only = true
+base_model = "google/gemini-2.5-flash-native-audio-preview-12-2025"
+name = "Gemini 2.5 Flash with Gemini Live API"
+
+[capabilities]
+reasoning = { supported = false }
+structured_output = false
+cache = false
+
+[limit]
+output = 65_536
+
+[api.bidi-generate-content]
+base_url = "wss://${GOOGLE_VERTEX_LOCATION}-aiplatform.googleapis.com/ws/google.cloud.aiplatform.v1.LlmBidiService"
+path = "/BidiGenerateContent"
+sdk = { opencodeai = "none" }
+
+[cost.text.input]
+price = 0.5
+
+[cost.text.output]
+price = 2
+
+[cost.audio.input]
+price = 3
+
+[cost.audio.output]
+price = 12
+
+[cost.image.input]
+price = 3
+
+[cost.video.input]
+price = 3
+
+[cost.web_search]
+price = 35

@@ -11,6 +11,7 @@
 # tools.updates is left out: on GPT-5.5 and earlier, calls to tools added through additional_tools come back namespaced and replaying them without the namespace fails ("Missing namespace for function_call", live 2026-11-16), so callers fold tool changes into the top-level tools list.
 # Data zone (Azure Retail Prices API, Azure OpenAI GPT5 product, accessed 2026-12-13): "5.4 nano Inp / cd Inp / Opt Dz" US and EU 0.22 / 0.022 / 1.375 per 1M (1.1x), APAC 0.24 / 0.024 / 1.5 (1.2x) in 9 APAC regions (japaneast/west, koreacentral, australiaeast, eastasia, southeastasia, centralindia, southindia, jioindiawest); batch DZ meters are US/EU only.
 #   So US and EU DZ = 1.1x global, APAC DZ = 1.2x: https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure OpenAI GPT5'
+# Batch: Global Batch serves gpt-5.4-nano (Batch support on https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/batch) and bills input, cached input and output at 50% of the matching Standard price ("5.4 nano Batch Inp / cd Inp / Opt Gl" = 0.1 / 0.01 / 0.625 per 1M in https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure OpenAI GPT5', accessed 2026-12-21). Token-only factor, so cost.web_search is unscaled.
 schema = 2
 base_model = "openai/gpt-5.4-nano"
 name = "GPT-5.4 Nano"
@@ -26,6 +27,7 @@ structured_output = true
 store = true
 cache = { implicit = { min_tokens = 1_024 } }
 system_updates = true
+batch = true
 
 [api.responses]
 
@@ -49,3 +51,7 @@ factor = { text = 1.1 }
 [[cost.multipliers]]
 when = { region = { equals = "apac" } }
 factor = { text = 1.2 }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

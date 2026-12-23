@@ -12,12 +12,9 @@ tools = { supported = true }
 reasoning = { supported = true, effort = ["none", "high"] }
 structured_output = true
 
-[limit]
-output = 40_960
-
 [cost.text.input]
-price = 0.06
-cache = { read = 0.054 }
+price = 0.085
+cache = { read = 0.0765 }
 
 [cost.text.output]
-price = 0.088
+price = 0.125

@@ -1,5 +1,5 @@
 # Sources (accessed 2026-12-14):
-# - Plan: https://platform.minimaxi.com/docs/m-plan/intro (accessed 2026-12-17; lists DeepSeek V4.1 Flash on every M Plan tier;
+# - Plan: https://platform.minimax.cn/docs/m-plan/intro (accessed 2026-12-17; lists DeepSeek V4.1 Flash on every M Plan tier;
 #   subscription quota, no per-token price).
 # - API id: DeepSeek-Flash, accepted by the plan Messages endpoint (checked live 2026-12-14).
 # - Reasoning follows the DeepSeek entries (providers/deepseek/models/deepseek-flash.toml): base model DeepSeek V4.1 Flash 1214, toggle plus low|high|max.

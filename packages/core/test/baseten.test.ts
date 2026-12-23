@@ -81,6 +81,30 @@ test("Baseten keeps documented limits over the catalog's for listed slugs", () =
   ]);
 });
 
+test("Baseten decision models keep documented context limits over the catalog's", () => {
+  const model = basetenModel({
+    id: "decision-models/baseten-groundhog-latest",
+    name: "groundhog-1",
+    context_length: 16_384,
+    max_completion_tokens: undefined,
+    pricing: { prompt: "0.000000035", completion: "0.00" },
+    supported_features: [],
+  });
+  const built = buildBasetenDecisionModel(model, undefined);
+
+  // The documented 131,072 matches models/baseten/groundhog-1.toml, so the file inherits it.
+  expect(built).toMatchObject({ base_model: "baseten/groundhog-1" });
+  expect(built?.limit).toBeUndefined();
+
+  const translated = baseten.translateModel(model, {
+    existing: () => ({ base_model: "baseten/groundhog-1" }),
+    authored: () => ({ base_model: "baseten/groundhog-1" }),
+  });
+  expect(translated && "notices" in translated ? translated.notices : undefined).toEqual([
+    "`decision-models/baseten-groundhog-latest` keeps its documented context limit 131072; the catalog lists context_length 16384.",
+  ]);
+});
+
 test("Baseten base_model entries carry no model facts or generated description", () => {
   const built = buildBasetenModel(
     basetenModel({ id: "zai-org/GLM-5.3", name: "GLM 5.3" }),

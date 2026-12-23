@@ -3,13 +3,14 @@
 # https://learn.microsoft.com/en-us/rest/api/microsoftfoundry/model-inference/get-embeddings/get-embeddings
 # Cohere Embed on Foundry: https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure#cohere-models-sold-by-azure
 # Deprecated: deprecated on 2026-11-15, retires 2027-02-15 (replacement Cohere-embed-v5-fast/-pro), Cohere partner table in https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule (accessed 2026-11-25)
+# open_weights = false: Cohere Embed v3 is proprietary (matches models/cohere/embed-multilingual-v3.0.toml; https://docs.cohere.com/docs/cohere-embed).
 schema = 2
 type = "embedding"
 name = "Embed v3 Multilingual"
 status = "deprecated"
 description = "Embedding model for semantic search, retrieval, clustering, and ranking pipelines"
 family = "cohere-embed"
-open_weights = true
+open_weights = false
 release_date = "2023-11-07"
 
 [modalities]

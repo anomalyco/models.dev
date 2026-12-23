@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import type { ExistingModel, SyncProvider, SyncedFullModel, SyncedModel } from "../index.js";
+import { mimeKind } from "../mime.js";
 import { factorBaseModel } from "./openrouter.js";
 
 const API_ENDPOINT = "https://api.fireworks.ai/v1/serverless/models";
@@ -220,9 +221,14 @@ export const fireworksAi = {
       };
     }
     const retarget = aliasRetarget(model, existing, context);
+    const sourceId = retarget === undefined ? model.catalogId : model.id;
     return {
       id: model.catalogId,
-      model: buildFireworksModel(model, retarget?.existing ?? existing),
+      model: buildFireworksModel(
+        { ...model, input_modalities: withHandAddedKinds(model.input_modalities, context.v2?.(sourceId)) },
+        retarget?.existing ?? existing,
+        retarget === undefined ? authored : context.authored(model.id),
+      ),
       v2Set: { api: chatApis },
       notices: retarget === undefined ? undefined : [retarget.notice],
     };
@@ -435,6 +441,22 @@ function catalogModalities(values: string[], fallback: Modality[]): Modality[] {
   return modalities.length === 0 ? fallback : modalities;
 }
 
+// GET /v1/serverless/models under-lists some inputs (GLM 5.3 Flash and MiniMax
+// M3.1 Flash list text and image while Fireworks docs and live MP4 probes show
+// video works; MiniMax M3 lists text only while docs and live probes show image
+// and video work), so a kind a file adds by hand is kept. The catalog's kinds
+// are always written.
+export function withHandAddedKinds(listed: string[], current: Record<string, unknown> | undefined) {
+  const input = (current?.modalities as { input?: unknown } | undefined)?.input;
+  if (!Array.isArray(input)) return listed;
+  const kinds = new Set(listed.map((value) => value.toLowerCase()));
+  const added = input
+    .filter((value): value is string => typeof value === "string")
+    .map(mimeKind)
+    .filter((kind) => !kinds.has(kind));
+  return [...listed, ...new Set(added)];
+}
+
 function pricing(
   model: Pick<FireworksModel, "id" | "pricing" | "serverless_mode">,
   existing?: NonNullable<SyncedFullModel["cost"]>,
@@ -505,6 +527,7 @@ function experimental(
 export function buildFireworksModel(
   model: FireworksCatalogModel,
   existing: ExistingModel,
+  authored?: ExistingModel,
 ): SyncedModel {
   const name = existing.name;
   const description = existing.description;
@@ -576,5 +599,12 @@ export function buildFireworksModel(
   if (existing.base_model === undefined) return values;
   // Model facts belong to the lab file; a base_model file only carries host fields.
   const { family: _family, release_date: _release, last_updated: _updated, knowledge: _knowledge, open_weights: _open, ...host } = values;
-  return factorBaseModel(existing.base_model, host, values.limit, existing.base_model_omit);
+  const factored = factorBaseModel(existing.base_model, host, values.limit, existing.base_model_omit);
+  // A file that lists its own inputs keeps them even when its kinds match the lab's:
+  // the lab's exact list can name formats Fireworks rejects or hasn't documented,
+  // so dropping the table would widen the inputs.
+  if (authored?.modalities !== undefined && factored.modalities === undefined) {
+    return { ...factored, modalities: { input, output: outputModalities } };
+  }
+  return factored;
 }
