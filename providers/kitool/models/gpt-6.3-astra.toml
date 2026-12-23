@@ -1,0 +1,39 @@
+# Sources: https://kitool.ai/api/v1/models (accessed 2026-12-23), https://kitool.ai/models/openai
+# Pricing group: Codex - 特惠 (0.3x, lowest published tier; other groups: Codex Pro (0.6x), Codex Pro - No Limit (0.8x))
+# Currency conversion: CNY→USD rate 6.65 (2026-12-23, https://kitool.ai/api/v1/model-plaza; https://kitool.ai/api/v1/models publishes pre-converted USD rates).
+# Effort: reasoning.effort = low|medium|high|xhigh|max|disabled on Responses; reasoning_effort capped at xhigh (low|medium|high|xhigh) on Chat Completions (matching OpenAI upstream pass-through).
+# Tools & mid-conversation: Kitool relays /v1/responses to OpenAI preserving custom/freeform tools (text|lark|regex), strict, tool_search, additional_tools, configuration_update, developer messages, and async tools (matching OpenAI docs); /v1/chat/completions keeps developer messages in place but its Codex bridge translates type="function" tools only, so freeform is set on [api.responses] and omitted on [api.chat-completions].
+# Pricing: USD/MTok rates from https://kitool.ai/api/v1/models (includes 30m cache write and >272K long-context tier).
+schema = 2
+base_model = "openai/gpt-6.3-astra"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+system_updates = true
+cache = { implicit = { min_tokens = 1_024 }, explicit = { ttl = ["30m"], max_breakpoints = 4, min_tokens = 1_024 } }
+
+[api.responses]
+base_url = "https://kitool.ai/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+capabilities = { reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max", "disabled"] }, effort_updates = true, tools = { strict = true, search = true, freeform = ["text", "lark", "regex"], updates = ["add", "remove", "replace"], async = true } }
+
+[api.chat-completions]
+capabilities = { reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] } }
+
+[cost.text.input]
+price = 0.3609022556
+cache = { read = 0.01804511278, write = 0.4511278195 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 0.7218045113
+cache = { read = 0.03609022556, write = 0.9022556391 }
+
+[cost.text.output]
+price = 1.804511278
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 2.706766917

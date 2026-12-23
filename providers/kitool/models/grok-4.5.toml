@@ -1,0 +1,41 @@
+# Sources: https://kitool.ai/api/v1/models (accessed 2026-12-23), https://kitool.ai/models/grok
+# Pricing group: Grok (0.6x; long-context tier >=200K input tokens per https://kitool.ai/api/v1/models)
+# Currency conversion: CNY→USD rate 6.65 (2026-12-23, https://kitool.ai/api/v1/model-plaza; https://kitool.ai/api/v1/models publishes pre-converted USD rates).
+# Effort: reasoning_effort (Chat) / reasoning.effort (Responses) = low|medium|high|xhigh.
+# Modalities: Kitool catalog lists text, image, and PDF input (matching xAI's file/PDF attachment support beyond the lab base).
+# Tools & mid-conversation: Kitool relays /v1/chat/completions and /v1/responses to xAI keeping system/developer messages in place (matching xAI upstream docs).
+schema = 2
+base_model = "xai/grok-4.5"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+system_updates = true
+cache = { implicit = true }
+
+[api.chat-completions]
+
+[api.responses]
+base_url = "https://kitool.ai/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.1804511278
+cache = { read = 0.02706766917 }
+
+[[cost.text.input.overrides]]
+when = { context = { gte = 200_000 } }
+price = 0.3609022556
+cache = { read = 0.05413533835 }
+
+[cost.text.output]
+price = 0.5413533835
+
+[[cost.text.output.overrides]]
+when = { context = { gte = 200_000 } }
+price = 1.082706767

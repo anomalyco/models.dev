@@ -1,0 +1,31 @@
+# Sources: https://kitool.ai/api/v1/models (accessed 2026-12-23), https://kitool.ai/models/glm
+# Pricing group: GLM (0.6x)
+# Currency conversion: CNY→USD rate 6.65 (2026-12-23, https://kitool.ai/api/v1/model-plaza; https://kitool.ai/api/v1/models publishes pre-converted USD rates).
+# Toggle: thinking.type = enabled|disabled
+# Effort: reasoning_effort = high|max (GLM-5.2 upstream baseline and Kitool catalog).
+# Tools & mid-conversation: Kitool relays /v1/chat/completions raw to Zhipu keeping mid-conversation system messages in place (matching Zhipu upstream); /v1/responses bridges to Zhipu Chat Completions, so system_updates sits on [api.chat-completions] and tool_choice stays ["auto"].
+# Compatibility: Kitool's chat dialect adapter automatically translates max_completion_tokens -> max_tokens outbound for Zhipu GLM (so max_tokens_field stays unset); top_k is not supported upstream (top_k = false).
+schema = 2
+base_model = "zhipuai/glm-5.2"
+
+[capabilities]
+tools = { supported = true, choice = ["auto"] }
+reasoning = { supported = true, toggle = true, effort = ["high", "max"] }
+structured_output = true
+top_k = false
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
+
+[api.responses]
+base_url = "https://kitool.ai/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.7218045113
+cache = { read = 0.1804511278 }
+
+[cost.text.output]
+price = 2.526315789

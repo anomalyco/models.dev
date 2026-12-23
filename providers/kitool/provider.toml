@@ -1,0 +1,56 @@
+# Kitool (https://kitool.ai) is a multi-model API gateway proxying OpenAI,
+# Anthropic, Google Gemini, xAI Grok, DeepSeek, Zhipu GLM, Alibaba Qwen & Wan,
+# and Moonshot Kimi models behind a unified API key (KITOOL_API_KEY).
+#
+# Endpoints (https://kitool.ai/api/v1/models, accessed 2026-12-23):
+# - OpenAI Chat Completions: POST https://kitool.ai/v1/chat/completions
+# - OpenAI Responses: POST https://kitool.ai/v1/responses
+# - Anthropic Messages: POST https://kitool.ai/v1/messages
+# - Google Gemini Native: POST https://kitool.ai/v1beta/models/{model}:generateContent
+# - Alibaba DashScope Video (Wan / HappyWan):
+#   POST https://kitool.ai/ali/api/v1/services/aigc/video-generation/video-synthesis
+#   GET  https://kitool.ai/ali/api/v1/tasks/{task_id}
+#
+# Pricing & currency conversion: Kitool bills accounts in CNY and organizes
+# upstream routes into channel groups with per-group rate multipliers.
+# CNY→USD rate: 6.65 (verified 2026-12-23 via https://kitool.ai/api/v1/model-plaza).
+# The public catalog at https://kitool.ai/api/v1/models publishes the lowest-rate
+# group's pre-converted USD rates as top-level pricing (USD/MTok for chat models;
+# USD/second for Wan video models), which are authored on each model below with
+# the corresponding group and conversion rate noted in its header comment.
+#
+# Reasoning controls follow upstream wire parameters per protocol surface:
+# - OpenAI: `reasoning.effort` up to `max` on Responses; `reasoning_effort` up to
+#   `xhigh` on Chat Completions (matching OpenAI upstream)
+# - Grok: `reasoning_effort` (Chat) and `reasoning.effort` (Responses)
+# - Anthropic Messages: `output_config.effort`, plus `thinking.type` and
+#   `thinking.budget_tokens` on models that support them
+# - Google Gemini Native: `generationConfig.thinkingConfig.thinkingLevel`
+# - DeepSeek / GLM-5.2: `thinking.type = enabled|disabled` and `reasoning_effort`
+# - GLM-5.3 / Kimi K3: always-on reasoning with `reasoning_effort`
+# - Qwen 3.8: `enable_thinking = true|false`, `reasoning_effort`, and `thinking_budget`
+#
+# Tools & mid-conversation pass-through:
+# - OpenAI `/v1/responses`, Anthropic `/v1/messages` (forwarding client `anthropic-beta`
+#   headers including `mid-conversation-output-config-2026-07-01` and
+#   `inline-tools-2026-09-15`), Qwen `/v1/chat/completions` & `/v1/responses`,
+#   Grok `/v1/chat/completions` & `/v1/responses`, and DeepSeek/GLM/Kimi
+#   `/v1/chat/completions` relay natively to upstream lab APIs.
+# - OpenAI `/v1/chat/completions` on Codex groups translates `type="function"` tools
+#   only (omitting `type="custom"` freeform tools); DeepSeek/GLM/Kimi `/v1/responses`
+#   bridges to upstream Chat Completions. Per-API tool and mid-conversation flags
+#   below reflect these exact gateway behaviors.
+#
+# Sources:
+# - Public catalog & pricing JSON: https://kitool.ai/api/v1/models (accessed 2026-12-23)
+# - Model Plaza & CNY→USD rate: https://kitool.ai/model-plaza, https://kitool.ai/api/v1/model-plaza
+# - Vendor guides: https://kitool.ai/models/openai, https://kitool.ai/models/anthropic,
+#   https://kitool.ai/models/gemini, https://kitool.ai/models/grok,
+#   https://kitool.ai/models/deepseek, https://kitool.ai/models/glm,
+#   https://kitool.ai/models/qwen, https://kitool.ai/models/kimi
+name = "Kitool"
+env = ["KITOOL_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://kitool.ai/v1"
+doc = "https://kitool.ai/model-plaza"
