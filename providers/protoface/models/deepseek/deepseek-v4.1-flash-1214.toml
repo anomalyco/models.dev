@@ -1,5 +1,8 @@
 # Prices and served limits: https://llm.protoface.com/v1/models (accessed 2026-12-23).
 # Model ID and API examples: https://protoface.com/models/deepseek-deepseek-v4.1-flash-1214
+# Input modalities: https://api.protoface.com/v1/models lists text and image for this exact ID (accessed 2026-12-23).
+# Image MIME formats follow the lab's JPEG, PNG, GIF and WebP list: https://api-docs.deepseek.com/guides/vision
+# The LLM catalog above also reports supports_vision = true; no host-specific modality override is needed.
 # Chat API: https://docs.protoface.com/api-reference/llm/chat-completions
 # Effort: reasoning_effort = none|low|high|max; none disables thinking, so no separate toggle.
 # The graded baseline follows DeepSeek and same-surface peers; all four levels answered live on 2026-12-18.
