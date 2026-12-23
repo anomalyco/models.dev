@@ -1,20 +1,19 @@
 # Prices: GET https://nexroute.run/v1/models (USD), as read for the last change to this file.
-# The host keeps its prices below the cheapest public offer of the same model and moves them by
-# itself; its export script rewrites this file from that endpoint, and a pull request brings the
-# change here.
-# Toggle: chat_template_kwargs.enable_thinking = true|false (default true)
-# The gateway forwards a chat request as is apart from the fields it drops
-# (https://nexroute.run/docs#docs-3), `reasoning_effort` among them: there is no effort
-# control here.
-# The route's effort levels (`reasoning_effort` = low|medium|xhigh) are no control here, and it
-# has no budget field. The lab's own fields, a top-level `enable_thinking` and `thinking_budget`,
-# are not fields of the route this host serves.
+# The host reprices by itself, every three hours: a model that one of the public catalogs it reads
+# (OpenRouter, DeepInfra, fal.ai, Deepgram) lists is kept at least 2x below that listing, and a
+# model none of them lists sells at the host's base price. Its export script rewrites this file
+# from that endpoint, and a pull request brings the change here.
+# Reasoning is always on: the gateway removes `reasoning_effort` from a chat request
+# (https://nexroute.run/docs#docs-3), so the caller has no control over it.
+# The route's effort levels (`reasoning_effort` = low|medium|xhigh) are removed with it, and the
+# lab's own fields, a top-level `enable_thinking` and `thinking_budget`, are not fields of the
+# route this host serves.
 
 schema = 2
 base_model = "alibaba/qwen3.8-27b"
 
 [capabilities]
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true }
 
 [cost.text.input]
 price = 0.0175
