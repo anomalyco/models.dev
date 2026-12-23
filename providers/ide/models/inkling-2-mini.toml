@@ -1,0 +1,28 @@
+# Host: Industrial Data Inference serves thinkingmachines/Inkling-2-Mini on POST https://infer.industrialdata.ca/v1/chat/completions.
+# Catalog: https://infer.industrialdata.ca/v1/models (accessed 2026-12-22): context 196,608, prompt 194,560, output 32,768;
+# image input base64 image/png|jpeg|webp only; tools, structured_outputs and reasoning listed.
+# Effort: reasoning_effort = none|minimal|low|medium|high|xhigh.
+# Cache: automatic prefix caching; usage.prompt_tokens_details.cached_tokens is reported and the catalog prices cached_prompt.
+# Prices: catalog per-token USD (prompt 0.00000009, cached_prompt 0.000000018, completion 0.00000036).
+schema = 2
+base_model = "thinkingmachines/inkling-2-mini"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+
+[capabilities]
+reasoning = { supported = true, toggle = false, effort = ["none", "minimal", "low", "medium", "high", "xhigh"] }
+cache = { implicit = true }
+structured_output = true
+
+[limit]
+context = 196_608
+input = 194_560
+output = 32_768
+
+[cost.text.input]
+price = 0.09
+cache = { read = 0.018 }
+
+[cost.text.output]
+price = 0.36

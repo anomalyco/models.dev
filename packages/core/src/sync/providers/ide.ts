@@ -65,7 +65,11 @@ export const ide = {
     if (!isChatModel(model)) return undefined;
     const existing = context.existing(model.id);
     if (existing === undefined) return undefined;
-    return { id: model.id, model: buildIdeModel(model, existing) };
+    const built = buildIdeModel(model, existing);
+    // v1 sees only `image` or `video`, so a list of exact types can look the same as the lab's and be dropped.
+    const input = context.authored(model.id)?.modalities?.input;
+    if (input === undefined) return { id: model.id, model: built };
+    return { id: model.id, model: { ...built, modalities: { ...built.modalities, input } } as SyncedModel };
   },
 } satisfies SyncProvider<IdeModel>;
 

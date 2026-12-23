@@ -1,0 +1,28 @@
+# Host: Industrial Data Inference serves google/gemma-4-31b-it on POST https://infer.industrialdata.ca/v1/chat/completions.
+# Catalog: https://infer.industrialdata.ca/v1/models (accessed 2026-12-22): context 49,152, prompt 47,104, output 28,672;
+# image input base64 image/png|jpeg|webp only; tools, structured_outputs and reasoning listed.
+# Toggle: reasoning.enabled = true|false. Thinking is on by default.
+# Cache: automatic prefix caching; usage.prompt_tokens_details.cached_tokens is reported and the catalog prices cached_prompt.
+# Prices: catalog per-token USD (prompt 0.00000022, cached_prompt 0.0000001, completion 0.00000051).
+schema = 2
+base_model = "google/gemma-4-31b-it"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+cache = { implicit = true }
+structured_output = true
+
+[limit]
+context = 49_152
+input = 47_104
+output = 28_672
+
+[cost.text.input]
+price = 0.22
+cache = { read = 0.1 }
+
+[cost.text.output]
+price = 0.51

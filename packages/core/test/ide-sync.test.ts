@@ -81,3 +81,12 @@ test("speech-to-text models are skipped silently and new chat models are left to
   expect(ide.translateModel(model({ id: "new-model" }), context)).toBeUndefined();
   expect(ide.translateModel(model(), context)?.id).toBe("qwen4-35b-a3b");
 });
+
+test("an authored input list is kept when its kinds match the lab's", () => {
+  const modalities = { input: ["text", "image", "video"] as ("text" | "image" | "video")[] };
+  const context = {
+    existing: () => ({ ...existing, modalities: { ...modalities, output: ["text" as const] } }),
+    authored: () => ({ ...existing, modalities }),
+  };
+  expect(ide.translateModel(model(), context)?.model.modalities).toEqual(modalities);
+});
