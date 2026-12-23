@@ -19,8 +19,9 @@
 #   Completions, Responses, and Messages. No top_k parameter:
 #   https://docs.abliteration.ai/compatibility-matrix
 #   https://docs.abliteration.ai/api/openai-compatibility
-#   The Kimi lab file fixes temperature and top_p and sets top_k = false, so
-#   temperature and top_p are overridden and top_k stays false.
+#   The Kimi lab file fixes temperature and top_p, so those are overridden.
+#   top_k is already false on the lab file and this host has no top_k
+#   parameter, so it is inherited rather than restated.
 # - Image MIME types: image/png, image/jpeg, image/webp, image/gif, image/heic,
 #   image/heif. Docs also list image/jpg as an alias of image/jpeg. Video is
 #   rejected, so the lab's video and image/bmp inputs are not inherited:
@@ -51,7 +52,6 @@ reasoning = { supported = true, default = { type = "effort", value = "high" }, e
 structured_output = true
 temperature = true
 top_p = true
-top_k = false
 cache = { implicit = true }
 prompt_cache_key = true
 stream_usage = true
