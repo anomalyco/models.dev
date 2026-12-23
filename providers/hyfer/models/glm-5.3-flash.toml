@@ -1,0 +1,33 @@
+# Sources: https://gethyfer.com/pricing and https://gethyfer.com/docs/integrations
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[limit]
+context = 1_048_576
+output = 384_000
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "required"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.17
+cache = { read = 0.035 }
+
+[cost.text.output]
+price = 0.56
