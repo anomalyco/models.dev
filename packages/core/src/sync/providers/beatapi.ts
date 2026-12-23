@@ -187,17 +187,70 @@ export function parseBeatApiGroupCost(group: BeatApiPricingGroup): ParsedBeatApi
   };
 }
 
+function isPlainContextAuthoredTier(tier: { tier?: Record<string, unknown> }): boolean {
+  const meta = tier.tier;
+  if (meta === null || typeof meta !== "object") return false;
+  const keys = Object.keys(meta);
+  return (
+    keys.every((key) => key === "type" || key === "size") &&
+    (meta.type === undefined || meta.type === "context") &&
+    typeof meta.size === "number"
+  );
+}
+
+function plainContextOverrideSize(when: unknown): number | undefined {
+  if (when === null || typeof when !== "object") return undefined;
+  const whenKeys = Object.keys(when as Record<string, unknown>);
+  if (whenKeys.length !== 1 || whenKeys[0] !== "context") return undefined;
+
+  const context = (when as Record<string, unknown>).context;
+  if (context === null || typeof context !== "object") return undefined;
+  const contextKeys = Object.keys(context as Record<string, unknown>);
+  if (contextKeys.length !== 1 || (contextKeys[0] !== "gt" && contextKeys[0] !== "gte")) {
+    return undefined;
+  }
+
+  const size = (context as Record<string, unknown>)[contextKeys[0]];
+  return typeof size === "number" ? size : undefined;
+}
+
 export function buildBeatApiModel(parsed: ParsedBeatApiCost, authored: ExistingModel): SyncedModel {
   const { id: _id, ...preserved } = authored;
-  const tiers = parsed.tiers.map((tier) => ({
-    tier: { type: "context" as const, size: tier.size },
-    input: tier.input,
-    output: tier.output,
-    ...(tier.cacheRead === undefined ? {} : { cache_read: tier.cacheRead }),
-    ...(tier.cacheWrite === undefined ? {} : { cache_write: tier.cacheWrite }),
-  }));
+  type AuthoredCost = NonNullable<ExistingModel["cost"]>;
+  type AuthoredCostTier = NonNullable<AuthoredCost["tiers"]>[number];
 
-  const cost: NonNullable<ExistingModel["cost"]> = {
+  const {
+    cache_read: _cacheRead,
+    cache_write: _cacheWrite,
+    tiers: authoredTiers,
+    ...preservedCost
+  } = (authored.cost ?? {}) as Partial<AuthoredCost>;
+
+  const authoredTiersBySize = new Map(
+    (authoredTiers ?? [])
+      .filter((tier) => isPlainContextAuthoredTier(tier))
+      .map((tier) => [tier.tier.size, tier]),
+  );
+
+  const tiers = parsed.tiers.map((tier) => {
+    const {
+      cache_read: _tierCacheRead,
+      cache_write: _tierCacheWrite,
+      ...preservedTier
+    } = (authoredTiersBySize.get(tier.size) ?? {}) as Partial<AuthoredCostTier>;
+
+    return {
+      ...preservedTier,
+      tier: { type: "context" as const, size: tier.size },
+      input: tier.input,
+      output: tier.output,
+      ...(tier.cacheRead === undefined ? {} : { cache_read: tier.cacheRead }),
+      ...(tier.cacheWrite === undefined ? {} : { cache_write: tier.cacheWrite }),
+    };
+  });
+
+  const cost: AuthoredCost = {
+    ...preservedCost,
     input: parsed.input,
     output: parsed.output,
     ...(parsed.cacheRead === undefined ? {} : { cache_read: parsed.cacheRead }),
@@ -211,8 +264,23 @@ export function buildBeatApiModel(parsed: ParsedBeatApiCost, authored: ExistingM
   } as SyncedModel;
 }
 
-export function buildBeatApiV2Set(parsed: ParsedBeatApiCost): Record<string, unknown> | undefined {
+const PRESERVED_V2_COST_SECTIONS = ["audio", "image", "video", "web_search"] as const;
+
+export function buildBeatApiV2Set(
+  parsed: ParsedBeatApiCost,
+  existingV2?: Record<string, unknown>,
+): Record<string, unknown> | undefined {
   const v2Set: Record<string, unknown> = {};
+
+  const existingV2Cost = existingV2?.cost;
+  if (existingV2Cost !== null && typeof existingV2Cost === "object") {
+    const costRecord = existingV2Cost as Record<string, unknown>;
+    for (const section of PRESERVED_V2_COST_SECTIONS) {
+      if (costRecord[section] !== undefined) {
+        v2Set[`cost.${section}`] = structuredClone(costRecord[section]);
+      }
+    }
+  }
 
   if (parsed.cacheWrite !== undefined) {
     v2Set["cost.text.input.cache.write"] =
@@ -229,8 +297,8 @@ export function buildBeatApiV2Set(parsed: ParsedBeatApiCost): Record<string, unk
       return current.map((entry) => {
         if (entry === null || typeof entry !== "object") return entry;
         const override = entry as Record<string, any>;
-        const size = override.when?.context?.gt ?? override.when?.context?.gte;
-        const tier = typeof size === "number" ? tiersBySize.get(size) : undefined;
+        const size = plainContextOverrideSize(override.when);
+        const tier = size === undefined ? undefined : tiersBySize.get(size);
         if (tier === undefined) return entry;
 
         if (tier.cacheWrite !== undefined) {
@@ -316,7 +384,7 @@ export const beatapi = {
 
     const parsed = parseBeatApiGroupCost(model);
     const synced = buildBeatApiModel(parsed, authored);
-    const v2Set = buildBeatApiV2Set(parsed);
+    const v2Set = buildBeatApiV2Set(parsed, context.v2?.(model.model));
     return {
       id: model.model,
       model: synced,
