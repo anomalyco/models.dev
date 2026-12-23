@@ -1,5 +1,6 @@
 # Source: https://www.moss.online/v1/models and https://www.moss.online/v1/pricing
 # Prices converted CNY -> USD at fx_usd_cny = 6.7081 (2026-12-21).
+# Reasoning wire field: thinking.type = enabled|disabled is the toggle; reasoning_effort = low|high|max on /v1/chat/completions. MOSS /v1/messages forwards caller-supplied thinking objects verbatim.
 
 # Cache contract: compatible upstreams report implicit prompt-cache reads; cached input tokens are billed at the cache-read price.
 schema = 2
@@ -7,7 +8,7 @@ base_model = "deepseek/deepseek-v4.1-flash"
 
 [capabilities]
 cache = { implicit = true }
-reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 
 [cost.text.input]
 price = 0.15
