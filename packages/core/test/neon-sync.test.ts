@@ -305,7 +305,8 @@ test("neon sync updates prices/limits, preserves hand-authored fields, and is id
     expect(terra).toContain("price = 1");
     expect(terra).toContain("price = 5");
     expect(terra).toContain("input = 922_000");
-    expect(terra).not.toContain("input = 1_050_000");
+    expect(terra).not.toContain("context = 1_050_000");
+    expect(terra).not.toContain("output = 128_000");
 
     expect(await readFile(path.join(modelsDir, "gemini-3-pro-image.toml"), "utf8")).toBe(FILES["gemini-3-pro-image.toml"]);
     expect(await readFile(path.join(modelsDir, "openjev-qwen35-4b.toml"), "utf8")).toBe(FILES["openjev-qwen35-4b.toml"]);

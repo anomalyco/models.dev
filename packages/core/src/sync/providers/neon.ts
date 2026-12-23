@@ -1,3 +1,6 @@
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+
 import { z } from "zod";
 
 import type { ExistingModel, SyncProvider, SyncedModel } from "../index.js";
@@ -114,7 +117,7 @@ export const neon = {
     const existing = context.existing(model.id);
     const placeholder = isZeroPlaceholder(model);
     const cost = model.cost?.output === undefined || placeholder ? undefined : buildCost(model.cost);
-    const limit = buildLimit(model.limit, authored, existing);
+    const limit = buildLimit(model.limit, authored, existing, labLimit(authored.base_model, context.catalogRoot));
     const { cost: authoredCost, limit: _limit, ...rest } = authored;
     const notices = placeholder
       ? [`Neon ${model.id} catalog row has a $0 placeholder price; kept the authored prices`]
@@ -166,15 +169,41 @@ function buildLimit(
   limit: NeonModel["limit"],
   authored: ExistingModel,
   existing: ExistingModel | undefined,
+  lab: ExistingModel["limit"],
 ): ExistingModel["limit"] {
   if (limit === undefined) return authored.limit;
   const result: Partial<NonNullable<ExistingModel["limit"]>> = { ...authored.limit };
   for (const key of ["context", "input", "output"] as const) {
     const value = limit[key];
     if (value === undefined) continue;
+    if (lab?.[key] === value) {
+      delete result[key];
+      continue;
+    }
     if (authored.limit?.[key] !== undefined || existing?.limit?.[key] !== value) {
       result[key] = value;
     }
   }
   return Object.keys(result).length === 0 ? undefined : result;
+}
+
+function labLimit(
+  baseModel: string | undefined,
+  catalogRoot: string | undefined,
+): ExistingModel["limit"] {
+  if (baseModel === undefined || catalogRoot === undefined) return undefined;
+  const seen = new Set<string>();
+  let id: string | undefined = baseModel;
+  while (id !== undefined && !seen.has(id)) {
+    seen.add(id);
+    const file = path.join(catalogRoot, "models", `${id}.toml`);
+    if (!existsSync(file)) return undefined;
+    const toml = Bun.TOML.parse(readFileSync(file, "utf8")) as {
+      limit?: ExistingModel["limit"];
+      base_model?: string;
+    };
+    if (toml.limit !== undefined) return toml.limit;
+    id = toml.base_model;
+  }
+  return undefined;
 }
