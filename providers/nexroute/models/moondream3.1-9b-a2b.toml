@@ -1,0 +1,25 @@
+# Prices: GET https://nexroute.run/v1/models (USD), as read for the last change to this file.
+# The host keeps its prices below the cheapest public offer of the same model and moves them by
+# itself; its export script rewrites this file from that endpoint, and a pull request brings the
+# change here.
+# Output: the host publishes no output cap of its own for this model, so the limit is the
+# lab's context (models.dev's AGENTS.md, Validate: "its documented cap, or the context").
+# Reasoning is always on: the host serves this model on its chat-completions route, which documents
+# no thinking switch for it, and the gateway adds none. The lab's `reasoning = true|false` belongs
+# to the model's own request format, not to this route.
+
+schema = 2
+v2_only = true
+base_model = "moondream/moondream3.1-9b-a2b"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+output = 32_768
+
+[cost.text.input]
+price = 0.0818181
+
+[cost.text.output]
+price = 0.2727273

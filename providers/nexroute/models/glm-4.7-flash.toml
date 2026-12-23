@@ -2,14 +2,18 @@
 # The host keeps its prices below the cheapest public offer of the same model and moves them by
 # itself; its export script rewrites this file from that endpoint, and a pull request brings the
 # change here.
-# Reasoning is always on: the gateway removes `reasoning_effort` from a chat request
-# (https://nexroute.run/docs#docs-3), so the caller has no control over it.
+# Toggle: chat_template_kwargs.enable_thinking = true|false (default true)
+# The gateway forwards a chat request as is apart from the fields it drops
+# (https://nexroute.run/docs#docs-3), `reasoning_effort` among them: there is no effort
+# control here.
+# The lab's own toggle, `thinking.type`, is not a field of the route this host serves, so it
+# is no control on it.
 
 schema = 2
 base_model = "zhipuai/glm-4.7-flash"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, toggle = true }
 
 [cost.text.input]
 price = 0.0165
