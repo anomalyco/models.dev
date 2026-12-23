@@ -1,4 +1,4 @@
-# Prices and served limits: https://llm.protoface.com/v1/models (accessed 2026-12-18).
+# Prices and served limits: https://llm.protoface.com/v1/models (accessed 2026-12-23).
 # Model ID and API examples: https://protoface.com/models/deepseek-deepseek-v4.1-flash-1214
 # Chat API: https://docs.protoface.com/api-reference/llm/chat-completions
 # Effort: reasoning_effort = none|low|high|max; none disables thinking, so no separate toggle.
@@ -22,8 +22,8 @@ output = 1_048_576
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 0.089
-cache = { read = 0.0025 }
+price = 0.044
+cache = { read = 0.0012 }
 
 [cost.text.output]
-price = 0.35
+price = 0.16
