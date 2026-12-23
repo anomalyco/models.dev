@@ -1,0 +1,23 @@
+# Sources (accessed 2026-12-23):
+# - Model page: https://docs.gmicloud.ai/model-quickstarts/text/zai-org-glm-5-4
+#   (text and image input; always thinks, reasoning_effort = low|high|max, max recommended)
+# - Pricing: GMI model catalog (prompt $1.40, completion $4.40, cache read $0.26 per 1M tokens)
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.4
+cache = { read = 0.26 }
+
+[cost.text.output]
+price = 4.4

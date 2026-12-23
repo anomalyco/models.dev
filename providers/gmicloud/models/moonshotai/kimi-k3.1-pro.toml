@@ -1,0 +1,21 @@
+# Sources (accessed 2026-12-23):
+# - Model page: https://docs.gmicloud.ai/model-quickstarts/text/moonshotai-kimi-k3-1-pro
+#   (text, image and video input; 1,048,576 context; JSON mode and JSON Schema; always thinks,
+#   reasoning_effort = low|high|max, default max)
+# - Pricing: GMI model catalog (prompt $2, completion $10, cache read $0.20, cache write $2 / 1h $4 per 1M tokens)
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.2, write = { "5m" = 2, "1h" = 4 } }
+
+[cost.text.output]
+price = 10
