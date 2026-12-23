@@ -1,5 +1,6 @@
 # Synced from https://ai-gateway.vercel.sh/v1/models (type transcription)
 # https://vercel.com/docs/ai-gateway/modalities/speech-to-text
+# Price: $0.39/hr ($0.0065/min) of streamed audio (https://vercel.com/ai-gateway/models/elevenlabs/scribe-v2-realtime, accessed 2026-12-21)
 schema = 2
 v2_only = true
 type = "transcription"
@@ -27,3 +28,7 @@ output = 0
 [api.transcriptions]
 base_url = "https://ai-gateway.vercel.sh/v4/ai"
 sdk = { opencodeai = "none" }
+
+[cost.audio.input]
+unit = "minute"
+price = 0.0065

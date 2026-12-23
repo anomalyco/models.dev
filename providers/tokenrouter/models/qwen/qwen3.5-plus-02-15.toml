@@ -1,0 +1,32 @@
+# Pricing (USD/MTok): https://tokenrouter-backend-api.tokenrouter.com/backend-api/api/pricing, accessed 2026-12-01
+#   input = model_ratio x 2; output and cache scale off input; context tiers from tiered_pricing
+# TokenRouter id is the 2026-02-15 dated snapshot of qwen3.5-plus
+# Toggle: reasoning.enabled = true|false; enable_thinking is ignored (probed 2026-12-02 on qwen3.5-9b and
+#   qwen3.5-122b-a10b: false gave 0 reasoning tokens, enable_thinking = false still reasoned).
+# Budget: reasoning.max_tokens; 50 capped reasoning at 50 tokens on qwen3.5-122b-a10b, and thinking_budget
+#   was ignored (probed 2026-12-02).
+# Reasoning controls: shape copied from providers/alibaba/models/qwen3.5-plus.toml; wire fields probed on this host as above.
+# Reasoning field unset: this model returns message.reasoning (live chat-completions response on this host,
+#   2026-12-02). The v2 enum allows "reasoning", but validate also builds v1, whose interleaved.field takes only
+#   reasoning_content | reasoning_details, so the value fails CI even on a v2_only file (run on 3e726746).
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen3.5-plus"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "toggle", value = true }, toggle = true, budget = {  } }
+structured_output = true
+
+[cost.text.input]
+price = 0.26
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 256_000 } }
+price = 0.325
+
+[cost.text.output]
+price = 1.56
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 256_000 } }
+price = 1.95

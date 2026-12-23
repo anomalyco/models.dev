@@ -1,6 +1,7 @@
 name = "InferAll"
 env = ["INFERALL_API_KEY"]
 npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
 # OpenAI-compatible gateway: one key for open models and relayed paid models.
 # Catalog: GET https://api.inferall.ai/v1/models. Models below list Chat Completions only.
 # Pricing: https://inferall.ai/pricing (accessed 2026-10-22). The open models listed here are

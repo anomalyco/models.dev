@@ -1,0 +1,24 @@
+schema = 2
+base_model = "openai/gpt-6.3-astra"
+name = "GPT-6.3 Astra (EU)"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"] }
+structured_output = true
+system_updates = true
+
+[cost.text.input]
+price = 8.8
+cache = { read = 0.44, write = 11 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_001 } }
+price = 17.6
+cache = { read = 0.88, write = 22 }
+
+[cost.text.output]
+price = 44
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_001 } }
+price = 66

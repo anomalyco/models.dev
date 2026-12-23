@@ -1,18 +1,20 @@
 # Launched in Meta AI on 2026-07-07; on Meta Model API since 2026-08-25:
 #   https://developer.meta.com/ai/resources/blog/build-with-muse-Image/, https://dev.meta.ai/docs/models
-# Output: output_format webp (default), png or jpeg; inputs are any image/* URL or data URL (png and webp in the examples):
-#   https://dev.meta.ai/docs/image-generation
+# Input formats: JPEG, PNG, GIF, WebP and ICO on /v1/images/edits (https://dev.meta.ai/docs/api-reference/images/schemas);
+#   ICO is left out because it has no registered MIME type.
+# Output: output_format webp (default), png or jpeg (https://dev.meta.ai/docs/api-reference/images/schemas).
+# Name: Meta's docs call it "Muse Image 1" (https://dev.meta.ai/docs/muse-image#muse-image-1)
 schema = 2
 v2_only = true
 type = "image"
-name = "Muse Image"
+name = "Muse Image 1"
 description = "Agentic image generation and editing model that plans, searches and refines before rendering"
 family = "muse-image"
 open_weights = false
 release_date = "2026-07-07"
 
 [modalities]
-input = ["text", "image/png", "image/jpeg", "image/webp"]
+input = ["text", "image/png", "image/jpeg", "image/gif", "image/webp"]
 output = ["image/webp", "image/png", "image/jpeg"]
 
 [capabilities]

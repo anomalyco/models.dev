@@ -10,6 +10,7 @@ tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "max"], budget = {} }
 structured_output = true
 cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, min_tokens = 4_096 } }
+batch = true
 
 [api.chat-completions]
 
@@ -23,17 +24,12 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthro
 price = 5
 cache = { read = 0.5, write = { "5m" = 6.25, "1h" = 10 } }
 
-[[cost.text.input.overrides]]
-when = { context = { gt = 200_000 } }
-price = 10
-cache = { read = 1, write = { "5m" = 12.5, "1h" = 20 } }
-
 [cost.text.output]
 price = 25
 
-[[cost.text.output.overrides]]
-when = { context = { gt = 200_000 } }
-price = 37.5
-
 [cost.web_search]
 price = 10
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

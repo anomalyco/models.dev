@@ -5,7 +5,10 @@ opencodeai = "@opencode/ai/providers/openai-compatible"
 # Raw HTTP reasoning controls (live-verified 2026-08-29):
 # Chat POST `/v1/chat/completions` accepts `reasoning_effort =
 # low|high|max` (verified set for z-ai/glm-5.3-free); thinking is
-# always on and reasoning returns in `reasoning_content`.
+# always on and reasoning returns in `reasoning_content`. The field varies by
+# model (kimi-k2.5 and the Qwen 3.5 models use `reasoning`, live 2026-12-02),
+# so each model file sets its own. Claude models that the pricing API lists
+# only for the `anthropic` endpoint are served on `/v1/messages`.
 # https://www.tokenrouter.com
 api = "https://api.tokenrouter.com/v1"
 doc = "https://www.tokenrouter.com/docs/tokenrouter-feature-guide/"

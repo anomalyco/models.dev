@@ -1,3 +1,4 @@
+# License (Llama 3.1 Community License): https://huggingface.co/meta-llama/Llama-Guard-3-8B
 schema = 2
 name = "Llama-Guard-3-8B"
 description = "Llama 3.1-based safety classifier for moderating prompts and model responses"
@@ -5,6 +6,7 @@ family = "llama-guard"
 open_weights = true
 knowledge = "2023-12"
 release_date = "2024-07-23"
+license = "Llama 3.1 Community License"
 
 [modalities]
 input = ["text"]

@@ -97,3 +97,37 @@ harness = "Claude Code"
 variant = "medium"
 version = "2.1"
 source = "https://artificialanalysis.ai/agents/coding-agents"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 31.9
+metric = "pass@1"
+variant = "Mercor APEX; max effort"
+version = "1.1"
+source = "https://www.mercor.com/apex/oss-benchmarks/oss-deep-swe-leaderboard/"
+
+[[benchmarks]]
+name = "SWE-Bench Pro"
+score = 47.1
+metric = "resolve rate"
+harness = "mini-swe-agent"
+variant = "thinking"
+dataset = "private"
+version = "1"
+source = "https://labs.scale.com/leaderboard/swe_bench_pro"
+date = "2026-04-08"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 88.38
+metric = "accuracy"
+variant = "Epoch AI; claude-opus-4-6_max"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-08-06"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 34.44
+metric = "accuracy"
+variant = "Scale SEAL; claude-opus-4-6-thinking-max"
+source = "https://labs.scale.com/leaderboard/humanitys_last_exam"

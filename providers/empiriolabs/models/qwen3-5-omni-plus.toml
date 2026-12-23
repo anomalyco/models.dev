@@ -4,14 +4,14 @@ base_model_omit = ["limit.input"]
 
 [capabilities]
 structured_output = true
+top_k = false
 
 [limit]
 context = 196_608
 output = 32_768
 
 [cost.text.input]
-price = 2.8
-cache = { read = 2.8 }
+price = 1.4
 
 [cost.text.output]
-price = 16.6
+price = 8.3

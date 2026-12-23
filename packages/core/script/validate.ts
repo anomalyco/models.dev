@@ -52,7 +52,7 @@ try {
   }
   if (falseFlags.length > 0) {
     console.error(
-      "system_updates and effort_updates default to false, and tools.updates to none. Leave them out instead of writing `= false` or `tools = { updates = [] }` (see AGENTS.md):\n" +
+      "system_updates, effort_updates and tools.async default to false, and tools.updates to none. Leave them out instead of writing `= false` or `tools = { updates = [] }` (see AGENTS.md):\n" +
         falseFlags.map((flag) => `  ${flag}`).join("\n"),
     );
     process.exit(1);

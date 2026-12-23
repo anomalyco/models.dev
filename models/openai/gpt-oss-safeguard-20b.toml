@@ -7,12 +7,14 @@
 # No separate fixed output cap: https://huggingface.co/openai/gpt-oss-safeguard-20b/blob/8a11e17b25c973a24099d4016bf2e17dd7ec1574/generation_config.json
 # Reference generation has a caller-supplied token cap (0 = uncapped): https://github.com/openai/gpt-oss/blob/main/gpt_oss/torch/model.py
 # Release: https://openai.com/index/introducing-gpt-oss-safeguard/
+# License: Apache-2.0 (Hugging Face model card: https://huggingface.co/openai/gpt-oss-safeguard-20b, checked 2026-12-19).
 schema = 2
 name = "GPT OSS Safeguard 20B"
 description = "Safety model for policy screening, moderation, and risk-aware routing workflows"
 family = "gpt-oss-safeguard"
 open_weights = true
 release_date = "2025-10-29"
+license = "Apache-2.0"
 
 [modalities]
 input = ["text"]

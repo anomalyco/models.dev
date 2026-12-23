@@ -1,0 +1,35 @@
+# Toggle: thinking.type = enabled|disabled (https://longcat.ai/platform/docs/api/model-params)
+# https://longcat.ai/platform/docs/change-log (2026-12-18: LongCat-2.6-Flash-Preview now available; a preview, so beta)
+# https://longcat.ai/platform/docs/api/model-params documents the total context (1,048,576) and the thinking.type toggle.
+# https://longcat.ai/platform/docs/image-video-understanding lists image formats and accepts video URLs for this model.
+# https://longcat.ai/platform/docs/api/chat, https://longcat.ai/platform/docs/api/responses and
+#   https://longcat.ai/platform/docs/api/messages each list LongCat-2.6-Flash-Preview as a supported model.
+# API layout, cache and Responses tool details follow this host's LongCat-2.5 on the same endpoints.
+# No cost: as of 2026-12-18 the pay-as-you-go pricing page and https://longcat.ai/api/pay/commercial/products/overview
+#   list per-token prices for LongCat-2.5 only; no per-token price is published for this model.
+schema = 2
+base_model = "meituan/longcat-2.6-flash-preview"
+status = "beta"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif", "video"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[api.responses]
+base_url = "https://api.longcat.chat/openai/v1"
+capabilities = { tools = { strict = true, freeform = ["text", "lark", "regex"] } }
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+base_url = "https://api.longcat.chat/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }

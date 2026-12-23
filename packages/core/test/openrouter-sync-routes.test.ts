@@ -6,6 +6,7 @@ import {
   buildOpenRouterModel,
   openrouter,
   resolveCanonicalBaseModel,
+  resolveMediaBaseModel,
   type OpenRouterModel,
 } from "../src/sync/providers/openrouter.js";
 import { modelV2ToV1 } from "../src/translate.js";
@@ -176,4 +177,27 @@ test("a decision file gaining its base_model doesn't keep its old modalities", (
   };
   expect(translated.model).toMatchObject({ base_model: "nace-ai/drex-max" });
   expect(translated.model.modalities).toBeUndefined();
+});
+
+test("Particle AI routes link to the lab's Particle-1", () => {
+  expect(resolveCanonicalBaseModel("particle-ai/particle-1")).toBe("particle-ai/particle-1");
+  expect(resolveCanonicalBaseModel("particle-ai/particle-1:free")).toBe("particle-ai/particle-1");
+});
+
+test("TNG's R1T2 Chimera route links to the lab file despite the different slug", () => {
+  expect(resolveCanonicalBaseModel("tngtech/deepseek-r1t2-chimera")).toBe("tngtech/deepseek-tng-r1t2-chimera");
+});
+
+test("Levanto's Sage 2 route links to the lab's levanto-sage-2", () => {
+  expect(resolveCanonicalBaseModel("levanto/sage2")).toBe("levanto/levanto-sage-2");
+});
+
+test("LangChain's raven-1 routes link to the lab file, free or paid", () => {
+  expect(resolveCanonicalBaseModel("langchain/raven-1")).toBe("langchain/raven-1");
+  expect(resolveCanonicalBaseModel("langchain/raven-1:free")).toBe("langchain/raven-1");
+});
+
+test("Resemble AI speech routes resolve to resemble-ai lab files", () => {
+  expect(resolveMediaBaseModel("resembleai/chatterbox-multilingual")).toBe("resemble-ai/chatterbox-multilingual");
+  expect(resolveMediaBaseModel("resembleai/chatterbox-turbo")).toBe("resemble-ai/chatterbox-turbo");
 });

@@ -21,27 +21,31 @@ export interface NvidiaModel {
   id: string;
   /** The model also has a page in the build.nvidia.com catalog. */
   listed: boolean;
+  /** A catalog page with no ID in GET /v1/models (image, speech and retrieval endpoints), kept to check retained files. */
+  catalogOnly?: true;
 }
 
 // The catalog links each model page by a slug that has no publisher and spells dots three ways
 // (`kimi-k3_1-pro`, `glm-5-3-flash`, `laguna-xs-2.1`), so both sides are compared with `.` and `_` as `-`.
 const slug = (name: string) => name.toLowerCase().replace(/[._]/g, "-");
+const idSlug = (id: string) => slug(id.slice(id.lastIndexOf("/") + 1));
 
 export function parseNvidiaCatalog(markdown: string) {
   return new Set([...markdown.matchAll(/\]\(\/[^/)\s]+\/([^/)\s]+)\.md\)/g)].map((match) => slug(match[1]!)));
 }
 
 // GET /v1/models keeps retired IDs and omits live ones (see providers/nvidia/provider.toml), so on its own it can't
-// say a model is live. An ID is reported only when the catalog lists a page for it as well.
+// say a model is live. An ID is reported only when the catalog lists a page for it as well. Catalog pages with no API
+// ID are returned as catalogOnly entries so retained files can be checked against the catalog.
 export function parseNvidiaModels(raw: unknown): NvidiaModel[] {
   const { models, catalog } = NvidiaResponse.parse(raw);
   if (models.data.length === 0) throw new Error("NVIDIA returned no models; refusing to sync an empty list");
   const listed = parseNvidiaCatalog(catalog);
   if (listed.size === 0) throw new Error("NVIDIA catalog page listed no models; its format may have changed");
-  return models.data.map((model) => ({
-    id: model.id,
-    listed: listed.has(slug(model.id.slice(model.id.lastIndexOf("/") + 1))),
-  }));
+  const api = models.data.map((model) => ({ id: model.id, listed: listed.has(idSlug(model.id)) }));
+  const inApi = new Set(api.map((model) => idSlug(model.id)));
+  const pages = [...listed].filter((page) => !inApi.has(page)).map((page) => ({ id: page, listed: true, catalogOnly: true as const }));
+  return [...api, ...pages];
 }
 
 function preserveAuthoredModel(id: string, authored: ExistingModel): SyncedModel {
@@ -73,7 +77,7 @@ export const nvidia = {
   // The API omits live models, so a local file missing from it is kept.
   deleteMissing: false,
   sourceID(model) {
-    return model.listed ? model.id : undefined;
+    return model.listed && !model.catalogOnly ? model.id : undefined;
   },
   skippedNotice(ids) {
     if (ids.length === 0) return [];
@@ -82,11 +86,24 @@ export const nvidia = {
       `Missing remote IDs: ${ids.map((id) => `\`${id}\``).join(", ")}`,
     ];
   },
+  // The catalog decides what's live, so a retained file whose page is gone from it is likely retired (a retired ID
+  // returns 410 Gone with its end-of-life date). Reported for review, never deleted.
+  missingNotice(paths, models) {
+    const pages = new Set(models.filter((model) => model.listed).map((model) => idSlug(model.id)));
+    const unlisted = paths.filter((file) => !pages.has(idSlug(file.replace(/\.toml$/, ""))));
+    if (unlisted.length === 0) return [];
+    return [
+      `${unlisted.length} local NVIDIA models have no page in https://build.nvidia.com/models.md and were retained for manual lifecycle review (a retired ID returns 410 Gone with its end-of-life date).`,
+      `Unlisted local paths: ${unlisted.map((file) => `\`${file}\``).join(", ")}`,
+    ];
+  },
   async fetchModels() {
     return fetchNvidiaModels();
   },
   parseModels: parseNvidiaModels,
   translateModel(model, context) {
+    // A file for an API ID without a catalog page is retained and reported by missingNotice.
+    if (!model.listed || model.catalogOnly) return undefined;
     const authored = context.authored(model.id);
     if (authored === undefined) return undefined;
     return { id: model.id, model: preserveAuthoredModel(model.id, authored) };

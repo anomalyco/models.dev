@@ -1,0 +1,37 @@
+# Source for everything below: SCX.ai model feed, https://api.scx.ai/v1/models (GLM-5.4, schema 2.4).
+# Pricing: prompt 0.0000014, cached_prompt 0.00000026, completion 0.0000044 USD per token,
+#   i.e. $1.40 input, $0.26 cache read, $4.40 output per 1M tokens.
+# Modalities: input_modalities lists text and image only (no video or PDF), so the lab's
+#   video/PDF inputs are dropped here. `output` is restated only because the schema requires both
+#   keys whenever [modalities] is present (ModalitiesV2, packages/core/src/schema-v2.ts): an
+#   input-only table fails `bun validate`.
+# Context: max_context_length is 1048576 tokens. Output max_length is 131072, as the lab entry.
+# Structured output: response_format lists json_object only (no json_schema), so not declared.
+# Reasoning effort: low|high|max, matching the same host's GLM-5.3 and GLM-5.3-Flash entries
+#   (providers/scx-ai/models/) and the lab's live-checked Z.ai entry (providers/zai/models/glm-5.4.toml).
+#   SCX's feed does not list effort levels; not separately tested on SCX.ai.
+# Caching: the feed prices cached_prompt, so the host caches prompts; it does not say how, so implicit.
+#   Not separately tested on SCX.ai.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.4
+cache = { read = 0.26 }
+
+[cost.text.output]
+price = 4.4
