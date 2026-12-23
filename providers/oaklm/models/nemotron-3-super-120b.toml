@@ -5,8 +5,10 @@
 # Text only: a new image in a plain request returns HTTP 400. One already in a tool conversation is replaced by a notice.
 # Output: max_tokens and max_completion_tokens are both accepted, up to 8192. A higher value returns HTTP 400.
 # Not accepted (HTTP 400): response_format and top_k, so structured_output and top_k are false.
-# Reasoning: direct tests on 2026-12-23 returned no reasoning text and no reasoning token count, also with
-#   reasoning_effort = high, so reasoning is listed as not supported here.
+# Reasoning: this host serves the model without thinking. Tested on 2026-12-23 at the model server itself, before the
+#   OakLM filter that leaves reasoning text out of replies, so the X-OakLM-Reasoning header plays no part in it.
+#   No reasoning field came back, also with reasoning_effort = high. The token counts agree: asked for 17 x 23, the
+#   full reply "17 times 23 is 391." was counted as 13 completion tokens, which leaves no room for hidden reasoning.
 # Cache: no hits are reported for this model and cached input costs the same, so no cache price is listed.
 schema = 2
 base_model = "nvidia/nemotron-3-super-120b-a12b"
