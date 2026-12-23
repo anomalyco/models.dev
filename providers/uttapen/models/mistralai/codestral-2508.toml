@@ -6,6 +6,9 @@ base_model = "mistral/codestral-2508"
 [capabilities]
 structured_output = true
 
+[limit]
+context = 256_000
+
 [cost.text.input]
 price = 0.3
 cache = { read = 0.03 }

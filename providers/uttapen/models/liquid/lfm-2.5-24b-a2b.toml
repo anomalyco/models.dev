@@ -8,6 +8,10 @@ base_model = "liquid/lfm2.5-24b-a2b"
 reasoning = { supported = true }
 structured_output = true
 
+[limit]
+context = 128_000
+output = 128_000
+
 [cost.text.input]
 price = 0.05
 cache = { read = 0.025 }

@@ -8,6 +8,9 @@ base_model = "meta/llama-4-scout-17b-instruct"
 reasoning = { supported = false }
 structured_output = true
 
+[limit]
+context = 327_680
+
 [cost.text.input]
 price = 0.1
 

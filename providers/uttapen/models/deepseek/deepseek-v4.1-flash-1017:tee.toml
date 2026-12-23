@@ -9,6 +9,9 @@ name = "DeepSeek V4.1 Flash 1017 (TEE)"
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 
+[limit]
+context = 1_048_576
+
 [cost.text.input]
 price = 0.3
 cache = { read = 0.006 }

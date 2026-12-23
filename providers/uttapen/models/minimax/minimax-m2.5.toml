@@ -8,6 +8,10 @@ base_model = "minimax/MiniMax-M2.5"
 reasoning = { supported = true }
 structured_output = true
 
+[limit]
+context = 65_536
+output = 65_536
+
 [cost.text.input]
 price = 0.3
 cache = { read = 0.06 }

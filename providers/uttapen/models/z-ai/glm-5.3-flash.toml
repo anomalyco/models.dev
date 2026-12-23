@@ -8,9 +8,12 @@ base_model = "zhipuai/glm-5.3-flash"
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
 
+[limit]
+context = 1_048_576
+
 [cost.text.input]
-price = 0.04114
-cache = { read = 0.04016 }
+price = 0.075
+cache = { read = 0.015 }
 
 [cost.text.output]
-price = 0.1802
+price = 0.25

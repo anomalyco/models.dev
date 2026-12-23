@@ -11,6 +11,9 @@ output = ["text"]
 [capabilities]
 reasoning = { supported = false }
 
+[limit]
+context = 1_040_000
+
 [cost.text.input]
 price = 0.6
 

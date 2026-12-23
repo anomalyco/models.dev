@@ -8,9 +8,12 @@ base_model = "deepseek/deepseek-v4-pro-0813"
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 
+[limit]
+context = 1_048_576
+
 [cost.text.input]
-price = 0.54912
-cache = { read = 0.017472 }
+price = 0.55
+cache = { read = 0.3 }
 
 [cost.text.output]
-price = 1.64736
+price = 2

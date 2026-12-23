@@ -7,6 +7,9 @@ base_model = "minimax/MiniMax-M2.7"
 [capabilities]
 reasoning = { supported = true }
 
+[limit]
+context = 196_608
+
 [cost.text.input]
 price = 0.6
 

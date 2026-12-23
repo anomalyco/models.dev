@@ -8,6 +8,9 @@ base_model = "ricursiveai/ripple-65b-preview"
 reasoning = { supported = true, toggle = true }
 structured_output = true
 
+[limit]
+context = 131_072
+
 [cost.text.input]
 price = 0.2
 cache = { read = 0.02 }

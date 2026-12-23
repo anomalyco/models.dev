@@ -11,7 +11,7 @@ cache = { implicit = true, explicit = { ttl = ["5m"], max_breakpoints = 1 } }
 
 [cost.text.input]
 price = 3
-cache = { read = 0.15, write = 0.0833333 }
+cache = { read = 0.15 }
 
 [cost.text.output]
 price = 15

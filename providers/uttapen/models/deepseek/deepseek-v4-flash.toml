@@ -8,6 +8,9 @@ base_model = "deepseek/deepseek-v4-flash"
 reasoning = { supported = true, effort = ["none", "high", "xhigh"] }
 structured_output = true
 
+[limit]
+context = 1_048_576
+
 [cost.text.input]
 price = 0.09
 cache = { read = 0.018 }

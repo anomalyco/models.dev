@@ -9,9 +9,12 @@ name = "Inkling 2 Mini (TEE)"
 reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "max"] }
 structured_output = true
 
+[limit]
+context = 262_144
+
 [cost.text.input]
-price = 0.05877
-cache = { read = 0.0278 }
+price = 0.06
+cache = { read = 0.02838 }
 
 [cost.text.output]
-price = 0.2351
+price = 0.24

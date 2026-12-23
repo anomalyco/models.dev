@@ -8,6 +8,9 @@ base_model = "inclusionai/ling-3.2-flash"
 reasoning = { supported = true, toggle = true }
 structured_output = true
 
+[limit]
+context = 262_144
+
 [cost.text.input]
 price = 0.3
 cache = { read = 0.06 }

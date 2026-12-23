@@ -8,6 +8,9 @@ base_model = "meta/llama-4-maverick-17b-instruct"
 reasoning = { supported = false }
 structured_output = true
 
+[limit]
+context = 524_288
+
 [cost.text.input]
 price = 0.35
 cache = { read = 0.17 }
