@@ -148,8 +148,11 @@ export function patchModelV2(
   ];
   for (const [key, fields] of owned) {
     if (same(...fields) && !(linked && (key === "tools" || key === "reasoning"))) continue;
-    if (next.capabilities?.[key] === undefined) delete capabilities[key];
-    else capabilities[key] = next.capabilities[key];
+    const value = key === "tools"
+      ? withToolDetails(doc.capabilities?.tools, next.capabilities?.tools, resolved?.after.tool_call ?? after.tool_call)
+      : next.capabilities?.[key];
+    if (value === undefined) delete capabilities[key];
+    else capabilities[key] = value;
   }
   if (Object.keys(capabilities).length > 0) next.capabilities = capabilities;
   else delete next.capabilities;
@@ -177,8 +180,21 @@ export function patchModelV2(
   }
   if (doc.metadata !== undefined) next.metadata = doc.metadata;
   if (doc.v2_only !== undefined) next.v2_only = doc.v2_only;
+  if (doc.v1_only !== undefined) next.v1_only = doc.v1_only;
   if (doc.recommended_api !== undefined) next.recommended_api = doc.recommended_api;
   return next;
+}
+
+// Tool details no v1 field carries (in-history tool changes, async calls) outlive a rewrite of the tools table while
+// the model still takes tools. A provider file's tools table needs `supported`, so one left to the lab gets it back.
+function withToolDetails(current: unknown, next: Doc | undefined, toolCall: boolean | undefined): Doc | undefined {
+  const kept = Object.fromEntries(
+    ["updates", "async"].flatMap((key) => current !== null && typeof current === "object" && (current as Doc)[key] !== undefined ? [[key, (current as Doc)[key]]] : []),
+  );
+  if (Object.keys(kept).length === 0) return next;
+  if (next === undefined) return toolCall === true ? { supported: true, ...kept } : undefined;
+  if (next.supported === false) return next;
+  return { ...next, ...Object.fromEntries(Object.entries(kept).filter(([key]) => next[key] === undefined)) };
 }
 
 // A synced modality list in the synced kinds and order, keeping the file's
@@ -398,7 +414,7 @@ function uniformFactor(base: Record<string, number>, mode: Record<string, number
 // Writes a v2 provider model file body (no header).
 export function formatModelV2(doc: Doc) {
   const out: string[] = [];
-  for (const key of ["schema", "v2_only", "base_model", "base_model_omit", ...IDENTITY, "recommended_api"]) {
+  for (const key of ["schema", "v1_only", "v2_only", "base_model", "base_model_omit", ...IDENTITY, "recommended_api"]) {
     if (doc[key] !== undefined) out.push(`${key} = ${formatTomlValue(doc[key])}`);
   }
   for (const table of ["modalities", "capabilities", "limit"]) {

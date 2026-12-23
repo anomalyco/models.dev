@@ -6,6 +6,10 @@
 #   The catalog tags this model reasoning but not can-disable-reasoning (https://api.deepinfra.com/models/list, read 2026-12-06).
 #   Live 2026-12-06 through OpenRouter pinned to Deep Infra (provider.only = ["deepinfra"], allow_fallbacks = false; direct calls
 #   returned 402, no balance): reasoning.enabled = false and effort "none" returned 0 reasoning tokens, the default returned 397.
+# Mid-conversation: system_updates left out, not probed: the 2026-10-21 probe above tested tool changes only, and the DeepInfra key and the
+#   OpenRouter key (used for Deep Infra-pinned probes before) had no balance on 2026-12-18. Deep Infra's docs don't say where a later system
+#   message goes, and most models probed on this host lost the cached prefix to one (Qwen3.7-Max, Qwen3.8-Max, DeepSeek V3.1, Kimi K2.6,
+#   gpt-oss-120b), so nothing is inferred.
 schema = 2
 base_model = "alibaba/qwen3.5-397b-a17b"
 name = "Qwen 3.5 397B A17B"

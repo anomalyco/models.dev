@@ -11,13 +11,13 @@ open_weights = false
 release_date = "2026-03-29"
 
 [modalities]
-input = ["text", "image/png", "image/jpeg", "image/webp", "application/pdf"]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
 output = ["text"]
 
 [capabilities]
 tools = { supported = true }
-reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
-structured_output = true
+reasoning = { supported = true, effort = ["low", "medium", "high", "max"] }
+structured_output = false
 cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"] } }
 
 [limit]

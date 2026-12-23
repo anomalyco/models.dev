@@ -1,0 +1,25 @@
+# Source: GET https://go.fastrouter.ai/api/v1/models (public catalog, 2026-12-21); prices are USD per token there, per MTok here. Checked over 12 requests to go.fastrouter.ai and api.fastrouter.ai.
+# Effort: reasoning_effort = off|low|high|xhigh, authored as none|low|high|xhigh (none is the v2 name for reasoning off)
+#   Live GET https://api.fastrouter.ai/api/v1/models (2026-12-21): supported_params_details.reasoning_effort enum is exactly off|low|high|xhigh (default high).
+#   Baseline: lab providers/alibaba qwen4-35b-a3b = effort none|low|high|xhigh (default high). The lab also has a thinking budget; FastRouter's docs describe only an on/off or level control for newer Qwen models, so no budget is authored.
+#   https://docs.fastrouter.ai/explore-features/reasoning-tokens (accessed 2026-10-25)
+# Cache: implicit read price plus explicit write prices ($0.075 for 5m, $0.12 for 1h, catalog input_cache_write_5m and input_cache_write_1h), as in providers/alibaba qwen4-35b-a3b.
+# Web search: not authored. The catalog lists no web search price for this route.
+# Limit: context 1_000_000 as the catalog reports (context_length 1000000; the lab file says 1_048_576, providers/alibaba qwen4-35b-a3b also uses 1_000_000); max_completion_tokens 262144 equals the lab output.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true, explicit = { ttl = ["5m", "1h"] } }
+
+[limit]
+context = 1_000_000
+
+[cost.text.input]
+price = 0.06
+cache = { read = 0.003, write = { "5m" = 0.075, "1h" = 0.12 } }
+
+[cost.text.output]
+price = 0.36

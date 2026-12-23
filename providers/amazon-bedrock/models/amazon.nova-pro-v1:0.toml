@@ -2,6 +2,8 @@
 # Pricing: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json
 # Standard us-east-1 reference rates, USD/MTok; rates vary by source Region. Cache writes billed at input rate; no surcharge.
 # Cache billing: https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html
+# Structured outputs: Converse rejects outputConfig ("This model doesn't support the outputConfig field", live 2026-12-21 in us-east-1, matching the US/EU/APAC Nova Pro profiles).
+# Service tiers: priority|flex (Converse serviceTier.type), per https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-pro.html + live 2026-12-21 in us-east-1. Prices: AmazonBedrock us-east-1 price list (USE1-NovaPro-{input,output}-tokens-{priority,flex} and USE1-NovaPro-cache-read-input-token-count-{priority,flex} = 1.75x/0.5x).
 # Mid-conversation (Converse): AWS documents system-role messages and tool changes for Claude only (https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-mid-conversation-system.html); live 2026-10-19 this model rejects them ("This model doesn't support system messages"). No per-turn effort on Converse.
 # Modalities: Converse images png|jpeg|gif|webp (https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_ImageBlock.html); video MP4, MOV, MKV, WebM, FLV, MPEG/MPG, WMV, 3GP (https://docs.aws.amazon.com/nova/latest/userguide/modalities-video.html);
 # documents PDF, CSV, TXT, HTML, Markdown (https://docs.aws.amazon.com/nova/latest/userguide/modalities-document.html). DOC/DOCX/XLS/XLSX are also supported but have no v1 modality, so they are left out.
@@ -17,7 +19,9 @@ output = ["text"]
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "required", "tool"] }
+structured_output = false
 cache = { implicit = true, explicit = { ttl = ["5m"], max_breakpoints = 4, targets = ["system", "messages"] } }
+service_tier = ["flex", "priority"]
 batch = true
 
 [cost.text.input]
@@ -26,6 +30,14 @@ cache = { read = 0.2, write = 0 }
 
 [cost.text.output]
 price = 3.2
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = 1.75
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "flex" } }
+factor = 0.5
 
 [[cost.multipliers]]
 when = { batch = { equals = true } }

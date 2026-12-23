@@ -7,14 +7,18 @@
 # of a tool-calling request to be a user message.
 # opencode sends its system prompt first with tools; OCI rejects that for Llama models
 # (400 "Tool calling for this Llama model requires the first message to be a user message").
-# Deprecated: OCI's on-demand retirement table lists Meta Llama 3.3 70B with retirement "P1" (at least one month after
-# the first replacement) and names Llama 4 Maverick and Scout as replacements, so retirement is scheduled.
-# https://docs.oracle.com/en-us/iaas/Content/generative-ai/deprecating-on-demand.htm (checked 2026-10-21)
+# Status: active. Listed without a deprecated tag on
+# https://docs.oracle.com/en-us/iaas/Content/generative-ai/pretrained-models.htm (unlike
+# "Cohere Rerank 3.5 (Deprecated)"), and listed under "Not Yet Retired" with retirement code "P1"
+# (at least one month after the first replacement) and no fixed retirement date on
+# https://docs.oracle.com/en-us/iaas/Content/generative-ai/deprecating-on-demand.htm (checked 2026-12-19).
 # Output: "For on-demand inferencing, the response length is capped at 4,000 tokens for each run"
 # (https://docs.oracle.com/en-us/iaas/Content/generative-ai/meta-llama-3-3-70b.htm, checked 2026-12-11).
+# Mid-conversation flags: left out. OCI's OpenAI-compatible endpoint documents no mid-conversation system message,
+#   per-turn effort or tool-change mechanism (https://docs.oracle.com/en-us/iaas/Content/generative-ai/openai-compatible-api.htm),
+#   and it wasn't probed (no OCI key).
 schema = 2
 base_model = "meta/llama-3.3-70b-instruct"
-status = "deprecated"
 
 [capabilities]
 tools = { supported = false }

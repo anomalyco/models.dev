@@ -1,0 +1,34 @@
+# Sources (accessed 2026-12-15):
+# - https://docs.cloud.google.com/gemini/platform/models/gemini/transcribe-1 (gemini-transcribe-live-1, "Launch stage: GA", released
+#   December 2026; streaming over the Gemini Live API; us and eu multi-region only; Standard PayGo only)
+# - https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing (Gemini Transcribe Live 1: $2.50 audio input,
+#   $15.00 text output per 1M tokens; only final committed tokens are billed)
+# The model page gives no token limits, so limits come from the base model. Input is audio only; the v1 converter
+# needs a text input price, so text input repeats the audio rate, as in the google provider's file and Vertex's
+# gemini-3.5-transcribe-live.
+# Live API WebSocket: wss://{HOST}/ws/google.cloud.aiplatform.v1.LlmBidiService/BidiGenerateContent (https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/start-manage-session).
+# The host comes from GOOGLE_VERTEX_ENDPOINT, as for gemini-3.5-transcribe-live, because this model runs on the us and eu
+# multi-regions (model page), not on single regions. No @opencode/ai entry point speaks the Live API, so opencodeai = "none".
+# Live API only: the model page's feature table lists the Interactions API as "Not supported" for gemini-transcribe-live-1
+# (GenerateContent and Interactions serve gemini-transcribe-1).
+schema = 2
+v2_only = true
+base_model = "google/gemini-transcribe-live-1"
+
+[capabilities]
+structured_output = false
+cache = false
+
+[api.bidi-generate-content]
+base_url = "wss://${GOOGLE_VERTEX_ENDPOINT}/ws/google.cloud.aiplatform.v1.LlmBidiService"
+path = "/BidiGenerateContent"
+sdk = { opencodeai = "none" }
+
+[cost.text.input]
+price = 2.5
+
+[cost.text.output]
+price = 15
+
+[cost.audio.input]
+price = 2.5

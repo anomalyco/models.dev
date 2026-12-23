@@ -36,6 +36,9 @@
 #   No tools.updates: Kimi's tool-carrying system message ({role: "system", tools: [...]}) is rejected without content
 #   (HTTP 400 "system message content is required"), and with content "" the model said it had no get_weather tool.
 #   Responses and Messages weren't tested, so the flags sit on [api.chat-completions] only.
+# Tool search: Fireworks supports client-side deferred tool loading (defer_loading + tool_reference expansion) on
+#   POST /inference/v1/messages (https://docs.fireworks.ai/tools-sdks/anthropic-compatibility#tool-search-and-deferred-tool-loading);
+#   defer_loading has no effect on Responses (https://docs.fireworks.ai/guides/response-api).
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
@@ -57,6 +60,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { tools = { search = true } }
 
 [cost.text.input]
 price = 2

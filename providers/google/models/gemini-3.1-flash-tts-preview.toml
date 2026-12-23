@@ -1,15 +1,16 @@
-# Status: deprecated, shutdown 2026-12-18 (replacement gemini-3.8-flash-tts or gemini-3.8-flash-lite-tts): https://ai.google.dev/gemini-api/docs/deprecations
+# Status: beta (preview). Shutdown 2027-01-30 (replacement gemini-3.8-flash-tts or gemini-3.8-flash-lite-tts), moved from 2026-12-18: https://ai.google.dev/gemini-api/docs/deprecations#gemini-3-preview-models (accessed 2026-12-18);
+#   not marked deprecated: Google lists only a future shutdown date (no deprecation notice), so status is flipped to deprecated by hand on that date (a maintainer follow-up is scheduled for it).
 # Sources:
 # https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-tts-preview
 # https://ai.google.dev/gemini-api/docs/pricing
 # Interactions API: https://ai.google.dev/gemini-api/docs/interactions-overview (confirmed live 2026-10-22). OpenCode's google/interactions reads text output only.
 # Batch: https://ai.google.dev/gemini-api/docs/pricing#gemini-3.1-flash-tts-preview (Batch tab), https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-tts-preview (Batch API: Supported), accessed 2026-12-01: text input and audio output (priced in cost.text.output) are halved.
+# Thinking: not supported per https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-tts-preview ("Thinking: not-supported") and https://generativelanguage.googleapis.com/v1beta/models (omits thinking), matching base_model (checked 2026-12-19).
 schema = 2
 base_model = "google/gemini-3.1-flash-tts-preview"
-status = "deprecated"
+status = "beta"
 
 [capabilities]
-reasoning = { supported = true }
 cache = false
 batch = true
 

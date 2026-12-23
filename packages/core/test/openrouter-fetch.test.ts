@@ -1,6 +1,9 @@
 import { expect, test } from "bun:test";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 
-import { openrouter, type OpenRouterModel } from "../src/sync/providers/openrouter.js";
+import { fetchOpenRouterModels, openrouter, type OpenRouterModel } from "../src/sync/providers/openrouter.js";
 
 const imageModel = (id: string): OpenRouterModel => ({
   id,
@@ -32,6 +35,12 @@ type Catalog = {
   key?: string;
   // Replaces every chat model's endpoints page body.
   endpointsBody?: unknown;
+  // Answers every chat model's endpoints page with this HTTP status instead.
+  endpointsStatus?: number;
+  // Answers specific chat models' endpoints pages with these HTTP statuses.
+  endpointStatuses?: Record<string, number>;
+  // Local model IDs already present in the test's isolated models directory.
+  localFiles?: string[];
 };
 
 async function fetchWith(catalog: Catalog, requests: { url: string; auth: boolean }[] = []) {
@@ -47,8 +56,10 @@ async function fetchWith(catalog: Catalog, requests: { url: string; auth: boolea
     if (url.includes("/videos/models")) return json({ data: [] });
     if (url.includes("output_modalities=speech")) return json({ data: (catalog.images ?? []).map(imageModel) });
     if (url.includes("/api/v1/models/") && url.endsWith("/endpoints")) {
-      if (catalog.endpointsBody !== undefined) return json(catalog.endpointsBody);
       const id = decodeURIComponent(url.split("/api/v1/models/")[1]!.replace(/\/endpoints$/, ""));
+      const status = catalog.endpointStatuses?.[id] ?? catalog.endpointsStatus;
+      if (status !== undefined) return new Response("not found", { status });
+      if (catalog.endpointsBody !== undefined) return json(catalog.endpointsBody);
       return json({ data: { endpoints: Array(catalog.endpoints?.[id] ?? 1).fill({}) } });
     }
     if (url.includes("/api/v1/models")) return json({ data: (auth ? catalog.keyed : catalog.open) ?? catalog.open ?? [] });
@@ -56,9 +67,16 @@ async function fetchWith(catalog: Catalog, requests: { url: string; auth: boolea
     if (catalog.missing?.has(id)) return new Response("not found", { status: 404 });
     return json({ endpoints: [] });
   }) as typeof fetch;
+  const modelsDir = mkdtempSync(path.join(tmpdir(), "openrouter-fetch-test-"));
+  for (const id of catalog.localFiles ?? []) {
+    const file = path.join(modelsDir, `${id}.toml`);
+    mkdirSync(path.dirname(file), { recursive: true });
+    writeFileSync(file, "schema = 2\n");
+  }
   try {
-    return await openrouter.fetchModels();
+    return await fetchOpenRouterModels(modelsDir);
   } finally {
+    rmSync(modelsDir, { recursive: true, force: true });
     globalThis.fetch = original;
     if (key === undefined) delete process.env.OPENROUTER_API_KEY;
     else process.env.OPENROUTER_API_KEY = key;
@@ -159,6 +177,66 @@ test("an unserved public-only chat model fails the fetch when there's no control
   })).rejects.toThrow("listed no endpoints for 1 of 1 public-only models, nor for 0 served control models");
 });
 
+test("without a key, new chat models with zero endpoints are skipped while served ones pass", async () => {
+  const requests: { url: string; auth: boolean }[] = [];
+  const raw = await fetchWith({
+    localFiles: ["a/existing"],
+    open: [textModel("a/existing"), textModel("a/byok"), textModel("a/served")],
+    endpoints: { "a/byok": 0, "a/served": 1 },
+  }, requests);
+  const models = openrouter.parseModels(raw);
+  expect(models.find((model) => model.id === "a/byok")?.no_endpoints).toBe(true);
+  expect(models.find((model) => model.id === "a/served")?.no_endpoints).toBeUndefined();
+  expect(models.find((model) => model.id === "a/existing")?.no_endpoints).toBeUndefined();
+  expect(requests.some((request) => request.url.endsWith("/a/existing/endpoints"))).toBe(false);
+  expect(requests.every((request) => !request.auth)).toBe(true);
+});
+
+test("without a key, all new models unserved checks an existing catalog model as control", async () => {
+  const requests: { url: string; auth: boolean }[] = [];
+  const raw = await fetchWith({
+    localFiles: ["a/existing"],
+    open: [textModel("a/existing"), textModel("a/byok")],
+    endpoints: { "a/existing": 1, "a/byok": 0 },
+  }, requests);
+  const models = openrouter.parseModels(raw);
+  expect(models.find((model) => model.id === "a/byok")?.no_endpoints).toBe(true);
+  expect(requests.some((request) => request.url.endsWith("/a/existing/endpoints"))).toBe(true);
+
+  await expect(fetchWith({
+    localFiles: ["a/existing"],
+    open: [textModel("a/existing"), textModel("a/byok")],
+    endpoints: { "a/existing": 0, "a/byok": 0 },
+  })).rejects.toThrow("listed no endpoints for 1 of 1 new models, nor for 1 served control models");
+});
+
+test("a restricted model answering 404 on /endpoints is skipped while controls pass, and global 404 or 503 still fails", async () => {
+  const raw = await fetchWith({
+    key: "sk-or-test",
+    keyed: [textModel("a/served")],
+    open: [textModel("a/served"), textModel("a/restricted")],
+    endpointStatuses: { "a/restricted": 404 },
+    endpoints: { "a/served": 1 },
+  });
+  const models = openrouter.parseModels(raw);
+  expect(models.find((model) => model.id === "a/restricted")?.no_endpoints).toBe(true);
+  expect(models.find((model) => model.id === "a/served")?.no_endpoints).toBeUndefined();
+
+  await expect(fetchWith({
+    key: "sk-or-test",
+    keyed: [textModel("a/served")],
+    open: [textModel("a/served"), textModel("a/restricted")],
+    endpointsStatus: 404,
+  })).rejects.toThrow("listed no endpoints for 1 of 1 public-only models, nor for 1 served control models");
+
+  await expect(fetchWith({
+    key: "sk-or-test",
+    keyed: [textModel("a/served")],
+    open: [textModel("a/served"), textModel("a/restricted")],
+    endpointStatuses: { "a/restricted": 503 },
+  })).rejects.toThrow("OpenRouter request failed: 503");
+});
+
 test("a malformed endpoints response fails the fetch", async () => {
   expect(fetchWith({
     key: "sk-or-test",
@@ -166,4 +244,56 @@ test("a malformed endpoints response fails the fetch", async () => {
     open: [textModel("a/served"), textModel("a/byok")],
     endpointsBody: { endpoints: [] },
   })).rejects.toThrow();
+});
+
+test("a priced chat model with no parameters is created when an endpoint works, and reported when none does", async () => {
+  const design = { ...textModel("examplelab/design-1", "0.000004"), supported_parameters: [] } as OpenRouterModel;
+  const noFiles = { existing: () => undefined, authored: () => undefined };
+
+  const served = openrouter.parseModels(await fetchWith({ open: [design], endpointsBody: { data: { endpoints: [{ status: 0 }] } } }));
+  const live = served.find((model) => model.id === design.id)!;
+  expect(live.served_without_parameters).toBe(true);
+  expect(openrouter.sourceID(live)).toBeUndefined();
+  const translated = openrouter.translateModel(live, noFiles) as { model: Record<string, unknown> };
+  expect(translated.model).toMatchObject({ tool_call: false, reasoning: false });
+
+  const down = openrouter.parseModels(await fetchWith({ open: [design], endpointsBody: { data: { endpoints: [{ status: -10 }] } } }));
+  const stub = down.find((model) => model.id === design.id)!;
+  expect(stub.served_without_parameters).toBeUndefined();
+  expect(openrouter.translateModel(stub, noFiles)).toBeUndefined();
+  expect(openrouter.sourceID(stub)).toBe(design.id);
+  expect(openrouter.skippedNotice([stub.id])).toEqual([
+    "examplelab/design-1: listed as unavailable (a -1 price, or no parameters and no working endpoint), so no new file is created",
+  ]);
+
+  // A served stub never downgrades an existing file that has tools or reasoning on.
+  const authored = { name: "Design 1", tool_call: true, reasoning: true } as never;
+  const kept = openrouter.translateModel(live, { existing: () => authored, authored: () => authored });
+  expect(kept).toEqual({ id: design.id, model: authored });
+  const structured = { name: "Design 1", tool_call: false, reasoning: false, structured_output: true } as never;
+  expect(openrouter.translateModel(live, { existing: () => structured, authored: () => structured })).toEqual({ id: design.id, model: structured });
+  const sampled = { name: "Design 1", tool_call: false, reasoning: false, structured_output: false, temperature: true } as never;
+  expect(openrouter.translateModel(live, { existing: () => sampled, authored: () => sampled })).toEqual({ id: design.id, model: sampled });
+  // An existing file that already has them all off keeps syncing.
+  const off = { name: "Design 1", tool_call: false, reasoning: false, structured_output: false, temperature: false } as never;
+  expect(openrouter.translateModel(live, { existing: () => off, authored: () => off })).toMatchObject({ id: design.id, v2Set: expect.anything() });
+
+  // A 404 or an unreadable endpoints page doesn't fail the fetch; the model stays unavailable.
+  for (const catalog of [{ endpointsStatus: 404 }, { endpointsBody: { unexpected: true } }]) {
+    const missing = openrouter.parseModels(await fetchWith({ open: [design], ...catalog })).find((model) => model.id === design.id)!;
+    expect(missing.served_without_parameters).toBeUndefined();
+    expect(openrouter.translateModel(missing, noFiles)).toBeUndefined();
+    expect(openrouter.sourceID(missing)).toBe(design.id);
+  }
+
+  // Other HTTP failures still fail the fetch.
+  expect(fetchWith({ open: [design], endpointsStatus: 503 })).rejects.toThrow("OpenRouter request failed: 503");
+
+  // A router priced -1 is never checked and is reported the same way.
+  const requests: { url: string; auth: boolean }[] = [];
+  const router = { ...design, id: "examplelab/router", pricing: { prompt: "-1", completion: "-1" } } as OpenRouterModel;
+  const routed = openrouter.parseModels(await fetchWith({ open: [router] }, requests)).find((model) => model.id === router.id)!;
+  expect(requests.some((request) => request.url.endsWith("/examplelab/router/endpoints"))).toBe(false);
+  expect(openrouter.translateModel(routed, noFiles)).toBeUndefined();
+  expect(openrouter.sourceID(routed)).toBe(router.id);
 });

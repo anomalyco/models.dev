@@ -1,6 +1,8 @@
 # API: Chat Completions only. Azure's Responses API lists OpenAI models only (https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/responses, Supported models).
 # Mid-conversation flags: left out. This model is only on Azure's Chat Completions API, which has no documented way to change tools or effort mid-conversation and doesn't document mid-conversation system messages, so none of the three flags is marked.
 # Limits: input 128,000 and output 8,192 tokens per the Meta table in https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure?pivots=azure-direct-others (accessed 2026-11-25).
+# Data zone (Azure Retail Prices API, Azure Llama Models product, accessed 2026-12-15): "Llama 3.3 70B Inp Dzone" / "Outp Dzone" 0.000781 per 1K vs "Llama 3.3 70B Inp glbl" / "Outp glbl" 0.00071 (1.1x); the same data-zone meters in eastus2 (US) and swedencentral (EU).
+#   So US and EU data-zone deployments cost 1.1x the global price, which is the base: https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure Llama Models'
 schema = 2
 name = "Llama-3.3-70B-Instruct"
 description = "Open Llama instruction model for multilingual chat, reasoning, and coding"
@@ -30,3 +32,7 @@ price = 0.71
 
 [cost.text.output]
 price = 0.71
+
+[[cost.multipliers]]
+when = { region = { in = ["us", "eu"] } }
+factor = { text = 1.1 }

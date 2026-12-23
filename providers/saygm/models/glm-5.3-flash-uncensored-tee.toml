@@ -1,0 +1,36 @@
+# Prices: SayGM route_ceiling, the highest eligible offer and so the most a request can
+# settle at (https://api.saygm.com/v1/models, nano-dollars / 1e9, read 2026-12-22).
+# Confidential (TEE) uncensored fine-tune; follows the dealignai/GLM-5.3-Flash-UNCENSORED-TEE enclave deployment at
+# https://llm.chutes.ai/v1/models (context_length 1,048,576, max_output_length 131,072, text-only input), like SayGM's
+# other TEE entries; SayGM's list gives the same context, max_completion_tokens 131,072, and text-only input.
+# Weights: https://huggingface.co/dealignai/GLM-5.3-Flash-UNCENSORED-FP8 (built on zai-org/GLM-5.3-Flash).
+# Input: text only on this host (the lab model also takes images, video and PDF).
+# Effort: reasoning_effort = low|high|max (SayGM's list gives reasoning_efforts low|high|max with medium/minimal
+#   aliasing to low and xhigh to max; no toggle, matching this host's glm-5.3-flash-tee and the served template
+#   https://huggingface.co/dealignai/GLM-5.3-Flash-UNCENSORED-FP8/blob/main/chat_template.jinja).
+# Reasoning output: reasoning_content
+schema = 2
+base_model = "zhipuai/glm-5.3-flash"
+name = "GLM-5.3-Flash Uncensored TEE"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+structured_output = true
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.165
+cache = { read = 0.076065 }
+
+[cost.text.output]
+price = 0.55

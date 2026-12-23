@@ -1,0 +1,24 @@
+# Moneo catalog row (retrieved 2026-12-12 from GET https://api.moneo.one/v1/models):
+#   id/model=`bytedance-seed-2-0-code`, context_tokens=128000,
+#   input_per_1m_usd="1.42", output_per_1m_usd="2.83",
+#   has_vision=false, has_tools=true, has_reasoning=false.
+# Moneo's hosted route is text-only (base model advertises multimodal input).
+schema = 2
+base_model = "bytedance-seed/seed-2.0-code"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = false }
+
+[limit]
+context = 128_000
+output = 128_000
+
+[cost.text.input]
+price = 1.42
+
+[cost.text.output]
+price = 2.83

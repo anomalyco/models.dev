@@ -1,0 +1,37 @@
+# Re-added: this file was removed in https://github.com/anomalyco/models.dev/pull/16329 because the plan's model list
+#   marked DeepSeek-V4-Pro 正式版 原厂直供 as going offline on 2026-12-10. The plan list updated 2026-12-15
+#   (https://cloud.tencent.com/document/product/1823/130060) shows it again with no offline mark, under IDs
+#   deepseek-v4-pro-202606, deepseek/deepseek-v4-pro-0813 and deepseek/deepseek-v4-pro.
+# Tier-dependent pricing for deepseek/deepseek-v4-pro (checked 2026-12-15).
+# https://cloud.tencent.com/document/product/1823/133811 (updated 2026-12-15)
+# Section III, General plan, uniform subscription-tier pricing table:
+# Lite / Standard / Pro / Max = 22.285 / 19.8 / 18.687 / 18.43 points/MTok,
+# with the same rate for input, output and cached input (20 points = CNY 1).
+# Cost omitted pending subscription-tier representation; unknown does not mean free.
+# Specifications: https://cloud.tencent.com/document/product/1823/130051
+# Implicit cache: https://cloud.tencent.com/document/product/1823/131410
+# Cached-input deductions: pricing source above; no separate cache-write rate published.
+# API: https://cloud.tencent.com/document/product/1823/132248
+# Direct-service IDs: deepseek/deepseek-flash and deepseek/deepseek-v4-pro.
+# Use Tencent's recommended IDs; omit aliases to avoid duplicates, not as retired.
+# The Tencent-hosted deepseek-v4-pro-0813 is a separate service, not an alias of this one: its own row,
+#   per-token-type pricing (90/270/3 points with peak pricing) instead of this tier-flat rate, and
+#   Tencent's SLA instead of DeepSeek's vendor-direct terms (see ../deepseek-v4-pro-0813.toml).
+# Documented upstream version: DeepSeek-V4-Pro-0813 (TokenHub model list,
+#   https://cloud.tencent.com/document/product/1823/130051, "DeepSeek-V4-Pro 0813 正式版 原厂直供").
+# Controls: thinking.type = enabled|disabled; reasoning_effort = low|high|max
+# Mid-conversation: system_updates left out. This id is DeepSeek's own service relayed by TokenHub (原厂直供 / Vendor Direct:
+#   https://cloud.tencent.com/document/product/1823/130079); DeepSeek itself moves a late system message to the top on V4-Pro
+#   (providers/deepseek/models/deepseek-v4-pro.toml), and TokenHub's Chat Completions field reference gives the message order as system (optional) → user → assistant → user
+#   (https://cloud.tencent.com/document/product/1823/135872, Messages 参数).
+schema = 2
+base_model = "deepseek/deepseek-v4-pro-0813"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+top_k = false
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

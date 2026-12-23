@@ -1,0 +1,23 @@
+# Modalities: inherited PNG/JPEG from the lab (https://docs.typesafe.ai/images.md); Vercel's catalog tags jev-1.16.0 vision (https://ai-gateway.vercel.sh/v1/models)
+# Price: Vercel's catalog lists $0.021 per 1M input tokens, TypeSafe's 50% introductory rate through December 31, 2026
+#   (standard $0.042 from January 1, 2027, https://docs.typesafe.ai/models.md)
+# structured_output: same as this host's jev-1.14.0
+schema = 2
+base_model = "typesafe/jev-1.16.0"
+name = "Jev 1.16.0"
+
+[capabilities]
+structured_output = true
+
+[limit]
+context = 32_000
+
+[api.decisions]
+base_url = "https://ai-gateway.vercel.sh/v1"
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/vercel-ai-gateway/decisions" }
+
+[cost.text.input]
+price = 0.021
+
+[cost.text.output]
+price = 0

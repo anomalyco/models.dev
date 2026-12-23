@@ -1,0 +1,36 @@
+# Source: GET https://go.fastrouter.ai/api/v1/models (public catalog, 2026-12-21); prices are USD per token there, per MTok here. Checked over 12 requests to go.fastrouter.ai and api.fastrouter.ai.
+# Service tiers: catalog flex_service_tier_pricing (x0.5) and priority_service_tier_pricing (x1.8) as multipliers of the default prices; cache read scales by the same factors (flex x0.5, priority x1.8).
+# Web search: catalog web_search_per_1000_requests = 14, so [cost.web_search] price = 14; the tier multipliers are token-only so the search fee stays unscaled.
+# Effort: thinking level = low|medium|high
+#   Live GET https://api.fastrouter.ai/api/v1/models (2026-12-21): supported_params_details.thinking enum is exactly low|medium|high (default medium).
+#   Baseline: lab providers/google gemini-4-carbon = effort low|medium|high (default medium).
+#   https://docs.fastrouter.ai/explore-features/reasoning-tokens (accessed 2026-10-25)
+# Audio: the catalog lists audio in architecture.input_modalities but no audio price, so none is authored.
+# Cache: implicit (Google AI Studio and Vertex cache automatically, https://docs.fastrouter.ai/explore-features/prompt-caching, accessed 2026-12-21). The catalog lists no cache write or storage price for this route, so none is authored; the lab's cache write price that starts on 2027-01-12 is not carried over.
+# Limit: not overridden. The catalog reports context_length 1048576 and max_completion_tokens 65536, the same as the lab (context 1_048_576, output 65_536).
+schema = 2
+base_model = "google/gemini-4-carbon"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["low", "medium", "high"] }
+structured_output = true
+cache = { implicit = true }
+service_tier = ["flex", "priority"]
+
+[cost.text.input]
+price = 4
+cache = { read = 0.2 }
+
+[cost.text.output]
+price = 20
+
+[cost.web_search]
+price = 14
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = { text = 1.8 }
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "flex" } }
+factor = { text = 0.5 }

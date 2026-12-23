@@ -1,0 +1,41 @@
+# Sources (accessed 2026-12-19):
+# - Model card: https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.6 (PaddleOCR-VL-1.6-0.9B, Apache-2.0; News:
+#   "2026.05.28 We release PaddleOCR-VL-1.6 ... 96.33% on OmniDocBench v1.6")
+# - Technical report: https://arxiv.org/abs/2606.03264
+# - Context: config.json max_position_embeddings 131072. No separate output cap is published, so output is bounded by
+#   the context.
+# - Image formats aren't listed for the model (same as models/paddlepaddle/paddleocr-vl.toml), so the input stays
+#   generic `image`. Sampling: open weights, so temperature, top_p and top_k are runtime sampler settings on any host.
+schema = 2
+name = "PaddleOCR VL 1.6"
+family = "paddleocr"
+description = "Compact 0.9B vision-language model for document parsing: text, tables, formulas, charts and seals"
+open_weights = true
+release_date = "2026-05-28"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 131_072
+output = 131_072
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.6"
+
+[[benchmarks]]
+name = "OmniDocBench"
+score = 96.33
+metric = "overall"
+version = "1.6"
+source = "https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.6"

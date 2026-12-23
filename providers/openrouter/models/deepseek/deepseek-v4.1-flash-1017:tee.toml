@@ -1,3 +1,5 @@
+# Mid-conversation (Chat Completions, live 2026-12-16, pinned with provider.only = ["Near AI"], its only endpoint): system_updates on [api.chat-completions]: a role "system" message after the assistant turn keeps the cached prefix and is followed (prompt/cached tokens, control -> late: 9710/9664 (warm) -> 9737/9664; the model replied BANANA as told).
+# Per API: system_updates on [api.chat-completions] only, where it was tested. Responses and Messages are untested for this model.
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 name = "DeepSeek V4.1 Flash 1017 (TEE)"
@@ -13,6 +15,7 @@ tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 context = 1_048_576
 
 [api.chat-completions]
+capabilities = { system_updates = true }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }

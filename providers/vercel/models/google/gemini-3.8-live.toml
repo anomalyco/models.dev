@@ -1,5 +1,6 @@
 # Synced from https://ai-gateway.vercel.sh/v1/models (type realtime)
 # https://vercel.com/docs/ai-gateway/modalities/realtime
+# Reasoning: the catalog lists reasoning_options effort low|medium|high and the reasoning parameter (https://ai-gateway.vercel.sh/v1/models, 2026-12-17)
 schema = 2
 base_model = "google/gemini-3.8-live"
 
@@ -8,7 +9,7 @@ input = ["text", "audio/pcm"]
 output = ["text", "audio/pcm"]
 
 [capabilities]
-reasoning = { supported = false }
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
 
 [api.realtime]
 base_url = "https://ai-gateway.vercel.sh/v4/ai"

@@ -11,6 +11,7 @@
 # tools.choice: Converse toolChoice auto/any/tool, no none (https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_ToolChoice.html); Claude takes any and tool: https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-tool-use.html
 # tools.search: on [api.messages] only. AWS documents the tool search tool through InvokeModel, not Converse (https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-tool-use.html#model-parameters-anthropic-claude-tool-search-tool); Mantle Messages ran tool_search_tool_regex_20251119 with deferred tools live (2026-10-26).
 # Per-API tools.choice: Mantle Messages takes Anthropic's tool_choice, including none (live 2026-10-26), so choice is set per API: Converse's list on [api.converse], the same plus none on [api.messages]. Strict tools hold on both APIs (Mantle Messages rejected a strict schema without additionalProperties: false; structured outputs list Mantle Messages: https://docs.aws.amazon.com/bedrock/latest/userguide/structured-output.html).
+# v1_only on [api.converse] (live 2026-12-21): absent from GET /foundation-models?byInferenceType=ON_DEMAND across 21 commercial AWS regions; Converse rejects bare ID with HTTP 400 (inference profile required) in us-east-1 and eu-west-2. Listed on Bedrock Mantle (https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy#api-model-ids).
 schema = 2
 base_model = "anthropic/claude-opus-4-7"
 
@@ -21,6 +22,7 @@ structured_output = true
 cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 4_096 } }
 
 [api.converse]
+v1_only = true
 capabilities = { tools = { choice = ["auto", "required", "tool"] } }
 
 [api.messages]

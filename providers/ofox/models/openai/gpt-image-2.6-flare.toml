@@ -1,11 +1,11 @@
-# Sources (accessed 2026-12-07):
+# Sources (accessed 2026-12-21):
 # - Ofox model page: https://ofox.ai/models/openai/gpt-image-2.6-flare
-# - Ofox catalog API: https://api.ofox.ai/v2/models/catalog?include=provider_price&limit=500 (mode image_generation; pricing input 5, input_cache_read 1.25, image 8,
-#   input_cached_image 2, output_image 30 per MTok; the catalog's plain "output" 30 repeats output_image, as on OpenAI's own price list,
-#   which has no text output price for this model; prompt_caching true; endpoints /v1/images/generations and /v1/images/edits;
-#   provider_price matches, is_override false).
+# - Ofox catalog API: https://api.ofox.ai/v2/models/catalog?include=provider_price&limit=500 (mode image_generation;
+#   provider_price override (openai, is_override true): input 5.25, input_cache_read 1.3125, image 8.4,
+#   input_cached_image 2.1, output_image 31.5 per MTok; list pricing 5 / 1.25 / 8 / 2 / 30; the catalog's plain "output"
+#   repeats output_image, as on OpenAI's own price list, which has no text output price for this model; prompt_caching true;
+#   endpoints /v1/images/generations and /v1/images/edits).
 # - Ofox Images API: https://ofox.ai/docs/api/openai/images
-# - OpenAI pricing for comparison (same rates): https://developers.openai.com/api/docs/pricing
 # Cache: implicit, from the catalog's prompt_caching flag and cached-input prices.
 schema = 2
 v2_only = true
@@ -18,12 +18,12 @@ cache = { implicit = true }
 sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
 
 [cost.text.input]
-price = 5
-cache = { read = 1.25 }
+price = 5.25
+cache = { read = 1.3125 }
 
 [cost.image.input]
-price = 8
-cache = { read = 2 }
+price = 8.4
+cache = { read = 2.1 }
 
 [cost.image.output]
-price = 30
+price = 31.5

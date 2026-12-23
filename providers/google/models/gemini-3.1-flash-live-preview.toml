@@ -6,8 +6,10 @@
 # Mid-conversation updates: https://ai.google.dev/api/caching#Content (role is "user" or "model");
 # systemInstruction, thinking config and tools are request-level in generateContent and Interactions.
 # Grounding with Google Search: $14 per 1,000 search queries (each query the model runs is billed). Price: https://ai.google.dev/gemini-api/docs/pricing#gemini-3.8-live; support ("Search grounding: Supported"): https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-live-preview and https://ai.google.dev/gemini-api/docs/live-api/tools
+# Status: beta (preview; no retirement announced). https://ai.google.dev/gemini-api/docs/deprecations lists it with "No shutdown date announced" (accessed 2026-12-15); previews are listed as beta per the 2026-12-15 preview policy.
 schema = 2
 base_model = "google/gemini-3.1-flash-live-preview"
+status = "beta"
 
 [capabilities]
 tools = { supported = true }
