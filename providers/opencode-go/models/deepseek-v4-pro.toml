@@ -4,10 +4,8 @@
 # Effort: reasoning_effort = high|max (not verified on Go: no Go subscription key was available)
 # Mid-conversation flags (system_updates, effort_updates, tools.updates) follow providers/deepseek/models/deepseek-v4-pro.toml (Go is a passthrough: opencode.ai/inference/go/... proxies the same upstreams, https://opencode.ai/v2/docs/console/go/).
 # Tools follow DeepSeek's API: https://api-docs.deepseek.com/api/create-chat-completion (tool_choice; strict needs DeepSeek's beta base URL, so it is left out); Go passes requests through.
-# status: Go answers deepseek-v4-pro with 410 ModelDeprecated ("Model deepseek-v4-pro has been deprecated. Use deepseek-v4.1-flash instead.") on Chat Completions, checked 2026-12-23. Retired by OpenCode in favor of DeepSeek V4.1 Flash 1214 (deepseek-v4.1-flash).
 schema = 2
 base_model = "deepseek/deepseek-v4-pro"
-status = "deprecated"
 name = "DeepSeek V4 Pro"
 description = "Flagship DeepSeek model for coding, reasoning, and agentic work"
 
