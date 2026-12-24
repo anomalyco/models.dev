@@ -1,0 +1,12 @@
+# Catalog and endpoint support: https://infinityrouter.dev/models/glm-5.3
+# Infinity Router is primarily a flat-rate subscription API (plans from $15/mo).
+# Per-token cost below is the published metered (pay-as-you-go "Always Fullspeed")
+# rate from Infinity Router's public pricing API, not a subscription effective price.
+# Source: https://infinityrouter.dev/models/glm-5.3 (last checked 2026-12-24).
+schema = 2
+base_model = "zhipuai/glm-5.3"
+
+[cost]
+input = 0.041979
+output = 0.131934
+cache_read = 0.007796
