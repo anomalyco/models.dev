@@ -6,9 +6,13 @@
 # Text only on Wafer: the list sets wafer.capabilities.vision = false and its description says "Text input only",
 #   so the lab model's image and video inputs are narrowed away. modalities.output is kept alongside the narrowed
 #   input list because ModalitiesV2 requires both.
-# Effort: reasoning_effort = none|minimal|low|medium|high|max; also reasoning.effort. Off is effort=none.
+# Effort: reasoning_effort = none|low|high|xhigh; also reasoning.effort. Off is effort=none.
+#   The model's own levels are off|low|high|xhigh (lab file). Wafer's list names none|minimal|low|medium|high|max,
+#   and Wafer also accepts xhigh. Probe 2026-12-24, one reasoning task, three requests per name, reasoning tokens:
+#   none 0; minimal 117-164 and low 154-177; medium 228-260 and high 201-282; max 294-435 and xhigh 261-431.
+#   The list's six names show three thinking bands, so this entry lists the model's levels, as Qwen3.8-27B does.
 #   The list states no default effort, so this entry sets no default. A request that names no effort still
-#   reasons (checked with a request 2026-12-24).
+#   reasons (238-447 reasoning tokens on the same task).
 # Reasoning text is returned in reasoning_content (checked with a request 2026-12-24).
 # Prices use exact microcents where provided (input_cents_per_million = 3 -> $0.03,
 #   cache_read_microcents_per_million = 300000 -> $0.003, output_cents_per_million = 18 -> $0.18).
@@ -22,7 +26,7 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
 structured_output = true
 cache = { implicit = true }
 
