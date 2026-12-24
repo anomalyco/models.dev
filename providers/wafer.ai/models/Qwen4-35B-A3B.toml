@@ -1,0 +1,41 @@
+# Sources (accessed 2026-12-24):
+# - Model list, limits, list prices, vision flag and reasoning efforts: GET https://pass.wafer.ai/v1/models
+#   (public, no key; the docs name it the source of truth: https://docs.wafer.ai/serverless/models)
+# - Reasoning fields: https://docs.wafer.ai/serverless/chat-completions#reasoning
+# - Prompt caching (automatic, cache_control not needed, no cache-write charge): https://docs.wafer.ai/serverless/usage#prompt-caching
+# Text only on Wafer: the list sets wafer.capabilities.vision = false and its description says "Text input only",
+#   so the lab model's image and video inputs are narrowed away. modalities.output is kept alongside the narrowed
+#   input list because ModalitiesV2 requires both.
+# Effort: reasoning_effort = none|minimal|low|medium|high|max; also reasoning.effort. Off is effort=none.
+#   The list states no default effort, so this entry sets no default. A request that names no effort still
+#   reasons (checked with a request 2026-12-24).
+# Reasoning text is returned in reasoning_content (checked with a request 2026-12-24).
+# Prices use exact microcents where provided (input_cents_per_million = 3 -> $0.03,
+#   cache_read_microcents_per_million = 300000 -> $0.003, output_cents_per_million = 18 -> $0.18).
+# Context: max_model_len / context_length = 262,144; max_output_tokens = 131,072.
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+description = "Qwen 4 small MoE (35B total, 3B active) with tool calling and reasoning"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 262_144
+output = 131_072
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.03
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.18
