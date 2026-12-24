@@ -1,8 +1,11 @@
-# Sources (accessed 2026-12-23):
+# Sources (accessed 2026-12-24):
+# - GMI public catalog: https://ie-api.gmicloud.ai/v1/artifact/get_public_artifacts
+#   artifact aef7d57d-0b0f-47be-b5a1-2f060b9dd964: context_length=1048576; model_price.tiers[0] list prices
+#   originInputPrice=800000, originOutputPrice=3100000, originCacheReadPrice=50000 (USD per 1M tokens x 1e6).
+#   A 25% discount is currently applied (percentageDiscount=2500).
 # - Model page: https://docs.gmicloud.ai/model-quickstarts/text/minimaxai-minimax-m4
 #   (text and image input; always thinks, reasoning_effort = low|medium|high|xhigh|max, default max;
 #   Chat Completions returns reasoning in reasoning_content)
-# - Pricing: GMI model catalog (prompt $0.80, completion $3.10, cache read $0.05 per 1M tokens)
 schema = 2
 base_model = "minimax/MiniMax-M4"
 
@@ -12,6 +15,9 @@ output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "medium", "high", "xhigh", "max"] }
+
+[limit]
+context = 1_048_576
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

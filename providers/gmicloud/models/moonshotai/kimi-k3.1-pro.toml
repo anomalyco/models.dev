@@ -1,8 +1,12 @@
-# Sources (accessed 2026-12-23):
+# Sources (accessed 2026-12-24):
+# - GMI public catalog: https://ie-api.gmicloud.ai/v1/artifact/get_public_artifacts
+#   artifact 370ac334-73cf-4625-b1a8-24761bfb1f70: context_length=1048576; model_price.tiers[0] list prices
+#   originInputPrice=2000000, originOutputPrice=10000000, originCacheReadPrice=200000,
+#   originEphemeral5mInputPrice=2000000, originEphemeral1hInputPrice=4000000 (USD per 1M tokens x 1e6).
+#   A 30% discount is currently applied (percentageDiscount=3000).
 # - Model page: https://docs.gmicloud.ai/model-quickstarts/text/moonshotai-kimi-k3-1-pro
-#   (text, image and video input; 1,048,576 context; JSON mode and JSON Schema; always thinks,
+#   (text, image and video input; JSON mode and JSON Schema; always thinks,
 #   reasoning_effort = low|high|max, default max)
-# - Pricing: GMI model catalog (prompt $2, completion $10, cache read $0.20, cache write $2 / 1h $4 per 1M tokens)
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 
