@@ -1,0 +1,6 @@
+name = "Nexlayer"
+env = ["NEXLAYER_INFERENCE_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://inference.nexlayer.com/v1"
+doc = "https://inference.nexlayer.com/docs"
