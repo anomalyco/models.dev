@@ -1,0 +1,6 @@
+name = "Infinity Router"
+env = ["INFINITYROUTER_API_KEY"]
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://infinityrouter.dev/v1"
+doc = "https://infinityrouter.dev/docs"
