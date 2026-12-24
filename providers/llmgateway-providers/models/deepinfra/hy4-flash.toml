@@ -1,3 +1,4 @@
+# Name: LLM Gateway still lists this model as "Hy4 Flash" (https://api.llmgateway.io/v1/models, checked 2026-12-24); kept as the host label while the lab model is Hy4.1 flash.
 schema = 2
 base_model = "tencent/hy4-flash"
 name = "Hy4 Flash (DeepInfra)"
