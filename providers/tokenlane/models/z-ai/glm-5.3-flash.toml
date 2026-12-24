@@ -1,4 +1,6 @@
 # https://api.tokenlane.de/v1/models (2026-12-24 UTC) — z-ai/glm-5.3-flash
+# supported_parameters includes top_k and structured_outputs (e.g. grunden).
+# https://api.tokenlane.de/v1/models/z-ai/glm-5.3-flash/endpoints
 # EUR prices × 1.0678 USD/EUR (catalog ECB rate, 2026-12-23), per million tokens.
 # The catalog lists text, images and video, no PDF. GLM accepts one MP4 per request.
 # https://tokenlane.de/docs/guides/video

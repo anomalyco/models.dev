@@ -1,4 +1,6 @@
-# https://api.tokenlane.de/v1/models (2026-12-21 UTC) — z-ai/glm-5.3
+# https://api.tokenlane.de/v1/models (2026-12-24 UTC) — z-ai/glm-5.3
+# supported_parameters includes top_k and structured_outputs (e.g. grunden).
+# https://api.tokenlane.de/v1/models/z-ai/glm-5.3/endpoints
 # Prices use pricing.original in USD per million tokens.
 # Effort: reasoning_effort = none|low|medium|high|max (default low).
 # Tokenlane publishes reasoning.supported_efforts and default_effort per model.

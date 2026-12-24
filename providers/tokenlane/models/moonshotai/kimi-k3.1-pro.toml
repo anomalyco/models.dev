@@ -1,4 +1,6 @@
 # https://api.tokenlane.de/v1/models (2026-12-24 UTC) — moonshotai/kimi-k3.1-pro
+# supported_parameters includes top_k and structured_outputs (e.g. lyceum).
+# https://api.tokenlane.de/v1/models/moonshotai/kimi-k3.1-pro/endpoints
 # EUR prices × 1.0678 USD/EUR (catalog ECB rate, 2026-12-23), per million tokens.
 # Output cap from top_provider.max_completion_tokens. The catalog lists images and text, no video.
 # https://tokenlane.de/docs/guides/images lists JPEG and PNG across routes.
@@ -6,9 +8,10 @@
 # Tokenlane publishes reasoning.supported_efforts and default_effort per model.
 # reasoning.mandatory is false. Use none to disable reasoning on eligible routes.
 # https://tokenlane.de/docs/guides/reasoning
-# Inline GIF, WebP and BMP are automatically converted to PNG or JPEG when needed
-# on eligible routes with the media bridge enabled. No separate client request.
-# https://tokenlane.de/docs/guides/media
+# On Chat Completions the media bridge defaults to auto. Inline GIF, WebP and BMP
+# can be converted to PNG or JPEG without opt-in, subject to policy and cost limits.
+# https://tokenlane.de/docs/guides/plugins.md#when-a-bridge-runs
+# https://tokenlane.de/docs/guides/media.md#when-the-model-does-not-understand-a-medium
 # Cached input is billed without cache_control. https://tokenlane.de/docs/guides/prompt-caching
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"

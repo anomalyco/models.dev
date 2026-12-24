@@ -1,4 +1,6 @@
 # https://api.tokenlane.de/v1/models (2026-12-24 UTC) — deepseek/deepseek-v4.1-flash-1017
+# supported_parameters includes top_k and structured_outputs (e.g. grunden).
+# https://api.tokenlane.de/v1/models/deepseek/deepseek-v4.1-flash-1017/endpoints
 # Prices use pricing.original in USD per million tokens.
 # Effort: reasoning_effort = none|low|medium|high|xhigh|max (default low).
 # supported_efforts is now null (pass-through route). Keep the previously published
