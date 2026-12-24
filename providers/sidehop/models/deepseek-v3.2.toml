@@ -2,10 +2,10 @@
 # context_length 163,840; also listed on https://sidehop.com/models/.
 # Structured output: response_format json_schema is listed for this model in /v1/models and documented at
 # https://sidehop.com/docs/api/chat-completions/.
-# Effort: reasoning_effort = none|high on /v1/chat/completions.
+# Effort: reasoning_effort = none|low|medium|high on /v1/chat/completions.
 # Live probe of Sidehop on 2026-12-24, median reasoning tokens on one maths question: no reasoning_effort 0, none 0, low
-# 782, medium 545, high 566. Reasoning is off unless a level is sent. low, medium and high showed no graded effect, so
-# only high is listed.
+# 782, medium 545, high 566. Reasoning is off unless a level is sent. All levels are accepted; this test showed no clear
+# step between them.
 # Reasoning output: Sidehop returns reasoning text in message.reasoning_content (live probe of POST /v1/chat/completions
 # on 2026-12-22 with glm-5.3 and deepseek-v4.1-flash), so reasoning_field = "reasoning_content".
 # Sampling: supported_parameters in /v1/models is max_tokens, temperature, top_p, stream, tools, tool_choice, response_format
@@ -14,7 +14,7 @@ schema = 2
 base_model = "deepseek/deepseek-v3.2"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "high"] }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"] }
 structured_output = true
 top_k = false
 

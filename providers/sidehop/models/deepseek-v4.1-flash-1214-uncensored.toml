@@ -1,10 +1,9 @@
 # Prices: GET https://api.sidehop.com/v1/models (accessed 2026-12-24), USD per 1M tokens: input 0.12, output 0.51,
 # context_length 1,000,000.
 # Identity: DeepSeek V4.1 Flash 1214 with refusals removed from the weights (abliterated), per https://sidehop.com/models/deepseek-v4.1-flash-1214-uncensored/.
-# Effort: reasoning_effort = none|high|max on /v1/chat/completions.
+# Effort: reasoning_effort = none|low|high|max on /v1/chat/completions.
 # Live probe of Sidehop on 2026-12-24, median reasoning tokens on one maths question: none 0, low 1,058, high 975, max
-# 1,463. none turns reasoning off. low is accepted but used no fewer tokens than high in repeated runs, so it is not
-# listed.
+# 1,463. none turns reasoning off. low is accepted but used about as many tokens as high in this test.
 # Reasoning output: Sidehop returns reasoning text in message.reasoning_content (live probe of POST /v1/chat/completions
 # on 2026-12-22 with glm-5.3 and deepseek-v4.1-flash), so reasoning_field = "reasoning_content".
 # Sampling: supported_parameters in /v1/models is max_tokens, temperature, top_p, stream, tools, tool_choice, response_format
@@ -15,7 +14,7 @@ name = "DeepSeek V4.1 Flash 1214 Uncensored"
 description = "DeepSeek V4.1 Flash 1214 with refusals removed from the weights, for authorised security work, red-teaming and fiction"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "high", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 top_k = false
 

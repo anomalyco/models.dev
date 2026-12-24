@@ -3,10 +3,9 @@
 # Identity: https://sidehop.com/models/abliterated-large-flash-v2/ says "Abliteration AI's Large Flash v2: DeepSeek V4.1 Flash, abliterated further, with image input and a 1M-token context".
 # Base checkpoint: DeepSeek-V4.1-Flash-1214, per Abliteration AI (https://docs.abliteration.ai/models). Same page:
 # 262,144 max output. Abliteration AI does not publish the derivative weights, so open_weights = false, as in providers/abliteration-ai.
-# Effort: reasoning_effort = none|high|max on /v1/chat/completions.
+# Effort: reasoning_effort = none|low|high|max on /v1/chat/completions.
 # Live probe of Sidehop on 2026-12-24, median reasoning tokens on one maths question: none 0, low 1,237, high 1,307, max
-# 1,708. none turns reasoning off. low is accepted but used no fewer tokens than high in repeated runs, so it is not
-# listed.
+# 1,708. none turns reasoning off. low is accepted but used about as many tokens as high in this test.
 # Reasoning output: Sidehop returns reasoning text in message.reasoning_content (live probe of POST /v1/chat/completions
 # on 2026-12-22 with glm-5.3 and deepseek-v4.1-flash), so reasoning_field = "reasoning_content".
 # Sampling: supported_parameters in /v1/models is max_tokens, temperature, top_p, stream, tools, tool_choice, response_format
@@ -18,7 +17,7 @@ description = "DeepSeek V4.1 Flash abliterated further by Abliteration AI, with 
 open_weights = false
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "high", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 top_k = false
 
