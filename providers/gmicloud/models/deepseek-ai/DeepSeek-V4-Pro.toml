@@ -1,3 +1,9 @@
+# GMI Cloud public model catalog, read 2026-12-23 (no API key needed):
+# https://ie-api.gmicloud.ai/v1/artifact/get_public_artifacts
+# Artifact cbecb2f4-480e-4d25-b3d7-8f38ea0c3913 (deepseek-ai/DeepSeek-V4-Pro) lists
+# context_length=1048576 and a 45% discount (percentageDiscount=4500, no end date).
+# Prices below are those discounted rates: $0.957 input, $0.07975 cached input,
+# and $1.914 output. Regular list rates: $1.74 input, $0.145 cached input, and $3.48 output.
 schema = 2
 base_model = "deepseek/deepseek-v4-pro"
 
@@ -12,8 +18,8 @@ context = 1_048_576
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 1.392
-cache = { read = 0.116 }
+price = 0.957
+cache = { read = 0.07975 }
 
 [cost.text.output]
-price = 2.784
+price = 1.914

@@ -1,3 +1,9 @@
+# GMI Cloud public model catalog, read 2026-12-23 (no API key needed):
+# https://ie-api.gmicloud.ai/v1/artifact/get_public_artifacts
+# Artifact 1f12423b-ac10-4690-a670-36f768d7b9bf (zai-org/GLM-5.2-FP8) lists
+# context_length=1048576 and $1.40 input, $0.26 cached input and $4.40 output,
+# with no discount. https://docs.gmicloud.ai/model-quickstarts/text/zai-org-glm-5-2-fp8.md
+# also gives a 1,048,576-token context.
 schema = 2
 base_model = "zhipuai/glm-5.2"
 
@@ -5,12 +11,15 @@ base_model = "zhipuai/glm-5.2"
 reasoning = { supported = true, effort = ["high", "max"] }
 structured_output = true
 
+[limit]
+context = 1_048_576
+
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 0.979
-cache = { read = 0.182 }
+price = 1.4
+cache = { read = 0.26 }
 
 [cost.text.output]
-price = 3.08
+price = 4.4
