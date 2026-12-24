@@ -1,6 +1,6 @@
 # Effort: live probe 2026-12-14, reasoning_effort low|medium|high return 200 (the catalog enum); none and minimal are rejected with 400 ("outside allowed values").
 # Verified live 2026-12-14 on https://api.hiapi.sh/v1: POST /chat/completions returns 200; a 64x64 PNG via image_url is read correctly; responses carry reasoning_content.
-# Tools: the catalog lists supports.tools = true as of 2026-12-24, but this has not been re-checked live; in the last probe, 2026-12-14, a request with a function tool returns 400 ("tools: is unsupported"), so tools stay marked unsupported.
+# Tools: live probe 2026-12-24, a function tool call (tool_choice auto) and its follow-up turn return 200 on this ID; tools were rejected with 400 on 2026-12-14.
 # Prices: https://hiapi.ai/docs/models.json `pricing` (unit usd_per_1m_tokens, accessed 2026-12-24), copied as listed; no currency conversion. This is the list price; the 50% promotion that ends 2026-12-31 (https://hiapi.ai/en/promotions) is not applied.
 # Request controls: https://hiapi.ai/docs/models.json (accessed 2026-12-14).
 # Limits: https://hiapi.ai/docs/models.json lists context 1,048,576 / output 65,536 (accessed 2026-12-14); equal to the lab entry, so no [limit] override.
@@ -8,7 +8,6 @@ schema = 2
 base_model = "google/gemini-3.8-flash"
 
 [capabilities]
-tools = { supported = false }
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
 cache = { implicit = true }
 

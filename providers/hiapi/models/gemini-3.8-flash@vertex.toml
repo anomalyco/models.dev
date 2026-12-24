@@ -1,6 +1,6 @@
 # Effort: live probe 2026-12-14, reasoning_effort low|medium|high return 200 (the catalog enum); none and minimal are rejected with 400 ("outside allowed values").
 # Verified live 2026-12-14 on https://api.hiapi.sh/v1: POST /chat/completions returns 200; a 64x64 PNG via image_url is read correctly; responses carry reasoning_content.
-# Tools: the catalog lists supports.tools = false for this ID, and live 2026-12-14 a request with a function tool returns 400 ("tools: is unsupported"), so tools are marked unsupported.
+# Tools: live probe 2026-12-24, a function tool call (tool_choice auto) and its follow-up turn return 200 on this ID; tools were rejected with 400 on 2026-12-14.
 # Prices: https://hiapi.ai/docs/models.json `pricing` (unit usd_per_1m_tokens, accessed 2026-12-14), copied as listed; no currency conversion.
 # Request controls: https://hiapi.ai/docs/models.json (accessed 2026-12-14).
 # Name: HiAPI lists this ID as route "vertex" of Gemini 3.8 Flash (models.json route field); "(Vertex)" distinguishes it from the default route.
@@ -10,7 +10,6 @@ base_model = "google/gemini-3.8-flash"
 name = "Gemini 3.8 Flash (Vertex)"
 
 [capabilities]
-tools = { supported = false }
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
 cache = { implicit = true }
 

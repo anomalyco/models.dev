@@ -1,6 +1,6 @@
 # Availability, thinking and tool_choice: https://hiapi.ai/en/changelog ("Claude Sonnet 5.6 is now available", 2026-12-24) lists /v1/chat/completions; thinking is always on (adaptive only), so no toggle; tool_choice auto|none, same as the lab entry.
-# Effort: the changelog and catalog list low|medium|high|xhigh|max. "max" is left out: HiAPI Chat Completions rejects it with 400 on the other Claude models here although the catalog lists it, and it has not been probed on this ID.
-# Not probed live yet; the fields below come from the changelog and the catalog.
+# Effort: live probe 2026-12-24 on https://api.hiapi.sh/v1, reasoning_effort low|medium|high|xhigh|max each return 200 (the catalog enum); an unknown value returns 400. "none" also returns 200 but is not in the catalog enum, so it is left out.
+# Verified live 2026-12-24 on https://api.hiapi.sh/v1: POST /chat/completions returns 200; a function tool call and its follow-up turn work with tool_choice auto; required and named tool_choice, and temperature 0.2, return 400.
 # Prices: https://hiapi.ai/docs/models.json `pricing` (unit usd_per_1m_tokens, accessed 2026-12-24), copied as listed; no currency conversion.
 # Cache write: 5m from the catalog (cacheWrite); 1h from the changelog entry.
 # Limits: https://hiapi.ai/docs/models.json lists context 1,000,000 / output 128,000 (accessed 2026-12-24); equal to the lab entry, so no [limit] override.
@@ -8,7 +8,7 @@ schema = 2
 base_model = "anthropic/claude-sonnet-5-6"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 cache = { explicit = { ttl = ["5m", "1h"] } }
 
 [cost.text.input]
