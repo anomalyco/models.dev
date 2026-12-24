@@ -2,10 +2,10 @@
 # context_length 1,000,000; also listed on https://sidehop.com/models/.
 # Structured output: response_format json_schema is listed for this model in /v1/models and documented at
 # https://sidehop.com/docs/api/chat-completions/.
-# Toggle: reasoning.enabled = true|false on /v1/chat/completions.
-# Live probe of Sidehop on 2026-12-24: reasoning is off by default and reasoning.enabled = true turns it on.
-# No effort list: reasoning_effort was tested with reasoning.enabled = true and changed nothing over 24 requests (median
-# reasoning tokens low 415, high 396, max 367, none 325). Sent alone, it doesn't turn reasoning on.
+# Effort: reasoning_effort = none|low|high|max on /v1/chat/completions.
+# DeepSeek's own low|high|max (providers/deepseek) plus none for off. Sidehop's docs
+# (https://sidehop.com/docs/models/#reasoning, measured 2026-12-24): none turns thinking off, any other level turns it
+# on, and the model doesn't think unless a level is sent.
 # Reasoning output: Sidehop returns reasoning text in message.reasoning_content (live probe of POST /v1/chat/completions
 # on 2026-12-22 with glm-5.3 and deepseek-v4.1-flash), so reasoning_field = "reasoning_content".
 # Sampling: supported_parameters in /v1/models is max_tokens, temperature, top_p, stream, tools, tool_choice, response_format
@@ -14,7 +14,7 @@ schema = 2
 base_model = "deepseek/deepseek-v4-pro"
 
 [capabilities]
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 top_k = false
 

@@ -4,8 +4,9 @@
 # https://sidehop.com/docs/api/chat-completions/.
 # Effort: reasoning_effort = none|low|high|xhigh on /v1/chat/completions.
 # Alibaba's own levels (providers/alibaba). Live probe of Sidehop on 2026-12-24, median reasoning tokens on one maths
-# question: none 0, low 2,858, high 2,043, xhigh 1,955. none turns reasoning off. All levels are accepted; this test
-# showed no clear step between them.
+# question: none 0, low 2,858, high 2,043, xhigh 1,955. none turns reasoning off. All levels are accepted. This test
+# didn't separate them, but Sidehop's docs (https://sidehop.com/docs/models/#reasoning, also measured 2026-12-24) report
+# longer thinking at higher levels.
 # Reasoning output: Sidehop returns reasoning text in message.reasoning_content (live probe of POST /v1/chat/completions
 # on 2026-12-22 with glm-5.3 and deepseek-v4.1-flash), so reasoning_field = "reasoning_content".
 # Sampling: supported_parameters in /v1/models is max_tokens, temperature, top_p, stream, tools, tool_choice, response_format
