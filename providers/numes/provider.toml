@@ -6,6 +6,8 @@
 # reasoning in `delta.reasoning` and `delta.reasoning_details`.
 # Prices: the public catalogue lists the lowest current USD price per token
 # meter across a model's offers, where default lowest-price-band routing starts.
+# Each meter's minimum is independent, so a model's input, cache read and cache
+# write prices can come from different offers.
 # Output limits are capped at the gateway's 131,072-token `max_completion_tokens`
 # ceiling, which the authenticated /api/v1/models applies and the public
 # catalogue does not.

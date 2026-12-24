@@ -1,11 +1,11 @@
-# Reasoning controls: Numes /public/v1/models `reasoning` declaration for this model.
-# Toggle: reasoning.enabled = true|false
-# Effort: reasoning.effort = low|medium|high
+# Reasoning controls: not declared by Numes; copied from openrouter/nvidia/nemotron-3-super-120b-a12b (Numes forwards the OpenRouter reasoning object).
+# Effort: reasoning.effort = none|low|medium
+# Budget: reasoning.max_tokens (integer reasoning tokens)
 schema = 2
 base_model = "nvidia/nemotron-3-super-120b-a12b"
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high"] }
+reasoning = { supported = true, effort = ["none", "low", "medium"], budget = {} }
 structured_output = true
 
 [limit]

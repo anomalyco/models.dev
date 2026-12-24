@@ -1,6 +1,6 @@
-# Reasoning controls: not declared by Numes; copied from openrouter/inclusionai/ling-3.2-flash:free (Numes forwards the OpenRouter reasoning object).
+# Reasoning controls: Numes /public/v1/models `reasoning` declaration for this model.
 # Toggle: reasoning.enabled = true|false
-# Capabilities the catalog doesn't state (capabilities.cache) come from inclusionai/ling-3.1-flash, this host's previous model in the family.
+# Effort: reasoning.effort = low|medium|high
 schema = 2
 base_model = "inclusionai/ling-3.2-flash"
 
@@ -9,12 +9,16 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high"] }
 structured_output = true
 cache = { implicit = true }
 
+[limit]
+context = 262_144
+
 [cost.text.input]
-price = 0.3165
+price = 0.3
+cache = { read = 0.06 }
 
 [cost.text.output]
-price = 1.055
+price = 0.9

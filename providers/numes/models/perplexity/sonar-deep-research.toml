@@ -1,10 +1,9 @@
-# Reasoning controls: not declared by Numes; copied from openrouter/perplexity/sonar-deep-research (Numes forwards the OpenRouter reasoning object).
-# Toggle: reasoning.enabled = true|false
+# Reasoning controls: always on (not declared by Numes; matches openrouter/perplexity/sonar-deep-research, which exposes no caller control).
 schema = 2
 base_model = "perplexity/sonar-deep-research"
 
 [capabilities]
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true }
 
 [cost.text.input]
 price = 2.11

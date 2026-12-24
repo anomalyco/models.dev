@@ -1,0 +1,18 @@
+# Reasoning controls: always on (not declared by Numes; matches openrouter/liquid/lfm-3-1.7b, which exposes no caller control).
+schema = 2
+base_model = "liquid/lfm3-1.7b"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 131_072
+
+[cost.text.input]
+price = 0.0844
+cache = { read = 0.0211, write = 0.0844 }
+
+[cost.text.output]
+price = 0.211

@@ -1,4 +1,4 @@
-# Reasoning controls: not declared by Numes; copied from openrouter/openai/gpt-6-astra (Numes forwards the OpenRouter reasoning object).
+# Reasoning controls: Numes /public/v1/models `reasoning` declaration for this model.
 # Effort: reasoning.effort = low|medium|high|xhigh|max
 # Tools: custom (freeform) tools are not supported on Numes Chat Completions (tools accepts only function and hosted tools, per https://numes.ai/docs/api-reference/parameters), so freeform is left out.
 schema = 2
@@ -15,7 +15,7 @@ cache = { implicit = true }
 
 [cost.text.input]
 price = 8.44
-cache = { read = 0.844 }
+cache = { read = 0.844, write = 8.44 }
 
 [cost.text.output]
 price = 42.2

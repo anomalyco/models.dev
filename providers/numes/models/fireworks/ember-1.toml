@@ -1,0 +1,20 @@
+# Reasoning controls: not declared by Numes; copied from openrouter/fireworks/ember-1 (Numes forwards the OpenRouter reasoning object).
+# Effort: reasoning.effort = none|low|high|max
+schema = 2
+base_model = "fireworks/ember-1"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 3.165
+cache = { read = 0.3165, write = 3.165 }
+
+[cost.text.output]
+price = 15.825

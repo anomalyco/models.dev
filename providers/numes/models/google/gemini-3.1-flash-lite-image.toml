@@ -1,0 +1,17 @@
+# Reasoning controls: not declared by Numes; copied from openrouter/google/gemini-3.1-flash-lite-image (Numes forwards the OpenRouter reasoning object).
+# Effort: reasoning.effort = none|minimal|high
+schema = 2
+base_model = "google/gemini-3.1-flash-lite-image"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "minimal", "high"] }
+
+[cost.text.input]
+price = 0.26375
+
+[cost.text.output]
+price = 1.5825

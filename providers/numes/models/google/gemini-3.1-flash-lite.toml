@@ -1,6 +1,5 @@
-# Reasoning controls: Numes /public/v1/models `reasoning` declaration for this model.
-# Toggle: reasoning.enabled = true|false
-# Effort: reasoning.effort = low|medium|high
+# Reasoning controls: not declared by Numes; copied from openrouter/google/gemini-3.1-flash-lite (Numes forwards the OpenRouter reasoning object).
+# Effort: reasoning.effort = none|minimal|low|medium|high
 schema = 2
 base_model = "google/gemini-3.1-flash-lite"
 
@@ -9,14 +8,13 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high"] }
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high"] }
 structured_output = true
-
-[limit]
-context = 1_000_000
+cache = { implicit = true }
 
 [cost.text.input]
 price = 0.25
+cache = { read = 0.026375, write = 0.3516666666666666 }
 
 [cost.text.output]
 price = 1.5

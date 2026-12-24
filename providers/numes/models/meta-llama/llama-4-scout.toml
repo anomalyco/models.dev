@@ -9,7 +9,7 @@ output = ["text"]
 structured_output = true
 
 [limit]
-context = 327_680
+context = 1_310_720
 
 [cost.text.input]
 price = 0.1

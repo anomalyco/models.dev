@@ -1,4 +1,5 @@
-# Reasoning controls: always on (Numes /public/v1/models declares mandatory = true with no effort or budget controls).
+# Reasoning controls: not declared by Numes; copied from openrouter/deepseek/deepseek-v4.1-flash (Numes forwards the OpenRouter reasoning object).
+# Effort: reasoning.effort = none|low|high|max
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 
@@ -7,7 +8,7 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 cache = { implicit = true }
 
@@ -15,8 +16,8 @@ cache = { implicit = true }
 output = 131_072
 
 [cost.text.input]
-price = 0.3
-cache = { read = 0.006 }
+price = 0.19
+cache = { read = 0.006, write = 0.3165 }
 
 [cost.text.output]
-price = 1.2
+price = 0.65

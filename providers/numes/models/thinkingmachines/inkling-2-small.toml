@@ -1,5 +1,6 @@
-# Reasoning controls: not declared by Numes; copied from openrouter/thinkingmachines/inkling-2-small (Numes forwards the OpenRouter reasoning object).
-# Effort: reasoning.effort = minimal|low|medium|high|max
+# Reasoning controls: Numes /public/v1/models `reasoning` declaration for this model.
+# Toggle: reasoning.enabled = true|false
+# Effort: reasoning.effort = low|medium|high
 schema = 2
 base_model = "thinkingmachines/inkling-2-small"
 
@@ -8,13 +9,16 @@ input = ["text"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "max"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high"] }
 structured_output = true
 cache = { implicit = true }
 
+[limit]
+output = 131_072
+
 [cost.text.input]
-price = 0.3165
-cache = { read = 0.03165 }
+price = 0.3
+cache = { read = 0.03, write = 0.3165 }
 
 [cost.text.output]
-price = 1.055
+price = 1

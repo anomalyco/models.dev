@@ -1,4 +1,7 @@
-import { expect, test } from "bun:test";
+import { afterAll, expect, test } from "bun:test";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 
 import { MissingReasoningOptionsError } from "../src/sync/missing-reasoning-options.js";
 import { buildNumesModel, numes, perMillion, reasoningControls, resolveBaseModel, type NumesModel } from "../src/sync/providers/numes.js";
@@ -23,6 +26,19 @@ function numesModel(overrides: Partial<NumesModel> = {}): NumesModel {
 }
 
 const translate = (model: NumesModel) => numes.translateModel(model);
+
+// Peer files are fixtures: the real OpenRouter and lab files change with every sync.
+const peers = mkdtempSync(path.join(tmpdir(), "numes-peers-"));
+afterAll(() => rmSync(peers, { recursive: true, force: true }));
+function peer(provider: string, id: string, reasoning: string) {
+  const file = path.join(peers, provider, "models", `${id}.toml`);
+  mkdirSync(path.dirname(file), { recursive: true });
+  writeFileSync(file, `schema = 2\n\n[capabilities]\nreasoning = ${reasoning}\n`);
+}
+peer("openrouter", "sakana/fugu-ultra", '{ supported = true, effort = ["high", "xhigh", "max"] }');
+peer("openrouter", "inclusionai/ling-3.2-flash:free", "{ supported = true, toggle = true }");
+peer("openrouter", "writer/palmyra-x5", "{ supported = false }");
+peer("alibaba", "qwen3.8-max", '{ supported = true, toggle = true, effort = ["low", "medium", "xhigh"], budget = { min = 1024 } }');
 
 test("shifts per-token decimal prices to per-million without float drift", () => {
   expect(perMillion("0.0000002")).toBe(0.2);
@@ -65,7 +81,7 @@ test("treats none as the off switch and mandatory reasoning without efforts as a
 });
 
 test("copies OpenRouter's controls for an undeclared reasoning model", () => {
-  const controls = reasoningControls(numesModel({ reasoning: null }), "sakana/fugu-ultra", "sakana/fugu-ultra");
+  const controls = reasoningControls(numesModel({ reasoning: null }), "sakana/fugu-ultra", "sakana/fugu-ultra", peers);
 
   expect(controls.options).toEqual([{ type: "effort", values: ["high", "xhigh", "max"] }]);
   expect(controls.header).toContain("openrouter/sakana/fugu-ultra");
@@ -74,6 +90,7 @@ test("copies OpenRouter's controls for an undeclared reasoning model", () => {
     numesModel({ compatible_request_id: "inclusionai/ling-3.2-flash", reasoning: null }),
     "inclusionai/ling-3.2-flash",
     "inclusionai/ling-3.2-flash",
+    peers,
   );
   expect(freePeer.options).toEqual([{ type: "toggle" }]);
   expect(freePeer.header).toContain("openrouter/inclusionai/ling-3.2-flash:free");
@@ -89,6 +106,7 @@ test("fails closed when an undeclared reasoning model has no OpenRouter or lab p
       }),
       "baichuan/baichuan-m2-32b",
       "baichuan/baichuan-m2-32b",
+      peers,
     ),
   ).toThrow(MissingReasoningOptionsError);
 });
@@ -98,6 +116,7 @@ test("falls back to the lab provider when OpenRouter has no peer and respects ho
     numesModel({ compatible_request_id: "qwen/qwen3.8-max", reasoning: null }),
     "qwen/qwen3.8-max",
     "alibaba/qwen3.8-max",
+    peers,
   );
   expect(fromLab.options).toEqual([
     { type: "toggle" },
@@ -114,12 +133,13 @@ test("falls back to the lab provider when OpenRouter has no peer and respects ho
     }),
     "writer/palmyra-x5",
     "writer/palmyra-x5",
+    peers,
   );
   expect(disabled.reasoning).toBe(false);
   expect(disabled.header).toContain("openrouter/writer/palmyra-x5");
 });
 
-test("narrows lab modalities to exact MIME types and sets implicit cache when cache_read is priced", () => {
+test("narrows lab modalities to exact MIME types and sets implicit cache when cache_read is priced, except on Claude", () => {
   const translated = translate(numesModel({ input_modalities: ["text", "image", "audio"] }));
   const v2Set = translated && "v2Set" in translated ? (translated.v2Set as Record<string, unknown>) : undefined;
 
@@ -130,13 +150,30 @@ test("narrows lab modalities to exact MIME types and sets implicit cache when ca
     "image/gif",
     "image/webp",
   ]);
-  const cacheUpdater = v2Set?.["capabilities.cache"] as (current: unknown) => unknown;
+  expect(v2Set?.["capabilities.cache"]).toBeUndefined();
+
+  const gpt = translate(numesModel({ compatible_request_id: "openai/gpt-5.4" }));
+  const gptV2 = gpt && "v2Set" in gpt ? (gpt.v2Set as Record<string, unknown>) : undefined;
+  const cacheUpdater = gptV2?.["capabilities.cache"] as (current: unknown) => unknown;
   expect(cacheUpdater(undefined)).toEqual({ implicit: true });
   expect(cacheUpdater({ explicit: true })).toEqual({ explicit: true });
 
-  const noCache = translate(numesModel({ lowest_cache_read_prices: [] }));
+  const noCache = translate(numesModel({ compatible_request_id: "openai/gpt-5.4", lowest_cache_read_prices: [] }));
   const noCacheV2 = noCache && "v2Set" in noCache ? (noCache.v2Set as Record<string, unknown>) : undefined;
   expect(noCacheV2?.["capabilities.cache"]).toBeUndefined();
+});
+
+test("publishes cache write prices even when they exceed the input price", () => {
+  const write = (cost: string) => [{ type: "cache_write", cost, currency: "USD", unit: "token", pricing_basis: "fixed" }];
+  const priced = buildNumesModel(numesModel({ lowest_cache_write_prices: write("0.000005275") }), "anthropic/claude-opus-5-5", {});
+  expect(priced).toMatchObject({ cost: { input: 4, output: 20, cache_read: 0.2, cache_write: 5.275 } });
+
+  const unpriced = buildNumesModel(numesModel(), "anthropic/claude-opus-5-5", {});
+  expect((unpriced as { cost?: { cache_write?: number } }).cost?.cache_write).toBeUndefined();
+});
+
+test("never copies capabilities from an older model on the host", () => {
+  expect(numes.inheritPredecessorCapabilities).toBe(false);
 });
 
 test("lets the host turn temperature off but never on", () => {
@@ -236,10 +273,10 @@ test("propagates v2_only from v2-only lab files", () => {
 });
 
 test("records custom-tool freeform exclusion in headers for OpenAI GPT-5+ and o3 models", () => {
-  const gpt5 = translate(numesModel({ compatible_request_id: "openai/gpt-5.4", reasoning: null }));
+  const gpt5 = translate(numesModel({ compatible_request_id: "openai/gpt-5.4" }));
   expect(gpt5 && "header" in gpt5 ? gpt5.header : undefined).toContain("custom (freeform) tools");
 
-  const o3 = translate(numesModel({ compatible_request_id: "openai/o3", reasoning: null }));
+  const o3 = translate(numesModel({ compatible_request_id: "openai/o3" }));
   expect(o3 && "header" in o3 ? o3.header : undefined).toContain("custom (freeform) tools");
 
   const gpt4 = translate(numesModel({ compatible_request_id: "openai/gpt-4o", reasoning: null }));

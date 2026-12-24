@@ -1,8 +1,0 @@
-schema = 2
-base_model = "moonshotai/kimi-k2"
-
-[cost.text.input]
-price = 0.60135
-
-[cost.text.output]
-price = 2.4265

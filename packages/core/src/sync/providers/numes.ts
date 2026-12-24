@@ -18,7 +18,6 @@ const MAX_PAGES = 50;
 const GATEWAY_MAX_OUTPUT = 131_072;
 const REPO_ROOT = path.join(import.meta.dirname, "..", "..", "..", "..", "..");
 const PROVIDERS_DIR = path.join(REPO_ROOT, "providers");
-const OPENROUTER_MODELS_DIR = path.join(PROVIDERS_DIR, "openrouter", "models");
 const LAB_MODELS_DIR = path.join(REPO_ROOT, "models");
 
 const Effort = z.enum(["none", "minimal", "low", "medium", "high", "xhigh", "max"]);
@@ -47,6 +46,7 @@ export const NumesModel = z
     lowest_prices: z.array(Price),
     lowest_output_prices: z.array(Price),
     lowest_cache_read_prices: z.array(Price).nullable().optional(),
+    lowest_cache_write_prices: z.array(Price).nullable().optional(),
     reasoning: z
       .object({
         supported_efforts: z.array(Effort),
@@ -82,6 +82,9 @@ export const numes = {
   name: "Numes",
   modelsDir: "providers/numes/models",
   authoritativeHeaders: true,
+  // The catalogue states each model's own capabilities, so nothing is copied
+  // from an older model on this host.
+  inheritPredecessorCapabilities: false,
   preserveBaseModels: false,
   deleteMissing: false,
   sourceID(model) {
@@ -190,8 +193,8 @@ export function resolveBaseModel(id: string) {
   return typeof peer?.base_model === "string" ? peer.base_model : undefined;
 }
 
-function openRouterPeer(id: string): Record<string, any> | undefined {
-  const file = path.join(OPENROUTER_MODELS_DIR, `${id}.toml`);
+function openRouterPeer(id: string, providersDir = PROVIDERS_DIR): Record<string, any> | undefined {
+  const file = path.join(providersDir, "openrouter", "models", `${id}.toml`);
   if (!existsSync(file)) return undefined;
   return Bun.TOML.parse(readFileSync(file, "utf8")) as Record<string, any>;
 }
@@ -271,12 +274,12 @@ function labFacts(baseModel: string): LabFacts {
   return modelMetadata(baseModel) as LabFacts;
 }
 
-export function reasoningControls(model: NumesModel, id: string, baseModel: string) {
+export function reasoningControls(model: NumesModel, id: string, baseModel: string, providersDir = PROVIDERS_DIR) {
   const declared = model.reasoning;
   if (declared === null || declared === undefined) {
     if (labFacts(baseModel).reasoning !== true) return {};
     const bare = id.replace(/:(free|batch)$/, "");
-    const openRouter = openRouterReasoningPeer(bare);
+    const openRouter = openRouterReasoningPeer(bare, providersDir);
     if (openRouter?.reasoning?.supported === false && !model.supported_parameters.includes("reasoning")) {
       return {
         reasoning: false,
@@ -286,7 +289,7 @@ export function reasoningControls(model: NumesModel, id: string, baseModel: stri
     if (openRouter?.reasoning?.supported === true) {
       return peerReasoningControls(openRouter.reasoning, openRouter.source, false);
     }
-    const labPeer = labProviderPeer(baseModel);
+    const labPeer = labProviderPeer(baseModel, providersDir);
     if (labPeer?.reasoning?.supported === true) {
       return peerReasoningControls(labPeer.reasoning, labPeer.source, true);
     }
@@ -304,9 +307,9 @@ export function reasoningControls(model: NumesModel, id: string, baseModel: stri
   return { reasoning: true, options, header: wireHeader(toggle, efforts, declared.supports_max_tokens) };
 }
 
-function openRouterReasoningPeer(bare: string): { source: string; reasoning: Record<string, any> } | undefined {
+function openRouterReasoningPeer(bare: string, providersDir: string): { source: string; reasoning: Record<string, any> } | undefined {
   for (const candidate of [bare, `${bare}:free`]) {
-    const reasoning = openRouterPeer(candidate)?.capabilities?.reasoning;
+    const reasoning = openRouterPeer(candidate, providersDir)?.capabilities?.reasoning;
     if (reasoning !== undefined) {
       return { source: `openrouter/${candidate}`, reasoning };
     }
@@ -314,13 +317,13 @@ function openRouterReasoningPeer(bare: string): { source: string; reasoning: Rec
   return undefined;
 }
 
-function labProviderPeer(baseModel: string): { source: string; reasoning: Record<string, any> } | undefined {
+function labProviderPeer(baseModel: string, providersDir: string): { source: string; reasoning: Record<string, any> } | undefined {
   const slash = baseModel.indexOf("/");
   if (slash <= 0) return undefined;
   const lab = baseModel.slice(0, slash);
   const slug = baseModel.slice(slash + 1);
   for (const rel of [slug, `${lab}/${slug}`]) {
-    const file = path.join(PROVIDERS_DIR, lab, "models", `${rel}.toml`);
+    const file = path.join(providersDir, lab, "models", `${rel}.toml`);
     if (!existsSync(file)) continue;
     const parsed = Bun.TOML.parse(readFileSync(file, "utf8")) as Record<string, any>;
     if (parsed?.capabilities?.reasoning !== undefined) {
@@ -419,10 +422,12 @@ function buildV2Set(
     ...(exactModalities(lab.modalities, synced.modalities as Partial<Record<"input" | "output", Modality[]>> | undefined) ?? {}),
   };
   const costValue = synced.cost as { cache_read?: number } | undefined;
-  if (costValue?.cache_read !== undefined) {
+  if (costValue?.cache_read !== undefined && !baseModel.startsWith("anthropic/")) {
     // The public catalogue publishes discounted cache-read pricing without
     // specifying whether caching is implicit or explicit, so preserve any
-    // authored cache details and default to implicit.
+    // authored cache details and default to implicit. Claude caches only where
+    // `cache_control` marks it, which the catalogue doesn't state, so its cache
+    // kind is left out.
     result["capabilities.cache"] = (current: unknown) =>
       current !== null && typeof current === "object" ? current : { implicit: true };
   }
@@ -467,14 +472,20 @@ function lower(lab: number | undefined, host: number | undefined) {
 
 /**
  * The catalogue lists the lowest current price per meter across a model's
- * offers, which is where Numes' default lowest-price routing band starts.
+ * offers, which is where Numes' default lowest-price routing band starts. Each
+ * meter's minimum is independent, so two prices can come from different offers.
  */
 function cost(model: NumesModel) {
   const input = tokenPrice(model.lowest_prices, "prompt");
   const output = tokenPrice(model.lowest_output_prices, "completion");
   if (input === undefined || output === undefined) return undefined;
   const cacheRead = tokenPrice(model.lowest_cache_read_prices ?? [], "cached_prompt");
-  return { input, output, cache_read: cacheRead !== undefined && cacheRead < input ? cacheRead : undefined };
+  return {
+    input,
+    output,
+    cache_read: cacheRead !== undefined && cacheRead < input ? cacheRead : undefined,
+    cache_write: tokenPrice(model.lowest_cache_write_prices ?? [], "cache_write"),
+  };
 }
 
 function tokenPrice(prices: z.infer<typeof Price>[], type: string) {

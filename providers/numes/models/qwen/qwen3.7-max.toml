@@ -8,12 +8,9 @@ reasoning = { supported = true, toggle = true }
 structured_output = true
 cache = { implicit = true }
 
-[limit]
-context = 256_000
-
 [cost.text.input]
-price = 1.25
-cache = { read = 0.25 }
+price = 1.556125
+cache = { read = 0.311225, write = 1.94515625 }
 
 [cost.text.output]
-price = 3.75
+price = 4.668375

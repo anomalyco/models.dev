@@ -1,4 +1,4 @@
-# Reasoning controls: Numes /public/v1/models `reasoning` declaration for this model.
+# Reasoning controls: not declared by Numes; copied from openrouter/anthropic/claude-fable-5.1 (Numes forwards the OpenRouter reasoning object).
 # Effort: reasoning.effort = low|medium|high|xhigh|max
 schema = 2
 base_model = "anthropic/claude-fable-5-1"
@@ -10,11 +10,10 @@ output = ["text"]
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = true
-cache = { implicit = true }
 
 [cost.text.input]
-price = 10
-cache = { read = 0.25 }
+price = 10.55
+cache = { read = 0.26375, write = 13.1875 }
 
 [cost.text.output]
-price = 50
+price = 52.75
