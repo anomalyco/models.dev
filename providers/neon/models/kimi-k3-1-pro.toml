@@ -1,5 +1,4 @@
-# Toggle: {"thinking": {"type": "enabled"|"disabled"}}
-# Effort: {"reasoning_effort": <v>} (none|minimal|low|medium|high|max).
+# Effort: {"reasoning_effort": <v>} (none|minimal|low|medium|high|max); off is effort = none, no separate toggle.
 # Modalities: Neon lists text and image input, no video (https://neon.com/models.json kimi-k3-1-pro, accessed 2026-12-25).
 # The Neon gateway caps output below the upstream entry: 65,536 tokens.
 # Cost: https://neon.com/models.json kimi-k3-1-pro (USD / 1M tokens, accessed 2026-12-25).
@@ -13,7 +12,7 @@ input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bm
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["none", "minimal", "low", "medium", "high", "max"] }
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "max"] }
 structured_output = true
 temperature = true
 cache = { implicit = true }

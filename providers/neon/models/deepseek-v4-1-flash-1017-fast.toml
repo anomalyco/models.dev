@@ -1,5 +1,6 @@
-# Toggle: {"thinking": {"type": "enabled"|"disabled"}}
-# Effort: chat completions reasoning_effort = low|high|xhigh|max.
+# Effort: chat completions reasoning_effort = none|low|high|xhigh|max; off is none, no separate toggle (matches the
+# Databricks upstream for this snapshot and the same-host deepseek-v4-1-flash measurement that
+# thinking.type = disabled still emits reasoning_content).
 # Catalog and cost: https://neon.com/models.json deepseek-v4-1-flash-1017-fast (USD / 1M tokens, accessed 2026-12-25).
 # Limit: Neon lists a 1,048,576-token context (the lab file says 1,000,000); output is inherited (384,000).
 # Cache: implicit. Neon publishes a cache_read price and none of Neon's routes for it take a cache-control field.
@@ -8,7 +9,7 @@ base_model = "deepseek/deepseek-v4.1-flash-1017"
 name = "DeepSeek V4.1 Flash 1017 Fast"
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["low", "high", "xhigh", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh", "max"] }
 structured_output = true
 cache = { implicit = true }
 

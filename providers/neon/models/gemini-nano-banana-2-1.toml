@@ -1,9 +1,10 @@
 # Catalog and cost: https://neon.com/models.json gemini-nano-banana-2-1 (USD / 1M tokens, accessed 2026-12-25).
 # APIs: Gemini generateContent and Chat Completions; AI SDK generateImage() is not supported on Neon AI Gateway
 # (https://neon.com/docs/ai-gateway/recipes/image-generation, accessed 2026-12-25).
-# Thinking: thinkingConfig.thinkingLevel works on /gemini/v1beta; chat completions rejects temperature and
-# reasoning_effort (https://neon.com/docs/ai-gateway/chat-completions, accessed 2026-12-25). Levels follow
-# providers/google for the lab model.
+# Thinking: thinkingConfig.thinkingLevel minimal|medium|high on /gemini/v1beta, matching providers/google; chat
+# completions rejects temperature and reasoning_effort
+# (https://neon.com/docs/ai-gateway/chat-completions, accessed 2026-12-25).
+# Tools and structured outputs are not supported (lab file; Databricks host entry).
 # Cache: implicit. Neon publishes a cache_read price and none of Neon's routes for it take a cache-control field.
 schema = 2
 v2_only = true
@@ -14,9 +15,8 @@ input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/h
 output = ["text", "image/png", "image/jpeg"]
 
 [capabilities]
-tools = { supported = true }
 reasoning = { supported = true, effort = ["minimal", "medium", "high"] }
-structured_output = true
+structured_output = false
 cache = { implicit = true }
 
 [api.generate-content]

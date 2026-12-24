@@ -4,7 +4,7 @@
 # (media_input = "assets", the default).
 schema = 2
 v2_only = true
-base_model = "alibaba/openjev-qwen35-4b"
+base_model = "openjev/openjev-qwen35-4b"
 
 [capabilities]
 structured_output = true
