@@ -1,0 +1,8 @@
+# API and key: https://derouter.app/docs
+# Model list with prices, limits and suppliers: https://api.derouter.app/v1/models (public, no key)
+name = "deRouter"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["DEROUTER_API_KEY"]
+api = "https://api.derouter.app/v1"
+doc = "https://derouter.app/docs"

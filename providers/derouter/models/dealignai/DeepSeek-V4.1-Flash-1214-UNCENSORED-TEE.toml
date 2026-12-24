@@ -1,0 +1,26 @@
+# Source: GET https://api.derouter.app/v1/models (read 2026-12-24), id dealignai/DeepSeek-V4.1-Flash-1214-UNCENSORED-TEE.
+# Prices: pricing.prompt_per_1m, pricing.input_cache_read_per_1m and pricing.completion_per_1m, USD per 1M tokens, with deRouter's 5% fee included.
+# Supplier: Chutes only (the upstreams field of the row). deRouter passes request fields to the supplier unchanged
+#   (https://derouter.app/docs#chat), so reasoning controls, structured output and limits follow
+#   providers/chutes/models/dealignai/DeepSeek-V4.1-Flash-1214-UNCENSORED-TEE.toml. A limit is the lower of that file and deRouter's list.
+# Name: as deRouter lists it. This build is a variant of the base model, as in the Chutes file.
+# Toggle: chat_template_kwargs.thinking = true|false
+# Effort: chat_template_kwargs.reasoning_effort = low|high|max
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash 1214 Uncensored"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+output = 393_216
+
+[cost.text.input]
+price = 0.5775
+cache = { read = 0.08085 }
+
+[cost.text.output]
+price = 1.47
