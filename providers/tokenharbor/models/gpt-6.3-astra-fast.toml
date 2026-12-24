@@ -13,9 +13,16 @@
 # underlying model's OpenAI host entry, providers/openai/models/gpt-6.3-astra.toml).
 # Over 272K tokens (exclusive boundary, gt = 272_000): $32 in / $120 out; cache
 # read/write scale with the input rate (2x).
+# Input: the Token Harbor model page lists text, image and file input (no
+# audio), so the lab's Responses-only audio inputs are dropped; image and PDF
+# MIME types follow providers/openai/models/gpt-6.3-astra.toml.
 schema = 2
 base_model = "openai/gpt-6.3-astra"
 name = "GPT-6.3 Astra Fast"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
