@@ -93,7 +93,7 @@ async function sync(files: Record<string, string>, models: unknown[]) {
     await cp(path.join(import.meta.dir, "../../../providers/closerouter/provider.toml"), path.join(dir, "../provider.toml"));
     for (const [id, text] of Object.entries(files)) await writeFile(path.join(dir, `${id}.toml`), text);
     const provider = { ...closerouter, modelsDir: dir, fetchModels: async () => ({ models }) } as SyncProvider<any>;
-    const run = () => syncProvider(provider);
+    const run = () => syncProvider(provider, { dir: root });
     const result = await run();
     const again = await run();
     const read = async (id: string) => {
@@ -167,6 +167,23 @@ test("does not raise a limit inherited from the lab", async () => {
     row("lab/a", { cache_write_5m: "1.25", cache_write_1h: "2" }, { context_length: 1_048_576 }),
   ]);
   expect(out["lab/a"]!.toml.limit).toBeUndefined();
+});
+
+test("drops a written limit once the catalog value reaches or exceeds the lab's", async () => {
+  const limited = file("{ implicit = true }", "[cost.text.input]\nprice = 1\n\n[cost.text.output]\nprice = 3\n", `
+[limit]
+context = 256_000
+output = 32_000
+`);
+  const above = await sync({ "lab/a": limited }, [
+    row("lab/a", {}, { context_length: 1_048_576, max_output_tokens: 384_000 }),
+  ]);
+  expect(above.out["lab/a"]!.toml.limit).toBeUndefined();
+  expect(above.again.updated).toBe(0);
+  const mixed = await sync({ "lab/a": limited }, [
+    row("lab/a", {}, { context_length: 1_048_576, max_output_tokens: 64_000 }),
+  ]);
+  expect(mixed.out["lab/a"]!.toml.limit).toEqual({ output: 64_000 });
 });
 
 test("neither creates new models nor deletes missing ones", async () => {

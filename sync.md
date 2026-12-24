@@ -740,7 +740,7 @@ CloseRouter is implemented in `packages/core/src/sync/providers/closerouter.ts`.
 - Run it with `bun models:sync closerouter` or `bun closerouter:sync`.
 - Source endpoint: `https://closerouter.dev/v1/public/models`; no auth required. Prices are USD per 1M tokens.
 - Prices are for the default Auto: Cheap routing, the cheapest route available at that moment. They change when that route changes. Other routing modes and pinned providers can cost more, and some routes have a small minimum charge per request that the schema can't express.
-- Existing files only: input, output and cache read prices, context tiers, cache write prices per TTL on files with explicit caching, and context/output limits. A limit inherited from the lab file is only ever lowered.
+- Existing files only: input, output and cache read prices, context tiers, cache write prices per TTL on files with explicit caching, and context/output limits. A limit at or above the lab's is inherited, never written.
 - Reasoning controls, modalities, cache kinds, API tables and headers are hand-authored and preserved.
 - New models are not created and don't open issues. Models missing from the catalog are retained and reported (`deleteMissing: false`), since a model leaves the catalog while it has no working route.
 - A malformed price, a duplicate ID or an empty catalog fails before any file is written.

@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
 import { z } from "zod";
 
 import type { ExistingModel, SyncedModel, SyncProvider } from "../index.js";
@@ -82,7 +85,7 @@ export const closerouter = {
     const explicit = Boolean(v2?.capabilities?.cache?.explicit) && Object.keys(write).length > 0;
     return {
       id: model.id,
-      model: buildCloseRouterModel(model, authored, context.existing(model.id), explicit),
+      model: buildCloseRouterModel(model, authored, labLimit(authored, context.catalogRoot ?? "."), explicit),
       ...(explicit
         ? {
             v2Set: {
@@ -120,11 +123,11 @@ export function parseCloseRouterModels(raw: unknown): CloseRouterTextModel[] {
 export function buildCloseRouterModel(
   model: CloseRouterTextModel,
   authored: ExistingModel,
-  existing: ExistingModel | undefined = authored,
+  lab: Limit,
   explicitCache = false,
 ): SyncedModel {
   const { cost: _cost, limit: _limit, ...rest } = authored;
-  const limit = buildLimit(model, authored, existing);
+  const limit = buildLimit(model, authored, lab);
   // v1 has one cache write price; the runner derives it from the shortest TTL.
   const write = explicitCache ? Object.values(cacheWritePrices(model.pricing))[0] : undefined;
   return {
@@ -168,11 +171,14 @@ function cacheWritePrices(pricing: CloseRouterTextModel["pricing"]): Record<stri
 
 type Limit = Partial<NonNullable<ExistingModel["limit"]>>;
 
-function buildLimit(
-  model: CloseRouterTextModel,
-  authored: ExistingModel,
-  existing: ExistingModel | undefined,
-): Limit | undefined {
+/** The lab model's own limits, whatever the provider file says. */
+function labLimit(authored: ExistingModel, catalogRoot: string): Limit {
+  if (authored.base_model === undefined) return {};
+  const file = path.join(catalogRoot, "models", `${authored.base_model}.toml`);
+  return (Bun.TOML.parse(readFileSync(file, "utf8")) as { limit?: Limit }).limit ?? {};
+}
+
+function buildLimit(model: CloseRouterTextModel, authored: ExistingModel, lab: Limit): Limit | undefined {
   const limit: Limit = { ...(authored.limit ?? {}) };
   updateBound("context", model.context_length);
   updateBound("output", model.max_output_tokens);
@@ -180,9 +186,9 @@ function buildLimit(
 
   function updateBound(key: "context" | "output", api: number | null | undefined) {
     if (api == null || api <= 0) return;
-    const inherited = limit[key] === undefined ? existing?.limit?.[key] : undefined;
-    // A limit inherited from the lab is only ever lowered.
-    if (inherited !== undefined && api >= inherited) return;
-    limit[key] = api;
+    const cap = lab[key];
+    // A route can't exceed the lab's limit: inherit it instead of writing a higher one.
+    if (cap !== undefined && api >= cap) delete limit[key];
+    else limit[key] = api;
   }
 }
