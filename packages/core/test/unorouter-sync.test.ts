@@ -7,7 +7,6 @@ import {
   fetchUnoRouterModels,
   isChatModel,
   PricingResponse,
-  unoRouterBaseModel,
   unorouter,
   type UnoRouterModel,
 } from "../src/sync/providers/unorouter.js";
@@ -46,6 +45,8 @@ function model(overrides: Record<string, unknown> = {}, context?: number): UnoRo
 }
 
 const none = { existing: () => undefined, authored: () => undefined };
+const filed = (existing: Record<string, unknown> = { base_model: "deepseek/deepseek-v3-0324" }) =>
+  ({ existing: () => existing, authored: () => existing }) as never;
 
 test("UnoRouter is registered for scheduled sync and reads both public endpoints without credentials", async () => {
   expect(syncProviderMatrix().include.some((entry) => entry.provider === unorouter.id)).toBe(true);
@@ -90,9 +91,24 @@ test("only paid text-output rows sync; free rows, offline rows and generators ar
   expect(isChatModel(perRequest)).toBe(false);
 });
 
-test("bare IDs resolve to lab files; or- routes get no file", () => {
-  expect(unoRouterBaseModel("deepseek-v3-0324")).toBe("deepseek/deepseek-v3-0324");
-  expect(unoRouterBaseModel("claude-opus-5.5")).toBe("anthropic/claude-opus-5-5");
+test("a malformed free or offline row is dropped before its metadata is read", () => {
+  for (const metadata of ["{not json", "{}", null]) {
+    expect(parse([row(), row({ model_name: "gpt-4.1:free", model_ratio: 0, metadata })]).map((item) => item.model_name)).toEqual(["deepseek-v3-0324"]);
+    expect(parse([row({ model_name: "gpt-4.1", model_ratio: 0, metadata })])).toEqual([]);
+    expect(parse([row({ online: false, metadata })])).toEqual([]);
+  }
+});
+
+test("models without a file are not created and only reported in the notices", () => {
+  expect(unorouter.skipCreates).toBe(true);
+  expect(unorouter.trackMissingModels).toBe(false);
+  const added = model({ model_name: "gpt-6.2-sol" });
+  expect(unorouter.translateModel(added, none)).toBeUndefined();
+  expect(unorouter.sourceID!(added)).toBe("gpt-6.2-sol");
+  expect(unorouter.skippedNotice!(["gpt-6.2-sol"])).toEqual([
+    "UnoRouter models without a file (add by hand with researched controls): gpt-6.2-sol",
+  ]);
+  expect(unorouter.skippedNotice!([])).toEqual([]);
   const route = model({ model_name: "or-deepseek-v3-0324" });
   expect(unorouter.sourceID!(route)).toBeUndefined();
   expect(unorouter.translateModel(route, none)).toBeUndefined();
@@ -106,23 +122,22 @@ test("files missing from the lists are kept and reported", () => {
   expect(unorouter.missingNotice!([])).toEqual([]);
 });
 
-test("a new model is priced from the ratios, with implicit cache and a smaller context", () => {
-  const translated = unorouter.translateModel(model({ create_cache_ratio: 1.25 }, 128_000), none);
-  if (translated === undefined || !("model" in translated)) throw new Error("expected a created model");
+test("a model is priced from the ratios, with implicit cache and a smaller context", () => {
+  const translated = unorouter.translateModel(model({ create_cache_ratio: 1.25 }, 128_000), filed());
+  if (translated === undefined || !("model" in translated)) throw new Error("expected a synced model");
   expect(translated.model).toMatchObject({
     base_model: "deepseek/deepseek-v3-0324",
     cost: { input: 0.24, output: 0.9, cache_read: 0.135, cache_write: 0.3 },
     limit: { context: 128_000 },
   });
-  expect(translated.header).toContain("bun models:sync unorouter");
   const cache = translated.v2Set?.["capabilities.cache"] as (current: unknown) => unknown;
   expect(cache(undefined)).toEqual({ implicit: true });
   expect(cache({ explicit: true })).toEqual({ explicit: true });
 });
 
 test("a cache ratio of 0 quotes no cache price and drops the sync's own cache kind", () => {
-  const translated = unorouter.translateModel(model({ cache_ratio: 0 }), none);
-  if (translated === undefined || !("model" in translated)) throw new Error("expected a created model");
+  const translated = unorouter.translateModel(model({ cache_ratio: 0 }), filed());
+  if (translated === undefined || !("model" in translated)) throw new Error("expected a synced model");
   const cost = (translated.model as { cost?: { cache_read?: number; cache_write?: number } }).cost;
   expect(cost?.cache_read).toBeUndefined();
   expect(cost?.cache_write).toBeUndefined();
@@ -130,16 +145,15 @@ test("a cache ratio of 0 quotes no cache price and drops the sync's own cache ki
   expect(cache({ implicit: true })).toBeUndefined();
   expect(cache({ explicit: true })).toEqual({ explicit: true });
   // A cache write price alone still marks the model as caching.
-  const writeOnly = unorouter.translateModel(model({ cache_ratio: 0, create_cache_ratio: 1.25 }), none);
-  if (writeOnly === undefined || !("model" in writeOnly)) throw new Error("expected a created model");
+  const writeOnly = unorouter.translateModel(model({ cache_ratio: 0, create_cache_ratio: 1.25 }), filed());
+  if (writeOnly === undefined || !("model" in writeOnly)) throw new Error("expected a synced model");
   expect((writeOnly.v2Set?.["capabilities.cache"] as (current: unknown) => unknown)(undefined)).toEqual({ implicit: true });
 });
 
 test("the Deprecated tag sets the status and its removal clears it", () => {
-  const tagged = unorouter.translateModel(model({ tags: "Text,Deprecated" }), none);
-  if (tagged === undefined || !("model" in tagged)) throw new Error("expected a created model");
+  const tagged = unorouter.translateModel(model({ tags: "Text,Deprecated" }), filed());
+  if (tagged === undefined || !("model" in tagged)) throw new Error("expected a synced model");
   expect((tagged.model as { status?: string }).status).toBe("deprecated");
-  expect(tagged.header).toContain("# Deprecated:");
   const existing = { base_model: "deepseek/deepseek-v3-0324", status: "deprecated" as const };
   const cleared = unorouter.translateModel(model(), { existing: () => existing, authored: () => existing } as never);
   if (cleared === undefined || !("model" in cleared)) throw new Error("expected a synced model");
@@ -148,7 +162,6 @@ test("the Deprecated tag sets the status and its removal clears it", () => {
 
 test("a reasoning model without researched controls waits for them", () => {
   const gpt = model({ model_name: "gpt-5.5", model_ratio: 2.5, completion_ratio: 6 });
-  expect(() => unorouter.translateModel(gpt, none)).toThrow(MissingReasoningOptionsError);
   const existing = { base_model: "openai/gpt-5.5", reasoning: true };
   const bare = { schema: 2, capabilities: { reasoning: { supported: true } } };
   const context = (v2: unknown, header?: string) =>
@@ -163,6 +176,19 @@ test("a reasoning model without researched controls waits for them", () => {
     if (translated === undefined || !("model" in translated)) throw new Error("expected a synced model");
     expect(translated.model).toMatchObject({ cost: { input: 5, output: 30 } });
   }
+});
+
+test("an authored supported = false is kept over the lab's reasoning, and the file still syncs", () => {
+  const existing = { base_model: "openai/gpt-5.5", reasoning: false, cost: { input: 1, output: 2 } };
+  const translated = unorouter.translateModel(model({ model_name: "gpt-5.5", model_ratio: 2.5, completion_ratio: 6 }), {
+    existing: () => existing,
+    authored: () => existing,
+    v2: () => ({ schema: 2, capabilities: { reasoning: { supported: false } } }),
+    header: () => undefined,
+  } as never);
+  if (translated === undefined || !("model" in translated)) throw new Error("expected a synced model");
+  expect(translated.model).toMatchObject({ base_model: "openai/gpt-5.5", reasoning: false, cost: { input: 5, output: 30 } });
+  expect(translated.v2Set).not.toHaveProperty("capabilities.reasoning");
 });
 
 test("an existing file keeps its curated fields; its prices follow the host", () => {
