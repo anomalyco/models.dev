@@ -276,6 +276,20 @@ EmpirioLabs is implemented in `packages/core/src/sync/providers/empiriolabs.ts`.
 - A `cache` or `prompt_cache` feature sets `capabilities.cache = { implicit = true }` in v2 files that have no cache kinds yet. Authored `implicit` / `explicit` details are kept.
 - `base_model` files never carry model facts (dates, `family`, `knowledge`, `open_weights`); they come from the lab. Only standalone files keep them.
 
+## AnonRouter Notes
+
+- AnonRouter is implemented in `packages/core/src/sync/providers/anonrouter.ts`. Run `bun models:sync anonrouter`.
+- With `ANONROUTER_API_KEY`, the sync reads `https://api.anonrouter.ai/v1/models` and updates default-route prices (USD per 1M tokens) and limits on existing files. It never raises a limit above the authored or lab value.
+- Without a key, it reads the public `https://control.anonrouter.ai/v1/catalog/models` list for discovery only. That mode reports notices and changes no files, so a missing key never fails the sync.
+- `base_model`, reasoning controls, modalities, APIs and other authored fields are kept. A Latest alias is left alone and reported when its target changes. Router prices vary by request and stay unset.
+- Context price tiers are written only while the catalog marks them `in_effect`.
+- When the route context is below the input limit, the sync caps an authored `limit.input` at the context, or omits the lab's inherited one.
+- New files set no `reasoning_field`: routes return either `reasoning` or `reasoning_content`, and the catalog does not say which.
+- `pricing.unit_usd` is USD per 1M characters for `tts` rows and USD per image for `image` rows. Model pages show the unit, for example "$4.05/1M chars" on https://anonrouter.ai/models/hexgrad/kokoro-82m. Both match models.dev units, so they are copied without conversion.
+- Image input is PNG, JPEG, WebP and GIF only (https://docs.anonrouter.ai/compatibility). PDF, audio and video parts are rejected, so those lab input types are left out.
+- A new text file is created only when the ID matches a lab file exactly and its controls match the lab's own provider entry. Other new models go through the missing-model issue flow.
+- Models missing from the catalog are reported and kept (`deleteMissing: false`), because a route can be offline for a short time.
+
 ## Keln Notes
 
 - Run with `bun models:sync keln` or `bun keln:sync`. Registration enables the hourly provider-specific workflow; no API key or new workflow secret is required.
