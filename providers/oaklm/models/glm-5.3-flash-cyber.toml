@@ -12,6 +12,8 @@
 # Reasoning text is left out of replies unless the client sends the header X-OakLM-Reasoning: text.
 # It then arrives in reasoning_content, in JSON replies and in stream deltas.
 # Cache: implicit. Hits are reported in usage.prompt_tokens_details.cached_tokens and billed at the cached rate.
+# Stream usage: stream_options.include_usage = true is accepted. The last chunk before [DONE] then has empty choices
+#   and the full usage object with the same counts OakLM bills. Without the option no usage is sent in the stream.
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 name = "GLM 5.3 Flash Cyber"
