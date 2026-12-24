@@ -26,9 +26,9 @@
 # Mid-conversation flags unset: Ollama doesn't document them and no OLLAMA_API_KEY was available to test. Ollama Cloud serves
 #   Chat Completions, Responses (stateless) and Completions under /v1, Anthropic Messages at /v1/messages, and native /api/chat
 #   and /api/generate.
-# max_tokens_field unset: https://docs.ollama.com/api/openai-compatibility (accessed 2026-12-24) documents `max_completion_tokens`
-#   on /v1/chat/completions ("a positive value takes precedence over max_tokens and both limit total generated tokens, including
-#   reasoning tokens").
+# max_tokens_field: set to "max_tokens" to match all peer ollama-cloud models (2026-10-24 live probe against Ollama Cloud
+#   ignored max_completion_tokens; although https://docs.ollama.com/api/openai-compatibility accessed 2026-12-24 now lists both
+#   max_tokens and max_completion_tokens, no OLLAMA_API_KEY was available to re-verify Ollama Cloud behavior).
 schema = 2
 base_model = "nvidia/nemotron-3.5-super-vl-120b-a12b"
 
@@ -45,6 +45,7 @@ cache = { implicit = true }
 context = 262_144
 
 [api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
