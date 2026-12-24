@@ -1,0 +1,43 @@
+# Sources (accessed 2026-12-23):
+# - Step Plan overview, pricing and reasoning API integration (Chat Completions at
+#   https://api.stepfun.com/step_plan/v1/chat/completions and Messages at https://api.stepfun.com/step_plan/v1/messages;
+#   Responses API is not documented on Step Plan):
+#   https://platform.stepfun.com/docs/zh/step-plan/overview.md,
+#   https://platform.stepfun.com/docs/zh/step-plan/pricing.md,
+#   https://platform.stepfun.com/docs/zh/step-plan/integrations/reasoning-api.md
+# - Model page (1M context, 384K max output, JSON Mode and JSON Schema, effort, prompt cache):
+#   https://platform.stepfun.com/docs/zh/guides/models/deepseek-v4-1-flash.md
+# - Billing: covered by Step Plan monthly Credits (no separate per-token USD price). DeepSeek V4.1 Flash usage is
+#   capped at 10% of the plan's monthly Credit allowance, and peak hours (Mon-Fri 09:00-12:00 and 14:00-18:00 UTC+8,
+#   excluding Chinese statutory holidays) deduct 2x Credits compared to off-peak hours.
+# - Video input is not added here: deepseek-v4-1-flash.md documents video only via Responses API `input_video`, which
+#   Step Plan does not list.
+# - Caching: automatic prefix cache from 256 tokens (https://platform.stepfun.com/docs/zh/guides/developer/prompt-cache.md).
+# - Effort: reasoning_effort (Chat) and output_config.effort (Messages) = none|low|high|max (default high; `none`
+#   disables thinking). Messages also accepts thinking.type = disabled|enabled|adaptive.
+#   https://platform.stepfun.com/docs/zh/guides/developer/reasoning.md,
+#   https://platform.stepfun.com/docs/zh/api-reference/chat/chat-completion-create.md,
+#   https://platform.stepfun.com/docs/zh/api-reference/chat/messages-create.md
+# - Tools: Messages documents tool_choice auto|none|any|tool for deepseek-v4.1-flash (any/tool return 400 when thinking
+#   is enabled or adaptive).
+# - max_tokens_field: StepFun's Chat Completions API documents max_tokens and not max_completion_tokens.
+# - Mid-conversation flags (system_updates, effort_updates, tools.updates) left unset: unlike StepFun's own first-party
+#   `step-*` models, StepFun serves DeepSeek V4.1 Flash as a third-party model through a separate DeepSeek-specific
+#   gateway/translation layer. Although the open-weights template (`deepseek-ai/DeepSeek-V4.1-Flash/chat_template.jinja`)
+#   renders non-first system messages in place, StepFun's docs do not state whether its third-party gateway preserves late
+#   system messages in place rather than hoisting or rejecting them, there is no same-family predecessor on StepFun, and
+#   no live StepFun key is available to probe.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"], default = { type = "effort", value = "high" } }
+structured_output = true
+cache = { implicit = { min_tokens = 256 } }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { tools = { choice = ["auto", "none", "required", "tool"] } }

@@ -6,7 +6,7 @@ import type { ExistingModel, SyncProvider, SyncedModel } from "../index.js";
 // https://dashscope-intl.aliyuncs.com/api/v1/models (DASHSCOPE_API_KEY). It isn't documented, but the model list and
 // pricing pages are built from it. It syncs input, output and cache prices, flat or per context band (a band only
 // updates when the file already has one at the same threshold), peak prices where the file already models the off-peak
-// discount as a utc_hours multiplier, and deprecated status from the catalog's offline date. The implicit cache read is
+// discount as a time-schedule multiplier, and deprecated status from the catalog's offline date. The implicit cache read is
 // only written to files that declare implicit caching. Limits are only reported.
 // alibaba-cn isn't synced: dashscope.aliyuncs.com needs a China key.
 const ENDPOINT = "https://dashscope-intl.aliyuncs.com/api/v1/models";
@@ -254,11 +254,22 @@ export function withExplicitCacheWrite(model: SyncedModel, price: AlibabaPrice, 
   return { ...model, cost: next } as SyncedModel;
 }
 
-/** The file's off-peak discount: the factor of a utc_hours multiplier, plain or on text prices. */
+const SCHEDULE_KEYS = new Set(["utc_hours", "utc_days", "holiday"]);
+
+function onlySchedule(when: unknown): boolean {
+  if (when === null || typeof when !== "object" || Array.isArray(when)) return false;
+  const entries = Object.entries(when);
+  return entries.length > 0 && entries.every(([key, value]) =>
+    SCHEDULE_KEYS.has(key)
+    || (key === "not" && onlySchedule(value))
+    || ((key === "any" || key === "all") && Array.isArray(value) && value.length > 0 && value.every(onlySchedule))
+  );
+}
+
+/** The file's off-peak discount: the factor of a time-schedule multiplier (utc_hours / utc_days / holiday), plain or on text prices. */
 export function offPeakFactor(v2: Doc | undefined): number | undefined {
   for (const multiplier of (v2?.cost?.multipliers ?? []) as Doc[]) {
-    const keys = Object.keys(multiplier.when ?? {});
-    if (keys.length !== 1 || keys[0] !== "utc_hours") continue;
+    if (!onlySchedule(multiplier.when)) continue;
     if (typeof multiplier.factor === "number") return multiplier.factor;
     if (typeof multiplier.factor?.text === "number" && Object.keys(multiplier.factor).length === 1) return multiplier.factor.text;
   }
@@ -269,6 +280,71 @@ export function offPeakFactor(v2: Doc | undefined): number | undefined {
 export function declaresImplicitCache(v2: Doc | undefined): boolean {
   const implicit = v2?.capabilities?.cache?.implicit;
   return implicit !== undefined && implicit !== false;
+}
+
+/** Whether the file declares explicit caching. */
+export function declaresExplicitCache(v2: Doc | undefined): boolean {
+  const explicit = v2?.capabilities?.cache?.explicit;
+  return explicit !== undefined && explicit !== false;
+}
+
+/** Notices when the catalog lists explicit cache prices or TTLs that the file doesn't declare or price. */
+export function explicitCacheNotices(model: string, price: AlibabaPrice, v2: Doc | undefined): string[] {
+  if (v2 === undefined) return [];
+  const bands = [price, ...price.bands];
+  const hasExplicit = bands.some((band) => band.explicitRead !== undefined || band.explicitWrite !== undefined);
+  if (!hasExplicit) return [];
+  if (!declaresExplicitCache(v2)) {
+    return [`Alibaba ${model}: catalog lists explicit cache prices but the file doesn't declare explicit caching; left unchanged`];
+  }
+  const notices: string[] = [];
+  const input = v2.cost?.text?.input;
+  const baseExplicit = input?.cache?.explicit;
+  const overrides = (input?.overrides as Doc[] | undefined) ?? [];
+  const contextSize = (when: Doc | undefined) => when?.context?.gt ?? when?.context?.gte;
+  const hasCostExplicit = baseExplicit !== undefined || overrides.some((override) => override.cache?.explicit !== undefined);
+  if (!hasCostExplicit) {
+    return [`Alibaba ${model}: catalog lists explicit cache prices but the file has no cost.text.input.cache.explicit; left unchanged`];
+  }
+  const hasTtlPrice = (cache: Doc | undefined, ttl: "5m" | "1h") => {
+    const write = cache?.explicit?.write;
+    if (ttl === "5m" && typeof write === "number") return true;
+    return typeof write === "object" && write !== null && typeof write[ttl] === "number";
+  };
+  const capExplicit = v2.capabilities?.cache?.explicit;
+  const capHasTtl = (ttl: "5m" | "1h") =>
+    capExplicit === true || (Array.isArray(capExplicit?.ttl) && capExplicit.ttl.includes(ttl));
+  const checkBandTtl = (ttl: "5m" | "1h") => {
+    if (price.explicitWrite?.[ttl] !== undefined && !hasTtlPrice(input?.cache, ttl)) return false;
+    for (const band of price.bands) {
+      if (band.explicitWrite?.[ttl] === undefined) continue;
+      const override = overrides.find((item) => contextSize(item.when) === band.above);
+      if (override !== undefined && !hasTtlPrice(override.cache, ttl)) return false;
+    }
+    return true;
+  };
+  if (bands.some((band) => band.explicitWrite?.["1h"] !== undefined) && (!capHasTtl("1h") || !checkBandTtl("1h"))) {
+    notices.push(`Alibaba ${model}: catalog lists a 1h explicit cache write price but the file doesn't cover 1h explicit caching; left unchanged`);
+  }
+  if (bands.some((band) => band.explicitWrite?.["5m"] !== undefined) && (!capHasTtl("5m") || !checkBandTtl("5m"))) {
+    notices.push(`Alibaba ${model}: catalog lists a 5m explicit cache write price but the file doesn't cover 5m explicit caching; left unchanged`);
+  }
+  const implicit = declaresImplicitCache(v2);
+  const hasReadPrice = (cache: Doc | undefined, band: AlibabaBandPrice) => {
+    if (typeof cache?.explicit?.read === "number") return true;
+    const sharedTopLevelOk = !implicit || band.cacheRead === undefined || band.explicitRead === undefined || Math.abs(band.cacheRead - band.explicitRead) <= 1e-12;
+    return sharedTopLevelOk && typeof cache?.read === "number";
+  };
+  const missingRead = (price.explicitRead !== undefined && !hasReadPrice(input?.cache, price))
+    || price.bands.some((band) => {
+      if (band.explicitRead === undefined) return false;
+      const override = overrides.find((item) => contextSize(item.when) === band.above);
+      return override !== undefined && !hasReadPrice(override.cache, band);
+    });
+  if (missingRead) {
+    notices.push(`Alibaba ${model}: catalog lists an explicit cache read price but the file has no explicit cache read price; left unchanged`);
+  }
+  return notices;
 }
 
 // Drops the implicit cache read when the file doesn't declare implicit caching: some files price explicit hits under the
@@ -310,6 +386,7 @@ export function translateAlibabaModel(
     price = withoutImplicitRead(read);
     notices.push(`Alibaba ${model.model}: catalog lists an implicit cache price but the file doesn't declare implicit caching; left unchanged`);
   }
+  if (!("skip" in price)) notices.push(...explicitCacheNotices(model.model, price, v2));
   const built0 = "skip" in price ? undefined : buildAlibabaModel(price, authored);
   const priced = built0 === undefined || "skip" in price ? built0 : withExplicitCacheWrite(built0, price, v2);
   const offline = model.inference_offline_info?.offline_time ?? undefined;

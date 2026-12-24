@@ -1,0 +1,27 @@
+# Hand-authored from https://api.trustedrouter.com/v1/models (2026-12-21).
+# Prices are USD per million tokens; lab facts are inherited via base_model.
+# Toggle: reasoning.enabled = true|false
+# Reasoning controls follow TrustedRouter's Gemma 4 siblings (providers/trustedrouter/models/google/gemma-4-26b-a4b-it.toml
+# and gemma-4-31b-it.toml) and OpenRouter's Gemma 4 entries (https://trustedrouter.com/docs).
+# Mid-conversation: system_updates, effort_updates and tools.updates are unset; TrustedRouter documents none of them.
+schema = 2
+base_model = "google/gemma-4-E2B-it"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+structured_output = false
+temperature = false
+
+[limit]
+context = 32_768
+output = 32_768
+
+[cost.text.input]
+price = 0.0844
+
+[cost.text.output]
+price = 0.422

@@ -1,6 +1,6 @@
 # Sources: https://opencode.ai/docs/zen/#endpoints and https://opencode.ai/docs/zen/#pricing
 # Toggle: thinking.type = adaptive|disabled (disabled only at low, medium, or high effort)
-# Effort: output_config.effort = low|medium|high|xhigh|max
+# Effort: output_config.effort = low|medium|high|xhigh|max; default medium follows providers/anthropic/models/claude-haiku-5-5.toml (Zen passes requests through; https://platform.claude.com/docs/en/build-with-claude/effort).
 # https://platform.claude.com/docs/en/build-with-claude/effort#recommended-effort-levels-for-claude-haiku-5-5
 # Pricing and endpoint (Anthropic Messages): https://opencode.ai/v2/docs/console/models/ (accessed 2026-10-21).
 # Cache: explicit cache_control only, as on Anthropic (https://platform.claude.com/docs/en/build-with-claude/prompt-caching). Zen forwards it: block and top-level cache_control and ttl 1h were honored, and no read happened without it (live on claude-haiku-5-5, claude-opus-5-5, claude-sonnet-5 and claude-sonnet-5-5). Zen lists only the 5m write price.
@@ -15,7 +15,7 @@ base_model = "anthropic/claude-haiku-5-5"
 
 [capabilities]
 tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"], search = true, updates = ["add", "remove", "replace"], async = true }
-reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
 structured_output = true
 cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
 system_updates = true

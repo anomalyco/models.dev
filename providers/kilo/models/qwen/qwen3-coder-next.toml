@@ -9,6 +9,10 @@ description = "Qwen coding model for software agents, repository edits, and code
 tools = { supported = true }
 structured_output = true
 
+[limit]
+context = 256_000
+output = 235_929
+
 [cost.text.input]
 price = 0.5
 cache = { read = 0.07 }

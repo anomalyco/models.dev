@@ -2,7 +2,8 @@
 # https://developers.openai.com/api/docs/guides/latest-model (migration from gpt-6.2-astra), https://developers.openai.com/api/docs/pricing (accessed 2026-12-11).
 # Capabilities follow gpt-6.2-astra on the same APIs ("You can keep most other API settings, tools, and reasoning effort the same"),
 # except: no Pro mode (reasoning.mode "pro") and no Ultrafast mode ("GPT-6.3 Astra doesn't support Pro mode or Ultrafast mode").
-# Reasoning: effort low, medium, high, xhigh, max (model page). Persistent reasoning (Responses) omits effort; not modeled.
+# Reasoning: low through max on the model page. Responses accepted reasoning.effort = "disabled" live on 2026-12-13.
+# Chat Completions, live 2026-12-20: reasoning_effort "max" and "disabled" both returned 400, listing low through xhigh.
 # tools: function calling (strict, tool_choice auto/none/required/named) and custom tools (text, lark, regex), as on gpt-6.2-astra:
 #   https://developers.openai.com/api/docs/guides/function-calling. tool_search is in the model page's Supported tools (Responses only).
 # tools.strict sits on [api.responses] as on gpt-6.2-astra (function tools with reasoning effort aren't supported on Chat Completions).
@@ -44,9 +45,10 @@ service_tier = ["priority"]
 batch = true
 
 [api.responses]
-capabilities = { effort_updates = true, tools = { strict = true, search = true, updates = ["add", "remove", "replace"], async = true } }
+capabilities = { reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max", "disabled"] }, effort_updates = true, tools = { strict = true, search = true, updates = ["add", "remove", "replace"], async = true } }
 
 [api.chat-completions]
+capabilities = { reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] } }
 sdk = { opencodeai = "@opencode/ai/providers/openai/chat" }
 
 [cost.text.input]

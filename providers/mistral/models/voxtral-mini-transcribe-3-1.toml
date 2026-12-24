@@ -1,0 +1,24 @@
+# Sources (accessed 2026-12-21):
+#   GET https://api.mistral.ai/v1/models (voxtral-mini-transcribe-3-1, capability audio_transcription)
+#   https://docs.mistral.ai/resources/release-notes/2026-12-21-voxtral-3-1-audio-family (Public Preview)
+#   https://docs.mistral.ai/models/voxtral-mini-transcribe-3-1 and https://docs.mistral.ai/inference/pricing
+#     ($0.0035 per minute of audio; no cached input price listed)
+# API: POST https://api.mistral.ai/v1/audio/transcriptions (https://docs.mistral.ai/studio/audio/speech-to-text).
+# Regional inference: the EU (api.eu.mistral.ai) and US (api.us.mistral.ai) endpoints bill 1.1x list price
+#   (https://docs.mistral.ai/inference/regional-inference, "Regional inference (+10%)" on https://docs.mistral.ai/inference/pricing).
+#   Live GET /v1/models on api.eu.mistral.ai and api.us.mistral.ai (2026-12-21) lists voxtral-mini-transcribe-3-1 on both.
+schema = 2
+v2_only = true
+base_model = "mistral/voxtral-mini-transcribe-3-1"
+status = "beta"
+
+[api.transcriptions]
+sdk = { opencodeai = "none" }
+
+[cost.audio.input]
+unit = "minute"
+price = 0.0035
+
+[[cost.multipliers]]
+when = { region = { in = ["eu", "us"] } }
+factor = { audio = 1.1 }

@@ -3,6 +3,7 @@
 # Thinking only: enable_thinking accepts only true; Effort: reasoning_effort = low|high|max (default max) for the glm-5.3 series (Chat API reference https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions, accessed 2026-11-24).
 # Tools: tool_choice auto|none on every API; no strict tool mode (sources in provider.toml).
 # system_updates on every API. Live on dashscope-intl.aliyuncs.com 2026-12-15 (~6k-token first user message, then an assistant turn, a role "system" message asking for the single word BANANA and a user question; Responses takes it as a system input item, Anthropic Messages as a role "system" entry in messages): input/cached tokens, control -> late: Responses 5286/5120 -> 5309/5120, 5309/5120, followed 1/2; Anthropic Messages 5260/5120 -> 5284/5120, 5284/5120, followed 2/2. Chat Completions (same run) 5258/5120 -> 5282/5120, 5282/5120, followed 2/2. effort_updates stays unset: no in-history effort message exists on any of these APIs.
+# Structured output: supported per https://docs.qwencloud.com/models/glm-5-3-prime.md (Singapore tab: Structured Outputs: Supported), catalog API feature structured-outputs, and live Chat Completions json_schema probe on dashscope-intl.aliyuncs.com 2026-12-20 (HTTP 200, valid strict JSON). Web search left out: https://docs.qwencloud.com/models/glm-5-3-prime.md explicitly lists Web Search: Unsupported (same on Beijing: https://platform.qianwenai.com/docs/models/glm-5-3-prime.md), catalog API features omit web-search, and https://docs.qwencloud.com/developer-guides/tool-calling/web-search.md omits glm-5.3-prime.
 schema = 2
 base_model = "zhipuai/glm-5.3"
 name = "GLM-5.3 Prime"
@@ -10,6 +11,7 @@ name = "GLM-5.3 Prime"
 [capabilities]
 tools = { supported = true, choice = ["auto", "none"] }
 reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
 stream_usage = true
 cache = { implicit = { min_tokens = 1_024 } }
 system_updates = true

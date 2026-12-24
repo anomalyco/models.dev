@@ -1,0 +1,16 @@
+# Effort: reasoning_effort = low|medium|high|xhigh|max (live 2026-12-22); none returns 400.
+# Custom tools: text, regex and lark all return 400 on 302.AI Chat Completions, while a function tool with tool_choice=required returns 200, so freeform is left out.
+# Cost: 302.AI price list https://dash-api.302.ai/products/price?page_size=2000 (2026-12-22): input $8, output $40 per MTok. The list publishes the starting price only; no >272K band is listed.
+schema = 2
+base_model = "openai/gpt-6.3-astra"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[cost.text.input]
+price = 8
+
+[cost.text.output]
+price = 40

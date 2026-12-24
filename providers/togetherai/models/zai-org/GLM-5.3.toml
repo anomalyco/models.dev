@@ -1,6 +1,6 @@
-# Serverless: $1.40 input, $0.26 cached input, $4.40 output per 1M; context 1,048,575
+# Serverless: $1.26 input, $0.234 cached input, $3.96 output per 1M; context 1,048,575
 # (https://docs.together.ai/docs/serverless-models and context_length in GET https://api.together.xyz/v1/models,
-# accessed 2026-10-21).
+# accessed 2026-12-20).
 # Effort: reasoning_effort = low|high|max (live 2026-10-21: the rendered prompt says "Reasoning
 # Effort: Low", "High" or "Max"; other values render Max, the default). Reasoning can't be turned
 # off: reasoning.enabled, thinking.type, chat_template_kwargs and `none` all still reason.
@@ -18,6 +18,7 @@
 #   page says output_config.format returns 400, but it doesn't here). Messages, with a prompt asking for something else: a one-value
 #   enum ("ZQX-7") came back 3 of 3 and a string pattern ^QW[0-9]{3}Z$ was matched 3 of 3; without a format the model answered in prose.
 # Mid-conversation flags were tested on Chat Completions only, so they sit on [api.chat-completions].
+# US-only inference: https://us-api.together.ai/v1 at 1.25x standard token rates ($1.575/$0.2925/$4.95 per 1M; https://docs.together.ai/docs/serverless/geo-specific-inference.md, https://docs.together.ai/docs/serverless-models.md#us-only-inference, accessed 2026-12-20).
 schema = 2
 base_model = "zhipuai/glm-5.3"
 
@@ -50,3 +51,7 @@ cache = { read = 0.234 }
 
 [cost.text.output]
 price = 3.96
+
+[[cost.multipliers]]
+when = { region = { equals = "us" } }
+factor = { text = 1.25 }

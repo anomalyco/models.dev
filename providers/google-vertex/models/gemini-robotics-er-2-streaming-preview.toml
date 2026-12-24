@@ -16,7 +16,7 @@
 #   No @opencode/ai entry point speaks the Live API, so opencodeai = "none".
 # Mid-conversation updates: false. Vertex documents no in-place system message, per-turn thinking or tool-change mechanism for this model.
 # Grounding with Google Search: $14 per 1,000 grounding queries (https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing).
-# Token-only multiplier (object factor, so cost.web_search is unscaled by the 2027-01-01 increase).
+# Introductory pricing (promotion): base prices are the standard rates ($2.00 input, $10.00 output from 2027-01-01); the 50%-credits-back promotional rate through 2026-12-31 is a dated 0.5x token multiplier (object factor, so cost.web_search is unscaled): https://cloud.google.com/model-garden/pricing (accessed 2026-12-19).
 schema = 2
 v2_only = true
 base_model = "google/gemini-robotics-er-2-streaming-preview"
@@ -36,17 +36,17 @@ path = "/BidiGenerateContent"
 sdk = { opencodeai = "none" }
 
 [cost.text.input]
-price = 1
+price = 2
 
 [cost.text.output]
-price = 5
+price = 10
 
 [cost.audio.input]
-price = 1
+price = 2
 
 [cost.web_search]
 price = 14
 
 [[cost.multipliers]]
-when = { date = { gte = "2027-01-01" } }
-factor = { text = 2, audio = 2 }
+when = { date = { lt = "2027-01-01" } }
+factor = { text = 0.5, audio = 0.5 }

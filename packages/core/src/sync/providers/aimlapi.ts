@@ -210,8 +210,8 @@ const EFFORT_NOT_HONOURED: ReadonlySet<string> = new Set([
  * The review read the coincidence as a unit-mapping bug and asked for a
  * re-check. It is not one: DeepSeek retired `deepseek-chat` as a model and
  * routes the id to its current Flash build, so the host bills it on the Flash
- * grid — 0.3 in / 1.2 out / 0.006 cached, times the host margin, which is
- * exactly the 0.39 / 1.56 / 0.0078 both rows carry.
+ * grid: 0.15 in / 0.6 out / 0.003 cached with a 2x weekday peak on both rows
+ * (checked 2026-12-18; both carried 0.39 / 1.56 / 0.0078 before).
  *
  * The check was worth running anyway. It turned up the real defect beside the
  * prices: the row still carried V3's name and a 128K context for a model with
@@ -696,6 +696,18 @@ function isChatTextModel(model: AimlapiModel): boolean {
  * model with 1M, and `reasoning = false` for one that reasons. The host itself
  * bills the id on the Flash grid and has since corrected its own row's name
  * and limits; this is the same correction on the catalogue side.
+ *
+ * Its Flash build is V4.1 Flash 1214 now. The host's row reads "DeepSeek Chat
+ * (V4.1 Flash)" and says the id follows DeepSeek's current Flash build, and
+ * DeepSeek serves its legacy `deepseek-v4-flash` name, which this id answers
+ * as, with DeepSeek-V4.1-Flash-1214 (https://api-docs.deepseek.com/, checked
+ * 2026-12-18; providers/deepseek/models/deepseek-v4-flash.toml records the
+ * same). The row's 2026-09-10 release date is when the id moved to V4.1, not
+ * which checkpoint serves it today.
+ *
+ * `deepseek-v4-flash` is that same route under its own name (it answers
+ * `"model": "deepseek-flash"` too), so it is based on 1214 as well, as
+ * DeepSeek's own card for the name is.
  */
 /**
  * Ids whose host ROW must not override the lab entry it factors onto.
@@ -713,6 +725,24 @@ const STALE_HOST_ROW: ReadonlySet<string> = new Set([
 ]);
 
 /**
+ * Ids whose host row's input modalities are published even where they differ
+ * from the lab entry.
+ *
+ * Every other row inherits the lab's modalities: the host's lists are coarser
+ * than the labs' (they leave out pdf, audio and video the lab entries carry),
+ * so taking them everywhere would narrow most cards for no reason. An id
+ * factored onto a different model is the exception, because the lab entry
+ * describes a model and not this route. `deepseek-chat` and
+ * `deepseek-v4-flash` are text-only here (`modalities.input` ["text"]), while
+ * `deepseek/deepseek-v4.1-flash` on the same host takes images. Checked
+ * against API_ENDPOINT on 2026-12-18.
+ */
+const HOST_INPUT_MODALITIES: ReadonlySet<string> = new Set([
+  "deepseek/deepseek-chat",
+  "deepseek/deepseek-v4-flash",
+]);
+
+/**
  * Ids whose host display NAME is stale while the rest of the row is fine.
  *
  * `google/gemini-2.5-flash-lite` still reads "Gemini 2.5 Flash Lite Preview"
@@ -721,13 +751,18 @@ const STALE_HOST_ROW: ReadonlySet<string> = new Set([
  * same mistake corrected for `openai/o1`. The host-side fix is open
  * (aimlapi/aimlapi#6178); until it ships the override is dropped so the lab's
  * name inherits. Limits and everything else still come from the host row.
+ *
+ * `deepseek/deepseek-v4-flash` still reads "DeepSeek V4 Flash" although
+ * DeepSeek serves that name with V4.1 Flash 1214 (see BASE_MODEL_OVERRIDES).
  */
 const STALE_HOST_NAME: ReadonlySet<string> = new Set([
   "google/gemini-2.5-flash-lite",
+  "deepseek/deepseek-v4-flash",
 ]);
 
 const BASE_MODEL_OVERRIDES: Readonly<Record<string, string>> = {
-  "deepseek/deepseek-chat": "deepseek/deepseek-v4-flash",
+  "deepseek/deepseek-chat": "deepseek/deepseek-v4.1-flash-1214",
+  "deepseek/deepseek-v4-flash": "deepseek/deepseek-v4.1-flash-1214",
   // Upstream spellings (dashed versions, vendor-org aliases) of models whose
   // lab entry lives under the canonical spelling. The host serves only the
   // spelling on the left, so the card is published under it and factored onto
@@ -1620,6 +1655,9 @@ export const aimlapi = {
           name:
             STALE_HOST_ROW.has(model.id) || STALE_HOST_NAME.has(model.id) ? undefined : (info.name ?? undefined),
           reasoning_options: reasoningOptions,
+          modalities: HOST_INPUT_MODALITIES.has(model.id)
+            ? { input: normalizeModalities(model.modalities?.input) }
+            : undefined,
           status: model.deprecated ? "deprecated" : undefined,
           interleaved: INTERLEAVED_FIELD[measuredAs(model.id)]
             ? { field: INTERLEAVED_FIELD[measuredAs(model.id)]! }

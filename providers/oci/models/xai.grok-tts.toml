@@ -2,7 +2,9 @@
 # OpenAI-compatible Audio Speech API (POST /openai/v1/audio/speech, voices ara, eve, leo, rex, sal;
 # xAI options such as language and output_format go in extra_body), and over WebSocket at
 # wss://inference.generativeai.{region}.oci.oraclecloud.com/xai/v1/tts. Priority processing isn't supported.
-# https://docs.oracle.com/en-us/iaas/Content/generative-ai/xai-grok-tts.htm (accessed 2026-12-17)
+# Limits: 15,000 characters per request on the Audio Speech API (and per text.delta message over WebSocket),
+# overriding xAI's 60,000-character limit; output remains 0 (inherited from models/xai/grok-tts.toml).
+# https://docs.oracle.com/en-us/iaas/Content/generative-ai/xai-grok-tts.htm (accessed 2026-12-22)
 # Released on OCI 2026-05-15, retirement "Tentative":
 # https://docs.oracle.com/en-us/iaas/Content/generative-ai/deprecating-on-demand.htm (accessed 2026-12-17)
 # Price: $15 per 1,000,000 characters, part B112608 "OCI Generative AI - xAI - Grok Text to Speech"
@@ -10,6 +12,9 @@
 schema = 2
 v2_only = true
 base_model = "xai/grok-tts"
+
+[limit]
+context = 15_000
 
 [api.speech]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/speech" }

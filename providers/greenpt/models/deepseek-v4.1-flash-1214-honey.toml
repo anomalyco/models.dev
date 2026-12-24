@@ -1,0 +1,28 @@
+# Cost: GreenPT EUR list prices (EUR 0.34 in / EUR 1.34 out / EUR 0.07 cache read per 1M)
+# converted at 1.0704 USD/EUR (ECB, 2026-12-18).
+# Sources: https://api.greenpt.ai/v1/pricing, https://docs.greenpt.ai/pricing and https://docs.greenpt.ai/model-cards
+# FX: https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/eurofxref-graph-usd.en.html
+# Variant: deepseek-v4.1-flash-1214 with GreenPT's built-in Honey system prompt. It keeps the base model's capabilities,
+# context window and price per token: https://docs.greenpt.ai/compression-models
+# Effort: https://docs.greenpt.ai/reasoning lists this id with these seven values.
+# structured_output, output limit: as this host's deepseek-v4.1-flash-1214, not probed separately on this id.
+# Cache writes are not charged: https://docs.greenpt.ai/prompt-caching
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash 1214 Honey"
+description = "deepseek-v4.1-flash-1214 with a built-in system prompt that asks for shorter code and prose. Same capabilities, context window and price per token as deepseek-v4.1-flash-1214, with fewer output tokens."
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 262_144
+
+[cost.text.input]
+price = 0.363936
+cache = { read = 0.074928 }
+
+[cost.text.output]
+price = 1.434336

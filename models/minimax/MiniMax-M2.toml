@@ -1,11 +1,13 @@
 # Sampling: top_p defaults to 0.9 on M2.x and top_k is ignored
 # (https://platform.minimax.io/docs/api-reference/text-anthropic-api).
+# License: Modified MIT (https://huggingface.co/MiniMaxAI/MiniMax-M2, https://github.com/MiniMax-AI/MiniMax-M2/blob/main/LICENSE, accessed 2026-12-21).
 schema = 2
 name = "MiniMax-M2"
 description = "Efficient open MiniMax model built for coding agents and tool-heavy workflows"
 family = "minimax-m"
 open_weights = true
 release_date = "2025-10-27"
+license = "Modified MIT"
 
 [modalities]
 input = ["text"]

@@ -1,0 +1,68 @@
+# Sources (accessed 2026-12-22):
+# - https://docs.subq.ai/using-the-api/models/#subq-savant-15: SubQ Savant 1.5 (alias subq-savant-latest), status Early
+#   access, Chat Completions and Responses, text and image input, text output, 4M-token context, reasoning, files,
+#   function calling and structured outputs.
+# - https://docs.subq.ai/endpoints/chat-completions-api/#token-limits: input and output share the 4M window; with no
+#   max_tokens the response can use all remaining context, so output = context. Restricted parameters: temperature is
+#   fixed at 1 (any other value returns 400); top_p is accepted; no top_k.
+# - https://docs.subq.ai/endpoints/files-api/#limits: PNG, JPEG or WebP images; PDF, Word, plain text, JSON and XML files.
+#   Word files are left out (no v1 modality for them); text-like files are sent as text.
+# - 4M is 4,194,304 tokens: OpenRouter and Vercel AI Gateway both list 4,194,304 for this model.
+# - Release: 2026-12-21 (https://subq.ai/subq-savant-1-5; OpenRouter's canonical slug is
+#   subquadratic/subq-savant-1.5-20261221). No weights published; knowledge cutoff not stated.
+schema = 2
+name = "SubQ Savant 1.5"
+description = "Subquadratic's long-context reasoning model that reads up to 4M tokens in one request, with tool calling, structured outputs, and image and PDF input"
+family = "subq-savant"
+open_weights = false
+release_date = "2026-12-21"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = false
+top_p = true
+top_k = false
+
+[limit]
+context = 4_194_304
+output = 4_194_304
+
+[[benchmarks]]
+name = "Artificial Analysis Coding Agent Index"
+score = 51.3
+source = "https://subq.ai/subq-savant-1-5"
+
+[[benchmarks]]
+name = "SWE-Atlas Codebase QnA"
+score = 73.7
+source = "https://subq.ai/subq-savant-1-5"
+
+[[benchmarks]]
+name = "Terminal-Bench 4.1"
+score = 49.0
+source = "https://subq.ai/subq-savant-1-5"
+
+[[benchmarks]]
+name = "FrontierCode"
+score = 31.1
+source = "https://subq.ai/subq-savant-1-5"
+
+[[benchmarks]]
+name = "AutomationBench-AA"
+score = 76.1
+source = "https://subq.ai/subq-savant-1-5"
+
+[[benchmarks]]
+name = "Terminal-Bench-Science"
+score = 32.9
+source = "https://subq.ai/subq-savant-1-5"
+
+[[benchmarks]]
+name = "Artificial Analysis Intelligence Index"
+score = 37
+source = "https://subq.ai/subq-savant-1-5"

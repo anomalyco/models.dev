@@ -1,0 +1,28 @@
+# Voxtral Small Transcribe 3.1, API ID voxtral-small-transcribe-3-1, released 2026-12-21 (Public Preview; governance page
+#   https://legal.mistral.ai/ai-governance/models/voxtral-3/ lists 2026-12-16), audio in, text out, Premier license
+#   (no open weights): https://docs.mistral.ai/models/voxtral-small-transcribe-3-1
+# Release: https://docs.mistral.ai/resources/release-notes/2026-12-21-voxtral-3-1-audio-family (2026-12-21, Voxtral 3.1 audio family)
+# Input formats ("Supported formats: WAV, MP3, FLAC, OGG, WEBM"): https://docs.mistral.ai/resources/known-limitations
+schema = 2
+v2_only = true
+type = "transcription"
+name = "Voxtral Small Transcribe 3.1"
+description = "Mistral's flagship speech-to-text model for multilingual transcription, diarization, speaker references, and timestamps"
+family = "voxtral-transcribe"
+open_weights = false
+release_date = "2026-12-21"
+
+[modalities]
+input = ["audio/wav", "audio/mpeg", "audio/flac", "audio/ogg", "audio/webm"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

@@ -5,12 +5,12 @@ base_model_omit = ["limit.input"]
 name = "Tencent Hy4 Flash"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "high"] }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high"], budget = { min = 1_024 } }
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 cache = { implicit = true }
 
 [limit]
-context = 1_024_000
+context = 262_144
 output = 64_000
 
 [api.chat-completions]

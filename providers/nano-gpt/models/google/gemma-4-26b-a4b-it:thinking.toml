@@ -20,8 +20,8 @@ input = 262_144
 output = 131_072
 
 [cost.text.input]
-price = 0.05625
-cache = { read = 0.028125 }
+price = 0.075
+cache = { read = 0.0375 }
 
 [cost.text.output]
-price = 0.16875
+price = 0.225
