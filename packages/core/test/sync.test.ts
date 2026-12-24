@@ -1702,6 +1702,29 @@ test("keeps the Models API output but the documented context for lyria-3-pro-pre
   expect(built).not.toHaveProperty("limit.context");
 });
 
+test("keeps the documented gemini-4-carbon output over the Models API value", () => {
+  const existing: ExistingModel = {
+    base_model: "google/gemini-4-carbon",
+    name: "Gemini 4 Carbon",
+    release_date: "2026-11-10",
+    last_updated: "2026-11-10",
+    attachment: true,
+    reasoning: true,
+    tool_call: true,
+    open_weights: false,
+    limit: { context: 1_048_576, output: 65_536 },
+    modalities: { input: ["text", "image", "video", "audio", "pdf"], output: ["text"] },
+  };
+  const built = buildGoogleModel({
+    name: "models/gemini-4-carbon",
+    inputTokenLimit: 1_048_576,
+    outputTokenLimit: 32_768,
+  }, existing);
+
+  expect(built).toMatchObject({ base_model: "google/gemini-4-carbon" });
+  expect(built).not.toHaveProperty("limit");
+});
+
 function tinfoilModel(overrides: Partial<TinfoilModel> = {}): TinfoilModel {
   return {
     id: "glm-5-2",
