@@ -141,6 +141,7 @@ test("publish.sh rejects invalid provider IDs", async () => {
       await writeFile(path.join(dir, "name"), "Test");
       await writeFile(path.join(dir, "safe"), "false");
       const res = run(["bash", PUBLISH_SH, dir], {
+        cwd: dir,
         env: {
           GH_REPO: "anomalyco/models.dev",
           BOT_NAME: "models-dev-bot[bot]",
@@ -228,6 +229,7 @@ test("all registered sync providers pass publish.sh provider validation and git 
     for (const id of Object.keys(providers)) {
       await writeFile(path.join(dir, "provider"), id);
       const res = run(["bash", PUBLISH_SH, dir], {
+        cwd: dir,
         env: {
           GH_REPO: "anomalyco/models.dev",
           BOT_NAME: "models-dev-bot[bot]",
