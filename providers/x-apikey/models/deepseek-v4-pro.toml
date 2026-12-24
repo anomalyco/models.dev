@@ -19,8 +19,8 @@ context = 1_048_576
 compatibility = { reasoning_field = "reasoning_content", max_tokens_field = "max_tokens" }
 
 [cost.text.input]
-price = 0.528
-cache = { read = 0.0176 }
+price = 0.33
+cache = { read = 0.011 }
 
 [cost.text.output]
-price = 1.584
+price = 0.99

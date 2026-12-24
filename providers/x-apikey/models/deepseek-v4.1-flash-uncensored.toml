@@ -26,8 +26,8 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthro
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
-price = 0.044
-cache = { read = 0.0014 }
+price = 0.44
+cache = { read = 0.014 }
 
 [cost.text.output]
-price = 0.132
+price = 1.32

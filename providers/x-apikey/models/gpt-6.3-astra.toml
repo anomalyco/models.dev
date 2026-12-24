@@ -24,8 +24,8 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 capabilities = { tools = { freeform = ["text", "regex"] } }
 
 [cost.text.input]
-price = 0.8
-cache = { read = 0.04 }
+price = 0.32
+cache = { read = 0.016 }
 
 [cost.text.output]
-price = 4
+price = 1.6
