@@ -1,4 +1,5 @@
 # Pricing source: https://api.ainestracloud.com/api/v1/pricing/public (accessed 2026-12-24, anchor group "DeepSeek V4/4.1 Pro" multiplier 1x).
+# Billing formula (API `formula` field): `gateway_cny_per_million = source_usd_per_million * 0.2 * rate_multiplier` (the anchor group `rate_multiplier` is ALREADY baked into `gateway_cny_per_million` — it is NOT applied a second time).
 # CNY->USD rate: 7.2 (published reference_usd_to_cny_exchange_rate in API response, 2026-12-24).
 # Gateway CNY/MTok: input=0.264, output=0.792, cache_read=0.0088.
 # Toggle: thinking.type = enabled|disabled; Effort: reasoning_effort = low|high|max; Chat Completions forwards max_tokens (matches providers/deepseek/models/deepseek-v4-pro.toml).
@@ -8,6 +9,7 @@ base_model = "deepseek/deepseek-v4-pro-0813"
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "high" }, toggle = true, effort = ["low", "high", "max"] }
 structured_output = true
+top_k = false
 cache = { implicit = true }
 
 [api.chat-completions]
