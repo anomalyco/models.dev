@@ -15,8 +15,15 @@
 # is 272K tokens or more; following the same host's gpt-6.2-astra entry the
 # boundary is exclusive (gt = 272_000): $16 in / $60 out, with cache read/write
 # 0.8 / 20.
+# Input: the Token Harbor model page lists text, image and file input (no
+# audio), so the lab's Responses-only audio inputs are dropped; image and PDF
+# MIME types follow providers/openai/models/gpt-6.3-astra.toml.
 schema = 2
 base_model = "openai/gpt-6.3-astra"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
