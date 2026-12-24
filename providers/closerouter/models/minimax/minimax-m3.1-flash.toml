@@ -1,6 +1,8 @@
 # Not modeled: minimum charge of $0.000015 per request.
-# Prices, limits, modalities and APIs: https://closerouter.dev/v1/public/models (accessed 2026-12-24).
+# Prices, limits, modalities and APIs: https://closerouter.dev/v1/public/models (accessed 2026-12-24), for the default Auto: Cheap routing.
 # Reasoning controls are relayed to the lab (https://closerouter.dev/docs/reasoning); values as in providers/minimax/models/MiniMax-M3.1-Flash.toml.
+# Effort: reasoning_effort (Chat Completions), reasoning.effort (Responses), output_config.effort (Messages).
+# Cache: the catalog prices cache reads; caching is automatic, as on the lab's API.
 schema = 2
 base_model = "minimax/MiniMax-M3.1-Flash"
 
@@ -13,6 +15,7 @@ output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { implicit = true }
 
 [api.chat-completions]
 

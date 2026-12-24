@@ -1,5 +1,7 @@
-# Prices, limits, modalities and APIs: https://closerouter.dev/v1/public/models (accessed 2026-12-24).
+# Prices, limits, modalities and APIs: https://closerouter.dev/v1/public/models (accessed 2026-12-24), for the default Auto: Cheap routing.
 # Reasoning controls are relayed to the lab (https://closerouter.dev/docs/reasoning); values as in providers/zhipuai/models/glm-5.4.toml.
+# Effort: reasoning_effort (Chat Completions), reasoning.effort (Responses), output_config.effort (Messages).
+# Cache: the catalog prices cache reads; caching is automatic, as on the lab's API.
 schema = 2
 base_model = "zhipuai/glm-5.4"
 
@@ -12,6 +14,7 @@ output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
 
 [api.chat-completions]
 

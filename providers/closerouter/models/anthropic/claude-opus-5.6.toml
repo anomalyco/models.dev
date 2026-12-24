@@ -1,6 +1,8 @@
 # Not modeled: minimum charge of $0.0008 per request.
-# Prices, limits, modalities and APIs: https://closerouter.dev/v1/public/models (accessed 2026-12-24).
+# Prices, limits, modalities and APIs: https://closerouter.dev/v1/public/models (accessed 2026-12-24), for the default Auto: Cheap routing.
 # Reasoning controls are relayed to the lab (https://closerouter.dev/docs/reasoning); values as in providers/anthropic/models/claude-opus-5-6.toml.
+# Effort: reasoning_effort (Chat Completions), reasoning.effort (Responses), output_config.effort (Messages).
+# Cache: the catalog prices cache reads and writes per TTL; cache_control is passed through.
 schema = 2
 base_model = "anthropic/claude-opus-5-6"
 
@@ -10,6 +12,7 @@ output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { explicit = { ttl = ["5m"] } }
 
 [api.chat-completions]
 
@@ -21,7 +24,7 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthro
 
 [cost.text.input]
 price = 0.24
-cache = { read = 0.08 }
+cache = { read = 0.08, write = { "5m" = 0.3 } }
 
 [cost.text.output]
 price = 0.48

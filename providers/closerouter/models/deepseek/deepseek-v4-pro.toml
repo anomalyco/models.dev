@@ -1,13 +1,17 @@
-# Prices, limits, modalities and APIs: https://closerouter.dev/v1/public/models (accessed 2026-12-24).
+# Prices, limits, modalities and APIs: https://closerouter.dev/v1/public/models (accessed 2026-12-24), for the default Auto: Cheap routing.
 # Reasoning controls are relayed to the lab (https://closerouter.dev/docs/reasoning); values as in providers/deepseek/models/deepseek-v4-pro.toml.
+# Toggle: thinking.type = enabled|disabled, passed through to the model provider.
+# Effort: reasoning_effort (Chat Completions), reasoning.effort (Responses), output_config.effort (Messages).
+# Cache: the catalog prices cache reads; caching is automatic, as on the lab's API.
 schema = 2
 base_model = "deepseek/deepseek-v4-pro"
 
 [limit]
-output = 65536
+output = 131072
 
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
 
 [api.chat-completions]
 
@@ -18,8 +22,8 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.0315
-cache = { read = 0.00315 }
+price = 0.066
+cache = { read = 0.024 }
 
 [cost.text.output]
-price = 0.0945
+price = 0.18

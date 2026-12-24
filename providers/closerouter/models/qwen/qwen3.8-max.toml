@@ -1,5 +1,9 @@
-# Prices, limits, modalities and APIs: https://closerouter.dev/v1/public/models (accessed 2026-12-24).
+# Prices, limits, modalities and APIs: https://closerouter.dev/v1/public/models (accessed 2026-12-24), for the default Auto: Cheap routing.
 # Reasoning controls are relayed to the lab (https://closerouter.dev/docs/reasoning); values as in providers/alibaba/models/qwen3.8-max.toml.
+# Toggle: enable_thinking = true|false, passed through to the model provider.
+# Effort: reasoning_effort (Chat Completions), reasoning.effort (Responses), output_config.effort (Messages).
+# Budget: thinking_budget, passed through to the model provider; not combined with reasoning_effort.
+# Cache: the catalog prices cache reads; caching is automatic, as on the lab's API.
 schema = 2
 base_model = "alibaba/qwen3.8-max"
 
@@ -7,11 +11,12 @@ base_model = "alibaba/qwen3.8-max"
 output = 32000
 
 [modalities]
-input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+input = ["text"]
 output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"], budget = { min = 0, max = 262_144 } }
+cache = { implicit = true }
 
 [api.chat-completions]
 
@@ -22,8 +27,8 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
 
 [cost.text.input]
-price = 0.027
-cache = { read = 0.0027 }
+price = 0.134261
+cache = { read = 0.013427 }
 
 [cost.text.output]
-price = 0.081
+price = 0.402781
