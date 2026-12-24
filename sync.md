@@ -19,6 +19,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync cloudflare` syncs the Cloudflare sync group.
 - `bun models:sync commandcode` syncs Command Code prices for existing models.
 - `bun models:sync direct` syncs every provider in the `direct` group.
+- `bun models:sync fortytwo` updates existing Fortytwo models from the public catalog.
 - `bun models:sync google` syncs only Google.
 - `bun models:sync digitalocean` syncs only DigitalOcean.
 - `bun models:sync xai` syncs only xAI.
@@ -176,6 +177,12 @@ Each provider writes to a fixed provider branch like `automation/sync-models-ope
 CI automatically picks up providers registered in `providers` in `packages/core/src/sync/index.ts`. Adding a new sync provider there is enough to get a provider-specific sync branch, labels, title, and PR naming convention. The workflow only needs manual updates when a new provider requires new secrets or other environment variables.
 
 Actions are pinned by commit SHA. Keep new workflow actions pinned the same way.
+
+## Fortytwo Notes
+
+The [public catalog](https://platform.fortytwo.network/api/v1/public/catalog/models) requires no key. Use `standard_prices` in USD per million tokens because the top-level prices can include temporary promotions. Sync context and output limits, image formats, function calling, structured output and reasoning support. The catalog only indicates whether reasoning is supported. Keep the effort levels, default and alias mapping in the reviewed TOMLs, along with the lab references and family.
+
+New paid IDs go through the missing-model issue workflow so reviewers can verify the lab and reasoning controls. Skip free variants. Report unlisted IDs for review and keep their files because a retired ID can still route to a successor. Per the [model guide](https://docs.fortytwo.network/docs/models), the existing deprecated `qwen/qwen3.8-27b` entry follows `qwen/qwen4-35b-a3b` until 2027-01-23 12:00 UTC. After that, the sync reports the missing ID for review.
 
 ## Volcengine Notes
 
