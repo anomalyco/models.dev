@@ -5,7 +5,11 @@
 #   structured output and cache supported, web search not; context and max input 1,048,576, max output 131,072, max chain of
 #   thought 131,072; ¥8 input, ¥28 output, ¥2 cache hit per 1M). Also https://docs.qwencloud.com/models/glm-5-4.md (Beijing tab).
 # CNY→USD rate: 6.684937, 2026-12-09, source: https://open.er-api.com/v6/latest/USD
-# Context: 1,048,576 on Model Studio vs the lab's 1,000,000. Input: text and image only.
+# Context: 1,048,576 on Model Studio vs the lab's 1,000,000. Input: text, image and video (no PDF on this host).
+# Video input (updated 2026-12-24): https://platform.qianwenai.com/docs/models/glm-5-4.md and
+#   https://platform.qianwenai.com/docs/developer-guides/third-party-models/glm.md (视频理解: MP4, AVI, MKV, MOV, FLV, WMV;
+#   OpenAI-compatible Chat Completions only — Responses, Anthropic Messages and DashScope do not support video input).
+#   Live-verified on dashscope-intl.aliyuncs.com 2026-12-24 (HTTP 200, video_tokens: 5054); not probed on Beijing (no CN key).
 # Controls, APIs and tool choice follow providers/alibaba/models/glm-5.4.toml (same model on the Singapore endpoint, live-checked
 #   there 2026-12-05: thinking can't be turned off, reasoning_effort low|high|max, default max) and providers/alibaba-cn/models/glm-5.3.toml.
 # Cache: implicit with a 1,024-token minimum (https://www.alibabacloud.com/help/en/model-studio/context-cache).
@@ -15,7 +19,7 @@ schema = 2
 base_model = "zhipuai/glm-5.4"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png"]
+input = ["text", "image/jpeg", "image/png", "video/mp4", "video/x-msvideo", "video/x-matroska", "video/quicktime", "video/x-flv", "video/x-ms-wmv"]
 output = ["text"]
 
 [capabilities]
