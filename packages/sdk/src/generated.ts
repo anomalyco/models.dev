@@ -2,6 +2,7 @@
 
 /** Model family identifiers used to group related models. */
 export type ModelFamily =
+  | "0gm"
   | "affine"
   | "agi"
   | "aion"
