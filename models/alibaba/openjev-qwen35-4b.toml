@@ -1,0 +1,30 @@
+# Sources:
+# - Neon AI Gateway decisions docs: https://neon.com/docs/ai-gateway/decisions (OpenJev, 131,072-token context,
+#   input-only billing, text and image state).
+# - Neon catalog: https://neon.com/models.json openjev-qwen35-4b (lab alibaba, family openjev, open weights,
+#   released 2026-10-01, $0.042 / 1M input tokens, accessed 2026-12-25).
+# - TypeSafe AI System One docs: https://docs.typesafe.ai/ (OpenJev is TypeSafe's open-weight decision model
+#   built on Qwen 3.5 4B).
+schema = 2
+v2_only = true
+type = "decision"
+name = "OpenJev (Qwen 3.5 4B)"
+description = "Open-weight System One decision model built on Qwen 3.5 4B for typed yes/no, choice and score questions about text or images"
+family = "openjev"
+open_weights = true
+release_date = "2026-10-01"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg"]
+output = ["decision"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 131_072
+output = 0

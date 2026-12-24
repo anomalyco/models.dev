@@ -1,0 +1,20 @@
+# Catalog and cost: https://neon.com/models.json openjev-qwen35-4b (USD / 1M input tokens, accessed 2026-12-25).
+# API: System One body on /typesafe/v1/systemone; @ai-sdk/typesafe-ai appends /systemone to base_url
+# (https://neon.com/docs/ai-gateway/decisions, accessed 2026-12-25). Images go in the top-level `assets` map
+# (media_input = "assets", the default).
+schema = 2
+v2_only = true
+base_model = "alibaba/openjev-qwen35-4b"
+
+[capabilities]
+structured_output = true
+
+[api.systemone]
+base_url = "${NEON_AI_GATEWAY_BASE_URL}/typesafe/v1"
+sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/typesafe-ai/decisions" }
+
+[cost.text.input]
+price = 0.042
+
+[cost.text.output]
+price = 0

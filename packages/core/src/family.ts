@@ -561,6 +561,9 @@ export const ModelFamilyValues = [
   // OpenGVLab
   "opengvlab",
 
+  // OpenJev
+  "openjev",
+
   // TNG Tech
   "tngtech",
   "chimera",

@@ -1,0 +1,37 @@
+# Toggle: {"thinking": {"type": "enabled"|"disabled"}}
+# Effort: {"reasoning_effort": <v>} (low|high|max).
+# Modalities: Neon lists text and image input, no video (https://neon.com/models.json kimi-k3-1-pro-fast, accessed 2026-12-25).
+# The Neon gateway caps output below the upstream entry: 65,536 tokens.
+# Cost: free on Neon (https://neon.com/models.json kimi-k3-1-pro-fast, accessed 2026-12-25).
+# Cache: implicit. Neon publishes a cache_read price and none of Neon's routes for it take a cache-control field.
+# APIs: Chat Completions and Anthropic Messages, per
+# https://neon.com/docs/ai-gateway/models#which-endpoint-to-use (accessed 2026-12-25).
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+name = "Kimi K3.1 Pro Fast"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+temperature = true
+cache = { implicit = true }
+
+[limit]
+output = 65_536
+
+[api.chat-completions]
+
+[api.messages]
+base_url = "${NEON_AI_GATEWAY_BASE_URL}/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0
+cache = { read = 0 }
+
+[cost.text.output]
+price = 0

@@ -1,0 +1,27 @@
+# Modalities and limits: Neon lists text-only input and a 983,040-token input limit
+# (https://neon.com/models.json gemini-4-hydrogen, accessed 2026-12-25).
+# Reasoning: always on. Chat completions is its only endpoint and rejects reasoning_effort and temperature
+# (https://neon.com/docs/ai-gateway/chat-completions, accessed 2026-12-25).
+# Cost: https://neon.com/models.json gemini-4-hydrogen (USD / 1M tokens, accessed 2026-12-25).
+# Cache: implicit. Neon publishes a cache_read price and none of Neon's routes for it take a cache-control field.
+schema = 2
+base_model = "google/gemini-4-hydrogen"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+input = 983_040
+
+[cost.text.input]
+price = 1.5
+cache = { read = 0.075 }
+
+[cost.text.output]
+price = 7.5
