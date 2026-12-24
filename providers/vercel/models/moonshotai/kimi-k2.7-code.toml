@@ -5,6 +5,7 @@
 # Fast mode: 2x text token prices via gateway.speed = "fast" (pricing.fast in https://ai-gateway.vercel.sh/v1/models; https://vercel.com/docs/ai-gateway/models-and-providers/fast-mode).
 schema = 2
 base_model = "moonshotai/kimi-k2.7-code"
+status = "deprecated"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif", "application/pdf"]
