@@ -3,6 +3,7 @@
 # Modalities and APIs: the same catalog (accessed 2026-12-24).
 # Reasoning controls are relayed to the lab (https://closerouter.dev/docs/reasoning); values as in providers/openai/models/gpt-6.1-terra.toml.
 # Effort: reasoning_effort (Chat Completions), reasoning.effort (Responses), output_config.effort (Messages).
+# Chat Completions takes no reasoning_effort "max", as on the lab's API (providers/openai/models/gpt-6.1-terra.toml).
 # Cache: the catalog prices cache reads; caching is automatic, as on the lab's API.
 # tools.freeform: left out. Custom tools (text, lark, regex) are forwarded, but grammar enforcement has not been probed on this host yet.
 schema = 2
@@ -17,6 +18,7 @@ reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhig
 cache = { implicit = true }
 
 [api.chat-completions]
+capabilities = { reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] } }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
