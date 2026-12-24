@@ -1,4 +1,4 @@
-# Sources (read 2026-12-23, no key needed):
+# Sources (read 2026-12-24, no key needed):
 # - https://api.palepale.tech/v1/models: limits, input types, reasoning efforts, tool choice and prices for this ID
 # - https://palepale.tech/docs/api: Chat Completions fields, reasoning, caching and usage
 # Prices: USD per 1M tokens, exactly as published in pricing.*_per_1m_usd. Palepale sets and charges them in USD; nothing was converted.
@@ -27,8 +27,8 @@ output = 131_072
 compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 0.13596867
-cache = { read = 0.023485497 }
+price = 0.123607882
+cache = { read = 0.016069025 }
 
 [cost.text.output]
 price = 0.46970995
