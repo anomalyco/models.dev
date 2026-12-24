@@ -60,28 +60,27 @@ top_k = true
 context = 65_536
 output = 32_768
 `,
-  "openjev/openjev-qwen35-4b": `schema = 2
-type = "decision"
-name = "OpenJev (Qwen 3.5 4B)"
-description = "Fixture decision model"
-family = "openjev"
+  "alibaba/qwen3.5-4b": `schema = 2
+name = "Qwen3.5 4B"
+description = "Fixture chat model"
+family = "qwen"
 open_weights = true
-release_date = "2026-10"
+release_date = "2026-03-02"
 
 [modalities]
 input = ["text"]
-output = ["decision"]
+output = ["text"]
 
 [capabilities]
-tools = { supported = false }
-reasoning = { supported = false }
-temperature = false
-top_p = false
-top_k = false
+tools = { supported = true }
+reasoning = { supported = true }
+temperature = true
+top_p = true
+top_k = true
 
 [limit]
-context = 131_072
-output = 0
+context = 262_144
+output = 81_920
 `,
   "zhipuai/glm-5.4": `schema = 2
 name = "GLM-5.4"
@@ -171,7 +170,7 @@ price = 120
   "openjev-qwen35-4b.toml": `# Keep this decision header.
 schema = 2
 v2_only = true
-base_model = "openjev/openjev-qwen35-4b"
+base_model = "alibaba/qwen3.5-4b"
 
 [capabilities]
 structured_output = true
