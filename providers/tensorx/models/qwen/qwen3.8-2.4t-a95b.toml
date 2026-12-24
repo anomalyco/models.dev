@@ -1,18 +1,23 @@
-# Qwen3.8 always reasons; effort xhigh (default) | medium | low.
-# https://docs.tensorx.ai/api-reference/reasoning
+# Retired 2026-12-18; the ID still answers, rerouted to z-ai/glm-5.3
+# and billed at that model's rate: https://docs.tensorx.ai/api-reference/model-deprecation (accessed 2026-12-24).
+# Absent from GET https://api.tensorx.ai/v1/model/info; chat completions returned 200 on 2026-12-24.
+# Limits and prices are z-ai/glm-5.3's, from the same endpoint.
+# Effort: reasoning_effort = none|low|high|max, as on the serving model; reasons by default (max), "none" disables.
 schema = 2
 base_model = "alibaba/qwen3.8-2.4t-a95b"
+status = "deprecated"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "xhigh"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 
 [limit]
+context = 1_048_576
 output = 64_000
 
 [cost.text.input]
-price = 2.5
-cache = { read = 0.625 }
+price = 1.75
+cache = { read = 0.4375 }
 
 [cost.text.output]
-price = 6
+price = 4.5

@@ -1,10 +1,12 @@
-# Effort: reasoning_effort = none|low|high|max (reasons by default; none disables).
-# Also: chat_template_kwargs.thinking = false disables reasoning; enable_thinking is ignored.
-# Redirects to moonshotai/kimi-k3.1-pro on TensorX (live 200 on 2026-12-10); served and billed at
-# K3.1 Pro's limits (1M / 64K) and tariff ($3 / $15, $0.75 cache read) on TensorX's gateway.
-# Keeps base_model = "moonshotai/kimi-k2.7-code" so the published v1 entry keeps its existing name, description, and canonical_model_id.
+# Retired 2026-11-04; the ID still answers, rerouted to moonshotai/kimi-k3.1-pro (via kimi-k3 until 2026-11-19)
+# and billed at that model's rate: https://docs.tensorx.ai/api-reference/model-deprecation (accessed 2026-12-24).
+# Absent from GET https://api.tensorx.ai/v1/model/info; chat completions returned 200 on 2026-12-24.
+# Limits and prices are moonshotai/kimi-k3.1-pro's, from the same endpoint.
+# Effort: reasoning_effort = none|low|high|max, as on the serving model; reasons by default, "none" disables.
+# Keeps its own base_model so the published v1 entry keeps its name, description and canonical_model_id.
 schema = 2
 base_model = "moonshotai/kimi-k2.7-code"
+status = "deprecated"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }

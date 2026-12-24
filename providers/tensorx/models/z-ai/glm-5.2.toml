@@ -1,10 +1,14 @@
-# Toggle: chat_template_kwargs.enable_thinking = true|false (default on). Effort: reasoning_effort = high|max ("low"/"medium" map to "high").
-# https://docs.tensorx.ai/api-reference/reasoning (accessed 2026-10-21)
+# Retired 2026-12-21; the ID still answers, rerouted to z-ai/glm-5.3
+# and billed at that model's rate: https://docs.tensorx.ai/api-reference/model-deprecation (accessed 2026-12-24).
+# Absent from GET https://api.tensorx.ai/v1/model/info; chat completions returned 200 on 2026-12-24.
+# Limits and prices are z-ai/glm-5.3's, from the same endpoint.
+# Effort: reasoning_effort = none|low|high|max, as on the serving model; reasons by default (max), "none" disables.
 schema = 2
 base_model = "zhipuai/glm-5.2"
+status = "deprecated"
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["high", "max"] }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 
 [limit]
@@ -12,8 +16,8 @@ context = 1_048_576
 output = 64_000
 
 [cost.text.input]
-price = 1.5
-cache = { read = 0.375 }
+price = 1.75
+cache = { read = 0.4375 }
 
 [cost.text.output]
 price = 4.5

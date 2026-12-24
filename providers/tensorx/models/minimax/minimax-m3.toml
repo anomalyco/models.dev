@@ -1,17 +1,27 @@
-# Toggle: chat_template_kwargs.thinking_mode = enabled|adaptive|disabled (default adaptive); no reasoning_effort levels.
-# https://docs.tensorx.ai/api-reference/reasoning (accessed 2026-10-21)
+# Retired 2026-10-31; the ID still answers, rerouted to deepseek/deepseek-v4.1-flash-1017 (via minimax-m3.1-flash until 2026-12-18)
+# and billed at that model's rate: https://docs.tensorx.ai/api-reference/model-deprecation (accessed 2026-12-24).
+# Absent from GET https://api.tensorx.ai/v1/model/info; chat completions returned 200 on 2026-12-24.
+# Limits and prices are deepseek/deepseek-v4.1-flash-1017's, from the same endpoint.
+# Effort: reasoning_effort = none|low|high|max, as on the serving model; reasoning is off by default and "none" keeps it off.
+# Input is narrowed to what the serving model takes (no video).
 schema = 2
 base_model = "minimax/MiniMax-M3"
+status = "deprecated"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
 
 [limit]
 output = 64_000
 
 [cost.text.input]
-price = 0.4
-cache = { read = 0.1 }
+price = 0.5
+cache = { read = 0.125 }
 
 [cost.text.output]
-price = 2
+price = 1.5
