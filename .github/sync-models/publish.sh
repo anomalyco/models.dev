@@ -11,7 +11,7 @@ git=(git -c core.hooksPath=/dev/null -c "user.name=$BOT_NAME" -c "user.email=$BO
 provider=$(<"$dir/provider")
 name=$(<"$dir/name")
 safe=$(<"$dir/safe")
-[[ $provider =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo "::error::invalid provider: $provider" >&2; exit 1; }
+[[ $provider =~ ^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$ && $provider != *..* && $provider != *.lock ]] || { echo "::error::invalid provider: $provider" >&2; exit 1; }
 [[ $name =~ ^[^[:cntrl:]]{1,100}$ ]] || { echo "::error::invalid name for $provider" >&2; exit 1; }
 [[ $safe =~ ^(true|false)$ ]] || { echo "::error::invalid safe flag for $provider" >&2; exit 1; }
 
