@@ -38,20 +38,20 @@ base_url = "https://api.venice.ai/api/v1"
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
-price = 0.625
-cache = { read = 0.0625, write = 0.78 }
+price = 0.3125
+cache = { read = 0.03125, write = 0.39 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 256_000 } }
-price = 2.5
-cache = { read = 0.0625, write = 0.78 }
+price = 1.25
+cache = { read = 0.03125, write = 0.39 }
 
 [cost.text.output]
-price = 3.75
+price = 1.875
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 256_000 } }
-price = 7.5
+price = 3.75
 
 [cost.web_search]
 price = 10

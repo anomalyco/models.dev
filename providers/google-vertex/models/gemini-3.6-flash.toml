@@ -19,6 +19,7 @@
 # tools.strict/choice: function_calling_config modes AUTO, ANY, NONE and VALIDATED ("ensures function schema adherence", which strict tools map to); ANY with allowed_function_names forces a tool: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tools/function-calling#function-calling-modes
 # recommended_api: Vertex lists this model as supporting Interactions: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions#supported-models
 # Batch: Vertex batch inference serves this model (https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/batch-inference) and the Flex/Batch table bills input (audio included), cached input and output at 50%, global and non-global, at the introductory and 2027 rates: https://cloud.google.com/model-garden/pricing (accessed 2026-12-01). Cache storage is unscaled (batch has no explicit caching). Token-only factor, so cost.web_search is unscaled.
+# Tool retrieval (tools.search): supported on the Interactions API (v1beta1, not generateContent) per https://docs.cloud.google.com/gemini/platform/models/capabilities/interactions/tool-retrieval and https://docs.cloud.google.com/gemini/platform/models/gemini/3-6-flash (accessed 2026-12-21).
 schema = 2
 base_model = "google/gemini-3.6-flash"
 status = "deprecated"
@@ -41,6 +42,7 @@ batch = true
 [api.interactions]
 base_url = "https://${GOOGLE_VERTEX_ENDPOINT}/v1beta1/projects/${GOOGLE_VERTEX_PROJECT}/locations/${GOOGLE_VERTEX_LOCATION}"
 sdk = { opencodeai = "@opencode/ai/providers/google-vertex/interactions" }
+capabilities = { tools = { search = true } }
 
 [cost.text.input]
 price = 1.5

@@ -64,6 +64,52 @@ test("Azure reads GPT-6.2's ShCo/LoCo meters but not its 12-hour cache writes", 
   expect(parseMeter("6.2-sol LoCo Cd Inp Std Gl")).toEqual({ key: "62sol", kind: "cache_read", longContext: true, tier: "standard", global: true });
   expect(parseMeter("6.2-astra ShCo Opt Std Gl")).toMatchObject({ key: "62astra", kind: "output", longContext: false, tier: "standard" });
   expect(parseMeter("6.2 astra ShCo Cd Wr 12hr Gl")).toBeUndefined();
+  expect(parseMeter("6.3 astra ShortCo Inp Std Gl 1M Tokens")).toEqual({ key: "63astra", kind: "input", longContext: false, tier: "standard", global: true });
+  expect(parseMeter("6.3 astra ShCo Cd Wr 12hr Std Gl 1M Tokens")).toBeUndefined();
+});
+
+test("Azure resolves GPT-6.3 Astra from meterName when skuName is a reused placeholder, without misattributing to the placeholder key", () => {
+  // eastus2 rows from https://prices.azure.com/api/retail/prices, product Azure OpenAI GPT6 (2026-12-21).
+  const item = (skuName: string, unitPrice: number, meterName?: string) => ({
+    productName: "Azure OpenAI GPT6",
+    skuName,
+    ...(meterName === undefined ? {} : { meterName }),
+    unitPrice,
+    unitOfMeasure: "1M",
+    type: "Consumption",
+  });
+  const rows = priceRows([
+    item("61 terra ShortCo Inp Flex Gl", 8, "6.3 astra ShortCo Inp Std Gl 1M Tokens"),
+    item("61 terra ShortCo Opt Flex Gl", 40, "6.3 astra ShortCo Opt Std Gl 1M Tokens"),
+    item("61 terra ShortCo Cd Inp Flex Gl", 0.4, "6.3 astra ShortCo Cd Inp Std Gl 1M Tokens"),
+    item("61 terra ShortCo Cd Wr Flex Gl", 10, "6.3 astra ShortCo Cd Wr Std Gl 1M Tokens"),
+    item("61 terra ShortCo Inp Flex DZ", 8.8, "6.3 astra ShortCo Inp Std DZ 1M Tokens"),
+    item("61 terra LongCo Inp Flex Gl", 16, "6.3 astra LongCo Inp Std Gl 1M Tokens"),
+    item("61 terra LongCo Opt Flex Gl", 60, "6.3 astra LongCo Opt Std Gl 1M Tokens"),
+    item("61 terra LongCo Cd Inp Flex Gl", 0.8, "6.3 astra LongCo Cd Inp Std Gl 1M Tokens"),
+    item("61 terra LongCo Cd Wr Flex Gl", 20, "6.3 astra LongCo Cd Wr Std Gl 1M Tokens"),
+    // 12hr cache writes reuse 6-astraMI Flex DZ skuNames; must be ignored rather than falling back to skuName.
+    item("6-astraMI ShCo Cd Inp Flex DZ", 20, "6.3 astra ShCo Cd Wr 12hr Std Gl 1M Tokens"),
+    item("6-astraMI LoCo Cd Inp Flex DZ", 40, "6.3 astra LoCo Cd Wr 12hr Std Gl 1M Tokens"),
+    // Real 6.1-terra standard rows (with matching meterName, omitted meterName, or blank placeholder meterName).
+    item("61 terra ShortCo Inp Std Gl", 1, "61 terra ShortCo Inp Std Gl 1M Tokens"),
+    item("61 terra ShortCo Opt Std Gl", 5),
+    item("61 terra ShortCo Cd Inp Std Gl", 0.05, "- 1M Tokens"),
+  ]);
+  expect(rows.has("6astrami")).toBe(false);
+  expect(rows.get("61terra")).toEqual([
+    { kind: "input", longContext: false, tier: "standard", global: true, usd: 1 },
+    { kind: "output", longContext: false, tier: "standard", global: true, usd: 5 },
+    { kind: "cache_read", longContext: false, tier: "standard", global: true, usd: 0.05 },
+  ]);
+  const authored = {
+    cost: { input: 9, output: 9, cache_read: 9, cache_write: 9, tiers: [{ tier: { type: "context", size: 272_000 }, input: 9, output: 9, cache_read: 9, cache_write: 9 }] },
+  } as unknown as ExistingModel;
+  const built = buildAzureModel({ id: "gpt-6.3-astra", prices: rows.get("63astra")! }, authored) as unknown as ExistingModel;
+  expect(built.cost).toEqual({
+    input: 8, output: 40, cache_read: 0.4, cache_write: 10,
+    tiers: [{ tier: { type: "context", size: 272_000 }, input: 16, output: 60, cache_read: 0.8, cache_write: 20 }],
+  });
 });
 
 test("Azure prices Kimi K2.5 from its Thinking and cached meters", () => {

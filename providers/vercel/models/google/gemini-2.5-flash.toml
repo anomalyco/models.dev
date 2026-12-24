@@ -45,6 +45,9 @@ cache = { read = 0.03, storage = 1 }
 [cost.text.output]
 price = 2.5
 
+[cost.audio.input]
+price = 1
+
 [cost.web_search]
 price = 35
 

@@ -33,10 +33,12 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync github-copilot` syncs GitHub Copilot pricing and removes models GitHub has retired.
 - `bun models:sync tinfoil` syncs only Tinfoil.
 - `bun models:sync togetherai` syncs only Together AI.
+- `bun models:sync trustedrouter` syncs only TrustedRouter.
 - `bun models:sync morph` syncs only Morph.
 - `bun models:sync nearai` syncs only NEAR AI Cloud.
 - `bun models:sync infer` syncs only Infer by Flow7.
 - `bun models:sync obscurify` syncs only Obscurify.ai.
+- `bun models:sync unrestricted` syncs only Unrestricted prices.
 - `bun models:sync phala` syncs only Phala.
 - `bun models:sync volcengine` syncs Volcengine Ark's public text model data.
 - `bun models:sync aggregators --dry-run` prints changes without writing model files.
@@ -263,9 +265,12 @@ Hugging Face is implemented in `packages/core/src/sync/providers/huggingface.ts`
 EmpirioLabs is implemented in `packages/core/src/sync/providers/empiriolabs.ts`.
 
 - Source endpoint: the public `https://api.empiriolabs.ai/v1/models`. Only `category = "text"` models without a `:` lane suffix are synced.
+- The sync keeps existing lab links and checks the lab weights index for a matching `hugging_face_id` before trying filename variants. Unresolved text IDs go to the shared missing-model issue workflow.
+- `document` and `file` inputs include PDF. A positive `pricing.request` with zero token rates means flat per-request billing. Skip those models without opening missing-model issues until CostV2 has a per-request unit. If a listed model switches to request-only billing, the sync intentionally removes its provider file even while the model is still served. Keeping the old token price would misquote it. The sync report names the excluded IDs. When token pricing returns, ordinary matching can recreate the listing.
+- Sampling controls follow the parameters supported by the provider. A batch flag with a positive discount supplies a text multiplier. Full-price batch support has no multiplier. Only publish cache read prices when the catalog lists a cache feature or a dedicated implicit cache read or cached input row.
 - Prices, limits, modalities, `supported_parameters` reasoning controls (`enable_thinking`, `reasoning_effort`, `thinking_budget`) and display names come from the catalog. Effort lists are sorted low to high.
 - `structured_output` is `"json_schema"`, `"json_object"` or `"none"` (https://docs.empiriolabs.ai/compatibility.md); `"none"` syncs as false.
-- `deprecated = true` sets `status = "deprecated"`; otherwise an existing status is kept.
+- `deprecated = true` sets `status = "deprecated"`; otherwise an existing status is kept. A new ID ending in `-preview` defaults to `beta`.
 - A `cache` or `prompt_cache` feature sets `capabilities.cache = { implicit = true }` in v2 files that have no cache kinds yet. Authored `implicit` / `explicit` details are kept.
 - `base_model` files never carry model facts (dates, `family`, `knowledge`, `open_weights`); they come from the lab. Only standalone files keep them.
 
@@ -347,8 +352,8 @@ OpenRouter (`<id>:batch`) and Vercel AI Gateway (`<id>-batch`) list batch prices
 - A variant is paired with the base model of the same ID in the same response. One without a base model is skipped with a notice.
 - Every token price the sync writes (input, output, cache read and write per TTL, reasoning, and on OpenRouter image and audio), and on Vercel an image model's per-image price (`image.output`, with its size and quality prices), gets ratio = batch price / base price, at the fewest decimals from 4 that reproduce the batch price at the 6 decimals prices are rounded to. Prices sharing one ratio collapse into it (`{ text = 0.5 }`); the factor names sections, never a plain number, so web search keeps its price.
 - A multiplier applies after context tiers and time windows, so every tier must give the same ratio as the base price.
-- The variant's data is skipped, with a notice, when a price is listed on one side only, a free base price is priced in batch, a batch price is above the base price, a tier's ratio differs, or a non-token price (web search, per-request fee) listed on both sides differs. An existing file keeps its batch data then, and a new file doesn't inherit it from its predecessor.
-- The syncs own `capabilities.batch` and the `when = { batch = { equals = true } }` multiplier on these providers: a model whose variant disappears loses both, and other multipliers are kept. Batch data is v2-only; v1 output doesn't change.
+- The variant's data is skipped, with a notice, when a price is listed on one side only, a free base price is priced in batch, a batch price is above the base price, a tier's ratio differs, or a non-token price (web search, per-request fee) listed on both sides differs. A new file doesn't inherit batch data from its predecessor. On Vercel an existing file keeps its batch data when skipped; on OpenRouter an existing file keeps its batch data only when the variant is unavailable or its stored multiplier still reproduces live `:batch` token prices on every field priced on both sides — otherwise `capabilities.batch` and the stale batch multiplier are dropped.
+- The syncs own `capabilities.batch` and the `when = { batch = { equals = true } }` multiplier on these providers: a model whose variant disappears (or, on OpenRouter, whose stored multiplier drifts from live `:batch` token prices) loses both, and other multipliers are kept. Batch data is v2-only; v1 output doesn't change.
 
 ## Kilo Gateway Notes
 
@@ -493,6 +498,20 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 - Reasoning controls, modalities (exact MIME types), tools, `structured_output`, mid-conversation flags, limits other than context, display names and header comments are hand-authored and kept.
 - Image, video, audio, transcription, embedding, rerank and base (`language`, `code`) rows are ignored. `/v1/models` labels their types clearly, but their prices are estimates or free text (`example_price`, "0.006 - 0.165 per image"), and the catalog has no Together media models.
 
+## TrustedRouter Notes
+
+- TrustedRouter is implemented in `packages/core/src/sync/providers/trustedrouter.ts`.
+- Source endpoint: the public `https://api.trustedrouter.com/v1/models`; no authentication. It uses OpenRouter's model IDs and list shape plus a `trustedrouter` object, so entries are built with the OpenRouter builder and resolve the same lab bases (falling back to the `base_model` of OpenRouter's file for the same ID).
+- Only public, priced, tool-capable text chat rows are synced. Rows marked `internal_only`, `configuration_hidden` or `synthetic_monitor` are ignored. Fine-tunes follow the same rules as other models and require their own matching lab metadata. A public, tool-capable text row that is listed without a context length or token prices is missing metadata, not retired: an existing file is kept as written and no file is created from it. Every such row is listed in the notices, with or without a file. An empty or duplicate-ID catalog, or one under 300 rows (the live catalog lists about 1,000), fails the run before writing, so a truncated response cannot stage a mass deletion.
+- New models are created as `base_model` overlays carrying TrustedRouter's prices (including cache read/write), context, and reasoning controls. A model with no lab file to inherit from is skipped and listed in the notices. If a file already exists for such a row (a standalone file for a host-only model), the skip is not a retirement: `missingModelID` returns the ID, so the file is kept as written and one deduped missing-model issue asks for the lab metadata. A lab-less row with no file opens no issue (the catalog lists several hundred). Every other skip is intentional and deletes an existing file: a row the catalog stops listing, or one that is no longer a public, tool-capable text chat row. They are chat models, so like other relays' chat models they publish to the v1 API (`api.json`), with `v2_only` when the lab file has it (the flag is carried into the provider file). The flag is only added: if the lab file later drops it, the provider file stays `v2_only` until a maintainer removes it, since adding a model to v1 needs approval.
+- A chat row that also carries a `trustedrouter.media` block naming the `/v1/images` endpoint (today only `google/gemini-nano-banana-3`) gets `[api.chat-completions]` plus `[api.images]` (`path = "/images"`: TrustedRouter posts image requests to `{api}/images`) and a per-image `[cost.image.output]` (`unit = "image"`) from the block's `pricing.routes`. The route is the row's own `trustedrouter.provider` when listed, else the only route listed; with several routes and none named by the row, no image price is written. The base price is the `output_image` entry without a variant, else the one for the `resolution` parameter's default, else a lone entry when the block states no default (a lone price for another resolution than the default is not a base price). Each other variant is an override keyed on `resolution`, spelled as the parameter's enum spells it (`"2K"`) and written in the enum's order. `cost.text` stays the row's `pricing.prompt` and `pricing.completion`: the block restates the input token price and states no text output price. Another endpoint, a non-USD price, an image price that is not per image, a variant that is not a resolution value or that repeats another or the base (in any letter case), or a block in another shape is left out and listed in the notices; the chat file is still written. A JSON `null` in an optional field reads as absent. When the row drops the block, `[api.images]` and `[cost.image]` are removed, along with the empty `[api.chat-completions]` table written beside it; other API tables are kept. Rows that are not public tool-capable text chat rows (image-only, video, embeddings) stay out of scope, with or without a media block.
+- Display names: where the catalog's `name` is an upstream route ID (`@cf/...`, `Qwen/...`) or the bare model ID, the file inherits the lab's name. A trailing serving host ("... on Fireworks") and surrounding spaces are dropped.
+- Input and output modalities use the lab file's exact MIME entries for each kind the row lists (`file` is PDF input, as in OpenRouter's shape); a kind the lab does not document is dropped. A row that prices cache reads gets `cache = { implicit = true }`, or `{ explicit = true }` for Anthropic models, in files with no cache kinds yet; authored cache details are kept. When a row stops pricing cache reads, an update in place removes the cache read price, the header's `# Cache:` line and a bare `{ implicit = true }` or `{ explicit = true }` (what the sync writes); a cache table with anything more in it is hand-authored and stays.
+- Reasoning controls come from the row's `reasoning` object. When the catalog omits or contradicts the controls and no probe applies, the sync uses controls authored in the provider file (including explicit always-on) and retains its evidence header while refreshing prices, limits and cache. Without those controls it raises a missing-reasoning error. `PROBED_REASONING` holds controls established by live probes of `/v1/chat/completions` where the catalog states nothing or contradicts itself. A probe applies only while the row is unstated or contradictory; once the row states controls, the catalog's values are used. The date and result are written in each file's header. The catalog's `reasoning` object states no budget, so `PROBED_BUDGET` records live probes of `reasoning.max_tokens`: an honored budget publishes `budget = {}` and a refused one gets a header line saying so. A catalog `supports_max_tokens` flag, if one appears, is used instead.
+- For an unprobed OpenAI GPT-5+ model, manually author its reasoning controls, verify custom tool formats and cite the evidence in the header. Sync preserves those controls and evidence. Other GPT-5+ entries require a probe in `FREEFORM_REJECTED`, whose custom-tool probes were rejected on Chat Completions; those files leave `freeform` out and cite the probe. The set holds the 21 models probed, `openai/gpt-5-pro` among them; the pro models priced above $20 per million input tokens (`gpt-5.2-pro`, `gpt-5.4-pro`, `gpt-5.5-pro`) were not probed and are not in it.
+- `trustedrouter/*` routing aliases are hand-authored. While listed they are kept as written, header included (`keepHeader`); new routes are not created.
+- Headers are authoritative (`authoritativeHeaders`) and state each file's reasoning wire fields.
+
 ## Morph Notes
 
 - Morph is implemented in `packages/core/src/sync/providers/morph.ts`.
@@ -531,6 +550,15 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 
 - `bun models:sync phala` updates token prices and context windows for existing models from [Phala's public catalog](https://inference.phala.com/v1/models). Some transcription and image models omit `context_length`. When the field is absent, the local context is preserved.
 - New text models go through the missing-model issue flow. A partial response can omit active models, so the sync retains unlisted files and reports them for manual review.
+
+## Unrestricted Notes
+
+- Unrestricted is implemented in `packages/core/src/sync/providers/unrestricted.ts`.
+- Source endpoint: the public `https://api.unrestricted.sh/v1/models` (no API key).
+- Existing models are repriced from `pricing.input` and `pricing.output`, which the endpoint states in USD per 1M tokens. `pricing.cached_input` is synced only into files that already declare a cache price.
+- Limits, names, reasoning controls and other capabilities stay hand-authored from the live probes in each file's header.
+- New models are not created automatically (`skipCreates`) and open no missing-model issues (`trackMissingModels: false`). The endpoint lists only models serving at that moment, so local files missing from a response are kept (`deleteMissing: false`) and reported.
+- Retired ids that the API still accepts and serves as their successor are listed in `RETIRED_ALIASES` in `unrestricted.ts`. The endpoint no longer lists them, so their files (hand-marked `status = "deprecated"`) are repriced from the successor's row. Remove an id from the map together with its file once the API stops accepting it.
 
 ## OpenAI Notes
 

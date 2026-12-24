@@ -4,7 +4,8 @@
 # - https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing (Gemini Robotics ER 2.0: $1.00 input, $0.10 cached input, $5.00 output through 2026-12-31; doubles from 2027-01-01)
 # - https://docs.cloud.google.com/gemini-enterprise-agent-platform/docs/release-notes (Preview 2026-10-27)
 # Status beta: the model page lists gemini-robotics-er-2-preview as "Launch stage: Preview" (https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/robotics-er-2, accessed 2026-12-09).
-# Introductory pricing (promotion): base prices are the standard rates ($2.00 input, $0.20 cached input, $10.00 output from 2027-01-01); the 50%-credits-back promotional rate through 2026-12-31 is a dated 0.5x token multiplier: https://cloud.google.com/model-garden/pricing (accessed 2026-12-19). Global location only, standard PayGo.
+# Introductory pricing (promotion): base prices are the standard rates ($2.00 input for text/image/video/audio, $0.20 cached input, $10.00 output from 2027-01-01); the 50%-credits-back promotional rate through 2026-12-31 is a dated 0.5x token multiplier across text and audio: https://cloud.google.com/model-garden/pricing and https://docs.cloud.google.com/gemini/platform/models/gemini/robotics-er-2.md.txt (accessed 2026-12-20). Global location only, standard PayGo.
+# Caching: implicit only. Both the model page (https://docs.cloud.google.com/gemini/platform/models/gemini/robotics-er-2.md.txt) and the context-caching supported-models list (https://docs.cloud.google.com/gemini/platform/models/capabilities/context-caching.md.txt) list implicit caching only (not explicit); https://cloud.google.com/model-garden/pricing still carries a stale Context Cache Storage row for Gemini ER 2.0 (accessed 2026-12-20).
 # Mid-conversation updates: false. Vertex takes system instructions, thinking config and tools only as request-level fields.
 # GenerateContent only: Interactions and Chat Completions are listed as not supported.
 # Grounding with Google Search: $14 per 1,000 grounding queries (https://cloud.google.com/vertex-ai/generative-ai/pricing); the model page lists Google Search as supported.
@@ -19,7 +20,7 @@ status = "beta"
 tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["minimal", "low", "medium", "high"] }
 structured_output = true
-cache = { implicit = true, explicit = true }
+cache = { implicit = true }
 
 [api.generate-content]
 
@@ -30,9 +31,13 @@ cache = { read = 0.2 }
 [cost.text.output]
 price = 10
 
+[cost.audio.input]
+price = 2
+cache = { read = 0.2 }
+
 [cost.web_search]
 price = 14
 
 [[cost.multipliers]]
 when = { date = { lt = "2027-01-01" } }
-factor = { text = 0.5 }
+factor = { text = 0.5, audio = 0.5 }
