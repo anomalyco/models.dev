@@ -41,10 +41,6 @@ name = "Oathbreaker DeepSeek V4.1 Flash 1214 Abliterated"
 description = "DeepSeek V4.1 Flash 1214 Abliterated served through Oathbreaker's OpenAI-compatible Chat Completions API"
 open_weights = false
 
-[modalities]
-input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
-output = ["text"]
-
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["low", "high", "max"] }
@@ -57,6 +53,7 @@ stream_usage = true
 context = 524_288
 output = 32_768
 request_bytes = 6_291_456
+image = { max_per_request = 64, max_bytes = 4_194_304, max_width = 16_384, max_height = 16_384 }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
