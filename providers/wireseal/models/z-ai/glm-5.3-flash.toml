@@ -6,6 +6,8 @@ base_model = "zhipuai/glm-5.3-flash"
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 
+[api.chat-completions]
+
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 

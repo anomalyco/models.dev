@@ -6,6 +6,8 @@ base_model = "prime-intellect/intellect-4"
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 
+[api.chat-completions]
+
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 

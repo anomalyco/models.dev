@@ -1,10 +1,13 @@
+# Reasoning budget: forwards upstream reasoning_budget / reasoning.max_tokens controls
 # Catalog entry: https://wireseal.dev/models/nvidia/nemotron-3-ultra-550b-a55b-free (accessed 2026-12-24)
 # Free recurring BYOK/OAuth routing with 0% gateway markup: https://wireseal.dev/pricing.md
 schema = 2
 base_model = "nvidia/nemotron-3-ultra-550b-a55b"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "medium", "high"] }
+reasoning = { supported = true, effort = ["none", "medium", "high"] , budget = {} }
+
+[api.chat-completions]
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }

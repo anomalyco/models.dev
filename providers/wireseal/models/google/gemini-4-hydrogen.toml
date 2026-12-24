@@ -6,6 +6,8 @@ base_model = "google/gemini-4-hydrogen"
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 
+[api.chat-completions]
+
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 

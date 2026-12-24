@@ -6,6 +6,8 @@ base_model = "alibaba/qwen4-35b-a3b"
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
 
+[api.chat-completions]
+
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 

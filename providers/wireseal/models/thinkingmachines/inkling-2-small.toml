@@ -6,6 +6,8 @@ base_model = "thinkingmachines/inkling-2-small"
 [capabilities]
 reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "max"] }
 
+[api.chat-completions]
+
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 

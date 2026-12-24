@@ -4,7 +4,9 @@ schema = 2
 base_model = "google/gemma-4-31b-it"
 
 [capabilities]
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true }
+
+[api.chat-completions]
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }

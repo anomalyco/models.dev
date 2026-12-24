@@ -6,6 +6,8 @@ base_model = "moonshotai/kimi-k3.1-pro"
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 
+[api.chat-completions]
+
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 

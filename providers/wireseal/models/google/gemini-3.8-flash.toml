@@ -6,6 +6,8 @@ base_model = "google/gemini-3.8-flash"
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
 
+[api.chat-completions]
+
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
