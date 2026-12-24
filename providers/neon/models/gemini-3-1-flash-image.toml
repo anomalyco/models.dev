@@ -5,6 +5,9 @@
 # Modalities: Neon lists text, image and PDF inputs; video is dropped from the lab.
 # structured_output: neon.com/models.json structured_output is true (accessed 2026-12-22).
 # Temperature: neon.com/models.json temperature is true (accessed 2026-12-24); inherited from the lab.
+# Image API: Neon exposes Gemini image models only through /gemini/v1beta :generateContent / :streamGenerateContent and
+# chat completions; AI SDK generateImage() isn't supported (https://neon.com/docs/ai-gateway/recipes/image-generation,
+# https://neon.com/docs/ai-gateway/gemini, checked 2026-12-25), so no [api.images] route is listed.
 # Catalog: https://neon.com/models.json and https://neon.com/docs/ai-gateway/overview (accessed 2026-12-22).
 schema = 2
 base_model = "google/gemini-3.1-flash-image"

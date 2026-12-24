@@ -4,7 +4,9 @@
 # Identity: Databricks lists OpenJev (Qwen 3.5 4B) under Qwen/Qwen3.5-4B (Apache-2.0) with no separate public 4B
 # weights repo (https://docs.databricks.com/aws/en/machine-learning/model-serving/acceptable-use-models, checked
 # 2026-12-25); https://neon.com/models.json lists lab "alibaba", family "openjev", release_date 2026-10-01 and
-# context 131072. Modeled as a base_model override of alibaba/qwen3.5-4b like other decision models.
+# context 131072. The earlier https://huggingface.co/openjev/openjev link is a CC-BY-NC-4.0 Qwen3.8-27B fine-tune,
+# not Qwen3.5-4B weights, so it is not used. Modeled as a base_model override of alibaba/qwen3.5-4b like other
+# decision models.
 # Billed on input tokens only: $0.042 / 1M (https://neon.com/models.json openjev-qwen35-4b, accessed 2026-12-25).
 schema = 2
 v2_only = true

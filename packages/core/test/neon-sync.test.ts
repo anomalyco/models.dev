@@ -171,6 +171,7 @@ price = 120
 schema = 2
 v2_only = true
 base_model = "alibaba/qwen3.5-4b"
+type = "decision"
 
 [capabilities]
 structured_output = true
