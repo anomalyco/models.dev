@@ -1,7 +1,6 @@
 # Hand-authored routing alias for Vercel AI Gateway's default auto router (`vercel/auto`, `kind: "router"`).
 # Source: https://ai-gateway.vercel.sh/v1/models (checked 2026-12-24).
-# Modalities and capabilities reflect the intersection supported across its listed members
-# (`google/gemini-4-neon`, `openai/gpt-6.2-sol`, `google/gemini-helium`); limits match the catalog entry.
+# Modalities, capabilities, and limits reflect the intersection supported across the router's members.
 schema = 2
 name = "Auto"
 description = "Vercel's auto router. A decision model rates each request, and the router picks the member that fits it best."
