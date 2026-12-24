@@ -114,6 +114,7 @@ async function loadProviderV2(
     if (tables !== undefined) model.api = toModelApis(tables, v1Provider, opencodeai);
     else if (opencodeai !== undefined && opencodeai !== "none") model.api = withOpencodePackage(model.api, opencodeai);
     model.api = withApiTools(model.api, tools, tables, { modelPath });
+    model.api = withApiUpdates(model.api, model.capabilities);
     model.recommended_api = recommended ?? firstApi(model.api);
     models[modelID] = model;
   }
@@ -430,7 +431,7 @@ const DEFAULT_NPM_BASE_URLS: Record<string, string> = {
   "watsonx-ai-provider": "https://${WATSONX_REGION}.ml.cloud.ibm.com",
   // `qvac serve --openai` listens on port 11434 by default (@qvac/cli 0.16.0 README).
   "@qvac/ai-sdk-provider": "http://127.0.0.1:11434/v1",
-  "@jerome-benoit/sap-ai-provider-v2": "${AICORE_DEPLOYMENT_URL}",
+  "@jerome-benoit/sap-ai-provider": "${AICORE_DEPLOYMENT_URL}",
   "gitlab-ai-provider": "https://gitlab.com/api/v4",
 };
 
@@ -560,6 +561,33 @@ function withApiTools(
         },
       ];
     }),
+  ) as ApiV2;
+}
+
+// Top-level `system_updates = true` / `effort_updates = true` hold on every
+// API the model lists; propagate them onto each API unless that API sets the
+// flag itself, leaving false values omitted.
+function withApiUpdates(
+  api: ApiV2,
+  capabilities: Pick<ModelV2["capabilities"], "system_updates" | "effort_updates">,
+): ApiV2 {
+  if (!capabilities.system_updates && !capabilities.effort_updates) return api;
+  return Object.fromEntries(
+    Object.entries(api).map(([protocol, entry]) => [
+      protocol,
+      {
+        ...entry,
+        capabilities: {
+          ...entry.capabilities,
+          ...(capabilities.system_updates
+            ? { system_updates: entry.capabilities?.system_updates ?? true }
+            : {}),
+          ...(capabilities.effort_updates
+            ? { effort_updates: entry.capabilities?.effort_updates ?? true }
+            : {}),
+        },
+      },
+    ]),
   ) as ApiV2;
 }
 

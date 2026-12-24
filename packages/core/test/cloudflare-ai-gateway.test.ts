@@ -299,7 +299,7 @@ test("requires curation rather than inferring a toggle from a thinking field", (
   }).reasoning_options).toEqual([{ type: "toggle" }]);
 });
 
-test("uses Cloudflare's curated route controls for Kimi K3 and Fireworks DeepSeek V4 Pro", () => {
+test("uses Cloudflare's curated route controls for Kimi K3 and Fireworks Muse Spark Open", () => {
   const translate = (model_id: string) => cloudflareAiGateway.translateModel({
     catalog: {
       model_id,
@@ -323,8 +323,8 @@ test("uses Cloudflare's curated route controls for Kimi K3 and Fireworks DeepSee
   }, { authored: () => undefined, existing: () => undefined }).model.reasoning_options).toEqual([
     { type: "effort", values: ["minimal", "low", "medium", "high", "xhigh"] },
   ]);
-  expect(translate("deepseek/deepseek-v4-pro")).toEqual([
-    { type: "effort", values: ["none", "low", "high", "max"] },
+  expect(translate("meta/muse-spark-open")).toEqual([
+    { type: "effort", values: ["low", "medium", "high", "xhigh"] },
   ]);
   expect(translate("anthropic/claude-sonnet-5")).toContainEqual({ type: "toggle" });
   expect(translate("alibaba/qwen3.8-max")).toContainEqual({ type: "toggle" });

@@ -1,7 +1,7 @@
 # Sources (accessed 2026-12-03):
-# - Plan: https://platform.minimaxi.com/docs/m-plan/intro lists M4 on every M Plan tier (subscription quota,
+# - Plan: https://platform.minimax.cn/docs/m-plan/intro lists M4 on every M Plan tier (subscription quota,
 #   no per-token price). No plan key to confirm live.
-# - API: https://platform.minimaxi.com/docs/guides/text-generation, https://platform.minimaxi.com/docs/api-reference/text-anthropic-api
+# - API: https://platform.minimax.cn/docs/guides/text-generation, https://platform.minimax.cn/docs/api-reference/text-anthropic-api
 # Effort: output_config.effort (Messages), reasoning_effort (Chat Completions), reasoning.effort (Responses)
 #   = low|medium|high|xhigh|max, default max. Thinking cannot be disabled: thinking.type = disabled or
 #   effort none returns 400 (https://platform.minimax.io/docs/guides/text-generation).

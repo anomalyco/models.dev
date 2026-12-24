@@ -282,6 +282,71 @@ export function declaresImplicitCache(v2: Doc | undefined): boolean {
   return implicit !== undefined && implicit !== false;
 }
 
+/** Whether the file declares explicit caching. */
+export function declaresExplicitCache(v2: Doc | undefined): boolean {
+  const explicit = v2?.capabilities?.cache?.explicit;
+  return explicit !== undefined && explicit !== false;
+}
+
+/** Notices when the catalog lists explicit cache prices or TTLs that the file doesn't declare or price. */
+export function explicitCacheNotices(model: string, price: AlibabaPrice, v2: Doc | undefined): string[] {
+  if (v2 === undefined) return [];
+  const bands = [price, ...price.bands];
+  const hasExplicit = bands.some((band) => band.explicitRead !== undefined || band.explicitWrite !== undefined);
+  if (!hasExplicit) return [];
+  if (!declaresExplicitCache(v2)) {
+    return [`Alibaba ${model}: catalog lists explicit cache prices but the file doesn't declare explicit caching; left unchanged`];
+  }
+  const notices: string[] = [];
+  const input = v2.cost?.text?.input;
+  const baseExplicit = input?.cache?.explicit;
+  const overrides = (input?.overrides as Doc[] | undefined) ?? [];
+  const contextSize = (when: Doc | undefined) => when?.context?.gt ?? when?.context?.gte;
+  const hasCostExplicit = baseExplicit !== undefined || overrides.some((override) => override.cache?.explicit !== undefined);
+  if (!hasCostExplicit) {
+    return [`Alibaba ${model}: catalog lists explicit cache prices but the file has no cost.text.input.cache.explicit; left unchanged`];
+  }
+  const hasTtlPrice = (cache: Doc | undefined, ttl: "5m" | "1h") => {
+    const write = cache?.explicit?.write;
+    if (ttl === "5m" && typeof write === "number") return true;
+    return typeof write === "object" && write !== null && typeof write[ttl] === "number";
+  };
+  const capExplicit = v2.capabilities?.cache?.explicit;
+  const capHasTtl = (ttl: "5m" | "1h") =>
+    capExplicit === true || (Array.isArray(capExplicit?.ttl) && capExplicit.ttl.includes(ttl));
+  const checkBandTtl = (ttl: "5m" | "1h") => {
+    if (price.explicitWrite?.[ttl] !== undefined && !hasTtlPrice(input?.cache, ttl)) return false;
+    for (const band of price.bands) {
+      if (band.explicitWrite?.[ttl] === undefined) continue;
+      const override = overrides.find((item) => contextSize(item.when) === band.above);
+      if (override !== undefined && !hasTtlPrice(override.cache, ttl)) return false;
+    }
+    return true;
+  };
+  if (bands.some((band) => band.explicitWrite?.["1h"] !== undefined) && (!capHasTtl("1h") || !checkBandTtl("1h"))) {
+    notices.push(`Alibaba ${model}: catalog lists a 1h explicit cache write price but the file doesn't cover 1h explicit caching; left unchanged`);
+  }
+  if (bands.some((band) => band.explicitWrite?.["5m"] !== undefined) && (!capHasTtl("5m") || !checkBandTtl("5m"))) {
+    notices.push(`Alibaba ${model}: catalog lists a 5m explicit cache write price but the file doesn't cover 5m explicit caching; left unchanged`);
+  }
+  const implicit = declaresImplicitCache(v2);
+  const hasReadPrice = (cache: Doc | undefined, band: AlibabaBandPrice) => {
+    if (typeof cache?.explicit?.read === "number") return true;
+    const sharedTopLevelOk = !implicit || band.cacheRead === undefined || band.explicitRead === undefined || Math.abs(band.cacheRead - band.explicitRead) <= 1e-12;
+    return sharedTopLevelOk && typeof cache?.read === "number";
+  };
+  const missingRead = (price.explicitRead !== undefined && !hasReadPrice(input?.cache, price))
+    || price.bands.some((band) => {
+      if (band.explicitRead === undefined) return false;
+      const override = overrides.find((item) => contextSize(item.when) === band.above);
+      return override !== undefined && !hasReadPrice(override.cache, band);
+    });
+  if (missingRead) {
+    notices.push(`Alibaba ${model}: catalog lists an explicit cache read price but the file has no explicit cache read price; left unchanged`);
+  }
+  return notices;
+}
+
 // Drops the implicit cache read when the file doesn't declare implicit caching: some files price explicit hits under the
 // top-level read, which an implicit price would overwrite.
 export function withoutImplicitRead(price: AlibabaPrice): AlibabaPrice {
@@ -321,6 +386,7 @@ export function translateAlibabaModel(
     price = withoutImplicitRead(read);
     notices.push(`Alibaba ${model.model}: catalog lists an implicit cache price but the file doesn't declare implicit caching; left unchanged`);
   }
+  if (!("skip" in price)) notices.push(...explicitCacheNotices(model.model, price, v2));
   const built0 = "skip" in price ? undefined : buildAlibabaModel(price, authored);
   const priced = built0 === undefined || "skip" in price ? built0 : withExplicitCacheWrite(built0, price, v2);
   const offline = model.inference_offline_info?.offline_time ?? undefined;

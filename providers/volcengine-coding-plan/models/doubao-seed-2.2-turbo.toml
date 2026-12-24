@@ -1,0 +1,34 @@
+# Coding Plan model name `doubao-seed-2.2-turbo` launched 2026-12-23
+#   (https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-model-release.md#202612, accessed 2026-12-23).
+# Listed in the plan overview's 支持模型 table with 上下文窗口 1024K, 最大输出 256K, and 输入模态 文本、图片、视频、音频
+#   (https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-plan-overview.md#supported-models,
+#   accessed 2026-12-23; also configured in https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-ai-opencode.md).
+#   Limits, modalities, and fixed sampling (temperature/top_p/top_k = false) are inherited from the lab file.
+# Subscription tier: no per-token price.
+# Effort: reasoning_effort = none|low|high|max (default high), POST /api/coding/v3/chat/completions.
+#   Ark's 兼容映射 table groups doubao-seed-2-2-turbo-261215 with coze-2-2-turbo-261215 and doubao-seed-evolving:
+#   minimal turns thinking off, medium -> high, and xhigh/ultra -> max
+#   (https://ark.volcengine.com/region:cn-beijing/docs/deep-thinking.md, accessed 2026-12-23);
+#   none is the off switch and no separate thinking.type toggle is declared (matching providers/volcengine and
+#   Coding Plan's doubao-seed-evolving). Not probed live (no Coding Plan key).
+# Structured output: supported per Ark's model list (https://ark.volcengine.com/region:cn-beijing/docs/model-list.md)
+#   and Coding Plan peer models.
+# Mid-conversation flags: left out, see provider.toml (Ark documents no in-place late system message and no
+#   in-history effort or tool message, and says changing the System Prompt mid-session resets the cache).
+#   Doubao Seed is closed weights, so Ark's docs are the only source.
+schema = 2
+base_model = "bytedance-seed/seed-2.2-turbo"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["none", "low", "high", "max"] }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0
+cache = { read = 0 }
+
+[cost.text.output]
+price = 0

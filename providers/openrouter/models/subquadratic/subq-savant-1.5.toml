@@ -1,7 +1,8 @@
 # Sources (accessed 2026-12-22):
 # - https://openrouter.ai/api/v1/models/subquadratic/subq-savant-1.5: context 4,194,304, max completion tokens 32,768,
-#   input text/image/file, output text, pricing $0.05 input / $0.005 cached / $0.25 output per 1M tokens, and
-#   reasoning efforts minimal|low|medium|high|xhigh|max (SubQ maps minimal->low, medium->high, xhigh->max).
+#   input text/image/file, output text, pricing $0.05 input / $0.005 cached / $0.25 output / $0.10 image input
+#   (pricing.image_token, per 1M image tokens; cross-checked against https://docs.subq.ai/using-the-api/models/) per 1M tokens,
+#   and reasoning efforts minimal|low|medium|high|xhigh|max (SubQ maps minimal->low, medium->high, xhigh->max).
 # - https://openrouter.ai/api/v1/models/subquadratic/subq-savant-1.5/endpoints: tool_choice none|auto|required|function,
 #   implicit caching.
 # - OpenRouter's catalog description is kept below.
@@ -32,3 +33,6 @@ cache = { read = 0.005 }
 
 [cost.text.output]
 price = 0.25
+
+[cost.image.input]
+price = 0.1

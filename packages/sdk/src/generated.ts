@@ -463,6 +463,7 @@ export type ModelFamily =
   | "oswe"
   | "ovis-ocr"
   | "p-image-edit"
+  | "p-image-ideogram"
   | "paddleocr"
   | "palmyra"
   | "palmyra-vision"

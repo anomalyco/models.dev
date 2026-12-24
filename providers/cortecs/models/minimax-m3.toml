@@ -15,12 +15,11 @@ cache = { implicit = true }
 structured_output = true
 
 [limit]
-context = 1_000_000
-output = 500_000
+output = 131_072
 
 [cost.text.input]
-price = 0.288
-cache = { read = 0.058 }
+price = 0.306
+cache = { read = 0.061 }
 
 [cost.text.output]
-price = 1.153
+price = 1.223

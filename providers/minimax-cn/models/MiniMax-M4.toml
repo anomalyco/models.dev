@@ -1,5 +1,5 @@
 # Sources (accessed 2026-12-03):
-# - API: https://platform.minimaxi.com/docs/guides/text-generation, https://platform.minimaxi.com/docs/api-reference/text-anthropic-api
+# - API: https://platform.minimax.cn/docs/guides/text-generation, https://platform.minimax.cn/docs/api-reference/text-anthropic-api
 # - Pricing: https://platform.minimax.cn/docs/pricing/overview#models/text
 # CNY 5.00 in / 20.00 out / 0.30 cache read per 1M tokens; CNY→USD rate: 6.674984, 2026-12-03,
 #   source: https://open.er-api.com/v6/latest/USD (the existing minimax-cn files use different dated rates).
@@ -12,7 +12,7 @@
 # Structured output: not documented; response_format is not part of the OpenAI-compatible request schema.
 # service_tier: not set. The pricing page lists a priority tier for MiniMax-M3 only.
 # Web search: server tool web_search (Beta, Messages and Responses APIs), ¥0.03 per request = ¥30 per 1,000
-#   (https://platform.minimaxi.com/docs/pricing/overview#tools/tools), same rate as above.
+#   (https://platform.minimax.cn/docs/pricing/overview#tools/tools), same rate as above.
 # system_updates on every API: follows MiniMax-M4 on api.minimax.io (providers/minimax), the same model behind the same three APIs. There, live 2026-12-15, a late role "system" message was accepted, followed and kept the cached prefix on Anthropic Messages, Chat Completions and Responses (Anthropic Messages (default effort) 4770/4748 -> 4806/4752, 4806/4804, followed 2/2 (with effort low the cache was kept but the model kept answering normally); Chat Completions 4771/4748 -> 4807/4756, 4807/4804, followed 2/2; Responses 4771/4748 -> 4807/4756, 4807/4804, followed 1/2). Not probed on api.minimax.cn (our key is international only). The mid_conv_system block is accepted but dropped there. effort_updates and tools.updates stay unset: no in-history effort or tool message is documented, and the tool list sits in the cached prefix.
 schema = 2
 base_model = "minimax/MiniMax-M4"
