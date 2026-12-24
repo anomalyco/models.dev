@@ -4,7 +4,7 @@
 schema = 2
 base_model = "tencent/hy4-flash"
 family = "hy-flash-free"
-name = "Hy4 flash Free"
+name = "Hy4.1 flash Free"
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "high"] }
