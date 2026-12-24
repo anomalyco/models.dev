@@ -1,4 +1,4 @@
-# Prices: GET https://api.sidehop.com/v1/models (accessed 2026-12-21), USD per 1M tokens: input 0.04, output 0,
+# Prices: GET https://api.sidehop.com/v1/models (accessed 2026-12-24), USD per 1M tokens: input 0.04, output 0,
 # context_length 65,536; also listed on https://sidehop.com/models/.
 # Decisions: POST https://api.sidehop.com/v1/decisions takes {model, state, questions} (System One wire format),
 # per https://sidehop.com/docs/api/decisions/. Billed on input tokens only.

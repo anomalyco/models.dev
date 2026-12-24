@@ -1,18 +1,22 @@
-# Prices: GET https://api.sidehop.com/v1/models (accessed 2026-12-22), USD per 1M tokens: input 1.49, output 7.44,
+# Prices: GET https://api.sidehop.com/v1/models (accessed 2026-12-24), USD per 1M tokens: input 1.49, output 7.44,
 # context_length 1,048,576.
 # Identity: Kimi K3.1 Pro with refusals removed from the weights (abliterated), per https://sidehop.com/uncensored-llm-api/.
-# Reasoning: GET https://api.sidehop.com/v1/models lists no reasoning request field for this model (supported_parameters is
-# max_tokens, temperature, top_p, stream, tools, tool_choice, response_format), so no caller control is published.
+# Effort: reasoning_effort = low|high|max on /v1/chat/completions: Moonshot's own levels (providers/moonshotai), as on most hosts of this model.
+# Sidehop accepts a request with reasoning_effort (live, 2026-12-22); the levels are not tested one by one there.
 # Reasoning output: Sidehop returns reasoning text in message.reasoning_content (live probe of POST /v1/chat/completions
 # on 2026-12-22 with glm-5.3 and deepseek-v4.1-flash), so reasoning_field = "reasoning_content".
+# Sampling: supported_parameters in /v1/models is max_tokens, temperature, top_p, stream, tools, tool_choice, response_format
+# (temperature and top_p are accepted, unlike on the lab's own API).
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 name = "Kimi K3.1 Pro Abliterated"
 description = "Kimi K3.1 Pro with refusals removed from the weights, for authorised security work, red-teaming and fiction"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
+temperature = true
+top_p = true
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

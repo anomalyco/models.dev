@@ -1,17 +1,20 @@
-# Prices: GET https://api.sidehop.com/v1/models (accessed 2026-12-22), USD per 1M tokens: input 0.04, output 0.3,
+# Prices: GET https://api.sidehop.com/v1/models (accessed 2026-12-24), USD per 1M tokens: input 0.04, output 0.3,
 # context_length 1,048,576; also listed on https://sidehop.com/models/.
 # Structured output: response_format json_schema is listed for this model in /v1/models and documented at
 # https://sidehop.com/docs/api/chat-completions/.
-# Reasoning: GET https://api.sidehop.com/v1/models lists no reasoning request field for this model (supported_parameters is
-# max_tokens, temperature, top_p, stream, tools, tool_choice, response_format), so no caller control is published.
+# Effort: reasoning_effort = none|low|high|xhigh on /v1/chat/completions: Alibaba's own levels (providers/alibaba), none is off.
+# Sidehop accepts a request with reasoning_effort (live, 2026-12-22); the levels are not tested one by one there.
 # Reasoning output: Sidehop returns reasoning text in message.reasoning_content (live probe of POST /v1/chat/completions
 # on 2026-12-22 with glm-5.3 and deepseek-v4.1-flash), so reasoning_field = "reasoning_content".
+# Sampling: supported_parameters in /v1/models is max_tokens, temperature, top_p, stream, tools, tool_choice, response_format
+# (no top_k).
 schema = 2
 base_model = "alibaba/qwen4-35b-a3b"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"] }
 structured_output = true
+top_k = false
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

@@ -1,19 +1,24 @@
-# Prices: GET https://api.sidehop.com/v1/models (accessed 2026-12-21), USD per 1M tokens: input 1.85, output 3.1,
+# Prices: GET https://api.sidehop.com/v1/models (accessed 2026-12-24), USD per 1M tokens: input 1.85, output 3.1,
 # context_length 1,000,000.
 # Identity: https://sidehop.com/models/abliterated-large-v2/ says "GLM-5.3 with refusals abliterated and further fine-tuned, with a 1M-token context. It always reasons first".
-# Reasoning: always on with no caller control, per the same page.
-# Reasoning: GET https://api.sidehop.com/v1/models lists no reasoning request field for this model (supported_parameters is
-# max_tokens, temperature, top_p, stream, tools, tool_choice, response_format), so no caller control is published.
+# Base checkpoint: GLM-5.3, per Abliteration AI (https://docs.abliteration.ai/models). It does not publish the derivative
+# weights, so open_weights = false, as in providers/abliteration-ai.
+# Effort: reasoning_effort = low|high|max on /v1/chat/completions: Abliteration AI's own levels (https://docs.abliteration.ai/capabilities/thinking); this model can't turn reasoning off.
+# Sidehop accepts a request with reasoning_effort (live, 2026-12-22); the levels are not tested one by one there.
 # Reasoning output: Sidehop returns reasoning text in message.reasoning_content (live probe of POST /v1/chat/completions
 # on 2026-12-22 with glm-5.3 and deepseek-v4.1-flash), so reasoning_field = "reasoning_content".
+# Sampling: supported_parameters in /v1/models is max_tokens, temperature, top_p, stream, tools, tool_choice, response_format
+# (no top_k).
 schema = 2
 base_model = "zhipuai/glm-5.3"
 name = "Abliterated Large V2"
 description = "GLM-5.3 with refusals abliterated and further fine-tuned by Abliteration AI; always reasons first"
+open_weights = false
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
+top_k = false
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
