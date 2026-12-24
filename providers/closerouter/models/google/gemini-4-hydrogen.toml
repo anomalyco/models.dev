@@ -1,0 +1,29 @@
+# Prices, limits, modalities and APIs: https://closerouter.dev/v1/public/models (accessed 2026-12-24).
+# Reasoning controls are relayed to the lab (https://closerouter.dev/docs/reasoning); values as in providers/google/models/gemini-4-hydrogen.toml.
+schema = 2
+base_model = "google/gemini-4-hydrogen"
+
+[limit]
+context = 1000000
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.225
+cache = { read = 0.0225 }
+
+[cost.text.output]
+price = 1.125

@@ -1,0 +1,30 @@
+# Not modeled: minimum charge of $0.000015 per request.
+# Prices, limits, modalities and APIs: https://closerouter.dev/v1/public/models (accessed 2026-12-24).
+# Reasoning controls are relayed to the lab (https://closerouter.dev/docs/reasoning); values as in providers/minimax/models/MiniMax-M3.1-Flash.toml.
+schema = 2
+base_model = "minimax/MiniMax-M3.1-Flash"
+
+[limit]
+output = 512000
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.019692
+cache = { read = 0.001971 }
+
+[cost.text.output]
+price = 0.078768

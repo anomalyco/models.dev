@@ -1,0 +1,6 @@
+name = "CloseRouter"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+env = ["CLOSEROUTER_API_KEY"]
+api = "https://api.closerouter.dev/v1"
+doc = "https://closerouter.dev/docs"

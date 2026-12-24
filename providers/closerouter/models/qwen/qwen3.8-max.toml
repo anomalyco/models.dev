@@ -1,0 +1,29 @@
+# Prices, limits, modalities and APIs: https://closerouter.dev/v1/public/models (accessed 2026-12-24).
+# Reasoning controls are relayed to the lab (https://closerouter.dev/docs/reasoning); values as in providers/alibaba/models/qwen3.8-max.toml.
+schema = 2
+base_model = "alibaba/qwen3.8-max"
+
+[limit]
+output = 32000
+
+[modalities]
+input = ["text", "image/bmp", "image/jpeg", "image/png", "image/tiff", "image/webp", "image/heic"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"], budget = { min = 0, max = 262_144 } }
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.027
+cache = { read = 0.0027 }
+
+[cost.text.output]
+price = 0.081

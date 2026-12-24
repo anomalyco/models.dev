@@ -1,0 +1,29 @@
+# Prices, limits, modalities and APIs: https://closerouter.dev/v1/public/models (accessed 2026-12-24).
+# Reasoning controls are relayed to the lab (https://closerouter.dev/docs/reasoning); values as in providers/xiaomi/models/mimo-v2.6-pro.toml.
+schema = 2
+base_model = "xiaomi/mimo-v2.6-pro"
+
+[limit]
+context = 1000000
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+
+[api.chat-completions]
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.132
+cache = { read = 0.00108 }
+
+[cost.text.output]
+price = 0.261
