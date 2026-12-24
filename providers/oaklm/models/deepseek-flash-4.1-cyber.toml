@@ -1,5 +1,6 @@
 # Sources (accessed 2026-12-22):
-# - Model ID, USD prices per 1M tokens and 1M context: https://oaklm.com/models
+# - Model ID and 1M context: https://oaklm.com/models
+# - USD prices per 1M tokens (accessed 2026-12-24): https://oaklm.com/models
 # - Endpoint and authentication: https://oaklm.com/docs
 # - Request and response behavior below: the request validator of the OakLM API (from the provider).
 # Text only: a new image in a plain request returns HTTP 400. One already in a tool conversation is replaced by a notice.
