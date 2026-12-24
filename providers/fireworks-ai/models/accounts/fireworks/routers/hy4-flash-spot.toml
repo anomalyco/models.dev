@@ -13,7 +13,7 @@
 #   defer_loading has no effect on Responses (https://docs.fireworks.ai/guides/response-api).
 schema = 2
 base_model = "tencent/hy4-flash"
-name = "Hy4.1 flash Spot"
+name = "Hy4 flash Spot"
 base_model_omit = ["limit.input"]
 
 [capabilities]

@@ -1,4 +1,3 @@
-# Name: LLM Gateway still lists this model as "Hy4 Flash" (https://api.llmgateway.io/v1/models, checked 2026-12-24); kept as the host label while the lab model is Hy4.1 flash.
 # structured_output: the gateway catalog lists structured_outputs = true and response_format for hy4-flash (https://api.llmgateway.io/v1/models, checked 2026-11-30), as on hy4, this host's previous model in the family.
 schema = 2
 base_model = "tencent/hy4-flash"
