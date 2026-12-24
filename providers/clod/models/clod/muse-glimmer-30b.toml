@@ -1,5 +1,5 @@
 # CLōD catalog: https://app.clod.io/models.json and https://api.clod.io/v1/models (accessed 2026-12-20).
-# CLōD takes reasoning_effort (https://api.clod.io/openapi.json).
+# Effort levels as OpenRouter's entry for this model (Meta's muse-glimmer settings docs); CLōD takes reasoning_effort (https://api.clod.io/openapi.json).
 schema = 2
 base_model = "meta/muse-glimmer-30b"
 
