@@ -1,5 +1,5 @@
-# Provider setup and model selection (2026-12-20): https://antirefusal.com/en/pricing#connect
-# https://antirefusal.com/models.json and https://antirefusal.com/en/quickstart
+# Setup and model selection (checked 2026-12-24): https://antirefusal.com/en/pricing#connect
+# Models and rates: https://antirefusal.com/models.json
 name = "Anti-Refusal"
 npm = "@ai-sdk/openai-compatible"
 opencodeai = "@opencode/ai/providers/openai-compatible"
