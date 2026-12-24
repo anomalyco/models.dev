@@ -1,5 +1,6 @@
-# Sources (accessed 2026-12-18):
-# - Live catalog & credit rates: GET https://modelhub.cc/v1/models (id: seedance-2.0-fast)
+# Sources (verified 2026-12-24):
+# - Live pricing (synced by packages/core/src/sync/providers/modelhub.ts): GET https://modelhub.cc/api/pricing (slug: seedance-2.0-fast)
+# - Live catalog & parameters: GET https://modelhub.cc/v1/models (id: seedance-2.0-fast)
 # - USD credit package rate: https://modelhub.cc/en/pricing (fixed 1 USD = 600 platform credits;
 #   $10 = 6,000 credits, $20 = 12,000 credits, $50 = 30,000 credits, $100 = 60,000 credits).
 # - API & media rules: https://modelhub.cc/en/quick-start, https://modelhub.cc/llms-full.txt
