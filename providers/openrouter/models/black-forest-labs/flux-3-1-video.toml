@@ -15,64 +15,64 @@ sdk = { aisdk = "@openrouter/ai-sdk-provider", opencodeai = "@opencode/ai/provid
 
 [cost.video.output]
 unit = "second"
-price = 0.195
+price = 0.26
 
 [[cost.video.output.overrides]]
 when = { quality = { equals = "low" }, resolution = { equals = "4K" } }
-price = 0.2925
+price = 0.39
 
 [[cost.video.output.overrides]]
 when = { quality = { equals = "high" }, resolution = { equals = "2K" } }
-price = 0.21
+price = 0.28
 
 [[cost.video.output.overrides]]
 when = { quality = { equals = "high" }, resolution = { equals = "4K" } }
-price = 0.3075
+price = 0.41
 
 [[cost.video.output.overrides]]
 when = { quality = { equals = "low" }, resolution = { equals = "720p" } }
-price = 0.075
+price = 0.1
 
 [[cost.video.output.overrides]]
 when = { quality = { equals = "high" }, resolution = { equals = "720p" } }
-price = 0.09
+price = 0.12
 
 [[cost.video.output.overrides]]
 when = { quality = { equals = "low" }, resolution = { equals = "1080p" } }
-price = 0.15
+price = 0.2
 
 [[cost.video.output.overrides]]
 when = { quality = { equals = "high" }, resolution = { equals = "1080p" } }
-price = 0.165
+price = 0.22
 
 [[cost.video.output.overrides]]
 when = { quality = { equals = "low" }, resolution = { equals = "2K" }, mode = { equals = "reference-to-video" } }
-price = 0.21
+price = 0.28
 
 [[cost.video.output.overrides]]
 when = { quality = { equals = "low" }, resolution = { equals = "4K" }, mode = { equals = "reference-to-video" } }
-price = 0.315
+price = 0.42
 
 [[cost.video.output.overrides]]
 when = { quality = { equals = "high" }, resolution = { equals = "2K" }, mode = { equals = "reference-to-video" } }
-price = 0.225
+price = 0.3
 
 [[cost.video.output.overrides]]
 when = { quality = { equals = "high" }, resolution = { equals = "4K" }, mode = { equals = "reference-to-video" } }
-price = 0.33
+price = 0.44
 
 [[cost.video.output.overrides]]
 when = { quality = { equals = "low" }, resolution = { equals = "720p" }, mode = { equals = "reference-to-video" } }
-price = 0.0825
+price = 0.11
 
 [[cost.video.output.overrides]]
 when = { quality = { equals = "high" }, resolution = { equals = "720p" }, mode = { equals = "reference-to-video" } }
-price = 0.0975
+price = 0.13
 
 [[cost.video.output.overrides]]
 when = { quality = { equals = "low" }, resolution = { equals = "1080p" }, mode = { equals = "reference-to-video" } }
-price = 0.1575
+price = 0.21
 
 [[cost.video.output.overrides]]
 when = { quality = { equals = "high" }, resolution = { equals = "1080p" }, mode = { equals = "reference-to-video" } }
-price = 0.1725
+price = 0.23
