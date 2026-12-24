@@ -1,0 +1,50 @@
+# Anthropic standard API prices in USD per million tokens; checked 2026-12-20.
+# https://platform.claude.com/docs/en/about-claude/pricing#model-pricing
+# https://platform.claude.com/docs/en/models/fable-5-2/whats-new-fable-5-2
+# Adaptive thinking is always on; thinking.type enabled or disabled returns a 400. Default effort is high.
+# Cache: 512-token minimum, up to 4 breakpoints; writes list the 5-minute and 1-hour rates, and the gateway meters that split from usage.
+# https://platform.claude.com/docs/en/build-with-claude/prompt-caching
+# Effort: output_config.effort; https://platform.claude.com/docs/en/build-with-claude/effort
+# US-only inference (inference_geo = "us") adds 1.1x to every token price:
+# https://platform.claude.com/docs/en/about-claude/pricing#data-residency-pricing
+# Aixy forwards native Messages requests unchanged (https://docs.aixy-gateway.com/gateway/protocols), so tool flags,
+# mid-conversation updates and the web search fee follow providers/anthropic/models/claude-fable-5-2.toml.
+# Left out: batch (Aixy has no batch route) and tools.async (not confirmed on this host).
+# Fast mode: speed = "fast" doubles token prices to $16 input / $80 output, with the cache and region multipliers on top:
+# https://platform.claude.com/docs/en/about-claude/pricing#fast-mode-pricing
+schema = 2
+base_model = "anthropic/claude-fable-5-2"
+
+[capabilities]
+tools = { supported = true, strict = true, search = true, updates = ["add", "remove", "replace"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "high" } }
+structured_output = true
+system_updates = true
+effort_updates = true
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
+service_tier = ["fast"]
+
+[api.messages]
+base_url = "https://api.aixy-gateway.com/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 8
+cache = { read = 0.2, write = { "5m" = 10, "1h" = 16 } }
+
+[cost.text.output]
+price = 40
+
+[cost.web_search]
+price = 10
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "fast" } }
+factor = { text = 2 }
+
+[[cost.multipliers]]
+when = { region = { equals = "us" } }
+factor = { text = 1.1 }
+
+[experimental.modes.fast]
+body = { speed = "fast" }

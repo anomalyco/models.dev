@@ -5,10 +5,6 @@
 schema = 2
 base_model = "tencent/hy4"
 
-[modalities]
-input = ["text"]
-output = ["text"]
-
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high"] }
 structured_output = true

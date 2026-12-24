@@ -1,4 +1,6 @@
 import { describe, expect, test } from "bun:test";
+import { mkdir, mkdtemp, rm } from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 
 import {
@@ -229,5 +231,129 @@ describe("v2 catalog generation", () => {
     expect(CacheSupportV2.safeParse({}).success).toBe(false);
     expect(CacheSupportV2.safeParse({ implicit: true, explicit: false }).success).toBe(false);
     expect(CacheSupportV2.safeParse({ supported: true, implicit: true }).success).toBe(false);
+  });
+
+  test("propagates top-level system_updates and effort_updates to every API entry without leaking or emitting false", async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), "models-dev-api-updates-"));
+    const write = async (rel: string, content: string) => {
+      const target = path.join(root, rel);
+      await mkdir(path.dirname(target), { recursive: true });
+      await Bun.write(target, content);
+    };
+    const modelToml = (caps: string, apis = "") => `schema = 2
+name = "Test Model"
+description = "Test"
+open_weights = false
+release_date = "2026-01-01"
+last_updated = "2026-01-01"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["low", "high"] }
+${caps}
+[limit]
+context = 128000
+output = 8192
+${apis}`;
+
+    try {
+      await write(
+        "providers/test/provider.toml",
+        `name = "Test"
+npm = "@ai-sdk/openai-compatible"
+env = ["TEST_API_KEY"]
+api = "https://api.example.com/v1"
+doc = "https://example.com/docs"
+`,
+      );
+      // 1a. Top-level flags on explicit [api.*] tables (and API-level explicit override preserved).
+      await write(
+        "providers/test/models/explicit-apis.toml",
+        modelToml(
+          `system_updates = true
+effort_updates = true
+`,
+          `
+[api.messages]
+base_url = "https://api.example.com/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic" }
+
+[api.responses]
+
+[api.chat-completions]
+capabilities = { effort_updates = false }
+`,
+        ),
+      );
+      // 1b. Top-level flags on a synthesized default API (no [api.*] tables).
+      await write(
+        "providers/test/models/default-api.toml",
+        modelToml(`system_updates = true
+effort_updates = true
+`),
+      );
+      // 2. API-level flags on one API do not leak onto sibling APIs (and top-level stays false).
+      await write(
+        "providers/test/models/api-only.toml",
+        modelToml(
+          "",
+          `
+[api.messages]
+capabilities = { system_updates = true, effort_updates = true }
+
+[api.chat-completions]
+`,
+        ),
+      );
+      // 3. Omitted top-level flags (false) do not emit false on api.<protocol>.capabilities.
+      await write("providers/test/models/default-false.toml", modelToml(""));
+
+      const models = (await generateV2(path.join(root, "providers"))).test?.models;
+
+      expect(models?.["explicit-apis"]?.api.messages?.capabilities).toEqual({
+        tools: { updates: [], async: false },
+        system_updates: true,
+        effort_updates: true,
+      });
+      expect(models?.["explicit-apis"]?.api.responses?.capabilities).toEqual({
+        tools: { updates: [], async: false },
+        system_updates: true,
+        effort_updates: true,
+      });
+      expect(models?.["explicit-apis"]?.api["chat-completions"]?.capabilities).toEqual({
+        tools: { updates: [], async: false },
+        system_updates: true,
+        effort_updates: false,
+      });
+
+      expect(models?.["default-api"]?.api["chat-completions"]?.capabilities).toEqual({
+        tools: { updates: [], async: false },
+        system_updates: true,
+        effort_updates: true,
+      });
+
+      expect(models?.["api-only"]?.capabilities.system_updates).toBe(false);
+      expect(models?.["api-only"]?.capabilities.effort_updates).toBe(false);
+      expect(models?.["api-only"]?.api.messages?.capabilities).toEqual({
+        tools: { updates: [], async: false },
+        system_updates: true,
+        effort_updates: true,
+      });
+      expect(models?.["api-only"]?.api["chat-completions"]?.capabilities).toEqual({
+        tools: { updates: [], async: false },
+      });
+
+      expect(models?.["default-false"]?.capabilities.system_updates).toBe(false);
+      expect(models?.["default-false"]?.capabilities.effort_updates).toBe(false);
+      expect(models?.["default-false"]?.api["chat-completions"]?.capabilities).toEqual({
+        tools: { updates: [], async: false },
+      });
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
   });
 });

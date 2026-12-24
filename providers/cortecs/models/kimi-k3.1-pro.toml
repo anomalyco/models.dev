@@ -10,11 +10,11 @@ reasoning = { supported = true }
 structured_output = true
 
 [limit]
-output = 500_000
+output = 328_000
 
 [cost.text.input]
-price = 1.962
-cache = { read = 0.196 }
+price = 2.04
+cache = { read = 0.204 }
 
 [cost.text.output]
-price = 9.809
+price = 10.2

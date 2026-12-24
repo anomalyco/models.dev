@@ -7395,6 +7395,48 @@ test("skips Vercel models that are listed but retired upstream", () => {
     .toEqual(["bfl/flux-2-pro"]);
 });
 
+test("skips unauthored Vercel router entries and preserves hand-authored ones", () => {
+  const [autoRouter, customRouter, normal] = vercel.parseModels({
+    data: [
+      {
+        id: "vercel/auto",
+        name: "Auto",
+        created: 1_795_564_800,
+        context_window: 872_000,
+        max_tokens: 128_000,
+        type: "language",
+        kind: "router",
+      },
+      {
+        id: "router/production-chat",
+        name: "Production Chat",
+        created: 1_795_564_800,
+        type: "router",
+      },
+      {
+        id: "openai/gpt-5.4",
+        name: "GPT-5.4",
+        created: 1_772_668_800,
+        context_window: 1_050_000,
+        max_tokens: 128_000,
+        type: "language",
+      },
+    ],
+  });
+  const emptyContext = { existing: () => undefined, authored: () => undefined, v2: () => undefined };
+  expect(vercel.translateModel(autoRouter!, emptyContext)).toBeUndefined();
+  expect(vercel.translateModel(customRouter!, emptyContext)).toBeUndefined();
+  expect(vercel.translateModel(normal!, emptyContext)).toBeDefined();
+
+  const handAuthored = { schema: 2, name: "Auto", description: "Hand-authored router" };
+  const preserved = vercel.translateModel(autoRouter!, {
+    existing: () => undefined,
+    authored: () => undefined,
+    v2: (id) => (id === "vercel/auto" ? handAuthored : undefined),
+  });
+  expect(preserved).toEqual({ id: "vercel/auto", v2: handAuthored });
+});
+
 test("maps Vercel language models tagged video-generation to video output", () => {
   const [model] = vercel.parseModels({
     data: [{

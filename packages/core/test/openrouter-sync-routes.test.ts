@@ -4,8 +4,11 @@ import { formatModelV2, patchModelV2 } from "../src/model-file-v2.js";
 import { preserveType, type ExistingModel, type SyncedModel } from "../src/sync/index.js";
 import {
   buildOpenRouterModel,
+  catalogCost,
+  imageCost,
   openrouter,
   resolveCanonicalBaseModel,
+  resolveMediaBaseModel,
   type OpenRouterModel,
 } from "../src/sync/providers/openrouter.js";
 import { modelV2ToV1 } from "../src/translate.js";
@@ -194,4 +197,75 @@ test("Levanto's Sage 2 route links to the lab's levanto-sage-2", () => {
 test("LangChain's raven-1 routes link to the lab file, free or paid", () => {
   expect(resolveCanonicalBaseModel("langchain/raven-1")).toBe("langchain/raven-1");
   expect(resolveCanonicalBaseModel("langchain/raven-1:free")).toBe("langchain/raven-1");
+});
+
+test("Resemble AI speech routes resolve to resemble-ai lab files", () => {
+  expect(resolveMediaBaseModel("resembleai/chatterbox-multilingual")).toBe("resemble-ai/chatterbox-multilingual");
+  expect(resolveMediaBaseModel("resembleai/chatterbox-turbo")).toBe("resemble-ai/chatterbox-turbo");
+});
+
+test("catalogCost maps image_token to cost.image.input and guards against simultaneous image + image_token", () => {
+  const savant = chatModel({
+    id: "subquadratic/subq-savant-1.5",
+    pricing: { prompt: "0.00000005", completion: "0.00000025", image_token: "0.0000001", input_cache_read: "0.000000005" },
+  });
+  const mapped = catalogCost(savant);
+  expect(mapped.image).toEqual({ input: { price: 0.1 } });
+  expect(mapped.notices).toEqual([]);
+
+  const snap = chatModel({
+    id: "subquadratic/subq-snap-1.3",
+    architecture: { input_modalities: ["text", "image"], output_modalities: ["decisions"] },
+    pricing: { prompt: "0.00000002", completion: "0", image_token: "0.00000004", input_cache_read: "0.00000002" },
+  });
+  const mappedSnap = catalogCost(snap);
+  expect(mappedSnap.image).toEqual({ input: { price: 0.04 } });
+  expect(mappedSnap.notices).toEqual([]);
+
+  // When both image and image_token are set, keep image and surface a notice instead of silently overwriting.
+  const both = chatModel({
+    id: "example/both-image-fields",
+    pricing: { prompt: "0.000001", completion: "0.000002", image: "0.0000003", image_token: "0.0000005" },
+  });
+  const guarded = catalogCost(both);
+  expect(guarded.image).toEqual({ input: { price: 0.3 } });
+  expect(guarded.notices).toEqual(["example/both-image-fields: image_token not synced: both image and image_token are set"]);
+});
+
+test("imageCost skips unreachable ultra_high_resolution on Seedream 5.5 without ignoring it elsewhere", () => {
+  const endpoints = [
+    {
+      pricing: [
+        { billable: "output_image", unit: "image", cost_usd: 0.02 },
+        { billable: "output_image", unit: "image", cost_usd: 0.035, variant: "high_resolution" },
+        { billable: "output_image", unit: "image", cost_usd: 0.079, variant: "ultra_high_resolution" },
+        { billable: "input_image", unit: "image", cost_usd: 0.008 },
+      ],
+    },
+  ];
+  const seedream = mediaModel({
+    id: "bytedance-seed/seedream-5-5",
+    architecture: { input_modalities: ["text", "image"], output_modalities: ["image"] },
+    pricing: { prompt: "0", completion: "0" },
+    image_endpoints: endpoints,
+  });
+  expect(imageCost(seedream)).toEqual({
+    image: {
+      input: { unit: "image", price: 0.008 },
+      output: {
+        unit: "image",
+        price: 0.02,
+        overrides: [{ when: { resolution: { equals: "2K" } }, price: 0.035 }],
+      },
+    },
+  });
+
+  // Unmapped ultra_high_resolution on another model still causes imageCost to return undefined.
+  const other = mediaModel({
+    id: "bytedance-seed/seedream-5-0-pro",
+    architecture: { input_modalities: ["text", "image"], output_modalities: ["image"] },
+    pricing: { prompt: "0", completion: "0" },
+    image_endpoints: endpoints,
+  });
+  expect(imageCost(other)).toBeUndefined();
 });

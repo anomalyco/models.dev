@@ -33,6 +33,8 @@ const DOCS_URL = "https://kenari.id/docs/reasoning";
 
 // `owned_by` is kenari's own lab label and does not always equal the catalog's lab id.
 const LAB_ALIAS: Record<string, string> = { "x-ai": "xai", "z-ai": "zhipuai", qwen: "alibaba", mistralai: "mistral" };
+// First-party providers whose directory name differs from the lab id under `models/`.
+const PROVIDER_LAB: Record<string, string> = { "amazon-bedrock": "amazon" };
 
 // kenari mixes decimal and binary token counts (128000 vs 131072); below this the two agree.
 const CONTEXT_TOLERANCE = 0.03;
@@ -170,6 +172,42 @@ function readToml(file: string): Record<string, unknown> | undefined {
   }
 }
 
+function extractReasoningControl(entry: Record<string, unknown> | undefined): LabControl {
+  const capabilities =
+    typeof entry?.capabilities === "object" && entry.capabilities !== null
+      ? (entry.capabilities as Record<string, unknown>)
+      : undefined;
+  const capReasoning =
+    typeof capabilities?.reasoning === "object" && capabilities.reasoning !== null
+      ? (capabilities.reasoning as Record<string, unknown>)
+      : undefined;
+  if (capReasoning !== undefined) {
+    const supported = typeof capReasoning.supported === "boolean" ? capReasoning.supported : undefined;
+    if (supported === false) return { options: null, reasoning: false };
+    const options: CatalogReasoningOption[] = [];
+    if (capReasoning.toggle === true) options.push({ type: "toggle" });
+    if (Array.isArray(capReasoning.effort)) {
+      const parsed = CatalogReasoningOption.safeParse({ type: "effort", values: capReasoning.effort });
+      if (parsed.success) options.push(parsed.data);
+    }
+    if (typeof capReasoning.budget === "object" && capReasoning.budget !== null) {
+      const parsed = CatalogReasoningOption.safeParse({
+        type: "budget_tokens",
+        ...(capReasoning.budget as Record<string, unknown>),
+      });
+      if (parsed.success) options.push(parsed.data);
+    }
+    if (supported === true) return { options, reasoning: true };
+    return { options: options.length > 0 ? options : null, reasoning: undefined };
+  }
+  const value = entry?.reasoning_options;
+  const options = value === undefined ? null : z.array(CatalogReasoningOption).safeParse(value);
+  return {
+    options: options !== null && options.success ? options.data : null,
+    reasoning: typeof entry?.reasoning === "boolean" ? entry.reasoning : undefined,
+  };
+}
+
 /** `models/<lab>/<stem>.toml` — the only entries a provider file may point `base_model` at. */
 function labEntries(): Map<string, Map<string, LabEntry>> {
   if (labIndex) return labIndex;
@@ -188,7 +226,7 @@ function labEntries(): Map<string, Map<string, LabEntry>> {
         stem,
         context: typeof record.context === "number" ? record.context : undefined,
         input: typeof record.input === "number" ? record.input : undefined,
-        reasoning: typeof entry?.reasoning === "boolean" ? entry.reasoning : undefined,
+        reasoning: extractReasoningControl(entry).reasoning,
       });
     }
     index.set(lab.name, entries);
@@ -204,16 +242,21 @@ function labEntries(): Map<string, Map<string, LabEntry>> {
  *   providers/alibaba/models/qwen3.8-max.toml        -> alibaba/qwen3.8-max
  *   providers/nvidia/models/nvidia/nemotron-....toml -> nvidia/nvidia/... and nvidia/...
  *
- * `reasoning_options` is a provider-only field and never appears under `models/`, so a lab's
- * controls live in its own first-party entry here, and AGENTS.md makes that entry the starting
- * point for a relay. Some labs have no entry of their own at all and are only reachable through
- * the relays that carry them, so every entry is also indexed by the `base_model` it serves.
+ * Reasoning controls (`capabilities.reasoning` in schema v2, or legacy `reasoning_options`)
+ * are provider-only fields and never appear under `models/`, so a lab's controls live in its
+ * own first-party entry here (including mapped lab providers like `amazon-bedrock` -> `amazon`),
+ * and AGENTS.md makes that entry the starting point for a relay. Some labs have no entry of
+ * their own at all and are only reachable through the relays that carry them, so every entry
+ * is also indexed by the `base_model` it serves.
  */
 function labControls(): ControlIndex {
   if (controlIndex) return controlIndex;
   const byKey = new Map<string, LabControl>();
   const byBaseModel = new Map<string, LabControl>();
-  for (const provider of readdirSync(PROVIDERS_DIR, { withFileTypes: true })) {
+  const providers = readdirSync(PROVIDERS_DIR, { withFileTypes: true }).sort((a, b) =>
+    a.name.localeCompare(b.name),
+  );
+  for (const provider of providers) {
     if (!provider.isDirectory()) continue;
     const pending: Array<{ dir: string; prefix: string }> = [
       { dir: path.join(PROVIDERS_DIR, provider.name, "models"), prefix: "" },
@@ -223,7 +266,9 @@ function labControls(): ControlIndex {
       if (current === undefined) continue;
       let children;
       try {
-        children = readdirSync(current.dir, { withFileTypes: true });
+        children = readdirSync(current.dir, { withFileTypes: true }).sort((a, b) =>
+          a.name.localeCompare(b.name),
+        );
       } catch {
         continue;
       }
@@ -236,20 +281,23 @@ function labControls(): ControlIndex {
         if (!child.name.endsWith(".toml")) continue;
         const rest = `${current.prefix}${child.name.slice(0, -5)}`;
         const entry = readToml(full);
-        const value = entry?.reasoning_options;
-        const options = value === undefined ? null : z.array(CatalogReasoningOption).safeParse(value);
-        const control: LabControl = {
-          options: options !== null && options.success ? options.data : null,
-          reasoning: typeof entry?.reasoning === "boolean" ? entry.reasoning : undefined,
-        };
+        const control = extractReasoningControl(entry);
         byKey.set(`${provider.name}/${rest}`, control);
         // A provider that namespaces under its own name spells the same id twice; the
         // un-doubled form is the one `base_model` uses.
         const namespace = rest.slice(0, rest.indexOf("/"));
         if (namespace === provider.name) byKey.set(rest, control);
         const baseModel = typeof entry?.base_model === "string" ? entry.base_model : undefined;
-        if (baseModel !== undefined && (control.options?.length ?? 0) > 0) {
-          if (!byBaseModel.has(baseModel)) byBaseModel.set(baseModel, control);
+        if (baseModel !== undefined) {
+          const lab = baseModel.slice(0, baseModel.indexOf("/"));
+          // A first-party provider with a different directory name (e.g. amazon-bedrock for amazon)
+          // is authoritative for that lab's models, including explicit always-on no-control (`[]`).
+          if (PROVIDER_LAB[provider.name] === lab && control.options !== null) {
+            if (!byKey.has(baseModel) || rest.startsWith("global.")) byKey.set(baseModel, control);
+          }
+          if (provider.name !== "kenari" && (control.options?.length ?? 0) > 0) {
+            if (!byBaseModel.has(baseModel)) byBaseModel.set(baseModel, control);
+          }
         }
       }
     }
@@ -576,13 +624,16 @@ export const kenari = {
             ...(cacheWrite === undefined ? {} : { cache_write: cacheWrite }),
           };
 
-    const reasoningOptions = resolveReasoningOptions(
-      model.id,
-      baseModel,
-      model.reasoning_options,
-      model.reasoning,
-      model.reasoning_toggle,
-    );
+    const reasoningOptions =
+      authored?.reasoning_options !== undefined
+        ? authored.reasoning_options
+        : resolveReasoningOptions(
+            model.id,
+            baseModel,
+            model.reasoning_options,
+            model.reasoning,
+            model.reasoning_toggle,
+          );
 
     // A gateway cannot grant more context than the model itself has, so kenari's number is only
     // adopted when it is *smaller* than the lab's and the gap is real rather than a

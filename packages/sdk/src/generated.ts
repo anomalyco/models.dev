@@ -35,6 +35,8 @@ export type ModelFamily =
   | "bison"
   | "blink"
   | "chatterbox"
+  | "chatterbox-multilingual"
+  | "chatterbox-turbo"
   | "chimera"
   | "chirp"
   | "chutesai"
