@@ -11,7 +11,7 @@ output = ["text"]
 
 [capabilities]
 top_k = false
-reasoning = { supported = true, effort = ["minimal", "low", "medium", "high"] }
+reasoning = { supported = true, default = { type = "effort", value = "minimal" }, effort = ["minimal", "low", "medium", "high"] }
 
 [limit]
 output = 32_768
