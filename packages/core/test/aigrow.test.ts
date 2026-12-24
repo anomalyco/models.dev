@@ -184,10 +184,11 @@ test("a new model is created from its row, the lab file and this host's previous
       capabilities: {
         reasoning: { supported: true, effort: ["low", "medium", "high", "xhigh", "max"] },
         structured_output: true,
-        cache: { implicit: true },
+        cache: SHIPPED["gpt-6.2-astra"]!.toml.capabilities.cache,
       },
       cost: SHIPPED["gpt-6.3-astra"]!.toml.cost,
     });
+    expect(gpt.capabilities.cache).toEqual({ implicit: { min_tokens: 1_024 } });
     expect(gpt.api).toBeUndefined();
     expect(await sync(rows)).toMatchObject({ created: 0, updated: 0 });
   });
@@ -203,6 +204,41 @@ test("a new Claude lists only the cache TTL its writes go to", async () => {
     expect(Object.keys(claude.cost.text.input.cache.write)).toEqual(["5m"]);
     expect(await read("claude-fable-5.2")).toContain("# Cache: every write goes to the 5m cache");
     expectSyncableCacheNote(await read("claude-fable-5.2"));
+  });
+});
+
+test("a new model with no previous model here gets the bare cache kind on the next sync", async () => {
+  await inRoot(["grok-4.7"], ["openai/gpt-6.3-astra"], async (sync, read) => {
+    const rows = [row("grok-4.7"), row("gpt-6.3-astra")];
+    const cache = async () => (Bun.TOML.parse(await read("gpt-6.3-astra")) as Table).capabilities.cache;
+    expect(await sync(rows)).toMatchObject({ created: 1 });
+    expect(await cache()).toBeUndefined();
+    expect(await sync(rows)).toMatchObject({ created: 0, updated: 1 });
+    expect(await cache()).toEqual({ implicit: true });
+    expect(await sync(rows)).toMatchObject({ updated: 0 });
+  });
+});
+
+test("a new model with no price for cache reads does not take the previous model's cache", async () => {
+  await inRoot(["gpt-6.2-astra"], ["openai/gpt-6.3-astra"], async (sync, read) => {
+    const next = row("gpt-6.3-astra");
+    next.pricing = { prompt: next.pricing.prompt, completion: next.pricing.completion };
+    expect(await sync([row("gpt-6.2-astra"), next])).toMatchObject({ created: 1 });
+    expect((Bun.TOML.parse(await read("gpt-6.3-astra")) as Table).capabilities.cache).toBe(false);
+  });
+});
+
+test("a new model whose lab file is v2_only stays out of v1 on this host", async () => {
+  await inRoot(["grok-4.7"], ["lightonai/lightonocr-3-4b", "openai/gpt-6.3-astra"], async (sync, read) => {
+    const ocr = {
+      ...row("grok-4.7"),
+      id: "lightonocr-3-4b",
+      architecture: { input_modalities: ["text", "image"], output_modalities: ["text"] },
+    };
+    expect(await sync([row("grok-4.7"), ocr, row("gpt-6.3-astra")])).toMatchObject({ created: 2 });
+    const created = Bun.TOML.parse(await read("lightonocr-3-4b")) as Table;
+    expect(created).toMatchObject({ base_model: "lightonai/lightonocr-3-4b", v2_only: true });
+    expect(Bun.TOML.parse(await read("gpt-6.3-astra"))).not.toHaveProperty("v2_only");
   });
 });
 

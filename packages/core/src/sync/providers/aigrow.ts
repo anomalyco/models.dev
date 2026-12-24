@@ -176,10 +176,14 @@ function createModel(model: AigrowModel) {
   if (!isDeepStrictEqual(new Set(input), new Set(labInput.map(mimeKind)))) {
     v2.modalities = { input: exactInputTypes(baseModel)(input), output: ["text"] };
   }
-  // Claude's cache is stated here and not left to the runner, which would copy the previous Claude's TTLs.
+  // A model the lab keeps out of v1 stays out on this host too.
+  if (rawLabModel(baseModel)?.v2_only === true) v2.v2_only = true;
+  // Claude's cache is stated here and not left to the runner, which would copy the previous Claude's TTLs. Any other
+  // model takes the previous model's, minimum included; with none to copy, the next sync writes the bare kind.
   const ttl = CLAUDE_TTLS[model.status.cache_write_ttl];
-  const cache = cacheKinds(model, claude ? { explicit: { ttl, ...CLAUDE_BREAKPOINTS } } : undefined);
-  v2.capabilities = { ...v2.capabilities, cache };
+  const cached = model.pricing.input_cache_read !== undefined;
+  if (!cached) v2.capabilities = { ...v2.capabilities, cache: false };
+  else if (claude) v2.capabilities = { ...v2.capabilities, cache: { explicit: { ttl, ...CLAUDE_BREAKPOINTS } } };
   if (claude) v2.api = CLAUDE_APIS;
   v2.cost = textCost(model.pricing, undefined, claude ? ttl : undefined);
   return {
@@ -188,7 +192,7 @@ function createModel(model: AigrowModel) {
     header: [
       `# Created by bun models:sync aigrow from ${API_ENDPOINT}.`,
       PRICE_NOTE,
-      ...(claude && cache !== false ? [`# Cache: every write goes to the ${ttl.at(-1)} cache, from the price list's cache_write_ttl; breakpoints, targets and minimum as on this host's other Claude files.`] : []),
+      ...(claude && cached ? [`# Cache: every write goes to the ${ttl.at(-1)} cache, from the price list's cache_write_ttl; breakpoints, targets and minimum as on this host's other Claude files.`] : []),
       ...(reasons ? [`# Effort: ${claude ? "output_config.effort (Messages) and " : ""}reasoning_effort = ${efforts.join("|")}.`] : []),
     ].join("\n") + "\n",
   };
