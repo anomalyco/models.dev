@@ -159,13 +159,10 @@ export const vercel = {
   translateModel(model, context) {
     if (model.batch_without_base) return undefined;
     // Routing aliases (e.g. `vercel/auto` with `kind: "router"`, or team custom routers with `type: "router"`)
-    // carry no pricing and have no lab identity: do not auto-create files for them, while preserving any
-    // hand-authored local file as written (matching TrustedRouter/OpenRouter).
-    if (model.kind === "router" || model.type === "router") {
-      const current = context.v2?.(model.id);
-      if (current !== undefined) return { id: model.id, v2: current };
-      const authored = context.authored(model.id);
-      return authored === undefined ? undefined : { id: model.id, model: authored as SyncedModel, keepHeader: true };
+    // carry no pricing, lab identity, or reasoning_options: skip auto-creating incomplete stubs for unauthored
+    // routers, while letting existing hand-authored ones sync limits, status, and catalog flags normally.
+    if ((model.kind === "router" || model.type === "router") && context.existing(model.id) === undefined) {
+      return undefined;
     }
     const mediaType = MEDIA_TYPES[model.type];
     if (mediaType !== undefined) {
