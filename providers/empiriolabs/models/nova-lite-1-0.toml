@@ -2,7 +2,7 @@ schema = 2
 base_model = "amazon/nova-lite-v1"
 
 [modalities]
-input = ["text", "image/png", "image/jpeg", "image/gif", "image/webp", "video"]
+input = ["text", "image/png", "image/jpeg", "image/gif", "image/webp", "video", "application/pdf"]
 output = ["text"]
 
 [capabilities]
