@@ -11,7 +11,9 @@
 # - Modalities: ModelHub processes reference images as JPEG, PNG or WebP (animated images unsupported),
 #   reference videos as MP4/MOV, reference audio as MP3/WAV/M4A, and outputs MP4. Output keeps the
 #   generic "audio" entry because synchronized sound (generate_audio, default true) is muxed inside the
-#   MP4 container rather than returned as a separate file.
+#   MP4 container rather than returned as a separate file; `output` is stated alongside the narrower
+#   `input` override because `AuthoredModelV2` (`ModalitiesV2`) requires both `input` and `output`
+#   whenever `[modalities]` is present.
 # - Pricing (USD per second of billed duration at 1 USD = 600 credits, rounded to 6 decimals;
 #   synced from GET https://modelhub.cc/api/pricing):
 #   720p (default) 44 credits/s ($0.073333), 480p 36 credits/s ($0.06), 1080p 115 credits/s ($0.191667),
