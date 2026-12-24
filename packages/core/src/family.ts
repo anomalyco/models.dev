@@ -856,6 +856,7 @@ export const ModelFamilyValues = [
   "orpheus",
   "ovis-ocr",
   "p-image-edit",
+  "p-image-ideogram",
   "paddleocr",
   "pangu-flash",
   "pangu-pro",

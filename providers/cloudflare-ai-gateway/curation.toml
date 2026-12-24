@@ -786,6 +786,9 @@ base_model = "minimax/MiniMax-H3-Lite"
 [models."minimax/h3-max"]
 base_model = "minimax/MiniMax-H3-Max"
 
+[models."minimax/hailuo-02"]
+base_model = "minimax/MiniMax-Hailuo-02"
+
 [models."minimax/hailuo-2.3"]
 base_model = "minimax/MiniMax-Hailuo-2.3"
 
