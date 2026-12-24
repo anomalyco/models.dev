@@ -3,6 +3,9 @@
 #   (public, no key; the docs name it the source of truth: https://docs.wafer.ai/serverless/models)
 # - Reasoning fields: https://docs.wafer.ai/serverless/chat-completions#reasoning
 # - Prompt caching (automatic, cache_control not needed, no cache-write charge): https://docs.wafer.ai/serverless/usage#prompt-caching
+# - Sampling fields: https://docs.wafer.ai/serverless/chat-completions#request-fields ("Every model honors
+#   temperature, top_p, presence_penalty, and frequency_penalty"; top_k reaches every model), so the lab's
+#   temperature, top_p and top_k stay inherited.
 # Text only on Wafer: the list sets wafer.capabilities.vision = false and its description says "Text input only",
 #   so the lab model's image and video inputs are narrowed away. modalities.output is kept alongside the narrowed
 #   input list because ModalitiesV2 requires both.
