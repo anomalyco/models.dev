@@ -1,14 +1,19 @@
-# Deprecated: its model page on https://unorouter.com/en/models tags it "Deprecated" (accessed 2026-10-21).
+# Deprecated: https://api.unorouter.com/api/pricing tags it "Deprecated" (accessed 2026-12-24).
+# Effort: reasoning_effort = low|high|max, the lab's levels (https://api-docs.deepseek.com/guides/thinking_mode);
+#   high returned reasoning tokens (live 2026-12-24 on /v1/chat/completions).
+# No toggle: thinking.type = disabled still returned reasoning tokens (live 2026-12-24 on /v1/chat/completions).
 schema = 2
 base_model = "deepseek/deepseek-v4-flash"
 status = "deprecated"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
+cache = { implicit = true }
 
 [cost.text.input]
-price = 0.0625
+price = 0.14
+cache = { read = 0.028 }
 
 [cost.text.output]
-price = 0.125
+price = 0.28

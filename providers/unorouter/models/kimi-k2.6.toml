@@ -1,12 +1,18 @@
+# Deprecated: https://api.unorouter.com/api/pricing tags it "Deprecated" (accessed 2026-12-24).
+# Toggle: reasoning_effort = none (off); omitted = on. none returned 0 reasoning tokens, omitted 280, and
+#   thinking.type = disabled didn't turn it off (live 2026-12-24 on /v1/chat/completions).
 schema = 2
 base_model = "moonshotai/kimi-k2.6"
+status = "deprecated"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, toggle = true }
 structured_output = true
+cache = { implicit = true }
 
 [cost.text.input]
-price = 1.2675
+price = 0.95
+cache = { read = 0.15998 }
 
 [cost.text.output]
-price = 5.3368
+price = 3.999975
