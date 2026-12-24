@@ -14,7 +14,15 @@ reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhig
 structured_output = true
 
 [cost.text.input]
-price = 0.105525
+price = 0.13190625
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 100_000 } }
+price = 0.65953125
 
 [cost.text.output]
-price = 0.527625
+price = 0.65953125
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 100_000 } }
+price = 3.29765625
