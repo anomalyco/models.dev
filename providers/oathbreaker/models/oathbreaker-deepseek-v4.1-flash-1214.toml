@@ -1,4 +1,4 @@
-# Sources (checked 2026-12-18):
+# Sources (checked 2026-12-21):
 # - Public alias, context budget, output cap, tools, effort and request fields:
 #   https://oathbreaker.ai/docs and https://oathbreaker.ai/models/deepseek-v4-1-flash-1214-abliterated
 # - USD per million tokens (standard rate; members pay 25% less): https://oathbreaker.ai/pricing
@@ -25,7 +25,14 @@
 # reasoning cannot be turned off; no thinking toggle field is accepted.
 # max_tokens and max_completion_tokens are supported (default 8,192); output includes reasoning.
 # Cache reads are implicit and billed only when reported by upstream usage.
-# No image input or strict tool schemas.
+# Image input (enabled 2026-12-20; documented at https://oathbreaker.ai/docs#images,
+# https://oathbreaker.ai/llms.txt, and architecture.input_modalities at
+# GET https://oathbreaker.ai/v1/models): inline base64 data URLs in PNG, JPEG, WebP, or GIF
+# (up to 64 images and 4,194,304 bytes of base64 data per request; remote image URLs are
+# refused). limit.image.max_bytes counts base64 data across the whole request, not per image,
+# so it is also the most a single image can take. max_width and max_height: "An image can be
+# at most 16,384 pixels on a side" (https://oathbreaker.ai/docs#images).
+# No audio, video, or strict tool schemas.
 # Only Chat Completions is listed. The gateway's /v1/responses and /v1/messages routes are
 # compatibility shims over the same Chat Completions pipeline, not native APIs: Responses is
 # stateless (previous_response_id and stored items are rejected, so clients send store: false
@@ -34,12 +41,8 @@
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 name = "Oathbreaker DeepSeek V4.1 Flash 1214 Abliterated"
-description = "DeepSeek V4.1 Flash 1214 Abliterated served through Oathbreaker's text-only OpenAI-compatible Chat Completions API"
+description = "DeepSeek V4.1 Flash 1214 Abliterated served through Oathbreaker's OpenAI-compatible Chat Completions API"
 open_weights = false
-
-[modalities]
-input = ["text"]
-output = ["text"]
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
@@ -53,6 +56,7 @@ stream_usage = true
 context = 524_288
 output = 32_768
 request_bytes = 6_291_456
+image = { max_per_request = 64, max_bytes = 4_194_304, max_width = 16_384, max_height = 16_384 }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

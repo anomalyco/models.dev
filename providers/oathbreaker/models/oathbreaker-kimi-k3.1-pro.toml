@@ -1,4 +1,4 @@
-# Sources (checked 2026-12-14):
+# Sources (checked 2026-12-21):
 # - Public alias, context budget, output cap, tools, effort and request fields:
 #   https://oathbreaker.ai/docs and https://oathbreaker.ai/models/kimi-k3-1-pro-abliterated
 # - USD per million tokens (standard rates; since 2026-12-13 members pay 25% less on this
@@ -35,7 +35,14 @@
 # 98-message request at low effort, with tool_choice naming one function,
 # returned exactly one call to that function. The gateway rejects a named choice that is
 # not in the request's tools, and for "none" it drops the tool fields for that turn.
-# No image or video input and no strict tool schemas.
+# Image input (enabled 2026-12-20; documented at https://oathbreaker.ai/docs#images,
+# https://oathbreaker.ai/llms.txt, and architecture.input_modalities at
+# GET https://oathbreaker.ai/v1/models): inline base64 data URLs in PNG, JPEG, WebP, or GIF
+# (up to 64 images and 4,194,304 bytes of base64 data per request; remote image URLs are
+# refused). limit.image.max_bytes counts base64 data across the whole request, not per image,
+# so it is also the most a single image can take. max_width and max_height: "An image can be
+# at most 16,384 pixels on a side" (https://oathbreaker.ai/docs#images).
+# No audio, video, or strict tool schemas.
 # Only Chat Completions is listed. The gateway's /v1/responses and /v1/messages routes are
 # compatibility shims over the same Chat Completions pipeline, not native APIs: Responses is
 # stateless (previous_response_id and stored items are rejected, so clients send store: false
@@ -44,12 +51,12 @@
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 name = "Oathbreaker Kimi K3.1 Pro Abliterated"
-description = "Kimi K3.1 Pro Abliterated served through Oathbreaker's text-only OpenAI-compatible Chat Completions API"
+description = "Kimi K3.1 Pro Abliterated served through Oathbreaker's OpenAI-compatible Chat Completions API"
 open_weights = false
 release_date = "2026-11-17"
 
 [modalities]
-input = ["text"]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif"]
 output = ["text"]
 
 [capabilities]
@@ -63,6 +70,7 @@ stream_usage = true
 context = 524_288
 output = 24_576
 request_bytes = 6_291_456
+image = { max_per_request = 64, max_bytes = 4_194_304, max_width = 16_384, max_height = 16_384 }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
