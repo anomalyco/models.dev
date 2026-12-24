@@ -29,7 +29,6 @@ top_p = true
 top_k = true
 
 [limit]
-context = 1_048_576
 output = 131_072
 
 [api.chat-completions]
