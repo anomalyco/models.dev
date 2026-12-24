@@ -1,0 +1,22 @@
+# Source: https://api.anonrouter.ai/v1/models, id upstage/solar-mini-4.5:free (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# No reasoning on this host: requests without reasoning_effort, and with minimal, low and max, returned no reasoning text (live 2026-12-23). none was rejected.
+schema = 2
+base_model = "upstage/solar-mini-4-5"
+name = "Solar Mini 4.5 (Free)"
+family = "solar-mini-free"
+
+[capabilities]
+reasoning = { supported = false }
+
+[limit]
+context = 65_536
+output = 8_192
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

@@ -1,0 +1,27 @@
+# Source: https://api.anonrouter.ai/v1/models, id google/gemma-4-26b-a4b-uncensored (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# No reasoning on this host: requests without reasoning_effort, and with every level from minimal to max, returned no reasoning text and 0 reasoning tokens (live 2026-12-23).
+# Images: the lab formats this host accepts, out of PNG, JPEG, WebP and GIF. https://docs.anonrouter.ai/compatibility
+# Identity: served by Phala as phala/gemma-4-26b-a4b-uncensored. Its published evaluation (11/100 refusals, KL divergence 0.0499: https://inference.phala.com/v1/models)
+# matches the coder3101 model card: https://huggingface.co/coder3101/gemma-4-26B-A4B-it-heretic
+schema = 2
+base_model = "coder3101/gemma-4-26b-a4b-it-heretic"
+name = "Gemma 4 26B A4B Uncensored"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = false }
+
+[limit]
+output = 262_144
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.18
+
+[cost.text.output]
+price = 0.84

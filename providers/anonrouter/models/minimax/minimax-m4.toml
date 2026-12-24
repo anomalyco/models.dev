@@ -1,0 +1,24 @@
+# Source: https://api.anonrouter.ai/v1/models, id minimax/minimax-m4 (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# Effort: reasoning_effort = low|medium|high|xhigh|max. https://docs.anonrouter.ai/reasoning
+# Not listed: reasoning_effort none was rejected (live 2026-12-23).
+# Text only: image input is rejected on this host (live 2026-12-23).
+# Video input is rejected on this host (live 2026-12-23).
+schema = 2
+base_model = "minimax/MiniMax-M4"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.88
+
+[cost.text.output]
+price = 3.4

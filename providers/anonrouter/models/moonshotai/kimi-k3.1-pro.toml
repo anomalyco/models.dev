@@ -1,0 +1,30 @@
+# Source: https://api.anonrouter.ai/v1/models, id moonshotai/kimi-k3.1-pro (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# Effort: reasoning_effort = none|low|high|max. https://docs.anonrouter.ai/reasoning
+# Off checked: reasoning_effort = none returned no reasoning (live 2026-12-23).
+# Baseline for controls: providers/moonshotai/models/kimi-k3.1-pro.toml
+# Images: the lab formats this host accepts, out of PNG, JPEG, WebP and GIF. https://docs.anonrouter.ai/compatibility
+# Video input is rejected on this host (live 2026-12-23).
+# The default route returns reasoning text in "reasoning", not "reasoning_content" (live 2026-12-23).
+# reasoning_field is not set: v1 interleaved.field cannot hold "reasoning".
+schema = 2
+base_model = "moonshotai/kimi-k3.1-pro"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+
+[limit]
+context = 262_144
+output = 32_768
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 4.8
+
+[cost.text.output]
+price = 24

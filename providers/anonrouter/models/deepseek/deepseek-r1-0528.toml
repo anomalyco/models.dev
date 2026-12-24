@@ -1,0 +1,18 @@
+# Source: https://api.anonrouter.ai/v1/models, id deepseek/deepseek-r1-0528 (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# Reasoning is always on. Effort values are accepted but do not map to distinct levels on R1-0528.
+# Baseline for controls: providers/deepinfra/models/deepseek-ai/DeepSeek-R1-0528.toml
+schema = 2
+base_model = "deepseek/deepseek-r1-0528"
+
+[capabilities]
+reasoning = { supported = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.58
+
+[cost.text.output]
+price = 2.5

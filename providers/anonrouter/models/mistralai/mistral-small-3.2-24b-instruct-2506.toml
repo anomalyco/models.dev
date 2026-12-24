@@ -1,0 +1,16 @@
+# Source: https://api.anonrouter.ai/v1/models, id mistralai/mistral-small-3.2-24b-instruct-2506 (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+schema = 2
+base_model = "mistral/mistral-small-3.2-24b-instruct"
+name = "Mistral Small 3.2 24B Instruct 2506"
+
+[limit]
+context = 128_000
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0.087
+
+[cost.text.output]
+price = 0.23

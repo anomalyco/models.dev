@@ -1,0 +1,30 @@
+# Source: https://api.anonrouter.ai/v1/models, id google/gemma-4-26b-a4b-it:free (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# Always reasons: live requests on 2026-12-23 returned reasoning. The catalog says this route has no effort control and cannot turn reasoning off
+# (provider_routes capabilities: effort_configurable = false, can_disable = false).
+# Baseline for controls: providers/google/models/gemma-4-26b-a4b-it.toml
+# Text only: https://api.anonrouter.ai/v1/models lists no image input for this free route.
+# reasoning_field is left out: the free quota was used up, so the field name could not be confirmed.
+schema = 2
+base_model = "google/gemma-4-26b-a4b-it"
+name = "Gemma 4 26B A4B IT (Free)"
+family = "gemma-free"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 32_768
+output = 4_096
+
+[api.chat-completions]
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

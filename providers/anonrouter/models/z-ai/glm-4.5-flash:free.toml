@@ -1,0 +1,26 @@
+# Source: https://api.anonrouter.ai/v1/models, id z-ai/glm-4.5-flash:free (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# Always reasons: live requests on 2026-12-23 returned reasoning. The catalog says this route has no effort control and cannot turn reasoning off
+# (provider_routes capabilities: effort_configurable = false, can_disable = false).
+# Baseline for controls: providers/zhipuai/models/glm-4.5-flash.toml
+# Live requests on 2026-12-23 returned reasoning_content.
+schema = 2
+base_model = "zhipuai/glm-4.5-flash"
+name = "GLM-4.5-Flash (Free)"
+family = "glm-flash-free"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 65_536
+output = 8_192
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

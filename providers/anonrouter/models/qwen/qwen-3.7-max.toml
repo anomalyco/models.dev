@@ -1,0 +1,22 @@
+# Source: https://api.anonrouter.ai/v1/models, id qwen/qwen-3.7-max (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# Always reasons: every reasoning_effort from minimal to max was accepted but made no consistent difference in reasoning length, and none still returned reasoning (live 2026-12-23).
+# Baseline for controls: providers/alibaba/models/qwen3.7-max.toml
+schema = 2
+base_model = "alibaba/qwen3.7-max"
+
+[capabilities]
+reasoning = { supported = true }
+
+[limit]
+context = 256_000
+output = 16_384
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 2.65
+
+[cost.text.output]
+price = 8

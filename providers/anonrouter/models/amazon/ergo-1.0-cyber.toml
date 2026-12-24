@@ -1,0 +1,22 @@
+# Source: https://api.anonrouter.ai/v1/models, id amazon/ergo-1.0-cyber (accessed 2026-12-23).
+# Prices and limits are for the default route; other routes can differ. https://docs.anonrouter.ai/models
+# Effort: reasoning_effort = none|low|high|max. https://docs.anonrouter.ai/reasoning
+# Off checked: with none, a one-number answer used 3 completion tokens in total, against 250 to 350 with low, high and max (live 2026-12-23).
+# Not listed: reasoning_effort medium is accepted, but the catalog does not list it for this route (live 2026-12-23).
+# Ergo 1.0 served for security work, not a separate Amazon release, so it links to models/amazon/ergo-1.0.toml.
+schema = 2
+base_model = "amazon/ergo-1.0"
+name = "Ergo 1.0 Cyber"
+description = "Ergo 1.0 served for security, coding, and agent work"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.05
+
+[cost.text.output]
+price = 3.15
