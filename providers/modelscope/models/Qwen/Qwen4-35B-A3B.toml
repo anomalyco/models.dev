@@ -25,6 +25,7 @@ stream_usage = true
 
 [limit]
 context = 1_000_000
+input = 991_808
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
