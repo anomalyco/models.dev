@@ -16,6 +16,12 @@
 # The OpenAI Responses API is also served on this gateway
 # (POST /v1/responses, checked live 2026-12-01).
 # Cost is free-tier quota (no public USD per-token rate).
+# Context: this gateway serves a 1,048,576-token input window (Bailian's
+# vanchin/deepseek-v4.1-flash — https://help.aliyun.com/zh/model-studio/deepseek-v4.1-flash,
+# accessed 2026-12-24); a ModelScope input-length probe confirms 1,048,576. Lab lists 1,000,000.
+# Output: 393,216 — DashScope's catalog API lists max_output_tokens 393216 and the alibaba
+# Bailian peer uses it (providers/alibaba/models/deepseek-v4.1-flash-1017.toml); the lab's
+# 384,000 reads the nominal "384K" as decimal, but the exact cap is 393,216 (384 x 1024).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1017"
 
@@ -24,6 +30,10 @@ tools = { supported = true, choice = ["auto", "none", "tool"] }
 reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 structured_output = true
 stream_usage = true
+
+[limit]
+context = 1_048_576
+output = 393_216
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

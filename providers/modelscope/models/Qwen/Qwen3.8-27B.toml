@@ -15,6 +15,9 @@
 # (POST /v1/responses, checked live 2026-12-01).
 # - Off: reasoning_effort "none" also disables thinking (checked live)
 # Cost is free-tier quota (no public USD per-token rate).
+# Context: this gateway serves Bailian's 1,000,000-token window (max input 991,808),
+# not the lab's native 262,144 — https://help.aliyun.com/zh/model-studio/qwen3-8-27b
+# (accessed 2026-12-24); a ModelScope input-length probe confirms the 991,808 cap.
 schema = 2
 base_model = "alibaba/qwen3.8-27b"
 
@@ -23,6 +26,9 @@ tools = { supported = true, choice = ["auto", "none", "tool"] }
 reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"], budget = { max = 262_144 } }
 structured_output = true
 stream_usage = true
+
+[limit]
+context = 1_000_000
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
