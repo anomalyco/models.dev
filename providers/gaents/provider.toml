@@ -1,0 +1,10 @@
+# gaents is an OpenAI-compatible multi-model gateway: prepaid USD balance, billed per token.
+# Docs: https://gaents.com/docs/ (accessed 2026-12-24)
+# Catalog with prices, limits and underlying model ids, no key needed: https://api.gaents.com/v1/models (accessed 2026-12-24)
+# Request keys accepted on chat completions: https://gaents.com/llms.txt (accessed 2026-12-24)
+name = "gaents"
+npm = "@ai-sdk/openai-compatible"
+opencodeai = "@opencode/ai/providers/openai-compatible"
+api = "https://api.gaents.com/v1"
+env = ["GAENTS_API_KEY"]
+doc = "https://gaents.com/docs/"
