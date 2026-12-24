@@ -1,0 +1,19 @@
+# Sources (accessed 2026-12-24):
+# - https://key.cedance.org/v1/models (paid variant cedance-org/bullet, prompt price 0.00000002 USD per token)
+# USD 0.02 per 1M input tokens; output is free. POST https://key.cedance.org/v1/systemone.
+schema = 2
+v2_only = true
+base_model = "cedance-org/bullet"
+
+[capabilities]
+structured_output = true
+
+[api.systemone]
+base_url = "https://key.cedance.org/v1"
+sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/typesafe-ai/decisions" }
+
+[cost.text.input]
+price = 0.02
+
+[cost.text.output]
+price = 0
