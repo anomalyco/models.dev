@@ -5,6 +5,7 @@
 #   Note: on APIMart any enable_thinking value turns thinking off, and thinking_budget had no effect, so no budget is published.
 # Effort: reasoning_effort = low|medium|xhigh (low and xhigh returned reasoning; set copied from relay peer 302ai/models/qwen3.8-max.toml).
 # Cache: implicit; a repeated 7.8k-token prompt returned cached_tokens = 7168 (live-tested on APIMart POST /v1/chat/completions, 2026-12-01).
+# APIMart token limits from the model page above, checked 2026-12-24.
 schema = 2
 base_model = "alibaba/qwen3.8-max"
 
@@ -14,6 +15,9 @@ cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+
+[limit]
+input = 983_616
 
 [cost.text.input]
 price = 1.3714

@@ -6,6 +6,8 @@
 #   "Missing required parameter" for every text/lark/regex format; function tools work), so no freeform (live-tested on APIMart POST /v1/chat/completions, 2026-12-01).
 # Cache: implicit; a repeated 3.2k-token prompt returned cached_tokens = 3072 on runs 2 and 3 (response model gpt-5.5-2026-04-23)
 #   (live-tested on APIMart POST /v1/chat/completions, 2026-12-02). min_tokens as on gpt-5.4 / gpt-6-sol / gpt-6.2-sol.
+# Above 272,000 input tokens, the entire request costs 2x for input and cache reads and 1.5x for output.
+# Source: long-context pricing FAQ on the model page above, checked 2026-12-24.
 schema = 2
 base_model = "openai/gpt-5.5"
 
@@ -18,5 +20,14 @@ cache = { implicit = { min_tokens = 1_024 } }
 price = 4
 cache = { read = 0.4 }
 
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 8
+cache = { read = 0.8 }
+
 [cost.text.output]
 price = 24
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 36

@@ -4,6 +4,8 @@
 # Tools: custom (freeform) tools are rejected on APIMart's chat-completions surface (HTTP 400
 #   "Missing required parameter" for every text/lark/regex format; function tools work), so no freeform (live-tested on APIMart POST /v1/chat/completions, 2026-12-01).
 # Other controls copied from relay peer aihubmix/models/gpt-6-sol.toml.
+# Above 272,000 input tokens, the entire request costs 2x for input and cache reads and 1.5x for output.
+# Source: long-context pricing FAQ on the model page above, checked 2026-12-24.
 schema = 2
 base_model = "openai/gpt-6-sol"
 
@@ -16,5 +18,14 @@ cache = { implicit = { min_tokens = 1_024 } }
 price = 1.6
 cache = { read = 0.16 }
 
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 3.2
+cache = { read = 0.32 }
+
 [cost.text.output]
 price = 8
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 12

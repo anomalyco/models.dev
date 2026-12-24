@@ -2,6 +2,7 @@
 #   (Input $1.12 / Cached input $0.208 / Output $3.52), accessed 2026-12-01.
 #   APIMart bills in credits (10 credits = 1 USD); higher membership tiers get up to 10% off.
 # Controls copied from relay peer aihubmix/models/glm-5.3.toml (same chat-completions surface).
+# APIMart token limits from the model page above, checked 2026-12-24.
 schema = 2
 base_model = "zhipuai/glm-5.3"
 
@@ -12,6 +13,9 @@ cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+
+[limit]
+output = 128_000
 
 [cost.text.input]
 price = 1.12

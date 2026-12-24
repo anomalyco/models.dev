@@ -4,6 +4,8 @@
 # Tools: custom (freeform) tools are rejected on APIMart's chat-completions surface (HTTP 400
 #   "Missing required parameter" for every text/lark/regex format; function tools work), so no freeform (live-tested on APIMart POST /v1/chat/completions, 2026-12-01).
 # Other controls copied from relay peer aihubmix/models/gpt-5.4.toml.
+# Above 272,000 input tokens, the entire request costs 2x for input and cache reads and 1.5x for output.
+# Source: long-context pricing FAQ on the model page above, checked 2026-12-24.
 schema = 2
 base_model = "openai/gpt-5.4"
 
@@ -17,5 +19,14 @@ temperature = false
 price = 2
 cache = { read = 0.2 }
 
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 4
+cache = { read = 0.4 }
+
 [cost.text.output]
 price = 12
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 18

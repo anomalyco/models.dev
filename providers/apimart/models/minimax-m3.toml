@@ -7,6 +7,7 @@
 # Structured output: not enforced. With a strict json_schema response_format and a plain-text prompt, minimax-m3 returned
 #   plain text twice (gpt-5.5 control returned schema-conforming JSON) (live-tested on APIMart POST /v1/chat/completions, 2026-12-01);
 #   matches providers/minimax/models/MiniMax-M3.toml (structured_output = false).
+# APIMart token limits from the model page above, checked 2026-12-24.
 schema = 2
 base_model = "minimax/MiniMax-M3"
 
@@ -17,6 +18,10 @@ cache = { implicit = true }
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
+
+[limit]
+input = 1_000_000
+output = 131_072
 
 [cost.text.input]
 price = 0.24
