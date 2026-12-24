@@ -1,0 +1,39 @@
+# Hand-authored routing alias for Vercel AI Gateway's default auto router (`vercel/auto`, `kind: "router"`).
+# Source: https://ai-gateway.vercel.sh/v1/models (checked 2026-12-24).
+# Limits match the catalog entry (context_window 872,000, max_tokens 128,000); modalities and capabilities
+# reflect the intersection supported across the router's members (google/gemini-4-neon, openai/gpt-6.2-sol,
+# google/gemini-helium), whose lab files all set temperature, top_p, and top_k to false (and the catalog's
+# supported_parameters omits them).
+schema = 2
+name = "Auto"
+description = "Vercel's auto router. A decision model rates each request, and the router picks the member that fits it best."
+family = "auto"
+open_weights = false
+release_date = "2026-11-25"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 872_000
+output = 128_000
+
+[api.chat-completions]
+
+[api.responses]
+base_url = "https://ai-gateway.vercel.sh/v1"
+sdk = { aisdk = "@ai-sdk/open-responses", opencodeai = "@opencode/ai/providers/vercel-ai-gateway/responses" }
+
+[api.messages]
+base_url = "https://ai-gateway.vercel.sh/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/vercel-ai-gateway/messages" }

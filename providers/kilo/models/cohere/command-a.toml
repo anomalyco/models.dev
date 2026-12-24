@@ -10,6 +10,9 @@ description = "Cohere command model for multilingual enterprise agents, tools, a
 [capabilities]
 structured_output = true
 
+[limit]
+output = 8_000
+
 [cost.text.input]
 price = 2.5
 
