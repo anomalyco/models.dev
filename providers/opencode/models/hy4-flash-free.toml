@@ -1,4 +1,6 @@
 # Pricing and endpoint (Chat Completions): https://opencode.ai/v2/docs/console/models/.
+# Renamed to Hy4.1 flash Free following Tencent's 2026-12-24 03:00Z rename to Hy4.1 flash
+#   (https://openrouter.ai/tencent/hy4.1-flash; OpenCode registry live 3546).
 # Effort: reasoning_effort = none|high, as on Tencent TokenHub (https://cloud.tencent.com/document/product/1823/131208), which this host proxies.
 # Mid-conversation flags left out: tencent has no provider file for tencent/hy4-flash to follow.
 schema = 2
