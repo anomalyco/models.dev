@@ -5,6 +5,7 @@
 # Pricing (accessed 2026-12-02): DBU rates from https://www.databricks.com/product/pricing/proprietary-foundation-model-serving x USD 0.070/DBU (`prop_model_serving` in https://www.databricks.com/en-pricing-assets/data/pricing/cards.json: Anthropic, Google, OpenAI and SpaceXAI on AWS Premium/Enterprise, every region).
 # Standard DBU per 1M input/output/cache-read tokens: 53.571/267.857/2.679 (USD 3.74997, 18.74999 and 0.18753, rounded to 3.75, 18.75 and 0.1875).
 # Cache write: 66.964 DBU per 1M tokens, USD 4.6875 from 2027-01-12 (the pricing page says cache-write pricing for Gemini 4 Hydrogen and Neon takes effect then); not billed before that date, so no write price is recorded yet.
+# Gemini promotion (pricing page footnote *, accessed 2026-12-24): "The DBU rates for these Gemini models do not include a promotional discount of 20% (promotional pricing is 20% lower than shown). The promotion expires on Jan 31, 2027, after which date all prices will revert to the DBU rates shown in this table." Base prices are the listed standard rates; a 0.8x multiplier applies before 2027-02-01.
 # The pricing page marks this model with a 10% DBU uplift when regional processing (data residency) is enabled: the 1.1x multiplier when region is not global.
 # Priority: the pricing page lists priority rates (1.8x), but the priority-mode page (https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/priority-mode) doesn't list this model, so service_tier is not recorded.
 # Audio uses the text rates: the page shows one row when modalities share a price.
@@ -72,6 +73,10 @@ price = 18.75
 [cost.audio.input]
 price = 3.75
 cache = { read = 0.1875 }
+
+[[cost.multipliers]]
+when = { date = { lt = "2027-02-01" } }
+factor = 0.8
 
 [[cost.multipliers]]
 when = { not = { region = { equals = "global" } } }
