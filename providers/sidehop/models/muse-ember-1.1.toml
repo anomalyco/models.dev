@@ -5,17 +5,17 @@
 # Effort: reasoning_effort = minimal|low|medium|high|xhigh|max on /v1/chat/completions.
 # Live probe of Sidehop on 2026-12-24, median reasoning tokens on one maths question: minimal 692, low 1,136, medium
 # 1,541, high 2,267, xhigh 1,881, max 2,033. none is rejected with a 400. The levels are Meta's own (providers/meta).
-# Reasoning output: Sidehop returns reasoning text in message.reasoning_content (live probe of POST /v1/chat/completions
-# on 2026-12-22 with glm-5.3 and deepseek-v4.1-flash), so reasoning_field = "reasoning_content".
+# https://sidehop.com/docs/models/#reasoning (accessed 2026-12-24) agrees: it always reasons, none returns a 400 and low
+# through max work. That table does not mention minimal, which the probe accepted (all three requests, 629 to 852 tokens).
+# Reasoning output: the same page says this model counts its thinking in reasoning_tokens but does not return the text.
+# In the probe, 15 of 20 answers had no reasoning text and 5 had only a fragment (76 to 201 characters for 852 to 2,267
+# reasoning tokens), so no reasoning_field is set.
 schema = 2
 base_model = "meta/muse-ember-1.1"
 
 [capabilities]
 reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh", "max"] }
 structured_output = true
-
-[api.chat-completions]
-compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0.07
