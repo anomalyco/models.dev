@@ -25,6 +25,3 @@ cache = { read = 0.003 }
 
 [cost.text.output]
 price = 0.36
-
-[cost.web_search]
-price = 8

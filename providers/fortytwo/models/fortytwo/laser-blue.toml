@@ -18,7 +18,7 @@ tools = { supported = true }
 temperature = true
 top_p = true
 top_k = true
-reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"], default = { type = "effort", value = "medium" } }
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
 cache = { implicit = true }
 structured_output = true
 stream_usage = true
@@ -35,6 +35,3 @@ cache = { read = 0.004 }
 
 [cost.text.output]
 price = 0.9
-
-[cost.web_search]
-price = 8
