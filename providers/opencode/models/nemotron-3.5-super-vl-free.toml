@@ -8,7 +8,7 @@ family = "nemotron-super-free"
 name = "Nemotron 3.5 Super VL Free"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png"]
+input = ["text"]
 output = ["text"]
 
 [capabilities]
