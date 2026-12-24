@@ -1,0 +1,37 @@
+# ID, rates, limits and data handling: https://antirefusal.com/models.json (checked 2026-12-24).
+# Cached input is billed at the fresh input rate. Text only; function calling is supported.
+# Upstream model: https://refuseless.com/models/qwen4-35b
+# Reasoning: reasoning_effort, default low (https://refuseless.com/pricing, model entry).
+# https://docs.refuseless.com/guides/reasoning returns HTTP 400 for medium and xhigh on every model,
+# so they are left out even where the pricing page or the lab lists them.
+# Prompt caching is prefix-based: https://docs.refuseless.com/api/chat-completions
+# The upstream page says "Qwen4 35B"; Qwen4-35B-A3B is the only 35B Qwen4 release.
+# Request body limit: https://antirefusal.com/en/docs (8 MiB).
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+description = "Original model. A partner of the AI provider handles every request and may retain conversations."
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"], default = { type = "effort", value = "low" } }
+cache = { implicit = true }
+stream_usage = true
+top_k = false
+
+[limit]
+output = 66_560
+request_bytes = 8_388_608
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.085
+cache = { read = 0.085 }
+
+[cost.text.output]
+price = 0.27
+reasoning = 0.27

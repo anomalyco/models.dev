@@ -1,16 +1,16 @@
-# ID, rates, limits and processing (2026-12-20): https://antirefusal.com/models.json
-# https://antirefusal.com/en/models/deepseek-v4-1-flash maps this undated alias to the advertised 1214 tune:
-# https://refuseless.com/models/deepseek-v4.1-flash-abliterated
-# The tuned checkpoint is pending upload: https://huggingface.co/Refuseless/deepseek-v4.1-flash-1214-abliterated
-# Both cap fields work individually: https://antirefusal.com/en/guides/http-400
-# Chat Completions: reasoning_effort = none|low|high|max; none aliases off. Default low.
-# https://docs.refuseless.com/api/models and https://docs.refuseless.com/api/chat-completions
-# https://docs.refuseless.com/guides/reasoning excludes medium and xhigh, despite the pricing site's longer list.
-# Sampling follows providers/deepseek/models/deepseek-flash.toml. Forwarding checked with a mock upstream.
+# ID, rates, limits and data handling: https://antirefusal.com/models.json (checked 2026-12-24).
+# Cached input is billed at the fresh input rate. Text only; function calling is supported.
+# Upstream model: https://refuseless.com/models/deepseek-v4.1-flash-abliterated
+# Reasoning: reasoning_effort, default low (https://refuseless.com/pricing, model entry).
+# https://docs.refuseless.com/guides/reasoning returns HTTP 400 for medium and xhigh on every model,
+# so they are left out even where the pricing page or the lab lists them.
+# Prompt caching is prefix-based: https://docs.refuseless.com/api/chat-completions
+# Off is effort none (alias of off), so there is no separate toggle.
+# Request body limit: https://antirefusal.com/en/docs (8 MiB).
 schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 name = "DeepSeek V4.1 Flash 1214 Abliterated"
-description = "Tuned to reduce refusals on the prepaid individual pilot. Requests can still be refused. The AI provider may use partners at peak times. It requires zero retention for this variant. The alias has no version selector. Pinning is unconfirmed."
+description = "Tuned to reduce refusals; requests can still be refused. The AI provider may use partners at peak times and requires zero retention for this model."
 open_weights = false
 
 [modalities]
@@ -26,6 +26,7 @@ top_k = false
 [limit]
 context = 1_048_576
 output = 131_072
+request_bytes = 8_388_608
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
