@@ -1,4 +1,4 @@
-# https://api.tokenlane.de/v1/models (2026-12-21 UTC) — deepseek/deepseek-v4.1-flash
+# https://api.tokenlane.de/v1/models (2026-12-24 UTC) — deepseek/deepseek-v4.1-flash
 # The alias resolves to deepseek/deepseek-v4.1-flash-1214. Output cap from top_provider.
 # supported_parameters includes structured_outputs but not top_k.
 # Prices use pricing.original in USD per million tokens.
@@ -22,8 +22,8 @@ context = 1_048_576
 output = 393_216
 
 [cost.text.input]
-price = 0.2
-cache = { read = 0.005 }
+price = 0.12
+cache = { read = 0.003 }
 
 [cost.text.output]
-price = 0.6
+price = 0.5

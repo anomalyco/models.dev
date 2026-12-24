@@ -1,4 +1,4 @@
-# https://api.tokenlane.de/v1/models (2026-12-21 UTC) — deepseek/deepseek-v4.1-flash-1017
+# https://api.tokenlane.de/v1/models (2026-12-24 UTC) — deepseek/deepseek-v4.1-flash-1017
 # Prices use pricing.original in USD per million tokens.
 # Effort: reasoning_effort = none|low|medium|high|xhigh|max (default low).
 # supported_efforts is now null (pass-through route). Keep the previously published
@@ -18,8 +18,8 @@ structured_output = true
 context = 1_048_576
 
 [cost.text.input]
-price = 0.2
-cache = { read = 0.006 }
+price = 0.3
+cache = { read = 0.003 }
 
 [cost.text.output]
-price = 0.8
+price = 0.45
