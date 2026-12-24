@@ -5,7 +5,6 @@ base_model = "nvidia/nemotron-3-super-120b-a12b"
 name = "Nvidia Nemotron 3 Super 120B Thinking"
 
 [capabilities]
-tools = { supported = false }
 reasoning = { supported = true }
 structured_output = false
 
@@ -14,8 +13,8 @@ input = 262_144
 output = 16_384
 
 [cost.text.input]
-price = 0.05
-cache = { read = 0.025 }
+price = 0.075
+cache = { read = 0.0375 }
 
 [cost.text.output]
-price = 0.25
+price = 0.4

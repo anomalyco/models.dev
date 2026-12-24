@@ -1,0 +1,46 @@
+# Pricing (USD per million tokens, intl list price, accessed 2026-11-24):
+#   https://intl.cloud.tencent.com/document/product/1300/78937 (input 0.15, output 0.6, cache hit 0.003; doubled at peak).
+#   China list: https://cloud.tencent.com/document/product/1823/130055
+# Peak: Mon-Fri 09:00-12:00 and 14:00-18:00 Beijing time (UTC 01:00-04:00, 06:00-10:00), by request receipt time.
+# Availability and limits: https://cloud.tencent.com/document/product/1823/130051 (updated 2026-11-17)
+# Tencent id deepseek/deepseek-flash (vendor direct); documented upstream version: DeepSeek-V4.1-Flash-1214. The model
+#   list (https://cloud.tencent.com/document/product/1823/130051, updated 2026-12-14) and the China price list
+#   (https://cloud.tencent.com/document/product/1823/130055, updated 2026-12-14) label this id "DeepSeek-V4.1-Flash-1214
+#   原厂直供"; DeepSeek moved deepseek-flash to V4.1 Flash 1214 on 2026-12-14 (https://api-docs.deepseek.com/updates/).
+#   Prices are unchanged (CNY 1 / 4 / 0.02 off-peak). The intl Model Pricing table (Singapore, updated 2026-12-16)
+#   labels this id "DeepSeek-V4.1-Flash-1214 (Vendor Direct)" at the same USD row
+#   (https://staticintl.cloudcachetci.com/doc/pdf/product/pdf/1300_78935_en.pdf).
+# Implicit cache: https://cloud.tencent.com/document/product/1823/131410; no cache-write price is published.
+# Controls (same as the Tencent Token Plan and DeepSeek entries for this model):
+#   Toggle: thinking.type = enabled|disabled (default enabled)
+#   Effort: reasoning_effort = low|high|max
+# Reasoning guide: https://cloud.tencent.com/document/product/1823/131208 (updated 2026-11-16)
+# Mid-conversation: system_updates from the relayed lab API. This id is served by DeepSeek itself (原厂直供 / Vendor Direct,
+#   "由 DeepSeek 直接提供的模型服务": https://cloud.tencent.com/document/product/1823/132248 and 130079), and TokenHub keeps the native
+#   semantics of the standard protocols (https://cloud.tencent.com/document/product/1823/130079, TokenHub 相对标准 API 的变化).
+#   DeepSeek's API accepts a system message mid-conversation and keeps it in place on deepseek-flash
+#   (https://api-docs.deepseek.com/guides/tool_calls#inserting-tool-calls-mid-conversation; GET /models system_prompt_update =
+#   "in-history"; see providers/deepseek/models/deepseek-flash.toml). Not checked live (no TokenHub key).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+system_updates = true
+top_k = false
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.15
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.6
+
+[[cost.multipliers]]
+when = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, any = [{ all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }, { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }] }
+factor = 2

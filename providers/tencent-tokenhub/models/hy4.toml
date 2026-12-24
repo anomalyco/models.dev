@@ -1,16 +1,50 @@
-# Stable Hy4. Tencent has not published a separate price row for the stable id (the China-site
-#   price table lists only "Hy4 preview", accessed 2026-10-21), so it carries the Hy4 preview
-#   listing: CNY 6 / 18 / 0.3 per MTok (input / output / cache hit) → USD 0.834 / 2.501 / 0.042
-#   per MTok via list_price / tax_rate * FX. Revisit when a stable-id row appears.
-# Effort: reasoning_effort = none|high (default high). "none" is how thinking is turned off on
-#   this id, so per AGENTS.md there is no separate toggle entry.
-# https://cloud.tencent.com/document/product/1823/130055
-# https://cloud.tencent.com/document/product/1823/131208
+# Pricing (USD per million tokens, intl list price, accessed 2026-11-24):
+#   https://intl.cloud.tencent.com/document/product/1300/78937 (input 0.834, output 2.501, cache hit 0.042).
+#   China list: CNY 6 / 18 / 0.3, https://cloud.tencent.com/document/product/1823/130055
+#   Promotion: Hy4 inference is billed at 50% of list price until 2026-12-31 23:59:59 Beijing time (China price list
+#   above, updated 2026-12-18; same notice on the intl Model Pricing page, Singapore, updated 2026-12-16:
+#   https://staticintl.cloudcachetci.com/doc/pdf/product/pdf/1300_78935_en.pdf). Prices here are list prices with the
+#   promotion as a dated multiplier. Its date condition is a UTC day, so it runs about 8 hours past the real end
+#   (2026-12-31 16:00 UTC). Tencent doesn't say the promotion covers batch inference, so the multiplier excludes batch.
+# Capabilities (structured output, function calling, caching): https://cloud.tencent.com/document/product/1823/130051
+# Effort: reasoning_effort = high|no_think (default high). no_think turns thinking off, so it is
+#   "none" here with no separate toggle (thinking.type also exists, default enabled).
+#   https://cloud.tencent.com/document/product/1823/131208 (updated 2026-11-16)
+# Reasoning is returned at choices[].message.reasoning_content (https://cloud.tencent.com/document/product/1823/131208).
+# Batch: Hy4 is on TokenHub batch inference (supported models: hy4, hy4-preview, hy3), a COS-based flow: JSONL input
+#   uploaded to the user's own COS bucket, tasks created/polled via TokenHub's batch endpoints, results written back to COS
+#   (https://cloud.tencent.com/document/product/1823/130849). Batch price on the China list (批量推理场景, Guangzhou and
+#   Singapore): CNY 3 / 9 / 0.15 input / output / cache hit, exactly half of the online 6 / 18 / 0.3, cache included
+#   (https://cloud.tencent.com/document/product/1823/130055, updated 2026-12-10). The intl USD page lists no batch section,
+#   so the 50% factor is applied to the USD list prices.
+# Mid-conversation: system_updates left out. Tencent's Hy guide requires the order system (optional) → user → assistant → user → …,
+#   ending with user (https://cloud.tencent.com/document/product/1823/132252, 多轮对话), and TokenHub's Chat Completions field reference gives
+#   the same order (https://cloud.tencent.com/document/product/1823/135872, Messages 参数).
+#   Tencent documents no in-history effort or tool change.
+# Web search: TokenHub Web Search (Guangzhou region; requires plugin activation) supports this model
+#   (https://intl.cloud.tencent.com/document/product/1300/87229, published 2026-12-18; CN matrix:
+#   https://cloud.tencent.com/document/product/1823/132358). Priced per 1,000 searches on the intl pricing page
+#   (https://intl.cloud.tencent.com/document/product/1300/78937, updated 2026-12-21): Standard Edition (default when
+#   search_source is omitted) USD 1.68 / 1,000 requests (CNY 12); Lite (search_source = "lite") USD 0.98 / 1,000
+#   requests (CNY 7).
+# Video input: TokenHub documents video_url / input_video support (MP4, AVI, MKV, MOV) on Hy4 and Hy4 flash
+#   in the Hy calling guide (https://cloud.tencent.com/document/product/1823/132252, 视频理解, updated 2026-12-18)
+#   and Video Understanding guide (https://cloud.tencent.com/document/product/1823/136957, updated 2026-12-17).
 schema = 2
 base_model = "tencent/hy4"
 
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4", "video/x-msvideo", "video/x-matroska", "video/quicktime"]
+output = ["text"]
+
 [capabilities]
 reasoning = { supported = true, effort = ["none", "high"] }
+structured_output = true
+cache = { implicit = true }
+batch = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0.834
@@ -18,3 +52,14 @@ cache = { read = 0.042 }
 
 [cost.text.output]
 price = 2.501
+
+[cost.web_search]
+price = 1.68
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }
+
+[[cost.multipliers]]
+when = { date = { lt = "2027-01-01" }, not = { batch = { equals = true } } }
+factor = { text = 0.5 }

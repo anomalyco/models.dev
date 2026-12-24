@@ -1,5 +1,5 @@
 import path from "node:path";
-import { lstat, mkdir, readdir, rm } from "node:fs/promises";
+import { lstat, mkdir, readdir, rename, rm } from "node:fs/promises";
 import { existsSync, readFileSync } from "node:fs";
 import { mergeDeep } from "remeda";
 import { z } from "zod";
@@ -20,6 +20,7 @@ import { isSchemaV2, labModelV2ToV1, modelV2ToV1, withoutV1ReasoningCost } from 
 import { keepInheritedNote, withPredecessorCapabilities } from "./inherit.js";
 import { openMissingModelIssues } from "./missing-issues.js";
 import { MissingReasoningOptionsError } from "./missing-reasoning-options.js";
+import { abacus } from "./providers/abacus.js";
 import { aiand } from "./providers/aiand.js";
 import { alibaba } from "./providers/alibaba.js";
 import { aimlapi } from "./providers/aimlapi.js";
@@ -32,6 +33,7 @@ import { baseten } from "./providers/baseten.js";
 import { chutes } from "./providers/chutes.js";
 import { cloudflareAiGateway } from "./providers/cloudflare-ai-gateway.js";
 import { cloudflareWorkersAi } from "./providers/cloudflare-workers-ai.js";
+import { commandcode } from "./providers/commandcode.js";
 import { concentrate } from "./providers/concentrate.js";
 import { cortecs } from "./providers/cortecs.js";
 import { crossmodel } from "./providers/crossmodel.js";
@@ -41,6 +43,8 @@ import { digitalocean } from "./providers/digitalocean.js";
 import { edenai } from "./providers/edenai.js";
 import { empiriolabs } from "./providers/empiriolabs.js";
 import { engy } from "./providers/engy.js";
+import { entrim } from "./providers/entrim.js";
+import { saygm } from "./providers/saygm.js";
 import { fireworksAi } from "./providers/fireworks-ai.js";
 import { friendli } from "./providers/friendli.js";
 import { githubCopilot } from "./providers/github-copilot.js";
@@ -50,8 +54,10 @@ import { hyper } from "./providers/hyper.js";
 import { hostingerRouter } from "./providers/hostinger-router.js";
 import { huggingface } from "./providers/huggingface.js";
 import { inceptron } from "./providers/inceptron.js";
+import { infer } from "./providers/infer.js";
 import { keln } from "./providers/keln.js";
 import { kenari } from "./providers/kenari.js";
+import { kimchi } from "./providers/kimchi.js";
 import { kilo } from "./providers/kilo.js";
 import { llmgateway, llmgatewayProviders } from "./providers/llmgateway.js";
 import { mergeGateway } from "./providers/merge-gateway.js";
@@ -60,23 +66,35 @@ import { mistral } from "./providers/mistral.js";
 import { nanoGpt } from "./providers/nano-gpt.js";
 import { nearai } from "./providers/nearai.js";
 import { nebius } from "./providers/nebius.js";
+import { nodecode } from "./providers/nodecode.js";
 import { novitaAi } from "./providers/novita-ai.js";
 import { numes } from "./providers/numes.js";
+import { nvidia } from "./providers/nvidia.js";
 import { ollamaCloud } from "./providers/ollama-cloud.js";
 import { openai } from "./providers/openai.js";
 import { ofox } from "./providers/ofox.js";
 import { obscurify } from "./providers/obscurify.js";
+import { orcarouter } from "./providers/orcarouter.js";
 import { openrouter } from "./providers/openrouter.js";
 import { ovhcloud } from "./providers/ovhcloud.js";
+import { phala } from "./providers/phala.js";
 import { pioneer } from "./providers/pioneer.js";
 import { prime } from "./providers/prime.js";
+import { respan } from "./providers/respan.js";
 import { requesty } from "./providers/requesty.js";
 import { sambaNova } from "./providers/sambanova.js";
 import { morph } from "./providers/morph.js";
 import { moonshotai } from "./providers/moonshotai.js";
+import { munito, munitoEu } from "./providers/munito.js";
+import { thinkingmachines } from "./providers/thinkingmachines.js";
 import { tinfoil } from "./providers/tinfoil.js";
+import { togetherai } from "./providers/togetherai.js";
+import { trustedrouter } from "./providers/trustedrouter.js";
+import { unrestricted } from "./providers/unrestricted.js";
 import { vercel } from "./providers/vercel.js";
 import { venice } from "./providers/venice.js";
+import { volcengine } from "./providers/volcengine.js";
+import { waferAi } from "./providers/wafer.ai.js";
 import { wandb } from "./providers/wandb.js";
 import { xai } from "./providers/xai.js";
 
@@ -123,12 +141,15 @@ export interface SyncProvider<SourceModel> {
   /** Report remote-only models skipped by skipCreates as GitHub issues. */
   trackMissingModels?: boolean;
   deleteMissing?: boolean;
+  /** Local model IDs the source lists as retired. Their files are removed even when deleteMissing is false. */
+  retiredIDs?(models: SourceModel[]): string[];
   preserveSymlinks?: boolean;
   preserveBaseModels?: boolean;
   preserveDescriptions?: boolean;
   /** Replace existing leading comments with translateModel.header. */
   authoritativeHeaders?: boolean;
-  missingNotice?(paths: string[]): string[];
+  /** Notices about local files the source no longer returns (retained when deleteMissing is false). */
+  missingNotice?(paths: string[], models: SourceModel[]): string[];
   /**
    * Remote ID to report when translateModel skips a source model. Return
    * undefined to skip silently (no notice, no missing-model issue).
@@ -136,10 +157,11 @@ export interface SyncProvider<SourceModel> {
   sourceID?(model: SourceModel): string | undefined;
   /**
    * Return the ID when a source model skipped by translateModel needs a
-   * missing-model issue. Existing local metadata for that ID is preserved.
-   * Return undefined for intentional skips.
+   * missing-model issue. Existing local metadata for that ID is preserved,
+   * available through `context.existing`. Return undefined for intentional
+   * skips.
    */
-  missingModelID?(model: SourceModel): string | undefined;
+  missingModelID?(model: SourceModel, context?: { existing(id: string): ExistingModel | undefined }): string | undefined;
   skippedNotice?(ids: string[]): string[];
   /** Notices about the source list as a whole, such as a model the module expects but the source lacks. */
   sourceNotices?(models: SourceModel[]): string[];
@@ -152,6 +174,10 @@ export interface SyncProvider<SourceModel> {
       authored(id: string): ExistingModel | undefined;
       /** The existing file's TOML. */
       v2?(id: string): Record<string, unknown> | undefined;
+      /** The existing file's leading comment block. */
+      header?(id: string): string | undefined;
+      /** Catalog root for providers that resolve raw lab TOMLs. */
+      catalogRoot?: string;
     },
   ): {
     id: string;
@@ -163,6 +189,11 @@ export interface SyncProvider<SourceModel> {
      */
     header?: string;
     /**
+     * Keep the existing file's leading comments even when authoritativeHeaders
+     * is enabled, for files the module keeps as written (hand-authored aliases).
+     */
+    keepHeader?: boolean;
+    /**
      * v2 values the source states that v1 fields can't carry (e.g. a price per
      * cache TTL), keyed by dotted path as in `base_model_omit`. Each replaces
      * the value at its path in a v2 file after the v1 patch, and a v2 file is
@@ -172,6 +203,12 @@ export interface SyncProvider<SourceModel> {
      * next to context tiers.
      */
     v2Set?: Record<string, unknown>;
+    /**
+     * Capability paths the source states are unsupported (e.g.
+     * `capabilities.system_updates`). A new file doesn't inherit them from
+     * the same host's previous model in the family.
+     */
+    unsupported?: string[];
     /** Source data the module skipped, listed with the sync's notices. */
     notices?: string[];
   } | SyncedV2Model | undefined;
@@ -186,6 +223,10 @@ export interface SyncedV2Model {
   id: string;
   v2: Record<string, unknown>;
   header?: string;
+  /** Capability paths the source states are unsupported, as on `SyncedModel`. A new file doesn't inherit them. */
+  unsupported?: string[];
+  /** Source data the module skipped, listed with the sync's notices. */
+  notices?: string[];
 }
 
 export interface SyncResult {
@@ -201,6 +242,7 @@ export interface SyncResult {
 }
 
 export const providers: {
+  abacus: SyncProvider<any>;
   aiand: SyncProvider<any>;
   alibaba: SyncProvider<any>;
   aimlapi: SyncProvider<any>;
@@ -213,6 +255,7 @@ export const providers: {
   chutes: SyncProvider<any>;
   "cloudflare-ai-gateway": SyncProvider<any>;
   "cloudflare-workers-ai": SyncProvider<any>;
+  commandcode: SyncProvider<any>;
   concentrate: SyncProvider<any>;
   cortecs: SyncProvider<any>;
   crossmodel: SyncProvider<any>;
@@ -222,6 +265,7 @@ export const providers: {
   edenai: SyncProvider<any>;
   empiriolabs: SyncProvider<any>;
   engy: SyncProvider<any>;
+  entrim: SyncProvider<any>;
   "fireworks-ai": SyncProvider<any>;
   friendli: SyncProvider<any>;
   "github-copilot": SyncProvider<any>;
@@ -231,8 +275,10 @@ export const providers: {
   "hostinger-router": SyncProvider<any>;
   huggingface: SyncProvider<any>;
   inceptron: SyncProvider<any>;
+  infer: SyncProvider<any>;
   keln: SyncProvider<any>;
   kenari: SyncProvider<any>;
+  kimchi: SyncProvider<any>;
   kilo: SyncProvider<any>;
   llmgateway: SyncProvider<any>;
   "llmgateway-providers": SyncProvider<any>;
@@ -242,26 +288,41 @@ export const providers: {
   "nano-gpt": SyncProvider<any>;
   nearai: SyncProvider<any>;
   nebius: SyncProvider<any>;
+  nodecode: SyncProvider<any>;
   "novita-ai": SyncProvider<any>;
   numes: SyncProvider<any>;
+  nvidia: SyncProvider<any>;
   obscurify: SyncProvider<any>;
   ofox: SyncProvider<any>;
   "ollama-cloud": SyncProvider<any>;
   openai: SyncProvider<any>;
+  orcarouter: SyncProvider<any>;
   openrouter: SyncProvider<any>;
   ovhcloud: SyncProvider<any>;
+  phala: SyncProvider<any>;
   pioneer: SyncProvider<any>;
   prime: SyncProvider<any>;
+  respan: SyncProvider<any>;
   requesty: SyncProvider<any>;
   sambanova: SyncProvider<any>;
+  saygm: SyncProvider<any>;
   morph: SyncProvider<any>;
   moonshotai: SyncProvider<any>;
+  munito: SyncProvider<any>;
+  "munito-eu": SyncProvider<any>;
+  thinkingmachines: SyncProvider<any>;
   tinfoil: SyncProvider<any>;
+  togetherai: SyncProvider<any>;
+  trustedrouter: SyncProvider<any>;
+  unrestricted: SyncProvider<any>;
   vercel: SyncProvider<any>;
   venice: SyncProvider<any>;
+  volcengine: SyncProvider<any>;
+  "wafer.ai": SyncProvider<any>;
   wandb: SyncProvider<any>;
   xai: SyncProvider<any>;
 } = {
+  abacus,
   aiand,
   alibaba,
   aimlapi,
@@ -274,6 +335,7 @@ export const providers: {
   chutes,
   "cloudflare-ai-gateway": cloudflareAiGateway,
   "cloudflare-workers-ai": cloudflareWorkersAi,
+  commandcode,
   concentrate,
   cortecs,
   crossmodel,
@@ -283,6 +345,7 @@ export const providers: {
   edenai,
   empiriolabs,
   engy,
+  entrim,
   "fireworks-ai": fireworksAi,
   friendli,
   "github-copilot": githubCopilot,
@@ -292,8 +355,10 @@ export const providers: {
   "hostinger-router": hostingerRouter,
   huggingface,
   inceptron,
+  infer,
   keln,
   kenari,
+  kimchi,
   kilo,
   llmgateway,
   "llmgateway-providers": llmgatewayProviders,
@@ -303,30 +368,46 @@ export const providers: {
   "nano-gpt": nanoGpt,
   nearai,
   nebius,
+  nodecode,
   "novita-ai": novitaAi,
   numes,
+  nvidia,
   obscurify,
   ofox,
   "ollama-cloud": ollamaCloud,
   openai,
+  orcarouter,
   openrouter,
   ovhcloud,
+  phala,
   pioneer,
   prime,
+  respan,
   requesty,
   sambanova: sambaNova,
+  saygm,
   morph,
   moonshotai,
+  munito,
+  "munito-eu": munitoEu,
+  thinkingmachines,
   tinfoil,
+  togetherai,
+  trustedrouter,
+  unrestricted,
   vercel,
   venice,
+  volcengine,
+  "wafer.ai": waferAi,
   wandb,
   xai,
 };
 
 export const groups = {
   aggregators: [
+    "abacus",
     "aimlapi",
+    "commandcode",
     "concentrate",
     "crossmodel",
     "edenai",
@@ -334,8 +415,10 @@ export const groups = {
     "hostinger-router",
     "huggingface",
     "inceptron",
+    "infer",
     "keln",
     "kenari",
+    "kimchi",
     "kilo",
     "llmgateway",
     "llmgateway-providers",
@@ -345,12 +428,15 @@ export const groups = {
     "numes",
     "ofox",
     "requesty",
+    "orcarouter",
     "openrouter",
     "prime",
+    "respan",
+    "trustedrouter",
     "vercel",
   ],
   cloudflare: ["cloudflare-ai-gateway", "cloudflare-workers-ai"],
-  direct: ["aiand", "alibaba", "amazon-bedrock", "ambient", "anthropic", "azure", "baseten", "cerebras", "chutes", "cortecs", "deepinfra", "deepseek", "digitalocean", "engy", "fireworks-ai", "friendli", "github-copilot", "google", "groq", "hyper", "meta", "mistral", "moonshotai", "morph", "nearai", "nebius", "obscurify", "ollama-cloud", "openai", "ovhcloud", "pioneer", "sambanova", "tinfoil", "venice", "wandb", "xai"],
+  direct: ["aiand", "alibaba", "amazon-bedrock", "ambient", "anthropic", "azure", "baseten", "cerebras", "chutes", "cortecs", "deepinfra", "deepseek", "digitalocean", "engy", "entrim", "fireworks-ai", "friendli", "github-copilot", "google", "groq", "hyper", "meta", "mistral", "moonshotai", "morph", "munito", "munito-eu", "nearai", "nebius", "nodecode", "nvidia", "obscurify", "ollama-cloud", "openai", "ovhcloud", "phala", "pioneer", "sambanova", "saygm", "thinkingmachines", "tinfoil", "togetherai", "unrestricted", "venice", "volcengine", "wafer.ai", "wandb", "xai"],
 } as const;
 
 type ProviderID = keyof typeof providers;
@@ -359,6 +445,8 @@ interface SyncOptions {
   dryRun?: boolean;
   openIssues?: boolean;
   newOnly?: boolean;
+  /** Catalog root used to resolve raw lab TOMLs (default: current directory). */
+  dir?: string;
 }
 
 export async function syncProviderByID(id: ProviderID, options: SyncOptions = {}) {
@@ -380,8 +468,9 @@ export async function syncProvider<SourceModel>(
     model: z.infer<typeof SyncedAuthoredModel>;
     header: string;
     v2Set?: Record<string, unknown>;
+    unsupported?: string[];
   }>();
-  const desiredV2 = new Map<string, { content: string }>();
+  const desiredV2 = new Map<string, { content: string; unsupported?: string[] }>();
   const caseNormalizedDesiredPaths = new Map<string, string>();
   const skippedRemote: string[] = [];
   const missingRemote = new Set<string>();
@@ -389,6 +478,7 @@ export async function syncProvider<SourceModel>(
   const translateNotices: string[] = [];
   const translateFailures: string[] = [];
   let nonTextLabs: Set<string> | undefined;
+  const retiredIDs = new Set(provider.retiredIDs?.(sourceModels) ?? []);
   for (const notice of provider.sourceNotices?.(sourceModels) ?? []) {
     translateNotices.push(notice);
     console.warn(notice);
@@ -398,6 +488,7 @@ export async function syncProvider<SourceModel>(
     let translated: ReturnType<typeof provider.translateModel>;
     try {
       translated = provider.translateModel(sourceModel, {
+        catalogRoot: options.dir ?? ".",
         existing(id) {
           return existing.get(`${id}.toml`)?.toml;
         },
@@ -406,6 +497,9 @@ export async function syncProvider<SourceModel>(
         },
         v2(id) {
           return existing.get(`${id}.toml`)?.v2;
+        },
+        header(id) {
+          return existing.get(`${id}.toml`)?.header;
         },
       });
     } catch (error) {
@@ -424,7 +518,11 @@ export async function syncProvider<SourceModel>(
     if (translated === undefined) {
       const skippedID = provider.sourceID?.(sourceModel);
       if (skippedID !== undefined) skippedRemote.push(skippedID);
-      const missingID = provider.missingModelID?.(sourceModel);
+      const missingID = provider.missingModelID?.(sourceModel, {
+        existing(id) {
+          return existing.get(`${id}.toml`)?.toml;
+        },
+      });
       if (missingID !== undefined) missingRemote.add(missingID);
       continue;
     }
@@ -459,7 +557,7 @@ export async function syncProvider<SourceModel>(
       const header = provider.authoritativeHeaders
         ? keepInheritedNote(existing.get(relativePath)?.header, translatedHeader)
         : existing.get(relativePath)?.header || translatedHeader;
-      desiredV2.set(relativePath, { content: header + formatModelV2(translated.v2) });
+      desiredV2.set(relativePath, { content: header + formatModelV2(translated.v2), unsupported: translated.unsupported });
       continue;
     }
 
@@ -506,13 +604,14 @@ export async function syncProvider<SourceModel>(
     const translatedHeader = translated.header === undefined
       ? undefined
       : leadingComments(translated.header);
-    const header = provider.authoritativeHeaders
+    const header = provider.authoritativeHeaders && translated.keepHeader !== true
       ? keepInheritedNote(existing.get(relativePath)?.header, translatedHeader ?? "")
       : (existing.get(relativePath)?.header || translatedHeader) ?? "";
     desired.set(relativePath, {
       model: parsed.data,
       header,
       v2Set: translated.v2Set,
+      unsupported: translated.unsupported,
     });
   }
 
@@ -527,6 +626,7 @@ export async function syncProvider<SourceModel>(
     if (current === undefined) {
       modelMetadata ??= await readModelMetadata(provider.modelsDir);
       const model = withBaseModalities(file.model, modelMetadata);
+      const protocol = await newModelProtocol(provider.modelsDir, file.model);
       const content = v2Content(
         relativePath,
         file.header,
@@ -534,7 +634,7 @@ export async function syncProvider<SourceModel>(
         undefined,
         model,
         v2Notices,
-        await newModelProtocol(provider.modelsDir, file.model),
+        protocol,
         undefined,
         resolvedFlags(model, baseMetadata(model, modelMetadata)).reasoning,
         file.v2Set,
@@ -543,7 +643,7 @@ export async function syncProvider<SourceModel>(
       if (content === undefined) continue;
       const inherited = provider.inheritPredecessorCapabilities === false
         ? content
-        : withPredecessorCapabilities(content, [...existing].map(([file, entry]) => [file, entry.v2]), modelMetadata);
+        : withPredecessorCapabilities(content, [...existing].map(([file, entry]) => [file, entry.v2]), modelMetadata, protocol, file.unsupported);
       files.push({ status: "created", path: filePath });
       if (options.dryRun) {
         console.log(`Would create ${relativePath}`);
@@ -561,14 +661,19 @@ export async function syncProvider<SourceModel>(
     }
 
     modelMetadata ??= await readModelMetadata(provider.modelsDir);
-    const model = withBaseModalities(file.model, modelMetadata);
+    const synced = withBaseModalities(file.model, modelMetadata);
     const headerChanged = provider.authoritativeHeaders && current.header !== file.header;
     // `reasoning` and `tool_call` compare resolved against the lab, so a switch
     // between inheriting the lab's value and overriding it is still a change.
     const resolved = {
       before: resolvedFlags(current.authored, baseMetadata(current.authored, modelMetadata)),
-      after: resolvedFlags(model, baseMetadata(model, modelMetadata)),
+      after: resolvedFlags(synced, baseMetadata(synced, modelMetadata)),
     };
+    // Few catalogs say which field a host reads reasoning back from, so a module that leaves `interleaved` out keeps
+    // the file's while the model still reasons, instead of every module carrying it.
+    const model = synced.interleaved === undefined && current.authored.interleaved !== undefined && resolved.after.reasoning
+      ? { ...synced, interleaved: current.authored.interleaved }
+      : synced;
     const sameFlags = resolved.before.reasoning === resolved.after.reasoning
       && resolved.before.tool_call === resolved.after.tool_call;
     if (!headerChanged && sameFlags && sameV1Model(current.authored, model) && hasV2Values(current.v2, file.v2Set)) {
@@ -617,7 +722,9 @@ export async function syncProvider<SourceModel>(
     let content = file.content;
     if (current === undefined && provider.inheritPredecessorCapabilities !== false) {
       modelMetadata ??= await readModelMetadata(provider.modelsDir);
-      content = withPredecessorCapabilities(content, [...existing].map(([path, entry]) => [path, entry.v2]), modelMetadata);
+      const { type } = Bun.TOML.parse(content) as { type?: string };
+      const protocol = await newModelProtocol(provider.modelsDir, { type } as z.infer<typeof SyncedAuthoredModel>);
+      content = withPredecessorCapabilities(content, [...existing].map(([path, entry]) => [path, entry.v2]), modelMetadata, protocol, file.unsupported);
     }
     files.push({ status: current === undefined ? "created" : "updated", path: filePath });
     if (options.dryRun) {
@@ -644,7 +751,7 @@ export async function syncProvider<SourceModel>(
       unchanged++;
       continue;
     }
-    if (provider.deleteMissing === false || translateFailures.length > 0) {
+    if ((provider.deleteMissing === false && !retiredIDs.has(relativePath.slice(0, -5))) || translateFailures.length > 0) {
       missingLocal.push(relativePath);
       console.log(`Retaining model missing from source: ${relativePath}`);
       unchanged++;
@@ -660,18 +767,32 @@ export async function syncProvider<SourceModel>(
     files.push({ status: "deleted", path: filePath });
     if (options.dryRun) {
       console.log(`Would remove ${relativePath}`);
+      continue;
+    }
+    // On a case-insensitive filesystem an ID that only changed case was just written over this file: rename it to the
+    // new spelling instead of removing the model.
+    const renamed = [...desired.keys(), ...desiredV2.keys()]
+      .find((other) => other !== relativePath && other.toLowerCase() === relativePath.toLowerCase());
+    const renamedPath = renamed === undefined ? undefined : await safeWritePath(provider.modelsDir, renamed, true);
+    if (renamedPath !== undefined && await sameFile(filePath, renamedPath)) {
+      await rename(filePath, renamedPath);
     } else {
       await rm(filePath, { force: true });
     }
   }
 
+  // Logged like translateNotices so they reach the sync log even when the provider changes no files.
+  const listNotices = [
+    ...provider.skippedNotice?.(skippedRemote) ?? [],
+    ...provider.missingNotice?.(missingLocal, sourceModels) ?? [],
+  ];
+  for (const notice of listNotices) console.warn(notice);
   const notices = [
     ...translateFailures,
     ...translateNotices,
     ...v2Notices,
     ...missingReasoning.values(),
-    ...provider.skippedNotice?.(skippedRemote) ?? [],
-    ...provider.missingNotice?.(missingLocal) ?? [],
+    ...listNotices,
   ];
 
   const issueModels = [...new Set([
@@ -860,6 +981,8 @@ export function preserveBaseModel(model: SyncedModel, existing: ExistingModel | 
   const translatedBase = "base_model" in model ? model.base_model : undefined;
   if (translatedBase !== undefined) {
     const translatedOmit = "base_model_omit" in model ? model.base_model_omit : undefined;
+    // An empty list says the module omits nothing: the file's own list goes and none is written.
+    if (translatedOmit?.length === 0) return { ...model, base_model_omit: undefined };
     if (translatedBase !== existing.base_model || translatedOmit !== undefined) return model;
     return { ...model, base_model_omit: existing.base_model_omit };
   }
@@ -874,6 +997,8 @@ export function preserveBaseModel(model: SyncedModel, existing: ExistingModel | 
 // unless the provider sets one.
 export function preserveType(model: SyncedModel, existing: ExistingModel | undefined): SyncedModel {
   if (model.type !== undefined || existing?.type === undefined) return model;
+  // A file that gains a base_model takes the lab's type.
+  if ("base_model" in model && model.base_model !== undefined && existing.base_model === undefined) return model;
   return { ...model, type: existing.type } as SyncedModel;
 }
 
@@ -998,6 +1123,12 @@ async function readExisting(modelsDir: string, npm?: string) {
   }
 
   return { models: existing, brokenSymlinks, modelMetadata };
+}
+
+async function sameFile(a: string, b: string) {
+  if (!existsSync(a) || !existsSync(b)) return false;
+  const [first, second] = await Promise.all([lstat(a), lstat(b)]);
+  return first.dev === second.dev && first.ino === second.ino;
 }
 
 async function isSymlink(filePath: string) {
@@ -1286,7 +1417,33 @@ function leadingComments(text: string) {
   return header.length > 0 ? `${header.join("\n")}\n` : "";
 }
 
+const SYNC_FLAGS = ["--dry-run", "--new-only", "--open-issues", "--no-issues", "--list-providers"];
+
+export const SYNC_USAGE = `Usage: bun ./packages/core/script/sync-models.ts [target] [flags]
+
+target    a provider id, or a group (${Object.keys(groups).join(", ")}); default "aggregators"
+
+flags
+  --dry-run         report changes without writing files
+  --new-only        only create models that have no file yet
+  --open-issues     open missing-model issues (default only in GitHub Actions)
+  --no-issues       never open missing-model issues
+  --list-providers  print the provider matrix as JSON
+  -h, --help        print this message`;
+
 export async function main(args = process.argv.slice(2)) {
+  if (args.includes("--help") || args.includes("-h")) {
+    console.log(SYNC_USAGE);
+    return;
+  }
+  // An unknown flag must not fall through to a real sync of the default target.
+  const unknown = args.filter((arg) => arg.startsWith("-") && !SYNC_FLAGS.includes(arg));
+  if (unknown.length > 0) {
+    console.error(`Unknown flag: ${unknown.join(", ")}\n\n${SYNC_USAGE}`);
+    process.exitCode = 1;
+    return;
+  }
+
   if (args.includes("--list-providers")) {
     console.log(JSON.stringify(syncProviderMatrix()));
     return;

@@ -1,0 +1,28 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/qwen3.6-27b (accessed 2026-11-28)
+# Toggle: enable_thinking = true|false (Qwen hybrid thinking mode:
+# https://docs.qwencloud.com/developer-guides/text-generation/thinking,
+# accessed 2026-11-28)
+# The catalog reports no graded effort levels for this id.
+# Budget: thinking_budget (integer reasoning tokens); the first-party Alibaba
+# entry (providers/alibaba/models/qwen3.6-27b.toml) accepts it with a bare
+# budget = {}.
+# Cache: the catalog reports supports_prompt_cache = true, but the model page says
+# "Cache hit: Not supported" and the catalog lists no cache prices, so cache = false
+# follows the host page (recorded catalog conflict).
+# Output: the host page prints 128,000, above the lab maximum for this model, so no
+# override is set and the cap resolves from the lab entry
+# (models/alibaba/qwen3.6-27b.toml: 65,536).
+schema = 2
+base_model = "alibaba/qwen3.6-27b"
+name = "Qwen3.6 27b"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, budget = {} }
+cache = false
+
+[cost.text.input]
+price = 0.6
+
+[cost.text.output]
+price = 3.6

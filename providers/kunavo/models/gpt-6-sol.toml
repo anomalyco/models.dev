@@ -7,8 +7,15 @@
 # Measured 2026-09-30 on the service Kunavo routes this id to: "none" answered
 # 200 with 0 reasoning tokens, "max" 200 with reasoning tokens on the same
 # prompt, and a value outside the set 400 naming none|minimal|low|medium|high|xhigh|max.
+# Inputs: the host catalog https://kunavo.com/pricing.json (2026-12-19)
+# does not advertise vision or PDF for this ID. The host client exposes
+# text input only here (pi-kunavo 0.1.0, src/catalog.ts and src/models.ts).
 schema = 2
 base_model = "openai/gpt-6-sol"
+
+[modalities]
+input = ["text"]
+output = ["text"]
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }

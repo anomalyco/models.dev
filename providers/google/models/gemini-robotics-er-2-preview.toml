@@ -1,9 +1,10 @@
 # Sources:
-# - https://ai.google.dev/gemini-api/docs/models/gemini-robotics-er-2-preview
+# - https://ai.google.dev/gemini-api/docs/models/gemini-robotics-er-2-preview (Versions: "Preview: gemini-robotics-er-2-preview", accessed 2026-12-09; status beta)
 # - https://ai.google.dev/gemini-api/docs/pricing
 # - https://ai.google.dev/gemini-api/docs/thinking (default high)
 # - https://ai.google.dev/gemini-api/docs/generate-content/caching
-# - Introductory rates through 2026-12-31 double from 2027-01-01 (cache storage too).
+# - Introductory pricing (promotion): base prices are the standard rates ($2.00 input, $0.20 cache read, $1.00 / 1M tokens per hour cache storage, $10.00 output starting 2027-01-01); the half-price promotional rate through 2026-12-31 ($1.00 / $0.10 / $0.50 / $5.00) is a dated 0.5x token-and-storage multiplier: https://ai.google.dev/gemini-api/docs/pricing#gemini-robotics-er-2 (accessed 2026-12-21).
+# - Audio input: one rate for "text / image / video / audio" ($2.00 standard, cache $0.20; halved through 2026-12-31): https://ai.google.dev/gemini-api/docs/pricing#gemini-robotics-er-2
 # Mid-conversation updates: https://ai.google.dev/api/caching#Content (role is "user" or "model");
 # systemInstruction, thinking config and tools are request-level in generateContent and Interactions.
 # Grounding with Google Search: $14 per 1,000 search queries (each query the model runs is billed). Price: https://ai.google.dev/gemini-api/docs/pricing#gemini-robotics-er-2; support ("Search grounding: Supported"): https://ai.google.dev/gemini-api/docs/models/gemini-robotics-er-2-preview
@@ -12,16 +13,19 @@
 # tools.strict/choice: functionCallingConfig modes AUTO, ANY, NONE and VALIDATED (constrained decoding of function calls, which strict tools map to); ANY with one allowedFunctionNames entry forces that tool: https://ai.google.dev/api/caching#FunctionCallingConfig, https://ai.google.dev/gemini-api/docs/function-calling#function_calling_modes (Interactions tool_choice has the same modes). Chat Completions accepted tool_choice required/named and strict tools live on Gemini 3.8 Flash 2026-10-24.
 # tools: ANY with allowedFunctionNames, VALIDATED and NONE also verified live on this model 2026-10-24.
 # recommended_api: Google recommends Interactions for all new projects (https://ai.google.dev/gemini-api/docs/interactions-overview); Interactions answered this model live 2026-11-18.
+# Batch: https://ai.google.dev/gemini-api/docs/pricing#gemini-robotics-er-2 (Batch tab), https://ai.google.dev/gemini-api/docs/models/gemini-robotics-er-2-preview (Batch API: Supported), accessed 2026-12-01: input, output and cache reads are halved; cache storage and Grounding with Google Search keep their price.
 schema = 2
 recommended_api = "interactions"
 v2_only = true
 base_model = "google/gemini-robotics-er-2-preview"
+status = "beta"
 
 [capabilities]
 tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["minimal", "low", "medium", "high"] }
 structured_output = true
 cache = { implicit = true, explicit = true }
+batch = true
 
 [api.generate-content]
 
@@ -33,15 +37,23 @@ sdk = { aisdk = "@ai-sdk/openai-compatible", opencodeai = "@opencode/ai/provider
 sdk = { opencodeai = "@opencode/ai/providers/google/interactions" }
 
 [cost.text.input]
-price = 1
-cache = { read = 0.1, storage = 0.5 }
+price = 2
+cache = { read = 0.2, storage = 1 }
 
 [cost.text.output]
-price = 5
+price = 10
+
+[cost.audio.input]
+price = 2
+cache = { read = 0.2, storage = 1 }
 
 [cost.web_search]
 price = 14
 
 [[cost.multipliers]]
-when = { date = { gte = "2027-01-01" } }
-factor = { text = 2 }
+when = { date = { lt = "2027-01-01" } }
+factor = { text = 0.5, audio = 0.5 }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = { input = { price = 0.5, cache = { read = 0.5 } }, output = 0.5 }, audio = { input = { price = 0.5, cache = { read = 0.5 } } } }

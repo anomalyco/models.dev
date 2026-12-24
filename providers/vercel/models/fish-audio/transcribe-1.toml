@@ -5,6 +5,7 @@ name = "Transcribe-1"
 description = "Speech transcription model for accurate audio-to-text and captioning workflows"
 open_weights = false
 release_date = "2026-03-01"
+status = "deprecated"
 
 [modalities]
 input = ["audio/wav", "audio/mpeg", "audio/aac", "audio/mp4", "audio/flac", "audio/ogg"]

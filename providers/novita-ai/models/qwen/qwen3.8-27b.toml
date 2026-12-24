@@ -15,7 +15,6 @@ system_updates = true
 
 [limit]
 context = 1_000_000
-output = 131_072
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

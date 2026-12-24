@@ -1,0 +1,18 @@
+# Linked to the lab file models/upstage/solar-mini-4-5.toml. Name, description, reasoning efforts,
+# structured_output and prices from Kilo's catalog (https://api.kilo.ai/api/gateway/models, checked 2026-12-14):
+# $0.10 input, $0.01 cache read, $0.40 output per 1M tokens.
+schema = 2
+base_model = "upstage/solar-mini-4-5"
+name = "Upstage: Solar Mini 4.5"
+description = "Solar Mini 4.5 is Upstage's compact language model, built on a proprietary mixture-of-experts architecture with 35B total and 3B active parameters and a 524K context window. It is a step..."
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[cost.text.input]
+price = 0.03
+cache = { read = 0.003 }
+
+[cost.text.output]
+price = 0.12

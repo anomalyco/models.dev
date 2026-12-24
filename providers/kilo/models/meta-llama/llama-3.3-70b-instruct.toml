@@ -10,10 +10,11 @@ tools = { supported = true }
 structured_output = true
 
 [limit]
-output = 115_200
+context = 131_072
 
 [cost.text.input]
-price = 0.1
+price = 0.59
+cache = { read = 0.295 }
 
 [cost.text.output]
-price = 0.32
+price = 0.79

@@ -11,9 +11,6 @@ base_model = "xai/grok-4.6"
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 structured_output = true
 
-[limit]
-output = 450_000
-
 [cost.text.input]
 price = 2
 

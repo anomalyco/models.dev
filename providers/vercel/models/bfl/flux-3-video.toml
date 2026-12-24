@@ -1,5 +1,6 @@
 # Modalities: FLUX 3 video result.sample is an MP4, https://docs.bfl.ml/flux_3/flux3_video
 # Inputs: AI Gateway's catalog video_capabilities.input_limits (kinds and supported_formats), https://ai-gateway.vercel.sh/v1/models
+# Price: Full render HD 720p $0.15/s ($0.21/s with video input), FHD 1080p $0.24/s ($0.27/s with video input), Draft $0.06/s ($0.12/s with video input); Vercel only serves hd/fhd (no 2K/4K tiers in supported_resolutions or catalog pricing) (https://vercel.com/ai-gateway/models/bfl/flux-3-video, https://ai-gateway.vercel.sh/v1/models/bfl/flux-3-video/endpoints, accessed 2026-12-21)
 schema = 2
 type = "video"
 name = "Flux 3"
@@ -26,3 +27,27 @@ output = 0
 [api.videos]
 base_url = "https://ai-gateway.vercel.sh/v4/ai"
 sdk = { opencodeai = "none" }
+
+[cost.video.output]
+unit = "second"
+price = 0.15
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "720p" }, input_video = { equals = true } }
+price = 0.21
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "1080p" } }
+price = 0.24
+
+[[cost.video.output.overrides]]
+when = { resolution = { equals = "1080p" }, input_video = { equals = true } }
+price = 0.27
+
+[[cost.video.output.overrides]]
+when = { quality = { equals = "draft" } }
+price = 0.06
+
+[[cost.video.output.overrides]]
+when = { quality = { equals = "draft" }, input_video = { equals = true } }
+price = 0.12

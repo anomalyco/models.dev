@@ -7,7 +7,7 @@ reasoning = { supported = true, toggle = true }
 
 [cost.text.input]
 price = 0.2
-cache = { read = 0.03, write = 0 }
+cache = { read = 0.03 }
 
 [cost.text.output]
 price = 1.1

@@ -1,0 +1,18 @@
+# structured_output = true: https://api.llmgateway.io/v1/models (structured_outputs: true on all serving providers, accessed 2026-12-21)
+schema = 2
+base_model = "aleph-alpha/kolibri-1"
+
+[capabilities]
+structured_output = true
+reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
+
+[limit]
+context = 262_144
+output = 262_144
+
+[cost.text.input]
+price = 0.08
+cache = { read = 0.021 }
+
+[cost.text.output]
+price = 0.33

@@ -1,10 +1,7 @@
 schema = 2
+base_model = "jaredpalmer/kev-4b"
 type = "decision"
-name = "Kev 4B"
 description = "Decision model for typed evaluation of shared state"
-family = "kev"
-open_weights = true
-release_date = "2026-09-25"
 
 [modalities]
 input = ["text"]
@@ -14,11 +11,9 @@ output = ["text"]
 tools = { supported = false }
 reasoning = { supported = false }
 structured_output = false
-temperature = false
 
 [limit]
 context = 8_192
-output = 0
 
 [api.systemone]
 sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/openrouter/decisions" }

@@ -1,0 +1,37 @@
+# Silent upgrade: starting 2026-12-24 14:00 Beijing time (06:00 UTC), Tencent Cloud silently upgraded Hy4 flash
+#   to Hy4.1 flash in place; the API model ID stays hy4-flash and inference billing is unchanged.
+#   https://www.tencentcloud.com/announce/detail/101657 (intl model list updated 2026-12-24:
+#   https://www.tencentcloud.com/document/product/1300/78934). The intl Token Plan overview
+#   (https://www.tencentcloud.com/document/product/1300/81315) and credit rules
+#   (https://www.tencentcloud.com/document/product/1300/81316) were still last updated 2026-12-16 and
+#   still display the old "Hy4 flash" label for hy4-flash.
+# Pricing: Token Plan Personal Edition (international) list credit coefficients, checked 2026-12-24:
+#   Cache-missed input / output / cached input: 10.938 / 43.906 / 0.469 credits per million tokens.
+#   https://www.tencentcloud.com/document/product/1300/81316 (updated 2026-12-16); promotions excluded.
+# Cost omitted: a credit has no single USD value. Plans sell 1,000 / 2,600 / 7,900 / 15,900 credits for
+#   USD 7 / 17 / 51 / 103 a month (Lite / Standard / Pro / Max), i.e. USD 0.007 / 0.006538 / 0.006456 /
+#   0.006478 per credit (https://www.tencentcloud.com/document/product/1300/81315, updated 2026-12-16), and no per-credit price is published.
+#   Unknown does not mean free.
+# Availability: Token Plan Overview > Available models, https://www.tencentcloud.com/document/product/1300/81315
+# Specifications: https://www.tencentcloud.com/document/product/1300/78934 (updated 2026-12-24; Hy4.1 flash, model ID hy4-flash, 1M context, 960K input, 64K output; structured output, function calling, caching, image understanding).
+# Effort: reasoning_effort = high|no_think (default high). no_think turns thinking off, so it is
+#   "none" here with no separate toggle (thinking.type also exists, default enabled).
+#   https://cloud.tencent.com/document/product/1823/131208 (updated 2026-12-24)
+# Reasoning is returned at choices[].message.reasoning_content (https://cloud.tencent.com/document/product/1823/131208).
+# Video input: TokenHub documents direct video_url / input_video support (MP4, AVI, MKV, MOV) on Hy4 and Hy4 flash
+#   in the international Hy calling guide (https://www.tencentcloud.com/document/product/1300/80695?lang=en,
+#   Video Understanding, updated 2026-12-18), matching tencent-tokenhub and tencent-token-plan.
+schema = 2
+base_model = "tencent/hy4.1-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4", "video/x-msvideo", "video/x-matroska", "video/quicktime"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }

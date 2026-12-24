@@ -3,11 +3,13 @@
 # Sources:
 # - https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash
 # - https://ai.google.dev/gemini-api/docs/latest-model
+# - https://deepmind.google/models/model-cards/gemini-3-8-flash/ (knowledge cutoff March 2026; accessed 2026-12-23)
 schema = 2
 name = "Gemini 3.8 Flash"
 description = "Google's most intelligent Flash model, engineered for long-horizon software engineering, autonomous agents, and complex enterprise workflows"
 family = "gemini-flash"
 open_weights = false
+knowledge = "2026-03"
 release_date = "2026-09-02"
 
 [modalities]
@@ -167,3 +169,28 @@ version = "2"
 dataset = "11 subtasks"
 variant = "with tools"
 source = "https://blog.google/innovation-and-ai/models-and-research/gemini-models/3-8-flash-and-3-8-flash-cyber/"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 18.18
+metric = "resolution rate"
+harness = "mini-SWE-agent"
+variant = "high effort"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-09-02"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 95.39
+metric = "accuracy"
+variant = "Epoch AI; gemini-3.8-flash_high"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-09-02"
+
+[[benchmarks]]
+name = "Humanity's Last Exam"
+score = 44.52
+metric = "accuracy"
+variant = "Scale SEAL; Gemini 3.8 Flash"
+source = "https://labs.scale.com/leaderboard/humanitys_last_exam"

@@ -1,0 +1,45 @@
+# Sources (accessed 2026-12-12): https://huggingface.co/thinkingmachines/Inkling-2-Mini-Base (model card)
+# - "a pretrained multimodal base model (text and image inputs, text outputs) released prior to post-training ... intended as a
+#   research and fine-tuning checkpoint"; "Date of release: December 11, 2026"; "License: Apache 2.0"; weights on Hugging Face.
+# - Parameters: "26.4B, 5.4B active" (active count includes looping). Input: "Any pixel-based image input", formats not named,
+#   so the generic image modality is used, as in inkling-2-mini.
+# - "trained with a context window of up to 512K tokens"; config.json model_max_length = 524288
+#   (https://huggingface.co/thinkingmachines/Inkling-2-Mini-Base/blob/main/config.json).
+# Base model: "without a chat template or SFT"; no tool calling or reasoning ("precedes all post-training SFT, reasoning
+#   elicitation, and RL"), as in models/alibaba/qwen3.5-9b-base.toml.
+# Output: the card and Tinker publish no output cap (models.json gives only "512K sample", the context; the Tinker API docs give
+#   no max_tokens limit). As in models/alibaba/qwen3.5-9b-base.toml and qwen3.5-35b-a3b-base.toml, whose output equals their
+#   instruct siblings' (65,536), the output follows the instruct models/thinkingmachines/inkling-2-mini.toml (65,536).
+# Family: inkling-mini-base, a separate line so pickers that show the newest model per family keep the instruct Inkling 2 Mini.
+# Knowledge: the card gives no training cutoff date.
+# Sampling: open weights, so temperature, top_p and top_k are runtime sampler settings on any host.
+schema = 2
+name = "Inkling 2 Mini Base"
+description = "Pretrained Inkling 2 Mini base checkpoint for fine-tuning and research, without post-training"
+family = "inkling-mini-base"
+open_weights = true
+release_date = "2026-12-11"
+license = "Apache-2.0"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = true
+top_k = true
+
+[limit]
+context = 524_288
+output = 65_536
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/thinkingmachines/Inkling-2-Mini-Base"
+
+[[links]]
+url = "https://huggingface.co/thinkingmachines/Inkling-2-Mini-Base"
+type = "model_card"

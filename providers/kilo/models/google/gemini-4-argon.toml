@@ -12,15 +12,16 @@ structured_output = true
 temperature = true
 
 [limit]
+context = 1_000_000
 output = 943_718
 
 [cost.text.input]
-price = 2
-cache = { read = 0.1, write = 0.1875 }
+price = 4
+cache = { read = 0.2 }
 
 [cost.text.output]
-price = 10
-reasoning = 10
+price = 20
+reasoning = 20
 
 [cost.web_search]
-price = 28
+price = 14

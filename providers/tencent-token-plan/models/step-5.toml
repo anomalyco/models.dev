@@ -1,0 +1,44 @@
+# Pricing: personal Token Plan non-promotional list rates, checked 2026-12-04.
+# https://cloud.tencent.com/document/product/1823/133811 (updated 2026-12-04)
+# Input/output/cache-read: 140/400/14 points per million tokens.
+# 20 points = CNY 1; USD/MTok = points / 20 / 6.673478.
+# FX: USD 1 = CNY 6.673478, 2026-12-04, https://open.er-api.com/v6/latest/USD
+# Prepaid-credit equivalents, not extra pay-as-you-go fees.
+# Promotion: step-5 is billed at 55% of the list rate (77/220/7.7 points input/output/cache-read) on the General Token Plan
+#   from 2026-12-21 12:00:00 until 2026-12-31 12:00:00 Beijing time (04:00 UTC), "Token Plan 个人版限时优惠活动"
+#   (updated 2026-12-22): https://cloud.tencent.com/document/product/1823/140042 and
+#   https://cloud.tencent.com/document/product/1823/133811 (accessed 2026-12-22). Prices here are list rates
+#   with the promotion as a dated multiplier; its date condition is a UTC day, so it ends at 00:00 UTC on 2026-12-31,
+#   4 hours before the real end.
+# Availability: General Token Plan > Available models, https://cloud.tencent.com/document/product/1823/130060 (updated 2026-12-04)
+# Specifications: https://cloud.tencent.com/document/product/1823/130051 (1M context, 1M input, 64K output;
+#   thinking, structured output, function calling, cache, multimodal understanding).
+# Implicit cache: https://cloud.tencent.com/document/product/1823/131410; no cache-write rate published.
+# Effort: reasoning_effort = low|medium|high|xhigh|max. Tencent's reasoning guide
+#   (https://cloud.tencent.com/document/product/1823/131208) doesn't list Step 5; controls follow the tencent-tokenhub
+#   and StepFun entries for this model.
+# Mid-conversation: system_updates left out. Tencent marks only some DeepSeek ids, not this one, as served by the lab
+#   (原厂直供: https://cloud.tencent.com/document/product/1823/130079), so it doesn't say whether this id relays the lab's API or runs Tencent's
+#   own deployment, and TokenHub's Chat Completions field reference gives the message order as system (optional) → user → assistant → user
+#   (https://cloud.tencent.com/document/product/1823/135872, Messages 参数). No TokenHub key to check it live.
+schema = 2
+base_model = "stepfun/step-5"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.048928
+cache = { read = 0.104893 }
+
+[cost.text.output]
+price = 2.996938
+
+[[cost.multipliers]]
+when = { date = { lt = "2026-12-31" } }
+factor = 0.55

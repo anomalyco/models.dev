@@ -1,1 +1,29 @@
-../../../amazon-bedrock/models/amazon.nova-micro-v1:0.toml
+# Source: https://ai-gateway.vercel.sh/v1/models (accessed 2026-11-24): 128,000 context, 8,192 output.
+# Mid-conversation: system_updates left out. Vercel routes this model only to bedrock (https://ai-gateway.vercel.sh/v1/models/amazon/nova-micro/endpoints, 2026-12-18), and Bedrock Converse takes system text only in its top-level system field and messages are user or assistant turns (https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Message.html), so a later system message can't stay in place. Same as this host's amazon/nova-2-lite (live 2026-10-19).
+schema = 2
+base_model = "amazon/nova-micro"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 8_192
+
+[api.chat-completions]
+
+[api.responses]
+base_url = "https://ai-gateway.vercel.sh/v1"
+sdk = { aisdk = "@ai-sdk/open-responses", opencodeai = "@opencode/ai/providers/vercel-ai-gateway/responses" }
+
+[api.messages]
+base_url = "https://ai-gateway.vercel.sh/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/vercel-ai-gateway/messages" }
+
+[cost.text.input]
+price = 0.035
+cache = { read = 0.0087 }
+
+[cost.text.output]
+price = 0.14

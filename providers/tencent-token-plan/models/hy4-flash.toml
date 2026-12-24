@@ -1,0 +1,58 @@
+# Silent upgrade: starting 2026-12-24 14:00 Beijing time (06:00 UTC), Tencent Cloud silently upgraded Hy4 flash
+#   to Hy4.1 flash in place; the API model ID stays hy4-flash and billing is unchanged.
+#   https://cloud.tencent.com/announce/detail/2636 (General and Hy Token Plan tables list Hy4.1 flash under
+#   hy4-flash in https://cloud.tencent.com/document/product/1823/130060,
+#   https://cloud.tencent.com/document/product/1823/133811, and
+#   https://cloud.tencent.com/document/product/1823/140042, all updated 2026-12-24).
+# Pricing: personal Token Plan non-promotional list rates, checked 2026-12-24 (unchanged since 2026-11-24).
+# https://cloud.tencent.com/document/product/1823/133811
+# Input/output/cache-read: 10/40/0.4 points per million tokens.
+# 20 points = CNY 1; USD/MTok = points / 20 / 6.679299.
+# FX: USD 1 = CNY 6.679299, 2026-11-24, https://open.er-api.com/v6/latest/USD
+# Prepaid-credit equivalents, not extra pay-as-you-go fees.
+# Promotion: hy4-flash is billed at 88% of the list rate (8.8/35.2/0.352 points input/output/cache-read) on the General and Hy Token Plans
+#   from 2026-12-21 12:00:00 until 2026-12-31 12:00:00 Beijing time (04:00 UTC), "Token Plan 个人版限时优惠活动"
+#   (updated 2026-12-24): https://cloud.tencent.com/document/product/1823/140042 and
+#   https://cloud.tencent.com/document/product/1823/133811 (accessed 2026-12-24). Prices here are list rates
+#   with the promotion as a dated multiplier; its date condition is a UTC day, so it ends at 00:00 UTC on 2026-12-31,
+#   4 hours before the real end.
+# Availability: https://cloud.tencent.com/document/product/1823/130060
+# Specifications: https://cloud.tencent.com/document/product/1823/130051
+# Effort: reasoning_effort = high|no_think (default high). no_think turns thinking off, so it is
+#   "none" here with no separate toggle (thinking.type also exists, default enabled).
+#   https://cloud.tencent.com/document/product/1823/131208 (updated 2026-12-24)
+# Reasoning is returned at choices[].message.reasoning_content (https://cloud.tencent.com/document/product/1823/131208).
+# Mid-conversation: system_updates left out. Tencent's Hy guide requires the order system (optional) → user → assistant → user → …,
+#   ending with user (https://cloud.tencent.com/document/product/1823/132252, 多轮对话), and TokenHub's Chat Completions field reference gives
+#   the same order (https://cloud.tencent.com/document/product/1823/135872, Messages 参数).
+#   Tencent documents no in-history effort or tool change.
+# Video input: TokenHub documents video_url / input_video support (MP4, AVI, MKV, MOV) on Hy4 and Hy4 flash
+#   in the Hy calling guide (https://cloud.tencent.com/document/product/1823/132252, 视频理解, updated 2026-12-24)
+#   and Video Understanding guide (https://cloud.tencent.com/document/product/1823/136957, updated 2026-12-17).
+#   Mirrors tencent-tokenhub for the General Token Plan (the Hy Token Plan overview section still carries a legacy
+#   "no image/video" note: https://cloud.tencent.com/document/product/1823/130060).
+schema = 2
+base_model = "tencent/hy4.1-flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4", "video/x-msvideo", "video/x-matroska", "video/quicktime"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.074858
+cache = { read = 0.002994 }
+
+[cost.text.output]
+price = 0.299433
+
+[[cost.multipliers]]
+when = { date = { lt = "2026-12-31" } }
+factor = 0.88

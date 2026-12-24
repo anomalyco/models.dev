@@ -1,0 +1,29 @@
+# Router catalog https://router.huggingface.co/v1/models (accessed 2026-11-28): two live providers, both
+#   context_length 40960 and supports_structured_output true. Price is NextBit's (cheapest live provider:
+#   $0.10 in / $0.22 out; DeepInfra is $0.12 / $0.24). DeepInfra reports supports_tools true.
+# Reasoning: Qwen3-14B switches thinking on and off (https://huggingface.co/Qwen/Qwen3-14B). No request-time
+#   control is verified on this host, so it follows the family's previous model here
+#   (providers/huggingface/models/Qwen/Qwen3-32B.toml): no controls authored, meaning no caller control.
+# max_tokens_field: the router's Chat Completion API documents max_tokens and not max_completion_tokens (https://huggingface.co/docs/inference-providers/tasks/chat-completion, accessed 2026-10-24)
+# Price and context: synced from https://router.huggingface.co/v1/models (cheapest live provider's price, largest live context).
+schema = 2
+base_model = "alibaba/qwen3-14b"
+
+[capabilities]
+reasoning = { supported = true }
+structured_output = true
+
+[limit]
+context = 40_960
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.12
+
+[cost.text.output]
+price = 0.24

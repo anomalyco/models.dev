@@ -1,0 +1,37 @@
+# Sources (accessed 2026-12-20):
+# - Announcement and pricing (2026-12-18): https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/gpt-live-1-2-in-microsoft-foundry-smarter-more-steerable-real-time-voice/4583700
+#   ($0.05 / minute active audio, $0.07 / minute active audio and video, $0.02 / minute standby; self-serve in the Foundry Model Catalog).
+# - Catalog card (GA at launch on Global Standard, US Data Zone Standard and EU Data Zone Standard; version 2026-12-18):
+#   https://ai.azure.com/catalog/models/gpt-live-1.2
+# - GPT-Live overview (lists gpt-live-1.2; WebSocket 16/24 kHz PCM and 8 kHz G.711 PCMU/PCMA; WebRTC media tracks; 15s WebRTC minimum):
+#   https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/gpt-live
+# - WebSocket and WebRTC endpoints (wss/https://<resource>.openai.azure.com/openai/v1/live/sessions):
+#   https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/gpt-live
+#   https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/gpt-live-webrtc
+# Pricing: the $0.07 / minute video rate is $0.05 for audio plus $0.02 for video while sharing video, matching OpenAI's file.
+# Standby ($0.02 / minute) has no session-state field in the schema, so only active rates are published.
+# Data zone (Azure Retail Prices API, Azure OpenAI Media product, accessed 2026-12-23):
+#   "gpt-live-12 Gl Unit" = $3 / 1 Hour ($0.05 / minute); "gpt-live-12 Dz Unit" = $3.60 / 1 Hour (1.2x) in EU and APAC regions
+#   (standby matches: $1.20 gl -> $1.44 DZ = 1.2x). No US DZ or video DZ meters are published yet, so the multiplier scales audio only:
+#   https://prices.azure.com/api/retail/prices?$filter=serviceName%20eq%20%27Foundry%20Models%27%20and%20contains(meterName,%20%27live-12%27)
+# Limits stay inherited (0 / 0) from base_model, matching providers/openai/models/gpt-live-1.2.toml: GPT-Live summarizes history
+# automatically and bills per minute (the catalog card's 128k / 4096 values sit alongside boilerplate "Input type: image").
+# v2_only: realtime models stay out of v1 (AGENTS.md).
+schema = 2
+v2_only = true
+base_model = "openai/gpt-live-1.2"
+
+[api.live]
+sdk = { opencodeai = "none" }
+
+[cost.audio.input]
+unit = "minute"
+price = 0.05
+
+[cost.video.input]
+unit = "minute"
+price = 0.02
+
+[[cost.multipliers]]
+when = { region = { in = ["eu", "apac"] } }
+factor = { audio = 1.2 }

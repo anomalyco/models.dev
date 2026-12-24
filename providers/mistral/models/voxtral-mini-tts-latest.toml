@@ -12,6 +12,9 @@
 # while https://docs.mistral.ai/models/voxtral-mini-tts-3-0 also claims the alias at $13 /M Chars and is not in the catalog yet).
 # GET https://api.mistral.ai/v1/models (2026-11-12) lists voxtral-mini-tts-latest as an alias of voxtral-mini-tts-2603 only (voxtral-mini-tts-3-0 has aliases voxtral-mini-tts-3), so $16 applies.
 # API: POST https://api.mistral.ai/v1/audio/speech (https://docs.mistral.ai/api/endpoint/audio/speech).
+# Regional inference: the EU endpoint (api.eu.mistral.ai) bills 1.1x list price ("input tokens, output tokens, cached reads, and cache writes";
+#   https://docs.mistral.ai/inference/regional-inference, "Regional inference (+10%)" on https://docs.mistral.ai/inference/pricing,
+#   accessed 2026-12-08). Live GET /v1/models on api.eu.mistral.ai and api.us.mistral.ai (2026-12-08) lists voxtral-mini-tts-latest on EU only.
 schema = 2
 type = "speech"
 name = "Voxtral Mini TTS (latest)"
@@ -40,3 +43,7 @@ sdk = { opencodeai = "none" }
 [cost.text.input]
 unit = "character"
 price = 16
+
+[[cost.multipliers]]
+when = { region = { equals = "eu" } }
+factor = { text = 1.1 }

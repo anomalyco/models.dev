@@ -1,0 +1,27 @@
+schema = 2
+name = "DeepSeek V4.1 Flash 1214 Uncensored (OpenUncensored)"
+description = "OpenUncensored FP8 abliterated DeepSeek V4.1 Flash 1214 with a 1M-token context window, 131K output limit, text and image input, optional reasoning (off by default), tool calling, parallel and sequential tools, prompt caching, and structured output."
+family = "deepseek"
+open_weights = true
+release_date = "2026-12-15"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+input = 1_048_576
+output = 131_072
+
+[cost.text.input]
+price = 0.12
+cache = { read = 0.019 }
+
+[cost.text.output]
+price = 0.45

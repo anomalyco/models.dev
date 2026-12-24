@@ -18,9 +18,7 @@ output = ["text"]
 reasoning = { supported = true, toggle = true }
 structured_output = true
 cache = { implicit = true }
-
-[limit]
-context = 131_072
+top_k = false
 
 [cost.text.input]
 price = 0

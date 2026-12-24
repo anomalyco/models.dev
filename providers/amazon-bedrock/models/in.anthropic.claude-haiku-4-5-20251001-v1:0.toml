@@ -10,6 +10,7 @@
 # Per-turn effort is a system-message output_config on InvokeModel only (https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-adaptive-thinking.html); a Converse Message has no such field, so effort_updates = false.
 # tools.choice: Converse toolChoice auto/any/tool, no none (https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_ToolChoice.html); Claude takes any and tool: https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-tool-use.html
 # tools.search: left out. Bedrock offers the tool search tool through InvokeModel only, not Converse: https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-tool-use.html#model-parameters-anthropic-claude-tool-search-tool
+# Batch: https://docs.aws.amazon.com/bedrock/latest/userguide/batch-inference-supported.html lists anthropic.claude-haiku-4-5-20251001-v1:0 for cross-Region inference profiles from ap-south-1 (the in. profile's source Region); APS3-MP:APS3_input_tokens_batch-Units and APS3-MP:APS3_OutputTokenCount_Batch-Units = $0.55/$2.75 per MTok, 50% of on-demand $1.1/$5.5 (https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/ap-south-1/index.json), accessed 2026-12-01. Prompt caching "is not supported with the batch inference API" (https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html), so the halved cache prices never bill.
 schema = 2
 base_model = "anthropic/claude-haiku-4-5-20251001"
 name = "Claude Haiku 4.5 (India)"
@@ -19,6 +20,7 @@ tools = { supported = true, choice = ["auto", "required", "tool"] }
 reasoning = { supported = true, toggle = true, budget = { min = 1_024 } }
 structured_output = false
 cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 4_096 } }
+batch = true
 
 [cost.text.input]
 price = 1.1
@@ -26,3 +28,7 @@ cache = { read = 0.11, write = { "5m" = 1.375, "1h" = 2.2 } }
 
 [cost.text.output]
 price = 5.5
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

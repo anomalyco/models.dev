@@ -1,0 +1,68 @@
+# Fireworks Nemotron 3 Ultra NVFP4 (accounts/fireworks/models/nemotron-3-ultra-nvfp4). Not deprecated: Fireworks withdrew its serverless
+#   deprecation on 2026-12-07 ("no longer being deprecated and remains available on serverless", https://docs.fireworks.ai/updates/changelog, 2026-11-25 entry), and the
+#   pricing page lists it (https://docs.fireworks.ai/serverless/pricing, checked 2026-12-14). List Models still returns a stale
+#   deprecationDate 2026-11-07, which the sync ignores (DEPRECATION_WITHDRAWN). Re-added after the sync deleted it on 2026-11-08
+#   (https://github.com/anomalyco/models.dev/pull/13012).
+# Context: Fireworks context_length and List Models contextLength are 262,144 (2026-11-26), below the lab's 1M window.
+# Pricing: GET https://api.fireworks.ai/v1/serverless/models (2026-11-26); the sync owns the Standard prices.
+# Priority: https://docs.fireworks.ai/serverless/pricing (the source of truth for Priority availability, per the page) lists $0.75 / $0.15 / $3.00,
+#   1.25x Standard (accessed 2026-12-18). The serverless feed has no Priority row for this model, so the sync keeps this authored multiplier until one
+#   appears. Live 2026-12-18: Chat Completions with service_tier = "priority" came back with service_tier "priority".
+# Effort: reasoning_effort = none|medium|high, NVIDIA's native set for this model (providers/nvidia/models/nvidia/nemotron-3-ultra-550b-a55b.toml,
+#   https://docs.api.nvidia.com/nim/reference/nvidia-nemotron-3-ultra-550b-a55b-infer), which the same-model relays also publish.
+#   Live on Fireworks 2026-11-26: none and thinking.type = "disabled" gave 0 reasoning tokens. Over 3 reasoning prompts x 2 samples per level,
+#   mean reasoning tokens were medium 413, high 565 (default 397, low 496), so high runs above medium on average, though per-prompt
+#   results overlap. Fireworks also accepts minimal|low|max, which don't map to distinct NVIDIA levels, so they aren't listed.
+#   Reasoning API: https://docs.fireworks.ai/api-reference/post-chatcompletions
+# Tools: a required tool call worked live (2026-11-26).
+# Structured output: response_format json_schema is supported (https://docs.fireworks.ai/structured-responses/structured-response-formatting)
+#   and returned schema-shaped JSON live (2026-10-21, again 2026-11-26).
+# Cache: prompt caching is on by default for every Serverless model, prefix-based, no request field; route with `user` or
+#   `x-session-affinity` (https://docs.fireworks.ai/guides/prompt-caching).
+# Mid-conversation, live Chat Completions tests (2026-10-21): ~8k-token prefix, one x-session-affinity key, and a control turn that hit the cache:
+#   system_updates = true: after a system message sent after the first turn, 9216 of 9824 prompt tokens still came from the cache, so it stays in place.
+#   Adding a second tool on the last turn left 0/0 cached tokens in 2 trials (tools render before the messages), so no tools.updates.
+#   Only Chat Completions was tested, so system_updates is set on that API only.
+# Reasoning field: Chat Completions returns reasoning in message.reasoning_content (live 2026-11-26).
+# APIs: Chat Completions, Responses (POST /inference/v1/responses) and Anthropic Messages (POST /inference/v1/messages) all answered live
+#   (2026-11-26). https://docs.fireworks.ai/guides/response-api, https://docs.fireworks.ai/api-reference/anthropic-messages
+# Status beta: https://docs.fireworks.ai/serverless/pricing labels this model "NVIDIA Nemotron 3 Ultra (Preview)" (checked 2026-12-16).
+# Tool search: Fireworks supports client-side deferred tool loading (defer_loading + tool_reference expansion) on
+#   POST /inference/v1/messages (https://docs.fireworks.ai/tools-sdks/anthropic-compatibility#tool-search-and-deferred-tool-loading);
+#   defer_loading has no effect on Responses (https://docs.fireworks.ai/guides/response-api).
+schema = 2
+base_model = "nvidia/nemotron-3-ultra-550b-a55b"
+status = "beta"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "medium", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 262_144
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+capabilities = { system_updates = true }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { tools = { search = true } }
+
+[cost.text.input]
+price = 0.6
+cache = { read = 0.12 }
+
+[cost.text.output]
+price = 2.4
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "priority" } }
+factor = 1.25
+
+[experimental.modes.priority]
+body = { service_tier = "priority" }

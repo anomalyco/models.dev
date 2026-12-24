@@ -1,0 +1,36 @@
+# Sources (accessed 2026-12-18):
+# - GET https://api.entrim.ai/v1/models: prices, status and limits, kept current by the Entrim
+#   sync. Limits render as 1,048,576 input / 393,216 output (1M / 384K in binary, so the lab's
+#   decimal limits are kept).
+# - Identity: DeepSeek V4.1 Flash 1214 with refusals removed, built from dealignai's uncensored
+#   checkpoint of the MIT-licensed weights: https://entrim.ai/ai-models/deepseek/deepseek-v4-1-flash-1214-uncensored-api
+# - Controls, tools, structured output and cache copy this host's deepseek-ai/DeepSeek-V4.1-Flash-1017
+#   entry: same endpoint and family, so the reasoning_effort 1-100 dial (low|high|max presets,
+#   none off), reasoning_content wire format and implicit KV-cache carry over. Not re-probed on
+#   this variant.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash 1214 Uncensored"
+description = "DeepSeek V4.1 Flash 1214 with its refusals removed, built from dealignai's uncensored checkpoint, for authorized security work"
+status = "beta"
+
+[capabilities]
+tools = { supported = true, strict = true, choice = ["auto", "required"] }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = [
+  "none",
+  "low",
+  "high",
+  "max",
+] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.01 }
+
+[cost.text.output]
+price = 1

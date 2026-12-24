@@ -1,9 +1,11 @@
+# Reasoning: https://ai-gateway.vercel.sh/v1/models (reasoning_options effort low|medium|high) and https://ai.google.dev/gemini-api/docs/models/gemini-3-pro-image
 schema = 2
 base_model = "google/gemini-3-pro-image"
 
 [capabilities]
-reasoning = { supported = false }
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
 cache = { implicit = true }
+service_tier = ["flex"]
 
 [cost.text.input]
 price = 2
@@ -19,3 +21,10 @@ price = 0.1344
 [[cost.image.output.overrides]]
 when = { resolution = { equals = "4K" } }
 price = 0.24
+
+[cost.web_search]
+price = 14
+
+[[cost.multipliers]]
+when = { service_tier = { equals = "flex" } }
+factor = { text = { input = { price = 0.5 }, output = { price = 0.5 } } }

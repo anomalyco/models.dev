@@ -1,0 +1,33 @@
+# Juice 1: MagicPath's design model. Returns one complete HTML page (layout, styling and its own
+# generated, hosted images) from a page brief plus up to four optional reference images.
+# Release: announced by MagicPath on 2026-12-04 (https://news.sulat.com/2026/12/05/juice-design-model/,
+# https://theaispotlight.com/a/juice-1-27b-design-taste-model-beats-opus-claims-tested/,
+# https://theaidatabase.com/m/magicpath-juice-1.html: proprietary, weights not downloadable).
+# Image input: PNG, JPEG, WebP, GIF or AVIF (https://tryjuice.ai/platform/docs/generations, "images").
+# No tools, reasoning or sampling parameters: Juice's API takes only prompt, images, references and seed
+# (https://tryjuice.ai/platform/docs/generations), and OpenRouter lists an empty supported_parameters
+# (https://openrouter.ai/api/v1/models).
+# Limits: 32,000 context from OpenRouter's catalog row "juice/juice-1" (https://openrouter.ai/api/v1/models). Juice's docs
+# (https://tryjuice.ai/llms-full.txt) publish no output cap, and OpenRouter's 28,800 is its 90%-of-context placeholder
+# (isPlaceholderOutputLimit in the OpenRouter sync), so output is the context.
+schema = 2
+name = "Juice 1"
+description = "MagicPath design model that turns a page brief and optional reference images into one complete HTML page"
+family = "juice"
+open_weights = false
+release_date = "2026-12-04"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "image/gif", "image/avif"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 32_000
+output = 32_000

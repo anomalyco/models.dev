@@ -1,5 +1,5 @@
 # Workers AI exposes `reasoning_effort` and `chat_template_kwargs`; Qwen supports
-# enable_thinking plus low|medium|xhigh effort levels.
+# enable_thinking plus low|medium|xhigh effort levels (default: xhigh).
 # https://developers.cloudflare.com/workers-ai/models/qwen3.8-27b/ (accessed 2026-08-18)
 # https://huggingface.co/Qwen/Qwen3.8-27B (accessed 2026-08-18)
 # Structured output: Search lists structured_outputs and json_mode.
@@ -17,7 +17,7 @@ output = ["text"]
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
-reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"] }
+reasoning = { supported = true, default = { type = "effort", value = "xhigh" }, toggle = true, effort = ["low", "medium", "xhigh"] }
 structured_output = true
 
 [limit]

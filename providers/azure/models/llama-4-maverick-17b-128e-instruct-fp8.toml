@@ -1,6 +1,8 @@
 # Modalities: Azure names no image formats for Llama 4; these are Meta's (see models/meta/llama-4-maverick-17b-instruct.toml).
 # API: Chat Completions only. Azure's Responses API lists OpenAI models only (https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/responses, Supported models).
 # Mid-conversation flags: left out. This model is only on Azure's Chat Completions API, which has no documented way to change tools or effort mid-conversation and doesn't document mid-conversation system messages, so none of the three flags is marked.
+# Data zone (Azure Retail Prices API, Azure Llama Models product, accessed 2026-12-15): "Llama 4 Maverick 17B Inp Dzone" 0.000275 / "Outp Dzone" 0.0011 per 1K vs "Inp glbl" 0.00025 / "Outp glbl" 0.001 (1.1x); the same data-zone meters in eastus2 (US) and swedencentral (EU).
+#   So US and EU data-zone deployments cost 1.1x the global price, which is the base: https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure Llama Models'
 schema = 2
 name = "Llama 4 Maverick 17B 128E Instruct FP8"
 description = "Open multimodal Llama model for strong reasoning and fast responses"
@@ -30,3 +32,7 @@ price = 0.25
 
 [cost.text.output]
 price = 1
+
+[[cost.multipliers]]
+when = { region = { in = ["us", "eu"] } }
+factor = { text = 1.1 }

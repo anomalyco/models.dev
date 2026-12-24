@@ -1,6 +1,7 @@
 # API: the router serves this model through DeepInfra's OpenAI embeddings route (https://huggingface.co/api/models/Qwen/Qwen3-Embedding-4B?expand[]=inferenceProviderMapping)
 # Lab identity: https://huggingface.co/Qwen/Qwen3-Embedding-4B
 # Context inherits the lab's 32,768: the router catalog doesn't list embedding models, so there's no host limit to cite.
+# Price: DeepInfra's rate, which the router passes through ($0.02/MTok, 2e-6 cents/token at https://api.deepinfra.com/models/Qwen/Qwen3-Embedding-4B, accessed 2026-12-20).
 # knowledge: kept from the earlier Hugging Face file; unsourced (no cutoff in the model card or lab docs, checked 2026-10-20).
 schema = 2
 base_model = "alibaba/qwen3-embedding-4b"
@@ -13,7 +14,7 @@ base_url = "https://router.huggingface.co/deepinfra/v1/openai"
 sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/embeddings" }
 
 [cost.text.input]
-price = 0.01
+price = 0.02
 
 [cost.text.output]
 price = 0

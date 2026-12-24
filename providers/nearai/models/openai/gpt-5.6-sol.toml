@@ -1,9 +1,10 @@
 # Relayed to OpenAI; reasoning_effort passes through (https://docs.near.ai/cloud/reasoning-models).
 # Levels as OpenAI's own entry, providers/openai/models/gpt-5.6-sol.toml, which is how
 # every NEAR AI GPT-5 route is authored since anomalyco/models.dev#2313.
-# Flat pricing is deliberate: https://cloud-api.near.ai/v1/models publishes a single rate
-# per model and exposes no tier structure for any of them, so a context tier cannot be
-# derived from the host. The tiers on gpt-5.4 and gpt-5.5 were hand-authored, not synced.
+# Long-context tier: https://cloud-api.near.ai/v1/models (accessed 2026-12-05) lists textPricing with
+# longContextThreshold 272000 and long rates of $10.00 input, $1.00 cache read and $45.00 output, matching
+# OpenAI's own tier. Hand-authored as context overrides like NEAR AI's gpt-5.4, gpt-5.5 and gpt-5.6-terra;
+# the sync rewrites only the flat base prices.
 # Text and image only: the lab entry adds pdf, and a type: "file" content part fails
 # schema deserialisation on every route.
 schema = 2
@@ -18,8 +19,17 @@ reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhig
 structured_output = true
 
 [cost.text.input]
-price = 4
-cache = { read = 0.4 }
+price = 5
+cache = { read = 0.5 }
+
+[[cost.text.input.overrides]]
+when = { context = { gt = 272_000 } }
+price = 10
+cache = { read = 1 }
 
 [cost.text.output]
-price = 20
+price = 30
+
+[[cost.text.output.overrides]]
+when = { context = { gt = 272_000 } }
+price = 45

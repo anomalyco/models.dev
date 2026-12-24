@@ -1,0 +1,32 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/inkling-2-small (accessed 2026-11-28)
+# Effort: reasoning_effort = minimal|low|medium|high|max
+# The catalog's efforts and can_disable are null for this id, which Token Harbor
+# documents as unknown, not "unsupported" (https://tokenharbor.ai/docs/api/models).
+# Reasoning follows the same-surface peer, the OpenRouter chat-completions entry for
+# this model (providers/openrouter/models/thinkingmachines/inkling-2-small.toml):
+# graded effort minimal|low|medium|high|max with no on/off toggle. The first-party
+# Thinking Machines entry
+# (providers/thinkingmachines/models/thinkingmachines/Inkling-2-Small.toml) models
+# thinking.type plus output_config.effort on Tinker's Anthropic-compatible Messages
+# API, so it is not the applicable baseline for this OpenAI chat-completions host;
+# Token Harbor also exposes no [api.messages] table for this id.
+# Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
+# price on the model page); no per-host minimum or TTL is published, so none is
+# claimed.
+schema = 2
+base_model = "thinkingmachines/inkling-2-small"
+
+[capabilities]
+reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "max"] }
+cache = { implicit = true }
+
+[limit]
+output = 128_000
+
+[cost.text.input]
+price = 0.3
+cache = { read = 0.03 }
+
+[cost.text.output]
+price = 1
