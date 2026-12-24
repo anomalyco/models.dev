@@ -5,7 +5,9 @@
 # Effort: reasoning_effort = none|low|high|max on /v1/chat/completions.
 # DeepSeek's own low|high|max (providers/deepseek) plus none for off. Sidehop's docs
 # (https://sidehop.com/docs/models/#reasoning, measured 2026-12-24): none turns thinking off, any other level turns it
-# on, and the model doesn't think unless a level is sent.
+# on, and the model doesn't think unless a level is sent. This replaces probes from about 09:30 UTC that day, when
+# reasoning_effort did nothing on this model: Sidehop fixed the field by 11:00 UTC and measured the docs table on the
+# fixed API.
 # Reasoning output: Sidehop returns reasoning text in message.reasoning_content (live probe of POST /v1/chat/completions
 # on 2026-12-22 with glm-5.3 and deepseek-v4.1-flash), so reasoning_field = "reasoning_content".
 # Sampling: supported_parameters in /v1/models is max_tokens, temperature, top_p, stream, tools, tool_choice, response_format
