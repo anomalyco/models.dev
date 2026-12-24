@@ -1,17 +1,12 @@
 schema = 2
+base_model = "tencent/hy4.1-flash"
+base_model_omit = ["limit.input"]
 name = "Tencent Hy4.1 Flash"
-description = "Tencent Hy reasoning model for coding, instruction following, and agent tasks"
-open_weights = false
-release_date = "2026-12-23"
-
-[modalities]
-input = ["text", "image"]
-output = ["text"]
 
 [capabilities]
-tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["none", "high"] }
 cache = { implicit = true }
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 
 [limit]
 context = 1_024_000
