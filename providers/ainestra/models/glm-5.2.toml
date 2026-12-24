@@ -1,0 +1,21 @@
+# Pricing source: https://api.ainestracloud.com/api/v1/pricing/public (accessed 2026-12-24, anchor group "glm" multiplier 0.98x).
+# CNY->USD rate: 7.2 (published reference_usd_to_cny_exchange_rate in API response, 2026-12-24).
+# Gateway CNY/MTok: input=0.2744, output=0.8624.
+# Toggle: thinking.type = enabled|disabled; Effort: reasoning_effort = high|max (matches providers/zhipuai/models/glm-5.2.toml).
+schema = 2
+base_model = "zhipuai/glm-5.2"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, toggle = true, effort = ["high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.0381
+cache = { read = 0.0071 }
+
+[cost.text.output]
+price = 0.1198

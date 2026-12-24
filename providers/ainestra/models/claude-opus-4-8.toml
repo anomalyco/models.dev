@@ -1,0 +1,24 @@
+# Pricing source: https://api.ainestracloud.com/api/v1/pricing/public (accessed 2026-12-24, anchor group "Claude-高缓存kiro" multiplier 2x).
+# CNY->USD rate: 7.2 (published reference_usd_to_cny_exchange_rate in API response, 2026-12-24).
+# Gateway CNY/MTok: input=2.0000, output=10.0000.
+# Toggle: thinking.type = enabled|disabled; Effort: output_config.effort = low|medium|high|xhigh|max (matches providers/anthropic/models/claude-opus-4-8.toml).
+schema = 2
+base_model = "anthropic/claude-opus-4-8"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 1_024 } }
+
+[api.chat-completions]
+
+[api.messages]
+base_url = "https://api.ainestracloud.com/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.2778
+cache = { read = 0.0278, write = { "5m" = 0.3472, "1h" = 0.5556 } }
+
+[cost.text.output]
+price = 1.3889

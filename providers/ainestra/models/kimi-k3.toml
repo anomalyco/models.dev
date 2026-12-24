@@ -1,0 +1,21 @@
+# Pricing source: https://api.ainestracloud.com/api/v1/pricing/public (accessed 2026-12-24, anchor group "Kimi K3" multiplier 0.9x).
+# CNY->USD rate: 7.2 (published reference_usd_to_cny_exchange_rate in API response, 2026-12-24).
+# Gateway CNY/MTok: input=0.5400, output=2.7000.
+# Effort: reasoning_effort = low|high|max (matches providers/moonshotai/models/kimi-k3.toml).
+schema = 2
+base_model = "moonshotai/kimi-k3"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = { ttl = ["5m", "1h"] } }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.075
+cache = { read = 0.0075, write = { "5m" = 0.075, "1h" = 0.15 } }
+
+[cost.text.output]
+price = 0.375
