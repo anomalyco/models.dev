@@ -13,8 +13,8 @@ structured_output = true
 context = 1_048_576
 
 [cost.text.input]
-price = 1.3
-cache = { read = 0.13 }
+price = 1.19
+cache = { read = 0.221 }
 
 [cost.text.output]
-price = 4
+price = 3.74
