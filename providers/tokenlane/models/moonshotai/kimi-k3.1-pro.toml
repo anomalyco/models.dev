@@ -1,5 +1,6 @@
 # https://api.tokenlane.de/v1/models (2026-12-24 UTC) — moonshotai/kimi-k3.1-pro
-# supported_parameters includes top_k and structured_outputs (e.g. lyceum).
+# All routes list temperature, top_p and structured_outputs in supported_parameters.
+# Lyceum, Berget and TensorX also list top_k.
 # https://api.tokenlane.de/v1/models/moonshotai/kimi-k3.1-pro/endpoints
 # EUR prices × 1.0678 USD/EUR (catalog ECB rate, 2026-12-23), per million tokens.
 # Output cap from top_provider.max_completion_tokens. The catalog lists images and text, no video.
@@ -24,6 +25,9 @@ output = ["text"]
 cache = { implicit = true }
 reasoning = { supported = true, default = { type = "effort", value = "low" }, effort = ["none", "low", "medium", "high", "max"] }
 structured_output = true
+temperature = true
+top_p = true
+top_k = true
 
 [limit]
 output = 65_536
