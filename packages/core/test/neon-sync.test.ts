@@ -172,9 +172,26 @@ schema = 2
 v2_only = true
 base_model = "alibaba/qwen3.5-4b"
 type = "decision"
+name = "OpenJev (Qwen 3.5 4B)"
+family = "openjev"
+description = "Fixture decision model"
+release_date = "2026-10-01"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg"]
+output = ["decision"]
 
 [capabilities]
 structured_output = true
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 131_072
+output = 0
 
 [api.systemone]
 base_url = "\${NEON}/typesafe/v1"
