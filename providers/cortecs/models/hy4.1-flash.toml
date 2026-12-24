@@ -1,0 +1,43 @@
+# Catalog: https://api.cortecs.ai/v1/models (hy4.1-flash, owned_by "Tencent", accessed 2026-12-24): EUR 0.3 in, 0.6 out,
+#   0.06 cache read per 1M; context_size 1,048,576, max_output_tokens 1,048,576 (the context window repeated, so the
+#   lab's 65,536 output limit is inherited); input_modalities text, image (lab MIME types inherited);
+#   supported_features json_mode, reasoning, tools; routed solely to trustedtokens. hy4-flash:latest is an Auto-Update
+#   alias that resolves to hy4.1-flash (https://docs.cortecs.ai/routing/auto-update).
+#   Model page: https://cortecs.ai/models/hy4.1-flash.
+# Prices: catalog EUR converted at the Cortecs sync's EUR_TO_USD = 1.0704, the ECB euro reference rate for 2026-12-18
+#   (https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml; packages/core/src/sync/providers/cortecs.ts),
+#   rounded to 3 decimals like the sync.
+# Effort: reasoning_effort = high. Tencent's model card and chat_template.jinja document reasoning_effort = high|no_think
+#   (default high; https://huggingface.co/tencent/Hy4.1-flash), matching Tencent's Hy reasoning guide
+#   (https://cloud.tencent.com/document/product/1823/131208), but Cortecs routes hy4.1-flash solely to TrustedTokens,
+#   whose public catalog lists tencent/Hy4.1-flash (INT4) with supported_reasoning_effort = ["high"] and
+#   default_reasoning_effort = "high" (no "none" off state; https://trustedtokens.eu/api/public/models, accessed
+#   2026-12-24). Cortecs maps every requested reasoning_effort to the model's sole available level
+#   (https://docs.cortecs.ai/routing/reasoning), so only high is published, matching this host's
+#   providers/cortecs/models/hy4-flash.toml. Not probed live: no Cortecs key here.
+# Reasoning field: reasoning_content. Tencent documents Hy reasoning at choices[].message.reasoning_content
+#   (https://cloud.tencent.com/document/product/1823/131208), and sole routed upstream TrustedTokens returns reasoning
+#   at message.reasoning_content across its entries (providers/trustedtokens/models/*), matching hy4-flash.toml.
+# Cache: implicit. https://docs.cortecs.ai/routing/prompt-caching ("Supported Providers", accessed 2026-12-24) lists
+#   Trusted Tokens: "Automatic caching supported. No minimum threshold and no guaranteed TTL." The catalog also lists
+#   cache_read_cost = 0.06 EUR. (Trusted Tokens was added after hy4-flash.toml was authored on 2026-12-20.)
+# Mid-conversation: Cortecs serves this model on POST https://api.cortecs.ai/v1/chat/completions; reasoning_effort and
+#   tools are per-request fields with no per-turn effort or tool-change mechanism.
+#   https://docs.cortecs.ai/api/chat-completions
+schema = 2
+base_model = "tencent/hy4.1-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["high"] }
+cache = { implicit = true }
+structured_output = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0.321
+cache = { read = 0.064 }
+
+[cost.text.output]
+price = 0.642
