@@ -1,3 +1,4 @@
+# Custom/freeform tools evidence: Wireseal gateway normalizers explicitly filter out non-function tools (including type="custom" freeform tools) on both /v1/chat/completions (apps/gateway/src/routes/chat-completions.ts:362) and /v1/responses (apps/gateway/src/routes/openai-responses.ts:508) in https://github.com/arshiaxbt/wireseal; tools.freeform is therefore intentionally omitted on all API tables.
 # Per-model $0/MTok evidence: GET https://api.wireseal.dev/v1/models lists id="openai/gpt-6.2-sol" (access_mode="free-byok") routed strictly over recurring $0 zero-card free tiers (coarena); model page https://wireseal.dev/models/openai/gpt-6.2-sol shows $0.00 / 1M input & output.
 # Catalog entry: https://wireseal.dev/models/openai/gpt-6.2-sol (accessed 2026-12-24)
 schema = 2
