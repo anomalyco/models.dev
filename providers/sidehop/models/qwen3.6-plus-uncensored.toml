@@ -1,7 +1,6 @@
 # Prices: GET https://api.sidehop.com/v1/models (accessed 2026-12-24), USD per 1M tokens: input 0.39, output 2.3,
 # context_length 1,000,000.
 # Identity: https://sidehop.com/models/qwen3.6-plus-uncensored/ says "Based on Qwen 3.6 Plus by Alibaba" and "refusal direction removed from the weights".
-# Weights: Sidehop names no published checkpoint for this variant, so open_weights = false.
 # Tools: https://sidehop.com/models/ lists "Auto only" (no forced tool_choice).
 # Structured output: no response_format in supported_parameters, so structured_output is not set.
 # Effort: reasoning_effort = none|high on /v1/chat/completions.
@@ -15,10 +14,10 @@ schema = 2
 base_model = "alibaba/qwen3.6-plus"
 name = "Qwen 3.6 Plus Uncensored"
 description = "Qwen 3.6 Plus with the refusal direction removed from the weights"
-open_weights = false
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "high"] }
+tools = { supported = true, choice = ["auto"] }
 top_k = false
 
 [api.chat-completions]

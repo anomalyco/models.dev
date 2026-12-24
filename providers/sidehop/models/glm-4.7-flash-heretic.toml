@@ -2,6 +2,7 @@
 # context_length 200,000.
 # Identity: GLM-4.7-Flash with refusals removed from the weights (abliterated), per https://sidehop.com/uncensored-llm-api/.
 # Weights: Sidehop names no published checkpoint for this variant, so open_weights = false.
+# Tools: https://sidehop.com/models/ lists "Auto only" (no forced tool_choice).
 # Effort: reasoning_effort = none|high on /v1/chat/completions.
 # Live probe of Sidehop on 2026-12-24, median reasoning tokens on one maths question: none 0, high over 3,500. none
 # turns reasoning off.
@@ -17,6 +18,7 @@ open_weights = false
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "high"] }
+tools = { supported = true, choice = ["auto"] }
 structured_output = true
 top_k = false
 

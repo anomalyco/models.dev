@@ -2,6 +2,7 @@
 # context_length 1,000,000; also listed on https://sidehop.com/models/.
 # Structured output: response_format json_schema is listed for this model in /v1/models and documented at
 # https://sidehop.com/docs/api/chat-completions/.
+# Tools: https://sidehop.com/models/ lists "Auto only" (no forced tool_choice).
 # Effort: reasoning_effort = low|high|max on /v1/chat/completions.
 # Live probe of Sidehop on 2026-12-24, median reasoning tokens on one maths question: low 518, high over 1,499, max over
 # 1,499. none is accepted but does not reliably turn reasoning off, so it is not listed.
@@ -14,6 +15,7 @@ base_model = "zhipuai/glm-5.4"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
+tools = { supported = true, choice = ["auto"] }
 structured_output = true
 top_k = false
 
