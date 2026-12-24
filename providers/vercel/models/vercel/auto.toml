@@ -1,0 +1,33 @@
+# Hand-authored routing alias for Vercel AI Gateway's default auto router (`vercel/auto`, `kind: "router"`).
+# Source: https://ai-gateway.vercel.sh/v1/models (checked 2026-12-24).
+# Modalities and capabilities reflect the intersection supported across its listed members
+# (`google/gemini-4-neon`, `openai/gpt-6.2-sol`, `google/gemini-helium`); limits match the catalog entry.
+schema = 2
+name = "Auto"
+description = "Vercel's auto router. A decision model rates each request, and the router picks the member that fits it best."
+open_weights = false
+release_date = "2026-11-25"
+
+[modalities]
+input = ["text", "image/png", "image/jpeg", "image/webp", "application/pdf"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 872_000
+output = 128_000
+
+[api.chat-completions]
+
+[api.responses]
+base_url = "https://ai-gateway.vercel.sh/v1"
+sdk = { aisdk = "@ai-sdk/open-responses", opencodeai = "@opencode/ai/providers/vercel-ai-gateway/responses" }
+
+[api.messages]
+base_url = "https://ai-gateway.vercel.sh/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/vercel-ai-gateway/messages" }
