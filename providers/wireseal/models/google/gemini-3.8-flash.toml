@@ -1,0 +1,19 @@
+# Catalog entry: https://wireseal.dev/models/google/gemini-3.8-flash (accessed 2026-12-24)
+# Free recurring BYOK/OAuth routing with 0% gateway markup: https://wireseal.dev/pricing.md
+schema = 2
+base_model = "google/gemini-3.8-flash"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high"] }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

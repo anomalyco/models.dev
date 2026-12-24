@@ -1,0 +1,19 @@
+# Catalog entry: https://wireseal.dev/models/deepseek/deepseek-v4.1-flash-1017 (accessed 2026-12-24)
+# Free recurring BYOK/OAuth routing with 0% gateway markup: https://wireseal.dev/pricing.md
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1017"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
