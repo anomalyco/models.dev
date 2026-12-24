@@ -1,6 +1,7 @@
 # Prices: GET https://api.sidehop.com/v1/models (accessed 2026-12-24), USD per 1M tokens: input 0.12, output 0.51,
 # context_length 1,048,576.
 # Identity: DeepSeek V4.1 Flash with refusals removed from the weights (abliterated), per https://sidehop.com/uncensored-llm-api/.
+# Weights: Sidehop names no published checkpoint for this variant, so open_weights = false.
 # Effort: reasoning_effort = none|low|high|max on /v1/chat/completions.
 # Live probe of Sidehop on 2026-12-24, median reasoning tokens on one maths question: none 0, low 1,282, high 1,272, max
 # 1,595. none turns reasoning off. low is accepted but used about as many tokens as high in this test.
@@ -12,6 +13,7 @@ schema = 2
 base_model = "deepseek/deepseek-v4.1-flash"
 name = "DeepSeek V4.1 Flash Uncensored"
 description = "DeepSeek V4.1 Flash with refusals removed from the weights, for authorised security work, red-teaming and fiction"
+open_weights = false
 
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }

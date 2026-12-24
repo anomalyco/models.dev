@@ -1,6 +1,7 @@
 # Prices: GET https://api.sidehop.com/v1/models (accessed 2026-12-24), USD per 1M tokens: input 0.12, output 0.55,
 # context_length 262,144.
 # Identity: Gemma 4 26B A4B IT with refusals removed from the weights (abliterated), per https://sidehop.com/uncensored-llm-api/.
+# Weights: Sidehop names no published checkpoint for this variant, so open_weights = false.
 # Tools: /v1/models reports tool_calls false and https://sidehop.com/models/ lists tools "No".
 # Reasoning: none on Sidehop. Live probe on 2026-12-24 (22 requests): zero reasoning tokens by default and with
 # reasoning_effort, reasoning.enabled, thinking.type, enable_thinking and chat_template_kwargs.
@@ -10,6 +11,7 @@ schema = 2
 base_model = "google/gemma-4-26b-a4b-it"
 name = "Gemma 4 26B A4B Uncensored"
 description = "Gemma 4 26B A4B IT with refusals removed from the weights, for authorised security work, red-teaming and fiction"
+open_weights = false
 
 [capabilities]
 reasoning = { supported = false }

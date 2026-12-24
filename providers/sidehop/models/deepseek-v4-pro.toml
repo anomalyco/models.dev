@@ -4,7 +4,8 @@
 # https://sidehop.com/docs/api/chat-completions/.
 # Toggle: reasoning.enabled = true|false on /v1/chat/completions.
 # Live probe of Sidehop on 2026-12-24: reasoning is off by default and reasoning.enabled = true turns it on.
-# reasoning_effort has no effect on this model (zero reasoning tokens at none, low, high and max), so no effort list.
+# No effort list: reasoning_effort was tested with reasoning.enabled = true and changed nothing over 24 requests (median
+# reasoning tokens low 415, high 396, max 367, none 325). Sent alone, it doesn't turn reasoning on.
 # Reasoning output: Sidehop returns reasoning text in message.reasoning_content (live probe of POST /v1/chat/completions
 # on 2026-12-22 with glm-5.3 and deepseek-v4.1-flash), so reasoning_field = "reasoning_content".
 # Sampling: supported_parameters in /v1/models is max_tokens, temperature, top_p, stream, tools, tool_choice, response_format

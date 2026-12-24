@@ -2,7 +2,7 @@
 # context_length 1,000,000.
 # Identity: https://sidehop.com/models/abliterated-large-v2/ says "GLM-5.3 with refusals abliterated and further fine-tuned, with a 1M-token context. It always reasons first".
 # Base checkpoint: GLM-5.3, per Abliteration AI (https://docs.abliteration.ai/models). It does not publish the derivative
-# weights, so open_weights = false, as in providers/abliteration-ai.
+# weights, so open_weights = false, as in providers/abliteration-ai. Same page: 999,990 max output.
 # Effort: reasoning_effort = low|high|max on /v1/chat/completions.
 # Live probe of Sidehop on 2026-12-24, median reasoning tokens on one maths question: low 684, high 998, max over 1,500.
 # none is accepted but does not reliably turn reasoning off, so it is not listed.
@@ -20,6 +20,9 @@ open_weights = false
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
 top_k = false
+
+[limit]
+output = 999_990
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
