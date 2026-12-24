@@ -6,14 +6,13 @@ description = "DeepSeek V4.1 Flash 1017 is the October 17, 2026 snapshot of Deep
 [capabilities]
 reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
-temperature = false
 
 [limit]
 context = 1_048_576
 
 [cost.text.input]
-price = 0.3
-cache = { read = 0.006 }
+price = 0.21
+cache = { read = 0.0021 }
 
 [cost.text.output]
-price = 1.2
+price = 1.1
