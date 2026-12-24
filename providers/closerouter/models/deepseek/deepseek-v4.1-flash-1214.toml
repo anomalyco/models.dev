@@ -1,4 +1,6 @@
-# Prices, limits, modalities and APIs: https://closerouter.dev/v1/public/models (accessed 2026-12-24), for the default Auto: Cheap routing.
+# Prices and limits: synced from https://closerouter.dev/v1/public/models, for the default Auto: Cheap routing.
+# Not modeled: some routes have a small minimum charge per request.
+# Modalities and APIs: the same catalog (accessed 2026-12-24).
 # Reasoning controls are relayed to the lab (https://closerouter.dev/docs/reasoning); values as in providers/openrouter/models/deepseek/deepseek-v4.1-flash-1214.toml.
 # Effort: reasoning_effort (Chat Completions), reasoning.effort (Responses), output_config.effort (Messages).
 # Cache: the catalog prices cache reads; caching is automatic, as on the lab's API.
