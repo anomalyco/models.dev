@@ -1,0 +1,21 @@
+# Sources (accessed 2026-12-24):
+# - https://key.cedance.org/v1/models (free variant cedance-org/bullet-smart:free, price 0)
+# - https://key.cedance.org/health (SystemOne endpoint POST /v1/systemone, rpm caps)
+# Free launch variant with a global cap of 120 rpm. Output is free.
+schema = 2
+v2_only = true
+base_model = "cedance-org/bullet-smart"
+name = "Cedance Org Bullet Smart Free (Jev compatible)"
+
+[capabilities]
+structured_output = true
+
+[api.systemone]
+base_url = "https://key.cedance.org/v1"
+sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/typesafe-ai/decisions" }
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0
