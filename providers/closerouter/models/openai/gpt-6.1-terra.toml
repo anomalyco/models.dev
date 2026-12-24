@@ -4,6 +4,7 @@
 # Reasoning controls are relayed to the lab (https://closerouter.dev/docs/reasoning); values as in providers/openai/models/gpt-6.1-terra.toml.
 # Effort: reasoning_effort (Chat Completions), reasoning.effort (Responses), output_config.effort (Messages).
 # Cache: the catalog prices cache reads; caching is automatic, as on the lab's API.
+# tools.freeform: left out. Custom tools (text, lark, regex) are forwarded, but grammar enforcement has not been probed on this host yet.
 schema = 2
 base_model = "openai/gpt-6.1-terra"
 
