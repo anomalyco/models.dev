@@ -75,10 +75,12 @@ export const modelhub = {
   id: "modelhub",
   name: "ModelHub",
   modelsDir: "providers/modelhub/models",
-  // New models need hand-authored base_model, MIME modalities, [limit.image],
-  // and [api.videos] metadata that /api/pricing does not carry. Several live
-  // models (such as seedance-2.6* and kling-4.5-preview) also have no lab
-  // entry under models/ yet, so skipCreates stays notice-only here.
+  // New models need hand-authored base_model mappings (ModelHub slugs omit lab
+  // namespaces and can differ from lab filenames, e.g. kling-4.5-preview ->
+  // kuaishou/kling-v4.5-preview), MIME modalities, [limit.image] constraints,
+  // and [api.videos] tables that /api/pricing does not carry. Uncataloged live
+  // video slugs stay notice-only (trackMissingModels: false) rather than
+  // opening automated backlog issues until curated in follow-up PRs.
   skipCreates: true,
   trackMissingModels: false,
   deleteMissing: true,

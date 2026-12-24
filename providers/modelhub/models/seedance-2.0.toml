@@ -1,5 +1,6 @@
-# Sources (accessed 2026-12-18):
-# - Live catalog & credit rates: GET https://modelhub.cc/v1/models (id: seedance-2.0)
+# Sources (verified 2026-12-24):
+# - Live pricing (synced by packages/core/src/sync/providers/modelhub.ts): GET https://modelhub.cc/api/pricing (slug: seedance-2.0)
+# - Live catalog & parameters: GET https://modelhub.cc/v1/models (id: seedance-2.0)
 # - USD credit package rate: https://modelhub.cc/en/pricing (fixed 1 USD = 600 platform credits;
 #   $10 = 6,000 credits, $20 = 12,000 credits, $50 = 30,000 credits, $100 = 60,000 credits).
 # - API & media rules: https://modelhub.cc/en/quick-start, https://modelhub.cc/llms-full.txt
@@ -11,7 +12,8 @@
 #   reference videos as MP4/MOV, reference audio as MP3/WAV/M4A, and outputs MP4. Output keeps the
 #   generic "audio" entry because synchronized sound (generate_audio, default true) is muxed inside the
 #   MP4 container rather than returned as a separate file.
-# - Pricing (USD per second of billed duration at 1 USD = 600 credits, rounded to 6 decimals):
+# - Pricing (USD per second of billed duration at 1 USD = 600 credits, rounded to 6 decimals;
+#   synced from GET https://modelhub.cc/api/pricing):
 #   720p (default) 30 credits/s ($0.05), 480p 27 credits/s ($0.045), 1080p 100 credits/s ($0.166667),
 #   4k/2160p 250 credits/s ($0.416667). When reference videos are provided, total actual reference-video
 #   duration (rounded up to the next whole second) is added to output duration for billing.
