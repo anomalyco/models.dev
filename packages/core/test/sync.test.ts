@@ -7395,7 +7395,7 @@ test("skips Vercel models that are listed but retired upstream", () => {
     .toEqual(["bfl/flux-2-pro"]);
 });
 
-test("skips unauthored Vercel router entries and preserves hand-authored ones", () => {
+test("skips unauthored Vercel router entries and syncs existing hand-authored ones", () => {
   const [autoRouter, customRouter, normal] = vercel.parseModels({
     data: [
       {
@@ -7428,13 +7428,51 @@ test("skips unauthored Vercel router entries and preserves hand-authored ones", 
   expect(vercel.translateModel(customRouter!, emptyContext)).toBeUndefined();
   expect(vercel.translateModel(normal!, emptyContext)).toBeDefined();
 
-  const handAuthored = { schema: 2, name: "Auto", description: "Hand-authored router" };
-  const preserved = vercel.translateModel(autoRouter!, {
+  const existingAuto = {
+    id: "vercel/auto",
+    name: "Auto",
+    description: "Hand-authored router",
+    family: "auto",
+    release_date: "2026-11-25",
+    last_updated: "2026-11-25",
+    attachment: true,
+    reasoning: true,
+    reasoning_options: [{ type: "effort" as const, values: ["low", "medium", "high", "xhigh"] }],
+    structured_output: true,
+    temperature: false,
+    tool_call: true,
+    open_weights: false,
+    limit: { context: 500_000, output: 65_536 },
+    modalities: { input: ["text" as const, "image" as const, "pdf" as const], output: ["text" as const] },
+  };
+  const updated = vercel.translateModel(
+    { ...autoRouter!, tags: ["reasoning", "vision", "file-input", "tool-use"] },
+    {
+      existing: (id) => (id === "vercel/auto" ? existingAuto : undefined),
+      authored: (id) => (id === "vercel/auto" ? existingAuto : undefined),
+      v2: () => undefined,
+    },
+  );
+  expect(updated).toBeDefined();
+  expect("model" in updated! && updated.model).toMatchObject({
+    name: "Auto",
+    description: "Hand-authored router",
+    family: "auto",
+    release_date: "2026-11-25",
+    reasoning: true,
+    reasoning_options: [{ type: "effort", values: ["low", "medium", "high", "xhigh"] }],
+    structured_output: true,
+    temperature: false,
+    limit: { context: 872_000, output: 128_000 },
+  });
+
+  const handAuthoredCustom = { schema: 2, name: "Production Chat", description: "Hand-authored custom router" };
+  const preservedCustom = vercel.translateModel(customRouter!, {
     existing: () => undefined,
     authored: () => undefined,
-    v2: (id) => (id === "vercel/auto" ? handAuthored : undefined),
+    v2: (id) => (id === "router/production-chat" ? handAuthoredCustom : undefined),
   });
-  expect(preserved).toEqual({ id: "vercel/auto", v2: handAuthored });
+  expect(preservedCustom).toEqual({ id: "router/production-chat", v2: handAuthoredCustom });
 });
 
 test("maps Vercel language models tagged video-generation to video output", () => {
