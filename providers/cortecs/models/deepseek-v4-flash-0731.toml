@@ -17,6 +17,7 @@ structured_output = true
 
 [limit]
 context = 1_048_576
+output = 131_072
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }
@@ -26,4 +27,4 @@ price = 0.256
 cache = { read = 0.064 }
 
 [cost.text.output]
-price = 0.306
+price = 0.307
