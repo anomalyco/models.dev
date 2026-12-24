@@ -165,6 +165,9 @@ export const ModelFamilyValues = [
   "deepseek-r",
   "deepseek-flash-think",
 
+  // Fortytwo
+  "laser-blue",
+
   // Microsoft Phi
   "phi",
 

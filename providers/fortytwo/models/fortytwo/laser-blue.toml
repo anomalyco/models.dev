@@ -6,6 +6,7 @@
 schema = 2
 name = "Laser Blue"
 description = "Fortytwo reasoning model for ML research, math and agentic coding, post-trained from DeepSeek V4.1 Flash 1214"
+family = "laser-blue"
 open_weights = false
 release_date = "2026-12-24"
 
@@ -18,7 +19,7 @@ tools = { supported = true }
 temperature = true
 top_p = true
 top_k = true
-reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"], default = { type = "effort", value = "medium" } }
 cache = { implicit = true }
 structured_output = true
 stream_usage = true

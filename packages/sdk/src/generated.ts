@@ -292,6 +292,7 @@ export type ModelFamily =
   | "laguna-s"
   | "laguna-s-free"
   | "laguna-xs"
+  | "laser-blue"
   | "leanstral"
   | "levanto-sage"
   | "lfm"
