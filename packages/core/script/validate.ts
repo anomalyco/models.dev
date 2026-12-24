@@ -4,8 +4,9 @@ import { generate } from "../src/generate";
 import { generateV2 } from "../src/generate-v2";
 import { explicitFalseFlags, isSchemaV2, readLabMetadata } from "../src/translate";
 import { logoErrors } from "../src/logo";
-import { limitErrors, type LimitEntry } from "../src/limits";
+import { limitErrors, providerLimitEntries, type LimitEntry } from "../src/limits";
 import { pathCollisions } from "../src/paths";
+import { existsSync } from "node:fs";
 import path from "path";
 import { ZodError } from "zod";
 
@@ -79,15 +80,14 @@ try {
     const toml = await import(path.join(rootDir, file), { with: { type: "toml" } }).then((mod) => mod.default);
     labLimits.push({ file, limit: toml.limit, modalities: toml.modalities });
   }
+  const v1WithOwnModels = Object.fromEntries(
+    Object.entries(result).filter(([providerID]) =>
+      existsSync(path.join(providersDir, providerID, "models")),
+    ),
+  );
   const overLimit = limitErrors([
     ...labLimits,
-    ...Object.entries(v2).flatMap(([providerID, provider]) =>
-      Object.entries(provider.models).map(([id, model]) => ({
-        file: `providers/${providerID}/models/${id}.toml`,
-        limit: model.limit,
-        modalities: model.modalities,
-      })),
-    ),
+    ...providerLimitEntries(v1WithOwnModels, v2),
   ]);
   if (overLimit.length > 0) {
     console.error(

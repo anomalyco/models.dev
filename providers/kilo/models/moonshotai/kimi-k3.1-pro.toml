@@ -10,8 +10,7 @@ structured_output = true
 temperature = true
 
 [limit]
-context = 770_000
-output = 770_000
+output = 1_048_575
 
 [cost.text.input]
 price = 2

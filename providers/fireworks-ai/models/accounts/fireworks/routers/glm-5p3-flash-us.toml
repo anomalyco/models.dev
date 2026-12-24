@@ -8,6 +8,9 @@
 # Reasoning, limits, image/video inputs (https://docs.fireworks.ai/guides/video-audio-inputs), structured output and system_updates follow the global sibling accounts/fireworks/models/glm-5p3-flash
 #   (thinking-only, effort low|high|max, no toggle; not re-tested on this route, same host and API).
 # Cache: prompt caching is on by default for every Serverless model, prefix-based, no request field (https://docs.fireworks.ai/guides/prompt-caching).
+# Tool search: Fireworks supports client-side deferred tool loading (defer_loading + tool_reference expansion) on
+#   POST /inference/v1/messages (https://docs.fireworks.ai/tools-sdks/anthropic-compatibility#tool-search-and-deferred-tool-loading);
+#   defer_loading has no effect on Responses (https://docs.fireworks.ai/guides/response-api).
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 name = "GLM 5.3 Flash (US)"
@@ -36,6 +39,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 [api.messages]
 base_url = "https://us.api.fireworks.ai/inference/v1"
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { tools = { search = true } }
 
 [cost.text.input]
 price = 0.225

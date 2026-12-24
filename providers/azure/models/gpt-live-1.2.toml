@@ -10,8 +10,10 @@
 #   https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/gpt-live-webrtc
 # Pricing: the $0.07 / minute video rate is $0.05 for audio plus $0.02 for video while sharing video, matching OpenAI's file.
 # Standby ($0.02 / minute) has no session-state field in the schema, so only active rates are published.
-# Azure Retail Prices API does not list gpt-live-1.2 meters yet (checked 2026-12-20), so only the published Global Standard
-# rates are recorded (no Data Zone multiplier yet).
+# Data zone (Azure Retail Prices API, Azure OpenAI Media product, accessed 2026-12-23):
+#   "gpt-live-12 Gl Unit" = $3 / 1 Hour ($0.05 / minute); "gpt-live-12 Dz Unit" = $3.60 / 1 Hour (1.2x) in EU and APAC regions
+#   (standby matches: $1.20 gl -> $1.44 DZ = 1.2x). No US DZ or video DZ meters are published yet, so the multiplier scales audio only:
+#   https://prices.azure.com/api/retail/prices?$filter=serviceName%20eq%20%27Foundry%20Models%27%20and%20contains(meterName,%20%27live-12%27)
 # Limits stay inherited (0 / 0) from base_model, matching providers/openai/models/gpt-live-1.2.toml: GPT-Live summarizes history
 # automatically and bills per minute (the catalog card's 128k / 4096 values sit alongside boilerplate "Input type: image").
 # v2_only: realtime models stay out of v1 (AGENTS.md).
@@ -29,3 +31,7 @@ price = 0.05
 [cost.video.input]
 unit = "minute"
 price = 0.02
+
+[[cost.multipliers]]
+when = { region = { in = ["eu", "apac"] } }
+factor = { audio = 1.2 }

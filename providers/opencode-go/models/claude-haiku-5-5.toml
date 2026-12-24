@@ -1,6 +1,6 @@
 # Sources: https://opencode.ai/docs/go/#endpoints and https://opencode.ai/docs/go/#usage-limits
 # Toggle: thinking.type = adaptive|disabled (disabled only at low, medium, or high effort)
-# Effort: output_config.effort = low|medium|high|xhigh|max
+# Effort: output_config.effort = low|medium|high|xhigh|max; default medium follows providers/anthropic/models/claude-haiku-5-5.toml (Go passes requests through; https://platform.claude.com/docs/en/build-with-claude/effort).
 # https://platform.claude.com/docs/en/build-with-claude/effort#recommended-effort-levels-for-claude-haiku-5-5
 # Pricing and endpoint (Anthropic Messages): https://opencode.ai/v2/docs/console/go/ (accessed 2026-10-21).
 # Mid-conversation flags (system_updates, effort_updates, tools.updates) follow providers/anthropic/models/claude-haiku-5-5.toml (Go is a passthrough: opencode.ai/inference/go/... proxies the same upstreams, https://opencode.ai/v2/docs/console/go/).
@@ -13,7 +13,7 @@ base_model = "anthropic/claude-haiku-5-5"
 
 [capabilities]
 tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"], search = true, updates = ["add", "remove", "replace"], async = true }
-reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
 structured_output = true
 system_updates = true
 effort_updates = true

@@ -299,7 +299,7 @@ test("requires curation rather than inferring a toggle from a thinking field", (
   }).reasoning_options).toEqual([{ type: "toggle" }]);
 });
 
-test("uses Cloudflare's curated route controls for Kimi K3 and Fireworks DeepSeek V4 Pro", () => {
+test("uses Cloudflare's curated route controls for Kimi K3 and Fireworks Muse Spark Open", () => {
   const translate = (model_id: string) => cloudflareAiGateway.translateModel({
     catalog: {
       model_id,
@@ -323,8 +323,8 @@ test("uses Cloudflare's curated route controls for Kimi K3 and Fireworks DeepSee
   }, { authored: () => undefined, existing: () => undefined }).model.reasoning_options).toEqual([
     { type: "effort", values: ["minimal", "low", "medium", "high", "xhigh"] },
   ]);
-  expect(translate("deepseek/deepseek-v4-pro")).toEqual([
-    { type: "effort", values: ["none", "low", "high", "max"] },
+  expect(translate("meta/muse-spark-open")).toEqual([
+    { type: "effort", values: ["low", "medium", "high", "xhigh"] },
   ]);
   expect(translate("anthropic/claude-sonnet-5")).toContainEqual({ type: "toggle" });
   expect(translate("alibaba/qwen3.8-max")).toContainEqual({ type: "toggle" });
@@ -411,6 +411,44 @@ test("uses curated cost only when provider_details is null", () => {
     ...catalog,
     provider_details: providerDetails({ input_tokens: 1, output_tokens: 2 }),
   }, undefined, curated)).toThrow("remove the curated cost");
+});
+
+test("uses curated cache_read only when flat catalog pricing omits input_cached_tokens", () => {
+  const curated = {
+    structured_output: true,
+    cache_read: 0.5,
+    reasoning_options: [{ type: "effort" as const, values: ["none" as const, "low" as const, "medium" as const, "high" as const, "xhigh" as const] }],
+  };
+  const catalog = {
+    model_id: "openai/gpt-5.5",
+    task: "Text Generation" as const,
+    context_length: 1_000_000,
+    provider_details: providerDetails({ input_tokens: 5, output_tokens: 30 }),
+  };
+
+  expect(buildCloudflareAiGatewayModel(catalog, undefined, curated).cost).toEqual({
+    input: 5,
+    output: 30,
+    cache_read: 0.5,
+  });
+  expect(() => buildCloudflareAiGatewayModel({
+    ...catalog,
+    provider_details: providerDetails({ input_tokens: 5, output_tokens: 30, input_cached_tokens: 0.5 }),
+  }, undefined, curated)).toThrow("remove the curated cache_read");
+  expect(() => buildCloudflareAiGatewayModel({
+    ...catalog,
+    provider_details: providerDetails({
+      long_context_threshold_tokens: 272_000,
+      short_context_input_tokens: 5,
+      short_context_output_tokens: 30,
+      long_context_input_tokens: 10,
+      long_context_output_tokens: 45,
+    }),
+  }, undefined, curated)).toThrow("only supported for flat catalog pricing");
+  expect(() => buildCloudflareAiGatewayModel({
+    ...catalog,
+    provider_details: null,
+  }, undefined, { ...curated, cost: { input: 5, output: 30 } })).toThrow("cannot be combined with curated cost");
 });
 
 test("prices a model at its first priced upstream that unified billing can reach", () => {

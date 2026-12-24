@@ -4,7 +4,9 @@
 # Mid-conversation (Converse): AWS documents system-role messages and tool changes for Claude only (https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-mid-conversation-system.html); live 2026-10-19 this model rejects them ("This model doesn't support system messages"). No per-turn effort on Converse.
 # Service tiers: the model card lists priority/flex, but Converse rejects both live ("The provided service tier is not supported for this model", 2026-10-19), so none are set.
 # Modalities: Converse image blocks are png|jpeg|gif|webp (https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_ImageBlock.html); the model card lists image input.
+# v1_only (live 2026-12-21): absent from GET /foundation-models?byInferenceType=ON_DEMAND across 21 commercial AWS regions and not listed on Bedrock Mantle; use the inference-profile entries instead.
 schema = 2
+v1_only = true
 base_model = "mistral/pixtral-large-2502"
 
 [modalities]

@@ -1,6 +1,8 @@
-# Beta: Kimi K2.8 Preview is a self-serve preview on the Coding Plan with no announced shutdown (the overview's
-#   支持模型 table marks no model as 即将下线, https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-plan-overview.md,
-#   checked 2026-12-18), so status = "beta", as on tencent-token-plan.
+# Deprecated on 2026-12-23 10:00:00 (UTC+8): stopped for new Coding Plan users (模型停止对新用户提供服务) and
+#   tagged 即将下线 in the plan overview, with full service shutdown (模型服务下线) scheduled for
+#   2027-01-06 14:00:00 (UTC+8); suggested migration is kimi-k3.1-pro. Sources (accessed 2026-12-23):
+#   https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-model-deprecation.md#model-deprecation-dec-23
+#   https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-plan-overview.md#supported-models
 # Coding Plan model name from https://www.volcengine.com/docs/82379/1928261
 # (accessed 2026-11-10). Subscription tier: no per-token price.
 # Effort mirrors the live-probed kimi-for-coding entry on kimi-code-plan-cn
@@ -21,7 +23,7 @@
 #   (https://platform.kimi.ai/docs/guide/use-dynamic-tool-loading) are documented for Moonshot's API, not Ark's.
 schema = 2
 base_model = "moonshotai/kimi-k2.8-preview"
-status = "beta"
+status = "deprecated"
 
 [capabilities]
 reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["none", "low", "high", "max"] }

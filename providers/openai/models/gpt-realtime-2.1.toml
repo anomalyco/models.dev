@@ -1,4 +1,5 @@
 # Pricing (accessed 2026-11-23): https://developers.openai.com/api/docs/pricing (Realtime & Audio: audio input $32, cached $0.40; image input $5, cached $0.50; text input $4, cached $0.40)
+# Cache: implicit prompt caching supported with cached input rates on text, audio and image tokens (https://developers.openai.com/api/docs/pricing#audio-tokens, https://developers.openai.com/api/docs/models/gpt-realtime-2.1).
 schema = 2
 v2_only = true
 base_model = "openai/gpt-realtime-2.1"
@@ -6,6 +7,7 @@ base_model = "openai/gpt-realtime-2.1"
 [capabilities]
 reasoning = { supported = true, effort = ["minimal", "low", "medium", "high", "xhigh"] }
 structured_output = false
+cache = { implicit = true }
 
 [api.realtime]
 sdk = { opencodeai = "none" }

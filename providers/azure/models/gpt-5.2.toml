@@ -14,6 +14,7 @@
 # tools.updates is left out: on GPT-5.5 and earlier, calls to tools added through additional_tools come back namespaced and replaying them without the namespace fails ("Missing namespace for function_call", live 2026-11-16), so callers fold tool changes into the top-level tools list.
 # Data zone (Azure Retail Prices API, Azure OpenAI GPT5 product, accessed 2026-12-13): "GPT 5.2 inp / cd inp / opt Dz" US and EU 1.925 / 0.1925 / 15.4 per 1M (1.1x), APAC 2.1 / 0.21 / 16.8 (1.2x) in 9 APAC regions (japaneast/west, koreacentral, australiaeast, eastasia, southeastasia, centralindia, southindia, jioindiawest); batch DZ meters are US/EU only. Azure publishes no priority DZ meters for GPT-5.2 in any region (priority is Global Standard, line 5).
 #   So US and EU DZ = 1.1x global, APAC DZ = 1.2x: https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure OpenAI GPT5'
+# Batch: Global Batch serves gpt-5.2 (Batch support on https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/batch) and bills input, cached input and output at 50% of the matching Standard price ("GPT 5.2 Batch inp / cd inp / opt Gl" = 0.875 / 0.0875 / 7 per 1M in https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure OpenAI GPT5', accessed 2026-12-21). Token-only factor, so cost.web_search is unscaled.
 schema = 2
 name = "GPT-5.2"
 description = "GPT model for general reasoning, writing, coding, and tool-assisted tasks"
@@ -35,6 +36,7 @@ store = true
 cache = { implicit = { ttl = ["24h"], min_tokens = 1_024 } }
 service_tier = ["priority"]
 system_updates = true
+batch = true
 
 [limit]
 context = 400_000
@@ -67,6 +69,10 @@ factor = { text = 1.1 }
 [[cost.multipliers]]
 when = { region = { equals = "apac" } }
 factor = { text = 1.2 }
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }
 
 [experimental.modes.fast]
 service_tier = "priority"

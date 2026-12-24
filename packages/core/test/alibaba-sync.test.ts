@@ -13,7 +13,9 @@ import {
   offPeakFactor,
   readPrice,
   translateAlibabaModel,
+  declaresExplicitCache,
   declaresImplicitCache,
+  explicitCacheNotices,
   type AlibabaModel,
   type AlibabaPrice,
 } from "../src/sync/providers/alibaba.js";
@@ -226,4 +228,157 @@ test("Alibaba matches overrides by their full condition when restoring cache pri
     { when: { service_tier: { equals: "priority" } }, cache: { write: 9, explicit: { write: 9 } } },
   ];
   expect(overrides(current)).toEqual(original.overrides);
+});
+
+test("Alibaba reports explicit cache prices or 1h TTL missing from the file", () => {
+  const model = {
+    model: "kimi-k3",
+    prices: [{
+      range_name: "Default",
+      prices: [
+        row("input_token", "3"),
+        row("output_token", "15"),
+        row("input_token_cache", "0.3"),
+        row("input_token_cache_read", "0.3"),
+        row("input_token_cache_creation_5m", "3"),
+        row("input_token_cache_creation_1h", "6"),
+      ],
+    }],
+  } as AlibabaModel;
+  const authored = { cost: { input: 3, output: 15, cache_read: 0.3 } } as unknown as ExistingModel;
+
+  // Missing capabilities.cache.explicit completely.
+  const implicitOnly = {
+    capabilities: { cache: { implicit: { min_tokens: 1_024 } } },
+    cost: { text: { input: { price: 3, cache: { read: 0.3 } } } },
+  };
+  expect(declaresExplicitCache(implicitOnly)).toBe(false);
+  const missingExplicit = translateAlibabaModel(model, { authored: () => authored, existing: () => authored, v2: () => implicitOnly })!;
+  expect(missingExplicit.notices).toEqual([
+    "Alibaba kimi-k3: catalog lists explicit cache prices but the file doesn't declare explicit caching; left unchanged",
+  ]);
+
+  // Declares explicit caching, but has no cost.text.input.cache.explicit block.
+  const noCostBlock = {
+    capabilities: { cache: { implicit: { min_tokens: 1_024 }, explicit: { ttl: ["5m", "1h"] } } },
+    cost: { text: { input: { price: 3, cache: { read: 0.3 } } } },
+  };
+  expect(declaresExplicitCache(noCostBlock)).toBe(true);
+  expect(explicitCacheNotices("kimi-k3", flatPrice(model)!, noCostBlock)).toEqual([
+    "Alibaba kimi-k3: catalog lists explicit cache prices but the file has no cost.text.input.cache.explicit; left unchanged",
+  ]);
+
+  // Declares 5m only, missing 1h TTL in capabilities and/or cost.
+  const fiveMinOnly = {
+    capabilities: { cache: { implicit: { min_tokens: 1_024 }, explicit: { ttl: ["5m"] } } },
+    cost: { text: { input: { price: 3, cache: { read: 0.3, explicit: { read: 0.3, write: 3 } } } } },
+  };
+  expect(explicitCacheNotices("kimi-k3", flatPrice(model)!, fiveMinOnly)).toEqual([
+    "Alibaba kimi-k3: catalog lists a 1h explicit cache write price but the file doesn't cover 1h explicit caching; left unchanged",
+  ]);
+
+  // Declares 5m + 1h in capabilities, but cost.text.input.cache.explicit.write lacks 1h.
+  const missing1hCost = {
+    capabilities: { cache: { implicit: { min_tokens: 1_024 }, explicit: { ttl: ["5m", "1h"] } } },
+    cost: { text: { input: { price: 3, cache: { read: 0.3, explicit: { read: 0.3, write: { "5m": 3 } } } } } },
+  };
+  expect(explicitCacheNotices("kimi-k3", flatPrice(model)!, missing1hCost)).toEqual([
+    "Alibaba kimi-k3: catalog lists a 1h explicit cache write price but the file doesn't cover 1h explicit caching; left unchanged",
+  ]);
+
+  // Fully covered (including shared top-level cache.read): no notices.
+  const covered = {
+    capabilities: { cache: { implicit: { min_tokens: 1_024 }, explicit: { ttl: ["5m", "1h"] } } },
+    cost: { text: { input: { price: 3, cache: { read: 0.3, explicit: { write: { "5m": 3, "1h": 6 } } } } } },
+  };
+  expect(explicitCacheNotices("kimi-k3", flatPrice(model)!, covered)).toEqual([]);
+  expect(translateAlibabaModel(model, { authored: () => authored, existing: () => authored, v2: () => covered })?.notices).toBeUndefined();
+});
+
+test("Alibaba reports explicit cache 1h TTL and read gaps on matching context bands", () => {
+  const bandedModel = {
+    model: "qwen-banded",
+    prices: [
+      {
+        range_name: "Input<=256k",
+        prices: [
+          row("input_token", "1"),
+          row("output_token", "4"),
+          row("input_token_cache_read", "0.1"),
+          row("input_token_cache_creation_5m", "1.25"),
+          row("input_token_cache_creation_1h", "2"),
+        ],
+      },
+      {
+        range_name: "256k<Input<=1m",
+        prices: [
+          row("input_token", "2"),
+          row("output_token", "8"),
+          row("input_token_cache_read", "0.2"),
+          row("input_token_cache_creation_5m", "2.5"),
+          row("input_token_cache_creation_1h", "4"),
+        ],
+      },
+    ],
+  } as AlibabaModel;
+  const price = flatPrice(bandedModel)!;
+
+  // Base covers 5m + 1h + read, but the >256k override only prices 5m write and has no read price.
+  const bandGaps = {
+    capabilities: { cache: { explicit: { ttl: ["5m", "1h"] } } },
+    cost: {
+      text: {
+        input: {
+          price: 1,
+          cache: { explicit: { read: 0.1, write: { "5m": 1.25, "1h": 2 } } },
+          overrides: [
+            { when: { context: { gt: 256_000 } }, price: 2, cache: { explicit: { write: 2.5 } } },
+          ],
+        },
+      },
+    },
+  };
+  expect(explicitCacheNotices("qwen-banded", price, bandGaps)).toEqual([
+    "Alibaba qwen-banded: catalog lists a 1h explicit cache write price but the file doesn't cover 1h explicit caching; left unchanged",
+    "Alibaba qwen-banded: catalog lists an explicit cache read price but the file has no explicit cache read price; left unchanged",
+  ]);
+
+  // Same band with 1h write + shared read covered: no notices.
+  const bandCovered = {
+    capabilities: { cache: { explicit: { ttl: ["5m", "1h"] } } },
+    cost: {
+      text: {
+        input: {
+          price: 1,
+          cache: { explicit: { read: 0.1, write: { "5m": 1.25, "1h": 2 } } },
+          overrides: [
+            { when: { context: { gte: 256_000 } }, price: 2, cache: { read: 0.2, explicit: { write: { "5m": 2.5, "1h": 4 } } } },
+          ],
+        },
+      },
+    },
+  };
+  expect(explicitCacheNotices("qwen-banded", price, bandCovered)).toEqual([]);
+
+  // Both implicit and explicit declared: top-level cache.read doesn't cover a differing explicitRead.
+  const splitReadModel = {
+    model: "qwen-split-read",
+    prices: [{
+      range_name: "Default",
+      prices: [
+        row("input_token", "0.4"),
+        row("output_token", "1.2"),
+        row("input_token_cache", "0.08"),
+        row("input_token_cache_read", "0.04"),
+        row("input_token_cache_creation_5m", "0.5"),
+      ],
+    }],
+  } as AlibabaModel;
+  const bothDeclaredNoExplicitRead = {
+    capabilities: { cache: { implicit: { min_tokens: 1_024 }, explicit: { ttl: ["5m"] } } },
+    cost: { text: { input: { price: 0.4, cache: { read: 0.08, explicit: { write: 0.5 } } } } },
+  };
+  expect(explicitCacheNotices("qwen-split-read", flatPrice(splitReadModel)!, bothDeclaredNoExplicitRead)).toEqual([
+    "Alibaba qwen-split-read: catalog lists an explicit cache read price but the file has no explicit cache read price; left unchanged",
+  ]);
 });

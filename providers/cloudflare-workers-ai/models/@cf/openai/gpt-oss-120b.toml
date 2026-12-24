@@ -13,7 +13,7 @@ base_model = "openai/gpt-oss-120b"
 
 [capabilities]
 tools = { supported = true }
-reasoning = { supported = true, effort = ["low", "medium", "high"] }
+reasoning = { supported = true, default = { type = "effort", value = "medium" }, effort = ["low", "medium", "high"] }
 cache = false
 structured_output = true
 
