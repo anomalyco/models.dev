@@ -1,0 +1,21 @@
+# Standard USD prices: https://apione.ai/en/models/claude-haiku-4-5-20251001
+# Actual rates depend on the API key group: https://apione.ai/docs/account/pricing-groups
+schema = 2
+base_model = "anthropic/claude-haiku-4-5-20251001"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true, budget = { min = 1_024 } }
+structured_output = true
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 4_096 } }
+
+[api.messages]
+
+[cost.text.input]
+price = 1
+cache = { read = 0.1, write = { "5m" = 1.25, "1h" = 2 } }
+
+[cost.text.output]
+price = 5
