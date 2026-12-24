@@ -1,4 +1,4 @@
-# Cost $0/MTok: Wireseal routes strictly to zero-card recurring $0.00 free tiers ("Price: $0.00 / month", "BYOK Markup: 0%", "Credit Card Required: No", "strictly recurring $0.00 zero-card providers", https://wireseal.dev/pricing.md). Only models whose upstream relay uses a ":free" suffix carry ":free" in their canonical slug; direct zero-card pools (e.g. CoArena, Google AI Studio, NVIDIA NIM, Groq, Kado) use bare slugs at $0.
+# Per-model $0/MTok evidence: GET https://api.wireseal.dev/v1/models lists id="openai/gpt-6.1-sol" (access_mode="free-byok") routed strictly over recurring $0 zero-card free tiers (coarena); model page https://wireseal.dev/models/openai/gpt-6.1-sol shows $0.00 / 1M input & output.
 # Catalog entry: https://wireseal.dev/models/openai/gpt-6.1-sol (accessed 2026-12-24)
 schema = 2
 base_model = "openai/gpt-6.1-sol"
