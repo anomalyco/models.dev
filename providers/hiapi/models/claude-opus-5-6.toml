@@ -1,0 +1,19 @@
+# Availability, thinking and tool_choice: https://hiapi.ai/en/changelog ("Claude Opus 5.6 is now available", 2026-12-24) lists /v1/chat/completions; thinking is always on (adaptive only), so no toggle; tool_choice auto|none, same as the lab entry.
+# Effort: the changelog and catalog list low|medium|high|xhigh|max. "max" is left out: HiAPI Chat Completions rejects it with 400 on the other Claude models here although the catalog lists it, and it has not been probed on this ID.
+# Not probed live yet; the fields below come from the changelog and the catalog.
+# Prices: https://hiapi.ai/docs/models.json `pricing` (unit usd_per_1m_tokens, accessed 2026-12-24), copied as listed; no currency conversion.
+# Cache write: 5m from the catalog (cacheWrite); 1h from the changelog entry.
+# Limits: https://hiapi.ai/docs/models.json lists context 1,000,000 / output 128,000 (accessed 2026-12-24); equal to the lab entry, so no [limit] override.
+schema = 2
+base_model = "anthropic/claude-opus-5-6"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+cache = { explicit = { ttl = ["5m", "1h"] } }
+
+[cost.text.input]
+price = 2.03523
+cache = { read = 0.101762, write = { "5m" = 2.54403, "1h" = 4.07045 } }
+
+[cost.text.output]
+price = 10.1761
