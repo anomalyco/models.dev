@@ -2,8 +2,9 @@
 # - https://key.cedance.org/v1/models (model ids, context_length 4096, pricing)
 # - https://key.cedance.org/health (SystemOne endpoint POST /v1/systemone)
 # - https://cedance.org/privacy/ (API data policy: anonymized fine-tuning, no opt-out)
-# Decision model with deterministic English white box explanation, not a chat model. SystemOne format,
-# Jev compatible API. Input is one state plus typed questions (choice, score, noul)
+# Smart SystemOne-compatible, drop-in for Jev-style decision calls.
+# Plain-English reason in every answer, not a chat model. Input is one state
+# plus typed questions (choice, score, noul)
 # with instructions and criteria; output is typed answers with probabilities and
 # confidence, so there is nothing to sample (temperature/top_p/top_k false).
 # Proven domains: model tier routing, task complexity, risk and safety gating,
@@ -12,8 +13,8 @@
 schema = 2
 v2_only = true
 type = "decision"
-name = "Cedance Org Bullet Smart (Jev compatible)"
-description = "Decision model for short state: typed probabilistic decisions plus a deterministic script explanation in plain English, for model tier routing, task complexity, risk and safety gating, and agent step decisions. SystemOne format, Jev compatible API. Strong Kazakh. Priced per decision at USD 0.00994, not per token."
+name = "Cedance Org Bullet Smart (Decision Model)"
+description = "Smart SystemOne-compatible, drop-in for Jev-style decision calls. Plain-English reason in every answer. Decision model for short state: typed questions (choice, score, noul) in, typed answers with probabilities and confidence out, for model tier routing, task complexity, risk and safety gating, and agent step decisions. Strong Kazakh. Priced per decision at USD 0.00994, not per token."
 open_weights = false
 release_date = "2026-12-22"
 
