@@ -1,6 +1,6 @@
 # Pricing source: https://api.ainestracloud.com/api/v1/pricing/public (accessed 2026-12-24, anchor group "gpt-plus-特惠" multiplier 0.5x).
 # CNY->USD rate: 7.2 (published reference_usd_to_cny_exchange_rate in API response, 2026-12-24).
-# Gateway CNY/MTok: input=0.5000, output=3.0000.
+# Gateway CNY/MTok: input=0.5, output=3.0, cache_read=0.05; published long_context: threshold_tokens=272000, input_multiplier=2, output_multiplier=1.5.
 # Effort: reasoning_effort = none|low|medium|high|xhigh on Chat Completions; none..max on Responses (matches providers/openai/models/gpt-5.6-sol.toml).
 schema = 2
 base_model = "openai/gpt-5.6-sol"
@@ -18,12 +18,12 @@ capabilities = { reasoning = { supported = true, effort = ["none", "low", "mediu
 
 [cost.text.input]
 price = 0.0694
-cache = { read = 0.0069, write = { "5m" = 0.0868 } }
+cache = { read = 0.0069 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 272_000 } }
 price = 0.1389
-cache = { read = 0.0139, write = { "5m" = 0.1736 } }
+cache = { read = 0.0139 }
 
 [cost.text.output]
 price = 0.4167

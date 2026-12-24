@@ -1,6 +1,6 @@
 # Pricing source: https://api.ainestracloud.com/api/v1/pricing/public (accessed 2026-12-24, anchor group "claude-max" multiplier 7x).
 # CNY->USD rate: 7.2 (published reference_usd_to_cny_exchange_rate in API response, 2026-12-24).
-# Gateway CNY/MTok: input=14.0000, output=70.0000.
+# Gateway CNY/MTok: input=14.0, output=70.0, cache_read=1.4, cache_write_5m=17.5, cache_write_1h=28.0.
 # Effort: output_config.effort = low|medium|high|xhigh|max (Anthropic Messages relay; matches providers/anthropic/models/claude-fable-5.toml).
 schema = 2
 base_model = "anthropic/claude-fable-5"

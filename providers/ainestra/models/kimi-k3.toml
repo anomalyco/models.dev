@@ -1,6 +1,6 @@
 # Pricing source: https://api.ainestracloud.com/api/v1/pricing/public (accessed 2026-12-24, anchor group "Kimi K3" multiplier 0.9x).
 # CNY->USD rate: 7.2 (published reference_usd_to_cny_exchange_rate in API response, 2026-12-24).
-# Gateway CNY/MTok: input=0.5400, output=2.7000.
+# Gateway CNY/MTok: input=0.54, output=2.7, cache_read=0.054, cache_write_5m=0.54, cache_write_1h=1.08.
 # Effort: reasoning_effort = low|high|max (matches providers/moonshotai/models/kimi-k3.toml).
 schema = 2
 base_model = "moonshotai/kimi-k3"
