@@ -13,6 +13,9 @@
 # 2_000_000 accepted), and Baseten documents 131_072 for GLM-5.3-Flash.
 # Image types: the lab's image types that Fireworks accepts. Fireworks documents .png, .jpg/.jpeg, .gif, .bmp, .tiff and .ppm
 #   (https://docs.fireworks.ai/guides/querying-vision-language-models#known-limitations); webp and avif also decoded in live tests (2026-10-21), heic failed.
+# Video input: Fireworks documents Serverless video by URL for GLM 5.3 Flash (.mp4 example:
+#   https://docs.fireworks.ai/guides/video-audio-inputs, accessed 2026-12-20). Live 2026-12-20 (Chat Completions):
+#   video_url (MP4) answered HTTP 200 and described the clip (base64 video rejected).
 # Structured output: response_format json_schema is supported (https://docs.fireworks.ai/structured-responses/structured-response-formatting)
 #   and returned schema-shaped JSON without being asked for JSON in a live test (2026-10-21).
 # Cache: prompt caching is on by default for every Serverless model, prefix-based, no request field; route with `user` or
@@ -22,12 +25,15 @@
 #   effort_updates = false: changing reasoning_effort low → high on the last turn left 0/0 cached tokens in 2 trials.
 #   tools.updates = false: adding a second tool on the last turn left 0/0 cached tokens in 2 trials (tools render before the messages).
 #   Fireworks also serves Anthropic Messages (POST /inference/v1/messages) and Responses (POST /inference/v1/responses); only Chat Completions was tested.
+# Tool search: Fireworks supports client-side deferred tool loading (defer_loading + tool_reference expansion) on
+#   POST /inference/v1/messages (https://docs.fireworks.ai/tools-sdks/anthropic-compatibility#tool-search-and-deferred-tool-loading);
+#   defer_loading has no effect on Responses (https://docs.fireworks.ai/guides/response-api).
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 name = "GLM 5.3 Flash"
 
 [modalities]
-input = ["text", "image/jpeg", "image/png"]
+input = ["text", "image/jpeg", "image/png", "video/mp4"]
 output = ["text"]
 
 [capabilities]
@@ -48,6 +54,7 @@ sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-co
 
 [api.messages]
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+capabilities = { tools = { search = true } }
 
 [cost.text.input]
 price = 0.15

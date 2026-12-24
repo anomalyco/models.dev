@@ -1,0 +1,46 @@
+# Router: https://router.huggingface.co/v1/models (accessed 2026-12-24) lists zai-org/GLM-5.4 with 12 live
+#   inference providers; cheapest is primeintellect ($1.20 in / $4.00 out / $0.22 cache read per 1M tokens,
+#   context_length 1,048,576, supports_tools true, supports_structured_output true).
+# Effort: reasoning_effort = low|high|max, default max, always on (no none, no toggle). The router's reasoning
+#   block is {"mandatory": true, "default_enabled": true, "supported_efforts": ["max", "high", "low"],
+#   "default_effort": "max"}, matching the lab (https://docs.z.ai/guides/llm/glm-5.4,
+#   providers/zai/models/glm-5.4.toml) and providers/huggingface/models/zai-org/GLM-5.3.toml.
+# Modalities: the router catalog (https://router.huggingface.co/v1/models, accessed 2026-12-24) lists
+#   architecture.input_modalities ["text"] and output_modalities ["text"], corroborated by the Hub API
+#   (https://huggingface.co/api/models/zai-org/GLM-5.4: pipeline_tag "text-generation", unlike zai-org/GLM-5.3-Flash
+#   which has pipeline_tag "image-text-to-text" and input_modalities ["text", "image"]) and
+#   https://huggingface.co/api/models/zai-org/GLM-5.4?expand[]=inferenceProviderMapping (maps amazon-bedrock,
+#   baseten, mistral, nebius, parasail, and primeintellect to task "conversational"). Live routed provider nebius
+#   also serves this model as text2text only (providers/nebius/models/zai-org/GLM-5.4.toml), and no HF_TOKEN was
+#   available to live-probe image/video inputs on the router, so the lab's image, video and PDF inputs are left out.
+# max_tokens_field: the router's Chat Completion API documents max_tokens and not max_completion_tokens
+#   (https://huggingface.co/docs/inference-providers/tasks/chat-completion, accessed 2026-10-24).
+# Price and context: synced from https://router.huggingface.co/v1/models (cheapest live provider's price, largest live context).
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, default = { type = "effort", value = "max" }, effort = ["low", "high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 1.2
+cache = { read = 0.22 }
+
+[cost.text.output]
+price = 4

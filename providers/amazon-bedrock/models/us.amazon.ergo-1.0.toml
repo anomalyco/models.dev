@@ -7,20 +7,18 @@
 # The bare model ID was rejected; an inference profile is required (no in-Region inference).
 # Limit: maxTokens 131072 accepted, 131073 rejected ("exceeds the model limit of 131072") (live 2026-12-01).
 # Reasoning is always on (Converse returns redactedContent).
-# Effort: additionalModelRequestFields.reasoning_config = low|medium|high|xhigh|max (Converse), default medium, per the
-# Converse additionalRequestFieldsSchema that GetFoundationModel returns for amazon.ergo-1.0 ({"reasoning_config":
-# {"type":"enum","default":"medium","enum":["low","medium","high","xhigh","max"]}}), and the same five levels on the
-# Chat Completions/Responses APIs per the card's coding-tools page ("none" returns 400):
-# https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0-coding-tools.html
-# Live Converse 2026-12-01 (us.amazon.ergo-1.0, us-east-1): low, medium, high, xhigh and max returned 200; "bogus", "none"
-# and "minimal" were rejected ("The model returned the following errors: The provided request is not valid"), so the field
-# is validated. Other field names (reasoning_effort, reasoning.effort, reasoningConfig, thinking) are ignored, even with
-# invalid values. Reasoning-token counts on short math prompts varied as much between runs as between low and max, on
-# Converse and on Chat Completions alike, so the per-level effect is unmeasured.
+# Effort: no caller control. The model card (corrected 2026-12-14) says "Amazon Ergo-1.0 always reasons at a fixed
+# effort level. Reasoning effort values from `low` to `max` are accepted but don't change how much the model reasons.
+# A reasoning effort of `none` returns a 400 error." (https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html,
+# https://docs.aws.amazon.com/bedrock/latest/userguide/doc-history.html, December 14, 2026 entry). Converse still validates
+# additionalModelRequestFields.reasoning_config (low|medium|high|xhigh|max accepted, none rejected), but no level changes reasoning.
 # Tools: Converse toolChoice auto, any and a named tool each produced the expected call, and toolSpec.strict was
 # accepted (live 2026-12-01).
 # Structured output: Converse outputConfig json_schema returned schema-valid JSON (live 2026-12-01).
-# Cache: implicit and explicit per the model card, with a 30-minute write TTL. Live 2026-12-01: a cachePoint in system
+# Cache: implicit and explicit per the model card, with a 30-minute write TTL, 4 checkpoints max, and exact 1,024-token minimum
+# per https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html (unlike Nova's approximate "1K*", the table lists
+# an exact 1,024 floor for Ergo; live 2026-12-21 Converse on global.amazon.ergo-1.0: 1,023 input tokens wrote 0 cache tokens,
+# 1,031 prefix tokens wrote 1,031 cache tokens). Live 2026-12-01: a cachePoint in system
 # and in messages each wrote and then read the prefix; one in tools was rejected ("This model doesn't support the
 # cachePoint field"), and ttl "1h" was rejected ("Extended TTL prompt caching is only supported for Anthropic models").
 # Service tiers: flex accepted, priority rejected ("The provided service tier is not supported for this model").
@@ -28,15 +26,16 @@
 # bedrock-runtime /openai/v1, not on Mantle (a Mantle Chat Completions request returned 404 "does not exist"), and no
 # Bedrock file or SDK entry point here covers that endpoint yet, so they are not published. Their effort control and web
 # search are therefore not part of this entry.
+# Mid-conversation (Converse): AWS documents system-role messages and tool changes for Claude only (https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-mid-conversation-system.html); live 2026-12-18 this profile rejects them ("This model doesn't support system messages"). No per-turn effort on Converse.
 schema = 2
 base_model = "amazon/ergo-1.0"
 name = "Ergo 1.0 (US)"
 
 [capabilities]
 tools = { supported = true, strict = true, choice = ["auto", "required", "tool"] }
-reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"], default = { type = "effort", value = "medium" } }
+reasoning = { supported = true }
 structured_output = true
-cache = { implicit = true, explicit = { ttl = ["30m"], targets = ["system", "messages"] } }
+cache = { implicit = true, explicit = { ttl = ["30m"], max_breakpoints = 4, targets = ["system", "messages"], min_tokens = 1_024 } }
 service_tier = ["flex"]
 batch = true
 

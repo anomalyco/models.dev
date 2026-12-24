@@ -1,10 +1,12 @@
 # Sampling: open weights, so temperature/top_p/top_k are runtime features of the host.
+# License (NVIDIA Open Model License; additional Llama 3.1 Community License Agreement, HF frontmatter license: llama3.1): https://huggingface.co/nvidia/Llama-3.1-Nemotron-70B-Instruct-HF
 schema = 2
 name = "Llama 3.1 Nemotron 70B Instruct"
 description = "Nemotron model for efficient reasoning, coding, and specialized AI agents"
 family = "nemotron"
 open_weights = true
 release_date = "2025-04-15"
+license = "nvidia-open-model-license"
 
 [modalities]
 input = ["text"]

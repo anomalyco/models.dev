@@ -1,0 +1,41 @@
+# Sources (accessed 2026-12-24):
+# - Ofox catalog API: https://api.ofox.ai/v2/models/catalog?include=provider_price&limit=500 (row tencent/hy4)
+#   and https://api.ofox.ai/v2/models/catalog/tencent/hy4: served via upstream provider_type "tencent";
+#   standard price $0.834/M input, $2.501/M output, $0.042/M cache read (both pricing and provider_price.pricing);
+#   context_window 1,048,576 (matches lab), max_output_tokens 64,000 (overrides lab's 65,536);
+#   vision, function_calling, reasoning, prompt_caching true; audio_input, video_input, pdf_input, web_search false;
+#   description confirms structured outputs.
+# - Ofox model page: https://ofox.ai/en/models/tencent/hy4
+# - Promotion: provider_price.pricing.time_pricing lists launch_promo multiplier 0.55 on calendar promo_hy4_20261224
+#   (embedded on the model page: 2026-12-24 through 2026-12-31, timezone Asia/Shanghai, i.e. 2026-12-23 16:00 UTC to
+#   2026-12-31 16:00 UTC). Base prices are standard list prices with the promo as a dated multiplier; the date
+#   condition is a UTC day, so it runs ~8 hours past the real end (2026-12-31 16:00 UTC).
+# - Effort: reasoning_effort = high|no_think (default high) on upstream Tencent; no_think turns thinking off so it is
+#   "none" here with no separate toggle (thinking.type also exists, default enabled), matching
+#   providers/tencent-tokenhub/models/hy4.toml (https://cloud.tencent.com/document/product/1823/131208).
+#   Not probed live on Ofox (no Ofox API key).
+# - Cache: implicit prefix caching (catalog prompt_caching = true with cache read price only; matches upstream Tencent).
+# - Mid-conversation (Ofox Chat Completions, https://ofox.ai/docs/api/openai/chat-completions): reasoning and tools are
+#   per-request fields with no per-turn change mechanism; system_updates left out (Ofox does not document where a later
+#   system message goes, and Tencent's Hy guide requires system only first: https://cloud.tencent.com/document/product/1823/132252).
+schema = 2
+base_model = "tencent/hy4"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "high"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 64_000
+
+[cost.text.input]
+price = 0.834
+cache = { read = 0.042 }
+
+[cost.text.output]
+price = 2.501
+
+[[cost.multipliers]]
+when = { date = { lt = "2027-01-01" } }
+factor = { text = 0.55 }

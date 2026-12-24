@@ -1,0 +1,31 @@
+# Prices: SayGM route_ceiling, the highest eligible offer and so the most a request can
+# settle at (https://api.saygm.com/v1/models, nano-dollars / 1e9, read 2026-12-23:
+# input $1.03, output $5.15, cache read $0.0515, cache write 5m $1.2875 / 1h $2.06;
+# available = true, context_length = 1,000,000, max_completion_tokens = 128,000).
+# Effort: output_config.effort = low|medium|high|xhigh|max; adaptive thinking is always on
+# (thinking.type = disabled/between_tools returns 400 per
+# https://platform.claude.com/docs/en/models/sonnet-5-6/whats-new-sonnet-5-6#thinking-cant-be-disabled
+# and https://platform.claude.com/docs/en/build-with-claude/effort; matches sibling
+# providers/saygm/models/claude-sonnet-5-5.toml and providers/anthropic/models/claude-sonnet-5-6.toml).
+# Cache: explicit 5m/1h TTL, 4 breakpoints, 512-token min per
+# https://platform.claude.com/docs/en/build-with-claude/prompt-caching and sibling claude-sonnet-5-5.
+# structured_output: matches sibling claude-sonnet-5-5 (live probe 2026-11-17 on api.saygm.com
+# /v1/messages: output_config.format json_schema) and providers/anthropic/models/claude-sonnet-5-6.toml.
+schema = 2
+base_model = "anthropic/claude-sonnet-5-6"
+
+[capabilities]
+structured_output = true
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
+
+[api.messages]
+base_url = "https://api.saygm.com/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 1.03
+cache = { read = 0.0515, write = { "5m" = 1.2875, "1h" = 2.06 } }
+
+[cost.text.output]
+price = 5.15

@@ -1,0 +1,29 @@
+# Release, weights and sampling: https://huggingface.co/baidu/Unlimited-SVG
+# Window: https://huggingface.co/baidu/Unlimited-SVG/blob/main/config.json
+# Image formats and SVG text response: https://cloud.baidu.com/doc/qianfan-api/s/6mxcqrj4i
+schema = 2
+name = "Unlimited SVG"
+description = "Baidu's image-to-SVG model traces raster images into editable vector paths and returns SVG markup."
+family = "unlimited-svg"
+open_weights = true
+release_date = "2026-12-01"
+license = "MIT"
+
+[modalities]
+input = ["image/jpeg", "image/png", "image/bmp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = true
+top_p = false
+top_k = false
+
+[limit]
+context = 32_768
+output = 32_768
+
+[[weights]]
+label = "Hugging Face"
+url = "https://huggingface.co/baidu/Unlimited-SVG"

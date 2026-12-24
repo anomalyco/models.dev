@@ -1,0 +1,28 @@
+# Pricing: https://www.sarvam.ai/token-factory/pricing (accessed 2026-12-13): Clef INR 20.00 per 1M input tokens, no output price, Serverless.
+# INR->USD at 94 INR per USD, the rate Sarvam publishes for its USD view on https://www.sarvam.ai/token-factory/pricing (accessed 2026-12-13), rounded to 8 decimals.
+# Serverless: https://docs.sarvam.ai/api/token-factory/models/clef says any Sarvam API key can call it; GET https://api.sarvam.ai/v2/models publishes access = "standard" (accessed 2026-12-13).
+# Decision model: POST https://api.sarvam.ai/v2/systemone with a state and a map
+# of typed questions. https://docs.sarvam.ai/api/token-factory/decisions-api
+# Context: GET https://api.sarvam.ai/v2/models publishes context_length 65536, the same as the lab.
+# Images: a top-level "images" list of base64 data URIs (docs, Questions about images); remote URLs return 400.
+# png, jpeg and webp (the lab's set) verified on POST /v2/systemone (2026-12-13).
+# Sampling: temperature returns 422 (docs, Errors); top_p and top_k are accepted but leave the probabilities unchanged (verified 2026-12-13).
+schema = 2
+v2_only = true
+base_model = "cloudflare/clef"
+
+[capabilities]
+structured_output = true
+temperature = false
+top_p = false
+top_k = false
+
+[api.systemone]
+sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/typesafe-ai/decisions" }
+compatibility = { media_input = "root" }
+
+[cost.text.input]
+price = 0.21276596
+
+[cost.text.output]
+price = 0

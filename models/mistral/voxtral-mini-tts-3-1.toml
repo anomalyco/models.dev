@@ -1,0 +1,30 @@
+# Voxtral Mini TTS 3.1, API ID voxtral-mini-tts-3-1, released 2026-12-21 (Public Preview; governance page
+#   https://legal.mistral.ai/ai-governance/models/voxtral-3/ lists 2026-12-16), Premier license (no open weights),
+#   39 languages and 50+ dialects, 43 preset voices, instant and professional voice cloning, voice localization, and
+#   offline or realtime streaming: https://docs.mistral.ai/models/voxtral-mini-tts-3-1
+# Release: https://docs.mistral.ai/resources/release-notes/2026-12-21-voxtral-3-1-audio-family (2026-12-21, Voxtral 3.1 audio family)
+# Output formats (response_format pcm, wav, mp3, flac, opus): GET https://api.mistral.ai/v1/models (2026-12-21) and
+#   https://docs.mistral.ai/studio/audio/text-to-speech
+schema = 2
+v2_only = true
+type = "speech"
+name = "Voxtral Mini TTS 3.1"
+description = "Expressive multilingual text-to-speech model with voice cloning, voice localization, and realtime streaming"
+family = "voxtral-tts"
+open_weights = false
+release_date = "2026-12-21"
+
+[modalities]
+input = ["text"]
+output = ["audio/pcm", "audio/wav", "audio/mpeg", "audio/flac", "audio/opus"]
+
+[capabilities]
+tools = { supported = false }
+reasoning = { supported = false }
+temperature = false
+top_p = false
+top_k = false
+
+[limit]
+context = 0
+output = 0

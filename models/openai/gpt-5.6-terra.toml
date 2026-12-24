@@ -117,3 +117,33 @@ variant = "max"
 version = "1.1"
 source = "https://artificialanalysis.ai/articles/gpt-5-6-has-landed"
 date = "2026-07-09"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 20.81
+metric = "resolution rate"
+harness = "Codex"
+variant = "max effort"
+version = "3.0"
+source = "https://www.tbench.ai/?efforts=all&version=3.0"
+date = "2026-07-12"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 21.52
+metric = "resolution rate"
+harness = "Codex"
+variant = "max effort"
+version = "4.0"
+source = "https://www.tbench.ai/?efforts=all&version=4.0"
+date = "2026-06-26"
+
+[[benchmarks]]
+name = "Terminal-Bench"
+score = 21.52
+metric = "resolution rate"
+harness = "Codex"
+variant = "max effort"
+version = "4.1"
+source = "https://www.tbench.ai/?efforts=all&version=4.1"
+date = "2026-06-26"

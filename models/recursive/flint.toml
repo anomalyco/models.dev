@@ -46,3 +46,11 @@ type = "model_card"
 label = "Introducing Recursive Flint"
 url = "https://www.recursive.com/updates/introducing-recursive-flint"
 type = "announcement"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 73.99
+metric = "accuracy"
+variant = "Epoch AI; flint"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2026-12-03"

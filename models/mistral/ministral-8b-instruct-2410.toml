@@ -24,3 +24,11 @@ output = 8_192
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/mistralai/Ministral-8B-Instruct-2410"
+
+[[benchmarks]]
+name = "GPQA Diamond"
+score = 27.15
+metric = "accuracy"
+variant = "Epoch AI; ministral-8b-2410"
+source = "https://epoch.ai/benchmarks/gpqa-diamond"
+date = "2025-01-27"

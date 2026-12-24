@@ -20,6 +20,7 @@ output = ["text"]
 tools = { supported = true }
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = true
+service_tier = ["ultrafast"]
 cache = { implicit = { min_tokens = 1_024 } }
 
 [cost.text.input]

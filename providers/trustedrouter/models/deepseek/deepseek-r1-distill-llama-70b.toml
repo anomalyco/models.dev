@@ -1,0 +1,22 @@
+# Hand-authored from https://api.trustedrouter.com/v1/models (2026-12-21).
+# Prices are USD per million tokens; lab facts are inherited via base_model.
+# Always-on: DeepSeek-R1 distill model emits <think> reasoning on every request with no caller toggle or effort control
+# (https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Llama-70B; matches providers/trustedrouter/models/deepseek/deepseek-r1-0528.toml).
+# Mid-conversation: system_updates, effort_updates and tools.updates are unset; TrustedRouter documents none of them.
+schema = 2
+base_model = "deepseek/deepseek-r1-distill-llama-70b"
+
+[capabilities]
+reasoning = { supported = true }
+tools = { supported = true }
+structured_output = false
+temperature = false
+
+[limit]
+context = 32_768
+
+[cost.text.input]
+price = 2.743
+
+[cost.text.output]
+price = 3.165
