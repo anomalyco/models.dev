@@ -4,10 +4,19 @@
 # $2.20 output per 1M tokens; input_modalities ["image", "text"], output_modalities ["text"]; context_length 1,048,576,
 # max_input_tokens 1,047,552, max_output_tokens 943,718. The "50% off" badge on the pricing page compares against
 # Z.ai's official list price ($1.40 / $0.26 / $4.40), not a dated engy promotion.
-# Limits: engy reports max_input_tokens (1,047,552) and max_output_tokens (943,718, 90% of the shared 1,048,576 window;
-# prompt + max_tokens <= context_length per https://engy.ai/docs/using-the-api/errors-and-limits). limit.input is left
-# out because the two caps overlap and packages/core/src/sync/providers/engy.ts requires input + output == context_length
-# when both are authored (same as kimi-k3, kimi-k3.1-pro, ergo-1.0 and qwen4-35b-a3b).
+# Limits: the unauthenticated GET https://api.engy.ai/v1/models now includes max_input_tokens and max_output_tokens
+# (newer than the older notes in sync.md and packages/core/src/sync/providers/engy.ts). Raw row (HTTP 200,
+# 2026-12-24T15:10:17Z):
+#   {"id":"glm-5.4","object":"model","created":1798125016,"owned_by":"engy","input_modalities":["image","text"],
+#    "output_modalities":["text"],"context_length":1048576,"max_model_len":1048576,"max_input_tokens":1047552,
+#    "max_output_tokens":943718,"pricing":{"prompt":"0.0000007","completion":"0.0000022","request":"0","image":"0",
+#    "input_cache_read":"0.00000013"}}
+# On this endpoint, engy's newer 1M models use a shared-window scheme (prompt + max_tokens <= context_length per
+# https://engy.ai/docs/using-the-api/errors-and-limits) rather than the older additive split: glm-5.4, kimi-k3 and
+# kimi-k3.1-pro report 1,047,552 / 943,718 (90% of 1,048,576), and ergo-1.0 and qwen4-35b-a3b report 1,047,552 / 131,072,
+# while older rows like glm-5.3 still sum (294,912 + 32,768 = 327,680). limit.output is set to engy's reported
+# max_output_tokens (943,718); limit.input is left out because the two caps overlap and engy.ts still requires
+# input + output == context_length when both are authored (same as kimi-k3, kimi-k3.1-pro, ergo-1.0 and qwen4-35b-a3b).
 # Reasoning: GLM-5.4's chat template (https://huggingface.co/zai-org/GLM-5.4/blob/main/chat_template.jinja) supports
 # reasoning_effort low|high|max (defaulting to max), always opens <think>, and has no enable_thinking switch. This
 # matches the lab (providers/zai/models/glm-5.4.toml) and this host's glm-5.3 / glm-5.3-flash
