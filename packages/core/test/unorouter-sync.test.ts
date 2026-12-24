@@ -20,12 +20,16 @@ function row(overrides: Record<string, unknown> = {}) {
     model_ratio: 0.12,
     completion_ratio: 3.75,
     cache_ratio: 0.5625,
+    enable_groups: ["standard"],
     tags: "Text,Tools",
     metadata: chat,
     online: true,
     ...overrides,
   };
 }
+
+// Groups as the host lists them: a price multiplier per group.
+const groupRatio = { standard: 1, cheap: 0.25, free: 0 };
 
 const filler = Array.from({ length: 20 }, (_, index) => row({ model_name: `filler-${index}` }));
 
@@ -34,7 +38,7 @@ function parse(rows: Array<Record<string, unknown>>, context: Record<string, num
   const all = [...rows, ...filler];
   return unorouter.parseModels({
     catalog: { data: all.map((item) => ({ id: item.model_name, context_length: context[item.model_name as string] })) },
-    pricing: { data: all },
+    pricing: { data: all, group_ratio: groupRatio },
   }).filter((model) => !model.model_name.startsWith("filler-"));
 }
 
@@ -70,9 +74,10 @@ test("truncated, duplicate and malformed lists fail before any writes", () => {
   const ids = filler.map((item) => ({ id: item.model_name }));
   expect(() => CatalogResponse.parse({ data: ids.slice(0, 5) })).toThrow("truncated catalog");
   expect(() => CatalogResponse.parse({ data: [...ids, ids[0]] })).toThrow("duplicate model IDs");
-  expect(() => PricingResponse.parse({ data: filler.slice(0, 5) })).toThrow("truncated pricing list");
-  expect(() => PricingResponse.parse({ data: [...filler, filler[0]] })).toThrow("duplicate pricing rows");
-  expect(() => PricingResponse.parse({ data: [...filler.slice(1), row({ model_ratio: "1" })] })).toThrow();
+  expect(() => PricingResponse.parse({ group_ratio: groupRatio, data: filler.slice(0, 5) })).toThrow("truncated pricing list");
+  expect(() => PricingResponse.parse({ group_ratio: groupRatio, data: [...filler, filler[0]] })).toThrow("duplicate pricing rows");
+  expect(() => PricingResponse.parse({ group_ratio: groupRatio, data: [...filler.slice(1), row({ model_ratio: "1" })] })).toThrow();
+  expect(() => PricingResponse.parse({ data: filler })).toThrow();
   // A served per-token row whose modalities can't be read fails the run rather than dropping its file.
   expect(() => parse([row({ metadata: "{}" })])).toThrow("unreadable metadata");
   expect(() => parse([row({ metadata: null })])).toThrow("unreadable metadata");
@@ -133,6 +138,34 @@ test("a model is priced from the ratios, with implicit cache and a smaller conte
   const cache = translated.v2Set?.["capabilities.cache"] as (current: unknown) => unknown;
   expect(cache(undefined)).toEqual({ implicit: true });
   expect(cache({ explicit: true })).toEqual({ explicit: true });
+});
+
+test("prices follow the cheapest priced group, at 3 significant digits", () => {
+  const cost = (overrides: Record<string, unknown>) => {
+    const translated = unorouter.translateModel(model(overrides), filed());
+    if (translated === undefined || !("model" in translated)) throw new Error("expected a synced model");
+    return (translated.model as { cost?: unknown }).cost;
+  };
+  expect(cost({ enable_groups: ["standard", "cheap", "free", "unlisted"], create_cache_ratio: 1.25 })).toEqual({
+    input: 0.06,
+    output: 0.225,
+    cache_read: 0.0338,
+    cache_write: 0.075,
+  });
+  expect(cost({ model_ratio: 0.61728, completion_ratio: 1, cache_ratio: 0 })).toEqual({ input: 1.23, output: 1.23 });
+  expect(cost({ model_ratio: 0.61739, completion_ratio: 1, cache_ratio: 0 })).toEqual({ input: 1.23, output: 1.23 });
+});
+
+test("a row without a priced group keeps its authored file and is listed", () => {
+  for (const enable_groups of [[], null, ["free"], ["unlisted"]]) {
+    const unpriced = model({ enable_groups });
+    expect(unorouter.translateModel(unpriced, filed())).toBeUndefined();
+    expect(unorouter.sourceID!(unpriced)).toBeUndefined();
+    expect(unorouter.sourceNotices!([unpriced])).toEqual([
+      "UnoRouter models without a priced group, files left as authored: deepseek-v3-0324",
+    ]);
+  }
+  expect(unorouter.sourceNotices!([model()])).toEqual([]);
 });
 
 test("a cache ratio of 0 quotes no cache price and drops the sync's own cache kind", () => {

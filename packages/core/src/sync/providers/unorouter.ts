@@ -5,12 +5,12 @@ import type { SyncProvider } from "../index.js";
 import { factorBaseModel, modelMetadata } from "./openrouter.js";
 
 // Both endpoints are public. /v1/models is the served list with each model's context. /api/pricing
-// holds the prices (as ratios), tags and modalities.
+// holds the prices (as ratios), each model's groups, tags and modalities.
 // https://unorouter.com/models
 const CATALOG_ENDPOINT = "https://api.unorouter.com/v1/models";
 const PRICING_ENDPOINT = "https://api.unorouter.com/api/pricing";
 
-// A ratio of 1 is USD 2 per million tokens.
+// A ratio of 1 is USD 2 per million tokens, before the ratio of the group a request runs on.
 const RATIO_USD = 2;
 // A host context within this fraction of the lab's is the same window rounded (1,000,000 for
 // 1,048,576) and is inherited rather than written.
@@ -41,6 +41,7 @@ const PricingModel = z.object({
   completion_ratio: z.number().nonnegative(),
   cache_ratio: z.number().nonnegative().nullish(),
   create_cache_ratio: z.number().nonnegative().nullish(),
+  enable_groups: z.array(z.string()).nullish(),
   tags: z.string(),
   metadata: z.string().nullish(),
   online: z.boolean(),
@@ -48,6 +49,7 @@ const PricingModel = z.object({
 
 export const PricingResponse = z.object({
   data: z.array(PricingModel).min(20, "UnoRouter returned a truncated pricing list"),
+  group_ratio: z.record(z.number().nonnegative()),
 }).passthrough().refine(
   (response) => new Set(response.data.map((model) => model.model_name)).size === response.data.length,
   "UnoRouter returned duplicate pricing rows",
@@ -56,6 +58,8 @@ export const PricingResponse = z.object({
 type PricingModel = z.infer<typeof PricingModel>;
 export type UnoRouterModel = PricingModel & {
   context_length?: number | null;
+  /** The lowest ratio among the model's groups, undefined when none has a price. */
+  groupRatio: number | undefined;
   tagList: string[];
   input: string[];
   output: string[];
@@ -108,8 +112,14 @@ export function isChatModel(model: UnoRouterModel) {
     && model.input.includes("text");
 }
 
-// Ratios carry float noise, so prices are kept to 6 decimals.
-const round = (value: number) => Math.round(value * 1e6) / 1e6;
+// Group ratios move often by small amounts, so prices are kept to 3 significant digits.
+const round = (value: number) => Number(value.toPrecision(3));
+
+/** A request on the default routing starts at the cheapest group, so its ratio sets the price customers pay. */
+function cheapestRatio(groups: string[] | null | undefined, ratios: Record<string, number>) {
+  const priced = (groups ?? []).map((group) => ratios[group] ?? 0).filter((ratio) => ratio > 0);
+  return priced.length === 0 ? undefined : Math.min(...priced);
+}
 
 /** A host context noticeably below the lab's; one equal to the lab's up to rounding is inherited. */
 function smallerLimit(host: number | null | undefined, lab: unknown) {
@@ -143,7 +153,8 @@ export const unorouter = {
   parseModels(raw) {
     const { catalog, pricing } = raw as { catalog: unknown; pricing: unknown };
     const served = new Map(CatalogResponse.parse(catalog).data.map((model) => [model.id, model]));
-    return PricingResponse.parse(pricing).data
+    const prices = PricingResponse.parse(pricing);
+    return prices.data
       // Offline rows aren't served. Free rows ($0, `:free`) are out of scope and get no files. Both go before
       // their metadata is read, so a malformed one can't stop the run.
       .filter((model) => served.has(model.model_name) && model.online && model.model_ratio > 0 && !model.model_name.endsWith(":free"))
@@ -152,6 +163,7 @@ export const unorouter = {
         return {
           ...model,
           context_length: served.get(model.model_name)!.context_length,
+          groupRatio: cheapestRatio(model.enable_groups, prices.group_ratio),
           tagList: model.tags.split(",").map((tag) => tag.trim()).filter(Boolean),
           input: meta.inputModalities,
           output: meta.outputModalities,
@@ -159,8 +171,12 @@ export const unorouter = {
       });
   },
   sourceID(model) {
-    // Out-of-scope rows and `or-` routes (to another host's copy of a model) are not reported.
-    return !isChatModel(model) || model.model_name.startsWith("or-") ? undefined : model.model_name;
+    // Out-of-scope rows, rows without a priced group (sourceNotices lists them) and `or-` routes (to another host's copy of a model) are not reported.
+    return !isChatModel(model) || model.groupRatio === undefined || model.model_name.startsWith("or-") ? undefined : model.model_name;
+  },
+  sourceNotices(models) {
+    const unpriced = models.filter((model) => isChatModel(model) && model.groupRatio === undefined).map((model) => model.model_name);
+    return unpriced.length === 0 ? [] : [`UnoRouter models without a priced group, files left as authored: ${unpriced.join(", ")}`];
   },
   skippedNotice(ids) {
     return ids.length === 0 ? [] : [`UnoRouter models without a file (add by hand with researched controls): ${ids.join(", ")}`];
@@ -170,7 +186,7 @@ export const unorouter = {
   },
   translateModel(model, context) {
     const id = model.model_name;
-    if (!isChatModel(model) || id.startsWith("or-")) return undefined;
+    if (!isChatModel(model) || model.groupRatio === undefined || id.startsWith("or-")) return undefined;
     const existing = context.authored(id);
     const baseModel = existing?.base_model;
     if (existing === undefined || baseModel === undefined) return undefined;
@@ -181,7 +197,7 @@ export const unorouter = {
       throw new MissingReasoningOptionsError(id, "UnoRouter's catalog doesn't state this model's reasoning controls, research and author them");
     }
 
-    const input = round(model.model_ratio * RATIO_USD);
+    const input = model.model_ratio * RATIO_USD * model.groupRatio;
     const cacheRead = model.cache_ratio == null ? undefined : round(input * model.cache_ratio);
     const cacheWrite = model.create_cache_ratio == null ? undefined : round(input * model.create_cache_ratio);
     const contextLimit = smallerLimit(model.context_length, lab.limit?.context);
@@ -199,7 +215,7 @@ export const unorouter = {
       reasoning: existing.reasoning,
       status: deprecated ? "deprecated" : existing.status === "deprecated" ? undefined : existing.status,
       cost: {
-        input,
+        input: round(input),
         output: round(input * model.completion_ratio),
         // A cache ratio of 0 means none is quoted.
         cache_read: cacheRead || undefined,

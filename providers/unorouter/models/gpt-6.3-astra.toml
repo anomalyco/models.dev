@@ -1,4 +1,5 @@
 # Prices, limits and features: https://api.unorouter.com/api/pricing and https://api.unorouter.com/v1/models (accessed 2026-12-24).
+#   Prices are at the group a default request starts on, not the list price.
 # Effort: reasoning_effort = low|medium|high|xhigh, the lab's Chat Completions levels (providers/openai/models/gpt-6.3-astra.toml);
 #   low was accepted (live 2026-12-24 on /v1/chat/completions). max is left out, as the lab's Chat Completions rejects it.
 # Modalities: the lab takes audio only on its Responses API and this entry uses Chat Completions, so audio is dropped.
@@ -16,8 +17,8 @@ structured_output = true
 cache = { implicit = true }
 
 [cost.text.input]
-price = 8
-cache = { read = 0.4 }
+price = 0.288
+cache = { read = 0.0144 }
 
 [cost.text.output]
-price = 40
+price = 1.44

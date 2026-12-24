@@ -1,4 +1,5 @@
 # Prices, limits and features: https://api.unorouter.com/api/pricing and https://api.unorouter.com/v1/models (accessed 2026-12-24).
+#   Prices are at the group a default request starts on, not the list price.
 # Effort: reasoning_effort = low|high|max, the lab's levels (https://api-docs.deepseek.com/guides/thinking_mode);
 #   low returned reasoning tokens (live 2026-12-24 on /v1/chat/completions).
 # No toggle: thinking.type = disabled still returned reasoning tokens (live 2026-12-24 on /v1/chat/completions).
@@ -11,8 +12,8 @@ structured_output = true
 cache = { implicit = true }
 
 [cost.text.input]
-price = 0.09
-cache = { read = 0.006003 }
+price = 0.00832
+cache = { read = 0.000555 }
 
 [cost.text.output]
-price = 0.299997
+price = 0.0277
