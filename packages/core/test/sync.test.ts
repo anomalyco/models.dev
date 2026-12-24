@@ -7465,6 +7465,14 @@ test("skips unauthored Vercel router entries and syncs existing hand-authored on
     temperature: false,
     limit: { context: 872_000, output: 128_000 },
   });
+
+  const handAuthoredCustom = { schema: 2, name: "Production Chat", description: "Hand-authored custom router" };
+  const preservedCustom = vercel.translateModel(customRouter!, {
+    existing: () => undefined,
+    authored: () => undefined,
+    v2: (id) => (id === "router/production-chat" ? handAuthoredCustom : undefined),
+  });
+  expect(preservedCustom).toEqual({ id: "router/production-chat", v2: handAuthoredCustom });
 });
 
 test("maps Vercel language models tagged video-generation to video output", () => {
