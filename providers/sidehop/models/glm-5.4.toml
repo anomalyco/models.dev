@@ -2,8 +2,9 @@
 # context_length 1,000,000; also listed on https://sidehop.com/models/.
 # Structured output: response_format json_schema is listed for this model in /v1/models and documented at
 # https://sidehop.com/docs/api/chat-completions/.
-# Effort: reasoning_effort = low|high|max on /v1/chat/completions: Z.ai's own levels (providers/zai), as on most hosts of this model.
-# Sidehop accepts a request with reasoning_effort (live, 2026-12-22); the levels are not tested one by one there.
+# Effort: reasoning_effort = low|high|max on /v1/chat/completions.
+# Live probe of Sidehop on 2026-12-24, median reasoning tokens on one maths question: low 518, high over 1,499, max over
+# 1,499. none is accepted but does not reliably turn reasoning off, so it is not listed.
 # Reasoning output: Sidehop returns reasoning text in message.reasoning_content (live probe of POST /v1/chat/completions
 # on 2026-12-22 with glm-5.3 and deepseek-v4.1-flash), so reasoning_field = "reasoning_content".
 # Sampling: supported_parameters in /v1/models is max_tokens, temperature, top_p, stream, tools, tool_choice, response_format

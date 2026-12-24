@@ -3,8 +3,9 @@
 # Identity: https://sidehop.com/models/qwen3.6-plus-uncensored/ says "Based on Qwen 3.6 Plus by Alibaba" and "refusal direction removed from the weights".
 # Tools: https://sidehop.com/models/ lists "Auto only" (no forced tool_choice).
 # Structured output: no response_format in supported_parameters, so structured_output is not set.
-# Effort: reasoning_effort = none|high on /v1/chat/completions: Alibaba's on/off switch, sent as none|high as on kilo.
-# Sidehop accepts a request with reasoning_effort (live, 2026-12-22); the levels are not tested one by one there.
+# Effort: reasoning_effort = none|high on /v1/chat/completions.
+# Live probe of Sidehop on 2026-12-24, median reasoning tokens on one maths question: none 0, high over 1,501. none
+# turns reasoning off.
 # Reasoning output: Sidehop returns reasoning text in message.reasoning_content (live probe of POST /v1/chat/completions
 # on 2026-12-22 with glm-5.3 and deepseek-v4.1-flash), so reasoning_field = "reasoning_content".
 # Sampling: supported_parameters in /v1/models is max_tokens, temperature, top_p, stream, tools, tool_choice

@@ -2,10 +2,8 @@
 # context_length 262,144.
 # Identity: Gemma 4 26B A4B IT with refusals removed from the weights (abliterated), per https://sidehop.com/uncensored-llm-api/.
 # Tools: /v1/models reports tool_calls false and https://sidehop.com/models/ lists tools "No".
-# Effort: reasoning_effort = none|high on /v1/chat/completions: Google's on/off switch, sent as none|high as on amazon-bedrock and kilo.
-# Sidehop accepts a request with reasoning_effort (live, 2026-12-22); the levels are not tested one by one there.
-# Reasoning output: Sidehop returns reasoning text in message.reasoning_content (live probe of POST /v1/chat/completions
-# on 2026-12-22 with glm-5.3 and deepseek-v4.1-flash), so reasoning_field = "reasoning_content".
+# Reasoning: none on Sidehop. Live probe on 2026-12-24 (22 requests): zero reasoning tokens by default and with
+# reasoning_effort, reasoning.enabled, thinking.type, enable_thinking and chat_template_kwargs.
 # Sampling: supported_parameters in /v1/models is max_tokens, temperature, top_p, stream, response_format
 # (no top_k).
 schema = 2
@@ -14,13 +12,10 @@ name = "Gemma 4 26B A4B Uncensored"
 description = "Gemma 4 26B A4B IT with refusals removed from the weights, for authorised security work, red-teaming and fiction"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "high"] }
+reasoning = { supported = false }
 tools = { supported = false }
 structured_output = true
 top_k = false
-
-[api.chat-completions]
-compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
 price = 0.12

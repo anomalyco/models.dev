@@ -2,15 +2,17 @@
 # context_length 1,000,000; also listed on https://sidehop.com/models/.
 # Structured output: response_format json_schema is listed for this model in /v1/models and documented at
 # https://sidehop.com/docs/api/chat-completions/.
-# Effort: reasoning_effort = low|medium|high|xhigh|max on /v1/chat/completions: MiniMax's own levels (providers/minimax), as on most hosts of this model.
-# Sidehop accepts a request with reasoning_effort (live, 2026-12-22); the levels are not tested one by one there.
+# Effort: reasoning_effort = none|high on /v1/chat/completions.
+# Live probe of Sidehop on 2026-12-24, median reasoning tokens on one maths question: none 0, low 1,552, medium 1,438,
+# high 2,346, xhigh 1,703, max 1,642. none turns reasoning off. The five levels showed no graded effect over 33
+# requests, so only high is listed.
 # Reasoning output: Sidehop returns reasoning text in message.reasoning_content (live probe of POST /v1/chat/completions
 # on 2026-12-22 with glm-5.3 and deepseek-v4.1-flash), so reasoning_field = "reasoning_content".
 schema = 2
 base_model = "minimax/MiniMax-M3.1-Flash"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, effort = ["none", "high"] }
 structured_output = true
 
 [api.chat-completions]

@@ -2,8 +2,9 @@
 # context_length 1,048,576; also listed on https://sidehop.com/models/.
 # Structured output: response_format json_schema is listed for this model in /v1/models and documented at
 # https://sidehop.com/docs/api/chat-completions/.
-# Effort: reasoning_effort = none|low|high|max on /v1/chat/completions: DeepSeek's low|high|max plus none for off, as on kilo, lyceum and trustedrouter.
-# Sidehop accepts a request with reasoning_effort (live, 2026-12-22); the levels are not tested one by one there.
+# Effort: reasoning_effort = none|high on /v1/chat/completions.
+# Live probe of Sidehop on 2026-12-24, median reasoning tokens on one maths question: none 0, low 1,395, high 1,531, max
+# 1,430. none turns reasoning off. low, high and max showed no difference over 24 requests, so only high is listed.
 # Reasoning output: Sidehop returns reasoning text in message.reasoning_content (live probe of POST /v1/chat/completions
 # on 2026-12-22 with glm-5.3 and deepseek-v4.1-flash), so reasoning_field = "reasoning_content".
 # Sampling: supported_parameters in /v1/models is max_tokens, temperature, top_p, stream, tools, tool_choice, response_format
@@ -12,7 +13,7 @@ schema = 2
 base_model = "deepseek/deepseek-v4.1-flash-1214"
 
 [capabilities]
-reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+reasoning = { supported = true, effort = ["none", "high"] }
 structured_output = true
 top_k = false
 

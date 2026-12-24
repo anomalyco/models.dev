@@ -2,8 +2,9 @@
 # context_length 131,072; also listed on https://sidehop.com/models/.
 # Structured output: response_format json_schema is listed for this model in /v1/models and documented at
 # https://sidehop.com/docs/api/chat-completions/.
-# Effort: reasoning_effort = low|medium|high on /v1/chat/completions: OpenAI's gpt-oss levels, as on most hosts of this model.
-# Sidehop accepts a request with reasoning_effort (live, 2026-12-22); the levels are not tested one by one there.
+# Reasoning: always on, no caller control on Sidehop. Live probe on 2026-12-24 (29 requests): reasoning_effort none,
+# low, medium and high all reason, with no difference between levels (median tokens low 2,023, high 2,171); the
+# reasoning.effort object does the same.
 # Reasoning output: Sidehop returns reasoning text in message.reasoning_content (live probe of POST /v1/chat/completions
 # on 2026-12-22 with glm-5.3 and deepseek-v4.1-flash), so reasoning_field = "reasoning_content".
 # Sampling: supported_parameters in /v1/models is max_tokens, temperature, top_p, stream, tools, tool_choice, response_format
@@ -12,7 +13,7 @@ schema = 2
 base_model = "openai/gpt-oss-120b"
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high"] }
+reasoning = { supported = true }
 structured_output = true
 top_k = false
 
