@@ -1,6 +1,6 @@
-# Source: Voight model catalog, GET https://gateway.voight.xyz/v1/models (accessed 2026-12-18).
+# Source: Voight model catalog, GET https://gateway.voight.xyz/v1/models (accessed 2026-12-24).
 # Reasoning: always on; Voight documents no caller control for this model.
-# Served from open weights with Ollama on GPUs Voight operates.
+# Served by an upstream OpenAI-compatible inference host that Voight relays, with GPUs Voight operates as backup.
 # Voight's catalog lists supported_parameters: max_tokens, temperature, top_p, stop, stream, tools, tool_choice (no reasoning control).
 # top_k: not in Voight's catalog supported_parameters, so it is not published here.
 # Wire: Voight takes max_completion_tokens or max_tokens and always forwards max_tokens (it normalizes the output cap).
