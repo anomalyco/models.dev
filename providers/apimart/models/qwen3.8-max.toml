@@ -6,11 +6,15 @@
 # Effort: reasoning_effort = low|medium|xhigh (low and xhigh returned reasoning; set copied from relay peer 302ai/models/qwen3.8-max.toml).
 # Cache: implicit; a repeated 7.8k-token prompt returned cached_tokens = 7168 (live-tested on APIMart POST /v1/chat/completions, 2026-12-01).
 # APIMart token limits from the model page above, checked 2026-12-24.
+# Structured output: tested POST /api/v1/chat/completions on 2026-12-24 with thinking.type=disabled.
+# With strict json_schema and a prompt requesting plain text, the response matched the schema,
+# including a random enum value supplied only in the schema. The gpt-5.5 control also matched.
 schema = 2
 base_model = "alibaba/qwen3.8-max"
 
 [capabilities]
 reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"] }
+structured_output = true
 cache = { implicit = true }
 
 [api.chat-completions]

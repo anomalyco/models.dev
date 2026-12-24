@@ -7,11 +7,15 @@
 #   Live check on POST /api/v1/chat/completions, 2026-12-15 (claude-sonnet-5-5): first call reported
 #   prompt_tokens_details.cache_write_tokens = 7913, the repeat call cached_tokens = 7913.
 # Reasoning effort copied from relay peer aimlapi/anthropic/claude-opus-5.5.
+# Structured output: tested POST /api/v1/chat/completions on 2026-12-24 with reasoning_effort=low.
+# With strict json_schema and a prompt requesting plain text, the response matched the schema,
+# including a random enum value supplied only in the schema. The gpt-5.5 control also matched.
 schema = 2
 base_model = "anthropic/claude-opus-5-5"
 
 [capabilities]
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+structured_output = true
 cache = { explicit = { ttl = ["5m", "1h"], targets = ["tools", "system", "messages"], min_tokens = 512 } }
 
 [cost.text.input]
