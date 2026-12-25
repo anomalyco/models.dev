@@ -54,7 +54,6 @@ skip = [
   # release date and the upstream API's formats before it can be synced.
   "black-forest-labs/flux-2-pro-preview",
   "alibaba/wan-2.6-image",
-  "bytedance/seedream-4.0",
   "lightricks/ltx-2-5-fast",
   "lightricks/ltx-2-3-fast",
   "openai/decisions",
@@ -182,8 +181,6 @@ skip = [
 # https://developers.cloudflare.com/ai/models/typesafe/jev/), so it is Jev 1.13, not the moving alias.
 [models."typesafe/jev"]
 base_model = "typesafe/jev-1.13.0"
-modalities = { input = ["text"], output = ["decision"] }
-note = ["Modalities: text only, Cloudflare's typesafe/jev input schema has no assets field and its page shows no image input, unlike typesafe/jev-1.14.0 (https://developers.cloudflare.com/ai/models/typesafe/jev/)"]
 
 # Muse Spark 1.x / Muse Wonder: the catalog schema's reasoning.effort enum (none..max) is the generic
 # Responses schema, not what the model accepts. Cloudflare's own validation error lists the values:
@@ -806,6 +803,9 @@ base_model = "bytedance-seed/seedance-2.5"
 
 [models."bytedance/seedance-2.6"]
 base_model = "bytedance-seed/seedance-2.6"
+
+[models."bytedance/seedream-4.0"]
+base_model = "bytedance-seed/seedream-4.0"
 
 [models."bytedance/seedream-4.5"]
 base_model = "bytedance-seed/seedream-4.5"
