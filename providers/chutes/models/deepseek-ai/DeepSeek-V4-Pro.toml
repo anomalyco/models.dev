@@ -1,0 +1,29 @@
+# Chutes catalog (accessed 2026-12-25): https://llm.chutes.ai/v1/models, id deepseek-ai/DeepSeek-V4-Pro
+#   (chute https://api.chutes.ai/chutes/8b468869-8755-5298-a09e-80c0e0f72fb5, execution_backend external):
+#   USD per 1M tokens input 1.6 / cached input 0.133 / output 3.2, context_length 1000000, max_output_length 393216,
+#   input_modalities text, features json_mode, structured_outputs, tools, reasoning.
+#   Served separately from deepseek-ai/DeepSeek-V4-Pro-0813 on this host (root deepseek-ai/DeepSeek-V4-Pro).
+# Cache: implicit (Chutes bills cached_input with no cache-write price or cache_control parameter).
+# Toggle: chat_template_kwargs.thinking = true|false
+# Effort: chat_template_kwargs.reasoning_effort = high|max
+#   The repo's encoder (https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro/blob/main/encoding/encoding_dsv4.py)
+#   takes thinking_mode chat|thinking and asserts reasoning_effort in ['max', None, 'high'] (no low; low was added
+#   in the 0813 release, matching providers/alibaba/models/deepseek-v4-pro.toml). Wire path per
+#   https://chutes.ai/docs/inference/reasoning/. Not live-probed on Chutes (no key here).
+schema = 2
+base_model = "deepseek/deepseek-v4-pro"
+
+[capabilities]
+reasoning = { supported = true, toggle = true, effort = ["high", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+output = 393_216
+
+[cost.text.input]
+price = 1.6
+cache = { read = 0.133 }
+
+[cost.text.output]
+price = 3.2
