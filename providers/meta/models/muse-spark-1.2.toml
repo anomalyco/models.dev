@@ -15,6 +15,11 @@
 #   "`custom` tools are not supported on this endpoint" (live 2026-12-15, with and without a text, lark or regex
 #   `format`), although https://dev.meta.ai/docs/tool-calling#custom-tools says Responses takes them. Messages
 #   `custom` is a JSON client tool; a regex `format` is ignored and the call comes back with a JSON `input`.
+# Cache TTL: prompt_cache_retention accepts "in_memory" (default) and "24h" as a best-effort hint (not a guarantee;
+#   actual retention is managed server-side) on Responses and Chat Completions; it is not documented on Messages
+#   (https://dev.meta.ai/docs/prompt-caching, https://dev.meta.ai/docs/protocols/responses,
+#   https://dev.meta.ai/docs/protocols/chat-completions). Live-verified 2026-12-25 on muse-ember-1.1 only
+#   ("24h" returned 200 and "99h" returned 400 on both /v1/responses and /v1/chat/completions).
 schema = 2
 base_model = "meta/muse-spark-1.2"
 
@@ -25,7 +30,7 @@ structured_output = true
 store = true
 stream_usage = true
 prompt_cache_key = true
-cache = { implicit = true }
+cache = { implicit = { ttl = ["24h"] } }
 
 [api.responses]
 capabilities = { system_updates = true, tools = { search = true } }
