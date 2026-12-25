@@ -1,15 +1,28 @@
-# Retired 2026-10-04 (rerouted to its replacement): https://docs.tensorx.ai/api-reference/model-deprecation (accessed 2026-10-21).
+# Retired 2026-10-04; the ID still answers, rerouted to moonshotai/kimi-k3.1-pro
+# and billed at that model's rate: https://docs.tensorx.ai/api-reference/model-deprecation (accessed 2026-12-25).
+# Absent from GET https://api.tensorx.ai/v1/model/info; chat completions returned 200 on 2026-12-25.
+# Limits and prices are moonshotai/kimi-k3.1-pro's, from the same endpoint.
+# Effort: reasoning_effort = none|low|high|max, as on the serving model; reasons by default, "none" disables.
+# Input is narrowed to what the gateway takes: video is rejected ("does not support video input", 2026-12-25).
 schema = 2
 base_model = "moonshotai/kimi-k2.5"
 status = "deprecated"
 
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+output = ["text"]
+
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
 
+[limit]
+context = 1_048_576
+output = 64_000
+
 [cost.text.input]
-price = 0.5
-cache = { read = 0.125, write = 0.625 }
+price = 3
+cache = { read = 0.75 }
 
 [cost.text.output]
-price = 2.8
+price = 15

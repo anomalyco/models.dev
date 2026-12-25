@@ -33,6 +33,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync groq` syncs Groq prices and limits for existing text models.
 - `bun models:sync github-copilot` syncs GitHub Copilot pricing and removes models GitHub has retired.
 - `bun models:sync tinfoil` syncs only Tinfoil.
+- `bun models:sync tensorx` syncs only TensorX.
 - `bun models:sync togetherai` syncs only Together AI.
 - `bun models:sync trustedrouter` syncs only TrustedRouter.
 - `bun models:sync morph` syncs only Morph.
@@ -775,3 +776,24 @@ Wafer is implemented in `packages/core/src/sync/providers/wafer.ai.ts`.
 - Everything else is hand-authored and preserved: capabilities, reasoning controls, input formats, cache kinds, API tables, descriptions and headers. The list's `reasoning_effort` values are not copied: the reviewed controls differ from the list where Wafer's docs or the model's chat template say so (GLM-5.3 leaves out `none`, Qwen3.8-27B takes `xhigh` for the list's `high` and `max`), and the list names a level the schema has no value for (`xlow`).
 - Models missing from the list are retained and reported for manual review (`deleteMissing: false`): the list is about fifteen rows, so a response cut short must not delete files. An empty or duplicate list, or a model listed at $0 for both input and output, fails before any writes: no listed model is free, so that row is a promotion or a bad response and must not replace a paid price.
 - `skipCreates` and `trackMissingModels` are set: new remote IDs open deduped `[missing-model]` issues for a human to author their controls.
+
+## TensorX Notes
+
+TensorX is implemented in `packages/core/src/sync/providers/tensorx.ts`.
+
+- Run it with `bun models:sync tensorx` or `bun tensorx:sync` (also included in `groups.direct`).
+- Source endpoint: `GET https://api.tensorx.ai/v1/model/info`.
+- Required auth: `TENSORX_API_KEY` (the workflow reads it from AWS Secrets Manager as `models.dev/release/TENSORX_API_KEY`). The key must have access to every served model; missing or rejected keys fail closed before any file is touched.
+- Per-deployment merge: TensorX is a LiteLLM-based gateway that emits one row per backend deployment under a shared `model_name`. `parseModels` merges duplicate rows deterministically before translation and reports any field disagreement via `sourceNotices()`:
+  - Limits (`max_input_tokens`, `max_output_tokens`, `max_tokens`): minimum across deployments.
+  - Prices (`input_cost_per_token`, `output_cost_per_token`, `cache_read_input_token_cost`, `cache_creation_input_token_cost`): maximum across deployments (conservative upper bound), converted from per-token USD to per-1M tokens rounded to six decimals.
+  - `mode`: most frequent value across deployments, alphabetical on ties (an omitted `mode` defaults to `"chat"`).
+  - Modality flags (`supports_vision`, `supports_video_input`, `supports_pdf_input`, `supports_audio_input`, `supports_audio_output`): `false` on disagreement so unconfirmed modalities are never advertised. A deployment without a video or PDF flag counts as `false`.
+  - Capability flags (`supports_reasoning`, `supports_function_calling`, `supports_response_schema`): `null` on disagreement so authored/lab values survive.
+  - `supported_openai_params`: deduplicated, sorted union.
+- Outage and scoped-key guards: `parseModels` throws when the merged list is empty or contains zero chat-mode (`chat`, `completion`, `responses`) rows.
+- Retention (`deleteMissing: false`): local files absent from `/v1/model/info` (such as transient drop-offs or served redirect aliases) are kept and listed via `missingNotice`, so hand-authored reasoning controls and wire-path headers are never lost on a temporary absence. Retirements are removed by hand against the sync report.
+- Non-chat modes: only `chat`, `completion`, `responses`, and `embedding` modes sync. Other modes (decision, transcription, speech, image generation, rerank, moderation, OCR, video) carry no chat metadata on the gateway: existing authored entries are kept unchanged, new IDs are not created, and skipped IDs are reported via `skippedNotice`.
+- Embedding path: `mode = "embedding"` rows emit raw v2 bodies with `base_model` (preserving `base_model_omit` and `status`), `limit.context`, `[api.embeddings]` (`sdk.opencodeai = "@opencode/ai/providers/openai-compatible/embeddings"`), and text input/output prices (output defaults to `0`). Embedding rows without an input price or without a resolved canonical `base_model` are skipped for hand authoring.
+- Chat translation and controls: prices (`input`, `output`, `cache_read`, `cache_write`), `limit.context` (`max_input_tokens`), `limit.output` (`max_output_tokens`), and non-null capability flags come from `/v1/model/info`; null or absent fields fall back to existing authored values. Authored `cost.tiers`, `limit.input`, `temperature`, `status`, `interleaved`, and `reasoning_options` are preserved. New models where `reasoning !== false` with no authored `reasoning_options` throw `MissingReasoningOptionsError` rather than inventing caller controls, because TensorX reasoning parameters vary per model.
+- Base-model factoring and modality narrowing: models resolving to a lab entry emit `base_model` via `factorBaseModel` (preserving an authored `base_model` / `base_model_omit`). `narrowLabModalities` subtracts the modalities the gateway does not take from the lab card: image and audio on an explicit `false`, video and PDF unless the flag is `true`, because the gateway reports those two flags only where the input works and answers HTTP 400 otherwise (vision denial also removes video; text is always kept; denials for kinds the lab does not declare stay inherited) and carries filtered v2 MIME lists through `v2Set` (sourced from `context.v2`) so format detail is not lost.

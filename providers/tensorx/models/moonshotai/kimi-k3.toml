@@ -1,12 +1,24 @@
-# AI SDK auto-discovers native IDs via /v1/models — field values map those IDs
-# Reasoning is always on: Kimi models "cannot be toggled off" on TensorX and take no reasoning_effort.
-# https://docs.tensorx.ai/api-reference/reasoning (accessed 2026-10-21)
+# Retired 2026-11-19; the ID still answers, rerouted to moonshotai/kimi-k3.1-pro
+# and billed at that model's rate: https://docs.tensorx.ai/api-reference/model-deprecation (accessed 2026-12-24).
+# Absent from GET https://api.tensorx.ai/v1/model/info; chat completions returned 200 on 2026-12-24.
+# Limits and prices are moonshotai/kimi-k3.1-pro's, from the same endpoint.
+# Effort: reasoning_effort = none|low|high|max, as on the serving model; reasons by default, "none" disables.
+# Keeps its own base_model so the published v1 entry keeps its name, description and canonical_model_id.
+# Input is narrowed to what the gateway takes: video is rejected ("does not support video input") (2026-12-25).
 schema = 2
 base_model = "moonshotai/kimi-k3"
+status = "deprecated"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"]
+output = ["text"]
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
 structured_output = true
+
+[limit]
+output = 64_000
 
 [cost.text.input]
 price = 3

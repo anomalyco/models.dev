@@ -1,0 +1,22 @@
+# Decision API: POST https://api.tensorx.ai/v1/decisions with System One's {model, state, questions} body (/v1/systemone is
+# an alias): https://docs.tensorx.ai/api-reference/decision-models (accessed 2026-12-24); live 200 on 2026-12-24.
+# No sampling fields are documented.
+# Text and JSON only; requests over 131,072 tokens are rejected.
+# Price and context from GET https://api.tensorx.ai/v1/model/info (2026-12-24); output tokens are not billed.
+schema = 2
+v2_only = true
+base_model = "nvidia/nemotron-3.5-decision-8b"
+
+[capabilities]
+structured_output = true
+
+[api.systemone]
+base_url = "https://api.tensorx.ai/v1"
+path = "/decisions"
+sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/typesafe-ai/decisions" }
+
+[cost.text.input]
+price = 0.05
+
+[cost.text.output]
+price = 0
