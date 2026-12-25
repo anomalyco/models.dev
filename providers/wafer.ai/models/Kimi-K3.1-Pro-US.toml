@@ -1,4 +1,4 @@
-# Sources (accessed 2026-12-19):
+# Sources (accessed 2026-12-24):
 # - Model list, limits, list prices, vision flag and reasoning efforts: GET https://pass.wafer.ai/v1/models
 #   (public, no key; the docs name it the source of truth: https://docs.wafer.ai/serverless/models).
 #   The catalog lists Kimi-K3.1-Pro-US as "Kimi-K3.1-Pro (US)", with the description, limits and reasoning efforts of
@@ -15,7 +15,7 @@
 schema = 2
 base_model = "moonshotai/kimi-k3.1-pro"
 name = "Kimi K3.1 Pro (US)"
-description = "Multimodal Kimi model with 770K context and per-request reasoning (off by default on Wafer) for coding, 3D creation, financial research, and agentic work"
+description = "Multimodal Kimi model with a 1M-token context window and per-request reasoning (off by default on Wafer) for coding, 3D creation, financial research, and agentic work"
 
 [modalities]
 input = ["text", "image/jpeg", "image/png"]
@@ -30,7 +30,6 @@ top_p = true
 top_k = true
 
 [limit]
-context = 770_000
 output = 131_072
 
 [api.chat-completions]
