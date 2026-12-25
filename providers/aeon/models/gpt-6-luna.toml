@@ -18,9 +18,11 @@ base_model_omit = ["limit.input"]
 context = 922_000
 output = 16_384
 
+# AEON forwards messages unchanged. See providers/openai/models/gpt-6-luna.toml (Chat Completions).
 [capabilities]
+system_updates = true
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
-tools = { supported = true, choice = ["auto", "none", "required", "tool"], freeform = ["text", "lark", "regex"] }
+tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"], freeform = ["text", "lark", "regex"] }
 cache = { implicit = true, explicit = { ttl = ["30m"] } }
 
 [api.chat-completions]

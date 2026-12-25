@@ -11,7 +11,9 @@ base_model = "alibaba/qwen4-max"
 [limit]
 output = 16_384
 
+# AEON forwards messages unchanged. See providers/alibaba/models/qwen4-max.toml (Chat Completions).
 [capabilities]
+system_updates = true
 reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"], budget = { min = 1, max = 262_144 } }
 tools = { supported = false }
 cache = { implicit = true, explicit = { ttl = ["5m", "1h"] } }

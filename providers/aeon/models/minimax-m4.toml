@@ -10,7 +10,9 @@ base_model = "minimax/MiniMax-M4"
 [limit]
 output = 16_384
 
+# AEON forwards messages unchanged. See providers/minimax/models/MiniMax-M4.toml (Chat Completions).
 [capabilities]
+system_updates = true
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 tools = { supported = false }
 cache = { implicit = true }

@@ -28,7 +28,9 @@ output = ["text"]
 context = 922_000
 output = 16_384
 
+# AEON forwards messages unchanged. See providers/openai/models/gpt-6.3-astra.toml (Chat Completions).
 [capabilities]
+system_updates = true
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
 tools = { supported = true, freeform = ["text", "lark", "regex"] }
 cache = { implicit = true, explicit = { ttl = ["30m"] } }

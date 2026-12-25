@@ -13,7 +13,9 @@ base_model = "moonshotai/kimi-k3"
 context = 1_024_000
 output = 16_384
 
+# AEON forwards messages unchanged. See providers/moonshotai/models/kimi-k3.toml (Chat Completions).
 [capabilities]
+system_updates = true
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 tools = { supported = false }
 cache = { implicit = { ttl = ["5m", "1h"] } }
