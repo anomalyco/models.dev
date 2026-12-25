@@ -22,7 +22,7 @@ output = ["text"]
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "required", "none", "tool"] }
-reasoning = { supported = true, effort = ["low", "medium", "high"] }
+reasoning = { supported = true, effort = ["low", "medium", "high"], default = { type = "effort", value = "high" } }
 cache = { implicit = true }
 
 [limit]
