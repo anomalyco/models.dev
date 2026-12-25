@@ -6,13 +6,14 @@
 #   so no controls are authored (no caller control).
 # max_tokens_field: the router's Chat Completion API documents max_tokens and not max_completion_tokens (https://huggingface.co/docs/inference-providers/tasks/chat-completion, accessed 2026-10-24)
 # Price and context: synced from https://router.huggingface.co/v1/models (cheapest live provider's price, largest live context).
-# Structured output: no live provider supports it (featherless-ai: supports_structured_output false, https://router.huggingface.co/v1/models, accessed 2026-12-10).
+# Structured output: live provider featherless-ai advertises supports_structured_output true (https://router.huggingface.co/v1/models, accessed 2026-12-20).
 schema = 2
 base_model = "tngtech/deepseek-tng-r1t2-chimera"
 
 [capabilities]
 tools = { supported = false }
 reasoning = { supported = true }
+structured_output = true
 cache = { implicit = true }
 
 [limit]

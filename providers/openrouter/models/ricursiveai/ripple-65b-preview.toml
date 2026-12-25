@@ -1,6 +1,8 @@
 # Toggle: reasoning.enabled = true|false
 # https://openrouter.ai/docs/guides/best-practices/reasoning-tokens
 # base_model: OpenRouter's catalog lists this route as hugging_face_id ricursiveAI/Ripple-65B-Preview (https://openrouter.ai/api/v1/models, 2026-12-07).
+# Mid-conversation (Chat Completions): system_updates on [api.chat-completions]. Together is this model's only endpoint here (https://openrouter.ai/api/v1/models/ricursiveai/ripple-65b-preview/endpoints, 2026-12-18), and Together's own API keeps a late system message in place and follows it (providers/togetherai/models/ricursive-ai/Ripple-65B-Preview.toml, live 2026-12-07).
+# Per API: system_updates on [api.chat-completions] only, where it was tested. Responses and Messages are untested for this model.
 schema = 2
 base_model = "ricursiveai/ripple-65b-preview"
 description = "Preview model for early access evaluation, prototyping, and compatibility testing"
@@ -14,6 +16,7 @@ structured_output = true
 context = 131_072
 
 [api.chat-completions]
+capabilities = { system_updates = true }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }

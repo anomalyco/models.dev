@@ -1,4 +1,7 @@
 # Toggle: reasoning.enabled = true|false (reasoning_effort = "none" also disables); https://docs.deepinfra.com/chat/reasoning
+# Mid-conversation, live Chat Completions probes 2026-12-15 via OpenRouter pinned to Deep Infra (provider.only = ["deepinfra"], allow_fallbacks = false; the DeepInfra key had no balance); cached/prompt tokens,
+#   control -> request with a system message after the assistant turn saying "reply only BANANA": 3136/4584 -> 3136/4647, 4704/5833 -> 4704/5896, obeyed 4 of 4.
+#   Deep Infra accepts the message (the stock Qwen3.8 template would reject it) and the cached prefix reaches past it, so system_updates = true.
 schema = 2
 base_model = "alibaba/qwen3.8-27b"
 
@@ -8,6 +11,7 @@ structured_output = true
 cache = { implicit = true }
 prompt_cache_key = true
 service_tier = ["flex", "priority"]
+system_updates = true
 
 [cost.text.input]
 price = 0.15

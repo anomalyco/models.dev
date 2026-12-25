@@ -1,0 +1,16 @@
+# Capabilities the catalog doesn't state (capabilities.system_updates, capabilities.structured_output, capabilities.cache) come from claude-sonnet-5-5, this host's previous model in the family.
+schema = 2
+base_model = "anthropic/claude-sonnet-5-6"
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+system_updates = true
+structured_output = true
+cache = { implicit = true, explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, min_tokens = 512 } }
+
+[cost.text.input]
+price = 2
+cache = { read = 0.1, write = 2.5 }
+
+[cost.text.output]
+price = 10

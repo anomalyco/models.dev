@@ -10,6 +10,7 @@
 #   Mantle Chat Completions has no documented strict tool use: the structured outputs page lists Converse, InvokeModel and Mantle's Anthropic Messages
 #   as supported APIs, not Mantle Chat Completions, so strict sits on [api.converse] only.
 # Batch: https://docs.aws.amazon.com/bedrock/latest/userguide/batch-inference-supported.html lists mistral.mistral-large-3-675b-instruct for single-Region batch in us-east-1; USE1-Mistral-Large-3-675b-Instruct-input-tokens-batch and USE1-Mistral-Large-3-675b-Instruct-output-tokens-batch = $0.25/$0.75 per MTok, 50% of on-demand $0.5/$1.5 (https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json), accessed 2026-12-01.
+# v2 cache: left out. The model card (https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-mistral-ai-mistral-large-3.html) documents Implicit Prompt Caching on bedrock-runtime only (not bedrock-mantle), and a live 2026-12-21 us-east-1 Mantle Chat Completions probe (3x 3,510-token identical prefix) returned no cached_tokens; capabilities.cache is model-wide.
 schema = 2
 base_model = "mistral/mistral-large-2512"
 

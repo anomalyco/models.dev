@@ -19,9 +19,6 @@ reasoning = { supported = true, effort = ["none", "low", "medium", "xhigh"] }
 structured_output = true
 cache = { implicit = true }
 
-[limit]
-context = 1_000_000
-
 [api.chat-completions]
 compatibility = { max_tokens_field = "max_tokens" }
 

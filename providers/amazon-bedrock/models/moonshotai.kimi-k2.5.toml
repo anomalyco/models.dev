@@ -15,6 +15,9 @@
 #   as supported APIs, not Mantle Chat Completions, so strict sits on [api.converse] only.
 # Batch: https://docs.aws.amazon.com/bedrock/latest/userguide/batch-inference-supported.html lists moonshotai.kimi-k2.5 for single-Region batch in us-east-1; USE1-moonshotai.kimi-k2.5-input-tokens-batch and USE1-moonshotai.kimi-k2.5-output-tokens-batch = $0.3/$1.5 per MTok, 50% of on-demand $0.6/$3 (https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json), accessed 2026-12-01.
 # Status: Legacy 2026-10-25, EOL 2027-04-25 per https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-moonshot-ai-kimi-k2-5.html (accessed 2026-12-13).
+# Mantle Chat Completions (live 2026-12-16, us-east-1): a ~5.5K-token prefix [system, user, assistant] warmed 3x, then a late role "system" message ("reply only with <fruit>", a different fruit each call) plus a user turn.
+#   system_updates on [api.chat-completions] only (Converse rejects role "system" messages for this model: "This model doesn't support system messages", re-checked 2026-12-16).
+#   moonshotai.kimi-k2.5: obeyed 6/6, 5,344-5,376 of 5,405 cached after it (3/6); template renders every message under its own role in place (https://huggingface.co/moonshotai/Kimi-K2.5/blob/main/chat_template.jinja, line 25).
 schema = 2
 base_model = "moonshotai/kimi-k2.5"
 status = "deprecated"
@@ -43,6 +46,7 @@ capabilities = { tools = { strict = true } }
 [api.chat-completions]
 base_url = "https://bedrock-mantle.${AWS_REGION}.api.aws/v1"
 sdk = { aisdk = "@ai-sdk/amazon-bedrock/mantle", opencodeai = "@opencode/ai/providers/amazon-bedrock/mantle/chat" }
+capabilities = { system_updates = true }
 
 [cost.text.input]
 price = 0.6

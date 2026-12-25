@@ -27,20 +27,20 @@ base_url = "https://ai-gateway.vercel.sh/v1"
 sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/vercel-ai-gateway/messages" }
 
 [cost.text.input]
-price = 8
-cache = { read = 0.8, write = 10 }
+price = 10
+cache = { read = 1, write = 12.5 }
 
 [[cost.text.input.overrides]]
 when = { context = { gt = 272_000 } }
-price = 16
-cache = { read = 1.6, write = 20 }
+price = 20
+cache = { read = 2, write = 25 }
 
 [cost.text.output]
-price = 40
+price = 60
 
 [[cost.text.output.overrides]]
 when = { context = { gt = 272_000 } }
-price = 60
+price = 90
 
 [cost.web_search]
 price = 10

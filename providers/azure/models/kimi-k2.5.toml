@@ -5,6 +5,8 @@
 # Mid-conversation flags: left out. This model is only on Azure's Chat Completions API, which has no documented way to change tools or effort mid-conversation and doesn't document mid-conversation system messages, so none of the three flags is marked.
 # Lifecycle: Kimi-K2.5 is Preview on Foundry: https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule#moonshotai (accessed 2026-11-25)
 # Cached input: "K2.5 cached glbl" 0.0001/1K (effective 2026-07-01) in the Azure Kimi product: https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure Kimi' (accessed 2026-11-25)
+# Data zone (Azure Retail Prices API, Azure Kimi product, accessed 2026-12-20): "K2.5 Thinking Inp DZ" 0.00066/1K vs glbl 0.0006, "K2.5 cached DZ" 0.00011 vs 0.0001, "K2.5 Thinking Outp DZ" 0.0033 vs 0.003 (1.1x across US and EU regions):
+#   https://prices.azure.com/api/retail/prices?$filter=productName eq 'Azure Kimi'
 schema = 2
 base_model = "moonshotai/kimi-k2.5"
 status = "beta"
@@ -30,3 +32,7 @@ cache = { read = 0.1 }
 
 [cost.text.output]
 price = 3
+
+[[cost.multipliers]]
+when = { region = { in = ["us", "eu"] } }
+factor = { text = 1.1 }

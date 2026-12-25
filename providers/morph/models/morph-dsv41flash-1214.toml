@@ -1,0 +1,31 @@
+# Source: https://www.morphllm.com/api/models/json?prices=list (direct API list rates, accessed 2026-12-15): morph-dsv41flash-1214,
+#   "Morph: DeepSeek V4.1 Flash 1214", hugging_face_id deepseek-ai/DeepSeek-V4.1-Flash-1214, is_ready true; $0.12 in, $0.008 cached,
+#   $0.80 out per 1M; 1,048,576 context and 1,048,576 max output; text + image input.
+# Reasoning controls, structured output, cache and API tables follow the same host's morph-dsv41flash-1017 (same family, same pool
+#   prices and feed fields), whose live probes on api.morphllm.com are documented there.
+# Effort: reasoning_effort = none|low|high|xhigh|max, as Morph documents for DeepSeek V4.1 Flash (medium maps to high, minimal to low):
+#   https://docs.morphllm.com/sdk/components/fast-models#deepseek-v41-flash. Off is reasoning_effort = none; no toggle.
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash-1214"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "xhigh", "max"] }
+structured_output = true
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+output = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0.12
+cache = { read = 0.008 }
+
+[cost.text.output]
+price = 0.8

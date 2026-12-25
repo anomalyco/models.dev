@@ -25,3 +25,11 @@ output = 32_768
 [[weights]]
 label = "Hugging Face"
 url = "https://huggingface.co/poolside/Laguna-S-2.1"
+
+[[benchmarks]]
+name = "DeepSWE"
+score = 40.4
+metric = "resolve rate"
+harness = "pool"
+version = "1.1"
+source = "https://poolside.ai/blog/introducing-laguna-s-2-1"

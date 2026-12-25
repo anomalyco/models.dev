@@ -1,0 +1,38 @@
+# https://platform.fortytwo.network/api/v1/public/catalog/models (2026-12-24)
+# https://docs.fortytwo.network/docs/models
+# https://docs.fortytwo.network/docs/pricing (standard rates before promotions)
+# reasoning_effort: minimal aliases low and max aliases xhigh.
+# First observed in the public catalog on 2026-12-24.
+schema = 2
+name = "Laser Blue"
+description = "Fortytwo reasoning model for ML research, math and agentic coding, post-trained from DeepSeek V4.1 Flash 1214"
+family = "laser-blue"
+open_weights = false
+release_date = "2026-12-24"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+temperature = true
+top_p = true
+top_k = true
+reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"], default = { type = "effort", value = "medium" } }
+cache = { implicit = true }
+structured_output = true
+stream_usage = true
+
+[api.chat-completions]
+
+[limit]
+context = 1_048_576
+output = 393_216
+
+[cost.text.input]
+price = 0.225
+cache = { read = 0.004 }
+
+[cost.text.output]
+price = 0.9

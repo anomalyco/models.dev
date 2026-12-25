@@ -1,0 +1,22 @@
+# Pricing: https://www.sarvam.ai/token-factory/pricing (accessed 2026-12-13): EmbeddingGemma 2 INR 2.00 per 1M input tokens, no output price, Serverless.
+# INR->USD at 94 INR per USD, the rate Sarvam publishes for its USD view on https://www.sarvam.ai/token-factory/pricing (accessed 2026-12-13), rounded to 8 decimals.
+# Serverless: https://docs.sarvam.ai/api/token-factory/models/embeddinggemma-2 says any Sarvam API key can call it; GET https://api.sarvam.ai/v2/models publishes access = "standard" (accessed 2026-12-13).
+# API: OpenAI-compatible POST https://api.sarvam.ai/v2/embeddings; 768-dimension unit-length vectors, float or base64; dimensions returns 400.
+# Context: GET https://api.sarvam.ai/v2/models publishes context_length 8192, the same as the lab.
+# Input: text only ("Image embeddings are not available on the API", docs, Known limitations).
+schema = 2
+v2_only = true
+base_model = "google/embeddinggemma-2"
+
+[modalities]
+input = ["text"]
+output = ["embedding"]
+
+[api.embeddings]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/embeddings" }
+
+[cost.text.input]
+price = 0.02127660
+
+[cost.text.output]
+price = 0

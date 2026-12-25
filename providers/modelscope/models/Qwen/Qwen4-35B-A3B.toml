@@ -1,0 +1,34 @@
+# ModelScope API inference. Live-tested 2026-12-16 on
+# https://api-inference.modelscope.cn/v1:
+# - Toggle: enable_thinking true|false (default on; off stops reasoning)
+# - Effort: reasoning_effort = low honoured (checked live); the Qwen4 levels
+#   are low|high|xhigh per the lab's model card (no medium — Qwen4's own
+#   effort set differs from Qwen3.8's)
+# - Budget: thinking_budget honoured (128 capped reasoning, checked live)
+# - Reasoning streams as `reasoning_content`; replay it on multi-turn requests
+# - Image input accepted (URL test)
+# - tool_choice, response_format and stream_options.include_usage per the
+#   gateway family tests (see Qwen/Qwen3.8-27B)
+# The OpenAI Responses API is also served on this gateway
+# (POST /v1/responses, checked live on this model 2026-12-17).
+schema = 2
+base_model = "alibaba/qwen4-35b-a3b"
+
+[capabilities]
+tools = { supported = true, choice = ["auto", "none", "tool"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "xhigh"], budget = { max = 262_144 } }
+structured_output = true
+stream_usage = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

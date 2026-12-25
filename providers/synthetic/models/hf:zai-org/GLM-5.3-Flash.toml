@@ -1,5 +1,10 @@
-# Pricing, limits, modalities, and reasoning efforts from the live model surface:
-# GET https://api.synthetic.new/openai/v1/models  (hf:zai-org/GLM-5.3-Flash)
+# Sources (accessed 2026-12-22):
+# - Live model catalog: GET https://api.synthetic.new/openai/v1/models (hf:zai-org/GLM-5.3-Flash)
+#   lists context_length 524,288, max_output_length 65,536, text and image input (no video or PDF), text output,
+#   tools, structured_outputs, and reasoning_parameters.efforts low|high|max.
+# - Pricing: https://synthetic.new/pricing/models — $0.15 input / $0.04 cached input / $0.50 output per MTok
+#   (matches per-token prompt $0.00000015, input_cache_reads $0.00000004, completion $0.0000005).
+# - Docs: https://dev.synthetic.new/docs/api/models (Always-On).
 schema = 2
 base_model = "zhipuai/glm-5.3-flash"
 
@@ -10,6 +15,7 @@ output = ["text"]
 [capabilities]
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 structured_output = true
+cache = { implicit = true }
 
 [limit]
 context = 524_288

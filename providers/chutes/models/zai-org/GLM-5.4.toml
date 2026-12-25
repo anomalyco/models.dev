@@ -1,0 +1,36 @@
+# Chutes catalog (accessed 2026-12-25): https://llm.chutes.ai/v1/models, id zai-org/GLM-5.4
+#   (chute https://api.chutes.ai/chutes/baa5d71d-e46a-5001-9b04-2cf713522492, execution_backend external):
+#   USD per 1M tokens input 1.307 / cached input 0.261 / output 4.107, context_length 1048576, max_output_length 131072,
+#   input_modalities text, image, video, features json_mode, tools, reasoning (no structured_outputs listed, so
+#   structured_output is omitted).
+# Input MIME types: the lab's image and video lists; Chutes' catalog reports text, image, and video input without
+#   formats and no PDF.
+# Cache: implicit (Chutes bills cached_input with no cache-write price or cache_control parameter).
+# Effort: chat_template_kwargs.reasoning_effort = low|high|max (always-on, no toggle; default max)
+#   From https://huggingface.co/zai-org/GLM-5.4/blob/main/chat_template.jinja, providers/zai/models/glm-5.4.toml, and
+#   https://chutes.ai/docs/inference/reasoning/; matches this host's dealignai/GLM-5.3-Flash-UNCENSORED-TEE.
+#   reasoning_field matches this host's zai-org/GLM-5.1-TEE, GLM-5.2-TEE, and GLM-5.2-Fast.
+#   Not live-probed on Chutes (no key here).
+schema = 2
+base_model = "zhipuai/glm-5.4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "video/mp4", "video/x-matroska", "video/quicktime"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+cache = { implicit = true }
+
+[limit]
+context = 1_048_576
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 1.307
+cache = { read = 0.261 }
+
+[cost.text.output]
+price = 4.107

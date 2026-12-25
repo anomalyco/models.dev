@@ -1,0 +1,37 @@
+# Router: https://router.huggingface.co/v1/models (accessed 2026-12-20) lists meta-models/Muse-Glimmer-1.5-30B with two live
+#   inference providers (deepinfra, inworld): context_length 1,048,576, input_modalities ["text","image"], output ["text"],
+#   supports_tools true, supports_structured_output true, pricing $0.30 in / $1.20 out / $0.04 cache read per 1M tokens.
+# Modalities: the router catalog lists input_modalities ["text", "image"] and output ["text"], so the lab's video input is
+#   left out on this host; image stays generic as in models/meta/muse-glimmer-1.5.toml.
+# Effort: reasoning_effort = low|medium|high|xhigh, always on (no none, no toggle). The router's reasoning block lists
+#   mandatory: true, supported_efforts: ["xhigh","high","medium","low"] (default_effort: "medium"; Meta's self-hosting docs
+#   at https://dev.meta.ai/docs/muse-glimmer/settings#muse-glimmer-1-5 document low|medium|high|xhigh, default xhigh).
+#   Layout and flags follow this host's meta-models/Muse-Glimmer-30B and meta-models/Muse-Spark-Open-816B-A42B.
+# max_tokens_field: the router's Chat Completion API documents max_tokens and not max_completion_tokens
+#   (https://huggingface.co/docs/inference-providers/tasks/chat-completion, accessed 2026-10-24).
+# Price and context: synced from https://router.huggingface.co/v1/models (cheapest live provider's price, largest live context).
+schema = 2
+base_model = "meta/muse-glimmer-1.5"
+
+[modalities]
+input = ["text", "image"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh"] }
+structured_output = true
+cache = { implicit = true }
+
+[api.chat-completions]
+compatibility = { max_tokens_field = "max_tokens" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[cost.text.input]
+price = 0.25
+cache = { read = 0.035 }
+
+[cost.text.output]
+price = 1.1

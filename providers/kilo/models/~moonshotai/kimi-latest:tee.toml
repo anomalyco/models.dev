@@ -1,0 +1,27 @@
+schema = 2
+name = "MoonshotAI: Kimi Latest (TEE)"
+description = "This model always redirects to the latest model in the Kimi family. This alias currently points to MoonshotAI: Kimi K3 (TEE) (`moonshotai/kimi-k3:tee`)."
+family = "kimi"
+open_weights = false
+release_date = "2026-04-27"
+
+[modalities]
+input = ["text", "image", "video"]
+output = ["text"]
+
+[capabilities]
+tools = { supported = true }
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+temperature = true
+
+[limit]
+context = 1_048_576
+output = 65_535
+
+[cost.text.input]
+price = 2.3
+cache = { read = 0.17411 }
+
+[cost.text.output]
+price = 12

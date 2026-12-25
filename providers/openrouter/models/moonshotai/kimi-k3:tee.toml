@@ -1,0 +1,31 @@
+# Capabilities the catalog doesn't state (capabilities.tools.choice, api.chat-completions.compatibility.reasoning_field, api.chat-completions.capabilities.system_updates) come from moonshotai/kimi-k2.6, this host's previous model in the family.
+schema = 2
+base_model = "moonshotai/kimi-k3"
+name = "Kimi K3 (TEE)"
+description = "Kimi multimodal agent model for visual understanding, coding, and planning"
+
+[capabilities]
+reasoning = { supported = true, effort = ["none", "low", "high", "max"] }
+structured_output = true
+temperature = true
+tools = { supported = true }
+
+[limit]
+output = 65_535
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_details" }
+capabilities = { system_updates = true }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+[api.messages]
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 2.3
+cache = { read = 0.17411 }
+
+[cost.text.output]
+price = 12

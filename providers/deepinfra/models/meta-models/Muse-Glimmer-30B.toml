@@ -8,6 +8,8 @@
 #   the account's own Deep Infra balance was empty, so direct calls returned 402):
 #   reasoning.enabled=false and effort none were rejected ("Reasoning is mandatory for this endpoint and cannot be disabled");
 #   minimal..xhigh were all accepted and reasoned (103-850 tokens).
+# Mid-conversation: system_updates left out, not probed: the DeepInfra key and the OpenRouter key (used for Deep Infra-pinned probes before) had no balance on 2026-12-18. Deep Infra's docs don't say where a later system message goes, and
+#   most models probed on this host lost the cached prefix to one (Qwen3.7-Max, Qwen3.8-Max, DeepSeek V3.1, Kimi K2.6, gpt-oss-120b), so nothing is inferred.
 schema = 2
 base_model = "meta/muse-glimmer-30b"
 

@@ -1,0 +1,19 @@
+# Sources:
+# https://developers.openai.com/api/docs/models/gpt-live-1.2
+# https://developers.openai.com/api/docs/pricing#live-session-duration (GPT-Live 1.2: $0.05 / minute active audio, $0.07 / minute active audio and video, $0.02 / minute standby, billed per second)
+# The $0.07 video rate is $0.05 for audio plus $0.02 for video, and the extra $0.02 applies only while the caller shares video, so it's recorded as a per-minute video input price on top of the audio price (as on google/gemini-live-duplex-1).
+# Standby (WebRTC sessions pause inference while idle) bills $0.02 / minute; there's no field for a session state, so only the active rate is published.
+schema = 2
+v2_only = true
+base_model = "openai/gpt-live-1.2"
+
+[api.live]
+sdk = { opencodeai = "none" }
+
+[cost.audio.input]
+unit = "minute"
+price = 0.05
+
+[cost.video.input]
+unit = "minute"
+price = 0.02

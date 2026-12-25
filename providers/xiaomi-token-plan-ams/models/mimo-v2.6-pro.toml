@@ -10,7 +10,8 @@
 #   documented field; no top_k parameter; response_format json_object
 #   (https://mimo.mi.com/docs/en-US/quick-start/usage-guide/text-generation/structured-output.md); stream chunks carry `usage`.
 # - Prompt cache: automatic prefix cache billed at the cache-hit price; no cache_control field on any protocol.
-# Not checked live (the available key is pay-as-you-go; plan hosts return 401), so mid-conversation flags are unset.
+# Not checked live on the plan hosts (the available key is pay-as-you-go; plan hosts return 401).
+# system_updates on every API: the plan serves the platform API on its own hosts (quick-access doc above), and on api.xiaomimimo.com mimo-v2.6-pro keeps a late role "system" message in place on Chat Completions (live 2026-10-21) and on Responses and Anthropic Messages (live 2026-12-15: Responses 5947/5888 (one control miss) -> 5974/5888 (x2), followed 2/2 (developer role 5948/5888 -> 5975/5888, 2/2); Anthropic Messages 5947/5888 -> 5974/5888 (x2), followed 2/2). tools.updates stays unset: the MiMo-V2.6 open-weights chat template renders a "tools" list carried on any message in place (https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/main/chat_template.jinja lines 80-85), but on api.xiaomimimo.com Chat Completions a role "system" message with a tools field added 4 prompt tokens and the model said it had no tool (mimo-v2.6-pro, live 2026-12-15), so the API drops it. effort_updates stays unset: thinking is a top-level switch.
 schema = 2
 base_model = "xiaomi/mimo-v2.6-pro"
 
@@ -21,6 +22,7 @@ structured_output = true
 top_k = false
 stream_usage = true
 cache = { implicit = true }
+system_updates = true
 
 [api.chat-completions]
 compatibility = { reasoning_field = "reasoning_content" }

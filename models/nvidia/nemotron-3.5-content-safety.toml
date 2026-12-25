@@ -3,12 +3,14 @@
 #   https://docs.nvidia.com/nim/vision-language-models/latest/vision-content-safety.html
 # Sampling: open weights, so temperature/top_p/top_k are runtime features of the host;
 #   the model card's examples pass temperature and top_p.
+# License (OpenMDW-1.1): https://huggingface.co/nvidia/Nemotron-3.5-Content-Safety
 schema = 2
 name = "Nemotron 3.5 Content Safety"
 description = "Safety model for policy screening, moderation, and risk-aware routing workflows"
 family = "nemotron-safety"
 open_weights = true
 release_date = "2026-06-02"
+license = "OpenMDW-1.1"
 
 [modalities]
 input = ["text", "image/gif", "image/jpeg", "image/png"]

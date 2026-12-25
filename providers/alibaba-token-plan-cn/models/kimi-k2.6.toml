@@ -19,7 +19,7 @@ family = "kimi"
 
 [capabilities]
 tools = { supported = true, choice = ["auto", "none"] }
-reasoning = { supported = true, toggle = true }
+reasoning = { supported = true, toggle = true, budget = {} }
 structured_output = true
 top_k = false
 
