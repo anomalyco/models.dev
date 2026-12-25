@@ -1,0 +1,24 @@
+# Source (accessed 2026-12-25): https://cheapestinference.com/docs/models/deepseek-v4-1-flash/
+#   Context 1M; image input (JPEG, PNG, GIF, WebP) on both endpoints. Serves the 1214 build since 2026-12-24.
+# Toggle: thinking.type = enabled|disabled (off by default; reasoning_effort = "none" also disables)
+#   https://cheapestinference.com/docs/api/reasoning/
+# Subscription host, no per-token billing: cost 0 (https://cheapestinference.com/docs/pricing/plans/).
+schema = 2
+base_model = "deepseek/deepseek-v4.1-flash"
+
+[capabilities]
+reasoning = { supported = true, default = { type = "toggle", value = false }, toggle = true }
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.messages]
+base_url = "https://api.cheapestinference.com/anthropic/v1"
+sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthropic-compatible" }
+
+[cost.text.input]
+price = 0
+cache = { read = 0, write = 0 }
+
+[cost.text.output]
+price = 0
