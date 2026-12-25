@@ -1,0 +1,23 @@
+# Sources (accessed 2026-12-25):
+# https://api.iteracompute.com/v1/models (exact ID and request contract: /v1/images/generations, /v1/images/edits)
+# https://iteracompute.com/api/public/model-pages (media_retail_rates: input_1k/2k $0.00252, output_1k $0.0336, output_2k $0.063 per image)
+# https://iteracompute.com/models/qwen-image-3-0-pro/ (host capabilities and per-image tier pricing)
+# Base output price is 1K; 2K output is represented as a resolution override.
+schema = 2
+v2_only = true
+base_model = "alibaba/qwen-image-3.0-pro"
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+
+[cost.image.input]
+unit = "image"
+price = 0.00252
+
+[cost.image.output]
+unit = "image"
+price = 0.0336
+
+[[cost.image.output.overrides]]
+when = { resolution = { equals = "2K" } }
+price = 0.063

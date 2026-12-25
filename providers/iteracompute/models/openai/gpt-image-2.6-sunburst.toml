@@ -1,0 +1,29 @@
+# Sources (accessed 2026-12-25):
+# https://api.iteracompute.com/v1/models (exact ID, retail USD/MTok prices and request contract)
+# https://iteracompute.com/models/gpt-image-2-6-sunburst/ (endpoints /v1/images/generations and /v1/images/edits, pricing and limits)
+# Pricing: $5/MTok text input, $8/MTok image input, $30/MTok image output.
+# Host model page explicitly states caching is unavailable (cached-image usage and cache-retention controls not accepted),
+# so cache = false and no cache-read price is authored despite the legacy cached_input field in /v1/models.
+# Output modalities: host model page explicitly states this route returns raster PNG, JPEG or WebP only (no SVG or animated GIF).
+schema = 2
+v2_only = true
+base_model = "openai/gpt-image-2.6-sunburst"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/webp"]
+output = ["image/png", "image/jpeg", "image/webp"]
+
+[capabilities]
+cache = false
+
+[api.images]
+sdk = { opencodeai = "@opencode/ai/providers/openai-compatible/images" }
+
+[cost.text.input]
+price = 5
+
+[cost.image.input]
+price = 8
+
+[cost.image.output]
+price = 30

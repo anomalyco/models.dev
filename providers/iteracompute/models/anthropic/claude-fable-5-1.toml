@@ -1,13 +1,14 @@
-# Cache write TTL prices rechecked in the public /v1/models pricing parameters on 2026-10-28.
-# Sources (accessed 2026-10-22):
-# https://api.iteracompute.com/v1/models (served ID, retail USD/MTok prices, limits and reasoning)
+# Sources (rechecked 2026-12-25):
+# https://api.iteracompute.com/v1/models (exact ID, retail USD/MTok prices, limits and reasoning)
+# https://iteracompute.com/api/public/model-catalog (published retail rate card: $10 in / $0.25 cache read / $12.5 5m / $20 1h / $50 out)
 # https://iteracompute.com/models/claude-fable-5-1/ (host capabilities and pricing)
 # Effort wire path: reasoning_effort = low|medium|high|xhigh|max; reasoning.effort is also accepted.
-# Host capability recheck (2026-10-23), exact /v1/models data[].id = "anthropic/claude-fable-5-1":
-# reasoning.mandatory=false, supports_enable_disable=true,
-# supported_efforts=["low","medium","high","xhigh","max"].
-# Host /v1/models advertises a toggle, but its generation effect is unverified on this route.
-# Keep effort-only controls for this listing pending host-specific effect evidence.
+# Host capability recheck (2026-12-25), exact /v1/models data[].id = "anthropic/claude-fable-5-1":
+# reasoning.mandatory=true, supports_enable_disable=false,
+# supported_efforts=["low","medium","high","xhigh","max"], default_effort="high".
+# Explicit prompt caching supports 5m ($12.50/MTok) and 1h ($20/MTok) write TTLs; parameters match
+# Anthropic's underlying Claude 5.1 explicit cache contract (providers/anthropic/models/claude-fable-5-1.toml).
+# PDF input is not advertised on this host; only text and image inputs are listed.
 schema = 2
 base_model = "anthropic/claude-fable-5-1"
 
@@ -16,12 +17,13 @@ input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp"]
 output = ["text"]
 
 [capabilities]
-reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
+reasoning = { supported = true, default = { type = "effort", value = "high" }, effort = ["low", "medium", "high", "xhigh", "max"] }
 structured_output = true
+cache = { explicit = { ttl = ["5m", "1h"], max_breakpoints = 4, targets = ["tools", "system", "messages"], min_tokens = 512 } }
 
 [cost.text.input]
-price = 5
-cache = { read = 0.125, write = { "5m" = 6.25, "1h" = 10 } }
+price = 10
+cache = { read = 0.25, write = { "5m" = 12.5, "1h" = 20 } }
 
 [cost.text.output]
-price = 25
+price = 50
