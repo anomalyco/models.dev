@@ -14,6 +14,7 @@ The grouped sync targets are available for local convenience, but CI syncs each 
 - `bun models:sync openrouter` syncs only OpenRouter.
 - `bun models:sync nodecode` syncs only Nodecode.
 - `bun models:sync orcarouter` syncs only OrcaRouter.
+- `bun models:sync blackthorn` syncs Arcium Blackthorn prices and limits for existing models.
 - `bun models:sync cloudflare-workers-ai` syncs only Cloudflare Workers AI.
 - `bun models:sync cloudflare-ai-gateway` syncs only Cloudflare AI Gateway's proxied catalog.
 - `bun models:sync cloudflare` syncs the Cloudflare sync group.
@@ -552,6 +553,14 @@ xAI is implemented in `packages/core/src/sync/providers/xai.ts`.
 
 - `bun models:sync phala` updates token prices and context windows for existing models from [Phala's public catalog](https://inference.phala.com/v1/models). Some transcription and image models omit `context_length`. When the field is absent, the local context is preserved.
 - New text models go through the missing-model issue flow. A partial response can omit active models, so the sync retains unlisted files and reports them for manual review.
+
+## Arcium Blackthorn Notes
+
+- Arcium Blackthorn is implemented in `packages/core/src/sync/providers/blackthorn.ts`.
+- Source endpoint: the public `https://bt-api.arcium.com/v1/models` (no API key).
+- The sync only updates existing files: input, output and cached input prices (`pricing.usd`, per 1M tokens), the context (`context_length`) and the output limit (`max_completion_tokens`).
+- Everything else is hand-authored. The endpoint lists the parameters a model accepts, not its reasoning levels or whether a JSON schema is enforced, so `supported_parameters` is never copied.
+- New IDs open a missing-model issue. A model the endpoint stops listing is reported, not removed.
 
 ## Unrestricted Notes
 
