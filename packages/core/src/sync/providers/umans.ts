@@ -29,6 +29,11 @@ const LAB_NAMESPACE: Record<string, string> = {
   "zai-org": "zhipuai",
 };
 
+// Repositories whose lab id differs by name too, not only by namespace.
+const LAB_REPO: Record<string, string> = {
+  "amazon-fmr/ergo": "amazon/ergo-1.0",
+};
+
 // Precision suffixes on a served checkpoint's repo name that the lab id omits.
 const PRECISION_SUFFIX = /-(fp8|nvfp4|mxfp4|int4|int8|awq|gptq)$/;
 
@@ -143,7 +148,7 @@ export function labModelID(hfURL: string | undefined): string | undefined {
   if (match === null) return undefined;
   const namespace = match[1]!.toLowerCase();
   const repo = match[2]!.toLowerCase().replace(PRECISION_SUFFIX, "");
-  return `${LAB_NAMESPACE[namespace] ?? namespace}/${repo}`;
+  return LAB_REPO[`${namespace}/${repo}`] ?? `${LAB_NAMESPACE[namespace] ?? namespace}/${repo}`;
 }
 
 function labExists(modelID: string | undefined): modelID is string {

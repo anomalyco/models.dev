@@ -78,6 +78,7 @@ test("maps a served checkpoint's Hugging Face repo to its lab entry", () => {
     .toBe("deepseek/deepseek-v4.1-flash-1017");
   expect(labModelID("https://huggingface.co/zai-org/GLM-5.3")).toBe("zhipuai/glm-5.3");
   expect(labModelID("https://huggingface.co/Qwen/Qwen3.6-35B-A3B-FP8")).toBe("alibaba/qwen3.6-35b-a3b");
+  expect(labModelID("https://huggingface.co/Amazon-FMR/Ergo")).toBe("amazon/ergo-1.0");
   expect(labModelID("https://example.com/weights")).toBeUndefined();
   expect(labModelID(undefined)).toBeUndefined();
 });
