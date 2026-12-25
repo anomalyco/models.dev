@@ -6,6 +6,8 @@
 # https://aigateway.aeon.xyz/docs/models explicitly marks Function Calling as No for qwen4-max.
 # AEON returns the upstream response unchanged: https://aigateway.aeon.xyz/docs/chat-completions#response
 # AEON forwards messages unchanged. See providers/alibaba/models/qwen4-max.toml (Chat Completions).
+# https://aigateway.aeon.xyz/docs/models marks JSON mode No for qwen4-max.
+# Follow the host capability table rather than inferring schema support from generic forwarding.
 schema = 2
 base_model = "alibaba/qwen4-max"
 
@@ -13,6 +15,7 @@ base_model = "alibaba/qwen4-max"
 output = 16_384
 
 [capabilities]
+structured_output = false
 system_updates = true
 reasoning = { supported = true, effort = ["none", "low", "high", "xhigh"], budget = { min = 1, max = 262_144 } }
 tools = { supported = false }

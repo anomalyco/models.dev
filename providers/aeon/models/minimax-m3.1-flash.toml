@@ -5,6 +5,8 @@
 # https://aigateway.aeon.xyz/docs/models explicitly marks Function Calling as No for minimax-m3.1-flash.
 # AEON returns the upstream response unchanged: https://aigateway.aeon.xyz/docs/chat-completions#response
 # AEON forwards messages unchanged. See providers/minimax/models/MiniMax-M3.1-Flash.toml (Chat Completions).
+# https://aigateway.aeon.xyz/docs/models marks JSON mode No for minimax-m3.1-flash.
+# Follow the host capability table rather than inferring schema support from generic forwarding.
 schema = 2
 base_model = "minimax/MiniMax-M3.1-Flash"
 
@@ -12,6 +14,9 @@ base_model = "minimax/MiniMax-M3.1-Flash"
 output = 16_384
 
 [capabilities]
+structured_output = false
+temperature = false
+top_p = false
 system_updates = true
 reasoning = { supported = true, effort = ["low", "medium", "high", "xhigh", "max"] }
 tools = { supported = false }

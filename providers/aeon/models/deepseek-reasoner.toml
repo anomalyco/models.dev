@@ -10,6 +10,12 @@
 # AEON returns the upstream response unchanged: https://aigateway.aeon.xyz/docs/chat-completions#response
 # DeepSeek uses max_tokens and returns reasoning_content on deepseek-reasoner.
 # https://api-docs.deepseek.com/guides/reasoning_model
+# https://aigateway.aeon.xyz/docs/models marks JSON mode No for deepseek-reasoner.
+# Follow the host capability table rather than inferring schema support from generic forwarding.
+# These AEON aliases do not identify a backend generation. A late system message retains
+# the cache on providers/deepseek/models/deepseek-v4-flash.toml but loses it on
+# providers/deepseek/models/deepseek-v4-pro.toml. Leave system_updates unclaimed.
+# Both Chat Completions entries disable top_k. See https://api-docs.deepseek.com/api/create-chat-completion
 schema = 2
 base_model = "deepseek/deepseek-reasoner"
 
@@ -18,6 +24,8 @@ context = 128_000
 output = 16_384
 
 [capabilities]
+structured_output = false
+top_k = false
 reasoning = { supported = true }
 tools = { supported = false }
 cache = { implicit = true }

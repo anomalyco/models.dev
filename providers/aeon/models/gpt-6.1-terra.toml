@@ -11,6 +11,8 @@
 # Chat Completions exposes the default 30m cache write. The longer rate is Responses-only:
 # https://developers.openai.com/api/docs/guides/prompt-caching
 # AEON forwards messages unchanged. See providers/openai/models/gpt-6.1-terra.toml (Chat Completions).
+# https://aigateway.aeon.xyz/docs/models enables JSON mode. AEON passes response_format through.
+# Native schema output: https://developers.openai.com/api/docs/guides/structured-outputs
 schema = 2
 base_model = "openai/gpt-6.1-terra"
 base_model_omit = ["limit.input"]
@@ -20,6 +22,7 @@ context = 922_000
 output = 16_384
 
 [capabilities]
+structured_output = true
 system_updates = true
 reasoning = { supported = true, effort = ["none", "low", "medium", "high", "xhigh"] }
 tools = { supported = true, strict = true, choice = ["auto", "none", "required", "tool"], freeform = ["text", "lark", "regex"] }

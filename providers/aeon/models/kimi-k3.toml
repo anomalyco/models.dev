@@ -7,6 +7,8 @@
 # https://aigateway.aeon.xyz/docs/models explicitly marks Function Calling as No for kimi-k3.
 # AEON returns the upstream response unchanged: https://aigateway.aeon.xyz/docs/chat-completions#response
 # AEON forwards messages unchanged. See providers/moonshotai/models/kimi-k3.toml (Chat Completions).
+# https://aigateway.aeon.xyz/docs/models marks JSON mode No for kimi-k3.
+# Follow the host capability table rather than inferring schema support from generic forwarding.
 schema = 2
 base_model = "moonshotai/kimi-k3"
 
@@ -15,6 +17,7 @@ context = 1_024_000
 output = 16_384
 
 [capabilities]
+structured_output = false
 system_updates = true
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 tools = { supported = false }

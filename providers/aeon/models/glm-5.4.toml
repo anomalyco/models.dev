@@ -6,6 +6,8 @@
 # AEON returns the upstream response unchanged: https://aigateway.aeon.xyz/docs/chat-completions#response
 # Use the native max_tokens field. AEON also defaults to it when no output limit is supplied.
 # AEON forwards messages unchanged. See providers/zhipuai/models/glm-5.4.toml (Chat Completions).
+# https://aigateway.aeon.xyz/docs/models marks JSON mode No for glm-5.4.
+# Follow the host capability table rather than inferring schema support from generic forwarding.
 schema = 2
 base_model = "zhipuai/glm-5.4"
 
@@ -13,6 +15,8 @@ base_model = "zhipuai/glm-5.4"
 output = 16_384
 
 [capabilities]
+structured_output = false
+top_k = false
 system_updates = true
 reasoning = { supported = true, effort = ["low", "high", "max"] }
 tools = { supported = false }

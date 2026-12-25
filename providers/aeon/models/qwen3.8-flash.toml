@@ -7,6 +7,8 @@
 # https://aigateway.aeon.xyz/docs/models explicitly marks Function Calling as No for qwen3.8-flash.
 # AEON returns the upstream response unchanged: https://aigateway.aeon.xyz/docs/chat-completions#response
 # AEON forwards messages unchanged. See providers/alibaba/models/qwen3.8-flash.toml (Chat Completions).
+# https://aigateway.aeon.xyz/docs/models marks JSON mode No for qwen3.8-flash.
+# Follow the host capability table rather than inferring schema support from generic forwarding.
 schema = 2
 base_model = "alibaba/qwen3.8-flash"
 
@@ -14,6 +16,7 @@ base_model = "alibaba/qwen3.8-flash"
 output = 16_384
 
 [capabilities]
+structured_output = false
 system_updates = true
 reasoning = { supported = true, toggle = true, effort = ["low", "medium", "xhigh"], budget = { max = 262_144 } }
 tools = { supported = false }
