@@ -1,5 +1,12 @@
-# ModelPop AI unified OpenAI-compatible gateway (also supports native Anthropic /v1/messages and Google /v1beta)
-# Live machine-readable catalog & pricing: https://modelpop.dev/api/pricing (and https://modelpop.dev/llms.txt)
+# ModelPop AI multi-model API gateway (OpenAI-compatible /v1, native Anthropic /v1/messages, native Google /v1beta).
+# Live machine-readable catalog & USD pricing: https://modelpop.dev/api/pricing (and https://modelpop.dev/llms.txt)
+# Relay reasoning controls by lab family (verified 2026-12-25 against gateway routing & lab specs):
+# - Anthropic Claude 5.5/5.6 & Fable 5.2: adaptive thinking always on; output_config.effort = low|medium|high|xhigh|max (/v1/messages) and reasoning_effort (/v1/chat/completions).
+# - Anthropic Claude Haiku 5.5, Opus 5, Sonnet 5: thinking.type = adaptive|disabled + output_config.effort = low|medium|high|xhigh|max (/v1/messages); reasoning_effort = none|low|medium|high|xhigh|max (/v1/chat/completions).
+# - OpenAI GPT-6.x: /v1/chat/completions reasoning_effort matching OpenAI Chat Completions levels (no custom freeform tools).
+# - Google Gemini 3.8 / 4: /v1beta generateContent & /v1/chat/completions reasoning effort matching lab tiers.
+# - DeepSeek V4: thinking.type = enabled|disabled and reasoning_effort = low|high|max; reasoning_content field on Chat Completions.
+# - xAI Grok 4.6/4.7: reasoning_effort = low|medium|high|xhigh; reasoning_content field on Chat Completions.
 name = "ModelPop AI"
 env = ["MODELPOP_API_KEY"]
 npm = "@ai-sdk/openai-compatible"
