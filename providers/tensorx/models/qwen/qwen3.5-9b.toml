@@ -3,6 +3,7 @@
 # Absent from GET https://api.tensorx.ai/v1/model/info; chat completions returned 200 on 2026-12-25.
 # Limits and prices are qwen/qwen4-35b-a3b's, from the same endpoint.
 # Effort: reasoning_effort = none|low|high|xhigh, as on the serving model; reasoning is off by default and "none" keeps it off.
+# Video input works on this ID (live probe with an MP4, HTTP 200, 2026-12-25), unlike qwen/qwen3.8-27b here.
 schema = 2
 base_model = "alibaba/qwen3.5-9b"
 status = "deprecated"

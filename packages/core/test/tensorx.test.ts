@@ -346,7 +346,28 @@ test("video and PDF need every deployment to report true", () => {
     })[0]!.model_info;
   expect(merge(true, true)).toMatchObject({ supports_video_input: true, supports_pdf_input: true });
   expect(merge(true, undefined)).toMatchObject({ supports_video_input: false, supports_pdf_input: false });
+  expect(tensorx.sourceNotices!()).toHaveLength(2);
   expect(merge(true, null)).toMatchObject({ supports_video_input: false, supports_pdf_input: false });
+  merge(undefined, null);
+  expect(tensorx.sourceNotices!()).toEqual([]);
+});
+
+test("a first narrowing takes exact MIME types from the lab file", () => {
+  const id = "z-ai/glm-5.3-flash";
+  // No [modalities] in the file, then a file already narrowed to text.
+  for (const v2 of [{}, { modalities: { input: ["text"], output: ["text"] } }]) {
+    const result = tensorx.translateModel(model(id), context({ [id]: existingGlmFlash }, { [id]: v2 }));
+    expect(result && "v2Set" in result ? result.v2Set : undefined).toEqual({
+      "modalities.input": ["text", "image/jpeg", "image/png"],
+      "modalities.output": ["text"],
+    });
+  }
+});
+
+test("an authored display name on a base_model file survives", () => {
+  const named = (name: string) =>
+    buildTensorXModel(model("z-ai/glm-5.3-flash"), { ...existingGlmFlash, name }, undefined);
+  expect(named("GLM Flash (latest)")).toMatchObject({ name: "GLM Flash (latest)" });
 });
 
 test("narrowing keeps the authored v2 exact MIME types via context.v2", () => {

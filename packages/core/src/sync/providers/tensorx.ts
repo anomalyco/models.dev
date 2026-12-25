@@ -4,7 +4,7 @@ import { inferKimiFamily } from "../../family.js";
 import { toV1Modality } from "../../translate.js";
 import type { ExistingModel, SyncProvider, SyncedFullModel, SyncedModel } from "../index.js";
 import { MissingReasoningOptionsError } from "../missing-reasoning-options.js";
-import { factorBaseModel, modelMetadata, resolveCanonicalBaseModel } from "./openrouter.js";
+import { factorBaseModel, modelMetadata, rawLabModel, resolveCanonicalBaseModel } from "./openrouter.js";
 
 const API_ENDPOINT = "https://api.tensorx.ai/v1/model/info";
 
@@ -206,7 +206,9 @@ function mergeModelInfo(id: string, infos: TensorXModelInfo[]): TensorXModelInfo
     "supports_response_schema",
     "mode",
   ] as const) {
-    const values = pick(key).filter((v) => v != null);
+    const values = key === "supports_video_input" || key === "supports_pdf_input"
+      ? pick(key).map((v) => v === true)
+      : pick(key).filter((v) => v != null);
     if (new Set(values.map(String)).size > 1) {
       mergeConflicts.push(`${id}: deployments disagree on ${key} (${values.join(" / ")}); synced conservatively`);
     }
@@ -256,15 +258,19 @@ function modalityKind(entry: string): Modality {
   return (entry === "pdf" ? "pdf" : toV1Modality(entry)) as Modality;
 }
 
-function filterV2Modalities(current: string[] | undefined, allowedV1: Modality[]): string[] {
-  if (current === undefined) return allowedV1.map((k) => (k === "pdf" ? "application/pdf" : k));
-  const out: string[] = [];
-  for (const kind of allowedV1) {
-    const matched = current.filter((entry) => modalityKind(entry) === kind);
-    if (matched.length > 0) out.push(...matched);
-    else out.push(kind === "pdf" ? "application/pdf" : kind);
-  }
-  return out;
+// Per kind: the file's own MIME types, else the lab's, else the generic value.
+function filterV2Modalities(
+  current: string[] | undefined,
+  lab: string[] | undefined,
+  allowedV1: Modality[],
+): string[] {
+  return allowedV1.flatMap((kind) => {
+    for (const source of [current, lab]) {
+      const matched = source?.filter((entry) => modalityKind(entry) === kind) ?? [];
+      if (matched.length > 0) return matched;
+    }
+    return [kind === "pdf" ? "application/pdf" : kind];
+  });
 }
 
 // Subtract only the denied kinds from the lab card. Uses openrouter's cached
@@ -318,15 +324,15 @@ export function narrowLabModalities(
   }
 
   // ModalitiesV2 requires both `input` and `output` in provider TOMLs
-  // (schema-v2.ts:80-85, 924). When exact MIME lists exist on the provider file
-  // (or test fixture), carry both filtered sides via v2Set so unchanged sides
-  // never lose MIME detail when factorBaseModel drops them from the v1 override.
-  const mimeSource = currentV2 ?? labOverride;
-  const v2Set = mimeSource === undefined
+  // (schema-v2.ts:80-85, 924). Carry both filtered sides via v2Set so neither
+  // loses MIME detail when factorBaseModel drops it from the v1 override. The
+  // lab's MIME types cover a file that narrows for the first time.
+  const labV2 = labOverride ?? (rawLabModel(canonical)?.modalities as ModalitiesPair | undefined);
+  const v2Set = currentV2 === undefined && labV2 === undefined
     ? undefined
     : {
-        "modalities.input": filterV2Modalities(mimeSource.input, v1Input),
-        "modalities.output": filterV2Modalities(mimeSource.output, v1Output),
+        "modalities.input": filterV2Modalities(currentV2?.input, labV2?.input, v1Input),
+        "modalities.output": filterV2Modalities(currentV2?.output, labV2?.output, v1Output),
       };
   return { v1: { input: v1Input, output: v1Output }, v2Set };
 }
@@ -439,6 +445,7 @@ function buildTensorXBundle(
         canonical,
         {
           type: existing?.type,
+          name: existing?.name,
           reasoning,
           reasoning_options: reasoning === true ? existing?.reasoning_options : undefined,
           temperature,
