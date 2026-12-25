@@ -1,0 +1,40 @@
+# Effort only: reasoning_effort = low|high|max. Thinking is ALWAYS ON (Z.ai's
+# published GLM-5.4 parameters accept thinking.type=enabled only; disabling is
+# not supported). Live card, checked 2026-12-25:
+# https://api.code.umans.ai/v1/models/info (levels low/high/max, default max,
+# can_disable false, supports_vision true, context_window 1048576,
+# max_completion_tokens 131072).
+# Coding-plan keys call the same pay-per-token catalog id (released
+# 2026-12-25; a production model, not a seat-gated lab);
+# plan usage is flat-fee, so cost is 0 here.
+# limit.context mirrors the live card exactly (1048576). limit.output is
+# cap-1 on purpose: the Umans API 400s max_tokens >= max_completion_tokens
+# (131072), so 131071 is the largest value that serves (its advertised
+# `recommended_max_tokens`). Image input lists jpeg and png, the formats the
+# base documents for its Chat API vision items (verified on the Umans API
+# with png); video and PDF input are not advertised here.
+schema = 2
+base_model = "zhipuai/glm-5.4"
+name = "GLM 5.4"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, effort = ["low", "high", "max"] }
+structured_output = true
+
+[limit]
+context = 1_048_576
+output = 131_071
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[cost.text.input]
+price = 0
+cache = { read = 0, write = 0 }
+
+[cost.text.output]
+price = 0
